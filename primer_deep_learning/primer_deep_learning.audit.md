@@ -1,18 +1,18 @@
 # Primer audit: Deep Learning and Generative AI
 
-- Issue and milestone: #482; stacked on #476 / PR #516, merged on 28 November 2026; retargeting remains required.
+- Issue and milestone: #482; formerly stacked on #476 / PR #516, merged on 28 November 2026; PR #522 now targets `main`.
 - Audit revision: `482-audit-draft-v1`.
 - Audit schema: 2
 - Source revision: `3c797e17d7ef7d985158ac6187deb384a09014a0`
 - Tracked path: `primer_deep_learning/primer_deep_learning.audit.md`.
 - Starting branch: `docs/482-deep-learning-audit`.
-- Reviewer(s): Codex.
+- Reviewer(s): Codex (revision and bounded route review); independent Codex agent `/root/independent_deep` (whole-document and scoped follow-up review).
 - Date: 2026-11-27.
 - Reviewed revision: `3c797e17d7ef7d985158ac6187deb384a09014a0`
 - Historical review: the full continuous pre-revision read was at `bda64e7666f2c228de6f12b87c9beeaa36831076`; a subsequent continuous reread covered lines 1–1424 at `538fa40`, with lines 1–184 carried from the identical pre-correction text and lines 185–200 reread after that correction; at that stage, the changed passages had been sampled but had not received a complete audit. Later reviews are recorded below.
 - Brief reviewed: `primer_deep_learning/primer_deep_learning.brief.md`, `482-brief-v1`.
 - Readiness decision: not-ready
-- Review boundary: Continuous source read at `76fe772`, followed by changed-passage reviews through `050f66a`. All nine bounded primary reader actions were subsequently reviewed at `050f66a` and carried forward to `3c797e1` after the scoped changes described below; broader claims remain risk-selected, and independent whole-document review is not evidenced. See the reconciliations below.
+- Review boundary: Continuous source read at `76fe772`, followed by changed-passage reviews through `050f66a`. All nine bounded primary reader actions were subsequently reviewed at `050f66a` and carried forward to `3c797e1` after the scoped changes described below; broader claims remain risk-selected. A separate independent whole-document review and scoped follow-up are recorded below. See the reconciliations below.
 - Teaching-case contract: Separate mathematical worked threads and an explicitly illustrative decision case are planned in the brief.
 - Core-concept depth matrix: Brief `482-brief-v1`; all nine rows below record the bounded reviews carried forward to `3c797e1`.
 
@@ -365,7 +365,13 @@ The individual sibling boundaries have now been reviewed as navigation and reaso
 
 ## Independent review findings and correction at `3c797e1`
 
-An independent reviewer identified an incorrect ResNet result attribution and a collision between the VAE paragraph and code comment in the PDF. The [original ResNet paper](https://arxiv.org/abs/1512.03385), section 4.1, attributes the 3.57% top-5 test error to an ensemble of six models of different depths, including two 152-layer models. The source now says so. Local PDF-only spacing adjustments separate the VAE and CNN paragraphs from their code blocks. The source changes affect lines 430, 450, 479, 501 and 1044 only, without shifting line numbers; the bounded route locators and verdicts are carried forward after checking the affected passages. At `3c797e1`, `just deep-learning-all`, `just render-qa primer_deep_learning`, `just check-primer-evidence primer_deep_learning/primer_deep_learning.brief.md primer_deep_learning/primer_deep_learning.audit.md`, scoped offline links for all three HTML variants, and `git diff --check` passed. The PDF has 82 pages. Pages 29–33, 57–59 and 81–82 were rasterised and visually inspected; the ResNet correction, VAE code spacing and adjacent page boundaries are legible. This is a targeted sample, not an exhaustive visual review. This scoped finding does not establish completion of the independent whole-document review.
+An independent reviewer identified an incorrect ResNet result attribution and a collision between the VAE paragraph and code comment in the PDF. The [original ResNet paper](https://arxiv.org/abs/1512.03385), section 4.1, attributes the 3.57% top-5 test error to an ensemble of six models of different depths, including two 152-layer models. The source now says so. Local PDF-only spacing adjustments separate the VAE and CNN paragraphs from their code blocks. The source changes affect lines 430, 450, 479, 501 and 1044 only, without shifting line numbers; the bounded route locators and verdicts are carried forward after checking the affected passages. At `3c797e1`, `just deep-learning-all`, `just render-qa primer_deep_learning`, `just check-primer-evidence primer_deep_learning/primer_deep_learning.brief.md primer_deep_learning/primer_deep_learning.audit.md`, scoped offline links for all three HTML variants, and `git diff --check` passed. The PDF has 82 pages. Pages 29–33, 57–59 and 81–82 were rasterised and visually inspected; the ResNet correction, VAE code spacing and adjacent page boundaries are legible. This is a targeted sample, not an exhaustive visual review. The independent reviewer subsequently rechecked the changed passages and PDF pages, as recorded below.
+
+## Independent whole-document review and follow-up
+
+The separate Codex agent `/root/independent_deep`, which did not implement the revision, independently read the complete 1,435-line source at PR head `64bda2643e4d9f1d71757beecc2efa0d62b903e8` (source `050f66a0b6634fab838891ed874141e1f081c069`; unchanged at `b999a37`). The inclusive batches were 1–180, 181–360, 361–540, 541–720, 721–900, 901–1080, 1081–1260 and 1261–1435; none was truncated. The reviewer assessed all child-boundary decisions, major reader routes and the source/HTML outline. Initial PDF samples were pages 1–3, 5, 18, 30, 39, 49, 63 and 78. The review found the ResNet attribution and page 58 code collision described above.
+
+After correction, the independent reviewer re-read the changed source at `3c797e17d7ef7d985158ac6187deb384a09014a0`, as recorded at PR head `9259544c8a62a8c0a5aecb87408b4fef9b1f7077`, and inspected PDF pages 29–33 and 57–59. The reviewer confirmed that the attribution matches the original paper and that the inspected code blocks no longer overlap the preceding prose. This follow-up was scoped to changes and samples; it was not a second full-source read or an exhaustive claim check. Framework snippets remain illustrative and were not executed by this reviewer. The original complete read plus this change review resolves the previously unproven independence of the whole-document review; it does not assert unrelated release checks.
 
 ## Release readiness checklist
 
@@ -375,5 +381,5 @@ The browser service returned no available browser during the parent work; keyboa
 
 - Structural gate: **pass**
 - Content gate: **pass** (bounded primary reader actions reviewed; remaining risks recorded below).
-- Independent whole-document review: **not evidenced**. The recorded whole-source reads and subsequent reviews identify the reviewer only as Codex; the same attribution is used for revision work; a separate review is in progress but its whole-document findings have not yet been reconciled. Git authorship and independently checked individual calculations do not establish an independent reviewer. A separate reviewer must assess the whole document and record coverage and revision-bound findings, or existing evidence establishing independence must be identified.
-- Release readiness: **not-ready** (the independent whole-document review is not evidenced; the PR remains targeted at the merged dependency branch).
+- Independent whole-document review: **complete**, with the separate reviewer, source revision, full-read batches and scoped follow-up recorded above.
+- Release readiness: **not-ready** pending final integration and current PR checks; the PR now targets `main` after #516 merged.
