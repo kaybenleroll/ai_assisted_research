@@ -6,7 +6,7 @@ DATE        := "12 October 2026"
 # The template defaults to MathJax; leave mathrenderer metadata to the variant
 # recipes, since repeated Pandoc metadata values accumulate rather than replace.
 HTML_EXTRA  := "--mathjax --lua-filter=" + MERMAID_FILTER + " --number-sections --shift-heading-level-by=-1 --metadata mathvariants=true"
-PDF_EXTRA   := "--lua-filter=" + MERMAID_FILTER + " --number-sections --shift-heading-level-by=-1 --include-in-header=extra-fonts.latex"
+PDF_EXTRA   := "--lua-filter=" + MERMAID_FILTER + " --number-sections --shift-heading-level-by=-1 --include-in-header=extra-fonts.latex --lua-filter=figure-placement.lua"
 
 # Generate R figures (inside rocker container)
 plots:

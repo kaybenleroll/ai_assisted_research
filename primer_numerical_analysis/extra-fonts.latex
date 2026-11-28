@@ -1,2 +1,5 @@
 % Use DejaVu Sans Mono for code blocks — LM Mono lacks Greek (λ π ≈) and many Unicode symbols.
 \setmonofont[Scale=MatchLowercase]{DejaVu Sans Mono}
+
+% Allow a single figure to be placed at its source position.
+\usepackage{float}
