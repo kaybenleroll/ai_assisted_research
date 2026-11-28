@@ -2129,7 +2129,7 @@ so 28 becomes 14 then 7, and the classifier sees <span class="math inline">\(64 
 model is a list of layers and shapes are inferred. Note that Keras
 defaults to channels-last (<code>NHWC</code>) input, so the batch is
 shaped <code>(8, 28, 28, 1)</code> rather than PyTorch’s channels-first
-<code>(8, 1, 28, 28)</code>.</p>
+<code>(8, 1, 28, 28)</code>. </p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># TensorFlow / Keras</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> tensorflow <span class="im">as</span> tf</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> tensorflow.keras <span class="im">import</span> layers, Sequential</span>
@@ -2152,7 +2152,7 @@ model is through a neural-network library on top of it, here Flax’s
 from its <em>parameters</em> — you call <code>init</code> to get a
 parameter tree, then pass it explicitly to <code>apply</code>. That
 explicit, functional handling of state is the whole point of the JAX
-style.</p>
+style. </p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># JAX (Flax linen)</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> jax, jax.numpy <span class="im">as</span> jnp</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> flax.linen <span class="im">as</span> nn</span>

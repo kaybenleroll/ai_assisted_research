@@ -476,7 +476,7 @@ out = model(torch.randn(8, 1, 28, 28))  # batch of 8 MNIST images
 print(out.shape)  # (8, 10)
 ```
 
-Keras leans on its declarative `Sequential` API, where the model is a list of layers and shapes are inferred. Note that Keras defaults to channels-last (`NHWC`) input, so the batch is shaped `(8, 28, 28, 1)` rather than PyTorch's channels-first `(8, 1, 28, 28)`.
+Keras leans on its declarative `Sequential` API, where the model is a list of layers and shapes are inferred. Note that Keras defaults to channels-last (`NHWC`) input, so the batch is shaped `(8, 28, 28, 1)` rather than PyTorch's channels-first `(8, 1, 28, 28)`. `\vspace{0.5em}`{=latex}
 
 ```python
 # TensorFlow / Keras
@@ -497,7 +497,7 @@ out = model(tf.random.normal((8, 28, 28, 1)))  # batch of 8
 print(out.shape)  # (8, 10)
 ```
 
-JAX itself is just the numerical engine; the idiomatic way to build a model is through a neural-network library on top of it, here Flax's `linen` API. Flax separates the model *definition* from its *parameters* — you call `init` to get a parameter tree, then pass it explicitly to `apply`. That explicit, functional handling of state is the whole point of the JAX style.
+JAX itself is just the numerical engine; the idiomatic way to build a model is through a neural-network library on top of it, here Flax's `linen` API. Flax separates the model *definition* from its *parameters* — you call `init` to get a parameter tree, then pass it explicitly to `apply`. That explicit, functional handling of state is the whole point of the JAX style. `\vspace{0.5em}`{=latex}
 
 ```python
 # JAX (Flax linen)
