@@ -447,7 +447,7 @@ Convolution is a bet that your data has grid-like spatial structure where locali
 
 ### Code: A Small ConvNet in Three Frameworks
 
-Here is the same small CNN — two conv-pool blocks feeding a linear classifier, sized for 28×28 MNIST digits — written idiomatically in three frameworks. The shapes line up across all three: each $2 \times 2$ pool halves the spatial size, so 28 becomes 14 then 7, and the classifier sees $64 \times 7 \times 7$ features.
+Here is the same small CNN — two conv-pool blocks feeding a linear classifier, sized for 28×28 MNIST digits — written idiomatically in three frameworks. The shapes line up across all three: each $2 \times 2$ pool halves the spatial size, so 28 becomes 14 then 7, and the classifier sees $64 \times 7 \times 7$ features. `\vspace{0.5em}`{=latex}
 
 ```python
 # PyTorch
