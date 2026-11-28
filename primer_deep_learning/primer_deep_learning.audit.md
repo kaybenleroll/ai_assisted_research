@@ -12,6 +12,7 @@
 - Historical review: the full continuous pre-revision read was at `bda64e7666f2c228de6f12b87c9beeaa36831076`; a subsequent continuous reread covered lines 1–1424 at `538fa40`, with lines 1–184 carried from the identical pre-correction text and lines 185–200 reread after that correction; at that stage, the changed passages had been sampled but had not received a complete audit. Later reviews are recorded below.
 - Brief reviewed: `primer_deep_learning/primer_deep_learning.brief.md`, `482-brief-v1`.
 - Readiness decision: not-ready
+- Decision context: Pre-integration snapshot on 28 November 2026 at PR head `ecc375f`; the content and structural gates and independent review pass, while current-head PR checks and integration remain pending. This records the decision at review time, not a permanent post-merge verdict.
 - Review boundary: Continuous source read at `76fe772`, followed by changed-passage reviews through `050f66a`. All nine bounded primary reader actions were subsequently reviewed at `050f66a` and carried forward to `3c797e1` after the scoped changes described below; broader claims remain risk-selected. A separate independent whole-document review and scoped follow-up are recorded below. See the reconciliations below.
 - Teaching-case contract: Separate mathematical worked threads and an explicitly illustrative decision case are planned in the brief.
 - Core-concept depth matrix: Brief `482-brief-v1`; all nine rows below record the bounded reviews carried forward to `3c797e1`.
@@ -68,7 +69,7 @@ The 36 current locator roles were reconciled against `d6b664f` on 28 November 20
 
 ## Route transition evidence
 
-The following transition traces record evidence provenance, not a passed depth judgement. Reconcile their open findings before readiness.
+The following historical transition traces record evidence provenance, not a depth judgement. Later bounded route verdicts and dispositions are recorded below.
 
 | route_id | concept_id(s) | transition (from to) | linked input and reader operation | intermediate reasoning or decision | result | interpretation | material limitation | execution status | gap and reader consequence |
 |---|---|---|---|---|---|---|---|---|---|
@@ -88,7 +89,7 @@ At `2ee1e86`, the VAE schematic at lines 1044–1056 omits the decoder likelihoo
 
 The model-choice advice at line 1387 offers a VAE for disentangled axes, although the prior-matching ELBO alone does not establish axis identifiability; readers could choose it expecting a property the objective does not guarantee. Qualify this as a separate modelling and evaluation goal. Line 1381 also instructs readers to fine-tune a pretrained transformer unconditionally, while line 1417 proposes comparing zero-shot, feature extraction and fine-tuning; reconcile the former with the latter. These affect the primary selection route. No new independent source or code verification was performed for these observations.
 
-Additional unadjudicated claims include the purported current dominance of state-space models at line 625, unconditional positional extrapolation at line 740, and categorical claims about generative-family quality at lines 1231–1240. These require source-backed review before readiness; inclusion here is not a finding that each is false.
+At that historical review stage, additional unadjudicated claims included the purported current dominance of state-space models at line 625, unconditional positional extrapolation at line 740, and categorical claims about generative-family quality at lines 1231–1240. These required source-backed review at that stage; subsequent corrections and review are recorded below. Inclusion here is not a finding that each was false.
 
 ## Post-revision outline review (partial)
 
@@ -273,7 +274,7 @@ Codex followed the language route at source revision `050f66a`: lines 897–912 
 
 Codex visually inspected the complete PDF contents on pages 1–3, opening on pages 3–4 and notation on page 5. The headings appear in the expected sequence, notation is within the introduction before first use, and no clipping was visible. HTML TOC text and hierarchy and every source child boundary were inspected as recorded above. These observations support the structural gate; keyboard, no-JavaScript, accessibility-tree and screen-reader checks were not performed. The PDF is untagged. The close spacing before the code on PDF page 58 is legible and is an advisory visual issue; a future renderer change should recheck that boundary. The changed source passages on pages 30, 55, 59 and 78 were also visually sampled, with no clipping seen.
 
-The nine bounded primary routes pass the content gate. The stopping boundary is risk-selected, not exhaustive: historical narrative, architecture adoption, performance and capability claims outside the checked samples may still need future source-backed review. Render QA and automated checks do not prove these claims, and the framework snippets remain illustrative. `just primer-audit primer_deep_learning` passed at `30be733` after an initial run at `edb7c11` rejected the missing required outline-table format and rendered-contents marker; both were added without changing the reviewed source. The passing run included Git-backed evidence, build, render QA, freshness, Markdown and offline links. It rebuilt an 81-page PDF with identical extracted layout text and a different creation time; the committed PDF was restored as rebuild noise. Scoped offline links also passed for all three HTML variants. Release remains not-ready because the draft PR is stacked on open PR #516 and still needs its dependency and target reconciled. At 28 November 2026, PR #516 was open and PR #522 targeted `fix/476-cnn-heading`; the release owner must retarget and repeat affected checks after the dependency lands. The code spacing and unperformed interactive accessibility checks below are advisory limitations, not asserted passes.
+The nine bounded primary routes pass the content gate. The stopping boundary is risk-selected, not exhaustive: historical narrative, architecture adoption, performance and capability claims outside the checked samples may still need future source-backed review. Render QA and automated checks do not prove these claims, and the framework snippets remain illustrative. `just primer-audit primer_deep_learning` passed at `30be733` after an initial run at `edb7c11` rejected the missing required outline-table format and rendered-contents marker; both were added without changing the reviewed source. The passing run included Git-backed evidence, build, render QA, freshness, Markdown and offline links. It rebuilt an 81-page PDF with identical extracted layout text and a different creation time; the committed PDF was restored as rebuild noise. Scoped offline links also passed for all three HTML variants. At that earlier stage release was not-ready because PR #516 was open and PR #522 targeted `fix/476-cnn-heading`. The dependency has since merged and the PR was retargeted; current integration conditions are recorded below. The code spacing and unperformed interactive accessibility checks below are advisory limitations, not asserted passes.
 
 ## Diffusion child boundaries at `78edc97`
 
@@ -382,4 +383,4 @@ The browser service returned no available browser during the parent work; keyboa
 - Structural gate: **pass**
 - Content gate: **pass** (bounded primary reader actions reviewed; remaining risks recorded below).
 - Independent whole-document review: **complete**, with the separate reviewer, source revision, full-read batches and scoped follow-up recorded above.
-- Release readiness: **not-ready** pending final integration and current PR checks; the PR now targets `main` after #516 merged.
+- Release readiness: **not-ready at the pre-integration review on 28 November 2026**: the PR targets `main` after #516 merged, but current-head PR checks and final integration are pending. Once those checks pass and integration is completed, this dated snapshot is superseded; it does not claim those actions have already occurred.
