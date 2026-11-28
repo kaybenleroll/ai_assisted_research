@@ -383,4 +383,4 @@ The browser service returned no available browser during the parent work; keyboa
 - Structural gate: **pass**
 - Content gate: **pass** (bounded primary reader actions reviewed; remaining risks recorded below).
 - Independent whole-document review: **complete**, with the separate reviewer, source revision, full-read batches and scoped follow-up recorded above.
-- Release readiness: **not-ready at the pre-integration review on 28 November 2026**: the PR targets `main` after #516 merged, but current-head PR checks and final integration are pending. Once those checks pass and integration is completed, this dated snapshot is superseded; it does not claim those actions have already occurred.
+- Release readiness: **not-ready** at the pre-integration review on 28 November 2026: the PR targets `main` after #516 merged, but current-head PR checks and final integration are pending. Once those checks pass and integration is completed, this dated snapshot is superseded; it does not claim those actions have already occurred.
