@@ -223,9 +223,10 @@ build-browser-qa-image:
 browser-qa +FILES:
   OCI={{OCI}} python3 -I maintenance/scripts/browser-qa/run.py {{FILES}}
 
-# Exercise positive and negative browser QA fixtures
+# Exercise browser QA fixtures and the published RAG recovery path
 check-browser-qa:
   OCI={{OCI}} python3 -I -m unittest discover -s maintenance/tests -p 'test_browser_qa.py'
+  {{OCI}} run --rm --network none -v "{{justfile_directory()}}:/repo:ro{{if OCI == "podman" { ",z" } else { "" } }}" --entrypoint node "${BROWSER_QA_IMAGE:-localhost/primers-browser-qa:1.61.1}" /repo/maintenance/scripts/browser-qa/mathjax-recovery.cjs
 
 # Build the shared pandoc image used by all primer projects
 build-image:
