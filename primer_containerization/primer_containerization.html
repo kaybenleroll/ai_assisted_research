@@ -1523,11 +1523,12 @@ ports within its own namespace, write to <code>/etc</code>, install
 packages. From the host’s point of view, every one of those actions is
 performed by an unprivileged user with no special capabilities.</p>
 <p>The security property that buys you is specific and valuable. If an
-attacker breaks out of the container, they land as an unprivileged host
-user, not as root. They have not escalated; they have moved sideways
-into a low-privilege account. Compare that with the default Docker path,
-where a container escape or a socket compromise lands on a root
-daemon.</p>
+attacker escapes the container without also gaining host privileges,
+they obtain the mapped unprivileged host identity rather than root. That
+identity can still access the host resources permitted to it, and a
+separate privilege escalation can give the attacker greater access.
+Compare that with a rootful Docker daemon, where compromise of the
+daemon or its socket can grant root access on the host.</p>
 <p>It is worth being precise about what this does <em>not</em> do,
 because overselling it is common. Rootless containers still share the
 host kernel, so a kernel vulnerability reachable from an unprivileged
