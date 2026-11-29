@@ -1722,7 +1722,7 @@ A workflow is done only when all three layers pass. That standard is demanding, 
 
 This case connects feature construction, a dated outcome table, segment-level scoring, partial failure and a reporting chart. Save the following as `retention_case.py` and run it as a script; the top-level worker and main guard make the process pool portable. It needs pandas, scikit-learn and matplotlib. The small fixture is for tracing the mechanics, not estimating useful churn risk.
 
-Each transaction occurs in the feature month; `churned` records the subsequent month’s outcome. January rows train the model and February rows are scored without their outcomes. A production system must ensure those January outcomes were available by the February scoring time and use an independent, time-aware evaluation before deployment. The fixture gives segment B only one training class to exercise a real failure.
+Each transaction occurs in the feature month; `churned` records the subsequent month’s outcome. December 2024 rows train the model using outcomes observed through January 2025; February rows are scored as of 1 February without their outcomes. The fixture assumes January outcomes are final and available at that scoring time. A production system must verify its actual label publication delay and use an independent, time-aware evaluation before deployment. The fixture gives segment B only one training class to exercise a real failure.
 
 The R aggregation equivalent remains a useful starting point:
 
@@ -1764,8 +1764,8 @@ def main():
     customers = pd.DataFrame({
         "customer_id": range(1, 9),
         "segment": ["A"] * 6 + ["B"] * 2,
-        "month": pd.to_datetime(["2025-01-01"] * 4 + ["2025-02-01"] * 2
-                                + ["2025-01-01", "2025-02-01"]),
+        "month": pd.to_datetime(["2024-12-01"] * 4 + ["2025-02-01"] * 2
+                                + ["2024-12-01", "2025-02-01"]),
         "churned": [0, 1, 0, 1, 0, 1, 0, 1],
     })
     txns = pd.DataFrame({
@@ -1784,7 +1784,7 @@ def main():
     if not features["_merge"].eq("both").all():
         raise ValueError("missing segment or outcome record")
     features = features.drop(columns="_merge")
-    train = features.loc[features["month"] == "2025-01-01"]
+    train = features.loc[features["month"] == "2024-12-01"]
     scoring = features.loc[features["month"] == "2025-02-01"].drop(columns="churned")
     tasks = [(segment, train.loc[train["segment"] == segment], group)
              for segment, group in scoring.groupby("segment")]
@@ -1809,7 +1809,7 @@ if __name__ == "__main__":
     main()
 ```
 
-The run prints a failure for B because its January training data has one outcome class. A still produces two February predictions and the chart summarises those predictions only. This is partial coverage: report the failed segment and scored population alongside the chart, and do not interpret the mean as observed churn or a calibrated performance estimate. If all segments fail, the script stops instead of publishing an empty report. In production, classify failures before retrying, record stable task and input snapshot identifiers, and investigate deterministic data defects rather than retrying them indefinitely. The example uses one transaction per customer-month and complete values; define policies for missing amounts, customers with no transactions, changing segment membership and outcome availability before using real data. Preserve input snapshots, test joins and row counts, and compare against the agreed R baseline.
+The run prints a failure for B because its December training data has one outcome class. A still produces two February predictions and the chart summarises those predictions only. This is partial coverage: report the failed segment and scored population alongside the chart, and do not interpret the mean as observed churn or a calibrated performance estimate. If all segments fail, the script stops instead of publishing an empty report. In production, classify failures before retrying, record stable task and input snapshot identifiers, and investigate deterministic data defects rather than retrying them indefinitely. The example uses one transaction per customer-month and complete values; define policies for missing amounts, customers with no transactions, changing segment membership and outcome availability before using real data. Preserve input snapshots, test joins and row counts, and compare against the agreed R baseline.
 
 The following model variants illustrate separate modelling choices; they are not outputs of this fixture.
 

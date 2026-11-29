@@ -2697,12 +2697,13 @@ top-level worker and main guard make the process pool portable. It needs
 pandas, scikit-learn and matplotlib. The small fixture is for tracing
 the mechanics, not estimating useful churn risk.</p>
 <p>Each transaction occurs in the feature month; <code>churned</code>
-records the subsequent month’s outcome. January rows train the model and
-February rows are scored without their outcomes. A production system
-must ensure those January outcomes were available by the February
-scoring time and use an independent, time-aware evaluation before
-deployment. The fixture gives segment B only one training class to
-exercise a real failure.</p>
+records the subsequent month’s outcome. December 2024 rows train the
+model using outcomes observed through January 2025; February rows are
+scored as of 1 February without their outcomes. The fixture assumes
+January outcomes are final and available at that scoring time. A
+production system must verify its actual label publication delay and use
+an independent, time-aware evaluation before deployment. The fixture
+gives segment B only one training class to exercise a real failure.</p>
 <p>The R aggregation equivalent remains a useful starting point:</p>
 <div class="sourceCode" id="cb89"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb89-1"><a href="#cb89-1" aria-hidden="true" tabindex="-1"></a>features <span class="ot">&lt;-</span> txns <span class="sc">%&gt;%</span></span>
 <span id="cb89-2"><a href="#cb89-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">month =</span> <span class="fu">floor_date</span>(txn_date, <span class="st">&quot;month&quot;</span>)) <span class="sc">%&gt;%</span></span>
@@ -2741,8 +2742,8 @@ closure, it can be submitted to a process pool.</p>
 <span id="cb90-25"><a href="#cb90-25" aria-hidden="true" tabindex="-1"></a>    customers <span class="op">=</span> pd.DataFrame({</span>
 <span id="cb90-26"><a href="#cb90-26" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;customer_id&quot;</span>: <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">9</span>),</span>
 <span id="cb90-27"><a href="#cb90-27" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;segment&quot;</span>: [<span class="st">&quot;A&quot;</span>] <span class="op">*</span> <span class="dv">6</span> <span class="op">+</span> [<span class="st">&quot;B&quot;</span>] <span class="op">*</span> <span class="dv">2</span>,</span>
-<span id="cb90-28"><a href="#cb90-28" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;month&quot;</span>: pd.to_datetime([<span class="st">&quot;2025-01-01&quot;</span>] <span class="op">*</span> <span class="dv">4</span> <span class="op">+</span> [<span class="st">&quot;2025-02-01&quot;</span>] <span class="op">*</span> <span class="dv">2</span></span>
-<span id="cb90-29"><a href="#cb90-29" aria-hidden="true" tabindex="-1"></a>                                <span class="op">+</span> [<span class="st">&quot;2025-01-01&quot;</span>, <span class="st">&quot;2025-02-01&quot;</span>]),</span>
+<span id="cb90-28"><a href="#cb90-28" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;month&quot;</span>: pd.to_datetime([<span class="st">&quot;2024-12-01&quot;</span>] <span class="op">*</span> <span class="dv">4</span> <span class="op">+</span> [<span class="st">&quot;2025-02-01&quot;</span>] <span class="op">*</span> <span class="dv">2</span></span>
+<span id="cb90-29"><a href="#cb90-29" aria-hidden="true" tabindex="-1"></a>                                <span class="op">+</span> [<span class="st">&quot;2024-12-01&quot;</span>, <span class="st">&quot;2025-02-01&quot;</span>]),</span>
 <span id="cb90-30"><a href="#cb90-30" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;churned&quot;</span>: [<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>],</span>
 <span id="cb90-31"><a href="#cb90-31" aria-hidden="true" tabindex="-1"></a>    })</span>
 <span id="cb90-32"><a href="#cb90-32" aria-hidden="true" tabindex="-1"></a>    txns <span class="op">=</span> pd.DataFrame({</span>
@@ -2761,7 +2762,7 @@ closure, it can be submitted to a process pool.</p>
 <span id="cb90-45"><a href="#cb90-45" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> features[<span class="st">&quot;_merge&quot;</span>].eq(<span class="st">&quot;both&quot;</span>).<span class="bu">all</span>():</span>
 <span id="cb90-46"><a href="#cb90-46" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;missing segment or outcome record&quot;</span>)</span>
 <span id="cb90-47"><a href="#cb90-47" aria-hidden="true" tabindex="-1"></a>    features <span class="op">=</span> features.drop(columns<span class="op">=</span><span class="st">&quot;_merge&quot;</span>)</span>
-<span id="cb90-48"><a href="#cb90-48" aria-hidden="true" tabindex="-1"></a>    train <span class="op">=</span> features.loc[features[<span class="st">&quot;month&quot;</span>] <span class="op">==</span> <span class="st">&quot;2025-01-01&quot;</span>]</span>
+<span id="cb90-48"><a href="#cb90-48" aria-hidden="true" tabindex="-1"></a>    train <span class="op">=</span> features.loc[features[<span class="st">&quot;month&quot;</span>] <span class="op">==</span> <span class="st">&quot;2024-12-01&quot;</span>]</span>
 <span id="cb90-49"><a href="#cb90-49" aria-hidden="true" tabindex="-1"></a>    scoring <span class="op">=</span> features.loc[features[<span class="st">&quot;month&quot;</span>] <span class="op">==</span> <span class="st">&quot;2025-02-01&quot;</span>].drop(columns<span class="op">=</span><span class="st">&quot;churned&quot;</span>)</span>
 <span id="cb90-50"><a href="#cb90-50" aria-hidden="true" tabindex="-1"></a>    tasks <span class="op">=</span> [(segment, train.loc[train[<span class="st">&quot;segment&quot;</span>] <span class="op">==</span> segment], group)</span>
 <span id="cb90-51"><a href="#cb90-51" aria-hidden="true" tabindex="-1"></a>             <span class="cf">for</span> segment, group <span class="kw">in</span> scoring.groupby(<span class="st">&quot;segment&quot;</span>)]</span>
@@ -2784,7 +2785,7 @@ closure, it can be submitted to a process pool.</p>
 <span id="cb90-68"><a href="#cb90-68" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb90-69"><a href="#cb90-69" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">__name__</span> <span class="op">==</span> <span class="st">&quot;__main__&quot;</span>:</span>
 <span id="cb90-70"><a href="#cb90-70" aria-hidden="true" tabindex="-1"></a>    main()</span></code></pre></div>
-<p>The run prints a failure for B because its January training data has
+<p>The run prints a failure for B because its December training data has
 one outcome class. A still produces two February predictions and the
 chart summarises those predictions only. This is partial coverage:
 report the failed segment and scored population alongside the chart, and
