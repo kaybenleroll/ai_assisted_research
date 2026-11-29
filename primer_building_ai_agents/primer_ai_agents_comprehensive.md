@@ -682,7 +682,10 @@ def run_agent(task, max_iterations=10):
         
         # Parse tool calls or completion
         if response.is_complete():
-            return state.result
+            # Validate the proposed answer against recorded state and policy.
+            if validate_completion(response.output, state):
+                return {"status": "completed", "output": response.output}
+            return {"status": "invalid_completion", "output": None}
         
         # With a native tool-use API, response.tool_calls is already a list of
         # typed objects (name + arguments) — no text parsing required. The
@@ -691,7 +694,8 @@ def run_agent(task, max_iterations=10):
         
         # Execute tools
         for tool_call in tool_calls:
-            result = execute_tool(
+            # The tool layer validates and authorises each action.
+            result = execute_authorised_tool(
                 tool_call.name,
                 tool_call.arguments
             )
@@ -703,10 +707,18 @@ def run_agent(task, max_iterations=10):
         
         # Check stopping conditions
         if should_stop(state):
-            return state.result
+            return {"status": "stopped", "output": None}
     
-    return state.result_with_status("max_iterations_reached")
+    return {"status": "max_iterations_reached", "output": None}
 ```
+
+The completion check is an application decision, not proof supplied by the
+model. Here `validate_completion` checks the proposed answer against the
+recorded state; an invalid answer is returned as a distinct failure. The tool
+layer enforces schema, authorisation and side-effect policy. `should_stop`
+represents a separate operational stop, and exhausting the iteration budget is
+reported separately. Timeouts, tool failures and durable recovery require their
+own policies; this sketch does not implement them.
 
 ### Frameworks, SDKs, and Runtimes (September 2026 Snapshot)
 
