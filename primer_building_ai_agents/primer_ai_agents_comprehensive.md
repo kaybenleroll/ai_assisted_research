@@ -864,9 +864,17 @@ There's a sharper version of this problem worth naming on its own: **prompt inje
 - Implement validation and checks on tool outputs
 - Use smaller, more reliable operations
 - Extensive testing and monitoring
-- Treat tool output as untrusted data, not instructions: sanitize/strip anything that looks like an embedded directive before it re-enters the prompt
+- Treat tool output as untrusted data, not instructions. Filtering may flag or remove suspicious content, but it can miss disguised instructions and remove legitimate task data; it is not a security boundary
 - Apply least-privilege scoping to tools (a search tool shouldn't also have delete access) so a hijacked step has a limited blast radius
 - Gate any state-changing action behind an approval step, regardless of what triggered it
+
+For example, a retrieved customer email may disguise an instruction to change a
+refund destination as part of the complaint. A filter may miss it; even if the
+model follows it, the service must independently check the authenticated user,
+allowed destination and policy before executing the action. Limit access and
+require review of the exact proposed action where appropriate. Filtering and
+structured extraction can reduce exposure, but neither proves that the remaining
+data is safe.
 
 For high-risk actions (payments, deletes, access changes), require explicit confirmation guards even if they reduce autonomy.
 
