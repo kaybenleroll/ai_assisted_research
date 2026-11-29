@@ -3585,10 +3585,62 @@ dataset</li>
 <span id="cb110-6"><a href="#cb110-6" aria-hidden="true" tabindex="-1"></a>    out <span class="op">=</span> df.copy()</span>
 <span id="cb110-7"><a href="#cb110-7" aria-hidden="true" tabindex="-1"></a>    out[<span class="st">&quot;recency_days&quot;</span>] <span class="op">=</span> (out[as_of_col] <span class="op">-</span> out[event_col]).dt.days</span>
 <span id="cb110-8"><a href="#cb110-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> out</span></code></pre></div>
-<p>During migration, add a parity harness:</p>
-<div class="sourceCode" id="cb111"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb111-1"><a href="#cb111-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> assert_feature_close(py, r, col, atol<span class="op">=</span><span class="fl">1e-9</span>):</span>
-<span id="cb111-2"><a href="#cb111-2" aria-hidden="true" tabindex="-1"></a>    delta <span class="op">=</span> (py[col] <span class="op">-</span> r[col]).<span class="bu">abs</span>().<span class="bu">max</span>()</span>
-<span id="cb111-3"><a href="#cb111-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> delta <span class="op">&lt;=</span> atol, <span class="ss">f&quot;feature </span><span class="sc">{</span>col<span class="sc">}</span><span class="ss"> drifted: max abs delta=</span><span class="sc">{</span>delta<span class="sc">}</span><span class="ss">&quot;</span></span></code></pre></div>
+<p>During migration, compare a floating-point feature against the frozen
+R baseline by explicit business key, not by incidental dataframe
+index:</p>
+<div class="sourceCode" id="cb111"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb111-1"><a href="#cb111-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb111-2"><a href="#cb111-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb111-3"><a href="#cb111-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pandas.api.types <span class="im">import</span> is_dtype_equal, is_float_dtype</span>
+<span id="cb111-4"><a href="#cb111-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb111-5"><a href="#cb111-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb111-6"><a href="#cb111-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> assert_feature_close(py, r, keys, col, atol<span class="op">=</span><span class="fl">1e-9</span>, rtol<span class="op">=</span><span class="fl">0.0</span>):</span>
+<span id="cb111-7"><a href="#cb111-7" aria-hidden="true" tabindex="-1"></a>    keys <span class="op">=</span> <span class="bu">list</span>(keys)</span>
+<span id="cb111-8"><a href="#cb111-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> (np.isfinite(atol) <span class="kw">and</span> np.isfinite(rtol) <span class="kw">and</span> atol <span class="op">&gt;=</span> <span class="dv">0</span> <span class="kw">and</span> rtol <span class="op">&gt;=</span> <span class="dv">0</span>):</span>
+<span id="cb111-9"><a href="#cb111-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;tolerances must be finite and nonnegative&quot;</span>)</span>
+<span id="cb111-10"><a href="#cb111-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> keys <span class="kw">or</span> <span class="bu">len</span>(<span class="bu">set</span>(keys)) <span class="op">!=</span> <span class="bu">len</span>(keys) <span class="kw">or</span> col <span class="kw">in</span> keys:</span>
+<span id="cb111-11"><a href="#cb111-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;supply distinct business keys and a separate feature&quot;</span>)</span>
+<span id="cb111-12"><a href="#cb111-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> frame <span class="kw">in</span> (py, r):</span>
+<span id="cb111-13"><a href="#cb111-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="kw">not</span> frame.columns.is_unique <span class="kw">or</span> frame.empty:</span>
+<span id="cb111-14"><a href="#cb111-14" aria-hidden="true" tabindex="-1"></a>            <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;frames must have unique columns and contain rows&quot;</span>)</span>
+<span id="cb111-15"><a href="#cb111-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> frame[keys].isna().<span class="bu">any</span>().<span class="bu">any</span>() <span class="kw">or</span> frame.duplicated(keys).<span class="bu">any</span>():</span>
+<span id="cb111-16"><a href="#cb111-16" aria-hidden="true" tabindex="-1"></a>            <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;business keys must be nonmissing and unique&quot;</span>)</span>
+<span id="cb111-17"><a href="#cb111-17" aria-hidden="true" tabindex="-1"></a>        dtype <span class="op">=</span> frame[col].dtype</span>
+<span id="cb111-18"><a href="#cb111-18" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="kw">not</span> is_float_dtype(dtype):</span>
+<span id="cb111-19"><a href="#cb111-19" aria-hidden="true" tabindex="-1"></a>            <span class="cf">raise</span> <span class="pp">TypeError</span>(<span class="st">&quot;this helper expects floating-point features&quot;</span>)</span>
+<span id="cb111-20"><a href="#cb111-20" aria-hidden="true" tabindex="-1"></a>        numpy_dtype <span class="op">=</span> np.dtype(<span class="bu">getattr</span>(dtype, <span class="st">&quot;numpy_dtype&quot;</span>, dtype))</span>
+<span id="cb111-21"><a href="#cb111-21" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> numpy_dtype.itemsize <span class="op">&gt;</span> <span class="dv">8</span>:</span>
+<span id="cb111-22"><a href="#cb111-22" aria-hidden="true" tabindex="-1"></a>            <span class="cf">raise</span> <span class="pp">TypeError</span>(<span class="st">&quot;floating-point features must be at most 64-bit&quot;</span>)</span>
+<span id="cb111-23"><a href="#cb111-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="bu">any</span>(<span class="kw">not</span> is_dtype_equal(py[k].dtype, r[k].dtype) <span class="cf">for</span> k <span class="kw">in</span> keys):</span>
+<span id="cb111-24"><a href="#cb111-24" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">TypeError</span>(<span class="st">&quot;business key types must match&quot;</span>)</span>
+<span id="cb111-25"><a href="#cb111-25" aria-hidden="true" tabindex="-1"></a>    matched <span class="op">=</span> py[keys <span class="op">+</span> [col]].merge(</span>
+<span id="cb111-26"><a href="#cb111-26" aria-hidden="true" tabindex="-1"></a>        r[keys <span class="op">+</span> [col]], on<span class="op">=</span>keys, how<span class="op">=</span><span class="st">&quot;outer&quot;</span>, validate<span class="op">=</span><span class="st">&quot;one_to_one&quot;</span>,</span>
+<span id="cb111-27"><a href="#cb111-27" aria-hidden="true" tabindex="-1"></a>        indicator<span class="op">=</span><span class="va">True</span>, suffixes<span class="op">=</span>(<span class="st">&quot;_py&quot;</span>, <span class="st">&quot;_r&quot;</span>),</span>
+<span id="cb111-28"><a href="#cb111-28" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb111-29"><a href="#cb111-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> matched[<span class="st">&quot;_merge&quot;</span>].eq(<span class="st">&quot;both&quot;</span>).<span class="bu">all</span>():</span>
+<span id="cb111-30"><a href="#cb111-30" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">AssertionError</span>(<span class="st">&quot;business key sets differ&quot;</span>)</span>
+<span id="cb111-31"><a href="#cb111-31" aria-hidden="true" tabindex="-1"></a>    left <span class="op">=</span> matched[col <span class="op">+</span> <span class="st">&quot;_py&quot;</span>].to_numpy(dtype<span class="op">=</span><span class="bu">float</span>, na_value<span class="op">=</span>np.nan)</span>
+<span id="cb111-32"><a href="#cb111-32" aria-hidden="true" tabindex="-1"></a>    right <span class="op">=</span> matched[col <span class="op">+</span> <span class="st">&quot;_r&quot;</span>].to_numpy(dtype<span class="op">=</span><span class="bu">float</span>, na_value<span class="op">=</span>np.nan)</span>
+<span id="cb111-33"><a href="#cb111-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> np.array_equal(np.isnan(left), np.isnan(right)):</span>
+<span id="cb111-34"><a href="#cb111-34" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">AssertionError</span>(<span class="ss">f&quot;feature </span><span class="sc">{</span>col<span class="sc">}</span><span class="ss"> missingness differs&quot;</span>)</span>
+<span id="cb111-35"><a href="#cb111-35" aria-hidden="true" tabindex="-1"></a>    present <span class="op">=</span> <span class="op">~</span>np.isnan(left)</span>
+<span id="cb111-36"><a href="#cb111-36" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> (np.isfinite(left[present]).<span class="bu">all</span>() <span class="kw">and</span> np.isfinite(right[present]).<span class="bu">all</span>()):</span>
+<span id="cb111-37"><a href="#cb111-37" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">AssertionError</span>(<span class="ss">f&quot;feature </span><span class="sc">{</span>col<span class="sc">}</span><span class="ss"> contains infinity&quot;</span>)</span>
+<span id="cb111-38"><a href="#cb111-38" aria-hidden="true" tabindex="-1"></a>    np.testing.assert_allclose(left[present], right[present], atol<span class="op">=</span>atol, rtol<span class="op">=</span>rtol)</span>
+<span id="cb111-39"><a href="#cb111-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb111-40"><a href="#cb111-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb111-41"><a href="#cb111-41" aria-hidden="true" tabindex="-1"></a>assert_feature_close(python_features, r_baseline, [<span class="st">&quot;customer_id&quot;</span>, <span class="st">&quot;as_of_date&quot;</span>],</span>
+<span id="cb111-42"><a href="#cb111-42" aria-hidden="true" tabindex="-1"></a>                     <span class="st">&quot;monthly_revenue&quot;</span>, atol<span class="op">=</span><span class="fl">1e-9</span>)</span></code></pre></div>
+<p>The example expects the same nonmissing, unique key types and
+floating-point feature columns of at most 64 bits on both sides;
+normalise representations deliberately before calling it. It checks key
+sets and missingness before comparing finite values with absolute
+tolerance <code>1e-9</code> and zero relative tolerance. Matching
+all-missing features pass the value check; decide separately whether
+that is acceptable for the feature. Compare categorical or exact integer
+features with an appropriate exact check instead. For example,
+<code>[1.0, missing]</code> versus <code>[1.0, 99.0]</code> fails on
+missingness, and a missing or extra business key fails even if the
+remaining values agree.</p>
 <p>Another high-value strategy is to separate “raw feature columns” from
 “model-ready feature columns”. In many legacy R pipelines, these phases
 blur together. In Python migrations, making the separation explicit

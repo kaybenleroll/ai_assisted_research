@@ -2448,13 +2448,54 @@ def feature_recency_days(df, as_of_col="as_of_date", event_col="txn_date"):
     return out
 ```
 
-During migration, add a parity harness:
+During migration, compare a floating-point feature against the frozen R baseline by explicit business key, not by incidental dataframe index:
 
 ```python
-def assert_feature_close(py, r, col, atol=1e-9):
-    delta = (py[col] - r[col]).abs().max()
-    assert delta <= atol, f"feature {col} drifted: max abs delta={delta}"
+import numpy as np
+import pandas as pd
+from pandas.api.types import is_dtype_equal, is_float_dtype
+
+
+def assert_feature_close(py, r, keys, col, atol=1e-9, rtol=0.0):
+    keys = list(keys)
+    if not (np.isfinite(atol) and np.isfinite(rtol) and atol >= 0 and rtol >= 0):
+        raise ValueError("tolerances must be finite and nonnegative")
+    if not keys or len(set(keys)) != len(keys) or col in keys:
+        raise ValueError("supply distinct business keys and a separate feature")
+    for frame in (py, r):
+        if not frame.columns.is_unique or frame.empty:
+            raise ValueError("frames must have unique columns and contain rows")
+        if frame[keys].isna().any().any() or frame.duplicated(keys).any():
+            raise ValueError("business keys must be nonmissing and unique")
+        dtype = frame[col].dtype
+        if not is_float_dtype(dtype):
+            raise TypeError("this helper expects floating-point features")
+        numpy_dtype = np.dtype(getattr(dtype, "numpy_dtype", dtype))
+        if numpy_dtype.itemsize > 8:
+            raise TypeError("floating-point features must be at most 64-bit")
+    if any(not is_dtype_equal(py[k].dtype, r[k].dtype) for k in keys):
+        raise TypeError("business key types must match")
+    matched = py[keys + [col]].merge(
+        r[keys + [col]], on=keys, how="outer", validate="one_to_one",
+        indicator=True, suffixes=("_py", "_r"),
+    )
+    if not matched["_merge"].eq("both").all():
+        raise AssertionError("business key sets differ")
+    left = matched[col + "_py"].to_numpy(dtype=float, na_value=np.nan)
+    right = matched[col + "_r"].to_numpy(dtype=float, na_value=np.nan)
+    if not np.array_equal(np.isnan(left), np.isnan(right)):
+        raise AssertionError(f"feature {col} missingness differs")
+    present = ~np.isnan(left)
+    if not (np.isfinite(left[present]).all() and np.isfinite(right[present]).all()):
+        raise AssertionError(f"feature {col} contains infinity")
+    np.testing.assert_allclose(left[present], right[present], atol=atol, rtol=rtol)
+
+
+assert_feature_close(python_features, r_baseline, ["customer_id", "as_of_date"],
+                     "monthly_revenue", atol=1e-9)
 ```
+
+The example expects the same nonmissing, unique key types and floating-point feature columns of at most 64 bits on both sides; normalise representations deliberately before calling it. It checks key sets and missingness before comparing finite values with absolute tolerance `1e-9` and zero relative tolerance. Matching all-missing features pass the value check; decide separately whether that is acceptable for the feature. Compare categorical or exact integer features with an appropriate exact check instead. For example, `[1.0, missing]` versus `[1.0, 99.0]` fails on missingness, and a missing or extra business key fails even if the remaining values agree.
 
 Another high-value strategy is to separate "raw feature columns" from "model-ready feature columns". In many legacy R pipelines, these phases blur together. In Python migrations, making the separation explicit improves reuse and debugging. Raw features are often stable across many downstream models. Model-ready transformations (scaling, encoding, clipping) may vary by model family and should be versioned independently.
 
