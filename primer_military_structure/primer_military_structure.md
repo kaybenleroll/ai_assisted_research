@@ -299,7 +299,7 @@ The legacy of deep battle is direct in NATO doctrine. AirLand Battle, the US Arm
 
 ### The Navy: Rank Translation and Task Organisation
 
-Naval rank titles are entirely different from army titles, though they occupy the same NATO pay grades. The most persistent source of confusion is the word "captain": a naval Captain (O-6) is the equivalent of a Colonel, not an army Captain. Conversely, a naval Lieutenant (O-3) equals an army Captain. The table below shows the full officer equivalence.
+Naval rank titles differ from army titles, although US naval and army officers share a statutory pay-grade system and NATO rank codes provide a separate international comparison. The most persistent source of confusion is the word "captain": a naval Captain (O-6) is the equivalent of a Colonel, not an army Captain. Conversely, a naval Lieutenant (O-3) equals an army Captain. The table below shows the full officer equivalence.
 
 | Pay Grade | US Navy | US Army Equivalent |
 |---|---|---|
@@ -313,7 +313,8 @@ Naval rank titles are entirely different from army titles, though they occupy th
 | O-8 | Rear Admiral (Upper Half) | Major General |
 | O-9 | Vice Admiral | Lieutenant General |
 | O-10 | Admiral | General |
-| O-11 | Fleet Admiral (dormant) | General of the Army |
+
+Fleet Admiral and General of the Army are dormant five-star ranks and are counterparts in rank, but are not shown as an O-11 pay-grade row: the current US statutory basic-pay table runs from O-1 to O-10 ([37 USC § 201(a)](https://uscode.house.gov/us/usc/t37/s201/)). A [Navy recruiting rank guide](https://navy-recruiting-command.experience.crmforce.mil/armportal/content-page/rank-structure-MCNQISWGEVMNB5TKLF4OT5RRZDR4) uses O-11 in a rank-structure heading; that label should not be confused with a grade in the statutory basic-pay table. The separate NATO comparison uses OF-10 for the five-star ranks.
 
 Below the fleet level, naval formations are assembled by mission rather than permanent establishment, using **task organisation**. A fleet can generate **task forces** (TFs), commanded by a Commander, Task Force (CTF); task forces divide into **task groups** (TGs), commanded by a Commander, Task Group (CTG), and **task units** (TUs), commanded by a Commander, Task Unit (CTU). Designations such as Task Unit 62.5.3 express a hierarchical relationship to a numbered task force. The system lets a fleet re-designate forces, split task forces, and reassign ships as the mission changes ([U.S. Navy abbreviations](https://www.history.navy.mil/research/histories/ship-histories/abbreviations.html)).
 
