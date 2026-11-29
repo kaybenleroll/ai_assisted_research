@@ -631,6 +631,16 @@ code span.wa { color: #da4453; } /* Warning */
 (()=>{"use strict";var t={d:(o,e)=>{for(var a in e)t.o(e,a)&&!t.o(o,a)&&Object.defineProperty(o,a,{enumerable:!0,get:e[a]})}};t.g=function(){if("object"==typeof globalThis)return globalThis;try{return this||new Function("return this")()}catch(t){if("object"==typeof window)return window}}(),t.o=(t,o)=>Object.prototype.hasOwnProperty.call(t,o),t.r=t=>{"undefined"!=typeof Symbol&&Symbol.toStringTag&&Object.defineProperty(t,Symbol.toStringTag,{value:"Module"}),Object.defineProperty(t,"__esModule",{value:!0})};var o={};t.r(o),t.d(o,{BoldsymbolConfiguration:()=>g,BoldsymbolMethods:()=>f,createBoldToken:()=>x,rewriteBoldTokens:()=>m});const e=("undefined"!=typeof window?window:t.g).MathJax._.components.global,a=(e.GLOBAL,e.isObject,e.combineConfig,e.combineDefaults,e.combineWithMathJax),n=(e.MathJax,MathJax._.input.tex.HandlerTypes),r=n.ConfigurationType,i=n.HandlerType,l=MathJax._.input.tex.Configuration,s=l.Configuration,d=(l.ConfigurationHandler,l.ParserConfiguration,MathJax._.input.tex.NodeUtil.default),b=MathJax._.input.tex.TexConstants.TexConstant,c=MathJax._.input.tex.TokenMap,u=(c.parseResult,c.AbstractTokenMap,c.RegExpMap,c.AbstractParseMap,c.CharacterMap,c.DelimiterMap,c.MacroMap,c.CommandMap),p=(c.EnvironmentMap,MathJax._.input.tex.NodeFactory.NodeFactory),y={};y[b.Variant.NORMAL]=b.Variant.BOLD,y[b.Variant.ITALIC]=b.Variant.BOLDITALIC,y[b.Variant.FRAKTUR]=b.Variant.BOLDFRAKTUR,y[b.Variant.SCRIPT]=b.Variant.BOLDSCRIPT,y[b.Variant.SANSSERIF]=b.Variant.BOLDSANSSERIF,y["-tex-calligraphic"]="-tex-bold-calligraphic",y["-tex-oldstyle"]="-tex-bold-oldstyle",y["-tex-mathit"]=b.Variant.BOLDITALIC;const f={Boldsymbol(t,o){const e=t.stack.env.boldsymbol;t.stack.env.boldsymbol=!0;const a=t.ParseArg(o);t.stack.env.boldsymbol=e,t.Push(a)}};function x(t,o,e,a){const n=p.createToken(t,o,e,a);return"mtext"!==o&&t.configuration.parser.stack.env.boldsymbol&&(d.setProperty(n,"fixBold",!0),t.configuration.addNode("fixBold",n)),n}function m(t){for(const o of t.data.getList("fixBold"))if(d.getProperty(o,"fixBold")){const t=d.getAttribute(o,"mathvariant");d.setAttribute(o,"mathvariant",y[t]||t),d.removeProperties(o,"fixBold")}}new u("boldsymbol",{boldsymbol:f.Boldsymbol});const g=s.create("boldsymbol",{[r.HANDLER]:{[i.MACRO]:["boldsymbol"]},[r.NODES]:{token:x},[r.POSTPROCESSORS]:[m]});MathJax.loader&&MathJax.loader.checkVersion("[tex]/boldsymbol","4.1.3","tex-extension"),a({_:{input:{tex:{boldsymbol:{BoldsymbolConfiguration:o}}}}})})();
 // END vendored MathJax boldsymbol extension
         MathJax.startup.defaultReady();
+        MathJax.startup.promise.catch(function () {
+          function showMathFallback() {
+            document.getElementById('math-rendering-failed').hidden = false;
+          }
+          if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', showMathFallback, { once: true });
+          } else {
+            showMathFallback();
+          }
+        });
       } }
     };
   </script>
@@ -820,6 +830,7 @@ Checklist</a></li>
     <div class="sidebar-resizer" aria-hidden="true" title="Drag to resize sidebar"></div>
 
     <main id="main-content" class="content" tabindex="-1" aria-labelledby="document-title">
+  <p id="math-rendering-failed" role="alert" hidden>Equations could not be rendered. <a href="primer_ml_optimisation.mathml.html">Read the MathML version</a>.</p>
       <div class="content-inner">
 <h1 id="document-title" class="document-title">Machine Learning
 Optimisation: Objectives, Algorithms, and Diagnostics</h1>
@@ -1424,8 +1435,11 @@ objective is mean binary log loss plus an <span class="math inline">\(\ell_2\)</
 including the intercept. Full-batch gradient descent uses the explicit
 global bound <span class="math inline">\(L_{\mathrm{bound}}=\frac{1}{4n}\sum_i\|\mathbf{x}_i\|^2+\lambda\)</span>
 and step <span class="math inline">\(1/L_{\mathrm{bound}}\)</span>.</p>
-<p>The code uses stable softplus and sigmoid calculations, asserts
-monotone training-objective descent, checks the analytic gradient by a
+<p>For binary targets, evaluate the loss as <span class="math inline">\(\operatorname{softplus}((1-2y)s)\)</span>:
+applying softplus to the signed margin avoids subtracting two nearly
+equal large values for a correct, confident prediction. The code uses
+this loss and stable sigmoid calculations, asserts monotone
+training-objective descent, checks the analytic gradient by a
 directional finite difference, tests invariance to training-row order,
 and reports held-out log loss, accuracy at the declared 0.5 threshold,
 and Brier score only after fitting. The validation figures describe this
@@ -1485,86 +1499,88 @@ population generalisation.</p>
 <span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> data_loss(theta, x, y):</span>
-<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">sum</span>(softplus(dot(row, theta)) <span class="op">-</span> target <span class="op">*</span> dot(row, theta)</span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">sum</span>(softplus((<span class="dv">1</span> <span class="op">-</span> <span class="dv">2</span> <span class="op">*</span> target) <span class="op">*</span> dot(row, theta))</span>
 <span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>               <span class="cf">for</span> row, target <span class="kw">in</span> <span class="bu">zip</span>(x, y)) <span class="op">/</span> <span class="bu">len</span>(y)</span>
 <span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> objective_gradient(theta, x<span class="op">=</span>X_TRAIN, y<span class="op">=</span>Y_TRAIN):</span>
-<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>    probabilities <span class="op">=</span> [sigmoid(dot(row, theta)) <span class="cf">for</span> row <span class="kw">in</span> x]</span>
-<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>    gradient <span class="op">=</span> [<span class="bu">sum</span>((p <span class="op">-</span> target) <span class="op">*</span> row[j]</span>
-<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a>                    <span class="cf">for</span> row, target, p <span class="kw">in</span> <span class="bu">zip</span>(x, y, probabilities)) <span class="op">/</span> <span class="bu">len</span>(y)</span>
-<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a>                <span class="op">+</span> LAMBDA <span class="op">*</span> theta[j] <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">3</span>)]</span>
-<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a>    penalty <span class="op">=</span> <span class="fl">0.5</span> <span class="op">*</span> LAMBDA <span class="op">*</span> dot(theta, theta)</span>
-<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a>    loss <span class="op">=</span> data_loss(theta, x, y)</span>
-<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> loss <span class="op">+</span> penalty, loss, penalty, <span class="bu">tuple</span>(gradient)</span>
-<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>    residuals <span class="op">=</span> [(<span class="dv">1</span> <span class="op">-</span> <span class="dv">2</span> <span class="op">*</span> target) <span class="op">*</span> sigmoid((<span class="dv">1</span> <span class="op">-</span> <span class="dv">2</span> <span class="op">*</span> target) <span class="op">*</span> dot(row, theta))</span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>                 <span class="cf">for</span> row, target <span class="kw">in</span> <span class="bu">zip</span>(x, y)]</span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a>    gradient <span class="op">=</span> [<span class="bu">sum</span>(residual <span class="op">*</span> row[j]</span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a>                    <span class="cf">for</span> row, residual <span class="kw">in</span> <span class="bu">zip</span>(x, residuals)) <span class="op">/</span> <span class="bu">len</span>(y)</span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a>                <span class="op">+</span> LAMBDA <span class="op">*</span> theta[j] <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">3</span>)]</span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a>    penalty <span class="op">=</span> <span class="fl">0.5</span> <span class="op">*</span> LAMBDA <span class="op">*</span> dot(theta, theta)</span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a>    loss <span class="op">=</span> data_loss(theta, x, y)</span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> loss <span class="op">+</span> penalty, loss, penalty, <span class="bu">tuple</span>(gradient)</span>
 <span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> metrics(theta, x, y):</span>
-<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a>    probabilities <span class="op">=</span> [sigmoid(dot(row, theta)) <span class="cf">for</span> row <span class="kw">in</span> x]</span>
-<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a>    loss <span class="op">=</span> data_loss(theta, x, y)</span>
-<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a>    accuracy <span class="op">=</span> <span class="bu">sum</span>((p <span class="op">&gt;=</span> <span class="fl">0.5</span>) <span class="op">==</span> <span class="bu">bool</span>(target)</span>
-<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a>                   <span class="cf">for</span> p, target <span class="kw">in</span> <span class="bu">zip</span>(probabilities, y)) <span class="op">/</span> <span class="bu">len</span>(y)</span>
-<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a>    brier <span class="op">=</span> <span class="bu">sum</span>((p <span class="op">-</span> target) <span class="op">**</span> <span class="dv">2</span></span>
-<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a>                <span class="cf">for</span> p, target <span class="kw">in</span> <span class="bu">zip</span>(probabilities, y)) <span class="op">/</span> <span class="bu">len</span>(y)</span>
-<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> loss, accuracy, brier</span>
-<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> metrics(theta, x, y):</span>
+<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a>    probabilities <span class="op">=</span> [sigmoid(dot(row, theta)) <span class="cf">for</span> row <span class="kw">in</span> x]</span>
+<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a>    loss <span class="op">=</span> data_loss(theta, x, y)</span>
+<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a>    accuracy <span class="op">=</span> <span class="bu">sum</span>((p <span class="op">&gt;=</span> <span class="fl">0.5</span>) <span class="op">==</span> <span class="bu">bool</span>(target)</span>
+<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a>                   <span class="cf">for</span> p, target <span class="kw">in</span> <span class="bu">zip</span>(probabilities, y)) <span class="op">/</span> <span class="bu">len</span>(y)</span>
+<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a>    brier <span class="op">=</span> <span class="bu">sum</span>((p <span class="op">-</span> target) <span class="op">**</span> <span class="dv">2</span></span>
+<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a>                <span class="cf">for</span> p, target <span class="kw">in</span> <span class="bu">zip</span>(probabilities, y)) <span class="op">/</span> <span class="bu">len</span>(y)</span>
+<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> loss, accuracy, brier</span>
 <span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a><span class="co"># Since sigma(s)(1-sigma(s)) &lt;= 1/4, this trace bound is a valid global</span></span>
-<span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1"></a><span class="co"># Lipschitz bound for the penalised gradient. It is conservative but explicit.</span></span>
-<span id="cb1-79"><a href="#cb1-79" aria-hidden="true" tabindex="-1"></a>smoothness_bound <span class="op">=</span> (<span class="bu">sum</span>(dot(row, row) <span class="cf">for</span> row <span class="kw">in</span> X_TRAIN)</span>
-<span id="cb1-80"><a href="#cb1-80" aria-hidden="true" tabindex="-1"></a>                    <span class="op">/</span> (<span class="fl">4.0</span> <span class="op">*</span> <span class="bu">len</span>(X_TRAIN)) <span class="op">+</span> LAMBDA)</span>
-<span id="cb1-81"><a href="#cb1-81" aria-hidden="true" tabindex="-1"></a>step_size <span class="op">=</span> <span class="fl">1.0</span> <span class="op">/</span> smoothness_bound</span>
-<span id="cb1-82"><a href="#cb1-82" aria-hidden="true" tabindex="-1"></a>theta <span class="op">=</span> (<span class="fl">0.0</span>, <span class="fl">0.0</span>, <span class="fl">0.0</span>)</span>
-<span id="cb1-83"><a href="#cb1-83" aria-hidden="true" tabindex="-1"></a>trace <span class="op">=</span> []</span>
-<span id="cb1-84"><a href="#cb1-84" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(ITERATIONS <span class="op">+</span> <span class="dv">1</span>):</span>
-<span id="cb1-85"><a href="#cb1-85" aria-hidden="true" tabindex="-1"></a>    value, loss, penalty, gradient <span class="op">=</span> objective_gradient(theta)</span>
-<span id="cb1-86"><a href="#cb1-86" aria-hidden="true" tabindex="-1"></a>    trace.append((k, theta, value, loss, penalty, hypot(<span class="op">*</span>gradient)))</span>
-<span id="cb1-87"><a href="#cb1-87" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> k <span class="op">&lt;</span> ITERATIONS:</span>
-<span id="cb1-88"><a href="#cb1-88" aria-hidden="true" tabindex="-1"></a>        theta <span class="op">=</span> <span class="bu">tuple</span>(coef <span class="op">-</span> step_size <span class="op">*</span> grad</span>
-<span id="cb1-89"><a href="#cb1-89" aria-hidden="true" tabindex="-1"></a>                      <span class="cf">for</span> coef, grad <span class="kw">in</span> <span class="bu">zip</span>(theta, gradient))</span>
-<span id="cb1-90"><a href="#cb1-90" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-91"><a href="#cb1-91" aria-hidden="true" tabindex="-1"></a><span class="co"># The checks distinguish implementation correctness from held-out behaviour.</span></span>
-<span id="cb1-92"><a href="#cb1-92" aria-hidden="true" tabindex="-1"></a>values <span class="op">=</span> [row[<span class="dv">2</span>] <span class="cf">for</span> row <span class="kw">in</span> trace]</span>
-<span id="cb1-93"><a href="#cb1-93" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">all</span>(right <span class="op">&lt;=</span> left <span class="op">+</span> <span class="fl">1e-14</span></span>
-<span id="cb1-94"><a href="#cb1-94" aria-hidden="true" tabindex="-1"></a>           <span class="cf">for</span> left, right <span class="kw">in</span> <span class="bu">zip</span>(values, values[<span class="dv">1</span>:]))</span>
-<span id="cb1-95"><a href="#cb1-95" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> trace[<span class="op">-</span><span class="dv">1</span>][<span class="dv">5</span>] <span class="op">&lt;</span> <span class="fl">1e-8</span></span>
-<span id="cb1-96"><a href="#cb1-96" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">all</span>(isfinite(item) <span class="cf">for</span> row <span class="kw">in</span> trace <span class="cf">for</span> item <span class="kw">in</span> row[<span class="dv">2</span>:])</span>
-<span id="cb1-97"><a href="#cb1-97" aria-hidden="true" tabindex="-1"></a>probe <span class="op">=</span> (<span class="fl">0.2</span>, <span class="op">-</span><span class="fl">0.3</span>, <span class="fl">0.4</span>)</span>
-<span id="cb1-98"><a href="#cb1-98" aria-hidden="true" tabindex="-1"></a>direction <span class="op">=</span> (<span class="fl">0.5</span>, <span class="op">-</span><span class="fl">0.4</span>, sqrt(<span class="fl">0.59</span>))</span>
-<span id="cb1-99"><a href="#cb1-99" aria-hidden="true" tabindex="-1"></a>h <span class="op">=</span> <span class="fl">1e-6</span></span>
-<span id="cb1-100"><a href="#cb1-100" aria-hidden="true" tabindex="-1"></a>plus <span class="op">=</span> <span class="bu">tuple</span>(value <span class="op">+</span> h <span class="op">*</span> delta <span class="cf">for</span> value, delta <span class="kw">in</span> <span class="bu">zip</span>(probe, direction))</span>
-<span id="cb1-101"><a href="#cb1-101" aria-hidden="true" tabindex="-1"></a>minus <span class="op">=</span> <span class="bu">tuple</span>(value <span class="op">-</span> h <span class="op">*</span> delta <span class="cf">for</span> value, delta <span class="kw">in</span> <span class="bu">zip</span>(probe, direction))</span>
-<span id="cb1-102"><a href="#cb1-102" aria-hidden="true" tabindex="-1"></a>finite_difference <span class="op">=</span> ((objective_gradient(plus)[<span class="dv">0</span>]</span>
-<span id="cb1-103"><a href="#cb1-103" aria-hidden="true" tabindex="-1"></a>                      <span class="op">-</span> objective_gradient(minus)[<span class="dv">0</span>]) <span class="op">/</span> (<span class="fl">2.0</span> <span class="op">*</span> h))</span>
-<span id="cb1-104"><a href="#cb1-104" aria-hidden="true" tabindex="-1"></a>analytic <span class="op">=</span> dot(objective_gradient(probe)[<span class="dv">3</span>], direction)</span>
-<span id="cb1-105"><a href="#cb1-105" aria-hidden="true" tabindex="-1"></a>relative_error <span class="op">=</span> <span class="bu">abs</span>(finite_difference <span class="op">-</span> analytic) <span class="op">/</span> <span class="bu">max</span>(<span class="fl">1.0</span>, <span class="bu">abs</span>(analytic))</span>
-<span id="cb1-106"><a href="#cb1-106" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> relative_error <span class="op">&lt;</span> <span class="fl">1e-8</span></span>
-<span id="cb1-107"><a href="#cb1-107" aria-hidden="true" tabindex="-1"></a>reversed_result <span class="op">=</span> objective_gradient(probe, <span class="bu">tuple</span>(<span class="bu">reversed</span>(X_TRAIN)),</span>
-<span id="cb1-108"><a href="#cb1-108" aria-hidden="true" tabindex="-1"></a>                                     <span class="bu">tuple</span>(<span class="bu">reversed</span>(Y_TRAIN)))</span>
-<span id="cb1-109"><a href="#cb1-109" aria-hidden="true" tabindex="-1"></a>original_result <span class="op">=</span> objective_gradient(probe)</span>
-<span id="cb1-110"><a href="#cb1-110" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">abs</span>(reversed_result[<span class="dv">0</span>] <span class="op">-</span> original_result[<span class="dv">0</span>]) <span class="op">&lt;</span> <span class="fl">1e-15</span></span>
-<span id="cb1-111"><a href="#cb1-111" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">max</span>(<span class="bu">abs</span>(a <span class="op">-</span> b)</span>
-<span id="cb1-112"><a href="#cb1-112" aria-hidden="true" tabindex="-1"></a>           <span class="cf">for</span> a, b <span class="kw">in</span> <span class="bu">zip</span>(reversed_result[<span class="dv">3</span>], original_result[<span class="dv">3</span>])) <span class="op">&lt;</span> <span class="fl">1e-15</span></span>
-<span id="cb1-113"><a href="#cb1-113" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> isfinite(softplus(<span class="fl">1000.0</span>)) <span class="kw">and</span> isfinite(softplus(<span class="op">-</span><span class="fl">1000.0</span>))</span>
-<span id="cb1-114"><a href="#cb1-114" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-115"><a href="#cb1-115" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;regularised logistic: train=48 validation=24 lambda=</span><span class="sc">{</span>LAMBDA<span class="sc">:.3f}</span><span class="ss">&quot;</span>)</span>
-<span id="cb1-116"><a href="#cb1-116" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;global smoothness bound=</span><span class="sc">{</span>smoothness_bound<span class="sc">:.6f}</span><span class="ss"> step=</span><span class="sc">{</span>step_size<span class="sc">:.6f}</span><span class="ss">&quot;</span>)</span>
-<span id="cb1-117"><a href="#cb1-117" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;step     objective      data_loss        penalty     &quot;</span></span>
-<span id="cb1-118"><a href="#cb1-118" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;|gradient|       |theta|&quot;</span>)</span>
-<span id="cb1-119"><a href="#cb1-119" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k, coefficients, value, loss, penalty, grad_norm <span class="kw">in</span> trace:</span>
-<span id="cb1-120"><a href="#cb1-120" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> k <span class="kw">in</span> CHECKPOINTS:</span>
-<span id="cb1-121"><a href="#cb1-121" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f&quot;</span><span class="sc">{</span>k<span class="sc">:4d}</span><span class="ss">  </span><span class="sc">{</span>value<span class="sc">:13.8f}</span><span class="ss">  </span><span class="sc">{</span>loss<span class="sc">:13.8f}</span><span class="ss">  </span><span class="sc">{</span>penalty<span class="sc">:13.8f}</span><span class="ss">&quot;</span></span>
-<span id="cb1-122"><a href="#cb1-122" aria-hidden="true" tabindex="-1"></a>              <span class="ss">f&quot;  </span><span class="sc">{</span>grad_norm<span class="sc">:13.6e}</span><span class="ss">  </span><span class="sc">{</span>hypot(<span class="op">*</span>coefficients)<span class="sc">:13.6e}</span><span class="ss">&quot;</span>)</span>
-<span id="cb1-123"><a href="#cb1-123" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-124"><a href="#cb1-124" aria-hidden="true" tabindex="-1"></a>train_loss, train_accuracy, train_brier <span class="op">=</span> metrics(theta, X_TRAIN, Y_TRAIN)</span>
-<span id="cb1-125"><a href="#cb1-125" aria-hidden="true" tabindex="-1"></a>validation_loss, validation_accuracy, validation_brier <span class="op">=</span> metrics(</span>
-<span id="cb1-126"><a href="#cb1-126" aria-hidden="true" tabindex="-1"></a>    theta, X_VALIDATION, Y_VALIDATION)</span>
-<span id="cb1-127"><a href="#cb1-127" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;final theta=(&quot;</span> <span class="op">+</span> <span class="st">&quot;, &quot;</span>.join(<span class="ss">f&quot;</span><span class="sc">{</span>value<span class="sc">:.6f}</span><span class="ss">&quot;</span> <span class="cf">for</span> value <span class="kw">in</span> theta) <span class="op">+</span> <span class="st">&quot;)&quot;</span>)</span>
-<span id="cb1-128"><a href="#cb1-128" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;train:      log_loss=</span><span class="sc">{</span>train_loss<span class="sc">:.6f}</span><span class="ss"> &quot;</span></span>
-<span id="cb1-129"><a href="#cb1-129" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f&quot;accuracy=</span><span class="sc">{</span>train_accuracy<span class="sc">:.3f}</span><span class="ss"> brier=</span><span class="sc">{</span>train_brier<span class="sc">:.6f}</span><span class="ss">&quot;</span>)</span>
-<span id="cb1-130"><a href="#cb1-130" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;validation: log_loss=</span><span class="sc">{</span>validation_loss<span class="sc">:.6f}</span><span class="ss"> &quot;</span></span>
-<span id="cb1-131"><a href="#cb1-131" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f&quot;accuracy=</span><span class="sc">{</span>validation_accuracy<span class="sc">:.3f}</span><span class="ss"> brier=</span><span class="sc">{</span>validation_brier<span class="sc">:.6f}</span><span class="ss">&quot;</span>)</span>
-<span id="cb1-132"><a href="#cb1-132" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;directional derivative relative error: </span><span class="sc">{</span>relative_error<span class="sc">:.3e}</span><span class="ss">&quot;</span>)</span></code></pre></div>
+<span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1"></a><span class="co"># Since sigma(s)(1-sigma(s)) &lt;= 1/4, this trace bound is a valid global</span></span>
+<span id="cb1-79"><a href="#cb1-79" aria-hidden="true" tabindex="-1"></a><span class="co"># Lipschitz bound for the penalised gradient. It is conservative but explicit.</span></span>
+<span id="cb1-80"><a href="#cb1-80" aria-hidden="true" tabindex="-1"></a>smoothness_bound <span class="op">=</span> (<span class="bu">sum</span>(dot(row, row) <span class="cf">for</span> row <span class="kw">in</span> X_TRAIN)</span>
+<span id="cb1-81"><a href="#cb1-81" aria-hidden="true" tabindex="-1"></a>                    <span class="op">/</span> (<span class="fl">4.0</span> <span class="op">*</span> <span class="bu">len</span>(X_TRAIN)) <span class="op">+</span> LAMBDA)</span>
+<span id="cb1-82"><a href="#cb1-82" aria-hidden="true" tabindex="-1"></a>step_size <span class="op">=</span> <span class="fl">1.0</span> <span class="op">/</span> smoothness_bound</span>
+<span id="cb1-83"><a href="#cb1-83" aria-hidden="true" tabindex="-1"></a>theta <span class="op">=</span> (<span class="fl">0.0</span>, <span class="fl">0.0</span>, <span class="fl">0.0</span>)</span>
+<span id="cb1-84"><a href="#cb1-84" aria-hidden="true" tabindex="-1"></a>trace <span class="op">=</span> []</span>
+<span id="cb1-85"><a href="#cb1-85" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(ITERATIONS <span class="op">+</span> <span class="dv">1</span>):</span>
+<span id="cb1-86"><a href="#cb1-86" aria-hidden="true" tabindex="-1"></a>    value, loss, penalty, gradient <span class="op">=</span> objective_gradient(theta)</span>
+<span id="cb1-87"><a href="#cb1-87" aria-hidden="true" tabindex="-1"></a>    trace.append((k, theta, value, loss, penalty, hypot(<span class="op">*</span>gradient)))</span>
+<span id="cb1-88"><a href="#cb1-88" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> k <span class="op">&lt;</span> ITERATIONS:</span>
+<span id="cb1-89"><a href="#cb1-89" aria-hidden="true" tabindex="-1"></a>        theta <span class="op">=</span> <span class="bu">tuple</span>(coef <span class="op">-</span> step_size <span class="op">*</span> grad</span>
+<span id="cb1-90"><a href="#cb1-90" aria-hidden="true" tabindex="-1"></a>                      <span class="cf">for</span> coef, grad <span class="kw">in</span> <span class="bu">zip</span>(theta, gradient))</span>
+<span id="cb1-91"><a href="#cb1-91" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-92"><a href="#cb1-92" aria-hidden="true" tabindex="-1"></a><span class="co"># The checks distinguish implementation correctness from held-out behaviour.</span></span>
+<span id="cb1-93"><a href="#cb1-93" aria-hidden="true" tabindex="-1"></a>values <span class="op">=</span> [row[<span class="dv">2</span>] <span class="cf">for</span> row <span class="kw">in</span> trace]</span>
+<span id="cb1-94"><a href="#cb1-94" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">all</span>(right <span class="op">&lt;=</span> left <span class="op">+</span> <span class="fl">1e-14</span></span>
+<span id="cb1-95"><a href="#cb1-95" aria-hidden="true" tabindex="-1"></a>           <span class="cf">for</span> left, right <span class="kw">in</span> <span class="bu">zip</span>(values, values[<span class="dv">1</span>:]))</span>
+<span id="cb1-96"><a href="#cb1-96" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> trace[<span class="op">-</span><span class="dv">1</span>][<span class="dv">5</span>] <span class="op">&lt;</span> <span class="fl">1e-8</span></span>
+<span id="cb1-97"><a href="#cb1-97" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">all</span>(isfinite(item) <span class="cf">for</span> row <span class="kw">in</span> trace <span class="cf">for</span> item <span class="kw">in</span> row[<span class="dv">2</span>:])</span>
+<span id="cb1-98"><a href="#cb1-98" aria-hidden="true" tabindex="-1"></a>probe <span class="op">=</span> (<span class="fl">0.2</span>, <span class="op">-</span><span class="fl">0.3</span>, <span class="fl">0.4</span>)</span>
+<span id="cb1-99"><a href="#cb1-99" aria-hidden="true" tabindex="-1"></a>direction <span class="op">=</span> (<span class="fl">0.5</span>, <span class="op">-</span><span class="fl">0.4</span>, sqrt(<span class="fl">0.59</span>))</span>
+<span id="cb1-100"><a href="#cb1-100" aria-hidden="true" tabindex="-1"></a>h <span class="op">=</span> <span class="fl">1e-6</span></span>
+<span id="cb1-101"><a href="#cb1-101" aria-hidden="true" tabindex="-1"></a>plus <span class="op">=</span> <span class="bu">tuple</span>(value <span class="op">+</span> h <span class="op">*</span> delta <span class="cf">for</span> value, delta <span class="kw">in</span> <span class="bu">zip</span>(probe, direction))</span>
+<span id="cb1-102"><a href="#cb1-102" aria-hidden="true" tabindex="-1"></a>minus <span class="op">=</span> <span class="bu">tuple</span>(value <span class="op">-</span> h <span class="op">*</span> delta <span class="cf">for</span> value, delta <span class="kw">in</span> <span class="bu">zip</span>(probe, direction))</span>
+<span id="cb1-103"><a href="#cb1-103" aria-hidden="true" tabindex="-1"></a>finite_difference <span class="op">=</span> ((objective_gradient(plus)[<span class="dv">0</span>]</span>
+<span id="cb1-104"><a href="#cb1-104" aria-hidden="true" tabindex="-1"></a>                      <span class="op">-</span> objective_gradient(minus)[<span class="dv">0</span>]) <span class="op">/</span> (<span class="fl">2.0</span> <span class="op">*</span> h))</span>
+<span id="cb1-105"><a href="#cb1-105" aria-hidden="true" tabindex="-1"></a>analytic <span class="op">=</span> dot(objective_gradient(probe)[<span class="dv">3</span>], direction)</span>
+<span id="cb1-106"><a href="#cb1-106" aria-hidden="true" tabindex="-1"></a>relative_error <span class="op">=</span> <span class="bu">abs</span>(finite_difference <span class="op">-</span> analytic) <span class="op">/</span> <span class="bu">max</span>(<span class="fl">1.0</span>, <span class="bu">abs</span>(analytic))</span>
+<span id="cb1-107"><a href="#cb1-107" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> relative_error <span class="op">&lt;</span> <span class="fl">1e-8</span></span>
+<span id="cb1-108"><a href="#cb1-108" aria-hidden="true" tabindex="-1"></a>reversed_result <span class="op">=</span> objective_gradient(probe, <span class="bu">tuple</span>(<span class="bu">reversed</span>(X_TRAIN)),</span>
+<span id="cb1-109"><a href="#cb1-109" aria-hidden="true" tabindex="-1"></a>                                     <span class="bu">tuple</span>(<span class="bu">reversed</span>(Y_TRAIN)))</span>
+<span id="cb1-110"><a href="#cb1-110" aria-hidden="true" tabindex="-1"></a>original_result <span class="op">=</span> objective_gradient(probe)</span>
+<span id="cb1-111"><a href="#cb1-111" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">abs</span>(reversed_result[<span class="dv">0</span>] <span class="op">-</span> original_result[<span class="dv">0</span>]) <span class="op">&lt;</span> <span class="fl">1e-15</span></span>
+<span id="cb1-112"><a href="#cb1-112" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">max</span>(<span class="bu">abs</span>(a <span class="op">-</span> b)</span>
+<span id="cb1-113"><a href="#cb1-113" aria-hidden="true" tabindex="-1"></a>           <span class="cf">for</span> a, b <span class="kw">in</span> <span class="bu">zip</span>(reversed_result[<span class="dv">3</span>], original_result[<span class="dv">3</span>])) <span class="op">&lt;</span> <span class="fl">1e-15</span></span>
+<span id="cb1-114"><a href="#cb1-114" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">abs</span>(softplus(<span class="op">-</span><span class="fl">40.0</span>) <span class="op">/</span> <span class="fl">4.248354255291589e-18</span> <span class="op">-</span> <span class="fl">1.0</span>) <span class="op">&lt;</span> <span class="fl">1e-14</span></span>
+<span id="cb1-115"><a href="#cb1-115" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> isfinite(softplus(<span class="fl">1000.0</span>)) <span class="kw">and</span> softplus(<span class="fl">1000.0</span>) <span class="op">==</span> <span class="fl">1000.0</span></span>
+<span id="cb1-116"><a href="#cb1-116" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-117"><a href="#cb1-117" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;regularised logistic: train=48 validation=24 lambda=</span><span class="sc">{</span>LAMBDA<span class="sc">:.3f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-118"><a href="#cb1-118" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;global smoothness bound=</span><span class="sc">{</span>smoothness_bound<span class="sc">:.6f}</span><span class="ss"> step=</span><span class="sc">{</span>step_size<span class="sc">:.6f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-119"><a href="#cb1-119" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;step     objective      data_loss        penalty     &quot;</span></span>
+<span id="cb1-120"><a href="#cb1-120" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;|gradient|       |theta|&quot;</span>)</span>
+<span id="cb1-121"><a href="#cb1-121" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k, coefficients, value, loss, penalty, grad_norm <span class="kw">in</span> trace:</span>
+<span id="cb1-122"><a href="#cb1-122" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> k <span class="kw">in</span> CHECKPOINTS:</span>
+<span id="cb1-123"><a href="#cb1-123" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f&quot;</span><span class="sc">{</span>k<span class="sc">:4d}</span><span class="ss">  </span><span class="sc">{</span>value<span class="sc">:13.8f}</span><span class="ss">  </span><span class="sc">{</span>loss<span class="sc">:13.8f}</span><span class="ss">  </span><span class="sc">{</span>penalty<span class="sc">:13.8f}</span><span class="ss">&quot;</span></span>
+<span id="cb1-124"><a href="#cb1-124" aria-hidden="true" tabindex="-1"></a>              <span class="ss">f&quot;  </span><span class="sc">{</span>grad_norm<span class="sc">:13.6e}</span><span class="ss">  </span><span class="sc">{</span>hypot(<span class="op">*</span>coefficients)<span class="sc">:13.6e}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-125"><a href="#cb1-125" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-126"><a href="#cb1-126" aria-hidden="true" tabindex="-1"></a>train_loss, train_accuracy, train_brier <span class="op">=</span> metrics(theta, X_TRAIN, Y_TRAIN)</span>
+<span id="cb1-127"><a href="#cb1-127" aria-hidden="true" tabindex="-1"></a>validation_loss, validation_accuracy, validation_brier <span class="op">=</span> metrics(</span>
+<span id="cb1-128"><a href="#cb1-128" aria-hidden="true" tabindex="-1"></a>    theta, X_VALIDATION, Y_VALIDATION)</span>
+<span id="cb1-129"><a href="#cb1-129" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;final theta=(&quot;</span> <span class="op">+</span> <span class="st">&quot;, &quot;</span>.join(<span class="ss">f&quot;</span><span class="sc">{</span>value<span class="sc">:.6f}</span><span class="ss">&quot;</span> <span class="cf">for</span> value <span class="kw">in</span> theta) <span class="op">+</span> <span class="st">&quot;)&quot;</span>)</span>
+<span id="cb1-130"><a href="#cb1-130" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;train:      log_loss=</span><span class="sc">{</span>train_loss<span class="sc">:.6f}</span><span class="ss"> &quot;</span></span>
+<span id="cb1-131"><a href="#cb1-131" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f&quot;accuracy=</span><span class="sc">{</span>train_accuracy<span class="sc">:.3f}</span><span class="ss"> brier=</span><span class="sc">{</span>train_brier<span class="sc">:.6f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-132"><a href="#cb1-132" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;validation: log_loss=</span><span class="sc">{</span>validation_loss<span class="sc">:.6f}</span><span class="ss"> &quot;</span></span>
+<span id="cb1-133"><a href="#cb1-133" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f&quot;accuracy=</span><span class="sc">{</span>validation_accuracy<span class="sc">:.3f}</span><span class="ss"> brier=</span><span class="sc">{</span>validation_brier<span class="sc">:.6f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-134"><a href="#cb1-134" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;directional derivative relative error: </span><span class="sc">{</span>relative_error<span class="sc">:.3e}</span><span class="ss">&quot;</span>)</span></code></pre></div>
 <p><strong>R:</strong></p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>LAMBDA <span class="ot">&lt;-</span> <span class="fl">0.1</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>ITERATIONS <span class="ot">&lt;-</span> <span class="dv">60</span><span class="dt">L</span></span>
@@ -1614,88 +1630,90 @@ population generalisation.</p>
 <span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a>data_loss <span class="ot">&lt;-</span> <span class="cf">function</span>(theta, x, y) {</span>
 <span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a>  score <span class="ot">&lt;-</span> <span class="fu">drop</span>(x <span class="sc">%*%</span> theta)</span>
-<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mean</span>(<span class="fu">softplus</span>(score) <span class="sc">-</span> y <span class="sc">*</span> score)</span>
+<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mean</span>(<span class="fu">softplus</span>((<span class="dv">1</span> <span class="sc">-</span> <span class="dv">2</span> <span class="sc">*</span> y) <span class="sc">*</span> score))</span>
 <span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a>}</span>
 <span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a>objective_gradient <span class="ot">&lt;-</span> <span class="cf">function</span>(theta, <span class="at">x =</span> X_TRAIN, <span class="at">y =</span> Y_TRAIN) {</span>
-<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1"></a>  probability <span class="ot">&lt;-</span> <span class="fu">sigmoid</span>(<span class="fu">drop</span>(x <span class="sc">%*%</span> theta))</span>
-<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1"></a>  gradient <span class="ot">&lt;-</span> <span class="fu">drop</span>(<span class="fu">crossprod</span>(x, probability <span class="sc">-</span> y)) <span class="sc">/</span> <span class="fu">length</span>(y) <span class="sc">+</span></span>
-<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1"></a>    LAMBDA <span class="sc">*</span> theta</span>
-<span id="cb2-56"><a href="#cb2-56" aria-hidden="true" tabindex="-1"></a>  penalty <span class="ot">&lt;-</span> <span class="fl">0.5</span> <span class="sc">*</span> LAMBDA <span class="sc">*</span> <span class="fu">sum</span>(theta<span class="sc">^</span><span class="dv">2</span>)</span>
-<span id="cb2-57"><a href="#cb2-57" aria-hidden="true" tabindex="-1"></a>  loss <span class="ot">&lt;-</span> <span class="fu">data_loss</span>(theta, x, y)</span>
-<span id="cb2-58"><a href="#cb2-58" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">objective =</span> loss <span class="sc">+</span> penalty, <span class="at">loss =</span> loss, <span class="at">penalty =</span> penalty,</span>
-<span id="cb2-59"><a href="#cb2-59" aria-hidden="true" tabindex="-1"></a>       <span class="at">gradient =</span> gradient)</span>
-<span id="cb2-60"><a href="#cb2-60" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb2-61"><a href="#cb2-61" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-62"><a href="#cb2-62" aria-hidden="true" tabindex="-1"></a>metrics <span class="ot">&lt;-</span> <span class="cf">function</span>(theta, x, y) {</span>
-<span id="cb2-63"><a href="#cb2-63" aria-hidden="true" tabindex="-1"></a>  probability <span class="ot">&lt;-</span> <span class="fu">sigmoid</span>(<span class="fu">drop</span>(x <span class="sc">%*%</span> theta))</span>
-<span id="cb2-64"><a href="#cb2-64" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">log_loss =</span> <span class="fu">data_loss</span>(theta, x, y),</span>
-<span id="cb2-65"><a href="#cb2-65" aria-hidden="true" tabindex="-1"></a>    <span class="at">accuracy =</span> <span class="fu">mean</span>((probability <span class="sc">&gt;=</span> <span class="fl">0.5</span>) <span class="sc">==</span> <span class="fu">as.logical</span>(y)),</span>
-<span id="cb2-66"><a href="#cb2-66" aria-hidden="true" tabindex="-1"></a>    <span class="at">brier =</span> <span class="fu">mean</span>((probability <span class="sc">-</span> y)<span class="sc">^</span><span class="dv">2</span>))</span>
-<span id="cb2-67"><a href="#cb2-67" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb2-68"><a href="#cb2-68" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-69"><a href="#cb2-69" aria-hidden="true" tabindex="-1"></a><span class="co"># Since sigma(s)(1-sigma(s)) &lt;= 1/4, this trace bound is a valid global</span></span>
-<span id="cb2-70"><a href="#cb2-70" aria-hidden="true" tabindex="-1"></a><span class="co"># Lipschitz bound for the penalised gradient. It is conservative but explicit.</span></span>
-<span id="cb2-71"><a href="#cb2-71" aria-hidden="true" tabindex="-1"></a>smoothness_bound <span class="ot">&lt;-</span> <span class="fu">sum</span>(X_TRAIN<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> (<span class="dv">4</span> <span class="sc">*</span> <span class="fu">nrow</span>(X_TRAIN)) <span class="sc">+</span> LAMBDA</span>
-<span id="cb2-72"><a href="#cb2-72" aria-hidden="true" tabindex="-1"></a>step_size <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">/</span> smoothness_bound</span>
-<span id="cb2-73"><a href="#cb2-73" aria-hidden="true" tabindex="-1"></a>theta <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>)</span>
-<span id="cb2-74"><a href="#cb2-74" aria-hidden="true" tabindex="-1"></a>trace <span class="ot">&lt;-</span> <span class="fu">vector</span>(<span class="st">&quot;list&quot;</span>, ITERATIONS <span class="sc">+</span> <span class="dv">1</span><span class="dt">L</span>)</span>
-<span id="cb2-75"><a href="#cb2-75" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (k <span class="cf">in</span> <span class="dv">0</span><span class="sc">:</span>ITERATIONS) {</span>
-<span id="cb2-76"><a href="#cb2-76" aria-hidden="true" tabindex="-1"></a>  state <span class="ot">&lt;-</span> <span class="fu">objective_gradient</span>(theta)</span>
-<span id="cb2-77"><a href="#cb2-77" aria-hidden="true" tabindex="-1"></a>  trace[[k <span class="sc">+</span> <span class="dv">1</span><span class="dt">L</span>]] <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">k =</span> k, <span class="at">theta =</span> theta,</span>
-<span id="cb2-78"><a href="#cb2-78" aria-hidden="true" tabindex="-1"></a>                          <span class="at">objective =</span> state<span class="sc">$</span>objective, <span class="at">loss =</span> state<span class="sc">$</span>loss,</span>
-<span id="cb2-79"><a href="#cb2-79" aria-hidden="true" tabindex="-1"></a>                          <span class="at">penalty =</span> state<span class="sc">$</span>penalty,</span>
-<span id="cb2-80"><a href="#cb2-80" aria-hidden="true" tabindex="-1"></a>                          <span class="at">gradient_norm =</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>(state<span class="sc">$</span>gradient<span class="sc">^</span><span class="dv">2</span>)))</span>
-<span id="cb2-81"><a href="#cb2-81" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (k <span class="sc">&lt;</span> ITERATIONS) theta <span class="ot">&lt;-</span> theta <span class="sc">-</span> step_size <span class="sc">*</span> state<span class="sc">$</span>gradient</span>
-<span id="cb2-82"><a href="#cb2-82" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb2-83"><a href="#cb2-83" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-84"><a href="#cb2-84" aria-hidden="true" tabindex="-1"></a><span class="co"># The checks distinguish implementation correctness from held-out behaviour.</span></span>
-<span id="cb2-85"><a href="#cb2-85" aria-hidden="true" tabindex="-1"></a>values <span class="ot">&lt;-</span> <span class="fu">vapply</span>(trace, <span class="cf">function</span>(row) row<span class="sc">$</span>objective, <span class="fu">numeric</span>(<span class="dv">1</span>))</span>
-<span id="cb2-86"><a href="#cb2-86" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">diff</span>(values) <span class="sc">&lt;=</span> <span class="fl">1e-14</span>),</span>
-<span id="cb2-87"><a href="#cb2-87" aria-hidden="true" tabindex="-1"></a>          trace[[<span class="fu">length</span>(trace)]]<span class="sc">$</span>gradient_norm <span class="sc">&lt;</span> <span class="fl">1e-8</span>,</span>
-<span id="cb2-88"><a href="#cb2-88" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(<span class="fu">is.finite</span>(values)))</span>
-<span id="cb2-89"><a href="#cb2-89" aria-hidden="true" tabindex="-1"></a>probe <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.2</span>, <span class="sc">-</span><span class="fl">0.3</span>, <span class="fl">0.4</span>)</span>
-<span id="cb2-90"><a href="#cb2-90" aria-hidden="true" tabindex="-1"></a>direction <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.5</span>, <span class="sc">-</span><span class="fl">0.4</span>, <span class="fu">sqrt</span>(<span class="fl">0.59</span>))</span>
-<span id="cb2-91"><a href="#cb2-91" aria-hidden="true" tabindex="-1"></a>h <span class="ot">&lt;-</span> <span class="fl">1e-6</span></span>
-<span id="cb2-92"><a href="#cb2-92" aria-hidden="true" tabindex="-1"></a>finite_difference <span class="ot">&lt;-</span> (<span class="fu">objective_gradient</span>(probe <span class="sc">+</span> h <span class="sc">*</span> direction)<span class="sc">$</span>objective <span class="sc">-</span></span>
-<span id="cb2-93"><a href="#cb2-93" aria-hidden="true" tabindex="-1"></a>                      <span class="fu">objective_gradient</span>(probe <span class="sc">-</span> h <span class="sc">*</span> direction)<span class="sc">$</span>objective) <span class="sc">/</span></span>
-<span id="cb2-94"><a href="#cb2-94" aria-hidden="true" tabindex="-1"></a>  (<span class="dv">2</span> <span class="sc">*</span> h)</span>
-<span id="cb2-95"><a href="#cb2-95" aria-hidden="true" tabindex="-1"></a>analytic <span class="ot">&lt;-</span> <span class="fu">sum</span>(<span class="fu">objective_gradient</span>(probe)<span class="sc">$</span>gradient <span class="sc">*</span> direction)</span>
-<span id="cb2-96"><a href="#cb2-96" aria-hidden="true" tabindex="-1"></a>relative_error <span class="ot">&lt;-</span> <span class="fu">abs</span>(finite_difference <span class="sc">-</span> analytic) <span class="sc">/</span> <span class="fu">max</span>(<span class="dv">1</span>, <span class="fu">abs</span>(analytic))</span>
-<span id="cb2-97"><a href="#cb2-97" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(relative_error <span class="sc">&lt;</span> <span class="fl">1e-8</span>)</span>
-<span id="cb2-98"><a href="#cb2-98" aria-hidden="true" tabindex="-1"></a>reversed_result <span class="ot">&lt;-</span> <span class="fu">objective_gradient</span>(probe,</span>
-<span id="cb2-99"><a href="#cb2-99" aria-hidden="true" tabindex="-1"></a>                                      X_TRAIN[<span class="dv">48</span><span class="sc">:</span><span class="dv">1</span>, , <span class="at">drop =</span> <span class="cn">FALSE</span>],</span>
-<span id="cb2-100"><a href="#cb2-100" aria-hidden="true" tabindex="-1"></a>                                      Y_TRAIN[<span class="dv">48</span><span class="sc">:</span><span class="dv">1</span>])</span>
-<span id="cb2-101"><a href="#cb2-101" aria-hidden="true" tabindex="-1"></a>original_result <span class="ot">&lt;-</span> <span class="fu">objective_gradient</span>(probe)</span>
-<span id="cb2-102"><a href="#cb2-102" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(reversed_result<span class="sc">$</span>objective <span class="sc">-</span> original_result<span class="sc">$</span>objective) <span class="sc">&lt;</span> <span class="fl">1e-15</span>,</span>
-<span id="cb2-103"><a href="#cb2-103" aria-hidden="true" tabindex="-1"></a>          <span class="fu">max</span>(<span class="fu">abs</span>(reversed_result<span class="sc">$</span>gradient <span class="sc">-</span> original_result<span class="sc">$</span>gradient)) <span class="sc">&lt;</span> <span class="fl">1e-15</span>,</span>
-<span id="cb2-104"><a href="#cb2-104" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(<span class="fu">is.finite</span>(<span class="fu">softplus</span>(<span class="fu">c</span>(<span class="dv">1000</span>, <span class="sc">-</span><span class="dv">1000</span>)))))</span>
-<span id="cb2-105"><a href="#cb2-105" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-106"><a href="#cb2-106" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;regularised logistic: train=48 validation=24 lambda=%.3f</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
-<span id="cb2-107"><a href="#cb2-107" aria-hidden="true" tabindex="-1"></a>            LAMBDA))</span>
-<span id="cb2-108"><a href="#cb2-108" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;global smoothness bound=%.6f step=%.6f</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
-<span id="cb2-109"><a href="#cb2-109" aria-hidden="true" tabindex="-1"></a>            smoothness_bound, step_size))</span>
-<span id="cb2-110"><a href="#cb2-110" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;step     objective      data_loss        penalty     |gradient|       |theta|</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
-<span id="cb2-111"><a href="#cb2-111" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (row <span class="cf">in</span> trace) {</span>
-<span id="cb2-112"><a href="#cb2-112" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (row<span class="sc">$</span>k <span class="sc">%in%</span> CHECKPOINTS) {</span>
-<span id="cb2-113"><a href="#cb2-113" aria-hidden="true" tabindex="-1"></a>    <span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;%4d  %13.8f  %13.8f  %13.8f  %13.6e  %13.6e</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
-<span id="cb2-114"><a href="#cb2-114" aria-hidden="true" tabindex="-1"></a>                row<span class="sc">$</span>k, row<span class="sc">$</span>objective, row<span class="sc">$</span>loss, row<span class="sc">$</span>penalty,</span>
-<span id="cb2-115"><a href="#cb2-115" aria-hidden="true" tabindex="-1"></a>                row<span class="sc">$</span>gradient_norm, <span class="fu">sqrt</span>(<span class="fu">sum</span>(row<span class="sc">$</span>theta<span class="sc">^</span><span class="dv">2</span>))))</span>
-<span id="cb2-116"><a href="#cb2-116" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb2-117"><a href="#cb2-117" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb2-118"><a href="#cb2-118" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-119"><a href="#cb2-119" aria-hidden="true" tabindex="-1"></a>train_metrics <span class="ot">&lt;-</span> <span class="fu">metrics</span>(theta, X_TRAIN, Y_TRAIN)</span>
-<span id="cb2-120"><a href="#cb2-120" aria-hidden="true" tabindex="-1"></a>validation_metrics <span class="ot">&lt;-</span> <span class="fu">metrics</span>(theta, X_VALIDATION, Y_VALIDATION)</span>
-<span id="cb2-121"><a href="#cb2-121" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;final theta=(%.6f, %.6f, %.6f)</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
-<span id="cb2-122"><a href="#cb2-122" aria-hidden="true" tabindex="-1"></a>            theta[<span class="dv">1</span>], theta[<span class="dv">2</span>], theta[<span class="dv">3</span>]))</span>
-<span id="cb2-123"><a href="#cb2-123" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;train:      log_loss=%.6f accuracy=%.3f brier=%.6f</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
-<span id="cb2-124"><a href="#cb2-124" aria-hidden="true" tabindex="-1"></a>            train_metrics[<span class="st">&quot;log_loss&quot;</span>], train_metrics[<span class="st">&quot;accuracy&quot;</span>],</span>
-<span id="cb2-125"><a href="#cb2-125" aria-hidden="true" tabindex="-1"></a>            train_metrics[<span class="st">&quot;brier&quot;</span>]))</span>
-<span id="cb2-126"><a href="#cb2-126" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;validation: log_loss=%.6f accuracy=%.3f brier=%.6f</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
-<span id="cb2-127"><a href="#cb2-127" aria-hidden="true" tabindex="-1"></a>            validation_metrics[<span class="st">&quot;log_loss&quot;</span>], validation_metrics[<span class="st">&quot;accuracy&quot;</span>],</span>
-<span id="cb2-128"><a href="#cb2-128" aria-hidden="true" tabindex="-1"></a>            validation_metrics[<span class="st">&quot;brier&quot;</span>]))</span>
-<span id="cb2-129"><a href="#cb2-129" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;directional derivative relative error: %.3e</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
-<span id="cb2-130"><a href="#cb2-130" aria-hidden="true" tabindex="-1"></a>            relative_error))</span></code></pre></div>
+<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1"></a>  score <span class="ot">&lt;-</span> <span class="fu">drop</span>(x <span class="sc">%*%</span> theta)</span>
+<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1"></a>  residual <span class="ot">&lt;-</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="dv">2</span> <span class="sc">*</span> y) <span class="sc">*</span> <span class="fu">sigmoid</span>((<span class="dv">1</span> <span class="sc">-</span> <span class="dv">2</span> <span class="sc">*</span> y) <span class="sc">*</span> score)</span>
+<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1"></a>  gradient <span class="ot">&lt;-</span> <span class="fu">drop</span>(<span class="fu">crossprod</span>(x, residual)) <span class="sc">/</span> <span class="fu">length</span>(y) <span class="sc">+</span></span>
+<span id="cb2-56"><a href="#cb2-56" aria-hidden="true" tabindex="-1"></a>    LAMBDA <span class="sc">*</span> theta</span>
+<span id="cb2-57"><a href="#cb2-57" aria-hidden="true" tabindex="-1"></a>  penalty <span class="ot">&lt;-</span> <span class="fl">0.5</span> <span class="sc">*</span> LAMBDA <span class="sc">*</span> <span class="fu">sum</span>(theta<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb2-58"><a href="#cb2-58" aria-hidden="true" tabindex="-1"></a>  loss <span class="ot">&lt;-</span> <span class="fu">data_loss</span>(theta, x, y)</span>
+<span id="cb2-59"><a href="#cb2-59" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">objective =</span> loss <span class="sc">+</span> penalty, <span class="at">loss =</span> loss, <span class="at">penalty =</span> penalty,</span>
+<span id="cb2-60"><a href="#cb2-60" aria-hidden="true" tabindex="-1"></a>       <span class="at">gradient =</span> gradient)</span>
+<span id="cb2-61"><a href="#cb2-61" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-62"><a href="#cb2-62" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-63"><a href="#cb2-63" aria-hidden="true" tabindex="-1"></a>metrics <span class="ot">&lt;-</span> <span class="cf">function</span>(theta, x, y) {</span>
+<span id="cb2-64"><a href="#cb2-64" aria-hidden="true" tabindex="-1"></a>  probability <span class="ot">&lt;-</span> <span class="fu">sigmoid</span>(<span class="fu">drop</span>(x <span class="sc">%*%</span> theta))</span>
+<span id="cb2-65"><a href="#cb2-65" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">log_loss =</span> <span class="fu">data_loss</span>(theta, x, y),</span>
+<span id="cb2-66"><a href="#cb2-66" aria-hidden="true" tabindex="-1"></a>    <span class="at">accuracy =</span> <span class="fu">mean</span>((probability <span class="sc">&gt;=</span> <span class="fl">0.5</span>) <span class="sc">==</span> <span class="fu">as.logical</span>(y)),</span>
+<span id="cb2-67"><a href="#cb2-67" aria-hidden="true" tabindex="-1"></a>    <span class="at">brier =</span> <span class="fu">mean</span>((probability <span class="sc">-</span> y)<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb2-68"><a href="#cb2-68" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-69"><a href="#cb2-69" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-70"><a href="#cb2-70" aria-hidden="true" tabindex="-1"></a><span class="co"># Since sigma(s)(1-sigma(s)) &lt;= 1/4, this trace bound is a valid global</span></span>
+<span id="cb2-71"><a href="#cb2-71" aria-hidden="true" tabindex="-1"></a><span class="co"># Lipschitz bound for the penalised gradient. It is conservative but explicit.</span></span>
+<span id="cb2-72"><a href="#cb2-72" aria-hidden="true" tabindex="-1"></a>smoothness_bound <span class="ot">&lt;-</span> <span class="fu">sum</span>(X_TRAIN<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> (<span class="dv">4</span> <span class="sc">*</span> <span class="fu">nrow</span>(X_TRAIN)) <span class="sc">+</span> LAMBDA</span>
+<span id="cb2-73"><a href="#cb2-73" aria-hidden="true" tabindex="-1"></a>step_size <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">/</span> smoothness_bound</span>
+<span id="cb2-74"><a href="#cb2-74" aria-hidden="true" tabindex="-1"></a>theta <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>)</span>
+<span id="cb2-75"><a href="#cb2-75" aria-hidden="true" tabindex="-1"></a>trace <span class="ot">&lt;-</span> <span class="fu">vector</span>(<span class="st">&quot;list&quot;</span>, ITERATIONS <span class="sc">+</span> <span class="dv">1</span><span class="dt">L</span>)</span>
+<span id="cb2-76"><a href="#cb2-76" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (k <span class="cf">in</span> <span class="dv">0</span><span class="sc">:</span>ITERATIONS) {</span>
+<span id="cb2-77"><a href="#cb2-77" aria-hidden="true" tabindex="-1"></a>  state <span class="ot">&lt;-</span> <span class="fu">objective_gradient</span>(theta)</span>
+<span id="cb2-78"><a href="#cb2-78" aria-hidden="true" tabindex="-1"></a>  trace[[k <span class="sc">+</span> <span class="dv">1</span><span class="dt">L</span>]] <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">k =</span> k, <span class="at">theta =</span> theta,</span>
+<span id="cb2-79"><a href="#cb2-79" aria-hidden="true" tabindex="-1"></a>                          <span class="at">objective =</span> state<span class="sc">$</span>objective, <span class="at">loss =</span> state<span class="sc">$</span>loss,</span>
+<span id="cb2-80"><a href="#cb2-80" aria-hidden="true" tabindex="-1"></a>                          <span class="at">penalty =</span> state<span class="sc">$</span>penalty,</span>
+<span id="cb2-81"><a href="#cb2-81" aria-hidden="true" tabindex="-1"></a>                          <span class="at">gradient_norm =</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>(state<span class="sc">$</span>gradient<span class="sc">^</span><span class="dv">2</span>)))</span>
+<span id="cb2-82"><a href="#cb2-82" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (k <span class="sc">&lt;</span> ITERATIONS) theta <span class="ot">&lt;-</span> theta <span class="sc">-</span> step_size <span class="sc">*</span> state<span class="sc">$</span>gradient</span>
+<span id="cb2-83"><a href="#cb2-83" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-84"><a href="#cb2-84" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-85"><a href="#cb2-85" aria-hidden="true" tabindex="-1"></a><span class="co"># The checks distinguish implementation correctness from held-out behaviour.</span></span>
+<span id="cb2-86"><a href="#cb2-86" aria-hidden="true" tabindex="-1"></a>values <span class="ot">&lt;-</span> <span class="fu">vapply</span>(trace, <span class="cf">function</span>(row) row<span class="sc">$</span>objective, <span class="fu">numeric</span>(<span class="dv">1</span>))</span>
+<span id="cb2-87"><a href="#cb2-87" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">diff</span>(values) <span class="sc">&lt;=</span> <span class="fl">1e-14</span>),</span>
+<span id="cb2-88"><a href="#cb2-88" aria-hidden="true" tabindex="-1"></a>          trace[[<span class="fu">length</span>(trace)]]<span class="sc">$</span>gradient_norm <span class="sc">&lt;</span> <span class="fl">1e-8</span>,</span>
+<span id="cb2-89"><a href="#cb2-89" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(<span class="fu">is.finite</span>(values)))</span>
+<span id="cb2-90"><a href="#cb2-90" aria-hidden="true" tabindex="-1"></a>probe <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.2</span>, <span class="sc">-</span><span class="fl">0.3</span>, <span class="fl">0.4</span>)</span>
+<span id="cb2-91"><a href="#cb2-91" aria-hidden="true" tabindex="-1"></a>direction <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.5</span>, <span class="sc">-</span><span class="fl">0.4</span>, <span class="fu">sqrt</span>(<span class="fl">0.59</span>))</span>
+<span id="cb2-92"><a href="#cb2-92" aria-hidden="true" tabindex="-1"></a>h <span class="ot">&lt;-</span> <span class="fl">1e-6</span></span>
+<span id="cb2-93"><a href="#cb2-93" aria-hidden="true" tabindex="-1"></a>finite_difference <span class="ot">&lt;-</span> (<span class="fu">objective_gradient</span>(probe <span class="sc">+</span> h <span class="sc">*</span> direction)<span class="sc">$</span>objective <span class="sc">-</span></span>
+<span id="cb2-94"><a href="#cb2-94" aria-hidden="true" tabindex="-1"></a>                      <span class="fu">objective_gradient</span>(probe <span class="sc">-</span> h <span class="sc">*</span> direction)<span class="sc">$</span>objective) <span class="sc">/</span></span>
+<span id="cb2-95"><a href="#cb2-95" aria-hidden="true" tabindex="-1"></a>  (<span class="dv">2</span> <span class="sc">*</span> h)</span>
+<span id="cb2-96"><a href="#cb2-96" aria-hidden="true" tabindex="-1"></a>analytic <span class="ot">&lt;-</span> <span class="fu">sum</span>(<span class="fu">objective_gradient</span>(probe)<span class="sc">$</span>gradient <span class="sc">*</span> direction)</span>
+<span id="cb2-97"><a href="#cb2-97" aria-hidden="true" tabindex="-1"></a>relative_error <span class="ot">&lt;-</span> <span class="fu">abs</span>(finite_difference <span class="sc">-</span> analytic) <span class="sc">/</span> <span class="fu">max</span>(<span class="dv">1</span>, <span class="fu">abs</span>(analytic))</span>
+<span id="cb2-98"><a href="#cb2-98" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(relative_error <span class="sc">&lt;</span> <span class="fl">1e-8</span>)</span>
+<span id="cb2-99"><a href="#cb2-99" aria-hidden="true" tabindex="-1"></a>reversed_result <span class="ot">&lt;-</span> <span class="fu">objective_gradient</span>(probe,</span>
+<span id="cb2-100"><a href="#cb2-100" aria-hidden="true" tabindex="-1"></a>                                      X_TRAIN[<span class="dv">48</span><span class="sc">:</span><span class="dv">1</span>, , <span class="at">drop =</span> <span class="cn">FALSE</span>],</span>
+<span id="cb2-101"><a href="#cb2-101" aria-hidden="true" tabindex="-1"></a>                                      Y_TRAIN[<span class="dv">48</span><span class="sc">:</span><span class="dv">1</span>])</span>
+<span id="cb2-102"><a href="#cb2-102" aria-hidden="true" tabindex="-1"></a>original_result <span class="ot">&lt;-</span> <span class="fu">objective_gradient</span>(probe)</span>
+<span id="cb2-103"><a href="#cb2-103" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(reversed_result<span class="sc">$</span>objective <span class="sc">-</span> original_result<span class="sc">$</span>objective) <span class="sc">&lt;</span> <span class="fl">1e-15</span>,</span>
+<span id="cb2-104"><a href="#cb2-104" aria-hidden="true" tabindex="-1"></a>          <span class="fu">max</span>(<span class="fu">abs</span>(reversed_result<span class="sc">$</span>gradient <span class="sc">-</span> original_result<span class="sc">$</span>gradient)) <span class="sc">&lt;</span> <span class="fl">1e-15</span>,</span>
+<span id="cb2-105"><a href="#cb2-105" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(<span class="fu">is.finite</span>(<span class="fu">softplus</span>(<span class="fu">c</span>(<span class="dv">1000</span>, <span class="sc">-</span><span class="dv">1000</span>)))),</span>
+<span id="cb2-106"><a href="#cb2-106" aria-hidden="true" tabindex="-1"></a>          <span class="fu">abs</span>(<span class="fu">softplus</span>(<span class="sc">-</span><span class="dv">40</span>) <span class="sc">/</span> <span class="fl">4.248354255291589e-18</span> <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">&lt;</span> <span class="fl">1e-14</span>)</span>
+<span id="cb2-107"><a href="#cb2-107" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-108"><a href="#cb2-108" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;regularised logistic: train=48 validation=24 lambda=%.3f</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb2-109"><a href="#cb2-109" aria-hidden="true" tabindex="-1"></a>            LAMBDA))</span>
+<span id="cb2-110"><a href="#cb2-110" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;global smoothness bound=%.6f step=%.6f</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb2-111"><a href="#cb2-111" aria-hidden="true" tabindex="-1"></a>            smoothness_bound, step_size))</span>
+<span id="cb2-112"><a href="#cb2-112" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;step     objective      data_loss        penalty     |gradient|       |theta|</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb2-113"><a href="#cb2-113" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (row <span class="cf">in</span> trace) {</span>
+<span id="cb2-114"><a href="#cb2-114" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (row<span class="sc">$</span>k <span class="sc">%in%</span> CHECKPOINTS) {</span>
+<span id="cb2-115"><a href="#cb2-115" aria-hidden="true" tabindex="-1"></a>    <span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;%4d  %13.8f  %13.8f  %13.8f  %13.6e  %13.6e</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb2-116"><a href="#cb2-116" aria-hidden="true" tabindex="-1"></a>                row<span class="sc">$</span>k, row<span class="sc">$</span>objective, row<span class="sc">$</span>loss, row<span class="sc">$</span>penalty,</span>
+<span id="cb2-117"><a href="#cb2-117" aria-hidden="true" tabindex="-1"></a>                row<span class="sc">$</span>gradient_norm, <span class="fu">sqrt</span>(<span class="fu">sum</span>(row<span class="sc">$</span>theta<span class="sc">^</span><span class="dv">2</span>))))</span>
+<span id="cb2-118"><a href="#cb2-118" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb2-119"><a href="#cb2-119" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-120"><a href="#cb2-120" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-121"><a href="#cb2-121" aria-hidden="true" tabindex="-1"></a>train_metrics <span class="ot">&lt;-</span> <span class="fu">metrics</span>(theta, X_TRAIN, Y_TRAIN)</span>
+<span id="cb2-122"><a href="#cb2-122" aria-hidden="true" tabindex="-1"></a>validation_metrics <span class="ot">&lt;-</span> <span class="fu">metrics</span>(theta, X_VALIDATION, Y_VALIDATION)</span>
+<span id="cb2-123"><a href="#cb2-123" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;final theta=(%.6f, %.6f, %.6f)</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb2-124"><a href="#cb2-124" aria-hidden="true" tabindex="-1"></a>            theta[<span class="dv">1</span>], theta[<span class="dv">2</span>], theta[<span class="dv">3</span>]))</span>
+<span id="cb2-125"><a href="#cb2-125" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;train:      log_loss=%.6f accuracy=%.3f brier=%.6f</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb2-126"><a href="#cb2-126" aria-hidden="true" tabindex="-1"></a>            train_metrics[<span class="st">&quot;log_loss&quot;</span>], train_metrics[<span class="st">&quot;accuracy&quot;</span>],</span>
+<span id="cb2-127"><a href="#cb2-127" aria-hidden="true" tabindex="-1"></a>            train_metrics[<span class="st">&quot;brier&quot;</span>]))</span>
+<span id="cb2-128"><a href="#cb2-128" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;validation: log_loss=%.6f accuracy=%.3f brier=%.6f</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb2-129"><a href="#cb2-129" aria-hidden="true" tabindex="-1"></a>            validation_metrics[<span class="st">&quot;log_loss&quot;</span>], validation_metrics[<span class="st">&quot;accuracy&quot;</span>],</span>
+<span id="cb2-130"><a href="#cb2-130" aria-hidden="true" tabindex="-1"></a>            validation_metrics[<span class="st">&quot;brier&quot;</span>]))</span>
+<span id="cb2-131"><a href="#cb2-131" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;directional derivative relative error: %.3e</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb2-132"><a href="#cb2-132" aria-hidden="true" tabindex="-1"></a>            relative_error))</span></code></pre></div>
 </div>
 <p>Both implementations produce this output in the pinned
 containers:</p>
@@ -2443,20 +2461,23 @@ benchmarks.</p>
 <span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> objective(t):</span>
 <span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> logits(t)</span>
-<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (torch.nn.functional.softplus(s) <span class="op">-</span> y <span class="op">*</span> s).mean() <span class="op">\</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> torch.nn.functional.softplus((<span class="dv">1</span> <span class="op">-</span> <span class="dv">2</span> <span class="op">*</span> y) <span class="op">*</span> s).mean() <span class="op">\</span></span>
 <span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>        <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> lam <span class="op">*</span> (t <span class="op">@</span> t)</span>
 <span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>gradient <span class="op">=</span> grad(objective)</span>
-<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>g <span class="op">=</span> gradient(theta)</span>
-<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>_, hv <span class="op">=</span> jvp(gradient, (theta,), (v,))</span>
-<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>_, pullback <span class="op">=</span> vjp(logits, theta)</span>
-<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>_, jvp_logits <span class="op">=</span> jvp(logits, (theta,), (v,))</span>
-<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>weights <span class="op">=</span> torch.sigmoid(logits(theta)) <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> torch.sigmoid(logits(theta)))</span>
-<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>expected_hv <span class="op">=</span> X.T <span class="op">@</span> (weights <span class="op">*</span> (X <span class="op">@</span> v)) <span class="op">/</span> <span class="bu">len</span>(y) <span class="op">+</span> lam <span class="op">*</span> v</span>
-<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> torch.allclose(hv, expected_hv, atol<span class="op">=</span><span class="fl">1e-12</span>, rtol<span class="op">=</span><span class="fl">1e-12</span>)</span>
-<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> torch.allclose(jvp_logits, X <span class="op">@</span> v, atol<span class="op">=</span><span class="fl">1e-12</span>, rtol<span class="op">=</span><span class="fl">1e-12</span>)</span>
-<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;gradient:&quot;</span>, g, <span class="st">&quot;HVP:&quot;</span>, hv)</span></code></pre></div>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">abs</span>(torch.nn.functional.softplus(torch.tensor(<span class="op">-</span><span class="fl">40.</span>)).item() <span class="op">/</span></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>           <span class="fl">4.248354255291589e-18</span> <span class="op">-</span> <span class="dv">1</span>) <span class="op">&lt;</span> <span class="fl">1e-14</span></span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>gradient <span class="op">=</span> grad(objective)</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>g <span class="op">=</span> gradient(theta)</span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>_, hv <span class="op">=</span> jvp(gradient, (theta,), (v,))</span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>_, pullback <span class="op">=</span> vjp(logits, theta)</span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>_, jvp_logits <span class="op">=</span> jvp(logits, (theta,), (v,))</span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>weights <span class="op">=</span> torch.sigmoid(logits(theta)) <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> torch.sigmoid(logits(theta)))</span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>expected_hv <span class="op">=</span> X.T <span class="op">@</span> (weights <span class="op">*</span> (X <span class="op">@</span> v)) <span class="op">/</span> <span class="bu">len</span>(y) <span class="op">+</span> lam <span class="op">*</span> v</span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> torch.allclose(hv, expected_hv, atol<span class="op">=</span><span class="fl">1e-12</span>, rtol<span class="op">=</span><span class="fl">1e-12</span>)</span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> torch.allclose(jvp_logits, X <span class="op">@</span> v, atol<span class="op">=</span><span class="fl">1e-12</span>, rtol<span class="op">=</span><span class="fl">1e-12</span>)</span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;gradient:&quot;</span>, g, <span class="st">&quot;HVP:&quot;</span>, hv)</span></code></pre></div>
 <p><strong>R:</strong></p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(torch)</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -2469,13 +2490,16 @@ benchmarks.</p>
 <span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>objective <span class="ot">&lt;-</span> <span class="cf">function</span>(t) {</span>
 <span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>  s <span class="ot">&lt;-</span> <span class="fu">torch_matmul</span>(X, t)</span>
-<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>  (<span class="fu">nnf_softplus</span>(s) <span class="sc">-</span> y <span class="sc">*</span> s)<span class="sc">$</span><span class="fu">mean</span>() <span class="sc">+</span> <span class="fl">0.5</span> <span class="sc">*</span> lam <span class="sc">*</span> (t <span class="sc">*</span> t)<span class="sc">$</span><span class="fu">sum</span>()</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">nnf_softplus</span>((<span class="dv">1</span> <span class="sc">-</span> <span class="dv">2</span> <span class="sc">*</span> y) <span class="sc">*</span> s)<span class="sc">$</span><span class="fu">mean</span>() <span class="sc">+</span> <span class="fl">0.5</span> <span class="sc">*</span> lam <span class="sc">*</span> (t <span class="sc">*</span> t)<span class="sc">$</span><span class="fu">sum</span>()</span>
 <span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>}</span>
 <span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>loss <span class="ot">&lt;-</span> <span class="fu">objective</span>(theta)</span>
-<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>g <span class="ot">&lt;-</span> <span class="fu">autograd_grad</span>(loss, <span class="fu">list</span>(theta), <span class="at">create_graph =</span> <span class="cn">TRUE</span>)[[<span class="dv">1</span>]]</span>
-<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>hv <span class="ot">&lt;-</span> <span class="fu">autograd_grad</span>((g <span class="sc">*</span> v)<span class="sc">$</span><span class="fu">sum</span>(), <span class="fu">list</span>(theta))[[<span class="dv">1</span>]]</span>
-<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">list</span>(<span class="at">gradient =</span> <span class="fu">as_array</span>(g<span class="sc">$</span><span class="fu">detach</span>()), <span class="at">hvp =</span> <span class="fu">as_array</span>(hv<span class="sc">$</span><span class="fu">detach</span>())))</span></code></pre></div>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(<span class="fu">as.numeric</span>(<span class="fu">as_array</span>(<span class="fu">nnf_softplus</span>(<span class="fu">torch_tensor</span>(<span class="sc">-</span><span class="dv">40</span>, <span class="at">dtype =</span> dtype)))) <span class="sc">/</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>                <span class="fl">4.248354255291589e-18</span> <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">&lt;</span> <span class="fl">1e-14</span>)</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>loss <span class="ot">&lt;-</span> <span class="fu">objective</span>(theta)</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>g <span class="ot">&lt;-</span> <span class="fu">autograd_grad</span>(loss, <span class="fu">list</span>(theta), <span class="at">create_graph =</span> <span class="cn">TRUE</span>)[[<span class="dv">1</span>]]</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>hv <span class="ot">&lt;-</span> <span class="fu">autograd_grad</span>((g <span class="sc">*</span> v)<span class="sc">$</span><span class="fu">sum</span>(), <span class="fu">list</span>(theta))[[<span class="dv">1</span>]]</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">list</span>(<span class="at">gradient =</span> <span class="fu">as_array</span>(g<span class="sc">$</span><span class="fu">detach</span>()), <span class="at">hvp =</span> <span class="fu">as_array</span>(hv<span class="sc">$</span><span class="fu">detach</span>())))</span></code></pre></div>
 <p><strong>Julia:</strong></p>
 <div class="sourceCode" id="cb9"><pre class="sourceCode julia"><code class="sourceCode julia"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">ForwardDiff</span></span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">Zygote</span></span>
@@ -2488,18 +2512,21 @@ benchmarks.</p>
 <span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>θ <span class="op">=</span> [<span class="fl">0.2</span>, <span class="op">-</span><span class="fl">0.3</span>]</span>
 <span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>v <span class="op">=</span> [<span class="fl">0.4</span>, <span class="op">-</span><span class="fl">0.2</span>]</span>
 <span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a><span class="fu">softplus</span>(s) <span class="op">=</span> <span class="fu">max</span>(s, <span class="fl">0</span>) <span class="op">+</span> <span class="fu">log1p</span>(<span class="fu">exp</span>(<span class="fu">-abs</span>(s)))</span>
-<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="fu">objective</span>(t) <span class="op">=</span> <span class="fu">mean</span>(<span class="fu">softplus</span>.(X <span class="op">*</span> t) <span class="op">-</span> y <span class="op">.*</span> (X <span class="op">*</span> t)) <span class="op">+</span> λ <span class="op">/</span> <span class="fl">2</span> <span class="op">*</span> <span class="fu">dot</span>(t, t)</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a><span class="fu">softplus</span>(s) <span class="op">=</span> s <span class="op">&gt;</span> <span class="fl">0</span> ? s <span class="op">+</span> <span class="fu">log1p</span>(<span class="fu">exp</span>(<span class="op">-</span>s)) <span class="op">:</span> <span class="fu">log1p</span>(<span class="fu">exp</span>(s))</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="fu">objective</span>(t) <span class="op">=</span> <span class="fu">mean</span>(<span class="fu">softplus</span>.((<span class="fl">1</span> <span class="op">.-</span> <span class="fl">2</span> <span class="op">.*</span> y) <span class="op">.*</span> (X <span class="op">*</span> t))) <span class="op">+</span> λ <span class="op">/</span> <span class="fl">2</span> <span class="op">*</span> <span class="fu">dot</span>(t, t)</span>
 <span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a><span class="fu">logits</span>(t) <span class="op">=</span> X <span class="op">*</span> t</span>
 <span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>forward_gradient <span class="op">=</span> ForwardDiff.<span class="fu">gradient</span>(objective, θ)</span>
-<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>reverse_gradient <span class="op">=</span> Zygote.<span class="fu">gradient</span>(objective, θ)[<span class="fl">1</span>]</span>
-<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>jvp_logits <span class="op">=</span> ForwardDiff.<span class="fu">derivative</span>(a <span class="op">-&gt;</span> <span class="fu">logits</span>(θ <span class="op">.+</span> a <span class="op">.*</span> v), <span class="fl">0.0</span>)</span>
-<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>hvp <span class="op">=</span> Zygote.<span class="fu">hessian</span>(objective, θ) <span class="op">*</span> v  <span class="co"># dense reference for this tiny case</span></span>
-<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a><span class="pp">@assert</span> <span class="fu">isapprox</span>(forward_gradient, reverse_gradient; atol <span class="op">=</span> <span class="fl">1e-10</span>)</span>
-<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a><span class="pp">@assert</span> <span class="fu">isapprox</span>(jvp_logits, X <span class="op">*</span> v; atol <span class="op">=</span> <span class="fl">1e-10</span>)</span>
-<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;gradient = &quot;</span>, forward_gradient, <span class="st">&quot;, HVP = &quot;</span>, hvp)</span></code></pre></div>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a><span class="pp">@assert</span> <span class="fu">isapprox</span>(<span class="fu">softplus</span>(<span class="op">-</span><span class="fl">40.0</span>), <span class="fl">4.248354255291589e-18</span>; atol <span class="op">=</span> <span class="fl">0</span>, rtol <span class="op">=</span> <span class="fl">1e-14</span>)</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a><span class="pp">@assert</span> ForwardDiff.<span class="fu">derivative</span>(softplus, <span class="fl">0.0</span>) <span class="op">==</span> <span class="fl">0.5</span></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a><span class="pp">@assert</span> Zygote.<span class="fu">gradient</span>(softplus, <span class="fl">0.0</span>)[<span class="fl">1</span>] <span class="op">==</span> <span class="fl">0.5</span></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>forward_gradient <span class="op">=</span> ForwardDiff.<span class="fu">gradient</span>(objective, θ)</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>reverse_gradient <span class="op">=</span> Zygote.<span class="fu">gradient</span>(objective, θ)[<span class="fl">1</span>]</span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>jvp_logits <span class="op">=</span> ForwardDiff.<span class="fu">derivative</span>(a <span class="op">-&gt;</span> <span class="fu">logits</span>(θ <span class="op">.+</span> a <span class="op">.*</span> v), <span class="fl">0.0</span>)</span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>hvp <span class="op">=</span> Zygote.<span class="fu">hessian</span>(objective, θ) <span class="op">*</span> v  <span class="co"># dense reference for this tiny case</span></span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a><span class="pp">@assert</span> <span class="fu">isapprox</span>(forward_gradient, reverse_gradient; atol <span class="op">=</span> <span class="fl">1e-10</span>)</span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a><span class="pp">@assert</span> <span class="fu">isapprox</span>(jvp_logits, X <span class="op">*</span> v; atol <span class="op">=</span> <span class="fl">1e-10</span>)</span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;gradient = &quot;</span>, forward_gradient, <span class="st">&quot;, HVP = &quot;</span>, hvp)</span></code></pre></div>
 </div>
 <p>The Python JVP pushes one parameter perturbation through the logit
 map; its VJP pullback maps an output weighting back to parameter space.
@@ -3198,28 +3225,35 @@ indefinitely.</p>
 <p>RMSProp replaces the cumulative sum by an exponential moving average.
 Adam combines such a second-moment estimate with an exponential moving
 average of gradients and bias corrections.</p>
-<p>One common Adam convention is</p>
+<p>With <span class="math inline">\(\mathbf{m}_0=\mathbf{v}_0=\mathbf{0}\)</span>,
+<span class="math inline">\(0\leq\beta_1,\beta_2&lt;1\)</span>, and the
+global update index starting at <span class="math inline">\(k=0\)</span>, one common Adam convention is</p>
 <p><span class="math display">\[
 \begin{aligned}
-\mathbf{m}_k&amp;=\beta_1\mathbf{m}_{k-1}+(1-\beta_1)\mathbf{g}_k,\\
-\mathbf{v}_k&amp;=\beta_2\mathbf{v}_{k-1}+(1-\beta_2)
+\mathbf{m}_{k+1}&amp;=\beta_1\mathbf{m}_k+(1-\beta_1)\mathbf{g}_k,\\
+\mathbf{v}_{k+1}&amp;=\beta_2\mathbf{v}_k+(1-\beta_2)
 (\mathbf{g}_k\odot\mathbf{g}_k),\\
-\widehat{\mathbf{m}}_k&amp;=\frac{\mathbf{m}_k}{1-\beta_1^k},
+\widehat{\mathbf{m}}_{k+1}&amp;=\frac{\mathbf{m}_{k+1}}{1-\beta_1^{k+1}},
 \qquad
-\widehat{\mathbf{v}}_k=\frac{\mathbf{v}_k}{1-\beta_2^k},\\
+\widehat{\mathbf{v}}_{k+1}=\frac{\mathbf{v}_{k+1}}{1-\beta_2^{k+1}},\\
 \boldsymbol{\theta}_{k+1}
 &amp;=\boldsymbol{\theta}_k
 -\alpha_k
-\frac{\widehat{\mathbf{m}}_k}
-{\sqrt{\widehat{\mathbf{v}}_k}+\delta}.
+\frac{\widehat{\mathbf{m}}_{k+1}}
+{\sqrt{\widehat{\mathbf{v}}_{k+1}}+\delta}.
 \end{aligned}
 \]</span></p>
-<p>Bias correction matters near the start because both moment estimates
-are initialised at zero. The stabiliser <span class="math inline">\(\delta\)</span> does more than prevent division by
-zero: when <span class="math inline">\(\sqrt{\widehat{v}_{k,j}}\)</span>
-is comparable to or smaller than <span class="math inline">\(\delta\)</span>, it sets the effective scale of
-coordinate <span class="math inline">\(j\)</span>. Placing <span class="math inline">\(\delta\)</span> inside rather than outside the
-square root defines a different algorithm.</p>
+<p>At <span class="math inline">\(k=0\)</span>, the corrected moments
+are <span class="math inline">\(\widehat{\mathbf{m}}_1=\mathbf{g}_0\)</span> and
+<span class="math inline">\(\widehat{\mathbf{v}}_1=\mathbf{g}_0\odot\mathbf{g}_0\)</span>,
+so the first update is well-defined. Bias correction matters near the
+start because both moment estimates are initialised at zero. The
+stabiliser <span class="math inline">\(\delta\)</span> does more than
+prevent division by zero: when <span class="math inline">\(\sqrt{\widehat{v}_{k,j}}\)</span> is comparable to
+or smaller than <span class="math inline">\(\delta\)</span>, it sets the
+effective scale of coordinate <span class="math inline">\(j\)</span>.
+Placing <span class="math inline">\(\delta\)</span> inside rather than
+outside the square root defines a different algorithm.</p>
 <p>The second moment is not a Hessian estimate. It measures recent
 squared gradients in the chosen coordinates and discards
 cross-coordinate curvature. Adam can therefore handle persistent

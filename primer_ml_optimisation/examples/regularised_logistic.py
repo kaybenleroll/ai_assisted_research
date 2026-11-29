@@ -52,14 +52,15 @@ def sigmoid(score):
 
 def objective_gradient(theta, x=x_train, y=y_train):
     scores = [dot(row, theta) for row in x]
-    probabilities = [sigmoid(score) for score in scores]
+    residuals = [(1 - 2 * target) * sigmoid((1 - 2 * target) * score)
+                 for score, target in zip(scores, y)]
     data_loss = sum(
-        softplus(score) - target * score
+        softplus((1 - 2 * target) * score)
         for score, target in zip(scores, y)
     ) / len(y)
     gradient = tuple(
-        sum((probability - target) * row[j]
-            for probability, target, row in zip(probabilities, y, x)) / len(y)
+        sum(residual * row[j]
+            for residual, row in zip(residuals, x)) / len(y)
         + LAMBDA * theta[j]
         for j in range(3)
     )
@@ -83,9 +84,24 @@ assert abs(original_value - reversed_value) < 1e-14, "row order changed objectiv
 assert max(abs(a - b) for a, b in zip(original_gradient, reversed_gradient)) < 1e-14, (
     "row order changed gradient"
 )
-assert softplus(1000.0) == 1000.0 and softplus(-1000.0) >= 0.0, (
-    "softplus is unstable at extreme scores"
-)
+for score, target, expected in [(40.0, 1, 4.248354255291589e-18),
+                                (-40.0, 0, 4.248354255291589e-18),
+                                (0.0, 1, log1p(1.0)),
+                                (1000.0, 0, 1000.0),
+                                (-1000.0, 1, 1000.0)]:
+    actual = softplus((1 - 2 * target) * score)
+    assert isfinite(actual) and abs(actual / expected - 1.0) < 1e-14
+
+assert abs(sigmoid(-40.0) / 4.248354255291589e-18 - 1.0) < 1e-14
+_, extreme_gradient = objective_gradient((40.0, 0.0, 0.0), [(1.0, 1.0, 0.0)], [1])
+assert abs(extreme_gradient[1] / -4.248354255291589e-18 - 1.0) < 1e-14
+
+# First Adam update with zero moments: bias correction recovers g and g².
+g, beta1, beta2, delta, alpha = -2.0, 0.9, 0.999, 1e-8, 0.1
+m, v = (1 - beta1) * g, (1 - beta2) * g * g
+mhat, vhat = m / (1 - beta1), v / (1 - beta2)
+assert abs(mhat - g) < 1e-14 and abs(vhat - g * g) < 1e-14
+assert abs((-alpha * mhat / (sqrt(vhat) + delta)) - 0.0999999995) < 1e-14
 
 smoothness_bound = sum(dot(row, row) for row in x_train) / (4 * len(x_train)) + LAMBDA
 step_size = 1 / smoothness_bound
