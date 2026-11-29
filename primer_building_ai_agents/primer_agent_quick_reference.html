@@ -985,8 +985,9 @@ from them.</p>
 </tr>
 <tr>
 <td>Tool timeout</td>
-<td>Execution timeout &gt;30s</td>
-<td>Fallback tool or skip</td>
+<td>Execution exceeds its timeout</td>
+<td>For reads, consider fallback or skip; for writes, treat the outcome
+as unknown and reconcile or retry only with effective deduplication</td>
 </tr>
 <tr>
 <td>Hallucinated facts</td>
@@ -1398,9 +1399,9 @@ between independently deployed agents; use it when separate identity,
 endpoint, and task lifecycle matter</p>
 <p><strong>MCP:</strong> Model Context Protocol for standardised tool
 and resource interfaces</p>
-<p><strong>Idempotency key:</strong> A caller-supplied identifier that
-lets a service recognise a retried request and avoid repeating a side
-effect</p>
+<p><strong>Idempotency key:</strong> A stable caller-supplied identifier
+reused across retries; it prevents duplicate effects only when the
+receiving service enforces deduplication for that key</p>
 <p><strong>Durable execution:</strong> Persisted workflow execution that
 can survive failure, pause for input, and resume from saved state</p>
 <hr />

@@ -220,9 +220,19 @@ In production, each iteration should be observable. Log the prompt summary, chos
 A short interactive loop can keep state in memory. A long-running or
 approval-gated agent needs durable state outside the process. Persist a
 workflow identifier, current step, tool-call status, model/prompt versions,
-and the minimum data needed to resume. Make side effects idempotent or record
-an idempotency key before retrying them; otherwise a crash after a successful
-payment or email can cause a duplicate when the agent resumes.
+and the minimum data needed to resume. For each side effect, persist a stable
+operation ID before the first attempt and reuse it across retries. The receiving
+service must enforce deduplication for that ID, or the operation must otherwise
+be idempotent; recording a key locally does not prevent a duplicate. Check the
+service's key scope and retention period as well as its response on a retry.
+
+For example, a refund can succeed remotely just before the worker crashes, so
+the local record still says "pending". If the payment service guarantees
+deduplication, retry with the same key and record the returned outcome. If it
+does not, reconcile against an authoritative transaction record before taking
+another action; if the outcome remains unknown, pause and escalate rather than
+blindly retrying. An email service may need a different reconciliation or
+approval process. A timeout alone is not proof that the side effect failed.
 
 Checkpointing also changes the design of human review. The agent should pause
 with a reviewable action request, not merely ask the language model to “be
