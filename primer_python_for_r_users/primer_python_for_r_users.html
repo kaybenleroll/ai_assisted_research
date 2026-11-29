@@ -2353,25 +2353,46 @@ arbitrary defaults:</p>
 policy decisions, not model defaults.</p>
 <h2 data-number="6.14" role="heading" aria-level="3" id="regularisation-equivalents-glmnet-mindset"><span class="header-section-number">6.14</span> Regularisation Equivalents
 (<code>glmnet</code> Mindset)</h2>
-<p>If your R stack uses <code>glmnet</code>, Python equivalents are
-straightforward in <code>scikit-learn</code>.</p>
-<div class="sourceCode" id="cb63"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> LogisticRegressionCV</span>
-<span id="cb63-2"><a href="#cb63-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb63-3"><a href="#cb63-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb63-4"><a href="#cb63-4" aria-hidden="true" tabindex="-1"></a>reg <span class="op">=</span> LogisticRegressionCV(</span>
-<span id="cb63-5"><a href="#cb63-5" aria-hidden="true" tabindex="-1"></a>    Cs<span class="op">=</span><span class="dv">20</span>,</span>
-<span id="cb63-6"><a href="#cb63-6" aria-hidden="true" tabindex="-1"></a>    cv<span class="op">=</span><span class="dv">5</span>,</span>
-<span id="cb63-7"><a href="#cb63-7" aria-hidden="true" tabindex="-1"></a>    penalty<span class="op">=</span><span class="st">&quot;l1&quot;</span>,</span>
-<span id="cb63-8"><a href="#cb63-8" aria-hidden="true" tabindex="-1"></a>    solver<span class="op">=</span><span class="st">&quot;saga&quot;</span>,</span>
-<span id="cb63-9"><a href="#cb63-9" aria-hidden="true" tabindex="-1"></a>    scoring<span class="op">=</span><span class="st">&quot;roc_auc&quot;</span>,</span>
-<span id="cb63-10"><a href="#cb63-10" aria-hidden="true" tabindex="-1"></a>    max_iter<span class="op">=</span><span class="dv">2000</span>,</span>
-<span id="cb63-11"><a href="#cb63-11" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb63-12"><a href="#cb63-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb63-13"><a href="#cb63-13" aria-hidden="true" tabindex="-1"></a>reg.fit(train_df[num_cols <span class="op">+</span> cat_cols], train_df[<span class="st">&quot;churned&quot;</span>])</span></code></pre></div>
-<p>For linear regression regularisation, use <code>LassoCV</code>,
-<code>RidgeCV</code>, or <code>ElasticNetCV</code>. The conceptual
-translation from <code>glmnet</code> is direct: tune shrinkage by
-cross-validation, then inspect sparsity and stability.</p>
+<p>If your R stack uses <code>glmnet</code>, fit preprocessing within
+each validation fold rather than encoding the full dataset before
+cross-validation. This builds on the earlier <code>num_cols</code> and
+<code>cat_cols</code> pipeline, scaling numeric features and encoding
+<code>segment</code> inside the search:</p>
+<div class="sourceCode" id="cb63"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb63-2"><a href="#cb63-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.compose <span class="im">import</span> ColumnTransformer</span>
+<span id="cb63-3"><a href="#cb63-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> LogisticRegression</span>
+<span id="cb63-4"><a href="#cb63-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> GridSearchCV, StratifiedKFold</span>
+<span id="cb63-5"><a href="#cb63-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.pipeline <span class="im">import</span> Pipeline</span>
+<span id="cb63-6"><a href="#cb63-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> OneHotEncoder, StandardScaler</span>
+<span id="cb63-7"><a href="#cb63-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb63-8"><a href="#cb63-8" aria-hidden="true" tabindex="-1"></a>pre_regularised <span class="op">=</span> ColumnTransformer([</span>
+<span id="cb63-9"><a href="#cb63-9" aria-hidden="true" tabindex="-1"></a>    (<span class="st">&quot;num&quot;</span>, StandardScaler(), num_cols),</span>
+<span id="cb63-10"><a href="#cb63-10" aria-hidden="true" tabindex="-1"></a>    (<span class="st">&quot;cat&quot;</span>, OneHotEncoder(handle_unknown<span class="op">=</span><span class="st">&quot;ignore&quot;</span>), cat_cols),</span>
+<span id="cb63-11"><a href="#cb63-11" aria-hidden="true" tabindex="-1"></a>])</span>
+<span id="cb63-12"><a href="#cb63-12" aria-hidden="true" tabindex="-1"></a>regularised <span class="op">=</span> Pipeline([</span>
+<span id="cb63-13"><a href="#cb63-13" aria-hidden="true" tabindex="-1"></a>    (<span class="st">&quot;pre&quot;</span>, pre_regularised),</span>
+<span id="cb63-14"><a href="#cb63-14" aria-hidden="true" tabindex="-1"></a>    (<span class="st">&quot;model&quot;</span>, LogisticRegression(penalty<span class="op">=</span><span class="st">&quot;l1&quot;</span>, solver<span class="op">=</span><span class="st">&quot;saga&quot;</span>, max_iter<span class="op">=</span><span class="dv">5000</span>,</span>
+<span id="cb63-15"><a href="#cb63-15" aria-hidden="true" tabindex="-1"></a>                                 random_state<span class="op">=</span><span class="dv">42</span>)),</span>
+<span id="cb63-16"><a href="#cb63-16" aria-hidden="true" tabindex="-1"></a>])</span>
+<span id="cb63-17"><a href="#cb63-17" aria-hidden="true" tabindex="-1"></a>folds <span class="op">=</span> StratifiedKFold(n_splits<span class="op">=</span><span class="dv">5</span>, shuffle<span class="op">=</span><span class="va">True</span>, random_state<span class="op">=</span><span class="dv">42</span>)</span>
+<span id="cb63-18"><a href="#cb63-18" aria-hidden="true" tabindex="-1"></a>reg <span class="op">=</span> GridSearchCV(regularised, {<span class="st">&quot;model__C&quot;</span>: np.logspace(<span class="op">-</span><span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">20</span>)},</span>
+<span id="cb63-19"><a href="#cb63-19" aria-hidden="true" tabindex="-1"></a>                   scoring<span class="op">=</span><span class="st">&quot;roc_auc&quot;</span>, cv<span class="op">=</span>folds, refit<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb63-20"><a href="#cb63-20" aria-hidden="true" tabindex="-1"></a>reg.fit(train_df[num_cols <span class="op">+</span> cat_cols], train_df[<span class="st">&quot;churned&quot;</span>])</span>
+<span id="cb63-21"><a href="#cb63-21" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reg.best_params_, reg.best_score_)</span></code></pre></div>
+<p>Each fold fits its own scaler and encoder on its training portion;
+after selection, <code>refit=True</code> fits the chosen pipeline on all
+training rows. Keep the test set untouched until final evaluation. The
+folds need both outcome classes, with at least five rows per class here;
+use a group- or time-aware split when observations are dependent.
+<code>C</code> is inverse regularisation strength, so smaller values
+mean stronger shrinkage; it is not the same numerical scale as
+<code>glmnet</code>’s <code>lambda</code>. This example standardises
+numeric columns but not one-hot indicators, and solver, intercept and
+penalty conventions also differ from <code>glmnet</code>; compare
+preprocessing, tuning grids and predictions before claiming parity. For
+linear regression regularisation, consider <code>LassoCV</code>,
+<code>RidgeCV</code>, or <code>ElasticNetCV</code>, again keeping
+learned preprocessing inside validation.</p>
 <h2 data-number="6.15" role="heading" aria-level="3" id="robust-and-clustered-standard-errors"><span class="header-section-number">6.15</span> Robust and Clustered Standard
 Errors</h2>
 <p>For inference-heavy teams, robust uncertainty estimates are often
