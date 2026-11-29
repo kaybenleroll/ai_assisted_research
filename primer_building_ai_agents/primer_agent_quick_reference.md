@@ -523,18 +523,36 @@ async def test_agent_research_task():
 ```
 
 ### Complete Workflow Tests
-```python
-# Test agent on realistic scenarios
-test_cases = [
-    ("simple query", success_threshold=0.95),
-    ("complex task", success_threshold=0.80),
-    ("ambiguous request", success_threshold=0.70),
-]
 
-for task, threshold in test_cases:
-    success_rate = run_trials(agent, task, n=10)
+This deterministic fixture demonstrates the test structure without calling an
+agent or an external service. Replace `run_trials` with an isolated real test
+runner before using the results as evidence of agent quality.
+
+```python
+def run_trials(task, n):
+    # Fixed outcomes make the example reproducible, not a performance estimate.
+    successes = {"simple query": 20, "complex task": 17, "ambiguous request": 15}
+    assert n == 20
+    return [True] * successes[task] + [False] * (n - successes[task])
+
+
+cases = [
+    ("simple query", 0.95),
+    ("complex task", 0.80),
+    ("ambiguous request", 0.70),
+]
+for task, threshold in cases:
+    outcomes = run_trials(task, n=20)
+    success_rate = sum(outcomes) / len(outcomes)
+    print(f"{task}: {success_rate:.0%} (minimum {threshold:.0%})")
     assert success_rate >= threshold
 ```
+
+The fixture prints 100%, 85% and 75%, so each case passes its stated minimum.
+Twenty trials give increments of five percentage points; passing a small sample
+does not establish a population success rate or a production threshold. Use a
+representative, labelled evaluation set and report uncertainty and failure
+severity before setting rollout criteria.
 
 ### Human Evaluation
 ```text
