@@ -42,7 +42,7 @@ Use SQL or a domain API for exact filtering, joins, aggregation, transactions, o
 
 The companion primers cover adjacent subjects. See [Building Autonomous AI Agents](../primer_building_ai_agents/primer_ai_agents_comprehensive.html) for execution loops and action boundaries, [The Evaluation Loop](../primer_evaluation_loop/primer_evaluation_loop.html) for general measurement and evaluator reliability, [Deep Learning and Generative AI](../primer_deep_learning/primer_deep_learning.html) for neural foundations, and [Running LLMs Locally](../primer_research_local_llms/primer-running-llms-locally.html) for serving and hardware. Here, an agent or chat interface is a caller of retrieval.
 
-## Notation
+### Notation
 
 The following symbols fix the conventions for scoring and evaluation. Each derivation also states its local assumptions; passages, queries, and vector coordinates are different objects.
 
@@ -1325,19 +1325,21 @@ generation = begin_generation(
 
 for batch in manifest.batches(size=batch_size):
     passages, failures = extract_and_chunk(batch, generation=generation)
-    upsert_passages(
-        passages,
-        key=(generation.id, "passage_id", "body_sha256"),
-    )
-    vectors = embedding_boundary.encode(
-        passages, contract=embedding_contract,
-    )
-    upsert_vectors(
-        vectors,
-        key=(generation.id, "passage_id", embedding_contract.revision),
-    )
-    commit_checkpoint(generation.id, batch.last_source_id, failures)
+    for passage in passages:
+        identity = (generation.id, passage.id)
+        # Insert once; a different digest at this identity is a conflict.
+        put_passage_if_same(identity, passage, passage.body_sha256)
+        try:
+            vector = embedding_boundary.encode(passage, embedding_contract)
+            # Insert once; verify input digest and contract on replay.
+            put_vector_if_same(identity, vector, passage.body_sha256,
+                               embedding_contract.revision)
+        except EmbeddingFailure as failure:
+            failures.append((identity, failure))
+    record_batch_outcomes_and_checkpoint(generation.id, batch, failures)
 
+retry_recorded_failures(generation.id, manifest)
+reconcile_inventory_passages_and_vectors(generation.id, manifest)
 build_lexical_index(generation.id)
 validate_counts_digests_and_labels(generation.id, manifest)
 publish_only_if_complete(generation.id)
@@ -1350,7 +1352,9 @@ dense = vector_retrieve(query, eligible, embedding_boundary)
 evidence = pack_sufficient_spans(query, fuse_and_rerank(lexical, dense))
 ```
 
-Resume from the last committed source checkpoint and repeat any uncertain batch safely: generation-scoped keys make passage and vector upserts idempotent. Do not serve a partly built generation; publish it only after reconciliation and the fixed labels pass. The five-passage fixture remains the semantic test set, while any separately generated scale workload can measure batching and recovery mechanics without being scored as independent policy evidence.
+Each `(generation, passage ID)` names exactly one body digest. Its vector record uses the same identity and records that digest and the generation's fixed embedding contract. A replay with the same body and contract reuses the existing records; it must not overwrite a vector merely because a repeated embedding call returns different bytes. A different body under the same identity is a conflict, not a second passage or a replacement vector. Stop and investigate; a legitimate source or processing change belongs in a new generation. For example, if A's seven-year text becomes eight years, replaying it as A in the old generation is rejected; the new release has its own generation and matching passage and vector.
+
+The checkpoint records progress and durable per-source outcomes, including extraction and embedding failures; it does not declare those sources complete. After interruption, repeat uncertain work and retry recorded failures, including failures before the checkpoint. Reconcile every manifest source to an accepted result or an explicitly approved exclusion, and compare expected passage identities and body digests with both stored passages and vectors. Missing, extra, conflicting, or unresolved records block publication; an exclusion requires an explicit decision and a manifest that records it; if that changes the fixed inputs, start a new generation. The storage operations must enforce these conditions atomically despite concurrent retries, and the final reconciliation must run against a stable snapshot before publication. Do not serve a partly built generation. The five-passage fixture remains the semantic test set, while any separately generated scale workload can measure batching and recovery mechanics without being scored as independent policy evidence.
 
 Run the fixed queries under their labelled contexts. Q1 tests the current rule from A; Q4 tests historical C on 30 June 2025. Q6 lets a legal caller ask about E as a proposal. Q7 must not disclose or confirm E to an `all-staff` caller. Q8 has no evidence for a Brazil-specific period, and Q9 has no evidence that the proposal became effective policy. These cases exercise time, permission, corpus coverage, and premise handling; a generic “no answer” label would hide those different requirements.
 
