@@ -7,3 +7,11 @@ script = "examples/elo_and_score.py"
 profile = "python-base"
 working_dir = "."
 timeout_seconds = 30
+
+[[examples]]
+id = "decision-anchor-python"
+language = "python"
+script = "examples/decision_anchor.py"
+profile = "python-base"
+working_dir = "."
+timeout_seconds = 30
