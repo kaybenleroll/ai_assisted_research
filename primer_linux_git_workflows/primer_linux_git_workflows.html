@@ -1541,12 +1541,18 @@ while leaving the index and working tree in place.
 <code>git reset --mixed &lt;commit&gt;</code> (the default) moves the
 branch and resets the index while retaining working-tree changes.
 <code>git reset --hard &lt;commit&gt;</code> moves the branch, resets
-the index, and overwrites tracked working-tree paths; untracked files
-are not a reliable safety net and can be removed by related commands.
-<code>git clean</code> removes untracked files and directories, with
-force and directory options making the scope broader. Preview clean
-candidates with <code>git clean -nd</code> before any removal, and check
-ignored files separately if they may contain valuable local data.</p>
+the index, and overwrites tracked working-tree paths. It can also delete
+an untracked file or directory that obstructs a tracked path in the
+target commit. Before resetting, inspect untracked paths with
+<code>git status --short --untracked-files=all</code> and compare them
+with paths in the target commit using
+<code>git ls-tree -r --name-only &lt;commit&gt;</code>; preserve
+valuable untracked content outside the working tree, including any
+ignored files that may obstruct a target path. <code>git clean</code>
+removes untracked files and directories, with force and directory
+options making the scope broader. Preview clean candidates with
+<code>git clean -nd</code> before any removal, and check ignored files
+separately if they may contain valuable local data.</p>
 <p>Before a destructive operation, identify the exact repository,
 branch, paths, and target commit. Run status and inspect the relevant
 diffs. Preserve uncommitted work and establish a recovery reference for
