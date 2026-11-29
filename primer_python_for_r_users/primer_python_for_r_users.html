@@ -1907,19 +1907,51 @@ Partition-by-File Instead of Partition-by-Object</h2>
 in-memory DataFrames into worker processes. Partition once to Parquet
 and parallelize by file path. That design usually transfers less data
 between processes and is easier to resume after failures.</p>
-<div class="sourceCode" id="cb41"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> score_partition_file(path):</span>
-<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>    part <span class="op">=</span> pd.read_parquet(path)</span>
-<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>    part[<span class="st">&quot;score&quot;</span>] <span class="op">=</span> part[<span class="st">&quot;x&quot;</span>] <span class="op">*</span> part[<span class="st">&quot;y&quot;</span>]</span>
-<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>    out_path <span class="op">=</span> path.replace(<span class="st">&quot;/input/&quot;</span>, <span class="st">&quot;/output/&quot;</span>)</span>
-<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>    part.to_parquet(out_path, index<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> out_path</span>
+<div class="sourceCode" id="cb41"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> concurrent.futures <span class="im">import</span> ProcessPoolExecutor</span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>INPUT_ROOT <span class="op">=</span> Path(<span class="st">&quot;input&quot;</span>).resolve()</span>
+<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a>OUTPUT_ROOT <span class="op">=</span> Path(<span class="st">&quot;output&quot;</span>).resolve()</span>
 <span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb41-8"><a href="#cb41-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-9"><a href="#cb41-9" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> ProcessPoolExecutor(max_workers<span class="op">=</span><span class="dv">8</span>) <span class="im">as</span> ex:</span>
-<span id="cb41-10"><a href="#cb41-10" aria-hidden="true" tabindex="-1"></a>    done_paths <span class="op">=</span> <span class="bu">list</span>(ex.<span class="bu">map</span>(score_partition_file, input_paths, chunksize<span class="op">=</span><span class="dv">4</span>))</span></code></pre></div>
+<span id="cb41-9"><a href="#cb41-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> score_partition_file(relative_name):</span>
+<span id="cb41-10"><a href="#cb41-10" aria-hidden="true" tabindex="-1"></a>    relative <span class="op">=</span> Path(relative_name)</span>
+<span id="cb41-11"><a href="#cb41-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> relative.is_absolute() <span class="kw">or</span> <span class="st">&quot;..&quot;</span> <span class="kw">in</span> relative.parts <span class="kw">or</span> <span class="kw">not</span> relative.parts:</span>
+<span id="cb41-12"><a href="#cb41-12" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;expected a relative partition path without &#39;..&#39;&quot;</span>)</span>
+<span id="cb41-13"><a href="#cb41-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (INPUT_ROOT <span class="op">==</span> OUTPUT_ROOT <span class="kw">or</span> INPUT_ROOT <span class="kw">in</span> OUTPUT_ROOT.parents</span>
+<span id="cb41-14"><a href="#cb41-14" aria-hidden="true" tabindex="-1"></a>            <span class="kw">or</span> OUTPUT_ROOT <span class="kw">in</span> INPUT_ROOT.parents):</span>
+<span id="cb41-15"><a href="#cb41-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;input and output roots must be separate&quot;</span>)</span>
+<span id="cb41-16"><a href="#cb41-16" aria-hidden="true" tabindex="-1"></a>    source <span class="op">=</span> (INPUT_ROOT <span class="op">/</span> relative).resolve(strict<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb41-17"><a href="#cb41-17" aria-hidden="true" tabindex="-1"></a>    destination <span class="op">=</span> OUTPUT_ROOT <span class="op">/</span> relative</span>
+<span id="cb41-18"><a href="#cb41-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> destination.is_symlink() <span class="kw">or</span> destination.exists():</span>
+<span id="cb41-19"><a href="#cb41-19" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">FileExistsError</span>(destination)</span>
+<span id="cb41-20"><a href="#cb41-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="kw">not</span> source.is_relative_to(INPUT_ROOT)</span>
+<span id="cb41-21"><a href="#cb41-21" aria-hidden="true" tabindex="-1"></a>            <span class="kw">or</span> <span class="kw">not</span> destination.resolve().is_relative_to(OUTPUT_ROOT)):</span>
+<span id="cb41-22"><a href="#cb41-22" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;partition path escapes its root&quot;</span>)</span>
+<span id="cb41-23"><a href="#cb41-23" aria-hidden="true" tabindex="-1"></a>    part <span class="op">=</span> pd.read_parquet(source)</span>
+<span id="cb41-24"><a href="#cb41-24" aria-hidden="true" tabindex="-1"></a>    part[<span class="st">&quot;score&quot;</span>] <span class="op">=</span> part[<span class="st">&quot;x&quot;</span>] <span class="op">*</span> part[<span class="st">&quot;y&quot;</span>]</span>
+<span id="cb41-25"><a href="#cb41-25" aria-hidden="true" tabindex="-1"></a>    destination.parent.mkdir(parents<span class="op">=</span><span class="va">True</span>, exist_ok<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb41-26"><a href="#cb41-26" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Exclusive creation refuses an existing file, including a hard link to an input.</span></span>
+<span id="cb41-27"><a href="#cb41-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> destination.<span class="bu">open</span>(<span class="st">&quot;xb&quot;</span>) <span class="im">as</span> output:</span>
+<span id="cb41-28"><a href="#cb41-28" aria-hidden="true" tabindex="-1"></a>        part.to_parquet(output, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb41-29"><a href="#cb41-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> destination</span>
+<span id="cb41-30"><a href="#cb41-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-31"><a href="#cb41-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-32"><a href="#cb41-32" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">__name__</span> <span class="op">==</span> <span class="st">&quot;__main__&quot;</span>:</span>
+<span id="cb41-33"><a href="#cb41-33" aria-hidden="true" tabindex="-1"></a>    input_paths <span class="op">=</span> [p.relative_to(INPUT_ROOT) <span class="cf">for</span> p <span class="kw">in</span> INPUT_ROOT.rglob(<span class="st">&quot;*.parquet&quot;</span>)]</span>
+<span id="cb41-34"><a href="#cb41-34" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> ProcessPoolExecutor(max_workers<span class="op">=</span><span class="dv">8</span>) <span class="im">as</span> ex:</span>
+<span id="cb41-35"><a href="#cb41-35" aria-hidden="true" tabindex="-1"></a>        done_paths <span class="op">=</span> <span class="bu">list</span>(ex.<span class="bu">map</span>(score_partition_file, input_paths, chunksize<span class="op">=</span><span class="dv">4</span>))</span></code></pre></div>
 <p>This mirrors how many mature distributed data systems work: push
 partitions through deterministic workers, persist outputs, and compose
-the final dataset afterwards.</p>
+the final dataset afterwards. Install a Parquet engine such as
+<code>pyarrow</code> and run from a directory containing separate
+<code>input</code> and <code>output</code> roots. The relative paths
+preserve nested partitions; an existing destination causes a failure
+instead of an overwrite. Inspect and remove a partial output before
+retrying a failed write. These path checks assume the roots and their
+directories are not changed concurrently by an untrusted process; they
+are not a defence against filesystem races.</p>
 <h2 data-number="5.17" role="heading" aria-level="3" id="advanced-multicore-pattern-two-stage-pipelines"><span class="header-section-number">5.17</span> Advanced Multicore Pattern:
 Two-Stage Pipelines</h2>
 <p>In real workloads, tasks are often mixed: a high-latency fetch stage
