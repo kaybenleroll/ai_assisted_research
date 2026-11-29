@@ -1320,25 +1320,33 @@ This maps well to mature R workflows where operating thresholds are policy decis
 
 ### Regularisation Equivalents (`glmnet` Mindset)
 
-If your R stack uses `glmnet`, Python equivalents are straightforward in `scikit-learn`.
+If your R stack uses `glmnet`, fit preprocessing within each validation fold rather than encoding the full dataset before cross-validation. This builds on the earlier `num_cols` and `cat_cols` pipeline, scaling numeric features and encoding `segment` inside the search:
 
 ```python
-from sklearn.linear_model import LogisticRegressionCV
+import numpy as np
+from sklearn.compose import ColumnTransformer
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import GridSearchCV, StratifiedKFold
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-
-reg = LogisticRegressionCV(
-    Cs=20,
-    cv=5,
-    penalty="l1",
-    solver="saga",
-    scoring="roc_auc",
-    max_iter=2000,
-)
-
+pre_regularised = ColumnTransformer([
+    ("num", StandardScaler(), num_cols),
+    ("cat", OneHotEncoder(handle_unknown="ignore"), cat_cols),
+])
+regularised = Pipeline([
+    ("pre", pre_regularised),
+    ("model", LogisticRegression(penalty="l1", solver="saga", max_iter=5000,
+                                 random_state=42)),
+])
+folds = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+reg = GridSearchCV(regularised, {"model__C": np.logspace(-3, 3, 20)},
+                   scoring="roc_auc", cv=folds, refit=True)
 reg.fit(train_df[num_cols + cat_cols], train_df["churned"])
+print(reg.best_params_, reg.best_score_)
 ```
 
-For linear regression regularisation, use `LassoCV`, `RidgeCV`, or `ElasticNetCV`. The conceptual translation from `glmnet` is direct: tune shrinkage by cross-validation, then inspect sparsity and stability.
+Each fold fits its own scaler and encoder on its training portion; after selection, `refit=True` fits the chosen pipeline on all training rows. Keep the test set untouched until final evaluation. The folds need both outcome classes, with at least five rows per class here; use a group- or time-aware split when observations are dependent. `C` is inverse regularisation strength, so smaller values mean stronger shrinkage; it is not the same numerical scale as `glmnet`'s `lambda`. This example standardises numeric columns but not one-hot indicators, and solver, intercept and penalty conventions also differ from `glmnet`; compare preprocessing, tuning grids and predictions before claiming parity. For linear regression regularisation, consider `LassoCV`, `RidgeCV`, or `ElasticNetCV`, again keeping learned preprocessing inside validation.
 
 ### Robust and Clustered Standard Errors
 
