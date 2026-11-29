@@ -1770,22 +1770,29 @@ prompt alone does not prove that the custom file ran: a typo or wrong
 custom directory could produce the same symptom. To distinguish those
 cases without altering the live setup, use a fresh directory and the
 installed OMZ tree as a read-only source:</p>
-<div class="sourceCode" id="cb44"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="va">probe</span><span class="op">=</span><span class="va">$(</span><span class="fu">mktemp</span> <span class="at">-d</span><span class="va">)</span></span>
-<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> <span class="st">&quot;</span><span class="va">$probe</span><span class="st">/custom&quot;</span> <span class="st">&quot;</span><span class="va">$probe</span><span class="st">/config&quot;</span></span>
+<div class="sourceCode" id="cb44"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">probe</span><span class="op">=</span><span class="va">$(</span><span class="fu">mktemp</span> <span class="at">-d</span><span class="va">)</span><span class="kw">;</span> <span class="cf">then</span></span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> <span class="st">&quot;</span><span class="va">$probe</span><span class="st">/custom&quot;</span> <span class="st">&quot;</span><span class="va">$probe</span><span class="st">/config&quot;</span> <span class="st">&quot;</span><span class="va">$probe</span><span class="st">/cache&quot;</span></span>
 <span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">&#39;%s\n&#39;</span> <span class="st">&#39;print -r -- CUSTOM_LOADED&#39;</span> <span class="st">&#39;PROMPT=&quot;work&gt; &quot;&#39;</span> <span class="op">&gt;</span> <span class="st">&quot;</span><span class="va">$probe</span><span class="st">/custom/probe.zsh&quot;</span></span>
 <span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> <span class="op">&gt;</span> <span class="st">&quot;</span><span class="va">$probe</span><span class="st">/config/.zshrc&quot;</span> <span class="op">&lt;&lt;&#39;EOF&#39;</span></span>
 <span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a><span class="st">ZSH_THEME=robbyrussell</span></span>
 <span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a><span class="st">plugins=(git extract)</span></span>
-<span id="cb44-7"><a href="#cb44-7" aria-hidden="true" tabindex="-1"></a><span class="st">source &quot;$ZSH/oh-my-zsh.sh&quot;</span></span>
-<span id="cb44-8"><a href="#cb44-8" aria-hidden="true" tabindex="-1"></a><span class="st">print -r -- &quot;FINAL_PROMPT=$PROMPT&quot;</span></span>
-<span id="cb44-9"><a href="#cb44-9" aria-hidden="true" tabindex="-1"></a><span class="op">EOF</span></span>
-<span id="cb44-10"><a href="#cb44-10" aria-hidden="true" tabindex="-1"></a><span class="va">HOME</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$probe</span><span class="st">&quot;</span> <span class="va">ZDOTDIR</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$probe</span><span class="st">/config&quot;</span> <span class="va">ZSH_CUSTOM</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$probe</span><span class="st">/custom&quot;</span> <span class="va">ZSH</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$ZSH</span><span class="st">&quot;</span> <span class="dt">\</span></span>
-<span id="cb44-11"><a href="#cb44-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">zsh</span> <span class="at">-i</span> <span class="at">-c</span> exit</span></code></pre></div>
+<span id="cb44-7"><a href="#cb44-7" aria-hidden="true" tabindex="-1"></a><span class="st">zstyle &quot;:omz:update&quot; mode disabled</span></span>
+<span id="cb44-8"><a href="#cb44-8" aria-hidden="true" tabindex="-1"></a><span class="st">source &quot;$ZSH/oh-my-zsh.sh&quot;</span></span>
+<span id="cb44-9"><a href="#cb44-9" aria-hidden="true" tabindex="-1"></a><span class="st">print -r -- &quot;FINAL_PROMPT=$PROMPT&quot;</span></span>
+<span id="cb44-10"><a href="#cb44-10" aria-hidden="true" tabindex="-1"></a><span class="op">EOF</span></span>
+<span id="cb44-11"><a href="#cb44-11" aria-hidden="true" tabindex="-1"></a><span class="va">HOME</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$probe</span><span class="st">&quot;</span> <span class="va">ZDOTDIR</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$probe</span><span class="st">/config&quot;</span> <span class="va">ZSH_CUSTOM</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$probe</span><span class="st">/custom&quot;</span> <span class="dt">\</span></span>
+<span id="cb44-12"><a href="#cb44-12" aria-hidden="true" tabindex="-1"></a>  <span class="va">ZSH_CACHE_DIR</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$probe</span><span class="st">/cache&quot;</span> <span class="va">ZSH</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$ZSH</span><span class="st">&quot;</span> <span class="fu">zsh</span> <span class="at">-i</span> <span class="at">-c</span> exit</span>
+<span id="cb44-13"><a href="#cb44-13" aria-hidden="true" tabindex="-1"></a><span class="cf">else</span></span>
+<span id="cb44-14"><a href="#cb44-14" aria-hidden="true" tabindex="-1"></a>  <span class="bu">print</span> <span class="at">-u2</span> <span class="at">--</span> <span class="st">&quot;Could not create a probe directory&quot;</span></span>
+<span id="cb44-15"><a href="#cb44-15" aria-hidden="true" tabindex="-1"></a><span class="cf">fi</span></span></code></pre></div>
 <p>The hypothetical output includes <code>CUSTOM_LOADED</code> and then
 a <code>FINAL_PROMPT=</code> value from the theme, rather than
-<code>work&gt;</code>. The marker establishes that the custom file ran;
-the later theme replaced its prompt. In the scenario, the reader removes
-the redundant assignment and keeps the theme. If they instead wanted
+<code>work&gt;</code>. The marker establishes that the probe file ran
+and that the later theme replaced its prompt; it does not establish that
+the original file loaded. In the scenario, the reader separately checks
+the effective <code>ZSH_CUSTOM</code> path and verifies the original
+file was sourced before concluding it was overwritten. They remove the
+redundant assignment and keep the theme. If they instead wanted
 <code>work&gt;</code>, they could set <code>PROMPT</code>
 <strong>after</strong> sourcing OMZ in <code>.zshrc</code>; they should
 choose one prompt owner deliberately. The probe uses the installed OMZ
@@ -1801,17 +1808,22 @@ reproducible extraction check, create an archive containing a known file
 in a temporary directory, run <code>x</code> there, and compare the
 extracted file with its input. For example, in an interactive shell with
 <code>extract</code> enabled:</p>
-<div class="sourceCode" id="cb45"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> <span class="st">&quot;</span><span class="va">$probe</span><span class="st">/input&quot;</span> <span class="st">&quot;</span><span class="va">$probe</span><span class="st">/output&quot;</span></span>
-<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span> <span class="at">-r</span> <span class="at">--</span> sample <span class="op">&gt;</span> <span class="st">&quot;</span><span class="va">$probe</span><span class="st">/input/item.txt&quot;</span></span>
-<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a><span class="fu">tar</span> <span class="at">-C</span> <span class="st">&quot;</span><span class="va">$probe</span><span class="st">/input&quot;</span> <span class="at">-cf</span> <span class="st">&quot;</span><span class="va">$probe</span><span class="st">/sample.tar&quot;</span> item.txt</span>
-<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span><span class="bu">cd</span> <span class="st">&quot;</span><span class="va">$probe</span><span class="st">/output&quot;</span> <span class="kw">&amp;&amp;</span> <span class="ex">x</span> <span class="st">&quot;</span><span class="va">$probe</span><span class="st">/sample.tar&quot;</span><span class="kw">)</span></span>
-<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a><span class="fu">cmp</span> <span class="st">&quot;</span><span class="va">$probe</span><span class="st">/input/item.txt&quot;</span> <span class="st">&quot;</span><span class="va">$probe</span><span class="st">/output/item.txt&quot;</span></span></code></pre></div>
+<div class="sourceCode" id="cb45"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="kw">[[</span> <span class="ot">-n</span> <span class="st">&quot;</span><span class="va">$probe</span><span class="st">&quot;</span> <span class="kw">&amp;&amp;</span> <span class="ot">-d</span> <span class="st">&quot;</span><span class="va">$probe</span><span class="st">&quot;</span> <span class="kw">]];</span> <span class="cf">then</span></span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> <span class="st">&quot;</span><span class="va">$probe</span><span class="st">/input&quot;</span> <span class="st">&quot;</span><span class="va">$probe</span><span class="st">/output&quot;</span></span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span> <span class="at">-r</span> <span class="at">--</span> sample <span class="op">&gt;</span> <span class="st">&quot;</span><span class="va">$probe</span><span class="st">/input/item.txt&quot;</span></span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a><span class="fu">tar</span> <span class="at">-C</span> <span class="st">&quot;</span><span class="va">$probe</span><span class="st">/input&quot;</span> <span class="at">-cf</span> <span class="st">&quot;</span><span class="va">$probe</span><span class="st">/sample.tar&quot;</span> item.txt</span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span><span class="bu">cd</span> <span class="st">&quot;</span><span class="va">$probe</span><span class="st">/output&quot;</span> <span class="kw">&amp;&amp;</span> <span class="ex">x</span> <span class="st">&quot;</span><span class="va">$probe</span><span class="st">/sample.tar&quot;</span><span class="kw">)</span></span>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a><span class="fu">cmp</span> <span class="st">&quot;</span><span class="va">$probe</span><span class="st">/input/item.txt&quot;</span> <span class="st">&quot;</span><span class="va">$probe</span><span class="st">/output/item.txt&quot;</span></span>
+<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span> <span class="at">-r</span> <span class="at">--</span> <span class="st">&quot;cmp exit status: </span><span class="va">$?</span><span class="st">&quot;</span></span>
+<span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a><span class="cf">else</span></span>
+<span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a>  <span class="bu">print</span> <span class="at">-u2</span> <span class="at">--</span> <span class="st">&quot;Create the probe directory first&quot;</span></span>
+<span id="cb45-10"><a href="#cb45-10" aria-hidden="true" tabindex="-1"></a><span class="cf">fi</span></span></code></pre></div>
 <p>A zero exit status from <code>cmp</code> confirms identical bytes for
 this fixture; the result is illustrative and does not validate other
 archive formats. They do not add <code>fzf</code>: the executable and
 shell bindings would need separate setup, and no current task calls for
-them. A reader who does need fuzzy selection can follow the fzf section
-and verify the bindings in their own editing mode.</p>
+them. Readers needing fuzzy selection can follow the fzf section and
+check their bindings.</p>
 <p>They compare <code>time zsh -i -c exit</code> several times before
 and after the change under similar conditions. Suppose both sets vary
 around 0.2 seconds: that is no evidence of a meaningful speed

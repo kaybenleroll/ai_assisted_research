@@ -852,32 +852,41 @@ x: alias
 The theme is selected and the two plugin commands are available. The prompt alone does not prove that the custom file ran: a typo or wrong custom directory could produce the same symptom. To distinguish those cases without altering the live setup, use a fresh directory and the installed OMZ tree as a read-only source:
 
 ```zsh
-probe=$(mktemp -d)
-mkdir -p "$probe/custom" "$probe/config"
+if probe=$(mktemp -d); then
+mkdir -p "$probe/custom" "$probe/config" "$probe/cache"
 printf '%s\n' 'print -r -- CUSTOM_LOADED' 'PROMPT="work> "' > "$probe/custom/probe.zsh"
 cat > "$probe/config/.zshrc" <<'EOF'
 ZSH_THEME=robbyrussell
 plugins=(git extract)
+zstyle ":omz:update" mode disabled
 source "$ZSH/oh-my-zsh.sh"
 print -r -- "FINAL_PROMPT=$PROMPT"
 EOF
-HOME="$probe" ZDOTDIR="$probe/config" ZSH_CUSTOM="$probe/custom" ZSH="$ZSH" \
-  zsh -i -c exit
+HOME="$probe" ZDOTDIR="$probe/config" ZSH_CUSTOM="$probe/custom" \
+  ZSH_CACHE_DIR="$probe/cache" ZSH="$ZSH" zsh -i -c exit
+else
+  print -u2 -- "Could not create a probe directory"
+fi
 ```
 
-The hypothetical output includes `CUSTOM_LOADED` and then a `FINAL_PROMPT=` value from the theme, rather than `work> `. The marker establishes that the custom file ran; the later theme replaced its prompt. In the scenario, the reader removes the redundant assignment and keeps the theme. If they instead wanted `work> `, they could set `PROMPT` **after** sourcing OMZ in `.zshrc`; they should choose one prompt owner deliberately. The probe uses the installed OMZ version; inspect the temporary files before discarding the directory, and do not substitute your live custom directory for it.
+The hypothetical output includes `CUSTOM_LOADED` and then a `FINAL_PROMPT=` value from the theme, rather than `work> `. The marker establishes that the probe file ran and that the later theme replaced its prompt; it does not establish that the original file loaded. In the scenario, the reader separately checks the effective `ZSH_CUSTOM` path and verifies the original file was sourced before concluding it was overwritten. They remove the redundant assignment and keep the theme. If they instead wanted `work> `, they could set `PROMPT` **after** sourcing OMZ in `.zshrc`; they should choose one prompt owner deliberately. The probe uses the installed OMZ version; inspect the temporary files before discarding the directory, and do not substitute your live custom directory for it.
 
 Next they inspect usage and costs. In this scenario they recall using `gst` daily and `x` occasionally, but have never used the sudo widget. They retain `git` and `extract`, remove `sudo`, and restart the shell: changing the array in a running shell does not unload an already defined widget. They check `whence -w x` in the new shell. For a reproducible extraction check, create an archive containing a known file in a temporary directory, run `x` there, and compare the extracted file with its input. For example, in an interactive shell with `extract` enabled:
 
 ```zsh
+if [[ -n "$probe" && -d "$probe" ]]; then
 mkdir -p "$probe/input" "$probe/output"
 print -r -- sample > "$probe/input/item.txt"
 tar -C "$probe/input" -cf "$probe/sample.tar" item.txt
 (cd "$probe/output" && x "$probe/sample.tar")
 cmp "$probe/input/item.txt" "$probe/output/item.txt"
+print -r -- "cmp exit status: $?"
+else
+  print -u2 -- "Create the probe directory first"
+fi
 ```
 
-A zero exit status from `cmp` confirms identical bytes for this fixture; the result is illustrative and does not validate other archive formats. They do not add `fzf`: the executable and shell bindings would need separate setup, and no current task calls for them. A reader who does need fuzzy selection can follow the fzf section and verify the bindings in their own editing mode.
+A zero exit status from `cmp` confirms identical bytes for this fixture; the result is illustrative and does not validate other archive formats. They do not add `fzf`: the executable and shell bindings would need separate setup, and no current task calls for them. Readers needing fuzzy selection can follow the fzf section and check their bindings.
 
 They compare `time zsh -i -c exit` several times before and after the change under similar conditions. Suppose both sets vary around 0.2 seconds: that is no evidence of a meaningful speed improvement, and the decision to remove sudo rests on use, not a speed claim. Timing includes shell startup and shutdown and varies with machine and cache state. Likewise, 100,000 shared history entries are a deliberate retention choice here, not an OMZ requirement; the reader keeps it after considering storage and privacy.
 
