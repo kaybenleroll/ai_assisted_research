@@ -1296,7 +1296,8 @@ routing:</p>
       sandbox: {
         mode: &quot;all&quot;,
         scope: &quot;session&quot;,
-        backend: &quot;podman&quot;
+        backend: &quot;podman&quot;,
+        workspaceAccess: &quot;none&quot;
       }
     }
   }
@@ -1327,19 +1328,53 @@ host and use its local Podman engine for the tool sandbox.</p>
 <p>Engine access gives the Gateway authority over containers and their
 mounts; it is not a boundary against a compromised Gateway. Keep the
 engine socket, connection material and any SSH identity out of agent
-sandboxes. After configuring the backend, inspect the effective policy
-and, in a disposable session, ask the agent to run a harmless command
-such as <code>printf &#39;sandbox test\n&#39;</code>. Check the resulting
-sandbox and session rather than assuming that a successful assistant
-response proves isolation. Run
-<code>openclaw --container openclaw sandbox explain</code> to inspect
-the policy and <code>openclaw --container openclaw sandbox list</code>
-to list the runtimes.</p>
+sandboxes. The example explicitly selects
+<code>workspaceAccess: &quot;none&quot;</code>: the agent workspace is not
+exposed, and the sandbox gets a separate writable workspace. See the <a href="https://docs.openclaw.ai/gateway/sandboxing/workspace-access">workspace
+access reference</a> before selecting <code>ro</code> or <code>rw</code>
+instead.</p>
+<p>Test the policy in a disposable conversation routed to the intended
+agent. After its first tool call, identify its full session key from the
+session view or
+<code>openclaw --container openclaw sessions --all-agents --json</code>;
+correlate the agent and conversation, rather than assuming a direct
+message has a separate session. Use that key in the following commands,
+replacing the example key with the actual value:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">openclaw</span> <span class="at">--container</span> openclaw sandbox explain <span class="at">--session</span> <span class="st">&#39;agent:main:example&#39;</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="ex">openclaw</span> <span class="at">--container</span> openclaw sandbox list</span></code></pre></div>
 <p>For a host Gateway, omit <code>--container openclaw</code>. Check the
-reported backend, workspace and tool policy, and investigate a missing
-sandbox or failed tool call before using the configuration for untrusted
-input. The <a href="https://docs.openclaw.ai/cli/sandbox">sandbox CLI
-reference</a> describes session-specific inspection.</p>
+explanation’s effective backend, workspace access, host workspace,
+runtime workdir, mounts, tool policy and elevated-tool gates. In the
+list, locate the runtime associated with the test session and check its
+config match. The explanation describes current policy; an existing
+runtime can retain older settings. A missing runtime, mismatch,
+unexpected mount or failed tool call needs investigation before
+untrusted use.</p>
+<p>If the runtime is stale, preserve any needed data in its workspace
+first. Stop the Gateway through its service owner and wait for it to
+release state ownership: recreation requires exclusive offline
+ownership. With <code>scope: &quot;session&quot;</code>, use the exact scope key
+shown by <code>sandbox list</code> in
+<code>openclaw --container openclaw sandbox recreate --session &#39;agent:main:example&#39;</code>,
+review the preview and confirm only the intended runtime. Do not guess a
+key or use <code>--all</code> as a shortcut. Restart the Gateway, use
+the same test session again, then repeat the explanation and list
+checks. The next use creates a runtime with current configuration. Other
+backends and scopes can have different data consequences; consult the <a href="https://docs.openclaw.ai/cli/sandbox">sandbox CLI reference</a>
+before recreating them.</p>
+<p>Once the checks agree, ask the agent in that session to run
+<code>printf &#39;sandbox test\n&#39; &gt; sandbox-test.txt</code> from its
+sandbox workdir, then read the file back. For this <code>none</code>
+example, expect the file in the private sandbox workspace, not the agent
+workspace. The explanation reports the effective host workspace and
+runtime workdir; inspect the corresponding <code>sandbox-test.txt</code>
+there, or use that session’s Files view. Default private workspaces are
+under <code>~/.openclaw/sandboxes</code>, but use the reported path
+rather than guessing it. A successful response alone does not prove
+isolation. With <code>rw</code>, <code>/workspace</code> maps to the
+agent workspace, so an equivalent write changes that workspace;
+<code>ro</code> exposes the agent workspace at <code>/agent</code>
+read-only. Remove only the disposable test file after checking it.</p>
 <p>For higher assurance, remove unnecessary workspace mounts, keep
 network access constrained, use deny-by-default tool policy for exposed
 channels, and test the exact operations the assistant is allowed to
@@ -1449,12 +1484,12 @@ from local development to public reachability.</p>
 <h1 data-number="12" role="heading" aria-level="2" id="runbooks"><span class="header-section-number">12</span> Runbooks</h1>
 <h2 data-number="12.1" role="heading" aria-level="3" id="deterministic-bring-up"><span class="header-section-number">12.1</span> Deterministic Bring-Up</h2>
 <p>From the OpenClaw repository root, run:</p>
-<div class="sourceCode" id="cb12"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./scripts/podman/setup.sh</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./scripts/run-openclaw-podman.sh</span> launch</span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="ex">./scripts/run-openclaw-podman.sh</span> launch setup</span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="ex">openclaw</span> <span class="at">--container</span> openclaw gateway status <span class="at">--deep</span></span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="ex">openclaw</span> <span class="at">--container</span> openclaw doctor</span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="ex">openclaw</span> <span class="at">--container</span> openclaw models list</span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./scripts/podman/setup.sh</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./scripts/run-openclaw-podman.sh</span> launch</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="ex">./scripts/run-openclaw-podman.sh</span> launch setup</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="ex">openclaw</span> <span class="at">--container</span> openclaw gateway status <span class="at">--deep</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="ex">openclaw</span> <span class="at">--container</span> openclaw doctor</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="ex">openclaw</span> <span class="at">--container</span> openclaw models list</span></code></pre></div>
 <p>Connect one channel, send one normal request, perform one
 deliberately harmless tool call, and confirm the result appears in the
 expected workspace. Only then add additional channels, nodes, or
@@ -1462,18 +1497,18 @@ providers.</p>
 <h2 data-number="12.2" role="heading" aria-level="3" id="backup"><span class="header-section-number">12.2</span> Backup</h2>
 <p>Use OpenClaw’s backup command for live state. It understands the
 authoritative SQLite databases and verifies the resulting archive:</p>
-<div class="sourceCode" id="cb13"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">openclaw</span> backup create <span class="dt">\</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--output</span> <span class="st">&quot;</span><span class="va">$HOME</span><span class="st">/openclaw-state-</span><span class="va">$(</span><span class="fu">date</span> +%Y%m%d_%H%M%S<span class="va">)</span><span class="st">.tar.gz&quot;</span> <span class="dt">\</span></span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--verify</span></span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">openclaw</span> backup create <span class="dt">\</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--output</span> <span class="st">&quot;</span><span class="va">$HOME</span><span class="st">/openclaw-state-</span><span class="va">$(</span><span class="fu">date</span> +%Y%m%d_%H%M%S<span class="va">)</span><span class="st">.tar.gz&quot;</span> <span class="dt">\</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--verify</span></span></code></pre></div>
 <p>Store the archive somewhere access-controlled. It can contain tokens,
 auth state, private conversations, and tool results. Do not copy live
 SQLite files with a raw <code>tar</code> command while the Gateway is
 writing to them.</p>
 <h2 data-number="12.3" role="heading" aria-level="3" id="validate-after-restore"><span class="header-section-number">12.3</span> Validate After Restore</h2>
 <p>Run these checks:</p>
-<div class="sourceCode" id="cb14"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">openclaw</span> <span class="at">--container</span> openclaw doctor <span class="at">--lint</span> <span class="at">--json</span></span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="ex">openclaw</span> <span class="at">--container</span> openclaw gateway status <span class="at">--deep</span></span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="ex">openclaw</span> <span class="at">--container</span> openclaw models list</span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">openclaw</span> <span class="at">--container</span> openclaw doctor <span class="at">--lint</span> <span class="at">--json</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="ex">openclaw</span> <span class="at">--container</span> openclaw gateway status <span class="at">--deep</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="ex">openclaw</span> <span class="at">--container</span> openclaw models list</span></code></pre></div>
 <p>Send a test message through the Control UI before reconnecting every
 external channel. This isolates a state or provider problem from a
 channel-authentication problem.</p>
