@@ -111,22 +111,24 @@ save_png("sampling_aliasing.png", 800, 560, function() {
     panel_title(sprintf("%d kHz candidate", freq / 1000), subtitle)
   }
 
-  plot_candidate(3000, blue, "analogue curve + 10 kHz samples")
+  plot_candidate(3000, blue, "10 kHz sample markers")
   text(0.8, 1.02, "sample values", col = ink, cex = 0.75)
-  plot_candidate(7000, orange, "analogue curve + same markers")
+  plot_candidate(7000, orange, "same sample markers")
   text(0.8, 1.02, "same samples", col = ink, cex = 0.75)
 
   plot(NA, xlim = c(0, 10), ylim = c(0, 1.28), xlab = "analogue frequency (kHz)",
-       ylab = "interpretation", axes = FALSE)
+       ylab = "", axes = FALSE)
   axis(1, at = 0:10, col = muted, col.axis = ink)
-  axis(2, at = c(0.34, 0.92), labels = c("sampled", "candidates"),
-       las = 1, col = muted, col.axis = ink)
   box(col = muted)
   abline(v = 5, lty = 2, col = muted)
+  # Keep the Nyquist guide from running through the annotation text.
+  rect(0.1, c(0.11, 0.44, 0.71), 9.9, c(0.21, 0.54, 0.81),
+       col = "white", border = NA)
   text(5, 1.19, "Nyquist = 5 kHz", col = muted, cex = 0.77)
   segments(c(3, 7), 0.92, c(3, 7), 1.08, lwd = 2,
            col = c(blue, orange))
   points(c(3, 7), c(0.92, 0.92), pch = 16, col = c(blue, orange), cex = 1.1)
+  text(5, 0.76, "analogue candidates", col = ink, cex = 0.70)
   text(3, 1.14, "3 kHz", col = blue, cex = 0.78)
   text(7, 1.14, "7 kHz", col = orange, cex = 0.78)
   segments(7, 0.34, 3, 0.34, col = red, lwd = 1.5,
@@ -135,7 +137,7 @@ save_png("sampling_aliasing.png", 800, 560, function() {
          code = 3, col = red, lwd = 1.5)
   points(3, 0.34, pch = 16, col = red, cex = 1.1)
   text(5, 0.49, "7 kHz aliases to 3 kHz", col = red, cex = 0.82)
-  text(5, 0.16, "one sequence only", col = ink, cex = 0.70)
+  text(5, 0.16, "one sampled sequence", col = ink, cex = 0.70)
   panel_title("aliasing interpretation", "not a reconstruction claim")
   mtext("10 kHz sampling: one sequence, two analogue candidates",
         outer = TRUE, line = 0.55, cex = 0.82, font = 2, col = ink)
