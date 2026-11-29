@@ -1767,9 +1767,11 @@ gst: alias
 x: alias</code></pre>
 <p>The theme is selected and the two plugin commands are available. The
 prompt alone does not prove that the custom file ran: a typo or wrong
-custom directory could produce the same symptom. To distinguish those
-cases without altering the live setup, use a fresh directory and the
-installed OMZ tree as a read-only source:</p>
+custom directory could produce the same symptom. To test the load-order
+mechanism, use a fresh directory and the installed OMZ tree as a source.
+This isolates the shown cache and completion dump and disables updates,
+but global startup files or inherited settings can still affect the
+test:</p>
 <div class="sourceCode" id="cb44"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">probe</span><span class="op">=</span><span class="va">$(</span><span class="fu">mktemp</span> <span class="at">-d</span><span class="va">)</span><span class="kw">;</span> <span class="cf">then</span></span>
 <span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> <span class="st">&quot;</span><span class="va">$probe</span><span class="st">/custom&quot;</span> <span class="st">&quot;</span><span class="va">$probe</span><span class="st">/config&quot;</span> <span class="st">&quot;</span><span class="va">$probe</span><span class="st">/cache&quot;</span></span>
 <span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">&#39;%s\n&#39;</span> <span class="st">&#39;print -r -- CUSTOM_LOADED&#39;</span> <span class="st">&#39;PROMPT=&quot;work&gt; &quot;&#39;</span> <span class="op">&gt;</span> <span class="st">&quot;</span><span class="va">$probe</span><span class="st">/custom/probe.zsh&quot;</span></span>
@@ -1781,10 +1783,11 @@ installed OMZ tree as a read-only source:</p>
 <span id="cb44-9"><a href="#cb44-9" aria-hidden="true" tabindex="-1"></a><span class="st">print -r -- &quot;FINAL_PROMPT=$PROMPT&quot;</span></span>
 <span id="cb44-10"><a href="#cb44-10" aria-hidden="true" tabindex="-1"></a><span class="op">EOF</span></span>
 <span id="cb44-11"><a href="#cb44-11" aria-hidden="true" tabindex="-1"></a><span class="va">HOME</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$probe</span><span class="st">&quot;</span> <span class="va">ZDOTDIR</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$probe</span><span class="st">/config&quot;</span> <span class="va">ZSH_CUSTOM</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$probe</span><span class="st">/custom&quot;</span> <span class="dt">\</span></span>
-<span id="cb44-12"><a href="#cb44-12" aria-hidden="true" tabindex="-1"></a>  <span class="va">ZSH_CACHE_DIR</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$probe</span><span class="st">/cache&quot;</span> <span class="va">ZSH</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$ZSH</span><span class="st">&quot;</span> <span class="fu">zsh</span> <span class="at">-i</span> <span class="at">-c</span> exit</span>
-<span id="cb44-13"><a href="#cb44-13" aria-hidden="true" tabindex="-1"></a><span class="cf">else</span></span>
-<span id="cb44-14"><a href="#cb44-14" aria-hidden="true" tabindex="-1"></a>  <span class="bu">print</span> <span class="at">-u2</span> <span class="at">--</span> <span class="st">&quot;Could not create a probe directory&quot;</span></span>
-<span id="cb44-15"><a href="#cb44-15" aria-hidden="true" tabindex="-1"></a><span class="cf">fi</span></span></code></pre></div>
+<span id="cb44-12"><a href="#cb44-12" aria-hidden="true" tabindex="-1"></a>  <span class="va">ZSH_CACHE_DIR</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$probe</span><span class="st">/cache&quot;</span> <span class="va">ZSH_COMPDUMP</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$probe</span><span class="st">/config/.zcompdump&quot;</span> <span class="dt">\</span></span>
+<span id="cb44-13"><a href="#cb44-13" aria-hidden="true" tabindex="-1"></a>  <span class="va">ZSH</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$ZSH</span><span class="st">&quot;</span> <span class="fu">zsh</span> <span class="at">-i</span> <span class="at">-c</span> exit</span>
+<span id="cb44-14"><a href="#cb44-14" aria-hidden="true" tabindex="-1"></a><span class="cf">else</span></span>
+<span id="cb44-15"><a href="#cb44-15" aria-hidden="true" tabindex="-1"></a>  <span class="bu">print</span> <span class="at">-u2</span> <span class="at">--</span> <span class="st">&quot;Could not create a probe directory&quot;</span></span>
+<span id="cb44-16"><a href="#cb44-16" aria-hidden="true" tabindex="-1"></a><span class="cf">fi</span></span></code></pre></div>
 <p>The hypothetical output includes <code>CUSTOM_LOADED</code> and then
 a <code>FINAL_PROMPT=</code> value from the theme, rather than
 <code>work&gt;</code>. The marker establishes that the probe file ran

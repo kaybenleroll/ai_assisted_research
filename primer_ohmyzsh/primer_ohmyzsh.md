@@ -849,7 +849,7 @@ gst: alias
 x: alias
 ```
 
-The theme is selected and the two plugin commands are available. The prompt alone does not prove that the custom file ran: a typo or wrong custom directory could produce the same symptom. To distinguish those cases without altering the live setup, use a fresh directory and the installed OMZ tree as a read-only source:
+The theme is selected and the two plugin commands are available. The prompt alone does not prove that the custom file ran: a typo or wrong custom directory could produce the same symptom. To test the load-order mechanism, use a fresh directory and the installed OMZ tree as a source. This isolates the shown cache and completion dump and disables updates, but global startup files or inherited settings can still affect the test:
 
 ```zsh
 if probe=$(mktemp -d); then
@@ -863,7 +863,8 @@ source "$ZSH/oh-my-zsh.sh"
 print -r -- "FINAL_PROMPT=$PROMPT"
 EOF
 HOME="$probe" ZDOTDIR="$probe/config" ZSH_CUSTOM="$probe/custom" \
-  ZSH_CACHE_DIR="$probe/cache" ZSH="$ZSH" zsh -i -c exit
+  ZSH_CACHE_DIR="$probe/cache" ZSH_COMPDUMP="$probe/config/.zcompdump" \
+  ZSH="$ZSH" zsh -i -c exit
 else
   print -u2 -- "Could not create a probe directory"
 fi
