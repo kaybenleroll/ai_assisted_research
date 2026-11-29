@@ -1579,7 +1579,7 @@ $$
 only coefficients with $p=r+Lk$ can meet a nonzero sample of $u$. Therefore
 
 $$
-v[q]=\sum_k h[r+Lk],x\left[\frac{q-r}{L}-k\right].
+v[q]=\sum_k h[r+Lk]x\left[\frac{q-r}{L}-k\right].
 $$
 
 The filter bank stores the $L$ subsequences $h[0],h[L],h[2L],\ldots$, $h[1],h[L+1],\ldots$, and so on. Each output chooses one subsequence from the phase index $r$ and applies it to the original-rate samples. The implementation computes only the phase needed for each output sample. This is not an approximation; it is a reordering of the same convolution sum, with the usual reversal and delay conventions made explicit by the library or implementation.
