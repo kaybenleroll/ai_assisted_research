@@ -1483,7 +1483,7 @@ At the same 150M input / 15M output workload, the corresponding estimates are ap
 
 | Scenario | Min Monthly | Heavy Usage (Cloud) | Heavy Usage (Local) | Notes |
 |------------------|---------------|---------------------------|-------------|---------------------------|
-| Aider + Claude Sonnet 5 | $0 tool + API | ~$450/mo ($2/$10 standard pricing) | N/A | Illustrative calculation for the stated 150M input / 15M output workload. |
+| Aider + Claude Sonnet | $0 tool + API | Model and rate dependent | N/A | Recalculate the stated 150M input / 15M output workload using the current model-specific rate card, caching, and context conditions. |
 | Aider + Claude Haiku 4.5 | $0 tool + API | ~$225/mo | N/A | Cheaper same-vendor fallback; the "reduce cost, stay on Claude" scenario. |
 | Aider + DeepSeek `deepseek-flash` (OpenRouter) | $0 tool + API | Provider/model-dependent | N/A | Current gateway pricing can differ from direct DeepSeek pricing and may include cache or peak/off-peak rates. |
 | Aider + a low-cost OpenRouter model | $0 tool + API | Provider/model-dependent | N/A | Use the provider's live rate card; do not treat a single gateway quote as universal. |
@@ -1536,8 +1536,8 @@ At the same 150M input / 15M output workload, the corresponding estimates are ap
 
 #### Cost Migration Strategy
 
-**Scenario 1: Keep Claude-quality results, accept higher costs**
-Use Aider or Cline with direct Anthropic API. Cost: roughly $450/month for the heavy-usage workload defined here at Sonnet 5's current standard rate. This is still the worst-case scenario financially — you lose the Max plan subsidy, though the gap is narrower than it was under 2025 Sonnet pricing.
+**Scenario 1: Use the direct Anthropic API**
+Use Aider or Cline with the direct Anthropic API. Estimate cost for the specified 150M input and 15M output tokens using the current rate for the exact Sonnet model and applicable caching and long-context conditions. Compare that estimate with the current Max plan price, limits, and actual usage; a subscription allowance is not a fixed quantity of API tokens. Retries and workload differences can change the comparison.
 
 **Scenario 2: Reduce cost with model diversity**
 Use Aider or OpenCode with OpenRouter. Try a low-cost model on representative routine tasks and compare more capable models on the complex tasks where it falls short. Measure task completion and total cost, including retries, before choosing how to route work.
