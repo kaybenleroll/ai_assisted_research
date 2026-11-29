@@ -1279,8 +1279,9 @@ schemas, or token accounting.</p>
 hosted model as an explicit, per-task fallback for code you are willing
 to send to that provider. A local model does not make all data local: a
 search extension, browser, provider gateway, or external API can still
-receive content. Pi itself sends anonymous install and update telemetry
-by default (see “Safety and containment”).</p>
+receive content. Pi 1.5.2 sends anonymous install and update telemetry
+by default; Pi 1.7.0 removed that reporting (see “Safety and
+containment”).</p>
 <!-- Vale exception: exact product name; see STYLE_GUIDE L2. -->
 <!-- vale off -->
 <h3 data-number="4.2.2" role="heading" aria-level="4" id="llama.cpp"><span class="header-section-number">4.2.2</span>
@@ -2301,20 +2302,22 @@ security policy treats prompt injection, the lack of a built-in sandbox,
 and user-installed extensions or skills as generally outside its
 security boundary; report genuine bypasses through
 <code>SECURITY.md</code>, not a public issue.</p>
-<p>Pi also makes outbound requests of its own. The <a href="https://docs.pi.dev/latest/settings">settings reference</a> says
+<p>Pi also makes outbound requests of its own. In Pi 1.5.2,
 <code>enableInstallTelemetry</code> defaults to <code>true</code> for
 anonymous install/update reporting and selected provider attribution
-headers; <code>PI_TELEMETRY=0</code> overrides those. It does
-<em>not</em> disable update checks. <code>PI_SKIP_VERSION_CHECK=1</code>
-disables the pi.dev latest-version request, while
-<code>pi --offline</code> or <code>PI_OFFLINE=1</code> disables
-automatic network activity, including model-catalogue refreshes; a
-cached catalogue remains available. These controls are distinct from the
-network used by a chosen model provider, MCP server, web skill, or
-package. Do not treat <code>--offline</code> as a firewall for tools or
-extensions; use OS or network policy for that. <code>/share</code> and
-<code>/bug</code> are explicit upload actions whose transcript contents
-need inspection.</p>
+headers; <code>PI_TELEMETRY=0</code> overrides those, but does
+<em>not</em> disable update checks. The <a href="https://pi.dev/changelog/releases/1.7.0">Pi 1.7.0 release
+notes</a> say the install/update reporting, setting and environment
+variable were removed. This change does not establish that other
+outbound traffic stopped. <code>PI_SKIP_VERSION_CHECK=1</code> disables
+the pi.dev latest-version request, while <code>pi --offline</code> or
+<code>PI_OFFLINE=1</code> disables automatic network activity, including
+model-catalogue refreshes; a cached catalogue remains available. These
+controls are distinct from the network used by a chosen model provider,
+MCP server, web skill, or package. Do not treat <code>--offline</code>
+as a firewall for tools or extensions; use OS or network policy for
+that. <code>/share</code> and <code>/bug</code> are explicit upload
+actions whose transcript contents need inspection.</p>
 <h1 data-number="10" role="heading" aria-level="2" id="worked-example-a-reproducible-data-science-project-with-pi-and-rocker"><span class="header-section-number">10</span> Worked Example: A Reproducible
 Data-Science Project With Pi and Rocker</h1>
 <p>This illustrative project makes the boundary between an agent and an
