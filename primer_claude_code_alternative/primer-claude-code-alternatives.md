@@ -1011,23 +1011,17 @@ Current Cursor pricing documentation also lists MCPs, skills, and hooks on its p
 
 **Community size:** Roughly high-70k to low-80k GitHub stars and 7,000+ commits (late-July 2026 snapshot). One of the largest open-source AI coding projects by community size.
 
-**Architecture:** OpenHands runs in a Docker container with a sandboxed execution environment. This is the key architectural difference from CLI tools — it doesn't run directly on your machine; it runs in an isolated environment with full access to the shell, filesystem, and browser within that sandbox. This makes it safer for autonomous long-running tasks but adds Docker as a dependency. As of October 2026, agent code lives in `software-agent-sdk`, and the `OpenHands/OpenHands` repository now hosts the browser-based **Agent Canvas**, the primary interface rather than the older "Web UI" (the former `agent-canvas` repository is archived).
+**Architecture:** OpenHands Agent Canvas can use a local backend that operates directly on the machine, a Docker backend, or a remote or cloud backend. Docker isolates the container filesystem and reduces exposure to unmounted host paths, but a read-write workspace mount gives the agent access to modify or delete the corresponding host files. Check the selected backend, mount mode, credentials, and network access before a run. See the [Agent Canvas overview](https://docs.openhands.dev/openhands/usage/agent-canvas/overview) and [Docker bind-mount documentation](https://docs.docker.com/engine/storage/bind-mounts/). Agent code lives in `software-agent-sdk`; Agent Canvas is the browser-based interface.
 
 **Interfaces:**
 
 - **Agent Canvas** — the primary interface, a browser-based UI for interacting with the agent
-- **CLI** — a lightweight binary available at `github.com/OpenHands/OpenHands-CLI`
+- **CLI** — the older `OpenHands-CLI` project is a legacy path; check its maintenance status before adopting it
 - **API** — programmable access for CI/CD integration
 
-**Installation:**
+**Installation:** Follow the current [Agent Canvas installation guide](https://docs.openhands.dev/openhands/usage/agent-canvas/overview) for the chosen local or container backend. The older OpenHands CLI and `openhands serve` GUI are legacy paths; [OpenHands documents the CLI as no longer actively maintained](https://docs.openhands.dev/openhands/usage/sandboxes/docker). Pulling a runtime image alone does not start or configure Agent Canvas.
 
-```bash
-# Via Docker (recommended; the registry's default tag tracks the current runtime)
-docker pull docker.all-hands.dev/all-hands-ai/runtime
-
-# Lightweight CLI binary (for terminal-first use)
-pip install openhands-cli
-```
+For a trial, use a disposable worktree or copy with no sensitive files, mount only that workspace when using Docker, and review the resulting diff before applying it elsewhere. A writable bind mount is still host storage; container isolation does not make its changes reversible. A hosted model or connected tool may also receive data even when execution is containerised.
 
 **LLM provider support:** OpenHands supports multiple LLM providers via litellm, including Anthropic, OpenAI, Google, and others.
 
@@ -1051,15 +1045,15 @@ For stdio servers, a proxy approach (SuperGateway/FastMCP) is recommended over d
 
 **Strengths:**
 - Very capable at complex, long-horizon tasks — closest open-source equivalent to Devin
-- Docker sandboxing means it can't accidentally break your host system
+- A Docker backend can reduce exposure to unmounted host paths; writable mounts remain editable
 - Full MCP support across three transport types
 - Massive community and active development
 - Agent Canvas is more accessible than CLI tools
 
 **Weaknesses:**
-- Requires Docker — heavier than CLI tools
+- Docker-backed isolation adds a container dependency; local and remote backends have different boundaries
 - Primarily a cloud/web platform — less suitable for quick interactive sessions
-- Slower to start up than CLI tools (Docker container spin-up)
+- Docker-backed startup can add container overhead
 - Not a terminal-first tool despite having a CLI option
 
 ### Devin (by Cognition AI)
