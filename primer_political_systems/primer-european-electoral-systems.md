@@ -660,7 +660,7 @@ If you answer these seven questions, you usually understand the political-system
 
 ### Reusable Political-System Risk Scoring Rubric
 
-This rubric is built for repeatable country comparison. Score each dimension from 1 to 5, where 1 is low risk contribution and 5 is high risk contribution.
+This illustrative rubric provides a structured starting point for country comparison, not a validated forecast. Score each dimension from 1 to 5, where 1 is low risk contribution and 5 is high risk contribution. Adding the scores gives each dimension equal weight; that is an analyst's convention, not evidence that the factors are equally predictive. Record the evidence, time period and judgement behind each score so another analyst can challenge or reproduce it.
 
 | Dimension | 1 (Low Risk) | 3 (Medium Risk) | 5 (High Risk) |
 | --- | --- | --- | --- |
@@ -684,17 +684,21 @@ Illustrative scoring:
 
 Total score: 23 out of 30.
 
-Interpretation:
+Illustrative interpretation, using analyst-chosen bands rather than empirically calibrated cut-offs:
 
 1. Below 12: low formation and durability risk under normal conditions.
 2. 12 to 20: manageable but negotiation-sensitive.
-3. Above 20: structurally elevated cabinet-formation and stability risk, especially during economic or territorial stress.
+3. Above 20: a prompt to examine potentially elevated cabinet-formation and stability risk, especially during economic or territorial stress.
+
+On these illustrative bands, 23 calls for closer examination; it does not establish a probability of cabinet failure or a validated risk category.
 
 How to use this in practice:
 
-1. Track score trend across election cycles, not just one snapshot.
-2. Pair score moves with institutional events (investiture failures, budget defeats, coalition exits).
-3. Escalate risk flags when score increases by 3 or more points cycle-on-cycle.
+1. Track score trends across election cycles using consistent definitions, not just one snapshot; document missing information and disagreements.
+2. Pair score moves with institutional events (investiture failures, budget defeats, coalition exits) and explain which developments changed the assessment.
+3. As an illustrative review trigger, investigate an increase of 3 or more points cycle-on-cycle. This threshold is not calibrated: a score change can reflect a revised judgement or better information, and does not itself measure a change in failure probability.
+
+Before using the rubric for decisions, define the outcome and time horizon of interest, then test the scoring rules and any proposed weights or triggers against comparable historical cases, including cases where the warning did not precede a failure and failures it missed. Adjust the rules for the context and check them on cases not used to choose the rules. A small or biased sample limits what such a test can establish; retain qualitative evidence and uncertainty alongside the score.
 
 ## Conclusion
 

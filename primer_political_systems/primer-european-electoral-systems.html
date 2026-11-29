@@ -564,6 +564,16 @@ max-width: none;
 (()=>{"use strict";var t={d:(o,e)=>{for(var a in e)t.o(e,a)&&!t.o(o,a)&&Object.defineProperty(o,a,{enumerable:!0,get:e[a]})}};t.g=function(){if("object"==typeof globalThis)return globalThis;try{return this||new Function("return this")()}catch(t){if("object"==typeof window)return window}}(),t.o=(t,o)=>Object.prototype.hasOwnProperty.call(t,o),t.r=t=>{"undefined"!=typeof Symbol&&Symbol.toStringTag&&Object.defineProperty(t,Symbol.toStringTag,{value:"Module"}),Object.defineProperty(t,"__esModule",{value:!0})};var o={};t.r(o),t.d(o,{BoldsymbolConfiguration:()=>g,BoldsymbolMethods:()=>f,createBoldToken:()=>x,rewriteBoldTokens:()=>m});const e=("undefined"!=typeof window?window:t.g).MathJax._.components.global,a=(e.GLOBAL,e.isObject,e.combineConfig,e.combineDefaults,e.combineWithMathJax),n=(e.MathJax,MathJax._.input.tex.HandlerTypes),r=n.ConfigurationType,i=n.HandlerType,l=MathJax._.input.tex.Configuration,s=l.Configuration,d=(l.ConfigurationHandler,l.ParserConfiguration,MathJax._.input.tex.NodeUtil.default),b=MathJax._.input.tex.TexConstants.TexConstant,c=MathJax._.input.tex.TokenMap,u=(c.parseResult,c.AbstractTokenMap,c.RegExpMap,c.AbstractParseMap,c.CharacterMap,c.DelimiterMap,c.MacroMap,c.CommandMap),p=(c.EnvironmentMap,MathJax._.input.tex.NodeFactory.NodeFactory),y={};y[b.Variant.NORMAL]=b.Variant.BOLD,y[b.Variant.ITALIC]=b.Variant.BOLDITALIC,y[b.Variant.FRAKTUR]=b.Variant.BOLDFRAKTUR,y[b.Variant.SCRIPT]=b.Variant.BOLDSCRIPT,y[b.Variant.SANSSERIF]=b.Variant.BOLDSANSSERIF,y["-tex-calligraphic"]="-tex-bold-calligraphic",y["-tex-oldstyle"]="-tex-bold-oldstyle",y["-tex-mathit"]=b.Variant.BOLDITALIC;const f={Boldsymbol(t,o){const e=t.stack.env.boldsymbol;t.stack.env.boldsymbol=!0;const a=t.ParseArg(o);t.stack.env.boldsymbol=e,t.Push(a)}};function x(t,o,e,a){const n=p.createToken(t,o,e,a);return"mtext"!==o&&t.configuration.parser.stack.env.boldsymbol&&(d.setProperty(n,"fixBold",!0),t.configuration.addNode("fixBold",n)),n}function m(t){for(const o of t.data.getList("fixBold"))if(d.getProperty(o,"fixBold")){const t=d.getAttribute(o,"mathvariant");d.setAttribute(o,"mathvariant",y[t]||t),d.removeProperties(o,"fixBold")}}new u("boldsymbol",{boldsymbol:f.Boldsymbol});const g=s.create("boldsymbol",{[r.HANDLER]:{[i.MACRO]:["boldsymbol"]},[r.NODES]:{token:x},[r.POSTPROCESSORS]:[m]});MathJax.loader&&MathJax.loader.checkVersion("[tex]/boldsymbol","4.1.3","tex-extension"),a({_:{input:{tex:{boldsymbol:{BoldsymbolConfiguration:o}}}}})})();
 // END vendored MathJax boldsymbol extension
         MathJax.startup.defaultReady();
+        MathJax.startup.promise.catch(function () {
+          function showMathFallback() {
+            document.getElementById('math-rendering-failed').hidden = false;
+          }
+          if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', showMathFallback, { once: true });
+          } else {
+            showMathFallback();
+          }
+        });
       } }
     };
   </script>
@@ -722,6 +732,7 @@ Spain-Style Profile</a></li>
     <div class="sidebar-resizer" aria-hidden="true" title="Drag to resize sidebar"></div>
 
     <main id="main-content" class="content" tabindex="-1" aria-labelledby="document-title">
+  <p id="math-rendering-failed" role="alert" hidden>Equations could not be rendered. <a href="primer-european-electoral-systems.mathml.html">Read the MathML version</a>.</p>
       <div class="content-inner">
 <h1 id="document-title" class="document-title">A Practical Primer on
 European Electoral Systems</h1>
@@ -2138,9 +2149,13 @@ political-system risk far better than by just naming the electoral
 model.</p>
 <h2 data-number="7.5" role="heading" aria-level="3" id="reusable-political-system-risk-scoring-rubric"><span class="header-section-number">7.5</span> Reusable Political-System Risk
 Scoring Rubric</h2>
-<p>This rubric is built for repeatable country comparison. Score each
-dimension from 1 to 5, where 1 is low risk contribution and 5 is high
-risk contribution.</p>
+<p>This illustrative rubric provides a structured starting point for
+country comparison, not a validated forecast. Score each dimension from
+1 to 5, where 1 is low risk contribution and 5 is high risk
+contribution. Adding the scores gives each dimension equal weight; that
+is an analyst’s convention, not evidence that the factors are equally
+predictive. Record the evidence, time period and judgement behind each
+score so another analyst can challenge or reproduce it.</p>
 <table>
 <colgroup>
 <col style="width: 25%" />
@@ -2207,23 +2222,40 @@ Spain-Style Profile</h3>
 <li>Policy-coherence risk: 3</li>
 </ol>
 <p>Total score: 23 out of 30.</p>
-<p>Interpretation:</p>
+<p>Illustrative interpretation, using analyst-chosen bands rather than
+empirically calibrated cut-offs:</p>
 <ol type="1">
 <li>Below 12: low formation and durability risk under normal
 conditions.</li>
 <li>12 to 20: manageable but negotiation-sensitive.</li>
-<li>Above 20: structurally elevated cabinet-formation and stability
-risk, especially during economic or territorial stress.</li>
+<li>Above 20: a prompt to examine potentially elevated cabinet-formation
+and stability risk, especially during economic or territorial
+stress.</li>
 </ol>
+<p>On these illustrative bands, 23 calls for closer examination; it does
+not establish a probability of cabinet failure or a validated risk
+category.</p>
 <p>How to use this in practice:</p>
 <ol type="1">
-<li>Track score trend across election cycles, not just one
-snapshot.</li>
+<li>Track score trends across election cycles using consistent
+definitions, not just one snapshot; document missing information and
+disagreements.</li>
 <li>Pair score moves with institutional events (investiture failures,
-budget defeats, coalition exits).</li>
-<li>Escalate risk flags when score increases by 3 or more points
-cycle-on-cycle.</li>
+budget defeats, coalition exits) and explain which developments changed
+the assessment.</li>
+<li>As an illustrative review trigger, investigate an increase of 3 or
+more points cycle-on-cycle. This threshold is not calibrated: a score
+change can reflect a revised judgement or better information, and does
+not itself measure a change in failure probability.</li>
 </ol>
+<p>Before using the rubric for decisions, define the outcome and time
+horizon of interest, then test the scoring rules and any proposed
+weights or triggers against comparable historical cases, including cases
+where the warning did not precede a failure and failures it missed.
+Adjust the rules for the context and check them on cases not used to
+choose the rules. A small or biased sample limits what such a test can
+establish; retain qualitative evidence and uncertainty alongside the
+score.</p>
 <h1 data-number="8" role="heading" aria-level="2" id="conclusion"><span class="header-section-number">8</span> Conclusion</h1>
 <h2 data-number="8.1" role="heading" aria-level="3" id="main-takeaway"><span class="header-section-number">8.1</span> Main
 Takeaway</h2>
