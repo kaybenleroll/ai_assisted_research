@@ -1926,8 +1926,10 @@ Studio)</li>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Then run Aider</span></span>
 <span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="ex">aider</span> <span class="at">--model</span> ollama/qwen2.5-coder:7b</span></code></pre></div>
 <p><strong>Agentic capabilities:</strong> Aider can run shell commands
-via the <code>/run</code> command and in <code>--auto-run</code> mode
-will execute suggested commands automatically. It maintains a context of
+via the <code>/run</code> command and can suggest shell commands for the
+user to review and run. Its <a href="https://aider.chat/docs/usage/commands.html">command reference</a>
+documents <code>/run</code>; its <a href="https://aider.chat/docs/config/options.html">options reference</a>
+documents the suggestion and testing controls. It maintains a context of
 added files and can be instructed to add more mid-session. It supports
 <code>/web</code> for fetching URLs into context and can integrate with
 test runners. The workflow is: add files to context → give instruction →
@@ -1936,10 +1938,14 @@ model proposes diffs → Aider applies and commits → repeat.</p>
 automatically committed. This is tightly integrated — you can see the
 full history of AI changes in <code>git log</code>. There is also an
 <code>--auto-commits</code> flag to control this behaviour.</p>
-<p><strong>Shell execution:</strong> Via
-<code>/run &lt;command&gt;</code> or <code>--auto-run</code>. Aider can
-also be configured with <code>--test-cmd</code> to run tests
-automatically after each change.</p>
+<p><strong>Shell execution:</strong> Use
+<code>/run &lt;command&gt;</code> for an explicit shell command.
+<code>--suggest-shell-commands</code> controls whether Aider suggests
+and offers to execute commands; review a suggested command before
+accepting it. For configured tests, <code>--test-cmd</code> supplies the
+command and <code>--auto-test</code> enables automatic testing after
+changes; automatic testing is off by default. These controls are
+distinct from a general automatic shell-execution mode.</p>
 <p><strong>MCP support:</strong> Still absent as of late July 2026. RFC
 #4506 proposing native MCP support remains open, and an exploratory PR
 (#3937) was closed without shipping. This remains a meaningful gap
