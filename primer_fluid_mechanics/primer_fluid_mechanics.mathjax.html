@@ -4500,20 +4500,25 @@ well.</p>
 <h2 data-number="18.3" role="heading" aria-level="3" id="problem-3-a-passive-scalar-pulse"><span class="header-section-number">18.3</span> Problem 3: A Passive Scalar
 Pulse</h2>
 <p>Use the periodic finite-volume update to transport a smooth pulse.
-Measure total scalar, peak value, centroid, and error against the exact
-translation. The total should remain constant, the centroid should move
-at the prescribed speed modulo the periodic domain, and for <span class="math inline">\(0&lt;C&lt;1\)</span>, the peak should not increase
+Measure total scalar, peak value, position, and error against the exact
+translation. Define position using a circular or suitably unwrapped
+centroid so that a pulse crossing the periodic boundary does not create
+a spurious jump. The exact solution translates at the prescribed speed;
+the numerical position can differ because the scheme also has phase
+error. The total should remain constant, and for <span class="math inline">\(0&lt;C&lt;1\)</span>, the peak should not increase
 and a resolved nonconstant pulse is smoothed by numerical diffusion. At
 <span class="math inline">\(C=1\)</span> the update instead shifts the
 cell averages by one cell per step, preserving the peak exactly. Compare
 these cases, then repeat with a smaller CFL at fixed grid and with a
 refined grid at fixed physical time.</p>
-<p>The expected outcomes distinguish time-step and spatial errors. If
-changing CFL changes the error substantially at fixed grid, temporal
-error is visible. If refining the grid changes the centroid but not the
-total, transport accuracy is improving while conservation was already
-satisfied. If the peak grows or develops negative undershoots for a
-positive pulse, inspect the flux and CFL guard.</p>
+<p>The expected outcomes distinguish conservation from transport
+accuracy. Changing CFL at fixed grid changes the combined space-time
+scheme, including its numerical diffusion and phase error; the
+difference does not isolate temporal error. If refinement brings the
+measured position closer to the exact translation while the total
+remains constant, transport accuracy improves while conservation was
+already satisfied. If the peak grows or develops negative undershoots
+for a positive pulse, inspect the flux and CFL guard.</p>
 <h2 data-number="18.4" role="heading" aria-level="3" id="problem-4-a-compressible-state-check"><span class="header-section-number">18.4</span> Problem 4: A Compressible
 State Check</h2>
 <p>For a chosen ideal-gas state, calculate pressure, density, sound
