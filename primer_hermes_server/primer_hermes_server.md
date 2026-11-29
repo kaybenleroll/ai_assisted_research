@@ -588,7 +588,7 @@ hermes backup --keep 0 --output /secure/location/hermes-full.zip
 
 Check the backup command's exit status and output. A partial archive can be left on disk when files could not be added; do not treat the presence of a `.zip` file as proof of a complete backup. Inspect the archive, record any skipped files, and keep the previous known-good backup until a restore test succeeds.
 
-Restore only after installing a compatible runtime, stopping all writers, inspecting the archive and checking its destination. The following Linux/Bash script targets the default home, preserves an existing directory without moving the installed runtime, and stops before import if preservation fails. Save it as a script and run it only after setting `archive` to the inspected archive. It refuses a symlinked home so you can plan that layout separately.
+Restore only after installing a compatible runtime, stopping all writers, inspecting the archive and checking its destination. The following Linux/Bash script targets the default home, preserves an existing directory without moving the installed runtime, and stops before any import. Save it as a script and run it only after setting `archive` to the archive you plan to inspect. It refuses a symlinked home so you can plan that layout separately.
 
 ```bash
 #!/usr/bin/env bash
@@ -622,12 +622,40 @@ if [ -e "$source_home" ]; then
 else
   printf '%s\n' "No existing default Hermes home to preserve."
 fi
-HERMES_HOME="$source_home" hermes import "$archive"
+python3 - "$archive" <<'PYCODE'
+import sys
+from zipfile import ZipFile
+
+with ZipFile(sys.argv[1]) as archive:
+    external = [name for name in archive.namelist() if name.startswith("_external/")]
+    print(f"Archive entries: {len(archive.namelist())}")
+    print("External home-relative entries:")
+    for name in external:
+        print(f"  {name}")
+PYCODE
+printf '%s\n' "Preparation only: no import or gateway was started."
 ```
 
-The fresh `mktemp` directory prevents collision with an earlier preservation copy. A successful `cp` is not a substitute for a separately tested backup: check the printed path and retain it until recovery is verified. The copy contains secrets and preserves internal symlinks rather than copying their external targets; protect it and back up those targets separately. If there was no existing home, there is no prior destination state to preserve. The standard import overlays archive files onto the destination; files absent from the archive can remain. Inspect and handle stale state deliberately rather than assuming an empty restore. For a named profile or an external data directory, plan and test a separate recovery path.
+The fresh `mktemp` directory prevents collision with an earlier preservation copy. A successful `cp` is not a substitute for a separately tested backup: check the printed path and retain it until recovery is verified. The copy contains secrets and preserves internal symlinks rather than copying their external targets; protect it and back up those targets separately. If there was no existing home, there is no prior destination state to preserve. The standard import overlays archive files onto its destination; files absent from the archive can remain. More importantly, current upstream import also restores `_external/` members under the operating-system home, outside `HERMES_HOME`, and may restart an installed gateway before it reports extraction errors. Stopping a gateway first does not guarantee it stays stopped. The preparation script deliberately does not import.
 
-The exact import confirmation and path behaviour can change; read `hermes import --help` before an overwrite. Re-authenticate providers or messaging platforms if tokens were intentionally excluded or invalidated. Start one profile at a time and verify that the restored API bind and gateway adapters are not colliding with an old process. Run `hermes doctor`, a tool-free prompt, an authenticated API health check, and a controlled channel smoke test before reconnecting unattended traffic. Keep the printed preservation directory until those checks pass.
+Rehearse the restore in a disposable VM or separate OS account with its own home, no access to production data or service manager, and no outbound network. Supply only the inspected archive and a compatible Hermes runtime to that environment. Check the listed external destinations as well as the Hermes home and inspect the import status and resulting state before designing a controlled cutover. Do not point an import at the production account merely by changing `HERMES_HOME`. The exact isolation and transfer steps depend on your host and are not implemented by this script. For named profiles and external provider data, inventory and protect each destination separately.
+
+Inside that isolated environment, after confirming the account, home, network isolation, archive path and runtime version, a manual rehearsal can use:
+
+```bash
+hermes import --help
+if hermes import /path/to/inspected-hermes-backup.zip; then
+  hermes doctor
+  hermes profile list
+else
+  printf '%s\n' "Import failed; inspect errors before continuing." >&2
+  false
+fi
+```
+
+Check the import exit status before running the diagnostic commands, then compare expected config, profiles, sessions and listed external files with the archive. Treat any extraction warning or nonzero status as an incomplete restore. A gateway that the importer starts in the isolated environment must not have access to production services; stop it before inspecting state. These commands are a rehearsal, not an automated production cutover; they have not been exercised as a live Hermes restore in this primer.
+
+The exact import confirmation and path behaviour can change; read `hermes import --help` before an overwrite. Re-authenticate providers or messaging platforms if tokens were intentionally excluded or invalidated. Before any controlled activation, inspect restored credentials, gateway settings and scheduled jobs; keep networking and production service managers isolated until that review is complete. Run `hermes doctor`, a tool-free prompt, an authenticated API health check, and a controlled channel smoke test before reconnecting unattended traffic. Keep the printed preservation directory until those checks pass.
 
 #### Profile Handoff
 
