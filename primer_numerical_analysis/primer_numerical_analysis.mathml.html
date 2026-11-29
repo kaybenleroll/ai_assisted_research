@@ -2823,9 +2823,13 @@ for k = 1, 2, 3, ...:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
 has a unique eigenvalue of strictly greatest modulus and the starting
 vector has a nonzero component in its dominant eigendirection,
-normalised power iteration converges to that eigenvector in the usual
-diagonalizable case. Otherwise it can fail to converge or converge to a
-different invariant subspace. The Rayleigh quotient
+normalised power iteration approaches its eigendirection in the usual
+diagonalizable case. If the dominant eigenvalue is negative, successive
+normalised vectors can alternate signs rather than converge as vectors;
+their eigendirection and eigenpair residual can still converge. When the
+stated conditions do not hold, the iteration can fail to approach the
+desired direction or can approach a different invariant subspace. The
+Rayleigh quotient
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi mathvariant="bold-italic">𝒗</mi><mi>⊤</mi></msup><mi mathvariant="bold-italic">𝑨</mi><mi mathvariant="bold-italic">𝒗</mi></mrow><annotation encoding="application/x-tex">\mathbf{v}^{\top}\mathbf{A}\mathbf{v}</annotation></semantics></math>
 estimates the corresponding eigenvalue; it equals the eigenvalue for a
 unit eigenvector of a symmetric matrix.</p>
@@ -2956,12 +2960,16 @@ deflated at that step, not the smallest eigenvalue of the matrix overall
 — run one QR step, then unshift. This drives the subdiagonal entries
 towards zero much faster and usually gives cubic convergence near the
 end of the process for the symmetric tridiagonal case (general matrices
-see quadratic convergence with shifted QR). The iteration count depends
-on the matrix spectrum and stopping criterion; if it is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>,
-dense QR steps give
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>3</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n^3)</annotation></semantics></math>
-work overall.</p>
+see quadratic convergence with shifted QR). A full dense QR step costs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>3</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n^3)</annotation></semantics></math>,
+so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>
+such steps would cost
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>4</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n^4)</annotation></semantics></math>.
+Practical implementations first reduce the matrix to Hessenberg form (or
+tridiagonal form for a symmetric matrix), then exploit that structure
+for cheaper iterations; the iteration count depends on the spectrum and
+stopping criterion.</p>
 <p><strong>Symmetric vs general.</strong> When <strong>A</strong> is
 symmetric, the Schur form is diagonal with real eigenvalues — a full
 eigendecomposition. The standard path is to first reduce
@@ -2992,9 +3000,10 @@ of work in them. Use <code>numpy.linalg.eigh</code> for symmetric,
 job.</p>
 <h2 data-number="7.4" role="heading" aria-level="3" id="krylov-methods-for-large-sparse-problems"><span class="header-section-number">7.4</span> Krylov Methods for Large Sparse
 Problems</h2>
-<p>The QR algorithm is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>3</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n^3)</annotation></semantics></math>.
-For a
+<p>Reducing a dense matrix to Hessenberg or tridiagonal form costs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>3</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n^3)</annotation></semantics></math>;
+subsequent QR iterations add work that depends on their number and the
+matrix structure. For a
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>10</mn><mn>6</mn></msup><mo>×</mo><msup><mn>10</mn><mn>6</mn></msup></mrow><annotation encoding="application/x-tex">10^6 \times 10^6</annotation></semantics></math>
 sparse matrix — the kind that arises routinely in finite element
 analysis, network problems, and machine learning — computing all
