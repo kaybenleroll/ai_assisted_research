@@ -792,7 +792,12 @@ Who this is for:
 
 Use `llama-server` or Ollama in a container with persistent volumes and service management.
 
-For Linux + Podman + user systemd, prefer Quadlet units.
+For Linux + Podman + user systemd, prefer Quadlet units. Place a compatible GGUF
+file at `~/models/model.gguf` first; for example, check the licence and files of
+[ggml-org/gemma-3-1b-it-GGUF](https://huggingface.co/ggml-org/gemma-3-1b-it-GGUF).
+The file stays on the host and is mounted read-only. The following CPU-oriented
+example uses the [llama.cpp server image](https://github.com/ggml-org/llama.cpp/blob/master/docs/docker.md);
+select and record a tested image digest before relying on it.
 
 `~/.config/containers/systemd/llm-api.container`:
 
@@ -801,19 +806,25 @@ For Linux + Podman + user systemd, prefer Quadlet units.
 Description=Local LLM API
 
 [Container]
-Image=ghcr.io/ggml-org/llama.cpp:server-cuda
+Image=ghcr.io/ggml-org/llama.cpp:server
 ContainerName=llm-api
 PublishPort=127.0.0.1:8080:8080
-AddDevice=nvidia.com/gpu=all
-Exec=-hf ggml-org/Meta-Llama-3.3-8B-Instruct-GGUF --host 127.0.0.1 --port 8080
+Volume=%h/models:/models:ro,Z
+Exec=-m /models/model.gguf --host 0.0.0.0 --port 8080
 
 [Install]
 WantedBy=default.target
 ```
 
+Reload the user manager, start the generated service, and check its listener
+and health endpoint:
+
 ```bash
 systemctl --user daemon-reload
-systemctl --user enable --now llm-api.service
+systemctl --user start llm-api.service
+systemctl --user status llm-api.service
+ss -ltn | rg ':8080'
+curl --fail http://127.0.0.1:8080/health
 ```
 
 Who this is for:
@@ -822,11 +833,21 @@ Who this is for:
 2. Home lab service-style operation
 3. Repeatable restarts and updates
 
-This is intentionally a single-machine service. A user systemd unit makes
-restart behaviour repeatable; it does not add authentication. Record the image
-digest, model revision, quantisation, context limit, and baseline latency
-alongside the unit. If another machine needs access, put an authenticated TLS
-gateway in front of it rather than changing both bindings to `0.0.0.0`.
+The server listens on the container interface so port forwarding can reach it;
+the separate `PublishPort` host address limits the published port to host IPv4
+loopback. Other containers able to reach that interface are still a trust
+boundary; loopback publication does not add authentication. Confirm the listener
+and health check above, then test an inference request. The unit's `[Install]`
+section is applied by the Quadlet generator on reload; generated services are
+started, not enabled with `systemctl enable`. For a user service to start at boot
+without an interactive login, an administrator must configure user lingering.
+
+This is intentionally a single-machine service. Record the image digest, model
+revision, quantisation, context limit, and baseline latency alongside the unit.
+For NVIDIA acceleration, choose a compatible CUDA image and configure GPU access
+for the installed Podman/NVIDIA stack; verify it separately. If another machine
+needs access, put an authenticated TLS gateway in front of the host-loopback
+endpoint rather than publishing the runtime directly.
 
 ### Blueprint 4: Multi-Modal Local Platform
 
