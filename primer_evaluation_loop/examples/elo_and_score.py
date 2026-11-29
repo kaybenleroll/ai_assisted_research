@@ -39,3 +39,17 @@ assert 1 <= score <= 5
 assert close(score, 11 / 3)
 assert close(g_eval_score({str(i): 0.0 for i in range(1, 6)}), 3.0)
 print(f"Elo invariants hold; fixed score-token expectation: {score:.12f}")
+
+# Each criterion has its own complete set of score-position weights. These are
+# fabricated inputs, not output from a judge or evidence of calibration.
+criterion_weights = {
+    "accuracy": (1, 1, 1, 1, 6),
+    "accessibility": (6, 1, 1, 1, 1),
+}
+criterion_scores = {
+    name: g_eval_score({str(i): math.log(weight) for i, weight in enumerate(values, 1)})
+    for name, values in criterion_weights.items()
+}
+assert close(criterion_scores["accuracy"], 4.0)
+assert close(criterion_scores["accessibility"], 2.0)
+print(f"Illustrative separate criterion scores: {criterion_scores}")

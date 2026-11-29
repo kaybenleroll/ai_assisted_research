@@ -175,7 +175,10 @@ The Bradley–Terry likelihood also motivates a common reward-model training obj
 
 The fourth move can reduce the number of human judgments needed for routine scoring. An LLM judge applies a rubric to candidates; a held-out human sample is still needed to check whether its scores reflect the intended readers' judgments. One implementation reads more than the judge's chosen token.
 
-The prompt that does the asking looks like this:
+Score one dimension per request. The following prompt asks about accuracy;
+repeat the same procedure with a dimension-specific criterion for accessibility,
+completeness, and memorability. Keep the responses and criteria fixed when
+comparing candidates:
 
 ```text
 You are an expert evaluator scoring how well a response answers a question
@@ -188,12 +191,8 @@ have no finance background."
 RESPONSE:
 {{response}}
 
-Score the response on each dimension below, using the 1-5 scale:
-
-  Accuracy       — is every claim correct and free of misleading shortcuts?
-  Accessibility  — would a self-declared non-specialist follow it unaided?
-  Completeness   — does it resolve the question without leaving a core gap?
-  Memorability   — will the reader retain the core idea afterwards?
+Criterion: Accuracy — is every claim correct and free of misleading shortcuts?
+Score this criterion only, using the 1-5 scale:
 
 Scale anchors:
   5 — exemplary: meets the dimension with no reservation
@@ -202,13 +201,14 @@ Scale anchors:
   2 — weak: partially meets it; a real shortcoming on this dimension
   1 — failing: does not meet it at all
 
-Return one integer score (1-5) per dimension, then one sentence of
-justification per dimension. Output the scores first.
+Return the integer score (1-5) first, then one sentence of justification.
 ```
 
-The chosen integer is the lossy part; G-Eval recovers the rest.
+The chosen integer hides the relative weights of alternatives at that scoring
+position. Those weights can supply a finer-grained summary, but they are not
+calibrated confidence in the answer or a measure of all the judge's uncertainty.
 
-**G-Eval** ([Liu et al., 2023](https://arxiv.org/abs/2303.16634)) evaluates natural language generation (NLG) without taking the judge's output token "4" at face value. It reads the log-probabilities assigned to score tokens "1" through "5" and computes the expected value:
+**G-Eval** ([Liu et al., 2023](https://arxiv.org/abs/2303.16634)) evaluates natural language generation (NLG) using a rubric, evaluation steps, and a scoring form. When a model interface supplies the relevant token probabilities, one can normalise the weights for score tokens "1" through "5" at the score position and compute their expected value:
 
 $$
 \hat{s} = \sum_{i=1}^{5} i \cdot p_i.
@@ -233,7 +233,9 @@ def g_eval_score(logprobs: dict[str, float]) -> float:
 
 The offline example linked in [Aggregate](#aggregate) checks the score for fixed token weights; it makes no judge or model call and does not establish agreement with human ratings.
 
-The code assumes that `logprobs` contains all five intended score tokens from the same scoring position. It renormalises only those tokens; a production implementation must check tokenisation, missing mass, and the model interface. An LLM judge can then score the hypothetical responses without a human on every pass. Its score inherits the rubric's omissions and may add the judge's own biases. Check it against held-out human ratings for this task; the agreement statistics in §2 tell you how to interpret a measured comparison, not an assumed ceiling.
+The code assumes that `logprobs` contains all five intended score tokens from the same scoring position for one criterion. For each dimension, use its own request and inspect the returned output and tokenisation: a label, whitespace, or multi-token score can make the intended score position different from the first token. Obtain all five alternatives at that position from an interface that supports them; a truncated top-logprob list is not the full distribution. If the interface cannot supply the required weights, do not treat the subset as equivalent: use another supported scoring method and report its limits. The G-Eval paper estimated score frequencies by repeated sampling for its GPT-4 experiment because that interface did not expose token probabilities. Even with all five weights, normalising over them conditions on those score tokens and discards probability mass on other outputs.
+
+An LLM judge can then score the hypothetical responses without a human on every pass. Its score inherits the rubric's omissions and may add the judge's own biases. Check it against held-out human ratings for this task; the agreement statistics in §2 tell you how to interpret a measured comparison, not an assumed ceiling.
 
 Two checks can expose judge bias. First, **swap the positions** of **Response Alpha** and **Response Beta** and compare the verdicts. A change in preference indicates order sensitivity; averaging scores does not necessarily cancel a nonlinear position effect. Second, ask **several independently selected judges** and examine where they disagree. Averaging may reduce independent noise, but shared training data or similar rubrics can preserve systematic bias. Both checks cost additional inference, so use held-out human judgments to decide whether they improve this evaluation.
 
