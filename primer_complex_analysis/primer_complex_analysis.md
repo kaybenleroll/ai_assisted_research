@@ -899,7 +899,7 @@ $$
 \left|\int_{C_R}F(z)\,dz\right|
 \le \frac{\pi R}{(R-1)^2}\longrightarrow0.
 $$
-This estimate is sufficient even though it ignores the exponential decay away from the endpoints of the arc. The real segment integrals converge to $J(a)$ by absolute convergence, so $J(a)=-2\pi a e^{-a}$. At first glance the negative answer may look odd because the integrand is complex. For $a>0$, the cosine part is even and the sine part is odd; the imaginary contribution cancels on symmetric intervals, while the cosine transform may be negative.
+This estimate is sufficient even though it ignores the exponential decay away from the endpoints of the arc. The real segment integrals converge to $J(a)$ by absolute convergence, so $J(a)=-2\pi a e^{-a}$. At first glance the negative answer may look odd because the integrand is complex. For real $x$, $F(-x)=\overline{F(x)}$, so its imaginary part is odd and cancels on symmetric intervals. The denominator is complex: both the cosine and sine terms contribute to the real part, which can have a negative integral.
 
 The condition $a>0$ is not cosmetic. If $a<0$, then $|e^{iaz}|=e^{|a|R\sin\theta}$ grows in the upper half-plane, and the estimate above fails. Close in the lower half-plane instead, with clockwise orientation. The pole at $i$ is then outside, so the integral is zero. This is consistent with the contour calculation: the Fourier transform here is one-sided, not even, because $(x-i)^{-2}$ is complex-valued. At $a=0$, the arc estimate still works and the residue at the double pole is zero, giving $\int_{\mathbb R}(x-i)^{-2}dx=0$.
 
@@ -1339,7 +1339,7 @@ Numerical experiments can make branches, mapped grids, residues, and contour int
 ### Visualising Functions and Maps
 
 
-Numerical work is most useful here as a way to inspect geometry, test a derivation, and find mistakes in signs or branches. It does not establish analyticity or prove that a contour encloses all singularities. Python is the canonical language in these examples. The arrays below represent a rectangular grid in the complex plane; the hue records argument and brightness records modulus.
+Numerical plots help inspect geometry and test derivations, but cannot prove analyticity. On the grids below, hue records the imaginary part of the principal logarithm: the argument of the input $z$. The Python plot also shows contours of the logarithm’s modulus.
 
 ::: {.code-group}
 
@@ -1358,11 +1358,11 @@ Z = X + 1j * Y
 valid = np.abs(Z) > 0
 F = np.full(Z.shape, np.nan + 1j * np.nan, dtype=complex)
 F[valid] = np.log(Z[valid])
-phase = np.imag(F)
+argument = np.imag(F)
 brightness = np.tanh(np.abs(F) / 3.0)
 
 plt.imshow(
-    phase, extent=[x.min(), x.max(), y.min(), y.max()], origin="lower",
+    argument, extent=[x.min(), x.max(), y.min(), y.max()], origin="lower",
     cmap="twilight", vmin=-np.pi, vmax=np.pi,
 )
 plt.contour(X, Y, brightness, levels=np.linspace(0.1, 0.9, 9),
@@ -1371,7 +1371,7 @@ plt.axhline(0, color="black", linewidth=0.5)
 plt.gca().set_aspect("equal")
 plt.xlabel("Re z")
 plt.ylabel("Im z")
-plt.title("Domain coloring of the principal logarithm")
+plt.title("Imaginary part of the principal logarithm")
 plt.show()
 ```
 
@@ -1384,20 +1384,20 @@ z <- outer(x, 1i * y, `+`)
 f <- matrix(NA_complex_, nrow = length(x), ncol = length(y))
 valid <- Mod(z) > 0
 f[valid] <- log(z[valid])
-phase <- Im(f)
+argument <- Im(f)
 
-hue <- (phase + pi) / (2 * pi)
+hue <- (argument + pi) / (2 * pi)
 palette <- hcl(h = seq(0, 360, length.out = 257)[-257], c = 80, l = 55)
 image(x, y, matrix(hue, nrow = length(x)), col = palette, zlim = c(0, 1),
       xlab = "Re z", ylab = "Im z", asp = 1,
-      main = "Phase of the principal logarithm")
+      main = "Imaginary part of the principal logarithm")
 ```
 
 :::
 
 The picture should show a discontinuity across the negative real axis, the chosen branch cut. The origin is excluded because the logarithm is singular there. The mask excludes only zero, so NumPy still returns pointwise principal values for sampled negative real inputs on the cut (normally the value approached from above; a negative signed zero in the imaginary part selects the lower side). The holomorphic principal branch itself is defined on $\mathbb C\setminus(-\infty,0]$ and excludes those cut points. Grid colouring can make a jump look like a steep but continuous transition, and a finite plot cannot certify the location or nature of a singularity. Check the numerical convention when comparing formulas or libraries ([NumPy `log`](https://numpy.org/doc/stable/reference/generated/numpy.log.html)).
 
-The code is intentionally explicit about the grid and the branch. Away from the cut, the plotted phase is $\operatorname{Im}\operatorname{Log}z=\operatorname{Arg}z\in(-\pi,\pi)$, so it jumps across the cut; numerical values on the cut use NumPy's side convention. Masking the origin before evaluation avoids asking a floating-point routine to assign a finite logarithm to zero. The contour lines display levels of $|F|$, not additional phase information. A denser mesh can make the image smoother but cannot remove the branch discontinuity; changing the branch convention moves the cut and changes the displayed function while leaving its local derivative $1/z$ unchanged.
+The code is intentionally explicit about the grid and the branch. Away from the cut, the plotted quantity is $\operatorname{Im}\operatorname{Log}z=\operatorname{Arg}z\in(-\pi,\pi)$, so it jumps across the cut. It is the argument of $z$, not the phase $\arg(\operatorname{Log}z)$ of the logarithm itself; numerical values on the cut use NumPy's side convention. Masking the origin before evaluation avoids asking a floating-point routine to assign a finite logarithm to zero. The Python contour lines display levels of $|F|$, not additional argument information. A denser mesh can make the image smoother but cannot remove the branch discontinuity; changing the branch convention moves the cut and changes the displayed function while leaving its local derivative $1/z$ unchanged.
 
 Here is a second, geometric visualisation that directly uses the wedge map. It samples radial and angular lines in the quarter-plane and plots their images under $z\mapsto z^2$. The image should be a half-disk with straightened boundary rays. This is a plotting aid, not the solution of a new boundary-value problem.
 
@@ -1435,7 +1435,7 @@ plt.show()
 
 The radial lines remain radial while their angles double; the circular arcs remain circular but their radii become $r^2$. A numerical power operation on complex arrays uses the principal branch, which agrees with the selected branch on this quarter-plane. For a noninteger power, crossing its branch cut can produce a seam; this integer-power example has no such branch ambiguity.
 
-The R tab uses the same branch convention without requiring a plotting package. `outer()` constructs the rectangular complex grid and `image()` draws a stable cyclic phase scale. As in the Python plot, the hue seam reflects the principal argument convention, not a defect in the plotting library. The grid includes zero, where `log(0)` is not finite, so that point is excluded before evaluation.
+The R tab uses the same branch convention without requiring a plotting package. `outer()` constructs the rectangular complex grid and `image()` draws a stable cyclic argument scale. As in the Python plot, the hue seam reflects the principal argument convention, not a defect in the plotting library. The grid includes zero, where `log(0)` is not finite, so that point is excluded before evaluation.
 
 ### Symbolic Residues and Contour Quadrature
 
@@ -1643,7 +1643,7 @@ The real Jacobian at $z_0$ is rotation and uniform scaling by $|f'(z_0)|$ to fir
 
 #### Solution 17 {.unnumbered #solution-17}
 
-The maximum principle says a nonconstant harmonic function cannot attain an interior maximum or minimum. A continuous harmonic function on a bounded domain therefore takes its extrema on the boundary. This gives uniqueness for a Dirichlet problem: the difference of two solutions has zero boundary values and hence is identically zero. It does not prove existence or give a formula; those require separate construction or an existence theorem. This distinction is important: a uniqueness argument rules out two different solutions, but it does not produce even one solution.
+The maximum principle says a nonconstant harmonic function cannot attain an interior maximum or minimum. If $u$ is harmonic on a bounded domain $D$ and continuous on its closure $\overline D$, compactness ensures that it attains its extrema, and the maximum principle places them on the boundary (unless $u$ is constant). This gives uniqueness for a Dirichlet problem in this class: the difference of two solutions is continuous on $\overline D$, harmonic on $D$, and zero on the boundary, so it is identically zero. Continuity on the closure matters: $\operatorname{Re}(1/(1-z))$ is harmonic but unbounded on the open unit disk. It does not prove existence or give a formula; those require separate construction or an existence theorem. This distinction is important: a uniqueness argument rules out two different solutions, but it does not produce even one solution.
 
 #### Solution 18 {.unnumbered #solution-18}
 
@@ -1668,7 +1668,7 @@ The exact values are $2\pi i$ for $R=2$ and $0$ for $R=1/2$, by the residue theo
 
 #### Solution 22 {.unnumbered #solution-22}
 
-The principal logarithm has real part $\log|z|$ and imaginary part $\operatorname{Arg}z\in(-\pi,\pi]$. Its phase jumps across the negative real axis, while zero is a logarithmic singularity; mask both. Any simply connected region avoiding zero admits a continuous logarithm, possibly with a different argument interval. The jump expresses the inability to choose a global continuous argument around zero, so a finer grid can only sample it more sharply. For example, the slit plane $\mathbb C\setminus(-\infty,0]$ supports the standard principal branch.
+On the slit plane $\mathbb C\setminus(-\infty,0]$, the principal logarithm has real part $\log|z|$ and imaginary part $\operatorname{Arg}z\in(-\pi,\pi)$. Its imaginary part has a jump across the negative real axis, while zero is a logarithmic singularity; mask both. This imaginary part is the argument of $z$, not the phase of $\operatorname{Log}z$. Any simply connected region avoiding zero admits a continuous logarithm, possibly with a different argument interval. The jump expresses the inability to choose a global continuous argument around zero, so a finer grid can only sample it more sharply.
 
 #### Solution 23 {.unnumbered #solution-23}
 

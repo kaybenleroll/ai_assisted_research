@@ -4419,11 +4419,12 @@ real segment integrals converge to
 by absolute convergence, so
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mn>2</mn><mi>π</mi><mi>a</mi><msup><mi>e</mi><mrow><mi>−</mi><mi>a</mi></mrow></msup></mrow><annotation encoding="application/x-tex">J(a)=-2\pi a e^{-a}</annotation></semantics></math>.
 At first glance the negative answer may look odd because the integrand
-is complex. For
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">a&gt;0</annotation></semantics></math>,
-the cosine part is even and the sine part is odd; the imaginary
-contribution cancels on symmetric intervals, while the cosine transform
-may be negative.</p>
+is complex. For real
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mover><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><mo accent="true">¯</mo></mover></mrow><annotation encoding="application/x-tex">F(-x)=\overline{F(x)}</annotation></semantics></math>,
+so its imaginary part is odd and cancels on symmetric intervals. The
+denominator is complex: both the cosine and sine terms contribute to the
+real part, which can have a negative integral.</p>
 <p>The condition
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">a&gt;0</annotation></semantics></math>
 is not cosmetic. If
@@ -6234,12 +6235,11 @@ visualising functions and maps to symbolic and numerical contour checks,
 then collect practical guidance on error and reliability.</p>
 <h2 data-number="8.1" role="heading" aria-level="3" id="visualising-functions-and-maps"><span class="header-section-number">8.1</span> Visualising Functions and
 Maps</h2>
-<p>Numerical work is most useful here as a way to inspect geometry, test
-a derivation, and find mistakes in signs or branches. It does not
-establish analyticity or prove that a contour encloses all
-singularities. Python is the canonical language in these examples. The
-arrays below represent a rectangular grid in the complex plane; the hue
-records argument and brightness records modulus.</p>
+<p>Numerical plots help inspect geometry and test derivations, but
+cannot prove analyticity. On the grids below, hue records the imaginary
+part of the principal logarithm: the argument of the input
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>.
+The Python plot also shows contours of the logarithm’s modulus.</p>
 <div class="code-group">
 <p><strong>Python:</strong></p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -6254,11 +6254,11 @@ records argument and brightness records modulus.</p>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>valid <span class="op">=</span> np.<span class="bu">abs</span>(Z) <span class="op">&gt;</span> <span class="dv">0</span></span>
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>F <span class="op">=</span> np.full(Z.shape, np.nan <span class="op">+</span> <span class="ot">1j</span> <span class="op">*</span> np.nan, dtype<span class="op">=</span><span class="bu">complex</span>)</span>
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>F[valid] <span class="op">=</span> np.log(Z[valid])</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>phase <span class="op">=</span> np.imag(F)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>argument <span class="op">=</span> np.imag(F)</span>
 <span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>brightness <span class="op">=</span> np.tanh(np.<span class="bu">abs</span>(F) <span class="op">/</span> <span class="fl">3.0</span>)</span>
 <span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>plt.imshow(</span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    phase, extent<span class="op">=</span>[x.<span class="bu">min</span>(), x.<span class="bu">max</span>(), y.<span class="bu">min</span>(), y.<span class="bu">max</span>()], origin<span class="op">=</span><span class="st">&quot;lower&quot;</span>,</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    argument, extent<span class="op">=</span>[x.<span class="bu">min</span>(), x.<span class="bu">max</span>(), y.<span class="bu">min</span>(), y.<span class="bu">max</span>()], origin<span class="op">=</span><span class="st">&quot;lower&quot;</span>,</span>
 <span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    cmap<span class="op">=</span><span class="st">&quot;twilight&quot;</span>, vmin<span class="op">=-</span>np.pi, vmax<span class="op">=</span>np.pi,</span>
 <span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>plt.contour(X, Y, brightness, levels<span class="op">=</span>np.linspace(<span class="fl">0.1</span>, <span class="fl">0.9</span>, <span class="dv">9</span>),</span>
@@ -6267,7 +6267,7 @@ records argument and brightness records modulus.</p>
 <span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>plt.gca().set_aspect(<span class="st">&quot;equal&quot;</span>)</span>
 <span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">&quot;Re z&quot;</span>)</span>
 <span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">&quot;Im z&quot;</span>)</span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">&quot;Domain coloring of the principal logarithm&quot;</span>)</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">&quot;Imaginary part of the principal logarithm&quot;</span>)</span>
 <span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div>
 <p><strong>R:</strong></p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="sc">-</span><span class="dv">2</span>, <span class="dv">2</span>, <span class="at">length.out =</span> <span class="dv">501</span>)</span>
@@ -6276,13 +6276,13 @@ records argument and brightness records modulus.</p>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="cn">NA_complex_</span>, <span class="at">nrow =</span> <span class="fu">length</span>(x), <span class="at">ncol =</span> <span class="fu">length</span>(y))</span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>valid <span class="ot">&lt;-</span> <span class="fu">Mod</span>(z) <span class="sc">&gt;</span> <span class="dv">0</span></span>
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>f[valid] <span class="ot">&lt;-</span> <span class="fu">log</span>(z[valid])</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>phase <span class="ot">&lt;-</span> <span class="fu">Im</span>(f)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>argument <span class="ot">&lt;-</span> <span class="fu">Im</span>(f)</span>
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>hue <span class="ot">&lt;-</span> (phase <span class="sc">+</span> pi) <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">*</span> pi)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>hue <span class="ot">&lt;-</span> (argument <span class="sc">+</span> pi) <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">*</span> pi)</span>
 <span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>palette <span class="ot">&lt;-</span> <span class="fu">hcl</span>(<span class="at">h =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">360</span>, <span class="at">length.out =</span> <span class="dv">257</span>)[<span class="sc">-</span><span class="dv">257</span>], <span class="at">c =</span> <span class="dv">80</span>, <span class="at">l =</span> <span class="dv">55</span>)</span>
 <span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="fu">image</span>(x, y, <span class="fu">matrix</span>(hue, <span class="at">nrow =</span> <span class="fu">length</span>(x)), <span class="at">col =</span> palette, <span class="at">zlim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>),</span>
 <span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>      <span class="at">xlab =</span> <span class="st">&quot;Re z&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Im z&quot;</span>, <span class="at">asp =</span> <span class="dv">1</span>,</span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>      <span class="at">main =</span> <span class="st">&quot;Phase of the principal logarithm&quot;</span>)</span></code></pre></div>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>      <span class="at">main =</span> <span class="st">&quot;Imaginary part of the principal logarithm&quot;</span>)</span></code></pre></div>
 </div>
 <p>The picture should show a discontinuity across the negative real
 axis, the chosen branch cut. The origin is excluded because the
@@ -6298,14 +6298,18 @@ location or nature of a singularity. Check the numerical convention when
 comparing formulas or libraries (<a href="https://numpy.org/doc/stable/reference/generated/numpy.log.html">NumPy
 <code>log</code></a>).</p>
 <p>The code is intentionally explicit about the grid and the branch.
-Away from the cut, the plotted phase is
+Away from the cut, the plotted quantity is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Im</mi><mo>⁡</mo></mrow><mrow><mi mathvariant="normal">Log</mi><mo>⁡</mo></mrow><mi>z</mi><mo>=</mo><mrow><mi mathvariant="normal">Arg</mi><mo>⁡</mo></mrow><mi>z</mi><mo>∈</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mi>π</mi><mo>,</mo><mi>π</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{Im}\operatorname{Log}z=\operatorname{Arg}z\in(-\pi,\pi)</annotation></semantics></math>,
-so it jumps across the cut; numerical values on the cut use NumPy’s side
+so it jumps across the cut. It is the argument of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>,
+not the phase
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">arg</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mrow><mi mathvariant="normal">Log</mi><mo>⁡</mo></mrow><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\arg(\operatorname{Log}z)</annotation></semantics></math>
+of the logarithm itself; numerical values on the cut use NumPy’s side
 convention. Masking the origin before evaluation avoids asking a
-floating-point routine to assign a finite logarithm to zero. The contour
-lines display levels of
+floating-point routine to assign a finite logarithm to zero. The Python
+contour lines display levels of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>F</mi><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">|F|</annotation></semantics></math>,
-not additional phase information. A denser mesh can make the image
+not additional argument information. A denser mesh can make the image
 smoother but cannot remove the branch discontinuity; changing the branch
 convention moves the cut and changes the displayed function while
 leaving its local derivative
@@ -6355,11 +6359,11 @@ noninteger power, crossing its branch cut can produce a seam; this
 integer-power example has no such branch ambiguity.</p>
 <p>The R tab uses the same branch convention without requiring a
 plotting package. <code>outer()</code> constructs the rectangular
-complex grid and <code>image()</code> draws a stable cyclic phase scale.
-As in the Python plot, the hue seam reflects the principal argument
-convention, not a defect in the plotting library. The grid includes
-zero, where <code>log(0)</code> is not finite, so that point is excluded
-before evaluation.</p>
+complex grid and <code>image()</code> draws a stable cyclic argument
+scale. As in the Python plot, the hue seam reflects the principal
+argument convention, not a defect in the plotting library. The grid
+includes zero, where <code>log(0)</code> is not finite, so that point is
+excluded before evaluation.</p>
 <h2 data-number="8.2" role="heading" aria-level="3" id="symbolic-residues-and-contour-quadrature"><span class="header-section-number">8.2</span> Symbolic Residues and Contour
 Quadrature</h2>
 <p>The following examples share a contour-integral workflow: symbolic
@@ -6913,10 +6917,24 @@ injectivity requires additional information about the domain and the
 map.</p>
 <h3 class="unnumbered" role="heading" aria-level="4" id="solution-17">Solution 17</h3>
 <p>The maximum principle says a nonconstant harmonic function cannot
-attain an interior maximum or minimum. A continuous harmonic function on
-a bounded domain therefore takes its extrema on the boundary. This gives
-uniqueness for a Dirichlet problem: the difference of two solutions has
-zero boundary values and hence is identically zero. It does not prove
+attain an interior maximum or minimum. If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>
+is harmonic on a bounded domain
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
+and continuous on its closure
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>D</mi><mo accent="true">¯</mo></mover><annotation encoding="application/x-tex">\overline D</annotation></semantics></math>,
+compactness ensures that it attains its extrema, and the maximum
+principle places them on the boundary (unless
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>
+is constant). This gives uniqueness for a Dirichlet problem in this
+class: the difference of two solutions is continuous on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>D</mi><mo accent="true">¯</mo></mover><annotation encoding="application/x-tex">\overline D</annotation></semantics></math>,
+harmonic on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>,
+and zero on the boundary, so it is identically zero. Continuity on the
+closure matters:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Re</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{Re}(1/(1-z))</annotation></semantics></math>
+is harmonic but unbounded on the open unit disk. It does not prove
 existence or give a formula; those require separate construction or an
 existence theorem. This distinction is important: a uniqueness argument
 rules out two different solutions, but it does not produce even one
@@ -6995,18 +7013,22 @@ is not exactly zero. The nearest singularity in the complexified
 parameter controls trapezoidal convergence. Refining the mesh never
 changes which pole is enclosed.</p>
 <h3 class="unnumbered" role="heading" aria-level="4" id="solution-22">Solution 22</h3>
-<p>The principal logarithm has real part
+<p>On the slit plane
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">ℂ</mi><mo>\</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mi>∞</mi><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\mathbb C\setminus(-\infty,0]</annotation></semantics></math>,
+the principal logarithm has real part
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">|</mo><mi>z</mi><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">\log|z|</annotation></semantics></math>
 and imaginary part
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Arg</mi><mo>⁡</mo></mrow><mi>z</mi><mo>∈</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mi>π</mi><mo>,</mo><mi>π</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\operatorname{Arg}z\in(-\pi,\pi]</annotation></semantics></math>.
-Its phase jumps across the negative real axis, while zero is a
-logarithmic singularity; mask both. Any simply connected region avoiding
-zero admits a continuous logarithm, possibly with a different argument
-interval. The jump expresses the inability to choose a global continuous
-argument around zero, so a finer grid can only sample it more sharply.
-For example, the slit plane
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">ℂ</mi><mo>\</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mi>∞</mi><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\mathbb C\setminus(-\infty,0]</annotation></semantics></math>
-supports the standard principal branch.</p>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Arg</mi><mo>⁡</mo></mrow><mi>z</mi><mo>∈</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mi>π</mi><mo>,</mo><mi>π</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{Arg}z\in(-\pi,\pi)</annotation></semantics></math>.
+Its imaginary part has a jump across the negative real axis, while zero
+is a logarithmic singularity; mask both. This imaginary part is the
+argument of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>,
+not the phase of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Log</mi><mo>⁡</mo></mrow><mi>z</mi></mrow><annotation encoding="application/x-tex">\operatorname{Log}z</annotation></semantics></math>.
+Any simply connected region avoiding zero admits a continuous logarithm,
+possibly with a different argument interval. The jump expresses the
+inability to choose a global continuous argument around zero, so a finer
+grid can only sample it more sharply.</p>
 <h3 class="unnumbered" role="heading" aria-level="4" id="solution-23">Solution 23</h3>
 <p>The expansion is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo></mrow><mi>z</mi><mi>/</mi><msup><mi>z</mi><mn>3</mn></msup><mo>=</mo><msup><mi>z</mi><mrow><mi>−</mi><mn>2</mn></mrow></msup><mo>−</mo><mn>1</mn><mi>/</mi><mn>6</mn><mo>+</mo><msup><mi>z</mi><mn>2</mn></msup><mi>/</mi><mn>120</mn><mo>−</mo><mi>⋯</mi></mrow><annotation encoding="application/x-tex">\sin z/z^3=z^{-2}-1/6+z^2/120-\cdots</annotation></semantics></math>.

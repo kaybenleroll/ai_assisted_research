@@ -2812,9 +2812,10 @@ exponential decay away from the endpoints of the arc. The real segment
 integrals converge to <span class="math inline">\(J(a)\)</span> by
 absolute convergence, so <span class="math inline">\(J(a)=-2\pi a
 e^{-a}\)</span>. At first glance the negative answer may look odd
-because the integrand is complex. For <span class="math inline">\(a&gt;0\)</span>, the cosine part is even and the
-sine part is odd; the imaginary contribution cancels on symmetric
-intervals, while the cosine transform may be negative.</p>
+because the integrand is complex. For real <span class="math inline">\(x\)</span>, <span class="math inline">\(F(-x)=\overline{F(x)}\)</span>, so its imaginary
+part is odd and cancels on symmetric intervals. The denominator is
+complex: both the cosine and sine terms contribute to the real part,
+which can have a negative integral.</p>
 <p>The condition <span class="math inline">\(a&gt;0\)</span> is not
 cosmetic. If <span class="math inline">\(a&lt;0\)</span>, then <span class="math inline">\(|e^{iaz}|=e^{|a|R\sin\theta}\)</span> grows in the
 upper half-plane, and the estimate above fails. Close in the lower
@@ -3824,12 +3825,10 @@ visualising functions and maps to symbolic and numerical contour checks,
 then collect practical guidance on error and reliability.</p>
 <h2 data-number="8.1" role="heading" aria-level="3" id="visualising-functions-and-maps"><span class="header-section-number">8.1</span> Visualising Functions and
 Maps</h2>
-<p>Numerical work is most useful here as a way to inspect geometry, test
-a derivation, and find mistakes in signs or branches. It does not
-establish analyticity or prove that a contour encloses all
-singularities. Python is the canonical language in these examples. The
-arrays below represent a rectangular grid in the complex plane; the hue
-records argument and brightness records modulus.</p>
+<p>Numerical plots help inspect geometry and test derivations, but
+cannot prove analyticity. On the grids below, hue records the imaginary
+part of the principal logarithm: the argument of the input <span class="math inline">\(z\)</span>. The Python plot also shows contours of
+the logarithm’s modulus.</p>
 <div class="code-group">
 <p><strong>Python:</strong></p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -3844,11 +3843,11 @@ records argument and brightness records modulus.</p>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>valid <span class="op">=</span> np.<span class="bu">abs</span>(Z) <span class="op">&gt;</span> <span class="dv">0</span></span>
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>F <span class="op">=</span> np.full(Z.shape, np.nan <span class="op">+</span> <span class="ot">1j</span> <span class="op">*</span> np.nan, dtype<span class="op">=</span><span class="bu">complex</span>)</span>
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>F[valid] <span class="op">=</span> np.log(Z[valid])</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>phase <span class="op">=</span> np.imag(F)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>argument <span class="op">=</span> np.imag(F)</span>
 <span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>brightness <span class="op">=</span> np.tanh(np.<span class="bu">abs</span>(F) <span class="op">/</span> <span class="fl">3.0</span>)</span>
 <span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>plt.imshow(</span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    phase, extent<span class="op">=</span>[x.<span class="bu">min</span>(), x.<span class="bu">max</span>(), y.<span class="bu">min</span>(), y.<span class="bu">max</span>()], origin<span class="op">=</span><span class="st">&quot;lower&quot;</span>,</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    argument, extent<span class="op">=</span>[x.<span class="bu">min</span>(), x.<span class="bu">max</span>(), y.<span class="bu">min</span>(), y.<span class="bu">max</span>()], origin<span class="op">=</span><span class="st">&quot;lower&quot;</span>,</span>
 <span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    cmap<span class="op">=</span><span class="st">&quot;twilight&quot;</span>, vmin<span class="op">=-</span>np.pi, vmax<span class="op">=</span>np.pi,</span>
 <span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>plt.contour(X, Y, brightness, levels<span class="op">=</span>np.linspace(<span class="fl">0.1</span>, <span class="fl">0.9</span>, <span class="dv">9</span>),</span>
@@ -3857,7 +3856,7 @@ records argument and brightness records modulus.</p>
 <span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>plt.gca().set_aspect(<span class="st">&quot;equal&quot;</span>)</span>
 <span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">&quot;Re z&quot;</span>)</span>
 <span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">&quot;Im z&quot;</span>)</span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">&quot;Domain coloring of the principal logarithm&quot;</span>)</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">&quot;Imaginary part of the principal logarithm&quot;</span>)</span>
 <span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div>
 <p><strong>R:</strong></p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="sc">-</span><span class="dv">2</span>, <span class="dv">2</span>, <span class="at">length.out =</span> <span class="dv">501</span>)</span>
@@ -3866,13 +3865,13 @@ records argument and brightness records modulus.</p>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="cn">NA_complex_</span>, <span class="at">nrow =</span> <span class="fu">length</span>(x), <span class="at">ncol =</span> <span class="fu">length</span>(y))</span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>valid <span class="ot">&lt;-</span> <span class="fu">Mod</span>(z) <span class="sc">&gt;</span> <span class="dv">0</span></span>
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>f[valid] <span class="ot">&lt;-</span> <span class="fu">log</span>(z[valid])</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>phase <span class="ot">&lt;-</span> <span class="fu">Im</span>(f)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>argument <span class="ot">&lt;-</span> <span class="fu">Im</span>(f)</span>
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>hue <span class="ot">&lt;-</span> (phase <span class="sc">+</span> pi) <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">*</span> pi)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>hue <span class="ot">&lt;-</span> (argument <span class="sc">+</span> pi) <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">*</span> pi)</span>
 <span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>palette <span class="ot">&lt;-</span> <span class="fu">hcl</span>(<span class="at">h =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">360</span>, <span class="at">length.out =</span> <span class="dv">257</span>)[<span class="sc">-</span><span class="dv">257</span>], <span class="at">c =</span> <span class="dv">80</span>, <span class="at">l =</span> <span class="dv">55</span>)</span>
 <span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="fu">image</span>(x, y, <span class="fu">matrix</span>(hue, <span class="at">nrow =</span> <span class="fu">length</span>(x)), <span class="at">col =</span> palette, <span class="at">zlim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>),</span>
 <span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>      <span class="at">xlab =</span> <span class="st">&quot;Re z&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Im z&quot;</span>, <span class="at">asp =</span> <span class="dv">1</span>,</span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>      <span class="at">main =</span> <span class="st">&quot;Phase of the principal logarithm&quot;</span>)</span></code></pre></div>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>      <span class="at">main =</span> <span class="st">&quot;Imaginary part of the principal logarithm&quot;</span>)</span></code></pre></div>
 </div>
 <p>The picture should show a discontinuity across the negative real
 axis, the chosen branch cut. The origin is excluded because the
@@ -3887,16 +3886,15 @@ location or nature of a singularity. Check the numerical convention when
 comparing formulas or libraries (<a href="https://numpy.org/doc/stable/reference/generated/numpy.log.html">NumPy
 <code>log</code></a>).</p>
 <p>The code is intentionally explicit about the grid and the branch.
-Away from the cut, the plotted phase is <span class="math inline">\(\operatorname{Im}\operatorname{Log}z=\operatorname{Arg}z\in(-\pi,\pi)\)</span>,
-so it jumps across the cut; numerical values on the cut use NumPy’s side
+Away from the cut, the plotted quantity is <span class="math inline">\(\operatorname{Im}\operatorname{Log}z=\operatorname{Arg}z\in(-\pi,\pi)\)</span>,
+so it jumps across the cut. It is the argument of <span class="math inline">\(z\)</span>, not the phase <span class="math inline">\(\arg(\operatorname{Log}z)\)</span> of the
+logarithm itself; numerical values on the cut use NumPy’s side
 convention. Masking the origin before evaluation avoids asking a
-floating-point routine to assign a finite logarithm to zero. The contour
-lines display levels of <span class="math inline">\(|F|\)</span>, not
-additional phase information. A denser mesh can make the image smoother
-but cannot remove the branch discontinuity; changing the branch
-convention moves the cut and changes the displayed function while
-leaving its local derivative <span class="math inline">\(1/z\)</span>
-unchanged.</p>
+floating-point routine to assign a finite logarithm to zero. The Python
+contour lines display levels of <span class="math inline">\(|F|\)</span>, not additional argument information.
+A denser mesh can make the image smoother but cannot remove the branch
+discontinuity; changing the branch convention moves the cut and changes
+the displayed function while leaving its local derivative <span class="math inline">\(1/z\)</span> unchanged.</p>
 <p>Here is a second, geometric visualisation that directly uses the
 wedge map. It samples radial and angular lines in the quarter-plane and
 plots their images under <span class="math inline">\(z\mapsto
@@ -3940,11 +3938,11 @@ branch cut can produce a seam; this integer-power example has no such
 branch ambiguity.</p>
 <p>The R tab uses the same branch convention without requiring a
 plotting package. <code>outer()</code> constructs the rectangular
-complex grid and <code>image()</code> draws a stable cyclic phase scale.
-As in the Python plot, the hue seam reflects the principal argument
-convention, not a defect in the plotting library. The grid includes
-zero, where <code>log(0)</code> is not finite, so that point is excluded
-before evaluation.</p>
+complex grid and <code>image()</code> draws a stable cyclic argument
+scale. As in the Python plot, the hue seam reflects the principal
+argument convention, not a defect in the plotting library. The grid
+includes zero, where <code>log(0)</code> is not finite, so that point is
+excluded before evaluation.</p>
 <h2 data-number="8.2" role="heading" aria-level="3" id="symbolic-residues-and-contour-quadrature"><span class="header-section-number">8.2</span> Symbolic Residues and Contour
 Quadrature</h2>
 <p>The following examples share a contour-integral workflow: symbolic
@@ -4317,14 +4315,16 @@ not global, one-to-one behaviour; global injectivity requires additional
 information about the domain and the map.</p>
 <h3 class="unnumbered" role="heading" aria-level="4" id="solution-17">Solution 17</h3>
 <p>The maximum principle says a nonconstant harmonic function cannot
-attain an interior maximum or minimum. A continuous harmonic function on
-a bounded domain therefore takes its extrema on the boundary. This gives
-uniqueness for a Dirichlet problem: the difference of two solutions has
-zero boundary values and hence is identically zero. It does not prove
-existence or give a formula; those require separate construction or an
-existence theorem. This distinction is important: a uniqueness argument
-rules out two different solutions, but it does not produce even one
-solution.</p>
+attain an interior maximum or minimum. If <span class="math inline">\(u\)</span> is harmonic on a bounded domain <span class="math inline">\(D\)</span> and continuous on its closure <span class="math inline">\(\overline D\)</span>, compactness ensures that it
+attains its extrema, and the maximum principle places them on the
+boundary (unless <span class="math inline">\(u\)</span> is constant).
+This gives uniqueness for a Dirichlet problem in this class: the
+difference of two solutions is continuous on <span class="math inline">\(\overline D\)</span>, harmonic on <span class="math inline">\(D\)</span>, and zero on the boundary, so it is
+identically zero. Continuity on the closure matters: <span class="math inline">\(\operatorname{Re}(1/(1-z))\)</span> is harmonic
+but unbounded on the open unit disk. It does not prove existence or give
+a formula; those require separate construction or an existence theorem.
+This distinction is important: a uniqueness argument rules out two
+different solutions, but it does not produce even one solution.</p>
 <h3 class="unnumbered" role="heading" aria-level="4" id="solution-18">Solution 18</h3>
 <p><span class="math inline">\(F&#39;(z)=U-a/z^2\)</span>, so the
 stagnation points are <span class="math inline">\(z=\pm\sqrt{a/U}\)</span>. For <span class="math inline">\(z=x+iy\)</span>, <span class="math inline">\(\operatorname{Im}(a/z)=-ay/(x^2+y^2)\)</span>;
@@ -4370,15 +4370,16 @@ for the smaller circle the finite sum is not exactly zero. The nearest
 singularity in the complexified parameter controls trapezoidal
 convergence. Refining the mesh never changes which pole is enclosed.</p>
 <h3 class="unnumbered" role="heading" aria-level="4" id="solution-22">Solution 22</h3>
-<p>The principal logarithm has real part <span class="math inline">\(\log|z|\)</span> and imaginary part <span class="math inline">\(\operatorname{Arg}z\in(-\pi,\pi]\)</span>. Its
-phase jumps across the negative real axis, while zero is a logarithmic
-singularity; mask both. Any simply connected region avoiding zero admits
-a continuous logarithm, possibly with a different argument interval. The
-jump expresses the inability to choose a global continuous argument
-around zero, so a finer grid can only sample it more sharply. For
-example, the slit plane <span class="math inline">\(\mathbb
-C\setminus(-\infty,0]\)</span> supports the standard principal
-branch.</p>
+<p>On the slit plane <span class="math inline">\(\mathbb
+C\setminus(-\infty,0]\)</span>, the principal logarithm has real part
+<span class="math inline">\(\log|z|\)</span> and imaginary part <span class="math inline">\(\operatorname{Arg}z\in(-\pi,\pi)\)</span>. Its
+imaginary part has a jump across the negative real axis, while zero is a
+logarithmic singularity; mask both. This imaginary part is the argument
+of <span class="math inline">\(z\)</span>, not the phase of <span class="math inline">\(\operatorname{Log}z\)</span>. Any simply connected
+region avoiding zero admits a continuous logarithm, possibly with a
+different argument interval. The jump expresses the inability to choose
+a global continuous argument around zero, so a finer grid can only
+sample it more sharply.</p>
 <h3 class="unnumbered" role="heading" aria-level="4" id="solution-23">Solution 23</h3>
 <p>The expansion is <span class="math inline">\(\sin
 z/z^3=z^{-2}-1/6+z^2/120-\cdots\)</span>. The singularity is a pole of
