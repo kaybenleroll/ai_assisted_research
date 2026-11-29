@@ -961,23 +961,24 @@ This progression is deliberate. Each stage adds one new complexity dimension so 
 
 ### Testing an Agent
 
-These illustrative tests check a basic result and recovery from an invalid request:
+These illustrative tests use the earlier loop's dictionary result. They assume a test agent with controlled tools and an `asks_for_clarification` helper; the snippets are not a live evaluation:
 
 ```python
 def test_agent_basic_task():
     task = "Find the price of Bitcoin"
     result = run_agent(task)
     
-    assert result.success == True
-    assert "Bitcoin" in result.output
-    assert "$" in result.output
+    assert result["status"] == "completed"
+    assert "Bitcoin" in result["output"]
+    assert "$" in result["output"]
     
 def test_agent_error_recovery():
     task = "Find weather for made-up city"
     result = run_agent(task)
     
-    assert result.handles_error_gracefully == True
-    # Agent should ask for clarification, not crash
+    assert result["status"] == "completed"
+    assert asks_for_clarification(result["output"])
+    # The controlled test expects a clarification, not a crash.
 ```
 
 Let's make this concrete with a full use case: **an inbound customer support triage agent for an e-commerce store**.

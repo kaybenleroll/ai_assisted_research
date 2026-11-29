@@ -1304,16 +1304,33 @@ Tests</h2>
 <span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="bu">len</span>(result.sources) <span class="op">&gt;=</span> <span class="dv">3</span></span></code></pre></div>
 <h2 role="heading" aria-level="3" id="complete-workflow-tests">Complete
 Workflow Tests</h2>
-<div class="sourceCode" id="cb31"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Test agent on realistic scenarios</span></span>
-<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>test_cases <span class="op">=</span> [</span>
-<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>    (<span class="st">&quot;simple query&quot;</span>, success_threshold<span class="op">=</span><span class="fl">0.95</span>),</span>
-<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>    (<span class="st">&quot;complex task&quot;</span>, success_threshold<span class="op">=</span><span class="fl">0.80</span>),</span>
-<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>    (<span class="st">&quot;ambiguous request&quot;</span>, success_threshold<span class="op">=</span><span class="fl">0.70</span>),</span>
-<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>]</span>
+<p>This deterministic fixture demonstrates the test structure without
+calling an agent or an external service. Replace <code>run_trials</code>
+with an isolated real test runner before using the results as evidence
+of agent quality.</p>
+<div class="sourceCode" id="cb31"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> run_trials(task, n):</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Fixed outcomes make the example reproducible, not a performance estimate.</span></span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>    successes <span class="op">=</span> {<span class="st">&quot;simple query&quot;</span>: <span class="dv">20</span>, <span class="st">&quot;complex task&quot;</span>: <span class="dv">17</span>, <span class="st">&quot;ambiguous request&quot;</span>: <span class="dv">15</span>}</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> n <span class="op">==</span> <span class="dv">20</span></span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> [<span class="va">True</span>] <span class="op">*</span> successes[task] <span class="op">+</span> [<span class="va">False</span>] <span class="op">*</span> (n <span class="op">-</span> successes[task])</span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> task, threshold <span class="kw">in</span> test_cases:</span>
-<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>    success_rate <span class="op">=</span> run_trials(agent, task, n<span class="op">=</span><span class="dv">10</span>)</span>
-<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> success_rate <span class="op">&gt;=</span> threshold</span></code></pre></div>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>cases <span class="op">=</span> [</span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>    (<span class="st">&quot;simple query&quot;</span>, <span class="fl">0.95</span>),</span>
+<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a>    (<span class="st">&quot;complex task&quot;</span>, <span class="fl">0.80</span>),</span>
+<span id="cb31-11"><a href="#cb31-11" aria-hidden="true" tabindex="-1"></a>    (<span class="st">&quot;ambiguous request&quot;</span>, <span class="fl">0.70</span>),</span>
+<span id="cb31-12"><a href="#cb31-12" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb31-13"><a href="#cb31-13" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> task, threshold <span class="kw">in</span> cases:</span>
+<span id="cb31-14"><a href="#cb31-14" aria-hidden="true" tabindex="-1"></a>    outcomes <span class="op">=</span> run_trials(task, n<span class="op">=</span><span class="dv">20</span>)</span>
+<span id="cb31-15"><a href="#cb31-15" aria-hidden="true" tabindex="-1"></a>    success_rate <span class="op">=</span> <span class="bu">sum</span>(outcomes) <span class="op">/</span> <span class="bu">len</span>(outcomes)</span>
+<span id="cb31-16"><a href="#cb31-16" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;</span><span class="sc">{</span>task<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>success_rate<span class="sc">:.0%}</span><span class="ss"> (minimum </span><span class="sc">{</span>threshold<span class="sc">:.0%}</span><span class="ss">)&quot;</span>)</span>
+<span id="cb31-17"><a href="#cb31-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> success_rate <span class="op">&gt;=</span> threshold</span></code></pre></div>
+<p>The fixture prints 100%, 85% and 75%, so each case passes its stated
+minimum. Twenty trials give increments of five percentage points;
+passing a small sample does not establish a population success rate or a
+production threshold. Use a representative, labelled evaluation set and
+report uncertainty and failure severity before setting rollout
+criteria.</p>
 <h2 role="heading" aria-level="3" id="human-evaluation">Human
 Evaluation</h2>
 <pre class="text"><code>Sample 5-10% of production runs weekly
