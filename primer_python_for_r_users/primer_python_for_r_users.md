@@ -169,11 +169,12 @@ R:
 
 ```r
 summary_tbl <- sales %>%
+  mutate(across(c(region, quarter), ~ replace(.x, is.na(.x), NA))) %>%
   group_by(region, quarter) %>%
   summarise(
     revenue = sum(revenue, na.rm = TRUE),
     margin = mean(margin, na.rm = TRUE),
-    customers = n_distinct(customer_id),
+    customers = n_distinct(replace(customer_id, is.na(customer_id), NA)),
     .groups = "drop"
   )
 ```
@@ -194,9 +195,9 @@ summary_tbl = (
 
 Discussion:
 
-Both versions retain groups with missing keys and count a missing customer ID as one distinct value per group. This matches `n_distinct()`'s default: pandas otherwise drops missing group keys and `nunique()` otherwise excludes missing IDs. The explicit missing-value indicator also counts `None` and `NaN` together as one missing ID, including in object-typed columns. Both sums ignore missing revenue and both means ignore missing margin. Choose this policy deliberately; if a missing ID must not count as a customer, set `na.rm = TRUE` in R and use `ids.nunique(dropna=True)` in Python.
+Both versions retain groups with missing keys and count a missing customer ID as one distinct value per group. The R expressions replace missing grouping keys and IDs, including numeric `NaN`, with `NA` before grouping and counting. The Python expression counts distinct nonmissing IDs and adds one when any are missing, so `None` and `NaN` also count together as one missing ID in object-typed columns. Without these explicit rules, R can distinguish `NA` from `NaN`; pandas drops missing group keys by default and `nunique()` excludes missing IDs by default. Both sums ignore missing revenue and both means ignore missing margin. Choose this policy deliberately; if a missing ID must not count as a customer, use `n_distinct(customer_id, na.rm = TRUE)` in R and `ids.nunique(dropna=True)` in Python.
 
-For a check, use four rows with `region` values `a`, `a`, `a`, missing; `quarter` values all `Q1`; customer IDs `1`, missing, missing, `2` (in Python use both `None` and `NaN` in an object-typed ID column); revenue `10`, missing, missing, `20`; and margin `0.1`, `0.3`, missing, `0.5`. Both versions return an `a` group with revenue 10, margin 0.2 and two distinct IDs, and a missing-region group with revenue 20, margin 0.5 and one distinct ID. Counting a missing ID is a technical convention, not evidence of a known customer. Test the chosen convention against the R baseline and define what an all-missing group should mean for the downstream report.
+For a check, use four rows with `region` values `a`, `a`, `a`, missing; `quarter` values all `Q1`; customer IDs `1`, missing, missing, `2` (in R use both `NA_real_` and `NaN`; in Python use both `None` and `NaN` in an object-typed ID column); revenue `10`, missing, missing, `20`; and margin `0.1`, `0.3`, missing, `0.5`. Both versions return an `a` group with revenue 10, margin 0.2 and two distinct IDs, and a missing-region group with revenue 20, margin 0.5 and one distinct ID. Counting a missing ID is a technical convention, not evidence of a known customer. Test the chosen convention against the R baseline and define what an all-missing group should mean for the downstream report.
 
 ### Example 2: `case_when` Style Feature Engineering
 

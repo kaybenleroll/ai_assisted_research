@@ -1173,13 +1173,14 @@ shape behaviour, and join assumptions easier to verify?</p>
 Explicit Null Policy</h2>
 <p>R:</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>summary_tbl <span class="ot">&lt;-</span> sales <span class="sc">%&gt;%</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(region, quarter) <span class="sc">%&gt;%</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">margin =</span> <span class="fu">mean</span>(margin, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">customers =</span> <span class="fu">n_distinct</span>(customer_id),</span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span></span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">c</span>(region, quarter), <span class="sc">~</span> <span class="fu">replace</span>(.x, <span class="fu">is.na</span>(.x), <span class="cn">NA</span>))) <span class="sc">%&gt;%</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(region, quarter) <span class="sc">%&gt;%</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">sum</span>(revenue, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">margin =</span> <span class="fu">mean</span>(margin, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">customers =</span> <span class="fu">n_distinct</span>(<span class="fu">replace</span>(customer_id, <span class="fu">is.na</span>(customer_id), <span class="cn">NA</span>)),</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div>
 <p>Python:</p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>summary_tbl <span class="op">=</span> (</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    sales</span>
@@ -1192,19 +1193,23 @@ Explicit Null Policy</h2>
 <span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
 <p>Discussion:</p>
 <p>Both versions retain groups with missing keys and count a missing
-customer ID as one distinct value per group. This matches
-<code>n_distinct()</code>’s default: pandas otherwise drops missing
-group keys and <code>nunique()</code> otherwise excludes missing IDs.
-The explicit missing-value indicator also counts <code>None</code> and
-<code>NaN</code> together as one missing ID, including in object-typed
-columns. Both sums ignore missing revenue and both means ignore missing
+customer ID as one distinct value per group. The R expressions replace
+missing grouping keys and IDs, including numeric <code>NaN</code>, with
+<code>NA</code> before grouping and counting. The Python expression
+counts distinct nonmissing IDs and adds one when any are missing, so
+<code>None</code> and <code>NaN</code> also count together as one
+missing ID in object-typed columns. Without these explicit rules, R can
+distinguish <code>NA</code> from <code>NaN</code>; pandas drops missing
+group keys by default and <code>nunique()</code> excludes missing IDs by
+default. Both sums ignore missing revenue and both means ignore missing
 margin. Choose this policy deliberately; if a missing ID must not count
-as a customer, set <code>na.rm = TRUE</code> in R and use
-<code>ids.nunique(dropna=True)</code> in Python.</p>
+as a customer, use <code>n_distinct(customer_id, na.rm = TRUE)</code> in
+R and <code>ids.nunique(dropna=True)</code> in Python.</p>
 <p>For a check, use four rows with <code>region</code> values
 <code>a</code>, <code>a</code>, <code>a</code>, missing;
 <code>quarter</code> values all <code>Q1</code>; customer IDs
-<code>1</code>, missing, missing, <code>2</code> (in Python use both
+<code>1</code>, missing, missing, <code>2</code> (in R use both
+<code>NA_real_</code> and <code>NaN</code>; in Python use both
 <code>None</code> and <code>NaN</code> in an object-typed ID column);
 revenue <code>10</code>, missing, missing, <code>20</code>; and margin
 <code>0.1</code>, <code>0.3</code>, missing, <code>0.5</code>. Both
