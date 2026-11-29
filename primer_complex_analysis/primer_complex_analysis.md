@@ -498,9 +498,9 @@ c_n=\frac1{2\pi i}\int_{|\zeta-a|=\rho}
 \frac{f(\zeta)}{(\zeta-a)^{n+1}}\,d\zeta,
 \quad r<\rho<R.
 $$
-The coefficients do not depend on which admissible circle $\rho$ we choose: the difference of two such circles bounds an annular region where the integrand is holomorphic. To see where positive and negative powers come from, take an inner circle $\rho_1<|z-a|$ and an outer circle $\rho_2>|z-a|$. The annular Cauchy formula is the outer-circle integral minus the inner-circle integral. Expand the outer kernel in $(z-a)/(\zeta-a)$ to get nonnegative powers. Expand the inner kernel in $(\zeta-a)/(z-a)$ to get negative powers. Both expansions are uniform on any closed subannulus $r+\delta\le|z-a|\le R-\delta$. This compact-subannulus convergence permits termwise contour integration and differentiation.
+The coefficients do not depend on which admissible circle $\rho$ we choose: the difference of two such circles bounds an annular region where the integrand is holomorphic. To see where positive and negative powers come from, take an inner circle $\rho_1<|z-a|$ and an outer circle $\rho_2>|z-a|$. The annular Cauchy formula is the outer-circle integral minus the inner-circle integral. Expand the outer kernel in $(z-a)/(\zeta-a)$ to get nonnegative powers. Expand the inner kernel in $(\zeta-a)/(z-a)$ to get negative powers. For a closed subannulus inside $A$, choose the inner and outer circles strictly beyond its two boundaries. The resulting kernel expansions are uniform there. This compact-subannulus convergence permits termwise contour integration and differentiation.
 
-The negative powers record information hidden in the hole. If all negative coefficients vanish, the Laurent series becomes a Taylor series and extends across the centre. If finitely many remain, the centre is a pole. If infinitely many remain, it is essential. The positive-power side is the ordinary holomorphic variation that would remain after subtracting the singular behaviour. This division makes Laurent series especially useful for local diagnosis: you can ask which term survives a contour integral without calculating the entire function elsewhere.
+The negative powers record information about what is excluded by the inner boundary. To classify an isolated singularity *at the centre*, the Laurent series must hold on a punctured neighbourhood $0<|z-a|<R$. In that setting, no negative coefficients means the function extends holomorphically across the centre; finitely many nonzero negative coefficients give a pole; infinitely many give an essential singularity. If the centre was omitted, the first case is a removable singularity. On a general annulus with $r>0$, the hole can contain other singularities, and the negative powers do not by themselves classify the centre. The three-annulus calculation below makes that distinction concrete. The positive-power side describes the part of the annular expansion with nonnegative powers; it need not determine the function inside the hole without analytic continuation.
 
 For example, on $0<|z|<1$,
 $$
@@ -512,11 +512,15 @@ $$
 =-\frac1{z^2}\frac1{1-1/z}
 =-\sum_{n=2}^{\infty}z^{-n}.
 $$
-The region of convergence is part of each statement. Writing down a Laurent formula without its annulus can silently change which poles are enclosed and even which coefficient is the residue.
+The region of convergence is part of each statement. Writing down a Laurent formula without its annulus can silently change which poles are enclosed and the coefficient of $z^{-1}$. That coefficient gives the contour integral divided by $2\pi i$; when the function is holomorphic on and inside the contour apart from finitely many isolated singularities, it is their residue sum, not necessarily the residue at the centre. Here the residue at zero is $1$, even though the outer expansion has no $z^{-1}$ term: the residues at zero and one cancel.
+
+\clearpage
 
 ![Three Laurent annuli separated by singularity circles](figures/laurent_annuli.png)
 
 *Figure: A Laurent expansion belongs to an annulus. Crossing a singularity changes the available expansion, even when the underlying rational formula looks unchanged.*
+
+\clearpage
 
 ### Three Laurent Annuli in One Calculation
 
@@ -547,7 +551,7 @@ G(z)
 \qquad 1<|z|<2.
 \end{aligned}
 $$
-The coefficient of $z^{-1}$ is $-1$, the residue at $z=1$. A centred circle with radius in this annulus encloses that pole and excludes the pole at $2$. Notice that the coefficient of $z^0$ is now $-1/2$, not the value $1/2$ from the inner disk. Laurent coefficients are attached to the annulus and its contour integrals; they are not globally fixed by a formula and a centre alone.
+The negative-power series has infinitely many terms, but $G$ is analytic at the centre: $G(0)=1/2$. Those terms reflect the pole at $z=1$ inside the excluded hole, not an essential singularity at zero. The coefficient of $z^{-1}$ is $-1$, the residue at $z=1$. A centred circle with radius in this annulus encloses that pole and excludes the pole at $2$. Notice that the coefficient of $z^0$ is now $-1/2$, not the value $1/2$ from the inner disk. Laurent coefficients are attached to the annulus and its contour integrals; they are not globally fixed by a formula and a centre alone.
 
 For $|z|>2$, expand both fractions in inverse powers:
 $$
