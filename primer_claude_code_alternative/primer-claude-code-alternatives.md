@@ -1668,6 +1668,8 @@ Use OpenRouter as the starting point unless you have a clear reason to use a dir
 
 For sensitive work, prefer a local runtime. If hosted inference is necessary, use Mistral's approved ZDR path or OpenRouter with ZDR, `data_collection: deny`, an allowed regional endpoint, and a provider allowlist. DeepSeek direct is a price recommendation, not a privacy recommendation. The model weights being openly available says nothing about what a hosted endpoint logs or trains on.
 
+\newpage
+
 The credential flow should be explicit:
 
 ```bash
@@ -1679,9 +1681,33 @@ export DEEPSEEK_API_KEY="..."
 export ZAI_API_KEY="..."
 export MISTRAL_API_KEY="..."
 
-# Smoke-test the selected route without asking an agent to edit files.
-opencode --model openrouter/deepseek/deepseek-v4-pro-0813
+# OpenCode v1: create an isolated project with a no-tool agent.
+smoke_dir=$(mktemp -d)
+cat > "$smoke_dir/opencode.json" <<'EOF'
+{
+  "permission": { "*": "deny" },
+  "agent": {
+    "smoke": {
+      "description": "No-tool model route check",
+      "mode": "primary",
+      "permission": { "*": "deny" }
+    }
+  }
+}
+EOF
+
+# Inspect the resolved agent before making a model request.
+(cd "$smoke_dir" && opencode debug agent smoke --pure)
+
+# Only after the check below, send a bounded prompt.
+(cd "$smoke_dir" && opencode run --pure --agent smoke \
+  --model openrouter/deepseek/deepseek-v4-pro-0813 \
+  "Reply with ROUTE_OK. Do not read files, run commands, or use tools.")
 ```
+
+This example uses the [OpenCode v1 permission syntax](https://opencode.ai/v1/docs/permissions/): the project and selected agent deny all tool permissions, and `--pure` disables external plugins. Before the model request, inspect the debug output and stop unless the resolved `smoke` agent reports every listed tool as `false` and the effective wildcard rule as `deny`. Agent, user, managed, and environment configuration can affect resolution; do not proceed if the effective policy differs. This is a tool-permission check, not an operating-system sandbox. Remove the disposable directory after the test, once you have checked its path and contents.
+
+Confirm that the installed version supports these commands, the model ID is available on the chosen provider, and the scoped credential and any required credits are present. The request goes to the provider and can incur a charge. A response containing `ROUTE_OK` shows that a model returned a response; record the actual provider, model, version, and any error. It does not verify tool use, retention terms, or every future request. For other OpenCode versions, check their current permission schema and resolved policy before adapting the example.
 
 The shell exports are examples; use a password manager, `direnv` with a non-committed file, or the harness's credential store in real use. Rotate a key after exposing it in a terminal capture, CI log, screen recording, or issue. A `401` usually means the wrong key/provider or an expired login; `402` usually means missing credits or a provider account limit; a `429` usually means rate limiting; and a tool-call or context error can mean that the selected endpoint does not implement the model capability advertised by the catalogue.
 
