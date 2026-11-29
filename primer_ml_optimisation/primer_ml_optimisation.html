@@ -2443,7 +2443,13 @@ gradient and a mixed-mode or nested construction for the HVP. The Julia
 block contrasts <code>ForwardDiff.jl</code>’s forward-mode gradient with
 <code>Zygote.jl</code>’s reverse-mode gradient and HVP. These package
 examples demonstrate derivative objects; they are not performance
-benchmarks.</p>
+benchmarks. The Torch blocks use <code>logaddexp(0, s)</code> for a
+smooth softplus graph rather than the library softplus threshold
+approximation, which becomes linear and drops curvature above its
+threshold. Floating-point derivatives at more extreme inputs still
+require checks: in the tested Python Torch runtime, the second
+derivative of <code>logaddexp(0, s)</code> at <span class="math inline">\(s=-1000\)</span> is non-finite even though the
+value underflows to zero.</p>
 <div class="code-group">
 <p><strong>Python:</strong></p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>
@@ -2459,25 +2465,32 @@ benchmarks.</p>
 <span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> logits(t):</span>
 <span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> X <span class="op">@</span> t</span>
 <span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> objective(t):</span>
-<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> logits(t)</span>
-<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> torch.nn.functional.softplus((<span class="dv">1</span> <span class="op">-</span> <span class="dv">2</span> <span class="op">*</span> y) <span class="op">*</span> s).mean() <span class="op">\</span></span>
-<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>        <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> lam <span class="op">*</span> (t <span class="op">@</span> t)</span>
-<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">abs</span>(torch.nn.functional.softplus(torch.tensor(<span class="op">-</span><span class="fl">40.</span>)).item() <span class="op">/</span></span>
-<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>           <span class="fl">4.248354255291589e-18</span> <span class="op">-</span> <span class="dv">1</span>) <span class="op">&lt;</span> <span class="fl">1e-14</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> smooth_softplus(s):</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> torch.logaddexp(torch.zeros_like(s), s)</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> objective(t):</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> logits(t)</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> smooth_softplus((<span class="dv">1</span> <span class="op">-</span> <span class="dv">2</span> <span class="op">*</span> y) <span class="op">*</span> s).mean() <span class="op">\</span></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>        <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> lam <span class="op">*</span> (t <span class="op">@</span> t)</span>
 <span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>gradient <span class="op">=</span> grad(objective)</span>
-<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>g <span class="op">=</span> gradient(theta)</span>
-<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>_, hv <span class="op">=</span> jvp(gradient, (theta,), (v,))</span>
-<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>_, pullback <span class="op">=</span> vjp(logits, theta)</span>
-<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>_, jvp_logits <span class="op">=</span> jvp(logits, (theta,), (v,))</span>
-<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>weights <span class="op">=</span> torch.sigmoid(logits(theta)) <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> torch.sigmoid(logits(theta)))</span>
-<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>expected_hv <span class="op">=</span> X.T <span class="op">@</span> (weights <span class="op">*</span> (X <span class="op">@</span> v)) <span class="op">/</span> <span class="bu">len</span>(y) <span class="op">+</span> lam <span class="op">*</span> v</span>
-<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> torch.allclose(hv, expected_hv, atol<span class="op">=</span><span class="fl">1e-12</span>, rtol<span class="op">=</span><span class="fl">1e-12</span>)</span>
-<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> torch.allclose(jvp_logits, X <span class="op">@</span> v, atol<span class="op">=</span><span class="fl">1e-12</span>, rtol<span class="op">=</span><span class="fl">1e-12</span>)</span>
-<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;gradient:&quot;</span>, g, <span class="st">&quot;HVP:&quot;</span>, hv)</span></code></pre></div>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">abs</span>(smooth_softplus(torch.tensor(<span class="op">-</span><span class="fl">40.</span>)).item() <span class="op">/</span></span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>           <span class="fl">4.248354255291589e-18</span> <span class="op">-</span> <span class="dv">1</span>) <span class="op">&lt;</span> <span class="fl">1e-14</span></span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>margin <span class="op">=</span> torch.tensor(<span class="fl">21.</span>)</span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>_, curvature <span class="op">=</span> jvp(grad(smooth_softplus), (margin,), (torch.ones_like(margin),))</span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">abs</span>(curvature.item() <span class="op">/</span> <span class="fl">7.582560416412862e-10</span> <span class="op">-</span> <span class="dv">1</span>) <span class="op">&lt;</span> <span class="fl">1e-12</span></span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>gradient <span class="op">=</span> grad(objective)</span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>g <span class="op">=</span> gradient(theta)</span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>_, hv <span class="op">=</span> jvp(gradient, (theta,), (v,))</span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>_, pullback <span class="op">=</span> vjp(logits, theta)</span>
+<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a>_, jvp_logits <span class="op">=</span> jvp(logits, (theta,), (v,))</span>
+<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a>weights <span class="op">=</span> torch.sigmoid(logits(theta)) <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> torch.sigmoid(logits(theta)))</span>
+<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a>expected_hv <span class="op">=</span> X.T <span class="op">@</span> (weights <span class="op">*</span> (X <span class="op">@</span> v)) <span class="op">/</span> <span class="bu">len</span>(y) <span class="op">+</span> lam <span class="op">*</span> v</span>
+<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> torch.allclose(hv, expected_hv, atol<span class="op">=</span><span class="fl">1e-12</span>, rtol<span class="op">=</span><span class="fl">1e-12</span>)</span>
+<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> torch.allclose(jvp_logits, X <span class="op">@</span> v, atol<span class="op">=</span><span class="fl">1e-12</span>, rtol<span class="op">=</span><span class="fl">1e-12</span>)</span>
+<span id="cb7-39"><a href="#cb7-39" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;gradient:&quot;</span>, g, <span class="st">&quot;HVP:&quot;</span>, hv)</span></code></pre></div>
 <p><strong>R:</strong></p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(torch)</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -2488,18 +2501,26 @@ benchmarks.</p>
 <span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>theta <span class="ot">&lt;-</span> <span class="fu">torch_tensor</span>(<span class="fu">c</span>(<span class="fl">0.2</span>, <span class="sc">-</span><span class="fl">0.3</span>), <span class="at">dtype =</span> dtype, <span class="at">requires_grad =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>v <span class="ot">&lt;-</span> <span class="fu">torch_tensor</span>(<span class="fu">c</span>(<span class="fl">0.4</span>, <span class="sc">-</span><span class="fl">0.2</span>), <span class="at">dtype =</span> dtype)</span>
 <span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>objective <span class="ot">&lt;-</span> <span class="cf">function</span>(t) {</span>
-<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>  s <span class="ot">&lt;-</span> <span class="fu">torch_matmul</span>(X, t)</span>
-<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">nnf_softplus</span>((<span class="dv">1</span> <span class="sc">-</span> <span class="dv">2</span> <span class="sc">*</span> y) <span class="sc">*</span> s)<span class="sc">$</span><span class="fu">mean</span>() <span class="sc">+</span> <span class="fl">0.5</span> <span class="sc">*</span> lam <span class="sc">*</span> (t <span class="sc">*</span> t)<span class="sc">$</span><span class="fu">sum</span>()</span>
-<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(<span class="fu">as.numeric</span>(<span class="fu">as_array</span>(<span class="fu">nnf_softplus</span>(<span class="fu">torch_tensor</span>(<span class="sc">-</span><span class="dv">40</span>, <span class="at">dtype =</span> dtype)))) <span class="sc">/</span></span>
-<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>                <span class="fl">4.248354255291589e-18</span> <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">&lt;</span> <span class="fl">1e-14</span>)</span>
-<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>loss <span class="ot">&lt;-</span> <span class="fu">objective</span>(theta)</span>
-<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>g <span class="ot">&lt;-</span> <span class="fu">autograd_grad</span>(loss, <span class="fu">list</span>(theta), <span class="at">create_graph =</span> <span class="cn">TRUE</span>)[[<span class="dv">1</span>]]</span>
-<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>hv <span class="ot">&lt;-</span> <span class="fu">autograd_grad</span>((g <span class="sc">*</span> v)<span class="sc">$</span><span class="fu">sum</span>(), <span class="fu">list</span>(theta))[[<span class="dv">1</span>]]</span>
-<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">list</span>(<span class="at">gradient =</span> <span class="fu">as_array</span>(g<span class="sc">$</span><span class="fu">detach</span>()), <span class="at">hvp =</span> <span class="fu">as_array</span>(hv<span class="sc">$</span><span class="fu">detach</span>())))</span></code></pre></div>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>smooth_softplus <span class="ot">&lt;-</span> <span class="cf">function</span>(s) <span class="fu">torch_logaddexp</span>(<span class="fu">torch_zeros_like</span>(s), s)</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>objective <span class="ot">&lt;-</span> <span class="cf">function</span>(t) {</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>  s <span class="ot">&lt;-</span> <span class="fu">torch_matmul</span>(X, t)</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">smooth_softplus</span>((<span class="dv">1</span> <span class="sc">-</span> <span class="dv">2</span> <span class="sc">*</span> y) <span class="sc">*</span> s)<span class="sc">$</span><span class="fu">mean</span>() <span class="sc">+</span> <span class="fl">0.5</span> <span class="sc">*</span> lam <span class="sc">*</span> (t <span class="sc">*</span> t)<span class="sc">$</span><span class="fu">sum</span>()</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(<span class="fu">as.numeric</span>(<span class="fu">as_array</span>(<span class="fu">smooth_softplus</span>(<span class="fu">torch_tensor</span>(<span class="sc">-</span><span class="dv">40</span>, <span class="at">dtype =</span> dtype)))) <span class="sc">/</span></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>                <span class="fl">4.248354255291589e-18</span> <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">&lt;</span> <span class="fl">1e-14</span>)</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>margin <span class="ot">&lt;-</span> <span class="fu">torch_tensor</span>(<span class="dv">21</span>, <span class="at">dtype =</span> dtype, <span class="at">requires_grad =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>margin_gradient <span class="ot">&lt;-</span> <span class="fu">autograd_grad</span>(<span class="fu">smooth_softplus</span>(margin), <span class="fu">list</span>(margin),</span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>                                 <span class="at">create_graph =</span> <span class="cn">TRUE</span>)[[<span class="dv">1</span>]]</span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>curvature <span class="ot">&lt;-</span> <span class="fu">autograd_grad</span>(margin_gradient, <span class="fu">list</span>(margin))[[<span class="dv">1</span>]]</span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(<span class="fu">as.numeric</span>(<span class="fu">as_array</span>(curvature)) <span class="sc">/</span> <span class="fl">7.582560416412862e-10</span> <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">&lt;</span> <span class="fl">1e-12</span>)</span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>loss <span class="ot">&lt;-</span> <span class="fu">objective</span>(theta)</span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>g <span class="ot">&lt;-</span> <span class="fu">autograd_grad</span>(loss, <span class="fu">list</span>(theta), <span class="at">create_graph =</span> <span class="cn">TRUE</span>)[[<span class="dv">1</span>]]</span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>hv <span class="ot">&lt;-</span> <span class="fu">autograd_grad</span>((g <span class="sc">*</span> v)<span class="sc">$</span><span class="fu">sum</span>(), <span class="fu">list</span>(theta))[[<span class="dv">1</span>]]</span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">list</span>(<span class="at">gradient =</span> <span class="fu">as_array</span>(g<span class="sc">$</span><span class="fu">detach</span>()), <span class="at">hvp =</span> <span class="fu">as_array</span>(hv<span class="sc">$</span><span class="fu">detach</span>())))</span></code></pre></div>
 <p><strong>Julia:</strong></p>
 <div class="sourceCode" id="cb9"><pre class="sourceCode julia"><code class="sourceCode julia"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">ForwardDiff</span></span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">Zygote</span></span>
@@ -2572,8 +2593,8 @@ and <a href="https://torch.mlverse.org/docs/reference/autograd_grad"><code>autog
 and Julia documentation for <a href="https://juliadiff.org/ForwardDiff.jl/stable/user/api/">ForwardDiff.jl</a>
 and <a href="https://fluxml.ai/Flux.jl/dev/reference/training/gradients/">Zygote
 higher-order derivatives</a>. Package APIs were checked against these
-official pages on 18 October 2026; exact installed versions and
-execution remain unverified in this workspace.</p>
+official pages on 18 October 2026; package versions and runtime
+behaviour should be checked in the environment used.</p>
 <h2 data-number="3.6" role="heading" aria-level="3" id="conditioning-beyond-one-number"><span class="header-section-number">3.6</span> Conditioning Beyond One
 Number</h2>
 <p>The ratio <span class="math inline">\(L/\mu\)</span> summarises the

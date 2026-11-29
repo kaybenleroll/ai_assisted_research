@@ -1047,7 +1047,7 @@ At a non-smooth operation such as $\max(0,s)$, the classical derivative may not 
 
 #### Worked Derivative Products
 
-The following small example uses the same four-point logistic data in three ecosystems. The Python and R blocks use reverse-mode AD for the gradient and a mixed-mode or nested construction for the HVP. The Julia block contrasts `ForwardDiff.jl`'s forward-mode gradient with `Zygote.jl`'s reverse-mode gradient and HVP. These package examples demonstrate derivative objects; they are not performance benchmarks.
+The following small example uses the same four-point logistic data in three ecosystems. The Python and R blocks use reverse-mode AD for the gradient and a mixed-mode or nested construction for the HVP. The Julia block contrasts `ForwardDiff.jl`'s forward-mode gradient with `Zygote.jl`'s reverse-mode gradient and HVP. These package examples demonstrate derivative objects; they are not performance benchmarks. The Torch blocks use `logaddexp(0, s)` for a smooth softplus graph rather than the library softplus threshold approximation, which becomes linear and drops curvature above its threshold. Floating-point derivatives at more extreme inputs still require checks: in the tested Python Torch runtime, the second derivative of `logaddexp(0, s)` at $s=-1000$ is non-finite even though the value underflows to zero.
 
 ::: {.code-group}
 
@@ -1067,13 +1067,20 @@ v = torch.tensor([0.4, -0.2])
 def logits(t):
     return X @ t
 
+def smooth_softplus(s):
+    return torch.logaddexp(torch.zeros_like(s), s)
+
 def objective(t):
     s = logits(t)
-    return torch.nn.functional.softplus((1 - 2 * y) * s).mean() \
+    return smooth_softplus((1 - 2 * y) * s).mean() \
         + 0.5 * lam * (t @ t)
 
-assert abs(torch.nn.functional.softplus(torch.tensor(-40.)).item() /
+assert abs(smooth_softplus(torch.tensor(-40.)).item() /
            4.248354255291589e-18 - 1) < 1e-14
+
+margin = torch.tensor(21.)
+_, curvature = jvp(grad(smooth_softplus), (margin,), (torch.ones_like(margin),))
+assert abs(curvature.item() / 7.582560416412862e-10 - 1) < 1e-12
 
 gradient = grad(objective)
 g = gradient(theta)
@@ -1100,13 +1107,21 @@ lam <- 0.1
 theta <- torch_tensor(c(0.2, -0.3), dtype = dtype, requires_grad = TRUE)
 v <- torch_tensor(c(0.4, -0.2), dtype = dtype)
 
+smooth_softplus <- function(s) torch_logaddexp(torch_zeros_like(s), s)
+
 objective <- function(t) {
   s <- torch_matmul(X, t)
-  nnf_softplus((1 - 2 * y) * s)$mean() + 0.5 * lam * (t * t)$sum()
+  smooth_softplus((1 - 2 * y) * s)$mean() + 0.5 * lam * (t * t)$sum()
 }
 
-stopifnot(abs(as.numeric(as_array(nnf_softplus(torch_tensor(-40, dtype = dtype)))) /
+stopifnot(abs(as.numeric(as_array(smooth_softplus(torch_tensor(-40, dtype = dtype)))) /
                 4.248354255291589e-18 - 1) < 1e-14)
+
+margin <- torch_tensor(21, dtype = dtype, requires_grad = TRUE)
+margin_gradient <- autograd_grad(smooth_softplus(margin), list(margin),
+                                 create_graph = TRUE)[[1]]
+curvature <- autograd_grad(margin_gradient, list(margin))[[1]]
+stopifnot(abs(as.numeric(as_array(curvature)) / 7.582560416412862e-10 - 1) < 1e-12)
 
 loss <- objective(theta)
 g <- autograd_grad(loss, list(theta), create_graph = TRUE)[[1]]
@@ -1164,7 +1179,7 @@ checks a JVP and VJP pair without constructing the Jacobian. Probe multiple poin
 
 A passing AD check is local evidence about a derivative calculation. It does not establish that the intended objective was encoded, that a custom derivative rule is correct everywhere, that the computation is numerically stable, or that the optimiser has converged. Record the objective definition, derivative test, solver settings, and termination evidence together.
 
-For API details, see the official [JAX differentiation guide](https://docs.jax.dev/en/latest/jacobian-vector-products.html), R `torch` documentation for [autograd](https://torch.mlverse.org/docs/articles/using-autograd) and [`autograd_grad`](https://torch.mlverse.org/docs/reference/autograd_grad), and Julia documentation for [ForwardDiff.jl](https://juliadiff.org/ForwardDiff.jl/stable/user/api/) and [Zygote higher-order derivatives](https://fluxml.ai/Flux.jl/dev/reference/training/gradients/). Package APIs were checked against these official pages on 18 October 2026; exact installed versions and execution remain unverified in this workspace.
+For API details, see the official [JAX differentiation guide](https://docs.jax.dev/en/latest/jacobian-vector-products.html), R `torch` documentation for [autograd](https://torch.mlverse.org/docs/articles/using-autograd) and [`autograd_grad`](https://torch.mlverse.org/docs/reference/autograd_grad), and Julia documentation for [ForwardDiff.jl](https://juliadiff.org/ForwardDiff.jl/stable/user/api/) and [Zygote higher-order derivatives](https://fluxml.ai/Flux.jl/dev/reference/training/gradients/). Package APIs were checked against these official pages on 18 October 2026; package versions and runtime behaviour should be checked in the environment used.
 
 ### Conditioning Beyond One Number
 
