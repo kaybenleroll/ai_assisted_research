@@ -39,7 +39,7 @@ The sections on major branches are deliberately uneven in one sense: they give m
 
 When the primer describes a practice, ask three questions. What happens physically? What does the community say is happening? What kind of person or relationship is the practice meant to form? A prostration, a meal, a chant, or a reading can be an act of obedience, sacramental participation, remembrance, merit-making, hospitality, or purification depending on the tradition around it.
 
-*Verified against primary and scholarly sources for all sections; unverified claims are flagged inline.*
+Sources linked in the discussion support selected claims; the further-reading list offers starting points for deeper study. These links do not amount to an independent verification of every claim in the primer.
 
 ## How to Compare Religions Without Flattening Them
 
@@ -230,7 +230,7 @@ Christian communities also endured in Nubia and the medieval kingdoms along the 
 
 <!-- vale House.Filler = NO -->
 
-Modern African Christianity adds further branches. Catholic and Protestant missions expanded dramatically from the nineteenth century, but African Christians also founded independent churches and movements. African Initiated or Instituted Churches, including Aladura, Zion, Kimbanguist, Ethiopianist, and many other traditions, often combine Christian scripture and baptism with prophetic leadership, healing, exorcism, disciplined prayer, indigenous languages, and local forms of community organisation. Some have close relations with older denominations; others insist on their ecclesial independence. Their existence complicates any story in which Christianity simply travels from Europe to Africa unchanged.
+Modern African Christianity adds further branches. Catholic and Protestant missions expanded dramatically from the nineteenth century, but African Christians also founded independent churches and movements. [African Initiated or Instituted Churches](https://edoc.hu-berlin.de/bitstreams/0fcd4881-6076-49ed-9262-fc86b4a7a41b/download) include Aladura, Zionist, Kimbanguist, Ethiopianist, and many other traditions. Their histories and practices differ: Ethiopianist movements are associated with ecclesiastical independence, while many Aladura and Zionist churches emphasise prophetic leadership, healing, exorcism, disciplined prayer, indigenous languages, and local forms of community organisation alongside Christian scripture and baptism. These categories overlap and do not describe every church equally. Some have close relations with older denominations; others insist on their ecclesial independence. Their existence complicates any story in which Christianity simply travels from Europe to Africa unchanged.
 
 <!-- vale House.Filler = YES -->
 
@@ -256,7 +256,7 @@ Presbyterian churches are governed through elders and graded courts such as sess
 
 #### Anglican and Episcopalian Churches
 
-Anglicanism developed through the English Reformation but kept bishops, a historic episcopal structure, and a liturgical inheritance shaped by the Book of Common Prayer. The Anglican Communion is a global family of autonomous churches rather than a centrally governed denomination. Anglicans commonly describe their sources of theological discernment through Scripture, tradition, and reason, with the Nicene and Apostles’ Creeds as shared summaries of faith.
+Anglicanism developed through the English Reformation but kept bishops, a historic episcopal structure, and a liturgical inheritance shaped by the Book of Common Prayer. The Anglican Communion is a global family of autonomous churches rather than a centrally governed denomination. The [Anglican Communion Office describes](https://www.anglicancommunion.org/the-role-of-scripture-tradition-reason/) Scripture as foundational to theological discernment, interpreted through tradition and reason; the Nicene and Apostles’ Creeds are shared summaries of faith.
 
 The English Reformation was politically entangled with the Crown, but Anglican identity cannot be reduced to Henry VIII’s break with Rome. The Elizabethan settlement and the work of Thomas Cranmer shaped a church that many Anglicans describe as both catholic and reformed. A prayer book made doctrine audible through daily prayer, psalms, Scripture, confession, preaching, and Eucharist. This is why Anglicanism often gives liturgy a stronger role than the word “Protestant” suggests.
 
@@ -649,7 +649,7 @@ Judaism treats conversion as possible but demanding, involving learning, ritual,
 
 ### Death, Memory, and the Future
 
-The traditions also differ in the basic shape of time. Judaism, Christianity, and Islam are strongly shaped by creation, revelation, history, judgment, and a future consummation, though Jewish, Christian, and Islamic views of resurrection, messianic fulfilment, heaven, hell, and the intermediate state differ. Hinduism, Sikhism, and Buddhism generally work with recurring rebirth and liberation, but Sikhism retains a strong monotheistic account of grace and Divine remembrance while Buddhism rejects a permanent soul. Shinto is less centred on a universal afterlife doctrine and more on ongoing relationships among the living, the dead, kami, ancestors, and place.
+The traditions also differ in how they understand history, death, and the future. Creation, revelation, judgment, and future fulfilment are important themes in Judaism, Christianity, and Islam, but their interpretations of resurrection, messianic fulfilment, heaven, hell, and the intermediate state differ within as well as across these traditions. [Jewish accounts of the afterlife](https://www.myjewishlearning.com/article/life-after-death/), for example, include different understandings of resurrection and the world to come; some Reform Jews emphasise a [messianic age](https://reformjudaism.org/learning/answers-jewish-questions/do-reform-jews-believe-messiah) rather than a personal messiah. Many Hindu, Sikh, and Buddhist teachings include rebirth and liberation, but they explain them differently. The [Sikh Coalition’s account](https://www.sikhcoalition.org/about-sikhs/faq/) connects karma and reincarnation with the Guru’s grace in a monotheistic tradition of Divine remembrance; Buddhist accounts of rebirth often explain continuity without a [permanent self](https://plato.stanford.edu/entries/mind-indian-buddhism/), a position interpreted in different ways. In Shinto, accounts of spirits and their destination after death vary; rites for ancestors and relationships with kami offer another way to approach the subject ([Encyclopedia of Shinto](https://d-museum.kokugakuin.ac.jp/eos/detail/?id=8756)). These contrasts are starting points, not a division of whole traditions into two uniform models of time.
 
 Funeral practice follows these differences but never maps onto doctrine perfectly. Local culture, family history, law, and available institutions shape what people do. A Buddhist funeral can be highly devotional; a Christian funeral can be quiet or exuberant; a Jewish mourning practice can be both legal and emotionally direct; a Shinto memorial can combine shrine and household forms with Buddhist customs.
 
