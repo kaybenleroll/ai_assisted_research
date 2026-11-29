@@ -934,9 +934,11 @@ def score_partition_file(relative_name):
             or OUTPUT_ROOT in INPUT_ROOT.parents):
         raise ValueError("input and output roots must be separate")
     source = (INPUT_ROOT / relative).resolve(strict=True)
-    destination = (OUTPUT_ROOT / relative).resolve()
+    destination = OUTPUT_ROOT / relative
+    if destination.is_symlink() or destination.exists():
+        raise FileExistsError(destination)
     if (not source.is_relative_to(INPUT_ROOT)
-            or not destination.is_relative_to(OUTPUT_ROOT)):
+            or not destination.resolve().is_relative_to(OUTPUT_ROOT)):
         raise ValueError("partition path escapes its root")
     part = pd.read_parquet(source)
     part["score"] = part["x"] * part["y"]
