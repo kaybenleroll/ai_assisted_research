@@ -1,5 +1,10 @@
 # Comparative Religion: Text, Doctrine, Structure, and Liturgy
 
+<style>
+/* Preserve the numbered source title and its published fragment. */
+#document-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
+
 Imagine visiting a synagogue on Shabbat, a mosque on Friday, a Catholic Mass, a Hindu temple festival, a gurdwara langar, a Buddhist memorial service, and a Shinto shrine at New Year. At first they all look like “religion”: words, gestures, specialists, sacred objects, food, music, and silence. The deeper question is what those actions are doing. Are they forming a people, receiving grace, remembering God, seeking liberation, purifying a place, or training attention?
 
 ## What This Primer Covers
@@ -516,6 +521,10 @@ The Eightfold Path includes right view, intention, speech, action, livelihood, e
 
 Three marks describe conditioned existence: impermanence, unsatisfactoriness, and not-self. *Anatta* or not-self does not mean that people do not exist in ordinary life. It denies a permanent, independent, unchanging self behind the changing aggregates of body and mind. Dependent origination explains how phenomena arise through conditions rather than from isolated essence. Karma is intentional action and its consequences; rebirth continues through causal continuity without requiring an eternal soul that migrates unchanged from life to life.
 
+Consider an illustrative sequence within one life. Someone hears a criticism, takes it as an attack on a fixed and threatened self, and responds angrily. That response can condition later distrust and make a similar reaction easier, although other causes and deliberate reflection can change the outcome. In this example, the later reaction is connected to the earlier one without requiring an unchanging inner owner to carry the anger forward. The practical point is to notice where grasping enters the sequence: a different response can interrupt a pattern rather than merely condemn the person who has it.
+
+This is an analogy for conditional continuity, not a demonstration of rebirth or a complete account of karma. In Buddhist accounts that affirm rebirth, intentional action has consequences within a causal continuum that extends beyond death; the question is how that continuity can hold without an eternal soul passing unchanged into another body. Buddhist philosophers have offered different answers about persons and continuity, and some contemporary Buddhists question rebirth itself. The [Stanford Encyclopedia of Philosophy's discussion of mind in Indian Buddhist philosophy](https://plato.stanford.edu/entries/mind-indian-buddhism/) explains both the problem and the range of historical arguments. The ordinary example helps make the question intelligible; it does not settle those arguments, prove a future life, or imply that every misfortune is punishment for a past action.
+
 Nirvana is liberation from craving, ignorance, and the cycle of suffering. Traditions explain it differently, and Mahayana schools add the bodhisattva ideal: the resolve to seek awakening for the benefit of all beings, treating private liberation as incomplete when separated from universal compassion.
 
 ### Practice and Liturgy
@@ -615,6 +624,12 @@ Authority lives in the relationship between source and practice. People learn ho
 Words such as “God,” “deity,” “kami,” and “Buddha” carry different worlds with them. Judaism, Christianity, and Islam confess one creator God who is not one being among other beings. Hindu traditions include devotion to personal deities, philosophical accounts of ultimate reality, and multiple ways of relating the personal and impersonal. Shinto kami are sacred presences linked to place, nature, ancestors, and history. Buddhism may include gods and bodhisattvas but does not generally define the path around a creator God.
 
 A Hindu murti, a Christian icon, a Buddhist image, and a Shinto shintai each sit within a different account of presence, representation, consecration, and ritual action. The important question is what the object does within its tradition: how it is prepared, approached, addressed, carried, seen, or placed within a larger pattern of devotion.
+
+A more concrete comparison can begin with two particular settings. At the Hindu Temple of Greater Chicago, a priest describes offering light, incense and other elements before a deity image; the congregation gathers for *darshan* when the shrine is opened. The [Pluralism Project's account of the lamp offering](https://pluralism.org/lamp-offerings-hindu-worship) records the sequence and the priest's explanation. The offering honours the deity, while seeing and being seen are part of the encounter. It would be misleading to infer from the materials alone that the object is merely a reminder: in the temple traditions described in the project's [account of images and consecration](https://pluralism.org/abodes-of-god-temple-and-image), a consecrated image is a focus of divine presence and receives a continuing round of care and offerings.
+
+Now consider an icon of Christ in an Eastern Orthodox church. A worshipper may bow before or kiss it. The [Orthodox Church in America's explanation of the Seventh Ecumenical Council](https://www.oca.org/saints/lives/1988/10/16/70-commemoration-of-the-holy-fathers-of-the-seventh-ecumenical-coun) says that honour shown to an icon passes to the person depicted, rather than stopping at the wood or paint. Its account also connects depicting Christ to the Incarnation: Christ can be portrayed because he became human. In this teaching, veneration of an icon is distinguished from the worship due to God.
+
+The comparison has a useful starting point: both communities use a material image in an embodied act of devotion, and neither account is exhausted by calling it decoration. But the next question changes the result. At the Chicago temple, the priest's offering and the devotees' *darshan* belong to a practice of honouring the deity; in the Orthodox account, the icon directs honour to the person portrayed and is defended through the history and theology of the Incarnation. The terms *darshan* and icon veneration should therefore be explained in their own settings rather than treated as synonyms. These are situated examples, not a verdict on every Hindu image or every Christian use of art; household worship, temple traditions, Orthodox practice and Christian objections to images all vary. The comparison describes participants' interpretations without requiring the reader to decide between their truth claims.
 
 ### People Who Carry Tradition
 
