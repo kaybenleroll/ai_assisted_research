@@ -628,13 +628,46 @@ Use it when you need:
 2. Multi-user accounts
 3. retrieval-augmented generation (RAG)-style document chat features on top of your backend
 
+For a local-only starting point, put a separate Ollama instance and Open WebUI
+in one Podman pod. Replace each image tag with a tested version or digest. The
+pod publishes only the UI on host loopback; Ollama listens on the pod's own
+loopback and is not published on the host:
+
 ```bash
-podman run -d -p 127.0.0.1:3000:8080 \
-  --add-host=host.docker.internal:host-gateway \
-  -e OLLAMA_BASE_URL=http://host.docker.internal:11434 \
-  -v open-webui:/app/backend/data \
-  ghcr.io/open-webui/open-webui:<tested-tag>
+podman pod create --name local-ai -p 127.0.0.1:3000:8080
+podman run -d --pod local-ai --name local-ai-ollama \
+  -e OLLAMA_HOST=127.0.0.1:11434 \
+  -v local-ai-models:/root/.ollama ollama/ollama:latest
+podman run -d --pod local-ai --name local-ai-webui \
+  -e OLLAMA_BASE_URL=http://127.0.0.1:11434 \
+  -v local-ai-webui-data:/app/backend/data \
+  ghcr.io/open-webui/open-webui:main
 ```
+
+Pull an appropriately licensed model into this pod's separate model store, then
+check the backend from inside the shared network namespace:
+
+```bash
+podman exec local-ai-ollama ollama pull qwen2.5-coder:7b
+podman exec local-ai-ollama ollama list
+podman port local-ai-webui
+```
+
+Open `http://127.0.0.1:3000` and verify the model appears in Open WebUI. The
+model download uses the network; it is not an offline step. A host Ollama and
+this pod's Ollama are separate services with separate model stores: pulling into
+one does not populate the other. Existing Open WebUI data may retain an older
+connection setting; verify the Ollama URL in its admin Connections page. Check
+[Open WebUI's connection guidance](https://docs.openwebui.com/troubleshooting/connection-error/)
+for image-specific troubleshooting.
+
+Containers in a [Podman pod share a network namespace](https://docs.podman.io/en/latest/markdown/podman-create.1.html),
+so pod loopback reaches the backend from the UI but is not host loopback. Every
+container in the pod can reach that unauthenticated backend. Only add trusted
+containers, and treat UI accounts, tools and outbound access as separate
+security decisions. To let a host application access the model API, design and
+verify a separate host-loopback publication; do not assume port 11434 is
+published by this example.
 
 It does not replace inference backends. It sits in front of them. Create the
 initial administrator deliberately, disable self-registration unless you need
@@ -748,9 +781,10 @@ ss -ltnp | rg '11434|ollama'
 curl http://127.0.0.1:11434/api/tags
 ```
 
-Then add Open WebUI if you want browser chat and conversation history, still
-bound to `127.0.0.1`. Treat chat history, uploaded documents, and enabled web
-or tool connectors as data stores and capabilities that need an explicit
+Then follow the Open WebUI section's shared-pod example if you want browser
+chat. It starts a separate Ollama service and model store rather than connecting
+to the host service above. Treat chat history, uploaded documents, and enabled
+web or tool connectors as data stores and capabilities that need an explicit
 retention and approval policy.
 
 Who this is for:
@@ -1221,8 +1255,10 @@ licence. Confirm that the listener is `127.0.0.1` or `[::1]`, not `0.0.0.0` or
 
 ### Day 2: Add Browser UI
 
-Run Open WebUI and connect it to Ollama on loopback. Decide whether you want
-chat retention, document uploads, web search, or tools before enabling them.
+Run the Open WebUI shared-pod example above. Its backend uses pod loopback,
+not the host Ollama from day 1; pull a model into that separate store. Decide
+whether you want chat retention, document uploads, web search, or tools before
+enabling them.
 
 ### Day 3: Use the API Directly
 
@@ -1285,11 +1321,8 @@ podman run -d --name ollama -p 127.0.0.1:11434:11434 \
   ollama/ollama:<tested-tag>
 
 # === Podman + Open WebUI ===
-podman run -d --name open-webui -p 127.0.0.1:3000:8080 \
-  --add-host=host.docker.internal:host-gateway \
-  -e OLLAMA_BASE_URL=http://host.docker.internal:11434 \
-  -v open-webui:/app/backend/data \
-  ghcr.io/open-webui/open-webui:<tested-tag>
+# Use the shared-pod recipe in Open WebUI above; it has its own model store.
+# Publish only the UI on host loopback, and verify the backend in the pod.
 
 # === Podman + LocalAI (NVIDIA) ===
 # Verify the current CUDA-specific LocalAI image tag first.
