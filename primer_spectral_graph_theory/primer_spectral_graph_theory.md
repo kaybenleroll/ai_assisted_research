@@ -1247,13 +1247,13 @@ For classification, thresholding the harmonic scores introduces another error so
 
 ### Ranking, Diffusion, and Information Flow
 
-Random-walk and diffusion operators solve ranking problems by repeatedly redistributing mass through a graph. A restart or damping term prevents mass from circulating indefinitely and makes the linear system nonsingular. The result can rank pages, recommend items, prioritise proteins, or identify vertices reached quickly from a set of seeds. The spectral gap explains why some networks forget their starting set rapidly while a bottleneck preserves a local ranking for a long time.
+Random-walk and diffusion operators solve ranking problems by repeatedly redistributing mass through a graph. A positive restart probability makes the associated linear system nonsingular and limits how far mass travels between restarts. The result can rank pages, recommend items, prioritise proteins, or identify vertices reached quickly from a set of seeds. The spectral gap explains why some networks forget their starting set rapidly while a bottleneck preserves a local ranking for a long time.
 
 The interpretation depends on what a step means. In a transport network a step might be a transition along a route; in a citation network it might be an abstract endorsement; in a recommendation graph it might be a similarity link. These are not interchangeable. A high-degree vertex receives large stationary mass under the standard walk, which may be desirable for exposure or may be an unwanted popularity bias. Degree normalisation, teleportation, and edge reweighting are choices about the ranking question, not merely implementation options.
 
 Consider a seed set $S$ and an initial distribution concentrated on it. A short diffusion time answers a local question — which vertices are reached before the walk crosses a bottleneck — whereas a long time approaches the stationary distribution when the chain is connected and aperiodic. The same graph can therefore support a family of rankings indexed by time or restart strength. Reporting only the final ranking hides this scale choice. Plotting a few time points, or reporting the cumulative mass in the seed-side component, makes the effect of the spectral gap concrete.
 
-For a restart walk, one common form is $\mathbf{r}_{t+1}=\alpha P^{\top}\mathbf{r}_t+(1-\alpha)\mathbf{s}$ for a seed distribution $\mathbf{s}$. At equilibrium, $(I-\alpha P^{\top})\mathbf{r}=(1-\alpha)\mathbf{s}$. The parameter $\alpha$ is not merely a stabiliser: it specifies how far relevance is allowed to travel before the process returns to the seed. A large value emphasises global popularity and a small value emphasises local similarity. In an applied report, show sensitivity to $\alpha$ and explain which operational decision the chosen value represents.
+For a row-stochastic transition matrix $P$, a seed distribution $\mathbf{s}$, and $0\leq\alpha<1$, one common restart walk is $\mathbf{r}_{t+1}=\alpha P^{\top}\mathbf{r}_t+(1-\alpha)\mathbf{s}$. At equilibrium, $(I-\alpha P^{\top})\mathbf{r}=(1-\alpha)\mathbf{s}$. The matrix is nonsingular because the series $\sum_{k\geq0}\alpha^k(P^{\top})^k$ converges to its inverse. At $\alpha=0$ the result is the seed distribution; at $\alpha=1$ there is no restart and $I-P^{\top}$ is singular because $P$ has eigenvalue one. The parameter $\alpha$ is not merely a stabiliser: it specifies how far relevance is allowed to travel before the process returns to the seed. A large value emphasises global popularity and a small value emphasises local similarity. In an applied report, show sensitivity to $\alpha$ and explain which operational decision the chosen value represents.
 
 The stationary distribution supplies a simple fairness warning. Under an undirected random walk, a vertex's long-run mass is proportional to weighted degree. If degree reflects popularity, that may be the intended ranking. If degree reflects exposure, duplicated records, or unequal observation effort, the same ranking can amplify a measurement artefact. A restart distribution can make the score local, but it does not remove the need to audit degree semantics. Compare rankings under binary and count weights, and report rank changes for vertices whose degree is most affected by aggregation.
 
@@ -1467,7 +1467,7 @@ For a large graph, compute the same residuals using sparse matrix-vector product
 
 ### Spectral Sparsification Preserves More Than a Few Eigenvalues
 
-Sparsification is useful when the input graph is too large or dense for the desired repeated computations. A spectral sparsifier is a weighted subgraph $H$ whose Laplacian quadratic form approximates that of $G$ for every vector:
+Sparsification is useful when the input graph is too large or dense for the desired repeated computations. For $0\leq\varepsilon<1$, a spectral sparsifier is a weighted subgraph $H$ whose Laplacian quadratic form approximates that of $G$ for every vector:
 
 $$
 (1-\varepsilon)\mathbf{x}^{\top}L_G\mathbf{x}
@@ -1475,7 +1475,7 @@ $$
 \leq(1+\varepsilon)\mathbf{x}^{\top}L_G\mathbf{x}.
 $$
 
-The same statement is written in Loewner order as $(1-\varepsilon)L_G\preceq L_H\preceq(1+\varepsilon)L_G$, where $A\preceq B$ means $\mathbf{x}^{\top}A\mathbf{x}\leq\mathbf{x}^{\top}B\mathbf{x}$ for every vector. Laplacians are singular, so this comparison is understood on the common range, or component by component after removing the constant directions. On a grounded connected component, the principal minors are positive definite and their inverses reverse the order:
+The same statement is written in Loewner order as $(1-\varepsilon)L_G\preceq L_H\preceq(1+\varepsilon)L_G$, where $A\preceq B$ means $\mathbf{x}^{\top}A\mathbf{x}\leq\mathbf{x}^{\top}B\mathbf{x}$ for every vector. The positive lower factor ensures that $L_G$ and $L_H$ have the same kernel: either zero energy forces the other to be zero. The comparison holds for all vectors; inverse statements are made on the common range, or component by component after removing the constant directions. On a grounded connected component, the principal minors are positive definite and their inverses reverse the order:
 
 $$
 \frac{1}{1+\varepsilon}L_{G,r}^{-1}
@@ -1483,13 +1483,13 @@ $$
 \preceq \frac{1}{1-\varepsilon}L_{G,r}^{-1}.
 $$
 
-Consequently, grounded quadratic-form solves, effective-resistance energies, and preconditioned conjugate-gradient convergence can be compared in the same energy geometry. This does not guarantee that every eigenvector or downstream cluster label is close. For a normalised Laplacian, degree changes and the chosen normalisation must also be controlled; an unnormalised sparsifier guarantee cannot be silently transferred to that operator.
+At $\varepsilon=1$ this conclusion can fail: if $G$ is one edge and $H$ has no edges, the displayed energy inequalities hold, but $H$ is disconnected, its grounded Laplacian is singular, and the upper inverse bound is undefined. Consequently, within the stated range, grounded quadratic-form solves, effective-resistance energies, and preconditioned conjugate-gradient convergence can be compared in the same energy geometry. This does not guarantee that every eigenvector or downstream cluster label is close. For a normalised Laplacian, degree changes and the chosen normalisation must also be controlled; an unnormalised sparsifier guarantee cannot be silently transferred to that operator.
 
 This all-vectors guarantee preserves the energy geometry and implies eigenvalue and effective-resistance controls under the appropriate hypotheses. It is stronger than preserving a selected list of eigenvalues, a sample of cuts, or the degree sequence. Matching those summaries can still distort a vector that was not included in the validation set.
 
 A common randomised construction samples edges with probabilities related to leverage or effective resistance and increases the retained edge weight to keep the estimator unbiased. Uniform edge sampling can work for some homogeneous graphs but can miss a low-conductance bridge or under-represent an edge that carries a large fraction of the network's effective resistance. Resistance estimates themselves can be approximated, and the resulting sparsifier can be used as a preconditioner; this is one reason sparsification and Laplacian solving are closely linked.
 
-Sparsification has failure modes that are easy to overlook. Sampling can create a disconnected subgraph even when the original graph was connected, especially when a small number of bridge edges carry important connectivity. A sampled graph can also have zero or negative weights if a custom routine mishandles probabilities or reweighting; non-negative Laplacian theory no longer applies in the same way. Validate component structure, weighted degrees, energy ratios on held-out test vectors, selected cuts, and effective resistances relevant to the application. Preserve the original graph for audit and compare results on both graphs; a sparsifier is an approximation layer, not a replacement for provenance.
+Sparsification has failure modes that are easy to overlook. Sampling can create a disconnected candidate even when the original graph was connected, especially when a small number of bridge edges carry important connectivity. Such a candidate fails the all-vector guarantee for $\varepsilon<1$ and is not a certified sparsifier under this definition. A sampled graph can also have zero or negative weights if a custom routine mishandles probabilities or reweighting; non-negative Laplacian theory no longer applies in the same way. Validate component structure, weighted degrees, energy ratios on held-out test vectors, selected cuts, and effective resistances relevant to the application. Preserve the original graph for audit and compare results on both graphs; a sparsifier is an approximation layer, not a replacement for provenance.
 
 ### Laplacian Linear Systems and Preconditioning
 

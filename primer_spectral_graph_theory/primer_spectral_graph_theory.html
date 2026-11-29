@@ -4587,13 +4587,13 @@ observation model is added.</p>
 <h2 data-number="7.3" role="heading" aria-level="3" id="ranking-diffusion-and-information-flow"><span class="header-section-number">7.3</span> Ranking, Diffusion, and
 Information Flow</h2>
 <p>Random-walk and diffusion operators solve ranking problems by
-repeatedly redistributing mass through a graph. A restart or damping
-term prevents mass from circulating indefinitely and makes the linear
-system nonsingular. The result can rank pages, recommend items,
-prioritise proteins, or identify vertices reached quickly from a set of
-seeds. The spectral gap explains why some networks forget their starting
-set rapidly while a bottleneck preserves a local ranking for a long
-time.</p>
+repeatedly redistributing mass through a graph. A positive restart
+probability makes the associated linear system nonsingular and limits
+how far mass travels between restarts. The result can rank pages,
+recommend items, prioritise proteins, or identify vertices reached
+quickly from a set of seeds. The spectral gap explains why some networks
+forget their starting set rapidly while a bottleneck preserves a local
+ranking for a long time.</p>
 <p>The interpretation depends on what a step means. In a transport
 network a step might be a transition along a route; in a citation
 network it might be an abstract endorsement; in a recommendation graph
@@ -4613,13 +4613,27 @@ can therefore support a family of rankings indexed by time or restart
 strength. Reporting only the final ranking hides this scale choice.
 Plotting a few time points, or reporting the cumulative mass in the
 seed-side component, makes the effect of the spectral gap concrete.</p>
-<p>For a restart walk, one common form is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒓</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mi>α</mi><msup><mi>P</mi><mi>⊤</mi></msup><msub><mi mathvariant="bold-italic">𝒓</mi><mi>t</mi></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>α</mi><mo stretchy="false" form="postfix">)</mo><mi mathvariant="bold-italic">𝒔</mi></mrow><annotation encoding="application/x-tex">\mathbf{r}_{t+1}=\alpha P^{\top}\mathbf{r}_t+(1-\alpha)\mathbf{s}</annotation></semantics></math>
-for a seed distribution
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒔</mi><annotation encoding="application/x-tex">\mathbf{s}</annotation></semantics></math>.
+<p>For a row-stochastic transition matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>,
+a seed distribution
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒔</mi><annotation encoding="application/x-tex">\mathbf{s}</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>α</mi><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0\leq\alpha&lt;1</annotation></semantics></math>,
+one common restart walk is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒓</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mi>α</mi><msup><mi>P</mi><mi>⊤</mi></msup><msub><mi mathvariant="bold-italic">𝒓</mi><mi>t</mi></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>α</mi><mo stretchy="false" form="postfix">)</mo><mi mathvariant="bold-italic">𝒔</mi></mrow><annotation encoding="application/x-tex">\mathbf{r}_{t+1}=\alpha P^{\top}\mathbf{r}_t+(1-\alpha)\mathbf{s}</annotation></semantics></math>.
 At equilibrium,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>I</mi><mo>−</mo><mi>α</mi><msup><mi>P</mi><mi>⊤</mi></msup><mo stretchy="false" form="postfix">)</mo><mi mathvariant="bold-italic">𝒓</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>α</mi><mo stretchy="false" form="postfix">)</mo><mi mathvariant="bold-italic">𝒔</mi></mrow><annotation encoding="application/x-tex">(I-\alpha P^{\top})\mathbf{r}=(1-\alpha)\mathbf{s}</annotation></semantics></math>.
-The parameter
+The matrix is nonsingular because the series
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mrow><mi>k</mi><mo>≥</mo><mn>0</mn></mrow></msub><msup><mi>α</mi><mi>k</mi></msup><mo stretchy="false" form="prefix">(</mo><msup><mi>P</mi><mi>⊤</mi></msup><msup><mo stretchy="false" form="postfix">)</mo><mi>k</mi></msup></mrow><annotation encoding="application/x-tex">\sum_{k\geq0}\alpha^k(P^{\top})^k</annotation></semantics></math>
+converges to its inverse. At
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\alpha=0</annotation></semantics></math>
+the result is the seed distribution; at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\alpha=1</annotation></semantics></math>
+there is no restart and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>−</mo><msup><mi>P</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">I-P^{\top}</annotation></semantics></math>
+is singular because
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>
+has eigenvalue one. The parameter
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
 is not merely a stabiliser: it specifies how far relevance is allowed to
 travel before the process returns to the seed. A large value emphasises
@@ -5212,8 +5226,9 @@ one algorithmic path repeatable.</p>
 <h2 data-number="8.6" role="heading" aria-level="3" id="spectral-sparsification-preserves-more-than-a-few-eigenvalues"><span class="header-section-number">8.6</span> Spectral Sparsification
 Preserves More Than a Few Eigenvalues</h2>
 <p>Sparsification is useful when the input graph is too large or dense
-for the desired repeated computations. A spectral sparsifier is a
-weighted subgraph
+for the desired repeated computations. For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>ε</mi><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0\leq\varepsilon&lt;1</annotation></semantics></math>,
+a spectral sparsifier is a weighted subgraph
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>
 whose Laplacian quadratic form approximates that of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>
@@ -5229,23 +5244,37 @@ where
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>≼</mo><mi>B</mi></mrow><annotation encoding="application/x-tex">A\preceq B</annotation></semantics></math>
 means
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi mathvariant="bold-italic">𝒙</mi><mi>⊤</mi></msup><mi>A</mi><mi mathvariant="bold-italic">𝒙</mi><mo>≤</mo><msup><mi mathvariant="bold-italic">𝒙</mi><mi>⊤</mi></msup><mi>B</mi><mi mathvariant="bold-italic">𝒙</mi></mrow><annotation encoding="application/x-tex">\mathbf{x}^{\top}A\mathbf{x}\leq\mathbf{x}^{\top}B\mathbf{x}</annotation></semantics></math>
-for every vector. Laplacians are singular, so this comparison is
-understood on the common range, or component by component after removing
-the constant directions. On a grounded connected component, the
-principal minors are positive definite and their inverses reverse the
-order:</p>
+for every vector. The positive lower factor ensures that
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mi>G</mi></msub><annotation encoding="application/x-tex">L_G</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mi>H</mi></msub><annotation encoding="application/x-tex">L_H</annotation></semantics></math>
+have the same kernel: either zero energy forces the other to be zero.
+The comparison holds for all vectors; inverse statements are made on the
+common range, or component by component after removing the constant
+directions. On a grounded connected component, the principal minors are
+positive definite and their inverses reverse the order:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><mi>ε</mi></mrow></mfrac><msubsup><mi>L</mi><mrow><mi>G</mi><mo>,</mo><mi>r</mi></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mo>≼</mo><msubsup><mi>L</mi><mrow><mi>H</mi><mo>,</mo><mi>r</mi></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mo>≼</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>−</mo><mi>ε</mi></mrow></mfrac><msubsup><mi>L</mi><mrow><mi>G</mi><mo>,</mo><mi>r</mi></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">
 \frac{1}{1+\varepsilon}L_{G,r}^{-1}
 \preceq L_{H,r}^{-1}
 \preceq \frac{1}{1-\varepsilon}L_{G,r}^{-1}.
 </annotation></semantics></math></p>
-<p>Consequently, grounded quadratic-form solves, effective-resistance
-energies, and preconditioned conjugate-gradient convergence can be
-compared in the same energy geometry. This does not guarantee that every
-eigenvector or downstream cluster label is close. For a normalised
-Laplacian, degree changes and the chosen normalisation must also be
-controlled; an unnormalised sparsifier guarantee cannot be silently
-transferred to that operator.</p>
+<p>At
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\varepsilon=1</annotation></semantics></math>
+this conclusion can fail: if
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>
+is one edge and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>
+has no edges, the displayed energy inequalities hold, but
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>
+is disconnected, its grounded Laplacian is singular, and the upper
+inverse bound is undefined. Consequently, within the stated range,
+grounded quadratic-form solves, effective-resistance energies, and
+preconditioned conjugate-gradient convergence can be compared in the
+same energy geometry. This does not guarantee that every eigenvector or
+downstream cluster label is close. For a normalised Laplacian, degree
+changes and the chosen normalisation must also be controlled; an
+unnormalised sparsifier guarantee cannot be silently transferred to that
+operator.</p>
 <p>This all-vectors guarantee preserves the energy geometry and implies
 eigenvalue and effective-resistance controls under the appropriate
 hypotheses. It is stronger than preserving a selected list of
@@ -5262,16 +5291,19 @@ approximated, and the resulting sparsifier can be used as a
 preconditioner; this is one reason sparsification and Laplacian solving
 are closely linked.</p>
 <p>Sparsification has failure modes that are easy to overlook. Sampling
-can create a disconnected subgraph even when the original graph was
+can create a disconnected candidate even when the original graph was
 connected, especially when a small number of bridge edges carry
-important connectivity. A sampled graph can also have zero or negative
-weights if a custom routine mishandles probabilities or reweighting;
-non-negative Laplacian theory no longer applies in the same way.
-Validate component structure, weighted degrees, energy ratios on
-held-out test vectors, selected cuts, and effective resistances relevant
-to the application. Preserve the original graph for audit and compare
-results on both graphs; a sparsifier is an approximation layer, not a
-replacement for provenance.</p>
+important connectivity. Such a candidate fails the all-vector guarantee
+for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\varepsilon&lt;1</annotation></semantics></math>
+and is not a certified sparsifier under this definition. A sampled graph
+can also have zero or negative weights if a custom routine mishandles
+probabilities or reweighting; non-negative Laplacian theory no longer
+applies in the same way. Validate component structure, weighted degrees,
+energy ratios on held-out test vectors, selected cuts, and effective
+resistances relevant to the application. Preserve the original graph for
+audit and compare results on both graphs; a sparsifier is an
+approximation layer, not a replacement for provenance.</p>
 <h2 data-number="8.7" role="heading" aria-level="3" id="laplacian-linear-systems-and-preconditioning"><span class="header-section-number">8.7</span> Laplacian Linear Systems and
 Preconditioning</h2>
 <p>Many applications need
