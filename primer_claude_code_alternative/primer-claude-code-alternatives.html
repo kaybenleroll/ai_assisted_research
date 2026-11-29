@@ -4349,12 +4349,12 @@ a generic VRAM threshold</li>
 </thead>
 <tbody>
 <tr>
-<td>Aider + Claude Sonnet 5</td>
+<td>Aider + Claude Sonnet</td>
 <td>$0 tool + API</td>
-<td>~$450/mo ($2/$10 standard pricing)</td>
+<td>Model and rate dependent</td>
 <td>N/A</td>
-<td>Illustrative calculation for the stated 150M input / 15M output
-workload.</td>
+<td>Recalculate the stated 150M input / 15M output workload using the
+current model-specific rate card, caching, and context conditions.</td>
 </tr>
 <tr>
 <td>Aider + Claude Haiku 4.5</td>
@@ -4706,12 +4706,13 @@ no API charge</td>
 </table>
 </div>
 <h3 data-number="10.4.4" role="heading" aria-level="4" id="cost-migration-strategy"><span class="header-section-number">10.4.4</span> Cost Migration Strategy</h3>
-<p><strong>Scenario 1: Keep Claude-quality results, accept higher
-costs</strong> Use Aider or Cline with direct Anthropic API. Cost:
-roughly $450/month for the heavy-usage workload defined here at Sonnet
-5’s current standard rate. This is still the worst-case scenario
-financially — you lose the Max plan subsidy, though the gap is narrower
-than it was under 2025 Sonnet pricing.</p>
+<p><strong>Scenario 1: Use the direct Anthropic API</strong> Use Aider
+or Cline with the direct Anthropic API. Estimate cost for the specified
+150M input and 15M output tokens using the current rate for the exact
+Sonnet model and applicable caching and long-context conditions. Compare
+that estimate with the current Max plan price, limits, and actual usage;
+a subscription allowance is not a fixed quantity of API tokens. Retries
+and workload differences can change the comparison.</p>
 <p><strong>Scenario 2: Reduce cost with model diversity</strong> Use
 Aider or OpenCode with OpenRouter. Try a low-cost model on
 representative routine tasks and compare more capable models on the
