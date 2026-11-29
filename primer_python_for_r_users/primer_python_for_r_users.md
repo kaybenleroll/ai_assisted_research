@@ -219,9 +219,9 @@ Python:
 
 ```python
 conditions = [
-    scored["churn_risk"] >= 0.80,
-    scored["churn_risk"] >= 0.50,
-    scored["churn_risk"] >= 0.20,
+    (scored["churn_risk"] >= 0.80).fillna(False).to_numpy(dtype=bool),
+    (scored["churn_risk"] >= 0.50).fillna(False).to_numpy(dtype=bool),
+    (scored["churn_risk"] >= 0.20).fillna(False).to_numpy(dtype=bool),
 ]
 choices = ["critical", "high", "moderate"]
 
@@ -230,7 +230,7 @@ scored = scored.assign(risk_band=np.select(conditions, choices, default="low"))
 
 Discussion:
 
-R is terser here. Python is more explicit. The advantage of explicit condition arrays is that they can be inspected, tested, and reused in separate validation checks.
+Both examples classify missing risk as `low`: R falls through to `TRUE`, while Python fills missing conditions with false before converting nullable Boolean arrays for NumPy. For example, `0.7` and a missing value give `high` and `low`. This is a deliberate fallback, not an estimate of missing risk; use an explicit missing category or reject missing inputs if the analysis requires it. The condition arrays can also be inspected and tested independently.
 
 ### Example 3: Grouped Lag and Rolling Features
 
@@ -238,6 +238,7 @@ R:
 
 ```r
 features <- txns %>%
+  mutate(customer_id = replace(customer_id, is.na(customer_id), NA)) %>%
   group_by(customer_id) %>%
   arrange(txn_date, .by_group = TRUE) %>%
   mutate(
@@ -250,19 +251,17 @@ features <- txns %>%
 Python:
 
 ```python
-features = txns.sort_values(["customer_id", "txn_date"]).copy()
-features["revenue_lag1"] = features.groupby("customer_id")["revenue"].shift(1)
-features["revenue_roll3"] = (
-    features.groupby("customer_id")["revenue"]
-    .rolling(window=3, min_periods=3)
-    .mean()
-    .reset_index(level=0, drop=True)
+features = txns.sort_values(["customer_id", "txn_date"], kind="stable").copy()
+groups = features.groupby("customer_id", dropna=False, observed=True)["revenue"]
+features["revenue_lag1"] = groups.shift(1)
+features["revenue_roll3"] = groups.transform(
+    lambda values: values.rolling(window=3, min_periods=3).mean()
 )
 ```
 
 Discussion:
 
-The extra alignment mechanics in pandas can look noisy at first. Once learned, they are highly predictable and work well at scale.
+Both versions treat missing customer IDs as one group, including mixed missing sentinels; this is a technical grouping convention, not proof those rows describe the same customer. For IDs `a`, missing, missing, missing, dates in ascending order and revenues `5`, `10`, `20`, `30`, the missing-ID lags are missing, `10`, `20`, and its three-row rolling mean is `20` only on the final row. Use nonmissing dates and a unique ordering key for ties when order matters. Both rolling means require three observations and return missing when any value in the window is missing; R `mean` does not remove missing values here. Pandas retains missing groups with `dropna=False`, and `observed=True` avoids creating unused categorical groups. Reset to a unique index first if the input index is duplicated; the transform returns results aligned to the sorted rows.
 
 ### Example 4: Pivot and Reshape Equivalents
 
