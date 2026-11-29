@@ -81,7 +81,7 @@ The table summarises representative personnel ranges and command ranks for the U
 | Division | 10,000–18,000 | Major General | OF-7 | Major General |
 | Corps | 20,000–45,000 | Lieutenant General | OF-8 | Lieutenant General |
 | Field Army | 50,000–150,000+ | General (4-star) | OF-9 | General |
-| Army Group | 400,000+ | General of the Army | OF-10 | Field Marshal |
+| Army Group | 400,000+ | General or Lieutenant General historically | OF-9 / OF-8 | Field Marshal or General historically |
 
 † British functional counterparts differ by one grade: a British Major (OF-3) commands a company where a US Captain (OF-2) would; a British Brigadier (OF-6) commands a brigade where a US Colonel (OF-5) would.
 
@@ -107,7 +107,7 @@ Two to five divisions, plus corps-level artillery, air defence, military intelli
 
 ### Field Army and Army Group
 
-A **field army** of 50,000 to 150,000 or more soldiers groups two or more corps under a four-star General (OF-9). Above this, in large-scale coalition or theatre warfare, two or more field armies are grouped into an **army group**, historically commanded by a General of the Army or Field Marshal (OF-10, five-star) and numbering in the hundreds of thousands. The army group echelon was standard in both World Wars; today it is rarely activated in peacetime and would represent a wartime coalition command.
+A **field army** of 50,000 to 150,000 or more soldiers groups two or more corps under a four-star General (OF-9). Above this, in large-scale coalition or theatre warfare, two or more field armies are grouped into an **army group**, historically numbering in the hundreds of thousands and commanded at a rank that varied by nation and appointment. For example, Lieutenant General Omar Bradley activated the US 12th Army Group in 1944; he became General of the Army in 1950 ([US Army Center of Military History](https://history.army.mil/Research/Reference-Topics/5-Star/Gen-Omar-N-Bradley/); [Army University Press study](https://www.armyupress.army.mil/Portals/7/Research-and-Books/Archives/2017/PDF/December-2017-EssentialToSuccess.pdf)). A British Field Marshal could also command an army group, but five-star rank was not an inherent requirement. The army group echelon was standard in both World Wars; today it is rarely activated in peacetime and would represent a wartime coalition command.
 
 ### Task Forces and Ad Hoc Formations
 
