@@ -2295,23 +2295,6 @@ arguments, although the underlying conditional uncertainties can be very
 different. A small mutual information can mean weak dependence, or it
 can reflect a target with very little entropy to begin with. State the
 marginal entropies alongside it when interpreting a result.</p>
-<p>For a four-symbol source
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>0.4</mn><mo>,</mo><mn>0.3</mn><mo>,</mo><mn>0.2</mn><mo>,</mo><mn>0.1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p=(0.4,0.3,0.2,0.1)</annotation></semantics></math>,
-entropy is about
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.846</mn><annotation encoding="application/x-tex">1.846</annotation></semantics></math>
-bits; symbol
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
-will illustrate its Huffman code below. The mutual-information examples
-that follow use KL to compare a joint law with the product of its
-marginals.</p>
-<p>For symbol
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>,
-true surprisal is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msub><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mn>2</mn></msub><mn>0.1</mn><mo>≈</mo><mn>3.322</mn></mrow><annotation encoding="application/x-tex">-\log_2 0.1\approx3.322</annotation></semantics></math>
-bits, while the Huffman code below assigns three bits. A single codeword
-can be shorter than its surprisal even though the average code length
-remains above entropy. The Kraft constraint acts on the whole code tree,
-so code lengths must be judged together.</p>
 <h2 data-number="4.1" role="heading" aria-level="3" id="conditional-entropy-as-remaining-uncertainty"><span class="header-section-number">4.1</span> Conditional Entropy as
 Remaining Uncertainty</h2>
 <p>Conditional entropy
@@ -3108,6 +3091,14 @@ binary prefix codes for this one-symbol problem. It is not exact entropy
 coding in the sense of assigning each symbol precisely
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msub><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mn>2</mn></msub><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">-\log_2p(x)</annotation></semantics></math>
 bits, because lengths are integers.</p>
+<p>For symbol
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>,
+surprisal is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msub><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mn>2</mn></msub><mn>0.1</mn><mo>≈</mo><mn>3.322</mn></mrow><annotation encoding="application/x-tex">-\log_2 0.1\approx3.322</annotation></semantics></math>
+bits, while its Huffman codeword has length three bits. A single
+codeword can be shorter than its surprisal even though the average code
+length remains above entropy. The Kraft constraint acts on the whole
+code tree, so code lengths must be judged together.</p>
 <p>The result changes if the source probabilities change while the
 codewords stay fixed. Suppose the actual law becomes
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>0.1</mn><mo>,</mo><mn>0.2</mn><mo>,</mo><mn>0.3</mn><mo>,</mo><mn>0.4</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">r=(0.1,0.2,0.3,0.4)</annotation></semantics></math>
