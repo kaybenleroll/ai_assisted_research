@@ -205,14 +205,15 @@ OPENAI_API_KEY="replace-with-a-secret"
 OPENAI_BASE_URL="https://api.example.test/v1"
 EOF
 
-hermes config set model.provider openai-compatible
+hermes config set model.provider custom
+hermes config set model.base_url https://api.example.test/v1
 hermes config set model.default model-name
 hermes doctor
 ```
 
-The provider and model are separate settings. Set both, or use `hermes model` and the provider wizard, especially when changing an existing profile; setting only a model name can leave the previous provider selected.
+The provider, endpoint and model are separate settings. `custom` is the upstream provider for an arbitrary OpenAI-compatible endpoint; `OPENAI_BASE_URL` alone does not select that endpoint for the bare custom route in the checked upstream revision. The example sets `model.base_url` explicitly and pairs `OPENAI_API_KEY` with the same origin in `OPENAI_BASE_URL`. Existing `model.api_key`, named-provider credentials, a `CUSTOM_BASE_URL` override, or a credential pool can change what is used; inspect the active configuration and use `hermes model` when changing an existing profile. Do not print a real key in logs or commit `.env`. See the [provider runtime guide at revision `8931931`](https://github.com/NousResearch/hermes-agent/blob/8931931c8740d7acf71c207f2803eedd361c23af/website/docs/developer-guide/provider-runtime.md) and check the installed version before relying on precedence.
 
-For local OpenAI-compatible servers, keep the endpoint on loopback until you have deliberately designed authentication and network access. LM Studio commonly uses `http://127.0.0.1:1234/v1`; vLLM and SGLang often use an OpenAI-shaped endpoint configured through `OPENAI_BASE_URL`. A placeholder API key may still be required by the client library even when the local server ignores it.
+For local OpenAI-compatible servers, keep the endpoint on loopback until you have deliberately designed authentication and network access. LM Studio commonly uses `http://127.0.0.1:1234/v1`; vLLM and SGLang often expose an OpenAI-shaped endpoint; configure its URL in `model.base_url` or through the provider wizard. A placeholder API key may still be required by the client library even when the local server ignores it.
 
 Model selection affects more than prose quality. Tool-call formatting, context length, reasoning behaviour, latency, cost, vision support, and provider rate limits all affect the agent loop. A model that looks good on a chat benchmark can still fail because it emits invalid tool arguments or loses the current working directory after a long tool trace.
 
