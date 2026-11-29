@@ -586,11 +586,29 @@ Use it when you want:
 2. Production-oriented serving behaviour
 3. Strong support for modern large-model serving patterns
 
+For a Linux machine with a supported NVIDIA GPU and driver, the
+[vLLM quickstart](https://docs.vllm.ai/en/stable/getting_started/quickstart/)
+uses `uv` and a Python 3.12 virtual environment. Install `uv`, check the
+[vLLM GPU requirements](https://docs.vllm.ai/en/stable/getting_started/installation/gpu/)
+for your card and driver, and run this in a new, empty working directory:
+
 ```bash
-# Python install route
-uv pip install vllm
-vllm serve meta-llama/Llama-3.3-8B-Instruct
+uv venv --python 3.12
+source .venv/bin/activate
+uv pip install vllm --torch-backend=auto
+vllm serve Qwen/Qwen2.5-1.5B-Instruct --host 127.0.0.1 --port 8000
 ```
+
+The [model card](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct) lists
+Apache 2.0 and the quickstart uses this public model. Review its licence and
+resource needs before downloading. Installation downloads packages; the first
+server start downloads model files and may download or compile kernels. A 1.5B
+model still needs GPU memory for weights, runtime and KV cache; measure fit
+rather than assuming it. The listener is host loopback only. From another
+terminal on that host, `curl --fail http://127.0.0.1:8000/v1/models` checks the
+server after it finishes loading. AMD, Intel and other hardware require their
+own documented backend installation steps; do not assume the NVIDIA command
+works unchanged.
 
 For local single-user chat, vLLM can be overkill. For multi-user APIs, it is often the right level of machinery. Its main quantisation path is Hugging Face-native (for example FP8, GPTQ, AWQ, MXFP4, NVFP4, and quantised KV cache); GGUF support is experimental and requires the separate [vLLM GGUF plugin](https://docs.vllm.ai/en/latest/features/quantisation/gguf/).
 
@@ -1332,8 +1350,8 @@ podman run -d --name localai -p 127.0.0.1:8080:8080 \
   localai/localai:<tested-nvidia-tag>
 
 # === vLLM ===
-uv pip install vllm
-vllm serve meta-llama/Llama-3.3-8B-Instruct
+# First create, activate and install the environment described in the vLLM section.
+vllm serve Qwen/Qwen2.5-1.5B-Instruct --host 127.0.0.1 --port 8000
 ```
 
 ### Further Reading

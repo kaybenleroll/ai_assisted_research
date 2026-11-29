@@ -1658,9 +1658,26 @@ on the model and backend.</p>
 <li>Production-oriented serving behaviour</li>
 <li>Strong support for modern large-model serving patterns</li>
 </ol>
-<div class="sourceCode" id="cb9"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Python install route</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> pip install vllm</span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="ex">vllm</span> serve meta-llama/Llama-3.3-8B-Instruct</span></code></pre></div>
+<p>For a Linux machine with a supported NVIDIA GPU and driver, the <a href="https://docs.vllm.ai/en/stable/getting_started/quickstart/">vLLM
+quickstart</a> uses <code>uv</code> and a Python 3.12 virtual
+environment. Install <code>uv</code>, check the <a href="https://docs.vllm.ai/en/stable/getting_started/installation/gpu/">vLLM
+GPU requirements</a> for your card and driver, and run this in a new,
+empty working directory:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> venv <span class="at">--python</span> 3.12</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> .venv/bin/activate</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> pip install vllm <span class="at">--torch-backend</span><span class="op">=</span>auto</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="ex">vllm</span> serve Qwen/Qwen2.5-1.5B-Instruct <span class="at">--host</span> 127.0.0.1 <span class="at">--port</span> 8000</span></code></pre></div>
+<p>The <a href="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct">model
+card</a> lists Apache 2.0 and the quickstart uses this public model.
+Review its licence and resource needs before downloading. Installation
+downloads packages; the first server start downloads model files and may
+download or compile kernels. A 1.5B model still needs GPU memory for
+weights, runtime and KV cache; measure fit rather than assuming it. The
+listener is host loopback only. From another terminal on that host,
+<code>curl --fail http://127.0.0.1:8000/v1/models</code> checks the
+server after it finishes loading. AMD, Intel and other hardware require
+their own documented backend installation steps; do not assume the
+NVIDIA command works unchanged.</p>
 <p>For local single-user chat, vLLM can be overkill. For multi-user
 APIs, it is often the right level of machinery. Its main quantisation
 path is Hugging Face-native (for example FP8, GPTQ, AWQ, MXFP4, NVFP4,
@@ -2477,8 +2494,8 @@ and local settings before running them.</p>
 <span id="cb20-27"><a href="#cb20-27" aria-hidden="true" tabindex="-1"></a>  localai/localai:<span class="op">&lt;</span>tested-nvidia-tag<span class="op">&gt;</span></span>
 <span id="cb20-28"><a href="#cb20-28" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb20-29"><a href="#cb20-29" aria-hidden="true" tabindex="-1"></a><span class="co"># === vLLM ===</span></span>
-<span id="cb20-30"><a href="#cb20-30" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> pip install vllm</span>
-<span id="cb20-31"><a href="#cb20-31" aria-hidden="true" tabindex="-1"></a><span class="ex">vllm</span> serve meta-llama/Llama-3.3-8B-Instruct</span></code></pre></div>
+<span id="cb20-30"><a href="#cb20-30" aria-hidden="true" tabindex="-1"></a><span class="co"># First create, activate and install the environment described in the vLLM section.</span></span>
+<span id="cb20-31"><a href="#cb20-31" aria-hidden="true" tabindex="-1"></a><span class="ex">vllm</span> serve Qwen/Qwen2.5-1.5B-Instruct <span class="at">--host</span> 127.0.0.1 <span class="at">--port</span> 8000</span></code></pre></div>
 <h2 data-number="14.2" role="heading" aria-level="3" id="further-reading"><span class="header-section-number">14.2</span>
 Further Reading</h2>
 <ul>
