@@ -348,7 +348,8 @@ The useful starting point for a multi-channel assistant is to sandbox all sessio
       sandbox: {
         mode: "all",
         scope: "session",
-        backend: "podman"
+        backend: "podman",
+        workspaceAccess: "none"
       }
     }
   }
@@ -361,9 +362,20 @@ The Gateway bootstrap above does not by itself set up this separate sandbox. Fro
 
 For a containerised Gateway, follow the [Podman backend instructions](https://docs.openclaw.ai/gateway/sandboxing/podman-backend), including their Podman-outside-of-Podman constraints, before enabling the example. The Gateway needs a compatible Podman client and a supported connection to the engine; the state root and workspace must be mounted at consistent host paths, with the workspace configured using its host absolute path. Build the image in that engine's store. The engine host also needs the Podman init helper, normally `catatonit`. Alternatively, run the Gateway on the host and use its local Podman engine for the tool sandbox.
 
-Engine access gives the Gateway authority over containers and their mounts; it is not a boundary against a compromised Gateway. Keep the engine socket, connection material and any SSH identity out of agent sandboxes. After configuring the backend, inspect the effective policy and, in a disposable session, ask the agent to run a harmless command such as `printf 'sandbox test\n'`. Check the resulting sandbox and session rather than assuming that a successful assistant response proves isolation. Run `openclaw --container openclaw sandbox explain` to inspect the policy and `openclaw --container openclaw sandbox list` to list the runtimes.
+Engine access gives the Gateway authority over containers and their mounts; it is not a boundary against a compromised Gateway. Keep the engine socket, connection material and any SSH identity out of agent sandboxes. The example explicitly selects `workspaceAccess: "none"`: the agent workspace is not exposed, and the sandbox gets a separate writable workspace. See the [workspace access reference](https://docs.openclaw.ai/gateway/sandboxing/workspace-access) before selecting `ro` or `rw` instead.
 
-For a host Gateway, omit `--container openclaw`. Check the reported backend, workspace and tool policy, and investigate a missing sandbox or failed tool call before using the configuration for untrusted input. The [sandbox CLI reference](https://docs.openclaw.ai/cli/sandbox) describes session-specific inspection.
+Test the policy in a disposable conversation routed to the intended agent. After its first tool call, identify its full session key from the session view or `openclaw --container openclaw sessions --all-agents --json`; correlate the agent and conversation, rather than assuming a direct message has a separate session. Use that key in the following commands, replacing the example key with the actual value:
+
+```bash
+openclaw --container openclaw sandbox explain --session 'agent:main:example'
+openclaw --container openclaw sandbox list
+```
+
+For a host Gateway, omit `--container openclaw`. Check the explanation's effective backend, workspace access, host workspace, runtime workdir, mounts, tool policy and elevated-tool gates. In the list, locate the runtime associated with the test session and check its config match. The explanation describes current policy; an existing runtime can retain older settings. A missing runtime, mismatch, unexpected mount or failed tool call needs investigation before untrusted use.
+
+If the runtime is stale, preserve any needed workspace data first. Stop the Gateway through its service owner and wait for it to release state ownership: recreation requires exclusive offline ownership. The `--container openclaw` wrapper executes inside the running Gateway container, so it cannot run after that container has stopped. Use an offline maintenance environment with the same OpenClaw release, state directory and paths, engine connection and permissions; a host CLI is suitable only when it actually shares those settings. Follow the [sandbox CLI reference](https://docs.openclaw.ai/cli/sandbox) and your deployment's owner instructions to establish that environment. With `scope: "session"`, select the exact scope key shown by `sandbox list`, review the preview and confirm only that runtime. Do not guess a key or use `--all` as a shortcut. If the maintenance environment cannot be established, stop and resolve that mismatch before recreating anything. Restart the Gateway, use the same test session, then repeat the explanation and list checks. The next use creates a runtime with current configuration; other backends and scopes can have different data consequences.
+
+Once the checks agree, ask the agent in that session to create a uniquely named test file using exclusive creation, rather than overwriting an existing file. For example, a shell command `mktemp ./sandbox-test.XXXXXXXX` creates a new file and reports its path; write and read a marker using that returned path. Check the name and contents before removing only that file. For this `none` example, expect it in the private sandbox workspace, not the agent workspace. The explanation reports the effective host workspace and runtime workdir; inspect the returned filename there, or use that session's Files view. Default private workspaces are under `~/.openclaw/sandboxes`, but use the reported path rather than guessing it. A disposable conversation may still resolve to an existing session; a successful response alone does not prove isolation. With `rw`, `/workspace` maps to the agent workspace, so an equivalent write changes that workspace; `ro` exposes the agent workspace at `/agent` read-only.
 
 For higher assurance, remove unnecessary workspace mounts, keep network access constrained, use deny-by-default tool policy for exposed channels, and test the exact operations the assistant is allowed to perform. A sandbox reduces blast radius; it does not turn unreviewed prompts into a formal security proof.
 
