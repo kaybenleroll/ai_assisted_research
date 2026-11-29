@@ -1720,109 +1720,98 @@ A workflow is done only when all three layers pass. That standard is demanding, 
 
 ## End-to-End Case Study: Monthly Retention Pipeline
 
-This case study combines wrangling, functional abstraction, multicore execution, and visualisation into one operational flow.
+This case connects feature construction, a dated outcome table, segment-level scoring, partial failure and a reporting chart. Save the following as `retention_case.py` and run it as a script; the top-level worker and main guard make the process pool portable. It needs pandas, scikit-learn and matplotlib. The small fixture is for tracing the mechanics, not estimating useful churn risk.
 
-Read this case study as a template you can adapt, not as a single canonical implementation. The sequence matters more than the exact code: define boundaries, enforce contracts, instrument behaviour, and only then add complexity.
+Each transaction occurs in the feature month; `churned` records the subsequent month’s outcome. January rows train the model and February rows are scored without their outcomes. A production system must ensure those January outcomes were available by the February scoring time and use an independent, time-aware evaluation before deployment. The fixture gives segment B only one training class to exercise a real failure.
 
-### Step 1: Feature Engineering
-
-R:
+The R aggregation equivalent remains a useful starting point:
 
 ```r
 features <- txns %>%
   mutate(month = floor_date(txn_date, "month")) %>%
   group_by(customer_id, month) %>%
-  summarise(
-    orders = n(),
-    revenue = sum(amount, na.rm = TRUE),
-    avg_basket = mean(amount, na.rm = TRUE),
-    .groups = "drop"
-  )
+  summarise(orders = n(), revenue = sum(amount, na.rm = TRUE),
+            avg_basket = mean(amount, na.rm = TRUE), .groups = "drop")
 ```
 
-Python:
-
-```python
-features = (
-    txns
-    .assign(month=lambda d: d["txn_date"].dt.to_period("M").dt.to_timestamp())
-    .groupby(["customer_id", "month"], as_index=False)
-    .agg(
-        orders=("amount", "size"),
-        revenue=("amount", "sum"),
-        avg_basket=("amount", "mean"),
-    )
-)
-```
-
-### Step 2: Functional Safety Wrapper for Segment Scoring
-
-This step is more than defensive programming. It establishes a stable contract for partial success, which becomes essential once scoring moves into parallel execution. Without a wrapper like this, one segment failure can hide useful successful outputs and make remediation unnecessarily expensive.
-
-```python
-from sklearn.linear_model import LogisticRegression
-
-
-def safely(fn):
-    def wrapped(*args, **kwargs):
-        try:
-            return {"ok": True, "result": fn(*args, **kwargs), "error": None}
-        except Exception as exc:
-            return {"ok": False, "result": None, "error": str(exc)}
-    return wrapped
-
-
-def score_segment(df_seg):
-    x = df_seg[["orders", "revenue"]].fillna(0)
-    y = df_seg["churned"]
-    model = LogisticRegression(max_iter=200)
-    model.fit(x, y)
-    out = df_seg.copy()
-    out["churn_risk"] = model.predict_proba(x)[:, 1]
-    return out
-
-safe_score = safely(score_segment)
-scored = {seg: safe_score(g) for seg, g in features.groupby("segment")}
-```
-
-In production, extend this wrapper to capture stable task identifiers and an error class field so retry policies can distinguish transient failures from deterministic data issues.
-
-### Step 3: Multicore Execution
-
-This step should only happen after Step 2 contracts are stable. Otherwise, parallelization amplifies ambiguity about what failed and why.
+The Python path joins the dated segment and outcome table after aggregation, validates its cardinality and checks for unmatched rows. The worker returns a labelled success or failure record; it is itself a top-level function so it can cross a process boundary. Unlike a local closure, it can be submitted to a process pool.
 
 ```python
 from concurrent.futures import ProcessPoolExecutor
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LogisticRegression
 
-segment_frames = [g for _, g in features.groupby("segment")]
 
-with ProcessPoolExecutor(max_workers=8) as ex:
-    scored_parallel = list(ex.map(score_segment, segment_frames, chunksize=2))
+def score_segment(task):
+    segment, train, scoring = task
+    try:
+        if train["churned"].nunique() < 2:
+            raise ValueError("training needs both outcome classes")
+        model = LogisticRegression(max_iter=200, random_state=42)
+        columns = ["orders", "revenue"]
+        model.fit(train[columns], train["churned"])
+        result = scoring.copy()
+        result["churn_risk"] = model.predict_proba(scoring[columns])[:, 1]
+        return {"segment": segment, "ok": True, "result": result, "error": None}
+    except Exception as exc:
+        return {"segment": segment, "ok": False, "result": None,
+                "error": f"{type(exc).__name__}: {exc}"}
+
+
+def main():
+    # Labels describe churn in the month following each feature month.
+    customers = pd.DataFrame({
+        "customer_id": range(1, 9),
+        "segment": ["A"] * 6 + ["B"] * 2,
+        "month": pd.to_datetime(["2025-01-01"] * 4 + ["2025-02-01"] * 2
+                                + ["2025-01-01", "2025-02-01"]),
+        "churned": [0, 1, 0, 1, 0, 1, 0, 1],
+    })
+    txns = pd.DataFrame({
+        "customer_id": range(1, 9),
+        "txn_date": customers["month"],
+        "amount": [10., 30., 20., 40., 15., 35., 12., 22.],
+    })
+    features = (
+        txns.assign(month=lambda d: d["txn_date"].dt.to_period("M").dt.to_timestamp())
+        .groupby(["customer_id", "month"], as_index=False)
+        .agg(orders=("amount", "size"), revenue=("amount", "sum"),
+             avg_basket=("amount", "mean"))
+        .merge(customers, on=["customer_id", "month"], how="left",
+               validate="one_to_one", indicator=True)
+    )
+    if not features["_merge"].eq("both").all():
+        raise ValueError("missing segment or outcome record")
+    features = features.drop(columns="_merge")
+    train = features.loc[features["month"] == "2025-01-01"]
+    scoring = features.loc[features["month"] == "2025-02-01"].drop(columns="churned")
+    tasks = [(segment, train.loc[train["segment"] == segment], group)
+             for segment, group in scoring.groupby("segment")]
+    with ProcessPoolExecutor(max_workers=2) as executor:
+        outcomes = list(executor.map(score_segment, tasks))
+    failed = [r for r in outcomes if not r["ok"]]
+    successful = [r["result"] for r in outcomes if r["ok"]]
+    print("Failures:", [(r["segment"], r["error"]) for r in failed])
+    if not successful:
+        raise RuntimeError("no segment was scored")
+    scored = pd.concat(successful, ignore_index=True)
+    monthly_kpi = (scored.groupby("month", as_index=False)
+                   .agg(mean_risk=("churn_risk", "mean"), customers=("customer_id", "size")))
+    print(monthly_kpi.to_string(index=False))
+    ax = monthly_kpi.plot(x="month", y="mean_risk", marker="o", legend=False)
+    ax.set(title="Mean predicted churn risk for scored customers", ylabel="Mean risk", ylim=(0, 1))
+    plt.tight_layout()
+    plt.savefig("retention-risk.png")
+
+
+if __name__ == "__main__":
+    main()
 ```
 
-When segment sizes are highly uneven, add pre-dispatch size stats and rebalance oversized partitions. Tail latency from one giant segment is a common hidden bottleneck.
+The run prints a failure for B because its January training data has one outcome class. A still produces two February predictions and the chart summarises those predictions only. This is partial coverage: report the failed segment and scored population alongside the chart, and do not interpret the mean as observed churn or a calibrated performance estimate. If all segments fail, the script stops instead of publishing an empty report. In production, classify failures before retrying, record stable task and input snapshot identifiers, and investigate deterministic data defects rather than retrying them indefinitely. The example uses one transaction per customer-month and complete values; define policies for missing amounts, customers with no transactions, changing segment membership and outcome availability before using real data. Preserve input snapshots, test joins and row counts, and compare against the agreed R baseline.
 
-### Step 4: Reporting Chart
-
-Treat this chart as a contract output, not a cosmetic endpoint. During migration review, verify that trend direction, confidence band semantics, and key thresholds match the legacy scorecard logic.
-
-```python
-ax = sns.lineplot(data=monthly_kpi, x="month", y="churn_rate", linewidth=1.8)
-ax.fill_between(monthly_kpi["month"], monthly_kpi["churn_lo"], monthly_kpi["churn_hi"], alpha=0.2)
-ax.set_title("Monthly Churn Rate")
-ax.set_ylabel("Rate")
-```
-
-### Step 5: Operational Checks
-
-- Validate row counts and join cardinality at every major boundary.
-- Log segment-level failures from safety wrappers.
-- Persist intermediate outputs to Parquet for reproducibility.
-- Run regression tests against known R baseline outputs.
-
-Add one more operational check that pays off quickly: persist a run summary artefact containing input snapshot ID, code version, stage durations, and top-level metric diffs from baseline. This gives incident responders immediate context when downstream users report anomalies.
-
-The point of this case study is not strict syntax parity. The point is preserving workflow reliability and communicative output quality while adopting Python-native execution patterns.
+The following model variants illustrate separate modelling choices; they are not outputs of this fixture.
 
 ### Variant A: OLS Revenue Model With Formula Workflow
 
