@@ -1586,6 +1586,19 @@ via <code>systemctl --user</code> with lingering enabled.</p>
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="kw">[Install]</span></span>
 <span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="dt">WantedBy</span><span class="ot">=</span><span class="st">default.target</span></span></code></pre></div>
+<p>The image name is a placeholder. The <code>api-data.volume</code>
+reference requires a separate Quadlet file of that name in the same user
+unit directory:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode ini"><code class="sourceCode ini"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[Volume]</span></span></code></pre></div>
+<p>Place both files, for example <code>api.container</code> and
+<code>api-data.volume</code>, in
+<code>~/.config/containers/systemd/</code>. Run
+<code>systemctl --user daemon-reload</code> to generate their services,
+then <code>systemctl --user start api.service</code>. Quadlet processes
+the <code>[Install]</code> section during generation; enable lingering
+if the user service must run without an active login. The generated
+volume service supplies the dependency for the container. See the <a href="https://docs.podman.io/en/stable/markdown/podman-systemd.unit.5.html">Quadlet
+documentation</a> for unit paths and installation details.</p>
 <p>That covers a surprisingly large class of deployments where people
 reach for Kubernetes without needing it. If you are running a handful of
 services on one or two machines and your real requirements are “start on
