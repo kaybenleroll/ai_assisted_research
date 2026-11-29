@@ -5487,6 +5487,28 @@ the question, say so and specify what additional measurements or
 sampling would make progress possible. A numerical estimate with a
 narrow model-based interval is not a substitute for an identifiable
 target.</p>
+<p>For example, a concise report of the <strong>simulated</strong>
+combined survey could say:</p>
+<blockquote>
+<p>For a first visit at a new site with the gradient and effort of the
+first held-out visit at site 55, the selected smooth-and-site NB2 model
+predicts a marginal mean of 1.33 recorded counts. Its plug-in 95%
+equal-tail predictive interval for one future count is 0–6 counts. This
+interval integrates new-site and conditional count variation; it is not
+a confidence interval for the mean and omits uncertainty in fitted
+parameters. The conditional mean at a hypothetical known site effect of
+0.25 is 1.61 counts for the same visit, a different target. The model
+scored highest among the candidates on the 18 held-out sites, but those
+sites were used for comparison; independent sites or nested validation
+are needed to assess the selection procedure. These simulated results do
+not establish a biological mechanism or account for imperfect
+detection.</p>
+</blockquote>
+<p>The report identifies a specific visit profile rather than a
+population-wide average. Its future-count interval is conditional on
+fitted parameters even though its prediction integrates over a new
+site’s random effect; those two uses of conditioning concern different
+sources of variation.</p>
 <h1 data-number="17" role="heading" aria-level="2" id="further-study"><span class="header-section-number">17</span> Further
 Study and Boundaries</h1>
 <p>The methods in this primer cover a useful range, but several common
@@ -5672,24 +5694,24 @@ each applied answer state the population, observational unit and
 assumptions as well as the numerical result.</p>
 <ol type="1">
 <li><p>A three-category multinomial model has reference-category weight
-1 and other weights 2 and 3. Calculate all category probabilities. If
-the first non-reference weight doubles while the others are unchanged,
+1 and other weights 4 and 5. Calculate all category probabilities. If
+the first non-reference weight halves while the others are unchanged,
 calculate the new probabilities and explain what happens to the other
 categories.</p></li>
 <li><p>An ordinal model has thresholds
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1.5</mn></mrow><annotation encoding="application/x-tex">-1.5</annotation></semantics></math>
 and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.5</mn><annotation encoding="application/x-tex">0.5</annotation></semantics></math>
 and predictor
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\eta=1</annotation></semantics></math>.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo>=</mo><mi>−</mi><mn>0.5</mn></mrow><annotation encoding="application/x-tex">\eta=-0.5</annotation></semantics></math>.
 Calculate the cumulative probabilities and the three category
 probabilities. In the convention used here, what happens to the odds of
 a category at or below either threshold if
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>
 increases by one?</p></li>
 <li><p>A prior is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Beta</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{Beta}(2,2)</annotation></semantics></math>
-and seven of ten comparable visits produce a detection. Derive the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Beta</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mo>,</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{Beta}(3,2)</annotation></semantics></math>
+and five of twelve comparable visits produce a detection. Derive the
 posterior, its mean and the probability of a detection at one more
 comparable visit. Explain why this does not establish
 occupancy.</p></li>
@@ -5715,47 +5737,47 @@ sites?</p></li>
 <ol type="1">
 <li>In the order of the two non-reference categories followed by the
 reference, the original weights sum to
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">2+3+1=6</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>+</mo><mn>5</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">4+5+1=10</annotation></semantics></math>,
 giving probabilities
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>/</mi><mn>6</mn><mo>,</mo><mn>3</mn><mi>/</mi><mn>6</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>6</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mi>/</mi><mn>3</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>2</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>6</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(2/6,3/6,1/6)=(1/3,1/2,1/6)</annotation></semantics></math>.
-After the first weight doubles, the denominator becomes
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">4+3+1=8</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>4</mn><mi>/</mi><mn>10</mn><mo>,</mo><mn>5</mn><mi>/</mi><mn>10</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>10</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>0.4</mn><mo>,</mo><mn>0.5</mn><mo>,</mo><mn>0.1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(4/10,5/10,1/10)=(0.4,0.5,0.1)</annotation></semantics></math>.
+After the first weight halves, the denominator becomes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>+</mo><mn>5</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">2+5+1=8</annotation></semantics></math>,
 giving
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mi>/</mi><mn>2</mn><mo>,</mo><mn>3</mn><mi>/</mi><mn>8</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>8</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1/2,3/8,1/8)</annotation></semantics></math>.
-Both other probabilities fall even though their weights are unchanged:
-every probability shares the larger normalising denominator.</li>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>/</mi><mn>8</mn><mo>,</mo><mn>5</mn><mi>/</mi><mn>8</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>8</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>0.25</mn><mo>,</mo><mn>0.625</mn><mo>,</mo><mn>0.125</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(2/8,5/8,1/8)=(0.25,0.625,0.125)</annotation></semantics></math>.
+Both other probabilities rise even though their weights are unchanged:
+every probability shares the smaller normalising denominator.</li>
 <li>The cumulative-logit convention is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo>≤</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>F</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>α</mi><mi>k</mi></msub><mo>−</mo><mi>η</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(Y\leq k)=F(\alpha_k-\eta)</annotation></semantics></math>,
 where
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>
 is the logistic cumulative distribution and the thresholds are
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mn>1</mn></msub><mo>=</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">\alpha_1=-1</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mn>1</mn></msub><mo>=</mo><mi>−</mi><mn>1.5</mn></mrow><annotation encoding="application/x-tex">\alpha_1=-1.5</annotation></semantics></math>
 and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mn>2</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\alpha_2=1</annotation></semantics></math>.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mn>2</mn></msub><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">\alpha_2=0.5</annotation></semantics></math>.
 Substituting
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\eta=1</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo>=</mo><mi>−</mi><mn>0.5</mn></mrow><annotation encoding="application/x-tex">\eta=-0.5</annotation></semantics></math>
 gives
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo>≤</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>2</mn><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mn>0.119</mn></mrow><annotation encoding="application/x-tex">P(Y\leq 1)=F(-2)\approx0.119</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo>≤</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mn>0.269</mn></mrow><annotation encoding="application/x-tex">P(Y\leq 1)=F(-1)\approx0.269</annotation></semantics></math>
 and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo>≤</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">P(Y\leq 2)=F(0)=0.5</annotation></semantics></math>.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo>≤</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mn>0.731</mn></mrow><annotation encoding="application/x-tex">P(Y\leq 2)=F(1)\approx0.731</annotation></semantics></math>.
 The middle category is the difference,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5</mn><mo>−</mo><mn>0.119</mn><mo>=</mo><mn>0.381</mn></mrow><annotation encoding="application/x-tex">0.5-0.119=0.381</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.731</mn><mo>−</mo><mn>0.269</mn><mo>=</mo><mn>0.462</mn></mrow><annotation encoding="application/x-tex">0.731-0.269=0.462</annotation></semantics></math>,
 and the last is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mn>0.5</mn><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">1-0.5=0.5</annotation></semantics></math>.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mn>0.731</mn><mo>=</mo><mn>0.269</mn></mrow><annotation encoding="application/x-tex">1-0.731=0.269</annotation></semantics></math>.
 Increasing
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>
 by one subtracts one from each cumulative log odds, so the odds of being
 at or below either threshold are multiplied by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">e^{-1}</annotation></semantics></math>.
 This common odds ratio is the proportional-odds assumption.</li>
-<li>Seven detections and three non-detections update the two prior shape
+<li>Five detections and seven non-detections update the two prior shape
 parameters separately:
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Beta</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>+</mo><mn>7</mn><mo>,</mo><mn>2</mn><mo>+</mo><mn>3</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">Beta</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>9</mn><mo>,</mo><mn>5</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{Beta}(2+7,2+3)=\operatorname{Beta}(9,5)</annotation></semantics></math>.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Beta</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mo>+</mo><mn>5</mn><mo>,</mo><mn>2</mn><mo>+</mo><mn>7</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">Beta</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>8</mn><mo>,</mo><mn>9</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{Beta}(3+5,2+7)=\operatorname{Beta}(8,9)</annotation></semantics></math>.
 Its mean is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>9</mn><mo>+</mo><mn>5</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>9</mn><mi>/</mi><mn>14</mn><mo>≈</mo><mn>0.643</mn></mrow><annotation encoding="application/x-tex">9/(9+5)=9/14\approx0.643</annotation></semantics></math>.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>8</mn><mo>+</mo><mn>9</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>8</mn><mi>/</mi><mn>17</mn><mo>≈</mo><mn>0.471</mn></mrow><annotation encoding="application/x-tex">8/(8+9)=8/17\approx0.471</annotation></semantics></math>.
 Averaging the conditional probability of one further detection over this
 posterior gives the same
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9</mn><mi>/</mi><mn>14</mn></mrow><annotation encoding="application/x-tex">9/14</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mi>/</mi><mn>17</mn></mrow><annotation encoding="application/x-tex">8/17</annotation></semantics></math>
 for that single comparable visit. This assumes a common detection
 probability and conditional independence given it. The result describes
 detections, not the chance of presence when detection is imperfect; the

@@ -630,6 +630,16 @@ code span.wa { color: #da4453; } /* Warning */
 (()=>{"use strict";var t={d:(o,e)=>{for(var a in e)t.o(e,a)&&!t.o(o,a)&&Object.defineProperty(o,a,{enumerable:!0,get:e[a]})}};t.g=function(){if("object"==typeof globalThis)return globalThis;try{return this||new Function("return this")()}catch(t){if("object"==typeof window)return window}}(),t.o=(t,o)=>Object.prototype.hasOwnProperty.call(t,o),t.r=t=>{"undefined"!=typeof Symbol&&Symbol.toStringTag&&Object.defineProperty(t,Symbol.toStringTag,{value:"Module"}),Object.defineProperty(t,"__esModule",{value:!0})};var o={};t.r(o),t.d(o,{BoldsymbolConfiguration:()=>g,BoldsymbolMethods:()=>f,createBoldToken:()=>x,rewriteBoldTokens:()=>m});const e=("undefined"!=typeof window?window:t.g).MathJax._.components.global,a=(e.GLOBAL,e.isObject,e.combineConfig,e.combineDefaults,e.combineWithMathJax),n=(e.MathJax,MathJax._.input.tex.HandlerTypes),r=n.ConfigurationType,i=n.HandlerType,l=MathJax._.input.tex.Configuration,s=l.Configuration,d=(l.ConfigurationHandler,l.ParserConfiguration,MathJax._.input.tex.NodeUtil.default),b=MathJax._.input.tex.TexConstants.TexConstant,c=MathJax._.input.tex.TokenMap,u=(c.parseResult,c.AbstractTokenMap,c.RegExpMap,c.AbstractParseMap,c.CharacterMap,c.DelimiterMap,c.MacroMap,c.CommandMap),p=(c.EnvironmentMap,MathJax._.input.tex.NodeFactory.NodeFactory),y={};y[b.Variant.NORMAL]=b.Variant.BOLD,y[b.Variant.ITALIC]=b.Variant.BOLDITALIC,y[b.Variant.FRAKTUR]=b.Variant.BOLDFRAKTUR,y[b.Variant.SCRIPT]=b.Variant.BOLDSCRIPT,y[b.Variant.SANSSERIF]=b.Variant.BOLDSANSSERIF,y["-tex-calligraphic"]="-tex-bold-calligraphic",y["-tex-oldstyle"]="-tex-bold-oldstyle",y["-tex-mathit"]=b.Variant.BOLDITALIC;const f={Boldsymbol(t,o){const e=t.stack.env.boldsymbol;t.stack.env.boldsymbol=!0;const a=t.ParseArg(o);t.stack.env.boldsymbol=e,t.Push(a)}};function x(t,o,e,a){const n=p.createToken(t,o,e,a);return"mtext"!==o&&t.configuration.parser.stack.env.boldsymbol&&(d.setProperty(n,"fixBold",!0),t.configuration.addNode("fixBold",n)),n}function m(t){for(const o of t.data.getList("fixBold"))if(d.getProperty(o,"fixBold")){const t=d.getAttribute(o,"mathvariant");d.setAttribute(o,"mathvariant",y[t]||t),d.removeProperties(o,"fixBold")}}new u("boldsymbol",{boldsymbol:f.Boldsymbol});const g=s.create("boldsymbol",{[r.HANDLER]:{[i.MACRO]:["boldsymbol"]},[r.NODES]:{token:x},[r.POSTPROCESSORS]:[m]});MathJax.loader&&MathJax.loader.checkVersion("[tex]/boldsymbol","4.1.3","tex-extension"),a({_:{input:{tex:{boldsymbol:{BoldsymbolConfiguration:o}}}}})})();
 // END vendored MathJax boldsymbol extension
         MathJax.startup.defaultReady();
+        MathJax.startup.promise.catch(function () {
+          function showMathFallback() {
+            document.getElementById('math-rendering-failed').hidden = false;
+          }
+          if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', showMathFallback, { once: true });
+          } else {
+            showMathFallback();
+          }
+        });
       } }
     };
   </script>
@@ -866,6 +876,7 @@ Prediction</a>
     <div class="sidebar-resizer" aria-hidden="true" title="Drag to resize sidebar"></div>
 
     <main id="main-content" class="content" tabindex="-1" aria-labelledby="document-title">
+  <p id="math-rendering-failed" role="alert" hidden>Equations could not be rendered. <a href="primer_glm.mathml.html">Read the MathML version</a>.</p>
       <div class="content-inner">
 <h1 id="document-title" class="document-title">Generalised Linear
 Models: How the Pieces Fit Together</h1>
@@ -4582,6 +4593,28 @@ the question, say so and specify what additional measurements or
 sampling would make progress possible. A numerical estimate with a
 narrow model-based interval is not a substitute for an identifiable
 target.</p>
+<p>For example, a concise report of the <strong>simulated</strong>
+combined survey could say:</p>
+<blockquote>
+<p>For a first visit at a new site with the gradient and effort of the
+first held-out visit at site 55, the selected smooth-and-site NB2 model
+predicts a marginal mean of 1.33 recorded counts. Its plug-in 95%
+equal-tail predictive interval for one future count is 0–6 counts. This
+interval integrates new-site and conditional count variation; it is not
+a confidence interval for the mean and omits uncertainty in fitted
+parameters. The conditional mean at a hypothetical known site effect of
+0.25 is 1.61 counts for the same visit, a different target. The model
+scored highest among the candidates on the 18 held-out sites, but those
+sites were used for comparison; independent sites or nested validation
+are needed to assess the selection procedure. These simulated results do
+not establish a biological mechanism or account for imperfect
+detection.</p>
+</blockquote>
+<p>The report identifies a specific visit profile rather than a
+population-wide average. Its future-count interval is conditional on
+fitted parameters even though its prediction integrates over a new
+site’s random effect; those two uses of conditioning concern different
+sources of variation.</p>
 <h1 data-number="17" role="heading" aria-level="2" id="further-study"><span class="header-section-number">17</span> Further
 Study and Boundaries</h1>
 <p>The methods in this primer cover a useful range, but several common
@@ -4752,19 +4785,19 @@ each applied answer state the population, observational unit and
 assumptions as well as the numerical result.</p>
 <ol type="1">
 <li><p>A three-category multinomial model has reference-category weight
-1 and other weights 2 and 3. Calculate all category probabilities. If
-the first non-reference weight doubles while the others are unchanged,
+1 and other weights 4 and 5. Calculate all category probabilities. If
+the first non-reference weight halves while the others are unchanged,
 calculate the new probabilities and explain what happens to the other
 categories.</p></li>
-<li><p>An ordinal model has thresholds <span class="math inline">\(-1\)</span> and <span class="math inline">\(1\)</span> and predictor <span class="math inline">\(\eta=1\)</span>. Calculate the cumulative
+<li><p>An ordinal model has thresholds <span class="math inline">\(-1.5\)</span> and <span class="math inline">\(0.5\)</span> and predictor <span class="math inline">\(\eta=-0.5\)</span>. Calculate the cumulative
 probabilities and the three category probabilities. In the convention
 used here, what happens to the odds of a category at or below either
 threshold if <span class="math inline">\(\eta\)</span> increases by
 one?</p></li>
-<li><p>A prior is <span class="math inline">\(\operatorname{Beta}(2,2)\)</span> and seven of ten
-comparable visits produce a detection. Derive the posterior, its mean
-and the probability of a detection at one more comparable visit. Explain
-why this does not establish occupancy.</p></li>
+<li><p>A prior is <span class="math inline">\(\operatorname{Beta}(3,2)\)</span> and five of
+twelve comparable visits produce a detection. Derive the posterior, its
+mean and the probability of a detection at one more comparable visit.
+Explain why this does not establish occupancy.</p></li>
 <li><p>In the hierarchical example, explain why the site with one
 detection in ten is not simply assigned its raw proportion, and name two
 assumptions to vary in a sensitivity analysis.</p></li>
@@ -4786,24 +4819,21 @@ sites?</p></li>
 <h3 data-number="18.2.1" role="heading" aria-level="4" id="outline-solutions-1"><span class="header-section-number">18.2.1</span> Outline Solutions</h3>
 <ol type="1">
 <li>In the order of the two non-reference categories followed by the
-reference, the original weights sum to <span class="math inline">\(2+3+1=6\)</span>, giving probabilities <span class="math inline">\((2/6,3/6,1/6)=(1/3,1/2,1/6)\)</span>. After the
-first weight doubles, the denominator becomes <span class="math inline">\(4+3+1=8\)</span>, giving <span class="math inline">\((1/2,3/8,1/8)\)</span>. Both other probabilities
-fall even though their weights are unchanged: every probability shares
-the larger normalising denominator.</li>
+reference, the original weights sum to <span class="math inline">\(4+5+1=10\)</span>, giving probabilities <span class="math inline">\((4/10,5/10,1/10)=(0.4,0.5,0.1)\)</span>. After the
+first weight halves, the denominator becomes <span class="math inline">\(2+5+1=8\)</span>, giving <span class="math inline">\((2/8,5/8,1/8)=(0.25,0.625,0.125)\)</span>. Both
+other probabilities rise even though their weights are unchanged: every
+probability shares the smaller normalising denominator.</li>
 <li>The cumulative-logit convention is <span class="math inline">\(P(Y\leq k)=F(\alpha_k-\eta)\)</span>, where <span class="math inline">\(F\)</span> is the logistic cumulative distribution
-and the thresholds are <span class="math inline">\(\alpha_1=-1\)</span>
-and <span class="math inline">\(\alpha_2=1\)</span>. Substituting <span class="math inline">\(\eta=1\)</span> gives <span class="math inline">\(P(Y\leq 1)=F(-2)\approx0.119\)</span> and <span class="math inline">\(P(Y\leq 2)=F(0)=0.5\)</span>. The middle category
-is the difference, <span class="math inline">\(0.5-0.119=0.381\)</span>,
-and the last is <span class="math inline">\(1-0.5=0.5\)</span>.
-Increasing <span class="math inline">\(\eta\)</span> by one subtracts
-one from each cumulative log odds, so the odds of being at or below
-either threshold are multiplied by <span class="math inline">\(e^{-1}\)</span>. This common odds ratio is the
-proportional-odds assumption.</li>
-<li>Seven detections and three non-detections update the two prior shape
-parameters separately: <span class="math inline">\(\operatorname{Beta}(2+7,2+3)=\operatorname{Beta}(9,5)\)</span>.
-Its mean is <span class="math inline">\(9/(9+5)=9/14\approx0.643\)</span>. Averaging the
+and the thresholds are <span class="math inline">\(\alpha_1=-1.5\)</span> and <span class="math inline">\(\alpha_2=0.5\)</span>. Substituting <span class="math inline">\(\eta=-0.5\)</span> gives <span class="math inline">\(P(Y\leq 1)=F(-1)\approx0.269\)</span> and <span class="math inline">\(P(Y\leq 2)=F(1)\approx0.731\)</span>. The middle
+category is the difference, <span class="math inline">\(0.731-0.269=0.462\)</span>, and the last is <span class="math inline">\(1-0.731=0.269\)</span>. Increasing <span class="math inline">\(\eta\)</span> by one subtracts one from each
+cumulative log odds, so the odds of being at or below either threshold
+are multiplied by <span class="math inline">\(e^{-1}\)</span>. This
+common odds ratio is the proportional-odds assumption.</li>
+<li>Five detections and seven non-detections update the two prior shape
+parameters separately: <span class="math inline">\(\operatorname{Beta}(3+5,2+7)=\operatorname{Beta}(8,9)\)</span>.
+Its mean is <span class="math inline">\(8/(8+9)=8/17\approx0.471\)</span>. Averaging the
 conditional probability of one further detection over this posterior
-gives the same <span class="math inline">\(9/14\)</span> for that single
+gives the same <span class="math inline">\(8/17\)</span> for that single
 comparable visit. This assumes a common detection probability and
 conditional independence given it. The result describes detections, not
 the chance of presence when detection is imperfect; the latter requires
