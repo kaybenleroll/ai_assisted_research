@@ -5080,8 +5080,21 @@ nothing about what a hosted endpoint logs or trains on.</p>
 <span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">ZAI_API_KEY</span><span class="op">=</span><span class="st">&quot;...&quot;</span></span>
 <span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">MISTRAL_API_KEY</span><span class="op">=</span><span class="st">&quot;...&quot;</span></span>
 <span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Smoke-test the selected route without asking an agent to edit files.</span></span>
-<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a><span class="ex">opencode</span> <span class="at">--model</span> openrouter/deepseek/deepseek-v4-pro-0813</span></code></pre></div>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Send a bounded prompt through the selected provider and model.</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a><span class="ex">opencode</span> run <span class="at">--model</span> openrouter/deepseek/deepseek-v4-pro-0813 <span class="dt">\</span></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;Reply with ROUTE_OK. Do not read files, run commands, or use tools.&quot;</span></span></code></pre></div>
+<p>Before the smoke test, confirm that the installed OpenCode version
+supports <code>run --model</code>, the model ID is available on the
+chosen provider, and the scoped credential and any required credits are
+present. Run it from a disposable directory with no sensitive files and
+without auto-approving tool calls. The request goes to the selected
+provider and can incur a charge. A response containing
+<code>ROUTE_OK</code> shows that this request reached a model and
+returned a response; record the provider, model, version, and any error.
+It does not verify tool use, retention terms, or every future request.
+Stop on an unexpected tool request and inspect the permission settings
+before proceeding. See the <a href="https://opencode.ai/docs/cli/">OpenCode CLI documentation</a> for
+the current invocation.</p>
 <p>The shell exports are examples; use a password manager,
 <code>direnv</code> with a non-committed file, or the harness’s
 credential store in real use. Rotate a key after exposing it in a

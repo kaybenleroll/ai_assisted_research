@@ -1679,9 +1679,12 @@ export DEEPSEEK_API_KEY="..."
 export ZAI_API_KEY="..."
 export MISTRAL_API_KEY="..."
 
-# Smoke-test the selected route without asking an agent to edit files.
-opencode --model openrouter/deepseek/deepseek-v4-pro-0813
+# Send a bounded prompt through the selected provider and model.
+opencode run --model openrouter/deepseek/deepseek-v4-pro-0813 \
+  "Reply with ROUTE_OK. Do not read files, run commands, or use tools."
 ```
+
+Before the smoke test, confirm that the installed OpenCode version supports `run --model`, the model ID is available on the chosen provider, and the scoped credential and any required credits are present. Run it from a disposable directory with no sensitive files and without auto-approving tool calls. The request goes to the selected provider and can incur a charge. A response containing `ROUTE_OK` shows that this request reached a model and returned a response; record the provider, model, version, and any error. It does not verify tool use, retention terms, or every future request. Stop on an unexpected tool request and inspect the permission settings before proceeding. See the [OpenCode CLI documentation](https://opencode.ai/docs/cli/) for the current invocation.
 
 The shell exports are examples; use a password manager, `direnv` with a non-committed file, or the harness's credential store in real use. Rotate a key after exposing it in a terminal capture, CI log, screen recording, or issue. A `401` usually means the wrong key/provider or an expired login; `402` usually means missing credits or a provider account limit; a `429` usually means rate limiting; and a tool-call or context error can mean that the selected endpoint does not implement the model capability advertised by the catalogue.
 
