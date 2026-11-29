@@ -960,13 +960,34 @@ If completion for one command is still missing, inspect that plugin's `.plugin.z
 
 ### A Plugin Causes Weird Behaviour
 
-Run a temporary minimal profile:
+Changing `plugins` in an already-running shell does not unload the functions, aliases or widgets that were sourced earlier. Start a fresh shell with a separate home and configuration directory instead. In an existing OMZ shell, first identify the installation path and create a disposable directory:
 
 ```zsh
+if [[ -n "$ZSH" && -f "$ZSH/oh-my-zsh.sh" ]] && test_dir=$(mktemp -d); then
+  omz_dir=$ZSH
+  mkdir -p "$test_dir/custom"
+  cat > "$test_dir/.zshrc" <<'EOF'
+zstyle ':omz:update' mode disabled
 plugins=(git)
+source "$ZSH/oh-my-zsh.sh"
+EOF
+  HOME="$test_dir" ZDOTDIR="$test_dir" ZSH="$omz_dir" \
+    ZSH_CUSTOM="$test_dir/custom" HISTFILE="$test_dir/.zsh_history" zsh -i
+else
+  print -u2 "Check ZSH and temporary-directory creation before continuing."
+fi
 ```
 
-If the issue disappears, re-add plugins in small groups until it returns. This narrows the search before you inspect each plugin's source.
+The test shell reads this temporary `.zshrc`, keeps its history under the temporary home, and starts with an empty custom directory; it does not edit your normal `.zshrc`. Global Zsh startup files and inherited environment variables can still affect it, so it is a diagnostic comparison, not a security sandbox. If the problem disappears, exit the test shell and edit only `"$test_dir/.zshrc"` to add candidates in small groups. Reuse the same directory for each fresh shell; do not rerun the creation block:
+
+```zsh
+HOME="$test_dir" ZDOTDIR="$test_dir" ZSH="$omz_dir" \
+  ZSH_CUSTOM="$test_dir/custom" HISTFILE="$test_dir/.zsh_history" zsh -i
+```
+
+Custom plugins and custom settings are deliberately excluded unless you explicitly provide them in the temporary directory; a difference could therefore come from those settings rather than a bundled plugin. Do not copy sensitive credentials or personal history into the test.
+
+When finished, exit the test shell, inspect the path and contents of `test_dir`, and remove only that disposable directory. Restore or change your real configuration deliberately after identifying the cause.
 
 ---
 
