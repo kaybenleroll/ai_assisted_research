@@ -213,7 +213,7 @@ $$
 +\int_{\Omega}\rho\mathbf{b}\,dV.
 $$
 
-The advective term is outward-positive, while the stress traction $\boldsymbol{\sigma}\mathbf{n}$ is the force exerted across the boundary on the matter inside. In steady, one-dimensional flow with uniform inlet and outlet profiles, the flux contribution reduces to $\dot m(\mathbf{u}_{\mathrm{out}}-\mathbf{u}_{\mathrm{in}})$. For a horizontal jet with $\dot m=2\,\mathrm{kg\,s^{-1}}$ entering at $4\,\mathrm{m\,s^{-1}}$ and leaving at $1\,\mathrm{m\,s^{-1}}$ in the same direction, the net external force on the fluid is $2(1-4)=-6\,\mathrm{N}$ along that direction. The negative sign means the net force points opposite to the flow. A support or vane experiences the opposite reaction, provided the chosen control surface includes all relevant pressure and shear forces.
+The advective term is outward-positive, while the stress traction $\boldsymbol{\sigma}\mathbf{n}$ is the force exerted across the boundary on the matter inside. In steady, one-dimensional flow with uniform inlet and outlet profiles, the flux contribution reduces to $\dot m(\mathbf{u}_{\mathrm{out}}-\mathbf{u}_{\mathrm{in}})$. For a horizontal jet with $\dot m=2\,\mathrm{kg\,s^{-1}}$ entering at $4\,\mathrm{m\,s^{-1}}$ and leaving at $1\,\mathrm{m\,s^{-1}}$ in the same direction, the net external force on the fluid is $2(1-4)=-6\,\mathrm{N}$ along that direction. The negative sign means the net force points opposite to the flow. The force of the fluid on the vane is the opposite of the vane force on the fluid, not necessarily the opposite of this net force: pressure and body forces may also act on the fluid.
 
 ### Control-Volume Force Calculations
 
@@ -281,14 +281,14 @@ $$
 
 The characteristic replacement time is $V/Q$. If the inlet concentration is suddenly changed, $c(t)$ approaches the new value exponentially. This result assumes perfect mixing and constant volume; a real tank may have dead zones or short-circuiting. A spatial CFD result should be reduced to a comparable volume average before it is judged against this model.
 
-For a steady control volume around a pipe bend, the force on the fluid is the momentum flux difference plus pressure and wall forces. In vector form,
+For a steady control volume around a pipe bend, the sum of pressure, wall, and body forces on the fluid equals the momentum flux difference. In vector form,
 
 $$
 \mathbf{F}_{\mathrm{wall}}-\sum_k p_kA_k\mathbf{n}_k+\int_\Omega\rho\mathbf{b}\,dV
 =\sum_{\mathrm{out}}\dot m\mathbf{u}-\sum_{\mathrm{in}}\dot m\mathbf{u}.
 $$
 
-The pressure terms now use the pressure traction on the fluid, $-p\mathbf{n}$, under the outward-normal convention. A common error is to use the force on the fluid at one section and the force exerted by the fluid at another. Draw the arrows and apply the same traction convention at every section. The support reaction is the negative of the net external force on the chosen fluid volume only after the force on the control surface has been defined.
+The pressure terms now use the pressure traction on the fluid, $-p\mathbf{n}$, under the outward-normal convention. A common error is to use the force on the fluid at one section and the force exerted by the fluid at another. Draw the arrows and apply the same traction convention at every section. The fluid-on-wall force is $-\mathbf{F}_{\mathrm{wall}}$; the force at a support may additionally depend on the weight and other forces on the bend. For example, in one direction a momentum-flux change of $-6\,\mathrm{N}$ and a pressure force of $+10\,\mathrm{N}$, with negligible body force, give a wall-on-fluid force of $-16\,\mathrm{N}$ and a fluid-on-wall force of $+16\,\mathrm{N}$.
 
 For a one-dimensional thermal slab with constant conductivity and no volumetric source, the steady equation is $d^2T/dx^2=0$. Prescribed temperatures $T(0)=T_0$ and $T(L)=T_L$ give a linear profile and constant heat flux $q_x=-k(T_L-T_0)/L$. If $T_L>T_0$, the flux is negative: heat travels towards decreasing temperature. This elementary sign check should be the first test of a more complicated energy implementation. Adding a volumetric source changes the profile to a parabola and changes the integrated boundary fluxes by the total generated heat.
 
@@ -338,13 +338,13 @@ for $\rho=1000\,\mathrm{kg\,m^{-3}}$. The faster section has lower static pressu
 
 ![Hydrostatic and Bernoulli pressure baselines](figures/hydrostatic_and_bernoulli.png)
 
-*Figure: hydrostatic pressure increases with depth, whereas the ideal horizontal-contraction curve shows static pressure decreasing as speed increases. The reference levels and assumptions are different, so the curves are a comparison of mechanisms rather than one combined solution.*
+*Figure: hydrostatic pressure increases with depth; ideal contraction pressure decreases with speed. The panels use different references and assumptions.*
 
 ### Pressure, Head, and Reference Levels
 
 Engineering calculations often divide pressure by $\rho g$ and report a pressure head. This is convenient for a constant-density liquid, but the conversion is not a new conservation law. Pressure head, elevation head, and velocity head have the same dimensions of length only after the density and gravitational acceleration have been chosen. In a gas, a large density change makes a constant-density head interpretation questionable. In a rotating frame or a non-uniform gravitational field, the potential term must be defined consistently with the body force.
 
-The pressure field in a stationary connected liquid is determined up to the chosen reference pressure. If one reservoir is open to atmosphere, gauge pressure at its free surface is zero under the idealisation that atmospheric pressure is uniform. A second reservoir at a different elevation can have a different pressure only if the liquid is accelerating, has a density variation, or is connected to another pressure source. Pressure sensors report a local quantity; a pressure difference between two taps should be corrected for elevation when the desired output is a loss rather than a total pressure difference.
+The pressure field in a stationary connected liquid is determined up to the chosen reference pressure. If one reservoir is open to atmosphere, gauge pressure at its free surface is zero under the idealisation that atmospheric pressure is uniform. For two points in the same stationary, connected constant-density liquid, $p_2-p_1=-\rho g(z_2-z_1)$: a point one metre lower in water has approximately $9.81\,\mathrm{kPa}$ more pressure. Two open free surfaces exposed to the same atmospheric pressure have equal pressure; in connected stationary liquid of uniform density they must also be at the same elevation. Pressure sensors report a local quantity; a pressure difference between two taps should be corrected for elevation when the desired output is a loss rather than a total pressure difference.
 
 Stagnation pressure is another distinct quantity. In an inviscid, incompressible, steady flow, bringing a local stream to rest reversibly gives $p_0=p+\tfrac12\rho U^2$ at the same elevation. In a viscous flow, a probe or tap can measure a value affected by losses, alignment, and local gradients. Calling every pressure reading “stagnation pressure” obscures the measurement model. State whether the quantity is static pressure, total pressure, gauge pressure, or a pressure difference between specified locations.
 
@@ -1306,13 +1306,13 @@ $$
 
 with constant positive speed $u$. The exact solution is a translation, $q(x,t)=q_0(x-ut)$, so the shape and integral are preserved. A smooth periodic sine wave is convenient because its exact translated value can be evaluated at any time without an interpolation reference. The numerical method is not being asked to discover the exact solution; it is being tested against a known answer.
 
-Divide the domain into $N$ equal cells and store cell averages. With first-order upwinding, the face flux leaving cell $i$ is $u q_i$ for positive $u$. The periodic face after the last cell uses the first cell as its neighbour. One complete step is therefore a cyclic shift of information with a weighted old value. The total discrete scalar is conserved exactly in floating-point arithmetic up to round-off because every internal face occurs once with each sign. The wave amplitude is not exact: the upwind scheme diffuses it, and the error grows with the number of steps.
+Divide the domain into $N$ equal cells and store cell averages. With first-order upwinding, the face flux leaving cell $i$ is $u q_i$ for positive $u$. The periodic face after the last cell uses the first cell as its neighbour. One complete step is therefore a cyclic shift of information with a weighted old value. The total discrete scalar is conserved exactly in floating-point arithmetic up to round-off because every internal face occurs once with each sign. For $0<C=u\Delta t/\Delta x<1$, each nonconstant Fourier mode is damped at each step; at fixed grid and CFL its amplitude error accumulates with steps. At $C=1$, each step shifts the cell averages exactly one cell, without numerical diffusion.
 
 The test should report at least four quantities: total scalar change, the error norm against the translated exact field, the CFL number, and the error for a sequence of grid sizes. Conservation is an algebraic property of the update; convergence is an accuracy property. A method can conserve the wrong solution. Conversely, an implementation can have good pointwise accuracy for a short run while losing mass through a boundary bookkeeping error. Keeping the diagnostics separate makes the result interpretable.
 
 ![Periodic scalar advection](figures/periodic_advection.png)
 
-*Figure: first-order upwinding preserves the periodic integral but diffuses the translated wave. The exact translation is the independent reference; the numerical curve is not expected to retain its amplitude exactly.*
+*Figure: in this run with $0<C<1$, first-order upwinding preserves the periodic integral but diffuses the translated wave. The exact translation is the independent reference.*
 
 ### Reading the Refinement Result
 
@@ -1485,7 +1485,7 @@ This problem exposes an output-specific requirement. The flow rate is an integra
 
 ### Problem 3: A Passive Scalar Pulse
 
-Use the periodic finite-volume update to transport a smooth pulse. Measure total scalar, peak value, centroid, and error against the exact translation. The total should remain constant, the centroid should move at the prescribed speed modulo the periodic domain, and the peak should decay under first-order numerical diffusion. Repeat with a smaller CFL at fixed grid and with a refined grid at fixed physical time.
+Use the periodic finite-volume update to transport a smooth pulse. Measure total scalar, peak value, centroid, and error against the exact translation. The total should remain constant, the centroid should move at the prescribed speed modulo the periodic domain, and for $0<C<1$, the peak should not increase and a resolved nonconstant pulse is smoothed by numerical diffusion. At $C=1$ the update instead shifts the cell averages by one cell per step, preserving the peak exactly. Compare these cases, then repeat with a smaller CFL at fixed grid and with a refined grid at fixed physical time.
 
 The expected outcomes distinguish time-step and spatial errors. If changing CFL changes the error substantially at fixed grid, temporal error is visible. If refining the grid changes the centroid but not the total, transport accuracy is improving while conservation was already satisfied. If the peak grows or develops negative undershoots for a positive pulse, inspect the flux and CFL guard.
 
