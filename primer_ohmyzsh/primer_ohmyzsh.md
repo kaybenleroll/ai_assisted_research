@@ -351,9 +351,9 @@ This plugin is not in the default OMZ bundle — it requires a separate install.
 - Commands that don't exist: red
 - Strings and quoted arguments: yellow
 
-Options/flags and pipes/redirects/semicolons are recognised as distinct token types internally, but the default `main` highlighter styles leave them unstyled — no colour unless you configure `ZSH_HIGHLIGHT_STYLES` yourself. If you want flags or separators to stand out visually, that's a `ZSH_HIGHLIGHT_STYLES` customisation, not default behaviour.
+The upstream `main` highlighter recognises options, separators and redirections as token types. In its current [default styles](https://github.com/zsh-users/zsh-syntax-highlighting/blob/master/highlighters/main/main-highlighter.zsh), option and command-separator styles are `none`, while redirections are yellow. Styles and installed versions can differ; customise `ZSH_HIGHLIGHT_STYLES` if needed.
 
-The value is catching typos before you press Enter. You type `pythno script.py` and the red highlight catches it immediately. You type `ls --recusrive` and it's red before you hit Enter. After using it for a week you will miss it in any shell that doesn't have it.
+The highlighter can flag an unrecognised command such as `pythno script.py` before you press Enter. It does not validate a command's option semantics: `ls --recusrive` can remain unmarked even though `ls` rejects the option. Check the command's help or manual and inspect the complete line before running it; colouring is not proof that a command will succeed.
 
 Install:
 

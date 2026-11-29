@@ -1151,18 +1151,17 @@ highlights commands in real time as you type:</p>
 <li>Commands that don’t exist: red</li>
 <li>Strings and quoted arguments: yellow</li>
 </ul>
-<p>Options/flags and pipes/redirects/semicolons are recognised as
-distinct token types internally, but the default <code>main</code>
-highlighter styles leave them unstyled — no colour unless you configure
-<code>ZSH_HIGHLIGHT_STYLES</code> yourself. If you want flags or
-separators to stand out visually, that’s a
-<code>ZSH_HIGHLIGHT_STYLES</code> customisation, not default
-behaviour.</p>
-<p>The value is catching typos before you press Enter. You type
-<code>pythno script.py</code> and the red highlight catches it
-immediately. You type <code>ls --recusrive</code> and it’s red before
-you hit Enter. After using it for a week you will miss it in any shell
-that doesn’t have it.</p>
+<p>The upstream <code>main</code> highlighter recognises options,
+separators and redirections as token types. In its current <a href="https://github.com/zsh-users/zsh-syntax-highlighting/blob/master/highlighters/main/main-highlighter.zsh">default
+styles</a>, option and command-separator styles are <code>none</code>,
+while redirections are yellow. Styles and installed versions can differ;
+customise <code>ZSH_HIGHLIGHT_STYLES</code> if needed.</p>
+<p>The highlighter can flag an unrecognised command such as
+<code>pythno script.py</code> before you press Enter. It does not
+validate a command’s option semantics: <code>ls --recusrive</code> can
+remain unmarked even though <code>ls</code> rejects the option. Check
+the command’s help or manual and inspect the complete line before
+running it; colouring is not proof that a command will succeed.</p>
 <p>Install:</p>
 <div class="sourceCode" id="cb15"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/zsh-users/zsh-syntax-highlighting.git <span class="dt">\</span></span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="va">${ZSH_CUSTOM</span><span class="op">:-</span><span class="pp">~</span>/.oh-my-zsh/custom<span class="va">}</span>/plugins/zsh-syntax-highlighting</span></code></pre></div>
