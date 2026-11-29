@@ -141,7 +141,7 @@ The **runtime specification** defines what a low-level runtime consumes: a *file
 The **distribution specification** defines the registry HTTP API: how a client discovers, pulls, and pushes manifests and blobs. It was standardised later than the other two, formalising the Docker Registry v2 protocol that had already become universal in practice.
 
 ```{.mermaid caption="The three OCI specifications and where each one applies in the lifecycle of an image."}
-graph LR
+graph TB
     build[Build tool<br/>docker build / Buildah] -->|produces| image[OCI image<br/>image-spec]
     image -->|push / pull<br/>distribution-spec| registry[(Registry<br/>Docker Hub, Quay, ECR)]
     registry -->|pull| unpack[Engine unpacks to<br/>filesystem bundle]
