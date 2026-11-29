@@ -30,22 +30,15 @@ Three terms recur throughout this primer and deserve careful definition.
 
 ---
 
+```{=latex}
+\newpage
+```
+
 ## The Building Blocks: From Fire Team to Battalion
 
 The diagram shows a representative US/UK/NATO ground-force hierarchy; national structures and unit strengths vary.
 
-```{.mermaid caption="Illustrative US/UK/NATO ground-force hierarchy: echelons from fire team to army group. Actual national tables, strengths, and subordinate counts vary."}
-graph LR
-    ft["Fire Team<br/>4"] --> sq["Squad / Section<br/>8–12"]
-    sq --> pl["Platoon<br/>26–44"]
-    pl --> co["Company<br/>80–190"]
-    co --> bn["Battalion<br/>300–1,000"]
-    bn --> bde["Brigade<br/>1,500–5,000"]
-    bde --> div["Division<br/>10,000–18,000"]
-    div --> corps["Corps<br/>20,000–45,000"]
-    corps --> army["Field Army<br/>50,000–150,000+"]
-    army --> ag["Army Group<br/>400,000+"]
-```
+![Illustrative US/UK/NATO ground-force hierarchy from fire team to army group, with representative strengths. Read left to right along the top row, then right to left along the lower row; actual national tables and strengths vary.](figures/ground-force-hierarchy.svg)
 
 ### Fire Team and Squad
 
