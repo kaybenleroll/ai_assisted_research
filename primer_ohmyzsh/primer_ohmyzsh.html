@@ -31,6 +31,17 @@ color: var(--text);
 background: var(--bg);
 line-height: 1.7;
 }
+.skip-link {
+position: fixed;
+top: .5rem; left: 1rem;
+z-index: 200;
+padding: .5rem 1rem;
+background: var(--surface);
+transform: translateY(-200%);
+}
+.skip-link:focus { transform: none; }
+:focus-visible { outline: 3px solid var(--accent-dark); outline-offset: 3px; }
+#main-content { scroll-margin-top: calc(var(--nav-h) + 1rem); }
 
 .navbar {
 position: fixed;
@@ -172,6 +183,7 @@ vertical-align: middle;
 flex: 1 0 100%;
 width: 100%;
 }
+#TOC [hidden] { display: none; }
 
 .toc-toggle {
 background: none;
@@ -183,7 +195,6 @@ color: #9399b2;
 font-size: 1em;
 line-height: 1;
 vertical-align: middle;
-outline: none;
 transition: color .15s;
 }
 .toc-toggle:focus,
@@ -584,7 +595,7 @@ code span.wa { color: #da4453; } /* Warning */
 
     /* ── Print ─────────────────────────────────────────────────────── */
     @media print {
-      .navbar, .sidebar, .sidebar-resizer { display: none; }
+      .navbar, .sidebar, .sidebar-resizer, .skip-link { display: none; }
       .content { padding: 0; max-width: 100%; }
       .code-tab-bar { display: none; }
       .code-tabs { overflow: visible; border: 0; }
@@ -601,17 +612,40 @@ code span.wa { color: #da4453; } /* Warning */
     /* ── Custom code color overrides for readability ── */
     code span.fu { color: #c792ea !important; } /* function names: lighter purple */
   </style>
+  <script>
+    // MathJax's boldsymbol extension is a separate file that an embedded
+    // bundle cannot load, and \mathbf leaves lower-case Greek upright. The
+    // extension is therefore vendored inline below (exact
+    // bytes of the matching mathjax@<version> release file) and run inside
+    // startup.ready, before MathJax typesets. When Pandoc embeds a different
+    // MathJax version, download input/tex/extensions/boldsymbol.js from
+    // https://cdn.jsdelivr.net/npm/mathjax@<version>/ over the marked inline block
+    // and re-render the maths primers. A version mismatch is not checked in
+    // CI; MathJax's runtime checkVersion warns in the browser console on drift.
+    // The MathML variants ignore this block.
+    window.MathJax = {
+      tex: { packages: { '[+]': ['boldsymbol'] } },
+      startup: { ready() {
+// BEGIN vendored MathJax boldsymbol extension
+(()=>{"use strict";var t={d:(o,e)=>{for(var a in e)t.o(e,a)&&!t.o(o,a)&&Object.defineProperty(o,a,{enumerable:!0,get:e[a]})}};t.g=function(){if("object"==typeof globalThis)return globalThis;try{return this||new Function("return this")()}catch(t){if("object"==typeof window)return window}}(),t.o=(t,o)=>Object.prototype.hasOwnProperty.call(t,o),t.r=t=>{"undefined"!=typeof Symbol&&Symbol.toStringTag&&Object.defineProperty(t,Symbol.toStringTag,{value:"Module"}),Object.defineProperty(t,"__esModule",{value:!0})};var o={};t.r(o),t.d(o,{BoldsymbolConfiguration:()=>g,BoldsymbolMethods:()=>f,createBoldToken:()=>x,rewriteBoldTokens:()=>m});const e=("undefined"!=typeof window?window:t.g).MathJax._.components.global,a=(e.GLOBAL,e.isObject,e.combineConfig,e.combineDefaults,e.combineWithMathJax),n=(e.MathJax,MathJax._.input.tex.HandlerTypes),r=n.ConfigurationType,i=n.HandlerType,l=MathJax._.input.tex.Configuration,s=l.Configuration,d=(l.ConfigurationHandler,l.ParserConfiguration,MathJax._.input.tex.NodeUtil.default),b=MathJax._.input.tex.TexConstants.TexConstant,c=MathJax._.input.tex.TokenMap,u=(c.parseResult,c.AbstractTokenMap,c.RegExpMap,c.AbstractParseMap,c.CharacterMap,c.DelimiterMap,c.MacroMap,c.CommandMap),p=(c.EnvironmentMap,MathJax._.input.tex.NodeFactory.NodeFactory),y={};y[b.Variant.NORMAL]=b.Variant.BOLD,y[b.Variant.ITALIC]=b.Variant.BOLDITALIC,y[b.Variant.FRAKTUR]=b.Variant.BOLDFRAKTUR,y[b.Variant.SCRIPT]=b.Variant.BOLDSCRIPT,y[b.Variant.SANSSERIF]=b.Variant.BOLDSANSSERIF,y["-tex-calligraphic"]="-tex-bold-calligraphic",y["-tex-oldstyle"]="-tex-bold-oldstyle",y["-tex-mathit"]=b.Variant.BOLDITALIC;const f={Boldsymbol(t,o){const e=t.stack.env.boldsymbol;t.stack.env.boldsymbol=!0;const a=t.ParseArg(o);t.stack.env.boldsymbol=e,t.Push(a)}};function x(t,o,e,a){const n=p.createToken(t,o,e,a);return"mtext"!==o&&t.configuration.parser.stack.env.boldsymbol&&(d.setProperty(n,"fixBold",!0),t.configuration.addNode("fixBold",n)),n}function m(t){for(const o of t.data.getList("fixBold"))if(d.getProperty(o,"fixBold")){const t=d.getAttribute(o,"mathvariant");d.setAttribute(o,"mathvariant",y[t]||t),d.removeProperties(o,"fixBold")}}new u("boldsymbol",{boldsymbol:f.Boldsymbol});const g=s.create("boldsymbol",{[r.HANDLER]:{[i.MACRO]:["boldsymbol"]},[r.NODES]:{token:x},[r.POSTPROCESSORS]:[m]});MathJax.loader&&MathJax.loader.checkVersion("[tex]/boldsymbol","4.1.3","tex-extension"),a({_:{input:{tex:{boldsymbol:{BoldsymbolConfiguration:o}}}}})})();
+// END vendored MathJax boldsymbol extension
+        MathJax.startup.defaultReady();
+      } }
+    };
+  </script>
 
 </head>
 <body>
 
-  <nav class="navbar">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="navbar">
     <span class="navbar-brand">Oh My Zsh: A Practical Guide to Your
 Shell</span>
     <span class="navbar-meta">12 October 2026</span>
     <span class="navbar-meta">Mick Cooney</span>
 
-  </nav>
+  </header>
 
   <div class="layout">
 
@@ -619,7 +653,7 @@ Shell</span>
       <p class="sidebar-heading">Contents</p>
       <div class="sidebar-tools">
       </div>
-      <div id="TOC" aria-label="Table of contents"><ul>
+      <nav id="TOC" aria-label="Table of contents"><ul>
 <li><a href="#introduction" id="toc-introduction"><span class="toc-section-number">1</span> Introduction</a>
 <ul>
 <li><a href="#what-this-primer-covers" id="toc-what-this-primer-covers"><span class="toc-section-number">1.1</span> What This Primer Covers</a></li>
@@ -720,16 +754,19 @@ Behaviour</a></li>
 <li><a href="#quick-reference-what-to-do-next" id="toc-quick-reference-what-to-do-next"><span class="toc-section-number">10</span> Quick Reference: What to Do
 Next</a></li>
 <li><a href="#further-reading" id="toc-further-reading"><span class="toc-section-number">11</span> Further Reading</a></li>
-</ul></div>
+</ul></nav>
 
     </aside>
 
     <div class="sidebar-resizer" aria-hidden="true" title="Drag to resize sidebar"></div>
 
-    <main class="content">
+    <main id="main-content" class="content" tabindex="-1" aria-labelledby="document-title">
       <div class="content-inner">
+<h1 id="document-title" class="document-title">Oh My Zsh: A Practical
+Guide to Your Shell</h1>
 <hr />
-<h1 data-number="1" id="introduction"><span class="header-section-number">1</span> Introduction</h1>
+<h1 data-number="1" role="heading" aria-level="2" id="introduction"><span class="header-section-number">1</span>
+Introduction</h1>
 <p>Many users first encounter Oh My Zsh through a theme and a familiar
 plugin such as <code>git</code>. This primer looks beyond prompt
 appearance: it explains what Zsh (the Z shell) provides, how Oh My Zsh
@@ -738,7 +775,7 @@ are useful in your own setup.</p>
 <p>It compares Zsh with Bash, explains how OMZ is structured, examines
 selected plugins and shell features, and ends with a worked
 configuration audit you can adapt to your setup.</p>
-<h2 data-number="1.1" id="what-this-primer-covers"><span class="header-section-number">1.1</span> What This Primer Covers</h2>
+<h2 data-number="1.1" role="heading" aria-level="3" id="what-this-primer-covers"><span class="header-section-number">1.1</span> What This Primer Covers</h2>
 <ul>
 <li>What Zsh adds over Bash that matters in daily use</li>
 <li>How Oh My Zsh works under the hood — plugins, themes, the
@@ -750,12 +787,13 @@ do</li>
 <li>A concrete worked audit and a checklist you can apply to your own
 shell</li>
 </ul>
-<h2 data-number="1.2" id="what-this-primer-is-not"><span class="header-section-number">1.2</span> What This Primer Is Not</h2>
+<h2 data-number="1.2" role="heading" aria-level="3" id="what-this-primer-is-not"><span class="header-section-number">1.2</span> What This Primer Is Not</h2>
 <p>This is not a Bash-to-Zsh migration guide, and it does not cover
 every plugin in the OMZ repository. It does not compare alternative
 shells or frameworks in depth. The focus is on helping someone who
 already has OMZ installed understand and configure it.</p>
-<h2 data-number="1.3" id="assumed-background"><span class="header-section-number">1.3</span> Assumed Background</h2>
+<h2 data-number="1.3" role="heading" aria-level="3" id="assumed-background"><span class="header-section-number">1.3</span>
+Assumed Background</h2>
 <p>You are comfortable in a terminal, have used Bash or Zsh before, and
 already have Oh My Zsh installed. You know what a <code>.zshrc</code>
 is. You don’t need to know Zsh internals.</p>
@@ -767,11 +805,13 @@ plugins, and themes on top of Zsh rather than replacing the shell.</p>
 <p>Verified against primary sources for sections 2–6 and 9; unverified
 claims are flagged inline.</p>
 <hr />
-<h1 data-number="2" id="why-zsh-over-bash"><span class="header-section-number">2</span> Why ZSH Over Bash</h1>
+<h1 data-number="2" role="heading" aria-level="2" id="why-zsh-over-bash"><span class="header-section-number">2</span> Why
+ZSH Over Bash</h1>
 <p>Understanding Zsh’s own features makes it easier to distinguish them
 from what OMZ adds. Zsh and Bash are separate shells, and both can be
 extended with completion functions.</p>
-<h2 data-number="2.1" id="completion"><span class="header-section-number">2.1</span> Completion</h2>
+<h2 data-number="2.1" role="heading" aria-level="3" id="completion"><span class="header-section-number">2.1</span>
+Completion</h2>
 <p>Zsh’s tab-completion system, called <code>compsys</code>, is
 programmable and context-sensitive. With suitable completion functions
 loaded, it can offer command-specific flags and arguments, hostnames
@@ -784,7 +824,7 @@ the functions installed and configured in either shell.</p>
 subcommands after <code>git &lt;Tab&gt;</code> or Docker flags after
 <code>docker run --&lt;Tab&gt;</code>. The exact candidates depend on
 the installed completion definitions and tool version.</p>
-<h2 data-number="2.2" id="globbing"><span class="header-section-number">2.2</span> Globbing</h2>
+<h2 data-number="2.2" role="heading" aria-level="3" id="globbing"><span class="header-section-number">2.2</span> Globbing</h2>
 <p>Zsh provides glob qualifiers that can filter filename matches by
 metadata. This can replace some pipelines for tasks that fit the
 available qualifiers.</p>
@@ -806,7 +846,8 @@ available qualifiers.</p>
 on file metadata such as type, modification time, size, and permissions.
 Use them when the selection fits the glob syntax; <code>find</code>
 remains useful for more complex traversal and actions.</p>
-<h2 data-number="2.3" id="parameter-expansion"><span class="header-section-number">2.3</span> Parameter Expansion</h2>
+<h2 data-number="2.3" role="heading" aria-level="3" id="parameter-expansion"><span class="header-section-number">2.3</span>
+Parameter Expansion</h2>
 <p>Zsh adds parameter-expansion flags beyond the forms shared with
 Bash:</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="va">path</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$HOME</span><span class="st">/projects/example-project/notes.md&quot;</span></span>
@@ -834,7 +875,7 @@ Bash:</p>
 similar parameter flags are Zsh-specific. They can handle some string
 transformations that might otherwise use external tools such as
 <code>awk</code> or <code>sed</code>.</p>
-<h2 data-number="2.4" id="history"><span class="header-section-number">2.4</span> History</h2>
+<h2 data-number="2.4" role="heading" aria-level="3" id="history"><span class="header-section-number">2.4</span> History</h2>
 <p>Zsh history behaviour is configurable through options such as:</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="va">HISTSIZE</span><span class="op">=</span>100000          <span class="co"># lines in memory</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="va">SAVEHIST</span><span class="op">=</span>100000          <span class="co"># lines on disk</span></span>
@@ -854,7 +895,8 @@ history library sets <code>HIST_IGNORE_SPACE</code>,
 <code>EXTENDED_HISTORY</code> during initialisation, independently of
 the selected theme and plugins. The block above is shown for
 completeness, not because you need to add it yourself.</p>
-<h2 data-number="2.5" id="named-directories"><span class="header-section-number">2.5</span> Named Directories</h2>
+<h2 data-number="2.5" role="heading" aria-level="3" id="named-directories"><span class="header-section-number">2.5</span>
+Named Directories</h2>
 <p>Zsh lets you name directories and use them like variables in
 paths:</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">hash</span> <span class="at">-d</span> work=<span class="st">&quot;</span><span class="va">$HOME</span><span class="st">/projects&quot;</span></span>
@@ -867,7 +909,8 @@ paths:</p>
 equivalent of shell aliases for paths, except they work in any context
 where a path is accepted.</p>
 <hr />
-<h1 data-number="3" id="how-oh-my-zsh-works"><span class="header-section-number">3</span> How Oh My Zsh Works</h1>
+<h1 data-number="3" role="heading" aria-level="2" id="how-oh-my-zsh-works"><span class="header-section-number">3</span>
+How Oh My Zsh Works</h1>
 <p>Understanding the structure of OMZ makes it easier to know what to
 change and where. The repository lives at <code>~/.oh-my-zsh/</code> and
 has a clear layout:</p>
@@ -897,8 +940,8 @@ file, the next <code>omz update</code> will overwrite it.</p>
 <code>custom/</code>, a theme can clobber prompt-related settings you
 set in a custom file. If a customisation to your prompt doesn’t seem to
 be taking effect, check whether the theme is overwriting it on load.</p>
-<h2 data-number="3.1" id="the-lib-layer"><span class="header-section-number">3.1</span> The <code>lib/</code>
-Layer</h2>
+<h2 data-number="3.1" role="heading" aria-level="3" id="the-lib-layer"><span class="header-section-number">3.1</span> The
+<code>lib/</code> Layer</h2>
 <p>Most users never look at <code>lib/</code>, but it does a lot. The
 files there configure:</p>
 <ul>
@@ -915,7 +958,7 @@ themes</li>
 </ul>
 <p>You rarely edit these directly, but knowing they exist explains why
 certain behaviours appear without you configuring them.</p>
-<h2 data-number="3.2" id="enabling-and-disabling-plugins"><span class="header-section-number">3.2</span> Enabling and Disabling
+<h2 data-number="3.2" role="heading" aria-level="3" id="enabling-and-disabling-plugins"><span class="header-section-number">3.2</span> Enabling and Disabling
 Plugins</h2>
 <p>The <code>plugins</code> array in <code>.zshrc</code> is
 straightforward:</p>
@@ -934,7 +977,7 @@ into <code>custom/plugins/</code> and added to the list.</p>
 plugins add startup work. The cost depends on the plugin, configuration,
 machine, and environment; keep plugins you use and measure before and
 after changing the list.</p>
-<h2 data-number="3.3" id="choosing-plugins-without-bloating-startup"><span class="header-section-number">3.3</span> Choosing Plugins Without
+<h2 data-number="3.3" role="heading" aria-level="3" id="choosing-plugins-without-bloating-startup"><span class="header-section-number">3.3</span> Choosing Plugins Without
 Bloating Startup</h2>
 <p>To avoid enabling plugins without a clear use, consider this
 selection framework:</p>
@@ -953,7 +996,7 @@ be fine for your workflow; measure rather than guess:</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">time</span> zsh <span class="at">-i</span> <span class="at">-c</span> exit</span></code></pre></div>
 <p>Run this before and after plugin changes. If startup jumps
 meaningfully, the extra plugin had a real cost.</p>
-<h2 data-number="3.4" id="a-.zshrc-structure-that-scales"><span class="header-section-number">3.4</span> A <code>.zshrc</code> Structure
+<h2 data-number="3.4" role="heading" aria-level="3" id="a-.zshrc-structure-that-scales"><span class="header-section-number">3.4</span> A <code>.zshrc</code> Structure
 That Scales</h2>
 <p>Many OMZ setups become hard to reason about because
 <code>.zshrc</code> turns into an unsorted script. A predictable layout
@@ -988,11 +1031,11 @@ list.</li>
 <p>If something “doesn’t load”, check these two ordering rules
 first.</p>
 <hr />
-<h1 data-number="4" id="plugins-worth-knowing-deeply"><span class="header-section-number">4</span> Plugins Worth Knowing Deeply</h1>
+<h1 data-number="4" role="heading" aria-level="2" id="plugins-worth-knowing-deeply"><span class="header-section-number">4</span> Plugins Worth Knowing Deeply</h1>
 <p>This is not a list of every plugin. It is a deep look at the ones
 that change how you work, with concrete examples of what they actually
 do.</p>
-<h2 data-number="4.1" id="git"><span class="header-section-number">4.1</span> git</h2>
+<h2 data-number="4.1" role="heading" aria-level="3" id="git"><span class="header-section-number">4.1</span> git</h2>
 <p>The <code>git</code> plugin ships a large alias set. Two aliases to
 start with are <code>gst</code> (git status) and <code>gaa</code> (git
 add –all). Other examples include:</p>
@@ -1022,7 +1065,7 @@ need to switch tasks without writing a conventional commit message.
 commit.</p>
 <p>The plugin also provides <code>git_prompt_info()</code>, which most
 themes use to show the current branch and status in the prompt.</p>
-<h2 data-number="4.2" id="fzf"><span class="header-section-number">4.2</span> fzf</h2>
+<h2 data-number="4.2" role="heading" aria-level="3" id="fzf"><span class="header-section-number">4.2</span> fzf</h2>
 <p><code>fzf</code> is a fuzzy finder for the terminal. When
 <code>fzf</code> and its shell key bindings are installed and enabled,
 the integration provides these key bindings:</p>
@@ -1063,7 +1106,8 @@ that has not responded. Do not use <code>eval</code> to re-run
 fuzzy-selected history: loading the command with <code>print -z</code>
 gives you a final chance to inspect or edit it before pressing
 Enter.</p>
-<h2 data-number="4.3" id="zsh-autosuggestions"><span class="header-section-number">4.3</span> zsh-autosuggestions</h2>
+<h2 data-number="4.3" role="heading" aria-level="3" id="zsh-autosuggestions"><span class="header-section-number">4.3</span>
+zsh-autosuggestions</h2>
 <p>This plugin shows a greyed-out suggestion as you type, based on your
 history. The plugin’s model splits into two groups of key bindings:
 widgets that accept the <em>whole</em> suggestion, and widgets that
@@ -1098,7 +1142,7 @@ history. You can also enable completion-based suggestions:</p>
 <div class="sourceCode" id="cb14"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="va">ZSH_AUTOSUGGEST_STRATEGY</span><span class="op">=</span><span class="va">(</span>history completion<span class="va">)</span></span></code></pre></div>
 <p>This means that if history has no match, it falls back to Zsh
 completions.</p>
-<h2 data-number="4.4" id="zsh-syntax-highlighting"><span class="header-section-number">4.4</span> zsh-syntax-highlighting</h2>
+<h2 data-number="4.4" role="heading" aria-level="3" id="zsh-syntax-highlighting"><span class="header-section-number">4.4</span> zsh-syntax-highlighting</h2>
 <p>This plugin is not in the default OMZ bundle — it requires a separate
 install. It is, however, one of the highest-value things you can add. It
 highlights commands in real time as you type:</p>
@@ -1126,7 +1170,7 @@ that doesn’t have it.</p>
 <code>plugins</code> array. It must be <strong>last in the list</strong>
 — this is important; the plugin works by modifying the line buffer, and
 it needs to run after everything else.</p>
-<h2 data-number="4.5" id="history-1"><span class="header-section-number">4.5</span> history</h2>
+<h2 data-number="4.5" role="heading" aria-level="3" id="history-1"><span class="header-section-number">4.5</span> history</h2>
 <p>The <code>history</code> plugin provides convenient aliases:</p>
 <div class="sourceCode" id="cb16"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="ex">h</span>          <span class="co"># full history (with timestamps if HIST_STAMPS is set in .zshrc)</span></span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="ex">hs</span>         <span class="co"># history | grep (case-sensitive)</span></span>
@@ -1138,7 +1182,7 @@ it needs to run after everything else.</p>
 <span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="ex">hsi</span> <span class="st">&quot;docker run&quot;</span></span></code></pre></div>
 <p>These aliases provide shortcuts for repeated filtered-history
 searches.</p>
-<h2 data-number="4.6" id="sudo"><span class="header-section-number">4.6</span> sudo</h2>
+<h2 data-number="4.6" role="heading" aria-level="3" id="sudo"><span class="header-section-number">4.6</span> sudo</h2>
 <p>Press <code>Esc Esc</code> (two taps) to prepend <code>sudo</code> to
 the current command line or re-run the last command with
 <code>sudo</code>.</p>
@@ -1149,7 +1193,7 @@ the current command line or re-run the last command with
 <span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Press Esc Esc</span></span>
 <span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Line becomes:</span></span>
 <span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install something-big</span></code></pre></div>
-<h2 data-number="4.7" id="extract"><span class="header-section-number">4.7</span> extract</h2>
+<h2 data-number="4.7" role="heading" aria-level="3" id="extract"><span class="header-section-number">4.7</span> extract</h2>
 <p>The <code>extract</code> plugin provides a single command
 <code>x</code> (or <code>extract</code>) that works on any archive
 format:</p>
@@ -1163,14 +1207,15 @@ format:</p>
 <code>tar -xjf</code> or <code>unzip</code> or <code>7z x</code>. The
 plugin detects the format and uses the right tool. It works as long as
 the relevant tool is installed on the system.</p>
-<h2 data-number="4.8" id="colored-man-pages"><span class="header-section-number">4.8</span> colored-man-pages
-<!-- typos: ignore-line -->
+<h2 data-number="4.8" role="heading" aria-level="3" id="colored-man-pages"><span class="header-section-number">4.8</span>
+colored-man-pages <!-- typos: ignore-line -->
 <!-- Preserve the exact plugin name. --></h2>
 <p>Makes <code>man</code> pages render with colour instead of
 monochrome. The improvement is significant for readability, especially
 for long man pages with lots of structure. No configuration needed; just
 include it in your plugins list.</p>
-<h2 data-number="4.9" id="command-not-found"><span class="header-section-number">4.9</span> command-not-found</h2>
+<h2 data-number="4.9" role="heading" aria-level="3" id="command-not-found"><span class="header-section-number">4.9</span>
+command-not-found</h2>
 <p>When you type a command that doesn’t exist, instead of a bare
 “command not found” error, the shell suggests the package you need to
 install:</p>
@@ -1182,7 +1227,7 @@ sudo apt install tree</code></pre>
 <p>Requires a compatible system <code>command-not-found</code> handler
 to be installed and configured; support differs by platform. See the
 plugin’s supported-platform list before relying on it.</p>
-<h2 data-number="4.10" id="timer"><span class="header-section-number">4.10</span> timer</h2>
+<h2 data-number="4.10" role="heading" aria-level="3" id="timer"><span class="header-section-number">4.10</span> timer</h2>
 <p>Shows how long each command took, appended to the right side of your
 prompt after the command completes. Useful for scripts and builds where
 you want a rough sense of runtime without explicitly using
@@ -1192,28 +1237,51 @@ you want a rough sense of runtime without explicitly using
 a minimum threshold:</p>
 <div class="sourceCode" id="cb22"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="va">TIMER_THRESHOLD</span><span class="op">=</span>2  <span class="co"># only show if command took &gt; 2 seconds</span></span>
 <span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="va">TIMER_FORMAT</span><span class="op">=</span><span class="st">&#39;%d seconds&#39;</span></span></code></pre></div>
-<h2 data-number="4.11" id="rsync"><span class="header-section-number">4.11</span> rsync</h2>
-<p>Provides aliases for common <code>rsync</code> patterns:</p>
-<div class="sourceCode" id="cb23"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="ex">rsync-copy</span>      <span class="co"># rsync --partial --progress -h --archive (archive, progress, human-readable)</span></span>
-<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="ex">rsync-move</span>      <span class="co"># rsync --partial --progress -h --remove-source-files --recursive</span></span>
-<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="ex">rsync-update</span>    <span class="co"># rsync --partial --progress -h --update --archive (skip files newer at destination)</span></span>
-<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a><span class="ex">rsync-synchronize</span> <span class="co"># rsync --partial --progress -h --update --archive --delete (full sync)</span></span></code></pre></div>
-<p>The flags are ones you’d reach for often but never quite remember the
-exact combination of.</p>
-<h2 data-number="4.12" id="systemd"><span class="header-section-number">4.12</span> systemd</h2>
+<h2 data-number="4.11" role="heading" aria-level="3" id="rsync"><span class="header-section-number">4.11</span> rsync</h2>
+<p>The <a href="https://github.com/ohmyzsh/ohmyzsh/blob/master/plugins/rsync/rsync.plugin.zsh">bundled
+plugin source</a> defines these aliases; inspect your installed version
+with <code>alias rsync-synchronize</code> because definitions may
+change:</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="ex">rsync-copy</span>        <span class="co"># rsync -avz --progress -h</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="ex">rsync-move</span>        <span class="co"># rsync -avz --progress -h --remove-source-files</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="ex">rsync-update</span>      <span class="co"># rsync -avzu --progress -h</span></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a><span class="ex">rsync-synchronize</span> <span class="co"># rsync -avzu --delete --progress -h</span></span></code></pre></div>
+<p><code>-a</code> enables archive mode, <code>-v</code> verbose output,
+<code>-z</code> compression, and <code>-u</code> skips a destination
+file newer than its source. <code>rsync-synchronize</code> can
+<strong>delete destination entries absent from the source</strong>
+within the transferred directories; it is not a guarantee that the
+destination becomes an exact copy, because <code>-u</code> can retain
+newer destination files. <code>rsync-move</code> removes successfully
+transferred source files; it is not just a copy. Consult the <a href="https://download.samba.org/pub/rsync/rsync.1">rsync manual</a> for
+filters, deletion and transfer semantics.</p>
+<p>Before using a destructive alias, identify and back up the
+destination, check source and destination paths, and preview with the
+same options plus <code>--dry-run</code>. For a directory source, the
+trailing slash on <code>source/</code> copies its contents; omitting it
+changes the destination path layout. For example, with two
+already-created disposable directories:</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Substitute your own disposable directories and inspect the preview.</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-avzu</span> <span class="at">--delete</span> <span class="at">--progress</span> <span class="at">-h</span> <span class="at">--dry-run</span> <span class="at">--</span> <span class="st">&quot;</span><span class="va">$source_dir</span><span class="st">/&quot;</span> <span class="st">&quot;</span><span class="va">$destination_dir</span><span class="st">/&quot;</span></span></code></pre></div>
+<p>A dry run makes no transfer or deletion and is not a rollback. Review
+deletions and the path layout, and compare modification times where a
+newer destination may be skipped, before deciding whether to repeat
+without <code>--dry-run</code>. Files or paths can change between
+preview and execution.</p>
+<h2 data-number="4.12" role="heading" aria-level="3" id="systemd"><span class="header-section-number">4.12</span> systemd</h2>
 <p>Provides short aliases for common <code>systemctl</code> operations.
 There’s no <code>journalctl</code> coverage in this plugin — if you want
 short aliases for log commands, those are worth adding yourself.</p>
-<div class="sourceCode" id="cb24"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="ex">sc-status</span>      <span class="co"># sudo systemctl status</span></span>
-<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="ex">sc-start</span>       <span class="co"># sudo systemctl start</span></span>
-<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="ex">sc-stop</span>        <span class="co"># sudo systemctl stop</span></span>
-<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a><span class="ex">sc-restart</span>     <span class="co"># sudo systemctl restart</span></span>
-<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a><span class="ex">sc-enable</span>      <span class="co"># sudo systemctl enable</span></span>
-<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a><span class="ex">sc-enable-now</span>  <span class="co"># sudo systemctl enable --now</span></span>
-<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a><span class="ex">sc-disable</span>     <span class="co"># sudo systemctl disable</span></span>
-<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a><span class="ex">sc-disable-now</span> <span class="co"># sudo systemctl disable --now</span></span>
-<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a><span class="ex">sc-mask-now</span>    <span class="co"># sudo systemctl mask --now</span></span>
-<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a><span class="ex">sc-list-units</span>  <span class="co"># sudo systemctl list-units</span></span></code></pre></div>
+<div class="sourceCode" id="cb25"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="ex">sc-status</span>      <span class="co"># sudo systemctl status</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="ex">sc-start</span>       <span class="co"># sudo systemctl start</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="ex">sc-stop</span>        <span class="co"># sudo systemctl stop</span></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a><span class="ex">sc-restart</span>     <span class="co"># sudo systemctl restart</span></span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a><span class="ex">sc-enable</span>      <span class="co"># sudo systemctl enable</span></span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a><span class="ex">sc-enable-now</span>  <span class="co"># sudo systemctl enable --now</span></span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a><span class="ex">sc-disable</span>     <span class="co"># sudo systemctl disable</span></span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a><span class="ex">sc-disable-now</span> <span class="co"># sudo systemctl disable --now</span></span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a><span class="ex">sc-mask-now</span>    <span class="co"># sudo systemctl mask --now</span></span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a><span class="ex">sc-list-units</span>  <span class="co"># sudo systemctl list-units</span></span></code></pre></div>
 <p>The privileged aliases all embed <code>sudo</code> for you, so you
 don’t type it separately. Every one of them also has a <code>scu-</code>
 twin that drops the <code>sudo</code> and adds <code>--user</code>, for
@@ -1225,7 +1293,7 @@ so on. If you run anything as a systemd user service, the
 system-wide aliases.</p>
 <p>If you interact with systemd services regularly, these cut down the
 typing considerably.</p>
-<h2 data-number="4.13" id="mise"><span class="header-section-number">4.13</span> mise</h2>
+<h2 data-number="4.13" role="heading" aria-level="3" id="mise"><span class="header-section-number">4.13</span> mise</h2>
 <p>The <code>mise</code> plugin initialises <code>mise</code> (the
 polyglot version manager, formerly <code>rtx</code>) and enables its
 completions. It runs <code>mise activate zsh</code> during shell startup
@@ -1235,7 +1303,7 @@ manually in your <code>.zshrc</code>. That <code>eval</code> is
 appropriate only for initialisation code emitted by a locally installed,
 trusted executable; never adapt the pattern to execute output fetched
 from the network.</p>
-<h2 data-number="4.14" id="gh"><span class="header-section-number">4.14</span> gh</h2>
+<h2 data-number="4.14" role="heading" aria-level="3" id="gh"><span class="header-section-number">4.14</span> gh</h2>
 <p>Completions for the GitHub CLI (<code>gh</code>). The plugin runs
 <code>gh completion --shell zsh</code> and caches the result, so you get
 tab-completion for <code>gh</code>’s commands and flags. It doesn’t
@@ -1243,7 +1311,7 @@ dynamically complete repository names or PR/issue numbers — that would
 need live API calls, which this plugin doesn’t make. If you use
 <code>gh</code> frequently, the command/flag completion alone saves a
 lot of flag-hunting.</p>
-<h2 data-number="4.15" id="commonly-worth-trying-next"><span class="header-section-number">4.15</span> Commonly Worth Trying
+<h2 data-number="4.15" role="heading" aria-level="3" id="commonly-worth-trying-next"><span class="header-section-number">4.15</span> Commonly Worth Trying
 Next</h2>
 <p>These are common upgrades in mature setups. None are mandatory, but
 each can be high leverage in the right workflow.</p>
@@ -1292,12 +1360,12 @@ alternative)</strong></li>
 <li>Worth trialling if you routinely jump between shells.</li>
 </ul>
 <hr />
-<h1 data-number="5" id="themes-what-a-good-prompt-does"><span class="header-section-number">5</span> Themes: What a Good Prompt
+<h1 data-number="5" role="heading" aria-level="2" id="themes-what-a-good-prompt-does"><span class="header-section-number">5</span> Themes: What a Good Prompt
 Does</h1>
 <p>The theme controls what your prompt looks like. When choosing one,
 consider which information helps you act and whether the prompt remains
 readable and responsive in your terminal.</p>
-<h2 data-number="5.1" id="what-information-belongs-in-a-prompt"><span class="header-section-number">5.1</span> What Information Belongs in a
+<h2 data-number="5.1" role="heading" aria-level="3" id="what-information-belongs-in-a-prompt"><span class="header-section-number">5.1</span> What Information Belongs in a
 Prompt</h2>
 <p>A practical prompt should show:</p>
 <ol type="1">
@@ -1315,14 +1383,15 @@ versions, execution time, user@host for remote sessions.</li>
 the same user on the same machine), show timestamps on every line (the
 <code>timer</code> plugin handles that better), or take noticeable time
 to render.</p>
-<h2 data-number="5.2" id="robbyrussell"><span class="header-section-number">5.2</span> robbyrussell</h2>
+<h2 data-number="5.2" role="heading" aria-level="3" id="robbyrussell"><span class="header-section-number">5.2</span>
+robbyrussell</h2>
 <p>The default theme. Clean, minimal:</p>
 <pre class="text"><code>➜  example-project git:(main) ✗</code></pre>
 <p>Shows directory and git branch. The <code>✗</code> indicates there
 are uncommitted changes. It’s good for its simplicity, but it doesn’t
 show whether changes are staged vs unstaged, doesn’t show remote
 divergence, and gives no indication of exit status.</p>
-<h2 data-number="5.3" id="agnoster"><span class="header-section-number">5.3</span> agnoster</h2>
+<h2 data-number="5.3" role="heading" aria-level="3" id="agnoster"><span class="header-section-number">5.3</span> agnoster</h2>
 <p>A powerline-style theme that uses special Unicode characters to
 create a segmented prompt:</p>
 <pre class="text"><code>you@hostname  ~/projects/example-project  main ✘</code></pre>
@@ -1333,7 +1402,8 @@ one, the segment characters render as boxes.</p>
 <p>A common <code>agnoster</code> variant,
 <code>agnoster-timestamp-newline</code>, adds a timestamp and puts
 command input on its own line, which makes long paths more readable.</p>
-<h2 data-number="5.4" id="powerlevel10k-p10k"><span class="header-section-number">5.4</span> Powerlevel10k (p10k)</h2>
+<h2 data-number="5.4" role="heading" aria-level="3" id="powerlevel10k-p10k"><span class="header-section-number">5.4</span>
+Powerlevel10k (p10k)</h2>
 <p>Powerlevel10k is a third-party theme, not bundled with OMZ. As of 12
 October 2026, its <a href="https://github.com/romkatv/powerlevel10k#powerlevel10k">upstream
 README</a> warns of very limited support: no new features are planned,
@@ -1361,11 +1431,11 @@ node version, exit status, command timing), p10k’s instant prompt and
 configuration wizard remain useful features. Choose it if those features
 justify the limited support for your setup.</p>
 <p>Install:</p>
-<div class="sourceCode" id="cb27"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone <span class="at">--depth</span><span class="op">=</span>1 https://github.com/romkatv/powerlevel10k.git <span class="dt">\</span></span>
-<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>  <span class="va">${ZSH_CUSTOM</span><span class="op">:-</span><span class="va">$HOME</span>/.oh-my-zsh/custom<span class="va">}</span>/themes/powerlevel10k</span></code></pre></div>
+<div class="sourceCode" id="cb28"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone <span class="at">--depth</span><span class="op">=</span>1 https://github.com/romkatv/powerlevel10k.git <span class="dt">\</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>  <span class="va">${ZSH_CUSTOM</span><span class="op">:-</span><span class="va">$HOME</span>/.oh-my-zsh/custom<span class="va">}</span>/themes/powerlevel10k</span></code></pre></div>
 <p>Then set <code>ZSH_THEME=&quot;powerlevel10k/powerlevel10k&quot;</code> and run
 <code>p10k configure</code>.</p>
-<h2 data-number="5.5" id="quick-theme-comparison"><span class="header-section-number">5.5</span> Quick Theme Comparison</h2>
+<h2 data-number="5.5" role="heading" aria-level="3" id="quick-theme-comparison"><span class="header-section-number">5.5</span> Quick Theme Comparison</h2>
 <p>If you are deciding between common options, this is the short
 version:</p>
 <table>
@@ -1417,79 +1487,79 @@ version:</p>
 </tbody>
 </table>
 <hr />
-<h1 data-number="6" id="features-most-omz-users-never-find"><span class="header-section-number">6</span> Features Most OMZ Users Never
+<h1 data-number="6" role="heading" aria-level="2" id="features-most-omz-users-never-find"><span class="header-section-number">6</span> Features Most OMZ Users Never
 Find</h1>
-<h2 data-number="6.1" id="custom-aliases-and-functions-in-custom"><span class="header-section-number">6.1</span> Custom Aliases and Functions in
+<h2 data-number="6.1" role="heading" aria-level="3" id="custom-aliases-and-functions-in-custom"><span class="header-section-number">6.1</span> Custom Aliases and Functions in
 <code>custom/</code></h2>
 <p>Any <code>.zsh</code> file in <code>~/.oh-my-zsh/custom/</code> is
 sourced automatically. This means you don’t need to clutter
 <code>.zshrc</code> with personal aliases — put them in
 <code>~/.oh-my-zsh/custom/aliases.zsh</code> and they load automatically
 and survive OMZ updates:</p>
-<div class="sourceCode" id="cb28"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ~/.oh-my-zsh/custom/aliases.zsh</span></span>
-<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> ll=<span class="st">&#39;ls -lAh --color=auto&#39;</span></span>
-<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> ports=<span class="st">&#39;ss -tlnp&#39;</span></span>
-<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a><span class="co"># This contacts a third party, which sees your public IP address and request metadata.</span></span>
-<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Do not use it from a network where that disclosure is sensitive.</span></span>
-<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> myip=<span class="st">&#39;curl --fail --silent --show-error https://api.ipify.org&#39;</span></span>
-<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> reload=<span class="st">&#39;source ~/.zshrc&#39;</span></span>
-<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> ...=<span class="st">&#39;cd ../..&#39;</span></span>
-<span id="cb28-10"><a href="#cb28-10" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> ....=<span class="st">&#39;cd ../../..&#39;</span></span></code></pre></div>
-<p>Functions go in the same place or their own file:</p>
-<div class="sourceCode" id="cb29"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ~/.oh-my-zsh/custom/functions.zsh</span></span>
+<div class="sourceCode" id="cb29"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ~/.oh-my-zsh/custom/aliases.zsh</span></span>
 <span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Create directory and cd into it</span></span>
-<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a><span class="fu">mcd()</span> <span class="kw">{</span> <span class="fu">mkdir</span> <span class="at">-p</span> <span class="st">&quot;</span><span class="va">$1</span><span class="st">&quot;</span> <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> <span class="st">&quot;</span><span class="va">$1</span><span class="st">&quot;</span> <span class="kw">}</span></span>
-<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Quick find by name</span></span>
-<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a><span class="fu">f()</span> <span class="kw">{</span> <span class="fu">find</span> . <span class="at">-name</span> <span class="st">&quot;*</span><span class="va">$1</span><span class="st">*&quot;</span> <span class="dv">2</span><span class="op">&gt;</span>/dev/null <span class="kw">}</span></span>
-<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Show the last N lines of a log file with color</span></span>
-<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a><span class="fu">lf()</span> <span class="kw">{</span> <span class="fu">tail</span> <span class="at">-f</span> <span class="st">&quot;</span><span class="va">${1</span><span class="op">:-</span>/var/log/syslog<span class="va">}</span><span class="st">&quot;</span> <span class="kw">|</span> <span class="fu">grep</span> <span class="at">--color</span><span class="op">=</span>auto <span class="at">-E</span> <span class="st">&quot;ERROR|WARN|INFO|$&quot;</span> <span class="kw">}</span></span></code></pre></div>
-<h2 data-number="6.2" id="the-omz-command"><span class="header-section-number">6.2</span> The <code>omz</code>
-Command</h2>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> ll=<span class="st">&#39;ls -lAh --color=auto&#39;</span></span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> ports=<span class="st">&#39;ss -tlnp&#39;</span></span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a><span class="co"># This contacts a third party, which sees your public IP address and request metadata.</span></span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Do not use it from a network where that disclosure is sensitive.</span></span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> myip=<span class="st">&#39;curl --fail --silent --show-error https://api.ipify.org&#39;</span></span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> reload=<span class="st">&#39;source ~/.zshrc&#39;</span></span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> ...=<span class="st">&#39;cd ../..&#39;</span></span>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> ....=<span class="st">&#39;cd ../../..&#39;</span></span></code></pre></div>
+<p>Functions go in the same place or their own file:</p>
+<div class="sourceCode" id="cb30"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ~/.oh-my-zsh/custom/functions.zsh</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Create directory and cd into it</span></span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a><span class="fu">mcd()</span> <span class="kw">{</span> <span class="fu">mkdir</span> <span class="at">-p</span> <span class="st">&quot;</span><span class="va">$1</span><span class="st">&quot;</span> <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> <span class="st">&quot;</span><span class="va">$1</span><span class="st">&quot;</span> <span class="kw">}</span></span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Quick find by name</span></span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a><span class="fu">f()</span> <span class="kw">{</span> <span class="fu">find</span> . <span class="at">-name</span> <span class="st">&quot;*</span><span class="va">$1</span><span class="st">*&quot;</span> <span class="dv">2</span><span class="op">&gt;</span>/dev/null <span class="kw">}</span></span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Show the last N lines of a log file with color</span></span>
+<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a><span class="fu">lf()</span> <span class="kw">{</span> <span class="fu">tail</span> <span class="at">-f</span> <span class="st">&quot;</span><span class="va">${1</span><span class="op">:-</span>/var/log/syslog<span class="va">}</span><span class="st">&quot;</span> <span class="kw">|</span> <span class="fu">grep</span> <span class="at">--color</span><span class="op">=</span>auto <span class="at">-E</span> <span class="st">&quot;ERROR|WARN|INFO|$&quot;</span> <span class="kw">}</span></span></code></pre></div>
+<h2 data-number="6.2" role="heading" aria-level="3" id="the-omz-command"><span class="header-section-number">6.2</span> The
+<code>omz</code> Command</h2>
 <p>OMZ ships a management command that most users don’t know exists:</p>
-<div class="sourceCode" id="cb30"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="ex">omz</span> update               <span class="co"># Update oh-my-zsh</span></span>
-<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="ex">omz</span> plugin list          <span class="co"># List all available plugins</span></span>
-<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="ex">omz</span> plugin enable git    <span class="co"># Enable a plugin without hand-editing .zshrc</span></span>
-<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a><span class="ex">omz</span> plugin disable git   <span class="co"># Disable a plugin</span></span>
-<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a><span class="ex">omz</span> theme list           <span class="co"># List available themes</span></span>
-<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a><span class="ex">omz</span> theme use agnoster   <span class="co"># Switch theme temporarily</span></span>
-<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a><span class="ex">omz</span> changelog            <span class="co"># Show recent OMZ changes</span></span></code></pre></div>
+<div class="sourceCode" id="cb31"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="ex">omz</span> update               <span class="co"># Update oh-my-zsh</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="ex">omz</span> plugin list          <span class="co"># List all available plugins</span></span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a><span class="ex">omz</span> plugin enable git    <span class="co"># Enable a plugin without hand-editing .zshrc</span></span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a><span class="ex">omz</span> plugin disable git   <span class="co"># Disable a plugin</span></span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a><span class="ex">omz</span> theme list           <span class="co"># List available themes</span></span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a><span class="ex">omz</span> theme use agnoster   <span class="co"># Switch theme temporarily</span></span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a><span class="ex">omz</span> changelog            <span class="co"># Show recent OMZ changes</span></span></code></pre></div>
 <p>The <code>plugin list</code> output is useful for discovery — there
 are plugins for tools you use that you may not know OMZ ships.</p>
-<h2 data-number="6.3" id="smart-directory-navigation-without-cd"><span class="header-section-number">6.3</span> Smart Directory Navigation
+<h2 data-number="6.3" role="heading" aria-level="3" id="smart-directory-navigation-without-cd"><span class="header-section-number">6.3</span> Smart Directory Navigation
 Without <code>cd</code></h2>
 <p>Zsh can change directories without typing <code>cd</code>, if you
 enable it:</p>
-<div class="sourceCode" id="cb31"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="bu">setopt</span> AUTO_CD</span></code></pre></div>
+<div class="sourceCode" id="cb32"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="bu">setopt</span> AUTO_CD</span></code></pre></div>
 <p>With this set, typing a directory name alone (without
 <code>cd</code>) changes into it:</p>
-<div class="sourceCode" id="cb32"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Without AUTO_CD:</span></span>
-<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/projects/example-project</span>
-<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a><span class="co"># With AUTO_CD:</span></span>
-<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a><span class="ex">~/projects/example-project</span></span>
-<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a><span class="co"># or if it&#39;s in CDPATH:</span></span>
-<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a><span class="ex">example-project</span></span></code></pre></div>
+<div class="sourceCode" id="cb33"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Without AUTO_CD:</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/projects/example-project</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a><span class="co"># With AUTO_CD:</span></span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a><span class="ex">~/projects/example-project</span></span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a><span class="co"># or if it&#39;s in CDPATH:</span></span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a><span class="ex">example-project</span></span></code></pre></div>
 <p>Combine with <code>CDPATH</code> to jump to frequently used
 directories:</p>
-<div class="sourceCode" id="cb33"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="va">CDPATH</span><span class="op">=</span>.:<span class="pp">~</span>:<span class="pp">~</span>/projects</span></code></pre></div>
+<div class="sourceCode" id="cb34"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="va">CDPATH</span><span class="op">=</span>.:<span class="pp">~</span>:<span class="pp">~</span>/projects</span></code></pre></div>
 <p>With this set, typing <code>example-project</code> from anywhere
 searches <code>.</code>, <code>~</code>, and <code>~/projects</code> for
 that directory name and changes into it if found.</p>
-<h2 data-number="6.4" id="z-smarter-directory-jumping"><span class="header-section-number">6.4</span> <code>z</code> — Smarter
+<h2 data-number="6.4" role="heading" aria-level="3" id="z-smarter-directory-jumping"><span class="header-section-number">6.4</span> <code>z</code> — Smarter
 Directory Jumping</h2>
 <p>The <code>z</code> plugin (bundled with OMZ) tracks visited
 directories and lets you jump to matches by partial name. Its ranking
 combines visit frequency with time since the last visit:</p>
-<div class="sourceCode" id="cb34"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="co"># After you&#39;ve visited ~/projects/example-project a few times:</span></span>
-<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a><span class="ex">z</span> example       <span class="co"># cd&#39;s to ~/projects/example-project</span></span>
-<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a><span class="ex">z</span> project       <span class="co"># same</span></span>
-<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a><span class="co"># It picks the highest-ranked match for the pattern</span></span>
-<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a><span class="ex">z</span> notes         <span class="co"># might jump to ~/projects/example-project/notes</span></span></code></pre></div>
+<div class="sourceCode" id="cb35"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="co"># After you&#39;ve visited ~/projects/example-project a few times:</span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="ex">z</span> example       <span class="co"># cd&#39;s to ~/projects/example-project</span></span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a><span class="ex">z</span> project       <span class="co"># same</span></span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a><span class="co"># It picks the highest-ranked match for the pattern</span></span>
+<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a><span class="ex">z</span> notes         <span class="co"># might jump to ~/projects/example-project/notes</span></span></code></pre></div>
 <p>This combined ranking (often called “frecency”) uses both visit count
 and access recency. It can reduce repeated path entry in workflows where
 you revisit the same directories.</p>
@@ -1498,48 +1568,50 @@ similar use. It integrates with Zsh and can be configured to replace
 <code>cd</code>. As with other shell initialisation snippets, only
 <code>eval</code> output from a locally installed executable you
 trust:</p>
-<div class="sourceCode" id="cb35"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Install zoxide, then add to .zshrc:</span></span>
-<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="bu">eval</span> <span class="st">&quot;</span><span class="va">$(</span><span class="ex">zoxide</span> init zsh <span class="at">--cmd</span> cd<span class="va">)</span><span class="st">&quot;</span></span>
-<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Now &#39;cd&#39; uses zoxide&#39;s frecency ranking</span></span></code></pre></div>
-<h2 data-number="6.5" id="zsh-suffix-aliases"><span class="header-section-number">6.5</span> ZSH Suffix Aliases</h2>
+<div class="sourceCode" id="cb36"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Install zoxide, then add to .zshrc:</span></span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a><span class="bu">eval</span> <span class="st">&quot;</span><span class="va">$(</span><span class="ex">zoxide</span> init zsh <span class="at">--cmd</span> cd<span class="va">)</span><span class="st">&quot;</span></span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Now &#39;cd&#39; uses zoxide&#39;s frecency ranking</span></span></code></pre></div>
+<h2 data-number="6.5" role="heading" aria-level="3" id="zsh-suffix-aliases"><span class="header-section-number">6.5</span>
+ZSH Suffix Aliases</h2>
 <p>Zsh supports suffix aliases — aliases that apply to the file
 extension, so the shell knows what program to use to open a file
 type:</p>
-<div class="sourceCode" id="cb36"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> <span class="at">-s</span> py=python3</span>
-<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> <span class="at">-s</span> md=glow       <span class="co"># terminal markdown renderer</span></span>
-<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> <span class="at">-s</span> pdf=evince</span>
-<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> <span class="at">-s</span> html=firefox</span></code></pre></div>
+<div class="sourceCode" id="cb37"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> <span class="at">-s</span> py=python3</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> <span class="at">-s</span> md=glow       <span class="co"># terminal markdown renderer</span></span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> <span class="at">-s</span> pdf=evince</span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> <span class="at">-s</span> html=firefox</span></code></pre></div>
 <p>With these, typing <code>script.py</code> at the prompt opens it with
 <code>python3</code>, <code>README.md</code> opens with
 <code>glow</code>, and so on. You don’t need to prefix the program
 name.</p>
-<h2 data-number="6.6" id="global-aliases"><span class="header-section-number">6.6</span> Global Aliases</h2>
+<h2 data-number="6.6" role="heading" aria-level="3" id="global-aliases"><span class="header-section-number">6.6</span>
+Global Aliases</h2>
 <p>Regular aliases only work at the start of a command. Global aliases
 work anywhere in a command line:</p>
-<div class="sourceCode" id="cb37"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> <span class="at">-g</span> G=<span class="st">&#39;| grep&#39;</span></span>
-<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> <span class="at">-g</span> L=<span class="st">&#39;| less&#39;</span></span>
-<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> <span class="at">-g</span> T=<span class="st">&#39;| tail -f&#39;</span></span>
-<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> <span class="at">-g</span> NE=<span class="st">&#39;2&gt;/dev/null&#39;</span></span>
-<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> <span class="at">-g</span> NUL=<span class="st">&#39;&gt;/dev/null 2&gt;&amp;1&#39;</span></span></code></pre></div>
-<div class="sourceCode" id="cb38"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="co"># With global aliases:</span></span>
-<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ps</span> aux G python     <span class="co"># ps aux | grep python</span></span>
-<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> big_log T       <span class="co"># cat big_log | tail -f</span></span>
-<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a><span class="ex">some-command</span> NUL    <span class="co"># some-command &gt;/dev/null 2&gt;&amp;1</span></span></code></pre></div>
+<div class="sourceCode" id="cb38"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> <span class="at">-g</span> G=<span class="st">&#39;| grep&#39;</span></span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> <span class="at">-g</span> L=<span class="st">&#39;| less&#39;</span></span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> <span class="at">-g</span> T=<span class="st">&#39;| tail -f&#39;</span></span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> <span class="at">-g</span> NE=<span class="st">&#39;2&gt;/dev/null&#39;</span></span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> <span class="at">-g</span> NUL=<span class="st">&#39;&gt;/dev/null 2&gt;&amp;1&#39;</span></span></code></pre></div>
+<div class="sourceCode" id="cb39"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="co"># With global aliases:</span></span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ps</span> aux G python     <span class="co"># ps aux | grep python</span></span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> big_log T       <span class="co"># cat big_log | tail -f</span></span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a><span class="ex">some-command</span> NUL    <span class="co"># some-command &gt;/dev/null 2&gt;&amp;1</span></span></code></pre></div>
 <p>This is a Zsh-specific feature with no Bash equivalent.</p>
-<h2 data-number="6.7" id="zsh-line-editor-zle-widgets"><span class="header-section-number">6.7</span> ZSH Line Editor (ZLE)
+<h2 data-number="6.7" role="heading" aria-level="3" id="zsh-line-editor-zle-widgets"><span class="header-section-number">6.7</span> ZSH Line Editor (ZLE)
 Widgets</h2>
 <p>Zsh’s line editor is programmable. You can write functions and bind
 them to key sequences:</p>
-<div class="sourceCode" id="cb39"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Paste last argument of last command (already bound to Alt+. by default)</span></span>
-<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a><span class="co"># But you can write custom widgets:</span></span>
-<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Widget: prepend sudo to the current command</span></span>
-<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a><span class="fu">prepend-sudo()</span> <span class="kw">{</span></span>
-<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>  <span class="va">BUFFER</span><span class="op">=</span><span class="st">&quot;sudo </span><span class="va">$BUFFER</span><span class="st">&quot;</span></span>
-<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a>  <span class="va">CURSOR</span><span class="op">=</span><span class="va">$((CURSOR</span> <span class="op">+</span> <span class="dv">5</span><span class="va">))</span></span>
-<span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a><span class="kw">}</span></span>
-<span id="cb39-9"><a href="#cb39-9" aria-hidden="true" tabindex="-1"></a><span class="bu">zle</span> <span class="at">-N</span> prepend-sudo</span>
-<span id="cb39-10"><a href="#cb39-10" aria-hidden="true" tabindex="-1"></a><span class="bu">bindkey</span> <span class="st">&#39;^[s&#39;</span> prepend-sudo   <span class="co"># Alt+S</span></span></code></pre></div>
+<div class="sourceCode" id="cb40"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Paste last argument of last command (already bound to Alt+. by default)</span></span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a><span class="co"># But you can write custom widgets:</span></span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Widget: prepend sudo to the current command</span></span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a><span class="fu">prepend-sudo()</span> <span class="kw">{</span></span>
+<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a>  <span class="va">BUFFER</span><span class="op">=</span><span class="st">&quot;sudo </span><span class="va">$BUFFER</span><span class="st">&quot;</span></span>
+<span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a>  <span class="va">CURSOR</span><span class="op">=</span><span class="va">$((CURSOR</span> <span class="op">+</span> <span class="dv">5</span><span class="va">))</span></span>
+<span id="cb40-8"><a href="#cb40-8" aria-hidden="true" tabindex="-1"></a><span class="kw">}</span></span>
+<span id="cb40-9"><a href="#cb40-9" aria-hidden="true" tabindex="-1"></a><span class="bu">zle</span> <span class="at">-N</span> prepend-sudo</span>
+<span id="cb40-10"><a href="#cb40-10" aria-hidden="true" tabindex="-1"></a><span class="bu">bindkey</span> <span class="st">&#39;^[s&#39;</span> prepend-sudo   <span class="co"># Alt+S</span></span></code></pre></div>
 <p>Realise halfway through typing a command that it needs root? Alt+S
 prepends <code>sudo</code> without you having to jump to the start of
 the line, type it, and jump back. <code>BUFFER</code> is the whole
@@ -1555,7 +1627,7 @@ enabled (<code>stty ixon</code>), the terminal driver may intercept
 Ctrl+Q as XON (the resume-output control character) before Zsh receives
 it. If so, run <code>stty -ixon</code> or use the Esc-q alternative
 binding.</p>
-<h2 data-number="6.8" id="configuration-areas-worth-periodic-attention"><span class="header-section-number">6.8</span> Configuration Areas Worth
+<h2 data-number="6.8" role="heading" aria-level="3" id="configuration-areas-worth-periodic-attention"><span class="header-section-number">6.8</span> Configuration Areas Worth
 Periodic Attention</h2>
 <p>Beyond plugins and themes, these settings often determine whether a
 shell feels excellent or annoying:</p>
@@ -1618,7 +1690,7 @@ files instead of growing one giant <code>.zshrc</code>.</li>
 <li>If symbols render as boxes, fix terminal/font config before
 debugging shell logic.</li>
 </ul>
-<h2 data-number="6.9" id="high-leverage-checks-most-people-miss"><span class="header-section-number">6.9</span> High-Leverage Checks Most
+<h2 data-number="6.9" role="heading" aria-level="3" id="high-leverage-checks-most-people-miss"><span class="header-section-number">6.9</span> High-Leverage Checks Most
 People Miss</h2>
 <p>These are small checks that often catch real issues quickly:</p>
 <ol type="1">
@@ -1659,12 +1731,13 @@ accidentally</strong></li>
 troubleshooting.</li>
 </ul>
 <hr />
-<h1 data-number="7" id="worked-example-auditing-a-real-omz-setup"><span class="header-section-number">7</span> Worked Example: Auditing a Real
+<h1 data-number="7" role="heading" aria-level="2" id="worked-example-auditing-a-real-omz-setup"><span class="header-section-number">7</span> Worked Example: Auditing a Real
 OMZ Setup</h1>
 <p>This is an audit of one representative configuration. Read it as an
 example process you can adapt, not as a recommendation for every OMZ
 setup.</p>
-<h2 data-number="7.1" id="what-this-setup-has"><span class="header-section-number">7.1</span> What This Setup Has</h2>
+<h2 data-number="7.1" role="heading" aria-level="3" id="what-this-setup-has"><span class="header-section-number">7.1</span>
+What This Setup Has</h2>
 <p>Active plugins in this example:</p>
 <pre class="text"><code>git  ssh-agent  colored-man-pages  command-not-found  extract  history
 docker  timer  sudo  gh  podman  systemd  chezmoi  rsync  fzf
@@ -1681,34 +1754,35 @@ interactions the user relies on. The tool-specific plugins
 history across sessions. Choose <code>HISTSIZE</code> and
 <code>SAVEHIST</code> for your storage and search needs; a larger
 history can also make searching less focused.</p>
-<h2 data-number="7.2" id="whats-missing"><span class="header-section-number">7.2</span> What’s Missing</h2>
+<h2 data-number="7.2" role="heading" aria-level="3" id="whats-missing"><span class="header-section-number">7.2</span> What’s
+Missing</h2>
 <p><strong><code>zsh-syntax-highlighting</code> — an optional
 addition.</strong></p>
 <p>This third-party addition applies styles to command-line tokens as
 you type. The default styles and recognised syntax do not guarantee that
 a command exists or will succeed. Try it if this feedback suits your
 workflow.</p>
-<div class="sourceCode" id="cb41"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/zsh-users/zsh-syntax-highlighting.git <span class="dt">\</span></span>
-<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>  ~/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting</span></code></pre></div>
+<div class="sourceCode" id="cb42"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/zsh-users/zsh-syntax-highlighting.git <span class="dt">\</span></span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>  ~/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting</span></code></pre></div>
 <p>Add <code>zsh-syntax-highlighting</code> to the plugins list, and put
 it <strong>last</strong>:</p>
-<div class="sourceCode" id="cb42"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="va">plugins</span><span class="op">=</span><span class="va">(</span></span>
-<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>  ...your existing plugins...</span>
-<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>  zsh-syntax-highlighting   <span class="co"># must be last</span></span>
-<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a><span class="va">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb43"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="va">plugins</span><span class="op">=</span><span class="va">(</span></span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>  ...your existing plugins...</span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>  zsh-syntax-highlighting   <span class="co"># must be last</span></span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a><span class="va">)</span></span></code></pre></div>
 <p><strong><code>z</code> for directory jumping.</strong></p>
 <p>If you revisit directories, the <code>z</code> plugin may reduce
 repeated path entry. It is bundled with OMZ; add it to the plugins list
 and let its database collect visits before trying queries such as
 <code>z research</code> or <code>z building</code>:</p>
-<div class="sourceCode" id="cb43"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="va">plugins</span><span class="op">=</span><span class="va">(</span>... z ...<span class="va">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb44"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="va">plugins</span><span class="op">=</span><span class="va">(</span>... z ...<span class="va">)</span></span></code></pre></div>
 <p><strong>Consider the active theme choice.</strong></p>
 <p>This example has <code>agnoster-timestamp-newline</code> available
 but uses <code>robbyrussell</code>. That may be intentional; compare the
 layouts against your terminal width and the information you want to see.
 p10k’s configuration wizard lets you select prompt elements
 interactively.</p>
-<h2 data-number="7.3" id="verify-existing-plugins-are-actually-used"><span class="header-section-number">7.3</span> Verify Existing Plugins Are
+<h2 data-number="7.3" role="heading" aria-level="3" id="verify-existing-plugins-are-actually-used"><span class="header-section-number">7.3</span> Verify Existing Plugins Are
 Actually Used</h2>
 <p>Before adding another plugin, exercise the high-value ones already
 installed in this setup:</p>
@@ -1726,31 +1800,32 @@ memorising archive-specific flags.</li>
 <p>The earlier plugin sections explain these capabilities in detail;
 this audit is checking that they have become habits, not recommending
 more plugins.</p>
-<h2 data-number="7.4" id="small-additions-worth-considering"><span class="header-section-number">7.4</span> Small Additions Worth
+<h2 data-number="7.4" role="heading" aria-level="3" id="small-additions-worth-considering"><span class="header-section-number">7.4</span> Small Additions Worth
 Considering</h2>
 <p>A few things that are low-effort and pay off quickly:</p>
-<div class="sourceCode" id="cb44"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="co"># In ~/.oh-my-zsh/custom/aliases.zsh</span></span>
-<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Directory navigation shortcuts</span></span>
-<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> ..=<span class="st">&#39;cd ..&#39;</span></span>
-<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> ...=<span class="st">&#39;cd ../..&#39;</span></span>
-<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> ....=<span class="st">&#39;cd ../../..&#39;</span></span>
-<span id="cb44-7"><a href="#cb44-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb44-8"><a href="#cb44-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Quick list</span></span>
-<span id="cb44-9"><a href="#cb44-9" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> ll=<span class="st">&#39;ls -lAh --color=auto&#39;</span></span>
-<span id="cb44-10"><a href="#cb44-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb44-11"><a href="#cb44-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Git shortcuts beyond what the git plugin provides</span></span>
-<span id="cb44-12"><a href="#cb44-12" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> gst=<span class="st">&#39;git status&#39;</span>   <span class="co"># already from git plugin, but worth knowing</span></span>
-<span id="cb44-13"><a href="#cb44-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb44-14"><a href="#cb44-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Show port usage</span></span>
-<span id="cb44-15"><a href="#cb44-15" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> ports=<span class="st">&#39;ss -tlnp&#39;</span></span></code></pre></div>
+<div class="sourceCode" id="cb45"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="co"># In ~/.oh-my-zsh/custom/aliases.zsh</span></span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Directory navigation shortcuts</span></span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> ..=<span class="st">&#39;cd ..&#39;</span></span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> ...=<span class="st">&#39;cd ../..&#39;</span></span>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> ....=<span class="st">&#39;cd ../../..&#39;</span></span>
+<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Quick list</span></span>
+<span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> ll=<span class="st">&#39;ls -lAh --color=auto&#39;</span></span>
+<span id="cb45-10"><a href="#cb45-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-11"><a href="#cb45-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Git shortcuts beyond what the git plugin provides</span></span>
+<span id="cb45-12"><a href="#cb45-12" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> gst=<span class="st">&#39;git status&#39;</span>   <span class="co"># already from git plugin, but worth knowing</span></span>
+<span id="cb45-13"><a href="#cb45-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-14"><a href="#cb45-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Show port usage</span></span>
+<span id="cb45-15"><a href="#cb45-15" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> ports=<span class="st">&#39;ss -tlnp&#39;</span></span></code></pre></div>
 <p>And a few Zsh options worth adding to your <code>.zshrc</code> if
 they’re not there (note: <code>HIST_IGNORE_SPACE</code> and friends from
 the History section earlier are already set by OMZ’s
 <code>lib/history.zsh</code> — no need to add those yourself):</p>
-<div class="sourceCode" id="cb45"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="bu">setopt</span> AUTO_CD          <span class="co"># type a directory name to cd into it</span></span>
-<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a><span class="bu">setopt</span> CORRECT          <span class="co"># suggest corrections for mistyped commands</span></span></code></pre></div>
-<h2 data-number="7.5" id="self-audit-checklist"><span class="header-section-number">7.5</span> Self-Audit Checklist</h2>
+<div class="sourceCode" id="cb46"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="bu">setopt</span> AUTO_CD          <span class="co"># type a directory name to cd into it</span></span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a><span class="bu">setopt</span> CORRECT          <span class="co"># suggest corrections for mistyped commands</span></span></code></pre></div>
+<h2 data-number="7.5" role="heading" aria-level="3" id="self-audit-checklist"><span class="header-section-number">7.5</span>
+Self-Audit Checklist</h2>
 <p>Use this checklist against your own shell every few months:</p>
 <ol type="1">
 <li><p>Does every enabled plugin remove regular friction, or is it
@@ -1779,15 +1854,15 @@ every shell startup?</p></li>
 reviewing; the checklist is a prompt for investigation, not a score or
 diagnosis.</p>
 <hr />
-<h1 data-number="8" id="troubleshooting-common-problems"><span class="header-section-number">8</span> Troubleshooting Common
+<h1 data-number="8" role="heading" aria-level="2" id="troubleshooting-common-problems"><span class="header-section-number">8</span> Troubleshooting Common
 Problems</h1>
-<h2 data-number="8.1" id="shell-startup-feels-slow"><span class="header-section-number">8.1</span> Shell Startup Feels Slow</h2>
+<h2 data-number="8.1" role="heading" aria-level="3" id="shell-startup-feels-slow"><span class="header-section-number">8.1</span> Shell Startup Feels Slow</h2>
 <p>Measure first:</p>
-<div class="sourceCode" id="cb46"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="ex">time</span> zsh <span class="at">-i</span> <span class="at">-c</span> exit</span></code></pre></div>
+<div class="sourceCode" id="cb47"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="ex">time</span> zsh <span class="at">-i</span> <span class="at">-c</span> exit</span></code></pre></div>
 <p>Then isolate cause by temporarily removing half the plugin list,
 re-measuring, and repeating (binary search). Typical culprits are plugin
 initializers that shell out to external tools at startup.</p>
-<h2 data-number="8.2" id="prompt-changes-are-not-taking-effect"><span class="header-section-number">8.2</span> Prompt Changes Are Not Taking
+<h2 data-number="8.2" role="heading" aria-level="3" id="prompt-changes-are-not-taking-effect"><span class="header-section-number">8.2</span> Prompt Changes Are Not Taking
 Effect</h2>
 <p>Check order:</p>
 <ol type="1">
@@ -1799,7 +1874,7 @@ expected?</li>
 </ol>
 <p>Because theme loading happens late in OMZ startup, prompt variables
 changed earlier can be overwritten.</p>
-<h2 data-number="8.3" id="completions-feel-broken-or-inconsistent"><span class="header-section-number">8.3</span> Completions Feel Broken or
+<h2 data-number="8.3" role="heading" aria-level="3" id="completions-feel-broken-or-inconsistent"><span class="header-section-number">8.3</span> Completions Feel Broken or
 Inconsistent</h2>
 <p>Quick checks:</p>
 <ol type="1">
@@ -1811,15 +1886,16 @@ files may be out of date.</li>
 <p>If completion for one command is still missing, inspect that plugin’s
 <code>.plugin.zsh</code> file and verify the completion function is
 actually loaded.</p>
-<h2 data-number="8.4" id="a-plugin-causes-weird-behaviour"><span class="header-section-number">8.4</span> A Plugin Causes Weird
+<h2 data-number="8.4" role="heading" aria-level="3" id="a-plugin-causes-weird-behaviour"><span class="header-section-number">8.4</span> A Plugin Causes Weird
 Behaviour</h2>
 <p>Run a temporary minimal profile:</p>
-<div class="sourceCode" id="cb47"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="va">plugins</span><span class="op">=</span><span class="va">(</span>git<span class="va">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb48"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="va">plugins</span><span class="op">=</span><span class="va">(</span>git<span class="va">)</span></span></code></pre></div>
 <p>If the issue disappears, re-add plugins in small groups until it
 returns. This narrows the search before you inspect each plugin’s
 source.</p>
 <hr />
-<h1 data-number="9" id="when-omz-is-not-enough"><span class="header-section-number">9</span> When OMZ Is Not Enough</h1>
+<h1 data-number="9" role="heading" aria-level="2" id="when-omz-is-not-enough"><span class="header-section-number">9</span>
+When OMZ Is Not Enough</h1>
 <p>OMZ is one way to organise Zsh configuration. Whether it suits you
 depends on the features, startup behaviour, and maintenance model you
 want.</p>
@@ -1846,7 +1922,7 @@ ranking.</p>
 plugin list is one option. A theme such as p10k adds its own maintenance
 trade-offs, described above.</p>
 <hr />
-<h1 data-number="10" id="quick-reference-what-to-do-next"><span class="header-section-number">10</span> Quick Reference: What to Do
+<h1 data-number="10" role="heading" aria-level="2" id="quick-reference-what-to-do-next"><span class="header-section-number">10</span> Quick Reference: What to Do
 Next</h1>
 <p>In order of impact:</p>
 <ol type="1">
@@ -1868,7 +1944,8 @@ completions for tools you use daily that you didn’t know OMZ
 ships.</p></li>
 </ol>
 <hr />
-<h1 data-number="11" id="further-reading"><span class="header-section-number">11</span> Further Reading</h1>
+<h1 data-number="11" role="heading" aria-level="2" id="further-reading"><span class="header-section-number">11</span>
+Further Reading</h1>
 <ul>
 <li><strong><a href="https://github.com/ohmyzsh/ohmyzsh/wiki/Plugins">Oh
 My Zsh plugin documentation</a></strong> — browse bundled plugin
@@ -1916,7 +1993,7 @@ shell and framework versions when applying advice.</li>
   </div>
 
   <script>
-    // Robust collapsible TOC logic: wait for #TOC, add logging
+    // Progressive enhancement: all contents links are available without JavaScript.
     function firstChildByTag(parent, tagName) {
       var children = parent.children;
       for (var i = 0; i < children.length; i++) {
@@ -1946,18 +2023,27 @@ shell and framework versions when applying advice.</li>
       if (toc.classList.contains('collapsible-ready')) { return true; }
       toc.classList.add('collapsible-ready');
 
+      var nextListId = 0;
       Array.prototype.forEach.call(toc.querySelectorAll('li'), function (li) {
         var depth = tocDepth(li, toc);
         li.classList.add('toc-depth-' + String(depth));
 
         var sublist = firstChildByTag(li, 'UL');
-        if (sublist && depth >= 1) {
+        var firstLink = firstChildByTag(li, 'A');
+        if (sublist && firstLink && depth >= 1) {
           var btn = document.createElement('button');
           btn.setAttribute('type', 'button');
           btn.className = 'toc-toggle';
-          btn.innerHTML = '<span class="toc-arrow">▶</span>';
-          btn.setAttribute('aria-label', 'Expand/collapse section');
-          var firstLink = firstChildByTag(li, 'A');
+          btn.innerHTML = '<span class="toc-arrow" aria-hidden="true">▶</span>';
+          // The link includes its section number, disambiguating repeated titles.
+          btn.setAttribute('aria-label', 'Toggle subsections of ' + firstLink.textContent.replace(/\s+/g, ' ').trim());
+          if (!sublist.id) {
+            var listId;
+            do { listId = 'toc-subsections-' + (++nextListId); }
+            while (document.getElementById(listId));
+            sublist.id = listId;
+          }
+          btn.setAttribute('aria-controls', sublist.id);
           li.classList.add('has-toggle');
           if (firstLink) {
             firstLink.classList.add('toc-link-inline');
@@ -1965,19 +2051,18 @@ shell and framework versions when applying advice.</li>
           } else {
             li.insertBefore(btn, li.firstChild);
           }
-          sublist.style.display = 'none';
+          sublist.hidden = true;
           btn.classList.add('collapsed');
           btn.setAttribute('aria-expanded', 'false');
           btn.addEventListener('click', function () {
-            var open = sublist.style.display !== 'none';
-            sublist.style.display = open ? 'none' : '';
+            var open = !sublist.hidden;
+            sublist.hidden = open;
             btn.classList.toggle('collapsed', open);
             btn.classList.toggle('expanded', !open);
             btn.setAttribute('aria-expanded', open ? 'false' : 'true');
           });
         }
       });
-      console.log('[TOC] Collapsible TOC initialized');
       return true;
     }
 

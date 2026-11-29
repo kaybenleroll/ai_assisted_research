@@ -448,16 +448,25 @@ TIMER_FORMAT='%d seconds'
 
 ### rsync
 
-Provides aliases for common `rsync` patterns:
+The [bundled plugin source](https://github.com/ohmyzsh/ohmyzsh/blob/master/plugins/rsync/rsync.plugin.zsh) defines these aliases; inspect your installed version with `alias rsync-synchronize` because definitions may change:
 
 ```zsh
-rsync-copy      # rsync --partial --progress -h --archive (archive, progress, human-readable)
-rsync-move      # rsync --partial --progress -h --remove-source-files --recursive
-rsync-update    # rsync --partial --progress -h --update --archive (skip files newer at destination)
-rsync-synchronize # rsync --partial --progress -h --update --archive --delete (full sync)
+rsync-copy        # rsync -avz --progress -h
+rsync-move        # rsync -avz --progress -h --remove-source-files
+rsync-update      # rsync -avzu --progress -h
+rsync-synchronize # rsync -avzu --delete --progress -h
 ```
 
-The flags are ones you'd reach for often but never quite remember the exact combination of.
+`-a` enables archive mode, `-v` verbose output, `-z` compression, and `-u` skips a destination file newer than its source. `rsync-synchronize` can **delete destination entries absent from the source** within the transferred directories; it is not a guarantee that the destination becomes an exact copy, because `-u` can retain newer destination files. `rsync-move` removes successfully transferred source files; it is not just a copy. Consult the [rsync manual](https://download.samba.org/pub/rsync/rsync.1) for filters, deletion and transfer semantics.
+
+Before using a destructive alias, identify and back up the destination, check source and destination paths, and preview with the same options plus `--dry-run`. For a directory source, the trailing slash on `source/` copies its contents; omitting it changes the destination path layout. For example, with two already-created disposable directories:
+
+```zsh
+# Substitute your own disposable directories and inspect the preview.
+rsync -avzu --delete --progress -h --dry-run -- "$source_dir/" "$destination_dir/"
+```
+
+A dry run makes no transfer or deletion and is not a rollback. Review deletions and the path layout, and compare modification times where a newer destination may be skipped, before deciding whether to repeat without `--dry-run`. Files or paths can change between preview and execution.
 
 ### systemd
 
