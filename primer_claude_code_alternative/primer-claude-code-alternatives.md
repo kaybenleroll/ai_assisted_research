@@ -356,11 +356,11 @@ ollama pull qwen2.5-coder:7b
 aider --model ollama/qwen2.5-coder:7b
 ```
 
-**Agentic capabilities:** Aider can run shell commands via the `/run` command and in `--auto-run` mode will execute suggested commands automatically. It maintains a context of added files and can be instructed to add more mid-session. It supports `/web` for fetching URLs into context and can integrate with test runners. The workflow is: add files to context → give instruction → model proposes diffs → Aider applies and commits → repeat.
+**Agentic capabilities:** Aider can run shell commands via the `/run` command and can suggest shell commands for the user to review and run. Its [command reference](https://aider.chat/docs/usage/commands.html) documents `/run`; its [options reference](https://aider.chat/docs/config/options.html) documents the suggestion and testing controls. It maintains a context of added files and can be instructed to add more mid-session. It supports `/web` for fetching URLs into context and can integrate with test runners. The workflow is: add files to context → give instruction → model proposes diffs → Aider applies and commits → repeat.
 
 **Git integration:** Every accepted change is automatically committed. This is tightly integrated — you can see the full history of AI changes in `git log`. There is also an `--auto-commits` flag to control this behaviour.
 
-**Shell execution:** Via `/run <command>` or `--auto-run`. Aider can also be configured with `--test-cmd` to run tests automatically after each change.
+**Shell execution:** Use `/run <command>` for an explicit shell command. `--suggest-shell-commands` controls whether Aider suggests and offers to execute commands; review a suggested command before accepting it. For configured tests, `--test-cmd` supplies the command and `--auto-test` enables automatic testing after changes; automatic testing is off by default. These controls are distinct from a general automatic shell-execution mode.
 
 **MCP support:** Still absent as of late July 2026. RFC #4506 proposing native MCP support remains open, and an exploratory PR (#3937) was closed without shipping. This remains a meaningful gap compared to Claude Code and other MCP-native tools.
 
