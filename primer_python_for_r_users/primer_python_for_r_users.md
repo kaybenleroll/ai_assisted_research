@@ -183,18 +183,20 @@ Python:
 ```python
 summary_tbl = (
     sales
-    .groupby(["region", "quarter"], as_index=False)
+    .groupby(["region", "quarter"], as_index=False, dropna=False)
     .agg(
         revenue=("revenue", "sum"),
         margin=("margin", "mean"),
-        customers=("customer_id", "nunique"),
+        customers=("customer_id", lambda ids: ids.nunique(dropna=False)),
     )
 )
 ```
 
 Discussion:
 
-Conceptually these are the same. The migration friction usually comes from output shape and dtype assumptions, not from the aggregation logic itself.
+Both versions retain groups with missing keys and count a missing customer ID as one distinct value per group. This matches `n_distinct()`'s default: pandas otherwise drops missing group keys and `nunique()` otherwise excludes missing IDs. Both sums ignore missing revenue and both means ignore missing margin. Choose this policy deliberately; if a missing ID must not count as a customer, set `na.rm = TRUE` in R and use `ids.nunique(dropna=True)` in Python.
+
+For a check, use three rows with `region` values `a`, `a`, missing; `quarter` values all `Q1`; customer IDs `1`, missing, `2`; revenue `10`, missing, `20`; and margin `0.1`, `0.3`, `0.5`. Both versions return an `a` group with revenue 10, margin 0.2 and two distinct IDs, and a missing-region group with revenue 20, margin 0.5 and one distinct ID. Counting a missing ID is a technical convention, not evidence of a known customer. Test the chosen convention against the R baseline and define what an all-missing group should mean for the downstream report.
 
 ### Example 2: `case_when` Style Feature Engineering
 
