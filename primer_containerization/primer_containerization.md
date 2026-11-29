@@ -282,6 +282,14 @@ Restart=always
 WantedBy=default.target
 ```
 
+The image name is a placeholder. The `api-data.volume` reference requires a separate Quadlet file of that name in the same user unit directory:
+
+```ini
+[Volume]
+```
+
+Place both files, for example `api.container` and `api-data.volume`, in `~/.config/containers/systemd/`. Run `systemctl --user daemon-reload` to generate their services, then `systemctl --user start api.service`. Quadlet processes the `[Install]` section during generation; enable lingering if the user service must run without an active login. The generated volume service supplies the dependency for the container. See the [Quadlet documentation](https://docs.podman.io/en/stable/markdown/podman-systemd.unit.5.html) for unit paths and installation details.
+
 That covers a surprisingly large class of deployments where people reach for Kubernetes without needing it. If you are running a handful of services on one or two machines and your real requirements are "start on boot, restart on failure, log to the journal, have dependencies ordered correctly", `systemd` already does all of that well, and Quadlet lets containers participate. Reaching for a cluster orchestrator to get restart-on-failure is a large amount of accidental complexity for a feature `systemd` has had for over a decade.
 
 ### Compose, Desktop, and Kubernetes YAML
