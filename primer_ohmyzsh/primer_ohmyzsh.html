@@ -729,16 +729,13 @@ Attention</a></li>
 <li><a href="#high-leverage-checks-most-people-miss" id="toc-high-leverage-checks-most-people-miss"><span class="toc-section-number">6.9</span> High-Leverage Checks Most People
 Miss</a></li>
 </ul></li>
-<li><a href="#worked-example-auditing-a-real-omz-setup" id="toc-worked-example-auditing-a-real-omz-setup"><span class="toc-section-number">7</span> Worked Example: Auditing a Real OMZ
+<li><a href="#worked-example-auditing-an-omz-setup" id="toc-worked-example-auditing-an-omz-setup"><span class="toc-section-number">7</span> Worked Example: Auditing an OMZ
 Setup</a>
 <ul>
-<li><a href="#what-this-setup-has" id="toc-what-this-setup-has"><span class="toc-section-number">7.1</span> What This Setup Has</a></li>
-<li><a href="#whats-missing" id="toc-whats-missing"><span class="toc-section-number">7.2</span> What’s Missing</a></li>
-<li><a href="#verify-existing-plugins-are-actually-used" id="toc-verify-existing-plugins-are-actually-used"><span class="toc-section-number">7.3</span> Verify Existing Plugins Are
-Actually Used</a></li>
-<li><a href="#small-additions-worth-considering" id="toc-small-additions-worth-considering"><span class="toc-section-number">7.4</span> Small Additions Worth
-Considering</a></li>
-<li><a href="#self-audit-checklist" id="toc-self-audit-checklist"><span class="toc-section-number">7.5</span> Self-Audit Checklist</a></li>
+<li><a href="#starting-configuration" id="toc-starting-configuration"><span class="toc-section-number">7.1</span> Starting Configuration</a></li>
+<li><a href="#checks-and-decisions" id="toc-checks-and-decisions"><span class="toc-section-number">7.2</span> Checks and Decisions</a></li>
+<li><a href="#result-and-verification" id="toc-result-and-verification"><span class="toc-section-number">7.3</span> Result and Verification</a></li>
+<li><a href="#self-audit-checklist" id="toc-self-audit-checklist"><span class="toc-section-number">7.4</span> Self-Audit Checklist</a></li>
 </ul></li>
 <li><a href="#troubleshooting-common-problems" id="toc-troubleshooting-common-problems"><span class="toc-section-number">8</span> Troubleshooting Common Problems</a>
 <ul>
@@ -1730,100 +1727,93 @@ accidentally</strong></li>
 troubleshooting.</li>
 </ul>
 <hr />
-<h1 data-number="7" role="heading" aria-level="2" id="worked-example-auditing-a-real-omz-setup"><span class="header-section-number">7</span> Worked Example: Auditing a Real
-OMZ Setup</h1>
-<p>This is an audit of one representative configuration. Read it as an
-example process you can adapt, not as a recommendation for every OMZ
-setup.</p>
-<h2 data-number="7.1" role="heading" aria-level="3" id="what-this-setup-has"><span class="header-section-number">7.1</span>
-What This Setup Has</h2>
-<p>Active plugins in this example:</p>
-<pre class="text"><code>git  ssh-agent  colored-man-pages  command-not-found  extract  history
-docker  timer  sudo  gh  podman  systemd  chezmoi  rsync  fzf
-mise  zsh-autosuggestions  zsh-claude-code-shell</code></pre>
-<p>The list reflects this user’s toolchain. The value of
-<code>timer</code>, <code>sudo</code>, <code>extract</code>,
-<code>history</code>, <code>colored-man-pages</code>, <code>fzf</code>,
-and <code>zsh-autosuggestions</code> depends on which commands and
-interactions the user relies on. The tool-specific plugins
-(<code>docker</code>, <code>podman</code>, <code>systemd</code>,
-<code>gh</code>, <code>chezmoi</code>, <code>rsync</code>,
-<code>mise</code>) match tools in this example environment.</p>
-<p>The history configuration retains up to 100,000 entries and shares
-history across sessions. Choose <code>HISTSIZE</code> and
-<code>SAVEHIST</code> for your storage and search needs; a larger
-history can also make searching less focused.</p>
-<h2 data-number="7.2" role="heading" aria-level="3" id="whats-missing"><span class="header-section-number">7.2</span> What’s
-Missing</h2>
-<p><strong><code>zsh-syntax-highlighting</code> — an optional
-addition.</strong></p>
-<p>This third-party addition applies styles to command-line tokens as
-you type. The default styles and recognised syntax do not guarantee that
-a command exists or will succeed. Try it if this feedback suits your
-workflow.</p>
-<div class="sourceCode" id="cb42"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/zsh-users/zsh-syntax-highlighting.git <span class="dt">\</span></span>
-<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>  ~/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting</span></code></pre></div>
-<p>Add <code>zsh-syntax-highlighting</code> to the plugins list, and put
-it <strong>last</strong>:</p>
-<div class="sourceCode" id="cb43"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="va">plugins</span><span class="op">=</span><span class="va">(</span></span>
-<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>  ...your existing plugins...</span>
-<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>  zsh-syntax-highlighting   <span class="co"># must be last</span></span>
-<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a><span class="va">)</span></span></code></pre></div>
-<p><strong><code>z</code> for directory jumping.</strong></p>
-<p>If you revisit directories, the <code>z</code> plugin may reduce
-repeated path entry. It is bundled with OMZ; add it to the plugins list
-and let its database collect visits before trying queries such as
-<code>z research</code> or <code>z building</code>:</p>
-<div class="sourceCode" id="cb44"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="va">plugins</span><span class="op">=</span><span class="va">(</span>... z ...<span class="va">)</span></span></code></pre></div>
-<p><strong>Consider the active theme choice.</strong></p>
-<p>This example has <code>agnoster-timestamp-newline</code> available
-but uses <code>robbyrussell</code>. That may be intentional; compare the
-layouts against your terminal width and the information you want to see.
-p10k’s configuration wizard lets you select prompt elements
-interactively.</p>
-<h2 data-number="7.3" role="heading" aria-level="3" id="verify-existing-plugins-are-actually-used"><span class="header-section-number">7.3</span> Verify Existing Plugins Are
-Actually Used</h2>
-<p>Before adding another plugin, exercise the high-value ones already
-installed in this setup:</p>
-<ul>
-<li><code>fzf</code>: use <code>Ctrl+T</code> for file arguments and
-<code>Alt+C</code> for directory jumping, not only
-<code>Ctrl+R</code>.</li>
-<li><code>sudo</code>: press <code>Esc Esc</code> after a failed command
-to put <code>sudo</code> in front of it.</li>
-<li><code>extract</code>: use <code>x archive.tar.gz</code> instead of
-memorising archive-specific flags.</li>
-<li><code>history</code>: use <code>hs docker</code> instead of typing
-<code>history | grep docker</code>.</li>
-</ul>
-<p>The earlier plugin sections explain these capabilities in detail;
-this audit is checking that they have become habits, not recommending
-more plugins.</p>
-<h2 data-number="7.4" role="heading" aria-level="3" id="small-additions-worth-considering"><span class="header-section-number">7.4</span> Small Additions Worth
-Considering</h2>
-<p>A few things that are low-effort and pay off quickly:</p>
-<div class="sourceCode" id="cb45"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="co"># In ~/.oh-my-zsh/custom/aliases.zsh</span></span>
-<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Directory navigation shortcuts</span></span>
-<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> ..=<span class="st">&#39;cd ..&#39;</span></span>
-<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> ...=<span class="st">&#39;cd ../..&#39;</span></span>
-<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> ....=<span class="st">&#39;cd ../../..&#39;</span></span>
-<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Quick list</span></span>
-<span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> ll=<span class="st">&#39;ls -lAh --color=auto&#39;</span></span>
-<span id="cb45-10"><a href="#cb45-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb45-11"><a href="#cb45-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Git shortcuts beyond what the git plugin provides</span></span>
-<span id="cb45-12"><a href="#cb45-12" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> gst=<span class="st">&#39;git status&#39;</span>   <span class="co"># already from git plugin, but worth knowing</span></span>
-<span id="cb45-13"><a href="#cb45-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb45-14"><a href="#cb45-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Show port usage</span></span>
-<span id="cb45-15"><a href="#cb45-15" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> ports=<span class="st">&#39;ss -tlnp&#39;</span></span></code></pre></div>
-<p>And a few Zsh options worth adding to your <code>.zshrc</code> if
-they’re not there (note: <code>HIST_IGNORE_SPACE</code> and friends from
-the History section earlier are already set by OMZ’s
-<code>lib/history.zsh</code> — no need to add those yourself):</p>
-<div class="sourceCode" id="cb46"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="bu">setopt</span> AUTO_CD          <span class="co"># type a directory name to cd into it</span></span>
-<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a><span class="bu">setopt</span> CORRECT          <span class="co"># suggest corrections for mistyped commands</span></span></code></pre></div>
-<h2 data-number="7.5" role="heading" aria-level="3" id="self-audit-checklist"><span class="header-section-number">7.5</span>
+<h1 data-number="7" role="heading" aria-level="2" id="worked-example-auditing-an-omz-setup"><span class="header-section-number">7</span> Worked Example: Auditing an OMZ
+Setup</h1>
+<p>This configuration and its observations are hypothetical. The example
+shows how evidence can lead to a decision; it is not a measurement of a
+real person’s shell. The reader in this scenario uses Git daily,
+occasionally unpacks archives, and wants a short prompt. They do not
+currently use fuzzy key bindings. Their goal is to remove surprises
+without adding features for their own sake.</p>
+<h2 data-number="7.1" role="heading" aria-level="3" id="starting-configuration"><span class="header-section-number">7.1</span> Starting Configuration</h2>
+<p>Their relevant <code>~/.zshrc</code> is:</p>
+<div class="sourceCode" id="cb41"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">ZSH</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$HOME</span><span class="st">/.oh-my-zsh&quot;</span></span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a><span class="va">ZSH_THEME</span><span class="op">=</span><span class="st">&quot;robbyrussell&quot;</span></span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a><span class="va">plugins</span><span class="op">=</span><span class="va">(</span>git extract sudo<span class="va">)</span></span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a><span class="va">HISTSIZE</span><span class="op">=</span>100000</span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a><span class="va">SAVEHIST</span><span class="op">=</span>100000</span>
+<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a><span class="bu">setopt</span> SHARE_HISTORY</span>
+<span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> <span class="st">&quot;</span><span class="va">$ZSH</span><span class="st">/oh-my-zsh.sh&quot;</span></span></code></pre></div>
+<p>They also have this file, which OMZ sources before the theme:</p>
+<div class="sourceCode" id="cb42"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ~/.oh-my-zsh/custom/prompt.zsh</span></span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a><span class="va">PROMPT</span><span class="op">=</span><span class="st">&#39;work&gt; &#39;</span></span></code></pre></div>
+<p>They expected <code>work&gt;</code> but see the theme’s prompt. Their
+first question is whether the custom file failed to load or whether a
+later setting replaced it. They also want to know what is enabled before
+deciding what to keep.</p>
+<h2 data-number="7.2" role="heading" aria-level="3" id="checks-and-decisions"><span class="header-section-number">7.2</span>
+Checks and Decisions</h2>
+<p>The following transcript shows <strong>illustrative results</strong>,
+not output measured on a real machine. Run the commands in your own
+interactive shell: paths, definitions and output depend on your
+configuration. <code>whence -w</code> identifies a shell command’s type;
+it does not establish how often you use it.</p>
+<pre class="text"><code>% print -r -- $ZSH_THEME
+robbyrussell
+% print -r -- $PROMPT
+[theme prompt, rather than work&gt; ]
+% whence -w gst x
+gst: alias
+x: alias</code></pre>
+<p>The theme is selected and the two plugin commands are available. The
+prompt result alone does not prove that the custom file ran: a typo or
+wrong custom directory could produce the same symptom. The reader
+inspects the file and the startup sequence, then tests a temporary
+marker in a disposable custom directory. In this scenario the marker
+appears before the theme’s prompt: the custom file ran, and the theme
+subsequently replaced its <code>PROMPT</code>. They remove the redundant
+prompt assignment and keep the theme. If they instead wanted
+<code>work&gt;</code>, they could set <code>PROMPT</code>
+<strong>after</strong> sourcing OMZ in <code>.zshrc</code>; they should
+choose one prompt owner deliberately.</p>
+<p>Next they inspect usage and costs. In this scenario they recall using
+<code>gst</code> daily and <code>x</code> occasionally, but have never
+used the sudo widget. They retain <code>git</code> and
+<code>extract</code>, remove <code>sudo</code>, and restart the shell:
+changing the array in a running shell does not unload an already defined
+widget. They check <code>whence -w x</code> in the new shell and try
+<code>x</code> on a disposable archive. The hypothetical result is
+successful extraction. They do not add <code>fzf</code>: the executable
+and shell bindings would need separate setup, and no current task calls
+for them. A reader who does need fuzzy selection can follow the fzf
+section and verify the bindings in their own editing mode.</p>
+<p>They compare <code>time zsh -i -c exit</code> several times before
+and after the change under similar conditions. Suppose both sets vary
+around 0.2 seconds: that is no evidence of a meaningful speed
+improvement, and the decision to remove sudo rests on use, not a speed
+claim. Timing includes shell startup and shutdown and varies with
+machine and cache state. Likewise, 100,000 shared history entries are a
+deliberate retention choice here, not an OMZ requirement; the reader
+keeps it after considering storage and privacy.</p>
+<h2 data-number="7.3" role="heading" aria-level="3" id="result-and-verification"><span class="header-section-number">7.3</span> Result and Verification</h2>
+<p>The resulting relevant configuration is:</p>
+<div class="sourceCode" id="cb44"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">ZSH</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$HOME</span><span class="st">/.oh-my-zsh&quot;</span></span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a><span class="va">ZSH_THEME</span><span class="op">=</span><span class="st">&quot;robbyrussell&quot;</span></span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a><span class="va">plugins</span><span class="op">=</span><span class="va">(</span>git extract<span class="va">)</span></span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a><span class="va">HISTSIZE</span><span class="op">=</span>100000</span>
+<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a><span class="va">SAVEHIST</span><span class="op">=</span>100000</span>
+<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a><span class="bu">setopt</span> SHARE_HISTORY</span>
+<span id="cb44-7"><a href="#cb44-7" aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> <span class="st">&quot;</span><span class="va">$ZSH</span><span class="st">/oh-my-zsh.sh&quot;</span></span></code></pre></div>
+<p>The redundant <code>custom/prompt.zsh</code> assignment is removed.
+After restarting, the reader checks the prompt,
+<code>whence -w gst x</code>, and archive extraction again. They also
+check their editing-mode bindings with <code>bindkey</code> if they rely
+on widgets; a removed plugin may leave a binding from another source.
+These checks establish behaviour in that fresh shell, not that every
+command or future update will behave identically. Keep a copy of your
+original configuration before editing, change one thing at a time, and
+compare fresh shells if a result differs from this scenario.</p>
+<h2 data-number="7.4" role="heading" aria-level="3" id="self-audit-checklist"><span class="header-section-number">7.4</span>
 Self-Audit Checklist</h2>
 <p>Use this checklist against your own shell every few months:</p>
 <ol type="1">
@@ -1831,9 +1821,9 @@ Self-Audit Checklist</h2>
 leftover experimentation?</p></li>
 <li><p>Is startup still responsive (<code>time zsh -i -c exit</code>)
 after a plugin or theme change?</p></li>
-<li><p>Are high-impact basics present (<code>fzf</code>,
+<li><p>Would optional tools such as <code>fzf</code>,
 <code>zsh-autosuggestions</code>, <code>zsh-syntax-highlighting</code>,
-<code>z</code>)?</p></li>
+or <code>z</code> address a need you actually have?</p></li>
 <li><p>Is your prompt giving useful state (branch, dirty state, exit
 code) without visual noise?</p></li>
 <li><p>Are aliases/functions in <code>custom/</code> so updates do not
@@ -1857,7 +1847,7 @@ diagnosis.</p>
 Problems</h1>
 <h2 data-number="8.1" role="heading" aria-level="3" id="shell-startup-feels-slow"><span class="header-section-number">8.1</span> Shell Startup Feels Slow</h2>
 <p>Measure first:</p>
-<div class="sourceCode" id="cb47"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="ex">time</span> zsh <span class="at">-i</span> <span class="at">-c</span> exit</span></code></pre></div>
+<div class="sourceCode" id="cb45"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="ex">time</span> zsh <span class="at">-i</span> <span class="at">-c</span> exit</span></code></pre></div>
 <p>Then isolate cause by temporarily removing half the plugin list,
 re-measuring, and repeating (binary search). Typical culprits are plugin
 initializers that shell out to external tools at startup.</p>
@@ -1866,8 +1856,9 @@ Effect</h2>
 <p>Check order:</p>
 <ol type="1">
 <li>Is <code>ZSH_THEME</code> set before sourcing OMZ?</li>
-<li>Is another file in <code>custom/</code> modifying
-<code>PROMPT</code> after theme load?</li>
+<li>Is the theme overwriting a <code>PROMPT</code> assignment in
+<code>custom/</code>, which loads before the theme? Does anything
+sourced after OMZ in <code>.zshrc</code> change it again?</li>
 <li>If using p10k, is <code>~/.p10k.zsh</code> being sourced as
 expected?</li>
 </ol>
@@ -1892,19 +1883,19 @@ unload the functions, aliases or widgets that were sourced earlier.
 Start a fresh shell with a separate home and configuration directory
 instead. In an existing OMZ shell, first identify the installation path
 and create a disposable directory:</p>
-<div class="sourceCode" id="cb48"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="kw">[[</span> <span class="ot">-n</span> <span class="st">&quot;</span><span class="va">$ZSH</span><span class="st">&quot;</span> <span class="kw">&amp;&amp;</span> <span class="ot">-f</span> <span class="st">&quot;</span><span class="va">$ZSH</span><span class="st">/oh-my-zsh.sh&quot;</span> <span class="kw">]]</span> <span class="kw">&amp;&amp;</span> <span class="va">test_dir</span><span class="op">=</span><span class="va">$(</span><span class="fu">mktemp</span> <span class="at">-d</span><span class="va">)</span><span class="kw">;</span> <span class="cf">then</span></span>
-<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>  <span class="va">omz_dir</span><span class="op">=</span><span class="va">$ZSH</span></span>
-<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mkdir</span> <span class="at">-p</span> <span class="st">&quot;</span><span class="va">$test_dir</span><span class="st">/custom&quot;</span></span>
-<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span> <span class="op">&gt;</span> <span class="st">&quot;</span><span class="va">$test_dir</span><span class="st">/.zshrc&quot;</span> <span class="op">&lt;&lt;&#39;EOF&#39;</span></span>
-<span id="cb48-5"><a href="#cb48-5" aria-hidden="true" tabindex="-1"></a><span class="st">zstyle &#39;:omz:update&#39; mode disabled</span></span>
-<span id="cb48-6"><a href="#cb48-6" aria-hidden="true" tabindex="-1"></a><span class="st">plugins=(git)</span></span>
-<span id="cb48-7"><a href="#cb48-7" aria-hidden="true" tabindex="-1"></a><span class="st">source &quot;$ZSH/oh-my-zsh.sh&quot;</span></span>
-<span id="cb48-8"><a href="#cb48-8" aria-hidden="true" tabindex="-1"></a><span class="op">EOF</span></span>
-<span id="cb48-9"><a href="#cb48-9" aria-hidden="true" tabindex="-1"></a>  <span class="va">HOME</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$test_dir</span><span class="st">&quot;</span> <span class="va">ZDOTDIR</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$test_dir</span><span class="st">&quot;</span> <span class="va">ZSH</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$omz_dir</span><span class="st">&quot;</span> <span class="dt">\</span></span>
-<span id="cb48-10"><a href="#cb48-10" aria-hidden="true" tabindex="-1"></a>    <span class="va">ZSH_CUSTOM</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$test_dir</span><span class="st">/custom&quot;</span> <span class="va">HISTFILE</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$test_dir</span><span class="st">/.zsh_history&quot;</span> <span class="fu">zsh</span> <span class="at">-i</span></span>
-<span id="cb48-11"><a href="#cb48-11" aria-hidden="true" tabindex="-1"></a><span class="cf">else</span></span>
-<span id="cb48-12"><a href="#cb48-12" aria-hidden="true" tabindex="-1"></a>  <span class="bu">print</span> <span class="at">-u2</span> <span class="st">&quot;Check ZSH and temporary-directory creation before continuing.&quot;</span></span>
-<span id="cb48-13"><a href="#cb48-13" aria-hidden="true" tabindex="-1"></a><span class="cf">fi</span></span></code></pre></div>
+<div class="sourceCode" id="cb46"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="kw">[[</span> <span class="ot">-n</span> <span class="st">&quot;</span><span class="va">$ZSH</span><span class="st">&quot;</span> <span class="kw">&amp;&amp;</span> <span class="ot">-f</span> <span class="st">&quot;</span><span class="va">$ZSH</span><span class="st">/oh-my-zsh.sh&quot;</span> <span class="kw">]]</span> <span class="kw">&amp;&amp;</span> <span class="va">test_dir</span><span class="op">=</span><span class="va">$(</span><span class="fu">mktemp</span> <span class="at">-d</span><span class="va">)</span><span class="kw">;</span> <span class="cf">then</span></span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>  <span class="va">omz_dir</span><span class="op">=</span><span class="va">$ZSH</span></span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mkdir</span> <span class="at">-p</span> <span class="st">&quot;</span><span class="va">$test_dir</span><span class="st">/custom&quot;</span></span>
+<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span> <span class="op">&gt;</span> <span class="st">&quot;</span><span class="va">$test_dir</span><span class="st">/.zshrc&quot;</span> <span class="op">&lt;&lt;&#39;EOF&#39;</span></span>
+<span id="cb46-5"><a href="#cb46-5" aria-hidden="true" tabindex="-1"></a><span class="st">zstyle &#39;:omz:update&#39; mode disabled</span></span>
+<span id="cb46-6"><a href="#cb46-6" aria-hidden="true" tabindex="-1"></a><span class="st">plugins=(git)</span></span>
+<span id="cb46-7"><a href="#cb46-7" aria-hidden="true" tabindex="-1"></a><span class="st">source &quot;$ZSH/oh-my-zsh.sh&quot;</span></span>
+<span id="cb46-8"><a href="#cb46-8" aria-hidden="true" tabindex="-1"></a><span class="op">EOF</span></span>
+<span id="cb46-9"><a href="#cb46-9" aria-hidden="true" tabindex="-1"></a>  <span class="va">HOME</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$test_dir</span><span class="st">&quot;</span> <span class="va">ZDOTDIR</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$test_dir</span><span class="st">&quot;</span> <span class="va">ZSH</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$omz_dir</span><span class="st">&quot;</span> <span class="dt">\</span></span>
+<span id="cb46-10"><a href="#cb46-10" aria-hidden="true" tabindex="-1"></a>    <span class="va">ZSH_CUSTOM</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$test_dir</span><span class="st">/custom&quot;</span> <span class="va">HISTFILE</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$test_dir</span><span class="st">/.zsh_history&quot;</span> <span class="fu">zsh</span> <span class="at">-i</span></span>
+<span id="cb46-11"><a href="#cb46-11" aria-hidden="true" tabindex="-1"></a><span class="cf">else</span></span>
+<span id="cb46-12"><a href="#cb46-12" aria-hidden="true" tabindex="-1"></a>  <span class="bu">print</span> <span class="at">-u2</span> <span class="st">&quot;Check ZSH and temporary-directory creation before continuing.&quot;</span></span>
+<span id="cb46-13"><a href="#cb46-13" aria-hidden="true" tabindex="-1"></a><span class="cf">fi</span></span></code></pre></div>
 <p>The test shell reads this temporary <code>.zshrc</code>, keeps its
 history under the temporary home, and starts with an empty custom
 directory; it does not edit your normal <code>.zshrc</code>. Global Zsh
@@ -1914,8 +1905,8 @@ disappears, exit the test shell and edit only
 <code>&quot;$test_dir/.zshrc&quot;</code> to add candidates in small groups. Reuse
 the same directory for each fresh shell; do not rerun the creation
 block:</p>
-<div class="sourceCode" id="cb49"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="va">HOME</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$test_dir</span><span class="st">&quot;</span> <span class="va">ZDOTDIR</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$test_dir</span><span class="st">&quot;</span> <span class="va">ZSH</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$omz_dir</span><span class="st">&quot;</span> <span class="dt">\</span></span>
-<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a>  <span class="va">ZSH_CUSTOM</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$test_dir</span><span class="st">/custom&quot;</span> <span class="va">HISTFILE</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$test_dir</span><span class="st">/.zsh_history&quot;</span> <span class="fu">zsh</span> <span class="at">-i</span></span></code></pre></div>
+<div class="sourceCode" id="cb47"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="va">HOME</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$test_dir</span><span class="st">&quot;</span> <span class="va">ZDOTDIR</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$test_dir</span><span class="st">&quot;</span> <span class="va">ZSH</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$omz_dir</span><span class="st">&quot;</span> <span class="dt">\</span></span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>  <span class="va">ZSH_CUSTOM</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$test_dir</span><span class="st">/custom&quot;</span> <span class="va">HISTFILE</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$test_dir</span><span class="st">/.zsh_history&quot;</span> <span class="fu">zsh</span> <span class="at">-i</span></span></code></pre></div>
 <p>Custom plugins and custom settings are deliberately excluded unless
 you explicitly provide them in the temporary directory; a difference
 could therefore come from those settings rather than a bundled plugin.
@@ -1963,11 +1954,11 @@ plugins list.</p></li>
 <li><p><strong>Add <code>z</code></strong> to your plugins list (no
 install needed, it’s bundled). Use it for a week.</p></li>
 <li><p><strong>Try <code>Ctrl+T</code> and <code>Alt+C</code></strong>
-with <code>fzf</code> — fuzzy file and directory completion. They’re
-already wired up.</p></li>
-<li><p><strong>Internalise <code>Esc Esc</code></strong> (sudo plugin)
-and <code>x</code> (extract plugin) — you have both, just build the
-habit.</p></li>
+after installing <code>fzf</code> and enabling its shell key bindings;
+availability depends on your setup and editing mode.</p></li>
+<li><p><strong>Try <code>Esc Esc</code> and <code>x</code></strong> if
+the <code>sudo</code> and <code>extract</code> plugins respectively are
+enabled. Check the sudo binding for your editing mode.</p></li>
 <li><p><strong>Consider p10k</strong> if you want a richer prompt with
 git state detail.</p></li>
 <li><p><strong>Read <code>omz plugin list</code></strong> — there may be

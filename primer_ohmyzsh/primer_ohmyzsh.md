@@ -808,95 +808,68 @@ These are small checks that often catch real issues quickly:
 
 ---
 
-## Worked Example: Auditing a Real OMZ Setup
+## Worked Example: Auditing an OMZ Setup
 
-This is an audit of one representative configuration. Read it as an example process you can adapt, not as a recommendation for every OMZ setup.
+This configuration and its observations are hypothetical. The example shows how evidence can lead to a decision; it is not a measurement of a real person's shell. The reader in this scenario uses Git daily, occasionally unpacks archives, and wants a short prompt. They do not currently use fuzzy key bindings. Their goal is to remove surprises without adding features for their own sake.
 
-### What This Setup Has
+### Starting Configuration
 
-Active plugins in this example:
+Their relevant `~/.zshrc` is:
+
+```zsh
+export ZSH="$HOME/.oh-my-zsh"
+ZSH_THEME="robbyrussell"
+plugins=(git extract sudo)
+HISTSIZE=100000
+SAVEHIST=100000
+setopt SHARE_HISTORY
+source "$ZSH/oh-my-zsh.sh"
+```
+
+They also have this file, which OMZ sources before the theme:
+
+```zsh
+# ~/.oh-my-zsh/custom/prompt.zsh
+PROMPT='work> '
+```
+
+They expected `work> ` but see the theme's prompt. Their first question is whether the custom file failed to load or whether a later setting replaced it. They also want to know what is enabled before deciding what to keep.
+
+### Checks and Decisions
+
+The following transcript shows **illustrative results**, not output measured on a real machine. Run the commands in your own interactive shell: paths, definitions and output depend on your configuration. `whence -w` identifies a shell command's type; it does not establish how often you use it.
 
 ```text
-git  ssh-agent  colored-man-pages  command-not-found  extract  history
-docker  timer  sudo  gh  podman  systemd  chezmoi  rsync  fzf
-mise  zsh-autosuggestions  zsh-claude-code-shell
+% print -r -- $ZSH_THEME
+robbyrussell
+% print -r -- $PROMPT
+[theme prompt, rather than work> ]
+% whence -w gst x
+gst: alias
+x: alias
 ```
 
-The list reflects this user's toolchain. The value of `timer`, `sudo`, `extract`, `history`, `colored-man-pages`, `fzf`, and `zsh-autosuggestions` depends on which commands and interactions the user relies on. The tool-specific plugins (`docker`, `podman`, `systemd`, `gh`, `chezmoi`, `rsync`, `mise`) match tools in this example environment.
+The theme is selected and the two plugin commands are available. The prompt result alone does not prove that the custom file ran: a typo or wrong custom directory could produce the same symptom. The reader inspects the file and the startup sequence, then tests a temporary marker in a disposable custom directory. In this scenario the marker appears before the theme's prompt: the custom file ran, and the theme subsequently replaced its `PROMPT`. They remove the redundant prompt assignment and keep the theme. If they instead wanted `work> `, they could set `PROMPT` **after** sourcing OMZ in `.zshrc`; they should choose one prompt owner deliberately.
 
-The history configuration retains up to 100,000 entries and shares history across sessions. Choose `HISTSIZE` and `SAVEHIST` for your storage and search needs; a larger history can also make searching less focused.
+Next they inspect usage and costs. In this scenario they recall using `gst` daily and `x` occasionally, but have never used the sudo widget. They retain `git` and `extract`, remove `sudo`, and restart the shell: changing the array in a running shell does not unload an already defined widget. They check `whence -w x` in the new shell and try `x` on a disposable archive. The hypothetical result is successful extraction. They do not add `fzf`: the executable and shell bindings would need separate setup, and no current task calls for them. A reader who does need fuzzy selection can follow the fzf section and verify the bindings in their own editing mode.
 
-### What's Missing
+They compare `time zsh -i -c exit` several times before and after the change under similar conditions. Suppose both sets vary around 0.2 seconds: that is no evidence of a meaningful speed improvement, and the decision to remove sudo rests on use, not a speed claim. Timing includes shell startup and shutdown and varies with machine and cache state. Likewise, 100,000 shared history entries are a deliberate retention choice here, not an OMZ requirement; the reader keeps it after considering storage and privacy.
 
-**`zsh-syntax-highlighting` — an optional addition.**
+### Result and Verification
 
-This third-party addition applies styles to command-line tokens as you type. The default styles and recognised syntax do not guarantee that a command exists or will succeed. Try it if this feedback suits your workflow.
+The resulting relevant configuration is:
 
 ```zsh
-git clone https://github.com/zsh-users/zsh-syntax-highlighting.git \
-  ~/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting
+export ZSH="$HOME/.oh-my-zsh"
+ZSH_THEME="robbyrussell"
+plugins=(git extract)
+HISTSIZE=100000
+SAVEHIST=100000
+setopt SHARE_HISTORY
+source "$ZSH/oh-my-zsh.sh"
 ```
 
-Add `zsh-syntax-highlighting` to the plugins list, and put it **last**:
-
-```zsh
-plugins=(
-  ...your existing plugins...
-  zsh-syntax-highlighting   # must be last
-)
-```
-
-**`z` for directory jumping.**
-
-If you revisit directories, the `z` plugin may reduce repeated path entry. It is bundled with OMZ; add it to the plugins list and let its database collect visits before trying queries such as `z research` or `z building`:
-
-```zsh
-plugins=(... z ...)
-```
-
-**Consider the active theme choice.**
-
-This example has `agnoster-timestamp-newline` available but uses `robbyrussell`. That may be intentional; compare the layouts against your terminal width and the information you want to see. p10k's configuration wizard lets you select prompt elements interactively.
-
-### Verify Existing Plugins Are Actually Used
-
-Before adding another plugin, exercise the high-value ones already installed in this setup:
-
-- `fzf`: use `Ctrl+T` for file arguments and `Alt+C` for directory jumping, not only `Ctrl+R`.
-- `sudo`: press `Esc Esc` after a failed command to put `sudo` in front of it.
-- `extract`: use `x archive.tar.gz` instead of memorising archive-specific flags.
-- `history`: use `hs docker` instead of typing `history | grep docker`.
-
-The earlier plugin sections explain these capabilities in detail; this audit is checking that they have become habits, not recommending more plugins.
-
-### Small Additions Worth Considering
-
-A few things that are low-effort and pay off quickly:
-
-```zsh
-# In ~/.oh-my-zsh/custom/aliases.zsh
-
-# Directory navigation shortcuts
-alias ..='cd ..'
-alias ...='cd ../..'
-alias ....='cd ../../..'
-
-# Quick list
-alias ll='ls -lAh --color=auto'
-
-# Git shortcuts beyond what the git plugin provides
-alias gst='git status'   # already from git plugin, but worth knowing
-
-# Show port usage
-alias ports='ss -tlnp'
-```
-
-And a few Zsh options worth adding to your `.zshrc` if they're not there (note: `HIST_IGNORE_SPACE` and friends from the History section earlier are already set by OMZ's `lib/history.zsh` — no need to add those yourself):
-
-```zsh
-setopt AUTO_CD          # type a directory name to cd into it
-setopt CORRECT          # suggest corrections for mistyped commands
-```
+The redundant `custom/prompt.zsh` assignment is removed. After restarting, the reader checks the prompt, `whence -w gst x`, and archive extraction again. They also check their editing-mode bindings with `bindkey` if they rely on widgets; a removed plugin may leave a binding from another source. These checks establish behaviour in that fresh shell, not that every command or future update will behave identically. Keep a copy of your original configuration before editing, change one thing at a time, and compare fresh shells if a result differs from this scenario.
 
 ### Self-Audit Checklist
 
@@ -906,7 +879,7 @@ Use this checklist against your own shell every few months:
 
 2. Is startup still responsive (`time zsh -i -c exit`) after a plugin or theme change?
 
-3. Are high-impact basics present (`fzf`, `zsh-autosuggestions`, `zsh-syntax-highlighting`, `z`)?
+3. Would optional tools such as `fzf`, `zsh-autosuggestions`, `zsh-syntax-highlighting`, or `z` address a need you actually have?
 
 4. Is your prompt giving useful state (branch, dirty state, exit code) without visual noise?
 
@@ -943,7 +916,7 @@ Then isolate cause by temporarily removing half the plugin list, re-measuring, a
 Check order:
 
 1. Is `ZSH_THEME` set before sourcing OMZ?
-2. Is another file in `custom/` modifying `PROMPT` after theme load?
+2. Is the theme overwriting a `PROMPT` assignment in `custom/`, which loads before the theme? Does anything sourced after OMZ in `.zshrc` change it again?
 3. If using p10k, is `~/.p10k.zsh` being sourced as expected?
 
 Because theme loading happens late in OMZ startup, prompt variables changed earlier can be overwritten.
@@ -1013,9 +986,9 @@ In order of impact:
 
 2. **Add `z`** to your plugins list (no install needed, it's bundled). Use it for a week.
 
-3. **Try `Ctrl+T` and `Alt+C`** with `fzf` — fuzzy file and directory completion. They're already wired up.
+3. **Try `Ctrl+T` and `Alt+C`** after installing `fzf` and enabling its shell key bindings; availability depends on your setup and editing mode.
 
-4. **Internalise `Esc Esc`** (sudo plugin) and `x` (extract plugin) — you have both, just build the habit.
+4. **Try `Esc Esc` and `x`** if the `sudo` and `extract` plugins respectively are enabled. Check the sudo binding for your editing mode.
 
 5. **Consider p10k** if you want a richer prompt with git state detail.
 
