@@ -2547,15 +2547,15 @@ before you can run these recipes:</p>
 <pre class="just"><code>set shell := [&quot;bash&quot;, &quot;-ceu&quot;]
 
 IMAGE   := &quot;localhost/pi-temperature:dev&quot;
-ROOT    := justfile_directory()
+export ROOT := justfile_directory()
 # Podman already mounts a tmpfs on /tmp for read-only containers; --tmpfs adds a size cap.
 SECURE  := &quot;--rm --userns=keep-id --cap-drop=all --security-opt=no-new-privileges &quot; + \
            &quot;--read-only --network=none --tmpfs /tmp:rw,size=256m&quot;
 ENV     := &quot;-e PYTHONDONTWRITEBYTECODE=1 -w /work&quot;
 # Read-only inputs: only the directories the container needs, not the repository root.
-INPUTS  := &quot;-v &quot; + ROOT + &quot;/r:/work/r:ro,Z -v &quot; + ROOT + &quot;/python:/work/python:ro,Z &quot; + \
-           &quot;-v &quot; + ROOT + &quot;/scripts:/work/scripts:ro,Z -v &quot; + ROOT + &quot;/data:/work/data:ro,Z&quot;
-OUTPUTS := &quot;-v &quot; + ROOT + &quot;/outputs:/work/outputs:Z&quot;
+INPUTS  := &#39;-v &quot;$ROOT/r:/work/r:ro,Z&quot; -v &quot;$ROOT/python:/work/python:ro,Z&quot; &#39; + \
+           &#39;-v &quot;$ROOT/scripts:/work/scripts:ro,Z&quot; -v &quot;$ROOT/data:/work/data:ro,Z&quot;&#39;
+OUTPUTS := &#39;-v &quot;$ROOT/outputs:/work/outputs:Z&quot;&#39;
 RUN     := &quot;podman run &quot; + SECURE + &quot; &quot; + ENV + &quot; &quot; + INPUTS
 
 build:
@@ -2574,14 +2574,18 @@ pipeline:
   {{RUN}} {{OUTPUTS}} {{IMAGE}} python scripts/compare_outputs.py
 
 qa: test-r test-python pipeline</code></pre>
-<p>Only <code>outputs/</code> is writable, so a buggy or malicious
-script cannot alter the fixture or expected output. Mounting only the
-needed sub-directories keeps <code>.git/config</code> (which may hold
-remote URLs or tokens) and <code>.git/hooks</code> out of the container,
-and matters because <code>:Z</code> relabels the mounted tree for
-SELinux hosts (and is ignored elsewhere). <code>outputs/</code> must
-exist before Podman starts, since Podman refuses a bind mount with a
-missing source, so <code>pipeline</code> creates it.
+<p>The exported <code>ROOT</code> reaches the shell as data, and each
+quoted expansion stays one mount argument even when the project path
+contains spaces or shell metacharacters. Podman uses colons to separate
+volume fields, so use a project path without a colon. Only
+<code>outputs/</code> is writable, so a buggy or malicious script cannot
+alter the fixture or expected output. Mounting only the needed
+sub-directories keeps <code>.git/config</code> (which may hold remote
+URLs or tokens) and <code>.git/hooks</code> out of the container, and
+matters because <code>:Z</code> relabels the mounted tree for SELinux
+hosts (and is ignored elsewhere). <code>outputs/</code> must exist
+before Podman starts, since Podman refuses a bind mount with a missing
+source, so <code>pipeline</code> creates it.
 <code>-p no:cacheprovider</code> and
 <code>PYTHONDONTWRITEBYTECODE</code> stop pytest and Python writing into
 read-only mounts, and <code>--network=none</code> means the runs cannot

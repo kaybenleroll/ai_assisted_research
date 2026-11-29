@@ -904,15 +904,15 @@ A small `Justfile` exposes the workflow without hiding the container boundary. T
 set shell := ["bash", "-ceu"]
 
 IMAGE   := "localhost/pi-temperature:dev"
-ROOT    := justfile_directory()
+export ROOT := justfile_directory()
 # Podman already mounts a tmpfs on /tmp for read-only containers; --tmpfs adds a size cap.
 SECURE  := "--rm --userns=keep-id --cap-drop=all --security-opt=no-new-privileges " + \
            "--read-only --network=none --tmpfs /tmp:rw,size=256m"
 ENV     := "-e PYTHONDONTWRITEBYTECODE=1 -w /work"
 # Read-only inputs: only the directories the container needs, not the repository root.
-INPUTS  := "-v " + ROOT + "/r:/work/r:ro,Z -v " + ROOT + "/python:/work/python:ro,Z " + \
-           "-v " + ROOT + "/scripts:/work/scripts:ro,Z -v " + ROOT + "/data:/work/data:ro,Z"
-OUTPUTS := "-v " + ROOT + "/outputs:/work/outputs:Z"
+INPUTS  := '-v "$ROOT/r:/work/r:ro,Z" -v "$ROOT/python:/work/python:ro,Z" ' + \
+           '-v "$ROOT/scripts:/work/scripts:ro,Z" -v "$ROOT/data:/work/data:ro,Z"'
+OUTPUTS := '-v "$ROOT/outputs:/work/outputs:Z"'
 RUN     := "podman run " + SECURE + " " + ENV + " " + INPUTS
 
 build:
@@ -933,7 +933,7 @@ pipeline:
 qa: test-r test-python pipeline
 ```
 
-Only `outputs/` is writable, so a buggy or malicious script cannot alter the fixture or expected output. Mounting only the needed sub-directories keeps `.git/config` (which may hold remote URLs or tokens) and `.git/hooks` out of the container, and matters because `:Z` relabels the mounted tree for SELinux hosts (and is ignored elsewhere). `outputs/` must exist before Podman starts, since Podman refuses a bind mount with a missing source, so `pipeline` creates it. `-p no:cacheprovider` and `PYTHONDONTWRITEBYTECODE` stop pytest and Python writing into read-only mounts, and `--network=none` means the runs cannot fetch anything.
+The exported `ROOT` reaches the shell as data, and each quoted expansion stays one mount argument even when the project path contains spaces or shell metacharacters. Podman uses colons to separate volume fields, so use a project path without a colon. Only `outputs/` is writable, so a buggy or malicious script cannot alter the fixture or expected output. Mounting only the needed sub-directories keeps `.git/config` (which may hold remote URLs or tokens) and `.git/hooks` out of the container, and matters because `:Z` relabels the mounted tree for SELinux hosts (and is ignored elsewhere). `outputs/` must exist before Podman starts, since Podman refuses a bind mount with a missing source, so `pipeline` creates it. `-p no:cacheprovider` and `PYTHONDONTWRITEBYTECODE` stop pytest and Python writing into read-only mounts, and `--network=none` means the runs cannot fetch anything.
 
 The recipes call `podman` directly because `--userns=keep-id` is Podman-only. On Docker, use `--user "$(id -u):$(id -g)"` instead and drop `:Z` unless the host uses SELinux. Never mount the repository parent, home directory, SSH agent, cloud credentials, or a container socket.
 
