@@ -295,6 +295,10 @@ The legacy of deep battle is direct in NATO doctrine. AirLand Battle, the US Arm
 
 ---
 
+```{=latex}
+\newpage
+```
+
 ## Naval and Air Force Equivalents
 
 ### The Navy: Rank Translation and Task Organisation
