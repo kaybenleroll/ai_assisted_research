@@ -884,7 +884,10 @@ Effects</h2>
 </table>
 <p>Authorisation belongs in the tool/service layer, not only in the
 prompt. Validate the user, tenant, target, policy, and idempotency key
-immediately before the side effect.</p>
+immediately before the side effect. Approval is a separate workflow
+decision and cannot authorise an action outside the agent’s permitted
+scope. Reject and escalate such requests to a separately authorised
+process.</p>
 <h2 role="heading" aria-level="3" id="synchronous-tool-execution">Synchronous Tool Execution</h2>
 <div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Simple: one tool call at a time</span></span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>tools_results <span class="op">=</span> []</span>

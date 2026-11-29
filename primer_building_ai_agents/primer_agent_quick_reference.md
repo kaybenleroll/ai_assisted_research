@@ -145,7 +145,9 @@ Classify tools before wiring them into an agent:
 
 Authorisation belongs in the tool/service layer, not only in the prompt. Validate
 the user, tenant, target, policy, and idempotency key immediately before the
-side effect.
+side effect. Approval is a separate workflow decision and cannot authorise an
+action outside the agent's permitted scope. Reject and escalate such requests
+to a separately authorised process.
 
 ### Synchronous Tool Execution
 ```python

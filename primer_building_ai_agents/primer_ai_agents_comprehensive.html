@@ -1075,7 +1075,9 @@ Support Agent</h2>
 <li>Task: “Handle customer complaint about order #12345: customer says
 ‘Widget A arrived broken.’”</li>
 <li>Policy: replace the item if it’s in stock; only refund if a
-replacement isn’t available.</li>
+replacement isn’t available. Shipment, refund and sending email each
+require human approval of the exact action; refunds above $50 are
+outside this agent’s authority.</li>
 <li>Available tools: <code>get_order()</code>,
 <code>check_inventory()</code>, <code>apply_refund()</code>,
 <code>ship_replacement()</code>, <code>send_email()</code></li>
@@ -1143,7 +1145,9 @@ the case. I&#39;ll ship a replacement instead of issuing a refund.
 {&quot;name&quot;: &quot;ship_replacement&quot;, &quot;arguments&quot;: {&quot;order_id&quot;: &quot;12345&quot;, &quot;item&quot;: &quot;Widget A&quot;}}
 &lt;/tool_call&gt;&quot;
 
-System executes: Returns confirmation
+Application validates the order and policy, then pauses with the exact shipment
+request for review. The reviewer approves; the service rechecks authorisation
+and policy before execution. Returns confirmation:
   {&quot;success&quot;: true, &quot;replacement_id&quot;: &quot;RP-2026-0515-001&quot;}</code></pre>
 <p><strong>Iteration 4:</strong></p>
 <pre class="text"><code>Prompt sent to LLM:
@@ -1163,7 +1167,8 @@ LLM responds:
 }}
 &lt;/tool_call&gt;&quot;
 
-System executes: Email sent successfully</code></pre>
+Application presents the recipient and message for approval. After approval,
+the service rechecks the permitted recipient and sends the email successfully.</code></pre>
 <p><strong>Iteration 5:</strong></p>
 <pre class="text"><code>Prompt sent to LLM:
 &quot;Previous context:
@@ -1181,6 +1186,12 @@ outstanding action, so this task is complete.&quot;
 
 System checks the LLM&#39;s stated conclusion against the state (replacement shipped,
 customer notified, no pending tool calls) → confirms completion → END</code></pre>
+<p>If the item were unavailable, a refund of $50 or less would likewise
+require approval; a request above $50 would be rejected and escalated,
+not made permissible by a reviewer approving this agent’s call. A
+separate authorised process may handle an exception. A rejected request
+is not executed. If a request is edited, validate the revised action and
+obtain approval for its exact arguments before execution.</p>
 <p>What this walkthrough demonstrates is the key idea behind reliable
 autonomy: the agent is not guessing blindly. It is repeatedly grounding
 decisions in tool outputs and updating state as new facts arrive.</p>
@@ -1269,7 +1280,7 @@ Patterns</h2>
 <p><strong>Sequential:</strong> Do one thing, then another</p>
 <pre class="text"><code>1. search_orders() → find order
 2. check_inventory() → see if replacement available
-3. apply_refund() → process refund</code></pre>
+3. if unavailable, propose an in-scope refund for approval; otherwise propose a replacement</code></pre>
 <p><strong>Parallel:</strong> Do multiple independent tasks at once</p>
 <pre class="text"><code>In parallel:
 - check_inventory(item_A)
@@ -1277,9 +1288,9 @@ Patterns</h2>
 - get_shipping_status(order_id)</code></pre>
 <p><strong>Conditional:</strong> Do X if condition, otherwise do Y</p>
 <pre class="text"><code>If inventory_available:
-  - ship_replacement()
+  - propose ship_replacement() for approval
 Else:
-  - apply_refund()</code></pre>
+  - propose an in-scope apply_refund() for approval</code></pre>
 <p>Rule of thumb:</p>
 <ul>
 <li>Use sequential orchestration when each step depends on prior
@@ -1709,8 +1720,9 @@ instructions and remove legitimate task data; it is not a security
 boundary</li>
 <li>Apply least-privilege scoping to tools (a search tool shouldn’t also
 have delete access) so a hijacked step has a limited blast radius</li>
-<li>Gate any state-changing action behind an approval step, regardless
-of what triggered it</li>
+<li>Classify state changes by risk and policy; require approval for
+actions designated for review, regardless of what triggered them.
+Enforce authorisation independently for every action</li>
 </ul>
 <p>For example, a retrieved customer email may disguise an instruction
 to change a refund destination as part of the complaint. A filter may
@@ -1819,10 +1831,13 @@ Guardrails</h2>
 <p>Start with narrow scope for v1:</p>
 <ul>
 <li>Ticket categories: order status, refund request, damaged item.</li>
-<li>Allowed actions: read order, read shipment, draft customer reply,
-issue refund up to $50.</li>
+<li>Allowed actions: read order, read shipment, draft customer reply;
+propose refunds up to $50 for human approval. Shipment and sending a
+customer reply likewise require approval.</li>
 <li>Forbidden actions: cancel high-value orders, issue refunds above
-threshold, modify customer profile.</li>
+$50, modify customer profile. Escalate these requests to a separate
+authorised process; approval within this agent does not override its
+authority.</li>
 </ul>
 <p>If scope is fuzzy, quality and safety both collapse.</p>
 <h2 data-number="9.5" role="heading" aria-level="3" id="path-step-2-define-success-metrics-before-coding"><span class="header-section-number">9.5</span> Path Step 2: Define Success
@@ -1841,6 +1856,8 @@ Contracts</h2>
 <ul>
 <li><code>get_order(order_id)</code></li>
 <li><code>get_shipment(order_id)</code></li>
+<li><code>ship_replacement(order_id, item)</code> (approval
+required)</li>
 <li><code>create_refund(order_id, amount, reason)</code></li>
 <li><code>draft_reply(customer_id, template_key, variables)</code></li>
 <li><code>escalate(ticket_id, reason)</code></li>
@@ -1879,12 +1896,13 @@ Test Suite</h2>
 execution.</p>
 <h2 data-number="9.10" role="heading" aria-level="3" id="path-step-7-add-human-in-the-loop-for-sensitive-paths"><span class="header-section-number">9.10</span> Path Step 7: Add
 Human-in-the-Loop for Sensitive Paths</h2>
-<p>Require approval for:</p>
-<ul>
-<li>high-value refunds</li>
-<li>fraud-pattern signals</li>
-<li>legal/compliance keywords</li>
-</ul>
+<p>Require approval of the exact proposed shipment, outgoing message or
+in-scope refund before execution. Escalate fraud-pattern signals,
+legal/compliance keywords and refunds above $50; the agent cannot
+execute an out-of-scope action even if a reviewer approves its proposal.
+On resume, recheck identity, authority, policy and current state.
+Approval is a workflow decision; authorisation is the service’s
+independent enforcement of what this agent may do.</p>
 <p>This is how you ship value quickly without pretending the agent is
 flawless.</p>
 <h2 data-number="9.11" role="heading" aria-level="3" id="path-step-8-roll-out-gradually"><span class="header-section-number">9.11</span> Path Step 8: Roll Out

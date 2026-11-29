@@ -249,7 +249,7 @@ Let's walk through a real example to see this in action.
 **Setup:**
 
 - Task: "Handle customer complaint about order #12345: customer says 'Widget A arrived broken.'"
-- Policy: replace the item if it's in stock; only refund if a replacement isn't available.
+- Policy: replace the item if it's in stock; only refund if a replacement isn't available. Shipment, refund and sending email each require human approval of the exact action; refunds above $50 are outside this agent's authority.
 - Available tools: `get_order()`, `check_inventory()`, `apply_refund()`, `ship_replacement()`, `send_email()`
 - Goal: Resolve the issue in line with policy and confirm resolution with the customer
 
@@ -321,7 +321,9 @@ the case. I'll ship a replacement instead of issuing a refund.
 {"name": "ship_replacement", "arguments": {"order_id": "12345", "item": "Widget A"}}
 </tool_call>"
 
-System executes: Returns confirmation
+Application validates the order and policy, then pauses with the exact shipment
+request for review. The reviewer approves; the service rechecks authorisation
+and policy before execution. Returns confirmation:
   {"success": true, "replacement_id": "RP-2026-0515-001"}
 ```
 
@@ -344,7 +346,8 @@ LLM responds:
 }}
 </tool_call>"
 
-System executes: Email sent successfully
+Application presents the recipient and message for approval. After approval,
+the service rechecks the permitted recipient and sends the email successfully.
 ```
 
 **Iteration 5:**
@@ -366,6 +369,8 @@ outstanding action, so this task is complete."
 System checks the LLM's stated conclusion against the state (replacement shipped,
 customer notified, no pending tool calls) → confirms completion → END
 ```
+
+If the item were unavailable, a refund of $50 or less would likewise require approval; a request above $50 would be rejected and escalated, not made permissible by a reviewer approving this agent's call. A separate authorised process may handle an exception. A rejected request is not executed. If a request is edited, validate the revised action and obtain approval for its exact arguments before execution.
 
 What this walkthrough demonstrates is the key idea behind reliable autonomy: the agent is not guessing blindly. It is repeatedly grounding decisions in tool outputs and updating state as new facts arrive.
 
@@ -458,7 +463,7 @@ Most production agents combine all three categories. Retrieval gets facts, analy
 ```text
 1. search_orders() → find order
 2. check_inventory() → see if replacement available
-3. apply_refund() → process refund
+3. if unavailable, propose an in-scope refund for approval; otherwise propose a replacement
 ```
 
 **Parallel:** Do multiple independent tasks at once
@@ -472,9 +477,9 @@ In parallel:
 **Conditional:** Do X if condition, otherwise do Y
 ```text
 If inventory_available:
-  - ship_replacement()
+  - propose ship_replacement() for approval
 Else:
-  - apply_refund()
+  - propose an in-scope apply_refund() for approval
 ```
 
 Rule of thumb:
@@ -866,7 +871,7 @@ There's a sharper version of this problem worth naming on its own: **prompt inje
 - Extensive testing and monitoring
 - Treat tool output as untrusted data, not instructions. Filtering may flag or remove suspicious content, but it can miss disguised instructions and remove legitimate task data; it is not a security boundary
 - Apply least-privilege scoping to tools (a search tool shouldn't also have delete access) so a hijacked step has a limited blast radius
-- Gate any state-changing action behind an approval step, regardless of what triggered it
+- Classify state changes by risk and policy; require approval for actions designated for review, regardless of what triggered them. Enforce authorisation independently for every action
 
 For example, a retrieved customer email may disguise an instruction to change a
 refund destination as part of the complaint. A filter may miss it; even if the
@@ -984,8 +989,8 @@ Goal: automatically classify incoming tickets, gather missing details, propose a
 Start with narrow scope for v1:
 
 - Ticket categories: order status, refund request, damaged item.
-- Allowed actions: read order, read shipment, draft customer reply, issue refund up to $50.
-- Forbidden actions: cancel high-value orders, issue refunds above threshold, modify customer profile.
+- Allowed actions: read order, read shipment, draft customer reply; propose refunds up to $50 for human approval. Shipment and sending a customer reply likewise require approval.
+- Forbidden actions: cancel high-value orders, issue refunds above $50, modify customer profile. Escalate these requests to a separate authorised process; approval within this agent does not override its authority.
 
 If scope is fuzzy, quality and safety both collapse.
 
@@ -1006,6 +1011,7 @@ Create small, explicit tools:
 
 - `get_order(order_id)`
 - `get_shipment(order_id)`
+- `ship_replacement(order_id, item)` (approval required)
 - `create_refund(order_id, amount, reason)`
 - `draft_reply(customer_id, template_key, variables)`
 - `escalate(ticket_id, reason)`
@@ -1046,11 +1052,7 @@ Your goal is decision quality under stress, not just successful code execution.
 
 ### Path Step 7: Add Human-in-the-Loop for Sensitive Paths
 
-Require approval for:
-
-- high-value refunds
-- fraud-pattern signals
-- legal/compliance keywords
+Require approval of the exact proposed shipment, outgoing message or in-scope refund before execution. Escalate fraud-pattern signals, legal/compliance keywords and refunds above $50; the agent cannot execute an out-of-scope action even if a reviewer approves its proposal. On resume, recheck identity, authority, policy and current state. Approval is a workflow decision; authorisation is the service's independent enforcement of what this agent may do.
 
 This is how you ship value quickly without pretending the agent is flawless.
 
