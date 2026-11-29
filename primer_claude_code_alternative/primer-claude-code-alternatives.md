@@ -779,17 +779,22 @@ Configuration lives in `~/.continue/config.yaml` and can specify different model
 - Groq, Together AI, Replicate
 - Self-hosted models via any OpenAI-compatible endpoint
 
-**Ollama setup (verified):**
+**Ollama setup:** The following is a complete minimal [Continue YAML configuration](https://docs.continue.dev/customize/model-providers/top-level/ollama) for a new setup. If you already have `~/.continue/config.yaml`, preserve it and merge the model entry into its existing `models` list rather than replacing the file. A YAML file takes precedence over the older JSON configuration.
 
 ```yaml
-# ~/.continue/config.yaml
+name: Local coding trial
+version: 1.0.0
+schema: v1
 models:
-  - title: "Local coding model"
+  - name: Local coding model
     provider: ollama
-    model: qwen2.5-coder:7b  # verify the current Ollama model tag
-    # For remote Ollama:
+    model: qwen2.5-coder:7b  # verify the installed Ollama model tag
+    roles: [chat, edit]
+    # For remote Ollama, set the approved endpoint instead:
     # apiBase: http://192.168.1.100:11434
 ```
+
+Start Ollama and confirm the exact model tag is installed, then select this model in Continue and send a small chat request. A valid configuration does not prove the model can use tools: verify the selected model and endpoint support tool calling before relying on agent mode. A remote endpoint also changes the data boundary.
 
 **Agent mode:** Continue.dev's agent mode allows it to make multi-file edits based on instructions. Tool support depends on the underlying model — models must support function/tool calling. Note: some models that claim tool support may not work reliably in agent mode (this was partially corroborated in the research, though the specific claim was refuted as too broad).
 
