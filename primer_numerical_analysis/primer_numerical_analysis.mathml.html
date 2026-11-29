@@ -3000,9 +3000,10 @@ of work in them. Use <code>numpy.linalg.eigh</code> for symmetric,
 job.</p>
 <h2 data-number="7.4" role="heading" aria-level="3" id="krylov-methods-for-large-sparse-problems"><span class="header-section-number">7.4</span> Krylov Methods for Large Sparse
 Problems</h2>
-<p>The QR algorithm is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>3</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n^3)</annotation></semantics></math>.
-For a
+<p>Reducing a dense matrix to Hessenberg or tridiagonal form costs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>3</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n^3)</annotation></semantics></math>;
+subsequent QR iterations add work that depends on their number and the
+matrix structure. For a
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>10</mn><mn>6</mn></msup><mo>×</mo><msup><mn>10</mn><mn>6</mn></msup></mrow><annotation encoding="application/x-tex">10^6 \times 10^6</annotation></semantics></math>
 sparse matrix — the kind that arises routinely in finite element
 analysis, network problems, and machine learning — computing all

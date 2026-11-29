@@ -1067,7 +1067,7 @@ Do not implement the QR algorithm yourself. It is numerically subtle — getting
 
 ### Krylov Methods for Large Sparse Problems
 
-The QR algorithm is $O(n^3)$. For a $10^6 \times 10^6$ sparse matrix — the kind that arises routinely in finite element analysis, network problems, and machine learning — computing all eigenvalues is not just slow; it is not even a sensible goal. You typically want only the $k$ eigenvalues with the largest magnitude, or the $k$ smallest, where $k$ is perhaps 10 or 100, not $10^6$.
+Reducing a dense matrix to Hessenberg or tridiagonal form costs $O(n^3)$; subsequent QR iterations add work that depends on their number and the matrix structure. For a $10^6 \times 10^6$ sparse matrix — the kind that arises routinely in finite element analysis, network problems, and machine learning — computing all eigenvalues is not just slow; it is not even a sensible goal. You typically want only the $k$ eigenvalues with the largest magnitude, or the $k$ smallest, where $k$ is perhaps 10 or 100, not $10^6$.
 
 This is where Krylov subspace methods come in. Instead of transforming the full matrix, they build a low-dimensional subspace that captures the action of **A** well for the eigenvalues you care about.
 

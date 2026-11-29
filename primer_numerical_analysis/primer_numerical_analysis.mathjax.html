@@ -2797,11 +2797,11 @@ of work in them. Use <code>numpy.linalg.eigh</code> for symmetric,
 job.</p>
 <h2 data-number="7.4" role="heading" aria-level="3" id="krylov-methods-for-large-sparse-problems"><span class="header-section-number">7.4</span> Krylov Methods for Large Sparse
 Problems</h2>
-<p>The QR algorithm is <span class="math inline">\(O(n^3)\)</span>. For
-a <span class="math inline">\(10^6 \times 10^6\)</span> sparse matrix —
-the kind that arises routinely in finite element analysis, network
-problems, and machine learning — computing all eigenvalues is not just
-slow; it is not even a sensible goal. You typically want only the <span class="math inline">\(k\)</span> eigenvalues with the largest magnitude,
+<p>Reducing a dense matrix to Hessenberg or tridiagonal form costs <span class="math inline">\(O(n^3)\)</span>; subsequent QR iterations add work
+that depends on their number and the matrix structure. For a <span class="math inline">\(10^6 \times 10^6\)</span> sparse matrix — the kind
+that arises routinely in finite element analysis, network problems, and
+machine learning — computing all eigenvalues is not just slow; it is not
+even a sensible goal. You typically want only the <span class="math inline">\(k\)</span> eigenvalues with the largest magnitude,
 or the <span class="math inline">\(k\)</span> smallest, where <span class="math inline">\(k\)</span> is perhaps 10 or 100, not <span class="math inline">\(10^6\)</span>.</p>
 <p>This is where Krylov subspace methods come in. Instead of
 transforming the full matrix, they build a low-dimensional subspace that
