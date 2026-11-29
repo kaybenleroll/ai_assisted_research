@@ -217,7 +217,7 @@ This example exposes a clean separation of concerns.
 
 This experiment constructs a deterministic binary-classification fixture without a random-number generator. It takes the first 48 observations as training data and the remaining 24 as validation data, estimates feature means and scales from the training partition only, and fixes every optimisation choice before validation is evaluated. The objective is mean binary log loss plus an $\ell_2$ penalty with $\lambda=0.1$ on all three coefficients, including the intercept. Full-batch gradient descent uses the explicit global bound $L_{\mathrm{bound}}=\frac{1}{4n}\sum_i\|\mathbf{x}_i\|^2+\lambda$ and step $1/L_{\mathrm{bound}}$.
 
-The code uses stable softplus and sigmoid calculations, asserts monotone training-objective descent, checks the analytic gradient by a directional finite difference, tests invariance to training-row order, and reports held-out log loss, accuracy at the declared 0.5 threshold, and Brier score only after fitting. The validation figures describe this one fixed split; they are not uncertainty intervals or evidence of population generalisation.
+For binary targets, evaluate the loss as $\operatorname{softplus}((1-2y)s)$: applying softplus to the signed margin avoids subtracting two nearly equal large values for a correct, confident prediction. The code uses this loss and stable sigmoid calculations, asserts monotone training-objective descent, checks the analytic gradient by a directional finite difference, tests invariance to training-row order, and reports held-out log loss, accuracy at the declared 0.5 threshold, and Brier score only after fitting. The validation figures describe this one fixed split; they are not uncertainty intervals or evidence of population generalisation.
 
 ::: {.code-group}
 
@@ -276,14 +276,15 @@ def sigmoid(score):
 
 
 def data_loss(theta, x, y):
-    return sum(softplus(dot(row, theta)) - target * dot(row, theta)
+    return sum(softplus((1 - 2 * target) * dot(row, theta))
                for row, target in zip(x, y)) / len(y)
 
 
 def objective_gradient(theta, x=X_TRAIN, y=Y_TRAIN):
-    probabilities = [sigmoid(dot(row, theta)) for row in x]
-    gradient = [sum((p - target) * row[j]
-                    for row, target, p in zip(x, y, probabilities)) / len(y)
+    residuals = [(1 - 2 * target) * sigmoid((1 - 2 * target) * dot(row, theta))
+                 for row, target in zip(x, y)]
+    gradient = [sum(residual * row[j]
+                    for row, residual in zip(x, residuals)) / len(y)
                 + LAMBDA * theta[j] for j in range(3)]
     penalty = 0.5 * LAMBDA * dot(theta, theta)
     loss = data_loss(theta, x, y)
@@ -336,7 +337,8 @@ original_result = objective_gradient(probe)
 assert abs(reversed_result[0] - original_result[0]) < 1e-15
 assert max(abs(a - b)
            for a, b in zip(reversed_result[3], original_result[3])) < 1e-15
-assert isfinite(softplus(1000.0)) and isfinite(softplus(-1000.0))
+assert abs(softplus(-40.0) / 4.248354255291589e-18 - 1.0) < 1e-14
+assert isfinite(softplus(1000.0)) and softplus(1000.0) == 1000.0
 
 print(f"regularised logistic: train=48 validation=24 lambda={LAMBDA:.3f}")
 print(f"global smoothness bound={smoothness_bound:.6f} step={step_size:.6f}")
@@ -409,12 +411,13 @@ sigmoid <- function(score) {
 
 data_loss <- function(theta, x, y) {
   score <- drop(x %*% theta)
-  mean(softplus(score) - y * score)
+  mean(softplus((1 - 2 * y) * score))
 }
 
 objective_gradient <- function(theta, x = X_TRAIN, y = Y_TRAIN) {
-  probability <- sigmoid(drop(x %*% theta))
-  gradient <- drop(crossprod(x, probability - y)) / length(y) +
+  score <- drop(x %*% theta)
+  residual <- (1 - 2 * y) * sigmoid((1 - 2 * y) * score)
+  gradient <- drop(crossprod(x, residual)) / length(y) +
     LAMBDA * theta
   penalty <- 0.5 * LAMBDA * sum(theta^2)
   loss <- data_loss(theta, x, y)
@@ -464,7 +467,8 @@ reversed_result <- objective_gradient(probe,
 original_result <- objective_gradient(probe)
 stopifnot(abs(reversed_result$objective - original_result$objective) < 1e-15,
           max(abs(reversed_result$gradient - original_result$gradient)) < 1e-15,
-          all(is.finite(softplus(c(1000, -1000)))))
+          all(is.finite(softplus(c(1000, -1000)))),
+          abs(softplus(-40) / 4.248354255291589e-18 - 1) < 1e-14)
 
 cat(sprintf("regularised logistic: train=48 validation=24 lambda=%.3f\n",
             LAMBDA))
@@ -1043,7 +1047,7 @@ At a non-smooth operation such as $\max(0,s)$, the classical derivative may not 
 
 #### Worked Derivative Products
 
-The following small example uses the same four-point logistic data in three ecosystems. The Python and R blocks use reverse-mode AD for the gradient and a mixed-mode or nested construction for the HVP. The Julia block contrasts `ForwardDiff.jl`'s forward-mode gradient with `Zygote.jl`'s reverse-mode gradient and HVP. These package examples demonstrate derivative objects; they are not performance benchmarks.
+The following small example uses the same four-point logistic data in three ecosystems. The Python and R blocks use reverse-mode AD for the gradient and a mixed-mode or nested construction for the HVP. The Julia block contrasts `ForwardDiff.jl`'s forward-mode gradient with `Zygote.jl`'s reverse-mode gradient and HVP. These package examples demonstrate derivative objects; they are not performance benchmarks. The Torch blocks use `logaddexp(0, s)` for a smooth softplus graph rather than the library softplus threshold approximation, which becomes linear and drops curvature above its threshold. Floating-point derivatives at more extreme inputs still require checks: in the tested Python Torch runtime, the second derivative of `logaddexp(0, s)` at $s=-1000$ is non-finite even though the value underflows to zero.
 
 ::: {.code-group}
 
@@ -1063,10 +1067,20 @@ v = torch.tensor([0.4, -0.2])
 def logits(t):
     return X @ t
 
+def smooth_softplus(s):
+    return torch.logaddexp(torch.zeros_like(s), s)
+
 def objective(t):
     s = logits(t)
-    return (torch.nn.functional.softplus(s) - y * s).mean() \
+    return smooth_softplus((1 - 2 * y) * s).mean() \
         + 0.5 * lam * (t @ t)
+
+assert abs(smooth_softplus(torch.tensor(-40.)).item() /
+           4.248354255291589e-18 - 1) < 1e-14
+
+margin = torch.tensor(21.)
+_, curvature = jvp(grad(smooth_softplus), (margin,), (torch.ones_like(margin),))
+assert abs(curvature.item() / 7.582560416412862e-10 - 1) < 1e-12
 
 gradient = grad(objective)
 g = gradient(theta)
@@ -1093,10 +1107,21 @@ lam <- 0.1
 theta <- torch_tensor(c(0.2, -0.3), dtype = dtype, requires_grad = TRUE)
 v <- torch_tensor(c(0.4, -0.2), dtype = dtype)
 
+smooth_softplus <- function(s) torch_logaddexp(torch_zeros_like(s), s)
+
 objective <- function(t) {
   s <- torch_matmul(X, t)
-  (nnf_softplus(s) - y * s)$mean() + 0.5 * lam * (t * t)$sum()
+  smooth_softplus((1 - 2 * y) * s)$mean() + 0.5 * lam * (t * t)$sum()
 }
+
+stopifnot(abs(as.numeric(as_array(smooth_softplus(torch_tensor(-40, dtype = dtype)))) /
+                4.248354255291589e-18 - 1) < 1e-14)
+
+margin <- torch_tensor(21, dtype = dtype, requires_grad = TRUE)
+margin_gradient <- autograd_grad(smooth_softplus(margin), list(margin),
+                                 create_graph = TRUE)[[1]]
+curvature <- autograd_grad(margin_gradient, list(margin))[[1]]
+stopifnot(abs(as.numeric(as_array(curvature)) / 7.582560416412862e-10 - 1) < 1e-12)
 
 loss <- objective(theta)
 g <- autograd_grad(loss, list(theta), create_graph = TRUE)[[1]]
@@ -1118,10 +1143,13 @@ y = [0.0, 1.0, 1.0, 0.0]
 θ = [0.2, -0.3]
 v = [0.4, -0.2]
 
-softplus(s) = max(s, 0) + log1p(exp(-abs(s)))
-objective(t) = mean(softplus.(X * t) - y .* (X * t)) + λ / 2 * dot(t, t)
+softplus(s) = s > 0 ? s + log1p(exp(-s)) : log1p(exp(s))
+objective(t) = mean(softplus.((1 .- 2 .* y) .* (X * t))) + λ / 2 * dot(t, t)
 logits(t) = X * t
 
+@assert isapprox(softplus(-40.0), 4.248354255291589e-18; atol = 0, rtol = 1e-14)
+@assert ForwardDiff.derivative(softplus, 0.0) == 0.5
+@assert Zygote.gradient(softplus, 0.0)[1] == 0.5
 forward_gradient = ForwardDiff.gradient(objective, θ)
 reverse_gradient = Zygote.gradient(objective, θ)[1]
 jvp_logits = ForwardDiff.derivative(a -> logits(θ .+ a .* v), 0.0)
@@ -1151,7 +1179,7 @@ checks a JVP and VJP pair without constructing the Jacobian. Probe multiple poin
 
 A passing AD check is local evidence about a derivative calculation. It does not establish that the intended objective was encoded, that a custom derivative rule is correct everywhere, that the computation is numerically stable, or that the optimiser has converged. Record the objective definition, derivative test, solver settings, and termination evidence together.
 
-For API details, see the official [JAX differentiation guide](https://docs.jax.dev/en/latest/jacobian-vector-products.html), R `torch` documentation for [autograd](https://torch.mlverse.org/docs/articles/using-autograd) and [`autograd_grad`](https://torch.mlverse.org/docs/reference/autograd_grad), and Julia documentation for [ForwardDiff.jl](https://juliadiff.org/ForwardDiff.jl/stable/user/api/) and [Zygote higher-order derivatives](https://fluxml.ai/Flux.jl/dev/reference/training/gradients/). Package APIs were checked against these official pages on 18 October 2026; exact installed versions and execution remain unverified in this workspace.
+For API details, see the official [JAX differentiation guide](https://docs.jax.dev/en/latest/jacobian-vector-products.html), R `torch` documentation for [autograd](https://torch.mlverse.org/docs/articles/using-autograd) and [`autograd_grad`](https://torch.mlverse.org/docs/reference/autograd_grad), and Julia documentation for [ForwardDiff.jl](https://juliadiff.org/ForwardDiff.jl/stable/user/api/) and [Zygote higher-order derivatives](https://fluxml.ai/Flux.jl/dev/reference/training/gradients/). Package APIs were checked against these official pages on 18 October 2026; package versions and runtime behaviour should be checked in the environment used.
 
 ### Conditioning Beyond One Number
 
@@ -1533,25 +1561,25 @@ where multiplication, division, and square roots are componentwise and $\delta>0
 
 RMSProp replaces the cumulative sum by an exponential moving average. Adam combines such a second-moment estimate with an exponential moving average of gradients and bias corrections.
 
-One common Adam convention is
+With $\mathbf{m}_0=\mathbf{v}_0=\mathbf{0}$, $0\leq\beta_1,\beta_2<1$, and the global update index starting at $k=0$, one common Adam convention is
 
 $$
 \begin{aligned}
-\mathbf{m}_k&=\beta_1\mathbf{m}_{k-1}+(1-\beta_1)\mathbf{g}_k,\\
-\mathbf{v}_k&=\beta_2\mathbf{v}_{k-1}+(1-\beta_2)
+\mathbf{m}_{k+1}&=\beta_1\mathbf{m}_k+(1-\beta_1)\mathbf{g}_k,\\
+\mathbf{v}_{k+1}&=\beta_2\mathbf{v}_k+(1-\beta_2)
 (\mathbf{g}_k\odot\mathbf{g}_k),\\
-\widehat{\mathbf{m}}_k&=\frac{\mathbf{m}_k}{1-\beta_1^k},
+\widehat{\mathbf{m}}_{k+1}&=\frac{\mathbf{m}_{k+1}}{1-\beta_1^{k+1}},
 \qquad
-\widehat{\mathbf{v}}_k=\frac{\mathbf{v}_k}{1-\beta_2^k},\\
+\widehat{\mathbf{v}}_{k+1}=\frac{\mathbf{v}_{k+1}}{1-\beta_2^{k+1}},\\
 \boldsymbol{\theta}_{k+1}
 &=\boldsymbol{\theta}_k
 -\alpha_k
-\frac{\widehat{\mathbf{m}}_k}
-{\sqrt{\widehat{\mathbf{v}}_k}+\delta}.
+\frac{\widehat{\mathbf{m}}_{k+1}}
+{\sqrt{\widehat{\mathbf{v}}_{k+1}}+\delta}.
 \end{aligned}
 $$
 
-Bias correction matters near the start because both moment estimates are initialised at zero. The stabiliser $\delta$ does more than prevent division by zero: when $\sqrt{\widehat{v}_{k,j}}$ is comparable to or smaller than $\delta$, it sets the effective scale of coordinate $j$. Placing $\delta$ inside rather than outside the square root defines a different algorithm.
+At $k=0$, the corrected moments are $\widehat{\mathbf{m}}_1=\mathbf{g}_0$ and $\widehat{\mathbf{v}}_1=\mathbf{g}_0\odot\mathbf{g}_0$, so the first update is well-defined. Bias correction matters near the start because both moment estimates are initialised at zero. The stabiliser $\delta$ does more than prevent division by zero: when $\sqrt{\widehat{v}_{k,j}}$ is comparable to or smaller than $\delta$, it sets the effective scale of coordinate $j$. Placing $\delta$ inside rather than outside the square root defines a different algorithm.
 
 The second moment is not a Hessian estimate. It measures recent squared gradients in the chosen coordinates and discards cross-coordinate curvature. Adam can therefore handle persistent differences in coordinate scale while remaining unable to rotate an elongated valley. Its state also makes abrupt changes in loss scale, batch construction, or gradient clipping persist beyond the update where they occur.
 

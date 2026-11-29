@@ -11,9 +11,9 @@ y = [0.0, 1.0, 1.0, 0.0]
 θ = [0.2, -0.3]
 v = [0.4, -0.2]
 
-softplus(s) = max(s, zero(s)) + log1p(exp(-abs(s)))
+softplus(s) = s > 0 ? s + log1p(exp(-s)) : log1p(exp(s))
 logits(t) = X * t
-objective(t) = mean(softplus.(logits(t)) - y .* logits(t)) + λ / 2 * dot(t, t)
+objective(t) = mean(softplus.((1 .- 2 .* y) .* logits(t))) + λ / 2 * dot(t, t)
 
 function check(actual, expected, label; tolerance=1e-10)
     @assert all(isfinite, actual isa Number ? (actual,) : actual) "$label is non-finite"
@@ -44,3 +44,8 @@ gradient_difference = (
 ) / (2h)
 check(actual_hvp, gradient_difference, "HVP finite difference")
 println("AD gradient: ", reverse_gradient, "; HVP: ", actual_hvp)
+
+@assert isapprox(softplus(-40.0), 4.248354255291589e-18; rtol=1e-14, atol=0)
+@assert isfinite(softplus(1000.0)) && softplus(1000.0) == 1000.0
+@assert ForwardDiff.derivative(softplus, 0.0) == 0.5
+@assert Zygote.gradient(softplus, 0.0)[1] == 0.5
