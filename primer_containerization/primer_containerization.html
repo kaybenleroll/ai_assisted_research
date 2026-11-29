@@ -1123,8 +1123,11 @@ narrow interface. Escaping it requires a hypervisor vulnerability.</p>
 <p>A container shares the host kernel. The isolation boundary is the
 kernel’s namespace and cgroup implementation, reached through the entire
 system call interface — hundreds of calls, each with its own
-argument-validation code. Escaping it requires a kernel vulnerability,
-and the kernel is a vastly larger attack surface than a hypervisor.</p>
+argument-validation code. A kernel vulnerability can enable an escape
+even when the container is otherwise well confined, and the kernel is a
+vastly larger attack surface than a hypervisor. Dangerous configuration
+can also expose the host without a kernel vulnerability, for example
+through a writable host mount or an engine socket.</p>
 <p>Everything else follows. Containers start in milliseconds because
 there is no kernel to boot and no hardware to enumerate; VMs take
 seconds. Containers do not need a second kernel: the processes inside
@@ -1511,13 +1514,14 @@ namespace.</p>
 <p>In rootless mode, the container runs under your own UID. The user
 namespace maps UIDs inside the container to different UIDs outside it,
 using ranges allocated to your user in <code>/etc/subuid</code> and
-<code>/etc/subgid</code>. Root inside the container — user ID (UID) 0 —
-maps to an unprivileged host UID somewhere in your assigned range.
-Software inside the container sees itself as root and behaves normally:
-it can bind low ports within its own namespace, write to
-<code>/etc</code>, install packages. From the host’s point of view,
-every one of those actions is performed by an unprivileged user with no
-special capabilities.</p>
+<code>/etc/subgid</code>. In Podman’s usual rootless mapping, root
+inside the container — user ID (UID) 0 — maps to the invoking user’s
+host UID; other container UIDs map into the assigned subordinate range.
+Other user-namespace modes can use different mappings. Software inside
+the container sees itself as root and behaves normally: it can bind low
+ports within its own namespace, write to <code>/etc</code>, install
+packages. From the host’s point of view, every one of those actions is
+performed by an unprivileged user with no special capabilities.</p>
 <p>The security property that buys you is specific and valuable. If an
 attacker breaks out of the container, they land as an unprivileged host
 user, not as root. They have not escalated; they have moved sideways
@@ -1536,12 +1540,15 @@ Volume mounts are the main one: a file owned by your host UID appears
 inside the container owned by the mapped UID, which frequently is not
 the UID your application runs as, and the result is permission errors
 that look inexplicable until you know about the mapping. Podman’s
-<code>:U</code> mount option and <code>podman unshare</code> exist to
-deal with this. Binding privileged host ports below 1024 requires either
-a sysctl change or port mapping above the threshold. Rootless networking
-historically went through a userspace proxy with a performance cost,
-which is one of the things <code>netavark</code> and <code>pasta</code>
-improved.</p>
+<code>:U</code> mount option and <code>podman unshare</code> can help
+manage ownership, but <code>:U</code> recursively changes ownership of
+the source on the host. That can disrupt other users or services;
+inspect the source and choose an appropriate mapping or ownership
+strategy before using it. Binding privileged host ports below 1024
+requires either a sysctl change or port mapping above the threshold.
+Rootless networking historically went through a userspace proxy with a
+performance cost, which is one of the things <code>netavark</code> and
+<code>pasta</code> improved.</p>
 <p>Docker does support rootless mode, and it works. The difference is
 defaults and therefore practice: Podman is rootless unless you ask
 otherwise, Docker is rooted unless you configure otherwise, and defaults
@@ -2675,11 +2682,13 @@ provider’s Key Management Service (KMS)-backed store — with a CSI driver
 or operator. Check the integration carefully: some designs mount secrets
 without creating a Kubernetes Secret, while others synchronise them into
 <code>etcd</code>.</p>
-<p>One practical note: a Secret or ConfigMap mounted as a volume updates
-in place when the object changes, while one injected as an environment
-variable does not — environment variables are set at process start and
-cannot change. Applications expecting to pick up rotated credentials
-need the volume form and code that re-reads the file.</p>
+<p>One practical note: a Secret or ConfigMap mounted as a normal volume
+is updated eventually when the object changes; a <code>subPath</code>
+mount does not receive those updates. One injected as an environment
+variable does not update either — environment variables are set at
+process start and cannot change. Applications expecting to pick up
+rotated credentials need an updating volume mount and code that re-reads
+the file; allow for propagation delay.</p>
 <h2 data-number="12.6" role="heading" aria-level="3" id="namespace"><span class="header-section-number">12.6</span>
 Namespace</h2>
 <p>A <strong>Namespace</strong> is a logical partition of the cluster.
