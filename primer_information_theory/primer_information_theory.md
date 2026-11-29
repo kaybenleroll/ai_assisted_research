@@ -511,10 +511,6 @@ These functions are suitable for small examples. For large or extreme probabilit
 
 Entropy and divergence lead to mutual information by comparing a joint law with the law that would result if its marginals were independent. This construction makes the quantity symmetric in its two arguments, although the underlying conditional uncertainties can be very different. A small mutual information can mean weak dependence, or it can reflect a target with very little entropy to begin with. State the marginal entropies alongside it when interpreting a result.
 
-For a four-symbol source $p=(0.4,0.3,0.2,0.1)$, entropy is about $1.846$ bits; symbol $d$ will illustrate its Huffman code below. The mutual-information examples that follow use KL to compare a joint law with the product of its marginals.
-
-For symbol $d$, true surprisal is $-\log_2 0.1\approx3.322$ bits, while the Huffman code below assigns three bits. A single codeword can be shorter than its surprisal even though the average code length remains above entropy. The Kraft constraint acts on the whole code tree, so code lengths must be judged together.
-
 ### Conditional Entropy as Remaining Uncertainty
 
 Conditional entropy $H(X\mid Y)$ is the expected uncertainty about $X$ after observing $Y$. It averages the entropy of the posterior distribution $p(x\mid y)$ over $y$. It does not mean the entropy of one particular posterior, and an application should state whether it is discussing a realised observation or the model-wide average.
@@ -770,6 +766,8 @@ L=0.4(1)+0.3(2)+0.2(3)+0.1(3)=1.9\text{ bits per symbol}.
 $$
 
 The source entropy is $H(X)\approx1.846$ bits, so the redundancy is about $0.054$ bits per symbol. The code achieves the minimum expected length among binary prefix codes for this one-symbol problem. It is not exact entropy coding in the sense of assigning each symbol precisely $-\log_2p(x)$ bits, because lengths are integers.
+
+For symbol $d$, surprisal is $-\log_2 0.1\approx3.322$ bits, while its Huffman codeword has length three bits. A single codeword can be shorter than its surprisal even though the average code length remains above entropy. The Kraft constraint acts on the whole code tree, so code lengths must be judged together.
 
 The result changes if the source probabilities change while the codewords stay fixed. Suppose the actual law becomes $r=(0.1,0.2,0.3,0.4)$ in the same symbol order. The displayed tree then averages $0.1(1)+0.2(2)+0.3(3)+0.4(3)=2.6$ bits per symbol, even though the entropy is still about $1.846$ bits: permuting the probabilities leaves entropy unchanged but makes this fixed code badly matched to the new frequencies. Rebuilding the Huffman tree for $r$ restores an expected length of $1.9$ bits. A code optimal for one distribution need not be optimal for another.
 
