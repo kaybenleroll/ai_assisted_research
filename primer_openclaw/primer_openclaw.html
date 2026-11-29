@@ -1350,31 +1350,40 @@ config match. The explanation describes current policy; an existing
 runtime can retain older settings. A missing runtime, mismatch,
 unexpected mount or failed tool call needs investigation before
 untrusted use.</p>
-<p>If the runtime is stale, preserve any needed data in its workspace
-first. Stop the Gateway through its service owner and wait for it to
-release state ownership: recreation requires exclusive offline
-ownership. With <code>scope: &quot;session&quot;</code>, use the exact scope key
-shown by <code>sandbox list</code> in
-<code>openclaw --container openclaw sandbox recreate --session &#39;agent:main:example&#39;</code>,
-review the preview and confirm only the intended runtime. Do not guess a
-key or use <code>--all</code> as a shortcut. Restart the Gateway, use
-the same test session again, then repeat the explanation and list
-checks. The next use creates a runtime with current configuration. Other
-backends and scopes can have different data consequences; consult the <a href="https://docs.openclaw.ai/cli/sandbox">sandbox CLI reference</a>
-before recreating them.</p>
-<p>Once the checks agree, ask the agent in that session to run
-<code>printf &#39;sandbox test\n&#39; &gt; sandbox-test.txt</code> from its
-sandbox workdir, then read the file back. For this <code>none</code>
-example, expect the file in the private sandbox workspace, not the agent
-workspace. The explanation reports the effective host workspace and
-runtime workdir; inspect the corresponding <code>sandbox-test.txt</code>
-there, or use that session’s Files view. Default private workspaces are
-under <code>~/.openclaw/sandboxes</code>, but use the reported path
-rather than guessing it. A successful response alone does not prove
-isolation. With <code>rw</code>, <code>/workspace</code> maps to the
-agent workspace, so an equivalent write changes that workspace;
+<p>If the runtime is stale, preserve any needed workspace data first.
+Stop the Gateway through its service owner and wait for it to release
+state ownership: recreation requires exclusive offline ownership. The
+<code>--container openclaw</code> wrapper executes inside the running
+Gateway container, so it cannot run after that container has stopped.
+Use an offline maintenance environment with the same OpenClaw release,
+state directory and paths, engine connection and permissions; a host CLI
+is suitable only when it actually shares those settings. Follow the <a href="https://docs.openclaw.ai/cli/sandbox">sandbox CLI reference</a>
+and your deployment’s owner instructions to establish that environment.
+With <code>scope: &quot;session&quot;</code>, select the exact scope key shown by
+<code>sandbox list</code>, review the preview and confirm only that
+runtime. Do not guess a key or use <code>--all</code> as a shortcut. If
+the maintenance environment cannot be established, stop and resolve that
+mismatch before recreating anything. Restart the Gateway, use the same
+test session, then repeat the explanation and list checks. The next use
+creates a runtime with current configuration; other backends and scopes
+can have different data consequences.</p>
+<p>Once the checks agree, ask the agent in that session to create a
+uniquely named test file using exclusive creation, rather than
+overwriting an existing file. For example, a shell command
+<code>mktemp ./sandbox-test.XXXXXXXX</code> creates a new file and
+reports its path; write and read a marker using that returned path.
+Check the name and contents before removing only that file. For this
+<code>none</code> example, expect it in the private sandbox workspace,
+not the agent workspace. The explanation reports the effective host
+workspace and runtime workdir; inspect the returned filename there, or
+use that session’s Files view. Default private workspaces are under
+<code>~/.openclaw/sandboxes</code>, but use the reported path rather
+than guessing it. A disposable conversation may still resolve to an
+existing session; a successful response alone does not prove isolation.
+With <code>rw</code>, <code>/workspace</code> maps to the agent
+workspace, so an equivalent write changes that workspace;
 <code>ro</code> exposes the agent workspace at <code>/agent</code>
-read-only. Remove only the disposable test file after checking it.</p>
+read-only.</p>
 <p>For higher assurance, remove unnecessary workspace mounts, keep
 network access constrained, use deny-by-default tool policy for exposed
 channels, and test the exact operations the assistant is allowed to
