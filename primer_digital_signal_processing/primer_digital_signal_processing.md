@@ -452,7 +452,7 @@ print(max(abs(x_7k - x_3k)))  # approximately 0
 
 The two analogue explanations produce the same real-valued sequence. Once the ADC has emitted those numbers, no digital filter can choose the correct explanation.
 
-![Aliasing: 3 kHz and 7 kHz analogue candidates produce the same samples at 10 kHz](figures/sampling_aliasing.png)
+![Aliasing: 3 kHz and 7 kHz yield identical samples at 10 kHz](figures/sampling_aliasing.png)
 
 *Figure: Unit-amplitude 3 kHz and 7 kHz analogue cosine candidates sampled at 10 kHz. Each candidate passes through the same sample values; they are alternative analogue interpretations, not simultaneous reconstructions of one baseband signal. The frequency view shows spectral folding across the 5 kHz Nyquist boundary. An acquisition chain must suppress the unwanted candidate before sampling because the digital samples alone cannot distinguish them.*
 
