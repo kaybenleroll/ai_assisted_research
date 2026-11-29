@@ -918,19 +918,42 @@ This progression keeps complexity proportional to actual need.
 A lot of process-pool disappointment comes from serialising large in-memory DataFrames into worker processes. Partition once to Parquet and parallelize by file path. That design usually transfers less data between processes and is easier to resume after failures.
 
 ```python
-def score_partition_file(path):
-    part = pd.read_parquet(path)
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+import pandas as pd
+
+INPUT_ROOT = Path("input").resolve()
+OUTPUT_ROOT = Path("output").resolve()
+
+
+def score_partition_file(relative_name):
+    relative = Path(relative_name)
+    if relative.is_absolute() or ".." in relative.parts or not relative.parts:
+        raise ValueError("expected a relative partition path without '..'")
+    if (INPUT_ROOT == OUTPUT_ROOT or INPUT_ROOT in OUTPUT_ROOT.parents
+            or OUTPUT_ROOT in INPUT_ROOT.parents):
+        raise ValueError("input and output roots must be separate")
+    source = (INPUT_ROOT / relative).resolve(strict=True)
+    destination = (OUTPUT_ROOT / relative).resolve()
+    if (not source.is_relative_to(INPUT_ROOT)
+            or not destination.is_relative_to(OUTPUT_ROOT)):
+        raise ValueError("partition path escapes its root")
+    part = pd.read_parquet(source)
     part["score"] = part["x"] * part["y"]
-    out_path = path.replace("/input/", "/output/")
-    part.to_parquet(out_path, index=False)
-    return out_path
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    # Exclusive creation refuses an existing file, including a hard link to an input.
+    with destination.open("xb") as output:
+        part.to_parquet(output, index=False)
+    return destination
 
 
-with ProcessPoolExecutor(max_workers=8) as ex:
-    done_paths = list(ex.map(score_partition_file, input_paths, chunksize=4))
+if __name__ == "__main__":
+    input_paths = [p.relative_to(INPUT_ROOT) for p in INPUT_ROOT.rglob("*.parquet")]
+    with ProcessPoolExecutor(max_workers=8) as ex:
+        done_paths = list(ex.map(score_partition_file, input_paths, chunksize=4))
 ```
 
-This mirrors how many mature distributed data systems work: push partitions through deterministic workers, persist outputs, and compose the final dataset afterwards.
+This mirrors how many mature distributed data systems work: push partitions through deterministic workers, persist outputs, and compose the final dataset afterwards. Install a Parquet engine such as `pyarrow` and run from a directory containing separate `input` and `output` roots. The relative paths preserve nested partitions; an existing destination causes a failure instead of an overwrite. Inspect and remove a partial output before retrying a failed write. These path checks assume the roots and their directories are not changed concurrently by an untrusted process; they are not a defence against filesystem races.
 
 ### Advanced Multicore Pattern: Two-Stage Pipelines
 
