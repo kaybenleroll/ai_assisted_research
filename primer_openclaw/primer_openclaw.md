@@ -357,6 +357,14 @@ The useful starting point for a multi-channel assistant is to sandbox all sessio
 
 `non-main` protects group and channel sessions only when those messages do not converge on the main session; direct messages commonly do converge there. Use `all` when channel input is not fully trusted. `scope: "session"` gives each sandboxed session its own runtime; `scope: "agent"` shares one sandbox across that agent's sandboxed sessions. A Podman sandbox also requires the sandbox image, a compatible host-Podman connection, and consistent host-path mounts; browser sandboxing remains Docker-only. Remember that elevated tools can bypass the sandbox, and that the Gateway itself remains outside the tool sandbox.
 
+The Gateway bootstrap above does not by itself set up this separate sandbox. From the OpenClaw checkout, build the default image in the Podman store used by the sandbox engine with `podman build -t openclaw-sandbox:trixie-slim -f scripts/docker/sandbox/Dockerfile .`.
+
+For a containerised Gateway, follow the [Podman backend instructions](https://docs.openclaw.ai/gateway/sandboxing/podman-backend), including their Podman-outside-of-Podman constraints, before enabling the example. The Gateway needs a compatible Podman client and a supported connection to the engine; the state root and workspace must be mounted at consistent host paths, with the workspace configured using its host absolute path. Build the image in that engine's store. The engine host also needs the Podman init helper, normally `catatonit`. Alternatively, run the Gateway on the host and use its local Podman engine for the tool sandbox.
+
+Engine access gives the Gateway authority over containers and their mounts; it is not a boundary against a compromised Gateway. Keep the engine socket, connection material and any SSH identity out of agent sandboxes. After configuring the backend, inspect the effective policy and, in a disposable session, ask the agent to run a harmless command such as `printf 'sandbox test\n'`. Check the resulting sandbox and session rather than assuming that a successful assistant response proves isolation. Run `openclaw --container openclaw sandbox explain` to inspect the policy and `openclaw --container openclaw sandbox list` to list the runtimes.
+
+For a host Gateway, omit `--container openclaw`. Check the reported backend, workspace and tool policy, and investigate a missing sandbox or failed tool call before using the configuration for untrusted input. The [sandbox CLI reference](https://docs.openclaw.ai/cli/sandbox) describes session-specific inspection.
+
 For higher assurance, remove unnecessary workspace mounts, keep network access constrained, use deny-by-default tool policy for exposed channels, and test the exact operations the assistant is allowed to perform. A sandbox reduces blast radius; it does not turn unreviewed prompts into a formal security proof.
 
 ## Operational Reference
