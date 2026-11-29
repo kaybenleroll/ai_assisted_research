@@ -782,12 +782,14 @@ one project’s only workflow.</p>
 running a program, and reading a basic error message. You do not need to
 know Git’s internal object types or Linux system calls in advance. The
 primer introduces those concepts when they become useful.</p>
-<p>The main shell examples use Bash. Bash extensions are identified
-where they matter; portable shell scripts should follow the relevant
-POSIX rules instead of assuming that pipefail, arrays, or other Bash
-features exist. Product names, version-specific behaviour, and current
-hosting policy are not treated as timeless facts: verify them against
-the linked primary documentation before relying on them.</p>
+<p>The main shell examples use Bash. Shell-specific features are
+identified where they matter. POSIX.1-2024 specifies
+<code>pipefail</code>, but older standards and deployed shells may not
+support it; arrays are not specified by POSIX shell. Choose features for
+the shells and standard versions you actually target. Product names,
+version-specific behaviour, and current hosting policy are not treated
+as timeless facts: verify them against the linked primary documentation
+before relying on them.</p>
 <p>Read the <a href="#linux-processes-and-the-shell-boundary">Linux and
 shell sections</a> first if you are new to command-line systems. Read
 the <a href="#gits-object-and-repository-model">Git sections</a> next if
@@ -1082,8 +1084,10 @@ hide an earlier failure: if a producer fails but a consumer successfully
 reads an empty stream, the overall status may be zero. Bash’s
 <code>set -o pipefail</code> changes the pipeline status to the
 rightmost non-zero status, allowing an earlier stage’s failure to be
-noticed. This option is Bash-specific; POSIX shell scripts should not
-assume it exists. Consult Bash’s <a href="https://www.gnu.org/software/bash/manual/bash.html#Pipelines">pipeline
+noticed. POSIX.1-2024 specifies this option, but older POSIX editions
+and some deployed shells do not support it. Check the target shell and
+standard version before relying on it in portable scripts. Consult
+Bash’s <a href="https://www.gnu.org/software/bash/manual/bash.html#Pipelines">pipeline
 exit-status rules</a> and <a href="https://www.gnu.org/software/bash/manual/bash.html#The-Set-Builtin">the
 <code>set</code> builtin</a>.</p>
 <p><code>$?</code> expands to the status of the most recently completed
