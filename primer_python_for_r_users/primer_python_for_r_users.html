@@ -1233,40 +1233,57 @@ downstream report.</p>
 <span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div>
 <p>Python:</p>
 <div class="sourceCode" id="cb10"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>conditions <span class="op">=</span> [</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    scored[<span class="st">&quot;churn_risk&quot;</span>] <span class="op">&gt;=</span> <span class="fl">0.80</span>,</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    scored[<span class="st">&quot;churn_risk&quot;</span>] <span class="op">&gt;=</span> <span class="fl">0.50</span>,</span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    scored[<span class="st">&quot;churn_risk&quot;</span>] <span class="op">&gt;=</span> <span class="fl">0.20</span>,</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    (scored[<span class="st">&quot;churn_risk&quot;</span>] <span class="op">&gt;=</span> <span class="fl">0.80</span>).fillna(<span class="va">False</span>).to_numpy(dtype<span class="op">=</span><span class="bu">bool</span>),</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    (scored[<span class="st">&quot;churn_risk&quot;</span>] <span class="op">&gt;=</span> <span class="fl">0.50</span>).fillna(<span class="va">False</span>).to_numpy(dtype<span class="op">=</span><span class="bu">bool</span>),</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    (scored[<span class="st">&quot;churn_risk&quot;</span>] <span class="op">&gt;=</span> <span class="fl">0.20</span>).fillna(<span class="va">False</span>).to_numpy(dtype<span class="op">=</span><span class="bu">bool</span>),</span>
 <span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>]</span>
 <span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>choices <span class="op">=</span> [<span class="st">&quot;critical&quot;</span>, <span class="st">&quot;high&quot;</span>, <span class="st">&quot;moderate&quot;</span>]</span>
 <span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>scored <span class="op">=</span> scored.assign(risk_band<span class="op">=</span>np.select(conditions, choices, default<span class="op">=</span><span class="st">&quot;low&quot;</span>))</span></code></pre></div>
 <p>Discussion:</p>
-<p>R is terser here. Python is more explicit. The advantage of explicit
-condition arrays is that they can be inspected, tested, and reused in
-separate validation checks.</p>
+<p>Both examples classify missing risk as <code>low</code>: R falls
+through to <code>TRUE</code>, while Python fills missing conditions with
+false before converting nullable Boolean arrays for NumPy. For example,
+<code>0.7</code> and a missing value give <code>high</code> and
+<code>low</code>. This is a deliberate fallback, not an estimate of
+missing risk; use an explicit missing category or reject missing inputs
+if the analysis requires it. The condition arrays can also be inspected
+and tested independently.</p>
 <h2 data-number="3.3" role="heading" aria-level="3" id="example-3-grouped-lag-and-rolling-features"><span class="header-section-number">3.3</span> Example 3: Grouped Lag and
 Rolling Features</h2>
 <p>R:</p>
 <div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>features <span class="ot">&lt;-</span> txns <span class="sc">%&gt;%</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(customer_id) <span class="sc">%&gt;%</span></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(txn_date, <span class="at">.by_group =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue_lag1 =</span> <span class="fu">lag</span>(revenue, <span class="dv">1</span>),</span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue_roll3 =</span> slider<span class="sc">::</span><span class="fu">slide_dbl</span>(revenue, mean, <span class="at">.before =</span> <span class="dv">2</span>, <span class="at">.complete =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>()</span></code></pre></div>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">customer_id =</span> <span class="fu">replace</span>(customer_id, <span class="fu">is.na</span>(customer_id), <span class="cn">NA</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(customer_id) <span class="sc">%&gt;%</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(txn_date, <span class="at">.by_group =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue_lag1 =</span> <span class="fu">lag</span>(revenue, <span class="dv">1</span>),</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue_roll3 =</span> slider<span class="sc">::</span><span class="fu">slide_dbl</span>(revenue, mean, <span class="at">.before =</span> <span class="dv">2</span>, <span class="at">.complete =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>()</span></code></pre></div>
 <p>Python:</p>
-<div class="sourceCode" id="cb12"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>features <span class="op">=</span> txns.sort_values([<span class="st">&quot;customer_id&quot;</span>, <span class="st">&quot;txn_date&quot;</span>]).copy()</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>features[<span class="st">&quot;revenue_lag1&quot;</span>] <span class="op">=</span> features.groupby(<span class="st">&quot;customer_id&quot;</span>)[<span class="st">&quot;revenue&quot;</span>].shift(<span class="dv">1</span>)</span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>features[<span class="st">&quot;revenue_roll3&quot;</span>] <span class="op">=</span> (</span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    features.groupby(<span class="st">&quot;customer_id&quot;</span>)[<span class="st">&quot;revenue&quot;</span>]</span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    .rolling(window<span class="op">=</span><span class="dv">3</span>, min_periods<span class="op">=</span><span class="dv">3</span>)</span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    .mean()</span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    .reset_index(level<span class="op">=</span><span class="dv">0</span>, drop<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>features <span class="op">=</span> txns.sort_values([<span class="st">&quot;customer_id&quot;</span>, <span class="st">&quot;txn_date&quot;</span>], kind<span class="op">=</span><span class="st">&quot;stable&quot;</span>).copy()</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>groups <span class="op">=</span> features.groupby(<span class="st">&quot;customer_id&quot;</span>, dropna<span class="op">=</span><span class="va">False</span>, observed<span class="op">=</span><span class="va">True</span>)[<span class="st">&quot;revenue&quot;</span>]</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>features[<span class="st">&quot;revenue_lag1&quot;</span>] <span class="op">=</span> groups.shift(<span class="dv">1</span>)</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>features[<span class="st">&quot;revenue_roll3&quot;</span>] <span class="op">=</span> groups.transform(</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">lambda</span> values: values.rolling(window<span class="op">=</span><span class="dv">3</span>, min_periods<span class="op">=</span><span class="dv">3</span>).mean()</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
 <p>Discussion:</p>
-<p>The extra alignment mechanics in pandas can look noisy at first. Once
-learned, they are highly predictable and work well at scale.</p>
+<p>Both versions treat missing customer IDs as one group, including
+mixed missing sentinels; this is a technical grouping convention, not
+proof those rows describe the same customer. For IDs <code>a</code>,
+missing, missing, missing, dates in ascending order and revenues
+<code>5</code>, <code>10</code>, <code>20</code>, <code>30</code>, the
+missing-ID lags are missing, <code>10</code>, <code>20</code>, and its
+three-row rolling mean is <code>20</code> only on the final row. Use
+nonmissing dates and a unique ordering key for ties when order matters.
+Both rolling means require three observations and return missing when
+any value in the window is missing; R <code>mean</code> does not remove
+missing values here. Pandas retains missing groups with
+<code>dropna=False</code>, and <code>observed=True</code> avoids
+creating unused categorical groups. Reset to a unique index first if the
+input index is duplicated; the transform returns results aligned to the
+sorted rows.</p>
 <h2 data-number="3.4" role="heading" aria-level="3" id="example-4-pivot-and-reshape-equivalents"><span class="header-section-number">3.4</span> Example 4: Pivot and Reshape
 Equivalents</h2>
 <p>R:</p>
