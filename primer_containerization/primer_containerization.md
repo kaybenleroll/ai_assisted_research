@@ -140,14 +140,7 @@ The **runtime specification** defines what a low-level runtime consumes: a *file
 
 The **distribution specification** defines the registry HTTP API: how a client discovers, pulls, and pushes manifests and blobs. It was standardised later than the other two, formalising the Docker Registry v2 protocol that had already become universal in practice.
 
-```{.mermaid caption="The three OCI specifications and where each one applies in the lifecycle of an image."}
-graph LR
-    build[Build tool<br/>docker build / Buildah] -->|produces| image[OCI image<br/>image-spec]
-    image -->|push / pull<br/>distribution-spec| registry[(Registry<br/>Docker Hub, Quay, ECR)]
-    registry -->|pull| unpack[Engine unpacks to<br/>filesystem bundle]
-    unpack -->|config.json<br/>runtime-spec| runtime[Low-level runtime<br/>runc / crun / runsc]
-    runtime -->|clone, setns, cgroups| proc[Running container process]
-```
+![The three OCI specifications and where each one applies in the lifecycle of an image.](figures/oci-lifecycle.svg)
 
 The separation is the point. Because the boundaries are specified rather than implied by one implementation, each stage can be replaced independently. An image built by Buildah runs under `containerd`. An image pulled from GitHub's registry runs under CRI-O. A `config.json` produced by Podman can be executed by `crun` instead of `runc` by changing one configuration line.
 
