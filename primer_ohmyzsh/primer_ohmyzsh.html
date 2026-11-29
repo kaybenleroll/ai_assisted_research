@@ -1887,11 +1887,43 @@ files may be out of date.</li>
 actually loaded.</p>
 <h2 data-number="8.4" role="heading" aria-level="3" id="a-plugin-causes-weird-behaviour"><span class="header-section-number">8.4</span> A Plugin Causes Weird
 Behaviour</h2>
-<p>Run a temporary minimal profile:</p>
-<div class="sourceCode" id="cb48"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="va">plugins</span><span class="op">=</span><span class="va">(</span>git<span class="va">)</span></span></code></pre></div>
-<p>If the issue disappears, re-add plugins in small groups until it
-returns. This narrows the search before you inspect each plugin’s
-source.</p>
+<p>Changing <code>plugins</code> in an already-running shell does not
+unload the functions, aliases or widgets that were sourced earlier.
+Start a fresh shell with a separate home and configuration directory
+instead. In an existing OMZ shell, first identify the installation path
+and create a disposable directory:</p>
+<div class="sourceCode" id="cb48"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="kw">[[</span> <span class="ot">-n</span> <span class="st">&quot;</span><span class="va">$ZSH</span><span class="st">&quot;</span> <span class="kw">&amp;&amp;</span> <span class="ot">-f</span> <span class="st">&quot;</span><span class="va">$ZSH</span><span class="st">/oh-my-zsh.sh&quot;</span> <span class="kw">]]</span> <span class="kw">&amp;&amp;</span> <span class="va">test_dir</span><span class="op">=</span><span class="va">$(</span><span class="fu">mktemp</span> <span class="at">-d</span><span class="va">)</span><span class="kw">;</span> <span class="cf">then</span></span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>  <span class="va">omz_dir</span><span class="op">=</span><span class="va">$ZSH</span></span>
+<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mkdir</span> <span class="at">-p</span> <span class="st">&quot;</span><span class="va">$test_dir</span><span class="st">/custom&quot;</span></span>
+<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span> <span class="op">&gt;</span> <span class="st">&quot;</span><span class="va">$test_dir</span><span class="st">/.zshrc&quot;</span> <span class="op">&lt;&lt;&#39;EOF&#39;</span></span>
+<span id="cb48-5"><a href="#cb48-5" aria-hidden="true" tabindex="-1"></a><span class="st">zstyle &#39;:omz:update&#39; mode disabled</span></span>
+<span id="cb48-6"><a href="#cb48-6" aria-hidden="true" tabindex="-1"></a><span class="st">plugins=(git)</span></span>
+<span id="cb48-7"><a href="#cb48-7" aria-hidden="true" tabindex="-1"></a><span class="st">source &quot;$ZSH/oh-my-zsh.sh&quot;</span></span>
+<span id="cb48-8"><a href="#cb48-8" aria-hidden="true" tabindex="-1"></a><span class="op">EOF</span></span>
+<span id="cb48-9"><a href="#cb48-9" aria-hidden="true" tabindex="-1"></a>  <span class="va">HOME</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$test_dir</span><span class="st">&quot;</span> <span class="va">ZDOTDIR</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$test_dir</span><span class="st">&quot;</span> <span class="va">ZSH</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$omz_dir</span><span class="st">&quot;</span> <span class="dt">\</span></span>
+<span id="cb48-10"><a href="#cb48-10" aria-hidden="true" tabindex="-1"></a>    <span class="va">ZSH_CUSTOM</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$test_dir</span><span class="st">/custom&quot;</span> <span class="va">HISTFILE</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$test_dir</span><span class="st">/.zsh_history&quot;</span> <span class="fu">zsh</span> <span class="at">-i</span></span>
+<span id="cb48-11"><a href="#cb48-11" aria-hidden="true" tabindex="-1"></a><span class="cf">else</span></span>
+<span id="cb48-12"><a href="#cb48-12" aria-hidden="true" tabindex="-1"></a>  <span class="bu">print</span> <span class="at">-u2</span> <span class="st">&quot;Check ZSH and temporary-directory creation before continuing.&quot;</span></span>
+<span id="cb48-13"><a href="#cb48-13" aria-hidden="true" tabindex="-1"></a><span class="cf">fi</span></span></code></pre></div>
+<p>The test shell reads this temporary <code>.zshrc</code>, keeps its
+history under the temporary home, and starts with an empty custom
+directory; it does not edit your normal <code>.zshrc</code>. Global Zsh
+startup files and inherited environment variables can still affect it,
+so it is a diagnostic comparison, not a security sandbox. If the problem
+disappears, exit the test shell and edit only
+<code>&quot;$test_dir/.zshrc&quot;</code> to add candidates in small groups. Reuse
+the same directory for each fresh shell; do not rerun the creation
+block:</p>
+<div class="sourceCode" id="cb49"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="va">HOME</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$test_dir</span><span class="st">&quot;</span> <span class="va">ZDOTDIR</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$test_dir</span><span class="st">&quot;</span> <span class="va">ZSH</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$omz_dir</span><span class="st">&quot;</span> <span class="dt">\</span></span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a>  <span class="va">ZSH_CUSTOM</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$test_dir</span><span class="st">/custom&quot;</span> <span class="va">HISTFILE</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$test_dir</span><span class="st">/.zsh_history&quot;</span> <span class="fu">zsh</span> <span class="at">-i</span></span></code></pre></div>
+<p>Custom plugins and custom settings are deliberately excluded unless
+you explicitly provide them in the temporary directory; a difference
+could therefore come from those settings rather than a bundled plugin.
+Do not copy sensitive credentials or personal history into the test.</p>
+<p>When finished, exit the test shell, inspect the path and contents of
+<code>test_dir</code>, and remove only that disposable directory.
+Restore or change your real configuration deliberately after identifying
+the cause.</p>
 <hr />
 <h1 data-number="9" role="heading" aria-level="2" id="when-omz-is-not-enough"><span class="header-section-number">9</span>
 When OMZ Is Not Enough</h1>
