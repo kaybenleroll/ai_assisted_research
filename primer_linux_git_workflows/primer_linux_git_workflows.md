@@ -216,7 +216,7 @@ Local branches are names in your repository. A remote is a configured name and U
 
 `git fetch` obtains objects and updates remote-tracking references without changing the current branch, index, or working tree. It is a good first step before comparing local and remote history. `git pull` is broadly a fetch followed by integration, usually merge or rebase according to configuration. Since the integration may alter local history or produce conflicts, separate `fetch` and `merge`/`rebase` steps are easier to inspect when the state is uncertain.
 
-A local branch often has an upstream, for example `origin/main`. `git status` can then report commits ahead of or behind that upstream, but only relative to the last fetched information. `git push` sends reachable objects and asks the remote to update a reference. A non-fast-forward rejection means the remote reference no longer has the local tip as an ancestor; fetch and inspect the divergence before deciding how to integrate it. Do not force-push to overcome a rejection without understanding who else uses the branch.
+A local branch often has an upstream, for example `origin/main`. `git status` can then report commits ahead of or behind that upstream, but only relative to the last fetched information. `git push` sends reachable objects and asks the remote to update a reference. A fast-forward push requires the remote branch’s current tip to be an ancestor of the proposed local tip. If it is not, the push can be rejected as non-fast-forward; fetch and inspect the divergence before deciding how to integrate it. Do not force-push to overcome a rejection without understanding who else uses the branch.
 
 For shared work, prefer short-lived topic branches, explicit review, and a protected default branch. A protected-main workflow keeps `main` available as an agreed integration point: changes arrive through reviewed pull requests, required checks, and controlled merges. Branch protection is server policy, not a property enforced by local Git. Local hooks can help catch mistakes, but a developer can bypass them and they cannot replace server-side permissions and required checks. Consult the hosting provider's current documentation for its exact rule names and behaviour; Git itself defines the repository operations, not a universal pull-request process.
 
@@ -437,7 +437,26 @@ cd "$scratch/repo"
 just check-fresh
 ```
 
-The source commit is newer than the last commits that changed its HTML and PDF, so `check-fresh` reports both outputs as older than their source and exits unsuccessfully. The recovery is to regenerate both outputs with the project's documented container build, inspect the resulting files, and commit them with the source change. Run `just check-fresh` again; then run the relevant render QA and repository checks. Discard the clone when finished. Do not test this by editing the live source and trying to undo the commit afterwards.
+The source commit is newer than the last commits that changed its main HTML and PDF, so `check-fresh` reports both as older than their source and exits unsuccessfully. The exact paths and counts in its output depend on the checkout. Rebuilding alone does not change the committed history that the check reads. In the same disposable clone, regenerate and review all of this project's tracked editions, including its two maths variants:
+
+```bash
+just --justfile primer_evaluation_loop/Justfile all-docs
+git status --short
+git diff --stat
+git diff -- primer_evaluation_loop/primer_evaluation_loop.html \
+  primer_evaluation_loop/primer_evaluation_loop.mathml.html \
+  primer_evaluation_loop/primer_evaluation_loop.mathjax.html
+# Inspect the PDF and rendered HTML editions, then stage the reviewed outputs.
+git add primer_evaluation_loop/primer_evaluation_loop.html \
+  primer_evaluation_loop/primer_evaluation_loop.mathml.html \
+  primer_evaluation_loop/primer_evaluation_loop.mathjax.html \
+  primer_evaluation_loop/primer_evaluation_loop.pdf
+git diff --staged --stat
+git commit -m 'Regenerate evaluation loop outputs'
+just check-fresh
+```
+
+In a test of this sequence, the final command reported `check-fresh: 32 source/output pairs` and succeeded. The count is illustrative. The source and output commits are separate here to expose the failure; normally commit a source change and its required outputs together. The freshness check covers the main HTML and PDF, so review and retain the tracked maths variants even though this gate does not report them. Follow with the relevant render QA and repository checks, then discard the clone. Do not test this by editing the live source and trying to undo the commit afterwards.
 
 This gate deliberately makes a modest claim. It detects the common omission "source changed, committed outputs were not rebuilt". It does not parse the output to prove that it reflects the source, validate its layout, or detect a build that produced the wrong content and was committed later. A strong release combines history or manifest checks with rebuilding and artefact-specific validation. This repository's [check documentation](../CONTRIBUTING.md#checks) documents the freshness recipe and its disposable negative-test method.
 

@@ -1328,11 +1328,12 @@ easier to inspect when the state is uncertain.</p>
 <code>origin/main</code>. <code>git status</code> can then report
 commits ahead of or behind that upstream, but only relative to the last
 fetched information. <code>git push</code> sends reachable objects and
-asks the remote to update a reference. A non-fast-forward rejection
-means the remote reference no longer has the local tip as an ancestor;
-fetch and inspect the divergence before deciding how to integrate it. Do
-not force-push to overcome a rejection without understanding who else
-uses the branch.</p>
+asks the remote to update a reference. A fast-forward push requires the
+remote branch’s current tip to be an ancestor of the proposed local tip.
+If it is not, the push can be rejected as non-fast-forward; fetch and
+inspect the divergence before deciding how to integrate it. Do not
+force-push to overcome a rejection without understanding who else uses
+the branch.</p>
 <p>For shared work, prefer short-lived topic branches, explicit review,
 and a protected default branch. A protected-main workflow keeps
 <code>main</code> available as an agreed integration point: changes
@@ -1873,13 +1874,35 @@ project’s container runtime is also required.</p>
 <span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="st">&quot;</span><span class="va">$scratch</span><span class="st">/repo&quot;</span></span>
 <span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="ex">just</span> check-fresh</span></code></pre></div>
 <p>The source commit is newer than the last commits that changed its
-HTML and PDF, so <code>check-fresh</code> reports both outputs as older
-than their source and exits unsuccessfully. The recovery is to
-regenerate both outputs with the project’s documented container build,
-inspect the resulting files, and commit them with the source change. Run
-<code>just check-fresh</code> again; then run the relevant render QA and
-repository checks. Discard the clone when finished. Do not test this by
-editing the live source and trying to undo the commit afterwards.</p>
+main HTML and PDF, so <code>check-fresh</code> reports both as older
+than their source and exits unsuccessfully. The exact paths and counts
+in its output depend on the checkout. Rebuilding alone does not change
+the committed history that the check reads. In the same disposable
+clone, regenerate and review all of this project’s tracked editions,
+including its two maths variants:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">just</span> <span class="at">--justfile</span> primer_evaluation_loop/Justfile all-docs</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> status <span class="at">--short</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> diff <span class="at">--stat</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> diff <span class="at">--</span> primer_evaluation_loop/primer_evaluation_loop.html <span class="dt">\</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>  primer_evaluation_loop/primer_evaluation_loop.mathml.html <span class="dt">\</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>  primer_evaluation_loop/primer_evaluation_loop.mathjax.html</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Inspect the PDF and rendered HTML editions, then stage the reviewed outputs.</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add primer_evaluation_loop/primer_evaluation_loop.html <span class="dt">\</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>  primer_evaluation_loop/primer_evaluation_loop.mathml.html <span class="dt">\</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>  primer_evaluation_loop/primer_evaluation_loop.mathjax.html <span class="dt">\</span></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>  primer_evaluation_loop/primer_evaluation_loop.pdf</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> diff <span class="at">--staged</span> <span class="at">--stat</span></span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">&#39;Regenerate evaluation loop outputs&#39;</span></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a><span class="ex">just</span> check-fresh</span></code></pre></div>
+<p>In a test of this sequence, the final command reported
+<code>check-fresh: 32 source/output pairs</code> and succeeded. The
+count is illustrative. The source and output commits are separate here
+to expose the failure; normally commit a source change and its required
+outputs together. The freshness check covers the main HTML and PDF, so
+review and retain the tracked maths variants even though this gate does
+not report them. Follow with the relevant render QA and repository
+checks, then discard the clone. Do not test this by editing the live
+source and trying to undo the commit afterwards.</p>
 <p>This gate deliberately makes a modest claim. It detects the common
 omission “source changed, committed outputs were not rebuilt”. It does
 not parse the output to prove that it reflects the source, validate its
