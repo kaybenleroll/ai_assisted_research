@@ -1081,20 +1081,31 @@ A generic environment-based example looks like this:</p>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="st">OPENAI_BASE_URL=&quot;https://api.example.test/v1&quot;</span></span>
 <span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="op">EOF</span></span>
 <span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="ex">hermes</span> config set model.provider openai-compatible</span>
-<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="ex">hermes</span> config set model.default model-name</span>
-<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="ex">hermes</span> doctor</span></code></pre></div>
-<p>The provider and model are separate settings. Set both, or use
-<code>hermes model</code> and the provider wizard, especially when
-changing an existing profile; setting only a model name can leave the
-previous provider selected.</p>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="ex">hermes</span> config set model.provider custom</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="ex">hermes</span> config set model.base_url https://api.example.test/v1</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="ex">hermes</span> config set model.default model-name</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="ex">hermes</span> doctor</span></code></pre></div>
+<p>The provider, endpoint and model are separate settings.
+<code>custom</code> is the upstream provider for an arbitrary
+OpenAI-compatible endpoint; <code>OPENAI_BASE_URL</code> alone does not
+select that endpoint for the bare custom route in the checked upstream
+revision. The example sets <code>model.base_url</code> explicitly and
+pairs <code>OPENAI_API_KEY</code> with the same origin in
+<code>OPENAI_BASE_URL</code>. Existing <code>model.api_key</code>,
+named-provider credentials, a <code>CUSTOM_BASE_URL</code> override, or
+a credential pool can change what is used; inspect the active
+configuration and use <code>hermes model</code> when changing an
+existing profile. Do not print a real key in logs or commit
+<code>.env</code>. See the <a href="https://github.com/NousResearch/hermes-agent/blob/8931931c8740d7acf71c207f2803eedd361c23af/website/docs/developer-guide/provider-runtime.md">provider
+runtime guide at revision <code>8931931</code></a> and check the
+installed version before relying on precedence.</p>
 <p>For local OpenAI-compatible servers, keep the endpoint on loopback
 until you have deliberately designed authentication and network access.
 LM Studio commonly uses <code>http://127.0.0.1:1234/v1</code>; vLLM and
-SGLang often use an OpenAI-shaped endpoint configured through
-<code>OPENAI_BASE_URL</code>. A placeholder API key may still be
-required by the client library even when the local server ignores
-it.</p>
+SGLang often expose an OpenAI-shaped endpoint; configure its URL in
+<code>model.base_url</code> or through the provider wizard. A
+placeholder API key may still be required by the client library even
+when the local server ignores it.</p>
 <p>Model selection affects more than prose quality. Tool-call
 formatting, context length, reasoning behaviour, latency, cost, vision
 support, and provider rate limits all affect the agent loop. A model
