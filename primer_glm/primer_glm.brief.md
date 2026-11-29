@@ -1,10 +1,10 @@
 # Primer brief: Generalised linear models and their extensions
 
 - Issue and milestone: #468 primer; #467 planning.
-- Brief revision: glm-brief-v13
-- Source revision: 0ff4b2599d01cfd6ddff260f98fbb5bfba954d32
-- Source SHA-256: a9ee8afb265930574bdaa1025396f5023f21fe5dbff0ecc5607a0418e33340a1
-- Reviewed revision: 0ff4b2599d01cfd6ddff260f98fbb5bfba954d32
+- Brief revision: glm-brief-v14
+- Source revision: 2a7a50cbe9423d1a8ffd87a23f526d920c126d56
+- Source SHA-256: aeba704cd8640192ffeadcf1c47513f2bbf9025d2044aa9ab2885cc69e27df0c
+- Reviewed revision: 2a7a50cbe9423d1a8ffd87a23f526d920c126d56
 - Tracked path: primer_glm/primer_glm.brief.md
 - Reader: quantitatively literate ecological researcher or analyst who can read basic R.
 - Prerequisites: algebra, logarithms, elementary probability, derivatives, vectors and basic regression.
@@ -16,16 +16,16 @@
 - Approximate depth: substantial worked explanations; no word-count ceiling.
 - Worked examples: penguin and Salamanders studies and explicitly separate simulated core, Gamma, count, grouped, zero, categorical and Bayesian cases.
 - Real-world cases: Palmer penguins and package-derived Salamanders; `primer_glm/data/README.txt` records provenance and observational limits.
-- Teaching-case contract: primer_glm/primer_glm.case.md, glm-case-v5.
+- Teaching-case contract: primer_glm/primer_glm.case.md, glm-case-v7.
 - Worked-case trace: route-keyed table below and combined/Gamma case contract.
-- Core-concept depth matrix: this brief, glm-brief-v13.
+- Core-concept depth matrix: this brief, glm-brief-v14.
 - Route classification and teaching spines: primary, alternative and reference-only as listed below.
 - Figures, tables and equations: nine figures, design tables, derivations and numerical examples; primary HTML contents and sampled PDF pages reviewed; the current PDF has a figure-only page and other substantial whitespace before figures.
 - Languages: R primary; core, fixed-dispersion NB, fixed-penalty spline, real-data analyses and conjugate count example have bounded R/Python/Julia counterparts. Combined case is R fit with matched fixed-input Python/Julia predictions, not refit parity; specialised demonstrations are R-only.
 - Evidence: historical whole-source structural and scoped technical reviews, concept and route bindings, 23 examples, pinned build, sampled render QA and offline HTML links; the audit records their revisions and limits. The audit records 23 example passes at source `ea93f6d`.
-- Release assessment: ready subject to final PR checks on this audit and brief update. PR #507 checks and PR-body passed at `82bed7d`; online link failures and unperformed interactive accessibility checks remain recorded limitations.
+- Release assessment: not-ready pending current issue #663 release checks. PR #507 checks and PR-body passed at `82bed7d`; online link failures and unperformed interactive accessibility checks remain recorded limitations.
 
-The current binding uses squash-merge commit `0ff4b25`, whose source blob and SHA-256 match reviewed branch commit `190d12d`. This makes the binding reachable from main without claiming a new review.
+The previous binding used squash-merge commit `0ff4b25`, whose source blob matches reviewed branch commit `190d12d`. The current binding is `2a7a50c`; issue #663 adds the concrete report and fresh categorical and Bayesian practice. The audit records scoped independent reader and technical review, with unchanged evidence carried forward at its original scope; this is not a new whole-document review.
 
 The earlier binding was source `ea93f6d`, SHA-256 `df737b7e02b6d00b94c58edff15cd67c21e357bbb01af1067c59f71e85a1682e`. Its complete-case discussion at primer_glm/primer_glm.md:566–574 was independently reviewed for the conditional assumption, population-average counterexample and MAR caveats. The audit records the fresh reviewer-reported source coverage and its limitations. Other evidence is carried forward from the historical reviews within their recorded scope; content and structural decisions passed within the recorded scope, and CI passed at `c024979`. Those checks preceded the correction at `190d12d`; the later scoped review and CI at `82bed7d` are recorded in the audit.
 
@@ -124,7 +124,7 @@ primer_glm/primer_glm.md:1410, and practice at
 primer_glm/primer_glm.md:1483–1487. This updates locators without claiming a
 new fitting route or independent execution.
 
-At `ea93f6d`, the current r03 design-to-revision synthesis is at primer_glm/primer_glm.md:1391–1397. For r09, recognition is at primer_glm/primer_glm.md:1407, referrals at primer_glm/primer_glm.md:1409–1416, the missing-design boundary at primer_glm/primer_glm.md:1418, and practice at primer_glm/primer_glm.md:1491–1495. These are current locator bindings, not a new fitting route or execution.
+At `ea93f6d`, the then-current r03 design-to-revision synthesis is at primer_glm/primer_glm.md:1391–1397. For r09, recognition is at primer_glm/primer_glm.md:1407, referrals at primer_glm/primer_glm.md:1409–1416, the missing-design boundary at primer_glm/primer_glm.md:1418, and practice at primer_glm/primer_glm.md:1491–1495. These are historical locator bindings, not a new fitting route or execution. At `2a7a50c`, r09 recognition is at primer_glm/primer_glm.md:1413, referrals at primer_glm/primer_glm.md:1415–1422, the missing-design boundary at primer_glm/primer_glm.md:1424, and practice at primer_glm/primer_glm.md:1495–1501.
 
 ## Core-concept depth matrix
 
