@@ -258,7 +258,7 @@ The table maps common agent failures to ways to detect and recover from them.
 | Failure Type | Detection | Recovery |
 |---|---|---|
 | Invalid tool args | Schema validation | Ask LLM to retry with error message |
-| Tool timeout | Execution timeout >30s | Fallback tool or skip |
+| Tool timeout | Execution exceeds its timeout | For reads, consider fallback or skip; for writes, treat the outcome as unknown and reconcile or retry only with effective deduplication |
 | Hallucinated facts | No tool backing | Reject in prompt, ask for sources |
 | Infinite loop | Same action 3x | Insert reflection, suggest alternatives |
 | Context exhaustion | Token count > limit | Summarise, move to long-term memory |
@@ -602,7 +602,7 @@ Pass/fail: Average rating >= 4/5
 
 **MCP:** Model Context Protocol for standardised tool and resource interfaces
 
-**Idempotency key:** A caller-supplied identifier that lets a service recognise a retried request and avoid repeating a side effect
+**Idempotency key:** A stable caller-supplied identifier reused across retries; it prevents duplicate effects only when the receiving service enforces deduplication for that key
 
 **Durable execution:** Persisted workflow execution that can survive failure, pause for input, and resume from saved state
 
