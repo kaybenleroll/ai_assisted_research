@@ -3146,15 +3146,20 @@ is <strong>keyless signing</strong>: rather than managing long-lived
 signing keys, a build system authenticates via OpenID Connect (OIDC) to
 Fulcio, which issues a short-lived certificate bound to that identity,
 and the signature plus its certificate is recorded in Rekor, a public
-transparency log. The result is a verifiable claim that a specific image
-was built by a specific workflow in a specific repository, with no key
-material to steal or rotate.</p>
+transparency log. Verification checks that the image digest was signed
+by the expected identity and issuer; it does not by itself prove how or
+from which source the image was built. For that, verify a <a href="https://docs.sigstore.dev/cosign/verifying/attestation/">signed
+provenance attestation</a> and apply policy to its builder, source, and
+build claims. Trust still depends on the identity provider, signing
+workflow, builder, and verification policy. The short-lived signing key
+avoids managing a long-lived signing key, but does not eliminate
+credential or workflow compromise.</p>
 <p>This is moving from advanced practice towards baseline. Managed
 registries can store the signatures, and admission controllers can be
 configured to reject images without a valid signature from an expected
 identity. If your pipeline does not sign images and your cluster does
-not verify them, that is one of the most straightforward supply-chain
-improvements available.</p>
+not verify the expected signing identity, that is one of the most
+straightforward supply-chain improvements available.</p>
 <h2 data-number="16.4" role="heading" aria-level="3" id="ecosystem-scale-and-the-wasm-correction"><span class="header-section-number">16.4</span> Ecosystem Scale and the Wasm
 Correction</h2>
 <p>The CNCF landscape continues to grow, and Cloud Native Buildpacks are
