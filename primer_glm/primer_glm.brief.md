@@ -23,7 +23,7 @@
 - Figures, tables and equations: nine figures, design tables, derivations and numerical examples; primary HTML contents and sampled PDF pages reviewed; the current PDF has a figure-only page and other substantial whitespace before figures.
 - Languages: R primary; core, fixed-dispersion NB, fixed-penalty spline, real-data analyses and conjugate count example have bounded R/Python/Julia counterparts. Combined case is R fit with matched fixed-input Python/Julia predictions, not refit parity; specialised demonstrations are R-only.
 - Evidence: historical whole-source structural and scoped technical reviews, concept and route bindings, 23 examples, pinned build, sampled render QA and offline HTML links; the audit records their revisions and limits. The audit records 23 example passes at source `ea93f6d`.
-- Release assessment: not-ready pending current issue #663 release checks. PR #507 checks and PR-body passed at `82bed7d`; online link failures and unperformed interactive accessibility checks remain recorded limitations.
+- Release assessment: ready subject to issue #663 PR CI and review. The audit records the current scoped review and local release checks; earlier PR #507 checks at `82bed7d` are historical. Advisory online link failures and unperformed interactive assistive-technology checks remain recorded limitations.
 
 The previous binding used squash-merge commit `0ff4b25`, whose source blob matches reviewed branch commit `190d12d`. The current binding is `2a7a50c`; issue #663 adds the concrete report and fresh categorical and Bayesian practice. The audit records scoped independent reader and technical review, with unchanged evidence carried forward at its original scope; this is not a new whole-document review.
 
