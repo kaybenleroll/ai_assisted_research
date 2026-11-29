@@ -24,7 +24,7 @@ Three terms recur throughout this primer and deserve careful definition.
 
 **Echelon** means a level in the hierarchy — squad, platoon, company. All units at the same echelon share a position in the chain, regardless of their specific size or role.
 
-**Formation** means an ad hoc grouping assembled for a specific mission, which may combine units from different echelons or arms. A task force is a formation; a battle group is a formation. Formations dissolve when the mission ends.
+**Formation** generally means an organised grouping of military units, although national usage varies. A formation can be a standing organisation such as a division or brigade, or a temporary grouping assembled for a mission. A task force or battle group may be task-organised from different units and arms and dissolve when its mission ends; that temporary character does not apply to all formations. The [British Army lists its standing divisions and brigades](https://www.army.mod.uk/learn-and-explore/about-the-army/formations-divisions-and-brigades/) alongside other formations.
 
 **Appointment** is the job someone is given; **rank** is the grade they hold permanently. A lieutenant colonel commands a battalion by appointment; if that appointment ends, they are still a lieutenant colonel. These can diverge significantly, especially in wartime when experience outpaces the promotion cycle. Understanding the distinction prevents confusion when, for example, a general officer is found commanding a force smaller than their rank would suggest.
 
