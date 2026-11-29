@@ -874,6 +874,10 @@ The hypothetical output includes `CUSTOM_LOADED` and then a `FINAL_PROMPT=` valu
 
 Next they inspect usage and costs. In this scenario they recall using `gst` daily and `x` occasionally, but have never used the sudo widget. They retain `git` and `extract`, remove `sudo`, and restart the shell: changing the array in a running shell does not unload an already defined widget. They check `whence -w x` in the new shell. For a reproducible extraction check, create an archive containing a known file in a temporary directory, run `x` there, and compare the extracted file with its input. For example, in an interactive shell with `extract` enabled:
 
+```{=latex}
+\clearpage
+```
+
 ```zsh
 if [[ -n "$probe" && -d "$probe" ]]; then
 mkdir -p "$probe/input" "$probe/output"
