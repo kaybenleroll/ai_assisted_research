@@ -291,10 +291,30 @@ Now define behavioural anchors (your measurement surface):
 | Dimension | 0 (Fail) | 1 (Pass) |
 |---|---|---|
 | Exploration-first adherence | First user question appears before evidence summary | Evidence summary appears before any user question |
-| Non-derivable questioning | Asks questions answerable from repo/docs | Asks only questions explicitly marked non-derivable |
-| Tree closure | Ends interview with open branches | Replays decisions and lists no unresolved branches |
+| Non-derivable questioning | Asks a question answerable from the available repository evidence | Each question needs a user decision or information the reviewed evidence does not establish |
+| Decision and open-branch accounting | Omits a consequential unresolved branch or falsely claims it is resolved | Replays supported decisions and names each consequential unresolved branch as `OPEN`, or supports a claim that none remains |
 
-With those anchors, rewrite only the wording most likely to permit failure. For example:
+A label alone is not evidence that a question is non-derivable. Compare the
+question with the reviewed files and the decision it serves. Likewise, check
+claimed closure against the decision record rather than accepting the phrase
+"No open branches" at face value. If the transcript or evidence is insufficient
+to judge an anchor, record it as **not scored**, not as a pass or failure.
+
+Consider two hypothetical sessions. In both, the agent cites relevant files and
+asks which of two viable release policies the user prefers; the repository does
+not establish that preference. The question passes the non-derivability anchor.
+
+| Ending | Decision and open-branch anchor | Reason |
+|---|---|---|
+| `OPEN: user must choose release policy A or B` | Pass | The consequential unresolved decision is visible. |
+| `No open branches` without a user choice or other resolving evidence | Fail | The unresolved decision is hidden, not resolved. |
+
+These are hand-scored examples, not a claim that text matching can determine
+whether a decision is resolved. The offline [decision-accounting fixture](examples/decision_anchor.py)
+checks these cases and an insufficient-evidence case after a reviewer supplies
+the factual judgments. Run `just examples evaluation_loop decision-anchor-python`
+from the repository root; it does not classify transcripts. With those anchors, rewrite only the wording
+most likely to permit failure. For example:
 
 Before (weak, easy to misinterpret):
 
@@ -319,7 +339,7 @@ Then run a small loop over real work (for example, 5 invocations):
 
 1. Where possible, try versions A and B on matched tasks in random order; if only sequential sessions are available, record the task differences.
 2. Score each session against the three binary anchors above.
-3. Count pass rates per anchor for A vs B.
+3. Count passes and scored sessions per anchor for A vs B; report any not-scored sessions separately.
 4. Treat a higher observed pass count as a reason for further testing, not proof that B caused the improvement.
 5. If the pattern is unclear, collect more sessions or revise the ambiguous phrase and test again.
 
@@ -446,7 +466,7 @@ This is a reference checklist, not part of the main narrative. Use it to run a s
 - [ ] Apply old and new wording to comparable tasks, randomising their order when practical.
 - [ ] If sessions are sequential instead, record task and context differences.
 - [ ] Score all sessions against the anchors from step 2.
-- [ ] Record pass rate for each anchor under A and B.
+- [ ] Record passes and scored sessions for each anchor under A and B; report not-scored sessions separately.
 
 #### 6. Decide: Keep, Revert, or Iterate {.unnumbered}
 

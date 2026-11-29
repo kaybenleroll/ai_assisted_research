@@ -1435,18 +1435,65 @@ design branches.</li>
 </tr>
 <tr>
 <td>Non-derivable questioning</td>
-<td>Asks questions answerable from repo/docs</td>
-<td>Asks only questions explicitly marked non-derivable</td>
+<td>Asks a question answerable from the available repository
+evidence</td>
+<td>Each question needs a user decision or information the reviewed
+evidence does not establish</td>
 </tr>
 <tr>
-<td>Tree closure</td>
-<td>Ends interview with open branches</td>
-<td>Replays decisions and lists no unresolved branches</td>
+<td>Decision and open-branch accounting</td>
+<td>Omits a consequential unresolved branch or falsely claims it is
+resolved</td>
+<td>Replays supported decisions and names each consequential unresolved
+branch as <code>OPEN</code>, or supports a claim that none remains</td>
 </tr>
 </tbody>
 </table>
-<p>With those anchors, rewrite only the wording most likely to permit
-failure. For example:</p>
+<p>A label alone is not evidence that a question is non-derivable.
+Compare the question with the reviewed files and the decision it serves.
+Likewise, check claimed closure against the decision record rather than
+accepting the phrase “No open branches” at face value. If the transcript
+or evidence is insufficient to judge an anchor, record it as <strong>not
+scored</strong>, not as a pass or failure.</p>
+<p>Consider two hypothetical sessions. In both, the agent cites relevant
+files and asks which of two viable release policies the user prefers;
+the repository does not establish that preference. The question passes
+the non-derivability anchor.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Ending</th>
+<th>Decision and open-branch anchor</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OPEN: user must choose release policy A or B</code></td>
+<td>Pass</td>
+<td>The consequential unresolved decision is visible.</td>
+</tr>
+<tr>
+<td><code>No open branches</code> without a user choice or other
+resolving evidence</td>
+<td>Fail</td>
+<td>The unresolved decision is hidden, not resolved.</td>
+</tr>
+</tbody>
+</table>
+<p>These are hand-scored examples, not a claim that text matching can
+determine whether a decision is resolved. The offline <a href="examples/decision_anchor.py">decision-accounting fixture</a>
+checks these cases and an insufficient-evidence case after a reviewer
+supplies the factual judgments. Run
+<code>just examples evaluation_loop decision-anchor-python</code> from
+the repository root; it does not classify transcripts. With those
+anchors, rewrite only the wording most likely to permit failure. For
+example:</p>
 <p>Before (weak, easy to misinterpret):</p>
 <pre class="text"><code>Ask one question at a time after exploration.</code></pre>
 <p>After (strong, testable):</p>
@@ -1466,7 +1513,8 @@ invocations):</p>
 order; if only sequential sessions are available, record the task
 differences.</li>
 <li>Score each session against the three binary anchors above.</li>
-<li>Count pass rates per anchor for A vs B.</li>
+<li>Count passes and scored sessions per anchor for A vs B; report any
+not-scored sessions separately.</li>
 <li>Treat a higher observed pass count as a reason for further testing,
 not proof that B caused the improvement.</li>
 <li>If the pattern is unclear, collect more sessions or revise the
@@ -1667,8 +1715,9 @@ comparable tasks, randomising their order when practical.</label></li>
 record task and context differences.</label></li>
 <li><label><input type="checkbox"></input>Score all sessions against the
 anchors from step 2.</label></li>
-<li><label><input type="checkbox"></input>Record pass rate for each anchor
-under A and B.</label></li>
+<li><label><input type="checkbox"></input>Record passes and scored sessions
+for each anchor under A and B; report not-scored sessions
+separately.</label></li>
 </ul>
 <h3 class="unnumbered" role="heading" aria-level="4" id="decide-keep-revert-or-iterate">6. Decide: Keep, Revert, or
 Iterate</h3>
