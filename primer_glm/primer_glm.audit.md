@@ -14,7 +14,7 @@
 - Review boundary: historical independent content and execution evidence; full structural reading at `2427632`, scoped opening delta at `46bcfa4`, independent semantic evidence review, and bounded technical and source checks. CI checks, PR-body and examples passed at `c024979`; the subsequent readiness record changes only the audit and brief.
 - Teaching-case contract: primer_glm/primer_glm.case.md, glm-case-v7.
 - Core-concept depth matrix: primer_glm/primer_glm.brief.md, glm-brief-v14.
-- Readiness decision: not-ready
+- Readiness decision: ready
 
 On 26 November 2026 an independent reviewer reported a complete read of the
 then-current source at `5f8bec3` (SHA-256 `71d96a540ae66592ac2e84bfd3ca4316356f166aa200f77f523d9bbae46e974d`)
@@ -293,7 +293,7 @@ Compared `0ff4b2599d01cfd6ddff260f98fbb5bfba954d32` with `2a7a50cbe9423d1a8ffd87
 
 The integrator compared the source diff and reconciled shifted current locators: r09/c24 recognition, action, interpretation and limitation now cite lines 1413, 1497, 1415 and 1424. The unchanged transition and concept passages retain historical review and execution provenance; the schema's current revision cells bind those passages, not a fresh independent review. Historical locator statements explicitly bound to earlier revisions remain historical. The current synthesis, boundary and practice headings are at 1373, 1407 and 1428; new reporting and practice do not alter their hierarchy. The existing case trace precedes the insertion and remains unchanged.
 
-`just all` in the pinned Pandoc image passed with maths-option deprecation warnings; `just render-qa primer_glm` passed deterministic HTML and asset checks. The implementer inspected changed PDF pages 96–97 and 101–103 and representative opening 1, table 74, code 55 and figure 11: pass. `just lint-links primer_glm/primer_glm.html` found zero offline issues and `git diff --check` passed. These are scoped checks on `2a7a50c`, not a new execution of all examples. Interactive accessibility was not retested; the PDF is untagged. Current release readiness remains not-ready until remaining release checks are complete.
+`just all` in the pinned Pandoc image passed with maths-option deprecation warnings; `just render-qa primer_glm` passed deterministic HTML and asset checks. The implementer inspected changed PDF pages 96–97 and 101–103 and representative opening 1, table 74, code 55 and figure 11: pass. `just lint-links primer_glm/primer_glm.html` found zero offline issues and `git diff --check` passed. These are scoped checks on `2a7a50c`, not a new execution of all examples. Interactive accessibility was not retested; the PDF is untagged. The subsequent current release check is recorded below.
 
 ## Execution and independent verification
 
@@ -319,11 +319,17 @@ A bounded follow-up on 23 November 2026 checked the eight DOI references that ha
 
 On 25 November at commit `3986eb8`, `just primer-audit primer_glm` passed: revision-bound evidence, configured executable examples, pinned full build and figure reproducibility, render QA, freshness, Markdown lint and offline primary HTML links. Markdown lint reported one pre-existing advisory bare URL in this audit. The rebuild changed the PDF bytes; the previously committed, visually inspected PDF was restored after the check. This execution does not replace the content review.
 
+## Issue #663 release check, 29 November 2026
+
+In a fresh local clone at `a0af898`, `just primer-audit primer_glm` passed: the revision-bound evidence and Git locator checks, all 23 configured examples, figure generation and reproducibility, pinned full render and automated render QA, freshness for 32 source/output pairs, Markdown lint and offline primary HTML link check. The lint result was zero enforced findings and one existing advisory MD034 in this audit; the offline link check reported zero findings. Pandoc emitted maths-option deprecation warnings. The clone's rebuilt PDF had identical extracted text and PDF metadata apart from creation date and file size; the committed PDF was retained. Full log: `/tmp/primer-663-release-check/.scratch/issue-663-release-check/primer-audit.log` (local scratch, not durable repository evidence).
+
+The only subsequent change before `cb28b13` corrected the attribution of the notation placement suggestion in this audit; it did not change the source, published outputs or executable examples. At `cb28b13`, `just check-primer-evidence primer_glm/primer_glm.brief.md primer_glm/primer_glm.audit.md`, `python3 -I maintenance/scripts/check/primer_audit.py --project primer_glm`, and `git diff --check` passed. The full audit is therefore reported at `a0af898`, not as an exact-head execution. At source/output `2a7a50c`, an independent visual and browser reviewer ran `just browser-qa primer_glm/primer_glm.html primer_glm/primer_glm.mathjax.html primer_glm/primer_glm.mathml.html`: zero failures using Playwright 1.61.1 and Chromium 149. The sample covered skip-link focus, landmarks, the first contents toggle and link, renderer switches and the no-JavaScript fallback; the fallback was skipped for MathML. The reviewer inspected PDF contents pages 1–3 and changed pages 96–97 and 101–103, finding no clipping or overlap and sound cross-page continuations. These are sampled checks, not a full HTML visual or PDF page review. The PDF is untagged; interactive assistive-technology checks remain unperformed. PR CI and review remain required before merge.
+
 ## Release readiness checklist
 
 - Content gate: **pass** within the recorded historical whole-source and current scoped delta reviews; no new whole-document technical review is claimed.
 - Structural gate: **pass**: the independent reader reviewed the whole current source, every top-level boundary and the primary HTML contents as recorded above.
-- Release readiness: **not-ready** pending current release checks.
+- Release readiness: **ready** subject to PR CI and review; current local checks and advisory limitations are recorded below.
 
 ## Historical release readiness checklist
 
