@@ -564,7 +564,7 @@ Updates change both the runtime and bundled skills. Review the [CLI reference](h
 
 ## Backup, Restore, and Recover
 
-Hermes has two useful backup scopes. `hermes backup` captures the whole Hermes home, including profiles and credentials, while `hermes profile export` creates a portable single-profile archive with `.env` and `auth.json` excluded. The official [profile command reference](https://hermes-agent.nousresearch.com/docs/reference/profile-commands/) and [CLI reference](https://github.com/NousResearch/hermes-agent/blob/main/website/docs/reference/cli-commands.md) describe the current behaviour.
+Hermes has two useful backup scopes. `hermes backup` captures selected Hermes-home state, including profiles and credentials, while `hermes profile export` creates a portable single-profile archive with `.env` and `auth.json` excluded. The official [profile command reference](https://hermes-agent.nousresearch.com/docs/reference/profile-commands/) and [CLI reference](https://github.com/NousResearch/hermes-agent/blob/main/website/docs/reference/cli-commands.md) describe the current behaviour.
 
 ### Full Machine Backup
 
@@ -572,31 +572,90 @@ The full backup is appropriate for disaster recovery or moving the installation.
 
 ```bash
 umask 077
-hermes backup --output "$HOME/hermes-backup-$(date +%Y%m%d-%H%M%S).zip"
+hermes backup --keep 0 --output "$HOME/hermes-backup-$(date +%Y%m%d-%H%M%S).zip"
 chmod 600 "$HOME"/hermes-backup-*.zip
 ```
 
-The backup command uses SQLite's backup API for a consistent database snapshot. It excludes the Hermes source checkout and transient SQLite sidecars. For a planned migration, stop every writer first: gateway, dashboard, `hermes serve`, cron workers, and any container or service using the same home. Confirm that no Hermes process still has the home open before the cutover.
+The backup command uses SQLite's backup API for a consistent database snapshot. `--keep 0` disables the current default pruning of older `hermes-backup-*.zip` files in the output directory. Without it, a successful full backup keeps only the newest three matching archives by default; a successful archive has not necessarily passed a restore test. Incomplete backups currently skip pruning. Choose retention deliberately and verify the installed version's `hermes backup --help`.
+
+This is not a byte-for-byte copy of the whole home. The [upstream backup reference at revision `8931931`](https://github.com/NousResearch/hermes-agent/blob/8931931c8740d7acf71c207f2803eedd361c23af/website/docs/reference/cli-commands.md#hermes-backup) lists exclusions including the source checkout, SQLite sidecars, previous backups, checkpoints, browser profiles, and selected regenerable runtime trees. Inventory external memory providers and other data outside the home separately; test that each required part can be recovered. Do not assume the archive contains every browser login or locally downloaded model. For a planned migration, stop every writer first: gateway, dashboard, `hermes serve`, cron workers, and any container or service using the same home. Confirm that no Hermes process still has the home open before the cutover.
 
 ```bash
 hermes gateway stop
 # Also stop dashboard/serve, cron, and any container or service using ~/.hermes.
-hermes backup --output /secure/location/hermes-full.zip
+hermes backup --keep 0 --output /secure/location/hermes-full.zip
 ```
 
 Check the backup command's exit status and output. A partial archive can be left on disk when files could not be added; do not treat the presence of a `.zip` file as proof of a complete backup. Inspect the archive, record any skipped files, and keep the previous known-good backup until a restore test succeeds.
 
-Restore only after installing a compatible Hermes runtime and preserving a copy of the destination home:
+Restore only after installing a compatible runtime, stopping all writers, inspecting the archive and checking its destination. The following Linux/Bash script targets the default home, preserves an existing directory without moving the installed runtime, and stops before any import. Save it as a script and run it only after setting `archive` to the archive you plan to inspect. It refuses a symlinked home so you can plan that layout separately.
 
 ```bash
-mv ~/.hermes ~/.hermes.before-restore
-mkdir -p ~/.hermes
-hermes import /secure/location/hermes-full.zip
-hermes doctor
-hermes profile list
+#!/usr/bin/env bash
+set -eu
+archive=/secure/location/hermes-full.zip
+source_home="$HOME/.hermes"
+
+if [ ! -f "$archive" ]; then
+  printf '%s\n' "Archive not found: $archive" >&2
+  exit 1
+fi
+if [ -L "$source_home" ]; then
+  printf '%s\n' "Hermes home is a symlink; stop and plan its backup separately." >&2
+  exit 1
+fi
+if [ -e "$source_home" ]; then
+  if [ ! -d "$source_home" ]; then
+    printf '%s\n' "Hermes home exists but is not a directory." >&2
+    exit 1
+  fi
+  saved_parent=$(mktemp -d "$HOME/hermes-before-restore.XXXXXXXX")
+  if ! cp -a -- "$source_home" "$saved_parent/home"; then
+    printf '%s\n' "Copy failed; do not import. Inspect $saved_parent." >&2
+    exit 1
+  fi
+  if [ ! -d "$saved_parent/home" ]; then
+    printf '%s\n' "Preserved home is missing; do not import." >&2
+    exit 1
+  fi
+  printf 'Preserved home: %s\n' "$saved_parent/home"
+else
+  printf '%s\n' "No existing default Hermes home to preserve."
+fi
+python3 - "$archive" <<'PYCODE'
+import sys
+from zipfile import ZipFile
+
+with ZipFile(sys.argv[1]) as archive:
+    external = [name for name in archive.namelist() if name.startswith("_external/")]
+    print(f"Archive entries: {len(archive.namelist())}")
+    print("External home-relative entries:")
+    for name in external:
+        print(f"  {name}")
+PYCODE
+printf '%s\n' "Preparation only: no import or gateway was started."
 ```
 
-The exact import confirmation and path behaviour can change; read `hermes import --help` before an overwrite. Re-authenticate providers or messaging platforms if tokens were intentionally excluded or invalidated. Start one profile at a time and verify that the restored API bind and gateway adapters are not colliding with an old process. Run `hermes doctor`, a tool-free prompt, an authenticated API health check, and a controlled channel smoke test before reconnecting unattended traffic. Keep `~/.hermes.before-restore` until those checks pass.
+The fresh `mktemp` directory prevents collision with an earlier preservation copy. A successful `cp` is not a substitute for a separately tested backup: check the printed path and retain it until recovery is verified. The copy contains secrets and preserves internal symlinks rather than copying their external targets; protect it and back up those targets separately. If there was no existing home, there is no prior destination state to preserve. The standard import overlays archive files onto its destination; files absent from the archive can remain. More importantly, current upstream import also restores `_external/` members under the operating-system home, outside `HERMES_HOME`, and may restart an installed gateway before it reports extraction errors. Stopping a gateway first does not guarantee it stays stopped. The preparation script deliberately does not import.
+
+Rehearse the restore in a disposable VM or separate OS account with its own home, no access to production data or service manager, and no outbound network. Supply only the inspected archive and a compatible Hermes runtime to that environment. Check the listed external destinations as well as the Hermes home and inspect the import status and resulting state before designing a controlled cutover. Do not point an import at the production account merely by changing `HERMES_HOME`. The exact isolation and transfer steps depend on your host and are not implemented by this script. For named profiles and external provider data, inventory and protect each destination separately.
+
+Inside that isolated environment, after confirming the account, home, network isolation, archive path and runtime version, a manual rehearsal can use:
+
+```bash
+hermes import --help
+if hermes import /path/to/inspected-hermes-backup.zip; then
+  hermes doctor
+  hermes profile list
+else
+  printf '%s\n' "Import failed; inspect errors before continuing." >&2
+  false
+fi
+```
+
+Check the import exit status before running the diagnostic commands, then compare expected config, profiles, sessions and listed external files with the archive. Treat any extraction warning or nonzero status as an incomplete restore. A gateway that the importer starts in the isolated environment must not have access to production services; stop it before inspecting state. These commands are a rehearsal, not an automated production cutover; they have not been exercised as a live Hermes restore in this primer.
+
+The exact import confirmation and path behaviour can change; read `hermes import --help` before an overwrite. Re-authenticate providers or messaging platforms if tokens were intentionally excluded or invalidated. Before any controlled activation, inspect restored credentials, gateway settings and scheduled jobs; keep networking and production service managers isolated until that review is complete. Run `hermes doctor`, a tool-free prompt, an authenticated API health check, and a controlled channel smoke test before reconnecting unattended traffic. Keep the printed preservation directory until those checks pass.
 
 #### Profile Handoff
 

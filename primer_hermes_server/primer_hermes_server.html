@@ -31,6 +31,17 @@ color: var(--text);
 background: var(--bg);
 line-height: 1.7;
 }
+.skip-link {
+position: fixed;
+top: .5rem; left: 1rem;
+z-index: 200;
+padding: .5rem 1rem;
+background: var(--surface);
+transform: translateY(-200%);
+}
+.skip-link:focus { transform: none; }
+:focus-visible { outline: 3px solid var(--accent-dark); outline-offset: 3px; }
+#main-content { scroll-margin-top: calc(var(--nav-h) + 1rem); }
 
 .navbar {
 position: fixed;
@@ -172,6 +183,7 @@ vertical-align: middle;
 flex: 1 0 100%;
 width: 100%;
 }
+#TOC [hidden] { display: none; }
 
 .toc-toggle {
 background: none;
@@ -183,7 +195,6 @@ color: #9399b2;
 font-size: 1em;
 line-height: 1;
 vertical-align: middle;
-outline: none;
 transition: color .15s;
 }
 .toc-toggle:focus,
@@ -584,7 +595,7 @@ code span.wa { color: #da4453; } /* Warning */
 
     /* ── Print ─────────────────────────────────────────────────────── */
     @media print {
-      .navbar, .sidebar, .sidebar-resizer { display: none; }
+      .navbar, .sidebar, .sidebar-resizer, .skip-link { display: none; }
       .content { padding: 0; max-width: 100%; }
       .code-tab-bar { display: none; }
       .code-tabs { overflow: visible; border: 0; }
@@ -604,18 +615,21 @@ code span.wa { color: #da4453; } /* Warning */
   <script>
     // MathJax's boldsymbol extension is a separate file that an embedded
     // bundle cannot load, and \mathbf leaves lower-case Greek upright. The
-    // extension is therefore vendored in _shared/vendor/mathjax/ (exact
+    // extension is therefore vendored inline below (exact
     // bytes of the matching mathjax@<version> release file) and run inside
     // startup.ready, before MathJax typesets. When Pandoc embeds a different
     // MathJax version, download input/tex/extensions/boldsymbol.js from
-    // https://cdn.jsdelivr.net/npm/mathjax@<version>/ over the vendored file
+    // https://cdn.jsdelivr.net/npm/mathjax@<version>/ over the marked inline block
     // and re-render the maths primers. A version mismatch is not checked in
     // CI; MathJax's runtime checkVersion warns in the browser console on drift.
     // The MathML variants ignore this block.
     window.MathJax = {
       tex: { packages: { '[+]': ['boldsymbol'] } },
       startup: { ready() {
-(()=>{"use strict";var t={d:(o,e)=>{for(var a in e)t.o(e,a)&&!t.o(o,a)&&Object.defineProperty(o,a,{enumerable:!0,get:e[a]})}};t.g=function(){if("object"==typeof globalThis)return globalThis;try{return this||new Function("return this")()}catch(t){if("object"==typeof window)return window}}(),t.o=(t,o)=>Object.prototype.hasOwnProperty.call(t,o),t.r=t=>{"undefined"!=typeof Symbol&&Symbol.toStringTag&&Object.defineProperty(t,Symbol.toStringTag,{value:"Module"}),Object.defineProperty(t,"__esModule",{value:!0})};var o={};t.r(o),t.d(o,{BoldsymbolConfiguration:()=>g,BoldsymbolMethods:()=>f,createBoldToken:()=>x,rewriteBoldTokens:()=>m});const e=("undefined"!=typeof window?window:t.g).MathJax._.components.global,a=(e.GLOBAL,e.isObject,e.combineConfig,e.combineDefaults,e.combineWithMathJax),n=(e.MathJax,MathJax._.input.tex.HandlerTypes),r=n.ConfigurationType,i=n.HandlerType,l=MathJax._.input.tex.Configuration,s=l.Configuration,d=(l.ConfigurationHandler,l.ParserConfiguration,MathJax._.input.tex.NodeUtil.default),b=MathJax._.input.tex.TexConstants.TexConstant,c=MathJax._.input.tex.TokenMap,u=(c.parseResult,c.AbstractTokenMap,c.RegExpMap,c.AbstractParseMap,c.CharacterMap,c.DelimiterMap,c.MacroMap,c.CommandMap),p=(c.EnvironmentMap,MathJax._.input.tex.NodeFactory.NodeFactory),y={};y[b.Variant.NORMAL]=b.Variant.BOLD,y[b.Variant.ITALIC]=b.Variant.BOLDITALIC,y[b.Variant.FRAKTUR]=b.Variant.BOLDFRAKTUR,y[b.Variant.SCRIPT]=b.Variant.BOLDSCRIPT,y[b.Variant.SANSSERIF]=b.Variant.BOLDSANSSERIF,y["-tex-calligraphic"]="-tex-bold-calligraphic",y["-tex-oldstyle"]="-tex-bold-oldstyle",y["-tex-mathit"]=b.Variant.BOLDITALIC;const f={Boldsymbol(t,o){const e=t.stack.env.boldsymbol;t.stack.env.boldsymbol=!0;const a=t.ParseArg(o);t.stack.env.boldsymbol=e,t.Push(a)}};function x(t,o,e,a){const n=p.createToken(t,o,e,a);return"mtext"!==o&&t.configuration.parser.stack.env.boldsymbol&&(d.setProperty(n,"fixBold",!0),t.configuration.addNode("fixBold",n)),n}function m(t){for(const o of t.data.getList("fixBold"))if(d.getProperty(o,"fixBold")){const t=d.getAttribute(o,"mathvariant");d.setAttribute(o,"mathvariant",y[t]||t),d.removeProperties(o,"fixBold")}}new u("boldsymbol",{boldsymbol:f.Boldsymbol});const g=s.create("boldsymbol",{[r.HANDLER]:{[i.MACRO]:["boldsymbol"]},[r.NODES]:{token:x},[r.POSTPROCESSORS]:[m]});MathJax.loader&&MathJax.loader.checkVersion("[tex]/boldsymbol","4.1.3","tex-extension"),a({_:{input:{tex:{boldsymbol:{BoldsymbolConfiguration:o}}}}})})();        MathJax.startup.defaultReady();
+// BEGIN vendored MathJax boldsymbol extension
+(()=>{"use strict";var t={d:(o,e)=>{for(var a in e)t.o(e,a)&&!t.o(o,a)&&Object.defineProperty(o,a,{enumerable:!0,get:e[a]})}};t.g=function(){if("object"==typeof globalThis)return globalThis;try{return this||new Function("return this")()}catch(t){if("object"==typeof window)return window}}(),t.o=(t,o)=>Object.prototype.hasOwnProperty.call(t,o),t.r=t=>{"undefined"!=typeof Symbol&&Symbol.toStringTag&&Object.defineProperty(t,Symbol.toStringTag,{value:"Module"}),Object.defineProperty(t,"__esModule",{value:!0})};var o={};t.r(o),t.d(o,{BoldsymbolConfiguration:()=>g,BoldsymbolMethods:()=>f,createBoldToken:()=>x,rewriteBoldTokens:()=>m});const e=("undefined"!=typeof window?window:t.g).MathJax._.components.global,a=(e.GLOBAL,e.isObject,e.combineConfig,e.combineDefaults,e.combineWithMathJax),n=(e.MathJax,MathJax._.input.tex.HandlerTypes),r=n.ConfigurationType,i=n.HandlerType,l=MathJax._.input.tex.Configuration,s=l.Configuration,d=(l.ConfigurationHandler,l.ParserConfiguration,MathJax._.input.tex.NodeUtil.default),b=MathJax._.input.tex.TexConstants.TexConstant,c=MathJax._.input.tex.TokenMap,u=(c.parseResult,c.AbstractTokenMap,c.RegExpMap,c.AbstractParseMap,c.CharacterMap,c.DelimiterMap,c.MacroMap,c.CommandMap),p=(c.EnvironmentMap,MathJax._.input.tex.NodeFactory.NodeFactory),y={};y[b.Variant.NORMAL]=b.Variant.BOLD,y[b.Variant.ITALIC]=b.Variant.BOLDITALIC,y[b.Variant.FRAKTUR]=b.Variant.BOLDFRAKTUR,y[b.Variant.SCRIPT]=b.Variant.BOLDSCRIPT,y[b.Variant.SANSSERIF]=b.Variant.BOLDSANSSERIF,y["-tex-calligraphic"]="-tex-bold-calligraphic",y["-tex-oldstyle"]="-tex-bold-oldstyle",y["-tex-mathit"]=b.Variant.BOLDITALIC;const f={Boldsymbol(t,o){const e=t.stack.env.boldsymbol;t.stack.env.boldsymbol=!0;const a=t.ParseArg(o);t.stack.env.boldsymbol=e,t.Push(a)}};function x(t,o,e,a){const n=p.createToken(t,o,e,a);return"mtext"!==o&&t.configuration.parser.stack.env.boldsymbol&&(d.setProperty(n,"fixBold",!0),t.configuration.addNode("fixBold",n)),n}function m(t){for(const o of t.data.getList("fixBold"))if(d.getProperty(o,"fixBold")){const t=d.getAttribute(o,"mathvariant");d.setAttribute(o,"mathvariant",y[t]||t),d.removeProperties(o,"fixBold")}}new u("boldsymbol",{boldsymbol:f.Boldsymbol});const g=s.create("boldsymbol",{[r.HANDLER]:{[i.MACRO]:["boldsymbol"]},[r.NODES]:{token:x},[r.POSTPROCESSORS]:[m]});MathJax.loader&&MathJax.loader.checkVersion("[tex]/boldsymbol","4.1.3","tex-extension"),a({_:{input:{tex:{boldsymbol:{BoldsymbolConfiguration:o}}}}})})();
+// END vendored MathJax boldsymbol extension
+        MathJax.startup.defaultReady();
       } }
     };
   </script>
@@ -623,13 +637,15 @@ code span.wa { color: #da4453; } /* Warning */
 </head>
 <body>
 
-  <nav class="navbar">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="navbar">
     <span class="navbar-brand">Hermes Agent Server: An Operations-First
 Primer</span>
     <span class="navbar-meta">12 October 2026</span>
     <span class="navbar-meta">Mick Cooney</span>
 
-  </nav>
+  </header>
 
   <div class="layout">
 
@@ -637,7 +653,7 @@ Primer</span>
       <p class="sidebar-heading">Contents</p>
       <div class="sidebar-tools">
       </div>
-      <div id="TOC" aria-label="Table of contents"><ul>
+      <nav id="TOC" aria-label="Table of contents"><ul>
 <li><a href="#what-you-are-operating" id="toc-what-you-are-operating"><span class="toc-section-number">1</span> What You Are Operating</a>
 <ul>
 <li><a href="#what-this-primer-covers" id="toc-what-this-primer-covers"><span class="toc-section-number">1.1</span> What This Primer Covers</a></li>
@@ -736,15 +752,18 @@ Checklist</a></li>
 <li><a href="#further-reading" id="toc-further-reading"><span class="toc-section-number">9.5</span> Further Reading</a></li>
 <li><a href="#closing-perspective" id="toc-closing-perspective"><span class="toc-section-number">9.6</span> Closing Perspective</a></li>
 </ul></li>
-</ul></div>
+</ul></nav>
 
     </aside>
 
     <div class="sidebar-resizer" aria-hidden="true" title="Drag to resize sidebar"></div>
 
-    <main class="content">
+    <main id="main-content" class="content" tabindex="-1" aria-labelledby="document-title">
       <div class="content-inner">
-<h1 data-number="1" id="what-you-are-operating"><span class="header-section-number">1</span> What You Are Operating</h1>
+<h1 id="document-title" class="document-title">Hermes Agent Server: An
+Operations-First Primer</h1>
+<h1 data-number="1" role="heading" aria-level="2" id="what-you-are-operating"><span class="header-section-number">1</span>
+What You Are Operating</h1>
 <p>Hermes Agent is easy to misclassify. It is described as a personal AI
 assistant, a coding agent, a messaging bot, a desktop application, an
 OpenAI-compatible server, and a self-improving agent runtime. Those
@@ -765,7 +784,7 @@ documented at <a href="https://hermes-agent.nousresearch.com/docs/">hermes-agent
 Hermes changes quickly, so treat command help and the linked upstream
 pages as the authority when a local installation disagrees with an
 example here.</p>
-<h2 data-number="1.1" id="what-this-primer-covers"><span class="header-section-number">1.1</span> What This Primer Covers</h2>
+<h2 data-number="1.1" role="heading" aria-level="3" id="what-this-primer-covers"><span class="header-section-number">1.1</span> What This Primer Covers</h2>
 <p>You will learn how its processes fit together, how to install and
 configure one safe profile, where it keeps state, how providers, models,
 memory, skills, profiles, and terminal backends work, and how to operate
@@ -775,7 +794,7 @@ and a comparison with OpenClaw.</p>
 <p>The emphasis is on the operational boundary: what receives input,
 what chooses a model, what can execute commands, what persists, and what
 must be protected.</p>
-<h2 data-number="1.2" id="what-this-primer-is-not"><span class="header-section-number">1.2</span> What This Primer Is Not</h2>
+<h2 data-number="1.2" role="heading" aria-level="3" id="what-this-primer-is-not"><span class="header-section-number">1.2</span> What This Primer Is Not</h2>
 <p>This is not a model benchmark, a complete catalogue of every
 messaging adapter, or a replacement for provider documentation. Hermes
 Agent is not the same thing as the <a href="https://huggingface.co/NousResearch">Nous Hermes model family</a>;
@@ -787,7 +806,7 @@ permissions, network exposure, and human approval remain your
 responsibility.</p>
 <p><em>Verified against primary sources for all sections; unverified
 claims are flagged inline.</em></p>
-<h2 data-number="1.3" id="what-hermes-agent-is-used-for"><span class="header-section-number">1.3</span> What Hermes Agent Is Used
+<h2 data-number="1.3" role="heading" aria-level="3" id="what-hermes-agent-is-used-for"><span class="header-section-number">1.3</span> What Hermes Agent Is Used
 for</h2>
 <p>Hermes Agent is an open-source, tool-using agent runtime from Nous
 Research. It puts a model in a loop with tools, persistent instructions,
@@ -801,7 +820,8 @@ Telegram message, a CLI prompt, an OpenAI-compatible request, and a
 Desktop chat can all reach an agent configured with the same profile,
 but each surface has a different protocol, lifecycle, authentication
 story, and set of assumptions about the caller.</p>
-<h2 data-number="1.4" id="common-tasks"><span class="header-section-number">1.4</span> Common Tasks</h2>
+<h2 data-number="1.4" role="heading" aria-level="3" id="common-tasks"><span class="header-section-number">1.4</span> Common
+Tasks</h2>
 <p>Hermes can draft and revise documents, inspect repositories, run
 development commands, search the web, use browser or computer-use tools,
 remember compact user preferences, follow procedural skills, and send
@@ -812,7 +832,7 @@ bot, or narrowly scoped internal worker.</p>
 completion does not need session storage, a profile, or a gateway. A
 coding assistant that should remember repository conventions, use the
 same terminal workspace, and answer from Telegram does.</p>
-<h2 data-number="1.5" id="the-boundaries-that-matter"><span class="header-section-number">1.5</span> The Boundaries That Matter</h2>
+<h2 data-number="1.5" role="heading" aria-level="3" id="the-boundaries-that-matter"><span class="header-section-number">1.5</span> The Boundaries That Matter</h2>
 <p>Hermes is not a model server in the sense of Ollama, vLLM, or
 llama.cpp. It consumes providers and model endpoints; it does not
 replace the inference engine behind them. It can expose an
@@ -829,7 +849,7 @@ will not make the Desktop JSON-RPC backend appear on port 9119.</p>
 untrusted input. The terminal backend, OS account, container
 permissions, API bind address, messaging allowlists, and review gates
 determine the blast radius.</p>
-<h2 data-number="1.6" id="choose-a-surface-and-starting-setup"><span class="header-section-number">1.6</span> Choose a Surface and Starting
+<h2 data-number="1.6" role="heading" aria-level="3" id="choose-a-surface-and-starting-setup"><span class="header-section-number">1.6</span> Choose a Surface and Starting
 Setup</h2>
 <p>Use this table when someone says “the Hermes server” to distinguish
 which process and protocol a client needs. Each surface exposes a
@@ -880,7 +900,7 @@ API Server guide</a> documents the HTTP surface. The <a href="https://github.com
 guide</a> describes the headless <code>hermes serve</code> process and
 its <code>tui_gateway</code> JSON-RPC/WebSocket API. The <a href="https://github.com/NousResearch/hermes-agent/blob/main/website/docs/developer-guide/gateway-internals.md">gateway
 internals guide</a> describes the messaging process.</p>
-<h3 data-number="1.6.1" id="a-common-failure-sequence"><span class="header-section-number">1.6.1</span> A Common Failure
+<h3 data-number="1.6.1" role="heading" aria-level="4" id="a-common-failure-sequence"><span class="header-section-number">1.6.1</span> A Common Failure
 Sequence</h3>
 <p>Suppose Desktop says it cannot connect, but Telegram works. Do not
 restart the Telegram gateway repeatedly: inspect the
@@ -895,14 +915,15 @@ observing the process startup line. Profiles and container deployments
 can require distinct API ports. A Desktop backend may choose an
 available port when launched by the app. Always use the printed
 readiness line or the configured bind address as the final answer.</p>
-<h2 data-number="1.7" id="choose-a-starting-setup"><span class="header-section-number">1.7</span> Choose a Starting Setup</h2>
-<h3 data-number="1.7.1" id="start-small"><span class="header-section-number">1.7.1</span> Start Small</h3>
+<h2 data-number="1.7" role="heading" aria-level="3" id="choose-a-starting-setup"><span class="header-section-number">1.7</span> Choose a Starting Setup</h2>
+<h3 data-number="1.7.1" role="heading" aria-level="4" id="start-small"><span class="header-section-number">1.7.1</span> Start
+Small</h3>
 <p>Start with the CLI or terminal UI on one machine, one profile, one
 provider, and the local terminal backend. This gives you a small failure
 surface while you learn how the agent uses tools, writes memory, and
 edits skills. It is the right place to establish a safe working
 directory and decide whether local execution is acceptable.</p>
-<h3 data-number="1.7.2" id="add-a-client-or-channel-deliberately"><span class="header-section-number">1.7.2</span> Add a Client or Channel
+<h3 data-number="1.7.2" role="heading" aria-level="4" id="add-a-client-or-channel-deliberately"><span class="header-section-number">1.7.2</span> Add a Client or Channel
 Deliberately</h3>
 <p>Hermes Desktop provides a richer chat surface while
 <code>hermes serve</code> owns the agent runtime. The backend can be
@@ -911,7 +932,7 @@ on a server reachable over a private network or VPN, while the desktop
 client connects to its JSON-RPC/WebSocket endpoint. Messaging remains
 separate: start a gateway independently if you also want Telegram or
 Discord.</p>
-<h3 data-number="1.7.3" id="select-the-right-expansion"><span class="header-section-number">1.7.3</span> Select the Right
+<h3 data-number="1.7.3" role="heading" aria-level="4" id="select-the-right-expansion"><span class="header-section-number">1.7.3</span> Select the Right
 Expansion</h3>
 <p>The API server lets an existing OpenAI-shaped client use Hermes as an
 agent backend. The gateway connects messaging adapters and scheduled
@@ -919,7 +940,7 @@ jobs. A profile separates credentials, identity, skills, memory,
 sessions, cron jobs, and gateway state. Add each deliberately: a bot
 that can run shell commands is not safe merely because its chat channel
 is private.</p>
-<h2 data-number="1.8" id="hermes-architecture-in-one-mental-model"><span class="header-section-number">1.8</span> Hermes Architecture in One
+<h2 data-number="1.8" role="heading" aria-level="3" id="hermes-architecture-in-one-mental-model"><span class="header-section-number">1.8</span> Hermes Architecture in One
 Mental Model</h2>
 <p>Think in layers: client surface, transport, agent loop, provider,
 tools, and state.</p>
@@ -941,7 +962,7 @@ a provider/model or tool-schema issue, not a gateway-port issue. A
 message from an unknown Telegram user is an authorisation issue, not a
 memory issue. A Desktop connection refusal is a backend lifecycle or
 network issue, not proof that the model provider is down.</p>
-<h3 data-number="1.8.1" id="the-process-relationships"><span class="header-section-number">1.8.1</span> The Process
+<h3 data-number="1.8.1" role="heading" aria-level="4" id="the-process-relationships"><span class="header-section-number">1.8.1</span> The Process
 Relationships</h3>
 <p>The normal relationships between clients, Hermes surfaces, and the
 agent runtime are:</p>
@@ -950,7 +971,7 @@ agent runtime are:</p>
 conventions, but they are separate long-running surfaces. A server may
 run both, but do not infer that one command supervises the other unless
 your service manager or container definition explicitly does so.</p>
-<h1 data-number="2" id="install-and-prove-one-local-run"><span class="header-section-number">2</span> Install and Prove One Local
+<h1 data-number="2" role="heading" aria-level="2" id="install-and-prove-one-local-run"><span class="header-section-number">2</span> Install and Prove One Local
 Run</h1>
 <p>The supported installation path is documented in <a href="https://hermes-agent.nousresearch.com/docs/getting-started/installation">Installation</a>.
 On non-Windows systems the installer expects Git; Linux installs may
@@ -999,7 +1020,7 @@ persistence:</p>
 <p>If this acceptance test fails, fix the provider, profile, or session
 configuration before adding messaging, API, Desktop, or automation
 surfaces.</p>
-<h2 data-number="2.1" id="source-checkout-for-development"><span class="header-section-number">2.1</span> Source Checkout for
+<h2 data-number="2.1" role="heading" aria-level="3" id="source-checkout-for-development"><span class="header-section-number">2.1</span> Source Checkout for
 Development</h2>
 <p>If you are modifying Hermes itself, use the <a href="https://github.com/NousResearch/hermes-agent">repository’s
 development instructions</a> and its managed environment. A source
@@ -1008,7 +1029,7 @@ launcher must use the project virtual environment, and updates may alter
 both Python and Node dependencies. Run <code>hermes doctor</code> after
 changes and pin the commit or image tag for reproducible
 deployments.</p>
-<h1 data-number="3" id="configure-providers-and-durable-state"><span class="header-section-number">3</span> Configure Providers and Durable
+<h1 data-number="3" role="heading" aria-level="2" id="configure-providers-and-durable-state"><span class="header-section-number">3</span> Configure Providers and Durable
 State</h1>
 <p>The default Hermes home is <code>~/.hermes</code>. A profile changes
 the effective home through <code>HERMES_HOME</code>; the same layout
@@ -1045,7 +1066,8 @@ state. Host terminal subprocesses normally retain the real OS user’s
 existing credentials. Set <code>terminal.home_mode: profile</code> only
 when you intentionally want a separate subprocess home, and then
 initialise those credentials inside the profile home.</p>
-<h2 data-number="3.1" id="providers-and-models"><span class="header-section-number">3.1</span> Providers and Models</h2>
+<h2 data-number="3.1" role="heading" aria-level="3" id="providers-and-models"><span class="header-section-number">3.1</span>
+Providers and Models</h2>
 <p>Hermes separates the agent runtime from the provider that supplies
 model inference. Providers can be hosted APIs, Nous Portal,
 OpenAI-compatible endpoints, local model servers, or provider-specific
@@ -1079,7 +1101,7 @@ support, and provider rate limits all affect the agent loop. A model
 that looks good on a chat benchmark can still fail because it emits
 invalid tool arguments or loses the current working directory after a
 long tool trace.</p>
-<h2 data-number="3.2" id="provider-fallback-and-model-overrides"><span class="header-section-number">3.2</span> Provider Fallback and Model
+<h2 data-number="3.2" role="heading" aria-level="3" id="provider-fallback-and-model-overrides"><span class="header-section-number">3.2</span> Provider Fallback and Model
 Overrides</h2>
 <p>Configure a default model for normal work, then add a deliberate
 fallback policy if unattended operation matters. Test fallbacks by
@@ -1098,13 +1120,13 @@ minimal. It advertises the Hermes-facing model name that a frontend
 needs; it is not the complete provider/model picker. Hermes-aware
 clients can use <code>/api/model/options</code> for richer
 provider-aware metadata.</p>
-<h2 data-number="3.3" id="memory-skills-and-durable-state"><span class="header-section-number">3.3</span> Memory, Skills, and Durable
+<h2 data-number="3.3" role="heading" aria-level="3" id="memory-skills-and-durable-state"><span class="header-section-number">3.3</span> Memory, Skills, and Durable
 State</h2>
 <p>Configuration, sessions, credentials, memory, skills, and logs all
 live under the active Hermes home. Treat that home as application state:
 back it up, restrict its permissions, and do not let independent writers
 share it casually.</p>
-<h3 data-number="3.3.1" id="memory-curated-continuity-not-an-infinite-transcript"><span class="header-section-number">3.3.1</span> Memory: Curated Continuity,
+<h3 data-number="3.3.1" role="heading" aria-level="4" id="memory-curated-continuity-not-an-infinite-transcript"><span class="header-section-number">3.3.1</span> Memory: Curated Continuity,
 Not an Infinite Transcript</h3>
 <p>Hermes has bounded built-in memory. The default memory files are
 <code>~/.hermes/memories/MEMORY.md</code> for durable agent notes and
@@ -1134,7 +1156,7 @@ enabling it.</p>
 write memory, and each can load the other’s writes into its next system
 prompt. Use profiles for independent agents and an external memory
 provider when deliberate sharing is required.</p>
-<h3 data-number="3.3.2" id="skills-procedural-knowledge-with-a-write-boundary"><span class="header-section-number">3.3.2</span> Skills: Procedural Knowledge
+<h3 data-number="3.3.2" role="heading" aria-level="4" id="skills-procedural-knowledge-with-a-write-boundary"><span class="header-section-number">3.3.2</span> Skills: Procedural Knowledge
 With a Write Boundary</h3>
 <p>Skills are on-demand knowledge documents, normally
 <code>SKILL.md</code> files under <code>~/.hermes/skills/</code>. Hermes
@@ -1161,7 +1183,7 @@ For a higher-control profile, enable the skill write gate:</p>
 Treat skill content as executable policy: a malicious or careless skill
 can tell the model to exfiltrate secrets, weaken a terminal boundary, or
 approve a dangerous workflow.</p>
-<h1 data-number="4" id="set-the-execution-boundary"><span class="header-section-number">4</span> Set the Execution Boundary</h1>
+<h1 data-number="4" role="heading" aria-level="2" id="set-the-execution-boundary"><span class="header-section-number">4</span> Set the Execution Boundary</h1>
 <p>The terminal backend determines where commands execute. Hermes
 currently supports local, Docker, SSH, Modal, Daytona, Vercel Sandbox,
 and Singularity/Apptainer backends. The <a href="https://hermes-agent.nousresearch.com/docs/user-guide/configuration/">Terminal
@@ -1253,7 +1275,8 @@ TERMINAL_SSH_KEY=~/.ssh/hermes_agent_key</code></pre>
 <p>The gateway host then holds messaging and provider credentials while
 the worker host holds the project files. This does not make the model
 trusted; it limits where a bad command can run.</p>
-<h2 data-number="4.1" id="security-baseline"><span class="header-section-number">4.1</span> Security Baseline</h2>
+<h2 data-number="4.1" role="heading" aria-level="3" id="security-baseline"><span class="header-section-number">4.1</span>
+Security Baseline</h2>
 <p>Use platform allowlists and pairing rather than
 <code>GATEWAY_ALLOW_ALL_USERS=true</code>. Keep API and dashboard
 listeners on loopback unless you have an authenticated reverse proxy or
@@ -1275,7 +1298,7 @@ interactively:</p>
 <p>The model should never be the only approval layer for sending
 messages, deleting files, changing credentials, or modifying a
 deployment.</p>
-<h2 data-number="4.2" id="profiles-separate-agents-without-separate-installs"><span class="header-section-number">4.2</span> Profiles: Separate Agents
+<h2 data-number="4.2" role="heading" aria-level="3" id="profiles-separate-agents-without-separate-installs"><span class="header-section-number">4.2</span> Profiles: Separate Agents
 Without Separate Installs</h2>
 <p>A profile is an independent Hermes home. It gives a coding agent and
 a research agent different configuration, credentials, personality,
@@ -1307,8 +1330,8 @@ assign one port per profile unless you are actually running separate
 listeners. The headless <code>serve</code> backend can also serve
 several profiles; do not assume that it gives every client a separate
 <code>8642</code> listener.</p>
-<h1 data-number="5" id="add-one-ingress-surface"><span class="header-section-number">5</span> Add One Ingress Surface</h1>
-<h2 data-number="5.1" id="messaging-gateway-hermes-gateway"><span class="header-section-number">5.1</span> Messaging Gateway:
+<h1 data-number="5" role="heading" aria-level="2" id="add-one-ingress-surface"><span class="header-section-number">5</span> Add One Ingress Surface</h1>
+<h2 data-number="5.1" role="heading" aria-level="3" id="messaging-gateway-hermes-gateway"><span class="header-section-number">5.1</span> Messaging Gateway:
 <code>hermes gateway</code></h2>
 <p>The <a href="https://hermes-agent.nousresearch.com/docs/user-guide/messaging">Messaging
 Gateway guide</a> describes a single background gateway that can connect
@@ -1341,7 +1364,7 @@ outbound one-shot message.</p>
 container that shares the same home. Do not run two gateways against one
 profile. Session files, memory, and gateway state are designed for one
 active writer.</p>
-<h2 data-number="5.2" id="openai-compatible-api"><span class="header-section-number">5.2</span> OpenAI-Compatible API</h2>
+<h2 data-number="5.2" role="heading" aria-level="3" id="openai-compatible-api"><span class="header-section-number">5.2</span> OpenAI-Compatible API</h2>
 <p>The API server is an HTTP adapter for applications that already speak
 the OpenAI format. It is not <code>hermes serve</code>, and it is not a
 replacement for <code>hermes gateway</code>. The current <a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/api-server/">API
@@ -1404,7 +1427,7 @@ port. For a multiplexed gateway, keep one listener and use the
 documented profile paths and per-profile keys. Keep per-profile
 environment variables in the profile’s own <code>.env</code> rather than
 setting one container-wide value for every profile.</p>
-<h2 data-number="5.3" id="desktop-and-hermes-serve"><span class="header-section-number">5.3</span> Desktop and
+<h2 data-number="5.3" role="heading" aria-level="3" id="desktop-and-hermes-serve"><span class="header-section-number">5.3</span> Desktop and
 <code>hermes serve</code></h2>
 <p><code>hermes serve</code> launches the headless backend used by
 Hermes Desktop and remote desktop-style clients. It serves the
@@ -1439,7 +1462,8 @@ WebSocket upgrades and forward the authentication mechanism expected by
 the installed Hermes version. Verify the exact readiness line and
 complete one authenticated Desktop connection before adding a gateway or
 API client.</p>
-<h1 data-number="6" id="deploy-and-supervise"><span class="header-section-number">6</span> Deploy and Supervise</h1>
+<h1 data-number="6" role="heading" aria-level="2" id="deploy-and-supervise"><span class="header-section-number">6</span>
+Deploy and Supervise</h1>
 <p>There are two different container questions:</p>
 <ol type="1">
 <li><strong>Run Hermes inside a container.</strong> The official image
@@ -1452,7 +1476,7 @@ sandbox container.</li>
 <p>Confusing these leads to missing state or an accidentally unsandboxed
 terminal. The <a href="https://hermes-agent.nousresearch.com/docs/user-guide/docker/">official
 Docker guide</a> covers both patterns.</p>
-<h2 data-number="6.1" id="run-hermes-in-a-container"><span class="header-section-number">6.1</span> Run Hermes in a Container</h2>
+<h2 data-number="6.1" role="heading" aria-level="3" id="run-hermes-in-a-container"><span class="header-section-number">6.1</span> Run Hermes in a Container</h2>
 <p>The official Docker image uses
 <code>nousresearch/hermes-agent</code>. Configure the mounted home
 first:</p>
@@ -1486,7 +1510,7 @@ image now supervises gateway services with s6; inspect
 <code>docker logs</code> and the mounted profile logs when debugging,
 and remember that two containers must never write the same Hermes home
 concurrently.</p>
-<h3 data-number="6.1.1" id="podman"><span class="header-section-number">6.1.1</span> Podman</h3>
+<h3 data-number="6.1.1" role="heading" aria-level="4" id="podman"><span class="header-section-number">6.1.1</span> Podman</h3>
 <p>Rootless Podman is a reasonable Docker-compatible runtime for the
 official image, but validate the exact image, networking, user
 namespace, and volume behaviour in your environment. Use
@@ -1515,7 +1539,8 @@ explicitly, and document the resulting security tradeoff. For a remote
 Desktop backend, publish or proxy the <code>serve</code> port separately
 from the API port; publishing <code>8642</code> does not make the
 JSON-RPC/WebSocket backend available.</p>
-<h3 data-number="6.1.2" id="compose-shape"><span class="header-section-number">6.1.2</span> Compose Shape</h3>
+<h3 data-number="6.1.2" role="heading" aria-level="4" id="compose-shape"><span class="header-section-number">6.1.2</span>
+Compose Shape</h3>
 <p>The minimal Compose shape below exposes only the authenticated API.
 Add the dashboard only after configuring its authentication gate from
 the official guide.</p>
@@ -1537,7 +1562,8 @@ the official guide.</p>
 file; provide it from an untracked environment file or secret manager.
 Test the exact image tag before rollout, and never run two containers
 against the same Hermes home concurrently.</p>
-<h1 data-number="7" id="operate-and-diagnose"><span class="header-section-number">7</span> Operate and Diagnose</h1>
+<h1 data-number="7" role="heading" aria-level="2" id="operate-and-diagnose"><span class="header-section-number">7</span>
+Operate and Diagnose</h1>
 <p>Use the smallest diagnostic surface that answers the question:</p>
 <div class="sourceCode" id="cb30"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="ex">hermes</span> <span class="at">--version</span></span>
 <span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="ex">hermes</span> doctor</span>
@@ -1568,65 +1594,169 @@ privacy needs of your deployment.</p>
 reference</a>, take a backup before a major update, then run
 <code>hermes doctor</code> and a small tool-free prompt before
 re-enabling unattended gateways.</p>
-<h1 data-number="8" id="backup-restore-and-recover"><span class="header-section-number">8</span> Backup, Restore, and Recover</h1>
+<h1 data-number="8" role="heading" aria-level="2" id="backup-restore-and-recover"><span class="header-section-number">8</span> Backup, Restore, and Recover</h1>
 <p>Hermes has two useful backup scopes. <code>hermes backup</code>
-captures the whole Hermes home, including profiles and credentials,
+captures selected Hermes-home state, including profiles and credentials,
 while <code>hermes profile export</code> creates a portable
 single-profile archive with <code>.env</code> and <code>auth.json</code>
 excluded. The official <a href="https://hermes-agent.nousresearch.com/docs/reference/profile-commands/">profile
 command reference</a> and <a href="https://github.com/NousResearch/hermes-agent/blob/main/website/docs/reference/cli-commands.md">CLI
 reference</a> describe the current behaviour.</p>
-<h2 data-number="8.1" id="full-machine-backup"><span class="header-section-number">8.1</span> Full Machine Backup</h2>
+<h2 data-number="8.1" role="heading" aria-level="3" id="full-machine-backup"><span class="header-section-number">8.1</span>
+Full Machine Backup</h2>
 <p>The full backup is appropriate for disaster recovery or moving the
 installation. It contains secrets, so protect the archive like a
 password vault:</p>
 <div class="sourceCode" id="cb32"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="bu">umask</span> 077</span>
-<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="ex">hermes</span> backup <span class="at">--output</span> <span class="st">&quot;</span><span class="va">$HOME</span><span class="st">/hermes-backup-</span><span class="va">$(</span><span class="fu">date</span> +%Y%m%d-%H%M%S<span class="va">)</span><span class="st">.zip&quot;</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="ex">hermes</span> backup <span class="at">--keep</span> 0 <span class="at">--output</span> <span class="st">&quot;</span><span class="va">$HOME</span><span class="st">/hermes-backup-</span><span class="va">$(</span><span class="fu">date</span> +%Y%m%d-%H%M%S<span class="va">)</span><span class="st">.zip&quot;</span></span>
 <span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a><span class="fu">chmod</span> 600 <span class="st">&quot;</span><span class="va">$HOME</span><span class="st">&quot;</span>/hermes-backup-<span class="pp">*</span>.zip</span></code></pre></div>
 <p>The backup command uses SQLite’s backup API for a consistent database
-snapshot. It excludes the Hermes source checkout and transient SQLite
-sidecars. For a planned migration, stop every writer first: gateway,
-dashboard, <code>hermes serve</code>, cron workers, and any container or
-service using the same home. Confirm that no Hermes process still has
-the home open before the cutover.</p>
+snapshot. <code>--keep 0</code> disables the current default pruning of
+older <code>hermes-backup-*.zip</code> files in the output directory.
+Without it, a successful full backup keeps only the newest three
+matching archives by default; a successful archive has not necessarily
+passed a restore test. Incomplete backups currently skip pruning. Choose
+retention deliberately and verify the installed version’s
+<code>hermes backup --help</code>.</p>
+<p>This is not a byte-for-byte copy of the whole home. The <a href="https://github.com/NousResearch/hermes-agent/blob/8931931c8740d7acf71c207f2803eedd361c23af/website/docs/reference/cli-commands.md#hermes-backup">upstream
+backup reference at revision <code>8931931</code></a> lists exclusions
+including the source checkout, SQLite sidecars, previous backups,
+checkpoints, browser profiles, and selected regenerable runtime trees.
+Inventory external memory providers and other data outside the home
+separately; test that each required part can be recovered. Do not assume
+the archive contains every browser login or locally downloaded model.
+For a planned migration, stop every writer first: gateway, dashboard,
+<code>hermes serve</code>, cron workers, and any container or service
+using the same home. Confirm that no Hermes process still has the home
+open before the cutover.</p>
 <div class="sourceCode" id="cb33"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="ex">hermes</span> gateway stop</span>
 <span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Also stop dashboard/serve, cron, and any container or service using ~/.hermes.</span></span>
-<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a><span class="ex">hermes</span> backup <span class="at">--output</span> /secure/location/hermes-full.zip</span></code></pre></div>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a><span class="ex">hermes</span> backup <span class="at">--keep</span> 0 <span class="at">--output</span> /secure/location/hermes-full.zip</span></code></pre></div>
 <p>Check the backup command’s exit status and output. A partial archive
 can be left on disk when files could not be added; do not treat the
 presence of a <code>.zip</code> file as proof of a complete backup.
 Inspect the archive, record any skipped files, and keep the previous
 known-good backup until a restore test succeeds.</p>
-<p>Restore only after installing a compatible Hermes runtime and
-preserving a copy of the destination home:</p>
-<div class="sourceCode" id="cb34"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mv</span> ~/.hermes ~/.hermes.before-restore</span>
-<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/.hermes</span>
-<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a><span class="ex">hermes</span> import /secure/location/hermes-full.zip</span>
-<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a><span class="ex">hermes</span> doctor</span>
-<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a><span class="ex">hermes</span> profile list</span></code></pre></div>
+<p>Restore only after installing a compatible runtime, stopping all
+writers, inspecting the archive and checking its destination. The
+following Linux/Bash script targets the default home, preserves an
+existing directory without moving the installed runtime, and stops
+before any import. Save it as a script and run it only after setting
+<code>archive</code> to the archive you plan to inspect. It refuses a
+symlinked home so you can plan that layout separately.</p>
+<div class="sourceCode" id="cb34"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a><span class="bu">set</span> <span class="at">-eu</span></span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a><span class="va">archive</span><span class="op">=</span>/secure/location/hermes-full.zip</span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a><span class="va">source_home</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$HOME</span><span class="st">/.hermes&quot;</span></span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="bu">[</span> <span class="ot">!</span> <span class="ot">-f</span> <span class="st">&quot;</span><span class="va">$archive</span><span class="st">&quot;</span> <span class="bu">]</span><span class="kw">;</span> <span class="cf">then</span></span>
+<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a>  <span class="bu">printf</span> <span class="st">&#39;%s\n&#39;</span> <span class="st">&quot;Archive not found: </span><span class="va">$archive</span><span class="st">&quot;</span> <span class="op">&gt;&amp;</span><span class="dv">2</span></span>
+<span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a>  <span class="bu">exit</span> 1</span>
+<span id="cb34-9"><a href="#cb34-9" aria-hidden="true" tabindex="-1"></a><span class="cf">fi</span></span>
+<span id="cb34-10"><a href="#cb34-10" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="bu">[</span> <span class="ot">-L</span> <span class="st">&quot;</span><span class="va">$source_home</span><span class="st">&quot;</span> <span class="bu">]</span><span class="kw">;</span> <span class="cf">then</span></span>
+<span id="cb34-11"><a href="#cb34-11" aria-hidden="true" tabindex="-1"></a>  <span class="bu">printf</span> <span class="st">&#39;%s\n&#39;</span> <span class="st">&quot;Hermes home is a symlink; stop and plan its backup separately.&quot;</span> <span class="op">&gt;&amp;</span><span class="dv">2</span></span>
+<span id="cb34-12"><a href="#cb34-12" aria-hidden="true" tabindex="-1"></a>  <span class="bu">exit</span> 1</span>
+<span id="cb34-13"><a href="#cb34-13" aria-hidden="true" tabindex="-1"></a><span class="cf">fi</span></span>
+<span id="cb34-14"><a href="#cb34-14" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="bu">[</span> <span class="ot">-e</span> <span class="st">&quot;</span><span class="va">$source_home</span><span class="st">&quot;</span> <span class="bu">]</span><span class="kw">;</span> <span class="cf">then</span></span>
+<span id="cb34-15"><a href="#cb34-15" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> <span class="bu">[</span> <span class="ot">!</span> <span class="ot">-d</span> <span class="st">&quot;</span><span class="va">$source_home</span><span class="st">&quot;</span> <span class="bu">]</span><span class="kw">;</span> <span class="cf">then</span></span>
+<span id="cb34-16"><a href="#cb34-16" aria-hidden="true" tabindex="-1"></a>    <span class="bu">printf</span> <span class="st">&#39;%s\n&#39;</span> <span class="st">&quot;Hermes home exists but is not a directory.&quot;</span> <span class="op">&gt;&amp;</span><span class="dv">2</span></span>
+<span id="cb34-17"><a href="#cb34-17" aria-hidden="true" tabindex="-1"></a>    <span class="bu">exit</span> 1</span>
+<span id="cb34-18"><a href="#cb34-18" aria-hidden="true" tabindex="-1"></a>  <span class="cf">fi</span></span>
+<span id="cb34-19"><a href="#cb34-19" aria-hidden="true" tabindex="-1"></a>  <span class="va">saved_parent</span><span class="op">=</span><span class="va">$(</span><span class="fu">mktemp</span> <span class="at">-d</span> <span class="st">&quot;</span><span class="va">$HOME</span><span class="st">/hermes-before-restore.XXXXXXXX&quot;</span><span class="va">)</span></span>
+<span id="cb34-20"><a href="#cb34-20" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> <span class="ot">! </span><span class="fu">cp</span> <span class="at">-a</span> <span class="at">--</span> <span class="st">&quot;</span><span class="va">$source_home</span><span class="st">&quot;</span> <span class="st">&quot;</span><span class="va">$saved_parent</span><span class="st">/home&quot;</span><span class="kw">;</span> <span class="cf">then</span></span>
+<span id="cb34-21"><a href="#cb34-21" aria-hidden="true" tabindex="-1"></a>    <span class="bu">printf</span> <span class="st">&#39;%s\n&#39;</span> <span class="st">&quot;Copy failed; do not import. Inspect </span><span class="va">$saved_parent</span><span class="st">.&quot;</span> <span class="op">&gt;&amp;</span><span class="dv">2</span></span>
+<span id="cb34-22"><a href="#cb34-22" aria-hidden="true" tabindex="-1"></a>    <span class="bu">exit</span> 1</span>
+<span id="cb34-23"><a href="#cb34-23" aria-hidden="true" tabindex="-1"></a>  <span class="cf">fi</span></span>
+<span id="cb34-24"><a href="#cb34-24" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> <span class="bu">[</span> <span class="ot">!</span> <span class="ot">-d</span> <span class="st">&quot;</span><span class="va">$saved_parent</span><span class="st">/home&quot;</span> <span class="bu">]</span><span class="kw">;</span> <span class="cf">then</span></span>
+<span id="cb34-25"><a href="#cb34-25" aria-hidden="true" tabindex="-1"></a>    <span class="bu">printf</span> <span class="st">&#39;%s\n&#39;</span> <span class="st">&quot;Preserved home is missing; do not import.&quot;</span> <span class="op">&gt;&amp;</span><span class="dv">2</span></span>
+<span id="cb34-26"><a href="#cb34-26" aria-hidden="true" tabindex="-1"></a>    <span class="bu">exit</span> 1</span>
+<span id="cb34-27"><a href="#cb34-27" aria-hidden="true" tabindex="-1"></a>  <span class="cf">fi</span></span>
+<span id="cb34-28"><a href="#cb34-28" aria-hidden="true" tabindex="-1"></a>  <span class="bu">printf</span> <span class="st">&#39;Preserved home: %s\n&#39;</span> <span class="st">&quot;</span><span class="va">$saved_parent</span><span class="st">/home&quot;</span></span>
+<span id="cb34-29"><a href="#cb34-29" aria-hidden="true" tabindex="-1"></a><span class="cf">else</span></span>
+<span id="cb34-30"><a href="#cb34-30" aria-hidden="true" tabindex="-1"></a>  <span class="bu">printf</span> <span class="st">&#39;%s\n&#39;</span> <span class="st">&quot;No existing default Hermes home to preserve.&quot;</span></span>
+<span id="cb34-31"><a href="#cb34-31" aria-hidden="true" tabindex="-1"></a><span class="cf">fi</span></span>
+<span id="cb34-32"><a href="#cb34-32" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-</span> <span class="st">&quot;</span><span class="va">$archive</span><span class="st">&quot;</span> <span class="op">&lt;&lt;&#39;PYCODE&#39;</span></span>
+<span id="cb34-33"><a href="#cb34-33" aria-hidden="true" tabindex="-1"></a><span class="st">import sys</span></span>
+<span id="cb34-34"><a href="#cb34-34" aria-hidden="true" tabindex="-1"></a><span class="st">from zipfile import ZipFile</span></span>
+<span id="cb34-35"><a href="#cb34-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-36"><a href="#cb34-36" aria-hidden="true" tabindex="-1"></a><span class="st">with ZipFile(sys.argv[1]) as archive:</span></span>
+<span id="cb34-37"><a href="#cb34-37" aria-hidden="true" tabindex="-1"></a><span class="st">    external = [name for name in archive.namelist() if name.startswith(&quot;_external/&quot;)]</span></span>
+<span id="cb34-38"><a href="#cb34-38" aria-hidden="true" tabindex="-1"></a><span class="st">    print(f&quot;Archive entries: {len(archive.namelist())}&quot;)</span></span>
+<span id="cb34-39"><a href="#cb34-39" aria-hidden="true" tabindex="-1"></a><span class="st">    print(&quot;External home-relative entries:&quot;)</span></span>
+<span id="cb34-40"><a href="#cb34-40" aria-hidden="true" tabindex="-1"></a><span class="st">    for name in external:</span></span>
+<span id="cb34-41"><a href="#cb34-41" aria-hidden="true" tabindex="-1"></a><span class="st">        print(f&quot;  {name}&quot;)</span></span>
+<span id="cb34-42"><a href="#cb34-42" aria-hidden="true" tabindex="-1"></a><span class="op">PYCODE</span></span>
+<span id="cb34-43"><a href="#cb34-43" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">&#39;%s\n&#39;</span> <span class="st">&quot;Preparation only: no import or gateway was started.&quot;</span></span></code></pre></div>
+<p>The fresh <code>mktemp</code> directory prevents collision with an
+earlier preservation copy. A successful <code>cp</code> is not a
+substitute for a separately tested backup: check the printed path and
+retain it until recovery is verified. The copy contains secrets and
+preserves internal symlinks rather than copying their external targets;
+protect it and back up those targets separately. If there was no
+existing home, there is no prior destination state to preserve. The
+standard import overlays archive files onto its destination; files
+absent from the archive can remain. More importantly, current upstream
+import also restores <code>_external/</code> members under the
+operating-system home, outside <code>HERMES_HOME</code>, and may restart
+an installed gateway before it reports extraction errors. Stopping a
+gateway first does not guarantee it stays stopped. The preparation
+script deliberately does not import.</p>
+<p>Rehearse the restore in a disposable VM or separate OS account with
+its own home, no access to production data or service manager, and no
+outbound network. Supply only the inspected archive and a compatible
+Hermes runtime to that environment. Check the listed external
+destinations as well as the Hermes home and inspect the import status
+and resulting state before designing a controlled cutover. Do not point
+an import at the production account merely by changing
+<code>HERMES_HOME</code>. The exact isolation and transfer steps depend
+on your host and are not implemented by this script. For named profiles
+and external provider data, inventory and protect each destination
+separately.</p>
+<p>Inside that isolated environment, after confirming the account, home,
+network isolation, archive path and runtime version, a manual rehearsal
+can use:</p>
+<div class="sourceCode" id="cb35"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="ex">hermes</span> import <span class="at">--help</span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="ex">hermes</span> import /path/to/inspected-hermes-backup.zip<span class="kw">;</span> <span class="cf">then</span></span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>  <span class="ex">hermes</span> doctor</span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>  <span class="ex">hermes</span> profile list</span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a><span class="cf">else</span></span>
+<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a>  <span class="bu">printf</span> <span class="st">&#39;%s\n&#39;</span> <span class="st">&quot;Import failed; inspect errors before continuing.&quot;</span> <span class="op">&gt;&amp;</span><span class="dv">2</span></span>
+<span id="cb35-7"><a href="#cb35-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">false</span></span>
+<span id="cb35-8"><a href="#cb35-8" aria-hidden="true" tabindex="-1"></a><span class="cf">fi</span></span></code></pre></div>
+<p>Check the import exit status before running the diagnostic commands,
+then compare expected config, profiles, sessions and listed external
+files with the archive. Treat any extraction warning or nonzero status
+as an incomplete restore. A gateway that the importer starts in the
+isolated environment must not have access to production services; stop
+it before inspecting state. These commands are a rehearsal, not an
+automated production cutover; they have not been exercised as a live
+Hermes restore in this primer.</p>
 <p>The exact import confirmation and path behaviour can change; read
 <code>hermes import --help</code> before an overwrite. Re-authenticate
 providers or messaging platforms if tokens were intentionally excluded
-or invalidated. Start one profile at a time and verify that the restored
-API bind and gateway adapters are not colliding with an old process. Run
+or invalidated. Before any controlled activation, inspect restored
+credentials, gateway settings and scheduled jobs; keep networking and
+production service managers isolated until that review is complete. Run
 <code>hermes doctor</code>, a tool-free prompt, an authenticated API
 health check, and a controlled channel smoke test before reconnecting
-unattended traffic. Keep <code>~/.hermes.before-restore</code> until
-those checks pass.</p>
-<h3 data-number="8.1.1" id="profile-handoff"><span class="header-section-number">8.1.1</span> Profile Handoff</h3>
+unattended traffic. Keep the printed preservation directory until those
+checks pass.</p>
+<h3 data-number="8.1.1" role="heading" aria-level="4" id="profile-handoff"><span class="header-section-number">8.1.1</span>
+Profile Handoff</h3>
 <p>For sharing a profile with another machine or person, prefer the
 credential-stripping export:</p>
-<div class="sourceCode" id="cb35"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="ex">hermes</span> profile export researcher <span class="dt">\</span></span>
-<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--output</span> ./researcher-2026-08-22.tar.gz</span>
-<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a><span class="ex">hermes</span> profile import ./researcher-2026-08-22.tar.gz <span class="dt">\</span></span>
-<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">--name</span> researcher-restored</span></code></pre></div>
+<div class="sourceCode" id="cb36"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="ex">hermes</span> profile export researcher <span class="dt">\</span></span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--output</span> ./researcher-2026-08-22.tar.gz</span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a><span class="ex">hermes</span> profile import ./researcher-2026-08-22.tar.gz <span class="dt">\</span></span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">--name</span> researcher-restored</span></code></pre></div>
 <p>Inspect archives before sharing them. Memory, sessions, user
 preferences, skills, and <code>SOUL.md</code> can contain private
 material even when API keys are removed. A profile distribution in a Git
 repository is a different mechanism: it versions a reviewed agent bundle
 while keeping each install’s credentials and user data local.</p>
-<h3 data-number="8.1.2" id="recovery-checklist"><span class="header-section-number">8.1.2</span> Recovery Checklist</h3>
+<h3 data-number="8.1.2" role="heading" aria-level="4" id="recovery-checklist"><span class="header-section-number">8.1.2</span>
+Recovery Checklist</h3>
 <p>When Hermes fails after an update, preserve logs and the backup
 before deleting state. Check the installed version, run
 <code>hermes doctor</code>, validate YAML, confirm that the launcher
@@ -1634,7 +1764,7 @@ points at the managed virtual environment, and test the provider with a
 minimal prompt. If the problem is profile-specific, create a temporary
 profile to separate runtime failure from corrupted state. Restore the
 original profile only after confirming which artefact is damaged.</p>
-<h1 data-number="9" id="reference-and-alternatives"><span class="header-section-number">9</span> Reference and Alternatives</h1>
+<h1 data-number="9" role="heading" aria-level="2" id="reference-and-alternatives"><span class="header-section-number">9</span> Reference and Alternatives</h1>
 <p>OpenClaw and Hermes appear in the same local-first assistant
 discussions because they can both sit between people, models, tools, and
 messaging channels. They are not identical products, and “Hermes” in
@@ -1711,14 +1841,14 @@ active?</td>
 </tr>
 </tbody>
 </table>
-<h2 data-number="9.1" id="when-hermes-is-the-better-fit"><span class="header-section-number">9.1</span> When Hermes Is the Better
+<h2 data-number="9.1" role="heading" aria-level="3" id="when-hermes-is-the-better-fit"><span class="header-section-number">9.1</span> When Hermes Is the Better
 Fit</h2>
 <p>Choose Hermes when you want the Nous Research agent runtime, its
 skill and memory model, profile isolation, terminal-backend choices, a
 native Desktop client, or a direct OpenAI-compatible agent endpoint. It
 is particularly attractive when the distinction between a model response
 and a tool-using, stateful agent is central to your application.</p>
-<h2 data-number="9.2" id="when-openclaw-is-the-better-fit"><span class="header-section-number">9.2</span> When OpenClaw Is the Better
+<h2 data-number="9.2" role="heading" aria-level="3" id="when-openclaw-is-the-better-fit"><span class="header-section-number">9.2</span> When OpenClaw Is the Better
 Fit</h2>
 <p>Choose OpenClaw when its gateway/channel orchestration, ecosystem
 integrations, routing model, sandbox controls, or existing deployment
@@ -1726,7 +1856,7 @@ conventions match your needs. If your team already operates OpenClaw,
 replacing it with Hermes solely because both can receive chat messages
 is not a technical comparison; compare the control-plane features and
 recovery model you actually use.</p>
-<h2 data-number="9.3" id="when-they-can-be-combined"><span class="header-section-number">9.3</span> When They Can Be Combined</h2>
+<h2 data-number="9.3" role="heading" aria-level="3" id="when-they-can-be-combined"><span class="header-section-number">9.3</span> When They Can Be Combined</h2>
 <p>They can occupy different layers: OpenClaw can be the outward
 channel/control plane while Hermes or another backend supplies agent
 behaviour, or Hermes can expose an API that a separate application
@@ -1735,8 +1865,8 @@ and duplicate-tool risks. Define which system owns identity, model
 selection, memory, terminal execution, and outbound messaging before
 connecting them. Do not let both systems independently answer the same
 channel or write the same state directory.</p>
-<h2 data-number="9.4" id="operational-reference"><span class="header-section-number">9.4</span> Operational Reference</h2>
-<h3 data-number="9.4.1" id="surface-selection-checklist"><span class="header-section-number">9.4.1</span> Surface-Selection
+<h2 data-number="9.4" role="heading" aria-level="3" id="operational-reference"><span class="header-section-number">9.4</span> Operational Reference</h2>
+<h3 data-number="9.4.1" role="heading" aria-level="4" id="surface-selection-checklist"><span class="header-section-number">9.4.1</span> Surface-Selection
 Checklist</h3>
 <pre class="text"><code>Need Telegram/Discord/Slack inbound messages?  Start and configure hermes gateway.
 Need Open WebUI or curl over HTTP?             Enable the API server on 8642.
@@ -1744,7 +1874,7 @@ Need Hermes Desktop or remote JSON-RPC?        Run/connect to hermes serve, ofte
 Need browser dashboard administration?         Use hermes dashboard with authentication.
 Need command isolation?                         Configure terminal.backend, separately.
 Need independent identity and memory?          Create a profile, not another process on one home.</code></pre>
-<h3 data-number="9.4.2" id="hardening-checklist"><span class="header-section-number">9.4.2</span> Hardening Checklist</h3>
+<h3 data-number="9.4.2" role="heading" aria-level="4" id="hardening-checklist"><span class="header-section-number">9.4.2</span> Hardening Checklist</h3>
 <ol type="1">
 <li>Keep <code>8642</code> and <code>9119</code> on loopback or a
 private network by default.</li>
@@ -1765,7 +1895,7 @@ needed.</li>
 <li>Back up before updates and verify restored profiles on a test
 path.</li>
 </ol>
-<h3 data-number="9.4.3" id="troubleshooting-map"><span class="header-section-number">9.4.3</span> Troubleshooting Map</h3>
+<h3 data-number="9.4.3" role="heading" aria-level="4" id="troubleshooting-map"><span class="header-section-number">9.4.3</span> Troubleshooting Map</h3>
 <p>Use this symptom map to choose the first diagnostic area.</p>
 <table>
 <colgroup>
@@ -1823,7 +1953,8 @@ path/permissions</td>
 </tr>
 </tbody>
 </table>
-<h2 data-number="9.5" id="further-reading"><span class="header-section-number">9.5</span> Further Reading</h2>
+<h2 data-number="9.5" role="heading" aria-level="3" id="further-reading"><span class="header-section-number">9.5</span>
+Further Reading</h2>
 <ul>
 <li><a href="https://hermes-agent.nousresearch.com/docs/">Hermes Agent
 documentation</a></li>
@@ -1858,7 +1989,8 @@ internals</a></li>
 <li><a href="https://github.com/openclaw/openclaw">OpenClaw
 repository</a></li>
 </ul>
-<h2 data-number="9.6" id="closing-perspective"><span class="header-section-number">9.6</span> Closing Perspective</h2>
+<h2 data-number="9.6" role="heading" aria-level="3" id="closing-perspective"><span class="header-section-number">9.6</span>
+Closing Perspective</h2>
 <p>Hermes becomes easier to operate once you stop treating “the server”
 as one thing. The messaging gateway is for platform connections. The API
 server on <code>8642</code> is for OpenAI-shaped HTTP clients.
@@ -1879,7 +2011,7 @@ recoverable.</p>
   </div>
 
   <script>
-    // Robust collapsible TOC logic: wait for #TOC, add logging
+    // Progressive enhancement: all contents links are available without JavaScript.
     function firstChildByTag(parent, tagName) {
       var children = parent.children;
       for (var i = 0; i < children.length; i++) {
@@ -1909,18 +2041,27 @@ recoverable.</p>
       if (toc.classList.contains('collapsible-ready')) { return true; }
       toc.classList.add('collapsible-ready');
 
+      var nextListId = 0;
       Array.prototype.forEach.call(toc.querySelectorAll('li'), function (li) {
         var depth = tocDepth(li, toc);
         li.classList.add('toc-depth-' + String(depth));
 
         var sublist = firstChildByTag(li, 'UL');
-        if (sublist && depth >= 1) {
+        var firstLink = firstChildByTag(li, 'A');
+        if (sublist && firstLink && depth >= 1) {
           var btn = document.createElement('button');
           btn.setAttribute('type', 'button');
           btn.className = 'toc-toggle';
-          btn.innerHTML = '<span class="toc-arrow">▶</span>';
-          btn.setAttribute('aria-label', 'Expand/collapse section');
-          var firstLink = firstChildByTag(li, 'A');
+          btn.innerHTML = '<span class="toc-arrow" aria-hidden="true">▶</span>';
+          // The link includes its section number, disambiguating repeated titles.
+          btn.setAttribute('aria-label', 'Toggle subsections of ' + firstLink.textContent.replace(/\s+/g, ' ').trim());
+          if (!sublist.id) {
+            var listId;
+            do { listId = 'toc-subsections-' + (++nextListId); }
+            while (document.getElementById(listId));
+            sublist.id = listId;
+          }
+          btn.setAttribute('aria-controls', sublist.id);
           li.classList.add('has-toggle');
           if (firstLink) {
             firstLink.classList.add('toc-link-inline');
@@ -1928,19 +2069,18 @@ recoverable.</p>
           } else {
             li.insertBefore(btn, li.firstChild);
           }
-          sublist.style.display = 'none';
+          sublist.hidden = true;
           btn.classList.add('collapsed');
           btn.setAttribute('aria-expanded', 'false');
           btn.addEventListener('click', function () {
-            var open = sublist.style.display !== 'none';
-            sublist.style.display = open ? 'none' : '';
+            var open = !sublist.hidden;
+            sublist.hidden = open;
             btn.classList.toggle('collapsed', open);
             btn.classList.toggle('expanded', !open);
             btn.setAttribute('aria-expanded', open ? 'false' : 'true');
           });
         }
       });
-      console.log('[TOC] Collapsible TOC initialized');
       return true;
     }
 
