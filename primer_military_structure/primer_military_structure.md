@@ -70,7 +70,7 @@ In the US Army example, the Command Sergeant Major is the senior NCO in the form
 
 The table summarises representative personnel ranges and command ranks for the US and British ground-force models.
 
-| Echelon | Personnel | US Commander | NATO OF/OR | British Commander |
+| Echelon | Personnel | US Commander | US NATO OF/OR | British Commander |
 |---|---:|---|---|---|
 | Fire Team | 4 | Sergeant (Corporal in practice) | OR-5 | Lance Corporal |
 | Section / Squad | 8–12 | Staff Sergeant | OR-6 | Corporal |
@@ -81,7 +81,7 @@ The table summarises representative personnel ranges and command ranks for the U
 | Division | 10,000–18,000 | Major General | OF-7 | Major General |
 | Corps | 20,000–45,000 | Lieutenant General | OF-8 | Lieutenant General |
 | Field Army | 50,000–150,000+ | General (4-star) | OF-9 | General |
-| Army Group | 400,000+ | General or Lieutenant General historically | OF-9 / OF-8 | Field Marshal or General historically |
+| Army Group | 400,000+ | General or Lieutenant General historically | OF-9 / OF-8 | Field Marshal (OF-10) or General (OF-9) historically |
 
 † British functional counterparts differ by one grade: a British Major (OF-3) commands a company where a US Captain (OF-2) would; a British Brigadier (OF-6) commands a brigade where a US Colonel (OF-5) would.
 
