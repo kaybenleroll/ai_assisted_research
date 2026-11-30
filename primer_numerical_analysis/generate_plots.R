@@ -253,7 +253,7 @@ local({
        cex.main = 1.0)
   points(norms_x[corner_idx], norms_r[corner_idx],
          pch = 8, cex = 2.5, col = RED, lwd = 2.5)
-  legend("topleft", bty = "n", pch = 8, col = RED, pt.cex = 1.5,
+  legend("bottomleft", bty = "n", pch = 8, col = RED, pt.cex = 1.5,
          legend = sprintf("Corner (μ ≈ %.2e)", mu_vals[corner_idx]),
          cex = 0.88)
   dev.off()
