@@ -33,12 +33,12 @@ No system nails all four. Every design picks a flavour of trade-off. The UK, Ger
 
 ### How the EU Layer Fits Above National Elections
 
-One reason European politics can feel confusing is that there are two interacting levels of democratic authority:
+For EU member states, European politics operates across two interacting levels of democratic authority:
 
 1. National constitutional systems (who forms the government in each state).
 2. EU institutions (where member states and EU-level representatives co-legislate).
 
-Those levels are linked but not identical. You do not vote in one election and get one single chain of command all the way up.
+Those levels are linked but not identical. You do not vote in one election and get one single chain of command all the way up. The UK is included here as a European comparison, but it left the EU on 31 January 2020. It no longer sends ministers to the EU Council or elects UK members of the European Parliament. Its government engages the EU externally, including through the withdrawal and trade and cooperation agreements; that relationship does not give it a member state's vote in EU lawmaking. See the [Council's withdrawal account](https://www.consilium.europa.eu/en/policies/the-eu-uk-withdrawal-agreement/) and [EU-UK relationship](https://www.consilium.europa.eu/en/policies/united-kingdom/), and the [Parliament's account of UK seats](https://www.europarl.europa.eu/thinktank/en/document/EPRS_ATA(2020)646202).
 
 #### The Core EU Institutions in Plain English
 
@@ -50,7 +50,7 @@ Those levels are linked but not identical. You do not vote in one election and g
 
 #### What National Elections Actually Change at EU Level
 
-National elections matter because they decide who runs each member state government. Those governments then sit in the European Council and send ministers to the Council of the EU. So even if an election is "national", it shifts bargaining power inside EU lawmaking.
+In an EU member state, national elections help determine who forms the government. Its head of state or government sits in the European Council, and its ministers represent it in the Council of the EU. A change of government can therefore change the state's position in EU bargaining; it does not automatically change the separate European Parliament election result.
 
 At the same time, European Parliament elections run on their own cycle and party groups. That creates a dual-democratic system:
 
@@ -59,7 +59,7 @@ At the same time, European Parliament elections run on their own cycle and party
 
 #### Why This Matters for Analysis
 
-If you only model national seat arithmetic, you miss part of the policy pipeline. Serious political-risk analysis in Europe usually needs both:
+If you only model national seat arithmetic, you miss part of the policy pipeline. For an EU member state, political-risk analysis often needs both:
 
 1. Domestic government-formation logic.
 2. EU coalition and qualified-majority dynamics.
@@ -75,12 +75,12 @@ Here is a realistic flow using an energy-transition file as an example.
 1. A national election changes government in a large member state.
 2. The incoming cabinet changes negotiating instructions for its energy minister and finance minister.
 3. That shift immediately affects Council bargaining, because those ministers now represent different red lines on cost-sharing, timelines, or exemptions.
-4. In parallel, MEPs from that country join their European Parliament groups and influence committee positions, amendments, and final voting discipline.
+4. In parallel, the country’s existing MEPs work through their European Parliament groups and influence committee positions, amendments, and final voting discipline.
 5. The Commission proposal is still the legal starting point, but practical text changes happen through rapporteur work, shadow negotiations, and Council working groups.
 6. Trilogue bargaining then compresses the politically possible overlap between Parliament and Council.
 7. Final legal text returns to national implementation, where domestic coalition politics again determines execution speed and enforcement strictness.
 
-For analysis, this creates a simple rule: do not treat a national election as just a domestic event. It often changes both Council arithmetic and the parliamentary negotiation environment at EU level.
+For an EU member state, a national election can change Council bargaining positions and the wider political environment in which Parliament negotiates. MEPs are chosen in separate European elections, so a national result does not itself reallocate their seats. For the UK, analyse external EU-UK negotiation and the agreements instead of assigning it a Council vote or UK-elected MEPs.
 
 The forecasting implication is concrete. If two or three medium-to-large member states all move towards similar fiscal or industrial-policy preferences, the odds of EU-level compromise rise. If they move in opposite directions, files stall, dilute, or split into partial deals.
 
@@ -607,26 +607,33 @@ Why this happens: as district magnitude rises, the effective threshold falls, so
 
 ### Same Votes, Different Parliament: A Worked Comparison
 
-Take this stylised national vote split:
+Consider a hypothetical election with four single-member districts, each casting 100 valid first-choice votes. The same 400 votes are used throughout; voters do not change their first choices in response to the rules. This is a controlled illustration, not a simulation of a particular country's complete law.
 
-| Party | Vote share |
-| --- | ---: |
-| A | 38% |
-| B | 31% |
-| C | 18% |
-| D | 13% |
+| District | A | B | C | D | Plurality winner |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 1 | 42 | 33 | 15 | 10 | A |
+| 2 | 42 | 33 | 15 | 10 | A |
+| 3 | 42 | 33 | 15 | 10 | A |
+| 4 | 26 | 25 | 27 | 22 | C |
+| **Total** | **152** | **124** | **72** | **52** | |
 
-Now imagine this exact vote distribution is processed by different rule sets.
+The national shares are 38%, 31%, 18% and 13%. With first-past-the-post (FPTP), A wins three seats and C one: A has 75% of the seats on 38% of the votes.
 
-| System type | Typical seat effect |
-| --- | --- |
-| FPTP with geography clustered for A | A can convert 38% vote into an outright seat majority |
-| Two-round majoritarian | A and B dominate runoffs; C and D become kingmakers between rounds |
-| Closed-list PR with D'Hondt and small districts | A and B gain modest bonus, C survives, D under-converts |
-| National PR with low threshold | Seat shares track vote shares much more closely |
-| MMP with compensatory list seats | District distortions are pulled back towards party-vote proportionality |
+For a two-round illustration, assume only the top two advance and all other voters return, with no changed preferences among finalists. In each of districts 1–3, C's voters split 3 for A and 12 for B, while D's split 2 for A and 8 for B. B wins each runoff 53–47. In district 4, B's voters split 15 for A and 10 for C, and D's split 8 for A and 14 for C; C wins 51–49. The result is B three seats, C one. These invented transfers are necessary inputs, not predictions from the first-round shares. Actual two-round qualification rules can differ.
 
-The key practical insight is not that one is morally superior. It is that each design encodes a political theory about governability versus representativeness.
+For list PR, assume no legal threshold and use D'Hondt. Group districts 1 and 2 into one two-seat constituency, and districts 3 and 4 into another. Their totals are respectively (84, 66, 30, 20) and (68, 58, 42, 32). The two highest quotients in the first are 84 and 66; in the second they are 68 and 58. Each constituency elects one A and one B, for A two, B two, C and D none. If all four seats are instead allocated nationally, the four highest quotients are 152 (A), 124 (B), 76 (A divided by 2) and 72 (C): A two, B one, C one and D none.
+
+A compensatory mixed-member example needs extra seats. Keep the four FPTP winners and add four list seats, for an eight-seat chamber. Assume one national party vote with the same totals, no threshold, and that all district winners fit within their national entitlements. The eight highest D'Hondt quotients give A three, B three, C one and D one seats overall. A already holds three district seats and C one, so the list supplies B three and D one. This deliberately simple compensation rule is not a complete account of German electoral law.
+
+| Rule | A | B | C | D | Total seats |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| FPTP | 3 | 0 | 1 | 0 | 4 |
+| Two-round, with the stated transfers | 0 | 3 | 1 | 0 | 4 |
+| D'Hondt, two two-seat constituencies | 2 | 2 | 0 | 0 | 4 |
+| D'Hondt, one national constituency | 2 | 1 | 1 | 0 | 4 |
+| Compensatory mixed-member example | 3 | 3 | 1 | 1 | 8 |
+
+The comparison shows how geography, later preferences, district magnitude and compensation change the result. The eight-seat mixed chamber is larger, so compare seat shares rather than raw counts: A has 37.5% there. Four seats are too few for even national PR to mirror every vote share closely. A different map, transfers, threshold or voter response could change the outcome; no result alone determines the government that subsequently forms.
 
 ### Coalition Mechanics and Government Durability
 
@@ -710,11 +717,11 @@ The practical way to read the map is to ask three questions at once:
 
 1. How proportionally does the system convert votes into seats?
 2. How expensive is coalition formation under that conversion logic?
-3. How does domestic government formation translate into EU-level bargaining power?
+3. For an EU member state, how might government formation change its EU bargaining position? For the UK, how might it change external EU-UK relations?
 
 Viewed that way, the country differences stop looking random. Majoritarian systems buy decisiveness at the cost of proportionality. Proportional systems buy representativeness at the cost of negotiation complexity. Hybrid systems split the difference and push trade-offs into institutional detail.
 
-For analysis, the useful endpoint is not choosing a "best" system. It is identifying which political behaviour each design systematically rewards, and what that implies for policy stability, coalition durability, and EU negotiation outcomes.
+For analysis, the useful endpoint is not choosing a "best" system. It is identifying which political behaviour each design systematically rewards, and what that implies for policy stability, coalition durability, and, where relevant, EU or external EU-UK negotiations.
 
 ## Further Reading
 
