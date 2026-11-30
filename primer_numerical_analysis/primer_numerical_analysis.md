@@ -2368,9 +2368,25 @@ Recall from the conditioning discussion in section 4: the condition number $\kap
 
 The SVD makes this visible. Section 6 covered that the SVD writes $\mathbf{A} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^{\top}$, where the diagonal entries of $\boldsymbol{\Sigma}$ are the singular values $\sigma_1 \geq \sigma_2 \geq \cdots \geq \sigma_n \geq 0$. The pseudo-inverse solution is:
 
-$$\mathbf{x} = \mathbf{V}\boldsymbol{\Sigma}^{-1}\mathbf{U}^{\top}\mathbf{b} = \sum_{i=1}^{n} \frac{\mathbf{u}_i^{\top} \mathbf{b}}{\sigma_i} \mathbf{v}_i$$
+$$\mathbf{x}^{+} = \mathbf{V}\boldsymbol{\Sigma}^{+}\mathbf{U}^{\top}\mathbf{b} = \sum_{\sigma_i > 0} \frac{\mathbf{u}_i^{\top} \mathbf{b}}{\sigma_i} \mathbf{v}_i$$
 
-Each term amplifies the component of $\mathbf{b}$ aligned with $\mathbf{u}_i$ by the factor $1/\sigma_i$. When some $\sigma_i$ are very small — near-rank-deficiency — the corresponding terms blow up. A tiny amount of noise in $\mathbf{b}$ in a nearly null-space direction gets amplified by $1/\sigma_{\min}$, which for an ill-conditioned problem can be enormous.
+Here $\boldsymbol{\Sigma}^{+}$ reciprocates nonzero singular values and leaves zeros at zero; for rectangular matrices it also has the transposed shape. This gives the minimum-norm least-squares solution, not a unique solution to every rank-deficient system. For example, with $\mathbf{A}=\operatorname{diag}(1,0)$ and $\mathbf{b}=(1,1)^{\top}$, every $(1,t)^{\top}$ minimises the residual, and the minimum-norm choice is $(1,0)^{\top}$. Its irreducible residual is $(0,-1)^{\top}$; the missing direction cannot be recovered from these data.
+
+```{=latex}
+\vspace{0.5\baselineskip}
+```
+
+```python
+import numpy as np
+A = np.diag([1.0, 0.0])
+b = np.array([1.0, 1.0])
+x = np.linalg.pinv(A) @ b
+print(x, A @ x - b)  # [1. 0.] [ 0. -1.]
+```
+
+Numerical implementations use a tolerance to decide which small singular values count as zero; that choice affects the result.
+
+Each retained nonzero term amplifies the component of $\mathbf{b}$ aligned with $\mathbf{u}_i$ by the factor $1/\sigma_i$. When some $\sigma_i$ are very small — near-rank-deficiency — the corresponding terms blow up. A tiny amount of noise in $\mathbf{b}$ in a nearly null-space direction gets amplified by $1/\sigma_{\min}$, which for an ill-conditioned problem can be enormous.
 
 This is not an algorithmic deficiency; it is a property of the problem. No algorithm can stably solve a system where the problem itself is ill-posed. The solutions are: throw away the ill-conditioned directions (truncated SVD), penalise large solutions (Tikhonov), or promote sparse solutions ($\ell_1$ regularisation). Each is a different way of trading solution fidelity for stability.
 
@@ -2408,7 +2424,7 @@ In statistics, this is ridge regression: the $\mu\|\mathbf{x}\|_2^2$ penalty shr
 
 ### $\ell_1$ Regularisation (LASSO)
 
-Tikhonov's $\ell_2$ penalty shrinks all coefficients towards zero, but it never sets any of them exactly to zero. When you believe the true solution is sparse — only a few coefficients are genuinely nonzero — Tikhonov is the wrong tool. Least absolute shrinkage and selection operator (LASSO) uses an $\ell_1$ penalty instead:
+Tikhonov's $\ell_2$ penalty generally shrinks coefficients without forcing individual coordinates to zero. Exact zeros can still occur: for $\mathbf{A}=\mathbf{I}$, $\mathbf{b}=(1,0)^{\top}$ and $\mu=1$, the ridge solution is $(1/2,0)^{\top}$. When the true solution may be sparse, a penalty that can select zero coefficients is another option. Least absolute shrinkage and selection operator (LASSO) uses an $\ell_1$ penalty instead:
 
 $$\min_{\mathbf{x}} \|\mathbf{A}\mathbf{x} - \mathbf{b}\|_2^2 + \mu\|\mathbf{x}\|_1$$
 
@@ -2416,9 +2432,9 @@ The $\ell_1$ penalty is not smooth at zero, which turns out to be its key featur
 
 The geometry explains why. The $\ell_2$ ball $\|\mathbf{x}\|_2 \leq c$ is a sphere — smooth everywhere, no vertices. The $\ell_1$ ball $\|\mathbf{x}\|_1 \leq c$ is a diamond (in 2D) or cross-polytope (in higher dimensions), with corners sitting exactly on the coordinate axes. When the residual contours of the data term intersect the constraint set, they are far more likely to hit a corner of the diamond than a smooth point on the sphere. A corner corresponds to a solution where all coordinates except one or two are exactly zero — that is sparsity.
 
-This is not just geometric intuition: the subdifferential structure of $\|\cdot\|_1$ means that the optimality conditions force many coefficients to land exactly at zero, in contrast to $\ell_2$ which only drives coefficients to small values.
+This is not just geometric intuition: the subdifferential structure of $\|\cdot\|_1$ means that the optimality conditions can set coefficients exactly to zero over a range of penalty strengths; the number selected depends on the data and penalty.
 
-LASSO beats ridge regression when the true underlying problem is sparse — feature selection in high-dimensional regression, compressed sensing, sparse signal recovery. When most predictors are genuinely relevant and the true coefficient vector is dense, LASSO's preference for zeros works against you and ridge is better. In practice, elastic net (a linear combination of $\ell_1$ and $\ell_2$ penalties) handles both cases and is a robust default when you are unsure.
+LASSO can be useful for sparse feature selection and signal recovery, but sparsity alone does not guarantee better prediction or recovery than ridge: noise, correlated predictors, sample size and penalty choice matter. Ridge can be useful when many predictors contribute, and elastic net combines the penalties when correlated predictors make selection unstable. Compare them using held-out data appropriate to the intended task; select and standardise within each training fold to avoid leakage.
 
 ### Choosing $\mu$: The L-Curve
 
@@ -2461,23 +2477,29 @@ Note the factor convention: `scipy.sparse.linalg.lsqr` uses `damp` as $\sqrt{\mu
 
 **R:**
 
-The `glmnet` package handles both ridge and LASSO cleanly, including automatic $\mu$ selection by cross-validation.
+The `glmnet` package fits ridge and LASSO paths and can select a path value by cross-validation. The following uses no intercept or predictor standardisation, matching the displayed objectives. For $n$ observations its Gaussian objective has a $1/(2n)$ loss factor and penalties $\lambda\|x\|_2^2/2$ for ridge and $\lambda\|x\|_1$ for LASSO: use $\lambda=\mu/n$ and $\lambda=\mu/(2n)$ respectively to match the two objectives above. See the [glmnet vignette](https://cran.r-project.org/web/packages/glmnet/vignettes/glmnet.html).
+
+```{=latex}
+\vspace{0.5\baselineskip}
+```
 
 ```r
 library(glmnet)
 
 # Fit ridge (alpha=0) or LASSO (alpha=1) across a path of lambda values
-# glmnet uses lambda for what this primer calls mu
-fit_ridge <- glmnet(A, b, alpha = 0, intercept = FALSE)
-fit_lasso <- glmnet(A, b, alpha = 1, intercept = FALSE)
+# Select the equivalent penalty on each path, without standardisation
+fit_ridge <- glmnet(A, b, alpha = 0, intercept = FALSE, standardize = FALSE)
+fit_lasso <- glmnet(A, b, alpha = 1, intercept = FALSE, standardize = FALSE)
+x_ridge <- as.vector(coef(fit_ridge, s = mu / nrow(A)))[-1]
+x_lasso <- as.vector(coef(fit_lasso, s = mu / (2 * nrow(A))))[-1]
 
 # Cross-validated mu selection
-cv_fit <- cv.glmnet(A, b, alpha = 1, intercept = FALSE)
-best_mu <- cv_fit$lambda.min
-x_lasso_cv <- coef(cv_fit, s = "lambda.min")
+cv_fit <- cv.glmnet(A, b, alpha = 1, intercept = FALSE, standardize = FALSE)
+best_mu <- 2 * nrow(A) * cv_fit$lambda.min
+x_lasso_cv <- as.vector(coef(cv_fit, s = "lambda.min"))[-1]
 ```
 
-Note that `glmnet` uses `lambda` where this primer uses $\mu$ — the two are the same thing. The package normalises the penalty internally, so `lambda` values are not directly comparable to $\mu$ in the theoretical formulas above without accounting for the scaling.
+`coef` includes an intercept row even when the intercept is fixed at zero; the example drops that row. Path interpolation applies when a requested value falls between fitted values; a value outside the fitted range is clamped to an endpoint. Check that the requested penalty is within the fitted range, verify convergence and refit on an explicit grid when accuracy at a particular value matters. Cross-validation requires enough observations and appropriate folds; its selected value is data-dependent. Standardisation changes the effective coordinate penalties, so do not compare coefficients as if it were absent.
 
 **Julia:**
 
@@ -2488,15 +2510,18 @@ using Lasso, GLM
 X = Matrix(A)
 y = vec(b)
 
-fit = fit(LassoPath, X, y, intercept=false)
+fit = fit(LassoPath, X, y, intercept=false, standardize=false)
 # Select a specific penalty strength from the path
-coef(fit)[:, end]   # most-penalised (sparsest) solution
+coef(fit; select=AllSeg())[:, 1]   # first path point has the largest penalty
 
 # Or specify a single lambda value
-fit_single = fit(LassoPath, X, y, lambda=[mu], intercept=false)
+fit_single = fit(LassoPath, X, y, λ=[mu / (2 * length(y))],
+                 intercept=false, standardize=false)
 ```
 
-For ridge regression in Julia, `GLM.jl` does not natively support ridge, but `MultivariateStats.jl` provides `ridge(X, y, mu)` directly, and Tikhonov can always be computed manually by augmenting the system: stack $\sqrt{\mu}\mathbf{I}$ below $\mathbf{A}$ and zeros below $\mathbf{b}$, then solve with the ordinary least-squares solver.
+The [Lasso.jl documentation](https://juliastats.org/Lasso.jl/stable/lasso/) defines the normalised Gaussian loss and a descending default penalty path; the single-value conversion above matches the unnormalised $\ell_1$ objective. Check convergence and the package version when reproducing it.
+
+For ridge regression in Julia, `GLM.jl` does not natively support ridge, but [MultivariateStats.jl](https://juliastats.org/MultivariateStats.jl/dev/lreg/) provides `ridge(X, y, mu; bias=false)` for the no-intercept objective, and Tikhonov can always be computed manually by augmenting the system: stack $\sqrt{\mu}\mathbf{I}$ below $\mathbf{A}$ and zeros below $\mathbf{b}$, then solve with the ordinary least-squares solver.
 
 ---
 
