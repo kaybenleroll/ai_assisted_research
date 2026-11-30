@@ -3,7 +3,7 @@ PROJECT_DIR := "primer_comparative_religion"
 TITLE       := "Comparative Religion: Text, Doctrine, Structure, and Liturgy"
 AUTHOR      := "Mick Cooney"
 DATE        := "29 November 2026"
-HTML_EXTRA  := "--number-sections"
+HTML_EXTRA  := "--number-sections --lua-filter=/repo/primer_comparative_religion/html-heading-levels.lua"
 PDF_EXTRA   := "--number-sections"
 
 import '../maintenance/build/common.just'
