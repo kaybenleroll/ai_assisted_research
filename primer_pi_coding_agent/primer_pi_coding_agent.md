@@ -887,7 +887,8 @@ The virtual environment isolates the pinned Python packages from the Ubuntu syst
 
 ```bash
 podman run --rm -v "$PWD:/w:Z" -w /w \
-  ghcr.io/rocker-org/tidyverse:4.6.1@sha256:94a4cdb7be4d1214f9039bca4937e8919253d2ad90d8bed084e9a8af685a50c7 \
+  ghcr.io/rocker-org/tidyverse:4.6.1@sha256:\
+94a4cdb7be4d1214f9039bca4937e8919253d2ad90d8bed084e9a8af685a50c7 \
   R -q -e 'install.packages("renv"); renv::snapshot(type = "all", lockfile = "renv.lock",
   prompt = FALSE)'
 ```
