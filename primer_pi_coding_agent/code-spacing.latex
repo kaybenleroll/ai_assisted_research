@@ -1,0 +1,5 @@
+% Counter the shared negative code-block spacing, which overlaps adjacent text
+% in this document. Keep the shared font and internal spacing unchanged.
+\usepackage{etoolbox}
+\BeforeBeginEnvironment{Shaded}{\vspace{0.75em}}
+\AfterEndEnvironment{Shaded}{\vspace{0.75em}}

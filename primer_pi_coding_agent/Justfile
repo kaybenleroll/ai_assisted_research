@@ -4,6 +4,6 @@ TITLE       := "Pi Coding Agent: A Practical Primer"
 AUTHOR      := "Mick Cooney"
 DATE        := "19 November 2026"
 HTML_EXTRA  := "--number-sections --shift-heading-level-by=-1"
-PDF_EXTRA   := "--number-sections --shift-heading-level-by=-1"
+PDF_EXTRA   := "--number-sections --shift-heading-level-by=-1 --include-in-header=/repo/primer_pi_coding_agent/code-spacing.latex"
 
 import '../maintenance/build/common.just'
