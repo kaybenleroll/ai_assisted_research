@@ -1,6 +1,6 @@
 # Primer brief: Deep Learning and Generative AI revision
 
-- Issue and milestone: #482; depends on #476 and its draft PR #516.
+- Issue and milestone: #482; dependency #476 was completed in PR #516, and PR #522 merged the revision. Post-integration evidence reconciliation: #695.
 - Brief revision: `482-brief-v1`.
 - Source revision: `3c797e17d7ef7d985158ac6187deb384a09014a0`
 - Historical baseline: `bda64e7666f2c228de6f12b87c9beeaa36831076`
@@ -23,7 +23,7 @@
 - Figures, tables, and equations: Preserve existing figures and tables; add only equations or tables necessary for the worked calculations and decision case.
 - Languages and executable examples: Existing PyTorch, TensorFlow and JAX snippets remain illustrative unless separately executed; independently check small arithmetic with disposable scripts.
 - Evidence plan: Primary architecture papers, official framework documentation, analytical derivations and independently checked arithmetic. Review time-sensitive claims and qualify uncertainty.
-- Open decisions: Exact consolidation of child headings requires boundary review and preserved fragment IDs; no word or heading quota applies.
+- Boundary decision: The audit records the reviewed child-heading decisions and preserved notation fragment; no word or heading quota applies.
 
 ## Review plan
 

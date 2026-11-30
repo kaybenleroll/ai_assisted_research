@@ -1,7 +1,7 @@
 # Primer audit: Deep Learning and Generative AI
 
-- Issue and milestone: #482; formerly stacked on #476 / PR #516, merged on 28 November 2026; PR #522 now targets `main`.
-- Audit revision: `482-audit-draft-v1`.
+- Issue and milestone: #482; dependency #476 / PR #516 and PR #522 merged on 28 November 2026. Post-integration evidence reconciliation: #695.
+- Audit revision: `695-audit-reconciliation-v1`.
 - Audit schema: 2
 - Source revision: `3c797e17d7ef7d985158ac6187deb384a09014a0`
 - Tracked path: `primer_deep_learning/primer_deep_learning.audit.md`.
@@ -11,8 +11,8 @@
 - Reviewed revision: `3c797e17d7ef7d985158ac6187deb384a09014a0`
 - Historical review: the full continuous pre-revision read was at `bda64e7666f2c228de6f12b87c9beeaa36831076`; a subsequent continuous reread covered lines 1–1424 at `538fa40`, with lines 1–184 carried from the identical pre-correction text and lines 185–200 reread after that correction; at that stage, the changed passages had been sampled but had not received a complete audit. Later reviews are recorded below.
 - Brief reviewed: `primer_deep_learning/primer_deep_learning.brief.md`, `482-brief-v1`.
-- Readiness decision: not-ready
-- Decision context: Pre-integration snapshot on 28 November 2026 at PR head `ecc375f`; the content and structural gates and independent review pass, while current-head PR checks and integration remain pending. This records the decision at review time, not a permanent post-merge verdict.
+- Readiness decision: ready
+- Decision context: Post-integration reconciliation on 30 November 2026; the former pre-integration decision and current assessment are recorded below.
 - Review boundary: Continuous source read at `76fe772`, followed by changed-passage reviews through `050f66a`. All nine bounded primary reader actions were subsequently reviewed at `050f66a` and carried forward to `3c797e1` after the scoped changes described below; broader claims remain risk-selected. A separate independent whole-document review and scoped follow-up are recorded below. See the reconciliations below.
 - Teaching-case contract: Separate mathematical worked threads and an explicitly illustrative decision case are planned in the brief.
 - Core-concept depth matrix: Brief `482-brief-v1`; all nine rows below record the bounded reviews carried forward to `3c797e1`.
@@ -383,4 +383,15 @@ The browser service returned no available browser during the parent work; keyboa
 - Structural gate: **pass**
 - Content gate: **pass** (bounded primary reader actions reviewed; remaining risks recorded below).
 - Independent whole-document review: **complete**, with the separate reviewer, source revision, full-read batches and scoped follow-up recorded above.
-- Release readiness: **not-ready** at the pre-integration review on 28 November 2026: the PR targets `main` after #516 merged, but current-head PR checks and final integration are pending. Once those checks pass and integration is completed, this dated snapshot is superseded; it does not claim those actions have already occurred.
+- Release readiness: **ready** for the bounded publication scope, subject to checks for the #695 integration; the rationale and limitations are recorded below.
+
+## Post-integration reconciliation — 30 November 2026
+
+The 28 November decision at `ecc375f` was **not-ready** pending current-head PR checks and integration. PR #522 subsequently passed `checks` and `pr-body` at head `8d15b7d` and merged as `37d468f`; #482 closed. Source `3c797e1` and the reviewed outputs remain unchanged. The historical full `just primer-audit` pass at `30be733` precedes the final source correction; the source-specific build, render, evidence and link checks at `3c797e1` and independent changed-passage review are recorded above. Neither CI nor a mechanical evidence check establishes content correctness.
+
+For #695, Codex reconciled the recorded nine primary route verdicts, independent whole-document review and changed-passage follow-up, hierarchy decisions, source and output history, and integration evidence. The brief change only updates the completed dependency and boundary-decision status; its reader promise, route tiers, stable IDs and teaching spines are unchanged. The recorded reviewer judgements therefore retain their original source revisions and scope; this is not a new whole-document read or exhaustive technical audit. Framework snippets remain illustrative and were not newly executed; empirical and time-sensitive claims outside the risk-selected checks remain unverified. Visual inspection was sampled, interactive keyboard, no-JavaScript, accessibility-tree and screen-reader checks were not performed, and the PDF is untagged. These limitations do not independently block the bounded publication scope; they are not passes.
+
+
+In a standalone Git clone at main `11b5b3a`, with the #695 brief and audit edits present, `just primer-audit primer_deep_learning` passed the revision-bound evidence and Git locator checks, pinned render and render QA, freshness, Markdown lint and offline primary HTML links. The build emitted Pandoc maths-option deprecation warnings. The generated outputs were not adopted by this evidence-only reconciliation. The final audit wording records this result and changes no source, route, teaching promise or output; after that wording change, `just check-primer-evidence primer_deep_learning/primer_deep_learning.brief.md primer_deep_learning/primer_deep_learning.audit.md` and `python3 -I maintenance/scripts/check/primer_audit.py --repo-root . --project primer_deep_learning` both passed. This run does not replace the recorded human review.
+
+At committed head `e0b75fd`, `just primer-audit primer_deep_learning` passed again in a fresh standalone clone. The rebuilt PDF had 82 pages and identical `pdftotext -layout` output; creation time and file size differed. All three HTML variants also differed: the MathJax variants incorporated the current shared template’s rendering-failure fallback, and embedded Mermaid image data changed. These rebuilds were not adopted or visually compared; this check does not establish their equivalence to the committed outputs.
