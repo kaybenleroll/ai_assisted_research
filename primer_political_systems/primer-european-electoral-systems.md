@@ -75,7 +75,7 @@ Here is a realistic flow using an energy-transition file as an example.
 1. A national election changes government in a large member state.
 2. The incoming cabinet changes negotiating instructions for its energy minister and finance minister.
 3. That shift immediately affects Council bargaining, because those ministers now represent different red lines on cost-sharing, timelines, or exemptions.
-4. In parallel, MEPs from that country join their European Parliament groups and influence committee positions, amendments, and final voting discipline.
+4. In parallel, the country’s existing MEPs work through their European Parliament groups and influence committee positions, amendments, and final voting discipline.
 5. The Commission proposal is still the legal starting point, but practical text changes happen through rapporteur work, shadow negotiations, and Council working groups.
 6. Trilogue bargaining then compresses the politically possible overlap between Parliament and Council.
 7. Final legal text returns to national implementation, where domestic coalition politics again determines execution speed and enforcement strictness.
