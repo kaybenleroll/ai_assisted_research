@@ -1,0 +1,2 @@
+% Restore separation above code blocks in this primer after the shared compact margin.
+\BeforeBeginEnvironment{Shaded}{\vspace{0.8em}}
