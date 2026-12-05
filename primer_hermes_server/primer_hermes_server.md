@@ -197,14 +197,9 @@ Do not confuse `HERMES_HOME` with the operating-system `HOME`. `HERMES_HOME` sel
 
 Hermes separates the agent runtime from the provider that supplies model inference. Providers can be hosted APIs, Nous Portal, OpenAI-compatible endpoints, local model servers, or provider-specific integrations. The exact provider list changes; use the [current model configuration guide](https://hermes-agent.nousresearch.com/docs/user-guide/configuring-models/) and `hermes model` for the live inventory.
 
-The setup wizard is safer than guessing provider-specific YAML keys. A generic environment-based example looks like this:
+The setup wizard is safer than guessing provider-specific YAML keys. For a generic environment-based setup, use a trusted editor to add `OPENAI_API_KEY` and `OPENAI_BASE_URL` to the active profile’s private `.env`; do not paste a real key into a shell command. Set the base URL there to `https://api.example.test/v1` for the illustrative endpoint below, substituting your actual provider endpoint in both places. Then configure the non-secret settings:
 
 ```bash
-cat >> ~/.hermes/.env <<'EOF'
-OPENAI_API_KEY="replace-with-a-secret"
-OPENAI_BASE_URL="https://api.example.test/v1"
-EOF
-
 hermes config set model.provider custom
 hermes config set model.base_url https://api.example.test/v1
 hermes config set model.default model-name
@@ -392,25 +387,31 @@ Do not expose the gateway's platform credentials to a second container that shar
 
 The API server is an HTTP adapter for applications that already speak the OpenAI format. It is not `hermes serve`, and it is not a replacement for `hermes gateway`. The current [API Server documentation](https://hermes-agent.nousresearch.com/docs/user-guide/features/api-server/) describes Chat Completions, Responses, run lifecycle endpoints, health checks, approvals, steering, and model discovery.
 
-Enable it in the active profile and start the gateway process that hosts it. Using `hermes config set` avoids duplicate `.env` entries when you repeat the setup:
+Use a trusted editor to set `API_SERVER_KEY` to a long, unique random hexadecimal key in the active profile’s private `.env`. Update any existing entry instead of adding a duplicate. Enable the API and start the gateway process that hosts it:
 
 ```bash
 hermes config set API_SERVER_ENABLED true
-hermes config set API_SERVER_KEY replace-with-a-long-random-secret
 hermes gateway
 ```
 
-Test the endpoint from the same host:
+Test the endpoint from the same trusted host in Bash. Run the prompt first, enter the same hexadecimal key, then run the separate curl block. The shell sends the header to curl on standard input, not in its argument list:
 
 ```bash
-curl http://127.0.0.1:8642/v1/chat/completions \
-  -H "Authorization: Bearer replace-with-a-long-random-secret" \
+read -r -s -p "API key: " API_SERVER_KEY; printf "\n"
+```
+
+After entering the key, run:
+
+```bash
+printf 'header = "Authorization: Bearer %s"\n' "$API_SERVER_KEY" | \
+  curl --config - http://127.0.0.1:8642/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{
     "model": "hermes-agent",
     "messages": [{"role": "user", "content": "Reply with one short health check."}],
     "stream": false
   }'
+unset API_SERVER_KEY
 ```
 
 The main compatibility routes include:
@@ -473,7 +474,7 @@ docker run --rm -it \
   nousresearch/hermes-agent setup
 ```
 
-Run a supervised gateway with the API server enabled and bound to the container interface. The host-side publication remains loopback-only:
+Create a private, untracked `~/.hermes/container-api.env` using a trusted editor and set `API_SERVER_KEY` to the same kind of long, unique random hexadecimal key. Give the file mode `600` before entering the key. Run a supervised gateway with the API server enabled and bound to the container interface. The host-side publication remains loopback-only:
 
 ```bash
 docker run -d \
@@ -483,7 +484,7 @@ docker run -d \
   -p 127.0.0.1:8642:8642 \
   -e API_SERVER_ENABLED=true \
   -e API_SERVER_HOST=0.0.0.0 \
-  -e API_SERVER_KEY="replace-with-a-long-random-secret" \
+  --env-file "$HOME/.hermes/container-api.env" \
   nousresearch/hermes-agent gateway run
 ```
 
@@ -503,7 +504,7 @@ podman run -d \
   -p 127.0.0.1:8642:8642 \
   -e API_SERVER_ENABLED=true \
   -e API_SERVER_HOST=0.0.0.0 \
-  -e API_SERVER_KEY="replace-with-a-long-random-secret" \
+  --env-file "$HOME/.hermes/container-api.env" \
   nousresearch/hermes-agent gateway run
 ```
 
@@ -532,7 +533,7 @@ services:
       API_SERVER_KEY: "${API_SERVER_KEY:?set API_SERVER_KEY in the environment}"
 ```
 
-Do not copy `API_SERVER_KEY` into a committed Compose file; provide it from an untracked environment file or secret manager. Test the exact image tag before rollout, and never run two containers against the same Hermes home concurrently.
+Do not copy `API_SERVER_KEY` into a committed Compose file; provide it from an untracked environment file or secret manager. The host account, editor, container runtime and service remain trusted: environment variables can be visible through runtime inspection and to privileged host users. An environment file avoids placing the value directly in the launch command but is not a boundary against those users. Test the exact image tag before rollout, and never run two containers against the same Hermes home concurrently.
 
 ## Operate and Diagnose
 
@@ -547,12 +548,19 @@ hermes gateway status
 hermes logs --follow
 ```
 
-For API clients, test liveness before testing a model:
+For API clients, test liveness before testing a model. Run this prompt in Bash and enter the key before running the separate authenticated request:
 
 ```bash
 curl -fsS http://127.0.0.1:8642/health
-curl -fsS http://127.0.0.1:8642/v1/models \
-  -H "Authorization: Bearer $API_SERVER_KEY"
+read -r -s -p "API key: " API_SERVER_KEY; printf "\n"
+```
+
+After entering the key, run:
+
+```bash
+printf 'header = "Authorization: Bearer %s"\n' "$API_SERVER_KEY" | \
+  curl --config - -fsS http://127.0.0.1:8642/v1/models
+unset API_SERVER_KEY
 ```
 
 For Desktop, verify the `hermes serve` process and the exact readiness port before inspecting model credentials. Check the desktop log and the backend log for authentication failures, WebSocket upgrade failures, stale process IDs, or a port already in use.
