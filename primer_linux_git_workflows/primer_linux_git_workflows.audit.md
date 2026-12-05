@@ -9,20 +9,20 @@
 - Date: 2026-12-05
 - Reviewed revision: 0f9ad4adf982fbae184bd048ffd59ffd3c599dff
 - Brief reviewed: primer_linux_git_workflows/primer_linux_git_workflows.brief.md, linux-git-current-baseline-2026-12-05.
-- Review boundary: This initial formal audit reconciles the complete historical source read and scoped checks in #718; current reviewer has not independently repeated a complete source, claims, examples or accessibility review. No fresh publication readiness is claimed.
+- Review boundary: The initial audit reconciled the historical source read and scoped checks in #718. A subsequent pilot reviewer read the complete source and assessed primary concepts and top-level boundaries as recorded below; claims, examples and accessibility were not comprehensively reverified. No fresh publication readiness is claimed.
 - Core-concept depth matrix: primer_linux_git_workflows/primer_linux_git_workflows.brief.md, linux-git-current-baseline-2026-12-05.
 - Readiness decision: not-ready
 
 ## Whole-document review and reconciliation
 
-The source was last changed at db58ebbd71d3a04800c29d1f0f6ad2a2e7887e31 and is unchanged at the reviewed repository revision. The prior review in [#718](https://github.com/kaybenleroll/ai_assisted_research/issues/718) records a complete source read, reader-scale section review and later boundary dispositions at that revision. Those are retained evidence, not a new independent full read. Selected claim checks and disposable fixtures were performed as described there; their exact original limits remain. Pipeline stale output and backup scope are open findings (#740, #741); the separate lease finding also remains unverified here. The prior PDF sample identified an untagged PDF; HTML interaction, screen-reader use, full citation verification and independent full-route depth review remain unperformed. The reader cannot safely rely on all recovery advice until the blocking findings are corrected.
+The source was last changed at db58ebbd71d3a04800c29d1f0f6ad2a2e7887e31 and is unchanged at the reviewed repository revision. The prior review in [#718](https://github.com/kaybenleroll/ai_assisted_research/issues/718) records a complete source read, reader-scale section review and later boundary dispositions at that revision. Those are retained evidence; the separate subsequent full source read is described below. Selected claim checks and disposable fixtures were performed as described there; their exact original limits remain. Pipeline stale output and backup scope are open findings (#740, #741); the separate lease finding also remains unverified here. The prior PDF sample identified an untagged PDF; HTML interaction, screen-reader use, full citation verification and independent full-route depth review remain unperformed. The reader cannot safely rely on all recovery advice until the blocking findings are corrected.
 
 ## Outline and hierarchy review
 
-- Source read coverage: none
+- Source read coverage: 1-150, 151-300, 301-450, 451-521
 - Rendered contents: not-checked; earlier #718 review reports source-outline and contents inspection at the reviewed revision.
 
-The coverage entry records this audit reviewer's own coverage, not the earlier review's 1–150, 151–300, 301–450, 451–521. The earlier review's boundary rationale is retained by reference, but has not been reassessed against this provisional pilot brief. Consequently the structural gate remains not-checked. Its recorded 11 sections run from orientation through Linux, shell, pipeline, Git, collaboration, recovery, reproducibility, review/release, glossary and further reading. The prior reader-scale review is evidence, not a substitute for the complete formal assessment against this baseline.
+The coverage entry records the subsequent pilot reviewer's source read on 5 December; the earlier #718 review separately reported the same ranges. The earlier review's boundary rationale is retained by reference; the later pilot reviewer separately assessed top-level boundaries below, but did not complete every child-boundary or rendered-contents assessment against this provisional brief. Consequently the structural gate remains not-checked. Its recorded 11 sections run from orientation through Linux, shell, pipeline, Git, collaboration, recovery, reproducibility, review/release, glossary and further reading. The prior reader-scale review is evidence, not a substitute for the complete formal assessment against this baseline.
 
 ## Route transition evidence
 
@@ -63,3 +63,69 @@ This is the initial formal audit. The historical review supports useful diagnosi
 - Release readiness: **not-ready**
 
 Git-backed structural validation checks revisions and locator bounds, not whether locators substantiate their labels or whether the document teaches the route. Existing #718 execution and render evidence is historical and scoped; current full execution, citation review, interactive accessibility and screen-reader testing are not performed. The PDF was reported untagged. No claim of release readiness follows from this process validation.
+
+## Subsequent pilot content and outline review, 5 December 2026
+
+A second reviewer, who authored the process guidance but did not author this
+pilot brief or audit, read the complete source at repository revision
+`0f9ad4adf982fbae184bd048ffd59ffd3c599dff` in the four contiguous ranges
+recorded above. The source SHA-256 was
+`41dd65edbb008ecada08658e6df7948a7e205875c78ea740aa1d011c83051959`. This is a
+new source read and bounded content assessment, not a new independent execution
+of all commands, full technical verification, output review or maintainer
+approval. It is separate from the historical #718 review.
+
+The pilot's diagnosis, recovery, reproducibility and release groupings are
+defensible proposals: lines 5–27 identify the layers and inspection loop, and
+lines 17–19 offer Git and build routes. The separate cases justify distinct
+threads rather than requiring one artificial common case. The decomposition
+is not uniquely determined by the source: the pilot combines several source
+chapters into broad primary routes and assigns outcomes and tiers that were not
+historically agreed. The responsible maintainer must assess the complete promise
+and concept coverage before accepting it for a formal release; this reviewer
+does not adopt it on the maintainer's behalf. In particular, treating every
+major branch as primary is a conservative proposal, not proof that each is an
+agreed primary route.
+
+| Pilot concept | Source path and reader consequence | Assessment |
+|---|---|---|
+| shell/pipeline | Input and missing-file example 121–139, `pipefail` 141–154, claimed recovery 156–175. The final status and old output cannot distinguish missing input from no-match. | Retain `gap` (#740). The action locator 156 is the disputed claim; the command is 158–163, and 169 is expected output rather than interpretation. |
+| git/recovery | Preserve state 243–257; create commits and move refs 259–300; inspect a candidate and create a rescue ref 304–323. Line 255 risks treating a bundle as preservation of unsaved files. | Retain `gap` (#741). The reflog case concerns committed objects, so it cannot establish recovery of uncommitted edits. The proposed 241 and 265 locators are a heading and setup, not explanation and completed action. |
+| git/collaboration | Remote-tracking context 215–221, integration and conflicts 223–231, review and lease advice 233–239. A background fetch can change the value used by a default lease after the user reviewed it. | Retain `gap` (#742); the passage lacks that condition. Source 223 is the merge/rebase heading, not a completed collaboration action. |
+| build/freshness | Source-only commit and negative check 420–441 lead to rebuilding, staging outputs and a later check 443–459; 461–463 limit the inference. #718 reports an executed disposable-clone transition. | The reader can follow the documented path in principle; preserve `not-checked` until the complete transition and historical execution are reconciled against the adopted promise. Source 341 is the chapter heading, 420 a subsection heading and 453 a staging command, not the roles claimed. |
+| release/release_identity | Review evidence 469–477, exact candidate and artefact identity 479–487, rollback and upkeep 489–491. The source explains decisions and limits but gives no worked release or rollback case. | Preserve `not-checked`: assess whether the adopted outcome requires a worked decision and feedback. Execution of a production release is not automatically required. The proposed 465 and 469 locators are headings. |
+| shell/process_boundaries | Process identity and observation 35–41; descriptors and redirection 51–57; path resolution and permissions 59–67; process credentials and environment 69–79. Examples explain distinctions and recommend inspection, without a complete permissions incident. | Preserve `not-checked` until the reviewer tests the promised diagnostic action and transition. Locators 31, 51, 59 and 69 are headings and do not substantiate their assigned roles. |
+| git/repository_state | Objects and references 181–189, worktree/index/HEAD and comparisons 191–201, moving references 203–211. The paired diff commands explain what each comparison reveals, while no complete three-state fixture is shown. | Preserve `not-checked` pending assessment of transfer against the adopted reader promise; locators 177, 191 and 203 are headings, and 209 is not a self-contained limit. |
+| build/environment | Inputs and reproducibility 344–350, locks 352–362, isolation and pinning 364–382, container and CI boundaries 384–406, artefact validation 408–418. | Preserve `not-checked` pending a complete applied route review; 341, 352, 384 and 408 are headings rather than evidence for the assigned semantic roles. |
+
+The affected proposed locators remain explicitly unverified leads. Reachability
+is not a semantic locator pass; correct them and re-review each mapping before
+any verified status. The known gaps, existing `not-checked` rows, content failure
+and `not-ready` decision remain unchanged.
+
+### Source outline and section decisions
+
+The source's main sequence supports the reader journey. Each top-level boundary
+was assessed below; these decisions are source-side and do not certify rendered
+contents or full structural readiness.
+
+| Boundary | Decision and reason |
+|---|---|
+| Orientation 3–29 → Linux 31–79 | Retain: prerequisites and inspection loop precede process ownership; merging would bury the route selection in mechanics. |
+| Linux 31–79 → shell 81–117 | Retain: operating-system state precedes shell parsing and command lookup, while the separation makes the failure owner visible. |
+| Shell 81–117 → pipeline case 119–175 | Retain provisionally: the separate case turns status and redirection into an observable failure; nesting it under shell could shorten the contents but make diagnosis less findable. Repair #740 independently of placement. |
+| Pipeline 119–175 → Git model 177–211 | Retain: the observed process failure gives way to a different state model of objects and references. |
+| Git model 177–211 → collaboration 213–239 | Retain: object and ref concepts are used to explain remote tracking and history integration. |
+| Collaboration 213–239 → recovery 241–339 | Retain: shared integration and preserving potentially lost state are different reader tasks; a combined chapter would hide the stop-before-repair boundary. |
+| Recovery 241–339 → reproducibility 341–463 | Retain: preserving repository state precedes reconstructing build inputs and outputs; one chapter would conflate those tasks. |
+| Reproducibility 341–463 → release 465–491 | Retain: source/build evidence feeds a review and promotion decision; nesting release under builds would obscure identity and rollback. |
+| Release 465–491 → glossary 493–510 | Retain: lifecycle reasoning gives way to lookup. |
+| Glossary 493–510 → further reading 512–521 | Retain: in-document definitions and external primary references serve different lookup purposes. |
+
+The advisory `primer_outline_compare.py` comparison of the source and
+`primer_linux_git_workflows/primer_linux_git_workflows.html` reported no H2/H3
+candidate differences or ambiguities, with inferred heading offset -1. This
+heuristic comparison is not a manual rendered-contents or every-child-boundary
+review. The structural gate remains `not-checked`; source-side decisions do not
+change it. The prior #718 output samples remain historical, and no new
+interactive, screen-reader, complete citation or visual inspection is claimed.
