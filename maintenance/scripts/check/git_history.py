@@ -7,6 +7,7 @@ commits and trees, but handles both loose objects and pack index v2 files.
 from functools import lru_cache
 from pathlib import Path
 import bisect
+import os
 import struct
 import zlib
 
@@ -79,20 +80,23 @@ def apply_delta(base, delta):
 
 class GitHistory:
     def __init__(self, root):
-        dotgit = root / ".git"
+        dotgit = Path(os.environ["FRESH_GIT_DIR"]) if "FRESH_GIT_DIR" in os.environ else root / ".git"
         if dotgit.is_file():
             pointer = dotgit.read_text().strip()
             dotgit = (root / pointer.removeprefix("gitdir: ")).resolve()
-        self.directory = dotgit
-        self.packs = [Pack(path) for path in sorted((dotgit / "objects/pack").glob("*.idx"))]
+        common = Path(os.environ["FRESH_GIT_COMMON_DIR"]) if "FRESH_GIT_COMMON_DIR" in os.environ else dotgit
+        if common == dotgit and (dotgit / "commondir").is_file():
+            common = (dotgit / (dotgit / "commondir").read_text().strip()).resolve()
+        self.directory = common
+        self.packs = [Pack(path) for path in sorted((common / "objects/pack").glob("*.idx"))]
         head = (dotgit / "HEAD").read_text().strip()
         if head.startswith("ref: "):
             ref = head[5:]
-            loose = dotgit / ref
+            loose = common / ref
             if loose.exists():
                 head = loose.read_text().strip()
             else:
-                refs = dict(line.split(" ", 1)[::-1] for line in (dotgit / "packed-refs").read_text().splitlines() if line and not line.startswith(("#", "^")))
+                refs = dict(line.split(" ", 1)[::-1] for line in (common / "packed-refs").read_text().splitlines() if line and not line.startswith(("#", "^")))
                 head = refs[ref]
         self.head = head
 

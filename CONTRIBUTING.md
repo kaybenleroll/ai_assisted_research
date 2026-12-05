@@ -133,7 +133,7 @@ Vale reads `.vale.ini` and the repository's House rules in `.vale/styles/House/`
 
 ### Checks
 
-Run `just check` from the repository root. It uses the digest-pinned Python image from `maintenance/build/images.just`, Python's standard library in isolated mode, and the `OCI` runtime setting. The default runtime is Podman when installed, otherwise Docker. The freshness check reads full Git history, so a shallow checkout is insufficient. Each check also has its own recipe:
+Run `just check` from the repository root. It uses the digest-pinned Python image from `maintenance/build/images.just`, Python's standard library in isolated mode, and the `OCI` runtime setting. The default runtime is Podman when installed, otherwise Docker. The freshness check reads full Git history, so a shallow checkout is insufficient. For linked worktrees, `check-fresh` resolves the per-worktree and common Git directories on the host and mounts both read-only in the container. The container runtime must be able to access those host paths; remote runtimes or restrictive SELinux policies may require corresponding read access. Git metadata stored through object alternates outside the common directory is not supported. Each check also has its own recipe:
 
 | Recipe | What it verifies | Negative test on a disposable copy |
 |---|---|---|
