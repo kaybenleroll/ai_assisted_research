@@ -1,7 +1,7 @@
 # Primer brief: Generalised linear models and their extensions
 
 - Issue and milestone: #468 primer; #467 planning.
-- Brief revision: glm-brief-v14
+- Brief revision: glm-brief-v15
 - Source revision: 2a7a50cbe9423d1a8ffd87a23f526d920c126d56
 - Source SHA-256: aeba704cd8640192ffeadcf1c47513f2bbf9025d2044aa9ab2885cc69e27df0c
 - Reviewed revision: 2a7a50cbe9423d1a8ffd87a23f526d920c126d56
@@ -18,7 +18,7 @@
 - Real-world cases: Palmer penguins and package-derived Salamanders; `primer_glm/data/README.txt` records provenance and observational limits.
 - Teaching-case contract: primer_glm/primer_glm.case.md, glm-case-v7.
 - Worked-case trace: route-keyed table below and combined/Gamma case contract.
-- Core-concept depth matrix: this brief, glm-brief-v14.
+- Core-concept depth matrix: this brief, glm-brief-v15.
 - Route classification and teaching spines: primary, alternative and reference-only as listed below.
 - Figures, tables and equations: nine figures, design tables, derivations and numerical examples; primary HTML contents and sampled PDF pages reviewed; the current PDF has a figure-only page and other substantial whitespace before figures.
 - Languages: R primary; core, fixed-dispersion NB, fixed-penalty spline, real-data analyses and conjugate count example have bounded R/Python/Julia counterparts. Combined case is R fit with matched fixed-input Python/Julia predictions, not refit parity; specialised demonstrations are R-only.
@@ -111,7 +111,7 @@ Independent reviewer read the whole preceding source and repaired combined trace
 | r05 | count dispersion | primer_glm/primer_glm.md:611 input; primer_glm/primer_glm.md:656, primer_glm/primer_glm.md:670 and primer_glm/primer_glm.md:718 mechanism; primer_glm/primer_glm.md:718 result; primer_glm/primer_glm.md:726 boundary | retain: independently read and interpreted | none | R05 |
 | r06 | repeated sites | primer_glm/primer_glm.md:744 input; primer_glm/primer_glm.md:780 mechanism; primer_glm/primer_glm.md:836 result; primer_glm/primer_glm.md:838 boundary | retain: independently read and interpreted | none | R06 |
 | r10 | nonlinear gradient | primer_glm/primer_glm.md:856 input; primer_glm/primer_glm.md:864, primer_glm/primer_glm.md:881 and primer_glm/primer_glm.md:921 mechanism; primer_glm/primer_glm.md:921 result; primer_glm/primer_glm.md:929 boundary | retain: independently read and interpreted | none | R10 |
-| r07 | zero observations | primer_glm/primer_glm.md:949 input; primer_glm/primer_glm.md:984–986 theoretical matched distributions; primer_glm/primer_glm.md:998–1023 separate simulated fit and result; primer_glm/primer_glm.md:1060 boundary | retain: independently read and interpreted | none | R07 |
+| r07 | zero observations | primer_glm/primer_glm.md:949 input; primer_glm/primer_glm.md:984–986 at `b10fa283830840c7e6199431c04aa89a628761cb` theoretical matched distributions (current source :992–1000); primer_glm/primer_glm.md:998–1023 separate simulated fit and result; primer_glm/primer_glm.md:1060 boundary | retain: independently read and interpreted | none | R07 |
 | r11 | unordered and ordered categories | primer_glm/primer_glm.md:1188–1192 unordered illustration and fit; primer_glm/primer_glm.md:1213 ordinal fit; primer_glm/primer_glm.md:1231–1233 separate violation simulation and comparison | retain: separate examples; continuity across cases not asserted | none | R11 |
 | r08 | prior and count likelihood | primer_glm/primer_glm.md:1265–1277 count update and check; primer_glm/primer_glm.md:1285, primer_glm/primer_glm.md:1293, primer_glm/primer_glm.md:1301–1309 and primer_glm/primer_glm.md:1331 separate logistic grid, chains and predictive check | retain: separate examples; continuity across cases not asserted | none | R08 |
 | r09 | specialist boundaries | primer_glm/primer_glm.md:1385 input; mechanism and result not applicable (reference-only); primer_glm/primer_glm.md:1389 specialist referral; primer_glm/primer_glm.md:1387 boundary | retain: reference-only boundaries independently read; no fitting route or execution promised | none | R09 |
