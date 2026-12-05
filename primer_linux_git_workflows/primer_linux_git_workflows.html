@@ -1171,31 +1171,53 @@ original command. The expected status is non-zero, even though
 <pre class="text"><code>grep: missing.log: No such file or directory
 status=2</code></pre>
 <p>The status value comes from this <code>grep</code> implementation and
-invocation; the important diagnostic is that the pipeline failed. Now
-check the path and recover using the existing input. The check prevents
-an absent input from being confused with a valid file containing no
-matching lines:</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">test</span> <span class="at">-r</span> events.log <span class="kw">&amp;&amp;</span> <span class="fu">grep</span> <span class="st">&#39;READY&#39;</span> events.log <span class="kw">|</span> <span class="fu">sort</span> <span class="op">&gt;</span> report.txt</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="va">status</span><span class="op">=</span><span class="va">$?</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">&#39;status=%s\n&#39;</span> <span class="st">&quot;</span><span class="va">$status</span><span class="st">&quot;</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">&#39;%s\n&#39;</span> <span class="st">&#39;--- report ---&#39;</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> report.txt</span></code></pre></div>
+invocation; the important diagnostic is that the pipeline failed.
+Separate selection from sorting so that <code>grep</code>’s no-match
+status can be distinguished from an error. This Bash function publishes
+a report only after both stages succeed; it treats no matches as a valid
+empty report:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">make_report()</span> <span class="kw">(</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="va">input</span><span class="op">=</span><span class="va">$1</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="va">output</span><span class="op">=</span><span class="va">$2</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">[[</span> <span class="ot">!</span> <span class="ot">-f</span> <span class="va">$input</span> <span class="kw">||</span> <span class="ot">!</span> <span class="ot">-r</span> <span class="va">$input</span> <span class="kw">]];</span> <span class="cf">then</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>        <span class="bu">printf</span> <span class="st">&#39;input unavailable: %s\n&#39;</span> <span class="st">&quot;</span><span class="va">$input</span><span class="st">&quot;</span> <span class="op">&gt;&amp;</span><span class="dv">2</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">2</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">fi</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="va">selected</span><span class="op">=</span><span class="va">$(</span><span class="fu">mktemp</span> <span class="st">&quot;</span><span class="va">${output}</span><span class="st">.selected.XXXXXX&quot;</span><span class="va">)</span> <span class="kw">||</span> <span class="cf">return</span> <span class="dv">2</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    <span class="va">result</span><span class="op">=</span><span class="va">$(</span><span class="fu">mktemp</span> <span class="st">&quot;</span><span class="va">${output}</span><span class="st">.result.XXXXXX&quot;</span><span class="va">)</span> <span class="kw">||</span> <span class="kw">{</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>        <span class="fu">rm</span> <span class="at">-f</span> <span class="at">--</span> <span class="st">&quot;</span><span class="va">$selected</span><span class="st">&quot;</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">2</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    <span class="kw">}</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">trap</span> <span class="st">&#39;rm -f -- &quot;$selected&quot; &quot;$result&quot;&#39;</span> EXIT</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="fu">grep</span> <span class="st">&#39;READY&#39;</span> <span class="st">&quot;</span><span class="va">$input</span><span class="st">&quot;</span> <span class="op">&gt;</span> <span class="st">&quot;</span><span class="va">$selected</span><span class="st">&quot;</span><span class="kw">;</span> <span class="cf">then</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>        <span class="bu">:</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>        <span class="va">status</span><span class="op">=</span><span class="va">$?</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="kw">[[</span> <span class="va">$status</span> <span class="ot">-ne</span> 1 <span class="kw">]];</span> <span class="cf">then</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>            <span class="bu">printf</span> <span class="st">&#39;selection failed: %s\n&#39;</span> <span class="st">&quot;</span><span class="va">$status</span><span class="st">&quot;</span> <span class="op">&gt;&amp;</span><span class="dv">2</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="st">&quot;</span><span class="va">$status</span><span class="st">&quot;</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>        <span class="cf">fi</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">fi</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sort</span> <span class="st">&quot;</span><span class="va">$selected</span><span class="st">&quot;</span> <span class="op">&gt;</span> <span class="st">&quot;</span><span class="va">$result</span><span class="st">&quot;</span> <span class="kw">||</span> <span class="cf">return</span> <span class="dv">2</span></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mv</span> <span class="at">-f</span> <span class="at">--</span> <span class="st">&quot;</span><span class="va">$result</span><span class="st">&quot;</span> <span class="st">&quot;</span><span class="va">$output</span><span class="st">&quot;</span> <span class="kw">||</span> <span class="cf">return</span> <span class="dv">2</span></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>    <span class="fu">cat</span> <span class="at">--</span> <span class="st">&quot;</span><span class="va">$output</span><span class="st">&quot;</span></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a><span class="kw">)</span></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a><span class="ex">make_report</span> events.log report.txt</span></code></pre></div>
 <p>Expected output:</p>
-<pre class="text"><code>status=0
---- report ---
-READY: one
+<pre class="text"><code>READY: one
 READY: three</code></pre>
-<p>The corrected command verifies that the intended input exists and is
-readable, then uses <code>pipefail</code> so a producer or sorting
-failure reaches the caller. For a reusable script, handle each possible
-status deliberately: a missing input is an error, while no matching
-lines may be an expected result depending on the task. Preserve the
-original file until the replacement has been produced and checked when
-overwriting it would destroy useful data. A more careful production
-workflow often writes to a temporary output in the same filesystem,
-validates it, and renames it into place only after success. The key
-habit is to ask what each stage did, which status survived, and which
-output side effects occurred before declaring recovery complete.</p>
+<p>The readability check gives an early diagnostic, but the file can
+change after the check: the <code>grep</code> status must still be
+checked. Status 1 means no selected lines for this invocation; a higher
+status means a selection error. Temporary files alongside the
+destination keep incomplete output out of the report, and the rename
+publishes only after sorting succeeds. On an input or processing error
+the function returns non-zero without displaying an old report; an
+existing report is left in place. A no-match result replaces it with an
+empty report. Check the return status before using the report, and
+arrange appropriate permissions and concurrency controls in a production
+script. Ask what each stage did, which status survived, and which output
+side effects occurred before declaring recovery complete.</p>
 <h1 data-number="5" role="heading" aria-level="2" id="gits-object-and-repository-model"><span class="header-section-number">5</span> Git’s Object and Repository
 Model</h1>
 <p>Git’s stored objects and movable references explain the working tree,
@@ -1427,14 +1449,26 @@ graph shows reachable history. Reflogs record recent local movements of
 references such as <code>HEAD</code> and branches. Stashes may contain
 saved tracked changes and, depending on how they were created, untracked
 files. None of these views alone is a complete backup.</p>
-<p>The worktree itself may contain valuable uncommitted edits. Copy
-important files or create a safe patch before recovery operations,
-taking care not to overwrite the only copy. A patch does not preserve
-every property, such as untracked files, file modes in every workflow,
-or repository metadata. For consequential recovery, make a filesystem
-copy or a bundle when possible, and verify that it can be read. Do not
-copy an actively changing repository as though the copy were
-automatically consistent.</p>
+<p>The worktree itself may contain valuable uncommitted edits. Before
+recovery, stop writers and make a separate filesystem copy of the
+working directory, including untracked and ignored files; preserve the
+repository metadata and index too if the staging state matters. A linked
+worktree has Git metadata outside its directory, so account for the
+shared repository and per-worktree metadata. Check the copy against the
+original and test that the files and repository can be read before
+changing the original. A patch alone does not capture all untracked or
+ignored files or repository metadata. Protect sensitive files and store
+the copy separately.</p>
+<p>A Git bundle serves a different purpose: it contains objects
+reachable from the refs selected when it is created, subject to any
+exclusions, and the selected ref information. It does not capture staged
+or unstaged changes, untracked or ignored files, or all local metadata.
+Verify a bundle in a suitable repository with
+<code>git bundle verify</code>, and test a clone or fetch from it; this
+checks the recorded history, not uncommitted work. A bundle and a
+checked filesystem copy can therefore complement each other. Do not copy
+an actively changing repository as though the copy were automatically
+consistent.</p>
 <p>A commit is recoverable while its object remains available, even if
 no branch names it. The reflog is often the easiest route to an
 unreachable commit, but reflog entries expire according to configuration
