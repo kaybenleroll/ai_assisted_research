@@ -27,6 +27,16 @@ class GeometryTests(unittest.TestCase):
                         (3, 90, 99, "LINE_002"), "lines", failures)
         self.assertFalse(failures)
 
+    def test_introduction_order_allows_page_split_but_rejects_reversal(self):
+        start = (2, 400, 410, "INTRO")
+        failures = []
+        HARNESS.introduction_order(start, (3, 90, 100, "END"), "intro", failures)
+        HARNESS.introduction_order(start, (2, 400, 410, "END"), "intro", failures)
+        self.assertFalse(failures)
+        HARNESS.introduction_order(start, (1, 600, 610, "END"), "intro", failures)
+        HARNESS.introduction_order(start, (2, 300, 310, "END"), "intro", failures)
+        self.assertEqual(len(failures), 2)
+
     def test_footnote_below_footer_fails(self):
         failures = []
         note = (2, 750, 760, "FOOTNOTE_MARK")
@@ -71,6 +81,8 @@ class GeometryTests(unittest.TestCase):
                   (page, 750, 760, text) if text == "FOOTNOTE_MARK" else
                   (page, y1, y2, text) for page, y1, y2, text in content]
         self.assertEqual(run(broken), 1)
+        sweep[0] = (1, 150, 160, "INTRO_P00")
+        self.assertEqual(run(content), 1)
 
 
 if __name__ == "__main__":

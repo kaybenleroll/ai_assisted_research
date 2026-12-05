@@ -11,7 +11,9 @@ The generator produces two boundary sweeps and one content fixture. The
 this deliberately stresses cases with no earlier legal breakpoint. The `prose`
 sweep uses ordinary paragraphs instead. Each checks highlighted and untagged
 listings at 39 positions, alternating short and wrapped introductions; the
-last word of each introduction is compared with the first code line. The content
+start and final word of each introduction are checked for page and vertical
+reading order. An introduction may span pages; its final word must share a page
+with the first code line. The content
 fixture includes long and oversized
 introductions, a 100-line breakable listing, adjacent highlighted and untagged
 listings, heading and paragraph spacing, a footnote and a link.

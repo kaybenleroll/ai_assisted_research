@@ -63,6 +63,13 @@ def ordered(first, second, label, failures):
         failures.append(f"{label}: reversed or overlapping positions")
 
 
+def introduction_order(first, last, label, failures):
+    """Allow a paragraph to span pages or share a line, but not reverse it."""
+    if first and last and (last[0] < first[0] or
+                           (last[0] == first[0] and last[1] + 0.1 < first[1])):
+        failures.append(f"{label}: introduction markers are out of reading order")
+
+
 def footnote_bounds(items, footnote, failures):
     """Bound the note by the page footer, allowing the normal footnote zone."""
     if not footnote:
@@ -102,7 +109,10 @@ def check(directory):
         for kind in ("P", "U"):
             for n in range(39):
                 key = f"{kind}{n:02d}"
-                body(find(items, f"INTRO_{key}"), f"INTRO_{key}")
+                intro = find(items, f"INTRO_{key}")
+                end = find(items, f"END_{key}")
+                body(intro, f"INTRO_{key}")
+                introduction_order(intro, end, key, failures)
                 pair(items, f"END_{key}", f"CODE_{key}")
     pdf = directory / "content.pdf"
     items = words(pdf)
