@@ -12,6 +12,10 @@ Use `maintenance/docs/primer-workflow-skills.md` for routing and the shared deci
 checklist. Report findings and evidence within scope; a failed check does not
 authorise repair.
 
+For a legacy primer without a tracked brief, follow
+`maintenance/docs/legacy-primer-audit.md` to establish an adopted current
+baseline before a formal readiness audit. Do not invent historical agreement.
+
 Read `maintenance/docs/primer-production-procedure.md`,
 `maintenance/docs/templates/primer-audit.md`, `maintenance/docs/review-checklist.md`, and
 `STYLE_GUIDE.md`. Record the reviewed source revision and brief revision, not
