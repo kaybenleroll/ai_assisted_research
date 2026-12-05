@@ -175,7 +175,14 @@ check-mermaid:
   {{OCI}} run --rm {{PYTHON_OCI_FLAGS}} -v "{{justfile_directory()}}:/repo{{MOUNT_SUFFIX}}" -w /repo {{PYTHON_IMAGE}} python3 -I maintenance/scripts/check/check.py mermaid
 
 check-git-history-tests:
-  python3 -I -m unittest discover -s maintenance/tests -p 'test_git_history.py'
+  #!/usr/bin/env bash
+  set -euo pipefail
+  fixtures="$(mktemp -d)"
+  trap 'rm -rf "$fixtures"' EXIT
+  bash maintenance/tests/git-history-fixtures.sh "$fixtures"
+  {{OCI}} run --rm {{PYTHON_OCI_FLAGS}} -v "{{justfile_directory()}}:/repo:ro" \
+    --mount "type=bind,src=$fixtures,dst=$fixtures,readonly" -e FRESH_FIXTURE_ROOT="$fixtures" \
+    -w /repo {{PYTHON_IMAGE}} python3 -I -m unittest discover -s maintenance/tests -p 'test_git_history.py'
 
 check-fresh:
   #!/usr/bin/env bash

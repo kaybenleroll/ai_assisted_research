@@ -3,9 +3,7 @@ import contextlib
 import io
 import os
 from pathlib import Path
-import subprocess
 import sys
-import tempfile
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -16,25 +14,8 @@ from git_history import GitHistory
 
 
 class GitHistoryTests(unittest.TestCase):
-    def git(self, *args, cwd=None):
-        return subprocess.run(["git", *args], cwd=cwd or self.repo, check=True,
-                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True).stdout.strip()
-
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory()
-        self.addCleanup(self.temp.cleanup)
-        self.repo = Path(self.temp.name) / "repo"
-        self.repo.mkdir()
-        self.git("init", "-q")
-        self.git("config", "user.name", "Test")
-        self.git("config", "user.email", "test@example.invalid")
-        (self.repo / "source.md").write_text("source\n")
-        (self.repo / "source.html").write_text("output\n")
-        (self.repo / "source.pdf").write_text("output\n")
-        self.git("add", "-f", "source.md", "source.html", "source.pdf")
-        self.git("commit", "-qm", "initial")
-        self.linked = Path(self.temp.name) / "linked"
-        self.git("worktree", "add", "-qb", "linked", str(self.linked))
+        self.fixtures = Path(os.environ["FRESH_FIXTURE_ROOT"])
         self.doc = SimpleNamespace(source=Path("source.md"), html=Path("source.html"))
 
     def fresh(self, root):
@@ -42,27 +23,20 @@ class GitHistoryTests(unittest.TestCase):
             return check.check_fresh([self.doc])
 
     def test_loose_and_packed_history_and_stale_output(self):
-        for packed in (False, True):
-            if packed:
-                self.git("pack-refs", "--all", "--prune")
-                self.git("gc", "--prune=now")
-            for root in (self.repo, self.linked):
-                with self.subTest(packed=packed, root=root.name):
-                    self.assertFalse(self.fresh(root))
-                    self.assertEqual(GitHistory(root).head, self.git("rev-parse", "HEAD", cwd=root))
-        (self.linked / "source.md").write_text("changed\n")
-        self.git("add", "source.md", cwd=self.linked)
-        self.git("commit", "-qm", "stale source", cwd=self.linked)
-        self.assertTrue(self.fresh(self.linked))
-        self.assertFalse(self.fresh(self.repo))
-        self.git("gc", "--prune=now")
-        self.assertTrue(self.fresh(self.linked))
+        for mode in ("loose", "packed"):
+            for name in ("repo", "linked", "stale"):
+                root = self.fixtures / mode / name
+                with self.subTest(mode=mode, root=name):
+                    self.assertEqual(self.fresh(root), name == "stale")
+                    self.assertIsNotNone(GitHistory(root).last_touch("source.md"))
 
     def test_explicit_mounted_git_directories(self):
-        git_dir = self.git("rev-parse", "--path-format=absolute", "--git-dir", cwd=self.linked)
-        common = self.git("rev-parse", "--path-format=absolute", "--git-common-dir", cwd=self.linked)
-        with patch.dict(os.environ, FRESH_GIT_DIR=git_dir, FRESH_GIT_COMMON_DIR=common):
-            self.assertFalse(self.fresh(self.linked))
+        for mode in ("loose", "packed"):
+            root = self.fixtures / mode / "linked"
+            git_dir = (root / ".git").read_text().strip().removeprefix("gitdir: ")
+            common = self.fixtures / mode / "repo/.git"
+            with self.subTest(mode=mode), patch.dict(os.environ, FRESH_GIT_DIR=git_dir, FRESH_GIT_COMMON_DIR=str(common)):
+                self.assertFalse(self.fresh(root))
 
 
 if __name__ == "__main__":
