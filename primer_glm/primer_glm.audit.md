@@ -1,7 +1,7 @@
 # Primer audit: Generalised linear models and their extensions
 
 - Issue and milestone: #468 primer; #467 planning.
-- Audit revision: glm-content-audit-v15
+- Audit revision: glm-content-audit-v16
 - Audit schema: 2
 - Source revision: 2a7a50cbe9423d1a8ffd87a23f526d920c126d56
 - Source SHA-256: aeba704cd8640192ffeadcf1c47513f2bbf9025d2044aa9ab2885cc69e27df0c
@@ -10,10 +10,10 @@
 - Reviewer(s): independent editorial/content reviewer; evidence assembled separately by implementation agent.
 - Date: 2026-11-22
 - Reviewed revision: 2a7a50cbe9423d1a8ffd87a23f526d920c126d56
-- Brief reviewed: primer_glm/primer_glm.brief.md, glm-brief-v11 for targeted trace-cell and r03 reader-path reviews; glm-brief-v12 for scoped semantic locator corrections only; glm-brief-v14 for the current scoped binding. Historical whole-content review predates both.
+- Brief reviewed: primer_glm/primer_glm.brief.md, glm-brief-v11 for targeted trace-cell and r03 reader-path reviews; glm-brief-v12 for scoped semantic locator corrections only; glm-brief-v14 for the prior scoped binding; glm-brief-v15 for the #736 historical locator clarification. Historical whole-content review predates both.
 - Review boundary: historical independent content and execution evidence; full structural reading at `2427632`, scoped opening delta at `46bcfa4`, independent semantic evidence review, and bounded technical and source checks. CI checks, PR-body and examples passed at `c024979`; the subsequent readiness record changes only the audit and brief.
 - Teaching-case contract: primer_glm/primer_glm.case.md, glm-case-v7.
-- Core-concept depth matrix: primer_glm/primer_glm.brief.md, glm-brief-v14.
+- Core-concept depth matrix: primer_glm/primer_glm.brief.md, glm-brief-v15.
 - Readiness decision: ready
 
 On 26 November 2026 an independent reviewer reported a complete read of the
@@ -225,7 +225,7 @@ current design-to-revision counterpart is primer_glm/primer_glm.md:1391–1397.
 | r05 | c15,c16 | input to interpreted result | primer_glm/primer_glm.md:619: count dispersion | primer_glm/primer_glm.md:664, primer_glm/primer_glm.md:678 and primer_glm/primer_glm.md:726: quasi versus NB and fitted checks | primer_glm/primer_glm.md:726: worked result | primer_glm/primer_glm.md:726: interpret target | primer_glm/primer_glm.md:732 and primer_glm/primer_glm.md:734: NB tail remains discrepant | illustrative | none found in independent content read | R05, C15,C16 |
 | r06 | c17 | input to interpreted result | primer_glm/primer_glm.md:752: repeated sites | primer_glm/primer_glm.md:788: integrated likelihood; primer_glm/primer_glm.md:784: group prediction | primer_glm/primer_glm.md:844: worked result | primer_glm/primer_glm.md:844: interpret target | primer_glm/primer_glm.md:846: few groups and parameter uncertainty | illustrative | none found in independent content read | R06, C17 |
 | r10 | c18 | input to interpreted result | primer_glm/primer_glm.md:864: nonlinear gradient | primer_glm/primer_glm.md:872 and primer_glm/primer_glm.md:889: basis and penalty; primer_glm/primer_glm.md:903–915: simulation and fit | primer_glm/primer_glm.md:929: worked result | primer_glm/primer_glm.md:929: interpret target | primer_glm/primer_glm.md:933: pointwise uncertainty and assumptions; primer_glm/primer_glm.md:937: separate concurvity case | illustrative | separate cases; no execution repeated in locator review | R10, C18 |
-| r07 | c19 | input to interpreted result | primer_glm/primer_glm.md:1012: simulated zero-inflated counts | primer_glm/primer_glm.md:1019: fit mixture and hurdle models | primer_glm/primer_glm.md:1031: fitted probabilities | primer_glm/primer_glm.md:1031: interpret target | primer_glm/primer_glm.md:1006 and primer_glm/primer_glm.md:1068: fitting instability, detection and non-identifiability | illustrative | theoretical matched distributions at :984–986 are a separate illustration | R07, C19 |
+| r07 | c19 | input to interpreted result | primer_glm/primer_glm.md:1012: simulated zero-inflated counts | primer_glm/primer_glm.md:1019: fit mixture and hurdle models | primer_glm/primer_glm.md:1031: fitted probabilities | primer_glm/primer_glm.md:1031: interpret target | primer_glm/primer_glm.md:1006 and primer_glm/primer_glm.md:1068: fitting instability, detection and non-identifiability | illustrative | theoretical matched distributions at :984–986 at `b10fa283830840c7e6199431c04aa89a628761cb` are a separate illustration; current source :992–1000 | R07, C19 |
 | r11 | c25 | unordered illustration and separate simulated fit | primer_glm/primer_glm.md:1196: fixed category ratios | primer_glm/primer_glm.md:1196: normalised weights | primer_glm/primer_glm.md:1196: changed category probabilities | primer_glm/primer_glm.md:1196: relative and absolute changes differ | primer_glm/primer_glm.md:1200: sparse categories and separation | illustrative | fit at primer_glm/primer_glm.md:1200 uses a separate simulated sample | R11, C25 |
 | r11 | c26 | ordered model to held-out comparison | primer_glm/primer_glm.md:1239: simulated proportional-odds violation | primer_glm/primer_glm.md:1239: fit ordinal and threshold-specific models | primer_glm/primer_glm.md:1241: held-out scores | primer_glm/primer_glm.md:1241: compare multinomial alternative | primer_glm/primer_glm.md:1237: proportional odds can fail | illustrative | distinct from unordered illustration and separate ordinal fit at :1221 | R11, C26 |
 | r08 | c20 | count posterior to predictive repair | primer_glm/primer_glm.md:1273: counts and Gamma prior | primer_glm/primer_glm.md:1277: predictive distribution | primer_glm/primer_glm.md:1283: replicated zero discrepancy | primer_glm/primer_glm.md:1285: fixed-shape NB2 repair | primer_glm/primer_glm.md:1285: fixed shape and same-data checks | illustrative | distinct from logistic case; no execution repeated | R08, C20 |
@@ -260,7 +260,7 @@ continuous trace; prior reviewer and execution provenance remains distinct.
 | r03 | primary | c10 | primer_glm/primer_glm.md:488 | primer_glm/primer_glm.md:490 | primer_glm/primer_glm.md:490 | primer_glm/primer_glm.md:488 | 2a7a50cbe9423d1a8ffd87a23f526d920c126d56 | independent content reviewer; structural delta reviewer | verified | interpretation at primer_glm/primer_glm.md:490; covariance and uncertainty at primer_glm/primer_glm.md:492 | retain; no scope reduction | R03, C10 |
 | r04 | primary | c11 | primer_glm/primer_glm.md:268 | primer_glm/primer_glm.md:272 | primer_glm/primer_glm.md:283 | primer_glm/primer_glm.md:285 | 2a7a50cbe9423d1a8ffd87a23f526d920c126d56 | independent content reviewer; structural delta reviewer | verified | mechanism, action, interpretation and boundary independently read | retain; no scope reduction | R04, C11 |
 | r04 | primary | c12 | primer_glm/primer_glm.md:424 | primer_glm/primer_glm.md:438 | primer_glm/primer_glm.md:438 | primer_glm/primer_glm.md:457 | 2a7a50cbe9423d1a8ffd87a23f526d920c126d56 | independent content reviewer; structural delta reviewer | verified | mechanism, action, interpretation and boundary independently read | retain; no scope reduction | R04, C12 |
-| r04 | primary | c13 | primer_glm/primer_glm.md:426 | primer_glm/primer_glm.md:582 | primer_glm/primer_glm.md:592 | primer_glm/primer_glm.md:590 | 2a7a50cbe9423d1a8ffd87a23f526d920c126d56 | independent content reviewer; structural delta reviewer | verified | prediction mechanism at primer_glm/primer_glm.md:426–428 and primer_glm/primer_glm.md:558; Gamma simulation setup at primer_glm/primer_glm.md:582 | retain; no scope reduction | R04, C13 |
+| r04 | primary | c13 | primer_glm/primer_glm.md:426 | primer_glm/primer_glm.md:607 | primer_glm/primer_glm.md:592 | primer_glm/primer_glm.md:590 | 2a7a50cbe9423d1a8ffd87a23f526d920c126d56 | independent content reviewer; structural delta reviewer | verified | prediction mechanism at primer_glm/primer_glm.md:426–428 and primer_glm/primer_glm.md:558; Gamma simulation setup at primer_glm/primer_glm.md:582; prediction and interval calculation at primer_glm/primer_glm.md:607–611 | retain; no scope reduction | R04, C13 |
 | r04 | primary | c14 | primer_glm/primer_glm.md:514 | primer_glm/primer_glm.md:536 | primer_glm/primer_glm.md:552 | primer_glm/primer_glm.md:554 | 2a7a50cbe9423d1a8ffd87a23f526d920c126d56 | independent content reviewer; structural delta reviewer | verified | mechanism, action, interpretation and boundary independently read | retain; no scope reduction | R04, C14 |
 | r05 | alternative | c15 | primer_glm/primer_glm.md:664 | primer_glm/primer_glm.md:712 | primer_glm/primer_glm.md:726 | primer_glm/primer_glm.md:674 | 2a7a50cbe9423d1a8ffd87a23f526d920c126d56 | independent content reviewer; structural delta reviewer | verified | quasi fit at primer_glm/primer_glm.md:711–713 and comparison at primer_glm/primer_glm.md:726; mechanism and boundary independently read | retain; no scope reduction | R05, C15 |
 | r05 | alternative | c16 | primer_glm/primer_glm.md:678 | primer_glm/primer_glm.md:713 | primer_glm/primer_glm.md:726 | primer_glm/primer_glm.md:734 | 2a7a50cbe9423d1a8ffd87a23f526d920c126d56 | independent content reviewer; structural delta reviewer | verified | simulation begins at primer_glm/primer_glm.md:701 and fitting at primer_glm/primer_glm.md:711–713; interpretation and boundary independently read | retain; no scope reduction | R05, C16 |
@@ -395,3 +395,36 @@ browser-reviewed file byte for byte. A container render of fluid mechanics
 confirmed the link and was discarded after inspection; existing published
 fluid mechanics outputs were not changed. `just check-mathml-fallback` now
 runs from `just check` and covers both explicit and implicit defaults.
+
+## Scoped semantic locator correction, 5 December 2026
+
+For #736, the reviewer inspected the affected passages at repository revision
+`0f9ad4adf982fbae184bd048ffd59ffd3c599dff`; the source is unchanged from the
+bound revision `2a7a50cbe9423d1a8ffd87a23f526d920c126d56`. The r04/c13
+example/action now points to line 607: lines 607–611 predict held-out means,
+construct plug-in observation intervals and calculate coverage. Lines 582–586
+are setup, diagnosis and refit; lines 590–596 describe intervals, results and
+the separate bootstrap. The explanation at 426, interpretation at 592 and
+limitation at 590 were also inspected; the latter records undercoverage, with
+its calibration and uncertainty limits explained at 592. The verified status
+is retained for this corrected role, not renewed as a whole-document judgement.
+
+The r07 transition describes the separate simulated fit at 1012–1031; its
+limitation at 1006 and 1068 remains distinct. The matched theoretical comparison
+was at 984–986 when the transition was recorded in `b10fa283830840c7e6199431c04aa89a628761cb`;
+the current source puts its calculation and interpretation at 992–1000. The
+historical brief checkpoint carries the same old line numbers and now names its
+revision and current locations. No historical review or execution is reattributed
+to this scoped mapping check. This check did not execute examples or repeat the
+whole audit; all other historical evidence retains its stated revision and scope.
+
+A separate reviewer inspected the changed mappings and the current r07 passage
+and found no issue in that scope. `just check-primer-evidence` and the Git-backed
+`primer_audit.py` check passed. The permission-enabled `just primer-audit primer_glm` run passed the configured examples, figure reproducibility, build
+and automated render QA, then stopped at freshness because the checker sought
+`packed-refs` in the linked-worktree metadata. In a disposable normal clone at
+the same base with these evidence edits, `python3 -I maintenance/scripts/check/check.py fresh` passed 32 source/output pairs. The
+remaining Markdown and offline primary-HTML link checks passed separately, with
+one existing advisory bare URL in this audit. The rebuilt PDF had the same 106
+pages and extracted text as the committed PDF, with a different creation date;
+the committed PDF was restored. This is not a new visual or accessibility review.
