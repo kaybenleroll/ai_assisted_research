@@ -10,7 +10,9 @@ The generator produces two boundary sweeps and one content fixture. The
 `forced` sweep puts non-breakable vertical space before each introduction;
 this deliberately stresses cases with no earlier legal breakpoint. The `prose`
 sweep uses ordinary paragraphs instead. Each checks highlighted and untagged
-listings at 39 positions. The content fixture includes long and oversized
+listings at 39 positions, alternating short and wrapped introductions; the
+last word of each introduction is compared with the first code line. The content
+fixture includes long and oversized
 introductions, a 100-line breakable listing, adjacent highlighted and untagged
 listings, heading and paragraph spacing, a footnote and a link.
 
@@ -36,11 +38,14 @@ python3 maintenance/tests/fixtures/pdf-pagination/harness.py check /tmp/pdf-pagi
 The command requires the repository's existing Pandoc image and host Poppler
 `pdftotext` and `pdfinfo`. The exit status is 0 for a fixture pass, 1 for a
 failed expectation, and 2 for missing or invalid inputs and tool errors. A pass
-checks marker continuity, one occurrence of each numbered code line, sample
-spacing, introduction/code page association, a footnote, a link annotation,
-and marker positions against the body on US Letter paper with 1.2-inch
-margins. The body check allows 2 pt for glyph descenders. Its marker checks are
-not a full-page overflow or text-equivalence audit. The forced sweep is a stress
+checks one occurrence, reading order and non-overlap of numbered code lines;
+ordering of adjacent listings; sample spacing; introduction/code page
+association; and a link annotation. It bounds code and introduction markers
+against the body on US Letter paper with 1.2-inch margins, allowing 2 pt for
+glyph descenders. It checks that the footnote remains on its reference page
+and above the page-number footer, allowing it to extend beyond the body area.
+These extracted-marker checks are not a full-page overflow, overlap or
+text-equivalence audit. The forced sweep is a stress
 test: a candidate may satisfy it only by leaving excessive whitespace, so a
 pass does not establish acceptable pagination.
 

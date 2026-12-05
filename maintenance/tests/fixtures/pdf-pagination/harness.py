@@ -21,7 +21,8 @@ def generate(directory):
                 key = f"{kind}{n:02d}"
                 out.append("\\newpage\n\n")
                 out.append(FILL * n if ordinary else f"\\vspace*{{{n}\\baselineskip}}\n\n")
-                out.append(f'INTRO_{key} Context for the listing:\n\n```{language}\nprint("CODE_{key}")\n```\n\n')
+                explanation = ('This introduction deliberately wraps across lines to provide context for the following executable listing. The final words are' if n % 2 else 'Context for the listing:')
+                out.append(f'INTRO_{key} {explanation} END_{key}\n\n```{language}\nprint("CODE_{key}")\n```\n\n')
         (directory / f"{name}.md").write_text("".join(out), encoding="utf-8")
     content = ["# Content and spacing\n\n", "## HEADING_MARK\n\n",
                "PROSE_FIRST A normal paragraph follows the heading.\n\n",
@@ -30,7 +31,7 @@ def generate(directory):
     content.extend(f'print("LINE_{n:03d}")\n' for n in range(1, 101))
     content.extend(["```\n\n```python\nprint(\"ADJACENT_MARK\")\n```\n\n",
                     "UNTAGGED_INTRO Untagged code follows:\n\n```\nUNTAGGED_MARK\n```\n\n",
-                    "A [linked source](https://example.com/fixture) and footnote support this example.[^fn]\n\n",
+                    "LINK_INTRO A [linked source](https://example.com/fixture) and footnote support this example.[^fn]\n\n",
                     "```python\nprint(\"LINK_CODE\")\n```\n\n",
                     "[^fn]: FOOTNOTE_MARK This footnote must survive.\n\n",
                     "\\newpage\n\n", LONG * 150, "OVERSIZE_END\n\n",
@@ -53,6 +54,25 @@ def words(pdf):
             if word.tag.endswith("}word") or word.tag == "word":
                 result.append((number, float(word.attrib["yMin"]), float(word.attrib["yMax"]), "".join(word.itertext())))
     return result
+
+
+def ordered(first, second, label, failures):
+    """Require reading order and non-overlap, including across page breaks."""
+    if first and second and (second[0] < first[0] or
+                             (second[0] == first[0] and second[1] < first[2])):
+        failures.append(f"{label}: reversed or overlapping positions")
+
+
+def footnote_bounds(items, footnote, failures):
+    """Bound the note by the page footer, allowing the normal footnote zone."""
+    if not footnote:
+        return
+    page = footnote[0]
+    footer = [w for w in items if w[0] == page and w[3] == str(page) and w[1] > 705.6]
+    if len(footer) != 1:
+        failures.append(f"FOOTNOTE_MARK: expected one page-number footer, found {len(footer)}")
+    elif footnote[1] < 84.4 or footnote[2] > footer[0][1] - 3:
+        failures.append(f"FOOTNOTE_MARK: outside safe region above page {page} footer")
 
 
 def check(directory):
@@ -82,18 +102,33 @@ def check(directory):
         for kind in ("P", "U"):
             for n in range(39):
                 key = f"{kind}{n:02d}"
-                pair(items, f"INTRO_{key}", f"CODE_{key}")
+                body(find(items, f"INTRO_{key}"), f"INTRO_{key}")
+                pair(items, f"END_{key}", f"CODE_{key}")
     pdf = directory / "content.pdf"
     items = words(pdf)
+    lines = []
     for n in range(1, 101):
         marker = f"LINE_{n:03d}"
-        body(find(items, marker), marker)
+        line = find(items, marker)
+        body(line, marker)
+        lines.append(line)
+    for n, (first, second) in enumerate(zip(lines, lines[1:]), 1):
+        ordered(first, second, f"LINE_{n:03d} to LINE_{n + 1:03d}", failures)
     for marker in ("ADJACENT_MARK", "UNTAGGED_MARK", "LINK_CODE", "OVERSIZE_CODE", "LONG_END", "OVERSIZE_END"):
         body(find(items, marker), marker)
     pair(items, "UNTAGGED_INTRO", "UNTAGGED_MARK")
     pair(items, "LONG_END", "LINE_001")
     pair(items, "OVERSIZE_END", "OVERSIZE_CODE")
-    find(items, "FOOTNOTE_MARK")
+    adjacent = find(items, "ADJACENT_MARK")
+    untagged_intro = find(items, "UNTAGGED_INTRO")
+    ordered(lines[-1], adjacent, "numbered to adjacent listing", failures)
+    ordered(adjacent, untagged_intro, "adjacent listing to untagged introduction", failures)
+    ordered(untagged_intro, find(items, "UNTAGGED_MARK"), "untagged introduction to listing", failures)
+    note = find(items, "FOOTNOTE_MARK")
+    footnote_bounds(items, note, failures)
+    link_intro = find(items, "LINK_INTRO")
+    if link_intro and note and link_intro[0] != note[0]:
+        fail("footnote: not on the same page as its reference")
     a, b, c = (find(items, marker) for marker in ("HEADING_MARK", "PROSE_FIRST", "PROSE_SECOND"))
     for first, second in ((a, b), (b, c)):
         if first and second and first[0] == second[0] and second[1] - first[2] < 3:
