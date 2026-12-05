@@ -1,0 +1,5 @@
+% Restore separation around highlighted code while keeping the shared compact
+% code font and line spacing. These offsets counter the shared negative margins.
+\usepackage{etoolbox}
+\BeforeBeginEnvironment{Shaded}{\vspace{0.75em}}
+\AfterEndEnvironment{Shaded}{\vspace{0.75em}}
