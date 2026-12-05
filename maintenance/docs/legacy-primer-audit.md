@@ -162,3 +162,27 @@ With a readable file containing only `WAIT: two`, it also returned status 1 and
 left an empty report. This confirms the reported failure in that fixture at the
 reviewed source revision; it does not test a correction or the other routes.
 Neither check substitutes for the remaining human audit.
+
+### Complete qualitative application after #829
+
+A separate Codex AI reviewer reapplied the procedure to Linux/Git source and
+published outputs at `de28562dd6c3f33814ce3e23f1bcbb71bbd921b2`, using the
+adopted current baseline and all eight stable concepts. The tracked
+[brief](../../primer_linux_git_workflows/primer_linux_git_workflows.brief.md)
+and [audit](../../primer_linux_git_workflows/primer_linux_git_workflows.audit.md)
+record the complete source read, reader paths, individual semantic locator
+checks, section depth and contents review, plus the execution and output limits.
+The baseline remains a current delegated decision, not a recovered historical
+agreement. The reviewer is identified as AI; the qualitative judgements are
+not attributed to a human.
+
+The #829 correction resolves the previously identified missing-input and
+worktree-versus-bundle gaps in the reviewed passages. A disposable four-case
+pipeline test covered matching and non-matching input, a missing input with an
+existing report, and sorting failure. The default force-with-lease warning still
+omits the background-fetch condition (#742). The content gate fails and the
+primer remains **not-ready**; the structural assessment passes. This tests the
+complete qualitative process and its blocking outcome on current evidence, not
+a ready-state release or exhaustive execution of every command. Correction
+of #742 and the revision-triggered re-audit belong to the primer's subsequent
+work, not this process issue.
