@@ -143,3 +143,20 @@ stop and follow-up work. It does not validate a complete human audit or a
 ready-state decision. A future complete application must review the source and
 all reader paths against a maintainer-adopted baseline and revisit the result after
 corrections.
+
+A further check used the tracked pilot brief and audit at repository base
+`0f9ad4adf982fbae184bd048ffd59ffd3c599dff`. The structural evidence and
+Git-backed revision and locator checks passed with the audit's `not-ready`
+decision. In a disposable copy of that audit, changing only the readiness
+metadata to `ready` caused the structural checker to reject all three primary
+`gap` rows and all five primary `not-checked` rows. The tracked decision was not
+changed. This exercises the blocking rule on the actual pilot rows, not their
+semantic validity or a successful ready-state audit.
+
+A separate disposable Bash fixture repeated the source's readability-check and
+pipeline control flow with `pipefail`. With no `events.log` and `report.txt`
+containing `OLD REPORT`, it returned status 1 and displayed that old report.
+With a readable file containing only `WAIT: two`, it also returned status 1 and
+left an empty report. This confirms the reported failure in that fixture at the
+reviewed source revision; it does not test a correction or the other routes.
+Neither check substitutes for maintainer adoption or the remaining human audit.
