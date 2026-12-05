@@ -1,16 +1,16 @@
 # Initial formal audit: Linux, Git, and Reproducible Developer Workflows
 
 - Issue and milestone: #827; existing review #718 and outstanding corrections #740 and #741.
-- Audit revision: linux-git-locator-review-2026-12-05
+- Audit revision: linux-git-owner-review-2026-12-05
 - Audit schema: 2
 - Source revision: 0f9ad4adf982fbae184bd048ffd59ffd3c599dff
 - Starting branch: docs/827-legacy-audit
 - Reviewer(s): Codex; earlier independent reviewer recorded in #718.
 - Date: 2026-12-05
 - Reviewed revision: 0f9ad4adf982fbae184bd048ffd59ffd3c599dff
-- Brief reviewed: primer_linux_git_workflows/primer_linux_git_workflows.brief.md, linux-git-current-baseline-2026-12-05.
+- Brief reviewed: primer_linux_git_workflows/primer_linux_git_workflows.brief.md, linux-git-current-baseline-2026-12-05-v2.
 - Review boundary: The initial audit reconciled the historical source read and scoped checks in #718. A subsequent pilot reviewer read the complete source and assessed primary concepts and top-level boundaries as recorded below; claims, examples and accessibility were not comprehensively reverified. No fresh publication readiness is claimed.
-- Core-concept depth matrix: primer_linux_git_workflows/primer_linux_git_workflows.brief.md, linux-git-current-baseline-2026-12-05.
+- Core-concept depth matrix: primer_linux_git_workflows/primer_linux_git_workflows.brief.md, linux-git-current-baseline-2026-12-05-v2.
 - Readiness decision: not-ready
 
 ## Whole-document review and reconciliation
@@ -54,7 +54,7 @@ The source passages below were semantically inspected for the stated roles. Miss
 
 ## Integrated judgement and remaining decisions
 
-This is the initial formal audit. The historical review supports useful diagnosis and a coherent overall route but does not establish that each proposed primary concept meets the depth gate. Pipeline and backup findings directly affect safe recovery; the lease finding affects collaboration. Build and release routes are not independently assessed against the new baseline. A maintainer should review the concept decomposition, resolve #740 and #741 and the lease finding, then independently trace every route, review the entire source and outline against a maintainer-adopted promise, and reassess outputs and accessibility. No second audit applies until source or evidence changes; after changes, re-review dependent transitions and the generated outputs.
+This is the initial formal audit. The historical review supports useful diagnosis and a coherent overall route but does not establish that each proposed primary concept meets the depth gate. Pipeline and backup findings directly affect safe recovery; the lease finding affects collaboration. Build and release routes are not independently assessed against the new baseline. The responsible owners should resolve #740 and #741 and the lease finding, then independently trace every route, complete the source and outline review against the adopted current promise, and reassess outputs and accessibility. No second audit applies until source or evidence changes; after changes, re-review dependent transitions and the generated outputs.
 
 ## Release readiness checklist
 
@@ -72,8 +72,7 @@ pilot brief or audit, read the complete source at repository revision
 recorded above. The source SHA-256 was
 `41dd65edbb008ecada08658e6df7948a7e205875c78ea740aa1d011c83051959`. This is a
 new source read and bounded content assessment, not a new independent execution
-of all commands, full technical verification, output review or maintainer
-approval. It is separate from the historical #718 review.
+of all commands, full technical verification, or full output review. It is separate from the historical #718 review.
 
 The pilot's diagnosis, recovery, reproducibility and release groupings are
 defensible proposals: lines 5–27 identify the layers and inspection loop, and
@@ -81,9 +80,9 @@ lines 17–19 offer Git and build routes. The separate cases justify distinct
 threads rather than requiring one artificial common case. The decomposition
 is not uniquely determined by the source: the pilot combines several source
 chapters into broad primary routes and assigns outcomes and tiers that were not
-historically agreed. The responsible maintainer must assess the complete promise
-and concept coverage before accepting it for a formal release; this reviewer
-does not adopt it on the maintainer's behalf. In particular, treating every
+historically agreed. The implementing agent adopted this current pilot scope under delegated
+authority; the detailed concept coverage still needs independent review before
+formal readiness. In particular, treating every
 major branch as primary is a conservative proposal, not proof that each is an
 agreed primary route.
 

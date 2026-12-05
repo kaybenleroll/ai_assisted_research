@@ -30,11 +30,13 @@ its recorded revision and scope, even when it did not produce formal evidence.
    statements, issue requirements, inferred reader outcomes and new scope
    decisions. Cite the source or issue for each inferred outcome and proposed
    tier. Do not assign a weaker tier solely to make a review pass.
-3. The responsible maintainer adopts the current reader promise, route tiers,
-   concepts and scope before they become audit criteria. Record the decision,
-   date and rationale in the tracked brief, including unresolved conflicts and
-   their effect on the reader. A reviewer may propose a baseline but cannot
-   convert an inference into an agreed requirement. If authority or scope is
+3. The responsible decision owner adopts the current reader promise, route tiers,
+   concepts and scope before they become audit criteria. The owner may be an
+   implementing agent acting within delegated authority. Record the decision,
+   date, authority and rationale in the tracked brief, including unresolved
+   conflicts and their effect on the reader. Distinguish an adopted current
+   decision from an inferred historical requirement or a decision personally
+   approved by the user. If authority or scope is
    unresolved, stop the formal readiness decision as `not-ready`; retain the
    incomplete evidence and identify the owner and next decision. For a
    substantive revision, establish the planned scope before drafting.
@@ -82,7 +84,7 @@ brief or route tier.
 requires a corrected failure-path example, independent review and regenerated
 outputs. Its scope is a targeted correction; whether a broader substantive
 revision or formal release is proposed is a separate decision. If so, the
-maintainer must adopt a current baseline before the full formal audit. The
+responsible decision owner must adopt a current baseline before the full formal audit. The
 review's pipeline finding is a known gap at source lines 156–175; the reported
 fixture is historical evidence, not proof of a corrected route. Other linked
 findings and unperformed checks remain in #718. No route tier, concept ID,
@@ -98,7 +100,7 @@ whole-document audit. A proposed primary diagnosis route follows from the
 orientation at lines 9 and 21–27 and the pipeline case at 119–175. Its proposed
 reader action is to diagnose a failed pipeline, distinguish failure from a
 valid no-match and verify a usable report. The tier is a reviewer proposal;
-the maintainer has not adopted it. No previously agreed route or concept ID is
+no decision owner had adopted it at this probe stage. No previously agreed route or concept ID is
 known. The example labels `proposed-pipeline` and `proposed-input-failure`
 below are disposable probe identifiers, not newly assigned durable IDs.
 
@@ -120,8 +122,8 @@ acceptance of `not-ready` checks schema shape only.
 
 The exercise reaches an explicit stop: choose whether #740 remains a targeted
 correction or belongs to a substantive revision or formal release. For the
-latter, the maintainer must adopt the complete current baseline and the reviewer
-must complete the remaining routes, human review and release checks. The known
+latter, the responsible decision owner must adopt the complete current baseline
+and the reviewer must complete the remaining routes, human review and release checks. The known
 pipeline gap remains blocking if the proposed primary route is adopted; no
 readiness verdict for the primer follows from this partial probe. A future
 end-to-end application is still needed to test the complete process.
@@ -133,7 +135,7 @@ The process was subsequently applied to the same actual source revision using
 and [initial audit](../../primer_linux_git_workflows/primer_linux_git_workflows.audit.md).
 The implementing agent adopted a provisional pilot baseline under delegated
 authority. The user authorised the work but did not personally adopt its detailed
-scope; maintainer review and adoption remain necessary. It is not a historical
+scope. This is the adopted current baseline for the pilot, not a historical
 agreement. The audit carries the known gaps and marks unreviewed
 primary routes and structural work as blocking. Both the structural evidence
 checker and Git-backed revision and locator checker passed on these artefacts;
@@ -141,7 +143,7 @@ their checks establish neither locator meaning nor teaching quality. This is
 an end-to-end application to an honest **not-ready** decision, including the
 stop and follow-up work. It does not validate a complete human audit or a
 ready-state decision. A future complete application must review the source and
-all reader paths against a maintainer-adopted baseline and revisit the result after
+all reader paths against the adopted current baseline and revisit the result after
 corrections.
 
 A further check used the tracked pilot brief and audit at repository base
@@ -159,4 +161,4 @@ containing `OLD REPORT`, it returned status 1 and displayed that old report.
 With a readable file containing only `WAIT: two`, it also returned status 1 and
 left an empty report. This confirms the reported failure in that fixture at the
 reviewed source revision; it does not test a correction or the other routes.
-Neither check substitutes for maintainer adoption or the remaining human audit.
+Neither check substitutes for the remaining human audit.

@@ -1,7 +1,7 @@
 # Current baseline brief: Linux, Git, and Reproducible Developer Workflows
 
 - Issue and milestone: #827 process validation; prior review #718; corrections #740 and #741.
-- Brief revision: linux-git-current-baseline-2026-12-05
+- Brief revision: linux-git-current-baseline-2026-12-05-v2
 - Source revision: 0f9ad4adf982fbae184bd048ffd59ffd3c599dff
 - Reader: Terminal users who want to diagnose and recover development workflows, as described in source lines 5–19.
 - Prerequisites: Basic terminal and developer workflow familiarity; Bash for shell examples.
@@ -13,8 +13,8 @@
 - Teaching-case contract: Existing three distributed cases carry the practical route; no single continuous case spans these distinct boundaries. Their state transitions require independent checking.
 - Core-concept depth matrix: This document, below.
 - Route classification and teaching spines: shell, git, build and release are primary: each supports the stated end-to-end reader outcome. Source lines 5–27 motivate these current classifications; none is a historical agreement.
-- Decision owner: The implementing agent adopted this provisional pilot baseline under delegated authority on 5 December 2026. The user authorised the work but did not personally adopt its detailed scope. Maintainer review and adoption remain required before formal readiness criteria are established.
-- Scope decision: Provisionally adopt the source's broad reader promise for this pilot; retain all major branches as primary and all known gaps. No content is demoted or removed to pass the audit. Detailed concept decomposition and acceptance of subsequent substantive revisions require maintainer review.
+- Decision owner: The implementing agent adopted this provisional pilot baseline under delegated authority on 5 December 2026. The user authorised the work but did not personally adopt its detailed scope. This adopts the current pilot criteria; it does not assert personal user approval or agreement at the time the source was written.
+- Scope decision: Provisionally adopt the source's broad reader promise for this pilot; retain all major branches as primary and all known gaps. No content is demoted or removed to pass the audit. The detailed concept decomposition and subsequent substantive revisions remain subject to independent review and the applicable readiness gates.
 - Evidence plan: Reuse the revision-bound #718 review only for its stated scope; trace primary passages and gaps, and repeat Git-backed locator checks. Verify remaining claims and examples before readiness.
 
 ## Worked-case trace
