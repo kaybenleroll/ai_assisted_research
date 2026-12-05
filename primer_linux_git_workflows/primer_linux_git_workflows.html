@@ -1416,11 +1416,26 @@ important behaviour was checked.</p>
 topic history if that branch is private to the contributor and the
 project prefers a clean series. If reviewers or collaborators have based
 work on the branch, rewriting it can disrupt them. Before updating a
-pull request after rebasing, inspect the range being replaced and use
-<code>--force-with-lease</code> only when rewriting is intended and the
-lease confirms the remote ref has not moved unexpectedly.
-<code>--force-with-lease</code> reduces one class of overwrite risk; it
-does not make a careless force-push safe.</p>
+pull request after rebasing, inspect the range being replaced and use a
+lease only when rewriting is intended. Without an explicit expected
+object ID, <code>--force-with-lease</code> compares the remote branch
+tip with the local remote-tracking ref. A background fetch can update
+that ref to a collaborator’s new commit without your having reviewed it;
+the default lease may then permit you to overwrite that work.</p>
+<p>When the tip you reviewed must remain the one you agree to replace,
+record its object ID before rewriting and specify it explicitly. For
+example, fetch the branch, then save
+<code>expected=$(git rev-parse refs/remotes/origin/topic)</code> and
+review that saved commit and the range to be replaced. After rewriting
+the local <code>topic</code>, use
+<code>git push --force-with-lease=refs/heads/topic:$expected origin topic:refs/heads/topic</code>.
+Git rejects the update if the remote tip differs from that saved ID,
+even if a background fetch has refreshed the tracking ref. On rejection,
+fetch and inspect the new work before deciding what to do; do not simply
+refresh the expected ID and retry. The lease checks the current tip, not
+whether the rewrite preserves reviewed work or whether collaborators
+depend on it. See the <a href="https://git-scm.com/docs/git-push">Git
+push documentation</a> for the lease forms and their limits.</p>
 <p>Once checks and review are complete, merge according to project
 policy. A merge commit retains branch topology; a squash merge creates
 one combined commit on the target; a rebase merge replays commits onto
