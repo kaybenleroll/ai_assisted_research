@@ -70,7 +70,7 @@ readme-check:
   {{OCI}} run --rm {{PYTHON_OCI_FLAGS}} -v "{{justfile_directory()}}:/repo{{MOUNT_SUFFIX}}" -w /repo {{PYTHON_IMAGE}} python3 -I maintenance/scripts/update_readme_recent.py --check
 
 # Check committed metadata, renderer variants, Mermaid, freshness, and README generation
-check: check-agent-contract check-agent-loop-example check-render-qa check-mathml-fallback check-primer-evidence-tests check-primer-audit-tests check-primer-evidence-changed check-meta check-variants check-mermaid check-fresh check-readme
+check: check-git-history-tests check-agent-contract check-agent-loop-example check-render-qa check-mathml-fallback check-primer-evidence-tests check-primer-audit-tests check-primer-evidence-changed check-meta check-variants check-mermaid check-fresh check-readme
 
 # Validate a tracked brief and its revision-bound audit.  This is structural only.
 check-primer-evidence brief audit:
@@ -174,8 +174,20 @@ check-structure:
 check-mermaid:
   {{OCI}} run --rm {{PYTHON_OCI_FLAGS}} -v "{{justfile_directory()}}:/repo{{MOUNT_SUFFIX}}" -w /repo {{PYTHON_IMAGE}} python3 -I maintenance/scripts/check/check.py mermaid
 
+check-git-history-tests:
+  python3 -I -m unittest discover -s maintenance/tests -p 'test_git_history.py'
+
 check-fresh:
-  {{OCI}} run --rm {{PYTHON_OCI_FLAGS}} -v "{{justfile_directory()}}:/repo{{MOUNT_SUFFIX}}" -w /repo {{PYTHON_IMAGE}} python3 -I maintenance/scripts/check/check.py fresh
+  #!/usr/bin/env bash
+  set -euo pipefail
+  root="{{justfile_directory()}}"
+  git_dir="$(git -C "$root" rev-parse --path-format=absolute --git-dir)"
+  common_dir="$(git -C "$root" rev-parse --path-format=absolute --git-common-dir)"
+  {{OCI}} run --rm {{PYTHON_OCI_FLAGS}} -v "$root:/repo:ro" \
+    --mount "type=bind,src=$git_dir,dst=/git-worktree,readonly" \
+    --mount "type=bind,src=$common_dir,dst=/git-common,readonly" \
+    -e FRESH_GIT_DIR=/git-worktree -e FRESH_GIT_COMMON_DIR=/git-common \
+    -w /repo {{PYTHON_IMAGE}} python3 -I maintenance/scripts/check/check.py fresh
 
 check-readme: readme-check
 
