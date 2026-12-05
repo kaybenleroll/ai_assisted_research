@@ -153,26 +153,48 @@ grep: missing.log: No such file or directory
 status=2
 ```
 
-The status value comes from this `grep` implementation and invocation; the important diagnostic is that the pipeline failed. Now check the path and recover using the existing input. The check prevents an absent input from being confused with a valid file containing no matching lines:
+The status value comes from this `grep` implementation and invocation; the important diagnostic is that the pipeline failed. Separate selection from sorting so that `grep`'s no-match status can be distinguished from an error. This Bash function publishes a report only after both stages succeed; it treats no matches as a valid empty report:
+
+\newpage
 
 ```bash
-test -r events.log && grep 'READY' events.log | sort > report.txt
-status=$?
-printf 'status=%s\n' "$status"
-printf '%s\n' '--- report ---'
-cat report.txt
+make_report() (
+    input=$1
+    output=$2
+    if [[ ! -f $input || ! -r $input ]]; then
+        printf 'input unavailable: %s\n' "$input" >&2
+        return 2
+    fi
+    selected=$(mktemp "${output}.selected.XXXXXX") || return 2
+    result=$(mktemp "${output}.result.XXXXXX") || {
+        rm -f -- "$selected"
+        return 2
+    }
+    trap 'rm -f -- "$selected" "$result"' EXIT
+    if grep 'READY' "$input" > "$selected"; then
+        :
+    else
+        status=$?
+        if [[ $status -ne 1 ]]; then
+            printf 'selection failed: %s\n' "$status" >&2
+            return "$status"
+        fi
+    fi
+    sort "$selected" > "$result" || return 2
+    mv -f -- "$result" "$output" || return 2
+    cat -- "$output"
+)
+make_report events.log report.txt
 ```
 
 Expected output:
 
 ```text
-status=0
---- report ---
 READY: one
 READY: three
 ```
 
-The corrected command verifies that the intended input exists and is readable, then uses `pipefail` so a producer or sorting failure reaches the caller. For a reusable script, handle each possible status deliberately: a missing input is an error, while no matching lines may be an expected result depending on the task. Preserve the original file until the replacement has been produced and checked when overwriting it would destroy useful data. A more careful production workflow often writes to a temporary output in the same filesystem, validates it, and renames it into place only after success. The key habit is to ask what each stage did, which status survived, and which output side effects occurred before declaring recovery complete.
+The readability check gives an early diagnostic, but the file can change after the check: the `grep` status must still be checked. Status 1 means no selected lines for this invocation; a higher status means a selection error. Temporary files alongside the destination keep incomplete output out of the report, and the rename publishes only after sorting succeeds. On an input or processing error the function returns non-zero without displaying an old report; an existing report is left in place. A no-match result replaces it with an empty report. Check the return status before using the report, and arrange appropriate permissions and concurrency controls in a production script. Ask what each stage did, which status survived, and which output side effects occurred before declaring recovery complete.
 
 ## Git's Object and Repository Model
 
@@ -252,7 +274,9 @@ git stash list
 
 These commands answer different questions. `status` reveals tracked and untracked working-tree changes. Branch listings show which names still point to commits and their recorded upstreams. The graph shows reachable history. Reflogs record recent local movements of references such as `HEAD` and branches. Stashes may contain saved tracked changes and, depending on how they were created, untracked files. None of these views alone is a complete backup.
 
-The worktree itself may contain valuable uncommitted edits. Copy important files or create a safe patch before recovery operations, taking care not to overwrite the only copy. A patch does not preserve every property, such as untracked files, file modes in every workflow, or repository metadata. For consequential recovery, make a filesystem copy or a bundle when possible, and verify that it can be read. Do not copy an actively changing repository as though the copy were automatically consistent.
+The worktree itself may contain valuable uncommitted edits. Before recovery, stop writers and make a separate filesystem copy of the working directory, including untracked and ignored files; preserve the repository metadata and index too if the staging state matters. A linked worktree has Git metadata outside its directory, so account for the shared repository and per-worktree metadata. Check the copy against the original and test that the files and repository can be read before changing the original. A patch alone does not capture all untracked or ignored files or repository metadata. Protect sensitive files and store the copy separately.
+
+A Git bundle serves a different purpose: it contains objects reachable from the refs selected when it is created, subject to any exclusions, and the selected ref information. It does not capture staged or unstaged changes, untracked or ignored files, or all local metadata. Verify a bundle in a suitable repository with `git bundle verify`, and test a clone or fetch from it; this checks the recorded history, not uncommitted work. A bundle and a checked filesystem copy can therefore complement each other. Do not copy an actively changing repository as though the copy were automatically consistent.
 
 A commit is recoverable while its object remains available, even if no branch names it. The reflog is often the easiest route to an unreachable commit, but reflog entries expire according to configuration and unreachable objects can later be pruned. A remote, another clone, a tag, a worktree, or a backup may retain the commit even after local reflog evidence is gone. If a commit is absent from all refs and object storage has pruned it, Git cannot recreate its content from the commit ID alone.
 
