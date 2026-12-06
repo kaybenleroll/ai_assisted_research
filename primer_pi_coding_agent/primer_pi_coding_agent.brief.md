@@ -2,7 +2,7 @@
 
 - Issue and milestone: #442, current-documentation refresh, after Codex #441.
 - Brief revision: pi-comparison-placement-v2
-- Source revision: e1662aa9fb32bfdf57b793eb0b1f38bdf64507a5
+- Source revision: 677c062ccb8e50b790d52cc09c8d976c459265c3
 - Tracked path: primer_pi_coding_agent/primer_pi_coding_agent.brief.md
 - Reader: experienced Claude Code user evaluating, configuring and supervising Pi for a bounded repository task.
 - Prerequisites: terminal, Git, repository instructions and basic Claude Code concepts; TypeScript reading helpful for extension route.
