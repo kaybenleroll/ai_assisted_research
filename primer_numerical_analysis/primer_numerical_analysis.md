@@ -332,9 +332,9 @@ One of the most practically useful habits in numerical work is setting up an err
 
 **Floating-point round-off** is introduced at each arithmetic operation and accumulates throughout the computation. For well-conditioned problems in double precision, this is usually small relative to other sources.
 
-**Data noise and measurement error** come from imprecision in the input data. If your data has 1% noise, no solver tolerance tighter than roughly 1% will improve your answer in a meaningful way.
+**Data noise and measurement error** come from imprecision in the inputs, but their effect on a result depends on the estimator, correlations, bias and conditioning. For example, 100 independent unbiased measurements of the same quantity, each with a standard deviation of 1% of its value, have a sample-mean standard deviation of 0.1%: $1\%/\sqrt{100}$. A common 1% calibration bias does not average away. Conversely, an ill-conditioned inverse problem can amplify input noise. A numerical tolerance well below the propagated uncertainty can still be useful when comparing models or ensuring numerical error is a small part of the budget; it cannot remove an unknown systematic bias. See [NIST on uncertainty of an average](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nbsspecialpublication747.pdf).
 
-**Solver tolerance and stopping error** is the error from terminating an iterative method before full convergence. This is the one source that is completely under your control.
+**Solver tolerance and stopping error** is the error from terminating an iterative method before full convergence. You can set a stopping rule, but a tolerance is not necessarily a bound on the final error, especially for an ill-conditioned or poorly converged problem.
 
 Setting up this budget explicitly before starting prevents a common and expensive mistake: spending days tightening solver tolerances to $10^{-12}$ when modelling uncertainty or data noise dominates the total error at the $10^{-3}$ level. Numerical precision is only worth pursuing to the point where it is no longer the dominant error source.
 
@@ -1736,9 +1736,9 @@ $$
 y_{n+1}=y_n+h f(t_{n+1},y_{n+1})
 $$
 
-Since $y_{n+1}$ appears inside $f$ on the right-hand side, each step requires solving a (possibly nonlinear) system of equations. This adds complexity and cost per step, but the payoff is dramatically better stability. Implicit methods can take much larger steps for the same accuracy on stiff problems, making them far more efficient overall when explicit methods are constrained to tiny steps.
+Since $y_{n+1}$ appears inside $f$ on the right-hand side, each step requires solving a (possibly nonlinear) system of equations. This adds complexity and cost per step, but the payoff is dramatically better stability. An implicit method can avoid the explicit stability restriction for some stiff problems, allowing larger stable steps. Stability alone does not ensure accuracy: large steps can still miss dynamics or introduce unacceptable truncation error, so compare accuracy and cost for the problem at hand.
 
-For the same test equation, backward Euler gives $y_{n+1}=\frac{1}{1-h\lambda}y_n$. For $\operatorname{Re}(\lambda)<0$, this is stable for any positive step size, which is the key reason implicit methods dominate stiff dynamics despite higher per-step cost.
+For the same test equation, backward Euler gives $y_{n+1}=\frac{1}{1-h\lambda}y_n$. For $\operatorname{Re}(\lambda)<0$, this amplification factor has magnitude below one for any positive $h$. Yet for $\lambda=-100$, $y_0=1$, and $h=1$, the numerical value is $1/101\approx0.00990$ while the exact value is $e^{-100}\approx3.72\times10^{-44}$. The step is stable but inaccurate; even its absolute error is about $0.00990$.
 
 
 #### BDF Methods and Implicit Runge-Kutta
@@ -1747,13 +1747,13 @@ Backward Euler — implicit, first-order, A-stable — is the entry point to a w
 
 $$\frac{3}{2}y_{n+1} - 2y_n + \frac{1}{2}y_{n-1} = h f(t_{n+1}, y_{n+1})$$
 
-BDF methods are A-stable up to order 2, which guarantees stability for any step size on dissipative problems. Orders 3 through 6 are A($\alpha$)-stable — stable in a wedge-shaped region of the left half-plane — so they require some care on highly oscillatory problems but remain effective for most stiff systems encountered in practice. BDF(6) is the practical upper limit; higher-order BDF methods are unstable.
+BDF methods are A-stable up to order 2: their stability regions contain the left half-plane for the scalar linear test equation. This is not a general accuracy guarantee for arbitrary dissipative systems. Orders 3 through 6 are A($\alpha$)-stable — stable in a wedge-shaped region of the left half-plane — so they require some care on highly oscillatory problems but remain effective for most stiff systems encountered in practice. BDF(6) is the practical upper limit; higher-order BDF methods are unstable.
 
 In Python: `scipy.integrate.solve_ivp(method='BDF')` uses an adaptive-order BDF implementation that adjusts both step size and order during the integration. MATLAB's `ode15s` is based on the same family. Both are good defaults for stiff problems in the moderate-accuracy regime ($10^{-3}$ to $10^{-8}$ tolerances).
 
-For higher accuracy on stiff problems, implicit Runge-Kutta methods — Gauss-Legendre and Radau — are worth knowing. These are fully implicit methods: all stage values are coupled and must be solved simultaneously, so each step requires solving a nonlinear system of size $s \times n$ (where $s$ is the number of stages). That is expensive per step, but the methods are A-stable or L-stable (meaning stability is maintained even in the stiff limit where $h|\lambda| \to \infty$) and can achieve high order with large steps. Radau IIA in particular is L-stable at all orders and is the basis for the well-regarded `radau` solver in Fortran and the `Radau` method in `scipy.integrate.solve_ivp`. For problems requiring relative tolerances tighter than $10^{-8}$, Radau often beats BDF on stiff problems because its stability properties allow genuinely large steps where BDF's lower-order accuracy limits the practical step size.
+For higher accuracy on stiff problems, implicit Runge-Kutta methods — Gauss-Legendre and Radau — are worth knowing. These are fully implicit methods: all stage values are coupled and must be solved simultaneously, so each step requires solving a nonlinear system of size $s \times n$ (where $s$ is the number of stages). That is expensive per step, but the methods can be A-stable; L-stability additionally damps the scalar test equation’s fast mode as $h\lambda\to-\infty$. High order can improve accuracy, but still does not make every large step accurate. Radau IIA in particular is L-stable at all orders and is the basis for the well-regarded `radau` solver in Fortran and the `Radau` method in `scipy.integrate.solve_ivp`. Radau and BDF make different trade-offs between order, nonlinear solves and Jacobian factorisations; a tight relative tolerance or large stiffness ratio alone does not establish which is faster or accurate enough.
 
-The practical selection rule: reach for BDF first on stiff problems; move to Radau when you need high accuracy or when the problem's stiffness ratio is extreme.
+For a stiff problem, compare BDF and Radau using the same requested output accuracy, solver diagnostics and an independent reference or refinement study. Include Jacobian and factorisation costs in that comparison.
 
 ![Stability regions: forward Euler vs backward Euler in the complex plane](figures/stability_regions.png)
 
@@ -1769,9 +1769,27 @@ Identifying stiffness is not always obvious upfront. Symptoms include explicit m
 
 The **local truncation error** is the error introduced in a single step, assuming the previous step was exact. It determines the method's order: a fourth-order method has local truncation error $O(h^5)$, so halving the step size reduces it by a factor of 32.
 
-The **global error** is what you actually care about — the total accumulated error over the entire integration interval. Global error is roughly the local error per step times the number of steps, so it scales one order lower: a fourth-order method typically has global error $O(h^4)$.
+The **global error** is the difference between the computed and exact solution at a chosen time. Local errors propagate through the dynamics rather than merely adding: they may be damped, amplified or correlated. For a stable fourth-order method on a fixed interval under the usual smoothness assumptions, a uniform step size gives global error $O(h^4)$; this is an asymptotic result, not a bound for an arbitrary run.
 
-Step-size control matters as much as method order in practice. Adaptive solvers continuously estimate the local error at each step and adjust $h$ to keep it within a specified tolerance, taking large steps where the solution is smooth and small steps where it is changing rapidly. This delivers the desired accuracy with far fewer function evaluations than a fixed-step method.
+Adaptive solvers estimate local error and adjust the next step against a tolerance scale. For example, SciPy documents the scale `atol + rtol * abs(y)` for `solve_ivp`; its test concerns an **estimated local error**, not a guaranteed global error. Absolute tolerance matters near zero, and rapidly varying or poorly resolved features can defeat an estimator. Tighter settings often help, but computational cost and final accuracy depend on the problem. Compare outputs at successively tighter tolerances, check solver success and, where possible, compare against an independent solution. The [SciPy documentation](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html) and [SUNDIALS guidance](https://sundials.readthedocs.io/en/v7.2.1/cvode/Usage/index.html) explain the distinction.
+
+For a reproducible check, solve $y'=y$, $y(0)=1$ to $t=40$, where the exact answer is $e^{40}$. Report the **final relative error**, not a local-error estimate:
+
+```python
+import numpy as np
+from scipy.integrate import solve_ivp
+
+for rtol in (1e-3, 1e-6):
+    sol = solve_ivp(lambda t, y: y, (0, 40), [1.0],
+                    rtol=rtol, atol=rtol * 1e-3)
+    if not sol.success:
+        raise RuntimeError(sol.message)
+    rel_error = abs(sol.y[0, -1] / np.exp(40) - 1)
+    print("rtol:", rtol, "final relative error:", rel_error,
+          "steps:", len(sol.t) - 1)
+```
+
+One SciPy 1.16.2 run gives final relative errors about $2.91\times10^{-3}$ and $7.28\times10^{-6}$ respectively: both exceed the corresponding relative tolerance even though the solver reports success. The tighter run is more accurate here, but one example does not prove that refinement will always be monotonic.
 
 ### PDE Discretisation Basics: Finite Difference, Finite Volume, Finite Element
 

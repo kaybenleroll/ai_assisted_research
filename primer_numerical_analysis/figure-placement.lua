@@ -1,6 +1,8 @@
--- Keep the power-iteration figure ahead of the deflation paragraph in PDF.
+-- Keep figures ahead of the explanatory paragraphs that follow them in PDF.
 function Figure(figure)
-  if pandoc.utils.stringify(figure.caption) == "Power iteration convergence: residual versus iteration count" then
+  local caption = pandoc.utils.stringify(figure.caption)
+  if caption == "Power iteration convergence: residual versus iteration count" or
+     caption == "Stability regions: forward Euler vs backward Euler in the complex plane" then
     return {
       pandoc.RawBlock("latex", "\\begingroup\n\\floatplacement{figure}{H}"),
       figure,
