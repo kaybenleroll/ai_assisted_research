@@ -1748,12 +1748,14 @@ assert baseline.shape == candidate.shape
 assert set(baseline.columns) == set(candidate.columns)
 ```
 
-You can then add numeric tolerance checks on key metrics and distributions.
+Shape and column checks are preliminary: matching totals can hide different keys or offsetting row errors. Before accepting parity, use the [keyed comparison contract](#deep-dive-2-feature-engineering-governance-and-versioning) below. For a floating-point revenue feature at the customer and as-of-date grain:
 
 ```python
-delta = (baseline["revenue"].sum() - candidate["revenue"].sum())
-assert abs(delta) < 1e-6
+assert_feature_close(candidate, baseline, ["customer_id", "as_of_date"],
+                     "revenue", atol=1e-6, rtol=0.0)
 ```
+
+This call assumes the helper has been defined or imported and its input and missing-value contract has been met. Use summary and distribution checks as additional diagnostics.
 
 Interoperability also changes team psychology in a useful way. Instead of debating migration in the abstract, you can compare real outputs continuously and tighten tolerances over time. That turns migration from a high-risk cutover event into a sequence of low-risk proof points.
 
@@ -1967,7 +1969,7 @@ In other words, this is not a "toy parity" migration. It is full workflow parity
 
 ## Migration Field Guide: Diagnosis, Contracts, and Delivery
 
-Use this guide after the operating model and retention case. Define the workflow's business keys, missing-value policy and tolerances before judging parity. Start with the [keyed comparison contract](#deep-dive-2-feature-engineering-governance-and-versioning) in the feature-engineering deep dive; the later scorecard and financial scenarios reuse it. Use the anti-patterns to diagnose failures, the playbooks to plan and operate delivery, the deep dives to implement contracts and controls, and the scenarios to apply those decisions to a specific workflow. The timelines are alternative planning aids, not sequential phases to repeat.
+Use this guide after the operating model and retention case. Define the workflow's business keys, missing-value policy and tolerances before judging parity. Start with the [keyed comparison contract](#deep-dive-2-feature-engineering-governance-and-versioning) in the feature-engineering deep dive; the later scorecard and financial scenarios reuse it. Use the anti-patterns to diagnose failures, the playbooks to plan and operate delivery, the deep dives to implement contracts and controls, and the scenarios to apply those decisions to a specific workflow. The 12-week plan is the single planning sequence; the field checklist links back to it.
 
 <!-- vale House.HeadingCase = NO -->
 ### Common R-to-Python Anti-Patterns (and How to Fix Them)
@@ -1985,13 +1987,16 @@ Symptom:
 
 Fix:
 
-- build parity tests for key metrics and row-level invariants before trusting ports
-- compare both summary and distribution-level outputs
+- define business keys, missingness and tolerances before trusting ports
+- apply the [keyed comparison contract](#deep-dive-2-feature-engineering-governance-and-versioning) to each critical feature
+- compare summary and distribution-level outputs as additional diagnostics
 
 ```python
-assert baseline.shape == candidate.shape
-assert abs(baseline["revenue"].sum() - candidate["revenue"].sum()) < 1e-6
+assert_feature_close(candidate, baseline, ["customer_id", "as_of_date"],
+                     "revenue", atol=1e-6, rtol=0.0)
 ```
+
+This assumes the helper has been defined or imported and revenue is a floating-point feature at that grain.
 
 #### Anti-Pattern 2: Overusing Row Loops (`iterrows`) in Data Paths {.unnumbered}
 
@@ -2388,7 +2393,13 @@ Each wave should produce shippable outcomes and update your migration playbook b
 
 #### Playbook 8: A 12-Week Intensive Program to Reach Stable Python Fluency {.unnumbered}
 
-If your team wants a concrete, aggressive plan, structure it in six two-week phases. In Weeks 1 to 2, establish environment and repository standards, define the parity-testing harness, and port one medium-complexity wrangling pipeline. In Weeks 3 to 4, port one inference-style model with formula parity and one prediction pipeline with sklearn, then validate metric and threshold parity. In Weeks 5 to 6, port one multicore workload with a process-pool baseline, instrument logs and performance checkpoints, and implement failure bucketing with retry policy. In Weeks 7 to 8, port a high-value dashboard chart family with contract tests, establish shared plotting helpers and house style, and validate visual semantics against R outputs. In Weeks 9 to 10, harden CI checks for schema, parity, and runtime regressions, codify ownership and rollback protocols, and run at least one failure drill. In Weeks 11 to 12, migrate a second high-value workflow end-to-end using the refined playbook, publish internal templates and migration guidance, and choose next-wave candidates from measured outcomes.
+Use this 12-week sequence as a planning template, adjusting it to the workflow and team rather than treating calendar dates as a release guarantee:
+
+1. **Weeks 1–2:** Select a high-value, manageable workflow; establish environment and repository standards, freeze an input snapshot and R baseline, define parity metrics and tolerances, and scaffold the module. Port features with explicit null and dtype policies, add critical-feature parity tests, and establish one chart contract.
+2. **Weeks 3–4:** Port an inference model in statsmodels formula style, compare tidy coefficients, confidence summaries and diagnostics against R, then build a scikit-learn prediction pipeline with cross-validation, calibration and an agreed threshold policy.
+3. **Weeks 5–6:** Profile a sequential baseline, vectorise measured hotspots and document runtime and memory envelopes. Parallelise only a justified hotspot; add failure bucketing, retry policy and resumable run metadata.
+4. **Weeks 7–8:** Run a side-by-side parity demonstration, capture gaps and assign owners. Port a high-value chart family with contract tests and a shared style, validate its visual semantics, then harden CI for schema, parity and runtime thresholds, document rollback and support ownership, and run a failure drill.
+5. **Weeks 9–12:** Migrate a second high-value workflow end-to-end, extract reusable helpers and templates, update the playbook from production experience, and select the next wave from measured outcomes.
 
 #### Playbook 9: Closing Advice for Long Migrations {.unnumbered}
 
@@ -2714,13 +2725,7 @@ Teams trust pipelines they can observe.
 
 #### Deep Dive 7: A Practical Field Checklist for Your Next 90 Days {.unnumbered}
 
-To close this chapter, here is a practical 90-day sequence you can operationalize immediately. In Week 1, pick one high-value workflow with manageable complexity, define parity metrics and tolerance thresholds, freeze a reference dataset with R baseline outputs, and scaffold a Python module with clear boundaries. In Week 2, port feature logic with explicit null and dtype policies, add parity tests for the most critical features, and establish one chart contract for a key output. In Week 3, port a baseline model in statsmodels formula style, produce tidy-like coefficient and confidence summaries, and compare diagnostics against the R baseline. In Week 4, implement a sklearn production variant, add cross-validation and calibration checks, and agree on threshold policy with stakeholders.
-
-In Week 5, profile sequential runtime and memory checkpoints, vectorize hotspots, and document measured performance envelopes. In Week 6, parallelize one measured hotspot with a process pool, add structured failure buckets, and add resumable run metadata and logs. In Week 7, run a side-by-side parity demo with stakeholders, capture open gaps, and assign owners. In Week 8, harden CI checks for schema, parity, and runtime thresholds, add a rollback runbook, and define support ownership. In Weeks 9 through 12, repeat the cycle with a second high-value workflow, extract reusable helpers from custom glue code, and update migration guidance from real production behaviour.
-
-If you do this sequence with discipline, you will not just "port code". You will build a migration engine your team can reuse.
-
-This is the real long-term win.
+Use the [12-week migration plan](#playbook-8-a-12-week-intensive-program-to-reach-stable-python-fluency) as the field checklist. Its sequence combines frozen baselines and keyed parity, explicit feature and model contracts, measured performance work, operational ownership, and a second workflow that tests whether the resulting practices are reusable. Adjust the pace to the team and record which gates remain incomplete.
 
 ### Extended Worked Scenarios: From Analyst Workflow to Production Workflow
 
