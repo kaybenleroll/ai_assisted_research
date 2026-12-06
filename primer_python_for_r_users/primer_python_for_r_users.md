@@ -1449,17 +1449,31 @@ ggplot(df, aes(mpg, hp, color = factor(cyl))) +
 sns.scatterplot(data=df, x="mpg", y="hp", hue="cyl", s=55, alpha=0.8)
 ```
 
-Faceted line chart:
+Faceted line chart: plot the mean of non-missing values for each region, group and date. Drop rows with missing keys or values; show no uncertainty band.
 
 ```r
-ggplot(df, aes(date, value, color = group)) +
+line_data <- df %>%
+  filter(!is.na(region), !is.na(group), !is.na(date), !is.na(value)) %>%
+  group_by(region, group, date) %>%
+  summarise(value = mean(value), .groups = "drop")
+ggplot(line_data, aes(date, value, color = group)) +
   geom_line() +
   facet_wrap(~ region)
 ```
 
 ```python
-sns.relplot(data=df, x="date", y="value", hue="group", col="region", kind="line", col_wrap=3)
+line_data = (
+    df.dropna(subset=["region", "group", "date", "value"])
+    .groupby(["region", "group", "date"], as_index=False, observed=True)["value"]
+    .mean()
+)
+sns.relplot(
+    data=line_data, x="date", y="value", hue="group", col="region",
+    kind="line", col_wrap=3, estimator=None, errorbar=None,
+)
 ```
+
+Aggregating explicitly makes repeated dates comparable and disables seaborn’s default estimation and confidence interval. If uncertainty matters, define and calculate it explicitly in both versions.
 
 Box plus jitter:
 
@@ -1474,18 +1488,26 @@ ax = sns.boxplot(data=df, x="group", y="value", showfliers=False)
 sns.stripplot(data=df, x="group", y="value", alpha=0.4, jitter=0.15, ax=ax)
 ```
 
-Heatmap from aggregated table:
+Heatmap of counts from raw observations: count rows for each observed pair of non-missing keys. Unobserved combinations are blank, rather than asserted to be zero.
 
 ```r
-df %>% count(row_key, col_key) %>%
+df %>%
+  filter(!is.na(row_key), !is.na(col_key)) %>%
+  count(row_key, col_key) %>%
   ggplot(aes(col_key, row_key, fill = n)) +
   geom_tile()
 ```
 
 ```python
-pivot = df.pivot_table(index="row_key", columns="col_key", values="n", fill_value=0)
+counts = (
+    df.dropna(subset=["row_key", "col_key"])
+    .groupby(["row_key", "col_key"], observed=True).size()
+)
+pivot = counts.unstack("col_key")
 sns.heatmap(pivot, cmap="Blues")
 ```
+
+Both start with raw rows, not a pre-counted `n` column. If missing combinations should represent zero, complete the same key grid and fill zeros in both implementations.
 
 Interactive tooltip chart:
 
