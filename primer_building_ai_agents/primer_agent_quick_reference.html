@@ -696,7 +696,8 @@ Definitions</a>
 <li><a href="#task-success-rate" id="toc-task-success-rate">Task Success
 Rate</a></li>
 <li><a href="#average-steps-to-success" id="toc-average-steps-to-success">Average Steps to Success</a></li>
-<li><a href="#hallucination-rate" id="toc-hallucination-rate">Hallucination Rate</a></li>
+<li><a href="#claims-without-tool-backing" id="toc-claims-without-tool-backing">Claims Without Tool
+Backing</a></li>
 <li><a href="#tool-use-accuracy" id="toc-tool-use-accuracy">Tool Use
 Accuracy</a></li>
 <li><a href="#cost-per-task" id="toc-cost-per-task">Cost per
@@ -782,9 +783,12 @@ sources; version-sensitive claims are flagged inline.</em></p>
 Selection Guide</h1>
 <h2 role="heading" aria-level="3" id="react-reasoning-acting">ReAct
 (Reasoning + Acting)</h2>
-<p><strong>When to use:</strong> - Knowledge-intensive tasks (Q&amp;A,
-fact verification) - Need interpretable decision traces - User-facing
-applications requiring transparency</p>
+<p><strong>When to use:</strong></p>
+<ul>
+<li>Knowledge-intensive tasks (Q&amp;A, fact verification)</li>
+<li>Need interpretable decision traces</li>
+<li>User-facing applications requiring transparency</li>
+</ul>
 <p><strong>Execution Model:</strong></p>
 <pre class="text"><code>Decision summary → Action → Observation → (loop)</code></pre>
 <p><strong>Pros:</strong> Observable action trace, self-correcting,
@@ -800,9 +804,12 @@ arguments, observations, outcomes, and concise decision summaries.</p>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  context.append(observation)</span></code></pre></div>
 <hr />
 <h2 role="heading" aria-level="3" id="tool-use-loop-agentic-loop">Tool-Use Loop (Agentic Loop)</h2>
-<p><strong>When to use:</strong> - Complex tasks with multiple tool
-dependencies - Open-ended environments - When success criteria clear but
-path uncertain</p>
+<p><strong>When to use:</strong></p>
+<ul>
+<li>Complex tasks with multiple tool dependencies</li>
+<li>Open-ended environments</li>
+<li>When success criteria clear but path uncertain</li>
+</ul>
 <p><strong>Execution Model:</strong></p>
 <pre class="text"><code>LLM → Tool Calls → Append Results → Loop Until Done</code></pre>
 <p><strong>Pros:</strong> Flexible, general-purpose, handles complex
@@ -818,9 +825,12 @@ side effects</p>
 <span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>result <span class="op">=</span> <span class="cf">await</span> agent.run(<span class="st">&quot;Find info about X&quot;</span>, deps<span class="op">=</span>deps)</span></code></pre></div>
 <hr />
 <h2 role="heading" aria-level="3" id="hierarchical-planning-llmp">Hierarchical Planning (LLM+P)</h2>
-<p><strong>When to use:</strong> - Well-defined action spaces with
-preconditions - Robotics/structured domains - When long-horizon planning
-critical</p>
+<p><strong>When to use:</strong></p>
+<ul>
+<li>Well-defined action spaces with preconditions</li>
+<li>Robotics/structured domains</li>
+<li>When long-horizon planning critical</li>
+</ul>
 <p><strong>Execution Model:</strong></p>
 <pre class="text"><code>LLM → Translate to Planning Domain Definition Language (PDDL) → Symbolic Planner → LLM → Execute</code></pre>
 <p><strong>Pros:</strong> Better long-horizon planning, less
@@ -828,8 +838,12 @@ hallucination on action sequencing <strong>Cons:</strong> Requires
 domain knowledge (PDDL), inflexible for novel domains</p>
 <hr />
 <h2 role="heading" aria-level="3" id="reflexion-self-correcting">Reflexion (Self-Correcting)</h2>
-<p><strong>When to use:</strong> - Iterative problem-solving tasks -
-When failure patterns predictable - Learning from mistakes important</p>
+<p><strong>When to use:</strong></p>
+<ul>
+<li>Iterative problem-solving tasks</li>
+<li>When failure patterns predictable</li>
+<li>Learning from mistakes important</li>
+</ul>
 <p><strong>Execution Model:</strong></p>
 <pre class="text"><code>Execute → Evaluate → Reflect → Retry with Reflection</code></pre>
 <p><strong>Pros:</strong> Improves over multiple attempts, automatic
@@ -838,8 +852,12 @@ requires reliable evaluator</p>
 <hr />
 <h2 role="heading" aria-level="3" id="multi-agent-orchestration-crewai-crews">Multi-Agent Orchestration
 (CrewAI Crews)</h2>
-<p><strong>When to use:</strong> - Need specialised agent roles -
-Complex workflows with delegation - Team-like collaboration required</p>
+<p><strong>When to use:</strong></p>
+<ul>
+<li>Need specialised agent roles</li>
+<li>Complex workflows with delegation</li>
+<li>Team-like collaboration required</li>
+</ul>
 <p><strong>Execution Model:</strong></p>
 <pre class="text"><code>Task → Agent Selection → Execution → Next Task</code></pre>
 <p><strong>Pros:</strong> Natural role assignment, clear
@@ -912,30 +930,46 @@ dependencies</p>
 <hr />
 <h2 role="heading" aria-level="3" id="tool-validation-retry">Tool
 Validation &amp; Retry</h2>
+<p><code>max_retries</code> counts corrections after the initial
+attempt: zero permits one attempt, and two permits at most three. Only
+schema validation failures are retried; a tool error returns
+immediately. Validation must occur before any side effect. A timeout
+after a write leaves its outcome unknown: reconcile it or retry only
+with effective deduplication, rather than assuming it failed.</p>
 <div class="sourceCode" id="cb10"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> execute_tool_with_retry(tool_call, max_retries<span class="op">=</span><span class="dv">2</span>):</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> attempt <span class="kw">in</span> <span class="bu">range</span>(max_retries):</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">try</span>:</span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>            <span class="co"># Validate arguments before execution</span></span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>            validated_args <span class="op">=</span> validate_schema(tool_call.args)</span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>            result <span class="op">=</span> <span class="cf">await</span> execute(tool_call.name, validated_args)</span>
-<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> {<span class="st">&quot;success&quot;</span>: <span class="va">True</span>, <span class="st">&quot;result&quot;</span>: result}</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> max_retries <span class="op">&lt;</span> <span class="dv">0</span>:</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;max_retries must be non-negative&quot;</span>)</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> attempt <span class="kw">in</span> <span class="bu">range</span>(max_retries <span class="op">+</span> <span class="dv">1</span>):</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">try</span>:</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>            <span class="co"># Validate arguments before execution</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>            validated_args <span class="op">=</span> validate_schema(tool_call.args)</span>
 <span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">except</span> ValidationError <span class="im">as</span> error:</span>
-<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> attempt <span class="op">&lt;</span> max_retries <span class="op">-</span> <span class="dv">1</span>:</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> attempt <span class="op">&lt;</span> max_retries:</span>
 <span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>                <span class="co"># Ask LLM to fix arguments</span></span>
 <span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>                corrected <span class="op">=</span> <span class="cf">await</span> llm.correct_tool_args(tool_call, error)</span>
 <span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>                tool_call <span class="op">=</span> corrected</span>
 <span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>            <span class="cf">else</span>:</span>
 <span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>                <span class="cf">return</span> {<span class="st">&quot;success&quot;</span>: <span class="va">False</span>, <span class="st">&quot;error&quot;</span>: <span class="bu">str</span>(error)}</span>
-<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">except</span> ToolError <span class="im">as</span> e:</span>
-<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> {<span class="st">&quot;success&quot;</span>: <span class="va">False</span>, <span class="st">&quot;error&quot;</span>: <span class="bu">str</span>(e)}</span></code></pre></div>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>            <span class="cf">continue</span></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">try</span>:</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>            result <span class="op">=</span> <span class="cf">await</span> execute(tool_call.name, validated_args)</span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> {<span class="st">&quot;success&quot;</span>: <span class="va">True</span>, <span class="st">&quot;result&quot;</span>: result}</span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>        <span class="cf">except</span> ToolError <span class="im">as</span> error:</span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> {<span class="st">&quot;success&quot;</span>: <span class="va">False</span>, <span class="st">&quot;error&quot;</span>: <span class="bu">str</span>(error)}</span></code></pre></div>
 <hr />
 <h1 role="heading" aria-level="2" id="memory-architecture-patterns">Memory Architecture Patterns</h1>
 <h2 role="heading" aria-level="3" id="short-term-context-window">Short-Term: Context Window</h2>
-<p><strong>What to keep:</strong> - Latest 8-12 interactions (full
-detail) - Current task description - Active dependencies</p>
-<p><strong>When to compress:</strong> - Conversation exceeds ~20
-messages (roughly every 10 actions) - Approaching 80% of context
-limit</p>
+<p><strong>What to keep:</strong></p>
+<ul>
+<li>Latest 8-12 interactions (full detail)</li>
+<li>Current task description</li>
+<li>Active dependencies</li>
+</ul>
+<p><strong>When to compress:</strong></p>
+<ul>
+<li>Conversation exceeds ~20 messages (roughly every 10 actions)</li>
+<li>Approaching 80% of context limit</li>
+</ul>
 <div class="sourceCode" id="cb11"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="bu">len</span>(conversation) <span class="op">&gt;</span> <span class="dv">20</span>:</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Summarise older interactions</span></span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    summary <span class="op">=</span> <span class="cf">await</span> llm.summarize(conversation[:<span class="op">-</span><span class="dv">10</span>])</span>
@@ -943,20 +977,57 @@ limit</p>
 <hr />
 <h2 role="heading" aria-level="3" id="long-term-vector-store">Long-Term:
 Vector Store</h2>
-<p><strong>What to store:</strong> - Task execution summaries -
-Successful action sequences - Common failure modes + solutions</p>
+<p><strong>What to store:</strong></p>
+<ul>
+<li>Task execution summaries</li>
+<li>Successful action sequences</li>
+<li>Common failure modes + solutions</li>
+</ul>
 <p><strong>Retrieval pattern:</strong></p>
+<p>Resolve tenant identity from the authenticated server-side session,
+not from model arguments. The retrieval service must enforce the tenant
+partition before returning results; an agent ID alone is not a tenant
+boundary. Reject missing identity and test isolation with the same agent
+ID in two tenants. For a truly single-tenant store, the deployment must
+enforce that assumption for every record and caller; adding tenants
+requires an enforced partition.</p>
 <div class="sourceCode" id="cb12"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># On new task:</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>relevant_memories <span class="op">=</span> vector_store.search(</span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    query<span class="op">=</span>new_task_embedding,</span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    top_k<span class="op">=</span><span class="dv">3</span>,</span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    filters<span class="op">=</span>{<span class="st">&quot;agent_id&quot;</span>: current_agent}</span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Include in context:</span></span>
-<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>context <span class="op">+=</span> <span class="st">&quot;</span><span class="ch">\n\n</span><span class="st">Similar past tasks:</span><span class="ch">\n</span><span class="st">&quot;</span></span>
-<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> memory <span class="kw">in</span> relevant_memories:</span>
-<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>    context <span class="op">+=</span> <span class="ss">f&quot;- </span><span class="sc">{</span>memory<span class="sc">.</span>summary<span class="sc">}</span><span class="ch">\n</span><span class="ss">&quot;</span></span></code></pre></div>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>tenant_id <span class="op">=</span> authenticated_session.tenant_id</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="kw">not</span> tenant_id:</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">raise</span> <span class="pp">PermissionError</span>(<span class="st">&quot;Tenant identity required&quot;</span>)</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>relevant_memories <span class="op">=</span> vector_store.search(</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    query<span class="op">=</span>new_task_embedding,</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    top_k<span class="op">=</span><span class="dv">3</span>,</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>    filters<span class="op">=</span>{<span class="st">&quot;tenant_id&quot;</span>: tenant_id, <span class="st">&quot;agent_id&quot;</span>: current_agent}</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Include in context:</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>context <span class="op">+=</span> <span class="st">&quot;</span><span class="ch">\n\n</span><span class="st">Similar past tasks:</span><span class="ch">\n</span><span class="st">&quot;</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> memory <span class="kw">in</span> relevant_memories:</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>    context <span class="op">+=</span> <span class="ss">f&quot;- </span><span class="sc">{</span>memory<span class="sc">.</span>summary<span class="sc">}</span><span class="ch">\n</span><span class="ss">&quot;</span></span></code></pre></div>
+<p>A disposable isolation fixture should exercise the actual retrieval
+service and its credentials. This minimal in-memory fixture illustrates
+the expected negative cases; passing it alone does not establish service
+isolation.</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>records <span class="op">=</span> [</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    {<span class="st">&quot;tenant_id&quot;</span>: <span class="st">&quot;A&quot;</span>, <span class="st">&quot;agent_id&quot;</span>: <span class="st">&quot;shared&quot;</span>, <span class="st">&quot;summary&quot;</span>: <span class="st">&quot;A only&quot;</span>},</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    {<span class="st">&quot;tenant_id&quot;</span>: <span class="st">&quot;B&quot;</span>, <span class="st">&quot;agent_id&quot;</span>: <span class="st">&quot;shared&quot;</span>, <span class="st">&quot;summary&quot;</span>: <span class="st">&quot;B only&quot;</span>},</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> retrieve(tenant_id, agent_id):</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> tenant_id:</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">PermissionError</span>(<span class="st">&quot;Tenant identity required&quot;</span>)</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> [r <span class="cf">for</span> r <span class="kw">in</span> records</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> r[<span class="st">&quot;tenant_id&quot;</span>] <span class="op">==</span> tenant_id <span class="kw">and</span> r[<span class="st">&quot;agent_id&quot;</span>] <span class="op">==</span> agent_id]</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> [r[<span class="st">&quot;summary&quot;</span>] <span class="cf">for</span> r <span class="kw">in</span> retrieve(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;shared&quot;</span>)] <span class="op">==</span> [<span class="st">&quot;A only&quot;</span>]</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> [r[<span class="st">&quot;summary&quot;</span>] <span class="cf">for</span> r <span class="kw">in</span> retrieve(<span class="st">&quot;B&quot;</span>, <span class="st">&quot;shared&quot;</span>)] <span class="op">==</span> [<span class="st">&quot;B only&quot;</span>]</span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a><span class="cf">try</span>:</span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>    retrieve(<span class="va">None</span>, <span class="st">&quot;shared&quot;</span>)</span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a><span class="cf">except</span> <span class="pp">PermissionError</span>:</span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">pass</span></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a><span class="cf">else</span>:</span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">raise</span> <span class="pp">AssertionError</span>(<span class="st">&quot;Missing identity must fail closed&quot;</span>)</span></code></pre></div>
 <p><strong>Scoring function</strong> (illustrative — the equal-weighted
 1/3-1/3-1/3 version is what Generative Agents used; the weights below
 are just a starting point, tune per your data):</p>
@@ -994,8 +1065,8 @@ as unknown and reconcile or retry only with effective deduplication</td>
 </tr>
 <tr>
 <td>Hallucinated facts</td>
-<td>No tool backing</td>
-<td>Reject in prompt, ask for sources</td>
+<td>Check claims against reliable evidence</td>
+<td>Correct or reject unsupported or contradicted claims</td>
 </tr>
 <tr>
 <td>Infinite loop</td>
@@ -1107,12 +1178,20 @@ Steps to Success</h2>
 
 Benchmark: 5-10 steps typical for complex tasks
 Optimization: Reduce redundant tool calls</code></pre>
-<h2 role="heading" aria-level="3" id="hallucination-rate">Hallucination
-Rate</h2>
-<pre class="text"><code>= (claims_without_tool_backing / total_claims) * 100%
-
-Acceptable: &lt;5% (illustrative starting point — calibrate to your domain&#39;s risk)
-Detection: Analyze final output for unsourced claims</code></pre>
+<p><span id="hallucination-rate"></span> <span id="toc-hallucination-rate"></span></p>
+<h2 role="heading" aria-level="3" id="claims-without-tool-backing">Claims Without Tool Backing</h2>
+<p>For a defined set of factual claims in evaluated outputs, divide the
+number without supporting tool evidence by the total number of factual
+claims, then multiply by 100. Exclude outputs with no factual claims
+from this denominator and report their count. A reviewer must decide
+what counts as a claim and whether the tool evidence supports it.</p>
+<p>For example, of four claims, two lack tool backing: one is true but
+uncited, and one is false. The other two have tool backing, although one
+is false because the tool returned incorrect information. The rate is
+2/4 = 50%; it is not a hallucination rate or a measure of truth. Assess
+factual accuracy separately against reliable independent evidence and
+report uncertainty and sampling limitations. Choose any target from
+domain risk and baseline data.</p>
 <h2 role="heading" aria-level="3" id="tool-use-accuracy">Tool Use
 Accuracy</h2>
 <pre class="text"><code>= (correct_argument_calls / total_tool_calls) * 100%
@@ -1288,10 +1367,13 @@ Strategy</h1>
 <span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="st">&quot;relevance_score&quot;</span> <span class="kw">in</span> result[<span class="dv">0</span>]</span>
 <span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Test error handling</span></span>
-<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_tool_timeout():</span>
-<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> timeout(<span class="dv">1</span>):</span>
-<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a>        result <span class="op">=</span> slow_tool()</span>
-<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> result[<span class="st">&quot;error&quot;</span>] <span class="op">==</span> <span class="st">&quot;Timeout&quot;</span></span></code></pre></div>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> test_tool_timeout():</span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> pytest.raises(<span class="pp">TimeoutError</span>):</span>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">await</span> asyncio.wait_for(slow_tool(), timeout<span class="op">=</span><span class="dv">1</span>)</span></code></pre></div>
+<p><code>asyncio.wait_for</code> raises <code>TimeoutError</code> here;
+it does not return an error result. Cancellation of the local task does
+not prove that a remote write was cancelled. Test reconciliation and
+deduplication separately for side effects.</p>
 <h2 role="heading" aria-level="3" id="integration-tests">Integration
 Tests</h2>
 <div class="sourceCode" id="cb30"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Test agent with tool suite</span></span>
@@ -1401,8 +1483,8 @@ calls, arguments, observations, decision summaries, and outcomes for one
 task execution; does not require access to hidden chain-of-thought</p>
 <p><strong>Reflection:</strong> Self-analysis of failure mode to improve
 future attempts</p>
-<p><strong>Hallucination:</strong> LLM generating false information not
-grounded in tool results</p>
+<p><strong>Hallucination:</strong> An LLM-generated false or misleading
+claim; tool backing alone does not establish truth</p>
 <p><strong>Context Window:</strong> Maximum tokens available to LLM for
 input + output</p>
 <p><strong>Vector Store:</strong> Database of semantic embeddings for
