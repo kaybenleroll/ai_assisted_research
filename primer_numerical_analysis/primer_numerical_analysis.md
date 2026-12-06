@@ -2208,25 +2208,23 @@ result = minimize(f, x0, method='SLSQP', constraints=constraints,
 
 Sequential Least Squares Programming (SLSQP) is one option for small-to-medium nonlinear problems with mixed constraint types.
 
-**Interior-point (barrier) methods.** For large or highly constrained problems, interior-point methods are usually faster. The idea is to replace each inequality constraint $g_j(\mathbf{x}) \leq 0$ with a logarithmic barrier term $-\mu \log(-g_j(\mathbf{x}))$ added to the objective, where the barrier parameter $\mu > 0$ controls how hard the constraint is enforced. As $\mu \to 0$, the barrier pushes the solution towards the true constrained optimum along what is called the *central path*. The key advantage is that iterates are always strictly feasible, and the barrier converts a hard constrained problem into a sequence of smooth unconstrained-like subproblems.
+**Interior-point (barrier) methods.** A primal logarithmic barrier replaces each inequality $g_j(\mathbf{x})\leq 0$ in the objective by $-\mu\log(-g_j(\mathbf{x}))$, with $\mu>0$. It is defined only where the inequalities are strict. A feasible-start barrier method begins at a strictly feasible point and uses a line search that keeps its subsequent primal iterates inside that domain; equality constraints still require explicit handling. A phase-I procedure may be needed to find a suitable start. Other interior-point algorithms allow an infeasible start and reduce primal and dual residuals while maintaining positivity of suitable slack and dual variables; their original constraints need not hold at every iterate.
 
-Interior-point methods scale remarkably well with the number of constraints — adding thousands of inequality constraints does not fundamentally change the per-iteration cost, because the barrier terms add smoothly to the objective rather than fragmenting the problem structure. This makes them the standard approach for linear and second-order cone programming. In Python:
+For a concrete barrier path, minimise $f(x)=x$ subject to $x\geq0$. The barrier subproblem $x-\mu\log x$ has $x_\mu=\mu>0$, approaching the boundary optimum $x^*=0$ as $\mu\downarrow0$. This illustrates one well-behaved problem, not a guarantee of feasibility or convergence for every formulation. For an infeasible-start formulation, write the same inequality as $x=s$, $s\geq0$: $x=-1,s=1$ has a positive slack but violates the equality, with residual $x-s=-2$. The [Stanford interior-point notes](https://see.stanford.edu/materials/lsocoee364a/12InteriorPoint.pdf) distinguish feasibility and phase I.
+
+Interior-point methods are important for linear and conic programming, but each iteration requires linear algebra whose cost depends on the number, sparsity and conditioning of constraints. Adding constraints can increase factorisation time and memory. In Python, `linprog(..., method='highs')` selects a HiGHS method; it does not by itself promise an interior-point algorithm. CVXPY models the problem and selects among compatible installed solvers; that choice depends on the problem and software versions, and need not be an interior-point solver. For example, this complete quadratic problem reports the actual choice and solution:
 
 ```python
-from scipy.optimize import linprog
 import cvxpy as cp
 
-# Linear program via scipy
-res = linprog(c, A_ub=A, b_ub=b, method='highs')
-
-# Convex program via cvxpy — specify structure, let solver pick method
-x = cp.Variable(n)
-prob = cp.Problem(cp.Minimize(cp.quad_form(x, P)),
-                  [A @ x <= b])
+x = cp.Variable()
+prob = cp.Problem(cp.Minimize(cp.square(x - 2)), [x >= 0])
 prob.solve()
+print("status:", prob.status, "solver:", prob.solver_stats.solver_name)
+print("x:", x.value, "objective:", prob.value)  # near 2 and 0
 ```
 
-`cvxpy` is particularly useful because it lets you express the problem structure symbolically and then hands off to an appropriate interior-point solver automatically.
+Inspect the status before using the result; solver tolerances and numerical error affect the reported values. Use `cp.installed_solvers()` to inspect available backends or specify one explicitly. CVXPY's [solver documentation](https://www.cvxpy.org/tutorial/solvers/) describes its selection rules and options.
 
 **Augmented Lagrangian methods.** A third major approach combines penalty terms with Lagrange multipliers. The augmented Lagrangian for equality constraints is
 
@@ -2252,15 +2250,29 @@ $$
 g_k \approx \frac{1}{|B|}\sum_{i \in B} \nabla f_i(\mathbf{x}_k)
 $$
 
-where $B$ is a randomly sampled batch. This estimate is unbiased — its expectation is the true gradient — but it has variance that shrinks with batch size. The variance-versus-progress tradeoff is the central tension: a larger batch gives a more accurate gradient but costs more computation per step. A smaller batch gives noisier steps but lets you take many more of them for the same compute budget.
+where $B$ is a randomly sampled batch. With uniform random sampling, the batch average is an unbiased gradient estimate; its variance depends on the sampling scheme and generally decreases with batch size. The variance-versus-progress tradeoff is the central tension: a larger batch gives a more accurate gradient but costs more computation per step. A smaller batch gives noisier steps but lets you take many more of them for the same compute budget.
 
-That noise turns out to have a useful side effect. Because the gradient estimate is random, the iterates do not converge to a fixed point but wander around the neighbourhood of a minimum. This wandering can help escape shallow local minima and saddle points that would trap a deterministic method. There is a growing body of evidence that noisy gradients act as implicit regularisation for overparameterised models, nudging the solution towards flatter minima that generalise better.
+Persistent gradient noise with a fixed step can keep iterates moving near a minimum, although convergence is possible when the noise vanishes or the steps change. Noise can help some runs leave shallow regions or saddle points, but it does not guarantee escape, flat minima or better generalisation.
 
-**Convergence with noisy gradients.** The fundamental difference from deterministic gradient descent is that convergence guarantees now hold in expectation, not deterministically. For a convex objective with a fixed learning rate $\eta$, the stochastic gradient descent (SGD) method with batch size 1 converges to a neighbourhood of the minimum — not the minimum itself. The radius of that neighbourhood is proportional to $\eta$. To achieve exact convergence you need a decreasing learning rate schedule, $\eta_k \to 0$, but then the convergence rate slows down compared to what a fixed rate would give in the early iterations. The headline comparison: SGD with a decaying learning rate schedule converges at $O(1/k)$ for strongly convex problems (and $O(1/\sqrt{k})$ for merely convex ones); deterministic gradient descent converges linearly, $O(\rho^k)$ for $\rho < 1$, on strongly convex smooth objectives. The gap is the cost of stochastic noise, and closing it is the subject of the variance reduction methods in the next subsection.
+**Convergence with noisy gradients.** A fixed step does not by itself guarantee a neighbourhood result: smoothness, curvature, noise and step-size assumptions matter, as does the error measure. Consider $f(x)=x^2/2$ and an unbiased estimate $g_k=x_k-\xi_k$, where independent $\xi_k=\pm1$ with equal probability. With $x_0=0$ and constant $\eta=0.1$, $x_{k+1}=0.9x_k+0.1\xi_k$. Thus $\mathbb{E}[x_{k+1}^2]=0.81\mathbb{E}[x_k^2]+0.01$ and the mean-squared error tends to $0.01/(1-0.81)=1/19$; the expected objective gap tends to $1/38$. For a general fixed $0<\eta<2$, the limiting mean-squared error is $\eta/(2-\eta)$, so its standard deviation scales as $O(\sqrt{\eta})$ as $\eta\to0$, not $O(\eta)$. With a step of $2$, the mean-squared error instead grows without bound. Fixed steps can converge exactly in special cases, including zero noise.
+
+A step tending to zero is not sufficient either: even with the exact gradient and $x_0=1$, $\eta_k=2^{-(k+1)}$ gives $x_k=\prod_{j=1}^{k}(1-2^{-j})$, which tends to a positive value rather than zero. A reproducible check of both recurrences is:
+
+```python
+mean_square = 0.0
+x = 1.0
+for k in range(1000):
+    mean_square = 0.81 * mean_square + 0.01
+    x *= 1 - 2.0**(-k-1)
+print("fixed-step E[x²]:", mean_square, "limit:", 1/19)
+print("vanishing-step x:", x)  # about 0.2888, not zero
+```
+
+Under appropriate smoothness and strong-convexity assumptions, unbiased gradients with controlled variance, and suitable decreasing steps, $O(1/k)$ bounds can hold for **expected objective error**; other convex settings have $O(1/\sqrt{k})$ bounds for suitable averaged iterates. These are not universal last-iterate or pathwise guarantees. For comparison, deterministic gradient descent has a linear objective-error bound on a smooth strongly convex objective with a suitable fixed step. See [Bottou, Curtis and Nocedal](https://arxiv.org/abs/1606.04838) for assumptions and variants.
 
 **Learning rate is the key parameter.** Set it too large and the iterates diverge or oscillate. Set it too small and progress is painfully slow. In practice you tune it by watching the loss curve: a learning rate that is too large produces spiky, increasing loss; one that is too small produces a curve that barely moves. Common schedules include step decay (halve the rate every fixed number of epochs), exponential decay, and cosine annealing, which cycles the rate smoothly from a maximum down to near zero and optionally restarts. Adaptive methods like Adam, RMSProp, and AdaGrad adjust the effective learning rate per parameter using accumulated gradient statistics — these are covered in depth in the deep learning primer and are not repeated here.
 
-For scientific computing applications outside the machine learning context, stochastic optimisation is less common, but it does arise when the objective involves Monte Carlo estimates or when evaluating the gradient is itself a sampling process. In those settings `scipy.optimize.minimize` with a numerical gradient estimate is often sufficient. In Python with PyTorch for a machine learning sketch:
+For scientific computing applications outside the machine learning context, stochastic optimisation is less common, but it does arise when the objective involves Monte Carlo estimates or when evaluating the gradient is itself a sampling process. In those settings, check whether a numerical gradient is accurate enough relative to the sampling noise; a deterministic solver may otherwise give misleading results. In Python with PyTorch for a machine learning sketch:
 
 ```python
 import torch
@@ -2286,11 +2298,11 @@ Flux.train!(loss, model, data_loader, opt)  # Flux >= 0.13; explicit-params styl
 
 Older code (pre-0.13 Flux) used the implicit-params form `Flux.train!(loss, params(model), data_loader, opt)`, which is now removed.
 
-For scientific objectives without an automatic differentiation framework available, use `minimize` with `method='L-BFGS-B'` and a numerical Jacobian, or add noise explicitly to the objective to simulate stochastic behaviour.
+For a deterministic scientific objective without automatic differentiation, `minimize` with a numerical Jacobian can be useful. For a noisy objective, finite differences can amplify sampling noise; use a noise-aware gradient estimate and assess its variance rather than assuming a deterministic optimiser will handle it.
 
 ### Variance Reduction
 
-The gap between SGD and full gradient descent is not just a theoretical curiosity. For strongly convex problems, full gradient descent converges *linearly* — each step reduces the error by a constant factor, so you need $O(\log(1/\varepsilon))$ iterations to reach precision $\varepsilon$. SGD with a decaying learning rate converges at $O(1/k)$, which is sublinear — you need $O(1/\varepsilon)$ iterations for the same precision. That is an enormous practical difference when $\varepsilon$ is small. Variance reduction methods close this gap by reducing the gradient noise without paying the full cost of an exact gradient.
+The gap between SGD and full gradient descent is not just a theoretical curiosity. For smooth strongly convex problems with an appropriate fixed step, full gradient descent has a linear objective-error bound, needing $O(\log(1/\varepsilon))$ iterations for objective error $\varepsilon$. Under the stochastic assumptions above, a suitable SGD schedule can give an $O(1/k)$ expected objective-error bound, corresponding to $O(1/\varepsilon)$ iterations for that bound. That is an enormous practical difference when $\varepsilon$ is small. Variance reduction methods close this gap by reducing the gradient noise without paying the full cost of an exact gradient.
 
 **Stochastic variance-reduced gradient (SVRG).** The key observation is that the noise in an SGD step comes from the difference between the full gradient and the single-sample estimate. SVRG makes this explicit. At the start of each outer epoch, compute and store a full gradient checkpoint $\tilde{\nabla} f(\tilde{\mathbf{x}})$ at the current iterate $\tilde{\mathbf{x}}$. Then each inner stochastic step uses the corrected estimate
 
