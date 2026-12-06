@@ -188,12 +188,28 @@ The default Hermes home is `~/.hermes`. A profile changes the effective home thr
 
 The exact tree grows with enabled features. Desktop themes, desktop plugins, TUI widgets, browser caches, checkpoints, knowledge stores, and tool-specific state can also live below the Hermes home. Back up the actual home rather than relying on a hand-written list.
 
-Keep the separation simple: secrets belong in `.env` or the platform's secret mechanism; ordinary behaviour belongs in `config.yaml`. Set restrictive permissions on the home and `.env`:
+Keep the separation simple: secrets belong in `.env` or the platform's secret mechanism; ordinary behaviour belongs in `config.yaml`. On Linux, restrict the active Hermes home and any credential files that exist, then inspect their modes and owners:
 
 ```bash
-chmod 700 ~/.hermes
-chmod 600 ~/.hermes/.env ~/.hermes/auth.json 2>/dev/null || true
+(
+  set -e
+  hermes_home="${HERMES_HOME:-$HOME/.hermes}"
+  chmod 700 "$hermes_home"
+  stat -c '%a %U:%G %n' -- "$hermes_home"
+  for file in "$hermes_home/.env" "$hermes_home/auth.json"; do
+    if [ -L "$file" ]; then
+      printf 'Inspect credential symlink before changing it: %s\n' "$file" >&2
+      exit 1
+    fi
+    if [ -e "$file" ]; then
+      chmod 600 "$file"
+      stat -c '%a %U:%G %n' -- "$file"
+    fi
+  done
+)
 ```
+
+Absent optional files are skipped. A failed `chmod` or `stat` stops this subshell visibly; it does not undo earlier changes. Confirm that the home shows mode `700`, each present credential file shows `600`, and their owners are the intended service account. Resolve ownership or access errors before continuing; do not suppress them. The example uses GNU `stat`; check the equivalent command on other systems.
 
 Do not confuse `HERMES_HOME` with the operating-system `HOME`. `HERMES_HOME` selects the Hermes profile and therefore its config, memory, sessions, skills, logs, and gateway state. Host terminal subprocesses normally retain the real OS user's `HOME` so `git`, `ssh`, `gh`, npm, cloud CLIs, Claude Code, and Codex can find existing credentials. Set `terminal.home_mode: profile` only when you intentionally want a separate subprocess home, and then initialise those credentials inside the profile home.
 
