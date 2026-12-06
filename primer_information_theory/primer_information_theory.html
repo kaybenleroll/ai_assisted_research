@@ -1575,9 +1575,10 @@ but its value depends on that smoothing choice.</p>
 <p>The asymmetry is present even without a support failure. For <span class="math inline">\(P=(0.8,0.2)\)</span> and <span class="math inline">\(Q=(0.5,0.5)\)</span>, both outcomes are possible
 under both laws. Direct calculation in bits gives</p>
 <p><span class="math display">\[
-D_{\mathrm{KL}}(P\|Q)=0.8\log_2(1.6)+0.2\log_2(0.4)\approx0.2781,
-\qquad
-D_{\mathrm{KL}}(Q\|P)=0.5\log_2(0.5/0.8)+0.5\log_2(0.5/0.2)\approx0.3219.
+\begin{aligned}
+D_{\mathrm{KL}}(P\|Q)&amp;=0.8\log_2(1.6)+0.2\log_2(0.4)\approx0.2781,\\
+D_{\mathrm{KL}}(Q\|P)&amp;=0.5\log_2(0.5/0.8)+0.5\log_2(0.5/0.2)\approx0.3219.
+\end{aligned}
 \]</span></p>
 <p>The first number is the expected log-likelihood ratio when
 observations follow <span class="math inline">\(P\)</span>; the second
@@ -1633,8 +1634,10 @@ calibrated.</p>
 the true alert probabilities are <span class="math inline">\(p=(0.5,0.3,0.2)\)</span> and a model reports <span class="math inline">\(q=(0.6,0.3,0.1)\)</span>. Under <span class="math inline">\(p\)</span>, entropy and the model’s expected log
 loss are</p>
 <p><span class="math display">\[
-H(p)=-\sum_i p_i\log_2p_i\approx1.4855\text{ bits per alert},\qquad
-H(p,q)=-\sum_i p_i\log_2q_i\approx1.5540\text{ bits per alert}.
+\begin{aligned}
+H(p)&amp;=-\sum_i p_i\log_2p_i\approx1.4855\text{ bits per alert},\\
+H(p,q)&amp;=-\sum_i p_i\log_2q_i\approx1.5540\text{ bits per alert}.
+\end{aligned}
 \]</span></p>
 <p>The excess is <span class="math inline">\(D_{\mathrm{KL}}(p\|q)=0.5\log_2(0.5/0.6)+0.3\log_2
 1+0.2\log_2 2\approx0.0685\)</span> bits per alert, so <span class="math inline">\(H(p)+D_{\mathrm{KL}}(p\|q)\approx H(p,q)\)</span>.

@@ -328,8 +328,10 @@ The support rule gives KL a sharp failure mode. Let $P=(1/2,1/2)$ and $Q=(1,0)$.
 The asymmetry is present even without a support failure. For $P=(0.8,0.2)$ and $Q=(0.5,0.5)$, both outcomes are possible under both laws. Direct calculation in bits gives
 
 $$
-D_{\mathrm{KL}}(P\|Q)=0.8\log_2(1.6)+0.2\log_2(0.4)\approx0.2781,
-\qquad D_{\mathrm{KL}}(Q\|P)=0.5\log_2(0.5/0.8)+0.5\log_2(0.5/0.2)\approx0.3219.
+\begin{aligned}
+D_{\mathrm{KL}}(P\|Q)&=0.8\log_2(1.6)+0.2\log_2(0.4)\approx0.2781,\\
+D_{\mathrm{KL}}(Q\|P)&=0.5\log_2(0.5/0.8)+0.5\log_2(0.5/0.2)\approx0.3219.
+\end{aligned}
 $$
 
 The first number is the expected log-likelihood ratio when observations follow $P$; the second averages under $Q$. Swapping the arguments changes the averaging weights as well as the ratios. When evaluating a forecast against a stipulated generating law, that law belongs in the first argument. Neither value alone says how many errors a classifier makes, because a decision threshold and costs have not been specified.
@@ -359,8 +361,10 @@ In classification, if the true label is $y$ and a model reports $q(y)$, the per-
 **Worked Example (A Three-Outcome Forecast).** Suppose the true alert probabilities are $p=(0.5,0.3,0.2)$ and a model reports $q=(0.6,0.3,0.1)$. Under $p$, entropy and the model's expected log loss are
 
 $$
-H(p)=-\sum_i p_i\log_2p_i\approx1.4855\text{ bits per alert},\qquad
-H(p,q)=-\sum_i p_i\log_2q_i\approx1.5540\text{ bits per alert}.
+\begin{aligned}
+H(p)&=-\sum_i p_i\log_2p_i\approx1.4855\text{ bits per alert},\\
+H(p,q)&=-\sum_i p_i\log_2q_i\approx1.5540\text{ bits per alert}.
+\end{aligned}
 $$
 
 The excess is $D_{\mathrm{KL}}(p\|q)=0.5\log_2(0.5/0.6)+0.3\log_2 1+0.2\log_2 2\approx0.0685$ bits per alert, so $H(p)+D_{\mathrm{KL}}(p\|q)\approx H(p,q)$. The true distribution comes first in KL because it supplies the averaging weights. The middle alert contributes zero to KL, but the distributions still differ. If the first alert occurs, the realised log loss is $-\log_2(0.6)\approx0.737$ bits; if the third occurs, it is $-\log_2(0.1)\approx3.322$ bits. Cross-entropy averages these losses over possible alerts rather than describing every realised alert.
