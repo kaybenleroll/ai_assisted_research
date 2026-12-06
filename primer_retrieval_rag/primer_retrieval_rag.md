@@ -388,6 +388,12 @@ B ranks first; D outranks A. D is shorter than average and repeats "Legal", so i
 
 Reproduce the scores with the same analyser, bodies, and collection statistics.
 
+<!-- PDF-only spacing separates the following code listing from its introduction. -->
+
+```{=latex}
+\vspace{0.5\baselineskip}
+```
+
 ```python
 from math import log
 
@@ -418,6 +424,10 @@ The last two passages score zero and are ordered by full ID to make the tie repr
 SQLite's FTS5 extension provides full-text search, including phrases and Boolean expressions. Its documented `bm25()` returns smaller values for better matches and uses its own inverse-frequency convention; these scores are not the positive hand scores above. See the [FTS5 query syntax and ranking documentation](https://www.sqlite.org/fts5.html#full_text_query_syntax). Parameter binding follows [Python's sqlite3 interface](https://docs.python.org/3/library/sqlite3.html#sqlite3.Cursor.execute).
 
 This executable teaching baseline materialises only sources visible to the default caller, then filters their date, state, and kind in SQL before the result limit. The small group-intersection rule belongs to this fixture; use the authoritative permission service for a real application. Run after the fixture definition.
+
+```{=latex}
+\vspace{0.5\baselineskip}
+```
 
 ```python
 import sqlite3
