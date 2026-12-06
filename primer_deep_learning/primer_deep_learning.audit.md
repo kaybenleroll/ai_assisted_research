@@ -4,6 +4,7 @@
 - Audit revision: `695-audit-reconciliation-v1`.
 - Audit schema: 2
 - Source revision: `3c797e17d7ef7d985158ac6187deb384a09014a0`
+- Pending source correction: `3568543e5c72cb5fa6d3a12c249de0357fd9dc93` (#765). The matrix and locators below describe the historical reviewed revision, not this correction; independent review and revision-bound reconciliation are outstanding.
 - Tracked path: `primer_deep_learning/primer_deep_learning.audit.md`.
 - Starting branch: `docs/482-deep-learning-audit`.
 - Reviewer(s): Codex (revision and bounded route review); independent Codex agent `/root/independent_deep` (whole-document and scoped follow-up review).
@@ -11,7 +12,7 @@
 - Reviewed revision: `3c797e17d7ef7d985158ac6187deb384a09014a0`
 - Historical review: the full continuous pre-revision read was at `bda64e7666f2c228de6f12b87c9beeaa36831076`; a subsequent continuous reread covered lines 1–1424 at `538fa40`, with lines 1–184 carried from the identical pre-correction text and lines 185–200 reread after that correction; at that stage, the changed passages had been sampled but had not received a complete audit. Later reviews are recorded below.
 - Brief reviewed: `primer_deep_learning/primer_deep_learning.brief.md`, `482-brief-v1`.
-- Readiness decision: ready
+- Readiness decision: not-ready
 - Decision context: Post-integration reconciliation on 30 November 2026; the former pre-integration decision and current assessment are recorded below.
 - Review boundary: Continuous source read at `76fe772`, followed by changed-passage reviews through `050f66a`. All nine bounded primary reader actions were subsequently reviewed at `050f66a` and carried forward to `3c797e1` after the scoped changes described below; broader claims remain risk-selected. A separate independent whole-document review and scoped follow-up are recorded below. See the reconciliations below.
 - Teaching-case contract: Separate mathematical worked threads and an explicitly illustrative decision case are planned in the brief.

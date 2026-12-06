@@ -3,6 +3,7 @@
 - Issue and milestone: #482; dependency #476 was completed in PR #516, and PR #522 merged the revision. Post-integration evidence reconciliation: #695.
 - Brief revision: `482-brief-v1`.
 - Source revision: `3c797e17d7ef7d985158ac6187deb384a09014a0`
+- Pending source correction: `3568543e5c72cb5fa6d3a12c249de0357fd9dc93` (#765); existing matrix and reviewed revision below remain historical until the revision-bound audit is reconciled.
 - Historical baseline: `bda64e7666f2c228de6f12b87c9beeaa36831076`
 - Reviewed revision: `3c797e17d7ef7d985158ac6187deb384a09014a0`
 - Tracked path: `primer_deep_learning/primer_deep_learning.brief.md`.
