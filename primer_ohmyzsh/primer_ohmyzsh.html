@@ -1202,19 +1202,22 @@ the current command line or re-run the last command with
 <span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Line becomes:</span></span>
 <span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install something-big</span></code></pre></div>
 <h2 data-number="4.7" role="heading" aria-level="3" id="extract"><span class="header-section-number">4.7</span> extract</h2>
-<p>The <code>extract</code> plugin provides a single command
-<code>x</code> (or <code>extract</code>) that works on any archive
-format:</p>
+<p>The <code>extract</code> plugin provides <code>x</code> (an alias for
+<code>extract</code>) for a set of recognised filename suffixes,
+including these examples:</p>
 <div class="sourceCode" id="cb19"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="ex">x</span> archive.tar.gz</span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="ex">x</span> archive.zip</span>
 <span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="ex">x</span> archive.bz2</span>
 <span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="ex">x</span> archive.7z</span>
 <span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="ex">x</span> archive.tar.xz</span>
 <span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="ex">x</span> archive.rar</span></code></pre></div>
-<p>You never need to remember whether it’s <code>tar -xzf</code> or
-<code>tar -xjf</code> or <code>unzip</code> or <code>7z x</code>. The
-plugin detects the format and uses the right tool. It works as long as
-the relevant tool is installed on the system.</p>
+<p>The plugin chooses a handler from the filename suffix; it does not
+identify arbitrary formats from their contents. Supported suffixes and
+handlers can differ between versions: consult the <a href="https://github.com/ohmyzsh/ohmyzsh/blob/master/plugins/extract/extract.plugin.zsh">upstream
+plugin</a> or your installed copy. Each handler needs its corresponding
+tools (for example, <code>tar</code>, <code>unzip</code>, or a supported
+7-Zip executable), and a matching suffix and installed tool do not
+guarantee that a damaged or incompatible file can be extracted.</p>
 <h2 data-number="4.8" role="heading" aria-level="3" id="colored-man-pages"><span class="header-section-number">4.8</span>
 colored-man-pages <!-- typos: ignore-line -->
 <!-- Preserve the exact plugin name. --></h2>

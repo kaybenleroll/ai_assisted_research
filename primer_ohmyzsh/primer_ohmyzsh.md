@@ -407,7 +407,7 @@ sudo apt install something-big
 
 ### extract
 
-The `extract` plugin provides a single command `x` (or `extract`) that works on any archive format:
+The `extract` plugin provides `x` (an alias for `extract`) for a set of recognised filename suffixes, including these examples:
 
 ```zsh
 x archive.tar.gz
@@ -418,7 +418,7 @@ x archive.tar.xz
 x archive.rar
 ```
 
-You never need to remember whether it's `tar -xzf` or `tar -xjf` or `unzip` or `7z x`. The plugin detects the format and uses the right tool. It works as long as the relevant tool is installed on the system.
+The plugin chooses a handler from the filename suffix; it does not identify arbitrary formats from their contents. Supported suffixes and handlers can differ between versions: consult the [upstream plugin](https://github.com/ohmyzsh/ohmyzsh/blob/master/plugins/extract/extract.plugin.zsh) or your installed copy. Each handler needs its corresponding tools (for example, `tar`, `unzip`, or a supported 7-Zip executable), and a matching suffix and installed tool do not guarantee that a damaged or incompatible file can be extracted.
 
 ### colored-man-pages <!-- typos: ignore-line --> <!-- Preserve the exact plugin name. -->
 
