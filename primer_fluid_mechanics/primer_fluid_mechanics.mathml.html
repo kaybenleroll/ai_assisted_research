@@ -2609,15 +2609,37 @@ wall proximity, and Brownian motion at small scales, so the spherical
 unbounded-fluid formula should be labelled as a baseline.</p>
 <h2 data-number="7.3" role="heading" aria-level="3" id="potential-flow"><span class="header-section-number">7.3</span>
 Potential Flow</h2>
-<p>An inviscid, incompressible, irrotational region admits a velocity
+<p>For a sufficiently smooth irrotational velocity field, a velocity
 potential
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϕ</mi><annotation encoding="application/x-tex">\phi</annotation></semantics></math>
 with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒖</mi><mo>=</mo><mi>∇</mi><mi>ϕ</mi></mrow><annotation encoding="application/x-tex">\mathbf{u}=\nabla\phi</annotation></semantics></math>
-and
+exists locally. A single-valued global potential is guaranteed on a
+simply connected fluid domain; more generally it exists on a connected
+domain when the circulation around every closed loop in that domain is
+zero. Incompressibility then gives
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>∇</mi><mn>2</mn></msup><mi>ϕ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\nabla^2\phi=0</annotation></semantics></math>.
-This reduces the vector problem to a scalar elliptic equation and can
-provide an outer-flow approximation. The price is that a stationary
+These conditions concern the velocity field and domain topology;
+inviscid flow is a separate modelling assumption used in the outer-flow
+approximation. See <a href="https://www.math.unipd.it/~ancona/pdf/notes/Chorin-Marsden-A_mathematical_introduction_to_fluid_mechanics-chapters_1%2C2.1.pdf">Chorin
+and Marsden’s treatment of potential flow</a>.</p>
+<p>For a counterexample, take the annulus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>&lt;</mo><mi>r</mi><mo>&lt;</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a&lt;r&lt;b</annotation></semantics></math>,
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>r</mi><mn>2</mn></msup><mo>=</mo><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>y</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">r^2=x^2+y^2</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒖</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mi>y</mi><mi>/</mi><msup><mi>r</mi><mn>2</mn></msup><mo>,</mo><mi>x</mi><mi>/</mi><msup><mi>r</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{u}=(-y/r^2,x/r^2)</annotation></semantics></math>.
+The field has zero curl and zero divergence throughout the annulus, but
+its circulation around a counterclockwise circle is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∮</mo><mi mathvariant="bold-italic">𝒖</mi><mo>⋅</mo><mi>d</mi><mi mathvariant="bold-italic">𝒍</mi><mo>=</mo><mn>2</mn><mi>π</mi></mrow><annotation encoding="application/x-tex">\oint \mathbf{u}\cdot d\mathbf{l}=2\pi</annotation></semantics></math>.
+A single-valued potential would integrate to zero around that closed
+loop, so none exists on the whole annulus. Locally
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mo>=</mo><mi>θ</mi></mrow><annotation encoding="application/x-tex">\phi=\theta</annotation></semantics></math>
+works, but the angle changes by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>π</mi></mrow><annotation encoding="application/x-tex">2\pi</annotation></semantics></math>
+after one circuit; the excluded centre is not a point of the fluid
+domain. Where a global potential exists, the scalar elliptic equation
+can provide an outer-flow approximation. The price is that a stationary
 solid wall can enforce only no penetration, not no slip. The model
 therefore cannot directly provide the viscous wall stress and can miss
 separation and wake formation.</p>
