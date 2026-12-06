@@ -180,6 +180,11 @@ repeat the same procedure with a dimension-specific criterion for accessibility,
 completeness, and memorability. Keep the responses and criteria fixed when
 comparing candidates:
 
+<!-- PDF: keep the compact listing clear of the preceding text. -->
+```{=latex}
+\vspace{0.5\baselineskip}
+```
+
 ```text
 You are an expert evaluator scoring how well a response answers a question
 for a specific reader. Judge only the response shown; do not rewrite it.
@@ -215,6 +220,10 @@ $$
 $$
 
 Here $p_i$ is the normalised probability assigned to score $i$. If the probabilities are concentrated on 3 and 4, their expected value lies between them; a value such as 3.74 is illustrative, not a result from this example.
+
+```{=latex}
+\vspace{0.5\baselineskip}
+```
 
 ```python
 import math
@@ -375,11 +384,19 @@ Now tighten only the instruction text that allowed the most common failure.
 
 Before (high-level, permissive):
 
+```{=latex}
+\vspace{0.5\baselineskip}
+```
+
 ```text
 Do not proceed to Phase 2 until you have a loop you believe in.
 ```
 
 After (operational, transcript-checkable):
+
+```{=latex}
+\vspace{0.5\baselineskip}
+```
 
 ```text
 Before any hypothesis is stated, produce a runnable repro artifact
@@ -415,6 +432,10 @@ Use this protocol:
 6. Inspect the anchor counts and task differences before provisionally keeping, revising, or reverting the edit; then log the result.
 
 The following hypothetical record illustrates a one-line changelog; its deltas are not measured results from this primer:
+
+```{=latex}
+\vspace{0.5\baselineskip}
+```
 
 ```text
 workflow=diagnostic-repro | change=add repro hard gate | sample=6 sessions |
