@@ -2821,6 +2821,7 @@ playbook for neighbouring workflows.</p>
 <span id="cb87-3"><a href="#cb87-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb87-4"><a href="#cb87-4" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> baseline.shape <span class="op">==</span> candidate.shape</span>
 <span id="cb87-5"><a href="#cb87-5" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">set</span>(baseline.columns) <span class="op">==</span> <span class="bu">set</span>(candidate.columns)</span></code></pre></div>
+<!-- markdownlint-disable-next-line MD051 -->
 <p>Shape and column checks are preliminary: matching totals can hide
 different keys or offsetting row errors. Before accepting parity, use
 the <a href="#deep-dive-2-feature-engineering-governance-and-versioning">keyed
@@ -3053,6 +3054,7 @@ preserve the full lifecycle that expert R users care about:</p>
 workflow parity.</p>
 <h1 data-number="11" role="heading" aria-level="2" id="migration-field-guide-diagnosis-contracts-and-delivery"><span class="header-section-number">11</span> Migration Field Guide:
 Diagnosis, Contracts, and Delivery</h1>
+<!-- markdownlint-disable-next-line MD051 -->
 <p>Use this guide after the operating model and retention case. Define
 the workflow’s business keys, missing-value policy and tolerances before
 judging parity. Start with the <a href="#deep-dive-2-feature-engineering-governance-and-versioning">keyed
@@ -3080,7 +3082,7 @@ you save weeks.</p>
 <p>Fix:</p>
 <ul>
 <li>define business keys, missingness and tolerances before trusting
-ports</li>
+ports <!-- markdownlint-disable-next-line MD051 --></li>
 <li>apply the <a href="#deep-dive-2-feature-engineering-governance-and-versioning">keyed
 comparison contract</a> to each critical feature</li>
 <li>compare summary and distribution-level outputs as additional
@@ -3966,6 +3968,7 @@ summaries automatically:</p>
 <p>Teams trust pipelines they can observe.</p>
 <h3 class="unnumbered" role="heading" aria-level="4" id="deep-dive-7-a-practical-field-checklist-for-your-next-90-days">Deep
 Dive 7: A Practical Field Checklist for Your Next 90 Days</h3>
+<!-- markdownlint-disable-next-line MD051 -->
 <p>Use the <a href="#playbook-8-a-12-week-intensive-program-to-reach-stable-python-fluency">12-week
 migration plan</a> as the field checklist. Its sequence combines frozen
 baselines and keyed parity, explicit feature and model contracts,
@@ -4128,9 +4131,11 @@ score, and persist so optimisation work stays evidence-driven.</p>
 should be able to replay from persisted normalised payloads without
 re-calling external APIs. This is one of the most practical reliability
 upgrades Python migrations can deliver.</p>
+<!-- vale House.HeadingCase = NO -->
 <h3 class="unnumbered" role="heading" aria-level="4" id="scenario-4-you-need-to-explain-model-decisions-to-non-technical-stakeholders">Scenario
 4: You Need to Explain Model Decisions to Non-Technical
 Stakeholders</h3>
+<!-- vale House.HeadingCase = YES -->
 <p>Many migrations fail socially, not technically. A new Python model
 might be statistically stronger, but stakeholders do not trust it if
 explanations are unclear.</p>
@@ -4248,8 +4253,10 @@ is to blend them. Use method chains where local clarity is high, then
 break out to named functions at boundaries where contracts matter.</p>
 <p>If you keep that blend in mind, Python will feel much more natural
 much more quickly.</p>
+<!-- vale House.HeadingCase = NO -->
 <h3 class="unnumbered" role="heading" aria-level="4" id="from-tidy-evaluation-magic-to-explicit-parameter-passing">From “Tidy
 Evaluation Magic” to Explicit Parameter Passing</h3>
+<!-- vale House.HeadingCase = YES -->
 <p>R and tidy evaluation let you write highly expressive code that feels
 close to a domain language. Python generally avoids that style and
 prefers explicit object and parameter passing.</p>
@@ -4304,8 +4311,10 @@ and familiar summary objects.</p>
 pipelines with explicit preprocessing and model selection machinery.</p>
 <p>You do not have to pick a religion. You can run both intentionally in
 one workflow.</p>
+<!-- vale House.HeadingCase = NO -->
 <h3 class="unnumbered" role="heading" aria-level="4" id="from-single-language-confidence-to-hybrid-system-confidence">From
 “Single-Language Confidence” to “Hybrid-System Confidence”</h3>
+<!-- vale House.HeadingCase = YES -->
 <p>A lot of migration anxiety comes from feeling you must choose one
 language and abandon the other immediately. In reality, high-performing
 teams often run hybrid systems for meaningful periods, and that is
@@ -4316,8 +4325,10 @@ operation is not technical debt by default. It is an execution
 strategy.</p>
 <p>The danger is not hybrid architecture. The danger is fuzzy contracts
 and undocumented assumptions.</p>
+<!-- vale House.HeadingCase = NO -->
 <h3 class="unnumbered" role="heading" aria-level="4" id="from-quick-local-script-to-explicit-operational-envelope">From
 “Quick Local Script” to “Explicit Operational Envelope”</h3>
+<!-- vale House.HeadingCase = YES -->
 <p>R practitioners who have shipped serious workflows already know that
 local success is not production success. Python just makes that
 distinction harder to ignore because tooling surfaces operational
@@ -4335,8 +4346,10 @@ each critical workflow:</p>
 metrics.</p>
 <p>If your Python workflow is “correct” but misses runtime and
 reliability targets, it is not ready yet.</p>
+<!-- vale House.HeadingCase = NO -->
 <h3 class="unnumbered" role="heading" aria-level="4" id="from-manual-diagnostics-to-programmatic-diagnostics">From “Manual
 Diagnostics” to “Programmatic Diagnostics”</h3>
+<!-- vale House.HeadingCase = YES -->
 <p>Many experienced analysts can diagnose issues quickly by eyeballing
 tables and charts. Keep that skill, but augment it with programmable
 diagnostics so checks run consistently.</p>
@@ -4348,8 +4361,10 @@ diagnostics so checks run consistently.</p>
 <span id="cb131-6"><a href="#cb131-6" aria-hidden="true" tabindex="-1"></a>    }</span></code></pre></div>
 <p>This is not about replacing expertise. It is about making expertise
 repeatable at scale.</p>
+<!-- vale House.HeadingCase = NO -->
 <h3 class="unnumbered" role="heading" aria-level="4" id="from-parallel-means-faster-to-parallel-means-trade-offs">From
 “Parallel Means Faster” to “Parallel Means Trade-Offs”</h3>
+<!-- vale House.HeadingCase = YES -->
 <p>In migration conversations, “let’s parallelize it” is often treated
 as a universal speed solution. In Python, the performance truth is more
 conditional.</p>
@@ -4388,8 +4403,10 @@ questions:</p>
 </ul>
 <p>Then use that page during reviews. This alone can reduce migration
 thrash dramatically.</p>
+<!-- vale House.HeadingCase = NO -->
 <h3 class="unnumbered" role="heading" aria-level="4" id="from-knowledge-in-heads-to-knowledge-in-artefacts">From “Knowledge
 in Heads” to “Knowledge in Artefacts”</h3>
+<!-- vale House.HeadingCase = YES -->
 <p>Legacy R systems often rely on a lot of tacit knowledge held by a few
 experts. Migration is your chance to convert that into explicit
 artefacts.</p>
