@@ -1805,6 +1805,7 @@ The Python path joins the dated segment and outcome table after aggregation, val
 
 ```python
 from concurrent.futures import ProcessPoolExecutor
+from textwrap import fill
 import pandas as pd
 import matplotlib.pyplot as plt
 from sklearn.linear_model import LogisticRegression
@@ -1867,8 +1868,13 @@ def main():
                    .agg(mean_risk=("churn_risk", "mean"), customers=("customer_id", "size")))
     print(monthly_kpi.to_string(index=False))
     ax = monthly_kpi.plot(x="month", y="mean_risk", marker="o", legend=False)
-    ax.set(title="Mean predicted churn risk for scored customers", ylabel="Mean risk", ylim=(0, 1))
-    plt.tight_layout()
+    ax.set(title="Mean predicted churn risk for scored customers",
+           ylabel="Mean risk", ylim=(0, 1))
+    failed_names = ", ".join(str(r["segment"]) for r in failed) or "none"
+    disclosure = (f"Scored {len(scored)} of {len(scoring)} eligible customer-month "
+                  f"rows. Failed segments: {failed_names}.")
+    ax.figure.text(0.02, 0.02, fill(disclosure, width=75), fontsize=9)
+    plt.tight_layout(rect=(0, 0.12, 1, 1))
     plt.savefig("retention-risk.png")
 
 
@@ -1876,7 +1882,7 @@ if __name__ == "__main__":
     main()
 ```
 
-The run prints a failure for B because its December training data has one outcome class. A still produces two February predictions and the chart summarises those predictions only. This is partial coverage: report the failed segment and scored population alongside the chart, and do not interpret the mean as observed churn or a calibrated performance estimate. If all segments fail, the script stops instead of publishing an empty report. In production, classify failures before retrying, record stable task and input snapshot identifiers, and investigate deterministic data defects rather than retrying them indefinitely. The example uses one transaction per customer-month and complete values; define policies for missing amounts, customers with no transactions, changing segment membership and outcome availability before using real data. Preserve input snapshots, test joins and row counts, and compare against the agreed R baseline.
+The run prints a failure for B because its December training data has one outcome class. A still produces two February predictions and the chart summarises those predictions only. The saved chart itself reports the two scored customer-month rows out of three eligible rows and names failed segment B. This is partial coverage: retain that disclosure when sharing the chart, and do not interpret the mean as observed churn or a calibrated performance estimate. If all segments fail, the script stops instead of publishing an empty report. In production, classify failures before retrying, record stable task and input snapshot identifiers, and investigate deterministic data defects rather than retrying them indefinitely. The example uses one transaction per customer-month and complete values; define policies for missing amounts, customers with no transactions, changing segment membership and outcome availability before using real data. Preserve input snapshots, test joins and row counts, and compare against the agreed R baseline.
 
 The following model variants illustrate separate modelling choices; they are not outputs of this fixture.
 

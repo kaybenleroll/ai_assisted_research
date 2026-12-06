@@ -2880,89 +2880,96 @@ The worker returns a labelled success or failure record; it is itself a
 top-level function so it can cross a process boundary. Unlike a local
 closure, it can be submitted to a process pool.</p>
 <div class="sourceCode" id="cb90"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb90-1"><a href="#cb90-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> concurrent.futures <span class="im">import</span> ProcessPoolExecutor</span>
-<span id="cb90-2"><a href="#cb90-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb90-3"><a href="#cb90-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
-<span id="cb90-4"><a href="#cb90-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> LogisticRegression</span>
-<span id="cb90-5"><a href="#cb90-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb90-2"><a href="#cb90-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> textwrap <span class="im">import</span> fill</span>
+<span id="cb90-3"><a href="#cb90-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb90-4"><a href="#cb90-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb90-5"><a href="#cb90-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> LogisticRegression</span>
 <span id="cb90-6"><a href="#cb90-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb90-7"><a href="#cb90-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> score_segment(task):</span>
-<span id="cb90-8"><a href="#cb90-8" aria-hidden="true" tabindex="-1"></a>    segment, train, scoring <span class="op">=</span> task</span>
-<span id="cb90-9"><a href="#cb90-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span>:</span>
-<span id="cb90-10"><a href="#cb90-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> train[<span class="st">&quot;churned&quot;</span>].nunique() <span class="op">&lt;</span> <span class="dv">2</span>:</span>
-<span id="cb90-11"><a href="#cb90-11" aria-hidden="true" tabindex="-1"></a>            <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;training needs both outcome classes&quot;</span>)</span>
-<span id="cb90-12"><a href="#cb90-12" aria-hidden="true" tabindex="-1"></a>        model <span class="op">=</span> LogisticRegression(max_iter<span class="op">=</span><span class="dv">200</span>, random_state<span class="op">=</span><span class="dv">42</span>)</span>
-<span id="cb90-13"><a href="#cb90-13" aria-hidden="true" tabindex="-1"></a>        columns <span class="op">=</span> [<span class="st">&quot;orders&quot;</span>, <span class="st">&quot;revenue&quot;</span>]</span>
-<span id="cb90-14"><a href="#cb90-14" aria-hidden="true" tabindex="-1"></a>        model.fit(train[columns], train[<span class="st">&quot;churned&quot;</span>])</span>
-<span id="cb90-15"><a href="#cb90-15" aria-hidden="true" tabindex="-1"></a>        result <span class="op">=</span> scoring.copy()</span>
-<span id="cb90-16"><a href="#cb90-16" aria-hidden="true" tabindex="-1"></a>        result[<span class="st">&quot;churn_risk&quot;</span>] <span class="op">=</span> model.predict_proba(scoring[columns])[:, <span class="dv">1</span>]</span>
-<span id="cb90-17"><a href="#cb90-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> {<span class="st">&quot;segment&quot;</span>: segment, <span class="st">&quot;ok&quot;</span>: <span class="va">True</span>, <span class="st">&quot;result&quot;</span>: result, <span class="st">&quot;error&quot;</span>: <span class="va">None</span>}</span>
-<span id="cb90-18"><a href="#cb90-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">except</span> <span class="pp">Exception</span> <span class="im">as</span> exc:</span>
-<span id="cb90-19"><a href="#cb90-19" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> {<span class="st">&quot;segment&quot;</span>: segment, <span class="st">&quot;ok&quot;</span>: <span class="va">False</span>, <span class="st">&quot;result&quot;</span>: <span class="va">None</span>,</span>
-<span id="cb90-20"><a href="#cb90-20" aria-hidden="true" tabindex="-1"></a>                <span class="st">&quot;error&quot;</span>: <span class="ss">f&quot;</span><span class="sc">{</span><span class="bu">type</span>(exc)<span class="sc">.</span><span class="va">__name__</span><span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>exc<span class="sc">}</span><span class="ss">&quot;</span>}</span>
-<span id="cb90-21"><a href="#cb90-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb90-7"><a href="#cb90-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb90-8"><a href="#cb90-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> score_segment(task):</span>
+<span id="cb90-9"><a href="#cb90-9" aria-hidden="true" tabindex="-1"></a>    segment, train, scoring <span class="op">=</span> task</span>
+<span id="cb90-10"><a href="#cb90-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span>:</span>
+<span id="cb90-11"><a href="#cb90-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> train[<span class="st">&quot;churned&quot;</span>].nunique() <span class="op">&lt;</span> <span class="dv">2</span>:</span>
+<span id="cb90-12"><a href="#cb90-12" aria-hidden="true" tabindex="-1"></a>            <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;training needs both outcome classes&quot;</span>)</span>
+<span id="cb90-13"><a href="#cb90-13" aria-hidden="true" tabindex="-1"></a>        model <span class="op">=</span> LogisticRegression(max_iter<span class="op">=</span><span class="dv">200</span>, random_state<span class="op">=</span><span class="dv">42</span>)</span>
+<span id="cb90-14"><a href="#cb90-14" aria-hidden="true" tabindex="-1"></a>        columns <span class="op">=</span> [<span class="st">&quot;orders&quot;</span>, <span class="st">&quot;revenue&quot;</span>]</span>
+<span id="cb90-15"><a href="#cb90-15" aria-hidden="true" tabindex="-1"></a>        model.fit(train[columns], train[<span class="st">&quot;churned&quot;</span>])</span>
+<span id="cb90-16"><a href="#cb90-16" aria-hidden="true" tabindex="-1"></a>        result <span class="op">=</span> scoring.copy()</span>
+<span id="cb90-17"><a href="#cb90-17" aria-hidden="true" tabindex="-1"></a>        result[<span class="st">&quot;churn_risk&quot;</span>] <span class="op">=</span> model.predict_proba(scoring[columns])[:, <span class="dv">1</span>]</span>
+<span id="cb90-18"><a href="#cb90-18" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> {<span class="st">&quot;segment&quot;</span>: segment, <span class="st">&quot;ok&quot;</span>: <span class="va">True</span>, <span class="st">&quot;result&quot;</span>: result, <span class="st">&quot;error&quot;</span>: <span class="va">None</span>}</span>
+<span id="cb90-19"><a href="#cb90-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">except</span> <span class="pp">Exception</span> <span class="im">as</span> exc:</span>
+<span id="cb90-20"><a href="#cb90-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> {<span class="st">&quot;segment&quot;</span>: segment, <span class="st">&quot;ok&quot;</span>: <span class="va">False</span>, <span class="st">&quot;result&quot;</span>: <span class="va">None</span>,</span>
+<span id="cb90-21"><a href="#cb90-21" aria-hidden="true" tabindex="-1"></a>                <span class="st">&quot;error&quot;</span>: <span class="ss">f&quot;</span><span class="sc">{</span><span class="bu">type</span>(exc)<span class="sc">.</span><span class="va">__name__</span><span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>exc<span class="sc">}</span><span class="ss">&quot;</span>}</span>
 <span id="cb90-22"><a href="#cb90-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb90-23"><a href="#cb90-23" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> main():</span>
-<span id="cb90-24"><a href="#cb90-24" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Labels describe churn in the month following each feature month.</span></span>
-<span id="cb90-25"><a href="#cb90-25" aria-hidden="true" tabindex="-1"></a>    customers <span class="op">=</span> pd.DataFrame({</span>
-<span id="cb90-26"><a href="#cb90-26" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;customer_id&quot;</span>: <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">9</span>),</span>
-<span id="cb90-27"><a href="#cb90-27" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;segment&quot;</span>: [<span class="st">&quot;A&quot;</span>] <span class="op">*</span> <span class="dv">6</span> <span class="op">+</span> [<span class="st">&quot;B&quot;</span>] <span class="op">*</span> <span class="dv">2</span>,</span>
-<span id="cb90-28"><a href="#cb90-28" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;month&quot;</span>: pd.to_datetime([<span class="st">&quot;2024-12-01&quot;</span>] <span class="op">*</span> <span class="dv">4</span> <span class="op">+</span> [<span class="st">&quot;2025-02-01&quot;</span>] <span class="op">*</span> <span class="dv">2</span></span>
-<span id="cb90-29"><a href="#cb90-29" aria-hidden="true" tabindex="-1"></a>                                <span class="op">+</span> [<span class="st">&quot;2024-12-01&quot;</span>, <span class="st">&quot;2025-02-01&quot;</span>]),</span>
-<span id="cb90-30"><a href="#cb90-30" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;churned&quot;</span>: [<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>],</span>
-<span id="cb90-31"><a href="#cb90-31" aria-hidden="true" tabindex="-1"></a>    })</span>
-<span id="cb90-32"><a href="#cb90-32" aria-hidden="true" tabindex="-1"></a>    txns <span class="op">=</span> pd.DataFrame({</span>
-<span id="cb90-33"><a href="#cb90-33" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;customer_id&quot;</span>: <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">9</span>),</span>
-<span id="cb90-34"><a href="#cb90-34" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;txn_date&quot;</span>: customers[<span class="st">&quot;month&quot;</span>],</span>
-<span id="cb90-35"><a href="#cb90-35" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;amount&quot;</span>: [<span class="fl">10.</span>, <span class="fl">30.</span>, <span class="fl">20.</span>, <span class="fl">40.</span>, <span class="fl">15.</span>, <span class="fl">35.</span>, <span class="fl">12.</span>, <span class="fl">22.</span>],</span>
-<span id="cb90-36"><a href="#cb90-36" aria-hidden="true" tabindex="-1"></a>    })</span>
-<span id="cb90-37"><a href="#cb90-37" aria-hidden="true" tabindex="-1"></a>    features <span class="op">=</span> (</span>
-<span id="cb90-38"><a href="#cb90-38" aria-hidden="true" tabindex="-1"></a>        txns.assign(month<span class="op">=</span><span class="kw">lambda</span> d: d[<span class="st">&quot;txn_date&quot;</span>].dt.to_period(<span class="st">&quot;M&quot;</span>).dt.to_timestamp())</span>
-<span id="cb90-39"><a href="#cb90-39" aria-hidden="true" tabindex="-1"></a>        .groupby([<span class="st">&quot;customer_id&quot;</span>, <span class="st">&quot;month&quot;</span>], as_index<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb90-40"><a href="#cb90-40" aria-hidden="true" tabindex="-1"></a>        .agg(orders<span class="op">=</span>(<span class="st">&quot;amount&quot;</span>, <span class="st">&quot;size&quot;</span>), revenue<span class="op">=</span>(<span class="st">&quot;amount&quot;</span>, <span class="st">&quot;sum&quot;</span>),</span>
-<span id="cb90-41"><a href="#cb90-41" aria-hidden="true" tabindex="-1"></a>             avg_basket<span class="op">=</span>(<span class="st">&quot;amount&quot;</span>, <span class="st">&quot;mean&quot;</span>))</span>
-<span id="cb90-42"><a href="#cb90-42" aria-hidden="true" tabindex="-1"></a>        .merge(customers, on<span class="op">=</span>[<span class="st">&quot;customer_id&quot;</span>, <span class="st">&quot;month&quot;</span>], how<span class="op">=</span><span class="st">&quot;left&quot;</span>,</span>
-<span id="cb90-43"><a href="#cb90-43" aria-hidden="true" tabindex="-1"></a>               validate<span class="op">=</span><span class="st">&quot;one_to_one&quot;</span>, indicator<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb90-44"><a href="#cb90-44" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb90-45"><a href="#cb90-45" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> features[<span class="st">&quot;_merge&quot;</span>].eq(<span class="st">&quot;both&quot;</span>).<span class="bu">all</span>():</span>
-<span id="cb90-46"><a href="#cb90-46" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;missing segment or outcome record&quot;</span>)</span>
-<span id="cb90-47"><a href="#cb90-47" aria-hidden="true" tabindex="-1"></a>    features <span class="op">=</span> features.drop(columns<span class="op">=</span><span class="st">&quot;_merge&quot;</span>)</span>
-<span id="cb90-48"><a href="#cb90-48" aria-hidden="true" tabindex="-1"></a>    train <span class="op">=</span> features.loc[features[<span class="st">&quot;month&quot;</span>] <span class="op">==</span> <span class="st">&quot;2024-12-01&quot;</span>]</span>
-<span id="cb90-49"><a href="#cb90-49" aria-hidden="true" tabindex="-1"></a>    scoring <span class="op">=</span> features.loc[features[<span class="st">&quot;month&quot;</span>] <span class="op">==</span> <span class="st">&quot;2025-02-01&quot;</span>].drop(columns<span class="op">=</span><span class="st">&quot;churned&quot;</span>)</span>
-<span id="cb90-50"><a href="#cb90-50" aria-hidden="true" tabindex="-1"></a>    tasks <span class="op">=</span> [(segment, train.loc[train[<span class="st">&quot;segment&quot;</span>] <span class="op">==</span> segment], group)</span>
-<span id="cb90-51"><a href="#cb90-51" aria-hidden="true" tabindex="-1"></a>             <span class="cf">for</span> segment, group <span class="kw">in</span> scoring.groupby(<span class="st">&quot;segment&quot;</span>)]</span>
-<span id="cb90-52"><a href="#cb90-52" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> ProcessPoolExecutor(max_workers<span class="op">=</span><span class="dv">2</span>) <span class="im">as</span> executor:</span>
-<span id="cb90-53"><a href="#cb90-53" aria-hidden="true" tabindex="-1"></a>        outcomes <span class="op">=</span> <span class="bu">list</span>(executor.<span class="bu">map</span>(score_segment, tasks))</span>
-<span id="cb90-54"><a href="#cb90-54" aria-hidden="true" tabindex="-1"></a>    failed <span class="op">=</span> [r <span class="cf">for</span> r <span class="kw">in</span> outcomes <span class="cf">if</span> <span class="kw">not</span> r[<span class="st">&quot;ok&quot;</span>]]</span>
-<span id="cb90-55"><a href="#cb90-55" aria-hidden="true" tabindex="-1"></a>    successful <span class="op">=</span> [r[<span class="st">&quot;result&quot;</span>] <span class="cf">for</span> r <span class="kw">in</span> outcomes <span class="cf">if</span> r[<span class="st">&quot;ok&quot;</span>]]</span>
-<span id="cb90-56"><a href="#cb90-56" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">&quot;Failures:&quot;</span>, [(r[<span class="st">&quot;segment&quot;</span>], r[<span class="st">&quot;error&quot;</span>]) <span class="cf">for</span> r <span class="kw">in</span> failed])</span>
-<span id="cb90-57"><a href="#cb90-57" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> successful:</span>
-<span id="cb90-58"><a href="#cb90-58" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">RuntimeError</span>(<span class="st">&quot;no segment was scored&quot;</span>)</span>
-<span id="cb90-59"><a href="#cb90-59" aria-hidden="true" tabindex="-1"></a>    scored <span class="op">=</span> pd.concat(successful, ignore_index<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb90-60"><a href="#cb90-60" aria-hidden="true" tabindex="-1"></a>    monthly_kpi <span class="op">=</span> (scored.groupby(<span class="st">&quot;month&quot;</span>, as_index<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb90-61"><a href="#cb90-61" aria-hidden="true" tabindex="-1"></a>                   .agg(mean_risk<span class="op">=</span>(<span class="st">&quot;churn_risk&quot;</span>, <span class="st">&quot;mean&quot;</span>), customers<span class="op">=</span>(<span class="st">&quot;customer_id&quot;</span>, <span class="st">&quot;size&quot;</span>)))</span>
-<span id="cb90-62"><a href="#cb90-62" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(monthly_kpi.to_string(index<span class="op">=</span><span class="va">False</span>))</span>
-<span id="cb90-63"><a href="#cb90-63" aria-hidden="true" tabindex="-1"></a>    ax <span class="op">=</span> monthly_kpi.plot(x<span class="op">=</span><span class="st">&quot;month&quot;</span>, y<span class="op">=</span><span class="st">&quot;mean_risk&quot;</span>, marker<span class="op">=</span><span class="st">&quot;o&quot;</span>, legend<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb90-64"><a href="#cb90-64" aria-hidden="true" tabindex="-1"></a>    ax.<span class="bu">set</span>(title<span class="op">=</span><span class="st">&quot;Mean predicted churn risk for scored customers&quot;</span>, ylabel<span class="op">=</span><span class="st">&quot;Mean risk&quot;</span>, ylim<span class="op">=</span>(<span class="dv">0</span>, <span class="dv">1</span>))</span>
-<span id="cb90-65"><a href="#cb90-65" aria-hidden="true" tabindex="-1"></a>    plt.tight_layout()</span>
-<span id="cb90-66"><a href="#cb90-66" aria-hidden="true" tabindex="-1"></a>    plt.savefig(<span class="st">&quot;retention-risk.png&quot;</span>)</span>
-<span id="cb90-67"><a href="#cb90-67" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb90-68"><a href="#cb90-68" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb90-69"><a href="#cb90-69" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">__name__</span> <span class="op">==</span> <span class="st">&quot;__main__&quot;</span>:</span>
-<span id="cb90-70"><a href="#cb90-70" aria-hidden="true" tabindex="-1"></a>    main()</span></code></pre></div>
+<span id="cb90-23"><a href="#cb90-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb90-24"><a href="#cb90-24" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> main():</span>
+<span id="cb90-25"><a href="#cb90-25" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Labels describe churn in the month following each feature month.</span></span>
+<span id="cb90-26"><a href="#cb90-26" aria-hidden="true" tabindex="-1"></a>    customers <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb90-27"><a href="#cb90-27" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;customer_id&quot;</span>: <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">9</span>),</span>
+<span id="cb90-28"><a href="#cb90-28" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;segment&quot;</span>: [<span class="st">&quot;A&quot;</span>] <span class="op">*</span> <span class="dv">6</span> <span class="op">+</span> [<span class="st">&quot;B&quot;</span>] <span class="op">*</span> <span class="dv">2</span>,</span>
+<span id="cb90-29"><a href="#cb90-29" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;month&quot;</span>: pd.to_datetime([<span class="st">&quot;2024-12-01&quot;</span>] <span class="op">*</span> <span class="dv">4</span> <span class="op">+</span> [<span class="st">&quot;2025-02-01&quot;</span>] <span class="op">*</span> <span class="dv">2</span></span>
+<span id="cb90-30"><a href="#cb90-30" aria-hidden="true" tabindex="-1"></a>                                <span class="op">+</span> [<span class="st">&quot;2024-12-01&quot;</span>, <span class="st">&quot;2025-02-01&quot;</span>]),</span>
+<span id="cb90-31"><a href="#cb90-31" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;churned&quot;</span>: [<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>],</span>
+<span id="cb90-32"><a href="#cb90-32" aria-hidden="true" tabindex="-1"></a>    })</span>
+<span id="cb90-33"><a href="#cb90-33" aria-hidden="true" tabindex="-1"></a>    txns <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb90-34"><a href="#cb90-34" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;customer_id&quot;</span>: <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">9</span>),</span>
+<span id="cb90-35"><a href="#cb90-35" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;txn_date&quot;</span>: customers[<span class="st">&quot;month&quot;</span>],</span>
+<span id="cb90-36"><a href="#cb90-36" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;amount&quot;</span>: [<span class="fl">10.</span>, <span class="fl">30.</span>, <span class="fl">20.</span>, <span class="fl">40.</span>, <span class="fl">15.</span>, <span class="fl">35.</span>, <span class="fl">12.</span>, <span class="fl">22.</span>],</span>
+<span id="cb90-37"><a href="#cb90-37" aria-hidden="true" tabindex="-1"></a>    })</span>
+<span id="cb90-38"><a href="#cb90-38" aria-hidden="true" tabindex="-1"></a>    features <span class="op">=</span> (</span>
+<span id="cb90-39"><a href="#cb90-39" aria-hidden="true" tabindex="-1"></a>        txns.assign(month<span class="op">=</span><span class="kw">lambda</span> d: d[<span class="st">&quot;txn_date&quot;</span>].dt.to_period(<span class="st">&quot;M&quot;</span>).dt.to_timestamp())</span>
+<span id="cb90-40"><a href="#cb90-40" aria-hidden="true" tabindex="-1"></a>        .groupby([<span class="st">&quot;customer_id&quot;</span>, <span class="st">&quot;month&quot;</span>], as_index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb90-41"><a href="#cb90-41" aria-hidden="true" tabindex="-1"></a>        .agg(orders<span class="op">=</span>(<span class="st">&quot;amount&quot;</span>, <span class="st">&quot;size&quot;</span>), revenue<span class="op">=</span>(<span class="st">&quot;amount&quot;</span>, <span class="st">&quot;sum&quot;</span>),</span>
+<span id="cb90-42"><a href="#cb90-42" aria-hidden="true" tabindex="-1"></a>             avg_basket<span class="op">=</span>(<span class="st">&quot;amount&quot;</span>, <span class="st">&quot;mean&quot;</span>))</span>
+<span id="cb90-43"><a href="#cb90-43" aria-hidden="true" tabindex="-1"></a>        .merge(customers, on<span class="op">=</span>[<span class="st">&quot;customer_id&quot;</span>, <span class="st">&quot;month&quot;</span>], how<span class="op">=</span><span class="st">&quot;left&quot;</span>,</span>
+<span id="cb90-44"><a href="#cb90-44" aria-hidden="true" tabindex="-1"></a>               validate<span class="op">=</span><span class="st">&quot;one_to_one&quot;</span>, indicator<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb90-45"><a href="#cb90-45" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb90-46"><a href="#cb90-46" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> features[<span class="st">&quot;_merge&quot;</span>].eq(<span class="st">&quot;both&quot;</span>).<span class="bu">all</span>():</span>
+<span id="cb90-47"><a href="#cb90-47" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;missing segment or outcome record&quot;</span>)</span>
+<span id="cb90-48"><a href="#cb90-48" aria-hidden="true" tabindex="-1"></a>    features <span class="op">=</span> features.drop(columns<span class="op">=</span><span class="st">&quot;_merge&quot;</span>)</span>
+<span id="cb90-49"><a href="#cb90-49" aria-hidden="true" tabindex="-1"></a>    train <span class="op">=</span> features.loc[features[<span class="st">&quot;month&quot;</span>] <span class="op">==</span> <span class="st">&quot;2024-12-01&quot;</span>]</span>
+<span id="cb90-50"><a href="#cb90-50" aria-hidden="true" tabindex="-1"></a>    scoring <span class="op">=</span> features.loc[features[<span class="st">&quot;month&quot;</span>] <span class="op">==</span> <span class="st">&quot;2025-02-01&quot;</span>].drop(columns<span class="op">=</span><span class="st">&quot;churned&quot;</span>)</span>
+<span id="cb90-51"><a href="#cb90-51" aria-hidden="true" tabindex="-1"></a>    tasks <span class="op">=</span> [(segment, train.loc[train[<span class="st">&quot;segment&quot;</span>] <span class="op">==</span> segment], group)</span>
+<span id="cb90-52"><a href="#cb90-52" aria-hidden="true" tabindex="-1"></a>             <span class="cf">for</span> segment, group <span class="kw">in</span> scoring.groupby(<span class="st">&quot;segment&quot;</span>)]</span>
+<span id="cb90-53"><a href="#cb90-53" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> ProcessPoolExecutor(max_workers<span class="op">=</span><span class="dv">2</span>) <span class="im">as</span> executor:</span>
+<span id="cb90-54"><a href="#cb90-54" aria-hidden="true" tabindex="-1"></a>        outcomes <span class="op">=</span> <span class="bu">list</span>(executor.<span class="bu">map</span>(score_segment, tasks))</span>
+<span id="cb90-55"><a href="#cb90-55" aria-hidden="true" tabindex="-1"></a>    failed <span class="op">=</span> [r <span class="cf">for</span> r <span class="kw">in</span> outcomes <span class="cf">if</span> <span class="kw">not</span> r[<span class="st">&quot;ok&quot;</span>]]</span>
+<span id="cb90-56"><a href="#cb90-56" aria-hidden="true" tabindex="-1"></a>    successful <span class="op">=</span> [r[<span class="st">&quot;result&quot;</span>] <span class="cf">for</span> r <span class="kw">in</span> outcomes <span class="cf">if</span> r[<span class="st">&quot;ok&quot;</span>]]</span>
+<span id="cb90-57"><a href="#cb90-57" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">&quot;Failures:&quot;</span>, [(r[<span class="st">&quot;segment&quot;</span>], r[<span class="st">&quot;error&quot;</span>]) <span class="cf">for</span> r <span class="kw">in</span> failed])</span>
+<span id="cb90-58"><a href="#cb90-58" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> successful:</span>
+<span id="cb90-59"><a href="#cb90-59" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">RuntimeError</span>(<span class="st">&quot;no segment was scored&quot;</span>)</span>
+<span id="cb90-60"><a href="#cb90-60" aria-hidden="true" tabindex="-1"></a>    scored <span class="op">=</span> pd.concat(successful, ignore_index<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb90-61"><a href="#cb90-61" aria-hidden="true" tabindex="-1"></a>    monthly_kpi <span class="op">=</span> (scored.groupby(<span class="st">&quot;month&quot;</span>, as_index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb90-62"><a href="#cb90-62" aria-hidden="true" tabindex="-1"></a>                   .agg(mean_risk<span class="op">=</span>(<span class="st">&quot;churn_risk&quot;</span>, <span class="st">&quot;mean&quot;</span>), customers<span class="op">=</span>(<span class="st">&quot;customer_id&quot;</span>, <span class="st">&quot;size&quot;</span>)))</span>
+<span id="cb90-63"><a href="#cb90-63" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(monthly_kpi.to_string(index<span class="op">=</span><span class="va">False</span>))</span>
+<span id="cb90-64"><a href="#cb90-64" aria-hidden="true" tabindex="-1"></a>    ax <span class="op">=</span> monthly_kpi.plot(x<span class="op">=</span><span class="st">&quot;month&quot;</span>, y<span class="op">=</span><span class="st">&quot;mean_risk&quot;</span>, marker<span class="op">=</span><span class="st">&quot;o&quot;</span>, legend<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb90-65"><a href="#cb90-65" aria-hidden="true" tabindex="-1"></a>    ax.<span class="bu">set</span>(title<span class="op">=</span><span class="st">&quot;Mean predicted churn risk for scored customers&quot;</span>,</span>
+<span id="cb90-66"><a href="#cb90-66" aria-hidden="true" tabindex="-1"></a>           ylabel<span class="op">=</span><span class="st">&quot;Mean risk&quot;</span>, ylim<span class="op">=</span>(<span class="dv">0</span>, <span class="dv">1</span>))</span>
+<span id="cb90-67"><a href="#cb90-67" aria-hidden="true" tabindex="-1"></a>    failed_names <span class="op">=</span> <span class="st">&quot;, &quot;</span>.join(<span class="bu">str</span>(r[<span class="st">&quot;segment&quot;</span>]) <span class="cf">for</span> r <span class="kw">in</span> failed) <span class="kw">or</span> <span class="st">&quot;none&quot;</span></span>
+<span id="cb90-68"><a href="#cb90-68" aria-hidden="true" tabindex="-1"></a>    disclosure <span class="op">=</span> (<span class="ss">f&quot;Scored </span><span class="sc">{</span><span class="bu">len</span>(scored)<span class="sc">}</span><span class="ss"> of </span><span class="sc">{</span><span class="bu">len</span>(scoring)<span class="sc">}</span><span class="ss"> eligible customer-month &quot;</span></span>
+<span id="cb90-69"><a href="#cb90-69" aria-hidden="true" tabindex="-1"></a>                  <span class="ss">f&quot;rows. Failed segments: </span><span class="sc">{</span>failed_names<span class="sc">}</span><span class="ss">.&quot;</span>)</span>
+<span id="cb90-70"><a href="#cb90-70" aria-hidden="true" tabindex="-1"></a>    ax.figure.text(<span class="fl">0.02</span>, <span class="fl">0.02</span>, fill(disclosure, width<span class="op">=</span><span class="dv">75</span>), fontsize<span class="op">=</span><span class="dv">9</span>)</span>
+<span id="cb90-71"><a href="#cb90-71" aria-hidden="true" tabindex="-1"></a>    plt.tight_layout(rect<span class="op">=</span>(<span class="dv">0</span>, <span class="fl">0.12</span>, <span class="dv">1</span>, <span class="dv">1</span>))</span>
+<span id="cb90-72"><a href="#cb90-72" aria-hidden="true" tabindex="-1"></a>    plt.savefig(<span class="st">&quot;retention-risk.png&quot;</span>)</span>
+<span id="cb90-73"><a href="#cb90-73" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb90-74"><a href="#cb90-74" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb90-75"><a href="#cb90-75" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">__name__</span> <span class="op">==</span> <span class="st">&quot;__main__&quot;</span>:</span>
+<span id="cb90-76"><a href="#cb90-76" aria-hidden="true" tabindex="-1"></a>    main()</span></code></pre></div>
 <p>The run prints a failure for B because its December training data has
 one outcome class. A still produces two February predictions and the
-chart summarises those predictions only. This is partial coverage:
-report the failed segment and scored population alongside the chart, and
-do not interpret the mean as observed churn or a calibrated performance
-estimate. If all segments fail, the script stops instead of publishing
-an empty report. In production, classify failures before retrying,
-record stable task and input snapshot identifiers, and investigate
-deterministic data defects rather than retrying them indefinitely. The
-example uses one transaction per customer-month and complete values;
-define policies for missing amounts, customers with no transactions,
-changing segment membership and outcome availability before using real
-data. Preserve input snapshots, test joins and row counts, and compare
-against the agreed R baseline.</p>
+chart summarises those predictions only. The saved chart itself reports
+the two scored customer-month rows out of three eligible rows and names
+failed segment B. This is partial coverage: retain that disclosure when
+sharing the chart, and do not interpret the mean as observed churn or a
+calibrated performance estimate. If all segments fail, the script stops
+instead of publishing an empty report. In production, classify failures
+before retrying, record stable task and input snapshot identifiers, and
+investigate deterministic data defects rather than retrying them
+indefinitely. The example uses one transaction per customer-month and
+complete values; define policies for missing amounts, customers with no
+transactions, changing segment membership and outcome availability
+before using real data. Preserve input snapshots, test joins and row
+counts, and compare against the agreed R baseline.</p>
 <p>The following model variants illustrate separate modelling choices;
 they are not outputs of this fixture.</p>
 <h2 data-number="10.1" role="heading" aria-level="3" id="variant-a-ols-revenue-model-with-formula-workflow"><span class="header-section-number">10.1</span> Variant A: OLS Revenue Model
