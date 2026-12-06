@@ -2183,7 +2183,23 @@ Differences</h2>
 <p>R:</p>
 <div class="sourceCode" id="cb47"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>fit2 <span class="ot">&lt;-</span> <span class="fu">lm</span>(y <span class="sc">~</span> x1 <span class="sc">*</span> x2 <span class="sc">+</span> <span class="fu">poly</span>(age, <span class="dv">2</span>), <span class="at">data =</span> df)</span></code></pre></div>
 <p>Python:</p>
-<div class="sourceCode" id="cb48"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>fit2 <span class="op">=</span> smf.ols(<span class="st">&quot;y ~ x1 * x2 + I(age ** 2)&quot;</span>, data<span class="op">=</span>df).fit()</span></code></pre></div>
+<div class="sourceCode" id="cb48"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>fit2 <span class="op">=</span> smf.ols(<span class="st">&quot;y ~ x1 * x2 + age + I(age ** 2)&quot;</span>, data<span class="op">=</span>df).fit()</span></code></pre></div>
+<p>Both formulas include an intercept, the linear and quadratic age
+terms, and the same interaction terms. R’s <code>poly(age, 2)</code>
+uses an orthogonal polynomial basis by default; the Python formula uses
+raw powers. With the same complete rows and a full-rank design, these
+bases span the same model space, so fitted values and predictions agree
+up to numerical precision, but their polynomial coefficients are not
+directly comparable. For directly comparable raw-power coefficients, use
+<code>poly(age, 2, raw = TRUE)</code> in R.</p>
+<p>For new data, use the fitted model’s prediction method:
+<code>predict(fit2, newdata = new_df)</code> in R and
+<code>fit2.predict(new_df)</code> for the formula-fitted Python model. R
+retains the training basis for its orthogonal <code>poly</code>
+transformation; do not independently recompute <code>poly</code> on the
+new ages. If constructing design matrices manually, retain and reuse the
+training transformation and column order rather than fitting a new basis
+on prediction data.</p>
 <p>If you need spline-style terms, <code>patsy</code> and related
 libraries can cover most of that territory, but syntax is less unified
 than the R spline ecosystem.</p>

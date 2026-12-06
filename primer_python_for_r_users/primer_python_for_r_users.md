@@ -1108,8 +1108,12 @@ fit2 <- lm(y ~ x1 * x2 + poly(age, 2), data = df)
 Python:
 
 ```python
-fit2 = smf.ols("y ~ x1 * x2 + I(age ** 2)", data=df).fit()
+fit2 = smf.ols("y ~ x1 * x2 + age + I(age ** 2)", data=df).fit()
 ```
+
+Both formulas include an intercept, the linear and quadratic age terms, and the same interaction terms. R’s `poly(age, 2)` uses an orthogonal polynomial basis by default; the Python formula uses raw powers. With the same complete rows and a full-rank design, these bases span the same model space, so fitted values and predictions agree up to numerical precision, but their polynomial coefficients are not directly comparable. For directly comparable raw-power coefficients, use `poly(age, 2, raw = TRUE)` in R.
+
+For new data, use the fitted model’s prediction method: `predict(fit2, newdata = new_df)` in R and `fit2.predict(new_df)` for the formula-fitted Python model. R retains the training basis for its orthogonal `poly` transformation; do not independently recompute `poly` on the new ages. If constructing design matrices manually, retain and reuse the training transformation and column order rather than fitting a new basis on prediction data.
 
 If you need spline-style terms, `patsy` and related libraries can cover most of that territory, but syntax is less unified than the R spline ecosystem.
 
