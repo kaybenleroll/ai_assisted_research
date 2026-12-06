@@ -2738,21 +2738,16 @@ assert baseline.shape == candidate.shape
 assert set(baseline.columns) == set(candidate.columns)
 ```
 
-After shape parity, evaluate metric parity at both aggregate and segment level.
+Shape and aggregate averages alone cannot establish parity: different business keys or offsetting segment errors can produce the same shape and mean. Reuse `assert_feature_close` from the feature-module example above for each floating-point metric, keyed by month and segment. It requires unique, nonmissing keys, validates an outer match and missingness, and asserts the stated tolerance for each matched value.
 
 ```python
-agg_cols = ["churn_rate", "retention_rate", "high_risk_share"]
-for c in agg_cols:
-    delta = abs(baseline[c].mean() - candidate[c].mean())
-    assert delta < 1e-6, f"aggregate drift in {c}: {delta}"
-
-seg = (
-    baseline.merge(candidate, on=["month", "segment"], suffixes=("_r", "_py"))
-    .assign(delta=lambda d: (d["churn_rate_py"] - d["churn_rate_r"]).abs())
-)
+metrics = ["churn_rate", "retention_rate", "high_risk_share"]
+for metric in metrics:
+    assert_feature_close(candidate, baseline, ["month", "segment"],
+                         metric, atol=1e-6, rtol=0.0)
 ```
 
-If aggregate parity passes and segment parity fails, you almost always have one of three issues:
+Choose tolerances and missing-value policy with the scorecard owner; as noted above, the helper allows matching missing values. Use aggregate summaries as diagnostics after the keyed checks, not as a substitute. When segment parity fails, investigate causes such as:
 
 - category encoding mismatch
 - date boundary mismatch
@@ -2784,19 +2779,22 @@ In these contexts, one very effective strategy is dual-run mode for a fixed peri
 
 Start with deterministic controls: a fixed input snapshot per run, explicit timezone handling, explicit rounding policy, and stable currency-conversion reference data.
 
-Then create report-level and line-item-level reconciliation outputs.
+Then reconcile report rows by their business keys. For a floating-point amount, the same helper validates key uniqueness, nonmissing keys, matching key sets and missingness before asserting the agreed tolerance. Here the tolerance is illustrative; financial systems may instead require exact integer minor units or decimal arithmetic and a corresponding exact comparison.
 
 ```python
-recon = (
-    report_r.merge(report_py, on=["account", "period"], suffixes=("_r", "_py"))
-    .assign(diff=lambda d: d["amount_py"] - d["amount_r"])
+keys = ["account", "period"]
+assert_feature_close(report_py, report_r, keys, "amount", atol=0.005, rtol=0.0)
+recon = report_r.merge(
+    report_py, on=keys, how="outer", validate="one_to_one",
+    indicator=True, suffixes=("_r", "_py"),
 )
-
+recon["diff"] = recon["amount_py"] - recon["amount_r"]
 summary = recon["diff"].describe()
-top_abs = recon.assign(abs_diff=lambda d: d["diff"].abs()).sort_values("abs_diff", ascending=False).head(50)
+top_abs = (recon.assign(abs_diff=lambda d: d["diff"].abs())
+           .sort_values("abs_diff", ascending=False).head(50))
 ```
 
-This gives auditors and stakeholders direct visibility into where differences exist.
+The helper raises before the diagnostic report if keys, missingness or values fail; capture those failures separately when an audit needs a discrepancy report rather than a passing-only summary. For line-item reconciliation, define a unique line-item key and apply the same contract at that grain.
 
 A frequent source of financial drift during migration is floating-point handling in multi-step calculations. You can reduce noise by applying explicit rounding at business-defined boundaries rather than only at final outputs.
 

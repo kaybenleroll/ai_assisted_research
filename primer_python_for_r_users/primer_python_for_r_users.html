@@ -3959,19 +3959,21 @@ R outputs.</p>
 <span id="cb119-3"><a href="#cb119-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb119-4"><a href="#cb119-4" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> baseline.shape <span class="op">==</span> candidate.shape</span>
 <span id="cb119-5"><a href="#cb119-5" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">set</span>(baseline.columns) <span class="op">==</span> <span class="bu">set</span>(candidate.columns)</span></code></pre></div>
-<p>After shape parity, evaluate metric parity at both aggregate and
-segment level.</p>
-<div class="sourceCode" id="cb120"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb120-1"><a href="#cb120-1" aria-hidden="true" tabindex="-1"></a>agg_cols <span class="op">=</span> [<span class="st">&quot;churn_rate&quot;</span>, <span class="st">&quot;retention_rate&quot;</span>, <span class="st">&quot;high_risk_share&quot;</span>]</span>
-<span id="cb120-2"><a href="#cb120-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> c <span class="kw">in</span> agg_cols:</span>
-<span id="cb120-3"><a href="#cb120-3" aria-hidden="true" tabindex="-1"></a>    delta <span class="op">=</span> <span class="bu">abs</span>(baseline[c].mean() <span class="op">-</span> candidate[c].mean())</span>
-<span id="cb120-4"><a href="#cb120-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> delta <span class="op">&lt;</span> <span class="fl">1e-6</span>, <span class="ss">f&quot;aggregate drift in </span><span class="sc">{</span>c<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>delta<span class="sc">}</span><span class="ss">&quot;</span></span>
-<span id="cb120-5"><a href="#cb120-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb120-6"><a href="#cb120-6" aria-hidden="true" tabindex="-1"></a>seg <span class="op">=</span> (</span>
-<span id="cb120-7"><a href="#cb120-7" aria-hidden="true" tabindex="-1"></a>    baseline.merge(candidate, on<span class="op">=</span>[<span class="st">&quot;month&quot;</span>, <span class="st">&quot;segment&quot;</span>], suffixes<span class="op">=</span>(<span class="st">&quot;_r&quot;</span>, <span class="st">&quot;_py&quot;</span>))</span>
-<span id="cb120-8"><a href="#cb120-8" aria-hidden="true" tabindex="-1"></a>    .assign(delta<span class="op">=</span><span class="kw">lambda</span> d: (d[<span class="st">&quot;churn_rate_py&quot;</span>] <span class="op">-</span> d[<span class="st">&quot;churn_rate_r&quot;</span>]).<span class="bu">abs</span>())</span>
-<span id="cb120-9"><a href="#cb120-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
-<p>If aggregate parity passes and segment parity fails, you almost
-always have one of three issues:</p>
+<p>Shape and aggregate averages alone cannot establish parity: different
+business keys or offsetting segment errors can produce the same shape
+and mean. Reuse <code>assert_feature_close</code> from the
+feature-module example above for each floating-point metric, keyed by
+month and segment. It requires unique, nonmissing keys, validates an
+outer match and missingness, and asserts the stated tolerance for each
+matched value.</p>
+<div class="sourceCode" id="cb120"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb120-1"><a href="#cb120-1" aria-hidden="true" tabindex="-1"></a>metrics <span class="op">=</span> [<span class="st">&quot;churn_rate&quot;</span>, <span class="st">&quot;retention_rate&quot;</span>, <span class="st">&quot;high_risk_share&quot;</span>]</span>
+<span id="cb120-2"><a href="#cb120-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> metric <span class="kw">in</span> metrics:</span>
+<span id="cb120-3"><a href="#cb120-3" aria-hidden="true" tabindex="-1"></a>    assert_feature_close(candidate, baseline, [<span class="st">&quot;month&quot;</span>, <span class="st">&quot;segment&quot;</span>],</span>
+<span id="cb120-4"><a href="#cb120-4" aria-hidden="true" tabindex="-1"></a>                         metric, atol<span class="op">=</span><span class="fl">1e-6</span>, rtol<span class="op">=</span><span class="fl">0.0</span>)</span></code></pre></div>
+<p>Choose tolerances and missing-value policy with the scorecard owner;
+as noted above, the helper allows matching missing values. Use aggregate
+summaries as diagnostics after the keyed checks, not as a substitute.
+When segment parity fails, investigate causes such as:</p>
 <ul>
 <li>category encoding mismatch</li>
 <li>date boundary mismatch</li>
@@ -4008,17 +4010,27 @@ and automate diff reports. Do not rely on ad-hoc manual checks.</p>
 <p>Start with deterministic controls: a fixed input snapshot per run,
 explicit timezone handling, explicit rounding policy, and stable
 currency-conversion reference data.</p>
-<p>Then create report-level and line-item-level reconciliation
-outputs.</p>
-<div class="sourceCode" id="cb122"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb122-1"><a href="#cb122-1" aria-hidden="true" tabindex="-1"></a>recon <span class="op">=</span> (</span>
-<span id="cb122-2"><a href="#cb122-2" aria-hidden="true" tabindex="-1"></a>    report_r.merge(report_py, on<span class="op">=</span>[<span class="st">&quot;account&quot;</span>, <span class="st">&quot;period&quot;</span>], suffixes<span class="op">=</span>(<span class="st">&quot;_r&quot;</span>, <span class="st">&quot;_py&quot;</span>))</span>
-<span id="cb122-3"><a href="#cb122-3" aria-hidden="true" tabindex="-1"></a>    .assign(diff<span class="op">=</span><span class="kw">lambda</span> d: d[<span class="st">&quot;amount_py&quot;</span>] <span class="op">-</span> d[<span class="st">&quot;amount_r&quot;</span>])</span>
-<span id="cb122-4"><a href="#cb122-4" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb122-5"><a href="#cb122-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb122-6"><a href="#cb122-6" aria-hidden="true" tabindex="-1"></a>summary <span class="op">=</span> recon[<span class="st">&quot;diff&quot;</span>].describe()</span>
-<span id="cb122-7"><a href="#cb122-7" aria-hidden="true" tabindex="-1"></a>top_abs <span class="op">=</span> recon.assign(abs_diff<span class="op">=</span><span class="kw">lambda</span> d: d[<span class="st">&quot;diff&quot;</span>].<span class="bu">abs</span>()).sort_values(<span class="st">&quot;abs_diff&quot;</span>, ascending<span class="op">=</span><span class="va">False</span>).head(<span class="dv">50</span>)</span></code></pre></div>
-<p>This gives auditors and stakeholders direct visibility into where
-differences exist.</p>
+<p>Then reconcile report rows by their business keys. For a
+floating-point amount, the same helper validates key uniqueness,
+nonmissing keys, matching key sets and missingness before asserting the
+agreed tolerance. Here the tolerance is illustrative; financial systems
+may instead require exact integer minor units or decimal arithmetic and
+a corresponding exact comparison.</p>
+<div class="sourceCode" id="cb122"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb122-1"><a href="#cb122-1" aria-hidden="true" tabindex="-1"></a>keys <span class="op">=</span> [<span class="st">&quot;account&quot;</span>, <span class="st">&quot;period&quot;</span>]</span>
+<span id="cb122-2"><a href="#cb122-2" aria-hidden="true" tabindex="-1"></a>assert_feature_close(report_py, report_r, keys, <span class="st">&quot;amount&quot;</span>, atol<span class="op">=</span><span class="fl">0.005</span>, rtol<span class="op">=</span><span class="fl">0.0</span>)</span>
+<span id="cb122-3"><a href="#cb122-3" aria-hidden="true" tabindex="-1"></a>recon <span class="op">=</span> report_r.merge(</span>
+<span id="cb122-4"><a href="#cb122-4" aria-hidden="true" tabindex="-1"></a>    report_py, on<span class="op">=</span>keys, how<span class="op">=</span><span class="st">&quot;outer&quot;</span>, validate<span class="op">=</span><span class="st">&quot;one_to_one&quot;</span>,</span>
+<span id="cb122-5"><a href="#cb122-5" aria-hidden="true" tabindex="-1"></a>    indicator<span class="op">=</span><span class="va">True</span>, suffixes<span class="op">=</span>(<span class="st">&quot;_r&quot;</span>, <span class="st">&quot;_py&quot;</span>),</span>
+<span id="cb122-6"><a href="#cb122-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb122-7"><a href="#cb122-7" aria-hidden="true" tabindex="-1"></a>recon[<span class="st">&quot;diff&quot;</span>] <span class="op">=</span> recon[<span class="st">&quot;amount_py&quot;</span>] <span class="op">-</span> recon[<span class="st">&quot;amount_r&quot;</span>]</span>
+<span id="cb122-8"><a href="#cb122-8" aria-hidden="true" tabindex="-1"></a>summary <span class="op">=</span> recon[<span class="st">&quot;diff&quot;</span>].describe()</span>
+<span id="cb122-9"><a href="#cb122-9" aria-hidden="true" tabindex="-1"></a>top_abs <span class="op">=</span> (recon.assign(abs_diff<span class="op">=</span><span class="kw">lambda</span> d: d[<span class="st">&quot;diff&quot;</span>].<span class="bu">abs</span>())</span>
+<span id="cb122-10"><a href="#cb122-10" aria-hidden="true" tabindex="-1"></a>           .sort_values(<span class="st">&quot;abs_diff&quot;</span>, ascending<span class="op">=</span><span class="va">False</span>).head(<span class="dv">50</span>))</span></code></pre></div>
+<p>The helper raises before the diagnostic report if keys, missingness
+or values fail; capture those failures separately when an audit needs a
+discrepancy report rather than a passing-only summary. For line-item
+reconciliation, define a unique line-item key and apply the same
+contract at that grain.</p>
 <p>A frequent source of financial drift during migration is
 floating-point handling in multi-step calculations. You can reduce noise
 by applying explicit rounding at business-defined boundaries rather than
