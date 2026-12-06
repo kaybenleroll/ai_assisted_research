@@ -1071,7 +1071,17 @@ Your goal is decision quality under stress, not just successful code execution.
 
 Require approval of the exact proposed shipment, outgoing message or in-scope refund before execution. Escalate fraud-pattern signals, legal/compliance keywords and refunds above $50; the agent cannot execute an out-of-scope action even if a reviewer approves its proposal. On resume, recheck identity, authority, policy and current state. Approval is a workflow decision; authorisation is the service's independent enforcement of what this agent may do.
 
-This is how you ship value quickly without pretending the agent is flawless.
+The runnable [approval and resume example](https://github.com/kaybenleroll/ai_assisted_research/blob/main/primer_building_ai_agents/examples/approval_resume.py) traces one in-scope integer-dollar refund using a fake service. From a repository checkout, run:
+
+```bash
+python3 primer_building_ai_agents/examples/approval_resume.py
+```
+
+A proposal records the operation ID and exact action. Approval copies that action; rejection prevents execution. On resume, the example checks that the action is unchanged, the caller remains authorised, the order is open and the amount remains within policy. It marks the action executing before dispatch and records a confirmed result. A failure known to occur before dispatch permits a retry using the same operation ID; a lost response leaves the outcome unknown. Reconciliation checks the fake service's record and completes only on an exact match; absence or conflict requires review. An executing checkpoint after a simulated crash is also reconciled before any retry.
+
+The script exercises approval and restart, rejection, a known-before-dispatch retry, a lost response, a crash before local result recording, and an edited action. Its state and service are in-memory fakes: copying a dictionary simulates a checkpoint but does not persist it. The booleans stand in for identity, authority and current-order checks; they do not implement them. Production needs transactional durable storage, authenticated reviewers, independent service authorisation, concurrency control, an authoritative reconciliation source, and verified idempotency scope and retention. In particular, do not infer that a real timeout proves non-dispatch or that an absent record proves failure.
+
+This is how you can test the workflow boundary without pretending the agent is flawless.
 
 ### Path Step 8: Roll Out Gradually
 
