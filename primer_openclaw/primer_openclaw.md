@@ -132,7 +132,7 @@ This section follows the current official rootless Podman workflow. The commands
 
 ### Deployment Goals
 
-The target posture is a rootless Gateway container, host-controlled state, loopback-only published ports, user-level restart management when needed, and a separate tool sandbox policy for non-main sessions.
+The target posture is a rootless Gateway container, host-controlled state, loopback-only published ports, user-level restart management when needed, and a separate tool sandbox policy for all sessions until routing is verified.
 
 ### Prerequisites
 
@@ -387,7 +387,7 @@ For higher assurance, remove unnecessary workspace mounts, keep network access c
 2. Use pairing or explicit allowlists for every messaging surface.
 3. Require mentions in group chats unless the group is fully trusted.
 4. Keep tokens in the OpenClaw state environment file or a supported secret store, never in committed configuration.
-5. Enable non-main or all-session sandboxing before exposing channels.
+5. Enable all-session sandboxing before exposing channels. Use non-main mode only after verifying that every conversation requiring isolation routes outside the main session.
 6. Review workspace mounts and elevated-tool permissions as a single policy.
 7. Run `openclaw doctor` after upgrades or configuration migrations.
 8. Back up `~/.openclaw` before changing provider, channel, or agent state.
@@ -415,7 +415,7 @@ This matrix compares the controls to apply at each exposure level, from local de
 |---|---|---|---|
 | Published ports | Loopback | Loopback plus controlled tailnet access | Authenticated proxy or tailnet; no raw Gateway port |
 | Channel access | One known user | Pairing plus allowlists | Strict allowlists and monitoring |
-| Sandbox | Non-main while testing | Non-main or all | All sessions, narrow tool policy |
+| Sandbox | All sessions until routing is verified | All sessions, or non-main only after verifying routing | All sessions, narrow tool policy |
 | Workspace | Deliberate read/write | Prefer narrow mounts | None by default |
 | Model fallback | Simple | Explicit chain | Explicit chain plus outage monitoring |
 | Backups | Manual | Scheduled local | Scheduled encrypted off-host copies |

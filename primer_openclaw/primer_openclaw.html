@@ -964,7 +964,8 @@ and <code>openclaw onboard</code> instead.</p>
 Deployment Goals</h2>
 <p>The target posture is a rootless Gateway container, host-controlled
 state, loopback-only published ports, user-level restart management when
-needed, and a separate tool sandbox policy for non-main sessions.</p>
+needed, and a separate tool sandbox policy for all sessions until
+routing is verified.</p>
 <h2 data-number="6.2" role="heading" aria-level="3" id="prerequisites"><span class="header-section-number">6.2</span>
 Prerequisites</h2>
 <p>You need rootless Podman and the OpenClaw CLI on the host. As checked
@@ -1400,8 +1401,9 @@ Security Checklist</h2>
 trusted.</li>
 <li>Keep tokens in the OpenClaw state environment file or a supported
 secret store, never in committed configuration.</li>
-<li>Enable non-main or all-session sandboxing before exposing
-channels.</li>
+<li>Enable all-session sandboxing before exposing channels. Use non-main
+mode only after verifying that every conversation requiring isolation
+routes outside the main session.</li>
 <li>Review workspace mounts and elevated-tool permissions as a single
 policy.</li>
 <li>Run <code>openclaw doctor</code> after upgrades or configuration
@@ -1466,8 +1468,8 @@ from local development to public reachability.</p>
 </tr>
 <tr>
 <td>Sandbox</td>
-<td>Non-main while testing</td>
-<td>Non-main or all</td>
+<td>All sessions until routing is verified</td>
+<td>All sessions, or non-main only after verifying routing</td>
 <td>All sessions, narrow tool policy</td>
 </tr>
 <tr>
