@@ -20,9 +20,17 @@
 
 ## Bounded #791 revision (6 December 2026)
 
-Source `e1662aa9fb32bfdf57b793eb0b1f38bdf64507a5` compared with `d611ac5eb8c6174d167c5ce2fd89c6e24d8e1da3`: the protected set and external pre-session baseline are specified at 822; committed, staged, unstaged, untracked and ignored states are inspected separately at 948–963. This corrects the #707 finding for the `containment` and `rocker` transitions. The first-run baseline check at 142–150 and safety boundary at 694–750 remain applicable; Pi runs on the host and a Git check does not enforce containment or detect temporary changes later reversed. The full Rocker implementation and Pi were not run. Earlier whole-document review and its source-read coverage below are historical at `d611ac5`, not a new whole-document audit. Independent review, current visual inspection and integration checks remain outstanding; release readiness is not-ready.
+Source `e1662aa9fb32bfdf57b793eb0b1f38bdf64507a5` compared with `d611ac5eb8c6174d167c5ce2fd89c6e24d8e1da3`: the protected set and external pre-session baseline are specified at 822; committed, staged, unstaged, untracked and ignored states are inspected separately at 948–963. This corrects the #707 finding for the `containment` and `rocker` transitions. The first-run baseline check at 142–150 and safety boundary at 694–750 remain applicable; Pi runs on the host and a Git check does not enforce containment or detect temporary changes later reversed. The full Rocker implementation and Pi were not run. Earlier whole-document review and its source-read coverage below are historical at `d611ac5`, not a new whole-document audit. Independent scoped source and visual review is recorded below; whole-document formal review and integration checks remain outstanding, so release readiness is not-ready.
 
 In a disposable Git repository, changing and staging `Containerfile` was exposed by `git diff --cached HEAD`; committing it left ordinary `git status --short` and `git diff` empty, while `git diff "$baseline" HEAD` named the file. An ignored addition under `data/raw/` appeared in `git status --short --untracked-files=all --ignored -- data/raw/`. This exercises Git state detection, not a live Pi session. Git's [diff](https://git-scm.com/docs/git-diff) and [status](https://git-scm.com/docs/git-status) documentation describes the compared states and ignored-file reporting. The two #707 semantic locator corrections map `trust-isolation` action to the container invocation at 737 and `reproducible-case` interpretation to 961. Unchanged rows retain earlier review provenance. Comparison locators shifted by 13 lines; no route or tier changed.
+
+### Independent review and scoped validation
+
+At source/output commit `e1662aa9fb32bfdf57b793eb0b1f38bdf64507a5`, the independent coordinator reviewed the changed procedure and PDF physical pages 34 and 37–38, including the affected page break. The procedure addresses the baseline, committed, staged, unstaged and ignored-file failure modes; the sampled pages passed visual inspection. This is not a full-document or interactive accessibility review. The PDF has 44 pages and is not tagged.
+
+The implementer separately inspected all nine retained matrix rows and their explanation, action, interpretation and limitation locators at `e1662aa`; the two #707 semantic corrections and shifted comparison locators above correspond to their described roles. This checks the mappings, not the whole-document depth judgement. Unchanged content and historical execution evidence retain their earlier provenance; the `e1662aa` row revision identifies the current mapped source, not a new whole-document audit.
+
+In the isolated full checkout, `TMPDIR="$PWD/.scratch" just primer-audit primer_pi_coding_agent` passed the evidence and Git-backed revision checks, pinned build, automated render QA, freshness, Markdown and offline links. The image ID was `61d7d31cd74fba20b6ac708c108fa8879f3a7106b9f0226f30debe2be130771a`, digest `sha256:239428f1d61de725be479c72ada0bbe146a313791ee2d68333114b6c623ad771`. The rebuild PDF differed in binary but its extracted text matched the committed PDF; the committed output was retained. Offline links are not a live link check. The scoped correction does not itself constitute a substantial revision or a formal readiness claim; the current-source full audit and outline review remain unperformed and formal readiness remains not-ready.
 
 ## Bounded #645 revision review (29 November 2026)
 
@@ -223,7 +231,7 @@ The source was read in contiguous ranges 1–100, 101–200, 201–300, 301–40
 
 - Content gate: **pass**; current route locators and teaching limits were reviewed; whole-outline review remains separate.
 - Structural gate: **not-checked**; the earlier whole-document hierarchy review is historical, and #791 was a scoped revision review.
-- Release readiness: **not-ready**; independent review and integration checks remain outstanding.
+- Release readiness: **not-ready**; a complete current-source formal audit and integration checks remain outstanding.
 
 ## Execution and render evidence
 
