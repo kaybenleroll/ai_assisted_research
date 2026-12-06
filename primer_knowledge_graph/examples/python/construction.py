@@ -79,6 +79,7 @@ def construct(source_records_path=SOURCE_RECORDS):
 
 
 SELECTION = {("s-register", "policy:travel-v1"): ("c1", "m-policy-v1"),
+             ("s-register-r2", "policy:travel-v1"): ("c1", "m-policy-v1"),
              ("s-minutes", "policy:travel-v2"): ("c4", "m-policy-v2-meeting"),
              ("s-minutes", "policy:travel-v1"): ("c5", "m-policy-v1-meeting")}
 

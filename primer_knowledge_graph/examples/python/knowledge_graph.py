@@ -318,8 +318,8 @@ def main():
     assert set(demo_claims) - set(incomplete_claims) == {"c5"}
     fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
 
-    def graph_for(claims, missing=()):
-        graph = deepcopy(fixture)
+    def graph_for(claims, missing=(), base=None):
+        graph = deepcopy(fixture if base is None else base)
         graph["claims"] = [claims.get(c["id"], c) for c in graph["claims"] if c["id"] not in missing]
         validate(graph)
         return graph
@@ -361,17 +361,72 @@ def main():
         assert f'"{new_sentence}"' in prose
         assert register["text"].count(old_sentence) == 1
         register["text"] = register["text"].replace(old_sentence, new_sentence, 1)
-        assert "Travel Policy v2 applies to Atlas on 2024-04-01." in register["text"]
+        changed_records["version"] = "northbridge-synthetic-r2"
+        register["source"] = "s-register-r2"
+        register["locator"] = "R2:P1-P2"
+        assert demo_records["version"] == "northbridge-synthetic-1"
+        original_register = next(r for r in demo_records["records"] if r["source"] == "s-register")
+        assert original_register["locator"] == "R1:P1-P2" and old_sentence in original_register["text"]
         corrected_input = Path(temporary_dir) / "corrected-source.json"
         corrected_input.write_text(json.dumps(changed_records), encoding="utf-8")
         changed_candidates, _, _, _ = construct(corrected_input)
         changed_claims = build_claims(changed_candidates)
         assert changed_claims["c1"]["valid_to"] == "2024-03-01"
+        assert changed_claims["c1"]["source"] == "s-register-r2"
+        assert changed_claims["c1"]["evidence"]["locator"] == "R2:P1-P2"
         assert all(changed_claims[key] == repaired_claims[key] for key in ("c4", "c5"))
+        # Carry forward the two curated rows only after verifying their R2
+        # sentences and the directory identifier used for the owner link.
+        carried_sentences = {
+            "c2": "Owner Morgan Lee has directory ID NB-104.",
+            "c6": "Travel Policy v2 applies to Atlas on 2024-04-01.",
+        }
+        corrected_fixture = deepcopy(fixture)
+        for source in corrected_fixture["sources"]:
+            if source["id"] == "s-register":
+                source.update(id="s-register-r2", locator="R2:P1-P2")
+        for mention in corrected_fixture["mentions"]:
+            if mention["source"] == "s-register":
+                mention["source"] = "s-register-r2"
+        for claim_id, sentence in carried_sentences.items():
+            assert register["text"].count(sentence) == 1
+            assert original_register["text"].count(sentence) == 1
+            start = register["text"].index(sentence)
+            claim = deepcopy(next(c for c in fixture["claims"] if c["id"] == claim_id))
+            claim["source"] = "s-register-r2"
+            assert all(claim[k] == v for k, v in next(c for c in fixture["claims"] if c["id"] == claim_id).items() if k != "source")
+            claim["evidence"] = {"locator": "R2:P1-P2", "start": start,
+                                 "end": start + len(sentence), "text": sentence,
+                                 "method": "reviewed-carry-forward"}
+            changed_claims[claim_id] = claim
+        assert any(row["id"] == "person:morgan-lee" and row["directory_id"] == "NB-104"
+                   for row in changed_records["directory"])
+        for claim_id in ("c1", "c2", "c6"):
+            evidence = changed_claims[claim_id]["evidence"]
+            assert register["text"][evidence["start"]:evidence["end"]] == evidence["text"]
+        # The original extraction is still replayable against unchanged R1.
+        r1 = repaired_claims["c1"]["evidence"]
+        assert r1["locator"] == "R1:P1-P2"
+        assert original_register["text"][r1["start"]:r1["end"]] == r1["text"] == old_sentence
         corrected_rows, corrected_answer = query_release(
-            "corrected", graph_for(changed_claims), changed_claims)
+            "corrected", graph_for(changed_claims, base=corrected_fixture), changed_claims)
+        corrected_db = duckdb.connect(str(Path(temporary_dir) / "corrected.duckdb"), read_only=True)
+        try:
+            revised_provenance = corrected_db.execute("""SELECT c.id, c.source, s.locator, e.locator,
+                e.span_start, e.span_end, e.span_text FROM claims c JOIN sources s ON c.source = s.id
+                JOIN extraction_evidence e ON c.id = e.claim_id WHERE c.id IN ('c1','c2','c6')
+                ORDER BY c.id""").fetchall()
+            assert [row[0] for row in revised_provenance] == ["c1", "c2", "c6"]
+            for _, source, source_locator, evidence_locator, start, end, text in revised_provenance:
+                assert source == "s-register-r2" and source_locator == evidence_locator == "R2:P1-P2"
+                assert register["text"][start:end] == text
+        finally:
+            corrected_db.close()
+        original_rows, original_answer = query_release("original-replay", graph_for(repaired_claims), repaired_claims)
+        assert (original_rows, original_answer) == (repaired_rows, repaired_answer)
         assert (corrected_rows, corrected_answer) == (
             [("c1", True, "outside"), ("c5", False, "applicable")], "refuted")
+        print("R2 provenance replay: c1, c2 and c6 cite R2:P1-P2; original R1 remains replayable")
         print("Separate hypothetical source correction: c1 end 2024-04-01 -> 2024-03-01")
         print("Fresh correction rebuild and same question:", corrected_rows, corrected_answer)
     synthetic = deepcopy(data)
