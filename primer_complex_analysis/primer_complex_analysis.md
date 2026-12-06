@@ -1305,11 +1305,11 @@ e^{-\lambda f(x_0)}\sqrt{\frac{2\pi}{\lambda f''(x_0)}}.
 $$
 That estimate requires control of the rest of the integration domain and appropriate smoothness and growth assumptions; competing minima, endpoints, degenerate stationary points, and complex saddles change the analysis. The Gaussian example illustrates the scaling and normalisation, not a universal recipe that can be applied by inspecting a plot. For broader asymptotic methods, the [NIST Digital Library of Mathematical Functions, §2](https://dlmf.nist.gov/2) gives a careful reference.
 
-The mechanism is local concentration. If $f$ has a strict global minimum at $x_0$, then values away from $x_0$ carry an exponentially smaller factor $e^{-\lambda f(x)}$. Near the minimum, Taylor expansion gives
+The mechanism is local concentration. A continuous phase with a unique global minimum at $x_0$ has a positive gap above $f(x_0)$ on any compact set that excludes $x_0$. On an unbounded interval, strictness alone does not provide a uniform gap in the tails. For example, $f(x)=x^2/(1+x^4)$ is positive away from its unique minimum at zero, with $f''(0)=2$, but tends to zero as $|x|\to\infty$; consequently $e^{-\lambda f(x)}\to 1$ and its integral over the real line diverges. Tail separation and integrability must therefore be checked separately. Near a non-degenerate minimum, Taylor expansion gives
 $$
 f(x)=f(x_0)+\frac12 f''(x_0)(x-x_0)^2+O((x-x_0)^3).
 $$
-The contributing neighbourhood has width of order $\lambda^{-1/2}$: set $x=x_0+y/\sqrt{\lambda}$. The exponent becomes $-\lambda f(x_0)-\tfrac12 f''(x_0)y^2+O(y^3/\sqrt{\lambda})$, and the differential contributes $dx=dy/\sqrt{\lambda}$. To leading order the remaining integral is a Gaussian. With a smooth amplitude $g$, this yields
+The contributing neighbourhood has width of order $\lambda^{-1/2}$: set $x=x_0+y/\sqrt{\lambda}$. The exponent becomes $-\lambda f(x_0)-\tfrac12 f''(x_0)y^2+O(y^3/\sqrt{\lambda})$, and the differential contributes $dx=dy/\sqrt{\lambda}$. To leading order the remaining integral is a Gaussian. With a smooth amplitude $g$ satisfying $g(x_0)\ne 0$, and the global conditions below, this yields
 $$
 \int g(x)e^{-\lambda f(x)}\,dx \sim
 g(x_0)e^{-\lambda f(x_0)}\sqrt{\frac{2\pi}{\lambda f''(x_0)}}.
