@@ -192,9 +192,13 @@ local({
   # Nonconvex
   image(xv, yv, Z_nonconv, col = hcl.colors(25, "Oranges", rev = TRUE),
         xlab = "x", ylab = "y",
-        main = "Nonconvex: sin(2x)cos(2y) + 0.1(x²+y²)")
+        main = expression(atop("Nonconvex", sin(2*x)*cos(2*y) + 0.1*(x^2+y^2))),
+        cex.main = 0.8)
   contour(xv, yv, Z_nonconv, nlevels = 20, add = TRUE, col = "white", lwd = 0.5)
-  local_min_x <- c(-pi/2, pi/2)
+  # At y = 0, solve the x derivative 2*cos(2*x) + 0.2*x = 0.
+  dx <- function(x) 2*cos(2*x) + 0.2*x
+  local_min_x <- c(uniroot(dx, c(-1, 0))$root,
+                   uniroot(dx, c(2, 2.4))$root)
   local_min_y <- c(0, 0)
   points(local_min_x, local_min_y, pch = 8, cex = 2, col = RED, lwd = 2)
   legend("topright", bty = "n", pch = 8, col = RED, pt.cex = 1.5,
