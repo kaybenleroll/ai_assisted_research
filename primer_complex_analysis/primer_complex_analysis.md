@@ -654,7 +654,9 @@ If $f$ has an isolated singularity at $a$ with Laurent series $\sum c_n(z-a)^n$,
 $$
 \int_{|z-a|=r}f(z)\,dz=2\pi i\operatorname{Res}(f,a),
 $$
-provided the circle lies in a Laurent annulus with no other singularities. This is why residues matter: the contour discards the entire local expansion except one coefficient.
+provided $f$ is holomorphic throughout a punctured disk $0<|z-a|<R$ and $0<r<R$. The whole disk enclosed by the circle then contains no singularity other than the isolated centre. A general Laurent annulus around the circle is not enough: its excluded inner hole may contain other singularities, so its $c_{-1}$ gives the integral divided by $2\pi i$ but need not be the local residue at $a$.
+
+For example, let $f(z)=1/z+1/(z-0.1)$. The local residue at zero is $1$. A counterclockwise circle $|z|=0.05$ encloses only zero and has integral $2\pi i$; $|z|=0.2$ encloses both poles and has integral $4\pi i$. The outer Laurent expansion is valid on $0.1<|z|<\infty$ and has $c_{-1}=2$, the sum of the enclosed residues, not the residue at the centre alone. The local coefficient is defined on a punctured neighbourhood of the centre; see [DLMF §1.10](https://dlmf.nist.gov/1.10). This is why residues matter: a sufficiently small contour discards the local expansion except one coefficient.
 
 At a simple pole, if $f(z)=g(z)/h(z)$ with $g,h$ holomorphic near $a$, $h(a)=0$, and $h'(a)\ne0$, then
 $$

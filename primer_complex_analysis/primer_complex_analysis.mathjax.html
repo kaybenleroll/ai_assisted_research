@@ -2362,9 +2362,23 @@ at <span class="math inline">\(a\)</span> with Laurent series <span class="math 
 Parametrise a small counterclockwise circle and integrate term by term;
 every integer power except <span class="math inline">\((z-a)^{-1}\)</span> integrates to zero. Thus <span class="math display">\[
 \int_{|z-a|=r}f(z)\,dz=2\pi i\operatorname{Res}(f,a),
-\]</span> provided the circle lies in a Laurent annulus with no other
-singularities. This is why residues matter: the contour discards the
-entire local expansion except one coefficient.</p>
+\]</span> provided <span class="math inline">\(f\)</span> is holomorphic
+throughout a punctured disk <span class="math inline">\(0&lt;|z-a|&lt;R\)</span> and <span class="math inline">\(0&lt;r&lt;R\)</span>. The whole disk enclosed by
+the circle then contains no singularity other than the isolated centre.
+A general Laurent annulus around the circle is not enough: its excluded
+inner hole may contain other singularities, so its <span class="math inline">\(c_{-1}\)</span> gives the integral divided by
+<span class="math inline">\(2\pi i\)</span> but need not be the local
+residue at <span class="math inline">\(a\)</span>.</p>
+<p>For example, let <span class="math inline">\(f(z)=1/z+1/(z-0.1)\)</span>. The local residue at
+zero is <span class="math inline">\(1\)</span>. A counterclockwise
+circle <span class="math inline">\(|z|=0.05\)</span> encloses only zero
+and has integral <span class="math inline">\(2\pi i\)</span>; <span class="math inline">\(|z|=0.2\)</span> encloses both poles and has
+integral <span class="math inline">\(4\pi i\)</span>. The outer Laurent
+expansion is valid on <span class="math inline">\(0.1&lt;|z|&lt;\infty\)</span> and has <span class="math inline">\(c_{-1}=2\)</span>, the sum of the enclosed
+residues, not the residue at the centre alone. The local coefficient is
+defined on a punctured neighbourhood of the centre; see <a href="https://dlmf.nist.gov/1.10">DLMF §1.10</a>. This is why residues
+matter: a sufficiently small contour discards the local expansion except
+one coefficient.</p>
 <p>At a simple pole, if <span class="math inline">\(f(z)=g(z)/h(z)\)</span> with <span class="math inline">\(g,h\)</span> holomorphic near <span class="math inline">\(a\)</span>, <span class="math inline">\(h(a)=0\)</span>, and <span class="math inline">\(h&#39;(a)\ne0\)</span>, then <span class="math display">\[
 \operatorname{Res}(f,a)=\frac{g(a)}{h&#39;(a)}.
 \]</span> For a pole of order <span class="math inline">\(m\)</span>,
