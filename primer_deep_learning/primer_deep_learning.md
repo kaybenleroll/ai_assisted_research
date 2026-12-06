@@ -1359,10 +1359,13 @@ class TwoLayerNet(nn.Module):
 
 model = TwoLayerNet(hidden=256, num_classes=10)
 key = jax.random.PRNGKey(0)
-x = jax.random.normal(key, (32, 784))   # batch of 32 MNIST images
-params = model.init(key, x)             # parameters live outside the model
+key, input_key, init_key = jax.random.split(key, 3)
+x = jax.random.normal(input_key, (32, 784))  # batch of 32 MNIST images
+params = model.init(init_key, x)              # parameters live outside the model
 logits = model.apply(params, x)         # shape: (32, 10)
 ```
+
+Splitting the seed key produces distinct pseudorandom keys for the input and parameter initialisation. JAX does not mutate a key when it is used; reusing one can repeat or correlate draws. Retain the new `key` for further splits rather than reusing either consumed subkey; see the [JAX random-number guide](https://docs.jax.dev/en/latest/random-numbers.html).
 
 Three frameworks, one network, three philosophies. PyTorch gives you an object you can poke at with a debugger. Keras gives you the fewest lines and a training loop for free. Flax makes the parameters explicit so the whole thing is a pure function you can differentiate, batch, and parallelise by wrapping it in a transformation. None is wrong; they are answers to different questions.
 
