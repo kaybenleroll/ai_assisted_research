@@ -12,7 +12,7 @@
 - Historical review: the full continuous pre-revision read was at `bda64e7666f2c228de6f12b87c9beeaa36831076`; a subsequent continuous reread covered lines 1–1424 at `538fa40`, with lines 1–184 carried from the identical pre-correction text and lines 185–200 reread after that correction; at that stage, the changed passages had been sampled but had not received a complete audit. Later reviews are recorded below.
 - Brief reviewed: `primer_deep_learning/primer_deep_learning.brief.md`, `768-brief-v1`.
 - Readiness decision: not-ready
-- Decision context: #768 early-stopping correction has a scoped author review; independent review is pending. The semantic locator findings in #769 and the diffusion score row remain not-checked. Historical whole-document evidence and earlier scoped reviews remain below.
+- Decision context: #768 early-stopping correction received independent scoped review. The semantic locator findings in #769 and the diffusion score row remain not-checked. Historical whole-document evidence and earlier scoped reviews remain below.
 - Review boundary: Continuous source read at `76fe772`, followed by changed-passage reviews through `050f66a`. All nine bounded primary reader actions were subsequently reviewed at `050f66a` and carried forward to `3c797e1` after the scoped changes described below; broader claims remain risk-selected. A separate independent whole-document review and scoped follow-up are recorded below. See the reconciliations below.
 - Teaching-case contract: Separate mathematical worked threads and an explicitly illustrative decision case are planned in the brief.
 - Core-concept depth matrix: Brief `482-brief-v1`; all nine rows below record the bounded reviews carried forward to `3c797e1`.
@@ -49,7 +49,7 @@ At the earlier `2ee1e86` stage, explicit boundary and child decisions, the rende
 
 ## #768 revision reconciliation
 
-The source diff from `2c1c779c1d32c96fd57a8b9784df1aa9e221d1ee` to `cc8898f63fd26d4a860f3520b90c05066e4b2cc8` changes only the early-stopping paragraph at line 329; source lines and stable IDs are unchanged. The author compared the practical stopping discussion with [Prechelt](https://page.mi.fu-berlin.de/prechelt/Biblio/stop_tricks1997.pdf) and the finite-sample selection caveat with [Cawley and Talbot](https://jmlr.org/papers/v11/cawley10a.html). Earlier reviews and locators are historical carry-forward, not a new whole-document audit. Independent review of this change is pending. The diffusion score and three #769 semantic locator rows remain not-checked; readiness remains not-ready. No interactive accessibility pass is claimed.
+The source diff from `2c1c779c1d32c96fd57a8b9784df1aa9e221d1ee` to `cc8898f63fd26d4a860f3520b90c05066e4b2cc8` changes only the early-stopping paragraph at line 329; source lines and stable IDs are unchanged. The author compared the practical stopping discussion with [Prechelt](https://page.mi.fu-berlin.de/prechelt/Biblio/stop_tricks1997.pdf) and the finite-sample selection caveat with [Cawley and Talbot](https://jmlr.org/papers/v11/cawley10a.html). Earlier reviews and locators are historical carry-forward, not a new whole-document audit. An independent Codex reviewer checked the early-stopping passage against both sources and inspected PDF pages 22–24; this was not a full audit or rebuild. The diffusion score and three #769 semantic locator rows remain not-checked; readiness remains not-ready. No interactive accessibility pass is claimed.
 
 ## #767 revision reconciliation
 
