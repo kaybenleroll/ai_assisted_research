@@ -259,7 +259,7 @@ memory:
   write_approval: true
 ```
 
-With `write_approval: true`, foreground interactive writes can ask for approval and non-interactive or messaging writes can be staged for review. This is useful when memory is valuable but an unattended agent must not silently turn a transient instruction into durable behaviour.
+With `write_approval: true`, writes through the dedicated `memory` tool can prompt in an interactive session or be staged for review in messaging and background flows. This is a review gate for that tool, not a filesystem lock: generic file tools or terminal commands are not covered by this setting. Whether a different write actually succeeds depends on the enabled tools, their own guards, the backend and OS permissions. The [upstream configuration reference](https://github.com/NousResearch/hermes-agent/blob/7fdbad6db5c2a4ccc44018cbf3f5e23b018213c8/website/docs/user-guide/configuration.md) documents this distinction; verify the installed revision before relying on it.
 
 Hermes also supports external memory provider plugins. The [Memory Providers guide](https://hermes-agent.nousresearch.com/docs/user-guide/features/memory-providers/) describes providers such as Honcho, Mem0, Hindsight, OpenViking, Holographic, RetainDB, ByteRover, and Supermemory. Only one external provider is active at a time, while built-in memory remains active alongside it. External memory creates another availability, privacy, and backup dependency; document where the data lives before enabling it.
 
@@ -285,7 +285,7 @@ skills:
   write_approval: true
 ```
 
-Then review pending changes with the documented `/skills pending`, `/skills diff`, `/skills approve`, and `/skills reject` commands. Treat skill content as executable policy: a malicious or careless skill can tell the model to exfiltrate secrets, weaken a terminal boundary, or approve a dangerous workflow.
+This gate applies to writes through `skill_manage`; it does not itself gate generic file or terminal writes to the same paths. Other policy and filesystem controls can still block a particular write. Review pending changes with the documented `/skills pending`, `/skills diff`, `/skills approve`, and `/skills reject` commands. Treat skill content as executable policy: a malicious or careless skill can tell the model to exfiltrate secrets, weaken a terminal boundary, or approve a dangerous workflow.
 
 ## Set the Execution Boundary
 
@@ -301,7 +301,7 @@ This table contrasts where each backend runs commands and the isolation it provi
 | `modal` / `daytona` / `vercel_sandbox` | Managed cloud workspace | Provider-managed sandbox | Ephemeral or scalable execution |
 | `singularity` | High-performance computing (HPC) container | Cluster-compatible containment | Shared research/HPC environments |
 
-The local backend is convenient and dangerous because a successful tool call is a real host command. Set a narrow `terminal.cwd`, run Hermes as a non-root account, avoid mounting sensitive directories, and do not place broad cloud credentials in the process environment.
+The local backend is convenient and dangerous because a successful tool call is a real host command. Current upstream distinguishes a new CLI session, which starts from its launch directory, from gateway and cron sessions, which use `terminal.cwd` as configured. Resumed sessions and explicit workspace or worktree options can change the directory; inspect the effective session rather than assuming it. Backend and version affect the path actually seen by a tool. A working directory is a starting point, not an access-control boundary: run Hermes as a non-root account, restrict filesystem permissions, avoid broad mounts and do not place broad cloud credentials in the process environment.
 
 For a container backend, start with a deliberately limited configuration:
 
@@ -319,7 +319,9 @@ terminal:
   container_memory: 2048
 ```
 
-The exact resource key names can evolve; check `hermes config` and the current guide before applying a large policy file. Mounting the current working directory into `/workspace` is an explicit access grant. Forwarding `GITHUB_TOKEN`, `NPM_TOKEN`, or cloud credentials is also an explicit access grant. Only forward variables the terminal workload actually needs.
+The exact resource key names can evolve; check `hermes config` and the current guide before applying a large policy file. The [upstream security guide](https://github.com/NousResearch/hermes-agent/blob/7fdbad6db5c2a4ccc44018cbf3f5e23b018213c8/website/docs/user-guide/security.md) says dangerous-command checks are skipped for container backends at this revision. Do not treat those checks as an approval gate inside the container. A writable host mount can still change host files, and a forwarded credential or reachable service can still grant external access; isolation depends on the actual runtime configuration. Mounting the current working directory into `/workspace` is an explicit access grant. Only forward variables the terminal workload actually needs.
+
+Before unattended use, inspect the enabled tools and effective config for the exact profile and backend. In a disposable workspace without secrets, ask the terminal tool to run read-only `pwd`, `id` and `test -w .` and compare the results with the intended runtime identity and mounts; inspect mount configuration and credential *names*, not secret values. These checks are a preflight, not a complete permission or approval test. Separately exercise the dedicated memory and skill review flows with disposable content, then verify the resulting pending, approve and reject behaviour in that version.
 
 SSH can provide a cleaner boundary than local execution:
 
@@ -363,13 +365,15 @@ hermes profile create researcher --description "Reads source and external docs, 
 
 hermes -p coder setup model
 hermes -p coder config set terminal.cwd /home/me/src
+cd /home/me/src
 hermes -p coder chat
 
 hermes -p researcher config set terminal.cwd /home/me/research
+cd /home/me/research
 hermes -p researcher chat
 ```
 
-The profile guide explains that profile commands use `HERMES_HOME` internally. The default profile is the root `~/.hermes`; named profiles live below `~/.hermes/profiles/`. `HOME` remains the OS account home by default, which is why two profiles can intentionally share normal CLI credentials unless you opt into `terminal.home_mode: profile`.
+Here the `terminal.cwd` values configure the gateway/cron starting directory; the explicit `cd` selects each CLI launch directory. Check the effective directory inside the actual backend, especially when using containers or remote hosts. The profile guide explains that profile commands use `HERMES_HOME` internally. The default profile is the root `~/.hermes`; named profiles live below `~/.hermes/profiles/`. `HOME` remains the OS account home by default, which is why two profiles can intentionally share normal CLI credentials unless you opt into `terminal.home_mode: profile`.
 
 Profile gateways need deliberate lifecycle and port planning. A deployment may run separate gateway processes, each with its own port, or use the multiplexed multi-profile gateway and route named profiles through `/p/<profile>/` on one listener. In multiplexed mode, each named profile needs its own `API_SERVER_KEY`; the default profile's key is not accepted on a named-profile route. Do not assign one port per profile unless you are actually running separate listeners. The headless `serve` backend can also serve several profiles; do not assume that it gives every client a separate `8642` listener.
 
@@ -762,9 +766,9 @@ Need independent identity and memory?          Create a profile, not another pro
 4. Use gateway allowlists and pairing; do not enable all users casually.
 5. Run as a non-root OS account.
 6. Prefer Docker or SSH terminal execution for unattended agents.
-7. Set a narrow `terminal.cwd` and avoid broad host mounts.
+7. Verify the CLI launch directory or gateway/cron `terminal.cwd`, then restrict actual filesystem access and host mounts.
 8. Keep secrets in `.env` or a secret manager, never in Git or Compose files.
-9. Review agent-written skills and memory, enabling write approval when needed.
+9. Enable dedicated skill and memory write approval when needed, and separately restrict generic file and terminal access.
 10. Back up before updates and verify restored profiles on a test path.
 
 #### Troubleshooting Map
