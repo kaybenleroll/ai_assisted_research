@@ -1,9 +1,9 @@
 # Primer brief: Building Knowledge Graphs: From Sources to Verifiable Queries
 
 - Issue and milestone: #398; related #397
-- Brief revision: `kg-398-brief-r13`
-- Source revision: `5924434`
-- Revision state: Structural review on 12 November 2026 compares source
+- Brief revision: `kg-398-brief-r14`
+- Source revision: `debadbcb3246e77a1212fe3dfc6bb9bda43baa7a`
+- Revision state: #781 reconciles retained excerpts and offsets at the source revision above; the prior structural review on 12 November 2026 compares source
   `9ceb2d2` with `5924434`; brief r12 becomes r13 and audit r15 becomes r16.
   All route tiers, 14 concept IDs and explicit anchors are retained.
 - Output baseline: HTML/PDF outputs were regenerated from `5924434`; automated
