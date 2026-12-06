@@ -357,8 +357,10 @@ squared = [x * x for x in values]
 ```python
 a = [1, 2, 3]
 b = [10, 20, 30]
-out = [x + y for x, y in zip(a, b)]
+out = [x + y for x, y in zip(a, b, strict=True)]
 ```
+
+Python’s default `zip` stops at the shortest input, silently discarding the remainder. By contrast, purrr `map2` recycles a length-one input and otherwise requires compatible lengths. Here `strict=True` (Python 3.10+) enforces equal lengths and raises `ValueError` during iteration if they differ. If singleton recycling is intended, expand that input explicitly before strict pairing; do not assume `zip` performs it. For iterators with side effects, strict checking can discover a mismatch only after earlier pairs have already been consumed.
 
 `pmap` style with dictionaries:
 
@@ -880,6 +882,8 @@ except TimeoutError:
     # mark task timed out and continue or abort per policy
     pass
 ```
+
+A timeout limits the caller’s wait; it does not stop the work. `future.cancel()` can cancel a pending call, but returns `False` once it is running or finished. A running task may still change external state after the timeout, and leaving an executor’s `with` block waits for its workers. Design side effects to be idempotent and signal long-running work to stop cooperatively, checking the signal at safe points. If a hard deadline is required, isolate work in a supervised process with an explicit termination and cleanup policy; account for partial writes and shared resources. See the [Python futures documentation](https://docs.python.org/3/library/concurrent.futures.html).
 
 ### Reproducibility in Parallel Contexts
 
@@ -1621,13 +1625,15 @@ import numpy as np
 
 @nb.njit
 def running_mean(x):
-    out = np.empty_like(x)
+    out = np.empty(x.shape, dtype=np.float64)
     s = 0.0
     for i in range(x.shape[0]):
         s += x[i]
         out[i] = s / (i + 1)
     return out
 ```
+
+The function expects a one-dimensional numeric array and returns `float64`, including for integer input: `running_mean(np.array([1, 2]))` gives `[1.0, 1.5]`. Floating-point rounding still applies, and conversion to `float64` may lose precision for large integers.
 
 Polars example for grouped compute with explicit expression planning:
 

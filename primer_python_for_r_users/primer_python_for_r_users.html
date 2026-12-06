@@ -1366,7 +1366,16 @@ Real Patterns</h2>
 <p><code>map2</code> style:</p>
 <div class="sourceCode" id="cb18"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>a <span class="op">=</span> [<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>]</span>
 <span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> [<span class="dv">10</span>, <span class="dv">20</span>, <span class="dv">30</span>]</span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>out <span class="op">=</span> [x <span class="op">+</span> y <span class="cf">for</span> x, y <span class="kw">in</span> <span class="bu">zip</span>(a, b)]</span></code></pre></div>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>out <span class="op">=</span> [x <span class="op">+</span> y <span class="cf">for</span> x, y <span class="kw">in</span> <span class="bu">zip</span>(a, b, strict<span class="op">=</span><span class="va">True</span>)]</span></code></pre></div>
+<p>Python’s default <code>zip</code> stops at the shortest input,
+silently discarding the remainder. By contrast, purrr <code>map2</code>
+recycles a length-one input and otherwise requires compatible lengths.
+Here <code>strict=True</code> (Python 3.10+) enforces equal lengths and
+raises <code>ValueError</code> during iteration if they differ. If
+singleton recycling is intended, expand that input explicitly before
+strict pairing; do not assume <code>zip</code> performs it. For
+iterators with side effects, strict checking can discover a mismatch
+only after earlier pairs have already been consumed.</p>
 <p><code>pmap</code> style with dictionaries:</p>
 <div class="sourceCode" id="cb19"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> [</span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    {<span class="st">&quot;x&quot;</span>: <span class="dv">2</span>, <span class="st">&quot;y&quot;</span>: <span class="dv">5</span>},</span>
@@ -1878,6 +1887,16 @@ Failure Budgets</h2>
 <span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a><span class="cf">except</span> <span class="pp">TimeoutError</span>:</span>
 <span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>    <span class="co"># mark task timed out and continue or abort per policy</span></span>
 <span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">pass</span></span></code></pre></div>
+<p>A timeout limits the caller’s wait; it does not stop the work.
+<code>future.cancel()</code> can cancel a pending call, but returns
+<code>False</code> once it is running or finished. A running task may
+still change external state after the timeout, and leaving an executor’s
+<code>with</code> block waits for its workers. Design side effects to be
+idempotent and signal long-running work to stop cooperatively, checking
+the signal at safe points. If a hard deadline is required, isolate work
+in a supervised process with an explicit termination and cleanup policy;
+account for partial writes and shared resources. See the <a href="https://docs.python.org/3/library/concurrent.futures.html">Python
+futures documentation</a>.</p>
 <h2 data-number="5.13" role="heading" aria-level="3" id="reproducibility-in-parallel-contexts"><span class="header-section-number">5.13</span> Reproducibility in Parallel
 Contexts</h2>
 <p>Set deterministic seeds per task rather than relying on global random
@@ -2636,12 +2655,18 @@ limiting in pandas.</p>
 <span id="cb84-4"><a href="#cb84-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb84-5"><a href="#cb84-5" aria-hidden="true" tabindex="-1"></a><span class="at">@nb.njit</span></span>
 <span id="cb84-6"><a href="#cb84-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> running_mean(x):</span>
-<span id="cb84-7"><a href="#cb84-7" aria-hidden="true" tabindex="-1"></a>    out <span class="op">=</span> np.empty_like(x)</span>
+<span id="cb84-7"><a href="#cb84-7" aria-hidden="true" tabindex="-1"></a>    out <span class="op">=</span> np.empty(x.shape, dtype<span class="op">=</span>np.float64)</span>
 <span id="cb84-8"><a href="#cb84-8" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> <span class="fl">0.0</span></span>
 <span id="cb84-9"><a href="#cb84-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(x.shape[<span class="dv">0</span>]):</span>
 <span id="cb84-10"><a href="#cb84-10" aria-hidden="true" tabindex="-1"></a>        s <span class="op">+=</span> x[i]</span>
 <span id="cb84-11"><a href="#cb84-11" aria-hidden="true" tabindex="-1"></a>        out[i] <span class="op">=</span> s <span class="op">/</span> (i <span class="op">+</span> <span class="dv">1</span>)</span>
 <span id="cb84-12"><a href="#cb84-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> out</span></code></pre></div>
+<p>The function expects a one-dimensional numeric array and returns
+<code>float64</code>, including for integer input:
+<code>running_mean(np.array([1, 2]))</code> gives
+<code>[1.0, 1.5]</code>. Floating-point rounding still applies, and
+conversion to <code>float64</code> may lose precision for large
+integers.</p>
 <p>Polars example for grouped compute with explicit expression
 planning:</p>
 <div class="sourceCode" id="cb85"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb85-1"><a href="#cb85-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> polars <span class="im">as</span> pl</span>
