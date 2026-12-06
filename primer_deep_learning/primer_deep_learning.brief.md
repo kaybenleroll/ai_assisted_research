@@ -1,10 +1,10 @@
 # Primer brief: Deep Learning and Generative AI revision
 
 - Issue and milestone: #482; dependency #476 was completed in PR #516, and PR #522 merged the revision. Post-integration evidence reconciliation: #695.
-- Brief revision: `765-brief-v1`.
-- Source revision: `3568543e5c72cb5fa6d3a12c249de0357fd9dc93`
+- Brief revision: `766-brief-v1`.
+- Source revision: `8bb2ca7c93a7092faa8fa5cdba431c122ee7698f`
 - Historical baseline: `bda64e7666f2c228de6f12b87c9beeaa36831076`
-- Reviewed revision: `3568543e5c72cb5fa6d3a12c249de0357fd9dc93`
+- Reviewed revision: `8bb2ca7c93a7092faa8fa5cdba431c122ee7698f`
 - Tracked path: `primer_deep_learning/primer_deep_learning.brief.md`.
 - Reader: A practitioner familiar with classical ML but new to neural networks.
 - Prerequisites: Classical ML, basic matrix multiplication and derivatives.
@@ -28,6 +28,10 @@
 ## Revision reconciliation
 
 For #765 the reader route and stable IDs are unchanged. The source diff from `3c797e17d7ef7d985158ac6187deb384a09014a0` changes only two ResNet paragraphs without moving lines; the brief requirements are carried forward. The corresponding audit records independent scoped review of the affected spatial route; the separate open findings remain outside that review.
+
+## #766 revision reconciliation
+
+The JAX framework example now uses distinct split keys. The reader route and stable IDs are unchanged; the audit records the scoped execution and the carry-forward basis. Other open findings remain outside this correction.
 
 ## Review plan
 
