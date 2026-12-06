@@ -222,8 +222,8 @@ The source was read in contiguous ranges 1–100, 101–200, 201–300, 301–40
 | Handoff | ready for review | Main owns final mechanical/visual evidence and release decision. |
 
 - Content gate: **pass**; current route locators and teaching limits were reviewed; whole-outline review remains separate.
-- Structural gate: **pass**; source hierarchy and rendered contents were reviewed as recorded above.
-- Release readiness: **ready**, subject to CI on this evidence-only update and final main integration.
+- Structural gate: **not-checked**; the earlier whole-document hierarchy review is historical, and #791 was a scoped revision review.
+- Release readiness: **not-ready**; independent review and integration checks remain outstanding.
 
 ## Execution and render evidence
 
