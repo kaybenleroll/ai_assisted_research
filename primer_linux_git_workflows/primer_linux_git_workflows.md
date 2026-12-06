@@ -153,9 +153,11 @@ grep: missing.log: No such file or directory
 status=2
 ```
 
-The status value comes from this `grep` implementation and invocation; the important diagnostic is that the pipeline failed. Separate selection from sorting so that `grep`'s no-match status can be distinguished from an error. This Bash function publishes a report only after both stages succeed; it treats no matches as a valid empty report:
+<!-- Keep the pipeline function introduction with its listing in the PDF. -->
 
 \newpage
+
+The status value comes from this `grep` implementation and invocation; the important diagnostic is that the pipeline failed. Separate selection from sorting so that `grep`'s no-match status can be distinguished from an error. This Bash function publishes a report only after both stages succeed; it treats no matches as a valid empty report:
 
 ```bash
 make_report() (
