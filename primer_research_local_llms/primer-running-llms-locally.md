@@ -365,16 +365,23 @@ The software stack has four pieces:
 
 For a desktop or workstation, start with an 8B instruction-tuned checkpoint and a 4-bit GGUF. One published LLaDA Q4_K_M conversion is about 5.1 GB; its model card also lists an approximately 15 GB FP16 variant. The file size is only the first bound: leave room for the runtime, activations, tokenizer, context, and any cache or scratch buffers. A 4-bit checkpoint is a sensible starting point for a machine with roughly 8–16 GB of usable GPU memory, or more system random-access memory (RAM) if running mostly on the CPU.
 
-After installing a current llama.cpp build with its diffusion executable and downloading a compatible GGUF, the shape of a first run is:
+The [model card](https://huggingface.co/diffuse-cpp/LLaDA-8B-Instruct-GGUF) lists this filename for its `diffuse-cpp` conversion. The following download uses the [Hugging Face CLI](https://huggingface.co/docs/huggingface_hub/guides/cli), pinned here to version 2.3.0 in a separate Python environment. This version requires Python 3.10 or later; check that `python --version` meets that requirement before creating the environment. Inspect the model card and licence before downloading:
 
 ```bash
-# Example model download; inspect the model card before accepting its licence.
-huggingface-cli download diffuse-cpp/LLaDA-8B-Instruct-GGUF \
+python -m venv .venv-hf
+source .venv-hf/bin/activate
+python -m pip install "huggingface_hub==2.3.0"
+hf --version
+hf download diffuse-cpp/LLaDA-8B-Instruct-GGUF \
   llada-8b-q4km.gguf --local-dir ./models/llada-8b
+```
 
-# Run the diffusion-specific CLI. The exact binary name can vary by build.
+The [llama.cpp diffusion example](https://github.com/ggml-org/llama.cpp/tree/master/examples/diffusion) documents the following general LLaDA command shape. The exact downloaded conversion and llama.cpp build have not been tested together; file availability does not establish compatibility. Check the runtime documentation and model format before substituting a confirmed compatible GGUF. This is illustrative, not a verified inference run:
+
+```bash
+# Replace the model path with a GGUF confirmed compatible with your build.
 llama-diffusion-cli \
-  -m ./models/llada-8b/llada-8b-q4km.gguf \
+  -m ./models/compatible-llada.gguf \
   -p "Explain why a Kalman filter works" \
   -ub 512 \
   --diffusion-block-length 32 \
@@ -382,6 +389,8 @@ llama-diffusion-cli \
 ```
 
 The step count is not equivalent to “maximum new tokens.” It controls how many refinement passes the sampler makes; block length, confidence or entropy selection, temperature, and output length are separate controls. More steps can improve convergence but increase latency. Measure time to first usable answer, total completion time, tokens or positions per second, and peak memory rather than comparing only nominal parallelism.
+
+\newpage
 
 The official PyTorch route is useful when you want the reference implementation or intend to modify the sampler:
 
@@ -815,7 +824,7 @@ Who this is for:
 
 Use Ollama as backend and connect via Continue or other OpenAI-compatible extension.
 
-Example `~/.continue/config.yaml`:
+The following is a `models` fragment to merge into an existing complete `~/.continue/config.yaml`, not a replacement file. Preserve its existing top-level `name`, `version`, and `schema` fields and other settings; add these entries under its existing `models` key rather than creating a second key. See the [Continue configuration reference](https://docs.continue.dev/reference) for the complete format:
 
 ```yaml
 models:
@@ -832,7 +841,7 @@ models:
       - autocomplete
 ```
 
-The [Ollama catalogue](https://ollama.com/library/qwen2.5-coder/tags) listed these 7B and 1.5B tags on 20 November 2026; the 7B download was about 4.7 GB, before runtime and context memory. Pull the chosen model first, check available memory and evaluate whether it meets your coding or autocomplete needs. These examples have not been run for this update. A configured endpoint does not install the model; choose an available tag and check the extension's current configuration format.
+The [Ollama catalogue](https://ollama.com/library/qwen2.5-coder/tags) listed these 7B and 1.5B tags on 20 November 2026; the 7B download was about 4.7 GB, before runtime and context memory. Pull the chosen model first, check available memory and evaluate whether it meets your coding or autocomplete needs. The fragment has been checked against the documented format but has not been tested in VS Code. A configured endpoint does not install the model; choose an available tag and check the extension's current configuration format.
 
 Who this is for:
 
