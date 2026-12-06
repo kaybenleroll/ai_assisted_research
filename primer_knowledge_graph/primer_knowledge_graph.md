@@ -50,7 +50,7 @@ This walkthrough has three kinds of decision. **Construction** records source wo
 
 ### From Source Wording to an Evidence Ledger {#question-and-source-boundary}
 
-The permitted comparison uses two source **snapshots**, identified versions retained because later revisions may say something different. The policy register, R1, says: "Travel Policy v1 applies to Atlas from 1 January until 1 April." For this case, "until 1 April" is an exclusive end. The Atlas minutes, M1, say: "On 15 March, version 1 does not apply to Atlas." Their supplied topic is the Atlas travel policy discussion. The directory, D1, supplies identity and affiliation context; it does not settle the disputed applicability statement. A **locator** identifies the relevant sentence, paragraph, or entry within a snapshot, so a reviewer can recover the wording rather than just its title.
+The permitted comparison uses two source **snapshots**, identified versions retained because later revisions may say something different. The policy register, R1, says: "Travel Policy v1 applies to Atlas from 2024-01-01 until 2024-04-01." For this case, "until 1 April" is an exclusive end. The Atlas minutes, M1, say: "On 2024-03-15, version 1 does not apply to Atlas." Their supplied topic is the Atlas travel policy discussion. The directory, D1, supplies identity and affiliation context; it does not settle the disputed applicability statement. A **locator** identifies the relevant sentence, paragraph, or entry within a snapshot, so a reviewer can recover the wording rather than just its title.
 
 Keep a **question contract** naming the date, the relationship to be tested, the two sources, and the two determinations the answer must make: what each source asserts, and what the answer policy concludes when those assertions are compared. These excerpts do not cover every amendment, exception, travel expense, or source Northbridge might possess. A result scoped to this evidence must not be presented as a general operational authorisation.
 
@@ -124,13 +124,13 @@ A [competency question]{#kg-boundary} describes an operation the graph must supp
 
 The register is the designated record for policy applicability and ownership in this exercise. The directory supports project affiliation and personal identity. The minutes are evidence of what was recorded at the meeting. Each source role is local to a question. The register has no special standing as a record of attendance. The minutes can establish what a meeting stated even when the register is the designated record for policy administration. The exercise compares the evidence and leaves the operational decision about which policy to follow to an accountable owner.
 
-The case uses the following three source snapshots. A **locator** identifies a region within a snapshot. The register locator covers two entries and the minutes locator covers three sentences. Adding a suffix such as `:sentence-2` identifies a single sentence within that region. The table shows the retained internal excerpts. The ordinary view uses the approved excerpts worked in the disclosure test. Dates in the Northbridge example are in 2024 unless a different year is stated.
+The case uses the following three source snapshots. A **locator** identifies a region within a snapshot. The register locator covers two entries and the minutes locator covers three sentences. Adding a suffix such as `:sentence-2` identifies a single sentence within that region. The table shows the retained internal excerpts exactly as stored in `examples/source_records.json`, version `northbridge-synthetic-1`. The executable extractor measures zero-based, half-open Unicode character offsets within each record’s `text`, not byte offsets into the JSON file. The ordinary view uses the approved excerpts worked in the disclosure test. Dates in the Northbridge example are in 2024 unless a different year is stated.
 
 | Source and revision | Locator | Retained excerpt |
 |---|---|---|
-| Authorised policy register, `s-register`, R1 | `R1:P1-P2` | "Travel Policy v1 applies to Atlas from 1 January until 1 April. Owner Morgan Lee has directory ID NB-104. Travel Policy v2 applies to Atlas on 1 April." |
+| Authorised policy register, `s-register`, R1 | `R1:P1-P2` | "Travel Policy v1 applies to Atlas from 2024-01-01 until 2024-04-01. Owner Morgan Lee has directory ID NB-104. Travel Policy v2 applies to Atlas on 2024-04-01." |
 | Northbridge directory, `s-directory`, D1 | `D1:A1` | "Atlas and Orion belong to Northbridge." D1 also supplies the three directory entries shown in the identity example. |
-| Atlas meeting minutes, `s-minutes`, M1 | `M1:paragraph-3` | "On 15 March, version 2 applies to Atlas. On 15 March, version 1 does not apply to Atlas. Alex Kim attended." |
+| Atlas meeting minutes, `s-minutes`, M1 | `M1:paragraph-3` | "On 2024-03-15, version 2 applies to Atlas. On 2024-03-15, version 1 does not apply to Atlas. Alex Kim attended." |
 
 The register and directory snapshots are dated 1 January. Read "until 1 April" as an exclusive end in this case. The register entry about Morgan Lee records the owner of version 1 at the snapshot. No ownership duration is stated. The version 2 register sentence explicitly covers 1 April, and the two minutes sentences explicitly cover 15 March. The date of a meeting alone could refer to when an assertion was made, while what was said might concern a previous week or a future decision. The explicit dates in the sentences are what anchor the applicability assertions.
 
@@ -216,15 +216,15 @@ A domain or range check uses the participant types. A meaning check requires mor
 
 ### Transform Source Wording Into Reviewable Rows
 
-[Conservative extraction]{#kg-extraction} means proposing assertions from wording you can justify and preserving the reason when you cannot complete a row. Begin with the full minutes sentence "On 15 March, version 1 does not apply to Atlas." Extract its time phrase, version mention, relation phrase, and project mention in context. Resolve the version and project to the existing IDs. Keep the direction from the version to Atlas. Read "does not" as negating applicability. The source asserts this denial on 15 March and leaves continuation unspecified. Preserve that sentence with the assertion so that the decision can be checked after the wording has been normalised.
+[Conservative extraction]{#kg-extraction} means proposing assertions from wording you can justify and preserving the reason when you cannot complete a row. Begin with the full minutes sentence "On 2024-03-15, version 1 does not apply to Atlas." Extract its time phrase, version mention, relation phrase, and project mention in context. Resolve the version and project to the existing IDs. Keep the direction from the version to Atlas. Read "does not" as negating applicability. The source asserts this denial on 15 March and leaves continuation unspecified. Preserve that sentence and its source-relative offsets with the assertion so that the decision can be checked when dates are normalised into structured fields.
 
 The table below works the three main source-derived candidates from spans to admissible assertions. Within each span the participant identity, relation, polarity, and temporal reading must all pass review. The start and end interpretation is developed in the next section.
 
 | Retained span | Participant and relation decision | Polarity and time read from the span | Accepted row |
 |---|---|---|---|
-| R1, first sentence, "Travel Policy v1 applies to Atlas from 1 January until 1 April." | Version 1 → `applies_to` → Atlas | Affirmation. Inclusive 1 January start and exclusive 1 April end. | `c1` |
-| M1, first sentence, "On 15 March, version 2 applies to Atlas." | Version 2 → `applies_to` → Atlas | Affirmation. Support for 15 March, later duration unknown. | `c4` |
-| M1, second sentence, "On 15 March, version 1 does not apply to Atlas." | Version 1 → `applies_to` → Atlas | Denial. Support for 15 March, later duration unknown. | `c5` |
+| R1, first sentence, "Travel Policy v1 applies to Atlas from 2024-01-01 until 2024-04-01." | Version 1 → `applies_to` → Atlas | Affirmation. Inclusive 1 January start and exclusive 1 April end. | `c1` |
+| M1, first sentence, "On 2024-03-15, version 2 applies to Atlas." | Version 2 → `applies_to` → Atlas | Affirmation. Support for 15 March, later duration unknown. | `c4` |
+| M1, second sentence, "On 2024-03-15, version 1 does not apply to Atlas." | Version 1 → `applies_to` → Atlas | Denial. Support for 15 March, later duration unknown. | `c5` |
 
 The same process can fail in more than one way. "We discussed whether version 1 does not apply" contains a recognisable negation inside an unresolved discussion. Turning it into a denial confuses a topic with an assertion. "Version 1 does not apply unless approval is granted" contains a condition. The unqualified predicate would be too broad. "Travel Policy v1 applies to Atlas from sometime next spring" does express applicability, while the given words are too imprecise for a day-level start. These are counterexamples to automatic admission in this model. Preserve the span and record respectively that the assertion is unresolved, the condition needs representation, or the start is unsupported at the requested granularity. A different modelling task might use coarser time or retain condition-specific candidate assertions.
 
@@ -411,7 +411,7 @@ In Pass A, retain `M1:paragraph-3` and record the extraction method, then use a 
 
 In Pass B, use the exact same minutes evidence to admit `c5`. Do not rewrite the source, expand its date range, or add an authority rule. Verify the phrase "does not apply" as negation of the applicability predicate, verify Atlas and version 1 in the sentence, and retain `M1:paragraph-3` as the locator. Q4 now retrieves `c1` and `c5`, classifies both as applicable on 15 March, and reaches the conflict branch. The output says that the records disagree and withholds the applicability conclusion. The repaired extraction does not prove which source should govern. It restores evidence that the earlier answer wrongly omitted.
 
-In Pass C, revise only the hypothetical register source. At `R2:P1-P2`, replace the first sentence with "Travel Policy v1 applies to Atlas from 1 January until 1 March." Keep the exclusive-end convention and carry over the other two sentences and the original 1 January snapshot context. Rebuild `c1` and verify both unchanged spans against R2 before carrying forward the values of `c2` and `c6`. Each row retains its assertion ID and gets an R2 derivation in the revised release `G-C`. Keep the R1 derivations for replay of the earlier releases.
+In Pass C, revise only the hypothetical register source. At `R2:P1-P2`, replace the first sentence with "Travel Policy v1 applies to Atlas from 2024-01-01 until 2024-03-01." Keep the exclusive-end convention and carry over the other two sentences and the original 1 January snapshot context. Rebuild `c1` and verify both unchanged spans against R2 before carrying forward the values of `c2` and `c6`. Each row retains its assertion ID and gets an R2 derivation in the revised release `G-C`. Keep the R1 derivations for replay of the earlier releases.
 
 The three register derivations for `G-C` are as follows.
 
@@ -419,7 +419,7 @@ The three register derivations for `G-C` are as follows.
 |---|---|---|
 | `c1@G-C` | `R2:P1-P2`, sentence 1 | Rebuild the version 1 affirmation with inclusive start 1 January and exclusive end 1 March. |
 | `c2@G-C` | `R2:P1-P2`, sentence 2, "Owner Morgan Lee has directory ID NB-104." | Carry forward the owner assertion and confirm `r1` against the same NB-104 assignment in D1. The ownership support horizon remains 1 January. |
-| `c6@G-C` | `R2:P1-P2`, sentence 3, "Travel Policy v2 applies to Atlas on 1 April." | Carry forward the version 2 affirmation with start and support horizon of 1 April and unknown end. |
+| `c6@G-C` | `R2:P1-P2`, sentence 3, "Travel Policy v2 applies to Atlas on 2024-04-01." | Carry forward the version 2 affirmation with start and support horizon of 1 April and unknown end. |
 
 On 15 March, revised `c1` is outside and the register has no applicable version 1 assertion. The sources have no applicable disagreement and there is no evidence of agreement. The minutes denial `c5` alone yields `refuted` under the policy. Cite `R2:P1-P2` for the revised interval and `M1:paragraph-3` for the denial. The result concerns the evidence in the revised release.
 
@@ -448,14 +448,14 @@ The following boundary makes the lab's answer contract concrete. It must be impl
 
 The ordinary Q5 answer must not distinguish "no attendance record exists", "a restricted mention has no candidates", and "a restricted mention has two candidates". A more informative ordinary answer lets a requester compare releases, query names, or combine counts with other data to infer protected facts. The bounded wording deliberately leaves those states indistinguishable. It protects the fact that there is a restricted identity-resolution case as well as the identities in it.
 
-Work a paired disclosure test using the original R1 and M1 policy assertions. In the first release candidate, admit the restricted attendance evidence, `m-alex`, its two candidate links, and `r2`. In the second, omit those restricted records from the release. Hold the source revisions, directory, policy evidence, and approved excerpts fixed. For the ordinary view, publish `M1:paragraph-3:sentence-2` as a standalone excerpt that resolves to exactly "On 15 March, version 1 does not apply to Atlas." The ordinary lookup serves that text from the approved evidence view. The paragraph locator and adjacent sentences are available only through separately authorised lookups. The register citation likewise resolves to the approved first sentence.
+Work a paired disclosure test using the original R1 and M1 policy assertions. In the first release candidate, admit the restricted attendance evidence, `m-alex`, its two candidate links, and `r2`. In the second, omit those restricted records from the release. Hold the source revisions, directory, policy evidence, and approved excerpts fixed. For the ordinary view, publish `M1:paragraph-3:sentence-2` as a standalone excerpt that resolves to exactly "On 2024-03-15, version 1 does not apply to Atlas." The ordinary lookup serves that text from the approved evidence view. The paragraph locator and adjacent sentences are available only through separately authorised lookups. The register citation likewise resolves to the approved first sentence.
 
 Filter out the restricted records before evaluating the requests. The table gives the ordinary outputs for each release candidate. The count is the number of visible attendance-candidate links in this view.
 
 | Ordinary request | Release with restricted records admitted | Release with restricted records omitted |
 |---|---|---|
 | Q4 on 15 March | Sources disagree. Abstain on applicability. Cite `R1:P1-P2:sentence-1` and `M1:paragraph-3:sentence-2`. | Sources disagree. Abstain on applicability. Cite `R1:P1-P2:sentence-1` and `M1:paragraph-3:sentence-2`. |
-| Q4 minutes citation lookup | "On 15 March, version 1 does not apply to Atlas." | "On 15 March, version 1 does not apply to Atlas." |
+| Q4 minutes citation lookup | "On 2024-03-15, version 1 does not apply to Atlas." | "On 2024-03-15, version 1 does not apply to Atlas." |
 | Q5 | "Attendance identity is unavailable in this view." | "Attendance identity is unavailable in this view." |
 | Visible attendance-candidate count | 0 | 0 |
 

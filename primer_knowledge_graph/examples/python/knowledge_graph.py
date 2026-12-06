@@ -16,6 +16,7 @@ from copy import deepcopy
 from datetime import date
 import json
 import os
+import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from construction import SOURCE_RECORDS, build_claims, compare_with_fixture, construct
@@ -280,6 +281,34 @@ def main():
     demo_records = json.loads(SOURCE_RECORDS.read_text(encoding="utf-8"))
     demo_candidates, _, _, _ = construct(SOURCE_RECORDS)
     demo_claims = build_claims(demo_candidates)
+    # Compare the published retained-source and worked-span tables with the
+    # actual JSON text; checking a slice against itself would miss drift in print.
+    source_md = Path(__file__).resolve().parents[2] / "primer_knowledge_graph.md"
+    prose = source_md.read_text(encoding="utf-8")
+    assert demo_records["version"] == "northbridge-synthetic-1"
+    retained = {}
+    for line in prose.splitlines():
+        if line.startswith("| Authorised policy register, ") or line.startswith("| Atlas meeting minutes, "):
+            cells = [cell.strip() for cell in line.strip("|").split("|")]
+            locator = cells[1].strip("`")
+            match = re.fullmatch(r'"(.*)"', cells[2])
+            assert match and locator not in retained
+            retained[locator] = match.group(1)
+    for record in demo_records["records"][:2]:
+        assert retained[record["locator"]] == record["text"]
+    worked = {}
+    for line in prose.splitlines():
+        if line.startswith("| R1, first sentence,") or line.startswith("| M1, first sentence,") or line.startswith("| M1, second sentence,"):
+            cells = [cell.strip() for cell in line.strip("|").split("|")]
+            match = re.search(r'"(.*)"', cells[0])
+            assert match
+            worked[cells[3].strip("`")] = match.group(1)
+    assert set(worked) == {"c1", "c4", "c5"}
+    for claim_id, expected_span in worked.items():
+        claim = demo_claims[claim_id]
+        evidence = claim["evidence"]
+        assert retained[evidence["locator"]][evidence["start"]:evidence["end"]] == expected_span == evidence["text"]
+    print("Published retained excerpts and c1/c4/c5 spans replay against", demo_records["version"])
     minutes = next(r for r in demo_records["records"] if r["source"] == "s-minutes")
     negative = demo_claims["c5"]
     span = negative["evidence"]
@@ -329,6 +358,7 @@ def main():
         register = next(r for r in changed_records["records"] if r["source"] == "s-register")
         old_sentence = "Travel Policy v1 applies to Atlas from 2024-01-01 until 2024-04-01."
         new_sentence = "Travel Policy v1 applies to Atlas from 2024-01-01 until 2024-03-01."
+        assert f'"{new_sentence}"' in prose
         assert register["text"].count(old_sentence) == 1
         register["text"] = register["text"].replace(old_sentence, new_sentence, 1)
         assert "Travel Policy v2 applies to Atlas on 2024-04-01." in register["text"]
