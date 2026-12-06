@@ -1,11 +1,11 @@
 # Primer audit: Pi Coding Agent
 
 - Issue and milestone: #442; current-documentation refresh after Codex #441.
-- Audit revision: pi-mount-and-pdf-686-688-v1.
+- Audit revision: pi-protected-baseline-791-v1.
 - Audit schema: 2
-- Source revision: d611ac5eb8c6174d167c5ce2fd89c6e24d8e1da3
-- Reviewed revision: d611ac5eb8c6174d167c5ce2fd89c6e24d8e1da3
-- Source SHA256: 87250e2c32df7532178a300a9e601328d5adc95e421d886f6b5aeb312cbddcf5.
+- Source revision: e1662aa9fb32bfdf57b793eb0b1f38bdf64507a5
+- Reviewed revision: e1662aa9fb32bfdf57b793eb0b1f38bdf64507a5
+- Source SHA256: 15cc80adc4515869b6bec5f2d2700919f7adac28dca0ce76285c2a85d9e49688.
 - Tracked path: primer_pi_coding_agent/primer_pi_coding_agent.audit.md
 - Starting branch: docs/442-pi-current-refresh.
 - Reviewer(s): Codex independent content reviewer, gpt-6.1-sol/high; separate documentation researcher and publication coordinator.
@@ -14,9 +14,15 @@
 - Core-concept depth matrix: brief pi-comparison-placement-v2; all nine stable IDs and unchanged tiers (eight primary, one reference-only).
 - Teaching-case contract: primer_pi_coding_agent/primer_pi_coding_agent.case.md.
 - Review boundary: complete 1022-line baseline source and complete brief/case/research evidence read; complete refreshed diff, changed passages and dependent routes reviewed at 340fc52, then final three source corrections reread at c193c88. Current primary-documentation and synthetic RPC evidence supplied by separate researcher/main. No live Pi/provider, package-security or complete Rocker execution.
-- Readiness decision: ready
+- Readiness decision: not-ready; independent review and final integration checks remain outstanding
 
 **Historical #442 decision: content gate passed and release readiness was ready**, following the coordinator’s verification recorded below. The current #473/#474 source review is recorded below; release readiness follows the final integration checks recorded below. Earlier pending statements describe the independent reviewer’s draft checkpoint and are superseded by that verification. All eight primary routes supply actual reasoning, action, interpreted result and material limit. Historical review line ranges below refer to their stated original revisions; the depth matrix and #475 reconciliation record current locators. Current output checks and synthetic protocol tests do not certify live provider behaviour or execute the illustrative Rocker case.
+
+## Bounded #791 revision (6 December 2026)
+
+Source `e1662aa9fb32bfdf57b793eb0b1f38bdf64507a5` compared with `d611ac5eb8c6174d167c5ce2fd89c6e24d8e1da3`: the protected set and external pre-session baseline are specified at 822; committed, staged, unstaged, untracked and ignored states are inspected separately at 948–963. This corrects the #707 finding for the `containment` and `rocker` transitions. The first-run baseline check at 142–150 and safety boundary at 694–750 remain applicable; Pi runs on the host and a Git check does not enforce containment or detect temporary changes later reversed. The full Rocker implementation and Pi were not run. Earlier whole-document review and its source-read coverage below are historical at `d611ac5`, not a new whole-document audit. Independent review, current visual inspection and integration checks remain outstanding; release readiness is not-ready.
+
+In a disposable Git repository, changing and staging `Containerfile` was exposed by `git diff --cached HEAD`; committing it left ordinary `git status --short` and `git diff` empty, while `git diff "$baseline" HEAD` named the file. An ignored addition under `data/raw/` appeared in `git status --short --untracked-files=all --ignored -- data/raw/`. This exercises Git state detection, not a live Pi session. Git's [diff](https://git-scm.com/docs/git-diff) and [status](https://git-scm.com/docs/git-status) documentation describes the compared states and ignored-file reporting. The two #707 semantic locator corrections map `trust-isolation` action to the container invocation at 737 and `reproducible-case` interpretation to 961. Unchanged rows retain earlier review provenance. Comparison locators shifted by 13 lines; no route or tier changed.
 
 ## Bounded #645 revision review (29 November 2026)
 
@@ -125,9 +131,9 @@ The historical #442 review remains in Git history. Current-source locators below
 | customisation | primary | extension-boundary | primer_pi_coding_agent/primer_pi_coding_agent.md:390 | primer_pi_coding_agent/primer_pi_coding_agent.md:442 | primer_pi_coding_agent/primer_pi_coding_agent.md:521 | primer_pi_coding_agent/primer_pi_coding_agent.md:491 | d611ac5eb8c6174d167c5ce2fd89c6e24d8e1da3 | Codex #686/#688 semantic locator reviewer | verified | Guidance, tool registration and exposure lead to a minimum capability choice; in-process gates do not isolate. | Retain route and explicit limits. |
 | research | primary | source-discovery | primer_pi_coding_agent/primer_pi_coding_agent.md:545 | primer_pi_coding_agent/primer_pi_coding_agent.md:549 | primer_pi_coding_agent/primer_pi_coding_agent.md:630 | primer_pi_coding_agent/primer_pi_coding_agent.md:604 | d611ac5eb8c6174d167c5ce2fd89c6e24d8e1da3 | Codex #686/#688 semantic locator reviewer | verified | Known-source retrieval and discovery brief distinguish evidence from search leads; browser and package access have trust limits. | Retain route and explicit limits. |
 | sessions | primary | session-continuity | primer_pi_coding_agent/primer_pi_coding_agent.md:648 | primer_pi_coding_agent/primer_pi_coding_agent.md:663 | primer_pi_coding_agent/primer_pi_coding_agent.md:667 | primer_pi_coding_agent/primer_pi_coding_agent.md:671 | d611ac5eb8c6174d167c5ce2fd89c6e24d8e1da3 | Codex #686/#688 semantic locator reviewer | verified | Branching and compaction guide hand-off; a conversation branch does not reset files and transcripts may contain secrets. | Retain route and explicit limits. |
-| containment | primary | trust-isolation | primer_pi_coding_agent/primer_pi_coding_agent.md:696 | primer_pi_coding_agent/primer_pi_coding_agent.md:706 | primer_pi_coding_agent/primer_pi_coding_agent.md:710 | primer_pi_coding_agent/primer_pi_coding_agent.md:708 | d611ac5eb8c6174d167c5ce2fd89c6e24d8e1da3 | Codex #686/#688 semantic locator reviewer | verified | Trust, selected tools and operating-system boundaries answer different questions; context files remain ungated. | Retain route and explicit limits. |
-| rocker | primary | reproducible-case | primer_pi_coding_agent/primer_pi_coding_agent.md:760 | primer_pi_coding_agent/primer_pi_coding_agent.md:810 | primer_pi_coding_agent/primer_pi_coding_agent.md:818 | primer_pi_coding_agent/primer_pi_coding_agent.md:754 | d611ac5eb8c6174d167c5ce2fd89c6e24d8e1da3 | Codex #686/#688 semantic locator reviewer | verified | Fixture and hand-derived expectation feed an independently specified comparator; full implementations and run are absent. | Retain route and explicit limits. |
-| comparison | reference-only | agent-comparison | primer_pi_coding_agent/primer_pi_coding_agent.md:956 | primer_pi_coding_agent/primer_pi_coding_agent.md:968 | primer_pi_coding_agent/primer_pi_coding_agent.md:972 | primer_pi_coding_agent/primer_pi_coding_agent.md:978 | d611ac5eb8c6174d167c5ce2fd89c6e24d8e1da3 | Codex #686/#688 semantic locator reviewer | verified | Reference comparison distinguishes product choices and dates dependencies; it is not a benchmark. | Retain route and explicit limits. |
+| containment | primary | trust-isolation | primer_pi_coding_agent/primer_pi_coding_agent.md:696 | primer_pi_coding_agent/primer_pi_coding_agent.md:737 | primer_pi_coding_agent/primer_pi_coding_agent.md:710 | primer_pi_coding_agent/primer_pi_coding_agent.md:708 | d611ac5eb8c6174d167c5ce2fd89c6e24d8e1da3 | Codex #686/#688 semantic locator reviewer | verified | Trust, selected tools and operating-system boundaries answer different questions; context files remain ungated. | Retain route and explicit limits. |
+| rocker | primary | reproducible-case | primer_pi_coding_agent/primer_pi_coding_agent.md:760 | primer_pi_coding_agent/primer_pi_coding_agent.md:810 | primer_pi_coding_agent/primer_pi_coding_agent.md:961 | primer_pi_coding_agent/primer_pi_coding_agent.md:754 | d611ac5eb8c6174d167c5ce2fd89c6e24d8e1da3 | Codex #686/#688 semantic locator reviewer | verified | Fixture and hand-derived expectation feed an independently specified comparator; full implementations and run are absent. | Retain route and explicit limits. |
+| comparison | reference-only | agent-comparison | primer_pi_coding_agent/primer_pi_coding_agent.md:969 | primer_pi_coding_agent/primer_pi_coding_agent.md:981 | primer_pi_coding_agent/primer_pi_coding_agent.md:985 | primer_pi_coding_agent/primer_pi_coding_agent.md:991 | d611ac5eb8c6174d167c5ce2fd89c6e24d8e1da3 | Codex #686/#688 semantic locator reviewer | verified | Reference comparison distinguishes product choices and dates dependencies; it is not a benchmark. | Retain route and explicit limits. |
 
 ## Sources, freshness and residual limits
 
