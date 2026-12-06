@@ -1,0 +1,4 @@
+% Restore readable space above code blocks in this primer.
+% The shared compact-code header applies a negative 0.55em offset.
+\usepackage{etoolbox}
+\BeforeBeginEnvironment{Shaded}{\vspace{0.70em}}
