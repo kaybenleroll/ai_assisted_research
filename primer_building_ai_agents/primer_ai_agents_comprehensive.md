@@ -397,13 +397,13 @@ The LLM needs to understand what parameters to pass and what the output means. T
   "parameters": {
     "type": "object",
     "properties": {
-      "query": {
-        "type": "string",
-        "description": "Email address or order ID to search for"
-      },
+      "query": {"type": "string", "description": "Email or order ID"},
       "limit": {
         "type": "integer",
-        "description": "Maximum number of results (default 10, max 100)"
+        "minimum": 1,
+        "maximum": 100,
+        "default": 10,
+        "description": "Maximum number of results"
       }
     },
     "required": ["query"]
@@ -412,6 +412,18 @@ The LLM needs to understand what parameters to pass and what the output means. T
 ```
 
 The LLM reads this schema and understands: "I can call `search_orders` with a query string and optional limit parameter, and it will return order information."
+
+The bounds express the intended range in JSON Schema, but `default` is an annotation: it does not insert a value. A description alone enforces neither bounds nor a default, and a model-generated call is still untrusted input. Validate and apply the default at the tool boundary even when the provider offers constrained generation:
+
+```python
+def validated_limit(arguments):
+    limit = arguments.get("limit", 10)
+    if type(limit) is not int or not 1 <= limit <= 100:
+        raise ValueError("limit must be an integer from 1 to 100")
+    return limit
+```
+
+Call this before executing the search; validate the rest of the arguments and authorise the caller separately. The explicit type check also rejects Python booleans. Providers accept different JSON Schema subsets and tool-definition envelopes: verify the current API's supported keywords and strict-mode requirements. If a provider rejects a keyword or requires all properties to be required, adapt the exposed schema to that API while retaining the backend checks and default policy; do not assume the provider applied them.
 
 Whenever possible, include one example value in descriptions. Tool calls get much more reliable when argument expectations are concrete.
 
@@ -1002,7 +1014,11 @@ Pick measurable outcomes:
 1. Auto-resolution rate for in-scope tickets.
 2. Wrong-action rate (target near zero).
 3. Average handling time vs human baseline.
-4. Escalation precision (escalate when necessary, not always).
+4. Escalation precision and recall, measured against an independently labelled test set.
+
+For this decision, a true positive (TP) is a necessary escalation made, a false positive (FP) is an unnecessary escalation made, and a false negative (FN) is a necessary escalation missed. Precision is `TP / (TP + FP)`: of escalations made, how many were necessary? Recall is `TP / (TP + FN)`: of necessary escalations, how many were made? If no escalations are made, precision's denominator is zero; if there are no necessary escalations in the labelled set, recall's denominator is zero. Report that metric as undefined with its counts, rather than silently treating it as 100%.
+
+For example, catching one of ten necessary escalations with no false positives gives TP = 1, FP = 0 and FN = 9: precision is 100%, but recall is 10%. A system can therefore look precise while missing most necessary escalations. Review both metrics and their counts alongside the cost of each error.
 
 No metrics means no reliable way to improve.
 
