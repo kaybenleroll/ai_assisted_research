@@ -1,10 +1,10 @@
 # Primer brief: Deep Learning and Generative AI revision
 
 - Issue and milestone: #482; dependency #476 was completed in PR #516, and PR #522 merged the revision. Post-integration evidence reconciliation: #695.
-- Brief revision: `767-brief-v1`.
-- Source revision: `2c1c779c1d32c96fd57a8b9784df1aa9e221d1ee`
+- Brief revision: `768-brief-v1`.
+- Source revision: `cc8898f63fd26d4a860f3520b90c05066e4b2cc8`
 - Historical baseline: `bda64e7666f2c228de6f12b87c9beeaa36831076`
-- Reviewed revision: `2c1c779c1d32c96fd57a8b9784df1aa9e221d1ee`
+- Reviewed revision: `cc8898f63fd26d4a860f3520b90c05066e4b2cc8`
 - Tracked path: `primer_deep_learning/primer_deep_learning.brief.md`.
 - Reader: A practitioner familiar with classical ML but new to neural networks.
 - Prerequisites: Classical ML, basic matrix multiplication and derivatives.
@@ -36,6 +36,10 @@ The JAX framework example now uses distinct split keys. The reader route and sta
 ## #767 revision reconciliation
 
 The LLaDA explanation distinguishes the discrete token/mask state from predicted distributions; the reader route and stable IDs are unchanged. The audit records the scoped correction and existing unverified locator findings.
+
+## #768 revision reconciliation
+
+The early-stopping paragraph qualifies validation-curve interpretation, checkpoint selection and test-set limits. Stable reader routes and IDs are unchanged; the audit records the scoped correction and remaining findings.
 
 ## Review plan
 
