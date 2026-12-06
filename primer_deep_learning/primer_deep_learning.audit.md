@@ -23,7 +23,7 @@ The pre-revision observations, boundary proposals, exact locators, independent c
 
 ## Outline and hierarchy review
 
-- Source read coverage: 1-150, 151-300, 301-450, 451-600, 601-750, 751-900, 901-1050, 1051-1200, 1201-1350, 1351-1435
+- Source read coverage: 1-150, 151-300, 301-450, 451-600, 601-750, 751-900, 901-1050, 1051-1200, 1201-1350, 1351-1438
 
 Historical continuous read at `2ee1e86` covered 1–150, 151–300, 301–450, 451–600, 601–750, 751–900, 901–1050, 1051–1200, 1201–1350 and 1351–1433. Codex then read the current `14aada3` source continuously in the inclusive non-overlapping batches recorded above on 28 November 2026; no batch was truncated.
 - Rendered contents: **checked**; PDF contents pages 1–3 and opening and notation pages 3–5 at `050f66a`, plus HTML TOC text and hierarchy. Interactive browser inspection remains unperformed.
@@ -49,7 +49,7 @@ At the earlier `2ee1e86` stage, explicit boundary and child decisions, the rende
 
 ## #766 revision reconciliation
 
-The source diff from `3568543e5c72cb5fa6d3a12c249de0357fd9dc93` to `8bb2ca7c93a7092faa8fa5cdba431c122ee7698f` changes only the JAX example and its explanation. Existing bounded concept findings are carried forward from the earlier review; selection locators after the insertion move by three lines and were checked against their original roles. No new whole-document audit or interactive accessibility pass is claimed. The exact JAX/Flax example ran in a disposable Python 3.12 image with JAX 0.4.35 and Flax 0.10.2: distinct split keys, repeatability and `(32, 10)` output passed. The repository's standard Python runtime lacks JAX and Flax; transitive dependencies in the disposable image were not fully pinned. Independent review of this correction remains pending, and #767–#768 remain open, so the overall readiness decision remains not-ready.
+The source diff from `3568543e5c72cb5fa6d3a12c249de0357fd9dc93` to `8bb2ca7c93a7092faa8fa5cdba431c122ee7698f` changes only the JAX example and its explanation. Existing bounded concept findings are carried forward from the earlier review; selection locators after the insertion move by three lines and were checked against their original roles. The earlier continuous source read is carried forward across unchanged text, with the inserted JAX passage checked separately; the final source has three additional lines. No new whole-document audit or interactive accessibility pass is claimed. The exact JAX/Flax example ran in a disposable Python 3.12 image with JAX 0.4.35 and Flax 0.10.2: distinct split keys, repeatability and `(32, 10)` output passed. The repository's standard Python runtime lacks JAX and Flax; transitive dependencies in the disposable image were not fully pinned. Independent review of this correction remains pending, and #767–#768 remain open, so the overall readiness decision remains not-ready.
 
 ## #765 revision reconciliation
 
