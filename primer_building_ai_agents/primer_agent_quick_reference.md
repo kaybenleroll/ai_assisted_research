@@ -270,6 +270,32 @@ for memory in relevant_memories:
     context += f"- {memory.summary}\n"
 ```
 
+A disposable isolation fixture should exercise the actual retrieval service
+and its credentials. This minimal in-memory fixture illustrates the expected
+negative cases; passing it alone does not establish service isolation.
+
+```python
+records = [
+    {"tenant_id": "A", "agent_id": "shared", "summary": "A only"},
+    {"tenant_id": "B", "agent_id": "shared", "summary": "B only"},
+]
+
+def retrieve(tenant_id, agent_id):
+    if not tenant_id:
+        raise PermissionError("Tenant identity required")
+    return [r for r in records
+            if r["tenant_id"] == tenant_id and r["agent_id"] == agent_id]
+
+assert [r["summary"] for r in retrieve("A", "shared")] == ["A only"]
+assert [r["summary"] for r in retrieve("B", "shared")] == ["B only"]
+try:
+    retrieve(None, "shared")
+except PermissionError:
+    pass
+else:
+    raise AssertionError("Missing identity must fail closed")
+```
+
 **Scoring function** (illustrative — the equal-weighted 1/3-1/3-1/3 version is
 what Generative Agents used; the weights below are just a starting point, tune
 per your data):
