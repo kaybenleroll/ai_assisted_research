@@ -1990,9 +1990,17 @@ Jacobian. Computing
 explicitly costs
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>3</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n^3)</annotation></semantics></math>,
 is numerically worse than factorisation, and throws away the structure
-of the system. Instead, solve the linear system using LU or Cholesky,
-and if you need multiple right-hand sides with the same Jacobian, factor
-once and reuse.</p>
+of the system. Instead, choose a solver suited to the Jacobian: pivoted
+LU is a general choice for a nonsingular square system; Cholesky
+requires a symmetric positive-definite matrix. For example,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">J=\begin{pmatrix}1&amp;2\\0&amp;1\end{pmatrix}</annotation></semantics></math>
+is a valid, nonsingular Jacobian but is not symmetric, so Cholesky is
+not applicable. Solving
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mi>δ</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>1</mn><msup><mo stretchy="false" form="postfix">)</mo><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">J\delta=(1,1)^{\top}</annotation></semantics></math>
+gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><msup><mo stretchy="false" form="postfix">)</mo><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">\delta=(-1,1)^{\top}</annotation></semantics></math>.
+If several right-hand sides use the same Jacobian, factor once and
+reuse; a changed Jacobian generally needs a new factorisation.</p>
 <p><strong>Why it converges quadratically.</strong> Expand
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><msup><mi mathvariant="bold-italic">𝒙</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">F(\mathbf{x}^*)</annotation></semantics></math>
 around
@@ -2755,15 +2763,21 @@ and information structure.</p>
 Matter</h2>
 <p>The eigenvalue equation
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝑨</mi><mi mathvariant="bold-italic">𝒙</mi><mo>=</mo><mi>λ</mi><mi mathvariant="bold-italic">𝒙</mi></mrow><annotation encoding="application/x-tex">\mathbf{A}\mathbf{x} = \lambda\mathbf{x}</annotation></semantics></math>
-says that <strong>x</strong> is a direction that <strong>A</strong> does
-not rotate — it only scales. The scalar
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>
-is the eigenvalue and <strong>x</strong> is the corresponding
-eigenvector. For a general
+requires a <strong>nonzero</strong> eigenvector
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒙</mi><annotation encoding="application/x-tex">\mathbf{x}</annotation></semantics></math>;
+over the real numbers it identifies a direction that <strong>A</strong>
+scales, possibly reversing it. General real matrices can also have
+complex eigenvalues and eigenvectors, for which the real-direction
+picture does not apply directly. An
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>×</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">n \times n</annotation></semantics></math>
-matrix there are at most
+matrix has
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
-such pairs, though they may be complex and may not all be distinct.</p>
+complex eigenvalues counted with algebraic multiplicity, but may have
+fewer distinct eigenvalues or fewer than
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+independent eigenvectors. Each nonzero scalar multiple of an eigenvector
+is another eigenvector for the same eigenvalue, so there are infinitely
+many eigenpairs if these scalings are counted separately.</p>
 <p>That abstract statement connects to concrete phenomena in several
 domains.</p>
 <p><strong>Stability analysis.</strong> If you discretise a differential
@@ -2936,19 +2950,57 @@ then form the next iterate by reversing the factors:</p>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝑨</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msubsup><mi mathvariant="bold-italic">𝑸</mi><mi>k</mi><mi>⊤</mi></msubsup><msub><mi mathvariant="bold-italic">𝑨</mi><mi>k</mi></msub><msub><mi mathvariant="bold-italic">𝑸</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{A}_{k+1} = \mathbf{Q}_k^{\top} \mathbf{A}_k \mathbf{Q}_k</annotation></semantics></math>,
 so all
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝑨</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\mathbf{A}_k</annotation></semantics></math>
-share the same eigenvalues. Under mild conditions,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝑨</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\mathbf{A}_k</annotation></semantics></math>
-converges to Schur form — upper triangular (for general matrices) or
-diagonal (for symmetric matrices) — with the eigenvalues on the
-diagonal. The eigenvectors appear in the product of all the
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝑸</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\mathbf{Q}_k</annotation></semantics></math>
-matrices accumulated along the way.</p>
+share the same eigenvalues. In a converged <strong>real Schur
+decomposition</strong>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝑨</mi><mo>=</mo><mi mathvariant="bold-italic">𝑸</mi><mi mathvariant="bold-italic">𝑻</mi><msup><mi mathvariant="bold-italic">𝑸</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf{A}=\mathbf{Q}\mathbf{T}\mathbf{Q}^{\top}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝑸</mi><annotation encoding="application/x-tex">\mathbf{Q}</annotation></semantics></math>
+is orthogonal and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝑻</mi><annotation encoding="application/x-tex">\mathbf{T}</annotation></semantics></math>
+is block upper triangular, with real
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>×</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">1 \times 1</annotation></semantics></math>
+blocks and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">2 \times 2</annotation></semantics></math>
+blocks for complex conjugate eigenvalue pairs. A real symmetric matrix
+has a diagonal
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝑻</mi><annotation encoding="application/x-tex">\mathbf{T}</annotation></semantics></math>.
+In complex arithmetic the Schur form is triangular and its diagonal
+entries are the eigenvalues. Real unshifted QR need not converge to a
+diagonal matrix: for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{pmatrix}0&amp;-1\\1&amp;0\end{pmatrix}</annotation></semantics></math>,
+the real Schur block has diagonal entries zero but eigenvalues
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mi>i</mi></mrow><annotation encoding="application/x-tex">\pm i</annotation></semantics></math>.
+Practical shifted algorithms use convergence and deflation tests rather
+than assuming every simple QR sequence converges.</p>
 <p><strong>Why it works at all</strong> is non-obvious. Heuristically,
-each QR step is doing something like a step of power iteration on each
-column simultaneously, using orthogonality to keep the directions from
-collapsing. The formal explanation requires more machinery, but the
-practical point is: it converges, it is stable, and Schur form is a
-numerically clean representation of eigenstructure.</p>
+each QR step resembles simultaneous iteration on several columns, using
+orthogonality to keep directions from collapsing. The accumulated
+columns of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝑸</mi><annotation encoding="application/x-tex">\mathbf{Q}</annotation></semantics></math>
+are <strong>Schur vectors</strong>, not generally individual
+eigenvectors: from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝑨</mi><mi mathvariant="bold-italic">𝑸</mi><mo>=</mo><mi mathvariant="bold-italic">𝑸</mi><mi mathvariant="bold-italic">𝑻</mi></mrow><annotation encoding="application/x-tex">\mathbf{A}\mathbf{Q}=\mathbf{Q}\mathbf{T}</annotation></semantics></math>,
+leading columns span invariant subspaces when the partition falls
+between diagonal blocks. For example,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝑨</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mathbf{A}=\begin{pmatrix}1&amp;1\\0&amp;2\end{pmatrix}</annotation></semantics></math>
+is already in Schur form with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝑸</mi><mo>=</mo><mi mathvariant="bold-italic">𝑰</mi></mrow><annotation encoding="application/x-tex">\mathbf{Q}=\mathbf{I}</annotation></semantics></math>,
+but
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝑨</mi><msub><mi mathvariant="bold-italic">𝒆</mi><mn>2</mn></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>2</mn><msup><mo stretchy="false" form="postfix">)</mo><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf{A}\mathbf{e}_2=(1,2)^{\top}</annotation></semantics></math>
+is not a multiple of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒆</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\mathbf{e}_2</annotation></semantics></math>;
+an eigenvector for eigenvalue
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>1</mn><msup><mo stretchy="false" form="postfix">)</mo><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">(1,1)^{\top}</annotation></semantics></math>.
+To obtain an eigenvector, solve the eigenproblem for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝑻</mi><annotation encoding="application/x-tex">\mathbf{T}</annotation></semantics></math>
+and transform it by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝑸</mi><annotation encoding="application/x-tex">\mathbf{Q}</annotation></semantics></math>.
+For a real symmetric matrix,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝑻</mi><annotation encoding="application/x-tex">\mathbf{T}</annotation></semantics></math>
+is diagonal and the Schur vectors can be chosen as eigenvectors. See the
+<a href="https://netlib.org/lapack/lawnspdf/lawn25.pdf">LAPACK
+discussion of Schur form and invariant subspaces</a>.</p>
 <p><strong>Shift acceleration.</strong> Without shifts, convergence is
 controlled by eigenvalue ratios in the same way as power iteration —
 potentially slow. A common acceleration is the Wilkinson shift: at each
@@ -2957,10 +3009,11 @@ step, shift by the eigenvalue of the trailing
 block (the bottom-right corner of the current matrix) that is closest to
 the bottom-right diagonal entry — this targets the eigenvalue being
 deflated at that step, not the smallest eigenvalue of the matrix overall
-— run one QR step, then unshift. This drives the subdiagonal entries
-towards zero much faster and usually gives cubic convergence near the
-end of the process for the symmetric tridiagonal case (general matrices
-see quadratic convergence with shifted QR). A full dense QR step costs
+— run one QR step, then unshift. For symmetric tridiagonal problems this
+often accelerates deflation substantially; convergence rates and
+behaviour depend on the matrix, shifts and deflation strategy,
+particularly for nonsymmetric problems with complex eigenvalues. A full
+dense QR step costs
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>3</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n^3)</annotation></semantics></math>,
 so
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>
@@ -2983,15 +3036,16 @@ per iteration. The LAPACK routine is <code>dsyev</code> (or
 <code>dsyevd</code> for the divide-and-conquer variant, which may be
 faster depending on the matrix and implementation). When
 <strong>A</strong> is general (non-symmetric), eigenvalues may be
-complex, and the Schur form is quasi-upper-triangular with
+complex, and the real Schur form is quasi-upper-triangular with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>×</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">1 \times 1</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">2 \times 2</annotation></semantics></math>
-diagonal blocks. The LAPACK routine is <code>dgeev</code>. All three
-language libraries call these routines through their standard eigenvalue
-functions — you do not need to invoke LAPACK directly; use a
-symmetric-specific routine when the matrix is symmetric to preserve that
-structure and obtain real eigenvalues.</p>
+diagonal blocks. The latter encode complex conjugate eigenvalue pairs;
+their diagonal entries alone are not the pair. The LAPACK routine is
+<code>dgeev</code>. All three language libraries call these routines
+through their standard eigenvalue functions — you do not need to invoke
+LAPACK directly; use a symmetric-specific routine when the matrix is
+symmetric to preserve that structure and obtain real eigenvalues.</p>
 <p>Do not implement the QR algorithm yourself. It is numerically subtle
 — getting the shift strategy right, handling near-deflations,
 maintaining orthogonality — and the library implementations have decades
