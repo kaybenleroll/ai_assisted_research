@@ -3098,11 +3098,14 @@ of degree
 cannot propagate a signal more than
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
 graph hops in a sparse loopless graph, although different paths can
-combine and cancellation can occur. A heat kernel has non-zero influence
-at every distance in exact arithmetic, with distant influence controlled
-by time and graph geometry. Thus “local graph filtering” can mean a
-finite-hop approximation or a rapidly decaying diffusion process. State
-which one is implemented when locality matters.</p>
+combine and cancellation can occur. For positive time, the heat kernel
+has non-zero entries between every pair of vertices in the same
+connected component, however far apart; entries between components
+remain zero. At time zero it is the identity, so distinct vertices have
+no influence on one another. Within a component, time and graph geometry
+control the strength of distant influence. Thus “local graph filtering”
+can mean a finite-hop approximation or a rapidly decaying diffusion
+process. State which one is implemented when locality matters.</p>
 <h3 data-number="4.5.1" role="heading" aria-level="4" id="a-worked-smoothing-example"><span class="header-section-number">4.5.1</span> A Worked Smoothing
 Example</h3>
 <p>Consider a path of three vertices with unit weights and observed
@@ -3137,12 +3140,13 @@ Thus
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>5</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">a=5/2</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">b=5</annotation></semantics></math>.
-The estimate retains the broad peak but removes the edge disagreement.
-Increasing
+The estimate retains the broad peak and reduces its edge energy to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo stretchy="false" form="prefix">(</mo><mn>5</mn><mo>−</mo><mn>5</mn><mi>/</mi><mn>2</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>=</mo><mn>25</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">2(5-5/2)^2=25/2</annotation></semantics></math>,
+rather than eliminating disagreement. Increasing
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
-moves the solution towards a constant; decreasing it preserves more of
-the observation. This is a transparent example of the bias-variance
-choice hidden in a graph smoothness prior.</p>
+moves the solution towards a constant in the limit; decreasing it
+preserves more of the observation. This is a transparent example of the
+bias-variance choice hidden in a graph smoothness prior.</p>
 <p>The same calculation can be interpreted as interpolation or
 semi-supervised learning when some entries are fixed labels. If a
 connected component has no labelled vertex, the minimum-energy extension
@@ -5377,15 +5381,19 @@ reduced boundary model, not an induced subgraph. In an electrical
 interpretation this is Kron reduction. In a numerical solver,
 approximate Schur complements and nested dissection trade setup cost and
 fill-in against faster repeated boundary or right-hand-side solves.</p>
-<p>The same nullspace caveat remains: for an ungrounded connected
-Laplacian, constants prevent an ordinary inverse. Ground one vertex
-first, or formulate the elimination on a compatible quotient space. Do
-not replace a singular block with
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>+</mo><mi>η</mi><mi>I</mi></mrow><annotation encoding="application/x-tex">L+\eta I</annotation></semantics></math>
-merely to make a library call succeed; that changes the boundary
-response and the physical conservation law. After a reduced solve, lift
-the solution to the original vertices and check the original residual
-and energy identity, not only the residual of the Schur system.</p>
+<p>For an ungrounded connected Laplacian, the full matrix is singular,
+but that does not prevent elimination when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mrow><mi>I</mi><mi>I</mi></mrow></msub><annotation encoding="application/x-tex">L_{II}</annotation></semantics></math>
+is nonsingular. In particular, if the boundary is non-empty, the
+interior principal block is positive definite; the resulting boundary
+operator still has a constant nullspace. Solving an ungrounded full or
+reduced system for unknown potentials requires a compatible right-hand
+side and a gauge, such as grounding a vertex, or a quotient-space
+formulation. Do not add a diagonal ridge merely to make a singular
+system invertible; that changes the boundary response and the physical
+conservation law. After a reduced solve, lift the solution to the
+original vertices and check the original residual and energy identity,
+not only the residual of the Schur system.</p>
 <p>A numerical reduction shows what fill-in means. Take boundary
 vertices 1, 2, and 3, each joined only to interior vertex 4, with
 conductances 1, 2, and 3 respectively. The full four-vertex Laplacian is
