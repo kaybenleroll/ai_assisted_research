@@ -30,6 +30,7 @@ modes.
 
 ### ReAct (Reasoning + Acting)
 **When to use:**
+
 - Knowledge-intensive tasks (Q&A, fact verification)
 - Need interpretable decision traces
 - User-facing applications requiring transparency
@@ -58,6 +59,7 @@ agent_loop:
 
 ### Tool-Use Loop (Agentic Loop)
 **When to use:**
+
 - Complex tasks with multiple tool dependencies
 - Open-ended environments
 - When success criteria clear but path uncertain
@@ -85,6 +87,7 @@ result = await agent.run("Find info about X", deps=deps)
 
 ### Hierarchical Planning (LLM+P)
 **When to use:**
+
 - Well-defined action spaces with preconditions
 - Robotics/structured domains
 - When long-horizon planning critical
@@ -101,6 +104,7 @@ LLM → Translate to Planning Domain Definition Language (PDDL) → Symbolic Pla
 
 ### Reflexion (Self-Correcting)
 **When to use:**
+
 - Iterative problem-solving tasks
 - When failure patterns predictable
 - Learning from mistakes important
@@ -117,6 +121,7 @@ Execute → Evaluate → Reflect → Retry with Reflection
 
 ### Multi-Agent Orchestration (CrewAI Crews)
 **When to use:**
+
 - Need specialised agent roles
 - Complex workflows with delegation
 - Team-like collaboration required
@@ -179,23 +184,33 @@ results = await asyncio.gather(
 ---
 
 ### Tool Validation & Retry
+
+`max_retries` counts corrections after the initial attempt: zero permits one
+attempt, and two permits at most three. Only schema validation failures are
+retried; a tool error returns immediately. Validation must occur before any
+side effect. A timeout after a write leaves its outcome unknown: reconcile it
+or retry only with effective deduplication, rather than assuming it failed.
 ```python
 async def execute_tool_with_retry(tool_call, max_retries=2):
-    for attempt in range(max_retries):
+    if max_retries < 0:
+        raise ValueError("max_retries must be non-negative")
+    for attempt in range(max_retries + 1):
         try:
             # Validate arguments before execution
             validated_args = validate_schema(tool_call.args)
-            result = await execute(tool_call.name, validated_args)
-            return {"success": True, "result": result}
         except ValidationError as error:
-            if attempt < max_retries - 1:
+            if attempt < max_retries:
                 # Ask LLM to fix arguments
                 corrected = await llm.correct_tool_args(tool_call, error)
                 tool_call = corrected
             else:
                 return {"success": False, "error": str(error)}
-        except ToolError as e:
-            return {"success": False, "error": str(e)}
+            continue
+        try:
+            result = await execute(tool_call.name, validated_args)
+            return {"success": True, "result": result}
+        except ToolError as error:
+            return {"success": False, "error": str(error)}
 ```
 
 ---
@@ -204,11 +219,13 @@ async def execute_tool_with_retry(tool_call, max_retries=2):
 
 ### Short-Term: Context Window
 **What to keep:**
+
 - Latest 8-12 interactions (full detail)
 - Current task description
 - Active dependencies
 
 **When to compress:**
+
 - Conversation exceeds ~20 messages (roughly every 10 actions)
 - Approaching 80% of context limit
 
@@ -223,17 +240,28 @@ if len(conversation) > 20:
 
 ### Long-Term: Vector Store
 **What to store:**
+
 - Task execution summaries
 - Successful action sequences
 - Common failure modes + solutions
 
 **Retrieval pattern:**
+
+Resolve tenant identity from the authenticated server-side session, not from
+model arguments. The retrieval service must enforce the tenant partition before
+returning results; an agent ID alone is not a tenant boundary. Reject missing
+identity and test isolation with the same agent ID in two tenants. For a truly
+single-tenant store, the deployment must enforce that assumption for every
+record and caller; adding tenants requires an enforced partition.
 ```python
 # On new task:
+tenant_id = authenticated_session.tenant_id
+if not tenant_id:
+    raise PermissionError("Tenant identity required")
 relevant_memories = vector_store.search(
     query=new_task_embedding,
     top_k=3,
-    filters={"agent_id": current_agent}
+    filters={"tenant_id": tenant_id, "agent_id": current_agent}
 )
 
 # Include in context:
@@ -261,7 +289,7 @@ The table maps common agent failures to ways to detect and recover from them.
 |---|---|---|
 | Invalid tool args | Schema validation | Ask LLM to retry with error message |
 | Tool timeout | Execution exceeds its timeout | For reads, consider fallback or skip; for writes, treat the outcome as unknown and reconcile or retry only with effective deduplication |
-| Hallucinated facts | No tool backing | Reject in prompt, ask for sources |
+| Hallucinated facts | Check claims against reliable evidence | Correct or reject unsupported or contradicted claims |
 | Infinite loop | Same action 3x | Insert reflection, suggest alternatives |
 | Context exhaustion | Token count > limit | Summarise, move to long-term memory |
 | API rate limit | 429 response | Exponential backoff, queue |
@@ -329,13 +357,22 @@ Benchmark: 5-10 steps typical for complex tasks
 Optimization: Reduce redundant tool calls
 ```
 
-### Hallucination Rate
-```text
-= (claims_without_tool_backing / total_claims) * 100%
+<span id="hallucination-rate"></span>
 
-Acceptable: <5% (illustrative starting point — calibrate to your domain's risk)
-Detection: Analyze final output for unsourced claims
-```
+### Claims Without Tool Backing
+
+For a defined set of factual claims in evaluated outputs, divide the number
+without supporting tool evidence by the total number of factual claims, then
+multiply by 100. Exclude outputs with no factual claims from this denominator
+and report their count. A reviewer must decide what counts as a claim and
+whether the tool evidence supports it.
+
+For example, of four claims, two lack tool backing: one is true but uncited,
+and one is false. The other two have tool backing, although one is false
+because the tool returned incorrect information. The rate is 2/4 = 50%; it is
+not a hallucination rate or a measure of truth. Assess factual accuracy
+separately against reliable independent evidence and report uncertainty and
+sampling limitations. Choose any target from domain risk and baseline data.
 
 ### Tool Use Accuracy
 ```text
@@ -504,11 +541,14 @@ def test_search_tool():
     assert "relevance_score" in result[0]
 
 # Test error handling
-def test_tool_timeout():
-    with timeout(1):
-        result = slow_tool()
-    assert result["error"] == "Timeout"
+async def test_tool_timeout():
+    with pytest.raises(TimeoutError):
+        await asyncio.wait_for(slow_tool(), timeout=1)
 ```
+
+`asyncio.wait_for` raises `TimeoutError` here; it does not return an error
+result. Cancellation of the local task does not prove that a remote write was
+cancelled. Test reconciliation and deduplication separately for side effects.
 
 ### Integration Tests
 ```python
@@ -566,6 +606,7 @@ Pass/fail: Average rating >= 4/5
 ## Deployment Checklist
 
 ### Pre-Deployment
+
 - [ ] All tests passing
 - [ ] Manual QA on 20+ test cases
 - [ ] Human review of edge cases
@@ -574,12 +615,14 @@ Pass/fail: Average rating >= 4/5
 - [ ] Error monitoring set up
 
 ### Deployment
+
 - [ ] Blue-green deployment (new version parallel)
 - [ ] Canary rollout (1% → 10% → 100%)
 - [ ] Real-time monitoring active
 - [ ] Rollback plan ready
 
 ### Post-Deployment
+
 - [ ] Success rate > baseline
 - [ ] Cost within budget
 - [ ] No security incidents
@@ -606,7 +649,7 @@ Pass/fail: Average rating >= 4/5
 
 **Reflection:** Self-analysis of failure mode to improve future attempts
 
-**Hallucination:** LLM generating false information not grounded in tool results
+**Hallucination:** An LLM-generated false or misleading claim; tool backing alone does not establish truth
 
 **Context Window:** Maximum tokens available to LLM for input + output
 
