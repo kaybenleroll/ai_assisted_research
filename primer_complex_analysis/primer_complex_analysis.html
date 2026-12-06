@@ -3770,16 +3770,25 @@ change the analysis. The Gaussian example illustrates the scaling and
 normalisation, not a universal recipe that can be applied by inspecting
 a plot. For broader asymptotic methods, the <a href="https://dlmf.nist.gov/2">NIST Digital Library of Mathematical
 Functions, §2</a> gives a careful reference.</p>
-<p>The mechanism is local concentration. If <span class="math inline">\(f\)</span> has a strict global minimum at <span class="math inline">\(x_0\)</span>, then values away from <span class="math inline">\(x_0\)</span> carry an exponentially smaller factor
-<span class="math inline">\(e^{-\lambda f(x)}\)</span>. Near the
-minimum, Taylor expansion gives <span class="math display">\[
+<p>The mechanism is local concentration. A continuous phase with a
+unique global minimum at <span class="math inline">\(x_0\)</span> has a
+positive gap above <span class="math inline">\(f(x_0)\)</span> on any
+compact set that excludes <span class="math inline">\(x_0\)</span>. On
+an unbounded interval, strictness alone does not provide a uniform gap
+in the tails. For example, <span class="math inline">\(f(x)=x^2/(1+x^4)\)</span> is positive away from
+its unique minimum at zero, with <span class="math inline">\(f&#39;&#39;(0)=2\)</span>, but tends to zero as
+<span class="math inline">\(|x|\to\infty\)</span>; consequently <span class="math inline">\(e^{-\lambda f(x)}\to 1\)</span> and its integral
+over the real line diverges. Tail separation and integrability must
+therefore be checked separately. Near a non-degenerate minimum, Taylor
+expansion gives <span class="math display">\[
 f(x)=f(x_0)+\frac12 f&#39;&#39;(x_0)(x-x_0)^2+O((x-x_0)^3).
 \]</span> The contributing neighbourhood has width of order <span class="math inline">\(\lambda^{-1/2}\)</span>: set <span class="math inline">\(x=x_0+y/\sqrt{\lambda}\)</span>. The exponent
 becomes <span class="math inline">\(-\lambda f(x_0)-\tfrac12
 f&#39;&#39;(x_0)y^2+O(y^3/\sqrt{\lambda})\)</span>, and the differential
 contributes <span class="math inline">\(dx=dy/\sqrt{\lambda}\)</span>.
 To leading order the remaining integral is a Gaussian. With a smooth
-amplitude <span class="math inline">\(g\)</span>, this yields <span class="math display">\[
+amplitude <span class="math inline">\(g\)</span> satisfying <span class="math inline">\(g(x_0)\ne 0\)</span>, and the global conditions
+below, this yields <span class="math display">\[
 \int g(x)e^{-\lambda f(x)}\,dx \sim
 g(x_0)e^{-\lambda f(x_0)}\sqrt{\frac{2\pi}{\lambda f&#39;&#39;(x_0)}}.
 \]</span> One standard sufficient setting is a real integral over a
