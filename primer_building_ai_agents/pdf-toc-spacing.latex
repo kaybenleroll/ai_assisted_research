@@ -1,0 +1,6 @@
+% Widen the existing article-class contents number boxes; preserve their links.
+\makeatletter
+\patchcmd{\l@section}{1.5em}{2.0em}{}{\PackageError{primer-toc}{Cannot patch section number width}{}}
+\patchcmd{\l@subsection}{2.3em}{3.0em}{}{\PackageError{primer-toc}{Cannot patch subsection number width}{}}
+\patchcmd{\l@subsubsection}{3.2em}{3.7em}{}{\PackageError{primer-toc}{Cannot patch subsubsection number width}{}}
+\makeatother
