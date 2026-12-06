@@ -1054,10 +1054,32 @@ tool-specific state can also live below the Hermes home. Back up the
 actual home rather than relying on a hand-written list.</p>
 <p>Keep the separation simple: secrets belong in <code>.env</code> or
 the platform’s secret mechanism; ordinary behaviour belongs in
-<code>config.yaml</code>. Set restrictive permissions on the home and
-<code>.env</code>:</p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">chmod</span> 700 ~/.hermes</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">chmod</span> 600 ~/.hermes/.env ~/.hermes/auth.json <span class="dv">2</span><span class="op">&gt;</span>/dev/null <span class="kw">||</span> <span class="fu">true</span></span></code></pre></div>
+<code>config.yaml</code>. On Linux, restrict the active Hermes home and
+any credential files that exist, then inspect their modes and
+owners:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="bu">set</span> <span class="at">-e</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="va">hermes_home</span><span class="op">=</span><span class="st">&quot;</span><span class="va">${HERMES_HOME</span><span class="op">:-</span><span class="va">$HOME</span>/.hermes<span class="va">}</span><span class="st">&quot;</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">chmod</span> 700 <span class="st">&quot;</span><span class="va">$hermes_home</span><span class="st">&quot;</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat</span> <span class="at">-c</span> <span class="st">&#39;%a %U:%G %n&#39;</span> <span class="at">--</span> <span class="st">&quot;</span><span class="va">$hermes_home</span><span class="st">&quot;</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> file <span class="kw">in</span> <span class="st">&quot;</span><span class="va">$hermes_home</span><span class="st">/.env&quot;</span> <span class="st">&quot;</span><span class="va">$hermes_home</span><span class="st">/auth.json&quot;</span><span class="kw">;</span> <span class="cf">do</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="bu">[</span> <span class="ot">-L</span> <span class="st">&quot;</span><span class="va">$file</span><span class="st">&quot;</span> <span class="bu">]</span><span class="kw">;</span> <span class="cf">then</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>      <span class="bu">printf</span> <span class="st">&#39;Inspect credential symlink before changing it: %s\n&#39;</span> <span class="st">&quot;</span><span class="va">$file</span><span class="st">&quot;</span> <span class="op">&gt;&amp;</span><span class="dv">2</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>      <span class="bu">exit</span> 1</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">fi</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="bu">[</span> <span class="ot">-e</span> <span class="st">&quot;</span><span class="va">$file</span><span class="st">&quot;</span> <span class="bu">]</span><span class="kw">;</span> <span class="cf">then</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>      <span class="fu">chmod</span> 600 <span class="st">&quot;</span><span class="va">$file</span><span class="st">&quot;</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>      <span class="fu">stat</span> <span class="at">-c</span> <span class="st">&#39;%a %U:%G %n&#39;</span> <span class="at">--</span> <span class="st">&quot;</span><span class="va">$file</span><span class="st">&quot;</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">fi</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>  <span class="cf">done</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a><span class="kw">)</span></span></code></pre></div>
+<p>Absent optional files are skipped. A failed <code>chmod</code> or
+<code>stat</code> stops this subshell visibly; it does not undo earlier
+changes. Confirm that the home shows mode <code>700</code>, each present
+credential file shows <code>600</code>, and their owners are the
+intended service account. Resolve ownership or access errors before
+continuing; do not suppress them. The example uses GNU
+<code>stat</code>; check the equivalent command on other systems.</p>
 <p>Do not confuse <code>HERMES_HOME</code> with the operating-system
 <code>HOME</code>. <code>HERMES_HOME</code> selects the Hermes profile
 and therefore its config, memory, sessions, skills, logs, and gateway
