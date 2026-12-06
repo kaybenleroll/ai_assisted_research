@@ -1965,13 +1965,17 @@ Taken together, the three variants show that Python modelling can preserve the f
 
 In other words, this is not a "toy parity" migration. It is full workflow parity.
 
+## Migration Field Guide: Diagnosis, Contracts, and Delivery
+
+Use this guide after the operating model and retention case. Define the workflow's business keys, missing-value policy and tolerances before judging parity. Start with the [keyed comparison contract](#deep-dive-2-feature-engineering-governance-and-versioning) in the feature-engineering deep dive; the later scorecard and financial scenarios reuse it. Use the anti-patterns to diagnose failures, the playbooks to plan and operate delivery, the deep dives to implement contracts and controls, and the scenarios to apply those decisions to a specific workflow. The timelines are alternative planning aids, not sequential phases to repeat.
+
 <!-- vale House.HeadingCase = NO -->
-## Common R-to-Python Anti-Patterns (and How to Fix Them)
+### Common R-to-Python Anti-Patterns (and How to Fix Them)
 <!-- vale House.HeadingCase = YES -->
 
 This chapter exists because most painful migrations fail for repeated, recognisable reasons. If you can spot these patterns early, you save weeks.
 
-### Anti-Pattern 1: Literal Syntax Porting Without Behavioural Tests
+#### Anti-Pattern 1: Literal Syntax Porting Without Behavioural Tests {.unnumbered}
 
 Symptom:
 
@@ -1989,7 +1993,7 @@ assert baseline.shape == candidate.shape
 assert abs(baseline["revenue"].sum() - candidate["revenue"].sum()) < 1e-6
 ```
 
-### Anti-Pattern 2: Overusing Row Loops (`iterrows`) in Data Paths
+#### Anti-Pattern 2: Overusing Row Loops (`iterrows`) in Data Paths {.unnumbered}
 
 Symptom:
 
@@ -2003,7 +2007,7 @@ Fix:
 
 Why this pattern survives migration is understandable: row loops feel familiar when translating imperative snippets. The cost is usually not just speed. Loop-heavy code often hides null behaviour and creates difficult-to-review branching logic. If a row-wise algorithm is truly required, isolate it in one well-named function and document why vectorisation is not feasible.
 
-### Anti-Pattern 3: Treating `pandas` Index as an Implicit Key Contract
+#### Anti-Pattern 3: Treating `pandas` Index as an Implicit Key Contract {.unnumbered}
 
 Symptom:
 
@@ -2016,7 +2020,7 @@ Fix:
 
 The subtle risk here is silent misalignment. Index state can drift through filtering, sorting, and merging in ways that remain invisible in quick spot checks. Explicit keys and reset points make shape changes auditable and reduce expensive debugging cycles later.
 
-### Anti-Pattern 4: Multicore by Default Before Vectorization
+#### Anti-Pattern 4: Multicore by Default Before Vectorization {.unnumbered}
 
 Symptom:
 
@@ -2030,7 +2034,7 @@ Fix:
 
 Parallel-first migrations often create systems that are both slower and harder to operate. The overhead is paid in serialisation, orchestration complexity, and noisy failures. Vectorization-first keeps architecture simple and usually uncovers the true hotspots that actually deserve concurrency.
 
-### Anti-Pattern 5: Treating All Failures as Retryable
+#### Anti-Pattern 5: Treating All Failures as Retryable {.unnumbered}
 
 Symptom:
 
@@ -2044,7 +2048,7 @@ Fix:
 
 This classification changes operational behaviour immediately. Deterministic failures should trigger data-quality or logic investigation, not repeated retries. Retryable failures should use capped retries with backoff and clear telemetry so incident responders can see failure pressure in real time.
 
-### Anti-Pattern 6: Losing Formula-Level Readability Too Early
+#### Anti-Pattern 6: Losing Formula-Level Readability Too Early {.unnumbered}
 
 Symptom:
 
@@ -2058,7 +2062,7 @@ Fix:
 
 The core idea is sequencing. Preserve interpretability during parity work, then evolve towards production ergonomics once trust is established. Skipping that sequence often creates social resistance because stakeholders lose familiar review surfaces before they gain confidence in new ones.
 
-### Anti-Pattern 7: Ignoring Calibration in Classification Workflows
+#### Anti-Pattern 7: Ignoring Calibration in Classification Workflows {.unnumbered}
 
 Symptom:
 
@@ -2071,7 +2075,7 @@ Fix:
 
 This matters because rank quality and decision quality are not the same thing. A model can rank risk well and still produce poor intervention outcomes if score calibration is off or thresholds are copied uncritically from legacy workflows.
 
-### Anti-Pattern 8: No Ownership and No Rollback Path
+#### Anti-Pattern 8: No Ownership and No Rollback Path {.unnumbered}
 
 Symptom:
 
@@ -2083,7 +2087,7 @@ Fix:
 
 When incidents happen, ambiguity about ownership is often more damaging than the original bug. Ownership and rollback clarity turn migration risk into manageable operational work instead of organisational confusion.
 
-### Anti-Pattern 9: One Global "Python Way" Mandate Across All Workloads
+#### Anti-Pattern 9: One Global "Python Way" Mandate Across All Workloads {.unnumbered}
 
 Symptom:
 
@@ -2096,7 +2100,7 @@ Fix:
 
 A single-tool mandate usually optimises for consistency theatre rather than real maintainability. A layered standard gives teams clarity without forcing poor fit decisions for specialised workloads.
 
-### Anti-Pattern 10: Confusing Notebook Convenience With Production Readiness
+#### Anti-Pattern 10: Confusing Notebook Convenience With Production Readiness {.unnumbered}
 
 Symptom:
 
@@ -2109,7 +2113,7 @@ Fix:
 
 Notebook convenience is valuable for exploration. Production readiness requires explicit contracts and repeatability under change. Treat notebooks as design surfaces and modules as operational surfaces, and migration quality improves quickly.
 
-### A Simple Recovery Playbook If You Are Already Stuck
+#### A Simple Recovery Playbook If You Are Already Stuck {.unnumbered}
 
 If your migration already feels messy, use this reset sequence:
 
@@ -2122,11 +2126,11 @@ If your migration already feels messy, use this reset sequence:
 
 This is usually enough to recover momentum and restore trust.
 
-## Long-Form Companion: Real Migration Playbooks and Decision Narratives
+### Long-Form Companion: Real Migration Playbooks and Decision Narratives
 
 These playbooks turn the preceding patterns into execution mechanics, operational trust, and migration-program decisions.
 
-### Playbook 1: Building a Data Pipeline the Python Way Without Losing `tidyverse` Clarity
+#### Playbook 1: Building a Data Pipeline the Python Way Without Losing `tidyverse` Clarity {.unnumbered}
 
 One of the hardest things for experienced R users is not writing Python syntax. It is preserving the "pipeline clarity" you are used to. In tidyverse work, a well-written pipeline reads like a story: filter this, aggregate that, derive this feature, join to lookup, summarise outputs. A lot of novice Python code breaks this story into disjoint temporary variables, ad-hoc mutations, and unscoped helper snippets. The result feels messy, and teams conclude that Python itself is messy.
 
@@ -2198,7 +2202,7 @@ def schema_report(name, frame):
 
 A final note on pipeline readability: do not treat method chaining as a purity test. Some Python users over-index on chain length as an aesthetic marker. For migration teams, the best rule is simpler: chain when it improves local readability, break into named steps when it improves explainability. There is no prize for one-expression pipelines that nobody can maintain.
 
-### Playbook 2: Translating Analytical Modelling Workflows, Not Just Individual Models
+#### Playbook 2: Translating Analytical Modelling Workflows, Not Just Individual Models {.unnumbered}
 
 Teams often believe modelling migration means "fit the same model in Python and compare coefficients". That is necessary and not sufficient. Real modelling workflows include data prep assumptions, leakage controls, split policies, calibration, threshold governance, and monitoring. If you do not port those behaviours too, you may get a model that matches in-sample numbers but fails in operations.
 
@@ -2268,7 +2272,7 @@ or_tbl = np.exp(fit_formula.params).rename("odds_ratio").to_frame()
 
 Do not force stakeholders to adopt new interpretation conventions unless there is a strong reason. Migration should reduce risk and confusion, not create it.
 
-### Playbook 3: Multicore and Parallel Migration Without the Usual Failure Spiral
+#### Playbook 3: Multicore and Parallel Migration Without the Usual Failure Spiral {.unnumbered}
 
 Parallel migration tends to fail in one of two ways. Either teams over-parallelize too early and create complex, brittle workflows with little speed gain, or they stay sequential too long and assume Python cannot scale.
 
@@ -2325,7 +2329,7 @@ On async I/O, a realistic recommendation for most analytics teams is pragmatic: 
 
 A final point on multicore culture: establish performance SLOs for migrated workflows. It is much easier to argue constructively about architecture choices when teams agree on target envelopes (for example, "monthly job must finish under 30 minutes on standard build agent"). Without explicit targets, parallelization conversations drift into tool preference debates.
 
-### Playbook 4: Visualisation Parity and Why "Looks Similar" Is Not Enough
+#### Playbook 4: Visualisation Parity and Why "Looks Similar" Is Not Enough {.unnumbered}
 
 If your team uses visualisation to drive decisions, the migration quality bar is higher than visual resemblance. You need semantic parity: the same metric definitions, the same subgroup structure, the same axis transforms and scales, the same annotation logic, and the same publication defaults. If any one of those drifts, people can make different decisions from charts that still look superficially similar.
 
@@ -2353,7 +2357,7 @@ Small helpers like this create consistency and reduce drift between analysts.
 
 If you need interactive outputs, add the same contract discipline there too. Altair can make interaction clean and maintainable, but interaction logic still needs clear intent: what filters, what linked views, what tooltip policy, what default selection state. Without this, interactivity can become novelty rather than insight.
 
-### Playbook 5: Debugging and Incident Response During Migration
+#### Playbook 5: Debugging and Incident Response During Migration {.unnumbered}
 
 Long migrations always involve incidents. Data breaks, model outputs drift, runtime spikes, and someone discovers that a key R assumption was never documented. Treat this as normal and prepare a response rhythm.
 
@@ -2365,7 +2369,7 @@ Another habit that helps is keeping deterministic "debug mode" switches in migra
 
 These switches let developers reproduce issues locally without running the full production payload every time.
 
-### Playbook 6: Team Collaboration Patterns That Prevent Drift
+#### Playbook 6: Team Collaboration Patterns That Prevent Drift {.unnumbered}
 
 Migration is not a solo craft exercise. It is a team behaviour problem. Two patterns help a lot. First, define coding agreements for migrated Python workflows early, including where transformation functions live, how naming maps from existing R vocabulary, what typing level is expected, which tests are mandatory, and how parity checks are documented. Second, enforce review rituals for migration PRs so reviewers explicitly confirm semantic parity evidence, join and null-policy safety, performance/profile evidence for major changes, and rollback readiness for production workflows.
 
@@ -2373,7 +2377,7 @@ These rituals are lightweight compared with the cost of post-deploy surprises.
 
 A pragmatic tip: preserve domain terminology from R systems where possible. If business users know a metric as `net_revenue_30d`, keep that name in Python. Avoid renaming just to sound Pythonic. Semantic continuity is a huge accelerant for cross-team trust.
 
-### Playbook 7: Migration Planning by Wave Instead of by Technology Layer
+#### Playbook 7: Migration Planning by Wave Instead of by Technology Layer {.unnumbered}
 
 Many migrations are planned as "first rewrite all wrangling, then all models, then all dashboards". That looks tidy and often fails because business value delivery is delayed too long.
 
@@ -2382,11 +2386,11 @@ Plan waves by workflow value. Wave 1 should target high-value, medium-complexity
 Each wave should produce shippable outcomes and update your migration playbook based on actual lessons learned.
 
 
-### Playbook 8: A 12-Week Intensive Program to Reach Stable Python Fluency
+#### Playbook 8: A 12-Week Intensive Program to Reach Stable Python Fluency {.unnumbered}
 
 If your team wants a concrete, aggressive plan, structure it in six two-week phases. In Weeks 1 to 2, establish environment and repository standards, define the parity-testing harness, and port one medium-complexity wrangling pipeline. In Weeks 3 to 4, port one inference-style model with formula parity and one prediction pipeline with sklearn, then validate metric and threshold parity. In Weeks 5 to 6, port one multicore workload with a process-pool baseline, instrument logs and performance checkpoints, and implement failure bucketing with retry policy. In Weeks 7 to 8, port a high-value dashboard chart family with contract tests, establish shared plotting helpers and house style, and validate visual semantics against R outputs. In Weeks 9 to 10, harden CI checks for schema, parity, and runtime regressions, codify ownership and rollback protocols, and run at least one failure drill. In Weeks 11 to 12, migrate a second high-value workflow end-to-end using the refined playbook, publish internal templates and migration guidance, and choose next-wave candidates from measured outcomes.
 
-### Playbook 9: Closing Advice for Long Migrations
+#### Playbook 9: Closing Advice for Long Migrations {.unnumbered}
 
 The biggest lesson across successful migrations is straightforward: do not optimise for ideological purity. Optimise for reliable outcomes, maintainable systems, and analyst trust.
 
@@ -2394,11 +2398,11 @@ Keep the parts of your R practice that are genuinely strong, including disciplin
 
 If you combine those wisely, your team does not lose identity by migrating. It upgrades capability.
 
-## Extended Deep Dives: The Stuff That Usually Decides Whether Migration Succeeds
+### Extended Deep Dives: The Stuff That Usually Decides Whether Migration Succeeds
 
 These deep dives cover the execution details that determine whether a long migration remains maintainable.
 
-### Deep Dive 1: Turning Notebook Logic Into Maintainable Python Modules
+#### Deep Dive 1: Turning Notebook Logic Into Maintainable Python Modules {.unnumbered}
 
 Notebook exploration is productive, but migration often fails at the notebook-to-module boundary when workflow boundaries remain implicit.
 
@@ -2459,7 +2463,7 @@ def build_monthly_features(df, trace=False):
 
 Notebook productivity is useful; durable migration requires module boundaries, import discipline, and traceability.
 
-### Deep Dive 2: Feature Engineering Governance and Versioning
+#### Deep Dive 2: Feature Engineering Governance and Versioning {.unnumbered}
 
 Experienced R teams usually have rich feature logic spread across scripts, SQL snippets, and analyst conventions. During migration, one of the largest hidden risks is "semantic drift" where feature names stay the same but definitions quietly change.
 
@@ -2547,7 +2551,7 @@ Finally, if you have multiple analysts adding features, define a lightweight fea
 
 This is the analytics equivalent of API review. It sounds formal. It prevents chaos.
 
-### Deep Dive 3: Modelling Architecture Choices and Their Organisational Consequences
+#### Deep Dive 3: Modelling Architecture Choices and Their Organisational Consequences {.unnumbered}
 
 Tool selection is never purely technical. It shapes who can review, maintain, and trust the system.
 
@@ -2583,7 +2587,7 @@ Artefact metadata worth storing:
 
 This metadata is what makes postmortems and reproducibility practical months later.
 
-### Deep Dive 4: Diagnostics Beyond the Usual Happy Path
+#### Deep Dive 4: Diagnostics Beyond the Usual Happy Path {.unnumbered}
 
 Most migration guides show a clean model fit and a few metrics. Real systems need deeper diagnostics, especially when model outputs drive decisions.
 
@@ -2631,7 +2635,7 @@ These are fixable once visible.
 
 In short, diagnostics should be treated as migration scaffolding, not optional polish. If you invest in them early, confidence builds quickly.
 
-### Deep Dive 5: Temporal Data, Leakage, and Honest Backtesting
+#### Deep Dive 5: Temporal Data, Leakage, and Honest Backtesting {.unnumbered}
 
 Time-aware modelling is where migrations often accidentally overstate gains. It is very easy to create leakage when feature generation and split policy are not tightly controlled.
 
@@ -2661,7 +2665,7 @@ monthly_auc = (
 
 A final temporal recommendation: keep one frozen "simulation replay" dataset for regression testing. Whenever feature logic changes, rerun the same historical windows and verify metric movement is expected. This is incredibly useful for avoiding accidental regressions while still allowing iterative improvement.
 
-### Deep Dive 6: Productionizing Parallel Workflows Without Creating Ops Debt
+#### Deep Dive 6: Productionizing Parallel Workflows Without Creating Ops Debt {.unnumbered}
 
 Parallel execution is seductive because speedups are visible. It is also where hidden ops debt can explode if process design is weak.
 
@@ -2708,7 +2712,7 @@ Lastly, think about operator ergonomics. A run that is technically correct but o
 
 Teams trust pipelines they can observe.
 
-### Deep Dive 7: A Practical Field Checklist for Your Next 90 Days
+#### Deep Dive 7: A Practical Field Checklist for Your Next 90 Days {.unnumbered}
 
 To close this chapter, here is a practical 90-day sequence you can operationalize immediately. In Week 1, pick one high-value workflow with manageable complexity, define parity metrics and tolerance thresholds, freeze a reference dataset with R baseline outputs, and scaffold a Python module with clear boundaries. In Week 2, port feature logic with explicit null and dtype policies, add parity tests for the most critical features, and establish one chart contract for a key output. In Week 3, port a baseline model in statsmodels formula style, produce tidy-like coefficient and confidence summaries, and compare diagnostics against the R baseline. In Week 4, implement a sklearn production variant, add cross-validation and calibration checks, and agree on threshold policy with stakeholders.
 
@@ -2718,11 +2722,11 @@ If you do this sequence with discipline, you will not just "port code". You will
 
 This is the real long-term win.
 
-## Extended Worked Scenarios: From Analyst Workflow to Production Workflow
+### Extended Worked Scenarios: From Analyst Workflow to Production Workflow
 
 The following scenarios connect the patterns to realistic migration decisions. Start with Scenario 1 for parity, Scenario 3 for ingestion, Scenario 5 for ongoing validation, or Scenario 7 for KPI governance.
 
-### Scenario 1: You Need a Monthly Churn Scorecard That Leadership Already Trusts
+#### Scenario 1: You Need a Monthly Churn Scorecard That Leadership Already Trusts {.unnumbered}
 
 Leadership trusts the scorecard's trends, thresholds, and visual language. Preserve those semantics while making implementation safer and more observable.
 
@@ -2771,7 +2775,7 @@ Finally, add operational checks that legacy R workflows often had implicitly but
 
 Those checks can catch regressions and drift that the legacy pipeline did not expose.
 
-### Scenario 2: You Are Migrating a Financial Reporting Workflow With Strict Auditability
+#### Scenario 2: You Are Migrating a Financial Reporting Workflow With Strict Auditability {.unnumbered}
 
 Financial reporting migrations create a different kind of pressure. Here, tiny numeric discrepancies can trigger lengthy audits. You need not only correctness but also a clean evidence trail.
 
@@ -2816,7 +2820,7 @@ These manifests become the backbone of incident review and external assurance.
 
 One more practical lesson: keep human-readable reconciliation narrative. A short markdown summary per run that says "what changed and why" is often more useful than raw diff tables for decision-makers.
 
-### Scenario 3: You Need High-Volume API Ingestion With Downstream Modelling
+#### Scenario 3: You Need High-Volume API Ingestion With Downstream Modelling {.unnumbered}
 
 Some R teams migrate because upstream data acquisition has outgrown current tooling comfort. Maybe you are pulling large API volumes daily, normalising payloads, and feeding feature pipelines.
 
@@ -2857,7 +2861,7 @@ Without stage-level latency, you cannot optimise rationally.
 
 Finally, establish replayability. If a downstream bug is found, you should be able to replay from persisted normalised payloads without re-calling external APIs. This is one of the most practical reliability upgrades Python migrations can deliver.
 
-### Scenario 4: You Need to Explain Model Decisions to Non-Technical Stakeholders
+#### Scenario 4: You Need to Explain Model Decisions to Non-Technical Stakeholders {.unnumbered}
 
 Many migrations fail socially, not technically. A new Python model might be statistically stronger, but stakeholders do not trust it if explanations are unclear.
 
@@ -2881,7 +2885,7 @@ This prevents one audience from forcing all others into the wrong abstraction le
 
 Another tip: preserve naming continuity from legacy reports. If a metric has been called "At-Risk 30D" for years, keep that name unless there is a compelling reason to change it. Renaming during migration creates avoidable confusion.
 
-### Scenario 5: You Need Continuous Validation After Migration, Not Just at Cutover
+#### Scenario 5: You Need Continuous Validation After Migration, Not Just at Cutover {.unnumbered}
 
 Many teams treat migration as done once outputs match at launch. That is risky. Data systems evolve, dependencies update, and behaviour drifts.
 
@@ -2906,7 +2910,7 @@ As workflows grow, exact equality may be too strict for floating-point-heavy pat
 
 The long-term message is simple: migration quality is a sustained practice, not a one-time milestone.
 
-### Scenario 6: What to Do When You Genuinely Hit a Hard Edge
+#### Scenario 6: What to Do When You Genuinely Hit a Hard Edge {.unnumbered}
 
 Sometimes migration friction is not a process issue. It is a real ecosystem edge: a specialised R package with no mature Python equivalent, a mixed-model structure that is hard to reproduce exactly, or a visualisation extension with no direct analog.
 
@@ -2918,7 +2922,7 @@ For many teams, a hybrid architecture is the best near-term path. Keep rare spec
 
 This is not failure. It is disciplined engineering prioritisation.
 
-### Scenario 7: Measuring Migration Success With the Right KPIs
+#### Scenario 7: Measuring Migration Success With the Right KPIs {.unnumbered}
 
 If you do not define migration success metrics, progress assessments become opinion-based.
 
@@ -2930,7 +2934,7 @@ To make this actionable, define one measurement owner and one reporting cadence.
 
 A lightweight schema for KPI tracking can live in a single table with columns such as `week_start`, `workflow`, `kpi_name`, `kpi_value`, `target`, and `status`. Once the data shape is stable, you can produce an executive summary automatically and keep migration governance evidence-based rather than anecdotal.
 
-### From Verb-Centric Pipelines to Boundary-Centric Pipelines
+#### From Verb-Centric Pipelines to Boundary-Centric Pipelines {.unnumbered}
 
 In tidyverse-heavy work, you often think in terms of clean verb flow: select, filter, mutate, summarise, join, arrange. The readability is in the sequence. In Python, readability often comes from boundaries: clear function names, explicit contracts, explicit shape changes, and explicit assignment points.
 
@@ -2940,7 +2944,7 @@ The practical migration move is not to abandon one for the other. It is to blend
 
 If you keep that blend in mind, Python will feel much more natural much more quickly.
 
-### From "Tidy Evaluation Magic" to Explicit Parameter Passing
+#### From "Tidy Evaluation Magic" to Explicit Parameter Passing {.unnumbered}
 
 R and tidy evaluation let you write highly expressive code that feels close to a domain language. Python generally avoids that style and prefers explicit object and parameter passing.
 
@@ -2962,7 +2966,7 @@ def summarize_by(frame, group_cols, value_col):
 
 This kind of explicit signature is easy to test and easy to reuse.
 
-### From Flexible Type Coercion to Deliberate Type Contracts
+#### From Flexible Type Coercion to Deliberate Type Contracts {.unnumbered}
 
 R users often develop strong intuition for coercion behaviour through long practice. Python data workflows can be less forgiving when types are ambiguous, especially with object dtype columns and mixed values.
 
@@ -2981,7 +2985,7 @@ df = df.astype(schema)
 
 Type contracts are one of the highest-leverage reliability tools you can adopt during migration.
 
-### From "One Statistical Culture" to "Two Complementary Modelling Cultures"
+#### From "One Statistical Culture" to "Two Complementary Modelling Cultures" {.unnumbered}
 
 In R, many teams experience modelling and inference as one continuous culture, even when packages differ. In Python, the split between inference-oriented and prediction-oriented tooling is more explicit. That can feel fragmented until you realise it maps nicely to real organisational roles.
 
@@ -2991,7 +2995,7 @@ Use sklearn when you need deployable, reproducible prediction pipelines with exp
 
 You do not have to pick a religion. You can run both intentionally in one workflow.
 
-### From "Single-Language Confidence" to "Hybrid-System Confidence"
+#### From "Single-Language Confidence" to "Hybrid-System Confidence" {.unnumbered}
 
 A lot of migration anxiety comes from feeling you must choose one language and abandon the other immediately. In reality, high-performing teams often run hybrid systems for meaningful periods, and that is fine.
 
@@ -2999,7 +3003,7 @@ The key is clean boundaries. If R and Python components exchange well-defined ar
 
 The danger is not hybrid architecture. The danger is fuzzy contracts and undocumented assumptions.
 
-### From "Quick Local Script" to "Explicit Operational Envelope"
+#### From "Quick Local Script" to "Explicit Operational Envelope" {.unnumbered}
 
 R practitioners who have shipped serious workflows already know that local success is not production success. Python just makes that distinction harder to ignore because tooling surfaces operational details early.
 
@@ -3015,7 +3019,7 @@ Then test against that envelope, not only against correctness metrics.
 
 If your Python workflow is "correct" but misses runtime and reliability targets, it is not ready yet.
 
-### From "Manual Diagnostics" to "Programmatic Diagnostics"
+#### From "Manual Diagnostics" to "Programmatic Diagnostics" {.unnumbered}
 
 Many experienced analysts can diagnose issues quickly by eyeballing tables and charts. Keep that skill, but augment it with programmable diagnostics so checks run consistently.
 
@@ -3030,7 +3034,7 @@ def quick_quality_report(frame):
 
 This is not about replacing expertise. It is about making expertise repeatable at scale.
 
-### From "Parallel Means Faster" to "Parallel Means Trade-Offs"
+#### From "Parallel Means Faster" to "Parallel Means Trade-Offs" {.unnumbered}
 
 In migration conversations, "let's parallelize it" is often treated as a universal speed solution. In Python, the performance truth is more conditional.
 
@@ -3050,7 +3054,7 @@ Parallelism hurts when:
 
 Treat parallelism as an engineering design choice, not a checkbox.
 
-### From "Code Style Preference" to "Shared Team Operating Language"
+#### From "Code Style Preference" to "Shared Team Operating Language" {.unnumbered}
 
 A migration that lasts needs a shared operating language. This is more than lint rules. It includes naming conventions, validation expectations, failure semantics, and review criteria.
 
@@ -3066,7 +3070,7 @@ You can start small. Write one page with answers to these questions:
 
 Then use that page during reviews. This alone can reduce migration thrash dramatically.
 
-### From "Knowledge in Heads" to "Knowledge in Artefacts"
+#### From "Knowledge in Heads" to "Knowledge in Artefacts" {.unnumbered}
 
 Legacy R systems often rely on a lot of tacit knowledge held by a few experts. Migration is your chance to convert that into explicit artefacts.
 
@@ -3080,7 +3084,7 @@ Useful artefacts include:
 
 This is not paperwork for its own sake. It is how you make systems maintainable when teams change.
 
-### The Practical Emotional Side of Migration
+#### The Practical Emotional Side of Migration {.unnumbered}
 
 This part is rarely written down, but it matters. Experienced analysts can feel "de-skilled" during migration because they lose some immediate fluency. That feeling is normal and temporary.
 
@@ -3093,7 +3097,7 @@ A good team culture acknowledges this directly:
 
 Migration quality is partly technical and partly psychological. Respect both and you move faster.
 
-### A Final Translation Rule of Thumb
+#### A Final Translation Rule of Thumb {.unnumbered}
 
 When you are unsure how to port a piece of R workflow, ask three questions in this order:
 
