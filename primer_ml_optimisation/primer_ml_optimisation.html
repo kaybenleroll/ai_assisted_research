@@ -3022,13 +3022,25 @@ Gradients</h2>
 \nabla\ell(\boldsymbol{\theta}_k;z_i)
 +\lambda\nabla R(\boldsymbol{\theta}_k).
 \]</span></p>
-<p>If examples are sampled uniformly and the regulariser is included
-exactly, then <span class="math inline">\(\mathbb{E}[\mathbf{g}_k\mid\boldsymbol{\theta}_k]=\nabla
-F(\boldsymbol{\theta}_k)\)</span>. Sampling without replacement within
-an epoch creates dependence between updates, although it often works
-well in practice. Weighted data, class-balanced batches, clipping, and
-data-dependent sampling can change the expectation; document the
-estimator actually used.</p>
+<p>Let <span class="math inline">\(\mathcal{F}_k\)</span> contain the
+history before the batch is drawn, including <span class="math inline">\(\boldsymbol{\theta}_k\)</span>. If a fresh batch
+is sampled uniformly from the entire data set conditional on that
+history, and the regulariser is included exactly, then <span class="math inline">\(\mathbb{E}[\mathbf{g}_k\mid\mathcal{F}_k]=\nabla
+F(\boldsymbol{\theta}_k)\)</span>. Independent draws with replacement
+satisfy this condition; so does a fresh simple random subset without
+replacement <em>within that batch</em>. At a fixed parameter independent
+of the batch, the latter also gives an unbiased estimate.</p>
+<p>A shuffled epoch is different: successive batches exhaust the data
+without replacement, and the current iterate depends on earlier
+examples. The next batch is uniform among the remaining examples, not
+generally among the entire data set conditional on the history. For a
+concrete counterexample, take <span class="math inline">\(f_+(x)=(x-1)^2/2\)</span>, <span class="math inline">\(f_-(x)=(x+1)^2/2\)</span>, <span class="math inline">\(F=(f_++f_-)/2\)</span>, start at <span class="math inline">\(x_0=0\)</span> and use step 1. If <span class="math inline">\(f_+\)</span> is first, <span class="math inline">\(x_1=1\)</span> and the remaining gradient is <span class="math inline">\(f_-&#39;(1)=2\)</span>, while <span class="math inline">\(F&#39;(1)=1\)</span>; the other ordering gives
+<span class="math inline">\(-2\)</span> and <span class="math inline">\(-1\)</span>. Even conditioning only on <span class="math inline">\(x_1\)</span> does not restore unbiasedness here.
+Random reshuffling can work well, but requires an analysis matching that
+sampler; see <a href="https://proceedings.neurips.cc/paper_files/paper/2020/file/c8cc6e90ccbff44c9cee23611711cdc4-Paper.pdf">Mishchenko,
+Khaled and Richtárik (2020)</a>. Weighted data, class-balanced batches,
+clipping, and data-dependent sampling can also change the expectation;
+document the estimator actually used.</p>
 <p>Stochastic gradient descent (SGD) replaces the exact gradient in the
 update with <span class="math inline">\(\mathbf{g}_k\)</span>. Under
 standard convex assumptions, diminishing steps can converge to the
@@ -3040,23 +3052,26 @@ neighbourhood.</p>
 <p>Suppose the estimator is conditionally unbiased and has bounded
 conditional variance:</p>
 <p><span class="math display">\[
-\mathbb{E}[\mathbf{g}_k\mid\boldsymbol{\theta}_k]
+\mathbb{E}[\mathbf{g}_k\mid\mathcal{F}_k]
 =\nabla F(\boldsymbol{\theta}_k),
 \qquad
 \mathbb{E}\!\left[
 \|\mathbf{g}_k-\nabla F(\boldsymbol{\theta}_k)\|^2
-\mid\boldsymbol{\theta}_k\right]
+\mid\mathcal{F}_k\right]
 \leq\sigma^2.
 \]</span></p>
 <p>Smoothness then gives a representative one-step bound for SGD:</p>
 <p><span class="math display">\[
-\mathbb{E}[F(\boldsymbol{\theta}_{k+1})\mid\boldsymbol{\theta}_k]
+\mathbb{E}[F(\boldsymbol{\theta}_{k+1})\mid\mathcal{F}_k]
 \leq F(\boldsymbol{\theta}_k)
 -\alpha_k\left(1-\frac{L\alpha_k}{2}\right)
 \|\nabla F(\boldsymbol{\theta}_k)\|^2
 +\frac{L\alpha_k^2}{2}\sigma^2.
 \]</span></p>
-<p>The useful descent term is proportional to <span class="math inline">\(\alpha_k\)</span>, while the variance cost is
+<p>The step <span class="math inline">\(\alpha_k\)</span> is fixed or
+determined by the history before the batch draw. The bound does not
+follow for shuffled-epoch updates when these conditional moment
+assumptions fail. The useful descent term is proportional to <span class="math inline">\(\alpha_k\)</span>, while the variance cost is
 proportional to <span class="math inline">\(\alpha_k^2\)</span>. A
 constant step can make rapid early progress but eventually balances
 against noise. A diminishing step suppresses the variance term but also
@@ -3094,9 +3109,11 @@ meaningful. The penalty gradient <span class="math inline">\(\lambda\boldsymbol{
 sampling noise and should not be multiplied by an accidental
 batch-dependent factor.</p>
 <p>For uniform sampling without replacement from a finite data set, the
-variance of a batch mean contains a finite-population correction. If
-per-example gradients have covariance <span class="math inline">\(\boldsymbol{\Sigma}\)</span> at the current
-iterate, a simple random batch of size <span class="math inline">\(b\)</span> has covariance proportional to</p>
+variance of a batch mean contains a finite-population correction. For a
+fixed parameter independent of a fresh simple random batch, if
+per-example gradients have covariance <span class="math inline">\(\boldsymbol{\Sigma}\)</span>, a batch of size
+<span class="math inline">\(b\)</span> has covariance proportional
+to</p>
 <p><span class="math display">\[
 \frac{1}{b}
 \left(1-\frac{b-1}{n-1}\right)
