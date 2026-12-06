@@ -2317,9 +2317,23 @@ wall proximity, and Brownian motion at small scales, so the spherical
 unbounded-fluid formula should be labelled as a baseline.</p>
 <h2 data-number="7.3" role="heading" aria-level="3" id="potential-flow"><span class="header-section-number">7.3</span>
 Potential Flow</h2>
-<p>An inviscid, incompressible, irrotational region admits a velocity
-potential <span class="math inline">\(\phi\)</span> with <span class="math inline">\(\mathbf{u}=\nabla\phi\)</span> and <span class="math inline">\(\nabla^2\phi=0\)</span>. This reduces the vector
-problem to a scalar elliptic equation and can provide an outer-flow
+<p>For a sufficiently smooth irrotational velocity field, a velocity
+potential <span class="math inline">\(\phi\)</span> with <span class="math inline">\(\mathbf{u}=\nabla\phi\)</span> exists locally. A
+single-valued global potential is guaranteed on a simply connected fluid
+domain; more generally it exists on a connected domain when the
+circulation around every closed loop in that domain is zero.
+Incompressibility then gives <span class="math inline">\(\nabla^2\phi=0\)</span>. These conditions concern
+the velocity field and domain topology; inviscid flow is a separate
+modelling assumption used in the outer-flow approximation. See <a href="https://www.math.unipd.it/~ancona/pdf/notes/Chorin-Marsden-A_mathematical_introduction_to_fluid_mechanics-chapters_1%2C2.1.pdf">Chorin
+and Marsden’s treatment of potential flow</a>.</p>
+<p>For a counterexample, take the annulus <span class="math inline">\(a&lt;r&lt;b\)</span>, with <span class="math inline">\(r^2=x^2+y^2\)</span> and <span class="math inline">\(\mathbf{u}=(-y/r^2,x/r^2)\)</span>. The field has
+zero curl and zero divergence throughout the annulus, but its
+circulation around a counterclockwise circle is <span class="math inline">\(\oint \mathbf{u}\cdot d\mathbf{l}=2\pi\)</span>. A
+single-valued potential would integrate to zero around that closed loop,
+so none exists on the whole annulus. Locally <span class="math inline">\(\phi=\theta\)</span> works, but the angle changes
+by <span class="math inline">\(2\pi\)</span> after one circuit; the
+excluded centre is not a point of the fluid domain. Where a global
+potential exists, the scalar elliptic equation can provide an outer-flow
 approximation. The price is that a stationary solid wall can enforce
 only no penetration, not no slip. The model therefore cannot directly
 provide the viscous wall stress and can miss separation and wake
