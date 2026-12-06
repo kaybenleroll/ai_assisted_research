@@ -1425,33 +1425,35 @@ $$
 +\lambda\nabla R(\boldsymbol{\theta}_k).
 $$
 
-If examples are sampled uniformly and the regulariser is included exactly, then $\mathbb{E}[\mathbf{g}_k\mid\boldsymbol{\theta}_k]=\nabla F(\boldsymbol{\theta}_k)$. Sampling without replacement within an epoch creates dependence between updates, although it often works well in practice. Weighted data, class-balanced batches, clipping, and data-dependent sampling can change the expectation; document the estimator actually used.
+Let $\mathcal{F}_k$ contain the history before the batch is drawn, including $\boldsymbol{\theta}_k$. If a fresh batch is sampled uniformly from the entire data set conditional on that history, and the regulariser is included exactly, then $\mathbb{E}[\mathbf{g}_k\mid\mathcal{F}_k]=\nabla F(\boldsymbol{\theta}_k)$. Independent draws with replacement satisfy this condition; so does a fresh simple random subset without replacement *within that batch*. At a fixed parameter independent of the batch, the latter also gives an unbiased estimate.
+
+A shuffled epoch is different: successive batches exhaust the data without replacement, and the current iterate depends on earlier examples. The next batch is uniform among the remaining examples, not generally among the entire data set conditional on the history. For a concrete counterexample, take $f_+(x)=(x-1)^2/2$, $f_-(x)=(x+1)^2/2$, $F=(f_++f_-)/2$, start at $x_0=0$ and use step 1. If $f_+$ is first, $x_1=1$ and the remaining gradient is $f_-'(1)=2$, while $F'(1)=1$; the other ordering gives $-2$ and $-1$. Even conditioning only on $x_1$ does not restore unbiasedness here. Random reshuffling can work well, but requires an analysis matching that sampler; see [Mishchenko, Khaled and Richtárik (2020)](https://proceedings.neurips.cc/paper_files/paper/2020/file/c8cc6e90ccbff44c9cee23611711cdc4-Paper.pdf). Weighted data, class-balanced batches, clipping, and data-dependent sampling can also change the expectation; document the estimator actually used.
 
 Stochastic gradient descent (SGD) replaces the exact gradient in the update with $\mathbf{g}_k$. Under standard convex assumptions, diminishing steps can converge to the optimum in expectation or almost surely, depending on the theorem. With a constant step and persistent gradient variance, iterates generally fluctuate in a neighbourhood whose scale depends on the step, curvature, and noise. Averaging iterates or reducing the step can shrink that neighbourhood.
 
 Suppose the estimator is conditionally unbiased and has bounded conditional variance:
 
 $$
-\mathbb{E}[\mathbf{g}_k\mid\boldsymbol{\theta}_k]
+\mathbb{E}[\mathbf{g}_k\mid\mathcal{F}_k]
 =\nabla F(\boldsymbol{\theta}_k),
 \qquad
 \mathbb{E}\!\left[
 \|\mathbf{g}_k-\nabla F(\boldsymbol{\theta}_k)\|^2
-\mid\boldsymbol{\theta}_k\right]
+\mid\mathcal{F}_k\right]
 \leq\sigma^2.
 $$
 
 Smoothness then gives a representative one-step bound for SGD:
 
 $$
-\mathbb{E}[F(\boldsymbol{\theta}_{k+1})\mid\boldsymbol{\theta}_k]
+\mathbb{E}[F(\boldsymbol{\theta}_{k+1})\mid\mathcal{F}_k]
 \leq F(\boldsymbol{\theta}_k)
 -\alpha_k\left(1-\frac{L\alpha_k}{2}\right)
 \|\nabla F(\boldsymbol{\theta}_k)\|^2
 +\frac{L\alpha_k^2}{2}\sigma^2.
 $$
 
-The useful descent term is proportional to $\alpha_k$, while the variance cost is proportional to $\alpha_k^2$. A constant step can make rapid early progress but eventually balances against noise. A diminishing step suppresses the variance term but also slows movement. This equation explains the noise floor more precisely than the slogan that SGD "converges approximately".
+The step $\alpha_k$ is fixed or determined by the history before the batch draw. The bound does not follow for shuffled-epoch updates when these conditional moment assumptions fail. The useful descent term is proportional to $\alpha_k$, while the variance cost is proportional to $\alpha_k^2$. A constant step can make rapid early progress but eventually balances against noise. A diminishing step suppresses the variance term but also slows movement. This equation explains the noise floor more precisely than the slogan that SGD "converges approximately".
 
 Classical stochastic approximation often assumes
 
@@ -1469,7 +1471,7 @@ Mini-batching trades variance against cost and hardware utilisation. Doubling ba
 
 For regularised logistic regression, each per-example data gradient is $(p_i-y_i)\mathbf{x}_i$. Its magnitude depends on feature scale. Standardising continuous features can improve conditioning and make one global learning rate more meaningful. The penalty gradient $\lambda\boldsymbol{\theta}$ is not sampling noise and should not be multiplied by an accidental batch-dependent factor.
 
-For uniform sampling without replacement from a finite data set, the variance of a batch mean contains a finite-population correction. If per-example gradients have covariance $\boldsymbol{\Sigma}$ at the current iterate, a simple random batch of size $b$ has covariance proportional to
+For uniform sampling without replacement from a finite data set, the variance of a batch mean contains a finite-population correction. For a fixed parameter independent of a fresh simple random batch, if per-example gradients have covariance $\boldsymbol{\Sigma}$, a batch of size $b$ has covariance proportional to
 
 $$
 \frac{1}{b}

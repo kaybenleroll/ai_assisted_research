@@ -3267,13 +3267,47 @@ gives the estimator</p>
 \nabla\ell(\boldsymbol{\theta}_k;z_i)
 +\lambda\nabla R(\boldsymbol{\theta}_k).
 </annotation></semantics></math></p>
-<p>If examples are sampled uniformly and the regulariser is included
-exactly, then
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><msub><mi mathvariant="bold-italic">𝒈</mi><mi>k</mi></msub><mo>∣</mo><msub><mi mathvariant="bold-italic">𝜽</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mi>∇</mi><mi>F</mi><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝜽</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbb{E}[\mathbf{g}_k\mid\boldsymbol{\theta}_k]=\nabla F(\boldsymbol{\theta}_k)</annotation></semantics></math>.
-Sampling without replacement within an epoch creates dependence between
-updates, although it often works well in practice. Weighted data,
-class-balanced batches, clipping, and data-dependent sampling can change
-the expectation; document the estimator actually used.</p>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">ℱ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\mathcal{F}_k</annotation></semantics></math>
+contain the history before the batch is drawn, including
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝜽</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\boldsymbol{\theta}_k</annotation></semantics></math>.
+If a fresh batch is sampled uniformly from the entire data set
+conditional on that history, and the regulariser is included exactly,
+then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><msub><mi mathvariant="bold-italic">𝒈</mi><mi>k</mi></msub><mo>∣</mo><msub><mi mathvariant="script">ℱ</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mi>∇</mi><mi>F</mi><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝜽</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbb{E}[\mathbf{g}_k\mid\mathcal{F}_k]=\nabla F(\boldsymbol{\theta}_k)</annotation></semantics></math>.
+Independent draws with replacement satisfy this condition; so does a
+fresh simple random subset without replacement <em>within that
+batch</em>. At a fixed parameter independent of the batch, the latter
+also gives an unbiased estimate.</p>
+<p>A shuffled epoch is different: successive batches exhaust the data
+without replacement, and the current iterate depends on earlier
+examples. The next batch is uniform among the remaining examples, not
+generally among the entire data set conditional on the history. For a
+concrete counterexample, take
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mo>+</mo></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>1</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">f_+(x)=(x-1)^2/2</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mo>−</mo></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>+</mo><mn>1</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">f_-(x)=(x+1)^2/2</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>f</mi><mo>+</mo></msub><mo>+</mo><msub><mi>f</mi><mo>−</mo></msub><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">F=(f_++f_-)/2</annotation></semantics></math>,
+start at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x_0=0</annotation></semantics></math>
+and use step 1. If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mo>+</mo></msub><annotation encoding="application/x-tex">f_+</annotation></semantics></math>
+is first,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x_1=1</annotation></semantics></math>
+and the remaining gradient is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>f</mi><mo>−</mo><mo>′</mo></msubsup><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">f_-&#39;(1)=2</annotation></semantics></math>,
+while
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>F</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">F&#39;(1)=1</annotation></semantics></math>;
+the other ordering gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">-2</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math>.
+Even conditioning only on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>1</mn></msub><annotation encoding="application/x-tex">x_1</annotation></semantics></math>
+does not restore unbiasedness here. Random reshuffling can work well,
+but requires an analysis matching that sampler; see <a href="https://proceedings.neurips.cc/paper_files/paper/2020/file/c8cc6e90ccbff44c9cee23611711cdc4-Paper.pdf">Mishchenko,
+Khaled and Richtárik (2020)</a>. Weighted data, class-balanced batches,
+clipping, and data-dependent sampling can also change the expectation;
+document the estimator actually used.</p>
 <p>Stochastic gradient descent (SGD) replaces the exact gradient in the
 update with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒈</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\mathbf{g}_k</annotation></semantics></math>.
@@ -3285,24 +3319,28 @@ and noise. Averaging iterates or reducing the step can shrink that
 neighbourhood.</p>
 <p>Suppose the estimator is conditionally unbiased and has bounded
 conditional variance:</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><msub><mi mathvariant="bold-italic">𝒈</mi><mi>k</mi></msub><mo>∣</mo><msub><mi mathvariant="bold-italic">𝜽</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mi>∇</mi><mi>F</mi><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝜽</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mi mathvariant="double-struck">𝔼</mi><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">[</mo><mo stretchy="false" form="postfix">∥</mo><msub><mi mathvariant="bold-italic">𝒈</mi><mi>k</mi></msub><mo>−</mo><mi>∇</mi><mi>F</mi><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝜽</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><msup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msup><mo>∣</mo><msub><mi mathvariant="bold-italic">𝜽</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">]</mo></mrow><mo>≤</mo><msup><mi>σ</mi><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
-\mathbb{E}[\mathbf{g}_k\mid\boldsymbol{\theta}_k]
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><msub><mi mathvariant="bold-italic">𝒈</mi><mi>k</mi></msub><mo>∣</mo><msub><mi mathvariant="script">ℱ</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mi>∇</mi><mi>F</mi><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝜽</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mi mathvariant="double-struck">𝔼</mi><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">[</mo><mo stretchy="false" form="postfix">∥</mo><msub><mi mathvariant="bold-italic">𝒈</mi><mi>k</mi></msub><mo>−</mo><mi>∇</mi><mi>F</mi><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝜽</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><msup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msup><mo>∣</mo><msub><mi mathvariant="script">ℱ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">]</mo></mrow><mo>≤</mo><msup><mi>σ</mi><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbb{E}[\mathbf{g}_k\mid\mathcal{F}_k]
 =\nabla F(\boldsymbol{\theta}_k),
 \qquad
 \mathbb{E}\!\left[
 \|\mathbf{g}_k-\nabla F(\boldsymbol{\theta}_k)\|^2
-\mid\boldsymbol{\theta}_k\right]
+\mid\mathcal{F}_k\right]
 \leq\sigma^2.
 </annotation></semantics></math></p>
 <p>Smoothness then gives a representative one-step bound for SGD:</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>F</mi><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝜽</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>∣</mo><msub><mi mathvariant="bold-italic">𝜽</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">]</mo><mo>≤</mo><mi>F</mi><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝜽</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi>α</mi><mi>k</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mfrac><mrow><mi>L</mi><msub><mi>α</mi><mi>k</mi></msub></mrow><mn>2</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="false" form="postfix">∥</mo><mi>∇</mi><mi>F</mi><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝜽</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><msup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msup><mo>+</mo><mfrac><mrow><mi>L</mi><msubsup><mi>α</mi><mi>k</mi><mn>2</mn></msubsup></mrow><mn>2</mn></mfrac><msup><mi>σ</mi><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
-\mathbb{E}[F(\boldsymbol{\theta}_{k+1})\mid\boldsymbol{\theta}_k]
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>F</mi><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝜽</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>∣</mo><msub><mi mathvariant="script">ℱ</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">]</mo><mo>≤</mo><mi>F</mi><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝜽</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi>α</mi><mi>k</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mfrac><mrow><mi>L</mi><msub><mi>α</mi><mi>k</mi></msub></mrow><mn>2</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="false" form="postfix">∥</mo><mi>∇</mi><mi>F</mi><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝜽</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><msup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msup><mo>+</mo><mfrac><mrow><mi>L</mi><msubsup><mi>α</mi><mi>k</mi><mn>2</mn></msubsup></mrow><mn>2</mn></mfrac><msup><mi>σ</mi><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbb{E}[F(\boldsymbol{\theta}_{k+1})\mid\mathcal{F}_k]
 \leq F(\boldsymbol{\theta}_k)
 -\alpha_k\left(1-\frac{L\alpha_k}{2}\right)
 \|\nabla F(\boldsymbol{\theta}_k)\|^2
 +\frac{L\alpha_k^2}{2}\sigma^2.
 </annotation></semantics></math></p>
-<p>The useful descent term is proportional to
+<p>The step
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\alpha_k</annotation></semantics></math>
+is fixed or determined by the history before the batch draw. The bound
+does not follow for shuffled-epoch updates when these conditional moment
+assumptions fail. The useful descent term is proportional to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\alpha_k</annotation></semantics></math>,
 while the variance cost is proportional to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>α</mi><mi>k</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">\alpha_k^2</annotation></semantics></math>.
@@ -3345,10 +3383,11 @@ meaningful. The penalty gradient
 is not sampling noise and should not be multiplied by an accidental
 batch-dependent factor.</p>
 <p>For uniform sampling without replacement from a finite data set, the
-variance of a batch mean contains a finite-population correction. If
+variance of a batch mean contains a finite-population correction. For a
+fixed parameter independent of a fresh simple random batch, if
 per-example gradients have covariance
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold">𝚺</mi><annotation encoding="application/x-tex">\boldsymbol{\Sigma}</annotation></semantics></math>
-at the current iterate, a simple random batch of size
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold">𝚺</mi><annotation encoding="application/x-tex">\boldsymbol{\Sigma}</annotation></semantics></math>,
+a batch of size
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
 has covariance proportional to</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><mi>b</mi></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mfrac><mrow><mi>b</mi><mo>−</mo><mn>1</mn></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi mathvariant="bold">𝚺</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
