@@ -365,7 +365,7 @@ The software stack has four pieces:
 
 For a desktop or workstation, start with an 8B instruction-tuned checkpoint and a 4-bit GGUF. One published LLaDA Q4_K_M conversion is about 5.1 GB; its model card also lists an approximately 15 GB FP16 variant. The file size is only the first bound: leave room for the runtime, activations, tokenizer, context, and any cache or scratch buffers. A 4-bit checkpoint is a sensible starting point for a machine with roughly 8–16 GB of usable GPU memory, or more system random-access memory (RAM) if running mostly on the CPU.
 
-The [model card](https://huggingface.co/diffuse-cpp/LLaDA-8B-Instruct-GGUF) lists this filename for its `diffuse-cpp` conversion. The following download uses the [Hugging Face CLI](https://huggingface.co/docs/huggingface_hub/guides/cli), pinned here to version 2.3.0 in a separate Python environment. Inspect the model card and licence before downloading:
+The [model card](https://huggingface.co/diffuse-cpp/LLaDA-8B-Instruct-GGUF) lists this filename for its `diffuse-cpp` conversion. The following download uses the [Hugging Face CLI](https://huggingface.co/docs/huggingface_hub/guides/cli), pinned here to version 2.3.0 in a separate Python environment. This version requires Python 3.10 or later; check that `python --version` meets that requirement before creating the environment. Inspect the model card and licence before downloading:
 
 ```bash
 python -m venv .venv-hf
