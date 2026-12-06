@@ -1633,7 +1633,7 @@ def running_mean(x):
     return out
 ```
 
-The function expects a one-dimensional numeric array and returns `float64`, including for integer input: `running_mean(np.array([1, 2]))` gives `[1.0, 1.5]`. Floating-point rounding still applies, and conversion to `float64` may lose precision for large integers.
+For one-dimensional NumPy arrays of `int64` or `float64`, the function returns `float64`: `running_mean(np.array([1, 2]))` gives `[1.0, 1.5]`. Floating-point rounding still applies, and conversion to `float64` may lose precision for large integers.
 
 Polars example for grouped compute with explicit expression planning:
 

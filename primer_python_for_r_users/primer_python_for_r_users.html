@@ -2661,8 +2661,8 @@ limiting in pandas.</p>
 <span id="cb84-10"><a href="#cb84-10" aria-hidden="true" tabindex="-1"></a>        s <span class="op">+=</span> x[i]</span>
 <span id="cb84-11"><a href="#cb84-11" aria-hidden="true" tabindex="-1"></a>        out[i] <span class="op">=</span> s <span class="op">/</span> (i <span class="op">+</span> <span class="dv">1</span>)</span>
 <span id="cb84-12"><a href="#cb84-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> out</span></code></pre></div>
-<p>The function expects a one-dimensional numeric array and returns
-<code>float64</code>, including for integer input:
+<p>For one-dimensional NumPy arrays of <code>int64</code> or
+<code>float64</code>, the function returns <code>float64</code>:
 <code>running_mean(np.array([1, 2]))</code> gives
 <code>[1.0, 1.5]</code>. Floating-point rounding still applies, and
 conversion to <code>float64</code> may lose precision for large
