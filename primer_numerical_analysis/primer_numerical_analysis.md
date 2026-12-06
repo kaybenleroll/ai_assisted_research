@@ -380,6 +380,9 @@ println("x = ", x)
 println("cond(A) = ", cond_A)
 ```
 
+
+The reported solution is close to $(1,1)^{\top}$, but the 2-norm condition number is about $4.0\times10^6$; R's default `kappa` is an estimate, so its last digits need not match. To see the consequence, change only the second entry of $\mathbf{b}$ by $10^{-7}$. The relative 2-norm change in $\mathbf{b}$ is about $3.54\times10^{-8}$, while the solution becomes approximately $(0.9,1.1)^{\top}$: a 10% relative change. A small residual for either system shows that its equations are solved closely; it cannot tell you that uncertain input data determine $\mathbf{x}$ accurately. The condition number is a worst-case sensitivity bound, not a prediction that every perturbation causes this much change.
+
 ---
 
 ## Root Finding in Depth
@@ -958,6 +961,9 @@ println("x: ", x)
 println("residual norm: ", residual)
 ```
 
+
+The solution is $(1/18,14/18,-7/18)^{\top}\approx(0.05556,0.77778,-0.38889)^{\top}$. Substituting it into the three rows gives $(1,2,0)^{\top}$, so the exact residual is zero; floating-point output can instead show a tiny nonzero norm. This matrix has 2-norm condition number about $3.73$, much smaller than in the earlier example. A residual should be judged relative to the scales of $A$, $x$ and $b$; a small absolute residual alone does not establish a small forward error for an ill-conditioned matrix or validate the model.
+
 ### Shared Example B: Least Squares Line Fit
 
 Fit $y \approx \beta_0 + \beta_1 x$ to data.
@@ -996,6 +1002,9 @@ beta = X \ y
 
 println("beta0, beta1: ", beta)
 ```
+
+
+The fitted line is $\hat y=0.98+1.02x$: the intercept is the fitted response at $x=0$, and the slope is the fitted change per unit of $x$. At the five supplied points the observation-minus-fit residuals are approximately $(0.02,-0.10,0.18,-0.14,0.04)$ and their squared sum is $0.064$. They are not zero because least squares minimises their squared sum rather than interpolating every observation. These five residuals alone do not establish linearity, independence, constant variance or predictive accuracy outside $[0,4]$; inspect residual patterns and use additional data or validation before extrapolating.
 
 ---
 
@@ -1370,6 +1379,9 @@ println("linear: ", linear_vals)
 println("cubic: ", cubic_vals)
 println("truth: ", sin.(xq))
 ```
+
+
+For $x_q=0.35$, linear interpolation gives about $0.334225$ versus $\sin(0.35)\approx0.342898$, an error of about $-0.008672$. Python's default not-a-knot spline gives $0.343626$ (error $+0.000728$), whereas R's explicitly natural spline gives $0.342868$ (error $-0.000030$). The spline boundary conditions differ, so their outputs need not match; the Julia cubic construction makes its own boundary choice. The known sine values let us measure error here, but real data rarely provide that truth. A smooth spline is not automatically more accurate, can overshoot, and interpolates measurement noise; check the method and boundary conditions, and avoid treating extrapolation beyond the sampled interval as equally reliable.
 
 ---
 
@@ -2385,6 +2397,9 @@ fit = curve_fit(model, t, y, p0)
 
 println("a, b: ", coef(fit))
 ```
+
+
+A Python run gives $a\approx5.0533$ and $b\approx0.4877$ per time unit, so the fitted initial level is about $5.05$ and the fitted half-life is $\log(2)/b\approx1.42$ time units. At $t=4$ the fitted value is about $0.7184$, compared with $0.8$ observed; over all five observations the sum of squared residuals is about $0.0204$. This is an unweighted fit from one starting point, not proof that the data follow an exponential or that the parameter estimates are precise. Check convergence status, residual patterns and sensitivity to starting values; uncertainty or prediction intervals require an explicit noise model and further analysis, especially before extrapolation.
 
 ---
 

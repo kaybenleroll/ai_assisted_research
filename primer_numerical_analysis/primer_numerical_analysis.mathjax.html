@@ -1795,6 +1795,16 @@ Solve Quality</h2>
 <span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;x = &quot;</span>, x)</span>
 <span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;cond(A) = &quot;</span>, cond_A)</span></code></pre></div>
+<p>The reported solution is close to <span class="math inline">\((1,1)^{\top}\)</span>, but the 2-norm condition
+number is about <span class="math inline">\(4.0\times10^6\)</span>; R’s
+default <code>kappa</code> is an estimate, so its last digits need not
+match. To see the consequence, change only the second entry of <span class="math inline">\(\mathbf{b}\)</span> by <span class="math inline">\(10^{-7}\)</span>. The relative 2-norm change in
+<span class="math inline">\(\mathbf{b}\)</span> is about <span class="math inline">\(3.54\times10^{-8}\)</span>, while the solution
+becomes approximately <span class="math inline">\((0.9,1.1)^{\top}\)</span>: a 10% relative change.
+A small residual for either system shows that its equations are solved
+closely; it cannot tell you that uncertain input data determine <span class="math inline">\(\mathbf{x}\)</span> accurately. The condition
+number is a worst-case sensitivity bound, not a prediction that every
+perturbation causes this much change.</p>
 <hr />
 <h1 data-number="5" role="heading" aria-level="2" id="root-finding-in-depth"><span class="header-section-number">5</span>
 Root Finding in Depth</h1>
@@ -2577,6 +2587,14 @@ b = \begin{bmatrix}1 \\ 2 \\ 0\end{bmatrix}
 <span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;x: &quot;</span>, x)</span>
 <span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;residual norm: &quot;</span>, residual)</span></code></pre></div>
+<p>The solution is <span class="math inline">\((1/18,14/18,-7/18)^{\top}\approx(0.05556,0.77778,-0.38889)^{\top}\)</span>.
+Substituting it into the three rows gives <span class="math inline">\((1,2,0)^{\top}\)</span>, so the exact residual is
+zero; floating-point output can instead show a tiny nonzero norm. This
+matrix has 2-norm condition number about <span class="math inline">\(3.73\)</span>, much smaller than in the earlier
+example. A residual should be judged relative to the scales of <span class="math inline">\(A\)</span>, <span class="math inline">\(x\)</span>
+and <span class="math inline">\(b\)</span>; a small absolute residual
+alone does not establish a small forward error for an ill-conditioned
+matrix or validate the model.</p>
 <h2 data-number="6.6" role="heading" aria-level="3" id="shared-example-b-least-squares-line-fit"><span class="header-section-number">6.6</span> Shared Example B: Least Squares
 Line Fit</h2>
 <p>Fit <span class="math inline">\(y \approx \beta_0 + \beta_1
@@ -2607,6 +2625,17 @@ x\)</span> to data.</p>
 <span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>beta <span class="op">=</span> X <span class="op">\</span> y</span>
 <span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;beta0, beta1: &quot;</span>, beta)</span></code></pre></div>
+<p>The fitted line is <span class="math inline">\(\hat
+y=0.98+1.02x\)</span>: the intercept is the fitted response at <span class="math inline">\(x=0\)</span>, and the slope is the fitted change
+per unit of <span class="math inline">\(x\)</span>. At the five supplied
+points the observation-minus-fit residuals are approximately <span class="math inline">\((0.02,-0.10,0.18,-0.14,0.04)\)</span> and their
+squared sum is <span class="math inline">\(0.064\)</span>. They are not
+zero because least squares minimises their squared sum rather than
+interpolating every observation. These five residuals alone do not
+establish linearity, independence, constant variance or predictive
+accuracy outside <span class="math inline">\([0,4]\)</span>; inspect
+residual patterns and use additional data or validation before
+extrapolating.</p>
 <hr />
 <h1 data-number="7" role="heading" aria-level="2" id="eigenvalue-problems"><span class="header-section-number">7</span>
 Eigenvalue Problems</h1>
@@ -3310,6 +3339,20 @@ grid and estimate at intermediate points.</p>
 <span id="cb28-15"><a href="#cb28-15" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;linear: &quot;</span>, linear_vals)</span>
 <span id="cb28-16"><a href="#cb28-16" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;cubic: &quot;</span>, cubic_vals)</span>
 <span id="cb28-17"><a href="#cb28-17" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;truth: &quot;</span>, <span class="fu">sin</span>.(xq))</span></code></pre></div>
+<p>For <span class="math inline">\(x_q=0.35\)</span>, linear
+interpolation gives about <span class="math inline">\(0.334225\)</span>
+versus <span class="math inline">\(\sin(0.35)\approx0.342898\)</span>,
+an error of about <span class="math inline">\(-0.008672\)</span>.
+Python’s default not-a-knot spline gives <span class="math inline">\(0.343626\)</span> (error <span class="math inline">\(+0.000728\)</span>), whereas R’s explicitly
+natural spline gives <span class="math inline">\(0.342868\)</span>
+(error <span class="math inline">\(-0.000030\)</span>). The spline
+boundary conditions differ, so their outputs need not match; the Julia
+cubic construction makes its own boundary choice. The known sine values
+let us measure error here, but real data rarely provide that truth. A
+smooth spline is not automatically more accurate, can overshoot, and
+interpolates measurement noise; check the method and boundary
+conditions, and avoid treating extrapolation beyond the sampled interval
+as equally reliable.</p>
 <hr />
 <h1 data-number="9" role="heading" aria-level="2" id="numerical-differentiation-and-integration-quadrature"><span class="header-section-number">9</span> Numerical Differentiation and
 Integration (Quadrature)</h1>
@@ -4849,6 +4892,15 @@ noisy data.</p>
 <span id="cb56-8"><a href="#cb56-8" aria-hidden="true" tabindex="-1"></a>fit <span class="op">=</span> <span class="fu">curve_fit</span>(model, t, y, p0)</span>
 <span id="cb56-9"><a href="#cb56-9" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb56-10"><a href="#cb56-10" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;a, b: &quot;</span>, <span class="fu">coef</span>(fit))</span></code></pre></div>
+<p>A Python run gives <span class="math inline">\(a\approx5.0533\)</span> and <span class="math inline">\(b\approx0.4877\)</span> per time unit, so the
+fitted initial level is about <span class="math inline">\(5.05\)</span>
+and the fitted half-life is <span class="math inline">\(\log(2)/b\approx1.42\)</span> time units. At <span class="math inline">\(t=4\)</span> the fitted value is about <span class="math inline">\(0.7184\)</span>, compared with <span class="math inline">\(0.8\)</span> observed; over all five observations
+the sum of squared residuals is about <span class="math inline">\(0.0204\)</span>. This is an unweighted fit from
+one starting point, not proof that the data follow an exponential or
+that the parameter estimates are precise. Check convergence status,
+residual patterns and sensitivity to starting values; uncertainty or
+prediction intervals require an explicit noise model and further
+analysis, especially before extrapolation.</p>
 <hr />
 <h1 data-number="13" role="heading" aria-level="2" id="regularisation"><span class="header-section-number">13</span>
 Regularisation</h1>
