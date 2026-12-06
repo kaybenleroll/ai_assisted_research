@@ -2436,9 +2436,17 @@ minimum from <code>5.10</code> to <code>5.20</code>: even with the
 correct count, mean, and maximum, the comparator must reject that
 row.</p>
 <h2 data-number="10.2" role="heading" aria-level="3" id="give-pi-bounded-tasks"><span class="header-section-number">10.2</span> Give Pi Bounded Tasks</h2>
-<p>Use a separate, named session for each phase. The fixture, expected
-output, and comparison script are committed before the implementation
-task starts.</p>
+<p>Use a separate, named session for each phase. Before any Pi session,
+commit the protected files: <code>AGENTS.md</code>,
+<code>Justfile</code>, <code>Containerfile</code>,
+<code>.containerignore</code>, <code>scripts/compare_outputs.py</code>,
+and everything under <code>data/raw/</code> and
+<code>data/expected/</code>. Confirm each exists and is tracked, and
+that these paths have no staged, unstaged, untracked or ignored files.
+Record <code>git rev-parse HEAD</code> as the baseline outside the
+project, in a place Pi cannot modify. The acceptance check below uses
+that independently recorded hash; asking Pi not to edit these files is
+not enforcement.</p>
 <p>Phase 1 restricts tools:
 <code>pi --name contract --no-mcp --tools read,grep,find,ls</code>.</p>
 <pre class="text"><code>Inspect the repository rules and propose the file contract for this project.
@@ -2602,20 +2610,35 @@ Independently</h2>
 report of its own run is not evidence. Run <code>just qa</code> yourself
 and check:</p>
 <ol type="1">
-<li>Both test suites pass in your actual run, and unknown flags and
-malformed dates fail as expected.</li>
-<li>The <code>missing</code> rows do not contribute to
+<li><p>Both test suites pass in your actual run, and unknown flags and
+malformed dates fail as expected.</p></li>
+<li><p>The <code>missing</code> rows do not contribute to
 <code>n_valid</code> or the statistics, and the <code>2026-01-02</code>
-station-day produces no row.</li>
-<li>The R and Python outputs match the expected file within the declared
-tolerance (<code>compare_outputs.py</code> checks this).</li>
-<li>Inspect <code>git status</code> and <code>git diff</code>, including
-protected configuration and the comparison script. The intended cleaner,
-lock and test edits are present; the <code>Justfile</code>,
-<code>Containerfile</code>, <code>.containerignore</code>,
-<code>AGENTS.md</code>, comparator, fixture and expected files remain
-unchanged. Check for unexpected files or writes as well as the diff
-summary.</li>
+station-day produces no row.</p></li>
+<li><p>The R and Python outputs match the expected file within the
+declared tolerance (<code>compare_outputs.py</code> checks
+this).</p></li>
+<li><p>Inspect the intended cleaner, lock and test edits, and verify
+every protected path against the independently recorded pre-session
+baseline. In a separate shell, enter the recorded hash as
+<code>baseline</code> and run:</p>
+<div class="sourceCode" id="cb43"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="va">baseline</span><span class="op">=</span><span class="st">&#39;REPLACE_WITH_RECORDED_COMMIT_HASH&#39;</span></span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a><span class="va">protected</span><span class="op">=</span><span class="va">(</span>AGENTS.md Justfile Containerfile .containerignore <span class="dt">\</span></span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>  scripts/compare_outputs.py data/raw/ data/expected/<span class="va">)</span></span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> diff <span class="st">&quot;</span><span class="va">$baseline</span><span class="st">&quot;</span> HEAD <span class="at">--</span> <span class="st">&quot;</span><span class="va">${protected</span><span class="op">[@]</span><span class="va">}</span><span class="st">&quot;</span></span>
+<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> diff <span class="at">--cached</span> HEAD <span class="at">--</span> <span class="st">&quot;</span><span class="va">${protected</span><span class="op">[@]</span><span class="va">}</span><span class="st">&quot;</span></span>
+<span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> diff <span class="at">--</span> <span class="st">&quot;</span><span class="va">${protected</span><span class="op">[@]</span><span class="va">}</span><span class="st">&quot;</span></span>
+<span id="cb43-7"><a href="#cb43-7" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> status <span class="at">--short</span> <span class="at">--untracked-files</span><span class="op">=</span>all <span class="at">--ignored</span> <span class="at">--</span> <span class="st">&quot;</span><span class="va">${protected</span><span class="op">[@]</span><span class="va">}</span><span class="st">&quot;</span></span>
+<span id="cb43-8"><a href="#cb43-8" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> status <span class="at">--short</span> <span class="at">--untracked-files</span><span class="op">=</span>all <span class="at">--ignored</span></span></code></pre></div>
+<p>The first diff reveals committed changes; the next two separately
+expose staged and unstaged changes, even when they cancel each other.
+The protected-path status also exposes untracked and ignored additions;
+inspect any such paths and reject changes to the protected set. Review
+the final status for unexpected files elsewhere, including ignored
+files. A clean status or an empty ordinary diff alone cannot establish
+that committed files are unchanged. Compare the recorded hash itself
+with the trusted record, and reject the result if the baseline is
+missing or cannot be verified.</p></li>
 </ol>
 <p>Accept the fixture result only after these checks actually pass; the
 expected rows alone are not evidence that either implementation ran.
@@ -2623,8 +2646,8 @@ Item 4 matters most. Pi runs on the host with no approval prompts, so it
 can edit the <code>Justfile</code> or <code>Containerfile</code> to
 loosen <code>--network=none</code>, <code>--read-only</code>, or the
 mounts. The container flags are a convention Pi follows, not a boundary
-it is subject to. Commit those files first and review any change to them
-as a separate diff.</p>
+it is subject to. Treat any protected change as a failed acceptance
+check and review it separately before establishing a new baseline.</p>
 <p>If the project later uses real data, keep it outside Git and mount it
 read-only. Do not give Pi access to sensitive datasets or credentials
 merely because the analysis container can read them. This example

@@ -819,7 +819,7 @@ The fixture has no unknown flag or malformed date, so add those failure cases to
 
 ### Give Pi Bounded Tasks
 
-Use a separate, named session for each phase. The fixture, expected output, and comparison script are committed before the implementation task starts.
+Use a separate, named session for each phase. Before any Pi session, commit the protected files: `AGENTS.md`, `Justfile`, `Containerfile`, `.containerignore`, `scripts/compare_outputs.py`, and everything under `data/raw/` and `data/expected/`. Confirm each exists and is tracked, and that these paths have no staged, unstaged, untracked or ignored files. Record `git rev-parse HEAD` as the baseline outside the project, in a place Pi cannot modify. The acceptance check below uses that independently recorded hash; asking Pi not to edit these files is not enforcement.
 
 Phase 1 restricts tools: `pi --name contract --no-mcp --tools read,grep,find,ls`.
 
@@ -945,9 +945,22 @@ Pi should run `just qa` and report its output, but its report of its own run is 
 1. Both test suites pass in your actual run, and unknown flags and malformed dates fail as expected.
 2. The `missing` rows do not contribute to `n_valid` or the statistics, and the `2026-01-02` station-day produces no row.
 3. The R and Python outputs match the expected file within the declared tolerance (`compare_outputs.py` checks this).
-4. Inspect `git status` and `git diff`, including protected configuration and the comparison script. The intended cleaner, lock and test edits are present; the `Justfile`, `Containerfile`, `.containerignore`, `AGENTS.md`, comparator, fixture and expected files remain unchanged. Check for unexpected files or writes as well as the diff summary.
+4. Inspect the intended cleaner, lock and test edits, and verify every protected path against the independently recorded pre-session baseline. In a separate shell, enter the recorded hash as `baseline` and run:
 
-Accept the fixture result only after these checks actually pass; the expected rows alone are not evidence that either implementation ran. Item 4 matters most. Pi runs on the host with no approval prompts, so it can edit the `Justfile` or `Containerfile` to loosen `--network=none`, `--read-only`, or the mounts. The container flags are a convention Pi follows, not a boundary it is subject to. Commit those files first and review any change to them as a separate diff.
+   ```bash
+   baseline='REPLACE_WITH_RECORDED_COMMIT_HASH'
+   protected=(AGENTS.md Justfile Containerfile .containerignore \
+     scripts/compare_outputs.py data/raw/ data/expected/)
+   git diff "$baseline" HEAD -- "${protected[@]}"
+   git diff --cached HEAD -- "${protected[@]}"
+   git diff -- "${protected[@]}"
+   git status --short --untracked-files=all --ignored -- "${protected[@]}"
+   git status --short --untracked-files=all --ignored
+   ```
+
+   The first diff reveals committed changes; the next two separately expose staged and unstaged changes, even when they cancel each other. The protected-path status also exposes untracked and ignored additions; inspect any such paths and reject changes to the protected set. Review the final status for unexpected files elsewhere, including ignored files. A clean status or an empty ordinary diff alone cannot establish that committed files are unchanged. Compare the recorded hash itself with the trusted record, and reject the result if the baseline is missing or cannot be verified.
+
+Accept the fixture result only after these checks actually pass; the expected rows alone are not evidence that either implementation ran. Item 4 matters most. Pi runs on the host with no approval prompts, so it can edit the `Justfile` or `Containerfile` to loosen `--network=none`, `--read-only`, or the mounts. The container flags are a convention Pi follows, not a boundary it is subject to. Treat any protected change as a failed acceptance check and review it separately before establishing a new baseline.
 
 If the project later uses real data, keep it outside Git and mount it read-only. Do not give Pi access to sensitive datasets or credentials merely because the analysis container can read them. This example teaches reproducibility and review; it does not make Pi a trusted data-processing authority.
 
