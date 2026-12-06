@@ -34,7 +34,7 @@ Use the first row that matches the constraint that matters most. The named tools
 | Editor-first Plan/Act work | **Cline**; consider **Continue.dev** for local inference or **Cursor** for a polished commercial IDE | Cline provides a model-agnostic editor workflow with reviewable planning, browser/MCP access, and a CLI; Continue prioritises local models | Choose a CLI when scripting or headless operation is primary; choose Cursor only when its hosted, VS Code-derived boundary is acceptable |
 | Sensitive or offline routine work | **A local model through OpenCode, Continue.dev, Aider, or Pi** | The inference request can remain on the workstation when the full tool and extension path is audited | A local model does not protect data sent by telemetry, remote MCP, extensions, model downloads, or editor integrations |
 | Long-running cloud or cross-application work | **OpenHands** for an open/self-hostable coding stack; **Devin** or **Grok Bot** when a managed cloud computer is acceptable | These products address asynchronous execution and broader computer or repository boundaries | Use a local terminal harness when local source control, data locality, or interactive approval is the central requirement |
-| Small, inspectable experimental harness | **Pi** beside OpenCode, not underneath it | Pi makes model switching, session state, and TypeScript-level workflow customisation explicit | Use OpenCode or Cline when MCP, plan/approval features, or a richer default tool surface is required |
+| Small, inspectable experimental harness | **Pi** beside OpenCode, not underneath it | Pi makes model switching, session state, and TypeScript-level workflow customisation explicit | Pi has built-in MCP; choose OpenCode or Cline when their plan/approval features or richer default tool surface are required |
 
 For model allocation, begin with four roles rather than four permanent model names: a frontier route for hard diagnosis, a normal implementation route, a fast/bounded route, and an independent-review route. The [candidate-family shortlist](#candidate-families-against-the-claude-baseline) supplies dated examples. The concrete setup later turns those roles into OpenCode/OpenRouter, direct-provider, local, Aider, Cline, and Pi configurations. A model choice never grants additional shell, file, network, credential, or merge authority.
 
@@ -1216,7 +1216,7 @@ OpenRouter is a unified API gateway that provides access to hundreds of models f
 | Gemini CLI | No | Locked to Gemini models; individual consumer access moved to Antigravity CLI. |
 | Amazon Q Developer | No | Locked to Amazon/Anthropic via Bedrock. |
 | AWS Kiro IDE | No | AWS-native model routing. |
-| JetBrains AI Assistant | No | Tied to JetBrains' own model rotation, not user-configurable OpenRouter. |
+| JetBrains AI Assistant | Partial | IDE Services 2026.1 AI Enterprise documents OpenRouter through its OpenAI-compatible provider preview; access and feature coverage depend on the enterprise configuration. |
 | Tabnine | No | Own models plus a fixed provider list. |
 
 :::
@@ -1587,7 +1587,7 @@ Antigravity CLI is the announced first-party migration path for individual Googl
 
 ### If MCP Server Investments Are Critical
 
-Tools with confirmed MCP support: Claude Code (native), OpenCode, Cline, Gemini CLI, Antigravity, Goose (MCP is a core architectural pillar with documented extensions and broad ecosystem compatibility), OpenHands (config, multiple transports), Amp, Kiro, and Grok Bot (connectors and custom MCP, alongside direct computer use). Of these, OpenCode, Cline, and Kiro have the strongest current combination of agentic execution and extensibility; Goose remains worth a closer look when on-device execution and MCP portability matter. Grok Bot is the better fit when MCP is unavailable but browser or desktop computer use can bridge the gap.
+Tools with confirmed MCP support: Claude Code (native), Pi (built-in extension as of December 2026), OpenCode, Cline, Gemini CLI, Antigravity, Goose (MCP is a core architectural pillar with documented extensions and broad ecosystem compatibility), OpenHands (config, multiple transports), Amp, Kiro, and Grok Bot (connectors and custom MCP, alongside direct computer use). Of these, OpenCode, Cline, and Kiro have the strongest current combination of agentic execution and extensibility; Goose remains worth a closer look when on-device execution and MCP portability matter. Grok Bot is the better fit when MCP is unavailable but browser or desktop computer use can bridge the gap.
 
 ### If You Need Extensibility Similar to Claude Code's Skills+Hooks
 
@@ -1754,7 +1754,9 @@ opencode --model openrouter/deepseek/deepseek-v4-pro-0813
 opencode --model openrouter/z-ai/glm-5.3
 opencode --model openrouter/qwen/qwen3-coder-next
 opencode --model openrouter/qwen/qwen3-coder-30b-a3b-instruct
-opencode --model ollama/<local-model>
+# Replace the example with the name of a model available in your Ollama server.
+local_model="your-local-model"
+opencode --model "ollama/$local_model"
 
 # Aider is the deliberately smaller fallback.
 aider --model openrouter/qwen/qwen3-coder-next \
@@ -1820,7 +1822,7 @@ The concrete recommendation is therefore: begin with OpenCode plus OpenRouter, u
 
 Pi is worth adding to the comparison because it takes a different position from the full-featured alternatives above. It is a minimal terminal coding harness: the core provides the agent loop, a small set of file and shell tools, model selection, sessions, and a TUI, while extensions, skills, prompt templates, themes, and packages supply the workflow-specific parts. Pi's design deliberately leaves out several features that other harnesses bundle. That makes it useful as an additional, inspectable harness for experimentation and focused interactive work, but it does not make it a drop-in replacement for Claude Code.
 
-This section describes Pi as documented on **18 September 2026**. The project has had package and repository-scope changes, so verify the current package name, release, provider catalogue, authentication path, and documentation before installing. The current official site uses the `@earendil-works/pi-coding-agent` package; older examples may use the `@mariozechner` scope.
+This section describes Pi as documented on **18 September 2026**, except for the MCP update verified on **6 December 2026** against Pi 1.8.0 documentation. The project has had package and repository-scope changes, so verify the current package name, release, provider catalogue, authentication path, and documentation before installing. The current official site uses the `@earendil-works/pi-coding-agent` package; older examples may use the `@mariozechner` scope.
 
 ### What Pi Adds to a Multi-Harness Setup
 
@@ -1880,11 +1882,11 @@ Extensions are TypeScript modules that can register custom tools, commands, UI, 
 
 ### What Pi Does Not Provide by Default
 
-Pi's minimal core intentionally does not provide built-in MCP, plan mode, subagents, permission popups, background bash, or a built-in to-do system. That is a design choice, not an unfinished claim of parity. You can add some of these through extensions, packages, scripts, tmux, or a wrapper, but the result becomes your workflow and must be tested as a new harness configuration.
+Pi's minimal core intentionally does not provide plan mode, subagents, permission popups, background bash, or a built-in to-do system. That is a design choice, not an unfinished claim of parity. You can add some of these through extensions, packages, scripts, tmux, or a wrapper, but the result becomes your workflow and must be tested as a new harness configuration.
 
 The absence of built-in approval popups is the sharpest operational difference. For local experiments, a disposable worktree and container boundary may be enough. For a shared repository, add an approval extension or put Pi behind a wrapper that allowlists commands, blocks destructive operations, records tool calls, and stops before merge. Do not infer safety from the project-trust prompt: Pi's own security guidance says trust does not restrict what tools can do after the run is trusted.
 
-The absence of built-in MCP also changes migration cost. Existing MCP servers are not automatically available in Pi. An extension can bridge them, or a CLI tool with a stable interface can be invoked through `bash`, but transport, authentication, roots, result size, approval, and failure-recovery behaviour all need separate validation. If MCP is central to the workflow, OpenCode or Cline remains the more direct additional harness. The model choice does not repair this gap: GLM, DeepSeek, and Qwen can all emit tool calls, but Pi still owns the tool schema, approval policy, retries, and result handling.
+As of 6 December 2026, Pi 1.8.0 includes MCP as a built-in extension, rather than requiring a separately installed adapter. Configure servers in global or trusted project `mcp.json`, or use `pi mcp add`; Pi documents stdio and streamable HTTP transports and OAuth. An extension may still supply a different adapter or workflow. Test each server's transport, authentication, roots, result size, approval, and failure recovery before migration: the model can emit tool calls, but the harness still handles schemas, execution, and results. See the [Pi MCP documentation](https://docs.pi.dev/latest/mcp) and [release notes](https://pi.dev/changelog).
 
 ### Sessions and Cross-Harness Handoff
 
@@ -1904,7 +1906,7 @@ Add Pi when you value a small terminal core, explicit model switching, inspectab
 
 ## References
 
-First-party sources checked on **18 September 2026** for the current model, provider, pricing, and policy snapshot. Pi sources and setup documentation were checked on **18 September 2026**. Grok Bot sources were checked on **9 September 2026**. Model names, prices, quotas, and product boundaries can change independently; the date is part of each claim.
+First-party sources checked on **18 September 2026** for the current model, provider, pricing, and policy snapshot. Pi sources and setup documentation were checked on **18 September 2026**; Pi MCP and JetBrains AI Enterprise OpenRouter support were checked on **6 December 2026**. Grok Bot sources were checked on **9 September 2026**. Model names, prices, quotas, and product boundaries can change independently; the date is part of each claim.
 
 ### Model Documentation and Licences
 
@@ -1952,7 +1954,7 @@ First-party sources checked on **18 September 2026** for the current model, prov
 - [Devin Desktop](https://devin.ai/desktop), [Cognition's Windsurf acquisition](https://devin.ai/blog/windsurfs-next-chapter), [Devin pricing](https://devin.ai/pricing), and [self-serve billing](https://docs.devin.ai/admin/billing/self-serve)
 - [Zed pricing/providers](https://zed.dev/pricing) and [Windows availability](https://zed.dev/blog/zed-for-windows-is-here)
 - [Kiro pricing](https://kiro.dev/pricing), [documentation](https://kiro.dev/docs/), [steering](https://kiro.dev/docs/steering/), [hooks](https://kiro.dev/docs/hooks/types/), and [MCP](https://kiro.dev/docs/cli/mcp/)
-- [JetBrains AI plans](https://www.jetbrains.com/help/ai-assistant/licensing-and-subscriptions.html), [supported models](https://www.jetbrains.com/help/ai-assistant/supported-llms.html), and [agents](https://www.jetbrains.com/help/ai-assistant/agents.html)
+- [JetBrains AI Enterprise OpenAI-compatible preview](https://www.jetbrains.com/help/ide-services/manage-aie.html), [JetBrains AI plans](https://www.jetbrains.com/help/ai-assistant/licensing-and-subscriptions.html), [supported models](https://www.jetbrains.com/help/ai-assistant/supported-llms.html), and [agents](https://www.jetbrains.com/help/ai-assistant/agents.html)
 - [Tabnine pricing](https://www.tabnine.com/pricing/) and [acquisition announcements](https://www.tabnine.com/blog/category/announcements/)
 - [GitHub Copilot BYOK](https://docs.github.com/en/copilot/concepts/models/bring-your-own-key) and [models/pricing](https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing)
 - [Amazon Q IDE end-of-support scope](https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/q-developer-ide-end-of-support.html), [DeepSeek API pricing](https://api-docs.deepseek.com/quick_start/pricing), and [OpenAI Agentic AI Foundation announcement](https://openai.com/index/agentic-ai-foundation/)
