@@ -1831,6 +1831,27 @@ Solve Quality</h2>
 <span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;x = &quot;</span>, x)</span>
 <span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;cond(A) = &quot;</span>, cond_A)</span></code></pre></div>
+<p>The reported solution is close to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>1</mn><msup><mo stretchy="false" form="postfix">)</mo><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">(1,1)^{\top}</annotation></semantics></math>,
+but the 2-norm condition number is about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4.0</mn><mo>×</mo><msup><mn>10</mn><mn>6</mn></msup></mrow><annotation encoding="application/x-tex">4.0\times10^6</annotation></semantics></math>;
+R’s default <code>kappa</code> is an estimate, so its last digits need
+not match. To see the consequence, change only the second entry of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒃</mi><annotation encoding="application/x-tex">\mathbf{b}</annotation></semantics></math>
+by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>7</mn></mrow></msup><annotation encoding="application/x-tex">10^{-7}</annotation></semantics></math>.
+The relative 2-norm change in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒃</mi><annotation encoding="application/x-tex">\mathbf{b}</annotation></semantics></math>
+is about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3.54</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>8</mn></mrow></msup></mrow><annotation encoding="application/x-tex">3.54\times10^{-8}</annotation></semantics></math>,
+while the solution becomes approximately
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0.9</mn><mo>,</mo><mn>1.1</mn><msup><mo stretchy="false" form="postfix">)</mo><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">(0.9,1.1)^{\top}</annotation></semantics></math>:
+a 10% relative change. A small residual for either system shows that its
+equations are solved closely; it cannot tell you that uncertain input
+data determine
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒙</mi><annotation encoding="application/x-tex">\mathbf{x}</annotation></semantics></math>
+accurately. The condition number is a worst-case sensitivity bound, not
+a prediction that every perturbation causes this much change.</p>
 <hr />
 <h1 data-number="5" role="heading" aria-level="2" id="root-finding-in-depth"><span class="header-section-number">5</span>
 Root Finding in Depth</h1>
@@ -2725,6 +2746,21 @@ b = \begin{bmatrix}1 \\ 2 \\ 0\end{bmatrix}
 <span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;x: &quot;</span>, x)</span>
 <span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;residual norm: &quot;</span>, residual)</span></code></pre></div>
+<p>The solution is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mi>/</mi><mn>18</mn><mo>,</mo><mn>14</mn><mi>/</mi><mn>18</mn><mo>,</mo><mi>−</mi><mn>7</mn><mi>/</mi><mn>18</mn><msup><mo stretchy="false" form="postfix">)</mo><mi>⊤</mi></msup><mo>≈</mo><mo stretchy="false" form="prefix">(</mo><mn>0.05556</mn><mo>,</mo><mn>0.77778</mn><mo>,</mo><mi>−</mi><mn>0.38889</mn><msup><mo stretchy="false" form="postfix">)</mo><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">(1/18,14/18,-7/18)^{\top}\approx(0.05556,0.77778,-0.38889)^{\top}</annotation></semantics></math>.
+Substituting it into the three rows gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>0</mn><msup><mo stretchy="false" form="postfix">)</mo><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">(1,2,0)^{\top}</annotation></semantics></math>,
+so the exact residual is zero; floating-point output can instead show a
+tiny nonzero norm. This matrix has 2-norm condition number about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>3.73</mn><annotation encoding="application/x-tex">3.73</annotation></semantics></math>,
+much smaller than in the earlier example. A residual should be judged
+relative to the scales of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>;
+a small absolute residual alone does not establish a small forward error
+for an ill-conditioned matrix or validate the model.</p>
 <h2 data-number="6.6" role="heading" aria-level="3" id="shared-example-b-least-squares-line-fit"><span class="header-section-number">6.6</span> Shared Example B: Least Squares
 Line Fit</h2>
 <p>Fit
@@ -2756,6 +2792,24 @@ to data.</p>
 <span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>beta <span class="op">=</span> X <span class="op">\</span> y</span>
 <span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;beta0, beta1: &quot;</span>, beta)</span></code></pre></div>
+<p>The fitted line is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><mn>0.98</mn><mo>+</mo><mn>1.02</mn><mi>x</mi></mrow><annotation encoding="application/x-tex">\hat y=0.98+1.02x</annotation></semantics></math>:
+the intercept is the fitted response at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x=0</annotation></semantics></math>,
+and the slope is the fitted change per unit of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>.
+At the five supplied points the observation-minus-fit residuals are
+approximately
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0.02</mn><mo>,</mo><mi>−</mi><mn>0.10</mn><mo>,</mo><mn>0.18</mn><mo>,</mo><mi>−</mi><mn>0.14</mn><mo>,</mo><mn>0.04</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0.02,-0.10,0.18,-0.14,0.04)</annotation></semantics></math>
+and their squared sum is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.064</mn><annotation encoding="application/x-tex">0.064</annotation></semantics></math>.
+They are not zero because least squares minimises their squared sum
+rather than interpolating every observation. These five residuals alone
+do not establish linearity, independence, constant variance or
+predictive accuracy outside
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>4</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0,4]</annotation></semantics></math>;
+inspect residual patterns and use additional data or validation before
+extrapolating.</p>
 <hr />
 <h1 data-number="7" role="heading" aria-level="2" id="eigenvalue-problems"><span class="header-section-number">7</span>
 Eigenvalue Problems</h1>
@@ -3648,6 +3702,29 @@ on coarse grid and estimate at intermediate points.</p>
 <span id="cb28-15"><a href="#cb28-15" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;linear: &quot;</span>, linear_vals)</span>
 <span id="cb28-16"><a href="#cb28-16" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;cubic: &quot;</span>, cubic_vals)</span>
 <span id="cb28-17"><a href="#cb28-17" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;truth: &quot;</span>, <span class="fu">sin</span>.(xq))</span></code></pre></div>
+<p>For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>q</mi></msub><mo>=</mo><mn>0.35</mn></mrow><annotation encoding="application/x-tex">x_q=0.35</annotation></semantics></math>,
+linear interpolation gives about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.334225</mn><annotation encoding="application/x-tex">0.334225</annotation></semantics></math>
+versus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>0.35</mn><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mn>0.342898</mn></mrow><annotation encoding="application/x-tex">\sin(0.35)\approx0.342898</annotation></semantics></math>,
+an error of about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.008672</mn></mrow><annotation encoding="application/x-tex">-0.008672</annotation></semantics></math>.
+Python’s default not-a-knot spline gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.343626</mn><annotation encoding="application/x-tex">0.343626</annotation></semantics></math>
+(error
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>0.000728</mn></mrow><annotation encoding="application/x-tex">+0.000728</annotation></semantics></math>),
+whereas R’s explicitly natural spline gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.342868</mn><annotation encoding="application/x-tex">0.342868</annotation></semantics></math>
+(error
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.000030</mn></mrow><annotation encoding="application/x-tex">-0.000030</annotation></semantics></math>).
+The spline boundary conditions differ, so their outputs need not match;
+the Julia cubic construction makes its own boundary choice. The known
+sine values let us measure error here, but real data rarely provide that
+truth. A smooth spline is not automatically more accurate, can
+overshoot, and interpolates measurement noise; check the method and
+boundary conditions, and avoid treating extrapolation beyond the sampled
+interval as equally reliable.</p>
 <hr />
 <h1 data-number="9" role="heading" aria-level="2" id="numerical-differentiation-and-integration-quadrature"><span class="header-section-number">9</span> Numerical Differentiation and
 Integration (Quadrature)</h1>
@@ -5542,6 +5619,28 @@ from noisy data.</p>
 <span id="cb56-8"><a href="#cb56-8" aria-hidden="true" tabindex="-1"></a>fit <span class="op">=</span> <span class="fu">curve_fit</span>(model, t, y, p0)</span>
 <span id="cb56-9"><a href="#cb56-9" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb56-10"><a href="#cb56-10" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;a, b: &quot;</span>, <span class="fu">coef</span>(fit))</span></code></pre></div>
+<p>A Python run gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>≈</mo><mn>5.0533</mn></mrow><annotation encoding="application/x-tex">a\approx5.0533</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>≈</mo><mn>0.4877</mn></mrow><annotation encoding="application/x-tex">b\approx0.4877</annotation></semantics></math>
+per time unit, so the fitted initial level is about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>5.05</mn><annotation encoding="application/x-tex">5.05</annotation></semantics></math>
+and the fitted half-life is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>b</mi><mo>≈</mo><mn>1.42</mn></mrow><annotation encoding="application/x-tex">\log(2)/b\approx1.42</annotation></semantics></math>
+time units. At
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">t=4</annotation></semantics></math>
+the fitted value is about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.7184</mn><annotation encoding="application/x-tex">0.7184</annotation></semantics></math>,
+compared with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.8</mn><annotation encoding="application/x-tex">0.8</annotation></semantics></math>
+observed; over all five observations the sum of squared residuals is
+about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.0204</mn><annotation encoding="application/x-tex">0.0204</annotation></semantics></math>.
+This is an unweighted fit from one starting point, not proof that the
+data follow an exponential or that the parameter estimates are precise.
+Check convergence status, residual patterns and sensitivity to starting
+values; uncertainty or prediction intervals require an explicit noise
+model and further analysis, especially before extrapolation.</p>
 <hr />
 <h1 data-number="13" role="heading" aria-level="2" id="regularisation"><span class="header-section-number">13</span>
 Regularisation</h1>
