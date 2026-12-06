@@ -1,0 +1,4 @@
+% Restore space before command and output blocks in this primer.
+% The shared compact-code fragment applies a negative 0.55em adjustment.
+\usepackage{etoolbox}
+\BeforeBeginEnvironment{Shaded}{\vspace{0.9em}}

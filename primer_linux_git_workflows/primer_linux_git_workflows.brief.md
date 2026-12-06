@@ -2,7 +2,8 @@
 
 - Issue and milestone: #827 process validation; prior review #718; corrections #740 and #741.
 - Brief revision: linux-git-current-baseline-2026-12-05-v3
-- Source revision: 9c4535b2e9ef7079d2fedcb35e3a435f3266d860
+- Source revision: 00775407866d0ee50a7f3b2ddac959cdaba104a8
+- Layout-only revision #823 moves a PDF page break; teaching content and locators are unchanged.
 - Reader: Terminal users who want to diagnose and recover development workflows, as described in source lines 5–19.
 - Prerequisites: Basic terminal and developer workflow familiarity; Bash for shell examples.
 - Problem and motivation: Failures cross process, shell, Git and build boundaries; readers need to identify the relevant state before repair.
