@@ -2142,13 +2142,29 @@ resulting unsteadiness can change the mean force, mixing rate, pressure
 loss, or heat transfer. A steady solution may still be a mathematically
 valid base state, but it is not necessarily the observed state.</p>
 <p>The first diagnostic is to perturb the initial or inlet condition
-slightly and compare the evolution. If the perturbation decays, the base
-state is stable over the tested time and numerical resolution. If it
-grows, determine whether the growth rate changes with grid, time step,
-domain length, or physical parameters. Numerical noise can seed an
-instability, but a grid-dependent growth rate may be a numerical
-artefact rather than a physical mode. A reproducible unsteady result
-needs a defined perturbation, time window, and observable.</p>
+slightly and compare the evolution. If the disturbance decays, that
+observation describes the tested perturbation, observable, time window,
+and numerical resolution; it does not establish stability against every
+disturbance. A different symmetry or wavelength may excite a growing
+mode that the first perturbation did not contain. If a disturbance
+grows, check how the response changes with grid, time step, domain
+length, and physical parameters: numerical noise can seed an
+instability, but grid-dependent growth may be a numerical artefact.
+Growth over a finite interval can also be transient, so it is not by
+itself proof of sustained instability.</p>
+<p>A two-component example makes the missing direction explicit. For
+dimensionless time <span class="math inline">\(t\)</span>, let <span class="math inline">\(\mathrm{d}a/\mathrm{d}t=-a\)</span> and <span class="math inline">\(\mathrm{d}b/\mathrm{d}t=b\)</span>. With initial
+disturbance <span class="math inline">\((a,b)=(\varepsilon,0)\)</span>,
+the response is <span class="math inline">\((\varepsilon
+e^{-t},0)\)</span> and decays; with <span class="math inline">\((a,b)=(0,\varepsilon)\)</span>, it is <span class="math inline">\((0,\varepsilon e^t)\)</span> and grows. The first
+test never excites the unstable <span class="math inline">\(b\)</span>
+direction. This is a mathematical illustration, not a model of a
+particular flow; a restricted set of initial disturbances can similarly
+miss a flow instability (<a href="https://doi.org/10.1063/1.866534">Carnevale et al.</a>). Test a
+range of plausible amplitudes, symmetries, and wavelengths, and report
+the time horizon, observable, grid, and time step. These tests inform
+the assessment but cannot prove stability for all admissible
+disturbances.</p>
 <p>Boundary conditions can create or suppress instability. A short
 outlet can reflect disturbances; a perfectly symmetric inlet can exclude
 a physical asymmetry; excessive numerical diffusion can damp a mode.
