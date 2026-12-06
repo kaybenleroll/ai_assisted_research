@@ -4,6 +4,6 @@ TITLE       := "Codex for Claude Code Users: A Practical Guide to Running Two Co
 AUTHOR      := "Mick Cooney"
 DATE        := "19 November 2026"
 HTML_EXTRA  := "--number-sections --shift-heading-level-by=-1"
-PDF_EXTRA   := "--number-sections --shift-heading-level-by=-1"
+PDF_EXTRA   := "--number-sections --shift-heading-level-by=-1 --lua-filter=/repo/primer_codex_for_claude_code_users/prompt-pagination.lua"
 
 import '../maintenance/build/common.just'
