@@ -1,10 +1,10 @@
 # Primer brief: Deep Learning and Generative AI revision
 
 - Issue and milestone: #482; dependency #476 was completed in PR #516, and PR #522 merged the revision. Post-integration evidence reconciliation: #695.
-- Brief revision: `482-brief-v1`.
-- Source revision: `3c797e17d7ef7d985158ac6187deb384a09014a0`
+- Brief revision: `765-brief-v1`.
+- Source revision: `3568543e5c72cb5fa6d3a12c249de0357fd9dc93`
 - Historical baseline: `bda64e7666f2c228de6f12b87c9beeaa36831076`
-- Reviewed revision: `3c797e17d7ef7d985158ac6187deb384a09014a0`
+- Reviewed revision: `3568543e5c72cb5fa6d3a12c249de0357fd9dc93`
 - Tracked path: `primer_deep_learning/primer_deep_learning.brief.md`.
 - Reader: A practitioner familiar with classical ML but new to neural networks.
 - Prerequisites: Classical ML, basic matrix multiplication and derivatives.
@@ -24,6 +24,10 @@
 - Languages and executable examples: Existing PyTorch, TensorFlow and JAX snippets remain illustrative unless separately executed; independently check small arithmetic with disposable scripts.
 - Evidence plan: Primary architecture papers, official framework documentation, analytical derivations and independently checked arithmetic. Review time-sensitive claims and qualify uncertainty.
 - Boundary decision: The audit records the reviewed child-heading decisions and preserved notation fragment; no word or heading quota applies.
+
+## Revision reconciliation
+
+For #765 the reader route and stable IDs are unchanged. The source diff from `3c797e17d7ef7d985158ac6187deb384a09014a0` changes only two ResNet paragraphs without moving lines; the brief requirements are carried forward. The corresponding audit records independent scoped review of the affected spatial route; the separate open findings remain outside that review.
 
 ## Review plan
 
