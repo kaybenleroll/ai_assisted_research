@@ -1,0 +1,4 @@
+% Restore space before code blocks in this code-heavy primer.
+% The shared compact-code fragment applies a negative 0.55em adjustment.
+\usepackage{etoolbox}
+\BeforeBeginEnvironment{Shaded}{\vspace{0.9em}}
