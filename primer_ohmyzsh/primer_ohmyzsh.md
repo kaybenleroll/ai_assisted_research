@@ -480,7 +480,7 @@ A dry run makes no transfer or deletion and is not a rollback. Review deletions 
 Provides short aliases for common `systemctl` operations. There's no `journalctl` coverage in this plugin — if you want short aliases for log commands, those are worth adding yourself.
 
 ```zsh
-sc-status      # sudo systemctl status
+sc-status      # systemctl status
 sc-start       # sudo systemctl start
 sc-stop        # sudo systemctl stop
 sc-restart     # sudo systemctl restart
@@ -489,10 +489,10 @@ sc-enable-now  # sudo systemctl enable --now
 sc-disable     # sudo systemctl disable
 sc-disable-now # sudo systemctl disable --now
 sc-mask-now    # sudo systemctl mask --now
-sc-list-units  # sudo systemctl list-units
+sc-list-units  # systemctl list-units
 ```
 
-The privileged aliases all embed `sudo` for you, so you don't type it separately. Every one of them also has a `scu-` twin that drops the `sudo` and adds `--user`, for managing your own user-level units instead of system-wide ones — `scu-status` is `systemctl --user status`, `scu-restart` is `systemctl --user restart`, and so on. If you run anything as a systemd user service, the `scu-` family is arguably more useful day to day than the system-wide aliases.
+The read-only `sc-status` and `sc-list-units` aliases do not include `sudo`. The listed state-changing `sc-` aliases use `sudo` by default; newer plugin versions allow a different prefix through `ZSH_SYSTEMD_SUDO`. The corresponding `scu-` aliases use `systemctl --user` without that prefix for user-level units: for example, `scu-status` and `scu-restart`. Check your installed aliases with `alias sc-status sc-start scu-status`, since definitions can change between versions; see the [systemd plugin source](https://github.com/ohmyzsh/ohmyzsh/blob/master/plugins/systemd/systemd.plugin.zsh).
 
 If you interact with systemd services regularly, these cut down the typing considerably.
 
@@ -502,7 +502,7 @@ The `mise` plugin initialises `mise` (the polyglot version manager, formerly `rt
 
 ### gh
 
-Completions for the GitHub CLI (`gh`). The plugin runs `gh completion --shell zsh` and caches the result, so you get tab-completion for `gh`'s commands and flags. It doesn't dynamically complete repository names or PR/issue numbers — that would need live API calls, which this plugin doesn't make. If you use `gh` frequently, the command/flag completion alone saves a lot of flag-hunting.
+When the GitHub CLI (`gh`) is available, its plugin generates a completion file in OMZ's cache by running `gh completion --shell zsh` in the background on each plugin load, rather than generating it only once. The existing file can be used while it is refreshed. Details of the refresh and failure handling vary by plugin version, so inspect your installed plugin when diagnosing stale completions. Completion candidates and any dynamic lookups depend on the installed `gh` version and context; the plugin itself supplies the generated completion script. See the [gh plugin source](https://github.com/ohmyzsh/ohmyzsh/blob/master/plugins/gh/gh.plugin.zsh).
 
 ### Commonly Worth Trying Next
 
