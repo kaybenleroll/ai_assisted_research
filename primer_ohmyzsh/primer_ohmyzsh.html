@@ -1090,19 +1090,31 @@ directories.</p>
 <span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a><span class="va">selected_branch</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$(</span><span class="fu">git</span> branch <span class="at">--format</span><span class="op">=</span><span class="st">&#39;%(refname:short)&#39;</span> <span class="kw">|</span> <span class="ex">fzf</span> <span class="at">--prompt</span><span class="op">=</span><span class="st">&#39;branch&gt; &#39;</span><span class="va">)</span><span class="st">&quot;</span></span>
 <span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a><span class="kw">[[</span> <span class="ot">-n</span> <span class="st">&quot;</span><span class="va">$selected_branch</span><span class="st">&quot;</span> <span class="kw">]]</span> <span class="kw">&amp;&amp;</span> <span class="fu">git</span> switch <span class="at">--</span> <span class="st">&quot;</span><span class="va">$selected_branch</span><span class="st">&quot;</span></span>
 <span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a><span class="co"># Put a selected history entry on the command line for review; it does not run yet.</span></span>
-<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a><span class="va">selected_command</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$(</span><span class="bu">history</span> <span class="kw">|</span> <span class="ex">fzf</span> <span class="at">--prompt</span><span class="op">=</span><span class="st">&#39;history&gt; &#39;</span> <span class="kw">|</span> <span class="fu">awk</span> <span class="st">&#39;{$1=&quot;&quot;; sub(/^ /, &quot;&quot;); print}&#39;</span><span class="va">)</span><span class="st">&quot;</span></span>
-<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a><span class="kw">[[</span> <span class="ot">-n</span> <span class="st">&quot;</span><span class="va">$selected_command</span><span class="st">&quot;</span> <span class="kw">]]</span> <span class="kw">&amp;&amp;</span> <span class="bu">print</span> <span class="at">-z</span> <span class="at">--</span> <span class="st">&quot;</span><span class="va">$selected_command</span><span class="st">&quot;</span></span></code></pre></div>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a><span class="co"># Select a single-line history event, then retrieve its stored command unchanged.</span></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a><span class="bu">zmodload</span> zsh/parameter</span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a><span class="va">selected_event</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$(</span></span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> event <span class="kw">in</span> <span class="va">${(</span><span class="op">Onk</span><span class="va">)history}</span><span class="kw">;</span> <span class="cf">do</span></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>    <span class="kw">[[</span> <span class="va">${history</span><span class="op">[</span><span class="va">$event</span><span class="op">]</span><span class="va">}</span> <span class="ot">==</span> <span class="pp">*</span><span class="st">$&#39;</span><span class="dt">\n</span><span class="st">&#39;</span><span class="pp">*</span> <span class="kw">]]</span> <span class="kw">&amp;&amp;</span> <span class="cf">continue</span></span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>    <span class="bu">printf</span> <span class="st">&#39;%s\t%s\n&#39;</span> <span class="st">&quot;</span><span class="va">$event</span><span class="st">&quot;</span> <span class="st">&quot;</span><span class="va">${history</span><span class="op">[</span><span class="va">$event</span><span class="op">]</span><span class="va">}</span><span class="st">&quot;</span></span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>  <span class="cf">done</span> <span class="kw">|</span> <span class="ex">fzf</span> <span class="at">--prompt</span><span class="op">=</span><span class="st">&#39;history&gt; &#39;</span> <span class="kw">|</span> <span class="fu">cut</span> <span class="at">-f1</span></span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a><span class="va">)</span><span class="st">&quot;</span></span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a><span class="kw">[[</span> <span class="ot">-n</span> <span class="st">&quot;</span><span class="va">$selected_event</span><span class="st">&quot;</span> <span class="kw">&amp;&amp;</span> <span class="ot">-n</span> <span class="va">${history</span><span class="op">[</span><span class="va">$selected_event</span><span class="op">]+</span><span class="st">present</span><span class="va">}</span> <span class="kw">]]</span> <span class="kw">&amp;&amp;</span></span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a>  <span class="bu">print</span> <span class="at">-z</span> <span class="at">--</span> <span class="st">&quot;</span><span class="va">${history</span><span class="op">[</span><span class="va">$selected_event</span><span class="op">]</span><span class="va">}</span><span class="st">&quot;</span></span></code></pre></div>
 <p>The underlying tool accepts any input on stdin and returns the
 selected line on stdout, so it composes with everything. The OMZ plugin
 just provides the shell integration; learning <code>fzf</code>’s flags
 unlocks the full power. Treat a process picker as a destructive
 operation: inspect the selected command, start with the normal
 <code>TERM</code> signal, and reserve <code>kill -9</code> for a process
-that has not responded. Do not use <code>eval</code> to re-run
-fuzzy-selected history: loading the command with <code>print -z</code>
-gives you a final chance to inspect or edit it before pressing
-Enter.</p>
+that has not responded. The history picker displays single-line events
+and retrieves the selected event from Zsh’s in-memory history by number,
+preserving spaces and special characters in the stored command. It omits
+multiline events because <code>fzf</code> selects lines, not complete
+multiline records; it cannot recover text already changed or omitted by
+history settings. Cancel leaves the buffer alone. Do not use
+<code>eval</code> to re-run fuzzy-selected history:
+<code>print -z</code> queues the command for inspection or editing at
+the next prompt before pressing Enter.</p>
 <h2 data-number="4.3" role="heading" aria-level="3" id="zsh-autosuggestions"><span class="header-section-number">4.3</span>
 zsh-autosuggestions</h2>
 <p>This plugin shows a greyed-out suggestion as you type, based on your
