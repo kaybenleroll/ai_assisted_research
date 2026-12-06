@@ -4,7 +4,7 @@
 
 Ten European national electoral systems: how each converts votes into seats, how seats translate into governments, and how the design of each system shapes political outcomes in practice. The primer includes comparative analysis, worked numerical examples, and a framework for evaluating coalition risk.
 
-*Verified against primary sources for sections 1–10; unverified claims are flagged inline.*
+*Verified against primary sources for the ten country sections; unverified claims are flagged inline.*
 
 **Review date: 12 October 2026.** Election examples are dated historical outcomes, not live cabinet or parliamentary membership trackers. Denmark and Sweden's examples include their 2026 elections; government formation is discussed only where supported by the cited record.
 
@@ -17,6 +17,25 @@ European voting systems are different ways of solving the same problem: turning 
 In this primer, an electoral system means the rules that convert votes into seats. A constitutional system means the rules that allocate executive authority and parliamentary accountability. A political outcome means the government, coalition, or bargaining pattern produced after those rules interact with parties, geography, and political choices. The terms are related, but they are not interchangeable.
 
 If you want the short version, the real argument underneath almost every European system is this: how much should the system reward a clear winner, and how much should it try to mirror the actual shape of the vote? Once you see that trade-off, the rest of the map gets easier to read.
+
+```{=latex}
+\newpage
+```
+
+## Notation
+
+The formulae in this primer use the following symbols. Vote and seat shares are percentages on the same scale within each calculation.
+
+| Symbol | Meaning | First use |
+|---|---|---|
+| $V$ | Valid votes in a district or election | Droop quota |
+| $S$ | Seats available in that district or election | Droop quota |
+| $v_i$ | Vote share of party $i$ | Gallagher index |
+| $s_i$ | Seat share of party $i$ | Gallagher index |
+| $G$ | Gallagher index of vote-seat disproportionality | Gallagher index |
+| $M$ | District magnitude, or number of seats in a district | District magnitude comparison |
+
+No complex-number convention is needed: this primer contains no imaginary unit.
 
 ## Foundational Concepts
 
@@ -501,20 +520,7 @@ Worsening signal: coalition leaders escalate disputes in public rather than cont
 
 ## Technical Analysis Tools
 
-## Notation
-
-The formulae in this primer use the following symbols. Vote and seat shares are percentages on the same scale within each calculation.
-
-| Symbol | Meaning | First use |
-|---|---|---|
-| $V$ | Valid votes in a district or election | Droop quota |
-| $S$ | Seats available in that district or election | Droop quota |
-| $v_i$ | Vote share of party $i$ | Gallagher index |
-| $s_i$ | Seat share of party $i$ | Gallagher index |
-| $G$ | Gallagher index of vote-seat disproportionality | Gallagher index |
-| $M$ | District magnitude, or number of seats in a district | District magnitude comparison |
-
-No complex-number convention is needed: this primer contains no imaginary unit.
+The country descriptions and comparisons show how electoral rules and political choices shape outcomes. This section develops the calculation tools, applies several rules to the same votes, and then connects seat allocation to coalition analysis and a structured risk assessment. The [notation](#notation) is available in the opening for the formulas used here and in the country examples.
 
 ### The Math Layer That Usually Gets Hidden
 
