@@ -4,6 +4,6 @@ TITLE       := "Python for Expert R Users: A Practical Migration Primer"
 AUTHOR      := "Mick Cooney"
 DATE        := "12 October 2026"
 HTML_EXTRA  := "--mathjax --lua-filter=" + MERMAID_FILTER + " --number-sections --shift-heading-level-by=-1"
-PDF_EXTRA   := "-V mainfont='DejaVu Serif' -V sansfont='DejaVu Sans' -V monofont='DejaVu Sans Mono' --lua-filter=" + MERMAID_FILTER + " --number-sections --shift-heading-level-by=-1"
+PDF_EXTRA   := "--include-in-header=/repo/primer_python_for_r_users/code-spacing.latex -V mainfont='DejaVu Serif' -V sansfont='DejaVu Sans' -V monofont='DejaVu Sans Mono' --lua-filter=" + MERMAID_FILTER + " --number-sections --shift-heading-level-by=-1"
 
 import '../maintenance/build/common.just'
