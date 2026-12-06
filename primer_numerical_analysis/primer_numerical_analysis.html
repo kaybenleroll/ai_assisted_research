@@ -1911,8 +1911,13 @@ with entries <span class="math inline">\([\mathbf{J}_F]_{ij} = \partial
 F_i / \partial x_j\)</span>. The critical implementation note is that
 you should never invert the Jacobian. Computing <span class="math inline">\(\mathbf{J}_F^{-1}\)</span> explicitly costs <span class="math inline">\(O(n^3)\)</span>, is numerically worse than
 factorisation, and throws away the structure of the system. Instead,
-solve the linear system using LU or Cholesky, and if you need multiple
-right-hand sides with the same Jacobian, factor once and reuse.</p>
+choose a solver suited to the Jacobian: pivoted LU is a general choice
+for a nonsingular square system; Cholesky requires a symmetric
+positive-definite matrix. For example, <span class="math inline">\(J=\begin{pmatrix}1&amp;2\\0&amp;1\end{pmatrix}\)</span>
+is a valid, nonsingular Jacobian but is not symmetric, so Cholesky is
+not applicable. Solving <span class="math inline">\(J\delta=(1,1)^{\top}\)</span> gives <span class="math inline">\(\delta=(-1,1)^{\top}\)</span>. If several
+right-hand sides use the same Jacobian, factor once and reuse; a changed
+Jacobian generally needs a new factorisation.</p>
 <p><strong>Why it converges quadratically.</strong> Expand <span class="math inline">\(F(\mathbf{x}^*)\)</span> around <span class="math inline">\(\mathbf{x}_k\)</span>:</p>
 <p><span class="math display">\[\mathbf{0} = F(\mathbf{x}^*) =
 F(\mathbf{x}_k) + \mathbf{J}_F(\mathbf{x}_k)(\mathbf{x}^* -
@@ -2607,10 +2612,17 @@ and information structure.</p>
 <h2 data-number="7.1" role="heading" aria-level="3" id="why-eigenvalue-problems-matter"><span class="header-section-number">7.1</span> Why Eigenvalue Problems
 Matter</h2>
 <p>The eigenvalue equation <span class="math inline">\(\mathbf{A}\mathbf{x} = \lambda\mathbf{x}\)</span>
-says that <strong>x</strong> is a direction that <strong>A</strong> does
-not rotate — it only scales. The scalar <span class="math inline">\(\lambda\)</span> is the eigenvalue and
-<strong>x</strong> is the corresponding eigenvector. For a general <span class="math inline">\(n \times n\)</span> matrix there are at most <span class="math inline">\(n\)</span> such pairs, though they may be complex
-and may not all be distinct.</p>
+requires a <strong>nonzero</strong> eigenvector <span class="math inline">\(\mathbf{x}\)</span>; over the real numbers it
+identifies a direction that <strong>A</strong> scales, possibly
+reversing it. General real matrices can also have complex eigenvalues
+and eigenvectors, for which the real-direction picture does not apply
+directly. An <span class="math inline">\(n \times n\)</span> matrix has
+<span class="math inline">\(n\)</span> complex eigenvalues counted with
+algebraic multiplicity, but may have fewer distinct eigenvalues or fewer
+than <span class="math inline">\(n\)</span> independent eigenvectors.
+Each nonzero scalar multiple of an eigenvector is another eigenvector
+for the same eigenvalue, so there are infinitely many eigenpairs if
+these scalings are counted separately.</p>
 <p>That abstract statement connects to concrete phenomena in several
 domains.</p>
 <p><strong>Stability analysis.</strong> If you discretise a differential
@@ -2747,17 +2759,32 @@ reversing the factors:</p>
 \mathbf{Q}_k\]</span></p>
 <p>This is an orthogonal similarity transformation: <span class="math inline">\(\mathbf{A}_{k+1} = \mathbf{Q}_k^{\top}
 \mathbf{A}_k \mathbf{Q}_k\)</span>, so all <span class="math inline">\(\mathbf{A}_k\)</span> share the same eigenvalues.
-Under mild conditions, <span class="math inline">\(\mathbf{A}_k\)</span>
-converges to Schur form — upper triangular (for general matrices) or
-diagonal (for symmetric matrices) — with the eigenvalues on the
-diagonal. The eigenvectors appear in the product of all the <span class="math inline">\(\mathbf{Q}_k\)</span> matrices accumulated along
-the way.</p>
+In a converged <strong>real Schur decomposition</strong>, <span class="math inline">\(\mathbf{A}=\mathbf{Q}\mathbf{T}\mathbf{Q}^{\top}\)</span>,
+<span class="math inline">\(\mathbf{Q}\)</span> is orthogonal and <span class="math inline">\(\mathbf{T}\)</span> is block upper triangular,
+with real <span class="math inline">\(1 \times 1\)</span> blocks and
+<span class="math inline">\(2 \times 2\)</span> blocks for complex
+conjugate eigenvalue pairs. A real symmetric matrix has a diagonal <span class="math inline">\(\mathbf{T}\)</span>. In complex arithmetic the
+Schur form is triangular and its diagonal entries are the eigenvalues.
+Real unshifted QR need not converge to a diagonal matrix: for <span class="math inline">\(\begin{pmatrix}0&amp;-1\\1&amp;0\end{pmatrix}\)</span>,
+the real Schur block has diagonal entries zero but eigenvalues <span class="math inline">\(\pm i\)</span>. Practical shifted algorithms use
+convergence and deflation tests rather than assuming every simple QR
+sequence converges.</p>
 <p><strong>Why it works at all</strong> is non-obvious. Heuristically,
-each QR step is doing something like a step of power iteration on each
-column simultaneously, using orthogonality to keep the directions from
-collapsing. The formal explanation requires more machinery, but the
-practical point is: it converges, it is stable, and Schur form is a
-numerically clean representation of eigenstructure.</p>
+each QR step resembles simultaneous iteration on several columns, using
+orthogonality to keep directions from collapsing. The accumulated
+columns of <span class="math inline">\(\mathbf{Q}\)</span> are
+<strong>Schur vectors</strong>, not generally individual eigenvectors:
+from <span class="math inline">\(\mathbf{A}\mathbf{Q}=\mathbf{Q}\mathbf{T}\)</span>,
+leading columns span invariant subspaces when the partition falls
+between diagonal blocks. For example, <span class="math inline">\(\mathbf{A}=\begin{pmatrix}1&amp;1\\0&amp;2\end{pmatrix}\)</span>
+is already in Schur form with <span class="math inline">\(\mathbf{Q}=\mathbf{I}\)</span>, but <span class="math inline">\(\mathbf{A}\mathbf{e}_2=(1,2)^{\top}\)</span> is
+not a multiple of <span class="math inline">\(\mathbf{e}_2\)</span>; an
+eigenvector for eigenvalue <span class="math inline">\(2\)</span> is
+<span class="math inline">\((1,1)^{\top}\)</span>. To obtain an
+eigenvector, solve the eigenproblem for <span class="math inline">\(\mathbf{T}\)</span> and transform it by <span class="math inline">\(\mathbf{Q}\)</span>. For a real symmetric matrix,
+<span class="math inline">\(\mathbf{T}\)</span> is diagonal and the
+Schur vectors can be chosen as eigenvectors. See the <a href="https://netlib.org/lapack/lawnspdf/lawn25.pdf">LAPACK discussion
+of Schur form and invariant subspaces</a>.</p>
 <p><strong>Shift acceleration.</strong> Without shifts, convergence is
 controlled by eigenvalue ratios in the same way as power iteration —
 potentially slow. A common acceleration is the Wilkinson shift: at each
@@ -2765,10 +2792,10 @@ step, shift by the eigenvalue of the trailing <span class="math inline">\(2 \tim
 of the current matrix) that is closest to the bottom-right diagonal
 entry — this targets the eigenvalue being deflated at that step, not the
 smallest eigenvalue of the matrix overall — run one QR step, then
-unshift. This drives the subdiagonal entries towards zero much faster
-and usually gives cubic convergence near the end of the process for the
-symmetric tridiagonal case (general matrices see quadratic convergence
-with shifted QR). A full dense QR step costs <span class="math inline">\(O(n^3)\)</span>, so <span class="math inline">\(O(n)\)</span> such steps would cost <span class="math inline">\(O(n^4)\)</span>. Practical implementations first
+unshift. For symmetric tridiagonal problems this often accelerates
+deflation substantially; convergence rates and behaviour depend on the
+matrix, shifts and deflation strategy, particularly for nonsymmetric
+problems with complex eigenvalues. A full dense QR step costs <span class="math inline">\(O(n^3)\)</span>, so <span class="math inline">\(O(n)\)</span> such steps would cost <span class="math inline">\(O(n^4)\)</span>. Practical implementations first
 reduce the matrix to Hessenberg form (or tridiagonal form for a
 symmetric matrix), then exploit that structure for cheaper iterations;
 the iteration count depends on the spectrum and stopping criterion.</p>
@@ -2782,13 +2809,15 @@ at <span class="math inline">\(O(n^2)\)</span> per iteration. The LAPACK
 routine is <code>dsyev</code> (or <code>dsyevd</code> for the
 divide-and-conquer variant, which may be faster depending on the matrix
 and implementation). When <strong>A</strong> is general (non-symmetric),
-eigenvalues may be complex, and the Schur form is quasi-upper-triangular
-with <span class="math inline">\(1 \times 1\)</span> and <span class="math inline">\(2 \times 2\)</span> diagonal blocks. The LAPACK
-routine is <code>dgeev</code>. All three language libraries call these
-routines through their standard eigenvalue functions — you do not need
-to invoke LAPACK directly; use a symmetric-specific routine when the
-matrix is symmetric to preserve that structure and obtain real
-eigenvalues.</p>
+eigenvalues may be complex, and the real Schur form is
+quasi-upper-triangular with <span class="math inline">\(1 \times
+1\)</span> and <span class="math inline">\(2 \times 2\)</span> diagonal
+blocks. The latter encode complex conjugate eigenvalue pairs; their
+diagonal entries alone are not the pair. The LAPACK routine is
+<code>dgeev</code>. All three language libraries call these routines
+through their standard eigenvalue functions — you do not need to invoke
+LAPACK directly; use a symmetric-specific routine when the matrix is
+symmetric to preserve that structure and obtain real eigenvalues.</p>
 <p>Do not implement the QR algorithm yourself. It is numerically subtle
 — getting the shift strategy right, handling near-deflations,
 maintaining orthogonality — and the library implementations have decades
