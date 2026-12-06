@@ -1283,7 +1283,7 @@ preview and execution.</p>
 <p>Provides short aliases for common <code>systemctl</code> operations.
 There’s no <code>journalctl</code> coverage in this plugin — if you want
 short aliases for log commands, those are worth adding yourself.</p>
-<div class="sourceCode" id="cb25"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="ex">sc-status</span>      <span class="co"># sudo systemctl status</span></span>
+<div class="sourceCode" id="cb25"><pre class="sourceCode zsh"><code class="sourceCode zsh"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="ex">sc-status</span>      <span class="co"># systemctl status</span></span>
 <span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="ex">sc-start</span>       <span class="co"># sudo systemctl start</span></span>
 <span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="ex">sc-stop</span>        <span class="co"># sudo systemctl stop</span></span>
 <span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a><span class="ex">sc-restart</span>     <span class="co"># sudo systemctl restart</span></span>
@@ -1292,16 +1292,18 @@ short aliases for log commands, those are worth adding yourself.</p>
 <span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a><span class="ex">sc-disable</span>     <span class="co"># sudo systemctl disable</span></span>
 <span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a><span class="ex">sc-disable-now</span> <span class="co"># sudo systemctl disable --now</span></span>
 <span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a><span class="ex">sc-mask-now</span>    <span class="co"># sudo systemctl mask --now</span></span>
-<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a><span class="ex">sc-list-units</span>  <span class="co"># sudo systemctl list-units</span></span></code></pre></div>
-<p>The privileged aliases all embed <code>sudo</code> for you, so you
-don’t type it separately. Every one of them also has a <code>scu-</code>
-twin that drops the <code>sudo</code> and adds <code>--user</code>, for
-managing your own user-level units instead of system-wide ones —
-<code>scu-status</code> is <code>systemctl --user status</code>,
-<code>scu-restart</code> is <code>systemctl --user restart</code>, and
-so on. If you run anything as a systemd user service, the
-<code>scu-</code> family is arguably more useful day to day than the
-system-wide aliases.</p>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a><span class="ex">sc-list-units</span>  <span class="co"># systemctl list-units</span></span></code></pre></div>
+<p>The read-only <code>sc-status</code> and <code>sc-list-units</code>
+aliases do not include <code>sudo</code>. The listed state-changing
+<code>sc-</code> aliases use <code>sudo</code> by default; newer plugin
+versions allow a different prefix through <code>ZSH_SYSTEMD_SUDO</code>.
+The corresponding <code>scu-</code> aliases use
+<code>systemctl --user</code> without that prefix for user-level units:
+for example, <code>scu-status</code> and <code>scu-restart</code>. Check
+your installed aliases with
+<code>alias sc-status sc-start scu-status</code>, since definitions can
+change between versions; see the <a href="https://github.com/ohmyzsh/ohmyzsh/blob/master/plugins/systemd/systemd.plugin.zsh">systemd
+plugin source</a>.</p>
 <p>If you interact with systemd services regularly, these cut down the
 typing considerably.</p>
 <h2 data-number="4.13" role="heading" aria-level="3" id="mise"><span class="header-section-number">4.13</span> mise</h2>
@@ -1315,13 +1317,16 @@ appropriate only for initialisation code emitted by a locally installed,
 trusted executable; never adapt the pattern to execute output fetched
 from the network.</p>
 <h2 data-number="4.14" role="heading" aria-level="3" id="gh"><span class="header-section-number">4.14</span> gh</h2>
-<p>Completions for the GitHub CLI (<code>gh</code>). The plugin runs
-<code>gh completion --shell zsh</code> and caches the result, so you get
-tab-completion for <code>gh</code>’s commands and flags. It doesn’t
-dynamically complete repository names or PR/issue numbers — that would
-need live API calls, which this plugin doesn’t make. If you use
-<code>gh</code> frequently, the command/flag completion alone saves a
-lot of flag-hunting.</p>
+<p>When the GitHub CLI (<code>gh</code>) is available, its plugin
+generates a completion file in OMZ’s cache by running
+<code>gh completion --shell zsh</code> in the background on each plugin
+load, rather than generating it only once. The existing file can be used
+while it is refreshed. Details of the refresh and failure handling vary
+by plugin version, so inspect your installed plugin when diagnosing
+stale completions. Completion candidates and any dynamic lookups depend
+on the installed <code>gh</code> version and context; the plugin itself
+supplies the generated completion script. See the <a href="https://github.com/ohmyzsh/ohmyzsh/blob/master/plugins/gh/gh.plugin.zsh">gh
+plugin source</a>.</p>
 <h2 data-number="4.15" role="heading" aria-level="3" id="commonly-worth-trying-next"><span class="header-section-number">4.15</span> Commonly Worth Trying
 Next</h2>
 <p>These are common upgrades in mature setups. None are mandatory, but
