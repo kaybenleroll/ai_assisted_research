@@ -27,7 +27,7 @@
 
 ## Revision reconciliation
 
-For #765 the reader route and stable IDs are unchanged. The source diff from `3c797e17d7ef7d985158ac6187deb384a09014a0` changes only two ResNet paragraphs without moving lines; the brief requirements are carried forward. The corresponding audit records a scoped source review and leaves independent review of the affected spatial route pending.
+For #765 the reader route and stable IDs are unchanged. The source diff from `3c797e17d7ef7d985158ac6187deb384a09014a0` changes only two ResNet paragraphs without moving lines; the brief requirements are carried forward. The corresponding audit records independent scoped review of the affected spatial route; the separate open findings remain outside that review.
 
 ## Review plan
 
