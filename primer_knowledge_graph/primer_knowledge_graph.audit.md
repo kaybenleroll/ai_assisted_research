@@ -19,6 +19,10 @@
 
 The retained R1 and M1 excerpts, extraction spans and approved citation now use the same ISO date strings as `examples/source_records.json`; offsets are relative to each record's text. The Python companion checks the published excerpts and three extracted spans before the Q4 repair trace. The previous whole-document review and its readiness verdict below remain evidence only for `5924434`, not a new whole-document pass. The four locators in each retained matrix row were checked against the new source for their stated passages; the boundary, extraction, correction and disclosure rows remain `not-checked` pending independent semantic review of this change. Their historical findings are retained for context. Current readiness is not-ready until that review and the applicable release gates are complete. Prior interactive accessibility checks remain historical.
 
+### Scoped correction replay follow-up
+
+At companion revision `de978d28ae0a5d4048cbc735760485e264345fb7`, the Python example constructs a distinct `northbridge-synthetic-r2` input with source `s-register-r2` and locator `R2:P1-P2`. It rebuilds `c1`, verifies and carries the unchanged `c2` and `c6` sentences and directory identity, reopens the corrected database and checks their R2 evidence spans, and replays the original R1 answer. The pinned Python example passed. The R1 and R2 inputs here are synthetic and the corrected input is temporary; the example does not implement durable release publication. The source remains bound to `debadbcb3246e77a1212fe3dfc6bb9bda43baa7a`. This follow-up does not clear the independent review or change the not-ready decision above.
+
 ## Schema-2 reconciliation, 27 November 2026
 
 The source, brief and case remain at the revisions recorded below. A new full-source reading and outline review informed this migration; prior companion execution, source checks and interactive accessibility work remain historical rather than being represented as new runs. Issue #481 identifies a misleading source-role description: R1 and M1 supply Q4 applicability assertions, whereas D1 supplies identity and affiliation context and supports the separate `c3` path. The five former example locators at table headers now identify worked rows. The semantic locator check inspected all four locators for each of the 14 concept rows at source `5924434`; a header identified a table but did not pinpoint its worked evidence. This check does not itself repeat companion execution or prove all claims.
@@ -195,7 +199,9 @@ The content review and execution evidence above retain their 12 November scope.
   evidence table (page 54). The PDF contains no fenced code sample and
   `pdfinfo` reports `Tagged: no`.
 
-## Historical release readiness checklist
+## Release readiness checklist
+
+The following checklist records the historical decision for `5924434`; the current decision is not-ready as stated above.
 
 - Content gate: **pass** for the agreed teaching scope.
 - Structural gate: **pass** for the source and committed HTML outline examined above.
