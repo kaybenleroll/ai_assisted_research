@@ -231,9 +231,9 @@ setopt CORRECT
 Two ordering rules matter most in practice:
 
 1. The `plugins=(...)` list must be defined before `source "$ZSH/oh-my-zsh.sh"`.
-2. `zsh-syntax-highlighting` must be last in your plugins list.
+2. Load syntax highlighting after other code that creates widgets or changes the line buffer. Being last in the plugin list alone does not ensure this: themes or later `.zshrc` commands can still run afterwards.
 
-If something "doesn't load", check these two ordering rules first.
+If something "doesn't load", check the complete startup order, not just the plugin list.
 
 ---
 
@@ -267,7 +267,11 @@ gwip   # create a work-in-progress commit
 gunwip # remove the current WIP commit
 ```
 
-The `gwip` / `gunwip` pair can help when you need to switch tasks without writing a conventional commit message. `gwip` creates a temporary work-in-progress (WIP) commit; `gunwip` removes it when `HEAD` points to that commit.
+The `gwip` / `gunwip` pair can help when you need to switch tasks, but it changes more than the commit message. In the [current Git plugin](https://github.com/ohmyzsh/ohmyzsh/blob/master/plugins/git/git.plugin.zsh), `gwip` stages all tracked changes and untracked files with `git add -A`, then commits with `--no-verify` and `--no-gpg-sign`. This bypasses the `pre-commit` and `commit-msg` hooks and disables signing for that commit; it can include unrelated or sensitive untracked files. Review your installed aliases with `alias gwip gunwip`, since versions can differ.
+
+For example, start with a tracked file partly staged and partly unstaged (`MM` in `git status --short`) and an untracked file (`??`). After `gwip`, both versions and the new file are in the WIP commit and the working tree is clean. `gunwip` checks whether the current commit's subject contains `--wip--`, then performs a mixed reset to its parent. The tracked file becomes unstaged (` M`) and the new file becomes untracked again (`??`): the original staged/unstaged split is lost. The subject check does not identify a particular invocation, and later work or a different matching commit makes assumptions about what will be reset unsafe.
+
+Before using either alias, inspect `git status --short`, `git diff` and `git diff --cached`. If the staging split or unrelated data must survive, avoid the pair: use a separate worktree for the other task, or deliberately record and verify a recovery copy of both index and working-tree changes before choosing a transition. Do not run `gunwip` merely because a commit looks temporary; inspect `git log -1` and its contents first.
 
 The plugin also provides `git_prompt_info()`, which most themes use to show the current branch and status in the prompt.
 
@@ -369,7 +373,16 @@ git clone https://github.com/zsh-users/zsh-syntax-highlighting.git \
   ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting
 ```
 
-Then add `zsh-syntax-highlighting` to your `plugins` array. It must be **last in the list** — this is important; the plugin works by modifying the line buffer, and it needs to run after everything else.
+A reliable arrangement is to omit it from `plugins=(...)` and source it once at the end of `.zshrc`, after Oh My Zsh, the theme, custom widgets and any hooks that modify the command-line buffer:
+
+```zsh
+highlight_dir="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting"
+source "$highlight_dir/zsh-syntax-highlighting.zsh"
+```
+
+The highlighter observes the line editor buffer; it does not need to modify the command being typed. Current upstream uses a `zle-line-pre-redraw` hook on Zsh 5.9 and newer, and hooks run in registration order. A later hook that changes the buffer can leave highlighting out of date. Older versions can wrap widgets instead; widgets defined after the wrapper may not update highlighting. Consult the [upstream load-order explanation](https://github.com/zsh-users/zsh-syntax-highlighting#why-must-zsh-syntax-highlightingzsh-be-sourced-at-the-end-of-the-zshrc-file) for the installed version.
+
+In an interactive Zsh 5.9 session, `zstyle -L zle-line-pre-redraw widgets` shows registered redraw hooks and their order. Test a known command and a misspelling after reloading the configuration; this is a practical smoke test, not proof that every widget or later hook behaves correctly.
 
 ### history
 
@@ -1029,7 +1042,7 @@ If you want a preconfigured Zsh setup, OMZ with a deliberately chosen plugin lis
 
 In order of impact:
 
-1. **Install `zsh-syntax-highlighting`** — see the install command in the plugin section above. Add it last in your plugins list.
+1. **Install `zsh-syntax-highlighting`** — see the install command above and source it once after the other line-editor customisations.
 
 2. **Add `z`** to your plugins list (no install needed, it's bundled). Use it for a week.
 
@@ -1049,7 +1062,7 @@ In order of impact:
 - **[Oh My Zsh customisation guide](https://github.com/ohmyzsh/ohmyzsh/wiki/Customization)** — explains custom plugins, themes, and override files.
 - **[Zsh manual: Expansion](https://zsh.sourceforge.io/Doc/Release/Expansion.html), [Options](https://zsh.sourceforge.io/Doc/Release/Options.html), [Line Editor](https://zsh.sourceforge.io/Doc/Release/Zsh-Line-Editor.html), and [Completion System](https://zsh.sourceforge.io/Doc/Release/Completion-System.html)** — consult the sections on parameter expansion, filename generation, history options, widgets, and command completion; local installations also provide `man zsh`.
 - **[zsh-autosuggestions](https://github.com/zsh-users/zsh-autosuggestions)** — documents the suggestion strategies, widgets, and key-binding arrays used in this primer.
-- **[zsh-syntax-highlighting installation](https://github.com/zsh-users/zsh-syntax-highlighting/blob/master/INSTALL.md)** — documents installation and why it must be sourced after other plugins.
+- **[zsh-syntax-highlighting installation](https://github.com/zsh-users/zsh-syntax-highlighting/blob/master/INSTALL.md)** — documents installation and load-order requirements.
 - **[fzf shell integration](https://github.com/junegunn/fzf#key-bindings-for-command-line)** — documents its default command-line key bindings and their installation.
 - **[Oh My Zsh `z` plugin](https://github.com/ohmyzsh/ohmyzsh/tree/master/plugins/z)** — documents the bundled directory-jumping plugin and its matching behaviour.
 - **[Oh My Zsh `command-not-found` plugin](https://github.com/ohmyzsh/ohmyzsh/tree/master/plugins/command-not-found)** — lists supported platform handlers and setup details.
