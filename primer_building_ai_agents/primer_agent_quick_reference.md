@@ -384,6 +384,7 @@ Optimization: Reduce redundant tool calls
 ```
 
 <span id="hallucination-rate"></span>
+<span id="toc-hallucination-rate"></span>
 
 ### Claims Without Tool Backing
 
