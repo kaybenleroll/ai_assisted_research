@@ -385,7 +385,7 @@ $$
 
 This is uncertainty about the coarse label, not about the exact sum or ordered pair. Name the random variable before interpreting its entropy.
 
-#### Continuous Entropy and Relative Entropy
+### Continuous Entropy and Relative Entropy
 
 For a continuous variable with density $f_X$ (when the integral exists), differential entropy is
 
@@ -852,7 +852,7 @@ For a stationary source with memory, the relevant asymptotic rate is generally t
 
 Lossless coding requires exact recovery of the encoded source sequence under the declared code and decoding rule. A compression algorithm may be lossless relative to a byte sequence even if an earlier data-cleaning step discarded information; the boundary of what counts as the source must be specified.
 
-The entropy theorem assumes the encoder and decoder share or communicate enough about the coding model. If a compressor uses probabilities estimated from data, the model description has a cost unless it is fixed in advance or otherwise shared. Under a mismatched model $q$, ideal log-loss length averages to cross-entropy $H(p,q)=H(p)+D_{\mathrm{KL}}(p\|q)$, before finite-precision and framing overhead. This links coding back to [Section 3.6](#cross-entropy-and-log-loss).
+The entropy theorem assumes the encoder and decoder share or communicate enough about the coding model. If a compressor uses probabilities estimated from data, the model description has a cost unless it is fixed in advance or otherwise shared. Under a mismatched model $q$, ideal log-loss length averages to cross-entropy $H(p,q)=H(p)+D_{\mathrm{KL}}(p\|q)$, before finite-precision and framing overhead. This links coding back to [Cross-Entropy and Log Loss](#cross-entropy-and-log-loss).
 
 Finite files also pay for headers, dictionaries, block boundaries, checksums, and escape symbols. A code that is asymptotically close to entropy can expand a short input after those costs. A model that assigns zero probability to a possible future symbol can make an ideal arithmetic code impossible; practical coders use smoothing or escape mechanisms. These implementation details qualify practical compression claims but do not alter the entropy lower bound under its mathematical assumptions.
 
@@ -987,7 +987,7 @@ for a in (0.1, 0.5):
 
 The $a=1/2$ row reaches capacity; the $a=0.1$ row does not. Keep those labels in plots and tables. A curve of $I_a(X;Y)$ against $a$ is not a curve of capacity unless each point has itself been maximised over every other permitted channel choice.
 
-#### Binary Erasure Channel
+### Binary Erasure Channel
 
 A BEC with erasure probability $\delta$ has output alphabet $\{0,1,?\}$. The question mark is an explicit erasure symbol: the receiver knows which position was lost. With probability $1-\delta$, the input bit is delivered correctly; with probability $\delta$, it is erased. Assume erasures are independent across uses and independent of the input.
 
@@ -1352,7 +1352,7 @@ The added one avoids a zero p-value and gives a valid Monte Carlo test conventio
 
 The permutation is valid only if pairings are exchangeable under the null. If observations are clustered by person, site, time block, or experimental unit, free permutation breaks the design. Permute at the appropriate unit, use restricted permutations, or fit a model that respects the dependence. For time series, naive shuffling destroys serial structure; use a null procedure designed for that process. The mechanics of shuffling are simple, but exchangeability is a substantive assumption.
 
-#### Bootstrap Uncertainty and Resampling Units
+### Bootstrap Uncertainty and Resampling Units
 
 The non-parametric bootstrap resamples observed units with replacement and recomputes the estimator. If the data are independent pairs, resample pairs $(X_i,Y_i)$, not the two columns separately; resampling columns separately changes the joint distribution. Quantiles of bootstrap estimates give an uncertainty interval when the estimator's sampling distribution is sufficiently well represented by resampling the observed data.
 
@@ -1473,7 +1473,7 @@ The objective depends on how $Z$ is stochastic or deterministic, what distributi
 
 An information bottleneck can also discard information needed for a subgroup, a later task, or a shifted distribution, because $I(Z;Y)$ rewards average dependence for the chosen target and population. Choosing the target is therefore consequential. A representation that compresses away a feature correlated with a protected group may still encode that group through other features; low $I(X;Z)$ is not itself a privacy guarantee.
 
-#### Evidence Is Not Causation
+### Evidence Is Not Causation
 
 Mutual information is symmetric association. It does not orient an arrow, distinguish confounding from direct influence, or identify what would happen under intervention. A common cause can make $X$ and $Y$ dependent even if changing $X$ would not change $Y$. Conditioning can create dependence as well as remove it, as in collider structures. Causal conclusions require a causal model, design assumptions, and often experimental or quasi-experimental evidence beyond an observational joint distribution.
 
@@ -1481,7 +1481,7 @@ The Markov notation $X\to Y\to Z$ in the data-processing inequality denotes cond
 
 A concrete observational counterexample is a common weather variable $U$ that affects both ice-cream purchases $X$ and swimming visits $Y$. Their MI can be positive even if buying ice cream has no effect on swimming. Randomising purchases would break the association between $X$ and $U$ while leaving the weather pathway to swimming intact. The joint law of observed $(X,Y)$ alone cannot distinguish this structure from a direct effect of $X$ on $Y$; both can generate dependence. An intervention claim requires additional assumptions or data.
 
-#### Privacy: Information Measures and Guarantees
+### Privacy: Information Measures and Guarantees
 
 If sensitive data are represented by $S$ and a released output by $Z$, mutual information $I(S;Z)$ measures average statistical dependence under the chosen joint distribution. It can compare mechanisms under a stated prior and population. It is not, by itself, a complete privacy guarantee: it can average away a severe disclosure affecting a rare person, depends on the prior, and does not state what an adversary knows or can do.
 
