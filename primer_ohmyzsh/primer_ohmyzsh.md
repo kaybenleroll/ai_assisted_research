@@ -302,12 +302,19 @@ selected_pid="$(
 selected_branch="$(git branch --format='%(refname:short)' | fzf --prompt='branch> ')"
 [[ -n "$selected_branch" ]] && git switch -- "$selected_branch"
 
-# Put a selected history entry on the command line for review; it does not run yet.
-selected_command="$(history | fzf --prompt='history> ' | awk '{$1=""; sub(/^ /, ""); print}')"
-[[ -n "$selected_command" ]] && print -z -- "$selected_command"
+# Select a single-line history event, then retrieve its stored command unchanged.
+zmodload zsh/parameter
+selected_event="$(
+  for event in ${(Onk)history}; do
+    [[ ${history[$event]} == *$'\n'* ]] && continue
+    printf '%s\t%s\n' "$event" "${history[$event]}"
+  done | fzf --prompt='history> ' | cut -f1
+)"
+[[ -n "$selected_event" && -n ${history[$selected_event]+present} ]] &&
+  print -z -- "${history[$selected_event]}"
 ```
 
-The underlying tool accepts any input on stdin and returns the selected line on stdout, so it composes with everything. The OMZ plugin just provides the shell integration; learning `fzf`'s flags unlocks the full power. Treat a process picker as a destructive operation: inspect the selected command, start with the normal `TERM` signal, and reserve `kill -9` for a process that has not responded. Do not use `eval` to re-run fuzzy-selected history: loading the command with `print -z` gives you a final chance to inspect or edit it before pressing Enter.
+The underlying tool accepts any input on stdin and returns the selected line on stdout, so it composes with everything. The OMZ plugin just provides the shell integration; learning `fzf`'s flags unlocks the full power. Treat a process picker as a destructive operation: inspect the selected command, start with the normal `TERM` signal, and reserve `kill -9` for a process that has not responded. The history picker displays single-line events and retrieves the selected event from Zsh’s in-memory history by number, preserving spaces and special characters in the stored command. It omits multiline events because `fzf` selects lines, not complete multiline records; it cannot recover text already changed or omitted by history settings. Cancel leaves the buffer alone. Do not use `eval` to re-run fuzzy-selected history: `print -z` queues the command for inspection or editing at the next prompt before pressing Enter.
 
 ### zsh-autosuggestions
 
