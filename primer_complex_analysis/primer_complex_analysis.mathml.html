@@ -3550,9 +3550,41 @@ every integer power except
 integrates to zero. Thus
 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∫</mo><mrow><mo stretchy="false" form="prefix">|</mo><mi>z</mi><mo>−</mo><mi>a</mi><mo stretchy="false" form="prefix">|</mo><mo>=</mo><mi>r</mi></mrow></msub><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>d</mi><mi>z</mi><mo>=</mo><mn>2</mn><mi>π</mi><mi>i</mi><mrow><mi mathvariant="normal">Res</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mo>,</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">
 \int_{|z-a|=r}f(z)\,dz=2\pi i\operatorname{Res}(f,a),
-</annotation></semantics></math> provided the circle lies in a Laurent
-annulus with no other singularities. This is why residues matter: the
-contour discards the entire local expansion except one coefficient.</p>
+</annotation></semantics></math> provided
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>
+is holomorphic throughout a punctured disk
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mo stretchy="false" form="prefix">|</mo><mi>z</mi><mo>−</mo><mi>a</mi><mo stretchy="false" form="prefix">|</mo><mo>&lt;</mo><mi>R</mi></mrow><annotation encoding="application/x-tex">0&lt;|z-a|&lt;R</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>r</mi><mo>&lt;</mo><mi>R</mi></mrow><annotation encoding="application/x-tex">0&lt;r&lt;R</annotation></semantics></math>.
+The whole disk enclosed by the circle then contains no singularity other
+than the isolated centre. A general Laurent annulus around the circle is
+not enough: its excluded inner hole may contain other singularities, so
+its
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mrow><mi>−</mi><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">c_{-1}</annotation></semantics></math>
+gives the integral divided by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>π</mi><mi>i</mi></mrow><annotation encoding="application/x-tex">2\pi i</annotation></semantics></math>
+but need not be the local residue at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>.</p>
+<p>For example, let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn><mi>/</mi><mi>z</mi><mo>+</mo><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo>−</mo><mn>0.1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f(z)=1/z+1/(z-0.1)</annotation></semantics></math>.
+The local residue at zero is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>.
+A counterclockwise circle
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>z</mi><mo stretchy="false" form="prefix">|</mo><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">|z|=0.05</annotation></semantics></math>
+encloses only zero and has integral
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>π</mi><mi>i</mi></mrow><annotation encoding="application/x-tex">2\pi i</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>z</mi><mo stretchy="false" form="prefix">|</mo><mo>=</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">|z|=0.2</annotation></semantics></math>
+encloses both poles and has integral
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>π</mi><mi>i</mi></mrow><annotation encoding="application/x-tex">4\pi i</annotation></semantics></math>.
+The outer Laurent expansion is valid on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.1</mn><mo>&lt;</mo><mo stretchy="false" form="prefix">|</mo><mi>z</mi><mo stretchy="false" form="prefix">|</mo><mo>&lt;</mo><mi>∞</mi></mrow><annotation encoding="application/x-tex">0.1&lt;|z|&lt;\infty</annotation></semantics></math>
+and has
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mrow><mi>−</mi><mn>1</mn></mrow></msub><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">c_{-1}=2</annotation></semantics></math>,
+the sum of the enclosed residues, not the residue at the centre alone.
+The local coefficient is defined on a punctured neighbourhood of the
+centre; see <a href="https://dlmf.nist.gov/1.10">DLMF §1.10</a>. This is
+why residues matter: a sufficiently small contour discards the local
+expansion except one coefficient.</p>
 <p>At a simple pole, if
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>g</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>h</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f(z)=g(z)/h(z)</annotation></semantics></math>
 with
