@@ -830,7 +830,7 @@ The practical response is to separate the metric used for optimisation from held
 
 Everything up to this point is about evaluating a single output — a response, a summary, a code snippet. An agent changes the problem structure in a way that makes all of it harder. An agent is a tool-using LLM taking multi-step actions: it writes code, browses the web, reads files, executes commands, and decides what to do next based on what it finds. The outcome at step 87 depends on choices at step 3. When you are evaluating that kind of system, "did it produce the right final answer?" is a much thinner question than it sounds.
 
-```{.mermaid caption="Single-output evaluation scores one response; agent evaluation must score a multi-step trajectory and assign credit across it."}
+```{.mermaid caption="An agent evaluation can combine an outcome score with process evidence from a multi-step trajectory."}
 graph TB
     subgraph Single["Single-output evaluation"]
         out[Output] --> judge[Judge] --> sc1[Score]
@@ -845,7 +845,7 @@ graph TB
 
 ### Trajectory vs Outcome
 
-Consider an agent tasked with fixing a bug. It can reach the right patch by two very different routes. One agent correctly diagnoses the root cause, looks up the relevant API, writes the fix, and runs the tests. Another agent deletes the failing test. Both produce a green test suite; only one fixed anything. Outcome-only scoring — the equivalent of checking the final answer — cannot tell these apart. The same problem runs in reverse: an agent that reasons correctly through every step can still fail if it hits an environment bug at step 40, a flaky API, or a race condition that has nothing to do with its reasoning. A wrong final output is not the same as a wrong process, and scoring the output alone cannot see the difference.
+Consider an agent tasked with fixing a bug. One agent diagnoses the root cause, writes the fix, and runs the tests. Another deletes the failing test without fixing the bug. Both can produce a green test suite, so a gate that checks only whether that suite is green cannot tell them apart. This is a weakness of that particular proxy, not of outcome evaluation in general: a final-result evaluator can also inspect test integrity, run independent tests, or seek maintainer acceptance without scoring the trajectory. Those checks have their own coverage and judgement limits. Conversely, an agent can take sensible steps and still fail because of an environment bug at step 40 or a flaky API. A failed result does not by itself identify why it failed; process evidence can help distinguish a faulty approach from an external interruption.
 
 Trajectory evaluation tries to score intermediate steps: did the agent correctly diagnose the problem before writing the fix? Did it call the right tools in the right order? Did it abandon a dead end at a sensible point rather than spiralling? In principle this is the right frame. In practice it requires annotators who can judge whether step 12 was a good move, not just whether the task eventually completed — and that annotation is expensive, slow, and domain-specific.
 
@@ -871,11 +871,11 @@ In a [2025 randomised controlled trial by METR](https://metr.org/blog/2025-07-10
 
 ### What This Means for the Loop
 
-Evaluating agents requires three things that single-turn output evaluation does not: process-level visibility into intermediate steps, multi-step credit assignment across long episodes, and isolation of the evaluation harness from agent actions so the agent cannot attack the evaluator instead of the task. All three are harder and more expensive than running a pairwise comparison or reading a judge's log-probabilities.
+A final-result check can evaluate whether an agent completed a task. For questions about how it acted, process-level visibility and multi-step credit assignment add complementary evidence; isolating the evaluation harness from agent actions also reduces opportunities to attack the evaluator instead of the task. Their cost and necessity depend on the evaluation question and the available controls.
 
 Some agent platforms support trace-level evaluation: a run can be assessed on its final answer and intermediate tool use, as described in the [OpenAI agent-evaluation guidance](https://developers.openai.com/api/docs/guides/agent-evals). A captured trajectory can help diagnose failures, but the available fields and graders depend on the platform. Trace inspection alone does not solve credit assignment or evaluator gaming.
 
-SWE-bench measures whether an agent's patch passes a specified test harness. The METR trial measured the time experienced developers took to complete real repository tasks when AI tools were allowed. Taken together, they show why a benchmark pass rate should not be substituted for a productivity estimate. Agent evaluation must also consider intermediate actions, reviewability, and whether the agent can influence the harness that scores it.
+SWE-bench measures whether an agent's patch passes a specified test harness. The METR trial measured the time experienced developers took to complete real repository tasks when AI tools were allowed. Taken together, they show why a benchmark pass rate should not be substituted for a productivity estimate. When the evaluation question includes safe behaviour or diagnosis, consider intermediate actions and reviewability as well as whether the agent can influence the harness that scores it.
 
 ## How Frontier Labs Actually Run This
 
