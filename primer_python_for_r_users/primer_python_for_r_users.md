@@ -767,7 +767,7 @@ Mitigation strategies:
 
 Python multiprocessing can use different start methods (`fork`, `spawn`, `forkserver`). In [Python 3.14](https://docs.python.org/3.14/library/multiprocessing.html#contexts-and-start-methods), the defaults changed:
 
-- On eligible POSIX platforms such as Linux, the default is `forkserver`.
+- On eligible POSIX platforms such as Linux, the default is normally `forkserver`. From Python 3.14.9, if no writable temporary directory is available, the default is `spawn`; in Python 3.14.0–3.14.8, starting a forkserver process in that situation fails with `OSError`. A read-only container can still have a writable temporary mount: check the actual environment.
 - macOS and Windows default to `spawn`.
 - `fork` is no longer the default on any platform. Request it explicitly only when your application requires it; forking a multithreaded process is problematic.
 
