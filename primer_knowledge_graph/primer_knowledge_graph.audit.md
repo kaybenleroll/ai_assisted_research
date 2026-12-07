@@ -32,7 +32,9 @@ These four rows meet the bounded brief's explanation, action, interpretation and
 
 ### Scoped correction replay follow-up
 
-At companion revision `de978d28ae0a5d4048cbc735760485e264345fb7`, the Python example constructs a distinct `northbridge-synthetic-r2` input with source `s-register-r2` and locator `R2:P1-P2`. It rebuilds `c1`, verifies and carries the unchanged `c2` and `c6` sentences and directory identity, reopens the corrected database and checks their R2 evidence spans, and replays the original R1 answer. The pinned Python example passed. The R1 and R2 inputs here are synthetic and the corrected input is temporary; the example does not implement durable release publication. The source remains bound to `debadbcb3246e77a1212fe3dfc6bb9bda43baa7a`. This follow-up does not clear the independent review or change the not-ready decision above.
+At companion revision `de978d28ae0a5d4048cbc735760485e264345fb7`, the Python example constructs a distinct `northbridge-synthetic-r2` input with source `s-register-r2` and locator `R2:P1-P2`. It rebuilds `c1`, verifies and carries the unchanged `c2` and `c6` sentences and directory identity, reopens the corrected database and checks their R2 evidence spans, and replays the original R1 answer. The pinned Python example passed. The R1 and R2 inputs here are synthetic and the corrected input is temporary; the example does not implement durable release publication. The source remains bound to `debadbcb3246e77a1212fe3dfc6bb9bda43baa7a`. This follow-up did not itself supply the independent review recorded above or change the not-ready decision.
+
+On 7 December, `just primer-audit primer_knowledge_graph` passed against audit commit `d0b2e18cce1d2bcec78a0c62ee24b21baeed8e11`: both pinned examples, the container build, render QA, freshness, scoped Markdown and offline link checks passed. The rebuilt PDF had the same extracted text and page count as the committed PDF; its creation timestamp differed, so the committed PDF was retained. This mechanical run does not renew the historical whole-document or interactive accessibility reviews.
 
 ## Schema-2 reconciliation, 27 November 2026
 
