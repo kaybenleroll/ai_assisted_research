@@ -819,7 +819,9 @@ Separate Failures</a></li>
 Fairly</a></li>
 <li><a href="#step-6-decide-stop-and-preserve-evidence" id="toc-step-6-decide-stop-and-preserve-evidence"><span class="toc-section-number">9.6</span> Step 6: Decide, Stop, and Preserve
 Evidence</a></li>
-<li><a href="#method-selection-checklist" id="toc-method-selection-checklist"><span class="toc-section-number">9.7</span> Method-Selection
+<li><a href="#a-worked-diagnostic-decision" id="toc-a-worked-diagnostic-decision"><span class="toc-section-number">9.7</span> A Worked Diagnostic
+Decision</a></li>
+<li><a href="#method-selection-checklist" id="toc-method-selection-checklist"><span class="toc-section-number">9.8</span> Method-Selection
 Checklist</a></li>
 </ul></li>
 <li><a href="#further-reading" id="toc-further-reading"><span class="toc-section-number">10</span> Further Reading</a></li>
@@ -4820,7 +4822,117 @@ expected determinism limits. A file that reloads parameters but loses
 momentum, adaptive moments, schedule counters, gradient-scaler state, or
 sampler position is an inference checkpoint, not an exact
 training-resume checkpoint.</p>
-<h2 data-number="9.7" role="heading" aria-level="3" id="method-selection-checklist"><span class="header-section-number">9.7</span> Method-Selection Checklist</h2>
+<h2 data-number="9.7" role="heading" aria-level="3" id="a-worked-diagnostic-decision"><span class="header-section-number">9.7</span> A Worked Diagnostic
+Decision</h2>
+<p>The following synthetic trace connects the workflow’s records to a
+decision. Its values are calculated from the stated recurrence; it is
+<strong>illustrative</strong>, not an executed training run, a measured
+checkpoint-resume test, or evidence of generalisation. The deliberately
+tiny data and one-dimensional model make all intermediate quantities
+inspectable.</p>
+<p>Freeze the contract before comparing procedures. Let the model output
+the single parameter <span class="math inline">\(w\)</span> for every
+input. The training snapshot has one target, <span class="math inline">\(2\)</span>, and the separate validation snapshot
+has one target, <span class="math inline">\(1.2\)</span>; there is no
+preprocessing, regularisation, constraint, or randomness. Use mean
+half-squared error <span class="math inline">\(F(w)=\tfrac12(w-2)^2\)</span> for training and the
+analogous validation loss <span class="math inline">\(V(w)=\tfrac12(w-1.2)^2\)</span>. Initialise <span class="math inline">\(w_0=0\)</span> in exact arithmetic. Both
+procedures use four full-gradient updates and evaluate the same
+validation record after each update. Predeclare that the lowest
+validation loss among those four checkpoints wins, with an earlier
+update breaking a tie. Record the snapshot identifiers, code and
+environment in a real run; a seed alone would not identify them.</p>
+<p>The training derivative is <span class="math inline">\(g=w-2\)</span>, which agrees with a central
+difference of the stated quadratic in exact arithmetic. In the first
+procedure use momentum <span class="math inline">\(v_t=0.5v_{t-1}+g_{t-1}\)</span>, <span class="math inline">\(w_t=w_{t-1}-0.2v_t\)</span>, with <span class="math inline">\(v_0=0\)</span>. The following trace is derived
+from that contract; each update uses one training gradient. Losses are
+rounded for display.</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: right;">Update</th>
+<th style="text-align: right;"><span class="math inline">\(w\)</span></th>
+<th style="text-align: right;">Momentum <span class="math inline">\(v\)</span></th>
+<th style="text-align: right;">Training loss <span class="math inline">\(F\)</span></th>
+<th style="text-align: right;">Validation loss <span class="math inline">\(V\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.4000</td>
+<td style="text-align: right;">-2.0000</td>
+<td style="text-align: right;">1.280000</td>
+<td style="text-align: right;">0.320000</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.9200</td>
+<td style="text-align: right;">-2.6000</td>
+<td style="text-align: right;">0.583200</td>
+<td style="text-align: right;">0.039200</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1.3960</td>
+<td style="text-align: right;">-2.3800</td>
+<td style="text-align: right;">0.182408</td>
+<td style="text-align: right;">0.019208</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1.7548</td>
+<td style="text-align: right;">-1.7940</td>
+<td style="text-align: right;">0.030062</td>
+<td style="text-align: right;">0.153902</td>
+</tr>
+</tbody>
+</table>
+<p>Training improves throughout, but validation worsens from update 3 to
+4. Under the declared rule, retain update 3, not the final iterate; the
+four-update budget, not a stationarity certificate, ends the run. This
+single validation point was constructed with a different target, so the
+pattern illustrates a selection decision but cannot establish why a real
+validation curve worsens. It does not prove overfitting or justify a
+claim about a population.</p>
+<p>For the controlled baseline, use plain gradient descent from the same
+<span class="math inline">\(w_0\)</span>, with the same step size and
+four-gradient budget. Its fourth iterate is <span class="math inline">\(1.1808\)</span>, with training loss <span class="math inline">\(0.335544\)</span> and validation loss <span class="math inline">\(0.000184\)</span>; its validation loss is lowest
+at that fourth checkpoint. The baseline therefore wins this toy
+validation rule, although momentum reaches the lower training loss at
+the same update count. This comparison fixes a procedure, not a tuned
+search over method families; no elapsed time, memory, or multi-seed
+reliability was measured. A real decision needs a representative
+validation set, trial history and a separate final test, plus any
+required operational checks.</p>
+<p>Now inspect resume integrity at the second momentum checkpoint. The
+saved state must contain <span class="math inline">\(w=0.92\)</span>,
+<span class="math inline">\(v=-2.6\)</span> and update counter 2,
+alongside the resolved contract and data identity. Replaying the next
+gradient gives <span class="math inline">\(g=-1.08\)</span>, <span class="math inline">\(v=0.5(-2.6)-1.08=-2.38\)</span> and <span class="math inline">\(w=1.396\)</span>, matching update 3. If only <span class="math inline">\(w\)</span> is restored and momentum is reset to
+zero, the next value is <span class="math inline">\(0.92-0.2(-1.08)=1.136\)</span>, a different
+trajectory. In an actual run, save the full state, reload it in the same
+declared environment, compare several next updates and batch identities
+with an uninterrupted trace, and record any allowed numerical tolerance.
+This calculation demonstrates what that check must detect; it does not
+claim that a checkpoint file was created or tested.</p>
+<p>A compact decision record for this example is: <strong>budget
+exhausted</strong> after four updates per procedure; select the
+baseline’s update 4 by the declared validation rule; retain the momentum
+update 3 and final update 4 for inspection; no numerical failures were
+postulated. The derivative and resume arithmetic are analytically
+checkable, but implementation correctness, independent test performance
+and deployment requirements remain unverified. A failed real resume
+comparison would block an exact-resume claim and trigger preservation of
+the state and logs for investigation.</p>
+<h2 data-number="9.8" role="heading" aria-level="3" id="method-selection-checklist"><span class="header-section-number">9.8</span> Method-Selection Checklist</h2>
 <p>Use the following order when choosing a method:</p>
 <ol type="1">
 <li>Formulate and test the objective, constraints, and data split.</li>

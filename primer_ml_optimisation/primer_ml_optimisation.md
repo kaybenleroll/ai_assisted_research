@@ -2389,6 +2389,76 @@ When a run fails, preserve a *failure packet*: the last good checkpoint, first b
 
 Checkpoint validation is part of the workflow. Resume a saved state and verify the next few updates against an uninterrupted run within the expected determinism limits. A file that reloads parameters but loses momentum, adaptive moments, schedule counters, gradient-scaler state, or sampler position is an inference checkpoint, not an exact training-resume checkpoint.
 
+### A Worked Diagnostic Decision
+
+The following synthetic trace connects the workflow's records to a decision.
+Its values are calculated from the stated recurrence; it is **illustrative**,
+not an executed training run, a measured checkpoint-resume test, or evidence
+of generalisation. The deliberately tiny data and one-dimensional model make
+all intermediate quantities inspectable.
+
+Freeze the contract before comparing procedures. Let the model output the
+single parameter $w$ for every input. The training snapshot has one target,
+$2$, and the separate validation snapshot has one target, $1.2$; there is no
+preprocessing, regularisation, constraint, or randomness. Use mean half-squared
+error $F(w)=\tfrac12(w-2)^2$ for training and the analogous validation loss
+$V(w)=\tfrac12(w-1.2)^2$. Initialise $w_0=0$ in exact arithmetic. Both
+procedures use four full-gradient updates and evaluate the same validation
+record after each update. Predeclare that the lowest validation loss among
+those four checkpoints wins, with an earlier update breaking a tie. Record the
+snapshot identifiers, code and environment in a real run; a seed alone would
+not identify them.
+
+The training derivative is $g=w-2$, which agrees with a central difference of
+the stated quadratic in exact arithmetic. In the first procedure use momentum
+$v_t=0.5v_{t-1}+g_{t-1}$, $w_t=w_{t-1}-0.2v_t$, with $v_0=0$. The
+following trace is derived from that contract; each update uses one training
+gradient. Losses are rounded for display.
+
+| Update | $w$ | Momentum $v$ | Training loss $F$ | Validation loss $V$ |
+|---:|---:|---:|---:|---:|
+| 1 | 0.4000 | -2.0000 | 1.280000 | 0.320000 |
+| 2 | 0.9200 | -2.6000 | 0.583200 | 0.039200 |
+| 3 | 1.3960 | -2.3800 | 0.182408 | 0.019208 |
+| 4 | 1.7548 | -1.7940 | 0.030062 | 0.153902 |
+
+Training improves throughout, but validation worsens from update 3 to 4.
+Under the declared rule, retain update 3, not the final iterate; the four-update
+budget, not a stationarity certificate, ends the run. This single validation
+point was constructed with a different target, so the pattern illustrates a
+selection decision but cannot establish why a real validation curve worsens.
+It does not prove overfitting or justify a claim about a population.
+
+For the controlled baseline, use plain gradient descent from the same $w_0$,
+with the same step size and four-gradient budget. Its fourth iterate is
+$1.1808$, with training loss $0.335544$ and validation loss $0.000184$; its
+validation loss is lowest at that fourth checkpoint. The baseline therefore
+wins this toy validation rule, although momentum reaches the lower training
+loss at the same update count. This comparison fixes a procedure, not a tuned
+search over method families; no elapsed time, memory, or multi-seed reliability
+was measured. A real decision needs a representative validation set, trial
+history and a separate final test, plus any required operational checks.
+
+Now inspect resume integrity at the second momentum checkpoint. The saved
+state must contain $w=0.92$, $v=-2.6$ and update counter 2, alongside the
+resolved contract and data identity. Replaying the next gradient gives
+$g=-1.08$, $v=0.5(-2.6)-1.08=-2.38$ and $w=1.396$, matching update 3. If
+only $w$ is restored and momentum is reset to zero, the next value is
+$0.92-0.2(-1.08)=1.136$, a different trajectory. In an actual run, save the
+full state, reload it in the same declared environment, compare several next
+updates and batch identities with an uninterrupted trace, and record any
+allowed numerical tolerance. This calculation demonstrates what that check
+must detect; it does not claim that a checkpoint file was created or tested.
+
+A compact decision record for this example is: **budget exhausted** after four
+updates per procedure; select the baseline's update 4 by the declared
+validation rule; retain the momentum update 3 and final update 4 for inspection;
+no numerical failures were postulated. The derivative and resume arithmetic
+are analytically checkable, but implementation correctness, independent test
+performance and deployment requirements remain unverified. A failed real
+resume comparison would block an exact-resume claim and trigger preservation of
+the state and logs for investigation.
+
 ### Method-Selection Checklist
 
 Use the following order when choosing a method:
