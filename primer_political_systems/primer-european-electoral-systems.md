@@ -87,25 +87,63 @@ That is the frame for the country sections below: each electoral system is expla
 
 #### A Practical EU Policy-Flow Walkthrough
 
-The most useful way to see the EU layer is as a chain of linked political veto points rather than one single election result.
+The following **hypothetical** energy-efficiency file shows a possible
+connection, not an account of an actual election or law. Assume a Commission
+proposal under a legal basis using the ordinary legislative procedure and
+qualified-majority voting in the Council. The proposal would require large
+industrial sites to publish an annual energy-use report from 2029. It is a
+fictional regulation: the dates, political positions, vote totals and outcome
+below are invented to make the decision traceable.
 
-Here is a realistic flow using an energy-transition file as an example.
+1. **National election and government.** In an EU member state called State X,
+   the election returns 48 of 100 national parliamentary seats to a party
+   favouring the 2029 start, 32 to a party seeking 2032, and 20 to others.
+   No party has a majority. The first two form an 80-seat government and agree
+   that its minister will support a 2031 start. This is an assumed coalition
+   agreement, not a result mechanically determined by seat shares.
+2. **Council bargaining.** The outgoing government opposed the proposal.
+   Before the election, suppose 16 of 27 governments backed a 2031 compromise,
+   representing 60% of the EU population. State X represents an assumed 7%
+   and was among the 11 opposed. After the new cabinet instructs its minister
+   to support the compromise, suppose the other positions remain fixed: 17
+   governments representing 67% now support it.
+3. **Parliament and negotiation.** Separately elected MEPs keep their existing
+   seats. Assume Parliament's negotiators seek a 2030 start and the Council's
+   mandate seeks 2031. They provisionally agree on 2031 with annual reporting;
+   the Commission accepts that text. This agreement is a negotiated assumption,
+   not a consequence of the national election alone.
+4. **Formal decisions and policy.** Assume Parliament adopts that same text at
+   first reading by 420 votes to 200, with 20 abstentions. The assumed Council
+   vote is 17 of 27 representing 67%, satisfying both the 15-state and 65%
+   thresholds for this Commission proposal. The Council approves Parliament's
+   position, so the regulation is adopted: the fictional reporting obligation
+   starts in 2031. National authorities must apply and enforce the adopted
+   rules; under [Article 288 TFEU](https://eur-lex.europa.eu/eli/treaty/tfeu_2016/art_288/oj),
+   a regulation is directly applicable, though implementation may
+   require domestic administrative arrangements.
 
-1. A national election changes government in a large member state.
-2. The incoming cabinet changes negotiating instructions for its energy minister and finance minister.
-3. That shift immediately affects Council bargaining, because those ministers now represent different red lines on cost-sharing, timelines, or exemptions.
-4. In parallel, the country’s existing MEPs work through their European Parliament groups and influence committee positions, amendments, and final voting discipline.
-5. The Commission proposal is still the legal starting point, but practical text changes happen through rapporteur work, shadow negotiations, and Council working groups.
-6. Trilogue bargaining then compresses the politically possible overlap between Parliament and Council.
-7. Final legal text returns to national implementation, where domestic coalition politics again determines execution speed and enforcement strictness.
+The initial Council bloc cleared the state-count threshold but not the
+population threshold. It had 11 opposing states, so the exception for a
+blocking minority of fewer than four states does not apply. Under the assumed
+unchanged positions, State X's switch changes the Council arithmetic; it does
+not itself create the Commission proposal, settle Parliament's vote or prove
+that other governments would have stayed fixed. The Council's [qualified
+majority rules](https://www.consilium.europa.eu/en/council-eu/how-does-the-council-vote/qualified-majority/),
+Parliament's [ordinary legislative procedure](https://www.europarl.europa.eu/olp/en/ordinary-legislative-procedure/overview)
+and [interinstitutional negotiation guidance](https://www.europarl.europa.eu/olp/en/interinstitutional-negotiations)
+explain the real institutional steps. Actual voting rules depend on legal basis
+and participation; a trilogue agreement is provisional until the institutions
+formally approve the same text.
 
-For an EU member state, a national election can change Council bargaining positions and the wider political environment in which Parliament negotiates. MEPs are chosen in separate European elections, so a national result does not itself reallocate their seats. For the UK, analyse external EU-UK negotiation and the agreements instead of assigning it a Council vote or UK-elected MEPs.
+A national election changes neither the separately elected Parliament's seats
+nor the UK's position outside EU lawmaking. Real coalition formation, votes,
+populations and implementation are evidence to investigate, not outputs of
+this invented example. The forecasting question is which positions would have
+to change, and whether both institutions could approve the same text.
 
-The forecasting implication is concrete. If two or three medium-to-large member states all move towards similar fiscal or industrial-policy preferences, the odds of EU-level compromise rise. If they move in opposite directions, files stall, dilute, or split into partial deals.
+#### Two EU Legislative Pathway Sketches
 
-#### Two End-to-End EU Legislative Pathway Examples
-
-The cleanest way to operationalize this is to map a full file lifecycle. Below are two compact pathways analysts can reuse.
+The two sketches below identify stages to investigate on real files. They are not verified histories or complete accounts of actual outcomes.
 
 ##### Pathway A: Carbon Border Adjustment Mechanism Style File
 
