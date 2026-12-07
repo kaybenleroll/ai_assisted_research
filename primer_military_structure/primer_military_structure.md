@@ -26,7 +26,7 @@ Three terms recur throughout this primer and deserve careful definition.
 
 **Formation** generally means an organised grouping of military units, although national usage varies. A formation can be a standing organisation such as a division or brigade, or a temporary grouping assembled for a mission. A task force or battle group may be task-organised from different units and arms and dissolve when its mission ends; that temporary character does not apply to all formations. The [British Army lists its standing divisions and brigades](https://www.army.mod.uk/learn-and-explore/about-the-army/formations-divisions-and-brigades/) alongside other formations.
 
-**Appointment** is the job someone is given; **rank** is the grade they hold permanently. A lieutenant colonel commands a battalion by appointment; if that appointment ends, they are still a lieutenant colonel. These can diverge significantly, especially in wartime when experience outpaces the promotion cycle. Understanding the distinction prevents confusion when, for example, a general officer is found commanding a force smaller than their rank would suggest.
+**Appointment** is the job someone is given; **rank** is the grade they hold. A lieutenant colonel commands a battalion by appointment; ending that appointment does not itself change their rank. These can diverge significantly, especially in wartime when experience outpaces the promotion cycle. Understanding the distinction prevents confusion when, for example, a general officer is found commanding a force smaller than their rank would suggest.
 
 ---
 
@@ -80,7 +80,7 @@ The table summarises representative personnel ranges and command ranks for the U
 | Brigade / BCT | 1,500–5,000 | Colonel | OF-5 | Brigadier (OF-6)† |
 | Division | 10,000–18,000 | Major General | OF-7 | Major General |
 | Corps | 20,000–45,000 | Lieutenant General | OF-8 | Lieutenant General |
-| Field Army | 50,000–150,000+ | General (4-star) | OF-9 | General |
+| Field Army | 50,000–150,000+ | General or Lieutenant General | OF-9 / OF-8 | Varies by appointment |
 | Army Group | 400,000+ | General or Lieutenant General historically | OF-9 / OF-8 | Field Marshal (OF-10) or General (OF-9) historically |
 
 † British functional counterparts differ by one grade: a British Major (OF-3) commands a company where a US Captain (OF-2) would; a British Brigadier (OF-6) commands a brigade where a US Colonel (OF-5) would.
@@ -107,7 +107,7 @@ Two to five divisions, plus corps-level artillery, air defence, military intelli
 
 ### Field Army and Army Group
 
-A **field army** of 50,000 to 150,000 or more soldiers groups two or more corps under a four-star General (OF-9). Above this, in large-scale coalition or theatre warfare, two or more field armies are grouped into an **army group**, historically numbering in the hundreds of thousands and commanded at a rank that varied by nation and appointment. For example, Lieutenant General Omar Bradley activated the US 12th Army Group in 1944; he became General of the Army in 1950 ([US Army Center of Military History](https://history.army.mil/Research/Reference-Topics/5-Star/Gen-Omar-N-Bradley/); [Army University Press study](https://www.armyupress.army.mil/Portals/7/Research-and-Books/Archives/2017/PDF/December-2017-EssentialToSuccess.pdf)). A British Field Marshal could also command an army group, but five-star rank was not an inherent requirement. The army group echelon was standard in both World Wars; today it is rarely activated in peacetime and would represent a wartime coalition command.
+A **field army** may group multiple corps, with size and subordinate forces shaped by its mission. In the US Army, a General (four stars, OF-9) or Lieutenant General (three stars, OF-8) can command one. For example, Lieutenant General Joseph Hilbert assumed command of Eighth Army in October 2025 ([US Army report](https://www.army.mil/article/288940/hilbert_assumes_command_of_eighth_army_in_south_korea)). This peacetime headquarters is a counterexample to a fixed four-star rule, not a template for every field army. Above this, in large-scale coalition or theatre warfare, two or more field armies are grouped into an **army group**, historically numbering in the hundreds of thousands and commanded at a rank that varied by nation and appointment. For example, Lieutenant General Omar Bradley activated the US 12th Army Group in 1944; he became General of the Army in 1950 ([US Army Center of Military History](https://history.army.mil/Research/Reference-Topics/5-Star/Gen-Omar-N-Bradley/); [Army University Press study](https://www.armyupress.army.mil/Portals/7/Research-and-Books/Archives/2017/PDF/December-2017-EssentialToSuccess.pdf)). A British Field Marshal could also command an army group, but five-star rank was not an inherent requirement. The army group echelon was standard in both World Wars; today it is rarely activated in peacetime and would represent a wartime coalition command.
 
 ### Task Forces and Ad Hoc Formations
 
@@ -117,19 +117,19 @@ Permanent formation tables are the peacetime baseline; war constantly demands im
 
 ## Rank Systems: Officers, NCOs, and the Structure of Authority
 
-### The Three Categories
+### Personnel Categories and Authority {#the-three-categories}
 
-Military personnel divide into three categories with distinct bases of authority and distinct career paths.
+Categories and their legal basis vary by country. In the US Army, the rank guide distinguishes enlisted soldiers, warrant officers, and other commissioned officers; NCOs are a subgroup of enlisted soldiers, while some warrant officers also hold commissions ([US Army ranks](https://www.army.mil/ranks/)). The British warrant officer is a different institution, discussed below.
 
-**Enlisted soldiers** are the base of the pyramid. They enter with basic qualifications, receive trade training, and perform tactical duties under direction. Authority accrues through promotion, which reflects demonstrated competence and time served.
+**Junior enlisted soldiers** are the base of the pyramid. They enter with basic qualifications, receive trade training, and perform tactical duties under direction. Authority accrues through promotion, which reflects demonstrated competence and time served.
 
 **Non-commissioned officers (NCOs)** are promoted enlisted personnel who have been appointed to leadership roles within the enlisted body. They do not hold a formal commission from the head of state; their authority derives from appointment by their chain of command and seniority within the system. The NCO corps is the institutional layer that translates officer orders into action, maintains day-to-day discipline and standards, trains junior soldiers, and advises officers who lack experience. The French call them *sous-officiers*; the Germans, *Unteroffiziere*. The NCO corps as a formally institutionalised layer of leadership — with its own career structure, training schools, and doctrinal role — is broadly a development of the 18th- and 19th-century European armies. Its quality is an important contributor to tactical effectiveness, especially where doctrine delegates initiative to small-unit leaders. Calling it the "single best predictor" would require comparative evidence this primer does not establish: officer leadership, training, cohesion, logistics, equipment, and the mission also affect performance.
 
-**Commissioned officers** hold a formal appointment — historically a royal or presidential commission — and enter through an officer academy, university training corps, or officer candidate school, usually after tertiary education. They plan, command, and are legally accountable for their orders in ways that NCOs are not. The commission creates a formal distinction: officers exercise command authority; NCOs exercise supervisory authority delegated within that structure. In most armies the two career paths are nearly impermeable; an NCO who becomes an officer is the exception, not the rule, and the transition is treated as a significant institutional event.
+**Commissioned officers** hold a formal commission — historically royal or presidential — and may enter through an officer academy, university training corps, or officer candidate school. They plan and may hold organisational command appointments, while NCOs exercise leadership and authority within the chain of command. This organisational distinction does not exempt NCOs from individual legal accountability; the applicable duties and offences depend on jurisdiction. For example, US military law recognises lawful orders issued by an authorised NCO ([US Army military justice instruction](https://www.jagcnet.army.mil/EBB/data/Ch%203a%20-%203a-17-2.html)). The US Army's law of armed conflict guidance states that soldiers may be held criminally responsible for unlawful acts they personally commit in wartime, and that following an obviously unlawful order usually does not excuse them ([Operational Law Handbook, chapter 3](https://tjaglcs.army.mil/Periodicals/Deskbooks-Handbooks/Operational-Law-Handbook?topic=Chapter+3%3A+THE+LAW+OF+ARMED+CONFLICT)). In most armies the two career paths are nearly impermeable; an NCO who becomes an officer is the exception, not the rule, and the transition is treated as a significant institutional event.
 
 ### Rank Versus Appointment
 
-Rank is personal and permanent. Appointment is organisational and temporary. A Lieutenant Colonel is always a Lieutenant Colonel; whether they command a battalion, serve as a brigade chief of staff, or attend a staff college course is a matter of appointment. These can diverge considerably: in wartime, a colonel might be given a corps to command because no suitable general is available; a general might find themselves commanding a task force the size of a battalion. The rank describes the individual; the echelon describes the job.
+Rank is a personal grade; an appointment is an organisational role. A lieutenant colonel may command a battalion, serve as a brigade chief of staff, or attend a staff college course without the change of role itself changing their grade. Rank can change through promotion, reduction, or temporary arrangements; for example, a US enlisted service member may be reduced in grade as part of a sentence ([US Army criminal law deskbook](https://tjaglcs.army.mil/criminallawdeskbook/topic/19_Sentencing_and_Credit)). These can diverge considerably: in wartime, a colonel might be given a corps to command because no suitable general is available; a general might find themselves commanding a task force the size of a battalion. The rank describes the individual; the echelon describes the job.
 
 ### NATO Standardisation: OF and OR Codes
 
@@ -137,7 +137,7 @@ NATO's Standardization Agreement (STANAG) 2116 provides a common reference grid 
 
 ### Comparative Rank Table
 
-The table below maps NATO codes to national titles for three representative armies. Note that titles diverge considerably even when the structural role is identical.
+The table below maps NATO codes to national titles for three representative armies. Titles can differ even when roles are identical.
 
 | NATO Code | US Army | British Army | Bundeswehr |
 |---|---|---|---|
@@ -165,7 +165,7 @@ The British OR-8 and OR-9 slots are worth examining. British Warrant Officers Cl
 
 ### Warrant Officers
 
-The US Army's warrant officer corps is a distinct structure, filling grades W-1 through W-5. Warrants are technical and tactical experts — helicopter pilots, intelligence analysts, special forces team leaders, cyber operators — who do not follow the standard commissioned officer career path. They have command authority within their speciality but typically do not command manoeuvre formations. A Chief Warrant Officer 5 (CW5) may have decades of mastery in a specific domain that no general officer would have; the warrant structure preserves that expertise outside the promotion-driven churn of the regular officer corps. Germany's Bundeswehr has no equivalent category; those functions are distributed between NCOs and specialist officers.
+The US Army's warrant officer corps is a distinct structure, filling grades W-1 through W-5. A Warrant Officer 1 is appointed by warrant; Chief Warrant Officers at W-2 and above hold commissions ([US Army ranks](https://www.army.mil/ranks/)). Warrants are technical and tactical experts — helicopter pilots, intelligence analysts, special forces team leaders, cyber operators — who do not follow the standard commissioned officer career path. They have command authority within their speciality but typically do not command manoeuvre formations. A Chief Warrant Officer 5 (CW5) may have decades of mastery in a specific domain that no general officer would have; the warrant structure preserves that expertise outside the promotion-driven churn of the regular officer corps. Germany's Bundeswehr has no equivalent category; those functions are distributed between NCOs and specialist officers.
 
 ### Promotion and the Up-or-Out System
 
@@ -179,9 +179,9 @@ Officers above OF-5 (Colonel) enter the flag officer grades, named for the flag 
 
 **OF-7 (two stars)**: Major General; commands a division.
 
-**OF-8 (three stars)**: Lieutenant General; commands a corps or serves as a theatre-level commander.
+**OF-8 (three stars)**: Lieutenant General; may command a corps or field army, or serve as a theatre-level commander.
 
-**OF-9 (four stars)**: General; commands a field army, a geographic combatant command, or serves as Chief of Staff of a service.
+**OF-9 (four stars)**: General; may command a field army or geographic combatant command, or serve as Chief of Staff of a service.
 
 **OF-10 (five stars)**: General of the Army (US) or Field Marshal (UK and Commonwealth). The five-star grade was created in the United States in December 1944 primarily to address coalition protocol: as a four-star General, Eisenhower — the US Supreme Commander in Europe — was formally junior to the British Field Marshals (Montgomery and Alexander among them) serving under his command, an awkward inversion for a supreme commander. The new five-star grade of General of the Army restored parity, and for a supreme commander, seniority, over Allied five-star equivalents. The British Field Marshal grade predates the US General of the Army by centuries. Today, the grade is effectively dormant in both countries; the US has not promoted to five-star since Omar Bradley in 1950, and the British last held active Field Marshals in meaningful operational command during the Second World War. Modern field marshal appointments in the UK are essentially honorary dignities.
 
@@ -347,7 +347,7 @@ The US Marine Corps answers the combined-arms question differently from the army
 
 A MAGTF has four core elements: a Command Element, a Ground Combat Element, an Aviation Combat Element, and a Logistics Combat Element. The Command Element is the headquarters that plans and coordinates the other elements under the MAGTF commander ([Marine Corps doctrine, MCWP 3-10](https://www.marines.mil/Portals/1/Publications/MCWP%203-10.pdf?ver=2018-08-02-085111-517)). The smallest standard deployable MAGTF is the **Marine Expeditionary Unit (MEU)**; larger forms include the **Marine Expeditionary Brigade (MEB)** and **Marine Expeditionary Force (MEF)**. The MEU is normally embarked with an amphibious ready group, but personnel and aircraft composition vary by deployment. The Marine Corps overview illustrates a composite aviation element and its component detachments ([Amphibious Ready Group and MEU overview](https://www.marines.mil/portals/1/Amphibious%20Ready%20Group%20And%20Marine%20Expeditionary%20Unit%20Overview.pdf)).
 
-The MAGTF model gives a combatant commander a self-contained expeditionary capability without the coordination overhead of synchronising army ground forces with an independent air force — at the cost of maintaining a dedicated aviation arm within the Marine Corps itself.
+The MAGTF model gives a combatant commander an integrated expeditionary capability under one commander, reducing some organisational seams between ground and aviation forces. Its elements still need coordination with one another and with external forces; the model also requires the Marine Corps to maintain a dedicated aviation arm.
 
 ---
 
@@ -361,7 +361,7 @@ The PLA's continuing structural reorganisation began in 2015–2016. The reforms
 
 The Chinese Ministry of National Defense's [published structure](https://eng.mod.gov.cn/xb/News_213114/NewsRelease/16302071.html), checked on **12 October 2026**, distinguishes **four services** — Army, Navy, Air Force, and Rocket Force — from **four arms**: Aerospace Force, Cyberspace Force, Information Support Force, and Joint Logistic Support Force. Its 19 April 2024 announcement says all eight are under the Central Military Commission (CMC). This is the official organisational account, not an independent assessment of readiness or effectiveness. <!-- typos: ignore-line --> <!-- Preserve the official ministry name. -->
 
-This is a structural answer to the same joint operations problem NATO has wrestled with for decades. Theatre commanders have authority over all service components in their theatre, removing the inter-service coordination overhead that plagued earlier PLA operations. The reform explicitly studied the US combatant command structure, and the parallel is deliberate.
+This is a structural answer to the joint operations problem also faced by NATO forces. Under the CMC, theatre commands have operational authority over assigned forces and are intended to coordinate service components. A 2025 US Department of Defense assessment describes joint command guidance and theatre-led exercises ([annual report](https://media.defense.gov/2025/Dec/23/2003849070/-1/-1/1/ANNUALREPORT-TO-CONGRESS-MILITARY-AND-SECURITY-DEVELOPMENTS-INVOLVING-THEPEOPLES-REPUBLIC-OF-CHINA-2025.PDF)). A common command can reduce organisational seams; it does not eliminate coordination work or establish operational effectiveness.
 
 Public descriptions commonly identify the **Group Army** as a major PLA ground-force formation and combined-arms brigades as important subordinate formations. Exact subordinate structures are not fully transparent and change over time; the comparison with a Western corps is approximate, not a NATO equivalence.
 
