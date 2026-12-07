@@ -1113,46 +1113,155 @@ the same time.</p>
 <p>Voters rank candidates: 1, 2, 3, and so on. Seats are won in
 multi-member constituencies using the Droop quota, which is roughly the
 minimum vote share needed to guarantee a seat in a district with several
-seats. If a candidate has surplus votes, those votes transfer. If nobody
-has enough, the lowest candidate gets eliminated and their ballots
-transfer.</p>
+seats. Eligible surplus votes transfer when the count rules require
+their distribution. Otherwise, the lowest candidate may be excluded and
+their ballots transferred, or the remaining seat filled without a
+further transfer.</p>
 <p>This is one of the nicest systems to explain with an example because
 it feels almost intuitive once you watch the count move.</p>
-<p>Toy example in a 3-seat district with 10,000 valid votes:</p>
-<p>Quota = (10,000 / (3 + 1)) + 1 = 2,501</p>
+<p>Take a fictional three-seat constituency with 100 valid ballots. The
+quota is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⌊</mo><mn>100</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">⌋</mo><mo>+</mo><mn>1</mn><mo>=</mo><mn>26</mn></mrow><annotation encoding="application/x-tex">\lfloor 100/(3+1)\rfloor+1=26</annotation></semantics></math>:
+divide by one more than the number of seats, discard any remainder, then
+add one. The complete ranking profile below uses only the preferences
+shown; a voter need not rank every candidate.</p>
 <table>
 <thead>
 <tr>
-<th>Candidate</th>
-<th style="text-align: right;">First prefs</th>
+<th style="text-align: right;">Ballots</th>
+<th>Ranked preferences</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Alice</td>
-<td style="text-align: right;">4,000</td>
+<td style="text-align: right;">30</td>
+<td>Alice &gt; Bob &gt; Charlie &gt; Dana</td>
 </tr>
 <tr>
-<td>Bob</td>
-<td style="text-align: right;">2,000</td>
+<td style="text-align: right;">23</td>
+<td>Bob only</td>
 </tr>
 <tr>
-<td>Charlie</td>
-<td style="text-align: right;">1,800</td>
+<td style="text-align: right;">15</td>
+<td>Charlie &gt; Dana</td>
 </tr>
 <tr>
-<td>Dana</td>
-<td style="text-align: right;">1,400</td>
+<td style="text-align: right;">5</td>
+<td>Charlie only</td>
 </tr>
 <tr>
-<td>Eve</td>
-<td style="text-align: right;">800</td>
+<td style="text-align: right;">14</td>
+<td>Dana only</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td>Eve &gt; Dana</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td>Eve only</td>
 </tr>
 </tbody>
 </table>
-<p>Alice gets elected immediately and her surplus gets transferred. If
-Bob benefits, he may cross the quota next. If not, the bottom candidates
-are knocked out one by one until three seats are filled.</p>
+<p>This example follows the Irish paper-count approach for the
+operations it uses. At the first count, examine all of Alice’s papers
+for next available preferences. Transfer her surplus as whole papers,
+allocated proportionally among transferable next-preference groups. For
+a candidate elected after a transfer, examine the last parcel received
+when distributing that surplus. Distribute a surplus when it can elect
+the highest continuing candidate, bring the lowest level with the next
+lowest, or meet an applicable deposit or expense threshold. Reconsider
+pending surpluses after every count. On an exclusion, transfer each
+paper to its next continuing candidate; a paper with none is
+non-transferable. A final seat can be filled below quota without another
+exclusion when the lowest candidate plus all pending surpluses cannot
+overtake the other, subject to the applicable deposit or expense rule.
+The <a href="https://www.electoralcommission.ie/irelands-voting-system/">Electoral
+Commission’s explanation</a> and the <a href="https://assets.gov.ie/111110/03f591cc-6312-4b21-8193-d4150169480e.pdf">government
+count guide</a> describe the broader rules. This profile avoids ties,
+fractional allocation and competing surpluses; real counts must apply
+the prescribed rules for those cases, not infer them from this
+example.</p>
+<table>
+<thead>
+<tr>
+<th>Count</th>
+<th style="text-align: right;">Alice</th>
+<th style="text-align: right;">Bob</th>
+<th style="text-align: right;">Charlie</th>
+<th style="text-align: right;">Dana</th>
+<th style="text-align: right;">Eve</th>
+<th style="text-align: right;">Exhausted</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>First</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Alice surplus</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Bob surplus</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Exclude Eve</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">3</td>
+</tr>
+</tbody>
+</table>
+<p>“Exhausted” counts papers that have no continuing preference on
+exclusion; the dash marks a candidate who has been excluded.</p>
+<p>Alice exceeds the quota by four, enough to elect the highest
+continuing candidate, Bob, who has 23. All 30 of her ballots next prefer
+Bob, so four whole papers go to him and she retains 26. Bob now has 27
+and a surplus of one. At this point Eve has 13 and Dana 14: one vote
+could bring the lowest level with the next lowest, so Bob’s surplus is
+distributed. His last parcel consists of the four Alice papers, all next
+preferring Charlie; one therefore transfers to Charlie and Bob retains
+26.</p>
+<p>With no surplus left, Eve is excluded. Ten of her papers go to Dana;
+three have no further preference and leave the continuing count. Charlie
+then has 21 against Dana’s 24. With one seat left, no pending surplus
+and both candidates above the applicable one-quarter-quota deposit or
+expense threshold, Charlie cannot catch Dana. The count can finish
+without transferring Charlie’s papers: Dana is deemed elected below the
+quota. The winners are <strong>Alice, Bob and Dana</strong>. At the end,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>26</mn><mo>+</mo><mn>26</mn><mo>+</mo><mn>21</mn><mo>+</mo><mn>24</mn><mo>+</mo><mn>3</mn><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">26+26+21+24+3=100</annotation></semantics></math>
+papers are accounted for, including Charlie’s untransferred 21 and the
+three non-transferable Eve papers.</p>
+<p>The profile shows why first preferences alone cannot determine the
+seats: Charlie starts ahead of Dana, but Eve’s transfers reverse their
+order. A non-transferable ballot still counted for its earlier choice;
+it simply has no continuing preference at exclusion. With a different
+ranking profile, the same first-preference totals could produce a
+different result. Even this full profile does not illustrate all the
+legal details of an Irish count, including how a returning officer
+resolves rounding, ties or the selection of individual papers within a
+transferred parcel.</p>
 <p>The nice part is that voters can support people, not just logos. They
 can rank candidates from the same party or across parties, which
 increases voter agency.</p>
