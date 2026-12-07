@@ -1136,6 +1136,37 @@ automatic discovery is not guaranteed. Local or private Ollama hosts use
 the <code>ollama-local</code> marker; public Ollama Cloud endpoints
 require a real credential and should use the dedicated cloud provider
 path where appropriate.</p>
+<p>The alias is a starting point, not a guarantee of an accepted
+provider route. <a href="https://docs.podman.io/en/stable/markdown/podman-create.1.html">Podman</a>
+determines the host-gateway address from the network configuration and
+may omit the alias if it cannot determine one. With rootless Podman’s
+default pasta networking, <a href="https://docs.openclaw.ai/install/podman#reaching-model-servers-on-the-host">OpenClaw’s
+Podman guide</a> says the alias normally resolves to
+<code>169.254.1.2</code>, a link-local address that its model-request
+SSRF guard can reject. If the provider reports a blocked
+private/internal address, inspect the alias from the actual Gateway
+container, for example with
+<code>podman exec &lt;gateway-container&gt; getent hosts host.containers.internal</code>
+when <code>getent</code> is available. Compare the result and Gateway
+logs with the installed OpenClaw and network configuration. A successful
+direct connectivity check alone does not establish that the guarded
+provider request is allowed.</p>
+<p>For a trusted Ollama service, the documented first alternative is its
+reachable host LAN or tailnet address as the native
+<code>baseUrl</code>, keeping port <code>11434</code> and omitting
+<code>/v1</code>. Restrict Ollama’s listening interface and firewall to
+intended clients; a LAN bind changes exposure. If the alias must be
+retained, OpenClaw documents the per-provider
+<code>models.providers.ollama.request.allowPrivateNetwork: true</code>
+opt-in. This relaxes private-network protection for that provider’s
+requests, so use it only for a trusted endpoint and review reachable
+destinations and redirects; do not enable a broad browser or web-fetch
+bypass as a substitute. Its <a href="https://docs.openclaw.ai/providers/ollama/advanced">Ollama
+advanced guide</a> also describes exact-origin restrictions for rootless
+Podman requests, so behaviour can depend on the provider path and
+version. After choosing a route, verify an actual model request and a
+tool call from the Gateway; the configuration and mitigations here have
+not been deployment-tested for this primer.</p>
 <p>Onboarding can discover installed models and check tool support and
 context metadata. It does not automatically solve a model that is too
 small, lacks reliable tool calling, or cannot hold the working context
