@@ -2461,36 +2461,42 @@ value underflows to zero.</p>
 <span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>lam <span class="op">=</span> <span class="fl">0.1</span></span>
 <span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>theta <span class="op">=</span> torch.tensor([<span class="fl">0.2</span>, <span class="op">-</span><span class="fl">0.3</span>])</span>
 <span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>v <span class="op">=</span> torch.tensor([<span class="fl">0.4</span>, <span class="op">-</span><span class="fl">0.2</span>])</span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> logits(t):</span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> X <span class="op">@</span> t</span>
-<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> smooth_softplus(s):</span>
-<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> torch.logaddexp(torch.zeros_like(s), s)</span>
-<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> objective(t):</span>
-<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> logits(t)</span>
-<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> smooth_softplus((<span class="dv">1</span> <span class="op">-</span> <span class="dv">2</span> <span class="op">*</span> y) <span class="op">*</span> s).mean() <span class="op">\</span></span>
-<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>        <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> lam <span class="op">*</span> (t <span class="op">@</span> t)</span>
-<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">abs</span>(smooth_softplus(torch.tensor(<span class="op">-</span><span class="fl">40.</span>)).item() <span class="op">/</span></span>
-<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>           <span class="fl">4.248354255291589e-18</span> <span class="op">-</span> <span class="dv">1</span>) <span class="op">&lt;</span> <span class="fl">1e-14</span></span>
-<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>margin <span class="op">=</span> torch.tensor(<span class="fl">21.</span>)</span>
-<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>_, curvature <span class="op">=</span> jvp(grad(smooth_softplus), (margin,), (torch.ones_like(margin),))</span>
-<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">abs</span>(curvature.item() <span class="op">/</span> <span class="fl">7.582560416412862e-10</span> <span class="op">-</span> <span class="dv">1</span>) <span class="op">&lt;</span> <span class="fl">1e-12</span></span>
-<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>gradient <span class="op">=</span> grad(objective)</span>
-<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>g <span class="op">=</span> gradient(theta)</span>
-<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>_, hv <span class="op">=</span> jvp(gradient, (theta,), (v,))</span>
-<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>_, pullback <span class="op">=</span> vjp(logits, theta)</span>
-<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a>_, jvp_logits <span class="op">=</span> jvp(logits, (theta,), (v,))</span>
-<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a>weights <span class="op">=</span> torch.sigmoid(logits(theta)) <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> torch.sigmoid(logits(theta)))</span>
-<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a>expected_hv <span class="op">=</span> X.T <span class="op">@</span> (weights <span class="op">*</span> (X <span class="op">@</span> v)) <span class="op">/</span> <span class="bu">len</span>(y) <span class="op">+</span> lam <span class="op">*</span> v</span>
-<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> torch.allclose(hv, expected_hv, atol<span class="op">=</span><span class="fl">1e-12</span>, rtol<span class="op">=</span><span class="fl">1e-12</span>)</span>
-<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> torch.allclose(jvp_logits, X <span class="op">@</span> v, atol<span class="op">=</span><span class="fl">1e-12</span>, rtol<span class="op">=</span><span class="fl">1e-12</span>)</span>
-<span id="cb7-39"><a href="#cb7-39" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;gradient:&quot;</span>, g, <span class="st">&quot;HVP:&quot;</span>, hv)</span></code></pre></div>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>u <span class="op">=</span> torch.tensor([<span class="fl">0.1</span>, <span class="op">-</span><span class="fl">0.2</span>, <span class="fl">0.3</span>, <span class="fl">0.4</span>])</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> logits(t):</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> X <span class="op">@</span> t</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> smooth_softplus(s):</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> torch.logaddexp(torch.zeros_like(s), s)</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> objective(t):</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> logits(t)</span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> smooth_softplus((<span class="dv">1</span> <span class="op">-</span> <span class="dv">2</span> <span class="op">*</span> y) <span class="op">*</span> s).mean() <span class="op">\</span></span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>        <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> lam <span class="op">*</span> (t <span class="op">@</span> t)</span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">abs</span>(smooth_softplus(torch.tensor(<span class="op">-</span><span class="fl">40.</span>)).item() <span class="op">/</span></span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>           <span class="fl">4.248354255291589e-18</span> <span class="op">-</span> <span class="dv">1</span>) <span class="op">&lt;</span> <span class="fl">1e-14</span></span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>margin <span class="op">=</span> torch.tensor(<span class="fl">21.</span>)</span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>_, curvature <span class="op">=</span> jvp(grad(smooth_softplus), (margin,), (torch.ones_like(margin),))</span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">abs</span>(curvature.item() <span class="op">/</span> <span class="fl">7.582560416412862e-10</span> <span class="op">-</span> <span class="dv">1</span>) <span class="op">&lt;</span> <span class="fl">1e-12</span></span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>gradient <span class="op">=</span> grad(objective)</span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>g <span class="op">=</span> gradient(theta)</span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>_, hv <span class="op">=</span> jvp(gradient, (theta,), (v,))</span>
+<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a>_, pullback <span class="op">=</span> vjp(logits, theta)</span>
+<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a>_, jvp_logits <span class="op">=</span> jvp(logits, (theta,), (v,))</span>
+<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a>(vjp_logits,) <span class="op">=</span> pullback(u)</span>
+<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a>weights <span class="op">=</span> torch.sigmoid(logits(theta)) <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> torch.sigmoid(logits(theta)))</span>
+<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a>expected_hv <span class="op">=</span> X.T <span class="op">@</span> (weights <span class="op">*</span> (X <span class="op">@</span> v)) <span class="op">/</span> <span class="bu">len</span>(y) <span class="op">+</span> lam <span class="op">*</span> v</span>
+<span id="cb7-39"><a href="#cb7-39" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> torch.allclose(hv, expected_hv, atol<span class="op">=</span><span class="fl">1e-12</span>, rtol<span class="op">=</span><span class="fl">1e-12</span>)</span>
+<span id="cb7-40"><a href="#cb7-40" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> torch.allclose(jvp_logits, X <span class="op">@</span> v, atol<span class="op">=</span><span class="fl">1e-12</span>, rtol<span class="op">=</span><span class="fl">1e-12</span>)</span>
+<span id="cb7-41"><a href="#cb7-41" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> torch.allclose(vjp_logits, X.T <span class="op">@</span> u, atol<span class="op">=</span><span class="fl">1e-12</span>, rtol<span class="op">=</span><span class="fl">1e-12</span>)</span>
+<span id="cb7-42"><a href="#cb7-42" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> torch.allclose(u <span class="op">@</span> jvp_logits, vjp_logits <span class="op">@</span> v, atol<span class="op">=</span><span class="fl">1e-12</span>, rtol<span class="op">=</span><span class="fl">1e-12</span>)</span>
+<span id="cb7-43"><a href="#cb7-43" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;gradient:&quot;</span>, g, <span class="st">&quot;HVP:&quot;</span>, hv)</span>
+<span id="cb7-44"><a href="#cb7-44" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;JVP:&quot;</span>, jvp_logits, <span class="st">&quot;VJP:&quot;</span>, vjp_logits)</span>
+<span id="cb7-45"><a href="#cb7-45" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;adjoint inner products:&quot;</span>, (u <span class="op">@</span> jvp_logits).item(), (vjp_logits <span class="op">@</span> v).item())</span></code></pre></div>
 <p><strong>R:</strong></p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(torch)</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -2549,11 +2555,18 @@ value underflows to zero.</p>
 <span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a><span class="pp">@assert</span> <span class="fu">isapprox</span>(jvp_logits, X <span class="op">*</span> v; atol <span class="op">=</span> <span class="fl">1e-10</span>)</span>
 <span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;gradient = &quot;</span>, forward_gradient, <span class="st">&quot;, HVP = &quot;</span>, hvp)</span></code></pre></div>
 </div>
-<p>The Python JVP pushes one parameter perturbation through the logit
-map; its VJP pullback maps an output weighting back to parameter space.
-The R example uses <code>create_graph = TRUE</code> so the first
-derivative remains available to the second derivative calculation. The
-Julia example uses different AD modes deliberately:
+<p>The Python JVP pushes the parameter perturbation <span class="math inline">\(\mathbf{v}=(0.4,-0.2)\)</span> through the four
+logits, giving <span class="math inline">\((0.4,0.2,0,0.6)\)</span>.
+Seeding the VJP pullback with the output cotangent <span class="math inline">\(\mathbf{u}=(0.1,-0.2,0.3,0.4)\)</span> maps those
+weights back to the two parameters: <span class="math inline">\(\mathbf{J}_r^{\top}\mathbf{u}=(0.6,0)\)</span> up
+to round-off. Here <span class="math inline">\(\mathbf{J}_r=\mathbf{X}\)</span>, so the code
+checks this against <code>X.T @ u</code>; both sides of the adjoint
+identity are <span class="math inline">\(0.24\)</span>. The VJP is a
+parameter-space sensitivity to the weighted logits, not the gradient of
+the regularised objective. This check is local to this fixture. The R
+example uses <code>create_graph = TRUE</code> so the first derivative
+remains available to the second derivative calculation. The Julia
+example uses different AD modes deliberately:
 <code>ForwardDiff.gradient</code> and the scalar-seeded JVP use forward
 sensitivities, while Zygote constructs the reverse-mode gradient. Its
 dense Hessian is only a reference for this two-parameter fixture; larger
