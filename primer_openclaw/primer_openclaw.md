@@ -248,6 +248,117 @@ The Control UI is useful for local administration because it gives you a direct 
 
 Sessions are the unit of conversational state. Main, group, channel, and agent-specific sessions can have different routing and sandbox behaviour. Do not infer that two messages share context because they reached the same Gateway; inspect the session key and routing policy.
 
+### Bring Up One Telegram DM Channel
+
+This route targets OpenClaw **2026.12.4** (`ba32dcf`) and the named Podman
+Gateway `openclaw`. It assumes a fresh, isolated Gateway state with no existing
+Telegram allowlist, pairing approvals or sender-specific exceptions, a model
+configured, and two **dedicated test identities**, A (the intended
+operator) and B (an unapproved sender). Do not use a production bot or a
+personal conversation for the trial. The local mock test described below ran
+on this version; the real Telegram steps are an illustrated procedure, not a
+completed live test. Verify the [current Telegram setup](https://docs.openclaw.ai/channels/telegram/setup)
+and [pairing CLI](https://docs.openclaw.ai/cli/pairing) for your version.
+
+**1.** In Telegram, create a dedicated bot with the verified `@BotFather` account
+using `/newbot`. Treat its token as a secret. Put it in a regular,
+owner-readable file in the Gateway's mounted state directory, for example
+`~/.openclaw/telegram-bot-token` on the default host setup. Do not paste it
+into a shell command, repository, log, screenshot or shared report. Check
+that the Gateway user can read the file and that it is not a symlink; restrict
+access to that user, for example with `chmod 600` on the host file.
+The default Podman mount exposes that host state at `/home/node/.openclaw`
+inside the container; custom state paths must use the corresponding mounted
+location. Consult the [Podman guide](https://docs.openclaw.ai/install/podman).
+
+**2.** Merge the following channel fields into the existing Gateway configuration;
+do not replace the rest of the configuration. The `tokenFile` path is the
+**container** path. This example disables group access for the DM trial.
+
+```json5
+{
+  channels: {
+    telegram: {
+      enabled: true,
+      tokenFile: "/home/node/.openclaw/telegram-bot-token",
+      dmPolicy: "pairing",
+      groupPolicy: "disabled",
+    },
+  },
+}
+```
+
+For the default account and path above, the container-aware CLI can merge
+the same fields without putting the token itself in the command:
+
+```bash
+openclaw --container openclaw config set channels.telegram \
+  '{
+    "enabled": true,
+    "tokenFile": "/home/node/.openclaw/telegram-bot-token",
+    "dmPolicy": "pairing",
+    "groupPolicy": "disabled"
+  }' \
+  --merge --strict-json
+openclaw --container openclaw channels status --probe
+```
+
+Apply changes through the running Gateway's supported configuration path;
+do not overwrite state from a competing process. Ensure only the intended
+bot account is configured. A healthy
+probe does not establish that a sender is authorised. For multiple accounts,
+select the intended account explicitly in the commands below.
+
+**3.** From A, send the bot a harmless `/status` DM. It should receive a pairing
+challenge, not be admitted as an ordinary user. On the Gateway host, list
+the pending requests and compare the sender ID with A through an independent
+trusted channel before approving the matching code:
+
+```bash
+openclaw --container openclaw pairing list telegram --json
+openclaw --container openclaw pairing approve telegram 'A_CODE'
+```
+
+Pairing codes expire after one hour. Approval through this version's CLI has
+a consequential side effect: if `commands.ownerAllowFrom` is empty, the first
+approved sender becomes the command owner. That grants owner-only command and
+approval authority, beyond permission to send a DM. Review the intended owner
+configuration first; do not approve an untrusted sender. A Control UI approval
+presents owner elevation separately. Pairing grants DM access; group access
+has separate rules.
+
+**4.** Have A send `/status` again and verify the reply and the expected sender and
+session in the Gateway's channel diagnostics. Have B send the same harmless
+DM: in pairing mode expect a pairing challenge and an unapproved pending
+request, not normal agent access. Verify B's ID remains pending and that its
+request was not processed as an authorised session; do not approve it. A
+lack of a reply alone is inconclusive, since transport, routing or provider
+failures can also suppress replies. If the Gateway cannot confirm approval,
+inspect pending requests and the allowlist before retrying. Do not infer
+success from a transport-level HTTP 200: it can mean only that a message was
+delivered to the bot endpoint, not that OpenClaw authorised its sender.
+
+For this version, `openclaw pairing list telegram --json` exposes pending IDs;
+inspect the authorised sender store using the supported status/Control UI for
+that installation. Before moving beyond a harmless status check, validate the
+model provider, workspace, tool policy and any real-world side effects. Other
+channels use different credentials and policies; start from the official
+[channel documentation](https://docs.openclaw.ai/channels) rather than copying
+Telegram settings to them.
+
+**What was actually tested:** in a network-isolated container, OpenClaw
+2026.12.4 and the official Crabline 0.2.3 Telegram mock used synthetic IDs and
+credentials. Sender A first received a pairing challenge; after CLI approval,
+its `/status` request was logged as completed and the mock recorded a status
+reply. Sender B was delivered to the mock with HTTP 200, but received a pairing
+challenge and remained pending; no completed B dispatch was observed. The
+first approval also populated the empty command-owner list. No model was
+configured, so the accepted reply was the built-in status command, not a
+model-generated answer. This test did not use real Telegram or test group
+messages, live provider credential handling, or end-to-end production delivery.
+Real A/B verification above remains unperformed until dedicated credentials and
+identities are available. See [Crabline's Telegram mock](https://github.com/openclaw/crabline/blob/v0.2.3/README.md).
+
 ## Models, Providers, and Failover
 
 A model reference has the form `provider/model`. It chooses a provider and model; it does not by itself decide the low-level agent runtime. The primary model normally comes from `agents.defaults.model.primary`, and configured fallbacks are tried in order. Authentication-profile rotation happens inside a provider before OpenClaw advances to the next model.
@@ -446,7 +557,7 @@ openclaw --container openclaw doctor
 openclaw --container openclaw models list
 ```
 
-Connect one channel, send one normal request, perform one deliberately harmless tool call, and confirm the result appears in the expected workspace. Only then add additional channels, nodes, or providers.
+Use [Bring Up One Telegram DM Channel](#bring-up-one-telegram-dm-channel) to check one channel and its access boundary. Then send one normal request, perform one deliberately harmless tool call, and confirm the result appears in the expected workspace. Only then add additional channels, nodes, or providers.
 
 ### Backup and Isolated Restore {#backup}
 
