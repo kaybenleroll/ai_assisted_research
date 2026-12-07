@@ -550,18 +550,21 @@ max-width: none;
   <script>
     // MathJax's boldsymbol extension is a separate file that an embedded
     // bundle cannot load, and \mathbf leaves lower-case Greek upright. The
-    // extension is therefore vendored in _shared/vendor/mathjax/ (exact
+    // extension is therefore vendored inline below (exact
     // bytes of the matching mathjax@<version> release file) and run inside
     // startup.ready, before MathJax typesets. When Pandoc embeds a different
     // MathJax version, download input/tex/extensions/boldsymbol.js from
-    // https://cdn.jsdelivr.net/npm/mathjax@<version>/ over the vendored file
+    // https://cdn.jsdelivr.net/npm/mathjax@<version>/ over the marked inline block
     // and re-render the maths primers. A version mismatch is not checked in
     // CI; MathJax's runtime checkVersion warns in the browser console on drift.
     // The MathML variants ignore this block.
     window.MathJax = {
       tex: { packages: { '[+]': ['boldsymbol'] } },
       startup: { ready() {
-(()=>{"use strict";var t={d:(o,e)=>{for(var a in e)t.o(e,a)&&!t.o(o,a)&&Object.defineProperty(o,a,{enumerable:!0,get:e[a]})}};t.g=function(){if("object"==typeof globalThis)return globalThis;try{return this||new Function("return this")()}catch(t){if("object"==typeof window)return window}}(),t.o=(t,o)=>Object.prototype.hasOwnProperty.call(t,o),t.r=t=>{"undefined"!=typeof Symbol&&Symbol.toStringTag&&Object.defineProperty(t,Symbol.toStringTag,{value:"Module"}),Object.defineProperty(t,"__esModule",{value:!0})};var o={};t.r(o),t.d(o,{BoldsymbolConfiguration:()=>g,BoldsymbolMethods:()=>f,createBoldToken:()=>x,rewriteBoldTokens:()=>m});const e=("undefined"!=typeof window?window:t.g).MathJax._.components.global,a=(e.GLOBAL,e.isObject,e.combineConfig,e.combineDefaults,e.combineWithMathJax),n=(e.MathJax,MathJax._.input.tex.HandlerTypes),r=n.ConfigurationType,i=n.HandlerType,l=MathJax._.input.tex.Configuration,s=l.Configuration,d=(l.ConfigurationHandler,l.ParserConfiguration,MathJax._.input.tex.NodeUtil.default),b=MathJax._.input.tex.TexConstants.TexConstant,c=MathJax._.input.tex.TokenMap,u=(c.parseResult,c.AbstractTokenMap,c.RegExpMap,c.AbstractParseMap,c.CharacterMap,c.DelimiterMap,c.MacroMap,c.CommandMap),p=(c.EnvironmentMap,MathJax._.input.tex.NodeFactory.NodeFactory),y={};y[b.Variant.NORMAL]=b.Variant.BOLD,y[b.Variant.ITALIC]=b.Variant.BOLDITALIC,y[b.Variant.FRAKTUR]=b.Variant.BOLDFRAKTUR,y[b.Variant.SCRIPT]=b.Variant.BOLDSCRIPT,y[b.Variant.SANSSERIF]=b.Variant.BOLDSANSSERIF,y["-tex-calligraphic"]="-tex-bold-calligraphic",y["-tex-oldstyle"]="-tex-bold-oldstyle",y["-tex-mathit"]=b.Variant.BOLDITALIC;const f={Boldsymbol(t,o){const e=t.stack.env.boldsymbol;t.stack.env.boldsymbol=!0;const a=t.ParseArg(o);t.stack.env.boldsymbol=e,t.Push(a)}};function x(t,o,e,a){const n=p.createToken(t,o,e,a);return"mtext"!==o&&t.configuration.parser.stack.env.boldsymbol&&(d.setProperty(n,"fixBold",!0),t.configuration.addNode("fixBold",n)),n}function m(t){for(const o of t.data.getList("fixBold"))if(d.getProperty(o,"fixBold")){const t=d.getAttribute(o,"mathvariant");d.setAttribute(o,"mathvariant",y[t]||t),d.removeProperties(o,"fixBold")}}new u("boldsymbol",{boldsymbol:f.Boldsymbol});const g=s.create("boldsymbol",{[r.HANDLER]:{[i.MACRO]:["boldsymbol"]},[r.NODES]:{token:x},[r.POSTPROCESSORS]:[m]});MathJax.loader&&MathJax.loader.checkVersion("[tex]/boldsymbol","4.1.3","tex-extension"),a({_:{input:{tex:{boldsymbol:{BoldsymbolConfiguration:o}}}}})})();        MathJax.startup.defaultReady();
+// BEGIN vendored MathJax boldsymbol extension
+(()=>{"use strict";var t={d:(o,e)=>{for(var a in e)t.o(e,a)&&!t.o(o,a)&&Object.defineProperty(o,a,{enumerable:!0,get:e[a]})}};t.g=function(){if("object"==typeof globalThis)return globalThis;try{return this||new Function("return this")()}catch(t){if("object"==typeof window)return window}}(),t.o=(t,o)=>Object.prototype.hasOwnProperty.call(t,o),t.r=t=>{"undefined"!=typeof Symbol&&Symbol.toStringTag&&Object.defineProperty(t,Symbol.toStringTag,{value:"Module"}),Object.defineProperty(t,"__esModule",{value:!0})};var o={};t.r(o),t.d(o,{BoldsymbolConfiguration:()=>g,BoldsymbolMethods:()=>f,createBoldToken:()=>x,rewriteBoldTokens:()=>m});const e=("undefined"!=typeof window?window:t.g).MathJax._.components.global,a=(e.GLOBAL,e.isObject,e.combineConfig,e.combineDefaults,e.combineWithMathJax),n=(e.MathJax,MathJax._.input.tex.HandlerTypes),r=n.ConfigurationType,i=n.HandlerType,l=MathJax._.input.tex.Configuration,s=l.Configuration,d=(l.ConfigurationHandler,l.ParserConfiguration,MathJax._.input.tex.NodeUtil.default),b=MathJax._.input.tex.TexConstants.TexConstant,c=MathJax._.input.tex.TokenMap,u=(c.parseResult,c.AbstractTokenMap,c.RegExpMap,c.AbstractParseMap,c.CharacterMap,c.DelimiterMap,c.MacroMap,c.CommandMap),p=(c.EnvironmentMap,MathJax._.input.tex.NodeFactory.NodeFactory),y={};y[b.Variant.NORMAL]=b.Variant.BOLD,y[b.Variant.ITALIC]=b.Variant.BOLDITALIC,y[b.Variant.FRAKTUR]=b.Variant.BOLDFRAKTUR,y[b.Variant.SCRIPT]=b.Variant.BOLDSCRIPT,y[b.Variant.SANSSERIF]=b.Variant.BOLDSANSSERIF,y["-tex-calligraphic"]="-tex-bold-calligraphic",y["-tex-oldstyle"]="-tex-bold-oldstyle",y["-tex-mathit"]=b.Variant.BOLDITALIC;const f={Boldsymbol(t,o){const e=t.stack.env.boldsymbol;t.stack.env.boldsymbol=!0;const a=t.ParseArg(o);t.stack.env.boldsymbol=e,t.Push(a)}};function x(t,o,e,a){const n=p.createToken(t,o,e,a);return"mtext"!==o&&t.configuration.parser.stack.env.boldsymbol&&(d.setProperty(n,"fixBold",!0),t.configuration.addNode("fixBold",n)),n}function m(t){for(const o of t.data.getList("fixBold"))if(d.getProperty(o,"fixBold")){const t=d.getAttribute(o,"mathvariant");d.setAttribute(o,"mathvariant",y[t]||t),d.removeProperties(o,"fixBold")}}new u("boldsymbol",{boldsymbol:f.Boldsymbol});const g=s.create("boldsymbol",{[r.HANDLER]:{[i.MACRO]:["boldsymbol"]},[r.NODES]:{token:x},[r.POSTPROCESSORS]:[m]});MathJax.loader&&MathJax.loader.checkVersion("[tex]/boldsymbol","4.1.3","tex-extension"),a({_:{input:{tex:{boldsymbol:{BoldsymbolConfiguration:o}}}}})})();
+// END vendored MathJax boldsymbol extension
+        MathJax.startup.defaultReady();
       } }
     };
   </script>
@@ -895,9 +898,9 @@ Evidence Ledger</h2>
 <p>The permitted comparison uses two source <strong>snapshots</strong>,
 identified versions retained because later revisions may say something
 different. The policy register, R1, says: “Travel Policy v1 applies to
-Atlas from 1 January until 1 April.” For this case, “until 1 April” is
-an exclusive end. The Atlas minutes, M1, say: “On 15 March, version 1
-does not apply to Atlas.” Their supplied topic is the Atlas travel
+Atlas from 2024-01-01 until 2024-04-01.” For this case, “until 1 April”
+is an exclusive end. The Atlas minutes, M1, say: “On 2024-03-15, version
+1 does not apply to Atlas.” Their supplied topic is the Atlas travel
 policy discussion. The directory, D1, supplies identity and affiliation
 context; it does not settle the disputed applicability statement. A
 <strong>locator</strong> identifies the relevant sentence, paragraph, or
@@ -1201,9 +1204,14 @@ owner.</p>
 register locator covers two entries and the minutes locator covers three
 sentences. Adding a suffix such as <code>:sentence-2</code> identifies a
 single sentence within that region. The table shows the retained
-internal excerpts. The ordinary view uses the approved excerpts worked
-in the disclosure test. Dates in the Northbridge example are in 2024
-unless a different year is stated.</p>
+internal excerpts exactly as stored in
+<code>examples/source_records.json</code>, version
+<code>northbridge-synthetic-1</code>. The executable extractor measures
+zero-based, half-open Unicode character offsets within each record’s
+<code>text</code>, not byte offsets into the JSON file. The ordinary
+view uses the approved excerpts worked in the disclosure test. Dates in
+the Northbridge example are in 2024 unless a different year is
+stated.</p>
 <table>
 <colgroup>
 <col style="width: 33%" />
@@ -1221,9 +1229,9 @@ unless a different year is stated.</p>
 <tr>
 <td>Authorised policy register, <code>s-register</code>, R1</td>
 <td><code>R1:P1-P2</code></td>
-<td>“Travel Policy v1 applies to Atlas from 1 January until 1 April.
+<td>“Travel Policy v1 applies to Atlas from 2024-01-01 until 2024-04-01.
 Owner Morgan Lee has directory ID NB-104. Travel Policy v2 applies to
-Atlas on 1 April.”</td>
+Atlas on 2024-04-01.”</td>
 </tr>
 <tr>
 <td>Northbridge directory, <code>s-directory</code>, D1</td>
@@ -1234,7 +1242,7 @@ directory entries shown in the identity example.</td>
 <tr>
 <td>Atlas meeting minutes, <code>s-minutes</code>, M1</td>
 <td><code>M1:paragraph-3</code></td>
-<td>“On 15 March, version 2 applies to Atlas. On 15 March, version 1
+<td>“On 2024-03-15, version 2 applies to Atlas. On 2024-03-15, version 1
 does not apply to Atlas. Alex Kim attended.”</td>
 </tr>
 </tbody>
@@ -1618,14 +1626,14 @@ Reviewable Rows</h2>
 <p><span id="kg-extraction">Conservative extraction</span> means
 proposing assertions from wording you can justify and preserving the
 reason when you cannot complete a row. Begin with the full minutes
-sentence “On 15 March, version 1 does not apply to Atlas.” Extract its
+sentence “On 2024-03-15, version 1 does not apply to Atlas.” Extract its
 time phrase, version mention, relation phrase, and project mention in
 context. Resolve the version and project to the existing IDs. Keep the
 direction from the version to Atlas. Read “does not” as negating
 applicability. The source asserts this denial on 15 March and leaves
-continuation unspecified. Preserve that sentence with the assertion so
-that the decision can be checked after the wording has been
-normalised.</p>
+continuation unspecified. Preserve that sentence and its source-relative
+offsets with the assertion so that the decision can be checked when
+dates are normalised into structured fields.</p>
 <p>The table below works the three main source-derived candidates from
 spans to admissible assertions. Within each span the participant
 identity, relation, polarity, and temporal reading must all pass review.
@@ -1647,21 +1655,22 @@ The start and end interpretation is developed in the next section.</p>
 </thead>
 <tbody>
 <tr>
-<td>R1, first sentence, “Travel Policy v1 applies to Atlas from 1
-January until 1 April.”</td>
+<td>R1, first sentence, “Travel Policy v1 applies to Atlas from
+2024-01-01 until 2024-04-01.”</td>
 <td>Version 1 → <code>applies_to</code> → Atlas</td>
 <td>Affirmation. Inclusive 1 January start and exclusive 1 April
 end.</td>
 <td><code>c1</code></td>
 </tr>
 <tr>
-<td>M1, first sentence, “On 15 March, version 2 applies to Atlas.”</td>
+<td>M1, first sentence, “On 2024-03-15, version 2 applies to
+Atlas.”</td>
 <td>Version 2 → <code>applies_to</code> → Atlas</td>
 <td>Affirmation. Support for 15 March, later duration unknown.</td>
 <td><code>c4</code></td>
 </tr>
 <tr>
-<td>M1, second sentence, “On 15 March, version 1 does not apply to
+<td>M1, second sentence, “On 2024-03-15, version 1 does not apply to
 Atlas.”</td>
 <td>Version 1 → <code>applies_to</code> → Atlas</td>
 <td>Denial. Support for 15 March, later duration unknown.</td>
@@ -2452,10 +2461,10 @@ extraction does not prove which source should govern. It restores
 evidence that the earlier answer wrongly omitted.</p>
 <p>In Pass C, revise only the hypothetical register source. At
 <code>R2:P1-P2</code>, replace the first sentence with “Travel Policy v1
-applies to Atlas from 1 January until 1 March.” Keep the exclusive-end
-convention and carry over the other two sentences and the original 1
-January snapshot context. Rebuild <code>c1</code> and verify both
-unchanged spans against R2 before carrying forward the values of
+applies to Atlas from 2024-01-01 until 2024-03-01.” Keep the
+exclusive-end convention and carry over the other two sentences and the
+original 1 January snapshot context. Rebuild <code>c1</code> and verify
+both unchanged spans against R2 before carrying forward the values of
 <code>c2</code> and <code>c6</code>. Each row retains its assertion ID
 and gets an R2 derivation in the revised release <code>G-C</code>. Keep
 the R1 derivations for replay of the earlier releases.</p>
@@ -2492,7 +2501,7 @@ remains 1 January.</td>
 <tr>
 <td><code>c6@G-C</code></td>
 <td><code>R2:P1-P2</code>, sentence 3, “Travel Policy v2 applies to
-Atlas on 1 April.”</td>
+Atlas on 2024-04-01.”</td>
 <td>Carry forward the version 2 affirmation with start and support
 horizon of 1 April and unknown end.</td>
 </tr>
@@ -2609,7 +2618,7 @@ attendance evidence, <code>m-alex</code>, its two candidate links, and
 release. Hold the source revisions, directory, policy evidence, and
 approved excerpts fixed. For the ordinary view, publish
 <code>M1:paragraph-3:sentence-2</code> as a standalone excerpt that
-resolves to exactly “On 15 March, version 1 does not apply to Atlas.”
+resolves to exactly “On 2024-03-15, version 1 does not apply to Atlas.”
 The ordinary lookup serves that text from the approved evidence view.
 The paragraph locator and adjacent sentences are available only through
 separately authorised lookups. The register citation likewise resolves
@@ -2642,8 +2651,8 @@ is the number of visible attendance-candidate links in this view.</p>
 </tr>
 <tr>
 <td>Q4 minutes citation lookup</td>
-<td>“On 15 March, version 1 does not apply to Atlas.”</td>
-<td>“On 15 March, version 1 does not apply to Atlas.”</td>
+<td>“On 2024-03-15, version 1 does not apply to Atlas.”</td>
+<td>“On 2024-03-15, version 1 does not apply to Atlas.”</td>
 </tr>
 <tr>
 <td>Q5</td>
