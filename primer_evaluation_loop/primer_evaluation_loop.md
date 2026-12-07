@@ -121,9 +121,39 @@ graph LR
 ```
 ### Decompose
 
-The first move attacks the vagueness head-on. "Was this a good explanation?" is hard to answer because "good" hides several distinct questions. So you break it into 3–6 sub-dimensions and give each one a small, **behaviourally-anchored** scale — every level defined by an observable behaviour rather than an adjective. Instead of "rate clarity 1–5", you write a rubric where a 4 means "fully resolves the task without any missing step" and a 0 means "leaves the core question unanswered". The anchors are behaviours, not vibes.
+The first move attacks the vagueness head-on. "Was this a good explanation?" is hard to answer because "good" hides several distinct questions. So you break it into 3–6 sub-dimensions and give each one a small, **behaviourally-anchored** scale — every level defined by an observable behaviour rather than an adjective. Instead of "rate clarity 1–5", define what the reader can find at each level. The anchors are behaviours, not vibes.
 
-For the derivatives question, you might decompose "good answer" into accuracy, accessibility-to-a-non-specialist, completeness, and memorability. Now the two responses separate cleanly. **Response Alpha** scores high on accuracy, low on accessibility. **Response Beta** scores high on accessibility and memorability, slightly lower on accuracy. The vague tie has become four legible numbers. The price: a rubric is a theory of what matters, and the moment you write it down you have decided that these four dimensions, weighted this way, *are* quality. They are a correlated shadow of it — a good rubric tracks quality closely, but an answer can game every sub-dimension and still miss, because the rubric is a model of good, not good itself.
+For the derivatives question, separate factual accuracy, accessibility,
+completeness and memorability rather than assuming that one number captures
+all four. Work **accessibility to this non-specialist** first, using the
+following response-specific scale. It judges the explanation, not whether the
+reader has actually understood it.
+
+| Score | Observable evidence in the response |
+|---|---|
+| 5 | Defines value-dependence in everyday terms and uses an explained concrete example without unexplained technical terms. |
+| 4 | Gives that definition and an explained example, but leaves one nonessential term unexplained. |
+| 3 | Gives the value-dependence definition in everyday terms, but has no explained example or makes it hard to follow. |
+| 2 | Gives the definition, but then relies on unexplained specialist terms to develop it. |
+| 1 | Does not give a recognisable value-dependence definition for this reader. |
+
+On the descriptions supplied here, Alpha provisionally receives **2**: its
+correct opening definition is followed by unexplained notional value, delta
+hedging and mark-to-market accounting. Beta receives **5**: it explains the
+relationship using a share price and an option example without assuming prior
+finance knowledge. These are illustrative judgements, not observed rater data.
+Alpha is summarised rather than quoted in full, so a real rater must see the
+complete response before assigning a score. A rater might reasonably argue
+that Beta's “option” or “market price” is unexplained and choose 4. Record the
+span and both ratings, then have an independent adjudicator apply the
+predeclared meaning of “explained” or mark the case ambiguous; do not silently
+average away the disagreement. Revise the anchor and re-rate the calibration
+set if the distinction proves unstable.
+
+This accessibility score does not establish accuracy or completeness. Beta's
+example describes one kind of derivative, not all kinds; accuracy requires its
+own evidence and anchors. Any combined score needs weights chosen for the
+actual task, and a rubric can be gamed while missing the reader's need.
 
 ### Compare
 
@@ -167,7 +197,29 @@ $$
 P(A \succ B) = \frac{e^{\beta_A}}{e^{\beta_A} + e^{\beta_B}}.
 $$
 
-The strengths are fitted by maximising the likelihood of the observed comparisons. If raters consistently prefer **Response Beta** for the stated audience, either model can give it a higher rating. That conclusion is conditional on the observed votes; the two responses in this primer have not been rated in a study.
+Fit the strengths by maximising the likelihood of observed comparisons, as in
+[Bradley and Terry's paired-comparison model](https://doi.org/10.1093/biomet/39.3-4.324).
+For a reproducible **hypothetical** two-item case, suppose ten independent,
+no-tie comparisons of the same kind yield six wins for A and four for B.
+With $p=P(A \succ B)$, the likelihood, apart from a constant, is
+$p^6(1-p)^4$. Its log derivative $6/p-4/(1-p)$ is zero at $p=0.6$;
+the negative second derivative makes that the maximum. Set $\beta_B=0$ as
+a reference. Then $\beta_A=\log(0.6/0.4)=\log(1.5)\approx0.405$.
+The fitted probability of A winning is 0.6, not a certainty about the next
+vote. The sample is too small to support a precise population ranking, and the
+independence and common-probability assumptions may fail for repeated raters
+or changing prompts. These invented wins are not a study of Alpha and Beta.
+
+Only differences in strengths are identifiable: adding the same constant to
+both leaves the probability unchanged. Setting one strength to zero selects a
+convenient representation; it adds no evidence. If A instead won all ten,
+the likelihood $p^{10}$ increases towards its supremum as $p$ approaches 1,
+while $\beta_A-\beta_B$ tends to infinity. There is no finite unpenalised
+maximum-likelihood estimate. More balanced comparisons can resolve this;
+regularisation or a prior can produce finite estimates but changes the
+estimation problem and should be reported. With more than two items,
+disconnected or one-sided groups create analogous difficulties; see
+[Ford's original ranking analysis](https://doi.org/10.1080/00029890.1957.11989117).
 
 The Bradley–Terry likelihood also motivates a common reward-model training objective. Instead of fitting one strength per fixed item, a reward model scores a response conditional on its prompt and is fitted to preference pairs. The analogy is useful, but a leaderboard rating and a reward model differ in what they score, how they generalise, and how their estimates are used. §6 follows the training case. Both remain proxies for the preferences represented in their data.
 
@@ -175,10 +227,9 @@ The Bradley–Terry likelihood also motivates a common reward-model training obj
 
 The fourth move can reduce the number of human judgments needed for routine scoring. An LLM judge applies a rubric to candidates; a held-out human sample is still needed to check whether its scores reflect the intended readers' judgments. One implementation reads more than the judge's chosen token.
 
-Score one dimension per request. The following prompt asks about accuracy;
-repeat the same procedure with a dimension-specific criterion for accessibility,
-completeness, and memorability. Keep the responses and criteria fixed when
-comparing candidates:
+Score one dimension per request. The following prompt applies the accessibility
+anchors above; keep the responses and criteria fixed when comparing candidates.
+Use separately defined anchors for the other dimensions:
 
 <!-- PDF: keep the compact listing clear of the preceding text. -->
 ```{=latex}
@@ -196,16 +247,14 @@ have no finance background."
 RESPONSE:
 {{response}}
 
-Criterion: Accuracy — is every claim correct and free of misleading shortcuts?
-Score this criterion only, using the 1-5 scale:
-
-Scale anchors:
-  5 — exemplary: meets the dimension with no reservation
-  4 — strong: meets it with a minor, non-blocking flaw
-  3 — adequate: meets it but with a flaw a careful reader would notice
-  2 — weak: partially meets it; a real shortcoming on this dimension
-  1 — failing: does not meet it at all
-
+Criterion: Accessibility for this non-specialist.
+5 — Defines value-dependence in everyday terms and gives an explained
+    concrete example, without unexplained technical terms.
+4 — Does both, but leaves one nonessential term unexplained.
+3 — Defines value-dependence in everyday terms, but lacks a clear example.
+2 — Gives the definition, then relies on unexplained specialist terms.
+1 — Gives no recognisable value-dependence definition for this reader.
+If the response or an anchor is ambiguous, say which span is ambiguous.
 Return the integer score (1-5) first, then one sentence of justification.
 ```
 
@@ -246,7 +295,32 @@ The code assumes that `logprobs` contains all five intended score tokens from th
 
 An LLM judge can then score the hypothetical responses without a human on every pass. Its score inherits the rubric's omissions and may add the judge's own biases. Check it against held-out human ratings for this task; the agreement statistics in §2 tell you how to interpret a measured comparison, not an assumed ceiling.
 
-Two checks can expose judge bias. First, **swap the positions** of **Response Alpha** and **Response Beta** and compare the verdicts. A change in preference indicates order sensitivity; averaging scores does not necessarily cancel a nonlinear position effect. Second, ask **several independently selected judges** and examine where they disagree. Averaging may reduce independent noise, but shared training data or similar rubrics can preserve systematic bias. Both checks cost additional inference, so use held-out human judgments to decide whether they improve this evaluation.
+Two checks can expose judge bias. The preceding prompt scores **one** response;
+it has no pair positions to swap. To test position effects, use a separate
+pairwise request with the same reader and criterion:
+
+```{=latex}
+\vspace{0.5\baselineskip}
+```
+
+```text
+For the stated non-specialist, compare the two explanations below for
+accessibility using the stated anchors. Choose FIRST, SECOND, or TIE and
+cite one passage from each. Do not infer identity from position.
+FIRST: {{response_1}}
+SECOND: {{response_2}}
+```
+
+Insert the full question and accessibility anchors above, then run one request
+with Alpha first and Beta second, and another with Beta first and Alpha second.
+Map each position label back to its response: `SECOND` then `FIRST` both mean
+Beta, while `FIRST` twice indicates a position-consistent but identity-changing
+preference. A change does not by itself establish the cause. Record ties and
+judge configuration; averaging scores does not necessarily remove a nonlinear
+position effect. Also ask several independently selected judges and examine
+disagreement. Shared training data or rubrics can preserve systematic bias;
+compare with held-out human judgements rather than assuming that extra calls
+remove it.
 
 These four moves are not specific to chatbots. Take an insurance company evaluating how well an LLM summarises complex policy documents for claimants. The moves apply identically: **Decompose** "good summary" into accuracy, coverage, plain-language score, and a missing-information penalty; **Compare** two candidate summaries pairwise; **Aggregate** the comparisons into a latent quality rating; **Automate** with an LLM judge that reads the policy and the summary together. Different domain, same machine — and the same toll, four times over: every number it produces is a correlated shadow of quality, never quality itself.
 
