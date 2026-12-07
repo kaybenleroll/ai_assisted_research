@@ -99,7 +99,7 @@ At `2427632`, an independent structural reviewer read source lines 1–1440 and 
 | Worked examples and interpretations | Independent preceding prose reading and span-only delta inspection; narrower execution as stated | primer_glm/primer_glm.md:1076 | verified | Combined diagnostic and repair now explicitly followed | retain stated boundary |
 | Applications, limitations, and failure modes | Independent preceding prose reading and span-only delta inspection; narrower execution as stated | primer_glm/primer_glm.md:580 | verified | Gamma undercoverage and NB tail mismatch retained | retain stated boundary |
 | Figures, tables, equations, and accessibility | Independent preceding prose reading and span-only delta inspection; narrower execution as stated | primer_glm/primer_glm.md:951 | not-checked | Nine figures inventoried; sampled visual checks passed; assistive-technology accessibility remains unverified | retain stated boundary |
-| HTML, PDF, metadata, and committed outputs | Independent preceding prose reading and span-only delta inspection; narrower execution as stated | primer_glm/primer_glm.md:3 | not-checked | Integrator reported render QA and PDF pages 1, 2, 11, 44, 52 and 70 inspected at earlier revisions; current output review remains pending | retain stated boundary |
+| HTML, PDF, metadata, and committed outputs | Automated render QA at `a0af898`; independent browser and PDF sample at source/output `2a7a50c` | primer_glm/primer_glm.md:3 | verified | Current committed outputs are unchanged from `2a7a50c`; automated checks and sampled review are recorded under issue #663. This is not a full visual or assistive-technology review | retain sampled boundary |
 | Residual uncertainty and follow-up questions | Independent preceding prose reading and span-only delta inspection; narrower execution as stated | primer_glm/primer_glm.md:1389 | verified | Parameter uncertainty, detection and observational limits remain | retain stated boundary |
 
 ## Teaching-case trace
@@ -325,11 +325,21 @@ In a fresh local clone at `a0af898`, `just primer-audit primer_glm` passed: the 
 
 The only subsequent change before `cb28b13` corrected the attribution of the notation placement suggestion in this audit; it did not change the source, published outputs or executable examples. At `cb28b13`, `just check-primer-evidence primer_glm/primer_glm.brief.md primer_glm/primer_glm.audit.md`, `python3 -I maintenance/scripts/check/primer_audit.py --project primer_glm`, and `git diff --check` passed. The full audit is therefore reported at `a0af898`, not as an exact-head execution. At source/output `2a7a50c`, an independent visual and browser reviewer ran `just browser-qa primer_glm/primer_glm.html primer_glm/primer_glm.mathjax.html primer_glm/primer_glm.mathml.html`: zero failures using Playwright 1.61.1 and Chromium 149. The sample covered skip-link focus, landmarks, the first contents toggle and link, renderer switches and the no-JavaScript fallback; the fallback was skipped for MathML. The reviewer inspected PDF contents pages 1–3 and changed pages 96–97 and 101–103, finding no clipping or overlap and sound cross-page continuations. These are sampled checks, not a full HTML visual or PDF page review. The PDF is untagged; interactive assistive-technology checks remain unperformed. PR CI and review remain required before merge.
 
+## Issue #928 output evidence reconciliation, 7 December 2026
+
+The source, all three committed HTML variants and PDF at `544b013` are
+unchanged from `2a7a50c`; the #663 output checks and independent sample above
+therefore apply to the current committed artefacts within their stated scope.
+The full audit ran at `a0af898`, not at this revision. The rebuilt PDF was
+not byte-identical and the inspected committed PDF was retained. This
+reconciliation does not repeat example execution, source freshness, full visual
+inspection or assistive-technology testing. The PDF remains untagged.
+
 ## Release readiness checklist
 
 - Content gate: **pass** within the recorded historical whole-source and current scoped delta reviews; no new whole-document technical review is claimed.
 - Structural gate: **pass**: the independent reader reviewed the whole current source, every top-level boundary and the primary HTML contents as recorded above.
-- Release readiness: **ready** subject to PR CI and review; current local checks and advisory limitations are recorded below.
+- Release readiness: **ready** subject to PR CI and review; the #663 checks and their advisory limitations are recorded above; review and CI for this evidence change remain outstanding.
 
 ## Historical release readiness checklist
 
