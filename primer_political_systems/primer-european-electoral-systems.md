@@ -4,7 +4,7 @@
 
 Ten European national electoral systems: how each converts votes into seats, how seats translate into governments, and how the design of each system shapes political outcomes in practice. The primer includes comparative analysis, worked numerical examples, and a framework for evaluating coalition risk.
 
-*Verified against primary sources for the ten country sections; unverified claims are flagged inline.*
+*Sources are linked where specific claims are checked; examples and interpretations have the limits stated in their sections. This is not a claim that every statement has been independently verified.*
 
 **Review date: 12 October 2026.** Election examples are dated historical outcomes, not live cabinet or parliamentary membership trackers. Denmark and Sweden's examples include their 2026 elections; government formation is discussed only where supported by the cited record.
 
@@ -453,11 +453,11 @@ Romania shows that PR does not automatically mean open candidate choice or endle
 
 ### Ten Mini Case Studies: How Votes Became Governments
 
-These are compact snapshots of specified election cycles, reviewed on 7 October 2026. Seat counts refer to the election outcome, before subsequent vacancies or changes of party. They illustrate translation logic; they do not establish that an electoral formula alone caused the eventual coalition choice.
+These are compact snapshots of specified election cycles. The UK, Ireland, Italy and Spain cases were checked against the linked records on 7 December 2026; other cases retain their 7 October review boundary. Seat counts refer to the election outcome, before subsequent vacancies or changes of party. They illustrate translation logic; they do not establish that an electoral formula alone caused the eventual coalition choice.
 
 #### United Kingdom
 
-In the 2024 general election, Labour converted a vote share in the low-to-mid 30s (33.7 percent) into a very large Commons majority. Under FPTP, constituency efficiency mattered more than proportional vote-seat matching. Governing consequence: high legislative capacity early in the term, despite a sizable national vote-seat gap.
+In the 4 July 2024 election, Labour won 411 of 650 Commons seats on 33.7 percent of UK votes, according to the [House of Commons Library's results](https://commonslibrary.parliament.uk/research-briefings/CBP-10009/), which compile local declarations. Keir Starmer was [appointed prime minister on 5 July](https://www.gov.uk/government/news/ministerial-appointments-july-2024). The recorded vote-seat gap reflects the allocation of seats by constituency rather than a national proportional allocation. The large initial majority gave the government room in Commons votes; it did not guarantee agreement within the governing party or success on every policy.
 
 #### France
 
@@ -465,7 +465,7 @@ The legislative elections of 30 June and 7 July 2024 produced no absolute majori
 
 #### Ireland
 
-Ireland's November 2024 election again delivered a fragmented Dail: Fianna Fail took 48 seats and Fine Gael 38, but their combined first-preference vote share barely cleared 40 percent (21.9 and 20.8 percent respectively), with Sinn Fein a close third at 39 seats on 19 percent. STV translated that fragmented preference vote into a broad multiparty chamber with strong local-candidate dynamics, and no single party could govern alone. Governing consequence: the same Fianna Fail-Fine Gael arrangement that governed the outgoing Dail reassembled with independents (this time without the Greens), and coalition construction again took nearly two months, with Micheal Martin returning as Taoiseach in January 2025. Coalition construction remains the core executive task under STV, not a postscript.
+In the 29 November 2024 election, [Oireachtas returns](https://data.oireachtas.ie/ie/oireachtas/electoralProcess/electionResults/dail/2025/2025-04-02_34th-dail-general-election-results_en.pdf) record 21.86 percent of first preferences and 47 elected candidates for Fianna Fáil, 20.80 percent and 38 for Fine Gael, and 19.01 percent and 39 for Sinn Féin. The outgoing Ceann Comhairle was automatically returned, making Fianna Fáil's new Dáil total 48; the [Oireachtas profile](https://data.oireachtas.ie/ie/oireachtas/libraryResearch/2026/2026-11-17_spotlight-profile-of-the-34th-dail-and-27th-seanad_en.pdf) gives 48, 38 and 39 respectively in the 174-seat chamber. Fianna Fáil and Fine Gael's 86 seats were short of the 88 needed for a majority. On 23 January 2025, [Micheál Martin's nomination statement](https://www.gov.ie/en/department-of-the-taoiseach/speeches/speech-by-miche%C3%A1l-martin-on-the-nomination-of-taoiseach/) acknowledged support from both parties and the Regional Independent Group. The arithmetic explains why further support mattered; it does not make that particular agreement inevitable or establish the later composition of the government.
 
 #### Germany
 
@@ -475,11 +475,11 @@ The German coalition discussion also draws on [CDU's explicit pre-election rejec
 
 #### Italy
 
-In 2022, a coherent pre-election centre-right bloc converted coalition coordination into a parliamentary majority. The mixed Rosatellum structure rewarded alliance discipline in single-member districts while list votes reinforced bloc advantage. Governing consequence: stronger initial executive control than Italy's fragmented party map might suggest.
+In the 25 September 2022 election, the Interior Ministry's [28 September provisional Chamber allocation](https://dait.interno.gov.it/documenti/Camera_riparto_italia_20220925.pdf) records 121 single-member winners for the centre-right coalition among the 146 covered by its national table. The Chamber's later [election committee report](https://www.camera.it/leg19/824?anno=2025&commissione=16&giorno=24&mese=06&tipo=A&view=filtered_scheda_bic) confirms 114 proportional seats for its lists. These figures describe distinct parts of the mixed system, not a single national proportional conversion. [Giorgia Meloni was appointed to form a government on 21 October and sworn in on 22 October](https://www.camera.it/temiap/2023/05/08/OCD177-6358.pdf); the Chamber [voted confidence on 25 October by 235 to 154](https://documenti.camera.it/leg19/resoconti/assemblea/html/sed0004/sommario.htm). Shared candidacies can avoid competition within an alliance in a single-member contest, but these records alone do not measure how many seats alliance coordination caused or guarantee later cabinet unity.
 
 #### Spain
 
-The 2023 election produced no simple winner-takes-government outcome. Closed-list PR with provincial districts and regional-party leverage made investiture arithmetic hinge on post-election agreements. Governing consequence: cabinet durability became tied to ongoing support management rather than one-off coalition contracting.
+In the 23 July 2023 election, the [Congress election dossier](https://www.congreso.es/backoffice_doc/prensa/notas_prensa/99427_1692877250184.pdf) records 137 of 350 seats for the PP and 121 for the PSOE; neither reached the 176-seat absolute majority. After an unsuccessful PP candidate's investiture, [Congress recorded Pedro Sánchez's investiture on 16 November](https://www.congreso.es/es/notas-de-prensa?_notasprensa_mvcPath=detalle&_notasprensa_notaId=45970) by 179 votes to 171, with support from several parliamentary groups beyond his own. The result illustrates that winning the most seats and winning investiture are different events. It does not by itself establish the durability of any later agreement.
 
 #### Netherlands
 
@@ -507,7 +507,7 @@ The table below is intentionally approximate and decision-oriented. It is design
 | France | 2024 legislative | no bloc majority vote | fragmented Assembly | Two-round filtering with strategic withdrawals |
 | Ireland | 2024 | leading parties in low-mid 20s | no single-party majority | STV spreads representation across multiple parties |
 | Germany | 2025 | CDU/CSU 28.5% | 208/630; with SPD 328 | Proportionality shapes arithmetic; political exclusions shape coalition choice |
-| Italy | 2022 | winning coalition in low-mid 40s combined | solid parliamentary majority | Mixed system rewards pre-election bloc coordination |
+| Italy | 2022 | centre-right coalition led | majority in the Chamber | Mixed system combines district and list seats |
 | Spain | 2023 | largest party low-30s | no governing majority alone | Provincial PR plus regional pivots shape investiture math |
 | Netherlands | 2025 | D66 narrowly ahead of PVV, both about 17% | 26/150 each; D66-VVD-CDA total 66 | Seat tie differs from vote tie; minority coalition needs outside support |
 | Denmark | 2026 | Socialdemokratiet 21.8% (Denmark proper) | 38/175; former three-party combination 70 | Compensatory PR preserves representation without a coalition majority |
