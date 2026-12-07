@@ -739,18 +739,22 @@ This illustrative rubric provides a structured starting point for country compar
 | Regional pivot risk | Regional parties non-pivotal | Regional parties intermittently pivotal | Regional parties routinely hold formation veto leverage |
 | Policy-coherence risk | Governing coalition has tight program overlap | Manageable policy divergence | Recurrent high-salience conflict inside governing bloc |
 
-#### Worked Scoring Example: Spain-Style Profile
+#### Worked Scoring Example: Hypothetical Spain-Style Profile
 
-Illustrative scoring:
+The following country, parties, events and numbers are invented; they do not describe Spain or an actual election. Assess formation and early cabinet durability as at **1 December 2026**, using a three-election lookback. The hypothetical chamber has 350 seats, with 176 needed for an absolute majority. Parties A and B hold 120 and 40 seats and form a 160-seat minority cabinet. Regional parties R and S hold 9 and 7 seats; the other parties hold 5, 19, 30 and 120 seats and have publicly ruled out supporting this cabinet. Thus A + B + R + S = 176: each of the four is needed in this stated support arrangement. An abstention or a different voting rule could alter the arithmetic, so this is not a claim that every investiture requires an absolute majority.
 
-1. Coalition fragmentation risk: 4
-2. Vote-seat distortion risk: 3
-3. Government formation delay risk: 4
-4. Minority-dependence risk: 4
-5. Regional pivot risk: 5
-6. Policy-coherence risk: 3
+The fictional evidence file records that the cabinet formed 70 days after the election, after one failed investiture; a short written agreement with R and S covers the initial confidence vote, while budgets require separate negotiations. The comparable previous assessment recorded a 170-seat A–B cabinet (130 + 40), formed in 40 days without a failed investiture, with a six-seat regional party R providing written support for confidence and budgets. The election before that produced a majority cabinet including a necessary regional party; the previous assessment therefore treated minority cabinets as occasional rather than the norm. In all three invented elections regional parties were necessary to each documented governing majority; no unrecorded alternative coalition is assumed. The fictional vote–seat disproportionality index for the three elections is 7, 8 and 7.5 percentage points, respectively. In both the previous and current assessments A and B shared a core programme but disputed one high-salience territorial policy, with a formal process for resolving it but no resolution yet. The evidence on future party discipline and whether any opposition party would change its position is missing.
 
-Total score: 23 out of 30.
+For this demonstration, use the table's 1, 3 and 5 descriptions as anchors, with 2 and 4 for a reasoned intermediate judgement; the rules below are local conventions for this case, not universal cut-offs. Another analyst should be able to reproduce the mapping **given these conventions**, or disagree with the conventions explicitly:
+
+1. **Coalition fragmentation — 4.** Four actors are necessary in the documented arrangement; the written confidence agreement limits, but does not remove, uncertainty about later alignment. Between the three-party anchor (3) and unstable four-plus anchor (5).
+2. **Vote–seat distortion — 3.** Values of 7–8 are treated as moderate under this example's declared 6–10 convention; they do not show a rising trend. They do not prove a loss of legitimacy.
+3. **Formation delay — 4.** One failed investiture and 70 days indicate an extended negotiation, above the 3 anchor; there is not repeated failure or continuing deadlock for 5.
+4. **Minority dependence — 4.** The 160-seat cabinet relies on outside votes; confidence is covered but budget support is not guaranteed. This lies above occasional minority cabinets (3), short of evidence that durable support has become volatile (5).
+5. **Regional pivot — 5.** R and S together supply the required 16 seats, and regional parties were necessary in all three documented governing majorities. Under the stated exclusions this matches the routine formation-leverage anchor; it does not mean they can veto every policy.
+6. **Policy coherence — 3.** A and B disagree on one consequential issue, but share a core programme and an agreed dispute process. Treat the divergence as manageable (3), subject to revision if repeated conflicts defeat that process.
+
+The equal-weight total is **4 + 3 + 4 + 4 + 5 + 3 = 23 out of 30**. The moderate-distortion range and intermediate scores are analyst choices, not a validated scale; the three index values are supplied assumptions, not calculations from election results. Fragmentation, outside support and regional leverage overlap, so adding them can count related evidence more than once. A change in the stated exclusions or voting rule would change the pivotal-party judgement.
 
 Illustrative interpretation, using analyst-chosen bands rather than empirically calibrated cut-offs:
 
@@ -760,13 +764,15 @@ Illustrative interpretation, using analyst-chosen bands rather than empirically 
 
 On these illustrative bands, 23 calls for closer examination; it does not establish a probability of cabinet failure or a validated risk category.
 
+To illustrate the review trigger, suppose the previous archived assessment used the **same conventions** and scores `(3, 3, 3, 3, 5, 3)`, totalling 20. The current score of 23 is three points higher: fragmentation, delay and minority dependence each rose by one. The 70-day negotiation and failed investiture support the delay revision; the new narrower confidence-only agreement and four-party pivotal arrangement motivate the other two. Regional leverage, distortion and policy coherence are unchanged in this hypothetical record. The increase triggers review under the rule below; it does not prove that failure became more likely. If a reader instead judges the written agreement sufficiently stabilising to keep minority dependence at 3, the total is 22 and the increase is two, so this numerical trigger would not fire. The unresolved budget negotiation would still warrant qualitative monitoring. In a real analysis, retain the previous evidence and disputed scores rather than silently replacing them.
+
 How to use this in practice:
 
 1. Track score trends across election cycles using consistent definitions, not just one snapshot; document missing information and disagreements.
 2. Pair score moves with institutional events (investiture failures, budget defeats, coalition exits) and explain which developments changed the assessment.
 3. As an illustrative review trigger, investigate an increase of 3 or more points cycle-on-cycle. This threshold is not calibrated: a score change can reflect a revised judgement or better information, and does not itself measure a change in failure probability.
 
-Before using the rubric for decisions, define the outcome and time horizon of interest, then test the scoring rules and any proposed weights or triggers against comparable historical cases, including cases where the warning did not precede a failure and failures it missed. Adjust the rules for the context and check them on cases not used to choose the rules. A small or biased sample limits what such a test can establish; retain qualitative evidence and uncertainty alongside the score.
+Research on [minority-government support agreements](https://ucrisportal.univie.ac.at/en/publications/stability-of-minority-governments-and-the-role-of-support-agreeme/) distinguishes minority cabinets with and without support partnerships; such findings motivate examining agreement design but do not validate this example's scores or thresholds. Before using the rubric for decisions, define the outcome and time horizon of interest, then test the scoring rules and any proposed weights or triggers against comparable historical cases, including cases where the warning did not precede a failure and failures it missed. Adjust the rules for the context and check them on cases not used to choose the rules. A small or biased sample limits what such a test can establish; retain qualitative evidence and uncertainty alongside the score.
 
 ## Conclusion
 
