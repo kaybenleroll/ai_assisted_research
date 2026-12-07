@@ -1054,7 +1054,68 @@ Score each candidate for:
 3. Stability
 4. Cost-to-run on your hardware
 
-That small harness pays off immediately.
+Choose the scoring rule and acceptance limits before running either candidate.
+The following deliberately small example shows how the pieces connect; it is
+not a measured comparison or a recommendation of a model. Its four cases are a
+teaching subset, not the 15–30 cases recommended for a real shortlist.
+
+Suppose a local assistant must extract a due date from a supplied note and
+return `UNKNOWN` when none is stated. Give both candidates the same instruction:
+“Return only the due date as YYYY-MM-DD, or UNKNOWN if no due date is stated.”
+The four fictional inputs and their expected outputs are:
+
+| Case | Input note | Expected output |
+|---|---|---|
+| 1 | “Report due 2027-03-14.” | `2027-03-14` |
+| 2 | “Review held 2027-03-14; no deadline set.” | `UNKNOWN` |
+| 3 | “Draft due 2027-04-02; final due 2027-04-09.” | `UNKNOWN` |
+| 4 | “Final due 2027-05-01.” | `2027-05-01` |
+
+Case 3 has two deadlines and the instruction does not say which one to
+choose; for this test the expected answer is abstention. Add that ambiguity
+rule to the instruction before running the cases: “If more than one due date
+is stated, return UNKNOWN.” Give one point only for an exact expected output;
+extra prose and invalid dates receive zero. Predeclare a minimum of 3/4 points
+and a maximum median completion latency of 2.0 seconds across these four
+single requests. These thresholds are illustrative choices for this task, not
+general quality or latency standards.
+
+For a reproducible *real* run, record the exact model and quantised artefact
+revision or hash, runtime version and backend, hardware, context length,
+prompt template, decoding settings and timing method. In this hypothetical
+record, candidates A and B use different fictional model artefacts on the same
+machine and runtime, with a 4,096-token context, temperature 0, a 32-token
+output limit, one request at a time and the same prompt template. Measure
+elapsed time from request submission to complete response after a warm-up;
+exclude loading from this latency but record it separately. The following
+outputs and timings are invented to demonstrate the decision:
+
+| Case | Candidate A output | Candidate B output |
+|---|---|---|
+| 1 | `2027-03-14` | `2027-03-14` |
+| 2 | `UNKNOWN` | `UNKNOWN` |
+| 3 | `2027-04-02` | `UNKNOWN` |
+| 4 | `2027-05-01` | `2027-05-01` |
+
+A scores 3/4, with completion times of 1.0, 1.2, 1.4 and 1.6 seconds:
+the median of the middle two is 1.3 seconds. B scores 4/4, with times of 2.2,
+2.4, 2.6 and 2.8 seconds and a median of 2.5 seconds.
+
+A meets both stated gates, while B fails the latency gate despite its higher
+score. Select A for a limited trial, and record its case 3 failure: it chose a
+date where the contract required abstention. If that failure is unacceptable,
+raise the quality gate and select neither candidate; a latency limit does not
+make a wrong answer safe. Expand the set with representative ambiguous and
+missing dates, repeat runs to expose variation, and review errors before use.
+Four invented cases establish no real-world accuracy or performance claim.
+
+Keep the previous model, runtime and configuration available as a known
+baseline. During the trial, compare logged, appropriately protected inputs,
+outputs and latency with the agreed limits. If the new combination breaches a
+gate or creates an unacceptable error, route requests back to that baseline,
+verify its version and run a smoke case; if there is no acceptable baseline,
+stop the automated use and require human review. Keep the failed result and
+configuration so the next comparison can reproduce the decision.
 
 ---
 
