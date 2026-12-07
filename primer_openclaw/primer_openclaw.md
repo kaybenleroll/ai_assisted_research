@@ -448,21 +448,57 @@ openclaw --container openclaw models list
 
 Connect one channel, send one normal request, perform one deliberately harmless tool call, and confirm the result appears in the expected workspace. Only then add additional channels, nodes, or providers.
 
-### Backup
+### Backup and Isolated Restore {#backup}
 
-Use OpenClaw's backup command for live state. It understands the authoritative SQLite databases and verifies the resulting archive:
+The following route uses the [OpenClaw backup documentation](https://docs.openclaw.ai/install/backups) as checked on 7 December 2026. Restore is version-dependent: the upstream 2026.8.1 release introduced staged archive restore. Use the same tested OpenClaw release for creation and recovery, record `openclaw --version`, and check that `openclaw backup restore --help` is available. The example assumes the default state and workspace mount, a SQLite-backed installation and an image containing the CLI. External workspaces, custom agent roots, PostgreSQL and other mounts need the additional source and recovery steps in the official documentation; inspect the backup manifest and its coverage before relying on it.
 
-```bash
-openclaw backup create \
-  --output "$HOME/openclaw-state-$(date +%Y%m%d_%H%M%S).tar.gz" \
-  --verify
+Stop the Gateway through its service owner before this drill and keep it stopped until the original deployment is deliberately restarted. On the **host**, set `STATE` to the actual host state directory and `IMAGE` to the exact Gateway image. `BACKUP_DIR` must be a private host directory outside the state and agent directories, on a filesystem with room for both the archive and the uncompressed restore. Use the same user mapping and mount destinations as the Gateway; add SELinux `:Z` labels if required. The commands below run the CLI **inside** a disposable container; `/backup` is the explicit host bind mount, so the resulting archive survives container removal. Do not mount the Podman socket or publish ports.
+
+```{=latex}
+\newpage
 ```
 
-Store the archive somewhere access-controlled. It can contain tokens, auth state, private conversations, and tool results. Do not copy live SQLite files with a raw `tar` command while the Gateway is writing to them.
+```bash
+STATE="$HOME/.openclaw"
+IMAGE="openclaw:local"  # replace with the exact deployed image
+umask 077
+BACKUP_DIR="$(mktemp -d "${HOME}/openclaw-drill.XXXXXXXX")"
+podman run --rm --network=none --userns=keep-id \
+  --user "$(id -u):$(id -g)" -e HOME=/home/node \
+  -v "$STATE:/home/node/.openclaw:rw" \
+  -v "$BACKUP_DIR:/backup:rw" "$IMAGE" openclaw --version
+podman run --rm --network=none --userns=keep-id \
+  --user "$(id -u):$(id -g)" -e HOME=/home/node \
+  -v "$STATE:/home/node/.openclaw:rw" \
+  -v "$BACKUP_DIR:/backup:rw" "$IMAGE" \
+  openclaw backup create --output /backup/state.tar.gz --verify
+```
+
+Confirm that `"$BACKUP_DIR/state.tar.gz"` exists on the host and that verification passed; record its checksum with `sha256sum "$BACKUP_DIR/state.tar.gz"`. This checksum supports later comparison but does not authenticate the archive. Keep the archive and restored files access-controlled: they can contain credentials and private conversations. Do not copy live SQLite files with raw `tar`, since committed data may still be in the WAL.
+
+Restore only an archive you trust. The target below does not exist yet; OpenClaw refuses a non-empty target and verifies the archive before extraction. It retains a manifest and payload under an archive root, rather than producing a ready-to-start state directory:
+
+```bash
+podman run --rm --network=none --userns=keep-id \
+  --user "$(id -u):$(id -g)" -e HOME=/home/node \
+  -v "$STATE:/home/node/.openclaw:rw" \
+  -v "$BACKUP_DIR:/backup:rw" "$IMAGE" \
+  openclaw backup restore /backup/state.tar.gz --target /backup/restored
+```
+
+Inspect the restored `manifest.json` under `"$BACKUP_DIR/restored"` to locate the state, configuration, workspace and agent assets; do not infer their paths from the archive filename. Check the expected files and ownership using the same container user mapping, and compare a known harmless workspace marker with its original. A successful extraction is a staging test, not proof that the deployment can start or that the archive is authentic. The staging tree contains secrets and must be protected like the archive.
+
+Activation is a separate offline recovery operation: stop every writer, retain the original state, and use the manifest to place the restored state and any separately configured assets at their intended paths, or point `OPENCLAW_STATE_DIR` to the recovered state asset. Adjust custom paths and mount settings consistently, check ownership, and run `openclaw doctor` against the recovered state before starting its Gateway. Never run the original and restored Gateways concurrently against the same identity or channels. Restoring rolls approvals and delivery state back; review them before reconnecting channels, and expect some credentials to need relinking. Plugin dependencies and generated plugin-skill links require the upstream recovery steps. For a drill, leave the original deployment intact and restart it only after the staging checks; do not activate the recovered copy against live channels.
+
+A synthetic drill on 7 December 2026 used OpenClaw 2026.12.4 to create and verify an archive, restore its state to staging, and start a copied recovered state in a network-disabled container. A workspace marker survived and Gateway health succeeded. `doctor --non-interactive` completed with warnings about the missing model and a plaintext synthetic token; the Gateway also warned about unavailable systemd delegation and a failed remote model refresh. The archive contained no SQLite snapshots or provider credentials, no real channels were connected, and the test used an npm installation in a Node container rather than the deployed Gateway image. It therefore does not establish that a particular production backup or deployment can be recovered.
 
 ### Validate After Restore
 
-Run these checks:
+After an actual recovery has been activated and its Gateway started, run these checks against that deployment:
+
+```{=latex}
+\vspace{0.5\baselineskip}
+```
 
 ```bash
 openclaw --container openclaw doctor --lint --json

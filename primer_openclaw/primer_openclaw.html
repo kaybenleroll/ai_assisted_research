@@ -731,7 +731,8 @@ Containment</a></li>
 <li><a href="#runbooks" id="toc-runbooks"><span class="toc-section-number">12</span> Runbooks</a>
 <ul>
 <li><a href="#deterministic-bring-up" id="toc-deterministic-bring-up"><span class="toc-section-number">12.1</span> Deterministic Bring-Up</a></li>
-<li><a href="#backup" id="toc-backup"><span class="toc-section-number">12.2</span> Backup</a></li>
+<li><a href="#backup" id="toc-backup"><span class="toc-section-number">12.2</span> Backup and Isolated
+Restore</a></li>
 <li><a href="#validate-after-restore" id="toc-validate-after-restore"><span class="toc-section-number">12.3</span> Validate After Restore</a></li>
 </ul></li>
 <li><a href="#further-reading" id="toc-further-reading"><span class="toc-section-number">13</span> Further Reading</a></li>
@@ -1539,21 +1540,102 @@ from local development to public reachability.</p>
 deliberately harmless tool call, and confirm the result appears in the
 expected workspace. Only then add additional channels, nodes, or
 providers.</p>
-<h2 data-number="12.2" role="heading" aria-level="3" id="backup"><span class="header-section-number">12.2</span> Backup</h2>
-<p>Use OpenClaw’s backup command for live state. It understands the
-authoritative SQLite databases and verifies the resulting archive:</p>
-<div class="sourceCode" id="cb14"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">openclaw</span> backup create <span class="dt">\</span></span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--output</span> <span class="st">&quot;</span><span class="va">$HOME</span><span class="st">/openclaw-state-</span><span class="va">$(</span><span class="fu">date</span> +%Y%m%d_%H%M%S<span class="va">)</span><span class="st">.tar.gz&quot;</span> <span class="dt">\</span></span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--verify</span></span></code></pre></div>
-<p>Store the archive somewhere access-controlled. It can contain tokens,
-auth state, private conversations, and tool results. Do not copy live
-SQLite files with a raw <code>tar</code> command while the Gateway is
-writing to them.</p>
+<h2 data-number="12.2" role="heading" aria-level="3" id="backup"><span class="header-section-number">12.2</span> Backup and Isolated
+Restore</h2>
+<p>The following route uses the <a href="https://docs.openclaw.ai/install/backups">OpenClaw backup
+documentation</a> as checked on 7 December 2026. Restore is
+version-dependent: the upstream 2026.8.1 release introduced staged
+archive restore. Use the same tested OpenClaw release for creation and
+recovery, record <code>openclaw --version</code>, and check that
+<code>openclaw backup restore --help</code> is available. The example
+assumes the default state and workspace mount, a SQLite-backed
+installation and an image containing the CLI. External workspaces,
+custom agent roots, PostgreSQL and other mounts need the additional
+source and recovery steps in the official documentation; inspect the
+backup manifest and its coverage before relying on it.</p>
+<p>Stop the Gateway through its service owner before this drill and keep
+it stopped until the original deployment is deliberately restarted. On
+the <strong>host</strong>, set <code>STATE</code> to the actual host
+state directory and <code>IMAGE</code> to the exact Gateway image.
+<code>BACKUP_DIR</code> must be a private host directory outside the
+state and agent directories, on a filesystem with room for both the
+archive and the uncompressed restore. Use the same user mapping and
+mount destinations as the Gateway; add SELinux <code>:Z</code> labels if
+required. The commands below run the CLI <strong>inside</strong> a
+disposable container; <code>/backup</code> is the explicit host bind
+mount, so the resulting archive survives container removal. Do not mount
+the Podman socket or publish ports.</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="va">STATE</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$HOME</span><span class="st">/.openclaw&quot;</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="va">IMAGE</span><span class="op">=</span><span class="st">&quot;openclaw:local&quot;</span>  <span class="co"># replace with the exact deployed image</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="bu">umask</span> 077</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="va">BACKUP_DIR</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$(</span><span class="fu">mktemp</span> <span class="at">-d</span> <span class="st">&quot;</span><span class="va">${HOME}</span><span class="st">/openclaw-drill.XXXXXXXX&quot;</span><span class="va">)</span><span class="st">&quot;</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="ex">podman</span> run <span class="at">--rm</span> <span class="at">--network</span><span class="op">=</span>none <span class="at">--userns</span><span class="op">=</span>keep-id <span class="dt">\</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">--user</span> <span class="st">&quot;</span><span class="va">$(</span><span class="fu">id</span> <span class="at">-u</span><span class="va">)</span><span class="st">:</span><span class="va">$(</span><span class="fu">id</span> <span class="at">-g</span><span class="va">)</span><span class="st">&quot;</span> <span class="at">-e</span> HOME=/home/node <span class="dt">\</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">-v</span> <span class="st">&quot;</span><span class="va">$STATE</span><span class="st">:/home/node/.openclaw:rw&quot;</span> <span class="dt">\</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">-v</span> <span class="st">&quot;</span><span class="va">$BACKUP_DIR</span><span class="st">:/backup:rw&quot;</span> <span class="st">&quot;</span><span class="va">$IMAGE</span><span class="st">&quot;</span> openclaw <span class="at">--version</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="ex">podman</span> run <span class="at">--rm</span> <span class="at">--network</span><span class="op">=</span>none <span class="at">--userns</span><span class="op">=</span>keep-id <span class="dt">\</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">--user</span> <span class="st">&quot;</span><span class="va">$(</span><span class="fu">id</span> <span class="at">-u</span><span class="va">)</span><span class="st">:</span><span class="va">$(</span><span class="fu">id</span> <span class="at">-g</span><span class="va">)</span><span class="st">&quot;</span> <span class="at">-e</span> HOME=/home/node <span class="dt">\</span></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">-v</span> <span class="st">&quot;</span><span class="va">$STATE</span><span class="st">:/home/node/.openclaw:rw&quot;</span> <span class="dt">\</span></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">-v</span> <span class="st">&quot;</span><span class="va">$BACKUP_DIR</span><span class="st">:/backup:rw&quot;</span> <span class="st">&quot;</span><span class="va">$IMAGE</span><span class="st">&quot;</span> <span class="dt">\</span></span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>  openclaw backup create <span class="at">--output</span> /backup/state.tar.gz <span class="at">--verify</span></span></code></pre></div>
+<p>Confirm that <code>&quot;$BACKUP_DIR/state.tar.gz&quot;</code> exists on the
+host and that verification passed; record its checksum with
+<code>sha256sum &quot;$BACKUP_DIR/state.tar.gz&quot;</code>. This checksum
+supports later comparison but does not authenticate the archive. Keep
+the archive and restored files access-controlled: they can contain
+credentials and private conversations. Do not copy live SQLite files
+with raw <code>tar</code>, since committed data may still be in the
+WAL.</p>
+<p>Restore only an archive you trust. The target below does not exist
+yet; OpenClaw refuses a non-empty target and verifies the archive before
+extraction. It retains a manifest and payload under an archive root,
+rather than producing a ready-to-start state directory:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">podman</span> run <span class="at">--rm</span> <span class="at">--network</span><span class="op">=</span>none <span class="at">--userns</span><span class="op">=</span>keep-id <span class="dt">\</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--user</span> <span class="st">&quot;</span><span class="va">$(</span><span class="fu">id</span> <span class="at">-u</span><span class="va">)</span><span class="st">:</span><span class="va">$(</span><span class="fu">id</span> <span class="at">-g</span><span class="va">)</span><span class="st">&quot;</span> <span class="at">-e</span> HOME=/home/node <span class="dt">\</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">-v</span> <span class="st">&quot;</span><span class="va">$STATE</span><span class="st">:/home/node/.openclaw:rw&quot;</span> <span class="dt">\</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">-v</span> <span class="st">&quot;</span><span class="va">$BACKUP_DIR</span><span class="st">:/backup:rw&quot;</span> <span class="st">&quot;</span><span class="va">$IMAGE</span><span class="st">&quot;</span> <span class="dt">\</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  openclaw backup restore /backup/state.tar.gz <span class="at">--target</span> /backup/restored</span></code></pre></div>
+<p>Inspect the restored <code>manifest.json</code> under
+<code>&quot;$BACKUP_DIR/restored&quot;</code> to locate the state, configuration,
+workspace and agent assets; do not infer their paths from the archive
+filename. Check the expected files and ownership using the same
+container user mapping, and compare a known harmless workspace marker
+with its original. A successful extraction is a staging test, not proof
+that the deployment can start or that the archive is authentic. The
+staging tree contains secrets and must be protected like the
+archive.</p>
+<p>Activation is a separate offline recovery operation: stop every
+writer, retain the original state, and use the manifest to place the
+restored state and any separately configured assets at their intended
+paths, or point <code>OPENCLAW_STATE_DIR</code> to the recovered state
+asset. Adjust custom paths and mount settings consistently, check
+ownership, and run <code>openclaw doctor</code> against the recovered
+state before starting its Gateway. Never run the original and restored
+Gateways concurrently against the same identity or channels. Restoring
+rolls approvals and delivery state back; review them before reconnecting
+channels, and expect some credentials to need relinking. Plugin
+dependencies and generated plugin-skill links require the upstream
+recovery steps. For a drill, leave the original deployment intact and
+restart it only after the staging checks; do not activate the recovered
+copy against live channels.</p>
+<p>A synthetic drill on 7 December 2026 used OpenClaw 2026.12.4 to
+create and verify an archive, restore its state to staging, and start a
+copied recovered state in a network-disabled container. A workspace
+marker survived and Gateway health succeeded.
+<code>doctor --non-interactive</code> completed with warnings about the
+missing model and a plaintext synthetic token; the Gateway also warned
+about unavailable systemd delegation and a failed remote model refresh.
+The archive contained no SQLite snapshots or provider credentials, no
+real channels were connected, and the test used an npm installation in a
+Node container rather than the deployed Gateway image. It therefore does
+not establish that a particular production backup or deployment can be
+recovered.</p>
 <h2 data-number="12.3" role="heading" aria-level="3" id="validate-after-restore"><span class="header-section-number">12.3</span> Validate After Restore</h2>
-<p>Run these checks:</p>
-<div class="sourceCode" id="cb15"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">openclaw</span> <span class="at">--container</span> openclaw doctor <span class="at">--lint</span> <span class="at">--json</span></span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="ex">openclaw</span> <span class="at">--container</span> openclaw gateway status <span class="at">--deep</span></span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="ex">openclaw</span> <span class="at">--container</span> openclaw models list</span></code></pre></div>
+<p>After an actual recovery has been activated and its Gateway started,
+run these checks against that deployment:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="ex">openclaw</span> <span class="at">--container</span> openclaw doctor <span class="at">--lint</span> <span class="at">--json</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="ex">openclaw</span> <span class="at">--container</span> openclaw gateway status <span class="at">--deep</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="ex">openclaw</span> <span class="at">--container</span> openclaw models list</span></code></pre></div>
 <p>Send a test message through the Control UI before reconnecting every
 external channel. This isolates a state or provider problem from a
 channel-authentication problem.</p>
