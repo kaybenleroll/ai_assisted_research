@@ -1838,8 +1838,20 @@ files with the archive. Treat any extraction warning or nonzero status
 as an incomplete restore. A gateway that the importer starts in the
 isolated environment must not have access to production services; stop
 it before inspecting state. These commands are a rehearsal, not an
-automated production cutover; they have not been exercised as a live
-Hermes restore in this primer.</p>
+automated production cutover; the diagnostic and activation steps have
+not been exercised here.</p>
+<p>A limited offline drill used <a href="https://github.com/NousResearch/hermes-agent/tree/8931931c8740d7acf71c207f2803eedd361c23af">Hermes
+source at commit <code>8931931c8740</code></a> in a disposable container
+with separate operating-system homes and synthetic data. A full
+<code>hermes backup</code> followed by
+<code>hermes import --force</code> returned success. The restored
+config, <code>.env</code>, memory file and synthetic provider credential
+matched the fixture; a synthetic SQLite session row and database
+integrity check also passed. This used a lean, separately assembled
+Python environment, not the supported full runtime. It did not test
+profiles, external provider data, live credentials, the diagnostics
+above, gateway activation or a channel. Repeat the drill with your
+actual backup and compatible runtime before relying on recovery.</p>
 <p>The exact import confirmation and path behaviour can change; read
 <code>hermes import --help</code> before an overwrite. Re-authenticate
 providers or messaging platforms if tokens were intentionally excluded
