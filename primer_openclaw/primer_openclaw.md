@@ -490,9 +490,15 @@ Inspect the restored `manifest.json` under `"$BACKUP_DIR/restored"` to locate th
 
 Activation is a separate offline recovery operation: stop every writer, retain the original state, and use the manifest to place the restored state and any separately configured assets at their intended paths, or point `OPENCLAW_STATE_DIR` to the recovered state asset. Adjust custom paths and mount settings consistently, check ownership, and run `openclaw doctor` against the recovered state before starting its Gateway. Never run the original and restored Gateways concurrently against the same identity or channels. Restoring rolls approvals and delivery state back; review them before reconnecting channels, and expect some credentials to need relinking. Plugin dependencies and generated plugin-skill links require the upstream recovery steps. For a drill, leave the original deployment intact and restart it only after the staging checks; do not activate the recovered copy against live channels.
 
+A synthetic drill on 7 December 2026 used OpenClaw 2026.12.4 to create and verify an archive, restore its state to staging, and start a copied recovered state in a network-disabled container. A workspace marker survived and Gateway health succeeded. `doctor --non-interactive` completed with warnings about the missing model and a plaintext synthetic token; the Gateway also warned about unavailable systemd delegation and a failed remote model refresh. The archive contained no SQLite snapshots or provider credentials, no real channels were connected, and the test used an npm installation in a Node container rather than the deployed Gateway image. It therefore does not establish that a particular production backup or deployment can be recovered.
+
 ### Validate After Restore
 
 After an actual recovery has been activated and its Gateway started, run these checks against that deployment:
+
+```{=latex}
+\vspace{0.5\baselineskip}
+```
 
 ```bash
 openclaw --container openclaw doctor --lint --json
