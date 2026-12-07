@@ -1063,6 +1063,7 @@ y = torch.tensor([0., 1., 1., 0.])
 lam = 0.1
 theta = torch.tensor([0.2, -0.3])
 v = torch.tensor([0.4, -0.2])
+u = torch.tensor([0.1, -0.2, 0.3, 0.4])
 
 def logits(t):
     return X @ t
@@ -1087,12 +1088,17 @@ g = gradient(theta)
 _, hv = jvp(gradient, (theta,), (v,))
 _, pullback = vjp(logits, theta)
 _, jvp_logits = jvp(logits, (theta,), (v,))
+(vjp_logits,) = pullback(u)
 
 weights = torch.sigmoid(logits(theta)) * (1 - torch.sigmoid(logits(theta)))
 expected_hv = X.T @ (weights * (X @ v)) / len(y) + lam * v
 assert torch.allclose(hv, expected_hv, atol=1e-12, rtol=1e-12)
 assert torch.allclose(jvp_logits, X @ v, atol=1e-12, rtol=1e-12)
+assert torch.allclose(vjp_logits, X.T @ u, atol=1e-12, rtol=1e-12)
+assert torch.allclose(u @ jvp_logits, vjp_logits @ v, atol=1e-12, rtol=1e-12)
 print("gradient:", g, "HVP:", hv)
+print("JVP:", jvp_logits, "VJP:", vjp_logits)
+print("adjoint inner products:", (u @ jvp_logits).item(), (vjp_logits @ v).item())
 ```
 
 **R:**
@@ -1162,7 +1168,7 @@ println("gradient = ", forward_gradient, ", HVP = ", hvp)
 
 :::
 
-The Python JVP pushes one parameter perturbation through the logit map; its VJP pullback maps an output weighting back to parameter space. The R example uses `create_graph = TRUE` so the first derivative remains available to the second derivative calculation. The Julia example uses different AD modes deliberately: `ForwardDiff.gradient` and the scalar-seeded JVP use forward sensitivities, while Zygote constructs the reverse-mode gradient. Its dense Hessian is only a reference for this two-parameter fixture; larger problems should use matrix-free products and choose modes according to dimensions, memory, and the solver's request.
+The Python JVP pushes the parameter perturbation $\mathbf{v}=(0.4,-0.2)$ through the four logits, giving $(0.4,0.2,0,0.6)$. Seeding the VJP pullback with the output cotangent $\mathbf{u}=(0.1,-0.2,0.3,0.4)$ maps those weights back to the two parameters: $\mathbf{J}_r^{\top}\mathbf{u}=(0.6,0)$ up to round-off. Here $\mathbf{J}_r=\mathbf{X}$, so the code checks this against `X.T @ u`; both sides of the adjoint identity are $0.24$. The VJP is a parameter-space sensitivity to the weighted logits, not the gradient of the regularised objective. This check is local to this fixture. The R example uses `create_graph = TRUE` so the first derivative remains available to the second derivative calculation. The Julia example uses different AD modes deliberately: `ForwardDiff.gradient` and the scalar-seeded JVP use forward sensitivities, while Zygote constructs the reverse-mode gradient. Its dense Hessian is only a reference for this two-parameter fixture; larger problems should use matrix-free products and choose modes according to dimensions, memory, and the solver's request.
 
 #### Validate AD Independently
 
