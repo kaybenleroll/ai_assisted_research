@@ -632,7 +632,35 @@ The other mechanism to know is **watch**. Clients do not poll; they open a long-
 
 `etcd` is a distributed key-value store using the Raft consensus algorithm, and it holds all cluster state — every object, its specification, and its status. It is the cluster's source of truth, and the cluster is exactly as durable as `etcd` is.
 
-The operational facts that matter: it needs an odd number of members, typically three or five, to tolerate failures while maintaining quorum; it is extremely sensitive to disk write latency and network latency between members, because every write requires a quorum `fsync`, which is why `etcd` on slow or network-attached storage produces a cluster that feels inexplicably sluggish; and losing quorum means the cluster becomes read-only until it is restored. Backups are non-negotiable, because restoring `etcd` is restoring the cluster and there is no other copy of that state.
+The operational facts that matter: three or five voting members are common.
+A majority is required for quorum: three members tolerate one failure and five
+members tolerate two. An odd count is a useful convention, not a requirement;
+four members still tolerate only one failure. Durable consensus also makes
+network and disk latency significant for write performance. Maintain and
+regularly test backups and recovery procedures for this cluster state.
+
+Loss of quorum prevents etcd from committing new writes, and its default
+linearizable reads cannot be relied on to complete without the consensus
+needed to establish a current result. The etcd API also offers explicitly
+requested **serializable** member-local reads, which may return stale data
+without contacting a quorum; that is a different guarantee, not a general
+read-only mode for Kubernetes. See the [etcd Range API](https://etcd.io/docs/v3.6/dev-guide/api_reference_v3/)
+and [Kubernetes etcd operations guide](https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/).
+A write that times out can have an uncertain outcome from the client's point
+of view; inspect the state after recovery rather than assuming it failed.
+
+Kubernetes API reads have their own request semantics. A request permitting
+“any” resource version may be served from an API server's watch cache and may
+be stale; a “most recent” read requires a consistent result, even where an
+eligible API-server and etcd version can serve it from a synchronised cache.
+Cache availability, version, request parameters, readiness and network state
+therefore affect whether a particular request succeeds, waits or fails. See
+[Kubernetes API concepts](https://kubernetes.io/docs/reference/using-api/api-concepts/)
+and its [API health checks](https://kubernetes.io/docs/reference/using-api/health-checks/).
+Do not treat one successful cached read as evidence of a healthy quorum. An
+existing workload may continue while control-plane changes fail, but recovery
+and read behaviour should be tested for the actual deployment and API requests;
+this discussion does not claim a live quorum-loss experiment.
 
 One more thing worth knowing: Secrets are stored in `etcd` and, unless encryption at rest is explicitly configured, they are stored merely base64-encoded. Anyone with `etcd` access or an `etcd` backup has every Secret in the cluster in plaintext.
 
