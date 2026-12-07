@@ -809,7 +809,9 @@ Separate Failures</a></li>
 Fairly</a></li>
 <li><a href="#step-6-decide-stop-and-preserve-evidence" id="toc-step-6-decide-stop-and-preserve-evidence"><span class="toc-section-number">9.6</span> Step 6: Decide, Stop, and Preserve
 Evidence</a></li>
-<li><a href="#method-selection-checklist" id="toc-method-selection-checklist"><span class="toc-section-number">9.7</span> Method-Selection
+<li><a href="#a-worked-diagnostic-decision" id="toc-a-worked-diagnostic-decision"><span class="toc-section-number">9.7</span> A Worked Diagnostic
+Decision</a></li>
+<li><a href="#method-selection-checklist" id="toc-method-selection-checklist"><span class="toc-section-number">9.8</span> Method-Selection
 Checklist</a></li>
 </ul></li>
 <li><a href="#further-reading" id="toc-further-reading"><span class="toc-section-number">10</span> Further Reading</a></li>
@@ -5306,7 +5308,145 @@ expected determinism limits. A file that reloads parameters but loses
 momentum, adaptive moments, schedule counters, gradient-scaler state, or
 sampler position is an inference checkpoint, not an exact
 training-resume checkpoint.</p>
-<h2 data-number="9.7" role="heading" aria-level="3" id="method-selection-checklist"><span class="header-section-number">9.7</span> Method-Selection Checklist</h2>
+<h2 data-number="9.7" role="heading" aria-level="3" id="a-worked-diagnostic-decision"><span class="header-section-number">9.7</span> A Worked Diagnostic
+Decision</h2>
+<p>The following synthetic trace connects the workflow’s records to a
+decision. Its values are calculated from the stated recurrence; it is
+<strong>illustrative</strong>, not an executed training run, a measured
+checkpoint-resume test, or evidence of generalisation. The deliberately
+tiny data and one-dimensional model make all intermediate quantities
+inspectable.</p>
+<p>Freeze the contract before comparing procedures. Let the model output
+the single parameter
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>
+for every input. The training snapshot has one target,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math>,
+and the separate validation snapshot has one target,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.2</mn><annotation encoding="application/x-tex">1.2</annotation></semantics></math>;
+there is no preprocessing, regularisation, constraint, or randomness.
+Use mean half-squared error
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>−</mo><mn>2</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">F(w)=\tfrac12(w-2)^2</annotation></semantics></math>
+for training and the analogous validation loss
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>−</mo><mn>1.2</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">V(w)=\tfrac12(w-1.2)^2</annotation></semantics></math>.
+Initialise
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">w_0=0</annotation></semantics></math>
+in exact arithmetic. Both procedures use four full-gradient updates and
+evaluate the same validation record after each update. Predeclare that
+the lowest validation loss among those four checkpoints wins, with an
+earlier update breaking a tie. Record the snapshot identifiers, code and
+environment in a real run; a seed alone would not identify them.</p>
+<p>The training derivative is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><mi>w</mi><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">g=w-2</annotation></semantics></math>,
+which agrees with a central difference of the stated quadratic in exact
+arithmetic. In the first procedure use momentum
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>t</mi></msub><mo>=</mo><mn>0.5</mn><msub><mi>v</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>g</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">v_t=0.5v_{t-1}+g_{t-1}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>t</mi></msub><mo>=</mo><msub><mi>w</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>−</mo><mn>0.2</mn><msub><mi>v</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">w_t=w_{t-1}-0.2v_t</annotation></semantics></math>,
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">v_0=0</annotation></semantics></math>.
+The following trace is derived from that contract; each update uses one
+training gradient. Losses are rounded for display.</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: right;">Update</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></th>
+<th style="text-align: right;">Momentum
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math></th>
+<th style="text-align: right;">Training loss
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math></th>
+<th style="text-align: right;">Validation loss
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.4000</td>
+<td style="text-align: right;">-2.0000</td>
+<td style="text-align: right;">1.280000</td>
+<td style="text-align: right;">0.320000</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.9200</td>
+<td style="text-align: right;">-2.6000</td>
+<td style="text-align: right;">0.583200</td>
+<td style="text-align: right;">0.039200</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1.3960</td>
+<td style="text-align: right;">-2.3800</td>
+<td style="text-align: right;">0.182408</td>
+<td style="text-align: right;">0.019208</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1.7548</td>
+<td style="text-align: right;">-1.7940</td>
+<td style="text-align: right;">0.030062</td>
+<td style="text-align: right;">0.153902</td>
+</tr>
+</tbody>
+</table>
+<p>Training improves throughout, but validation worsens from update 3 to
+4. Under the declared rule, retain update 3, not the final iterate; the
+four-update budget, not a stationarity certificate, ends the run. This
+single validation point was constructed with a different target, so the
+pattern illustrates a selection decision but cannot establish why a real
+validation curve worsens. It does not prove overfitting or justify a
+claim about a population.</p>
+<p>For the controlled baseline, use plain gradient descent from the same
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mn>0</mn></msub><annotation encoding="application/x-tex">w_0</annotation></semantics></math>,
+with the same step size and four-gradient budget. Its fourth iterate is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.1808</mn><annotation encoding="application/x-tex">1.1808</annotation></semantics></math>,
+with training loss
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.335544</mn><annotation encoding="application/x-tex">0.335544</annotation></semantics></math>
+and validation loss
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.000184</mn><annotation encoding="application/x-tex">0.000184</annotation></semantics></math>;
+its validation loss is lowest at that fourth checkpoint. The baseline
+therefore wins this toy validation rule, although momentum reaches the
+lower training loss at the same update count. This comparison fixes a
+procedure, not a tuned search over method families; no elapsed time,
+memory, or multi-seed reliability was measured. A real decision needs a
+representative validation set, trial history and a separate final test,
+plus any required operational checks.</p>
+<p>Now inspect resume integrity at the second momentum checkpoint. The
+saved state must contain
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mn>0.92</mn></mrow><annotation encoding="application/x-tex">w=0.92</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mi>−</mi><mn>2.6</mn></mrow><annotation encoding="application/x-tex">v=-2.6</annotation></semantics></math>
+and update counter 2, alongside the resolved contract and data identity.
+Replaying the next gradient gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><mi>−</mi><mn>1.08</mn></mrow><annotation encoding="application/x-tex">g=-1.08</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mn>0.5</mn><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>2.6</mn><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mn>1.08</mn><mo>=</mo><mi>−</mi><mn>2.38</mn></mrow><annotation encoding="application/x-tex">v=0.5(-2.6)-1.08=-2.38</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mn>1.396</mn></mrow><annotation encoding="application/x-tex">w=1.396</annotation></semantics></math>,
+matching update 3. If only
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>
+is restored and momentum is reset to zero, the next value is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.92</mn><mo>−</mo><mn>0.2</mn><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>1.08</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1.136</mn></mrow><annotation encoding="application/x-tex">0.92-0.2(-1.08)=1.136</annotation></semantics></math>,
+a different trajectory. In an actual run, save the full state, reload it
+in the same declared environment, compare several next updates and batch
+identities with an uninterrupted trace, and record any allowed numerical
+tolerance. This calculation demonstrates what that check must detect; it
+does not claim that a checkpoint file was created or tested.</p>
+<p>A compact decision record for this example is: <strong>budget
+exhausted</strong> after four updates per procedure; select the
+baseline’s update 4 by the declared validation rule; retain the momentum
+update 3 and final update 4 for inspection; no numerical failures were
+postulated. The derivative and resume arithmetic are analytically
+checkable, but implementation correctness, independent test performance
+and deployment requirements remain unverified. A failed real resume
+comparison would block an exact-resume claim and trigger preservation of
+the state and logs for investigation.</p>
+<h2 data-number="9.8" role="heading" aria-level="3" id="method-selection-checklist"><span class="header-section-number">9.8</span> Method-Selection Checklist</h2>
 <p>Use the following order when choosing a method:</p>
 <ol type="1">
 <li>Formulate and test the objective, constraints, and data split.</li>
