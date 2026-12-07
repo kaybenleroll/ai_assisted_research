@@ -659,14 +659,14 @@ concatenation rather than override:
    precedence, or when Project instructions is configured to load both; and
 4. `CLAUDE.local.md`, a personal file intended to be gitignored.
 
-Every discovered file is included. A project `CLAUDE.md` does not replace the
-user file, and a deeper file does not replace a shallower one. Files are
-concatenated in root-to-cwd order, so guidance closer to the working directory
-appears later in the assembled context and is the practical tie-breaker when
-two files disagree — but the earlier text is still present, and a contradiction
-between the two is a contradiction the model has to resolve, not a resolved
-precedence decision. Write ancestor files to be additive rather than relying on
-a descendant to cancel them.
+Applicable files are combined; a project `CLAUDE.md` does not replace the
+user file, and a deeper file does not replace a shallower one. Root-to-cwd
+loading order is not a reliable tie-breaker for contradictory instructions.
+[Anthropic's guidance](https://code.claude.com/docs/en/memory) says Claude may choose arbitrarily when instructions conflict.
+Remove contradictions at their source, or use explicit, non-overlapping scoped
+rules. Check which files apply to the task, including on-demand files, and
+keep ancestor and descendant guidance compatible rather than depending on a
+later file to cancel an earlier one.
 
 `CLAUDE.md` files in nested subdirectories behave differently from the ones on
 the root-to-cwd path: they load on demand, when work reaches that directory,
@@ -714,11 +714,11 @@ The two algorithms side by side:
 | Below cwd | Nested files load on demand during work | Not searched |
 | Combination rule | Concatenated, root to cwd | Concatenated, root to cwd |
 | Per-subtree override | None; use `claudeMdExcludes` to drop an ancestor | `AGENTS.override.md` in that directory |
-| Size cap | Files over 4 MiB are skipped | `project_doc_max_bytes`, default 32 KiB |
+| Size cap | `CLAUDE.md` over 4 MiB is skipped; on-demand files have smaller context-dependent limits | `project_doc_max_bytes`, default 32 KiB |
 | Import primitive | `@path` imports are resolved | Discovery only; a Markdown link is not an include |
 | Reads the other tool's file | Yes, conditionally or through `@AGENTS.md`; `/init` and `/import` can also copy it | Yes, via `project_doc_fallback_filenames` |
 
-The last row describes discovery, not selective configuration import. Codex's fallback remains useful for a directory with only `CLAUDE.md`; it does not add a second file beside a selected `AGENTS.md`. Older Claude Code versions may need an explicit import; verify the installed client rather than inferring its behaviour from the table.
+The [Claude size limits](https://code.claude.com/docs/en/memory) depend on file scope and context window. For on-demand subdirectory files and path-scoped rules, an oversized file is truncated with a prompt to read the remainder; before Claude Code v2.1.309 this on-demand limit did not apply. Check the current limits for your client. The last row describes discovery, not selective configuration import. Codex's fallback remains useful for a directory with only `CLAUDE.md`; it does not add a second file beside a selected `AGENTS.md`. Older Claude Code versions may need an explicit import; verify the installed client rather than inferring its behaviour from the table.
 
 The same caution applies to configuration keys as to product behaviour
 generally. A key accepted by one Codex release may be renamed, moved, or
@@ -770,7 +770,7 @@ who has not set it gets nothing; and the project-local `.codex/` layer is
 skipped entirely for untrusted projects, which makes trust status part of your
 instruction design rather than an implementation detail.
 
-If you keep `CLAUDE.md` canonical, use the fallback only where neither a non-empty `AGENTS.override.md` nor `AGENTS.md` wins in that directory. Adding a prose `AGENTS.md` beside it defeats the fallback: Codex selects that file instead. The model might follow its pointer, but the fallback has not loaded `CLAUDE.md`. Choose fallback without a competing file, or move the shared contract to `AGENTS.md` and use the explicit Claude import above. Review any Claude-specific instructions before loading the whole file into Codex.
+If you keep `CLAUDE.md` canonical, use the fallback only where neither `AGENTS.override.md` nor `AGENTS.md` is present in that directory. Adding a prose `AGENTS.md` beside it defeats the fallback: Codex selects that file instead. The model might follow its pointer, but the fallback has not loaded `CLAUDE.md`. Choose fallback without a competing file, or move the shared contract to `AGENTS.md` and use the explicit Claude import above. Review any Claude-specific instructions before loading the whole file into Codex. OpenAI’s [guide](https://learn.chatgpt.com/docs/agent-configuration/agents-md) says empty files are skipped, but a disposable `codex-cli 0.174.0` prompt-assembly check found that an empty project override masked `AGENTS.md`, and whitespace-only project `AGENTS.md` masked a configured fallback. An empty global override fell back to the global `AGENTS.md` in that check. This is version-specific evidence of a documentation/implementation discrepancy, not a guarantee for every client: remove competing project files rather than emptying them, restart the session, and inspect its instruction evidence.
 
 Fallback configuration must be active in the actual session. A user-level setting does not configure colleagues' clients, and an untrusted project's `.codex/` configuration layer is skipped, as documented in the [configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference). Nested directories still participate in one-file-per-directory precedence along the root-to-cwd path; files below cwd are not discovered by that startup walk. Start a fresh session in the intended task directory after changing configuration. For Claude imports, also check external-import approval when the resolved path leaves the working directory, and its different on-demand loading of nested instructions.
 
@@ -2287,7 +2287,7 @@ git mv CLAUDE.md AGENTS.md
 
 First extract any Claude-specific instructions so they can remain in an adapter. Add `@AGENTS.md` to `CLAUDE.md` only when the chosen discovery arrangement needs it; do not rename over an existing contract or retain an empty adapter for symmetry. Keep the move and substantive policy changes separately reviewable. Git rename detection is heuristic, so separation helps review without guaranteeing a particular history display.
 
-Before rollout, use the client evidence and behavioural smoke test in [What the Bridge Does Not Do](#what-the-bridge-does-not-do). Its root, override, byte-limit, trust, and session checks are the diagnostic route when a rule is missing. If the canonical text must stay in `CLAUDE.md`, use the documented fallback without a competing non-empty `AGENTS.md`/override at that directory; a prose pointer is not an include.
+Before rollout, use the client evidence and behavioural smoke test in [What the Bridge Does Not Do](#what-the-bridge-does-not-do). Its root, override, byte-limit, trust, and session checks are the diagnostic route when a rule is missing. If the canonical text must stay in `CLAUDE.md`, use the documented fallback without a competing `AGENTS.md`/override at that directory; a prose pointer is not an include.
 
 ### Choose a Shared-Instruction Strategy
 
