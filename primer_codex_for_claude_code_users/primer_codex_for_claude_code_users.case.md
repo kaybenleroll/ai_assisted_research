@@ -25,3 +25,7 @@
 - Required alternatives: Existing hook/skill migration supplies a behaviour-first alternative; other integrations are bounded reference.
 - Expected abstentions or failures: Do not escalate models for missing runtime; do not claim a worktree enforces read-only access; do not claim review completion without required output evidence.
 - Evidence and freshness plan: Recheck changed public controls against official sources on 19 November 2026, independent semantic review, pinned-container publication checks and sampled visual QA.
+
+## Issue #743 scope note
+
+The case remains illustrative at source revision `3015a5979e88f836e1045a22d4db763542de0070`. The instruction-discovery correction does not execute this case or establish a new end-to-end trace; current route and locator review remains outstanding in the audit.

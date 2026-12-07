@@ -2,7 +2,7 @@
 
 - Issue and milestone: #441; whole-document current-documentation refresh, Codex before Pi #442.
 - Brief revision: codex-current-docs-v5
-- Source revision: 7df2e25cd4e7265e27aea2e315ea46945a543d13
+- Source revision: 3015a5979e88f836e1045a22d4db763542de0070
 - Tracked path: primer_codex_for_claude_code_users/primer_codex_for_claude_code_users.brief.md
 - Reader: Experienced Claude Code users adopting Codex alongside an established repository workflow.
 - Prerequisites: Git, shell, existing project instructions, tests and build commands; no prior Codex configuration knowledge.
@@ -98,3 +98,7 @@ The earlier release's checkpoint and accessibility records remain historical in 
 The 19 November 2026 source audit identifies concrete documentation defects rather than a need to replace the teaching structure. Refresh the model snapshot to include GPT-6.2; correct hook event authority, Ruler defaults and ownership, managed instruction exclusions, custom-prompt invocation, skill catalogue limits, and the removed MCP server command. Recheck remaining interface, configuration, session, remote/data and integration claims before changing their verification dates. Remove unsupported popularity rankings while retaining the generator ownership explanation and practical alternatives. Preserve every existing publication heading/fragment target, including historical compatibility spans, and the build-repair and hook/skill cases.
 
 No runtime account, model, hook, permission or migration result is inferred from documentation. Publication builds and sampled visual inspection validate this publication separately. Interactive checks are advisory for these ordinary content corrections using unchanged rendering components; unperformed checks remain unperformed, and the PDF remains an untagged print companion.
+
+## Issue #743 revision boundary
+
+The reader promise, route IDs and tiers are unchanged. Source revision `3015a597` corrects instruction discovery, conflict handling and fallback caveats. Earlier checkpoint and release evidence below are historical; current readiness is determined by the audit, not the earlier checkpoint. The case remains illustrative.
