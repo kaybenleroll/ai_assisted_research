@@ -2556,6 +2556,80 @@ cat("time-domain variance:", var(y), "\n")
 
 The bin-summed Welch PSD and time-domain variance should be close, subject to segment detrending, window weighting, and the fact that `sosfiltfilt` changes the record at its boundaries. They are not an exact identity for this pipeline. The 2.4 kHz band should be substantially reduced, but “zero” is not expected: the notch has finite numerical depth, the tone is not necessarily exactly represented by the estimator's bins, and surrounding noise remains. The selected-bin band convention includes a whole bin if its centre falls within the stated band, so changing FFT length can move a boundary bin in or out.
 
+### Compare Noisy Before and After Bands
+
+Make an explicit trial decision for this synthetic example: require at least
+20 dB reduction in integrated 2,350–2,450 Hz power and no more than 0.4 dB
+change in 700–760 Hz power, for interference at both 2,400 and 2,405 Hz.
+The 20 dB target means a 100-fold power reduction; the 0.4 dB limit admits
+the R path's known gain. These are demonstration criteria, not sensor or
+regulatory limits. Use the same seeded noise in each frequency trial, remove
+one second from each end after offline filtering, and compare the same interior
+samples before filtering. The Welch settings and whole-bin convention remain
+as above. Power is in squared input units, and the ratio uses $10\log_{10}$.
+
+::: {.code-group}
+
+**Python:**
+
+```python
+for interference_hz in (2_400.0, 2_405.0):
+    trial = (x - 0.25 * np.sin(2 * np.pi * 2_400 * t + 0.4)
+             + 0.25 * np.sin(2 * np.pi * interference_hz * t + 0.4))
+    filtered = signal.sosfiltfilt(sos, trial)
+    interior = slice(int(fs), -int(fs))
+    f, before = signal.welch(trial[interior], fs=fs, window="hann",
+                             nperseg=16_384, noverlap=8_192,
+                             detrend="constant", scaling="density")
+    _, after = signal.welch(filtered[interior], fs=fs, window="hann",
+                            nperseg=16_384, noverlap=8_192,
+                            detrend="constant", scaling="density")
+    changes = []
+    for lo, hi in ((700, 760), (2_350, 2_450)):
+        pre = band_power(f, before, lo, hi)
+        post = band_power(f, after, lo, hi)
+        change_db = 10 * np.log10(post / pre)
+        changes.append(change_db)
+        print(interference_hz, lo, pre, post, change_db)
+    assert abs(changes[0]) <= 0.4 and changes[1] <= -20
+```
+
+**R:**
+
+```r
+for (interference_hz in c(2400, 2405)) {
+  trial <- x - 0.25 * sin(2 * pi * 2400 * t + 0.4) +
+    0.25 * sin(2 * pi * interference_hz * t + 0.4)
+  filtered <- rev(iir_filter(rev(iir_filter(trial, b, a)$y), b, a)$y)
+  interior <- (as.integer(fs) + 1):(length(trial) - as.integer(fs))
+  before <- welch_psd(trial[interior], fs, 16384, 8192)
+  after <- welch_psd(filtered[interior], fs, 16384, 8192)
+  changes <- numeric(2)
+  bands <- list(c(700, 760), c(2350, 2450))
+  for (i in seq_along(bands)) {
+    band <- bands[[i]]
+    pre <- band_power(before$f, before$psd, band[1], band[2])
+    post <- band_power(after$f, after$psd, band[1], band[2])
+    changes[i] <- 10 * log10(post / pre)
+    cat(interference_hz, band[1], pre, post, changes[i], "\n")
+  }
+  stopifnot(abs(changes[1]) <= 0.4, changes[2] <= -20)
+}
+```
+
+:::
+
+With these seeds, the Python wanted-band powers are approximately 0.32030
+before and 0.32023 after, and R gives 0.32006 and 0.34369. The 2,400 Hz
+interference-band powers are 0.03159 to 0.0000166 in Python and 0.03124 to
+0.0000184 in R; at 2,405 Hz they are 0.03160 to 0.0000302 and 0.03138 to
+0.0000325. Both pass these trial limits, but the detuned residual is larger.
+The two generators use different noise samples. These bands include broadband
+noise and leakage, not just tone power; neither a 5 Hz test nor one noise
+realisation establishes performance over a drift range, other noise levels,
+or finite-record edges. Test those conditions and the actual calibrated
+sensor requirements before deployment.
+
 ### Validate Against a Causal Block Path
 
 The R streaming check uses the same recurrence and carries its two state
@@ -2663,7 +2737,7 @@ for row, freq, amplitude, gain in zip(
     fitted = np.linalg.lstsq(basis, row[-12_000:], rcond=None)[0]
     measured_gain = np.linalg.norm(fitted) / amplitude
     np.testing.assert_allclose(measured_gain, abs(gain), atol=1e-10, rtol=0)
-assert abs(H_ref[0]) > 10**(-0.01 / 20)  # Wanted-tone loss below 0.01 dB.
+assert abs(20 * np.log10(abs(H_ref[0]))) < 0.01  # One-pass ±0.01 dB.
 assert abs(H_ref[1]) < 1e-10             # Exact-frequency notch reference.
 ```
 
@@ -2691,13 +2765,25 @@ transfer <- function(freq) {
     (a[1] + a[2] * z + a[3] * z^2)
 }
 H_ref <- transfer(c(730.0, 2400.0))
-stopifnot(Mod(H_ref[1]) > 10^(-0.01 / 20))
+stopifnot(abs(20 * log10(Mod(H_ref[1]))) < 0.2) # One-pass ±0.2 dB.
 stopifnot(Mod(H_ref[2]) < 1e-10)
 ```
 
 :::
 
-The code warms the causal filter with three seconds of preceding signal and measures its fourth second; it does not initialise the filter to an exact analytical sinusoidal state. For this notch, that warm-up makes the residual startup negligible at the $10^{-10}$ gain tolerance. Verify settling again if you change quality factor or pole radius. The notch assertion applies at exactly 2.4 kHz; detuning by a few hertz can greatly weaken attenuation. A production specification should test the allowed interference-frequency range rather than promise this exact-frequency result for a drifting source.
+The wanted-tone limits are deliberately different for these coefficient
+choices: Python accepts a one-pass gain between $-0.01$ and $+0.01$ dB,
+while R accepts $-0.2$ to $+0.2$ dB. At 730 Hz the calculated one-pass
+responses are approximately $-0.00051$ dB and $+0.155$ dB respectively.
+The ideal forward/reverse interior magnitude is $|H|^2$, so its amplitude
+gain in dB is twice the one-pass value: about $-0.0010$ dB and $+0.309$ dB.
+The corresponding limits are $\pm0.02$ dB and $\pm0.4$ dB. The R filter
+therefore amplifies this tone; a measurement requiring tighter amplitude
+calibration must normalise or compensate its response, and recheck both the
+notch and the chosen passband. These ideal interior values do not describe the
+startup and end transients of either finite-record implementation.
+
+The Python reference warms the causal filter with three seconds of preceding signal and measures its fourth second; it does not initialise the filter to an exact analytical sinusoidal state. For this notch, that warm-up makes the residual startup negligible at the $10^{-10}$ gain tolerance. The R reference checks the transfer function but does not fit a time-domain sinusoid. Verify settling again if you change quality factor or pole radius. The notch assertion applies at exactly 2.4 kHz; detuning by a few hertz can greatly weaken attenuation. A production specification should test the allowed interference-frequency range rather than promise this exact-frequency result for a drifting source.
 
 The causal batch/stream assertions above use identical initial states and compare final states as well as samples. Together with the deterministic power and response assertions, they catch block-boundary errors, normalisation mistakes, wrong coefficient signs, and confusing forward-backward filtering with a causal pass. They do not certify analogue alias rejection, fixed-point arithmetic, or runtime deadlines: those need measurements of the corresponding acquisition chain and deployed path. Reference identities provide a precise starting point for those checks, rather than an attractive spectrum standing in for an acceptance criterion.
 
