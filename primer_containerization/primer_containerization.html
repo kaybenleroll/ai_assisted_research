@@ -2342,29 +2342,34 @@ overcommitting any node into resource starvation. Doing this by hand
 means maintaining a mental or spreadsheet model of what runs where, and
 updating it every time anything changes.</p>
 <p>Kubernetes inverts the relationship. You declare what a workload
-needs — requests, and optionally limits — and the scheduler decides
-where it goes, continuously, using current cluster state. You never name
-a machine. That inversion is the single largest conceptual shift from
-managing hosts to managing a cluster, and it is what makes the rest
-possible: if you never specified a machine, nothing breaks when a
-machine goes away.</p>
+needs — requests, and optionally limits — and the scheduler selects a
+node for an unassigned Pod using current cluster state. Placement
+constraints can restrict that choice, and a Pod is bound to one node for
+its lifetime. A controller can create a replacement Pod after a node
+failure, but detection, scheduling, startup, and storage recovery take
+time; requests and in-flight work can be lost. Capacity, readiness, and
+application design still determine availability.</p>
 <h2 data-number="10.2" role="heading" aria-level="3" id="self-healing"><span class="header-section-number">10.2</span>
 Self-Healing</h2>
 <p>Processes crash. Nodes fail, get rebooted for kernel patches, run out
 of disk, or lose network connectivity. On a single host,
 <code>systemd</code> or a restart policy handles a crashed process, and
-that covers a lot. Neither handles a dead node — the containers that
-were on it are gone, and something has to notice and place them
-elsewhere.</p>
-<p>Kubernetes handles this through continuous reconciliation rather than
-event handling, which is a distinction worth dwelling on. There is no
-“node failure handler” that fires on an event. There is a controller
-that perpetually compares the number of running replicas against the
-declared number and acts on any difference, whatever caused it. A
-crashed container, a drained node, a deleted Pod, and an evicted
-workload all produce the same observation — fewer replicas than declared
-— and the same response. That is why the system is robust to failure
-modes nobody enumerated in advance.</p>
+that covers a lot. Neither handles a node that is dead or unreachable —
+the workload may no longer be reachable, and something has to detect the
+problem and arrange a replacement.</p>
+<p>Kubernetes uses several reconciliation loops. If a container crashes
+in a still-running Pod, the node’s kubelet can restart that container in
+the same Pod according to its restart policy; repeated failures can
+enter restart backoff. If a managed Pod is deleted or lost with its
+node, its controller can create a replacement Pod, with a new identity,
+which the scheduler may place on a suitable node. A standalone Pod has
+no workload controller to replace it. Node failure must first be
+detected and acted upon, and a replacement may wait for capacity,
+images, or storage. During that interval the workload can be
+unavailable; reconciliation is a recovery mechanism, not an availability
+guarantee. The <a href="https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/">Pod
+lifecycle</a> and <a href="https://kubernetes.io/docs/concepts/architecture/nodes/#node-controller">node
+controller</a> documentation describe these distinct paths.</p>
 <h2 data-number="10.3" role="heading" aria-level="3" id="declarative-reconciliation"><span class="header-section-number">10.3</span> Declarative
 Reconciliation</h2>
 <p>This is the architectural idea that everything else in Kubernetes is
@@ -2543,15 +2548,20 @@ limits. Leaving both fields unset does not mean “unlimited and safe” —
 it means the workload is relying on namespace and node defaults, and may
 be able to consume resources opportunistically until another workload
 needs them.</p>
-<p>The failure mode you will meet is a Pod stuck in
-<code>Pending</code>, which almost always means filtering eliminated
-every node. The usual causes are resource requests larger than any
-node’s allocatable capacity, node selectors or affinity rules that match
-nothing, taints without matching tolerations, and a
-PersistentVolumeClaim that cannot be bound.
-<code>kubectl describe pod</code> reports the scheduler’s reasoning in
-the events, and reading that output is the fastest diagnostic in
-Kubernetes.</p>
+<p>A Pod in <code>Pending</code> may be waiting for scheduling or may
+already have a node while containers are being prepared. Start with
+<code>kubectl describe pod &lt;name&gt;</code>: inspect the
+<code>PodScheduled</code> condition, its reason and message, container
+waiting reasons, and events. For example,
+<code>PodScheduled=False</code> with a <code>FailedScheduling</code>
+event can indicate requests that fit no node, an unmatched selector, a
+taint, or an unbound claim. If <code>PodScheduled=True</code>, an image
+pull error or a volume attachment or mount failure can still delay
+startup; investigate the corresponding waiting reason and events rather
+than assuming a scheduler rejection. Events can age out, and their
+absence does not prove a cause. The <a href="https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#pod-phase">Pod
+lifecycle</a> defines <code>Pending</code>; the <a href="https://kubernetes.io/docs/tasks/debug/debug-application/debug-pods/">debugging
+guide</a> shows how to inspect a Pod.</p>
 <p>The scheduler is also where the AI-workload story breaks down,
 because it schedules Pods one at a time and independently — which is
 exactly wrong for a distributed training job that needs sixteen GPUs
@@ -2834,16 +2844,25 @@ provisioning: rather than pre-creating volumes, a claim against a
 storage class causes a CSI driver to create the underlying storage on
 demand.</p>
 <p>The constraint to internalise is access modes.
-<code>ReadWriteOnce</code> means the volume mounts read-write on one
-node, and it is what most block storage supports.
-<code>ReadWriteMany</code> means many nodes simultaneously, and requires
-a shared filesystem such as NFS or CephFS. A Deployment with multiple
-replicas sharing a <code>ReadWriteOnce</code> claim will schedule
-replicas onto one node or fail to schedule at all, and the resulting
-<code>Pending</code> Pods are one of the more confusing beginner
-failures. Block storage is also usually zone-bound, so a Pod with a
-claim can only be scheduled in the volume’s zone — which quietly defeats
-multi-zone resilience if nobody notices.</p>
+<code>ReadWriteOnce</code> (RWO) describes read-write mounting by a
+single node; multiple Pods on that node can still use the volume. It
+does not itself guarantee that replicas will be placed together or that
+a conflict will be rejected by the scheduler. Depending on the driver,
+topology, and attachment state, a Pod placed elsewhere may instead wait
+for an attachment or mount to succeed. A zone-bound volume can also
+constrain eligible nodes and delay recovery after a node or zone
+failure. Inspect Pod and volume events, the claim, and the driver’s
+capabilities rather than inferring the cause from <code>Pending</code>
+alone.</p>
+<p><code>ReadWriteMany</code> permits read-write mounts on multiple
+nodes when the storage supports it, as with a suitable shared
+filesystem. For access limited to one Pod across the cluster,
+<code>ReadWriteOncePod</code> is the stronger mode: it requires a
+compatible CSI driver and sidecars. Access modes participate in volume
+matching and may constrain mounts; <code>ReadWriteOnce</code>,
+<code>ReadOnlyMany</code>, and <code>ReadWriteMany</code> alone do not
+enforce write protection after mounting. See the <a href="https://kubernetes.io/docs/concepts/storage/persistent-volumes/#access-modes">Kubernetes
+access-mode documentation</a>.</p>
 <h1 data-number="13" role="heading" aria-level="2" id="the-kubernetes-ecosystem"><span class="header-section-number">13</span> The Kubernetes Ecosystem</h1>
 <p>Core Kubernetes gives you a control loop and an object model. Almost
 nobody runs it bare, because raw YAML at scale creates problems the core
