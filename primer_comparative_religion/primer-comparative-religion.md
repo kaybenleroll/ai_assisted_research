@@ -470,7 +470,7 @@ The Sikh path is often summarised through remembering the Divine, earning an hon
 
 The Guru Granth Sahib is a collection of hymns by the Sikh Gurus and other devotional poets whose compositions were included by the Gurus. It is organised musically through *ragas* and is intended to be sung or recited. Sikh worship therefore has a strong musical centre: *kirtan* is the singing of scriptural hymns, usually with instruments and congregational participation.
 
-A gurdwara service may include opening and presenting the Guru Granth Sahib, kirtan, readings, explanation or *katha*, Ardas, and distribution of *karah prasad*. Ardas is a communal prayer of remembrance, gratitude, petition, and commitment. The congregation then shares langar, enacting equality through shared labour, hospitality, and common eating.
+A gurdwara service may include opening and presenting the Guru Granth Sahib, kirtan, readings, explanation or *katha*, Ardas, and distribution of *karah prasad*. Ardas is a communal prayer of remembrance, gratitude, petition, and commitment. The congregation may then share langar, expressing an ideal of equality through shared labour, hospitality, and common eating.
 
 Daily Sikh practice includes *nitnem*, a set of prescribed prayers recited at particular times, remembrance of Naam, reading or listening to Gurbani, service, and ethical work. Important rites include naming, marriage through *Anand Karaj*, initiation into the Khalsa through *Amrit Sanskar*, and funeral practice centred on acceptance of Divine order and the remembrance of God.
 
@@ -488,7 +488,7 @@ The Five Ks function as embodied reminders of discipline, identity, responsibili
 
 ### Inside a Gurdwara
 
-A visitor covers their head, removes shoes, washes hands, and approaches the Guru Granth Sahib respectfully. The congregation sits on the floor or in an arrangement that expresses equality, listens to or sings Gurbani, joins Ardas, receives karah prasad, and shares langar. The sequence binds text, music, bodily posture, food, and service together. A Sikh service is not complete if worship is separated from the social ethic it is meant to produce.
+A visitor covers their head, removes shoes, washes hands, and approaches the Guru Granth Sahib respectfully. The congregation sits on the floor or in an arrangement that expresses equality, listens to or sings Gurbani, joins Ardas, receives karah prasad, and shares langar. This scene brings text, music, bodily posture, food, and service together. The Shiromani Gurdwara Parbandhak Committee’s [Sikh Rehat Maryada](https://sgpc.net/storage/2025/06/Sikh-Rehat-Maryada-English-n.pdf#page=49) presents voluntary service as prominent and describes langar as a way to practise service and challenge distinctions of high and low. That is a normative account of the relationship between devotion and social life, not a test of whether every particular service is complete or whether every congregation realises the ideal in the same way.
 
 ## Buddhism: Awakening, Practice, and Lineage
 
@@ -567,7 +567,7 @@ At a Shinto shrine, the first act is often a pause at the *torii*. A visitor was
 
 Shinto, “the way of the *kami*,” is a Japanese tradition centred on sacred presences, shrine ritual, festivals, land, ancestors, and the maintenance of relationship between people and the more-than-human world. *Kami* are not simply equivalent to the Western category “god.” They can include deities, ancestors, forces of nature, exceptional persons, places, and presences associated with particular histories.
 
-Shinto has no single founder, universal creed, or canonical theology in the way that Christianity, Islam, or Buddhism have developed them. The Kojiki and Nihon Shoki preserve important mythic and imperial narratives, while shrine traditions, norito prayers, ritual manuals, local histories, and priestly training transmit practice. Buddhism, Confucianism, folk religion, and Shinto have influenced one another for centuries; modern religious life often remains more mixed than tidy labels imply.
+Shinto has no single founder or universal creed, and its textual and ritual traditions do not form one universally accepted canonical theology. Buddhist communities likewise do not share one universal canon: the [Oxford Bibliographies account of Buddhist canons](https://academic.oup.com/reference/62340/reference-article-abstract/554134298) describes distinct canonical collections, including Pali, Chinese, and Tibetan collections. The Kojiki and Nihon Shoki preserve important mythic and imperial narratives, while shrine traditions, norito prayers, ritual manuals, local histories, and priestly training transmit practice. Buddhism, Confucianism, folk religion, and Shinto have influenced one another for centuries; modern religious life often remains more mixed than tidy labels imply.
 
 The shrine, or *jinja*, is the basic institution. A *kannushi* or Shinto priest performs rites; *miko* may assist with ritual and shrine activity. The Association of Shinto Shrines coordinates many shrines, but Shinto is not a single centrally standardised organisation. Each shrine has its own enshrined kami, history, festival calendar, parish community, and local relationships.
 
