@@ -1065,6 +1065,9 @@ linting preflight:</p>
 directory is the system’s durable state, not a cache.</p>
 <h2 data-number="6.9" role="heading" aria-level="3" id="day-two-operations"><span class="header-section-number">6.9</span>
 Day-Two Operations</h2>
+<p>Inspect the logs and container status before stopping the gateway.
+Exit the log follow with Ctrl+C; after relaunching, check gateway status
+again:</p>
 <div class="sourceCode" id="cb9"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">podman</span> logs <span class="at">-f</span> openclaw</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">podman</span> ps <span class="at">--filter</span> name=openclaw</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="ex">podman</span> stop openclaw</span>
