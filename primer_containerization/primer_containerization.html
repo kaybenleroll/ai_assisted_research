@@ -1436,11 +1436,15 @@ image or build context, plus networks, volumes, environment, and
 dependency ordering; <code>docker compose up</code> brings the whole set
 up on a single host with a shared network where services resolve each
 other by name.</p>
-<p>Two things to get right. First, the modern implementation is a Docker
-CLI plugin invoked as <code>docker compose</code> — the old standalone
-Python tool invoked as <code>docker-compose</code> is the v1
-implementation and is retired. Copy-pasted commands with the hyphen are
-a reliable sign of a stale tutorial. Second, the Compose file format is
+<p>Two things to get right. First, Docker recommends its CLI plugin,
+invoked as <code>docker compose</code>. The old Python Compose V1
+implementation is retired, but the hyphenated
+<code>docker-compose</code> name alone does not identify it: Docker also
+supplies a modern <a href="https://docs.docker.com/compose/install/standalone/">standalone
+binary</a> under that name for backward compatibility. Check
+<code>docker-compose version</code> and the installation source before
+treating a hyphenated command as V1; Docker recommends the plugin or
+Desktop over the standalone install. Second, the Compose file format is
 now a published specification, which is why Podman and other tools can
 consume the same files.</p>
 <p>Compose’s boundary is that it is a single-host tool. It has no
