@@ -199,7 +199,7 @@ The presidential runoff guarantees a majority of valid votes for the winner. A l
 
 Ireland is where the ballot gets more elegant and more complicated at the same time.
 
-Voters rank candidates: 1, 2, 3, and so on. Seats are won in multi-member constituencies using the Droop quota, which is roughly the minimum vote share needed to guarantee a seat in a district with several seats. If a candidate has surplus votes, those votes transfer. If nobody has enough, the lowest candidate gets eliminated and their ballots transfer.
+Voters rank candidates: 1, 2, 3, and so on. Seats are won in multi-member constituencies using the Droop quota, which is roughly the minimum vote share needed to guarantee a seat in a district with several seats. Eligible surplus votes transfer when the count rules require their distribution. Otherwise, the lowest candidate may be excluded and their ballots transferred, or the remaining seat filled without a further transfer.
 
 This is one of the nicest systems to explain with an example because it feels almost intuitive once you watch the count move.
 
@@ -214,8 +214,8 @@ only the preferences shown; a voter need not rank every candidate.
 | 23 | Bob only |
 | 15 | Charlie > Dana |
 | 5 | Charlie only |
-| 17 | Dana only |
-| 7 | Eve > Dana |
+| 14 | Dana only |
+| 10 | Eve > Dana |
 | 3 | Eve only |
 
 This example follows the Irish paper-count approach for the operations it
@@ -223,9 +223,13 @@ uses. At the first count, examine all of Alice's papers for next available
 preferences. Transfer her surplus as whole papers, allocated proportionally
 among transferable next-preference groups. For a candidate elected after a
 transfer, examine the last parcel received when distributing that surplus.
-On an exclusion, transfer each paper to its next continuing candidate; a paper
-with none is non-transferable. If the number of continuing candidates equals
-the vacancies, elect them even below quota. The [Electoral Commission's
+Distribute a surplus when it can elect the highest continuing candidate,
+bring the lowest level with the next lowest, or meet an applicable deposit or
+expense threshold. Reconsider pending surpluses after every count. On an
+exclusion, transfer each paper to its next continuing candidate; a paper
+with none is non-transferable. A final seat can be filled below quota without another exclusion when the
+lowest candidate plus all pending surpluses cannot overtake the other, subject
+to the applicable deposit or expense rule. The [Electoral Commission's
 explanation](https://www.electoralcommission.ie/irelands-voting-system/) and
 the [government count guide](https://assets.gov.ie/111110/03f591cc-6312-4b21-8193-d4150169480e.pdf)
 describe the broader rules. This profile avoids ties, fractional allocation
@@ -234,27 +238,30 @@ those cases, not infer them from this example.
 
 | Count | Alice | Bob | Charlie | Dana | Eve | Exhausted |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| First | 30 | 23 | 20 | 17 | 10 | 0 |
-| Alice surplus | 26 | 27 | 20 | 17 | 10 | 0 |
-| Bob surplus | 26 | 26 | 21 | 17 | 10 | 0 |
+| First | 30 | 23 | 20 | 14 | 13 | 0 |
+| Alice surplus | 26 | 27 | 20 | 14 | 13 | 0 |
+| Bob surplus | 26 | 26 | 21 | 14 | 13 | 0 |
 | Exclude Eve | 26 | 26 | 21 | 24 | — | 3 |
-| Exclude Charlie | 26 | 26 | — | 40 | — | 8 |
 
 “Exhausted” counts papers that have no continuing preference on exclusion;
 the dash marks a candidate who has been excluded.
 
-Alice exceeds the quota by four. All 30 of her ballots next prefer Bob, so
-four whole papers go to him and she retains 26. Bob now has 27, so his surplus
-is one. His last parcel consists of the four Alice papers, all next preferring
-Charlie; one therefore transfers to Charlie and Bob retains 26. No further
-surplus is pending, so Eve, the lowest continuing candidate, is excluded.
-Seven of her papers go to Dana; three have no further preference and leave the
-continuing count. Charlie then has 21 against Dana's 24 and is excluded. His
-15 original `Charlie > Dana` papers and the one transferred Alice paper go to
-Dana; his five `Charlie only` papers are non-transferable. Dana has 40 and
-wins the final seat. The winners are **Alice, Bob and Dana**. At the end,
-$26+26+40+8=100$ papers are accounted for; Dana's surplus is not needed once
-all seats are filled.
+Alice exceeds the quota by four, enough to elect the highest continuing
+candidate, Bob, who has 23. All 30 of her ballots next prefer Bob, so four
+whole papers go to him and she retains 26. Bob now has 27 and a surplus of
+one. At this point Eve has 13 and Dana 14: one vote could bring the lowest
+level with the next lowest, so Bob's surplus is distributed. His last parcel
+consists of the four Alice papers, all next preferring Charlie; one therefore
+transfers to Charlie and Bob retains 26.
+
+With no surplus left, Eve is excluded. Ten of her papers go to Dana; three
+have no further preference and leave the continuing count. Charlie then has
+21 against Dana's 24. With one seat left, no pending surplus and both candidates
+above the applicable one-quarter-quota deposit or expense threshold, Charlie
+cannot catch Dana. The count can finish without transferring Charlie's papers:
+Dana is deemed elected below the quota. The winners are **Alice, Bob and
+Dana**. At the end, $26+26+21+24+3=100$ papers are accounted for, including
+Charlie's untransferred 21 and the three non-transferable Eve papers.
 
 The profile shows why first preferences alone cannot determine the seats:
 Charlie starts ahead of Dana, but Eve's transfers reverse their order. A
