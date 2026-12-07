@@ -1,19 +1,19 @@
 # Primer audit: Building Knowledge Graphs: From Sources to Verifiable Queries
 
-- Issue and milestone: #920; original #398; related #397, #781, #421 and #456
-- Audit revision: `kg-398-depth-audit-r21`
+- Issue and milestone: #922; review #920; original #398; related #397, #781, #421 and #456
+- Audit revision: `kg-398-depth-audit-r22`
 - Audit schema: 2
 - Source revision: `debadbcb3246e77a1212fe3dfc6bb9bda43baa7a`
 - Reviewed revision: `debadbcb3246e77a1212fe3dfc6bb9bda43baa7a`
-- Brief reviewed: `primer_knowledge_graph/primer_knowledge_graph.brief.md`, `kg-398-brief-r14`
+- Brief reviewed: `primer_knowledge_graph/primer_knowledge_graph.brief.md`, `kg-398-brief-r15`
 - Tracked path: `primer_knowledge_graph/primer_knowledge_graph.audit.md`
 - Starting branch: `docs/920-knowledge-graph-review`
 - Reviewer(s): Codex, applying `primer-audit`
 - Review boundary: whole-source reader, route, depth, semantic-locator and source-outline review at `debadbcb`; current HTML contents and sampled rendered pages inspected; companion examples executed; interactive accessibility checks remain historical
-- Core-concept depth matrix: brief r14, all 14 stable IDs and three route tiers
+- Core-concept depth matrix: brief r15, all 14 stable IDs and three route tiers
 - Date: 2026-12-07
 - Teaching-case contract: `primer_knowledge_graph/primer_knowledge_graph.case.md`, historical reconciliation `2d47558`
-- Readiness decision: not-ready
+- Readiness decision: ready
 
 ## Scoped evidence update for #781
 
@@ -36,9 +36,17 @@ At companion revision `de978d28ae0a5d4048cbc735760485e264345fb7`, the Python exa
 
 On 7 December, `just primer-audit primer_knowledge_graph` passed against audit commit `d0b2e18cce1d2bcec78a0c62ee24b21baeed8e11`: both pinned examples, the container build, render QA, freshness, scoped Markdown and offline link checks passed. The rebuilt PDF had the same extracted text and page count as the committed PDF; its creation timestamp differed, so the committed PDF was retained. That mechanical run did not renew the historical whole-document or interactive accessibility reviews; the #920 review below supplies a new whole-document review.
 
+## Accessibility and brief reconciliation for #922, 7 December 2026
+
+Brief r14's release plan listed keyboard, browser accessibility-tree, screen-reader and PDF tag-tree checks without distinguishing changes that require them from advisory checks. The wording originated in `bddf2cf` on 12 November, before the policy distinction in `58f2194` on 16 November; brief r14 later retained that wording when rebound on 6 December and also described #421 as outstanding. The #421 heading/ARIA change required interactive checks; the 20 November reconciliation below records them against HTML SHA-256 `a95275f8eee047356e9003e386c1cd972de064c444404141d0da6cd1621c56b6`. That evidence is retained for that revision only. The later #781 source and output changes do not change navigation mechanisms, controls, heading/ARIA rendering rules, PDF tagging or reading-order support. The brief r15 now names the policy's triggers, preserves the earlier evidence and requires the ordinary build, render, freshness, link and visual checks. This is an explicit revision of the earlier release plan, not a claim that advisory tests passed or that the old interactive sample covered the current HTML. Stable reader promises, route tiers and concept IDs did not change; the #920 content, route, outline and semantic-locator review remains applicable to the unchanged source and those unchanged promises.
+
+As an additional current sample, `TMPDIR=/home/mcooney/workspace/ai_assisted_research/.scratch/session-tmp just browser-qa primer_knowledge_graph/primer_knowledge_graph.html` passed at checkout `64fb35c9fd364c08431df8105489def133d9896e`, clean before this documentation change. Playwright 1.61.1 / Chromium 149.0.7827.55 in image `7f80e61e4489adc2e4d4ba6088ee175d5c05dca8617d97e706b0a47e9d67834f` checked JavaScript-on skip-link focus, landmarks, the first contents toggle and link. The HTML SHA-256 was `418357138db2bdc7dfbfd1dc6f83e91115c4a882a6d6129948c096699fa1c77d`. The script skipped the JavaScript-off MathML fallback and renderer control because this primer has no MathML sibling; it did not test the current contents with JavaScript disabled or use a screen reader. No new PDF tag-tree check was made; the unchanged print companion reports `Tagged: no`, and no tagging or accessible reading-order claim is made. The previously observed off-screen title behaviour is retained in the historical Firefox/Orca evidence below, not characterised as a new regression or a current pass.
+
+The 7 December #920 review and its successful pinned examples, build, scoped links, freshness, metadata and sampled visual inspection apply to unchanged source and outputs. Together with the current browser sample and the historical #421 checks at their stated scopes, these satisfy the revised brief and applicable policy for the bounded publication decision. The current screen-reader and no-JavaScript contents checks remain advisory and unperformed. This decision does not establish accessibility conformance or production accuracy.
+
 ## Whole-document review for #920, 7 December 2026
 
-**Content gate: pass** for the brief r14's bounded illustrative primary and alternative routes. **Structural gate: pass. Release readiness: not-ready.** The current complete reader and structure review below found no blocking depth or structural defect. The brief's release plan explicitly calls for documented keyboard, browser accessibility-tree, screen-reader and PDF tag-tree checks. The interactive evidence below is from #421 at an earlier HTML revision; these modalities were not rerun against the current HTML. The current policy makes interactive checks advisory for this content-only change, but the explicit brief release plan has not been reconciled with that policy or satisfied at the current output revision. The release owner should either complete the planned checks or explicitly reconcile that plan with the policy and retained evidence. The PDF remains untagged; a tag-tree inspection cannot establish tags that are absent. The unperformed checks are not claimed as failures or as passed.
+**Content gate: pass** for the bounded illustrative primary and alternative routes. **Structural gate: pass. Release readiness: ready** for the bounded publication scope, after the #922 reconciliation below. The complete reader and structure review found no blocking depth or structural defect. The historical #421 interactive checks cover the earlier heading and ARIA change; the current content-only revision does not require repeating them under the publication accessibility policy. The unperformed checks are not claimed as passed, and the PDF remains untagged.
 
 Reviewed `primer_knowledge_graph.md` at `debadbcb3246e77a1212fe3dfc6bb9bda43baa7a`, brief r14, case contract `2d47558`, and current checkout `c70758a4f0fdbb4f6d8442fa945155f1997cf6ba`. Source read coverage: 1-100, 101-200, 201-300, 301-400, 401-500, 501-600, 601-700, 701-800, 801-893. The reader starts with graph vocabulary and a complete Q4 preview, then constructs and queries the ledger, diagnoses and corrects it, applies audience rules and evaluates releases; the literature and dependency cases transfer the method before the deliberately lossy topology and storage branches. The printed spans, ledger and classified results support hand work without requiring software. Correction retains the R1 answer while R2 changes the date and provenance. The source supplies enough intermediate reasoning to explain the result and recognise the limits within this bounded promise.
 
@@ -54,7 +62,7 @@ Current sampling checked Q4's opposing rows and exclusive boundary (328–342), 
 
 `TMPDIR=/home/mcooney/workspace/ai_assisted_research/.scratch/session-tmp just primer-audit primer_knowledge_graph` passed on 7 December at checkout `c70758a`; both offline pinned Python/DuckDB and R examples, evidence and locator checks, container build, render QA, freshness, scoped Markdown and offline link checks passed. Python tests its bounded temporary-database rebuild; R reads the precomputed positive fixture, not the ledger-to-projection derivation. Pandoc image `61d7d31cd74fba20b6ac708c108fa8879f3a7106b9f0226f30debe2be130771a` used Pandoc 3.11. The rebuilt HTML matched the committed HTML; rebuilt and committed PDF extracted text and page count matched, while PDF metadata differed, so the committed PDF was retained. `pdfinfo` reports 82 pages and `Tagged: no`. Raster samples of the rebuilt PDF pages 1 (opening and contents), 9 (evidence figure), 41 (disclosure prose/table) and 54 (literature table) were visually inspected: legible, with no clipping observed. Page 41 is the fallback rather than a code listing; the source has no fenced code sample. This sample is not exhaustive.
 
-The 20 November browser, keyboard, no-JavaScript and screen-reader observations below remain historical. #920 changes only this audit; #781 changed content and regenerated output, not navigation mechanisms, interactive controls, or heading/ARIA rendering rules. Under `maintenance/docs/publication-accessibility.md`, interactive checks for that change are advisory, while known regressions still require resolution. No current interactive claim is made. Responsibility for the brief-plan reconciliation or fresh checks rests with the release owner. No change to source, brief, examples or publication output is authorised by this review.
+The 20 November browser, keyboard, no-JavaScript and screen-reader observations below remain historical. #781 changed content and regenerated output, not navigation mechanisms, interactive controls, or heading/ARIA rendering rules. Under `maintenance/docs/publication-accessibility.md`, interactive checks for that content change are advisory, while known regressions still require resolution. See the #922 reconciliation for the current browser sample and checks not repeated.
 
 ## Schema-2 reconciliation, 27 November 2026
 
@@ -234,7 +242,7 @@ The content review and execution evidence above retain their 12 November scope.
 
 ## Release readiness checklist
 
-The following checklist records the historical decision for `5924434`; the current decision is not-ready as stated above.
+The following checklist records the historical decision for `5924434`; see the #922 reconciliation above for the current decision.
 
 - Content gate: **pass** for the agreed teaching scope.
 - Structural gate: **pass** for the source and committed HTML outline examined above.

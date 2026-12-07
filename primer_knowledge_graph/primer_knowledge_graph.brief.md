@@ -1,15 +1,16 @@
 # Primer brief: Building Knowledge Graphs: From Sources to Verifiable Queries
 
 - Issue and milestone: #398; related #397
-- Brief revision: `kg-398-brief-r14`
+- Brief revision: `kg-398-brief-r15`
 - Source revision: `debadbcb3246e77a1212fe3dfc6bb9bda43baa7a`
 - Revision state: #781 reconciles retained excerpts and offsets at the source revision above; the prior structural review on 12 November 2026 compares source
   `9ceb2d2` with `5924434`; brief r12 becomes r13 and audit r15 becomes r16.
   All route tiers, 14 concept IDs and explicit anchors are retained.
-- Output baseline: HTML/PDF outputs were regenerated from `5924434`; automated
-  publication checks and representative visual inspection pass. Human
-  accessibility checks remain outstanding under #421. Audit
-  `kg-398-depth-audit-r16` separates the content and release decisions.
+- Output baseline: #781 regenerated HTML/PDF from `debadbcb`; audit r21
+  records the 7 December build, visual sample and current whole-document review.
+  #421 interactive checks were completed on 20 November for the earlier
+  heading and ARIA change; their scope and the current output limitation are
+  recorded in the audit. The PDF remains an untagged print companion.
 - Tracked path: `primer_knowledge_graph/primer_knowledge_graph.brief.md`
 - Reader: Software or data practitioners new to graph modelling, evidence
   qualification, or graph-database trade-offs.
@@ -139,7 +140,8 @@
     `22aec31`. The bridge distinguishes validation from
     inference using Northbridge assertions; ontology engineering remains
     excluded. The visual has descriptive alt text and a prose explanation;
-    rendered presentation and semantic accessibility still need review.
+    rendered presentation was sampled in audit r21; the #421 accessibility
+    sample remains bound to its earlier HTML revision.
   - Retain the R script's self-contained positive projection for this milestone.
     It is explicitly an alternative topology teaching route, not a synchronised
     view of a changed Python source. A generated projection would be a separate
@@ -203,10 +205,15 @@ Reference-only material does not carry a continuous teaching spine.
   readiness; reference-only rows need an explicit scope rationale.
 - Release-readiness gate: Keep this separate from the content gate. Rebuild
   HTML/PDF after source changes; rebind the audit to the new source, brief, and
-  output revisions; run current render QA and the documented keyboard,
-  browser-accessibility-tree, screen-reader, and PDF tag-tree checks; record
-  HTML accessibility as the target and the pinned PDF's `Tagged: no` status as
-  an explicit limitation. Do not call a content pass release-ready.
+  output revisions; run current render QA, required build, link and freshness
+  checks, and inspect representative output pages. Apply the publication
+  accessibility policy to the actual change: interactive keyboard,
+  no-JavaScript, browser accessibility-tree and screen-reader checks are
+  required for navigation, control or heading/ARIA rendering changes, and
+  advisory for ordinary content changes. A PDF tag-tree check is required for
+  changes to tagging or reading order or claims of that support. Record
+  unperformed checks and the pinned PDF's `Tagged: no` limitation. Resolve
+  known regressions; do not call a content pass release-ready by itself.
 - Case reconciliation: The contract at `2d47558` identifies the standalone
   illustrative route, optional companion commands, and their bounded checks.
   Audit r16 compares that promise with source `5924434`.
@@ -223,9 +230,9 @@ Reference-only material does not carry a continuous teaching spine.
 No missing reader-facing transition was identified in this scoped checkpoint.
 The schema, validation, and inference bridge expands the existing
 `kg-rdf`/`kg-claims` boundary; it adds no route or replacement concept ID.
-The current audit records a fresh content judgement. Earlier standards and
-render checks retain their historical provenance; human accessibility checks
-remain open and release readiness is separate.
+Audit r21 records a fresh content judgement. Earlier standards and
+interactive checks retain their historical provenance; release readiness
+remains a separate decision.
 
 ## Post-draft teaching-depth checkpoint
 
@@ -245,8 +252,8 @@ the complete case. Design is shortened and consolidated; time interpretation
 and answering questions share one H2. Literature and installed dependencies
 are separate H2 chapters. Projection and practice remain. Explicit source
 anchors are preserved, including the former query and transfer anchors.
-Audit r16 records the new depth judgement and exact concept locators; its
-content pass does not close the separate human accessibility release gate.
+Audit r16 recorded the depth judgement and concept locators for that revision;
+audit r21 revisits the current source and retains separate release decisions.
 
 ## Core-concept depth matrix
 
