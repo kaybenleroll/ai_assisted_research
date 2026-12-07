@@ -203,19 +203,67 @@ Voters rank candidates: 1, 2, 3, and so on. Seats are won in multi-member consti
 
 This is one of the nicest systems to explain with an example because it feels almost intuitive once you watch the count move.
 
-Toy example in a 3-seat district with 10,000 valid votes:
+Take a fictional three-seat constituency with 100 valid ballots. The quota is
+$\lfloor 100/(3+1)\rfloor+1=26$: divide by one more than the number of seats,
+discard any remainder, then add one. The complete ranking profile below uses
+only the preferences shown; a voter need not rank every candidate.
 
-Quota = (10,000 / (3 + 1)) + 1 = 2,501
+| Ballots | Ranked preferences |
+| ---: | --- |
+| 30 | Alice > Bob > Charlie > Dana |
+| 23 | Bob only |
+| 15 | Charlie > Dana |
+| 5 | Charlie only |
+| 17 | Dana only |
+| 7 | Eve > Dana |
+| 3 | Eve only |
 
-| Candidate | First prefs |
-| --- | ---: |
-| Alice | 4,000 |
-| Bob | 2,000 |
-| Charlie | 1,800 |
-| Dana | 1,400 |
-| Eve | 800 |
+This example follows the Irish paper-count approach for the operations it
+uses. At the first count, examine all of Alice's papers for next available
+preferences. Transfer her surplus as whole papers, allocated proportionally
+among transferable next-preference groups. For a candidate elected after a
+transfer, examine the last parcel received when distributing that surplus.
+On an exclusion, transfer each paper to its next continuing candidate; a paper
+with none is non-transferable. If the number of continuing candidates equals
+the vacancies, elect them even below quota. The [Electoral Commission's
+explanation](https://www.electoralcommission.ie/irelands-voting-system/) and
+the [government count guide](https://assets.gov.ie/111110/03f591cc-6312-4b21-8193-d4150169480e.pdf)
+describe the broader rules. This profile avoids ties, fractional allocation
+and competing surpluses; real counts must apply the prescribed rules for
+those cases, not infer them from this example.
 
-Alice gets elected immediately and her surplus gets transferred. If Bob benefits, he may cross the quota next. If not, the bottom candidates are knocked out one by one until three seats are filled.
+| Count | Alice | Bob | Charlie | Dana | Eve | Exhausted |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| First | 30 | 23 | 20 | 17 | 10 | 0 |
+| Alice surplus | 26 | 27 | 20 | 17 | 10 | 0 |
+| Bob surplus | 26 | 26 | 21 | 17 | 10 | 0 |
+| Exclude Eve | 26 | 26 | 21 | 24 | — | 3 |
+| Exclude Charlie | 26 | 26 | — | 40 | — | 8 |
+
+“Exhausted” counts papers that have no continuing preference on exclusion;
+the dash marks a candidate who has been excluded.
+
+Alice exceeds the quota by four. All 30 of her ballots next prefer Bob, so
+four whole papers go to him and she retains 26. Bob now has 27, so his surplus
+is one. His last parcel consists of the four Alice papers, all next preferring
+Charlie; one therefore transfers to Charlie and Bob retains 26. No further
+surplus is pending, so Eve, the lowest continuing candidate, is excluded.
+Seven of her papers go to Dana; three have no further preference and leave the
+continuing count. Charlie then has 21 against Dana's 24 and is excluded. His
+15 original `Charlie > Dana` papers and the one transferred Alice paper go to
+Dana; his five `Charlie only` papers are non-transferable. Dana has 40 and
+wins the final seat. The winners are **Alice, Bob and Dana**. At the end,
+$26+26+40+8=100$ papers are accounted for; Dana's surplus is not needed once
+all seats are filled.
+
+The profile shows why first preferences alone cannot determine the seats:
+Charlie starts ahead of Dana, but Eve's transfers reverse their order. A
+non-transferable ballot still counted for its earlier choice; it simply has
+no continuing preference at exclusion. With a different ranking profile, the
+same first-preference totals could produce a different result. Even this full
+profile does not illustrate all the legal details of an Irish count, including
+how a returning officer resolves rounding, ties or the selection of individual
+papers within a transferred parcel.
 
 The nice part is that voters can support people, not just logos. They can rank candidates from the same party or across parties, which increases voter agency.
 
