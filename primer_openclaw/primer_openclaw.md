@@ -225,6 +225,13 @@ Do not “fix” an upgrade by deleting `~/.openclaw`. That directory is the sys
 
 ### Day-Two Operations
 
+Inspect the logs and container status before stopping the gateway. Exit the
+log follow with Ctrl+C; after relaunching, check gateway status again:
+
+```{=latex}
+\vspace{0.5\baselineskip}
+```
+
 ```bash
 podman logs -f openclaw
 podman ps --filter name=openclaw
