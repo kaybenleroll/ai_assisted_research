@@ -117,7 +117,7 @@ Two dimensions describe an MLP's size. Width is the number of neurons in a layer
 
 Here is a small MLP — three inputs, one hidden layer of two neurons, one output:
 
-```mermaid
+```{.mermaid caption="A fully connected network with three inputs, two hidden neurons and one output."}
 graph LR
     subgraph Input["Input Layer"]
         x1["x1"]
@@ -382,7 +382,7 @@ $$\left\lfloor \frac{n - k + 2p}{s} \right\rfloor + 1$$
 
 where $n$ is the input size, $k$ the kernel size, $p$ the padding, and $s$ the stride. For a $5 \times 5$ input with a $3 \times 3$ kernel, no padding, and stride 1, you get $\lfloor (5 - 3 + 0)/1 \rfloor + 1 = 3$, a $3 \times 3$ output. Here is that exact case, with the kernel shown in its first and last positions as it slides across the input:
 
-```mermaid
+```{.mermaid caption="A shared 3 by 3 kernel slides over a 5 by 5 input to produce a 3 by 3 feature map."}
 flowchart LR
     subgraph kernel["3×3 Kernel (9 shared weights)"]
         kw["w00 w01 w02\nw10 w11 w12\nw20 w21 w22"]
@@ -543,7 +543,7 @@ $$\mathbf{y}_t = \mathbf{W}_y \mathbf{h}_t + \mathbf{b}_y$$
 
 You can picture the RNN by "unrolling" it across time — drawing one copy of the cell per time step, with the hidden state threaded from each copy to the next:
 
-```mermaid
+```{.mermaid caption="An unrolled recurrent network passes hidden state between three time steps, each receiving an input and producing an output."}
 graph LR
     h0(["h0 in"]) --> rnn1[["RNN"]]
     x1["x1"] --> rnn1
@@ -745,7 +745,7 @@ A more modern approach, **RoPE** (Rotary Position Embedding), is now standard in
 
 The transformer stacks these pieces into an encoder and a decoder. The encoder turns the input sequence into a stack of context-rich representations; the decoder generates the output sequence one token at a time, attending both to what it has generated so far and to the encoder's output. Here is the overall structure:
 
-```mermaid
+```{.mermaid caption="A transformer encoder supplies keys and values to decoder cross-attention, followed by output probabilities."}
 flowchart LR
     subgraph enc["Encoder Stack (×N)"]
         direction TB
@@ -1123,7 +1123,7 @@ Diffusion models have displaced GANs as the default for high-fidelity image gene
 
 ## Diffusion Models
 
-Diffusion models come from one disarmingly simple observation. Take an image and add a little Gaussian noise. Add a little more. Keep going for enough steps and the image dissolves into pure, structureless noise — every trace of the original gone. That forward direction is trivial; anyone can destroy an image by adding noise. The bet diffusion makes is that the *reverse* is learnable: train a network to undo one step of noising, and you can run it backward from pure noise, step by step, gradually removing noise until a coherent image emerges from static. This gives diffusion a particularly stable training objective and an unusually strong quality–diversity trade-off on many generation tasks. It does not make diffusion universally best: model architecture, data, conditioning, sampler, and latency budget still determine which family wins.
+Diffusion models come from one disarmingly simple observation. Take an image and add a little Gaussian noise. Add a little more. Keep going for enough steps and the image dissolves into pure, structureless noise — every trace of the original gone. That forward direction is trivial; anyone can destroy an image by adding noise. The bet diffusion makes is that the *reverse* is learnable: train a network to undo one step of noising, and you can run it backward from pure noise, step by step, gradually removing noise until a coherent image emerges from static. The resulting denoising objective can produce high-quality, diverse samples, as illustrated by the image experiments in [Ho, Jain and Abbeel (2020)](https://arxiv.org/abs/2006.11239). That result does not make diffusion universally best: model architecture, data, conditioning, sampler, and latency budget still determine which family suits a task.
 
 ### The Forward Process
 
@@ -1151,7 +1151,7 @@ The training objective that falls out of this is remarkably plain — strip away
 
 $$\mathcal{L}_{\mathrm{simple}} = \mathbb{E}_{t, \mathbf{x}_0, \boldsymbol{\varepsilon}}\!\left[\|\boldsymbol{\varepsilon} - \varepsilon_\theta(\mathbf{x}_t, t)\|^2\right].$$
 
-Sample an image, sample a timestep, sample noise, form $\mathbf{x}_t$ with the one-shot formula, and train the network to recover the noise you added. That is the entire training loop, and its simplicity — no adversary, no balancing act, just a regression — is a large part of why diffusion training is so stable compared to GANs.
+Sample an image, sample a timestep, sample noise, form $\mathbf{x}_t$ with the one-shot formula, and train the network to recover the noise you added. This noise-prediction regression has no discriminator and does not require the alternating generator–discriminator game of a GAN. That distinction alone does not establish a general training-stability ranking: learning rate, architecture, data and other choices matter in both families. To compare particular systems, define stability first — for example, the frequency of diverging loss or failed runs across seeds — and measure it under stated settings. GAN optimisation can also be modified; [Heusel and colleagues (2017)](https://arxiv.org/abs/1706.08500), for example, analyse a two-time-scale update rule under explicit convergence assumptions.
 
 ```python
 # One diffusion training step (DDPM), schematically
