@@ -68,7 +68,7 @@ At `def56ff`, all four embedded diagrams had the identical alternative `Mermaid 
 | Reader actions and structure | Pass at `fc599c7`, carrying forward the full `def56ff` read after scoped re-review of both corrections. |
 | Claims | Pass within the risk-selected scope: #954 removes the unsupported comparative assertion at 1126 and 1154; broader empirical claims are not exhaustively verified. |
 | Accessibility and outputs | #953 corrected the four generic alternatives; visual samples and the untagged PDF and unperformed interactive checks are recorded above. |
-| Build and integration | The `081e6f9` audit run is historical. Final checks and independent review of this integration are recorded separately. |
+| Build and integration | `just primer-audit primer_deep_learning` passed at integration commit `9ed155a`; the pinned build, render QA, freshness, Markdown and offline links passed. Its regenerated outputs were restored because the source was unchanged. This check predates this evidence-only sentence; CI and independent review of the final audit remain required. |
 
 ## Historical #952 review checkpoint, 8 December 2026
 
@@ -508,7 +508,7 @@ After correction, the independent reviewer re-read the changed source at `3c797e
 
 This checklist records the earlier decision at its stated revision; it is superseded by the current #952 checklist above.
 
-The later #954 scoped reconciliation above retains release **not-ready** pending #952; the following checklist records the earlier historical review.
+At the #954 scoped checkpoint, release remained **not-ready** pending #952; the following checklist records that historical decision.
 
 At `2ee1e86`, pinned `just deep-learning-all`, `just render-qa primer_deep_learning`, targeted offline links, spelling, Markdown and prose checks completed on the changed inputs. Prose reports five existing advisories. The two-layer update was independently checked by finite differences; scalar recurrence, gate and attention arithmetic were independently recalculated; a non-symmetric Jacobian finite-difference counterexample is documented in the proposal. PDF visual samples were taken on an immediately preceding build, including pages 1, 14, 34, 41, 46, 54–56, 69 and 79–80; after the notation move page 5 was rechecked, and after the later changes pages 19–20 and 57–62 were rechecked, including both sides of affected page breaks; the universal approximation correction was checked on preceding-build pages 14–16. At `2ee1e86`, changed regions and page breaks were inspected on pages 16–18, 44–45, 49–52 and 63–65; after tokenizer changes pages 47–49 were inspected; the subsequent scenario was inspected on pages 78–80; the network and gated-cell additions were inspected on pages 18–19 and 36–37; the attention and diagnostics passages were inspected on pages 8, 16, 25, 35, 39–41 and 60–62; after the WordPiece change pages 47–49 were inspected; the model-selection revision was inspected on pages 30–32 and 76–79; the sourced table and scenario were inspected on pages 78–81, and the final conditional starting point was checked on pages 79–81. These are targeted samples, not an exhaustive inspection of the final 81-page PDF. Other pagination on the final build must be rechecked against the changed source. PDF metadata reports `Tagged: no`.
 
