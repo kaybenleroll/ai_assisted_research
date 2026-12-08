@@ -14,7 +14,7 @@
 - Core-concept depth matrix: brief codex-current-docs-v5; all twelve stable concept IDs and unchanged route tiers.
 - Teaching-case contract: primer_codex_for_claude_code_users/primer_codex_for_claude_code_users.case.md.
 - Review boundary: complete current source read in nontruncated chunks, current changed passages and all matrix locators reviewed; scoped current primary-documentation checks and sampled PDF inspection. Earlier documentation and execution evidence remains historical. No teaching scenario executed.
-- Readiness decision: not-ready
+- Readiness decision: ready
 
 ## Current scoped review: issue #743, 7 December 2026
 
@@ -27,13 +27,19 @@ PR [#893](https://github.com/kaybenleroll/ai_assisted_research/pull/893) reports
 
 The `checks` and `pr-body` jobs in [PR checks run 47723718119](https://github.com/kaybenleroll/ai_assisted_research/actions/runs/47723718119) both succeeded on PR head `b3014784841d03cdb87fa544a069ba2d902c96a0`. The source and brief identify source revision `3015a5979e88f836e1045a22d4db763542de0070`, an ancestor of that head; merge commit `b6311243a587382e348ebbdf40fe0920dfb6d46f` retains the PR head as its second parent. The primer directory has no changes between that head and the base of this reconciliation. Those checks satisfy the original current-head CI gate for #893; they do not certify this later audit change.
 
-The source content and structural gates remain passed on the existing review evidence. Release readiness remains **not-ready** until independent review and CI on the head containing this reconciliation are complete. Interactive accessibility and the illustrative teaching case remain unperformed; the PDF is untagged. Neither the prior review nor this reconciliation claims those checks were performed.
+The source content and structural gates remain passed on the existing review evidence. At that point release readiness remained **not-ready** pending independent review and CI on the head containing this reconciliation; the subsequent evidence is recorded below. Interactive accessibility and the illustrative teaching case remain unperformed; the PDF is untagged. Neither the prior review nor this reconciliation claims those checks were performed.
+
+## Issue #950 post-merge reconciliation, 8 December 2026
+
+PR [#933](https://github.com/kaybenleroll/ai_assisted_research/pull/933) reports an independent scoped review of its audit diff, issue criteria, earlier review and checks, source and merge ancestry, and unchanged primer files. GitHub records no formal review approval; the reported review did not rerun the fixture or audit the full content. The `checks` and `pr-body` jobs in [PR checks run 47823330168](https://github.com/kaybenleroll/ai_assisted_research/actions/runs/47823330168) succeeded on exact PR head `444b88663f2c29b28ffdd4705029739226594800`. An earlier run had a cancelled `checks` job; the later run succeeded. The primer directory has no content changes between that head and the base `78e179c81c607ce8f8d95dce10846eaf6ac889ad` of this reconciliation. This satisfies the review and CI gate recorded for #927, within the reported scope.
+
+The existing content and structural decisions therefore support **ready** for the reviewed source and stated release scope. The teaching case remains illustrative and unexecuted; interactive accessibility checks remain unperformed and the PDF is untagged. This decision does not claim otherwise. Independent review and exact-head CI for the #950 audit-only change are separate integration checks, to be recorded in its pull request; they are not evidence already completed here or a new perpetual source-readiness gate.
 
 ## Release readiness checklist
 
 - Structural gate: **pass**
 - Content gate: **pass**
-- Release readiness: **not-ready**
+- Release readiness: **ready**
 
 ## Outline and hierarchy review
 
