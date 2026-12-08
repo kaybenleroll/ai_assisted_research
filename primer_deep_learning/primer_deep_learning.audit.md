@@ -1,7 +1,7 @@
 # Primer audit: Deep Learning and Generative AI
 
 - Issue and milestone: #482; dependency #476 / PR #516 and PR #522 merged on 28 November 2026. Post-integration evidence reconciliation: #695.
-- Audit revision: `925-audit-v1`.
+- Audit revision: `952-audit-in-progress-v1`.
 - Audit schema: 2
 - Source revision: `def56ff92ea117a4748de0ff472f98af500d0ee4`
 - Tracked path: `primer_deep_learning/primer_deep_learning.audit.md`.
@@ -12,10 +12,22 @@
 - Historical review: the full continuous pre-revision read was at `bda64e7666f2c228de6f12b87c9beeaa36831076`; a subsequent continuous reread covered lines 1–1424 at `538fa40`, with lines 1–184 carried from the identical pre-correction text and lines 185–200 reread after that correction; at that stage, the changed passages had been sampled but had not received a complete audit. Later reviews are recorded below.
 - Brief reviewed: `primer_deep_learning/primer_deep_learning.brief.md`, `768-brief-v1`.
 - Readiness decision: not-ready
-- Decision context: #925 independently reviewed the diffusion score route at the unchanged source revision and verified its bounded teaching action. Historical whole-document evidence and earlier scoped reviews remain below; this scoped review does not renew a complete audit or release readiness.
+- Decision context: #952 began a current whole-document review; its complete source read and remaining work are recorded below. The earlier #925 diffusion-score review remains bounded evidence. The current review is incomplete and does not renew release readiness.
 - Review boundary: Continuous source read at `76fe772`, followed by changed-passage reviews through `050f66a`. All nine bounded primary reader actions were subsequently reviewed at `050f66a` and carried forward to `3c797e1` after the scoped changes described below; broader claims remain risk-selected. A separate independent whole-document review and scoped follow-up are recorded below. See the reconciliations below.
 - Teaching-case contract: Separate mathematical worked threads and an explicitly illustrative decision case are planned in the brief.
 - Core-concept depth matrix: Brief `482-brief-v1`; all nine rows below record the bounded reviews carried forward to `3c797e1`.
+
+## #952 current review in progress, 8 December 2026
+
+Codex read all 1,438 lines of source `def56ff92ea117a4748de0ff472f98af500d0ee4` in the ten contiguous ranges recorded below, and read brief `768-brief-v1`. The source was unchanged from its binding; earlier execution and independent technical reviews retain their stated provenance. The reader journey connects the scalar network update (222–263) to spatial and recurrent calculations (371–408, 536–606), attention and language objectives (706–718, 918–950), generative derivations (1012–1020, 1104–1114, 1130–1177), and the explicitly hypothetical model-selection decision (1416–1418). The latter rejects two candidates against stated constraints before choosing a third for test evaluation; it does not report measured performance. This continuous read is not by itself a complete adversarial transition, claim, or structural review.
+
+The committed PDF contents on physical pages 1–3 were read and visually inspected against the source sequence. The contents are legible, with notation in the introduction before the foundations; this sample does not establish interactive navigation. `python3 -I maintenance/scripts/check/primer_outline_compare.py primer_deep_learning/primer_deep_learning.md primer_deep_learning/primer_deep_learning.html` reported no H2/H3 candidate differences or ambiguities; the comparison is advisory. PDF sampling, output checks, the source-boundary and child-boundary decisions, nine detailed route traces, semantic locator adjudication and risk-selected technical review remain to be completed and reconciled with the earlier evidence. The reviewer has not established a current whole-document content or structural verdict; the release owner must complete those checks before a readiness decision. Interactive accessibility remains unperformed and the PDF untagged; neither is represented as a pass.
+
+Before this audit edit, `TMPDIR=/home/mcooney/workspace/ai_assisted_research/.scratch/session-tmp just primer-audit primer_deep_learning` passed in the pinned container environment, including evidence and revision checks, build, automated render QA, freshness, Markdown and offline primary-HTML links. The unchanged-source rebuild rewrote all four outputs; they were restored to the committed versions, and this rebuild does not establish visual equivalence. After the audit edit, the evidence and Git-backed revision validators passed separately. The complete recipe has not been rerun on this edit.
+
+- Content gate: **not-checked** for the current whole-document review.
+- Structural gate: **not-checked** pending the complete boundary assessment.
+- Release readiness: **not-ready** pending the review and applicable release checks.
 
 ## Whole-document review
 
