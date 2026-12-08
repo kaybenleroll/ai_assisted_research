@@ -18,6 +18,12 @@
 
 **Historical #442 decision: content gate passed and release readiness was ready**, following the coordinator’s verification recorded below. The current #473/#474 source review is recorded below; release readiness follows the final integration checks recorded below. Earlier pending statements describe the independent reviewer’s draft checkpoint and are superseded by that verification. All eight primary routes supply actual reasoning, action, interpreted result and material limit. Historical review line ranges below refer to their stated original revisions; the depth matrix and #475 reconciliation record current locators. Current output checks and synthetic protocol tests do not certify live provider behaviour or execute the illustrative Rocker case.
 
+## #951 Post-Merge Readiness Reconciliation, 8 December 2026
+
+**Release readiness: ready** for the unchanged primer and outputs at integration commit `1062ac556550d85c61fddc99d8782745f6304cc5`, assessed against repository state `78e179c`. The #926 content and structural gates below passed; no primary or alternative route has an outstanding gap or not-checked row. The previously pending integration conditions are satisfied: [PR #936](https://github.com/kaybenleroll/ai_assisted_research/pull/936) merged on 7 December 2026, and its exact head `e552e8f29e29e2b92d3bef255779bf8e8b1c549e` had successful [checks](https://github.com/kaybenleroll/ai_assisted_research/actions/runs/47824224809/job/146646241062) and [pr-body](https://github.com/kaybenleroll/ai_assisted_research/actions/runs/47824224809/job/146646240154) runs. Git comparison found no Pi-directory changes between that head and the merge, or between the merge and `78e179c`; the merge is an ancestor of that state. This decision covers the integrated primer, not the CI or integration status of this later audit-only reconciliation.
+
+The PR description reports an independent scoped review of revision bindings, representative reader paths and outline evidence; it explicitly does not claim a second whole-source audit. GitHub lists no formal review or review comments, so the description is the available record of that review, not evidence of a formal approval. The #926 source review, checks and sampled visual inspection remain historical evidence at their stated revisions. No live Pi/provider or full Rocker execution was performed; visual checks were sampled, rebuilt and committed PDF text matched without establishing pixel equivalence, interactive browser, keyboard and screen-reader checks were not repeated, and the PDF remains untagged. These limits bound the readiness decision and do not become passes here. Subsequent primer, brief, case or output changes require review of their affected evidence.
+
 ## #926 current-source review, 7 December 2026
 
 Codex AI reviewer `/root/deep925` read all 1,100 lines of source `677c062ccb8e50b790d52cc09c8d976c459265c3` in consecutive, non-truncated ranges 1–100, 101–200, 201–300, 301–400, 401–500, 501–600, 601–700, 701–800, 801–900, 901–1000 and 1001–1100; reviewed brief `pi-comparison-placement-v2` and the tracked case contract. This is a new reader and semantic review, not a new Pi/provider or Rocker execution or an exhaustive revalidation of volatile product claims. The 19 November documentation check and #791 Git fixture remain historical. The source and outputs are unchanged by this audit.
@@ -58,7 +64,7 @@ The reader can follow the organising model and bounded routes without assuming a
 
 - Content gate: **pass** for the eight bounded primary reader actions and reference-only comparison at this source, with the explicit execution and freshness limits above.
 - Structural gate: **pass** for the current source, source-order boundary review and inspected contents; the candidate comparator is advisory.
-- Release readiness: **not-ready** pending CI on the review branch and final integration. The release owner must verify those checks at the final head; this audit does not claim a live Pi/provider or Rocker run.
+- Historical #926 checkpoint: release readiness was **not-ready** pending CI on the review branch and final integration; the #951 reconciliation above records their later completion.
 
 ## Post-merge provenance repair (#882)
 
@@ -276,8 +282,8 @@ The source was read in contiguous ranges 1–100, 101–200, 201–300, 301–40
 | Handoff | ready for review | Main owns final mechanical/visual evidence and release decision. |
 
 - Content gate: **pass**; current route locators and teaching limits were reviewed; whole-outline review remains separate.
-- Structural gate: **not-checked** at the #791 scoped review; superseded by the #926 current-source review above.
-- Release readiness: **not-ready**; #926 completed the current-source review, while CI and final integration remain outstanding.
+- Structural gate: **pass** at the #926 current-source review above; the earlier #791 scoped review did not check the whole outline.
+- Release readiness: **ready** for the integrated primer at `1062ac556550d85c61fddc99d8782745f6304cc5`, with the evidence and limits in #951 above. The #791 checkpoint was not-ready; #926 completed the review and #951 records subsequent CI and integration.
 
 ## Execution and render evidence
 
