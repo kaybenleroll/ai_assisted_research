@@ -30,7 +30,7 @@ Use the first row that matches the constraint that matters most. The named tools
 
 | Primary requirement | Start here | Why this is the default | Main reason to choose another lane |
 | --- | --- | --- | --- |
-| Terminal-native, multi-provider work with MCP | **OpenCode** with an approved provider; keep **Aider** as the small git-native fallback | OpenCode combines a terminal surface, broad provider choice, Language Server Protocol (LSP), MCP, and multi-session work; Aider is simpler and automatically git-oriented | Choose Aider when minimalism and predictable git edits matter more than MCP; choose Goose when on-device execution and MCP portability are the priority |
+| Terminal-native, multi-provider work with MCP | **OpenCode** with an approved provider; keep **Aider** as the small git-native fallback | OpenCode combines a terminal surface, broad provider choice, MCP, and multi-session work; V1 supports Language Server Protocol (LSP), but V2 does not run language servers. Aider is simpler and automatically git-oriented | Choose Aider when minimalism and predictable git edits matter more than MCP; choose Goose when on-device execution and MCP portability are the priority |
 | Editor-first Plan/Act work | **Cline**; consider **Continue.dev** for local inference or **Cursor** for a polished commercial IDE | Cline provides a model-agnostic editor workflow with reviewable planning, browser/MCP access, and a CLI; Continue prioritises local models | Choose a CLI when scripting or headless operation is primary; choose Cursor only when its hosted, VS Code-derived boundary is acceptable |
 | Sensitive or offline routine work | **A local model through OpenCode, Continue.dev, Aider, or Pi** | The inference request can remain on the workstation when the full tool and extension path is audited | A local model does not protect data sent by telemetry, remote MCP, extensions, model downloads, or editor integrations |
 | Long-running cloud or cross-application work | **OpenHands** for an open/self-hostable coding stack; **Devin** or **Grok Bot** when a managed cloud computer is acceptable | These products address asynchronous execution and broader computer or repository boundaries | Use a local terminal harness when local source control, data locality, or interactive approval is the central requirement |
@@ -400,17 +400,19 @@ aider --model ollama/qwen2.5-coder:7b
 
 **Community size and activity:** OpenCode has a large, fast-moving open-source community and a broad provider ecosystem. Exact star counts, release numbers, and provider totals change quickly; use the current repository and provider documentation rather than a hard-coded snapshot.
 
-**Architecture:** Current OpenCode is primarily a TypeScript/Bun application with a client/server architecture and a full terminal user interface (TUI). The repository also contains a small Rust component, but describing the product as a Go/Bubble Tea binary is obsolete. It integrates with the AI SDK and Models.dev for LLM provider abstraction. It also supports Language Server Protocol (LSP) for code intelligence, meaning it can provide type-aware, semantically accurate code context rather than just raw file contents. Multi-session support allows you to maintain separate contexts for different tasks.
+**Architecture:** OpenCode has a client/server architecture and a terminal user interface (TUI), with Models.dev informing its provider catalogue. Multi-session support allows separate contexts for different tasks. V1 supports Language Server Protocol (LSP) integrations; the [V2 migration guide](https://opencode.ai/docs/migrate-v1) says V2 accepts existing `lsp` configuration but does not run language servers, expose LSP tools, or produce LSP diagnostics. Use project lint, type-checking, or compiler commands where that distinction matters.
 
-**Installation:**
+**Installation:** On 7 December 2026, the latest checked [release was V2.4.5](https://github.com/anomalyco/opencode/releases/tag/v2.4.5). The [V2 guide](https://opencode.ai/docs/) uses the npm route below; review its post-install script before use. The [V1 guide](https://opencode.ai/v1/docs/) retains `npm install -g opencode-ai` and `https://opencode.ai/install`. Both versions normally install `opencode`, so they can conflict or replace one another.
 
 ```bash
-# via npm (cross-platform)
-npm install -g opencode-ai
+# OpenCode V2 via npm; inspect the package and its install script first
+npm install -g @opencode/cli
 
-# or directly via binary release
-curl -fsSL https://opencode.ai/install | bash
+# Confirm which version the command resolves to
+opencode --version
 ```
+
+For an existing V1 setup, keep a copy and follow the [migration guide](https://opencode.ai/docs/migrate-v1). V2 accepts supported V1 configuration as a compatibility path, but native V2 provider entries use `providers` and `settings`; V1 plugins and server API integrations need porting. Verify credentials, models, permissions, and MCP after migration. Do not point V1 at configuration converted to V2-only shapes. The multi-model configuration and smoke test later in this primer are explicitly V1 examples, not tested V2 instructions.
 
 **LLM provider support:** OpenCode supports 75+ LLM providers (verified) including:
 
@@ -426,11 +428,11 @@ curl -fsSL https://opencode.ai/install | bash
 
 This is the broadest provider flexibility of any CLI tool in the category.
 
-**Important change — subscription access:** OpenCode's providers documentation says that previous Claude Pro/Max plugins are no longer bundled as of v1.3.0 and are explicitly prohibited by Anthropic. The same documentation lists ChatGPT Plus/Pro, GitHub Copilot, and GitLab Duo as zero-setup subscription providers. For Claude, use an Anthropic API key unless you have verified the current authorisation path and its terms; do not treat the old bundled-plugin route as supported.
+**Claude access and subscriptions:** The old V1 Claude Pro/Max plugin route is not the V2 Claude Agent integration. As of 7 December 2026, [OpenCode's Claude Agent guide](https://opencode.ai/docs/claude-agent) describes installing and signing in to Claude Code 2.1.248 or later, then choosing Claude Agent through `/connect` and a model through `/models`. OpenCode says Claude Code calls the model while OpenCode supplies its tools and permissions; Claude Code settings, `CLAUDE.md`, hooks, and MCP servers are not loaded by that route. [Anthropic's policy update](https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan) says signed-in SDK and third-party usage can draw from subscription limits, while linked API-key usage follows the API-credit path. These statements do not prove eligibility, authorisation, or billing for your account. Check current terms and your account's usage before relying on this route; use an authorised API key or another documented provider when appropriate. Do not assume the older plugin route is permitted.
 
 **OpenRouter and Ollama:** Both confirmed as supported providers. Configuration is via `~/.config/opencode/opencode.json` or a project-level `opencode.json`.
 
-**Agentic capabilities:** OpenCode can read and edit files, run shell commands, and iterate autonomously. The TUI provides a chat interface that feels more like a dedicated application than a REPL. LSP integration means it can navigate symbol definitions, find references, and understand project structure at the type level.
+**Agentic capabilities:** OpenCode can read and edit files, run shell commands, and iterate autonomously. The TUI provides a chat interface that feels more like a dedicated application than a REPL. V1 LSP integration can provide symbol-level information; V2 does not supply that LSP route, so use the project tools separately.
 
 **MCP support:** OpenCode supports MCP servers. This is a significant advantage over Aider for users who have invested in an MCP ecosystem.
 
@@ -439,7 +441,7 @@ This is the broadest provider flexibility of any CLI tool in the category.
 **Strengths:**
 - Broadest LLM provider support of any CLI tool (75+ endpoints verified)
 - Rich TUI with a more polished interactive experience than most CLI tools
-- LSP integration for semantic code understanding
+- LSP integration in V1; V2 requires separate project tools for that workflow
 - MCP support
 - Extremely active development, now with a large mainstream user base
 - Client/server design supports multiple front ends, including the TUI and a beta desktop application
@@ -448,7 +450,7 @@ This is the broadest provider flexibility of any CLI tool in the category.
 **Weaknesses:**
 - Relatively new compared to Aider — less battle-tested
 - TUI approach is slightly less scriptable than a pure REPL like Aider
-- Claude subscription access needs particular care: the old bundled plugin route is prohibited by Anthropic and is no longer shipped
+- Claude subscription access needs particular care: distinguish the old plugin route from V2 Claude Agent and verify current account terms and billing
 - Org/rebrand churn (`sst/opencode` → `anomalyco/opencode`) means older documentation and links may be stale
 
 ### Goose (by Block)
@@ -1197,7 +1199,7 @@ OpenRouter is a unified API gateway that provides access to hundreds of models f
 |----------|----------|------------------------------|
 | Aider | Yes (verified) | Full setup at aider.chat/docs/llms/openrouter.html; via litellm. |
 | Cline | Yes (verified) | Listed on openrouter.ai/works-with-openrouter. |
-| OpenCode | Yes (verified) | 75+ providers incl. OpenRouter; do not use the prohibited Claude Pro/Max plugin route. |
+| OpenCode | Yes (verified) | 75+ providers incl. OpenRouter; verify the current Claude Agent route and account terms rather than assuming old plugin access. |
 | Continue.dev | Yes | Via OpenRouter provider in config.yaml. |
 | Goose | Partial | Reachable via custom API endpoint config; not an explicitly named provider in Goose's own docs. |
 | Amp (Sourcegraph) | Partial | Supported provider-key configuration; OpenRouter is not a named first-class integration in the current docs. |
@@ -1617,7 +1619,7 @@ This is an operating design, not a claim that these products or models are inter
 
 For this multi-provider, MCP-heavy design, start with OpenCode. Its MCP support, project configuration, local-model options, and broad provider catalogue make it a better centre of gravity than Aider when one workflow needs several providers and tool integrations. This is narrower than the single-tool recommendation above: use Aider as the minimal git-native fallback when you want a small editing loop and do not need MCP or an IDE planning surface.
 
-OpenCode can select a main model and a smaller model explicitly. A project configuration can also describe an OpenAI-compatible local endpoint, but it must not become a place to store credentials:
+The following project configuration is an **OpenCode V1** example, including `small_model`, `provider`, and `options`. V2 accepts supported V1 syntax as a compatibility path, but check its migration guide and resolved settings before using it. A project configuration can describe an OpenAI-compatible local endpoint, but it must not become a place to store credentials:
 
 ```json
 {
@@ -1710,7 +1712,7 @@ Confirm that the installed version supports these commands, the model ID is avai
 
 The shell exports are examples; use a password manager, `direnv` with a non-committed file, or the harness's credential store in real use. Rotate a key after exposing it in a terminal capture, CI log, screen recording, or issue. A `401` usually means the wrong key/provider or an expired login; `402` usually means missing credits or a provider account limit; a `429` usually means rate limiting; and a tool-call or context error can mean that the selected endpoint does not implement the model capability advertised by the catalogue.
 
-For OpenCode's current v1 configuration, enter the interactive client and use `/connect` for the providers it knows, then `/models` to select a model. It stores credentials outside the repository; `opencode auth list` helps separate an authentication failure from a model or endpoint failure. Keep the project `opencode.json` limited to provider and model metadata. OpenCode's v2 configuration is a different schema, so do not copy a v2 `providers`/`settings` example into a v1 `provider`/`options` file.
+For OpenCode V1 configuration, enter the interactive client and use `/connect` for the providers it knows, then `/models` to select a model. It stores credentials outside the repository; `opencode auth list` helps separate an authentication failure from a model or endpoint failure. Keep the project `opencode.json` limited to provider and model metadata. OpenCode V2 accepts supported V1 syntax but has a different native shape; do not copy a V2 `providers`/`settings` example into a V1 `provider`/`options` file.
 
 Pi's provider flow is similar but more explicit. Run `pi`, use `/login openrouter` for the browser or headless authorisation flow, then `/model`; or export `OPENROUTER_API_KEY`. Pi also maps direct keys such as `DEEPSEEK_API_KEY`, `MISTRAL_API_KEY`, `ZAI_API_KEY`, and `DASHSCOPE_API_KEY` when the corresponding provider is configured. Stored credentials live in `~/.pi/agent/auth.json` with restrictive permissions and take precedence over environment variables. Local Ollama, vLLM, and llama.cpp providers normally belong in Pi's `models.json` and OpenCode's custom-provider configuration; bind them to `127.0.0.1` and use the model's required tool parser.
 
@@ -1948,7 +1950,7 @@ First-party sources checked on **18 September 2026** for the current model, prov
 - [Amp pricing](https://ampcode.com/docs/pricing), [self-hosted Orbs](https://ampcode.com/docs/orbs/self-hosted), [documentation](https://ampcode.com/docs), [skills and plugins](https://ampcode.com/docs/customise/skills), and [plugin API](https://ampcode.com/plugin-api)
 - [Cline CLI reference](https://docs.cline.bot/cli/cli-reference), [installation and supported surfaces](https://docs.cline.bot/getting-started/installing-cline), and [OpenRouter provider](https://docs.cline.bot/provider-config/openrouter)
 - [OpenCode providers](https://opencode.ai/docs/providers/), [configuration](https://dev.opencode.ai/docs/config/), [models](https://opencode.ai/v2/docs/models), [developer providers](https://dev.opencode.ai/docs/providers/), and [repository](https://github.com/anomalyco/opencode)
-- [OpenCode releases](https://github.com/anomalyco/opencode/releases), [v1-to-v2 configuration migration](https://opencode.ai/v2/docs/migrate-v1), and [OpenCode authentication](https://opencode.ai/docs/providers/)
+- [OpenCode releases](https://github.com/anomalyco/opencode/releases), [V1-to-V2 migration](https://opencode.ai/docs/migrate-v1), [Claude Agent](https://opencode.ai/docs/claude-agent), and [Anthropic plan and SDK policy](https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan)
 - [Goose repository](https://github.com/aaif-goose/goose), [OpenHands MCP guide](https://docs.openhands.dev/sdk/guides/mcp), and [OpenHands MCP settings](https://docs.openhands.dev/openhands/usage/settings/mcp-settings)
 - [Cursor pricing](https://cursor.com/pricing) and [Cursor rules](https://prod.cursor.com/help/customization/rules)
 - [Devin Desktop](https://devin.ai/desktop), [Cognition's Windsurf acquisition](https://devin.ai/blog/windsurfs-next-chapter), [Devin pricing](https://devin.ai/pricing), and [self-serve billing](https://docs.devin.ai/admin/billing/self-serve)
