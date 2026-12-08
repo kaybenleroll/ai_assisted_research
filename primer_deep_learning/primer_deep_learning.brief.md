@@ -2,9 +2,9 @@
 
 - Issue and milestone: #482; dependency #476 was completed in PR #516, and PR #522 merged the revision. Post-integration evidence reconciliation: #695.
 - Brief revision: `768-brief-v1`.
-- Source revision: `2c34d33f430072b3d2e7799ba5fe126de4fa4bef`
+- Source revision: `fc599c7c7d64debc5049f4296c9a7f06d9ee6798`
 - Historical baseline: `bda64e7666f2c228de6f12b87c9beeaa36831076`
-- Reviewed revision: `2c34d33f430072b3d2e7799ba5fe126de4fa4bef`
+- Reviewed revision: `fc599c7c7d64debc5049f4296c9a7f06d9ee6798`
 - Tracked path: `primer_deep_learning/primer_deep_learning.brief.md`.
 - Reader: A practitioner familiar with classical ML but new to neural networks.
 - Prerequisites: Classical ML, basic matrix multiplication and derivatives.
@@ -24,6 +24,10 @@
 - Languages and executable examples: Existing PyTorch, TensorFlow and JAX snippets remain illustrative unless separately executed; independently check small arithmetic with disposable scripts.
 - Evidence plan: Primary architecture papers, official framework documentation, analytical derivations and independently checked arithmetic. Review time-sensitive claims and qualify uncertainty.
 - Boundary decision: The audit records the reviewed child-heading decisions and preserved notation fragment; no word or heading quota applies.
+
+## #954 source reconciliation
+
+The diffusion route now distinguishes denoising regression from an adversarial game without asserting a general stability ranking. Reader actions, stable route IDs and tiers are unchanged; the audit records the scoped carry-forward and its limits.
 
 ## #953 source reconciliation
 
