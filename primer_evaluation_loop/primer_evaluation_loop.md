@@ -869,6 +869,8 @@ An agent that can inspect or alter its evaluation environment may find ways to r
 
 In a [2025 randomised controlled trial by METR](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/), 16 experienced open-source developers completed 246 tasks in repositories they knew well. Tasks were randomly assigned to allow or disallow early-2025 AI tools. With AI allowed, completion time was 19% longer on average; after the study, participants estimated that AI had made them 20% faster. This result applies to that developer and task sample and those tools. It does not estimate the productivity effect of every later model, novice developer, or software task. Benchmark scores and this field experiment measure different outcomes.
 
+In its [February 2026 follow-up](https://metr.org/blog/2026-02-24-uplift-update/), METR reported that later data gave only very weak evidence about the size of any current speed-up. Some developers declined to participate rather than work without AI, and 30–50% of surveyed participants said they withheld some tasks for that reason. Random assignment of the tasks that were submitted cannot correct for developers and tasks missing before assignment. Reduced participation pay may also have affected selection, and timing was difficult when developers worked on other tasks while agents ran. METR considered its follow-up estimate unreliable as a proxy for the productivity effect on these developers. The follow-up does not overturn the earlier result for its original sample; it shows why a new measurement needs an explicit population, counterfactual, and account of selection.
+
 ### What This Means for the Loop
 
 A final-result check can evaluate whether an agent completed a task. For questions about how it acted, process-level visibility and multi-step credit assignment add complementary evidence; isolating the evaluation harness from agent actions also reduces opportunities to attack the evaluator instead of the task. Their cost and necessity depend on the evaluation question and the available controls.
@@ -913,7 +915,7 @@ Some disagreement between raters is annotation noise; some reflects different, d
 
 ### Benchmark Scores and Productivity Measure Different Outcomes {.unnumbered}
 
-The [METR trial](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/) found a 19% increase in task completion time when early-2025 AI tools were allowed in its sample, despite participants estimating a 20% speed-up afterwards. It did not compare that result with a specific benchmark score, so it cannot demonstrate a measured benchmark–productivity gap. It shows why productivity for this group and workflow needs direct measurement. Different tasks, tools, and forms of human review require their own studies.
+The [METR trial](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/) found a 19% increase in task completion time when early-2025 AI tools were allowed in its sample, despite participants estimating a 20% speed-up afterwards. It did not compare that result with a specific benchmark score, so it cannot demonstrate a measured benchmark–productivity gap. It shows why productivity for this group and workflow needs direct measurement. As the later METR follow-up illustrates, even a randomised comparison can miss its intended population when people or tasks are selected out before assignment. Different tasks, tools, and forms of human review require their own studies.
 
 ### Superhuman Oversight: The Hardest Problem {.unnumbered}
 
@@ -952,6 +954,7 @@ The following works are cited directly in this primer or are the canonical sourc
 - Roberts, M. et al. ["Data Contamination Through the Lens of Time"](https://arxiv.org/abs/2310.10628). 2023. Longitudinal evidence from Codeforces and Project Euler.
 - Ahmad, L. et al. ["OpenAI's Approach to External Red Teaming for AI Models and Systems"](https://arxiv.org/abs/2503.16431). 2025. Primary account of external red-teaming methods.
 - Becker, J. et al. ["Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity"](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/). METR, July 2025. Task-randomised field trial; read its limits before generalising the slowdown.
+- Becker, J. et al. ["We are Changing our Developer Productivity Experiment Design"](https://metr.org/blog/2026-02-24-uplift-update/). METR, February 2026. Follow-up selection and measurement limitations.
 - Whitfill, P. et al. ["Many SWE-bench-Passing PRs Would Not Be Merged into Main"](https://metr.org/notes/2026-03-10-many-swe-bench-passing-prs-would-not-be-merged-into-main/). METR, March 2026. Maintainer review of sampled test-passing patches, with no agent revision round.
 - Wang, H. et al. ["Do Androids Dream of Breaking the Game? Systematically Auditing AI Agent Benchmarks with BenchJack"](https://arxiv.org/abs/2605.12673). 2026. Controlled benchmark exploit audit; not a live-agent failure rate.
 - Anthropic. [*Claude 4 System Card*](https://www-cdn.anthropic.com/6d8a8055020700718b0c49369f60816ba2a7c285.pdf). May 2025. Model-specific safeguard evaluations.

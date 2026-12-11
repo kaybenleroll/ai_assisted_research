@@ -148,16 +148,26 @@ This loop repeats until the LLM says the task is complete.
 
 The tag-based example above works because you told the model to imitate a format in the system prompt — nothing stops it from getting the JSON slightly wrong, wrapping it in markdown, or emitting it mid-sentence. You'd then own a regex/parsing layer responsible for handling every way a model can almost-but-not-quite follow instructions. This is roughly how agents were built in early 2023, and it is fragile in exactly the way you'd expect a text-parsing layer bolted onto a language model to be.
 
-Every major provider now ships a native tool-use API instead. You pass your tool definitions as structured schemas in the API request itself — not as prose in the system prompt — and the model returns a typed `tool_use` content block: a proper object with a name and arguments, not text you have to extract them from. You execute the tool and send the result back as a `tool_result` block, and the loop continues from there. Anthropic, OpenAI, and Google all support this shape, and the same pattern now appears across a broader set of providers as well; the `tool_use`/`tool_result` terminology above is Anthropic's, but the concept — schemas in, typed call out — is now broadly convergent. Models are also specifically trained against this interface, so the reliability gain isn't just "no parsing bugs," it's "the model is better at using tools when they're presented this way."
+Native tool-use APIs can represent a tool request as a structured object rather than embedding tags in ordinary prose. For an **application-executed function**, the application provides the definition, receives a call with arguments, executes its handler, and returns a result for the next model turn. Anthropic calls these `tool_use` and `tool_result` blocks; OpenAI Responses uses its own function-call and output items. The names, schema support, and continuation rules are API-specific. See [Anthropic's tool-use explanation](https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works) and [OpenAI's function-calling guide](https://developers.openai.com/api/docs/guides/function-calling).
 
-The practical implication: skip the prompt-tag approach entirely unless you're working with a raw base model that has no tool-calling interface at all. For any current frontier model, define your tools through the API's native tools parameter and read `tool_use` blocks off the response. That's the standard mechanism, not an optimisation layered on top of the standard mechanism — the pseudocode later in this primer assumes it.
+That client loop is one execution model, not a rule for every tool. A **provider-hosted tool**, such as Anthropic's server-side web search, can execute on the provider's infrastructure and return its call and result within a provider-managed loop. A long-running server loop can pause and require continuation; a mixed client/server turn has its own handoff rules. An application should inspect the actual response and follow the API contract, rather than assuming it must execute every tool call itself. The [server-tool documentation](https://platform.claude.com/docs/en/agents-and-tools/tool-use/server-tools) describes these cases.
+
+A **remote MCP tool** adds another party: an MCP server implements the operation, while an application or provider-side connector acts as its client. For example, an OpenAI Responses request can invoke a remote MCP server through the provider's connector; the external server, not the model, performs its own operation. Credentials, configured permissions, approval settings, and the exact protocol version determine what can happen. See [OpenAI's MCP guide](https://developers.openai.com/api/docs/guides/tools-connectors-mcp).
+
+The practical implication: skip the prompt-tag approach entirely unless you're working with a raw base model that has no tool-calling interface at all. Where the API supports native tool calling, define the available tools using its documented interface and handle the response types for that API. The pseudocode later in this primer illustrates an application-executed loop; hosted tools can have a different execution and continuation path.
 
 Same pattern, different domain: an expense-audit agent can fetch a report, compare each line item to policy, request missing receipts, then approve or escalate. Same loop, different tools.
 
 ### The Tool Boundary Is a Trust Boundary
 
-The model proposes an action; application code decides whether that action is
-allowed and performs the side effect. Keep those responsibilities separate.
+The model proposes an action; the configured application, provider service, or
+remote tool server performs it. The system owner must identify which component
+authorises and executes each operation. For application-executed functions,
+application code can validate and authorise immediately before the side effect.
+For a provider-hosted or remote call that runs before control returns, configure
+the provider and downstream server permissions and any supported approval gate
+before enabling it; a check after the result arrives is too late to prevent the
+side effect.
 Tool schemas constrain shape, but they do not provide authorisation. A valid
 `delete_customer` call can still be the wrong action for the current user,
 tenant, policy, or workflow state.
@@ -171,10 +181,12 @@ human the exact arguments, target, and expected consequence.
 
 The current ecosystem exposes this boundary through several converging
 interfaces: provider SDKs offer guardrails, handoffs, tracing, and sometimes
-sandboxed execution; [Model Context Protocol (MCP)](https://modelcontextprotocol.io/specification/2025-06-18)
+sandboxed execution; [Model Context Protocol (MCP)](https://modelcontextprotocol.io/specification/2026-07-28)
 standardises tool and resource connections; and [Agent2Agent (A2A)](https://a2a-protocol.org/latest/)
 addresses communication between independently deployed agents. These are
 integration layers, not replacements for application authorisation.
+
+For a concrete comparison, suppose a user asks an agent to find an order and issue a refund. The model proposes a call to the application-owned `lookup_order` function; the application validates the authenticated tenant, runs the handler, and returns the result. A provider-hosted web search can run within the provider loop, so its outbound data and available controls must be configured before the request. A remote MCP refund tool executes at the connected server: require the server to enforce the user's authority and apply any supported approval before the refund. A schema-valid call and a model's explanation do not establish permission. A retrieved page or tool result remains untrusted even when it arrived through a provider or a protocol.
 
 ### Why This Works
 
@@ -1153,7 +1165,7 @@ That is already a meaningful business win.
 - Agent resumes from saved state
 - Useful for long-running tasks
 
-**Model Context Protocol (MCP):** Widely adopted standard for how agents and tools communicate — introduced by Anthropic in late 2024 and now supported across multiple major ecosystems. In practice, MCP is becoming the portability layer for tool access: filesystem, databases, HTTP services, source control, docs/search endpoints, and custom internal systems can all be exposed through the same model-facing pattern rather than bespoke per-vendor adapters.
+**Model Context Protocol (MCP):** Widely adopted standard for how agents and tools communicate — introduced by Anthropic in late 2024 and now supported across multiple major ecosystems. MCP provides a standard interface for tool access: filesystem, databases, HTTP services, source control, docs/search endpoints, and custom internal systems can be exposed through a common protocol. The [2026-07-28 specification](https://modelcontextprotocol.io/specification/2026-07-28) uses a stateless core; older protocol versions and deployed servers can use different lifecycle and authorisation rules. Check negotiated compatibility and server permissions rather than assuming a common version or trusted execution.
 
 **Agent-to-Agent (A2A):** A complementary protocol for agent-to-agent
 communication. Use it when an agent needs to delegate to an independently
@@ -1186,8 +1198,8 @@ If you remember one practical takeaway, make it this: treat agent development li
 - **Tool Use:** "Toolformer: Language Models Can Teach Themselves to Use Tools" (Schick et al., 2023)
 - **Framework Docs:** [Pydantic AI](https://ai.pydantic.dev/), [LangGraph](https://docs.langchain.com/oss/python/langgraph/), and [CrewAI](https://docs.crewai.com/) official documentation
 - **Provider-native agent tooling:** [OpenAI Agents SDK](https://openai.github.io/openai-agents-python/), [Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview), and [Google ADK](https://google.github.io/adk-docs/)
-- **Interoperability:** [MCP specification](https://modelcontextprotocol.io/specification/2025-06-18) and [A2A protocol](https://a2a-protocol.org/latest/)
+- **Interoperability:** [MCP specification](https://modelcontextprotocol.io/specification/2026-07-28) and [A2A protocol](https://a2a-protocol.org/latest/)
 
 ---
 
-*Created: 20 May 2026. Last updated: 12 October 2026. Framework and product snapshot: September 2026.*
+*Created: 20 May 2026. Last updated: 11 December 2026. Framework and product snapshot: September 2026.*
