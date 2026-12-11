@@ -643,7 +643,7 @@ code span.wa { color: #da4453; } /* Warning */
   <header class="navbar">
     <span class="navbar-brand">Spectral Graph Theory: Connectivity,
 Diffusion, and Computation</span>
-    <span class="navbar-meta">4 November 2026</span>
+    <span class="navbar-meta">11 December 2026</span>
     <span class="navbar-meta">Mick Cooney</span>
 
   </header>
@@ -4681,12 +4681,13 @@ the raw image independent of that construction.</p>
 <h2 data-number="7.5" role="heading" aria-level="3" id="resilience-redundancy-and-infrastructure"><span class="header-section-number">7.5</span> Resilience, Redundancy, and
 Infrastructure</h2>
 <p>Effective resistance measures how much a network responds to a unit
-injection between two vertices. It is useful for assessing redundancy: a
-pair connected by many alternative paths has lower effective resistance
-than a pair joined by a single route, even when their shortest-path
-distance is the same. Electrical flows, random-walk commute times, and
-spanning-tree edge probabilities provide three ways to operationalise
-this idea.</p>
+injection between two vertices. It is useful for assessing electrical
+redundancy: adding a conducting path to a fixed network cannot increase
+the effective resistance between its endpoints. Comparing different
+networks also requires their edge resistances and full topology, not
+merely a count of routes or their shortest-path distances. Electrical
+flows, random-walk commute times, and spanning-tree edge probabilities
+provide three ways to operationalise this idea.</p>
 <p>In a power, communication, or transport network, this can guide the
 search for critical edges and candidate upgrades. It does not by itself
 model capacity, failure probabilities, congestion, or demand. A route
@@ -4704,15 +4705,31 @@ one bridge. Shortest-path distance records one geodesic; effective
 resistance aggregates all routes through the energy-minimising flow.
 This is why resistance is useful as a screening statistic for network
 design, while it is not a substitute for a failure model.</p>
-<p>Consider an infrastructure graph with two routes between a source and
-a sink. In the first graph the routes are disjoint; in the second they
-share one intermediate bridge. The shortest source-to-sink distance can
-be identical, but the second graph has higher effective resistance
-because one failure point carries all current between the sides. If a
-third parallel route is added, resistance falls. This makes resistance a
-natural feature for redundancy screening. It does not say which
-component will fail first, because failure probability and load are
-absent from the Laplacian model.</p>
+<p>Consider undirected graphs whose edges each have resistance one. In
+the first, two edge-disjoint source-to-sink paths each have three edges:
+their shortest-path distance is three and their equivalent resistance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>∥</mo><mn>3</mn><mo>=</mo><mn>3</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">3\parallel3=3/2</annotation></semantics></math>.
+In the second, a single bridge from the source leads to two disjoint
+two-edge paths to the sink. Its shortest-path distance is also three,
+but its resistance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>∥</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">1+(2\parallel2)=2</annotation></semantics></math>.
+Here
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>∥</mo><mi>b</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mi>/</mi><mi>a</mi><mo>+</mo><mn>1</mn><mi>/</mi><mi>b</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">a\parallel b=(1/a+1/b)^{-1}</annotation></semantics></math>;
+all current crosses the bridge before dividing.</p>
+<p>That ordering is not a general consequence of a shared bridge.
+Replace the second graph’s two branches by five disjoint two-edge
+branches. Its distance remains three and the bridge still carries all
+current, but the resistance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>2</mn><mi>/</mi><mn>5</mn><mo>=</mo><mn>7</mn><mi>/</mi><mn>5</mn></mrow><annotation encoding="application/x-tex">1+2/5=7/5</annotation></semantics></math>,
+below
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">3/2</annotation></semantics></math>
+for the first graph. On either fixed graph, adding a new conducting path
+cannot increase effective resistance; its actual reduction depends on
+the network and connection. The series and parallel laws and this
+monotonicity principle are described by <a href="https://arxiv.org/abs/math/0001057">Doyle and Snell</a>. These are
+electrical comparisons, not probabilities of failure: assessing whether
+the bridge is a reliability risk requires failure probabilities,
+dependence, capacity and demand.</p>
 <p>Spectral connectivity can also be used as a scenario comparison.
 Remove a candidate edge, recompute the relevant component count,
 algebraic connectivity, or resistance, and compare the change with the
