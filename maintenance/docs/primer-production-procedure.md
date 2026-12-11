@@ -310,8 +310,14 @@ work. Record required CI against the exact PR head observed: pending, failed,
 unavailable, or passed. Do not predict a pass or carry a result across a new
 head without a fresh check. If required CI is pending, release readiness is
 `not-ready`; update the release evidence after it passes, without making a
-tracked audit commit that would itself change the tested PR head. Merge only
-after the required checks and review evidence are available for the final head.
+tracked audit commit that would itself change the tested PR head. The tracked
+audit records the `not-ready` decision at its dated checkpoint and identifies
+pending CI. Once the final-head results are known, record the subsequent
+`ready` or `not-ready` release decision, exact head and check results in the PR
+or merge evidence. This later decision supersedes the earlier checkpoint for
+release; it does not retroactively change what the tracked audit knew. Merge
+only after the required checks and review evidence are available for the final
+head.
 
 ### Preserve evidence-bound revisions at merge
 
