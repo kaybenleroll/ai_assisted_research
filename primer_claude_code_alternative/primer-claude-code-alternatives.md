@@ -6,7 +6,7 @@ Claude Code has established itself as one of the most capable agentic coding too
 
 This document surveys the landscape of AI coding agents available as of **7 October 2026**: open-source CLI tools, IDE extensions, dedicated AI IDEs, cloud platform agents, and commercial assistants. For each, it covers architecture, provider flexibility, MCP/extensibility support, realistic cost, and the model capabilities that determine whether a tool can replace a Claude Code workflow. Choosing the agent harness and choosing the model are related but separate decisions: the same model can behave differently under different context, editing, permission, and recovery machinery.
 
-**A note on methodology and provenance:** This document was originally drafted from an AI model's training-data snapshot (accurate as of approximately August 2025), then refreshed via live web research in July, August, and September 2026. The August 31 pass rechecked the most volatile claims against first-party product pages, including Claude and Codex limits, Amp's subscription and Orb pricing, Cline's terminal/plugin/hook support, Goose's current repository, Kiro's unified IDE/CLI/Web architecture, Gemini CLI's transition status, and DeepSeek pricing. The September 9 pass added Grok Bot and checked its launch, architecture, controls, privacy requirements, and current access against first-party xAI pages. The September 16 pass rechecked the current Claude, OpenAI, Gemini, DeepSeek, and Z.AI model lineups and added practitioner reports about model routing and agent-harness reliability. A targeted 11 December check updated the Claude subscription comparison and selected Codex, Antigravity, Devin, Grok Bot, and Zed pricing claims; it did not revalidate the full survey. Dated facts carry a date at the point where the distinction matters, with corresponding sources in the References section.
+**A note on methodology and provenance:** This document was originally drafted from an AI model's training-data snapshot (accurate as of approximately August 2025), then refreshed via live web research in July, August, and September 2026. The August 31 pass rechecked the most volatile claims against first-party product pages, including Claude and Codex limits, Amp's subscription and Orb pricing, Cline's terminal/plugin/hook support, Goose's current repository, Kiro's unified IDE/CLI/Web architecture, Gemini CLI's transition status, and DeepSeek pricing. The September 9 pass added Grok Bot and checked its launch, architecture, controls, privacy requirements, and current access against first-party xAI pages. The September 16 pass rechecked the current Claude, OpenAI, Gemini, DeepSeek, and Z.AI model lineups and added practitioner reports about model routing and agent-harness reliability. A targeted 11 December check updated the Claude subscription comparison and selected Codex, Antigravity, Cursor, Devin, Grok Bot, Amp, and Zed pricing claims; it did not revalidate the full survey. Dated facts carry a date at the point where the distinction matters, with corresponding sources in the References section.
 
 **Freshness note:** In this field, some sections can age in weeks, not quarters. Treat pricing, benchmark rankings, and model-version statements as snapshots tied to their stated dates.
 
@@ -825,20 +825,11 @@ Start Ollama and confirm the exact model tag is installed, then select this mode
 
 **Company:** Anysphere, Inc. Private company, significant VC backing.
 
-**Pricing:**
-
-- **Hobby** — Free — limited completions and requests per month
-- **Pro** — $20/month — usage-based credit pool (not a fixed request count)
-- **Pro+** — $60/month — larger credit pool for heavier usage
-- **Ultra** — $200/month — highest credit pool, priority access to frontier models
-- **Teams** — $40/user/month standard or $120/user/month Premium — team features, admin controls, and expanded usage/features
-- **Enterprise** — custom
-
-Billing moved from a fixed "500 fast requests/month" allowance to a usage-based credit pool in mid-2025 — treat any "N requests/month" framing of Cursor pricing as obsolete, not merely dated.
+**Pricing:** As of 11 December 2026, [Cursor's model and pricing documentation](https://cursor.com/docs/models-and-pricing) describes Free, Plus ($8/month), Premium ($30/month), Super ($100/month), and Ultra ($200/month) individual plans. The paid plans share a weekly usage pool with Grok; third-party models are available from Premium and billed separately from prepaid credits. Existing Pro, Pro+, Ultra and certain Teams subscriptions are legacy plans with different monthly pools and terms. Check the actual account and plan before comparing cost.
 
 **Architecture:** Cursor extends VS Code with AI capabilities at multiple layers: inline completions, a chat sidebar, and Agent mode. It maintains a shadow workspace where it can test proposed changes before applying them. Current Cursor supports multiple parallel agents and cloud/background workflows; exact concurrency and branch limits are product- and plan-dependent, so avoid treating a fixed agent count as a durable limit.
 
-**LLM models available:** Cursor Pro gives access to current-generation Claude, GPT, and Gemini models, alongside Cursor's own in-house model, Composer. Cursor model/version details change frequently; check Cursor release notes for the exact current model lineup.
+**LLM models available:** Available models depend on the subscription: the documented Premium tier and above offer third-party models for separately prepaid usage, while Plus is limited to the specified first-party models. Cursor model/version details change frequently; check Cursor release notes for the exact current model lineup.
 
 **Terminology note:** "Composer" and "Agent mode" are two different things, not interchangeable. Composer is the name of Cursor's own in-house model — Anysphere trains and ships it as one of the model options in the picker. Agent mode is the autonomous multi-file execution feature: it accepts a task, proposes a plan, and executes changes across multiple files, and can run terminal commands in Yolo mode (automatic execution without prompting). Agent mode can be pointed at Composer or at any of the other bundled models.
 
@@ -1323,7 +1314,7 @@ The matrix is a shortlist rather than a complete catalogue; it spans 17 represen
 | **Local LLMs** | No | No | Yes | No |
 | **Open source** | No | No | Yes | No |
 | **Git integration** | Yes | Yes | Yes | Yes |
-| **Cost model** | $20-200/mo + API | Free / $20 / $200 / Teams | Bundled ChatGPT | Free / $20 Individual (orb minutes) / Teams+Enterprise pooled credits |
+| **Cost model** | Free / $8-200/mo; third-party usage extra | Free / $20 / $200 / Teams | Bundled ChatGPT | Free / $20 Individual (orb minutes) / Teams+Enterprise pooled credits |
 | **Self-hosted option** | No | No | No | Partial: self-hosted Orbs on Enterprise |
 
 #### Group 4: Devin, Grok Bot, Copilot
@@ -1497,9 +1488,8 @@ At the same 150M input / 15M output workload, the corresponding estimates are ap
 | Gemini CLI (individual) | Not applicable | Not applicable after the 18 June 2026 consumer transition | N/A | Use Antigravity CLI for individual Google-account access. Gemini CLI remains available through enterprise/API/Vertex paths. |
 | Gemini CLI (teams/API) | Varies | Google Developer Program, AI Studio, and Vertex AI paths differ | N/A | Choose based on identity, privacy, quota, and billing requirements. |
 | Google Antigravity 2.0 | $0 individual tier | $0 individual tier with weekly limits; Google AI Pro/Ultra raise limits; enterprise is consumption-priced | No | Direct migration target for individual Gemini CLI users; exact limits and model availability vary. |
-| Cursor Pro | $20/mo | $20/mo (usage-based credit pool, not a hard cap; heavy users may need Pro+/Ultra) | N/A | Old "500 fast requests/month" framing is gone; credit-pool billing since mid-2025. |
-| Cursor Pro+ | $60/mo | $60/mo (larger credit pool) | N/A | New tier. |
-| Cursor Ultra | $200/mo | $200/mo | N/A | New tier. |
+| Cursor Plus | $8/mo | First-party model pool shared with Grok; no third-party models | N/A | Current new-plan price checked 11 December 2026. |
+| Cursor Premium / Super / Ultra | $30 / $100 / $200 per month | Third-party models billed separately from prepaid credit | N/A | Current new plans; older Pro and Pro+ accounts retain legacy terms. |
 | Devin Desktop (formerly Windsurf) — Pro | $20/mo | $20/mo | No documented local inference | Current product name and pricing; local-machine execution is not local model inference. |
 | Devin Desktop — Max | $200/mo | $200/mo | No documented local inference | Current tier. |
 | Devin Desktop — Teams | $80/mo for up to 100 members | Shared on-demand credits; top up as needed | No documented local inference | Same plan family as Devin Cloud; capabilities differ by surface. |
@@ -1529,7 +1519,7 @@ At the same 150M input / 15M output workload, the corresponding estimates are ap
 | Zed AI — Personal | $0/mo | Bring-your-own keys or external agents; provider charges may apply | N/A | Check current feature entitlements on Zed's pricing page. |
 | Zed AI — Pro | $10/mo | $10 + token overage at API list price +10% ($5 tokens included) | N/A | New precise figure. |
 | Zed AI — Business | $30/user/mo | $30/user/mo | N/A | New tier. |
-| OpenAI Codex CLI | Bundled in ChatGPT plan | Free ($0), Go ($8/mo), Plus ($20/mo), Pro ($100 or $200/mo) — plan allowance and purchasable credits vary by tier; local `--oss` mode has no API charge | Hardware, electricity, and administration costs still apply to local `--oss` (Ollama/LM Studio) | Usage limits and included credits change by plan. |
+| OpenAI Codex CLI | Bundled in ChatGPT plan | Free, Go, Plus, and Pro — see [current plan terms](https://chatgpt.com/codex/pricing/); plan allowance and purchasable credits vary by tier; local `--oss` mode has no API charge | Hardware, electricity, and administration costs still apply to local `--oss` (Ollama/LM Studio) | Usage limits and included credits change by plan. |
 | OpenHands | $0 tool + API | Varies by chosen provider/model | N/A | Docker overhead is a hardware/time cost, not a monthly fee. |
 
 :::
@@ -1548,7 +1538,7 @@ Use Aider or OpenCode with OpenRouter. Try a low-cost model on representative ro
 Use Aider or Cline with Ollama or LM Studio and a current local coding model, then escalate to a cloud API for complex multi-file refactors. Cost is near zero for routine work, plus occasional API costs for hard tasks.
 
 **Scenario 4: Fixed-cost IDE subscription**
-Move to Cursor (Pro $20/month, Pro+ $60/month, or Ultra $200/month) or Devin Desktop/Windsurf (Pro $20/month, Max $200/month). You lose terminal-native workflow; usage pools and on-demand usage mean the effective monthly cost is not necessarily fixed.
+Move to Cursor (Plus $8/month, Premium $30/month, Super $100/month, or Ultra $200/month) or Devin Desktop/Windsurf (Pro $20/month, Max $200/month). You lose terminal-native workflow; usage pools and on-demand usage mean the effective monthly cost is not necessarily fixed.
 
 **Scenario 5: Free-for-individuals alternative**
 Antigravity CLI is the announced first-party migration path for individual Google-account users and has a $0 tier with weekly quotas. Google's current transition announcement conflicts with some Gemini CLI authentication pages, so test the live sign-in path before making it a dependency. API-key and Vertex use have their own quota, billing, and data-use terms.
@@ -1561,7 +1551,7 @@ Antigravity CLI is the announced first-party migration path for individual Googl
 
 **Secondary:** OpenCode — MCP support and broad provider flexibility (75+ connected providers) in a terminal tool with a very large user base. One caveat that changes its positioning: older bundled Anthropic plugin pathways are no longer bundled in current releases, while ChatGPT subscriptions work natively. If part of OpenCode's appeal to you was Claude-adjacency through older plugin flows, verify your current setup before committing.
 
-**Worth evaluating if you want mainstream backing or hybrid local/cloud:** OpenAI's Codex CLI is a major CLI-native competitor, bundled into ChatGPT plans from Free through Enterprise, with local-model support via `--oss` for Ollama and LM Studio. Amp offers a hybrid local-CLI-plus-cloud-Orbs model with $20/$200 subscriptions or pay-as-you-go billing; model inference and Orb compute are separate meters.
+**Worth evaluating if you want mainstream backing or hybrid local/cloud:** OpenAI's Codex CLI is a major CLI-native competitor, bundled into ChatGPT plans from Free through Enterprise, with local-model support via `--oss` for Ollama and LM Studio. Amp offers a hybrid local-CLI-plus-cloud-Orbs model with a $20 Individual tier, other tiers, and pay-as-you-go billing; model inference and Orb compute are separate meters.
 
 ### If You Want the Best IDE-Integrated Alternative
 
@@ -1569,7 +1559,7 @@ Antigravity CLI is the announced first-party migration path for individual Googl
 
 **Secondary:** Continue.dev — best-in-class local LLM support and deep IDE integration across VS Code and JetBrains simultaneously, and as of September 2025 it also ships a headless `cn` CLI for scriptable, non-interactive use — useful if you want IDE-first but occasionally need a scriptable escape hatch.
 
-**Commercial option:** Cursor (Pro $20/month, Pro+ $60/month, Ultra $200/month) — if you want the best polished commercial experience and are comfortable with a VS Code-derived workflow. Note the terminology shift: "Composer" is Cursor's own in-house model, not the agent mode — autonomous execution is called "Agent mode." Current Cursor supports multiple parallel agents, but exact concurrency and branch limits are plan-dependent; it remains OpenRouter- and local-model-incompatible.
+**Commercial option:** Cursor (Plus $8/month, Premium $30/month, Super $100/month, Ultra $200/month) — if you want the best polished commercial experience and are comfortable with a VS Code-derived workflow. Note the terminology shift: "Composer" is Cursor's own in-house model, not the agent mode — autonomous execution is called "Agent mode." Current Cursor supports multiple parallel agents, but exact concurrency and branch limits are plan-dependent; it remains OpenRouter- and local-model-incompatible.
 
 ### If Cost Is the Primary Constraint
 
@@ -1659,7 +1649,7 @@ Create one separate API key for this coding harness, give it a small spending li
 | **Z.ai direct** | Create an API account/key and store `ZAI_API_KEY`; verify the current GLM API endpoint and model ID in the account documentation. | GLM 5.3/Flash when you want a direct commercial relationship, a different provider failure domain, or a second review route. | Z.ai's API DPA states that customer content is not stored on its servers for the API service, while other account and service data may be retained and processing is generally in Singapore. Confirm the applicable contract and region before relying on this for regulated data. |
 | **Qwen / Alibaba Model Studio (DashScope)** | Create a region-specific Alibaba Model Studio account, activate the service, create a key, and use `DASHSCOPE_API_KEY`. Billing, endpoints, quotas, and model names vary by region; coding plans and metered API billing are separate products. | Qwen3 Coder Plus/Flash/Next when you want the model owner's endpoint, regional routing, or a direct price comparison against OpenRouter. | Treat the region's current Alibaba terms and data controls as authoritative. Do not assume that a China-region free quota, an OpenRouter endpoint policy, and a US/EU Model Studio account have the same retention or training terms. |
 | **Mistral direct** | Activate Mistral Studio, create a key, and export `MISTRAL_API_KEY`. Free mode is suitable for a smoke test; paid usage uses API credits/pay-as-you-go. Use the EU endpoint when regional processing is required and supported. | Devstral and Mistral's open-weight coding models, especially when EU processing, direct support, or predictable regional routing matters. | Mistral's paid API policy describes up to 30 rolling days of retention for abuse monitoring unless ZDR is enabled; ZDR requires an eligible paid organisation and approval. Training opt-out and ZDR are separate controls. |
-| **Together AI** | Open an account, purchase prepaid credits, create a scoped key, and use `TOGETHER_API_KEY`. As of October 2026, Together's documentation says the platform is fully prepaid, with a minimum credit purchase of $15 for an organisation's first purchase and $5 afterwards, and supports auto-recharge by card. | Shared or dedicated inference for Qwen, DeepSeek, and other open checkpoints when throughput, hardware, or provider-specific pricing beats the gateway. | Treat retention as provider-specific. As of October 2026, Together documents organisation-level ZDR, off by default and enabled in Privacy settings (not retroactive); it disables passthrough models. Confirm it against your contract before sending sensitive repositories. |
+| **Together AI** | Open an account, purchase prepaid credits, create a scoped key, and use `TOGETHER_API_KEY`. As of 11 December 2026, [Together's documentation](https://support.together.ai/articles/1862638756-changes-to-free-tier-and-billing-july-2025) says access requires a minimum $5 prepaid credit purchase and supports auto-recharge by card; sales contracts can have different terms. | Shared or dedicated inference for Qwen, DeepSeek, and other open checkpoints when throughput, hardware, or provider-specific pricing beats the gateway. | Treat retention as provider-specific. As of October 2026, Together documents organisation-level ZDR, off by default and enabled in Privacy settings (not retroactive); it disables passthrough models. Confirm it against your contract before sending sensitive repositories. |
 | **Fireworks** | Create an account and `FIREWORKS_API_KEY`; the hosted serverless API is a direct endpoint, while dedicated deployments have separate billing. | Fast serverless testing of Qwen, DeepSeek, Kimi, and other open models, with a different provider failure domain from OpenRouter. | Fireworks documents no persistent prompt/generation logging unless you opt in, but its Responses API stores conversations by default for up to 30 days; set `store=false` and verify the endpoint mode. |
 | **Groq or Cerebras** | Create a project/key and use `GROQ_API_KEY` or `CEREBRAS_API_KEY`. Groq has free/developer limits and paid monthly caps; Cerebras offers a free key and separate paid channels. | Very fast supplementary routes for bounded work, triage, and review; coverage is narrower than OpenRouter. | Groq documents no customer-content retention by default but can retain reliability/abuse logs unless ZDR is enabled. Cerebras states that prompts, outputs, and request/response logs are not retained, while operational and billing metrics remain. Verify current terms before treating either as a regulated-data route. |
 | **NVIDIA NIM or local serving** | Use a Developer Program key for prototyping or an `NGC_API_KEY` to pull self-hosted containers; local Ollama, vLLM, SGLang, or llama.cpp needs no hosted credit account. | Shared GPU inference or full local control for Qwen, DeepSeek, Devstral, GLM, and other checkpoints. | Self-hosting can keep prompts local, but the NVIDIA hosted developer service has non-production restrictions. Local serving does not prevent telemetry or external MCP/editor integrations from exporting data. |
