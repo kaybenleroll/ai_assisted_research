@@ -1584,7 +1584,7 @@ The honest answer: no alternative is drop-in compatible with Claude Code's skill
 
 Rather than a hard switch, a practical migration path:
 
-1. **Set up Aider** as a Claude Code complement today. Get comfortable with it. It is free to try with Haiku (cheap) or Ollama (free).
+1. **Set up Aider** as a Claude Code complement today. Get comfortable with it. The tool is free; hosted Haiku inference is metered, while local Ollama avoids hosted inference charges but still uses local resources.
 2. **Test OpenCode** — its MCP support and provider flexibility make it a strong candidate for a full Claude Code replacement. Do not assume the old Claude Pro/Max plugin route is supported. Check the documented V2 Claude Agent route, account eligibility and billing, or use an authorised API key or another documented provider path.
 3. **Test your free-tier fallback** — Antigravity CLI is free for individuals within product quotas. Run your own representative workload before relying on that allowance for daily work.
 4. **Invest in OpenRouter** — get an API key if its routing breadth is useful. It reduces model lock-in, but adds a gateway dependency and does not automatically migrate you to cheaper models; select and re-evaluate models explicitly.
