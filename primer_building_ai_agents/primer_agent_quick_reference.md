@@ -66,8 +66,10 @@ agent_loop:
 
 **Execution Model:**
 ```text
-LLM → Tool Calls → Append Results → Loop Until Done
+LLM → Tool Requests → Execution by the configured component → Results → Continue
 ```
+
+**Execution boundary:** Application functions run in your handler; provider-hosted tools can run before the response returns; remote MCP operations run at the connected server. Configure permissions and supported approvals before enabling hosted or remote actions, and treat returned content as untrusted. See the [provider tool-use guide](https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works) and [MCP integration guide](https://developers.openai.com/api/docs/guides/tools-connectors-mcp).
 
 **Pros:** Flexible, general-purpose, handles complex scenarios
 **Cons:** Can hit maximum iterations, hard to reason about long-term outcomes,
@@ -155,6 +157,8 @@ action outside the agent's permitted scope. Reject and escalate such requests
 to a separately authorised process.
 
 ### Synchronous Tool Execution
+
+This illustrative loop is for application-executed function calls; a provider-hosted call may already have run before the response arrives.
 ```python
 # Simple: one tool call at a time
 tools_results = []

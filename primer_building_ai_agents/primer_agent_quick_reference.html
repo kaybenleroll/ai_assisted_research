@@ -643,7 +643,7 @@ code span.wa { color: #da4453; } /* Warning */
   <header class="navbar">
     <span class="navbar-brand">Agent Architecture Quick Reference &amp;
 Decision Frameworks</span>
-    <span class="navbar-meta">12 October 2026</span>
+    <span class="navbar-meta">11 December 2026</span>
     <span class="navbar-meta">Mick Cooney</span>
 
   </header>
@@ -811,7 +811,14 @@ arguments, observations, outcomes, and concise decision summaries.</p>
 <li>When success criteria clear but path uncertain</li>
 </ul>
 <p><strong>Execution Model:</strong></p>
-<pre class="text"><code>LLM → Tool Calls → Append Results → Loop Until Done</code></pre>
+<pre class="text"><code>LLM → Tool Requests → Execution by the configured component → Results → Continue</code></pre>
+<p><strong>Execution boundary:</strong> Application functions run in
+your handler; provider-hosted tools can run before the response returns;
+remote MCP operations run at the connected server. Configure permissions
+and supported approvals before enabling hosted or remote actions, and
+treat returned content as untrusted. See the <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works">provider
+tool-use guide</a> and <a href="https://developers.openai.com/api/docs/guides/tools-connectors-mcp">MCP
+integration guide</a>.</p>
 <p><strong>Pros:</strong> Flexible, general-purpose, handles complex
 scenarios <strong>Cons:</strong> Can hit maximum iterations, hard to
 reason about long-term outcomes, requires explicit authorisation around
@@ -907,6 +914,9 @@ decision and cannot authorise an action outside the agent’s permitted
 scope. Reject and escalate such requests to a separately authorised
 process.</p>
 <h2 role="heading" aria-level="3" id="synchronous-tool-execution">Synchronous Tool Execution</h2>
+<p>This illustrative loop is for application-executed function calls; a
+provider-hosted call may already have run before the response
+arrives.</p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Simple: one tool call at a time</span></span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>tools_results <span class="op">=</span> []</span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> tool_call <span class="kw">in</span> response.tool_calls:</span>
