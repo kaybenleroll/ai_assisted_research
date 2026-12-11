@@ -642,7 +642,7 @@ code span.wa { color: #da4453; } /* Warning */
   <header class="navbar">
     <span class="navbar-brand">Hermes Agent Server: An Operations-First
 Primer</span>
-    <span class="navbar-meta">12 October 2026</span>
+    <span class="navbar-meta">11 December 2026</span>
     <span class="navbar-meta">Mick Cooney</span>
 
   </header>
@@ -1699,17 +1699,20 @@ safe in Docker and dangerous on <code>local</code>.</p>
 contain prompts, paths, provider errors, and operational metadata even
 when secrets are redacted. Rotate or retain them according to the
 privacy needs of your deployment.</p>
-<p>Updates change both the runtime and bundled skills. Review the <a href="https://github.com/NousResearch/hermes-agent/blob/main/website/docs/reference/cli-commands.md">CLI
+<p>Updates change both the runtime and bundled skills. Review the <a href="https://hermesagent.com/docs/reference/cli-commands">CLI
 reference</a>, take a backup before a major update, then run
 <code>hermes doctor</code> and a small tool-free prompt before
 re-enabling unattended gateways.</p>
 <h1 data-number="8" role="heading" aria-level="2" id="backup-restore-and-recover"><span class="header-section-number">8</span> Backup, Restore, and Recover</h1>
+<p>The v1.0.2 backup and import behaviour in this section was checked on
+11 December 2026; this is a scoped review, not a current verification of
+every other feature in this primer.</p>
 <p>Hermes has two useful backup scopes. <code>hermes backup</code>
 captures selected Hermes-home state, including profiles and credentials,
 while <code>hermes profile export</code> creates a portable
 single-profile archive with <code>.env</code> and <code>auth.json</code>
 excluded. The official <a href="https://hermes-agent.nousresearch.com/docs/reference/profile-commands/">profile
-command reference</a> and <a href="https://github.com/NousResearch/hermes-agent/blob/main/website/docs/reference/cli-commands.md">CLI
+command reference</a> and <a href="https://hermesagent.com/docs/reference/cli-commands">CLI
 reference</a> describe the current behaviour.</p>
 <h2 data-number="8.1" role="heading" aria-level="3" id="full-machine-backup"><span class="header-section-number">8.1</span>
 Full Machine Backup</h2>
@@ -1731,13 +1734,16 @@ retention deliberately and verify the installed version’s
 backup reference at revision <code>8931931</code></a> lists exclusions
 including the source checkout, SQLite sidecars, previous backups,
 checkpoints, browser profiles, and selected regenerable runtime trees.
-Inventory external memory providers and other data outside the home
-separately; test that each required part can be recovered. Do not assume
-the archive contains every browser login or locally downloaded model.
-For a planned migration, stop every writer first: gateway, dashboard,
-<code>hermes serve</code>, cron workers, and any container or service
-using the same home. Confirm that no Hermes process still has the home
-open before the cutover.</p>
+In <a href="https://github.com/NousResearch/hermes-agent/blob/v1.0.2/apps/docs/content/en/reference/cli-commands.md#hermes-import">v1.0.2</a>,
+a backup can also contain home-relative files declared by an active
+memory provider; this does not establish that every external dependency
+was captured. Inventory external providers and other data outside the
+home separately, inspect the archive and test that each required part
+can be recovered. Do not assume the archive contains every browser login
+or locally downloaded model. For a planned migration, stop every writer
+first: gateway, dashboard, <code>hermes serve</code>, cron workers, and
+any container or service using the same home. Confirm that no Hermes
+process still has the home open before the cutover.</p>
 <div class="sourceCode" id="cb35"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="ex">hermes</span> gateway stop</span>
 <span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Also stop dashboard/serve, cron, and any container or service using ~/.hermes.</span></span>
 <span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a><span class="ex">hermes</span> backup <span class="at">--keep</span> 0 <span class="at">--output</span> /secure/location/hermes-full.zip</span></code></pre></div>
@@ -1804,12 +1810,21 @@ preserves internal symlinks rather than copying their external targets;
 protect it and back up those targets separately. If there was no
 existing home, there is no prior destination state to preserve. The
 standard import overlays archive files onto its destination; files
-absent from the archive can remain. More importantly, current upstream
-import also restores <code>_external/</code> members under the
-operating-system home, outside <code>HERMES_HOME</code>, and may restart
-an installed gateway before it reports extraction errors. Stopping a
-gateway first does not guarantee it stays stopped. The preparation
-script deliberately does not import.</p>
+absent from the archive can remain. In v1.0.2, <code>_external/</code>
+members can restore under the operating-system home, outside
+<code>HERMES_HOME</code>, only where an installed memory provider
+declares an allowed path. Discovering those paths can load installed
+provider code before the first import writes anything, so review
+providers and isolate the environment before the first attempt as well
+as any retry. Undeclared paths are skipped and reported as an incomplete
+import. If the archive installs a provider whose files were skipped, the
+command may ask for a second import after the provider can be loaded; a
+plain first import in that case leaves the gateway stopped, while
+<code>--keep-host</code> under the container supervisor can restart it
+after each run. Other import paths may also restart an installed
+gateway, so stopping it first does not guarantee it stays stopped. These
+details are version-specific; inspect the installed version and its
+help. The preparation script deliberately does not import.</p>
 <p>Rehearse the restore in a disposable VM or separate OS account with
 its own home, no access to production data or service manager, and no
 outbound network. Supply only the inspected archive and a compatible
@@ -1852,6 +1867,12 @@ Python environment, not the supported full runtime. It did not test
 profiles, external provider data, live credentials, the diagnostics
 above, gateway activation or a channel. Repeat the drill with your
 actual backup and compatible runtime before relying on recovery.</p>
+<p>A separate v1.0.2 module-level probe in a network-disabled disposable
+container backed up and restored two synthetic files, then refused an
+undeclared <code>_external/</code> member with an incomplete result.
+Gateway service checks were mocked; it did not run the CLI, load a real
+provider, retry an installed plugin, restore SQLite, or test a supported
+full runtime. It does not replace a rehearsal of the actual archive.</p>
 <p>The exact import confirmation and path behaviour can change; read
 <code>hermes import --help</code> before an overwrite. Re-authenticate
 providers or messaging platforms if tokens were intentionally excluded
@@ -2104,7 +2125,7 @@ System</a></li>
 <li><a href="https://hermes-agent.nousresearch.com/docs/user-guide/profiles/">Profiles</a></li>
 <li><a href="https://hermes-agent.nousresearch.com/docs/reference/profile-commands/">Profile
 command reference</a></li>
-<li><a href="https://github.com/NousResearch/hermes-agent/blob/main/website/docs/reference/cli-commands.md">CLI
+<li><a href="https://hermesagent.com/docs/reference/cli-commands">CLI
 command reference</a></li>
 <li><a href="https://github.com/NousResearch/hermes-agent/blob/main/website/docs/developer-guide/gateway-internals.md">Gateway
 internals</a></li>
