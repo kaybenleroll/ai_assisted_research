@@ -1345,7 +1345,7 @@ The matrix is a shortlist rather than a complete catalogue; it spans 17 represen
 | **Local LLMs** | No | No |
 | **Open source** | No | No |
 | **Git integration** | Yes | Yes |
-| **Cost model** | $20-200/mo (credits) | Free (individuals) |
+| **Cost model** | Free / $20–$200 per month (credits) | Free / paid plans; enterprise API billing |
 | **Self-hosted option** | No | Partial (SDK/enterprise paths) |
 
 :::
