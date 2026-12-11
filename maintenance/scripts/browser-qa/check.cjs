@@ -49,7 +49,7 @@ async function check(file, browser) {
     assert(await skip.evaluate(el => el === document.activeElement), 'skip link is not first focus');
     await page.keyboard.press('Enter');
     assert(await main.evaluate(el => el === document.activeElement), 'skip link did not focus main');
-    await page.reload();
+    await page.goto(pathToFileURL(file).href);
     await page.waitForSelector('#TOC.collapsible-ready', { timeout: 15000 });
     const toggle = nav.getByRole('button').first();
     await tabTo(page, toggle, 'contents toggle');
@@ -66,6 +66,10 @@ async function check(file, browser) {
     assert.equal(after, String(!hidden), 'contents aria-expanded disagrees with visibility');
     assert.notEqual(after, before, 'contents aria-expanded did not change');
     assert.notEqual(hidden, wasHidden, 'contents list did not toggle');
+    // Start the link test from the document start: the first link can precede
+    // the toggle, and wrapping through a long document is not a navigation test.
+    await page.goto(pathToFileURL(file).href);
+    await page.waitForSelector('#TOC.collapsible-ready', { timeout: 15000 });
     const link = nav.locator('a[href^="#"]').first();
     const href = await link.getAttribute('href');
     await tabTo(page, link, 'contents link');

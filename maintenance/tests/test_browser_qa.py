@@ -65,6 +65,27 @@ class BrowserIntegration(unittest.TestCase):
                 self.assertNotEqual(result.returncode, 0, result.stdout)
                 self.assertIn(message, result.stdout)
 
+    def test_long_document_link_before_toggle(self):
+        self.make_pages()
+        for name in ('sample.html', 'sample.mathjax.html', 'sample.mathml.html'):
+            page = self.folder / name
+            html = page.read_text()
+            button = '<button aria-expanded="false" aria-controls="sub" >Toggle subsections</button>'
+            link = '<a href="#intro" >Introduction</a>'
+            self.assertIn(button + '\n' + link, html)
+            html = html.replace(button + '\n' + link, link + '\n' + button)
+            html = html.replace('</main>', ''.join(f'<a href="#intro">Extra {i}</a>' for i in range(350)) + '</main>')
+            page.write_text(html)
+        result = self.run_check('sample.html')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('PASS JavaScript on: skip focus, landmarks, first contents toggle and link', result.stdout)
+        for name in ('sample.html', 'sample.mathjax.html', 'sample.mathml.html'):
+            page = self.folder / name
+            page.write_text(page.read_text().replace('<a href="#intro" >Introduction</a>', '<a href="#intro" tabindex="-1">Introduction</a>'))
+        result = self.run_check('sample.html')
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn('contents link was not reached by Tab', result.stdout)
+
     def test_wrong_reverse_renderer_destination_fails(self):
         self.make_pages(reverse="'sample.html'")
         result = self.run_check('sample.mathml.html')
