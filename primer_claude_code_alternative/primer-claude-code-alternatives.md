@@ -664,9 +664,9 @@ codex
 
 **What they are:** These are CLI coding agents from Chinese AI labs — Qwen Code from Alibaba's Qwen team and Kimi CLI from Moonshot AI. Both are classified alongside Claude Code and Aider as CLI tools by Artificial Analysis's taxonomy. Both are positioned as competitive alternatives particularly for users who want model diversity or prefer models strong at certain programming languages.
 
-**Provider flexibility:** Qwen Code uses Qwen models (strong at code, particularly multilingual/non-English codebases; current coding-focused models include `qwen3-coder-next`, `qwen3-coder-plus`, and `qwen3-coder-480b`). Kimi CLI uses Kimi's models with a very long context window.
+**Provider flexibility:** Both tools offer routes beyond their namesake models. [Qwen Code documents](https://qwenlm.github.io/qwen-code-docs/en/users/configuration/model-providers/) several API protocols and local compatible endpoints; [Kimi Code CLI documents](https://moonshotai.github.io/kimi-cli/en/configuration/providers.html) multiple providers and protocols. Model access, billing and tool behaviour still depend on the configured endpoint and account.
 
-**Note:** These tools were not covered by this round's research refresh. Treat specific capability claims with appropriate scepticism until you test them directly.
+**Note:** Provider documentation was checked on 11 December 2026; no local endpoint or account setup was executed. Check the installed version and test tool calls directly.
 
 ## IDE Extensions and Hybrid Tools
 
