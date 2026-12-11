@@ -18,8 +18,8 @@ These are the five most recently reviewed primary documents across the catalogue
 | [Building Autonomous AI Agents](primer_building_ai_agents/primer_ai_agents_comprehensive.html) · [PDF](primer_building_ai_agents/primer_ai_agents_comprehensive.pdf) | AI Agents and Coding Tools | 2026-12-11 |
 | [Claude Code Alternatives](primer_claude_code_alternative/primer-claude-code-alternatives.html) · [PDF](primer_claude_code_alternative/primer-claude-code-alternatives.pdf) | AI Agents and Coding Tools | 2026-12-11 |
 | [Deep Learning and Generative AI](primer_deep_learning/primer_deep_learning.html) · [PDF](primer_deep_learning/primer_deep_learning.pdf) | Quantitative Foundations | 2026-12-11 |
+| [Running LLMs Locally](primer_research_local_llms/primer-running-llms-locally.html) · [PDF](primer_research_local_llms/primer-running-llms-locally.pdf) | AI Agents and Coding Tools | 2026-12-11 |
 | [The Evaluation Loop](primer_evaluation_loop/primer_evaluation_loop.html) · [PDF](primer_evaluation_loop/primer_evaluation_loop.pdf) | AI Agents and Coding Tools | 2026-12-11 |
-| [Comparative Religion](primer_comparative_religion/primer-comparative-religion.html) · [PDF](primer_comparative_religion/primer-comparative-religion.pdf) | Society and Institutions | 2026-11-29 |
 
 <!-- END RECENTLY UPDATED -->
 
@@ -39,7 +39,7 @@ These are the five most recently reviewed primary documents across the catalogue
 | [Hermes Agent Server](primer_hermes_server/primer_hermes_server.html) · [PDF](primer_hermes_server/primer_hermes_server.pdf) | 2026-10-12 | Guide to the Hermes Server framework |
 | [OpenClaw](primer_openclaw/primer_openclaw.html) · [PDF](primer_openclaw/primer_openclaw.pdf) | 2026-10-12 | Podman-first guide to the OpenClaw framework |
 | [Pi Coding Agent](primer_pi_coding_agent/primer_pi_coding_agent.html) · [PDF](primer_pi_coding_agent/primer_pi_coding_agent.pdf) | 2026-11-19 | Practical primer on Pi’s architecture, local and hosted models, web research, extensions, and coding-agent comparisons |
-| [Running LLMs Locally](primer_research_local_llms/primer-running-llms-locally.html) · [PDF](primer_research_local_llms/primer-running-llms-locally.pdf) | 2026-10-12 | Landscape of options for running language models on local hardware |
+| [Running LLMs Locally](primer_research_local_llms/primer-running-llms-locally.html) · [PDF](primer_research_local_llms/primer-running-llms-locally.pdf) | 2026-12-11 | Landscape of options for running language models on local hardware |
 
 ## Developer Tooling
 
