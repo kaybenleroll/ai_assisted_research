@@ -5222,37 +5222,86 @@ quasi-Monte Carlo. Grid-based quadrature scales poorly as dimension
 grows.</li>
 </ol>
 <h2 data-number="14.3" role="heading" aria-level="3" id="validate-before-you-trust"><span class="header-section-number">14.3</span> Validate Before You Trust</h2>
-<p>Any numerical result should be accompanied by at least basic
-validation before you rely on it.</p>
-<p><strong>Unit tests on known analytical cases</strong> are the most
-direct form of validation: if the method gives the right answer on a
-problem where you know the answer, you have evidence it is working
-correctly.</p>
-<p><strong>Convergence tests</strong> — running at multiple step sizes
-or tolerances and verifying the error decreases at the expected rate —
-validate not just correctness but order of accuracy.</p>
-<p><strong>Residual checks</strong> confirm that the computed solution
-actually satisfies the equations you intended to solve.</p>
-<p><strong>Sensitivity tests</strong> show how the output changes under
-small input perturbations, giving an empirical estimate of the problem’s
-conditioning.</p>
-<p><strong>Cross-checking with a second solver</strong> is the gold
-standard: if two independent methods with different algorithms agree to
-within expected tolerances, you have strong grounds for confidence.</p>
+<p>Any numerical result needs evidence before you rely on it. Start by
+stating the quantity of interest, equations, inputs, and required
+accuracy. <strong>Verification</strong> asks whether the calculation
+solves the stated mathematical problem accurately enough;
+<strong>validation</strong> asks whether that mathematical model and its
+inputs represent the intended real-world use. A verified calculation can
+still be a poor prediction if a boundary condition or physical
+assumption is wrong. The distinction and the role of independent
+comparisons are developed in <a href="https://www.grc.nasa.gov/www/wind/valid/tutorial/overview.html">NASA’s
+verification and validation overview</a>.</p>
+<p><strong>Known-answer tests</strong> compare an implementation with an
+analytical solution or a trusted benchmark. They provide evidence for
+the tested cases, not a proof that every input, parameter regime, or
+implementation path works.</p>
+<p><strong>Convergence tests</strong> compare results at several
+resolutions or tolerances. An observed rate can support the expected
+order when the refinements are in the appropriate regime and other
+errors are small enough; matching results alone neither proves
+correctness nor establishes the rate. Rounding, an insufficiently
+converged inner solve, or a shared error can mask the behaviour. Compare
+the quantity you actually need, document the refinement sequence, and
+check the assumptions behind the estimate.</p>
+<p><strong>Residual checks</strong> measure how closely a result
+satisfies the equations supplied to the solver. A small residual is
+useful but need not imply a small solution error for an ill-conditioned
+problem. For example, with <span class="math inline">\(A=\operatorname{diag}(1,10^{-8})\)</span>, <span class="math inline">\(b=(1,10^{-8})^{\top}\)</span>, and computed <span class="math inline">\(\hat{x}=(1,0)^{\top}\)</span>, the exact solution
+is <span class="math inline">\((1,1)^{\top}\)</span>. The residual <span class="math inline">\(b-A\hat{x}=(0,10^{-8})^{\top}\)</span> has
+Euclidean norm <span class="math inline">\(10^{-8}\)</span>, yet the
+solution error has norm 1. The residual is small in these stated units;
+conditioning determines what it can say about forward error. Scaling and
+the norm used matter too.</p>
+<p><strong>Sensitivity tests</strong> vary selected inputs over a stated
+range and report the resulting change. They reveal sensitivity to the
+perturbations tried; they do not prove a worst-case condition number or
+account for an omitted source of uncertainty. A condition estimate,
+where available and applicable, complements the experiment.</p>
+<p><strong>Cross-checking with another solver</strong> can expose
+implementation or method-specific problems, especially when methods and
+code paths differ. Agreement does not reveal a mistake shared by both
+calculations. Review the input, equations, units, and assumptions as
+well as comparing their output. <a href="https://www.grc.nasa.gov/www/wind/valid/tutorial/verassess.html">NASA’s
+verification assessment</a> treats comparison with another code as one
+part of verification, alongside other checks.</p>
+<p>For a concrete shared failure, suppose the intended decay model is
+<span class="math inline">\(x&#39;(t)=-0.2x(t)\)</span> with <span class="math inline">\(x(0)=1\)</span>, where <span class="math inline">\(t\)</span> is measured in seconds and the rate is
+<span class="math inline">\(0.2\,\mathrm{s}^{-1}\)</span>. A data-entry
+error supplies <span class="math inline">\(0.02\,\mathrm{s}^{-1}\)</span> to two different
+ODE solvers. Both might accurately report about <span class="math inline">\(0.81873\)</span> at <span class="math inline">\(t=10\,\mathrm{s}\)</span>, agreeing because both
+solve the same wrong-input equation. The analytical solution <span class="math inline">\(x(t)=e^{-kt}\)</span> gives <span class="math inline">\(e^{-0.2}\approx0.81873\)</span> for the supplied
+rate but <span class="math inline">\(e^{-2}\approx0.13534\)</span> for
+the intended rate. Rechecking the rate against its source and units
+exposes this error; comparing each solver against the analytical
+solution <em>using the same erroneous rate</em> would not. This
+illustrative example has exact stipulated inputs, not measured physical
+data. Even after correcting the rate, comparison with suitable
+observations is needed to assess whether exponential decay describes the
+real system.</p>
 <h2 data-number="14.4" role="heading" aria-level="3" id="report-uncertainty-not-just-point-estimates"><span class="header-section-number">14.4</span> Report Uncertainty, Not Just
 Point Estimates</h2>
-<p>Good numerical practice does not end with producing a number.
-Professional work should document the tolerances used, report residual
-norms or error estimates alongside results, note any conditioning or
-stability diagnostics that were checked, and describe the runtime and
-computational context.</p>
-<p>The difference between “the answer is 3.1416” and “the answer is
-<span class="math inline">\(3.1416 \pm 10^{-4}\)</span>, computed with
-adaptive quadrature at relative tolerance <span class="math inline">\(10^{-6}\)</span>, cross-checked against a second
-method with agreement to <span class="math inline">\(10^{-7}\)</span>”
-is the difference between a guess and an engineering result. That
-evidence trail is not paperwork; it is what makes the number
-defensible.</p>
+<p>Good numerical practice does not end with producing a number. Report
+the quantity, units, model and input assumptions, algorithm and
+tolerances, residual or estimated numerical error, conditioning
+diagnostics, and computational context. Separate numerical error
+estimates from uncertainty in measured inputs and model inadequacy. A
+tolerance is a solver’s control parameter; neither it nor two solvers’
+agreement is automatically a bound on total error.</p>
+<p>Say, for example, that a quadrature result is <span class="math inline">\(3.1416\)</span> with a solver-reported error
+estimate of <span class="math inline">\(10^{-4}\)</span> <strong>if that
+is what the calculation actually returned</strong>, and separately state
+that a second method agreed to <span class="math inline">\(10^{-7}\)</span> if observed. Neither statement
+alone justifies writing <span class="math inline">\(3.1416\pm10^{-4}\)</span> as a guaranteed interval
+for an unknown physical quantity. For a known benchmark such as <span class="math inline">\(\pi\)</span>, independently comparing with the
+reference gives <span class="math inline">\(|3.1416-\pi|\approx7.35\times10^{-6}\)</span>;
+that is the error for this displayed rounded value, not evidence about
+another integral. If reporting an uncertainty interval, explain how it
+was obtained, what sources it includes, and whether it is a bound or a
+coverage interval with stated assumptions. <a href="https://www.nist.gov/glossary-term/23121">NIST’s discussion of
+expanded uncertainty</a> explains why a coverage interpretation depends
+on distributional assumptions. State unquantified model or input
+uncertainty rather than hiding it inside numerical precision.</p>
 <hr />
 <h1 data-number="15" role="heading" aria-level="2" id="idiomatic-coding-differences-python-vs-r-vs-julia"><span class="header-section-number">15</span> Idiomatic Coding Differences:
 Python vs R vs Julia</h1>
