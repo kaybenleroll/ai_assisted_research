@@ -1,0 +1,52 @@
+Hermes v1.0.2 scoped restore probe, 11 December 2026
+
+Upstream: https://github.com/NousResearch/hermes-agent/releases/tag/v1.0.2
+Tagged commit: 750c82d. GitHub source archive SHA-256:
+0d01196a40c5aafafe79ecb93279a9ce95ad9594315e17aa6e7699bd276b7936
+Image: localhost/hermes-806-probe:local, ID
+sha256:f6e752a0cbe8299e4f7d3ef7871e9c484ec19ccd5d6d2a64c01077c95b37fdd4.
+This local image is not a supported Hermes runtime or a portable release image.
+
+The Python probe below was mounted at /probe.py and the extracted source at
+/source. Both mounts were read-only. The command used Podman with --network
+none, a read-only container filesystem, separate tmpfs mounts at /tmp and /run,
+HOME=/tmp/hermes-home, HERMES_HOME=/tmp/hermes-home/.hermes,
+PYTHONDONTWRITEBYTECODE=1 and PYTHONPATH=/source. No production paths, accounts,
+service manager, credentials or network were available to the process.
+
+The module-level probe returned zero. It verified that two synthetic home files
+were archived, then restored a changed memory file; an archive with an
+undeclared external member returned 1 and did not write that member. Gateway
+service detection was mocked. This did not execute the CLI or test a declared
+provider, plugin retry, actual gateway restart, SQLite, or a full install.
+
+from argparse import Namespace
+from pathlib import Path
+from zipfile import ZipFile
+from unittest.mock import patch
+import os
+from hermes_cli.backup import run_backup, run_import
+base = Path('/tmp/hermes-home')
+home = base / '.hermes'
+home.mkdir(parents=True, exist_ok=True)
+(home / 'config.yaml').write_text('model: {}\n')
+(home / 'memory').mkdir(exist_ok=True)
+(home / 'memory' / 'MEMORY.md').write_text('synthetic memory\n')
+archive = base / 'synthetic.zip'
+with patch('hermes_cli.backup._collect_memory_provider_external_paths', return_value=[]):
+    assert run_backup(Namespace(output=str(archive), keep=0))
+with ZipFile(archive) as z:
+    assert z.read('memory/MEMORY.md') == b'synthetic memory\n'
+(home / 'memory' / 'MEMORY.md').write_text('changed\n')
+with patch('hermes_cli.gateway_setup_service.ensure_gateway_service', return_value=False), patch('hermes_cli.gateway._is_service_running', return_value=False):
+    assert run_import(Namespace(zipfile=str(archive), force=True)) is None
+assert (home / 'memory' / 'MEMORY.md').read_text() == 'synthetic memory\n'
+crafted = base / 'undeclared.zip'
+with ZipFile(crafted, 'w') as z:
+    z.writestr('config.yaml', 'model: {}\n')
+    z.writestr('_external/unknown/synthetic.txt', 'should not land')
+with patch('hermes_cli.gateway_setup_service.ensure_gateway_service', return_value=False), patch('hermes_cli.gateway._is_service_running', return_value=False):
+    result = run_import(Namespace(zipfile=str(crafted), force=True))
+assert result == 1, result
+assert not (base / 'unknown' / 'synthetic.txt').exists()
+print('PASS synthetic backup/restore and undeclared external refusal')
