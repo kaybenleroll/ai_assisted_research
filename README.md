@@ -19,7 +19,7 @@ These are the five most recently reviewed primary documents across the catalogue
 | [Claude Code Alternatives](primer_claude_code_alternative/primer-claude-code-alternatives.html) · [PDF](primer_claude_code_alternative/primer-claude-code-alternatives.pdf) | AI Agents and Coding Tools | 2026-12-11 |
 | [Deep Learning and Generative AI](primer_deep_learning/primer_deep_learning.html) · [PDF](primer_deep_learning/primer_deep_learning.pdf) | Quantitative Foundations | 2026-12-11 |
 | [Running LLMs Locally](primer_research_local_llms/primer-running-llms-locally.html) · [PDF](primer_research_local_llms/primer-running-llms-locally.pdf) | AI Agents and Coding Tools | 2026-12-11 |
-| [The Evaluation Loop](primer_evaluation_loop/primer_evaluation_loop.html) · [PDF](primer_evaluation_loop/primer_evaluation_loop.pdf) | AI Agents and Coding Tools | 2026-12-11 |
+| [Spectral Graph Theory: Connectivity, Diffusion, and Computation](primer_spectral_graph_theory/primer_spectral_graph_theory.html) · [PDF](primer_spectral_graph_theory/primer_spectral_graph_theory.pdf) | Quantitative Foundations | 2026-12-11 |
 
 <!-- END RECENTLY UPDATED -->
 
@@ -60,7 +60,7 @@ These are the five most recently reviewed primary documents across the catalogue
 | [Complex Analysis](primer_complex_analysis/primer_complex_analysis.html) · [PDF](primer_complex_analysis/primer_complex_analysis.pdf) | 2026-10-12 | Holomorphic functions, contour integration, residues, conformal maps, harmonic functions, applications, and computation |
 | [Numerical Analysis](primer_numerical_analysis/primer_numerical_analysis.html) · [PDF](primer_numerical_analysis/primer_numerical_analysis.pdf) | 2026-10-12 | Floating-point arithmetic, linear algebra, root finding, ODEs, optimisation, eigenvalues, AD, and regularisation |
 | [Fluid Mechanics](primer_fluid_mechanics/primer_fluid_mechanics.html) · [PDF](primer_fluid_mechanics/primer_fluid_mechanics.pdf) | 2026-10-24 | Continuum models, conservation laws, viscous and compressible flow, introductory CFD, and verified computational examples |
-| [Spectral Graph Theory: Connectivity, Diffusion, and Computation](primer_spectral_graph_theory/primer_spectral_graph_theory.html) · [PDF](primer_spectral_graph_theory/primer_spectral_graph_theory.pdf) | 2026-11-04 | Spectral graph theory, connectivity, diffusion, and computation |
+| [Spectral Graph Theory: Connectivity, Diffusion, and Computation](primer_spectral_graph_theory/primer_spectral_graph_theory.html) · [PDF](primer_spectral_graph_theory/primer_spectral_graph_theory.pdf) | 2026-12-11 | Spectral graph theory, connectivity, diffusion, and computation |
 | [Information Theory](primer_information_theory/primer_information_theory.html) · [PDF](primer_information_theory/primer_information_theory.pdf) | 2026-10-14 | Surprise, entropy, compression, mutual information, noisy channels, capacity, error correction, and rate–distortion |
 | [Generalised Linear Models: How the Pieces Fit Together](primer_glm/primer_glm.html) · [PDF](primer_glm/primer_glm.pdf) | 2026-11-22 | GLM logic, inference, ecological models, and model extensions |
 | [Building Knowledge Graphs: From Sources to Verifiable Queries](primer_knowledge_graph/primer_knowledge_graph.html) · [PDF](primer_knowledge_graph/primer_knowledge_graph.pdf) | 2026-11-10 | Knowledge-graph construction from source records through modelling, evidence-backed queries, validation, and repeatable releases |
