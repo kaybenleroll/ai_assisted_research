@@ -1672,19 +1672,28 @@ another. Applying the mass theorem gives</p>
 \frac{dM}{dt}=\dot m_{\mathrm{in}}-\dot m_{\mathrm{out}},
 </annotation></semantics></math></p>
 <p>where each mass flow rate is positive in the direction into or out of
-the tank as labelled. If the liquid is incompressible and the tank
-cross-sectional area is
+the tank as labelled. Suppose the stored liquid and both streams share a
+constant density, the tank has constant horizontal cross-sectional area
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mi>T</mi></msub><annotation encoding="application/x-tex">A_T</annotation></semantics></math>,
-then
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>T</mi></msub><mspace width="0.167em"></mspace><mi>d</mi><mi>η</mi><mi>/</mi><mi>d</mi><mi>t</mi><mo>=</mo><msub><mi>Q</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mo>−</mo><msub><mi>Q</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">A_T\,d\eta/dt=Q_{\mathrm{in}}-Q_{\mathrm{out}}</annotation></semantics></math>
-for liquid depth
+and its liquid volume is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>T</mi></msub><mi>η</mi></mrow><annotation encoding="application/x-tex">A_T\eta</annotation></semantics></math>
+for a meaningful level
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>.
-The pressure field inside the tank is not needed to obtain the level
-balance. If the outlet law is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><mi>C</mi><msqrt><mi>η</mi></msqrt></mrow><annotation encoding="application/x-tex">Q_{\mathrm{out}}=C\sqrt{\eta}</annotation></semantics></math>,
-the level evolves according to a nonlinear ordinary differential
-equation; conservation has reduced the spatial problem because the tank
-is assumed well mixed and hydrostatic.</p>
+Dividing the mass balance by density then gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>T</mi></msub><mspace width="0.167em"></mspace><mi>d</mi><mi>η</mi><mi>/</mi><mi>d</mi><mi>t</mi><mo>=</mo><msub><mi>Q</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mo>−</mo><msub><mi>Q</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">A_T\,d\eta/dt=Q_{\mathrm{in}}-Q_{\mathrm{out}}</annotation></semantics></math>.
+This volume balance does not require the liquid to be well mixed or
+hydrostatic; it follows from the mass and geometry assumptions. If area
+varies with height, use
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo stretchy="false" form="prefix">(</mo><mi>η</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>d</mi><mi>η</mi><mi>/</mi><mi>d</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">A(\eta)\,d\eta/dt</annotation></semantics></math>
+instead. For a strongly sloshing free surface, a single local level may
+not represent the stored volume. A level-dependent outlet law such as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><mi>C</mi><msqrt><mi>η</mi></msqrt></mrow><annotation encoding="application/x-tex">Q_{\mathrm{out}}=C\sqrt{\eta}</annotation></semantics></math>
+is an additional hydraulic model, not a consequence of conservation
+alone: its coefficient and validity depend on the outlet and flow
+conditions. A hydrostatic head approximation may help justify a
+particular outlet law, while perfect mixing becomes relevant to the
+dissolved-scalar balance below. See the <a href="https://people.mines.edu/jjechura/wp-content/uploads/sites/120/2019/02/CHEN403_02_HeatMaterialBalanceReview.pdf">Colorado
+School of Mines tank balance notes</a>.</p>
 <p>The same tank illustrates why the system boundary matters. If the
 pipe is included inside the control volume, its stored mass and momentum
 are part of the accumulation term. If the control volume cuts across the
@@ -5124,12 +5133,63 @@ time should depend on the local slope of the outlet law, not simply on
 Verify the result by integrating the scalar ordinary differential
 equation from two initial depths and checking that both trajectories
 approach the same equilibrium.</p>
-<p>The modelling questions are as important as the algebra. Is the tank
-well mixed? Is the outlet law valid over the entire depth range? Does
-the inflow contain momentum or a scalar that makes the well-mixed
-assumption poor? If the measured depth does not follow the predicted
-exponential near equilibrium, inspect the outlet relation and the sensor
-response before adding a spatial solver.</p>
+<p>For feedback after attempting the derivation, take
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>T</mi></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">A_T&gt;0</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">Q_{\mathrm{in}}&gt;0</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">C&gt;0</annotation></semantics></math>
+as constants and assume the outlet law holds at the operating depth.
+From
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>T</mi></msub><mover><mi>η</mi><mo accent="true">̇</mo></mover><mo>=</mo><msub><mi>Q</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mo>−</mo><mi>C</mi><msqrt><mi>η</mi></msqrt></mrow><annotation encoding="application/x-tex">A_T\dot{\eta}=Q_{\mathrm{in}}-C\sqrt{\eta}</annotation></semantics></math>,
+the positive equilibrium is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>η</mi><mo>*</mo></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>Q</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mi>/</mi><mi>C</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\eta_*=(Q_{\mathrm{in}}/C)^2</annotation></semantics></math>.
+Write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo>=</mo><msub><mi>η</mi><mo>*</mo></msub><mo>+</mo><mi>δ</mi></mrow><annotation encoding="application/x-tex">\eta=\eta_*+\delta</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>δ</mi><mo stretchy="false" form="prefix">|</mo><mo>≪</mo><msub><mi>η</mi><mo>*</mo></msub></mrow><annotation encoding="application/x-tex">|\delta|\ll\eta_*</annotation></semantics></math>
+and expand the square root to first order. The constant terms cancel,
+leaving</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>δ</mi><mo accent="true">̇</mo></mover><mo>≈</mo><mi>−</mi><mfrac><mi>C</mi><mrow><mn>2</mn><msub><mi>A</mi><mi>T</mi></msub><msqrt><msub><mi>η</mi><mo>*</mo></msub></msqrt></mrow></mfrac><mi>δ</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>τ</mi><mo>=</mo><mfrac><mrow><mn>2</mn><msub><mi>A</mi><mi>T</mi></msub><msqrt><msub><mi>η</mi><mo>*</mo></msub></msqrt></mrow><mi>C</mi></mfrac><mo>=</mo><mfrac><mrow><mn>2</mn><msub><mi>A</mi><mi>T</mi></msub><msub><mi>Q</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub></mrow><msup><mi>C</mi><mn>2</mn></msup></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\dot{\delta}\approx-\frac{C}{2A_T\sqrt{\eta_*}}\delta,\qquad \tau=\frac{2A_T\sqrt{\eta_*}}{C}=\frac{2A_TQ_{\mathrm{in}}}{C^2}.</annotation></semantics></math></p>
+<p>Here
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>
+has units
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi mathvariant="normal">m</mi><mrow><mn>5</mn><mi>/</mi><mn>2</mn></mrow></msup><mi>/</mi><mi mathvariant="normal">s</mi></mrow><annotation encoding="application/x-tex">\mathrm{m}^{5/2}/\mathrm{s}</annotation></semantics></math>,
+so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+has units of time. A positive
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+gives the local approximation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mi>δ</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><msup><mi>e</mi><mrow><mi>−</mi><mi>t</mi><mi>/</mi><mi>τ</mi></mrow></msup></mrow><annotation encoding="application/x-tex">\delta(t)\approx\delta(0)e^{-t/\tau}</annotation></semantics></math>:
+small displacements above or below the equilibrium decay. The derivative
+of the outlet law is singular at zero depth, so this
+positive-equilibrium linearisation does not apply at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">Q_{\mathrm{in}}=0</annotation></semantics></math>
+or for perturbations that make the depth non-positive.</p>
+<p>For an illustrative check, use
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>T</mi></msub><mo>=</mo><mn>2</mn><mspace width="0.167em"></mspace><msup><mi mathvariant="normal">m</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">A_T=2\,\mathrm{m}^2</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mo>=</mo><mn>0.2</mn><mspace width="0.167em"></mspace><msup><mi mathvariant="normal">m</mi><mn>3</mn></msup><mi>/</mi><mi mathvariant="normal">s</mi></mrow><annotation encoding="application/x-tex">Q_{\mathrm{in}}=0.2\,\mathrm{m}^3/\mathrm{s}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mn>0.1</mn><mspace width="0.167em"></mspace><msup><mi mathvariant="normal">m</mi><mrow><mn>5</mn><mi>/</mi><mn>2</mn></mrow></msup><mi>/</mi><mi mathvariant="normal">s</mi></mrow><annotation encoding="application/x-tex">C=0.1\,\mathrm{m}^{5/2}/\mathrm{s}</annotation></semantics></math>.
+Then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>η</mi><mo>*</mo></msub><mo>=</mo><mn>4</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">m</mi></mrow><annotation encoding="application/x-tex">\eta_*=4\,\mathrm{m}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>80</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">s</mi></mrow><annotation encoding="application/x-tex">\tau=80\,\mathrm{s}</annotation></semantics></math>.
+Starting from 3.6 m and 4.4 m, the linear approximation gives
+approximately 3.85285 m and 4.14715 m after 80 s. A fourth-order
+Runge–Kutta integration of the nonlinear ODE with a 0.01 s step gives
+approximately 3.85522 m and 4.14944 m, respectively; the near agreement
+is a local check for these inputs, not an exact solution or a validation
+against a real tank. Refine the time step and compare over the interval
+before treating a numerical result as converged. These two trajectories
+move towards equilibrium in the stated model; two runs do not establish
+the response of every physical tank.</p>
+<p>The modelling questions are as important as the algebra. Is the
+outlet law valid over the depth range, and does the free surface admit a
+meaningful single level? If a scalar is modelled too, is the tank well
+mixed, or do inlet momentum and dead zones make that assumption poor? If
+measured depth does not follow the predicted exponential near
+equilibrium, inspect the outlet relation and sensor response before
+adding a spatial solver.</p>
 <h2 data-number="18.2" role="heading" aria-level="3" id="problem-2-a-pressure-driven-channel"><span class="header-section-number">18.2</span> Problem 2: A Pressure-Driven
 Channel</h2>
 <p>Use the plane-channel profile to derive the flow rate, mean speed,
