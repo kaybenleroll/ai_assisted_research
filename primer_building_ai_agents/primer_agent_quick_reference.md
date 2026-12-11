@@ -702,4 +702,4 @@ Pass/fail: Average rating >= 4/5
 
 ---
 
-*Last updated: 12 October 2026. Companion to the comprehensive primer's September 2026 framework and product snapshot.*
+*Last updated: 11 December 2026. Companion to the comprehensive primer's September 2026 framework and product snapshot.*

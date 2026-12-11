@@ -1202,4 +1202,4 @@ If you remember one practical takeaway, make it this: treat agent development li
 
 ---
 
-*Created: 20 May 2026. Last updated: 12 October 2026. Framework and product snapshot: September 2026.*
+*Created: 20 May 2026. Last updated: 11 December 2026. Framework and product snapshot: September 2026.*
