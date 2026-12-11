@@ -230,6 +230,10 @@ lint-prose-test:
 lint-changed:
   bash maintenance/scripts/lint.sh --changed
 
+# Test real typos configuration in the pinned spelling image
+lint-spell-test:
+  {{OCI}} run --rm -v "{{justfile_directory()}}:/repo:ro,z" -w /repo "${LINT_IMAGE:-localhost/primers-lint:1.51.1}" python3 -I -m unittest discover -s maintenance/tests -p 'test_typos_config.py'
+
 # Check all in-scope files, or only the named Markdown files
 lint-spell *FILES:
   bash maintenance/scripts/lint.sh --spell {{FILES}}
