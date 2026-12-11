@@ -1813,13 +1813,14 @@ standard import overlays archive files onto its destination; files
 absent from the archive can remain. In v1.0.2, <code>_external/</code>
 members can restore under the operating-system home, outside
 <code>HERMES_HOME</code>, only where an installed memory provider
-declares an allowed path. Undeclared paths are skipped and reported as
-an incomplete import. If the archive installs a provider whose files
-were skipped, the command may ask for a second import after the provider
-can be loaded; that later start can run plugin code, so review the
-plugin and repeat only inside the isolated environment. Import may also
-restart an installed gateway; warnings and the final incomplete status
-are distinct from service state. Stopping a gateway first does not
+declares an allowed path. Discovering those paths can load installed
+provider code before the first import writes anything, so review
+providers and isolate the environment before the first attempt as well
+as any retry. Undeclared paths are skipped and reported as an incomplete
+import. If the archive installs a provider whose files were skipped, the
+command may ask for a second import after the provider can be loaded;
+the first import in that case leaves the gateway stopped. Other import
+paths may restart an installed gateway, so stopping it first does not
 guarantee it stays stopped. These details are version-specific; inspect
 the installed version and its help. The preparation script deliberately
 does not import.</p>

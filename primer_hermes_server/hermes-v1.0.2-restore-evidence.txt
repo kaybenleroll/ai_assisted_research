@@ -37,10 +37,13 @@ with patch('hermes_cli.backup._collect_memory_provider_external_paths', return_v
     assert run_backup(Namespace(output=str(archive), keep=0))
 with ZipFile(archive) as z:
     assert z.read('memory/MEMORY.md') == b'synthetic memory\n'
+    assert z.read('config.yaml') == b'model: {}\n'
 (home / 'memory' / 'MEMORY.md').write_text('changed\n')
+(home / 'config.yaml').write_text('changed: true\n')
 with patch('hermes_cli.gateway_setup_service.ensure_gateway_service', return_value=False), patch('hermes_cli.gateway._is_service_running', return_value=False):
     assert run_import(Namespace(zipfile=str(archive), force=True)) is None
 assert (home / 'memory' / 'MEMORY.md').read_text() == 'synthetic memory\n'
+assert (home / 'config.yaml').read_text() == 'model: {}\n'
 crafted = base / 'undeclared.zip'
 with ZipFile(crafted, 'w') as z:
     z.writestr('config.yaml', 'model: {}\n')
