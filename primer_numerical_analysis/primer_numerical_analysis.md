@@ -83,7 +83,7 @@ Iterative methods produce a sequence of approximations, often improving until a 
 Iterative methods become attractive — and often necessary — when problems outgrow what direct factorisation can handle. For very large or sparse systems, forming and storing a dense factorisation is infeasible: memory costs scale quadratically or worse, and fill-in during factorisation can destroy the sparsity that made the problem tractable to begin with. Iterative methods sidestep this by working entirely through matrix-vector products, which remain cheap if the matrix is sparse or structured. The payoff is a controllable trade-off between accuracy and runtime: you can stop early if a rough answer suffices, or iterate longer to tighten the result. Conjugate gradient (CG) and the generalised minimum residual (GMRES) method are two workhorses of iterative linear algebra. Newton iterations, fixed-point iterations, and gradient-based optimisation methods all belong in this family too, even when the underlying problem is not a linear system.
 
 
-```mermaid
+```{.mermaid caption="Choosing a linear solver: smaller dense systems suggest direct factorisation; large sparse systems suggest iteration with a stopping tolerance."}
 flowchart TD
     Q{Problem size\nand structure?}
     Q --> |"Small/medium n,\ndense matrix"| D["Direct method\n(LU, Cholesky, QR)"]
@@ -194,7 +194,7 @@ $$
 
 Unit roundoff is closely related and is often defined as half this value under round-to-nearest arithmetic. In either convention, the practical interpretation is similar: a single well-scaled floating-point operation typically incurs a relative error on the order of $10^{-16}$ in double precision.
 
-Why this matters is not that every result is off by exactly that amount, but that this sets the floor for what arithmetic alone can promise. If your algorithm asks for relative tolerances far below this scale, the request is physically meaningless in double precision. If your method performs huge numbers of operations, these tiny errors can accumulate and be amplified by conditioning. As a working rule, solver tolerances in the $10^{-8}$ to $10^{-12}$ range are often sensible in double precision, while claims of stable relative accuracy near $10^{-16}$ across large computations should be treated sceptically unless the problem structure strongly supports it.
+Why this matters is not that every result is off by exactly that amount, but that this sets the floor for what arithmetic alone can promise. A relative tolerance far below this scale is usually a poor stopping target near unity, although exact results, scaling, absolute tolerances and problem-specific structure can change what is attainable. If your method performs huge numbers of operations, these tiny errors can accumulate and be amplified by conditioning. As a working rule, solver tolerances in the $10^{-8}$ to $10^{-12}$ range are often sensible in double precision, while claims of stable relative accuracy near $10^{-16}$ across large computations should be treated sceptically unless the problem structure strongly supports it.
 
 ### Catastrophic Cancellation
 
@@ -231,7 +231,7 @@ The table compares float32 and float64 by storage size, representable range, mac
 
 Float32 can be appropriate when throughput or memory is the binding constraint, provided the resulting error is acceptable for the task. Peak arithmetic throughput is hardware-specific: NVIDIA's A100 and H100 specifications give roughly twice the FP32 throughput of FP64, while NVIDIA's compute-capability table shows that some consumer architectures have much larger FP32-to-FP64 ratios. These are peak rates, not guaranteed application speedups. Float32 uses half as many bytes per value as float64, reducing storage and data traffic; it does not increase a device's memory-bandwidth rate. For neural-network inference, validate the effect on task metrics rather than assuming rounding errors are negligible. Mixed-precision iterative refinement can use lower-precision work with higher-precision correction when the method's assumptions hold. [A100 specifications](https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-nvidia-us-2188504-web.pdf), [H100 specifications](https://www.nvidia.com/en-eu/data-center/h100/), and [CUDA compute capabilities](https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html) document these hardware-specific rates.
 
-Float64 is non-negotiable in several categories. Any computation where errors accumulate over thousands of steps — ODE integration with tight tolerances, eigenvalue solvers on ill-conditioned matrices, long Markov-chain simulations — benefits from the extra fifteen digits of relative precision. Any problem whose condition number approaches $10^7$ or above is spending float32's entire precision budget just on conditioning, leaving nothing for the computation itself. And whenever you are comparing against published numerical benchmarks, you should match their precision to avoid false discrepancies.
+Float64 is often a prudent starting point for tight-tolerance integration, sensitive eigenvalue calculations and long simulations, but it is not automatically sufficient or necessary. A condition number near $10^7$ can amplify relative input or backward error enough to consume much of float32's roughly seven-digit precision in a worst-case estimate; the realised error depends on the perturbation and algorithm. Test the actual error budget, consider scaling or mixed/higher precision where needed, and match the benchmark's precision when making like-for-like comparisons.
 
 #### Rounding Modes
 
@@ -310,7 +310,7 @@ A critical point that often gets missed: conditioning is a property of the probl
 
 Stability is a property of the algorithm rather than the problem. A numerically stable algorithm is one that does not amplify internal rounding errors beyond what the problem’s conditioning warrants. In practice, stability means that the total error in the output is roughly proportional to the product of the condition number and the floating-point unit roundoff — the algorithm does not make things worse than the problem and the arithmetic inherently require.
 
-An important and often-confused point: a stable algorithm applied to an ill-conditioned problem can still produce poor results, and that is not a failure of the algorithm. If the problem amplifies small perturbations by a factor of $10^{10}$ and you are working in double precision, you can expect to lose roughly ten digits of accuracy no matter how careful the implementation is. The algorithm is doing its job; the problem is sensitive to perturbations. The practical implication is that diagnosing numerical failures requires separating the two questions: is the algorithm stable, and is the problem well-conditioned?
+An important and often-confused point: a stable algorithm applied to an ill-conditioned problem can still produce poor results, and that is not a failure of the algorithm. If the condition number is $10^{10}$, a worst-case estimate allows roughly ten digits to be lost to amplification of relative perturbations; actual loss depends on their direction and size, and a particular result can be more accurate. The algorithm is doing its job; the problem is sensitive to perturbations. The practical implication is that diagnosing numerical failures requires separating the two questions: is the algorithm stable, and is the problem well-conditioned?
 
 ### Consistency, Stability, Convergence (for Discretisations)
 
@@ -1865,7 +1865,7 @@ $$\frac{1}{h^2}\begin{bmatrix} 2 & -1 & 0 \\ -1 & 2 & -1 \\ 0 & -1 & 2 \end{bmat
 
 The tridiagonal structure follows directly from the local stencil: each equation couples only adjacent unknowns.
 
-```mermaid
+```{.mermaid caption="A one-dimensional grid with zero boundary values leads to a tridiagonal finite-difference system coupling each interior node to its neighbours."}
 flowchart LR
     subgraph Grid["FDM Grid on [0,1]"]
         direction LR
@@ -2162,7 +2162,7 @@ Why BFGS converges fast: as the iterates approach the solution, the accumulated 
 
 The catch is memory. Storing $\mathbf{H}_k^{-1}$ for a problem with $n$ variables requires $O(n^2)$ space. For problems in the thousands of variables this is fine. For problems in the millions — which is routine in machine learning and PDE-constrained optimisation — it is not.
 
-**L-BFGS** (Limited-memory BFGS) solves this by storing only the last $m$ pairs $(\mathbf{s}_k, \mathbf{y}_k)$, typically $m \in [5, 20]$. Instead of maintaining the dense matrix, the algorithm reconstructs the Hessian-vector product on the fly using a *two-loop recursion* over the stored pairs. Memory drops from $O(n^2)$ to $O(mn)$, which is entirely negligible. The convergence is slightly weaker than full BFGS — you are using less history — but in practice L-BFGS is competitive on a wide range of large smooth problems, and it is the standard choice whenever $n$ is large.
+**L-BFGS** (Limited-memory BFGS) solves this by storing only the last $m$ pairs $(\mathbf{s}_k, \mathbf{y}_k)$, typically $m \in [5, 20]$. Instead of maintaining the dense matrix, a *two-loop recursion* applies an approximate inverse Hessian to the gradient using the stored pairs and an initial scaling; its negative gives the search direction. Storage falls from $O(n^2)$ to $O(mn)$, which can still be substantial at large $n$. Limited history changes the curvature approximation, so convergence depends on the objective, line search and implementation; L-BFGS is often useful for large smooth problems, not automatically the best method. See [Nocedal and Wright, Chapter 9](https://www.ime.unicamp.br/~pulino/MT404/TextosOnline/NocedalJ.pdf).
 
 In Python, both are a one-line call:
 
