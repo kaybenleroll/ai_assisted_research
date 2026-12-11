@@ -542,22 +542,11 @@ gemini
 
 **Architecture:** Plandex is written in Go and uses a client-server architecture. The server can be run locally or self-hosted on a cloud provider. Changes are accumulated in a "pending changes" buffer that you can review, modify, or reject before applying to the working tree. This makes Plandex the most review-oriented tool in the category — it assumes you want to understand what's happening before it happens.
 
-**Installation:**
-
-```bash
-# Install client
-curl -sL https://plandex.ai/install.sh | bash
-
-# Use cloud server (free tier available)
-plandex sign-in
-
-# Or self-host the server
-docker-compose up -d  # with the plandex-server repo
-```
+**Installation and hosting:** As of 11 December 2026, the [Plandex repository](https://github.com/plandex-ai/plandex) says Plandex Cloud is winding down and no longer accepts new users. It offers local/self-hosted mode with Docker and provider credentials. Follow its current local-mode documentation, review the installer before running it, and verify the server and model endpoint before sending repository content. The local-mode setup was not independently executed for this survey.
 
 **LLM provider support:** Plandex supports OpenAI models directly and OpenAI-compatible APIs, which includes many providers. OpenRouter support via the OpenAI-compatible endpoint is possible.
 
-**Self-hosting:** A key differentiator — you can run the entire Plandex server yourself, meaning no data leaves your infrastructure.
+**Self-hosting:** You can run the Plandex server yourself. A hosted model provider can still receive prompts and repository context; keeping inference local requires a separately verified local endpoint and compatible model.
 
 **Agentic capabilities:** Plandex is specifically designed for large, multi-step tasks: "implement this feature across 20 files." Its planning mechanism handles long sequences of related changes better than tools that tackle each change independently.
 
@@ -1055,7 +1044,7 @@ For stdio servers, a proxy approach (SuperGateway/FastMCP) is recommended over d
 
 **Pricing:** As of 11 December 2026, [Devin lists](https://devin.ai/pricing) Free ($0), Pro ($20/month), Max ($200/month), Teams ($80/month for up to 100 members, with no per-seat price), and custom Enterprise plans. The Teams subscription is added to shared on-demand credits, with extra usage funded separately. Paid self-serve plans include daily and/or weekly usage allowances; extra usage is purchased as on-demand credits at API pricing. ACU terminology is legacy for self-serve but remains relevant to Enterprise billing. This makes the headline price easier to understand, but heavy usage can still exceed the subscription price.
 
-Devin now sits alongside a sibling product, **Devin Desktop** (formerly Windsurf, rebranded June 2026 after Cognition's acquisition of Windsurf) — see the Windsurf/Devin Desktop entry for that product's separate pricing ladder. The two are distinct: Devin is the cloud autonomous-agent product with plan quotas and on-demand credits; Devin Desktop is an IDE and agent command centre.
+Devin now sits alongside a sibling product, **Devin Desktop** (formerly Windsurf, rebranded June 2026 after Cognition's acquisition of Windsurf) — see the Windsurf/Devin Desktop entry for the shared plan family and surface-specific features. The two are distinct: Devin is the cloud autonomous-agent product with plan quotas and on-demand credits; Devin Desktop is an IDE and agent command centre.
 
 **Strengths:**
 - Very capable for long-horizon autonomous tasks
@@ -1295,7 +1284,7 @@ The matrix is a shortlist rather than a complete catalogue; it spans 17 represen
 | **Local LLMs** | Yes | Yes | No | Yes |
 | **Open source** | Yes (Apache-2) | Yes (Apache-2) | Yes (Apache-2) | Yes (MIT) |
 | **Git integration** | Yes | Yes | Yes | Yes |
-| **Cost model** | API only | API/provider keys | Enterprise, API, or Vertex; consumer status disputed¶ | API only |
+| **Cost model** | API only | API/provider keys | Enterprise, API, or Vertex; consumer status disputed¶ | Hosted free tier or self-hosted with model costs |
 | **Self-hosted option** | N/A | N/A | N/A | Yes |
 
 #### Group 3: Cursor, Windsurf, Codex CLI, Amp
