@@ -831,7 +831,7 @@ Start Ollama and confirm the exact model tag is installed, then select this mode
 
 **LLM models available:** Available models depend on the subscription: the documented Premium tier and above offer third-party models for separately prepaid usage, while Plus is limited to the specified first-party models. Cursor model/version details change frequently; check Cursor release notes for the exact current model lineup.
 
-**Terminology note:** "Composer" and "Agent mode" are two different things, not interchangeable. Composer is the name of Cursor's own in-house model — Anysphere trains and ships it as one of the model options in the picker. Agent mode is the autonomous multi-file execution feature: it accepts a task, proposes a plan, and executes changes across multiple files, and can run terminal commands in Yolo mode (automatic execution without prompting). Agent mode can be pointed at Composer or at any of the other bundled models.
+**Terminology note:** "Composer" and "Agent mode" are two different things, not interchangeable. Composer is the name used for a Cursor model family, rather than the agent mode itself. Agent mode is the autonomous multi-file execution feature: it accepts a task, proposes a plan, and executes changes across multiple files, and can run terminal commands in Yolo mode (automatic execution without prompting). Agent mode can be pointed at Composer or at any of the other bundled models.
 
 **Context mechanisms:**
 
@@ -855,9 +855,9 @@ Current Cursor pricing documentation also lists MCPs, skills, and hooks on its p
 - Tab completion is best-in-class
 
 **Weaknesses:**
-- IDE-bound — not a CLI tool
+- The IDE and CLI have different surfaces and workflows; verify the current CLI before adopting it
 - Limited model flexibility — still not OpenRouter compatible, no local model support
-- Proprietary — you are dependent on Anysphere remaining a going concern and maintaining pricing
+- Proprietary — availability, ownership, account terms and pricing depend on the provider
 - Heavier than a terminal tool — requires a full VS Code instance
 - Usage-based credit pricing makes monthly cost less predictable than the old flat-request model
 
