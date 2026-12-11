@@ -14,7 +14,9 @@
 - Core-concept depth matrix: brief pi-comparison-placement-v2; all nine stable IDs and unchanged tiers (eight primary, one reference-only).
 - Teaching-case contract: primer_pi_coding_agent/primer_pi_coding_agent.case.md.
 - Review boundary: complete 1022-line baseline source and complete brief/case/research evidence read; complete refreshed diff, changed passages and dependent routes reviewed at 340fc52, then final three source corrections reread at c193c88. Current primary-documentation and synthetic RPC evidence supplied by separate researcher/main. No live Pi/provider, package-security or complete Rocker execution.
-- Readiness decision: not-ready
+- Readiness decision: ready
+
+This decision covers the integrated primer at `1062ac556550d85c61fddc99d8782745f6304cc5`, as reconciled in #951 below; the earlier review checkpoint was not-ready.
 
 **Historical #442 decision: content gate passed and release readiness was ready**, following the coordinator’s verification recorded below. The current #473/#474 source review is recorded below; release readiness follows the final integration checks recorded below. Earlier pending statements describe the independent reviewer’s draft checkpoint and are superseded by that verification. All eight primary routes supply actual reasoning, action, interpreted result and material limit. Historical review line ranges below refer to their stated original revisions; the depth matrix and #475 reconciliation record current locators. Current output checks and synthetic protocol tests do not certify live provider behaviour or execute the illustrative Rocker case.
 
@@ -267,6 +269,8 @@ At source `2459537`, the comparison moves from immediately after safety to immed
 The source was read in contiguous ranges 1–100, 101–200, 201–300, 301–400, 401–500, 501–600, 601–700, 701–800, 801–900, 901–1000 and 1001–1086. All 36 explanation, action, interpretation and limitation locators in the nine concept rows were inspected against their passages; the moved Rocker and comparison locators were remapped, and two pre-existing header-only action locators plus a first-run limitation locator were corrected to their substantive passages. The earlier teaching judgement is retained for unchanged prose; this mapping review and the new outline assessment do not establish new live execution or revalidate volatile product claims. No primary-route gap was identified in the affected transition.
 
 ## Release readiness checklist
+
+The table records the historical #791 checkpoint and its then-current source binding. The #926 review and #951 post-merge reconciliation supersede its pending handoff and release status; the current brief and audit bind to the source revision in the metadata above.
 
 | Gate | Decision | Evidence/limit |
 |---|---|---|
