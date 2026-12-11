@@ -499,7 +499,7 @@ curl -fsSL https://github.com/aaif-goose/goose/releases/download/stable/download
 
 **Community size:** Gemini CLI saw extremely rapid adoption after launch — it became one of the fastest-growing GitHub repositories in history within weeks of release.
 
-**Architecture:** Gemini CLI is a Node.js-based CLI agent. It uses Gemini's Pro-tier model by default, which provides a very large context window — among the largest of any CLI coding tool. This means you can load entire codebases into context rather than managing file additions manually.
+**Architecture:** Gemini CLI is a Node.js-based CLI agent. Available models and defaults depend on the authentication route and installed version. Large context windows can help with repository-scale work, but do not assume an entire codebase fits or that every constraint will be retained; check the selected model and test the workflow.
 
 **Installation:**
 
@@ -508,7 +508,7 @@ npm install -g @google/gemini-cli
 gemini
 ```
 
-**LLM provider support:** Gemini CLI is primarily designed for Google's Gemini models; exact aliases exposed by the installed release change as Google migrates the consumer path towards Antigravity CLI. The current Gemini API catalogue includes Gemini 3.8 Flash, 3.7 Flash, 3.5 Flash-Lite, and 3.1 Pro Preview. It is not model-agnostic in the same way as Aider or OpenCode.
+**LLM provider support:** Gemini CLI is primarily designed for Google's Gemini models; exact aliases exposed by the installed release change as Google migrates the consumer path towards Antigravity CLI. The [Gemini API catalogue](https://ai.google.dev/gemini-api/docs/models) lists Gemini 4 Carbon, Neon and Hydrogen as of 11 December 2026 alongside earlier models; API catalogue presence does not establish access through a particular CLI account. Gemini CLI is not model-agnostic in the same way as Aider or OpenCode.
 
 **Access and quotas:** Google's transition announcement says individual free, Pro, and Ultra access moved to Antigravity CLI on 18 June 2026. Enterprise Gemini Code Assist licences remain supported, and Gemini CLI remains available through API-key and Vertex AI authentication. A Gemini CLI plans page still displays a legacy-looking individual free tier, so treat that page as inconsistent with the transition announcement and test the actual sign-in path before relying on Gemini CLI for individual use.
 

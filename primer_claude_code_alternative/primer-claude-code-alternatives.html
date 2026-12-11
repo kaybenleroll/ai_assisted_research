@@ -2174,18 +2174,21 @@ licence. Open source at
 adoption after launch — it became one of the fastest-growing GitHub
 repositories in history within weeks of release.</p>
 <p><strong>Architecture:</strong> Gemini CLI is a Node.js-based CLI
-agent. It uses Gemini’s Pro-tier model by default, which provides a very
-large context window — among the largest of any CLI coding tool. This
-means you can load entire codebases into context rather than managing
-file additions manually.</p>
+agent. Available models and defaults depend on the authentication route
+and installed version. Large context windows can help with
+repository-scale work, but do not assume an entire codebase fits or that
+every constraint will be retained; check the selected model and test the
+workflow.</p>
 <p><strong>Installation:</strong></p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> install <span class="at">-g</span> @google/gemini-cli</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="ex">gemini</span></span></code></pre></div>
 <p><strong>LLM provider support:</strong> Gemini CLI is primarily
 designed for Google’s Gemini models; exact aliases exposed by the
 installed release change as Google migrates the consumer path towards
-Antigravity CLI. The current Gemini API catalogue includes Gemini 3.8
-Flash, 3.7 Flash, 3.5 Flash-Lite, and 3.1 Pro Preview. It is not
+Antigravity CLI. The <a href="https://ai.google.dev/gemini-api/docs/models">Gemini API
+catalogue</a> lists Gemini 4 Carbon, Neon and Hydrogen as of 11 December
+2026 alongside earlier models; API catalogue presence does not establish
+access through a particular CLI account. Gemini CLI is not
 model-agnostic in the same way as Aider or OpenCode.</p>
 <p><strong>Access and quotas:</strong> Google’s transition announcement
 says individual free, Pro, and Ultra access moved to Antigravity CLI on
