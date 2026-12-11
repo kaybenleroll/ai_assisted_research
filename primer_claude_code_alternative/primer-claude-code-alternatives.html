@@ -708,7 +708,8 @@ Server, or Hosted Endpoint</a></li>
 <ul>
 <li><a href="#aider" id="toc-aider"><span class="toc-section-number">5.1</span> Aider</a></li>
 <li><a href="#opencode" id="toc-opencode"><span class="toc-section-number">5.2</span> OpenCode</a></li>
-<li><a href="#goose-by-block" id="toc-goose-by-block"><span class="toc-section-number">5.3</span> Goose (by Block)</a></li>
+<li><a href="#goose-originally-by-block" id="toc-goose-originally-by-block"><span class="toc-section-number">5.3</span> Goose (originally by
+Block)</a></li>
 <li><a href="#gemini-cli-by-google" id="toc-gemini-cli-by-google"><span class="toc-section-number">5.4</span> Gemini CLI (by Google)</a></li>
 <li><a href="#plandex" id="toc-plandex"><span class="toc-section-number">5.5</span> Plandex</a></li>
 <li><a href="#swe-agent" id="toc-swe-agent"><span class="toc-section-number">5.6</span> SWE-agent</a></li>
@@ -2103,8 +2104,8 @@ distinguish the old plugin route from V2 Claude Agent and verify current
 account terms and billing - Org/rebrand churn (<code>sst/opencode</code>
 → <code>anomalyco/opencode</code>) means older documentation and links
 may be stale</p>
-<h2 data-number="5.3" role="heading" aria-level="3" id="goose-by-block"><span class="header-section-number">5.3</span> Goose
-(by Block)</h2>
+<h2 data-number="5.3" role="heading" aria-level="3" id="goose-originally-by-block"><span class="header-section-number">5.3</span> Goose (originally by
+Block)</h2>
 <p><strong>What it is:</strong> Goose is an open-source, on-device AI
 coding agent developed by Block (formerly Square, the company associated
 with Jack Dorsey). It is available as a CLI, a desktop application, and
@@ -2148,8 +2149,8 @@ transport and authentication work in Goose.</p>
 differentiator, and it is MCP-native: extensions are effectively MCP
 servers, giving Goose access to the same growing ecosystem Claude Code
 and other MCP-compatible tools draw on.</p>
-<p><strong>Strengths:</strong> - Strong corporate backing from Block —
-less likely to be abandoned - On-device execution philosophy — good for
+<p><strong>Strengths:</strong> - Community governance through the
+Agentic AI Foundation - On-device execution philosophy — good for
 privacy - MCP-native extension system with 70+ documented extensions and
 broad MCP ecosystem compatibility - Desktop app available for
 non-terminal users - Apache 2.0 licence - Model flexibility across 15+
@@ -2849,7 +2850,10 @@ model routing rather than arbitrary provider endpoints or OpenRouter.
 Its current model selector includes AWS’s Auto route, Anthropic Claude
 models, OpenAI GPT-5.6 variants, and selected open-weight models. Free
 users get a limited monthly credit allocation; paid plans expose
-progressively larger credit pools and access to premium models.</p>
+progressively larger credit pools and access to premium models. <a href="https://kiro.dev/docs/models/available-models/">Kiro documents</a>
+that Auto can route to active models outside an administrator-approved
+list; organisations that must restrict routing need to block Auto and
+set an approved default.</p>
 <p><strong>Pricing (31 August 2026):</strong> Kiro Free is $0/month with
 50 credits. Pro is $20/month with 1,000 credits; Pro+ is $40/month with
 2,000; Pro Max is $100/month with 5,000; and Power is $200/month with
@@ -3183,12 +3187,13 @@ remain heavier than VS Code</p>
 long history (one of the first serious AI coding tools), historically
 focused on fast, high-quality inline completions. It has since pivoted
 towards agentic workflows.</p>
-<p><strong>Pricing (materially higher than before — the old ~$12/month
-Pro tier was sunset in 2025):</strong></p>
+<p><strong>Pricing (historical snapshot; direct current pricing
+retrieval failed during the 11 December 2026 check):</strong></p>
 <ul>
-<li><strong>Code Assistant</strong> — $39/user/month</li>
-<li><strong>Agentic Platform</strong> — $59/user/month; adds MCP
-integration, autonomous workflows, CLI access</li>
+<li><strong>Code Assistant</strong> — $39/user/month, billed
+annually</li>
+<li><strong>Agentic Platform</strong> — $59/user/month, billed annually;
+adds MCP integration, autonomous workflows, CLI access</li>
 <li><strong>Enterprise</strong> — custom, with self-hosted model
 option</li>
 </ul>
@@ -3202,11 +3207,11 @@ supports deployment options for data sovereignty.</p>
 organisations with strict data policies - Agentic Platform tier now
 offers MCP integration and CLI access, closing the gap with agent-first
 tools</p>
-<p><strong>Weaknesses:</strong> - Pricing jumped sharply ($12 →
-$39/$59/month) — no longer the budget completions option it once was -
-Agentic capability is newer and less proven than Cursor, Cline, or
-Claude Code - Being overtaken by Cursor/Windsurf on raw completion
-quality</p>
+<p><strong>Weaknesses:</strong> - Historical annual prices rose from the
+older Pro tier; check the current quote and billing terms before
+purchase - Agentic capability is newer and less proven than Cursor,
+Cline, or Claude Code - Being overtaken by Cursor/Windsurf on raw
+completion quality</p>
 <h2 data-number="9.5" role="heading" aria-level="3" id="supermaven-discontinued-folded-into-cursor"><span class="header-section-number">9.5</span> Supermaven — Discontinued,
 Folded Into Cursor</h2>
 <p><strong>What it is:</strong> Supermaven was a VS Code-focused

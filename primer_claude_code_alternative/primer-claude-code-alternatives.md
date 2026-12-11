@@ -453,7 +453,7 @@ This is the broadest provider flexibility of any CLI tool in the category.
 - Claude subscription access needs particular care: distinguish the old plugin route from V2 Claude Agent and verify current account terms and billing
 - Org/rebrand churn (`sst/opencode` → `anomalyco/opencode`) means older documentation and links may be stale
 
-### Goose (by Block)
+### Goose (originally by Block)
 
 **What it is:** Goose is an open-source, on-device AI coding agent developed by Block (formerly Square, the company associated with Jack Dorsey). It is available as a CLI, a desktop application, and an API. Its primary differentiator is an extension system built natively on MCP.
 
@@ -479,7 +479,7 @@ curl -fsSL https://github.com/aaif-goose/goose/releases/download/stable/download
 **Extensions:** The extension system is the key differentiator, and it is MCP-native: extensions are effectively MCP servers, giving Goose access to the same growing ecosystem Claude Code and other MCP-compatible tools draw on.
 
 **Strengths:**
-- Strong corporate backing from Block — less likely to be abandoned
+- Community governance through the Agentic AI Foundation
 - On-device execution philosophy — good for privacy
 - MCP-native extension system with 70+ documented extensions and broad MCP ecosystem compatibility
 - Desktop app available for non-terminal users
@@ -938,7 +938,7 @@ Current Cursor pricing documentation also lists MCPs, skills, and hooks on its p
 
 **Architecture and extensibility:** Kiro combines project steering files, custom agents, skills, hooks, MCP servers, permissions, Powers, and checkpoints/rewind. It also discovers `AGENTS.md` files as steering context. Hooks can run shell commands or send prompts to the agent at events such as prompt submission, tool use, file changes, and agent lifecycle transitions. This makes Kiro one of the closest alternatives to Claude Code's skills-plus-hooks model, although the file formats and event semantics differ.
 
-**Provider and model support:** Kiro uses AWS-managed model routing rather than arbitrary provider endpoints or OpenRouter. Its current model selector includes AWS's Auto route, Anthropic Claude models, OpenAI GPT-5.6 variants, and selected open-weight models. Free users get a limited monthly credit allocation; paid plans expose progressively larger credit pools and access to premium models.
+**Provider and model support:** Kiro uses AWS-managed model routing rather than arbitrary provider endpoints or OpenRouter. Its current model selector includes AWS's Auto route, Anthropic Claude models, OpenAI GPT-5.6 variants, and selected open-weight models. Free users get a limited monthly credit allocation; paid plans expose progressively larger credit pools and access to premium models. [Kiro documents](https://kiro.dev/docs/models/available-models/) that Auto can route to active models outside an administrator-approved list; organisations that must restrict routing need to block Auto and set an approved default.
 
 **Pricing (31 August 2026):** Kiro Free is $0/month with 50 credits. Pro is $20/month with 1,000 credits; Pro+ is $40/month with 2,000; Pro Max is $100/month with 5,000; and Power is $200/month with 10,000. Paid users can buy add-on credits at $0.04 each. Credits are fractional and model-dependent, so request counts are not a reliable substitute for the credit budget.
 
@@ -1139,10 +1139,10 @@ All Products Pack, dotUltimate, and some IDE licences can include AI entitlement
 
 **What it is:** Tabnine is an AI coding assistant with a long history (one of the first serious AI coding tools), historically focused on fast, high-quality inline completions. It has since pivoted towards agentic workflows.
 
-**Pricing (materially higher than before — the old ~$12/month Pro tier was sunset in 2025):**
+**Pricing (historical snapshot; direct current pricing retrieval failed during the 11 December 2026 check):**
 
-- **Code Assistant** — $39/user/month
-- **Agentic Platform** — $59/user/month; adds MCP integration, autonomous workflows, CLI access
+- **Code Assistant** — $39/user/month, billed annually
+- **Agentic Platform** — $59/user/month, billed annually; adds MCP integration, autonomous workflows, CLI access
 - **Enterprise** — custom, with self-hosted model option
 
 **Ownership and LLM provider:** Tabnine announced its acquisition by Tricentis on 30 July 2026. Tabnine uses its own models plus third-party models (Anthropic, etc.); provider-hosted inference can add variable token charges and a handling fee, while Enterprise still supports deployment options for data sovereignty.
@@ -1153,7 +1153,7 @@ All Products Pack, dotUltimate, and some IDE licences can include AI entitlement
 - Agentic Platform tier now offers MCP integration and CLI access, closing the gap with agent-first tools
 
 **Weaknesses:**
-- Pricing jumped sharply ($12 → $39/$59/month) — no longer the budget completions option it once was
+- Historical annual prices rose from the older Pro tier; check the current quote and billing terms before purchase
 - Agentic capability is newer and less proven than Cursor, Cline, or Claude Code
 - Being overtaken by Cursor/Windsurf on raw completion quality
 
