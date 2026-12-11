@@ -4,6 +4,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -172,6 +173,60 @@ class PrimerAuditTests(unittest.TestCase):
             source.write_text("changed\n", encoding="utf-8")
             self.assertTrue(any("working source differs" in error
                                 for error in MODULE.validate(root, source, brief, audit)))
+
+    def test_squash_guard_and_fresh_main_only_clone(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "repo"
+            root.mkdir()
+            self.git_repo(root)
+            subprocess.run(["git", "branch", "-M", "main"], cwd=root, check=True)
+            source = root / "primer.md"
+            source.write_text("old\n", encoding="utf-8")
+            self.commit(root, "base")
+            subprocess.run(["git", "checkout", "-qb", "feature"], cwd=root, check=True)
+            source.write_text("reviewed\n", encoding="utf-8")
+            revision = self.commit(root, "reviewed source")
+            brief = root / "brief.md"
+            audit = root / "audit.md"
+            brief.write_text(f"- Source revision: {revision}\n", encoding="utf-8")
+            audit.write_text(
+                f"- Audit schema: 2\n- Source revision: {revision}\n- Reviewed revision: {revision}\n"
+                "## Outline and hierarchy review\n- Source read coverage: 1-1\n"
+                "## Release readiness checklist\n- Structural gate: **not-checked**\n"
+                "- Content gate: **pass**\n- Release readiness: **not-ready**\n"
+                "## Adversarial depth gate\nprimer.md:1\n", encoding="utf-8"
+            )
+            self.commit(root, "bind evidence")
+            self.assertEqual(MODULE.validate(root, source, brief, audit), [])
+            guard = MODULE.squash_base_findings(root, audit, "main")
+            self.assertTrue(any("squash merge may leave it unreachable" in e for e in guard))
+            self.assertEqual(MODULE.squash_base_findings(root, audit, "HEAD"), [])
+            self.assertTrue(MODULE.squash_base_findings(root, audit, "missing-destination"))
+
+            subprocess.run(["git", "checkout", "-q", "main"], cwd=root, check=True)
+            subprocess.run(["git", "merge", "--squash", "feature"], cwd=root,
+                           check=True, stdout=subprocess.DEVNULL)
+            merged = self.commit(root, "squash feature")
+            subprocess.run(["git", "branch", "-D", "feature"], cwd=root,
+                           check=True, stdout=subprocess.DEVNULL)
+            clone = Path(temporary) / "fresh"
+            env = dict(os.environ, GIT_NO_LAZY_FETCH="1")
+            subprocess.run(["git", "clone", "--quiet", "--no-local", "--single-branch",
+                            "--branch", "main", str(root), str(clone)], check=True, env=env)
+            absent = subprocess.run(["git", "cat-file", "-e", f"{revision}^{{commit}}"],
+                                    cwd=clone, env=env, capture_output=True)
+            self.assertNotEqual(absent.returncode, 0)
+            command = [sys.executable, "-I", str(SCRIPT), "--repo-root", str(clone),
+                       "--source", "primer.md", "--brief", "brief.md", "--audit", "audit.md"]
+            failed = subprocess.run(command, env=env, capture_output=True, text=True)
+            self.assertNotEqual(failed.returncode, 0)
+            for name in ("brief.md", "audit.md"):
+                path = clone / name
+                path.write_text(path.read_text(encoding="utf-8").replace(revision, merged),
+                                encoding="utf-8")
+            passed = subprocess.run(command + ["--squash-base", "main"], env=env,
+                                    capture_output=True, text=True)
+            self.assertEqual(passed.returncode, 0, passed.stderr)
 
     def test_current_case_binding_and_historical_locators(self):
         with tempfile.TemporaryDirectory() as temporary:
