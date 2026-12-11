@@ -903,9 +903,10 @@ against first-party xAI pages. The September 16 pass rechecked the
 current Claude, OpenAI, Gemini, DeepSeek, and Z.AI model lineups and
 added practitioner reports about model routing and agent-harness
 reliability. A targeted 11 December check updated the Claude
-subscription comparison; it did not revalidate the full survey. Dated
-facts carry a date at the point where the distinction matters, with
-corresponding sources in the References section.</p>
+subscription comparison and selected Codex, Antigravity, and Devin
+pricing claims; it did not revalidate the full survey. Dated facts carry
+a date at the point where the distinction matters, with corresponding
+sources in the References section.</p>
 <p><strong>Freshness note:</strong> In this field, some sections can age
 in weeks, not quarters. Treat pricing, benchmark rankings, and
 model-version statements as snapshots tied to their stated dates.</p>
@@ -2319,12 +2320,11 @@ Studio providers. This gives it a genuine offline/local-only mode,
 something Gemini CLI lacks entirely.</p>
 <p><strong>Bundled pricing:</strong> Codex is included in ChatGPT Free,
 Go, Plus, Pro, Business, and Enterprise plans. Allowances vary by plan
-and model; the official pricing page publishes five-hour local-message
-limits and notes that additional weekly limits may apply. Users who
-exhaust an allowance can buy credits on eligible plans or run additional
-local tasks with an API key at standard API rates. This mirrors Claude
-Code’s subscription bundling more closely than a pay-per-token CLI tool
-like Aider.</p>
+and model; consult the official pricing page and your account for
+current limits and reset periods. Users who exhaust an allowance can buy
+credits on eligible plans or run additional local tasks with an API key
+at standard API rates. This mirrors Claude Code’s subscription bundling
+more closely than a pay-per-token CLI tool like Aider.</p>
 <p><strong>Configuration:</strong> Config lives at
 <code>~/.codex/config.toml</code>, covering model selection, sandboxing
 behaviour, and approval policy for shell commands.</p>
@@ -2784,14 +2784,15 @@ for individual Gemini CLI users.</p>
 <p><strong>Company:</strong> Google (Cloud/Developer Products, the same
 organisation behind Gemini CLI — not Google DeepMind).</p>
 <p><strong>Pricing and access:</strong> Antigravity has a $0 individual
-tier with basic weekly rate limits, Google AI Pro with higher limits and
-a flexible AI-credit pool, and Google AI Ultra with the highest quotas
-and access to third-party models. Google Cloud customers can use
-Antigravity through the Gemini Enterprise Agent Platform with
-consumption-based API pricing. Antigravity’s plans page says there is no
-BYOK or custom endpoint for additional account quota, although the CLI
-can separately use a Gemini API key for direct Gemini-compatible
-inference.</p>
+tier with basic weekly rate limits, Google AI Pro with higher limits,
+optional AI-credit overages, and selected third-party models, and Google
+AI Ultra with higher quotas and fuller third-party model access. The <a href="https://antigravity.google/pricing/">plan page</a> describes trial
+and eligibility conditions; check it before relying on a particular
+model. Google Cloud customers can use Antigravity through the Gemini
+Enterprise Agent Platform with consumption-based API pricing.
+Antigravity’s plans page says there is no BYOK or custom endpoint for
+additional account quota, although the CLI can separately use a Gemini
+API key for direct Gemini-compatible inference.</p>
 <p><strong>LLM models:</strong> The current Antigravity product pages
 list Gemini models, Claude Sonnet and Opus 4.6, and
 <code>gpt-oss-120b</code> among the available models; exact availability
@@ -3011,14 +3012,15 @@ interactive sessions - Docker-backed startup can add container overhead
 <p><strong>What it is:</strong> Devin was the first high-profile “AI
 software engineer” capable of autonomously solving complex GitHub issues
 end-to-end. It is a commercial cloud product from Cognition AI.</p>
-<p><strong>Pricing:</strong> Devin now has Free ($0), Pro ($20/month),
-Max ($200/month), Teams ($80/month minimum plus $40/month per full
-seat), and custom Enterprise plans. Paid self-serve plans include daily
-and/or weekly usage allowances; extra usage is purchased as on-demand
-credits at API pricing. ACU terminology is legacy for self-serve but
-remains relevant to Enterprise billing. This makes the headline price
-easier to understand, but heavy usage can still exceed the subscription
-price.</p>
+<p><strong>Pricing:</strong> As of 11 December 2026, <a href="https://devin.ai/pricing">Devin lists</a> Free ($0), Pro
+($20/month), Max ($200/month), Teams ($80/month for up to 100 members,
+with no per-seat price), and custom Enterprise plans. The Teams
+subscription is added to shared on-demand credits, with extra usage
+funded separately. Paid self-serve plans include daily and/or weekly
+usage allowances; extra usage is purchased as on-demand credits at API
+pricing. ACU terminology is legacy for self-serve but remains relevant
+to Enterprise billing. This makes the headline price easier to
+understand, but heavy usage can still exceed the subscription price.</p>
 <p>Devin now sits alongside a sibling product, <strong>Devin
 Desktop</strong> (formerly Windsurf, rebranded June 2026 after
 Cognition’s acquisition of Windsurf) — see the Windsurf/Devin Desktop
