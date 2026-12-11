@@ -1818,12 +1818,13 @@ provider code before the first import writes anything, so review
 providers and isolate the environment before the first attempt as well
 as any retry. Undeclared paths are skipped and reported as an incomplete
 import. If the archive installs a provider whose files were skipped, the
-command may ask for a second import after the provider can be loaded;
-the first import in that case leaves the gateway stopped. Other import
-paths may restart an installed gateway, so stopping it first does not
-guarantee it stays stopped. These details are version-specific; inspect
-the installed version and its help. The preparation script deliberately
-does not import.</p>
+command may ask for a second import after the provider can be loaded; a
+plain first import in that case leaves the gateway stopped, while
+<code>--keep-host</code> under the container supervisor can restart it
+after each run. Other import paths may also restart an installed
+gateway, so stopping it first does not guarantee it stays stopped. These
+details are version-specific; inspect the installed version and its
+help. The preparation script deliberately does not import.</p>
 <p>Rehearse the restore in a disposable VM or separate OS account with
 its own home, no access to production data or service manager, and no
 outbound network. Supply only the inspected archive and a compatible
