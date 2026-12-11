@@ -65,7 +65,11 @@ handoff revision; group applicable commits by planning, content, examples,
 outputs, audit and metadata, with short hashes and purposes. Identify revisions
 that supersede earlier commits and note categories with no separate commit when
 useful. The map is evidence of change history, not of content quality. It sets
-no fixed commit count and does not require preserving every commit at merge.
+no fixed commit count. Before choosing a merge method, identify tracked
+evidence-bound revisions and follow the reachability procedure in the
+[primer production procedure](primer-production-procedure.md#7-handoff-and-release).
+Preserve the required revisions or reconcile evidence against byte-identical
+released artefacts; not every historical commit needs to be retained.
 
 ## Harness Smoke Test
 
