@@ -822,7 +822,15 @@ Who this is for:
 
 ### Blueprint 2: Local Coding Assistant in VS Code
 
-Use Ollama as backend and connect via Continue or other OpenAI-compatible extension.
+Use Ollama as the backend for a coding extension. For a new setup, [Cline's local-model guide](https://docs.cline.bot/running-models-locally/overview) and [Ollama's Cline integration](https://docs.ollama.com/integrations/cline) describe an alternative:
+
+1. Start the local Ollama service and pull a model that supports the intended tool use. Check its licence, memory needs and behaviour on a small task first.
+2. Install Cline in VS Code. In Cline's API configuration, choose **Ollama**, select the installed model and set an appropriate context window; Ollama recommends at least 32K tokens for coding. A longer context needs more memory and is limited by the model and available hardware.
+3. Check that the selected endpoint is the intended local service and send a harmless test prompt. Review proposed edits and commands before approval. An agent's chat and tool workflow is not the same as inline autocomplete, and local models vary in tool-calling reliability.
+
+A local model endpoint alone does not establish a private or offline workflow: extensions, editor features, telemetry, external tools and configured services may access networks or retain data. Review their settings and apply network controls appropriate to the data before using sensitive material. This Cline route is based on documentation and has not been run here.
+
+For an existing Continue installation, the following historical fragment may still be useful. As of 11 December 2026, the [Continue repository](https://github.com/continuedev/continue) states that it is read-only and no longer actively maintained. That is a maintenance and security-update limitation, not evidence that an installed extension has stopped working.
 
 The following is a `models` fragment to merge into an existing complete `~/.continue/config.yaml`, not a replacement file. Preserve its existing top-level `name`, `version`, and `schema` fields and other settings; add these entries under its existing `models` key rather than creating a second key. See the [Continue configuration reference](https://docs.continue.dev/reference) for the complete format:
 
@@ -847,7 +855,7 @@ Who this is for:
 
 1. Daily coding assistance
 2. Fast edit-feedback loops
-3. Strong local privacy boundary
+3. Local model inference, with the wider privacy boundary verified separately
 
 ### Blueprint 3: Persistent Local API Service
 
