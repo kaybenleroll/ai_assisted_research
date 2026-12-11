@@ -516,12 +516,12 @@ gemini
 
 **Extensions:** Gemini CLI has an extensions mechanism that allows adding capabilities beyond the default file editing and shell execution.
 
-**Agentic capabilities:** Gemini CLI can read and edit files, run shell commands, search the web, and iterate autonomously. Its large context window means it is uniquely capable at tasks involving entire-codebase understanding.
+**Agentic capabilities:** Gemini CLI can read and edit files, run shell commands, search the web, and iterate autonomously. Available context depends on the selected model and does not guarantee whole-codebase understanding.
 
 **Cost model:** Individual Google-account access has moved to Antigravity CLI. Gemini CLI remains usable for enterprise Gemini Code Assist accounts and through Gemini API/Vertex AI authentication; those paths have their own quotas, billing, and data-use terms.
 
 **Strengths:**
-- Large context window — can load entire codebases
+- Large model context can help with repository-scale work, subject to the selected model and workload
 - MCP support
 - Open source (Apache 2.0)
 - Google backing means long-term support likely
@@ -1322,7 +1322,7 @@ The matrix is a shortlist rather than a complete catalogue; it spans 17 represen
 | **Local LLMs** | No | No | Yes |
 | **Open source** | No | No | No |
 | **Git integration** | Yes | Yes (via cloud computer) | Yes |
-| **Cost model** | Free / $20 / $200 + usage | Eligible plan + separate Bot usage | $10-100/mo indiv. |
+| **Cost model** | Free / $20 / $200 + usage | Eligible plan; shared usage pool | $10-100/mo indiv. |
 | **Self-hosted option** | No | No | No |
 
 :::

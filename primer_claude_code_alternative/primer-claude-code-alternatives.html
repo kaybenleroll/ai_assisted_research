@@ -2208,17 +2208,18 @@ Code and Goose. Configuration is via a
 that allows adding capabilities beyond the default file editing and
 shell execution.</p>
 <p><strong>Agentic capabilities:</strong> Gemini CLI can read and edit
-files, run shell commands, search the web, and iterate autonomously. Its
-large context window means it is uniquely capable at tasks involving
-entire-codebase understanding.</p>
+files, run shell commands, search the web, and iterate autonomously.
+Available context depends on the selected model and does not guarantee
+whole-codebase understanding.</p>
 <p><strong>Cost model:</strong> Individual Google-account access has
 moved to Antigravity CLI. Gemini CLI remains usable for enterprise
 Gemini Code Assist accounts and through Gemini API/Vertex AI
 authentication; those paths have their own quotas, billing, and data-use
 terms.</p>
-<p><strong>Strengths:</strong> - Large context window — can load entire
-codebases - MCP support - Open source (Apache 2.0) - Google backing
-means long-term support likely - Very active development</p>
+<p><strong>Strengths:</strong> - Large model context can help with
+repository-scale work, subject to the selected model and workload - MCP
+support - Open source (Apache 2.0) - Google backing means long-term
+support likely - Very active development</p>
 <p><strong>Weaknesses:</strong> - Locked to Gemini models — no
 OpenRouter or third-party model support - Individual consumer access is
 no longer the supported Gemini CLI path; migrate to Antigravity CLI -
@@ -4067,7 +4068,7 @@ Copilot</h3>
 <tr>
 <td><strong>Cost model</strong></td>
 <td>Free / $20 / $200 + usage</td>
-<td>Eligible plan + separate Bot usage</td>
+<td>Eligible plan; shared usage pool</td>
 <td>$10-100/mo indiv.</td>
 </tr>
 <tr>
