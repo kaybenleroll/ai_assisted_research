@@ -2,9 +2,9 @@
 
 - Issue and milestone: #482; dependency #476 was completed in PR #516, and PR #522 merged the revision. Post-integration evidence reconciliation: #695.
 - Brief revision: `768-brief-v1`.
-- Source revision: `fc599c7c7d64debc5049f4296c9a7f06d9ee6798`
+- Source revision: `55dcf732cbc077e8103ff2f661ced8abe2edb097`
 - Historical baseline: `bda64e7666f2c228de6f12b87c9beeaa36831076`
-- Reviewed revision: `fc599c7c7d64debc5049f4296c9a7f06d9ee6798`
+- Reviewed revision: `55dcf732cbc077e8103ff2f661ced8abe2edb097`
 - Tracked path: `primer_deep_learning/primer_deep_learning.brief.md`.
 - Reader: A practitioner familiar with classical ML but new to neural networks.
 - Prerequisites: Classical ML, basic matrix multiplication and derivatives.
