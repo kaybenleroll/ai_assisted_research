@@ -1459,6 +1459,8 @@ At the same 150M input / 15M output workload, the corresponding estimates are ap
 
 #### Per-Tool Cost Summary
 
+This table retains the survey's October 2026 price snapshot except where a row or product profile explicitly states a later check. It is not a current rate card: verify the provider, account, model and applicable terms before purchase.
+
 \small
 
 ::: {.broad-table}
