@@ -40,13 +40,20 @@ equation. Check HTML structure, anchors, images, extracted text, and actual
 render errors rather than relying on exit status or file existence. Keep these
 output findings separate from the audit's human teaching-depth decision.
 
-When a shared layout or pagination change can affect the whole document, widen
-the visual sample beyond one page of each type. Inspect both sides of affected
+When source or layout changes repaginate the document, widen the visual sample
+to the changed sections and relevant adjacent pages; when shared layout changes
+can affect the whole document, sample more widely. Inspect both sides of affected
 page breaks, including where a figure may interrupt a code listing, sentence,
 or equation. Check continuity across the boundary as well as the page layout.
 Record the source and PDF revisions, page span, element, and inspection scope.
 This is targeted sampling, not an exhaustive page-by-page review; record any
 uninspected scope and its reason.
+
+Apply `maintenance/docs/publication-accessibility.md` to the actual change:
+interactive checks required for changed navigation, controls or rendering
+semantics are distinct from advisory checks for ordinary content changes.
+Record unperformed checks as such and do not treat a known broken interaction
+or fragment as acceptable merely because the check is advisory.
 
 If a required runtime or container is unavailable, record it as unverified and
 stop at the safe boundary. Do not install repository build dependencies on the

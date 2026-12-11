@@ -306,4 +306,51 @@ conversation is not durable project state.
 
 The PR description should identify one primary issue, list related issues on
 separate lines, state what this milestone completes, and name any remaining
-work. Merge only after the required checks and review evidence are available.
+work. Record required CI against the exact PR head observed: pending, failed,
+unavailable, or passed. Do not predict a pass or carry a result across a new
+head without a fresh check. If required CI is pending, release readiness is
+`not-ready`; update the release evidence after it passes, without making a
+tracked audit commit that would itself change the tested PR head. The tracked
+audit records the `not-ready` decision at its dated checkpoint and identifies
+pending CI. Once the final-head results are known, record the subsequent
+`ready` or `not-ready` release decision, exact head and check results in the PR
+or merge evidence. This later decision supersedes the earlier checkpoint for
+release; it does not retroactively change what the tracked audit knew. Merge
+only after the required checks and review evidence are available for the final
+head.
+
+### Preserve evidence-bound revisions at merge
+
+The brief and audit name a source commit that the Git-backed audit must resolve.
+Before merging, identify each source or companion revision that tracked evidence
+requires and the destination's history. A squash creates a new commit and does
+not retain the feature commits as ancestors. Check the planned squash against
+the destination with `python3 -I maintenance/scripts/check/primer_audit.py
+--repo-root . --project <primer-directory> --squash-base <destination-ref>`;
+this guard checks whether the bound source commit is already an ancestor of the
+destination. A normal audit pass without this option does not establish that
+the commit will survive a squash. A shallow or incomplete history cannot prove
+reachability; obtain the needed history or report the result unverified.
+
+Choose a release path that preserves usable evidence:
+
+- Use an ancestry-preserving merge when the reviewed commits must stay in the
+  destination's history, then verify the required revisions are ancestors.
+- If a squash is appropriate, reconcile the binding after merge to the
+  reachable squash commit in a follow-up evidence change. Before carrying the
+  judgement forward, compare the complete set of relevant reviewed artefacts,
+  including source, required outputs and any evidence-bound companion files,
+  byte for byte with that commit. Record the original revision, reviewer,
+  checks, scope and comparison; update the required binding and matrix rows
+  only for identical artefacts. A comparison is not a new review. If any
+  relevant artefact differs, review the differences and affected evidence
+  before deciding readiness. Do not refer to an audit commit's own future hash.
+
+Before declaring the release complete, validate the resulting binding in a
+fresh destination-only checkout with complete history and no object alternates
+or lazy fetching of missing objects, then run the Git-backed audit checks. A
+local orphan, a hosting service's ability to serve an unreferenced hash, or a
+partial clone that lazily fetches it does not establish durable reachability.
+Record the destination commit and actual verification result. A post-merge
+reconciliation is outstanding work until its independent review and required
+CI pass; do not describe the first merge as a fully reconciled release.

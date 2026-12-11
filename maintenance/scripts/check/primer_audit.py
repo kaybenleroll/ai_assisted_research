@@ -208,6 +208,34 @@ def revision_findings(root: Path, source: Path, brief: Path, audit: Path) -> tup
     return errors, resolved_source, source_hash(source)
 
 
+def squash_base_findings(root: Path, audit: Path, base: str) -> list[str]:
+    """Check whether a bound source commit survives a squash into base history."""
+    try:
+        source = resolve_revision(root, metadata(audit.read_text(encoding="utf-8")).get("Source revision", ""))
+        destination = git(root, "rev-parse", "--verify", "--end-of-options", f"{base}^{{commit}}")
+    except (RuntimeError, ValueError) as exc:
+        return [f"squash-base: unable to resolve source revision or destination: {exc}"]
+    result = subprocess.run(["git", "merge-base", "--is-ancestor", source, destination],
+                            cwd=root, text=True, capture_output=True)
+    if result.returncode == 0:
+        return []
+    if result.returncode != 1:
+        return [f"squash-base: ancestry check failed: {result.stderr.strip()}"]
+    try:
+        shallow = git(root, "rev-parse", "--is-shallow-repository")
+    except RuntimeError as exc:
+        return [f"squash-base: unable to determine whether history is shallow: {exc}"]
+    if shallow == "true":
+        return ["squash-base: ancestry is unverified because repository history is shallow; "
+                "fetch sufficient history and repeat the check"]
+    if shallow != "false":
+        return [f"squash-base: unexpected shallow-history status: {shallow!r}"]
+    return [f"squash-base: source revision {source} is not an ancestor of {base}; "
+            "a squash merge may leave it unreachable from the destination. Use an "
+            "ancestry-preserving merge or reconcile evidence against the merged "
+            "revision after verifying identical artefacts and preserving provenance"]
+
+
 def changed_ranges(root: Path, revision: str, source: Path) -> list[tuple[int, int]]:
     relative = source.relative_to(root).as_posix()
     diff = git(root, "diff", "--unified=0", revision, "--", relative)
@@ -515,6 +543,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--brief", type=Path)
     parser.add_argument("--audit", type=Path)
     parser.add_argument("--impact-from", type=str, help="report audit locators in source lines changed since this revision")
+    parser.add_argument("--squash-base", type=str, help="check source-revision ancestry against a proposed squash destination")
     args = parser.parse_args(argv)
     root = args.repo_root.resolve()
     try:
@@ -528,6 +557,8 @@ def main(argv: list[str] | None = None) -> int:
         brief = (brief if brief.is_absolute() else root / brief).resolve()
         audit = (audit if audit.is_absolute() else root / audit).resolve()
         errors = validate(root, source, brief, audit)
+        if args.squash_base:
+            errors.extend(squash_base_findings(root, audit, args.squash_base))
         if args.impact_from:
             ranges = changed_ranges(root, args.impact_from, source)
             print(f"changed source ranges since {args.impact_from}: {ranges or 'none'}")
