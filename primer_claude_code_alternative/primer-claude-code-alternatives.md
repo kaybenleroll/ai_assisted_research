@@ -1097,7 +1097,7 @@ Devin now sits alongside a sibling product, **Devin Desktop** (formerly Windsurf
 - **Free** — 50 agentic requests/month
 - **Pro** — $19/user/month; 10,000 inference calls (~1,000 user requests)
 
-**Important — deprecation in progress:** AWS will discontinue support for Amazon Q Developer IDE plugins and paid subscriptions on 30 April 2027; new Q Developer account and subscription signups closed 15 May 2026. Amazon Q Developer in the AWS console and other first-party AWS experiences is not covered by that IDE sunset. **AWS Kiro is the designated successor for IDE/CLI development** (see [AWS Kiro IDE and CLI](#aws-kiro-ide-and-cli)) — do not recommend Q Developer as a new IDE investment without flagging this scope and date.
+**Important — deprecation in progress:** [AWS states](https://docs.aws.amazon.com/decision-guides/latest/decision-guides/modern-apps-strategy-on-aws-how-to-choose.html) that Amazon Q Developer IDE plugin support ends on 30 April 2027 and new IDE plugin sign-ups ended on 15 May 2026. Amazon Q Developer in the AWS console and other first-party AWS experiences is not covered by that IDE sunset. **AWS Kiro is the designated successor for IDE/CLI development** (see [AWS Kiro IDE and CLI](#aws-kiro-ide-and-cli)) — do not recommend Q Developer as a new IDE investment without flagging this scope and date.
 
 **Strengths:**
 - Best-in-class for AWS-heavy workflows
@@ -1105,7 +1105,7 @@ Devin now sits alongside a sibling product, **Devin Desktop** (formerly Windsurf
 - CLI agentic mode is now genuinely general-purpose, not AWS-console-limited
 
 **Weaknesses:**
-- Being wound down — new signups already closed
+- IDE plugin support is ending and new IDE plugin sign-ups are closed
 - AWS-focused — less useful for non-AWS codebases
 - Provider choice limited to Claude via Bedrock/CLI; no OpenRouter or broad model-agnosticism
 
@@ -1494,7 +1494,7 @@ At the same 150M input / 15M output workload, the corresponding estimates are ap
 | GitHub Copilot — Enterprise | $39/user/mo | $39/user/mo | N/A | Unchanged from old doc. |
 | GitHub Copilot CLI | Bundled — inherits Copilot plan tiers above | Same | N/A | No standalone pricing found; open question whether it requires a specific plan tier. |
 | Amazon Q Developer — Free | $0/mo | $0 (50 agentic requests/mo cap) | N/A | New row. |
-| Amazon Q Developer — Pro | $19/user/mo | $19/user/mo (10,000 inference calls, ~1,000 user requests) | N/A | Also flag the sunset (new signups closed May 15 2026, support ends April 30 2027, Kiro is successor). |
+| Amazon Q Developer — Pro | $19/user/mo | $19/user/mo (10,000 inference calls, ~1,000 user requests) | N/A | Also flag the sunset (new IDE plugin sign-ups closed 15 May 2026, IDE plugin support ends 30 April 2027, Kiro is the successor). |
 | AWS Kiro — Free | $0/mo | $0 (50 credits) | N/A | New row. |
 | AWS Kiro — Pro | $20/mo | $20 (1,000 credits) + $0.04/credit overage | N/A | New row. |
 | AWS Kiro — Pro+ | $40/mo | $40 (2,000 credits) + overage | N/A | New row. |
@@ -1554,7 +1554,7 @@ Antigravity CLI is the announced first-party migration path for individual Googl
 
 **Free option:** Antigravity CLI has an official $0 individual tier authenticated with a Google Account. It is the simplest zero-subscription starting point in this survey, though weekly quotas and Google's model ecosystem still matter.
 
-**Ultra-cheap option:** Aider or OpenCode with a current low-cost model via OpenRouter. DeepSeek V4.1 Flash is one candidate, but quote its current provider/model rate card at the time of purchase; use `deepseek-flash`, not the retired `deepseek-chat`, `deepseek-reasoner`, or legacy V4 Flash names.
+**Ultra-cheap option:** Aider or OpenCode with a current low-cost model via OpenRouter. DeepSeek V4.1 Flash is one candidate, but quote its current provider/model rate card at the time of purchase; use the documented `deepseek-flash` alias; the provider says some legacy V4 Flash names still resolve to the current Flash model, rather than their retired original models.
 
 **Zero API cost:** Any Ollama- or LM Studio-compatible tool plus a local coding model — hardware and latency depend on the model, quantisation, context, and workload.
 

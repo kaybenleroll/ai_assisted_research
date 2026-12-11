@@ -3127,22 +3127,21 @@ AWS-console-only assistant.</p>
 <li><strong>Pro</strong> — $19/user/month; 10,000 inference calls
 (~1,000 user requests)</li>
 </ul>
-<p><strong>Important — deprecation in progress:</strong> AWS will
-discontinue support for Amazon Q Developer IDE plugins and paid
-subscriptions on 30 April 2027; new Q Developer account and subscription
-signups closed 15 May 2026. Amazon Q Developer in the AWS console and
-other first-party AWS experiences is not covered by that IDE sunset.
-<strong>AWS Kiro is the designated successor for IDE/CLI
-development</strong> (see <a href="#aws-kiro-ide-and-cli">AWS Kiro IDE
-and CLI</a>) — do not recommend Q Developer as a new IDE investment
-without flagging this scope and date.</p>
+<p><strong>Important — deprecation in progress:</strong> <a href="https://docs.aws.amazon.com/decision-guides/latest/decision-guides/modern-apps-strategy-on-aws-how-to-choose.html">AWS
+states</a> that Amazon Q Developer IDE plugin support ends on 30 April
+2027 and new IDE plugin sign-ups ended on 15 May 2026. Amazon Q
+Developer in the AWS console and other first-party AWS experiences is
+not covered by that IDE sunset. <strong>AWS Kiro is the designated
+successor for IDE/CLI development</strong> (see <a href="#aws-kiro-ide-and-cli">AWS Kiro IDE and CLI</a>) — do not
+recommend Q Developer as a new IDE investment without flagging this
+scope and date.</p>
 <p><strong>Strengths:</strong> - Best-in-class for AWS-heavy workflows -
 Security vulnerability scanning, IAM policy generation - CLI agentic
 mode is now genuinely general-purpose, not AWS-console-limited</p>
-<p><strong>Weaknesses:</strong> - Being wound down — new signups already
-closed - AWS-focused — less useful for non-AWS codebases - Provider
-choice limited to Claude via Bedrock/CLI; no OpenRouter or broad
-model-agnosticism</p>
+<p><strong>Weaknesses:</strong> - IDE plugin support is ending and new
+IDE plugin sign-ups are closed - AWS-focused — less useful for non-AWS
+codebases - Provider choice limited to Claude via Bedrock/CLI; no
+OpenRouter or broad model-agnosticism</p>
 <h2 data-number="9.3" role="heading" aria-level="3" id="jetbrains-ai-assistant"><span class="header-section-number">9.3</span> JetBrains AI Assistant</h2>
 <p><strong>What it is:</strong> JetBrains AI Assistant is integrated
 into IntelliJ IDEA, PyCharm, WebStorm, GoLand, and all other JetBrains
@@ -4639,8 +4638,8 @@ specific plan tier.</td>
 <td>$19/user/mo</td>
 <td>$19/user/mo (10,000 inference calls, ~1,000 user requests)</td>
 <td>N/A</td>
-<td>Also flag the sunset (new signups closed May 15 2026, support ends
-April 30 2027, Kiro is successor).</td>
+<td>Also flag the sunset (new IDE plugin sign-ups closed 15 May 2026,
+IDE plugin support ends 30 April 2027, Kiro is the successor).</td>
 </tr>
 <tr>
 <td>AWS Kiro — Free</td>
@@ -4844,8 +4843,9 @@ and Google’s model ecosystem still matter.</p>
 <p><strong>Ultra-cheap option:</strong> Aider or OpenCode with a current
 low-cost model via OpenRouter. DeepSeek V4.1 Flash is one candidate, but
 quote its current provider/model rate card at the time of purchase; use
-<code>deepseek-flash</code>, not the retired <code>deepseek-chat</code>,
-<code>deepseek-reasoner</code>, or legacy V4 Flash names.</p>
+the documented <code>deepseek-flash</code> alias; the provider says some
+legacy V4 Flash names still resolve to the current Flash model, rather
+than their retired original models.</p>
 <p><strong>Zero API cost:</strong> Any Ollama- or LM Studio-compatible
 tool plus a local coding model — hardware and latency depend on the
 model, quantisation, context, and workload.</p>
