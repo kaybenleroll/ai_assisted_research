@@ -2,9 +2,9 @@
 
 - Issue and milestone: #482; dependency #476 was completed in PR #516, and PR #522 merged the revision. Post-integration evidence reconciliation: #695.
 - Brief revision: `768-brief-v1`.
-- Source revision: `55dcf732cbc077e8103ff2f661ced8abe2edb097`
+- Source revision: `743df0bcf1e3704c0a95b18a4634f9dcfc404eda`
 - Historical baseline: `bda64e7666f2c228de6f12b87c9beeaa36831076`
-- Reviewed revision: `55dcf732cbc077e8103ff2f661ced8abe2edb097`
+- Reviewed revision: `743df0bcf1e3704c0a95b18a4634f9dcfc404eda`
 - Tracked path: `primer_deep_learning/primer_deep_learning.brief.md`.
 - Reader: A practitioner familiar with classical ML but new to neural networks.
 - Prerequisites: Classical ML, basic matrix multiplication and derivatives.
@@ -25,9 +25,13 @@
 - Evidence plan: Primary architecture papers, official framework documentation, analytical derivations and independently checked arithmetic. Review time-sensitive claims and qualify uncertainty.
 - Boundary decision: The audit records the reviewed child-heading decisions and preserved notation fragment; no word or heading quota applies.
 
+## #967 reachable revision reconciliation
+
+The refresh was reviewed at `55dcf732cbc077e8103ff2f661ced8abe2edb097` and squash-merged as `743df0bcf1e3704c0a95b18a4634f9dcfc404eda`. The latter is the reachable source binding above. `git diff --exit-code 55dcf732cbc077e8103ff2f661ced8abe2edb097 743df0bcf1e3704c0a95b18a4634f9dcfc404eda -- primer_deep_learning/primer_deep_learning.md primer_deep_learning/primer_deep_learning.html primer_deep_learning/primer_deep_learning.mathjax.html primer_deep_learning/primer_deep_learning.mathml.html primer_deep_learning/primer_deep_learning.pdf` reports no differences. The original source, route and visual reviews retain their stated revisions and reviewers; this comparison carries those observations to identical merged artefacts, not to a newly executed review.
+
 ## #960 accepted refresh plan
 
-- Planning baseline: repository commit `c0912b17e28708162c0fd80fb21e0ce5a5d67294`; the source is unchanged from the `fc599c7c7d64debc5049f4296c9a7f06d9ee6798` source revision above. The existing brief revision and #952 audit verdict describe that earlier source, not a review of this proposed refresh. Accepted plan revision: `960-plan-v1`; bind the implemented source and reconcile the audit when the refresh is complete. No new source has been reviewed under it.
+- Planning baseline: repository commit `c0912b17e28708162c0fd80fb21e0ce5a5d67294`; the source at that baseline is unchanged from the previously audited `fc599c7c7d64debc5049f4296c9a7f06d9ee6798` source revision. The existing brief revision and #952 audit verdict describe that earlier source, not a review of this proposed refresh. Accepted plan revision: `960-plan-v1`; bind the implemented source and reconcile the audit when the refresh is complete. No new source has been reviewed under it.
 - Planning status: **accepted for this work** following review of the proposed scope and the decisions recorded below. This is a plan, not completed content or an independent audit. #963 covers the language route, #961 attention, evaluation and claims, #962 the generative comparisons, and #964 independently reviews the integrated source and release. Coordinate source ownership and output generation because all three implementation issues touch one primer.
 - Reader and outcome: retain the classical-ML practitioner, matrix and derivative prerequisites, and nine primary routes. A reader should connect prediction, training and generation to model choice, and distinguish model changes from inference-time computation and measured evidence from a model's advertised capabilities.
 - Baseline and size: `wc -w` reports approximately 31,379 whitespace-separated source words, including code, maths and tables; this is not a prose word count. The following proposed scope suggests approximately 2,500–4,500 added prose words before offsetting revisions: language and improvement boundaries 1,000–1,800; attention, context and evaluation 900–1,600; generative comparison 300–600; cross-route claim corrections and transitions 300–500. This is a rough planning estimate, not a cap or a requirement to add material. Re-estimate after the coverage and examples are agreed; do not compress necessary reasoning to meet it.
