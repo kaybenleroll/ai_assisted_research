@@ -68,11 +68,9 @@ name alone is not precise enough. If scope is reduced, record what promise was
 removed or demoted, why, and where the brief and reader-facing scope now say
 so. Do not label an unresolved omission `scope-reduced` merely to pass the gate.
 
-From the repository root, set `md` to the Markdown source under review. Until #159 supplies the automated hedge check, this command must return no matches:
+Run `just lint-prose <source.md>` for the House prose checks. Review advisory findings and the surrounding text: preserve quotations and genuine uncertainty, and remove empty hedges without weakening the evidence. The enforced House.Hedging rule replaces the former whole-file grep; it does not judge the quality of an explanation.
 
-```bash
-grep -niE 'it should be noted|it is worth (mentioning|noting)|one might argue|needless to say|it is important to note' "$md"
-```
+From the repository root, set `md` to the Markdown source under review for the following helpers.
 
 Run the first-use acronym helper on the Markdown source; inspect false positives and record unresolved first-use expansions:
 
