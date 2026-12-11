@@ -802,26 +802,29 @@ Tool</a></li>
 <li><a href="#diffusion-beyond-images" id="toc-diffusion-beyond-images"><span class="toc-section-number">11.7</span> Diffusion Beyond Images</a></li>
 <li><a href="#comparison-vaes-gans-diffusion" id="toc-comparison-vaes-gans-diffusion"><span class="toc-section-number">11.8</span> Comparison: VAEs, GANs,
 Diffusion</a></li>
-<li><a href="#pytorch" id="toc-pytorch"><span class="toc-section-number">11.9</span> PyTorch</a></li>
-<li><a href="#tensorflow-and-keras" id="toc-tensorflow-and-keras"><span class="toc-section-number">11.10</span> TensorFlow and Keras</a></li>
-<li><a href="#jax" id="toc-jax"><span class="toc-section-number">11.11</span> JAX</a></li>
-<li><a href="#huggingface" id="toc-huggingface"><span class="toc-section-number">11.12</span> HuggingFace</a></li>
-<li><a href="#choosing-between-them" id="toc-choosing-between-them"><span class="toc-section-number">11.13</span> Choosing Between Them</a></li>
 </ul></li>
-<li><a href="#when-to-use-what" id="toc-when-to-use-what"><span class="toc-section-number">12</span> When to Use What</a>
+<li><a href="#frameworks-and-ecosystem" id="toc-frameworks-and-ecosystem"><span class="toc-section-number">12</span> Frameworks and Ecosystem</a>
 <ul>
-<li><a href="#the-first-cut-structured-versus-unstructured-data" id="toc-the-first-cut-structured-versus-unstructured-data"><span class="toc-section-number">12.1</span> The First Cut: Structured Versus
+<li><a href="#pytorch" id="toc-pytorch"><span class="toc-section-number">12.1</span> PyTorch</a></li>
+<li><a href="#tensorflow-and-keras" id="toc-tensorflow-and-keras"><span class="toc-section-number">12.2</span> TensorFlow and Keras</a></li>
+<li><a href="#jax" id="toc-jax"><span class="toc-section-number">12.3</span> JAX</a></li>
+<li><a href="#huggingface" id="toc-huggingface"><span class="toc-section-number">12.4</span> HuggingFace</a></li>
+<li><a href="#choosing-between-them" id="toc-choosing-between-them"><span class="toc-section-number">12.5</span> Choosing Between Them</a></li>
+</ul></li>
+<li><a href="#when-to-use-what" id="toc-when-to-use-what"><span class="toc-section-number">13</span> When to Use What</a>
+<ul>
+<li><a href="#the-first-cut-structured-versus-unstructured-data" id="toc-the-first-cut-structured-versus-unstructured-data"><span class="toc-section-number">13.1</span> The First Cut: Structured Versus
 Unstructured Data</a></li>
-<li><a href="#images-and-spatial-data" id="toc-images-and-spatial-data"><span class="toc-section-number">12.2</span> Images and Spatial Data</a></li>
-<li><a href="#sequences-and-text" id="toc-sequences-and-text"><span class="toc-section-number">12.3</span> Sequences and Text</a></li>
-<li><a href="#generation-which-generative-model" id="toc-generation-which-generative-model"><span class="toc-section-number">12.4</span> Generation: Which Generative
+<li><a href="#images-and-spatial-data" id="toc-images-and-spatial-data"><span class="toc-section-number">13.2</span> Images and Spatial Data</a></li>
+<li><a href="#sequences-and-text" id="toc-sequences-and-text"><span class="toc-section-number">13.3</span> Sequences and Text</a></li>
+<li><a href="#generation-which-generative-model" id="toc-generation-which-generative-model"><span class="toc-section-number">13.4</span> Generation: Which Generative
 Model</a></li>
-<li><a href="#compute-and-data-requirements" id="toc-compute-and-data-requirements"><span class="toc-section-number">12.5</span> Compute and Data
+<li><a href="#compute-and-data-requirements" id="toc-compute-and-data-requirements"><span class="toc-section-number">13.5</span> Compute and Data
 Requirements</a></li>
-<li><a href="#the-practical-starting-point" id="toc-the-practical-starting-point"><span class="toc-section-number">12.6</span> The Practical Starting
+<li><a href="#the-practical-starting-point" id="toc-the-practical-starting-point"><span class="toc-section-number">13.6</span> The Practical Starting
 Point</a></li>
 </ul></li>
-<li><a href="#further-reading" id="toc-further-reading"><span class="toc-section-number">13</span> Further Reading</a></li>
+<li><a href="#further-reading" id="toc-further-reading"><span class="toc-section-number">14</span> Further Reading</a></li>
 </ul></nav>
 
     </aside>
@@ -3333,11 +3336,11 @@ variational autoencoders, generative adversarial networks, and diffusion
 models. They use different objectives and make different trade-offs in
 sample quality, diversity, optimisation, and speed. They are not an
 exhaustive taxonomy: autoregressive models can generate images as well
-as text, for example, as in <a href="https://arxiv.org/abs/2404.02905">Visual Autoregressive
-Modeling</a>. Their histories overlap, and a practical system can
-combine ideas from several approaches. We start with the VAE, and the
-cleanest way to motivate it is to look at the problem ordinary
-autoencoders solve, and then the problem they create.</p>
+as text, for example, as in <a href="https://arxiv.org/abs/2404.02905">Tian and colleagues</a>. Their
+histories overlap, and a practical system can combine ideas from several
+approaches. We start with the VAE, and the cleanest way to motivate it
+is to look at the problem ordinary autoencoders solve, and then the
+problem they create.</p>
 <h2 data-number="9.1" role="heading" aria-level="3" id="autoencoders-and-the-gap-they-leave"><span class="header-section-number">9.1</span> Autoencoders, and the Gap They
 Leave</h2>
 <p>An autoencoder is two networks trained as a pair. An
@@ -3919,8 +3922,8 @@ noise endpoint towards the data endpoint. The path and numerical solver
 become part of the design; flow matching uses a different training
 objective from the DDPM noise loss and offers another route to
 continuous generation. Sampling cost and quality depend on the trained
-field and solver; see <a href="https://arxiv.org/abs/2210.02747">Flow
-Matching for Generative Modeling</a>.</p>
+field and solver; see <a href="https://arxiv.org/abs/2210.02747">Lipman
+and colleagues</a>.</p>
 <h2 data-number="11.4" role="heading" aria-level="3" id="ddim-fewer-steps"><span class="header-section-number">11.4</span>
 DDIM: Fewer Steps</h2>
 <p>The DDPM sampler has one serious practical drawback: it wants on the
@@ -4279,7 +4282,8 @@ Before choosing, repeat the evaluation with enough samples, inspect
 defect coverage, test downstream performance on real held-out batches,
 and measure latency and memory on the actual device. The example
 compares these candidates only; it does not rank model families in
-general. ## Frameworks and Ecosystem</p>
+general.</p>
+<h1 data-number="12" role="heading" aria-level="2" id="frameworks-and-ecosystem"><span class="header-section-number">12</span> Frameworks and Ecosystem</h1>
 <p>The mathematics in this primer is framework-agnostic. A convolution
 is a convolution, backpropagation computes the same gradients, and the
 Adam update rule is the same arithmetic whether you express it in
@@ -4291,7 +4295,7 @@ what matters most, and those bets shaped their APIs, their performance
 characteristics, and the communities that grew around them. Knowing
 which framework fits which job is part of the practical skill, so it is
 worth understanding what each one is actually optimising for.</p>
-<h2 data-number="11.9" role="heading" aria-level="3" id="pytorch"><span class="header-section-number">11.9</span> PyTorch</h2>
+<h2 data-number="12.1" role="heading" aria-level="3" id="pytorch"><span class="header-section-number">12.1</span> PyTorch</h2>
 <p>PyTorch came out of Meta AI Research (then Facebook AI Research) in
 2016, and its design philosophy is summed up in one phrase: it feels
 like Python. Operations execute eagerly — immediately, as the Python
@@ -4348,7 +4352,7 @@ provides a dedicated inference server. These tools serve different
 purposes; choose a path that supports your model’s operators and target
 hardware, then validate the exported model’s outputs and
 performance.</p>
-<h2 data-number="11.10" role="heading" aria-level="3" id="tensorflow-and-keras"><span class="header-section-number">11.10</span> TensorFlow and Keras</h2>
+<h2 data-number="12.2" role="heading" aria-level="3" id="tensorflow-and-keras"><span class="header-section-number">12.2</span> TensorFlow and Keras</h2>
 <p>TensorFlow arrived first, from Google Brain in 2015, and its original
 design was the opposite of PyTorch’s. Computation graphs were static:
 you defined the entire graph declaratively, describing the operations
@@ -4388,7 +4392,7 @@ compiler that fuses and optimises operations for specific hardware —
 originated here, though it is now shared with JAX. Choose the training
 framework and deployment runtime together, based on model compatibility
 and measured performance.</p>
-<h2 data-number="11.11" role="heading" aria-level="3" id="jax"><span class="header-section-number">11.11</span> JAX</h2>
+<h2 data-number="12.3" role="heading" aria-level="3" id="jax"><span class="header-section-number">12.3</span> JAX</h2>
 <p>JAX, from Google Research in 2018, is the odd one out, and the most
 interesting if your work strays off the beaten path. It is not really a
 deep learning framework at all — it is a system for composable function
@@ -4397,14 +4401,14 @@ write ordinary numerical Python (against a NumPy-compatible API), and
 JAX gives you a small set of transformations you can apply to any pure
 function and stack on top of each other.</p>
 <p>Several transformations carry most of the weight. <code>jit</code>
-just-in-time compiles a function to XLA, which makes it run much faster
-on accelerators — but it requires the function to be “pure”, meaning no
-side effects and no Python-level branching that depends on the actual
-values inside arrays, because the compiler traces the function once and
-bakes the control flow in. <code>grad</code> takes the gradient of any
-function: <code>grad(f)</code> returns a new function that computes
-<span class="math inline">\(\nabla f\)</span>, and this is the real
-insight, because it works on arbitrary Python functions, not just neural
+just-in-time compiles a function to XLA, which can improve repeated
+execution on accelerators depending on the workload — but it requires
+the function to be “pure”, meaning no side effects and no Python-level
+branching that depends on the actual values inside arrays, because the
+compiler traces the function once and bakes the control flow in.
+<code>grad</code> takes the gradient of any function:
+<code>grad(f)</code> returns a new function that computes <span class="math inline">\(\nabla f\)</span>, and this is the real insight,
+because it works on arbitrary Python functions, not just neural
 networks. Higher-order differentiation falls out for free —
 <code>grad(grad(f))</code> gives you the second derivative, and the same
 idea extends to Hessians. <code>vmap</code> vectorises a function over a
@@ -4448,21 +4452,19 @@ threading an explicit PRNG key through every function that needs one.
 The initial learning curve is the steepest of the three, and it is
 steepest precisely where JAX is most different from the imperative style
 everyone arrives with.</p>
-<h2 data-number="11.12" role="heading" aria-level="3" id="huggingface"><span class="header-section-number">11.12</span>
+<h2 data-number="12.4" role="heading" aria-level="3" id="huggingface"><span class="header-section-number">12.4</span>
 HuggingFace</h2>
-<p>HuggingFace is not a framework in the same sense — it is a model hub
-and a library ecosystem layered on top of PyTorch and TensorFlow, and it
-is most of the reason the practical barrier to using state-of-the-art
-models collapsed. The <code>transformers</code> library provides
-pre-trained weights and matching tokenisers for thousands of models —
-BERT, GPT-2, LLaMA, Stable Diffusion, Whisper, and on — behind a single
-unified API, so switching from one model to another is often a one-line
-change. The <code>datasets</code> library does the same for benchmarks,
-giving standardised access to common training and evaluation sets.
-<code>accelerate</code> abstracts distributed training so the same code
-runs on one GPU or many with minimal changes, and <code>diffusers</code>
-packages diffusion model implementations the way
-<code>transformers</code> packages everything else.</p>
+<p>Hugging Face is a model hub and a library ecosystem, rather than a
+single deep-learning framework. The <a href="https://huggingface.co/docs/transformers/index">Transformers
+documentation</a> describes PyTorch model definitions for text, vision,
+audio, video, and multimodal tasks; APIs and backend support depend on
+the installed version. The model hub supplies pretrained weights and
+related files such as tokenisers. The separate <a href="https://huggingface.co/docs/diffusers/index">Diffusers library</a>
+provides diffusion models and pipelines for images, video, and audio.
+Other libraries include <code>datasets</code> for datasets and
+<code>accelerate</code> for training across devices. Check the model
+card and documentation for the chosen version rather than assuming that
+switching models or backends needs only one line.</p>
 <p>The concrete effect is hard to overstate. Getting a pre-trained BERT
 model ready to fine-tune used to be days of infrastructure work —
 finding the weights, matching the tokeniser, wiring up the architecture.
@@ -4471,7 +4473,7 @@ Now it is two lines:</p>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> AutoModelForSequenceClassification.from_pretrained(<span class="st">&quot;bert-base-uncased&quot;</span>)</span>
 <span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>tokenizer <span class="op">=</span> AutoTokenizer.from_pretrained(<span class="st">&quot;bert-base-uncased&quot;</span>)</span></code></pre></div>
-<h2 data-number="11.13" role="heading" aria-level="3" id="choosing-between-them"><span class="header-section-number">11.13</span> Choosing Between Them</h2>
+<h2 data-number="12.5" role="heading" aria-level="3" id="choosing-between-them"><span class="header-section-number">12.5</span> Choosing Between Them</h2>
 <p>The three frameworks line up along a few axes, and the table below is
 the quick reference. PyTorch is a practical default for research and
 production; TensorFlow has established Serving and JavaScript paths; JAX
@@ -4612,7 +4614,7 @@ lines and a training loop for free. Flax makes the parameters explicit
 so the whole thing is a pure function you can differentiate, batch, and
 parallelise by wrapping it in a transformation. None is wrong; they are
 answers to different questions.</p>
-<h1 data-number="12" role="heading" aria-level="2" id="when-to-use-what"><span class="header-section-number">12</span> When
+<h1 data-number="13" role="heading" aria-level="2" id="when-to-use-what"><span class="header-section-number">13</span> When
 to Use What</h1>
 <p>This is the synthesis. Everything up to here has been mechanism —
 what each architecture is and how it trains. This section is the
@@ -4621,7 +4623,7 @@ but the handful of questions you actually ask when you sit down to pick
 an architecture for a real problem. The questions are roughly in the
 order you should ask them, because the early ones eliminate whole
 branches of the tree.</p>
-<h2 data-number="12.1" role="heading" aria-level="3" id="the-first-cut-structured-versus-unstructured-data"><span class="header-section-number">12.1</span> The First Cut: Structured
+<h2 data-number="13.1" role="heading" aria-level="3" id="the-first-cut-structured-versus-unstructured-data"><span class="header-section-number">13.1</span> The First Cut: Structured
 Versus Unstructured Data</h2>
 <p>Before anything else, look at your data. For tabular data — rows with
 individually meaningful columns — compare gradient-boosted trees and a
@@ -4631,7 +4633,7 @@ the tested tasks; it does not prove they win on every dataset. Compare
 tuned baselines using the same split, metrics and compute budget. Neural
 models may still be useful when there is enough data, useful pretraining
 or structure shared with other modalities.</p>
-<h2 data-number="12.2" role="heading" aria-level="3" id="images-and-spatial-data"><span class="header-section-number">12.2</span> Images and Spatial Data</h2>
+<h2 data-number="13.2" role="heading" aria-level="3" id="images-and-spatial-data"><span class="header-section-number">13.2</span> Images and Spatial Data</h2>
 <p>For images, compare convolutional networks and Vision Transformers
 using the data, pretraining and hardware available. CNNs encode locality
 and can be useful baselines with limited data; pretrained ViTs can also
@@ -4645,7 +4647,7 @@ capability, meaning useful results on segmentation and image-text
 matching before you have done any task-specific fine-tuning at all. The
 first thing to try on a new vision problem is often one of these
 pretrained models, not a network of your own.</p>
-<h2 data-number="12.3" role="heading" aria-level="3" id="sequences-and-text"><span class="header-section-number">12.3</span>
+<h2 data-number="13.3" role="heading" aria-level="3" id="sequences-and-text"><span class="header-section-number">13.3</span>
 Sequences and Text</h2>
 <p>For text and sequences, transformers have almost entirely displaced
 RNNs, and the practical workflow reflects it. Compare a pretrained
@@ -4656,13 +4658,14 @@ feature extraction, and fine-tuning against the same held-out data and
 operational constraints. Train from scratch only if you have both
 domain-specific requirements that the pretrained models genuinely cannot
 meet and a dataset large enough to support training a transformer from
-nothing — a high bar that most projects do not clear. RNNs are not
-entirely gone: they retain an edge in streaming and edge settings, where
-autoregressive transformer inference is too slow or too heavy, and the
-constant-memory, one-step-at-a-time nature of a recurrent model is
-exactly what the deployment needs. The best adaptation method depends on
-the task, available labels, and deployment constraints.</p>
-<h2 data-number="12.4" role="heading" aria-level="3" id="generation-which-generative-model"><span class="header-section-number">12.4</span> Generation: Which Generative
+nothing — a high bar that most projects do not clear. RNNs remain
+candidates for streaming and edge settings because their recurrent state
+has a fixed size. Compare their quality, latency, and memory with
+suitable transformer and state-space alternatives on the target
+hardware; a fixed state alone does not establish a performance
+advantage. The best adaptation method depends on the task, available
+labels, and deployment constraints.</p>
+<h2 data-number="13.4" role="heading" aria-level="3" id="generation-which-generative-model"><span class="header-section-number">13.4</span> Generation: Which Generative
 Model</h2>
 <p>When the task is generation, compare VAEs, GANs, diffusion models,
 and other suitable approaches against the task and constraints. The
@@ -4696,7 +4699,7 @@ model as well. The field is moving quickly, so compare complete systems
 — refinement steps, batching, caching, quality, and latency — rather
 than assuming that parallel token prediction means faster
 generation.</p>
-<h2 data-number="12.5" role="heading" aria-level="3" id="compute-and-data-requirements"><span class="header-section-number">12.5</span> Compute and Data
+<h2 data-number="13.5" role="heading" aria-level="3" id="compute-and-data-requirements"><span class="header-section-number">13.5</span> Compute and Data
 Requirements</h2>
 <p>Training cost depends on the model, dataset, objective, hardware,
 implementation and target quality. The table contrasts named published
@@ -4793,7 +4796,7 @@ margin fragile. If a new camera or product batch changes recall, collect
 representative labels and reassess the threshold and model before
 deployment. The actual operating limits depend on the cost of missed
 defects and inspection capacity.</p>
-<h2 data-number="12.6" role="heading" aria-level="3" id="the-practical-starting-point"><span class="header-section-number">12.6</span> The Practical Starting
+<h2 data-number="13.6" role="heading" aria-level="3" id="the-practical-starting-point"><span class="header-section-number">13.6</span> The Practical Starting
 Point</h2>
 <p>A practical starting point is to compare a simple task-specific
 baseline with an appropriate pretrained model before committing to a
@@ -4806,7 +4809,7 @@ test those reasons against available baselines and budget for the data
 and compute. If no candidate meets the quality or operational
 requirement, improve the data or revisit the problem rather than
 assuming fine-tuning must succeed.</p>
-<h1 data-number="13" role="heading" aria-level="2" id="further-reading"><span class="header-section-number">13</span>
+<h1 data-number="14" role="heading" aria-level="2" id="further-reading"><span class="header-section-number">14</span>
 Further Reading</h1>
 <p>This primer gives you the conceptual foundation; the papers give you
 the detail and the caveats it omits by design.</p>
