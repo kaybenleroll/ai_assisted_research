@@ -182,7 +182,7 @@ class PrimerAuditTests(unittest.TestCase):
             subprocess.run(["git", "branch", "-M", "main"], cwd=root, check=True)
             source = root / "primer.md"
             source.write_text("old\n", encoding="utf-8")
-            self.commit(root, "base")
+            base = self.commit(root, "base")
             subprocess.run(["git", "checkout", "-qb", "feature"], cwd=root, check=True)
             source.write_text("reviewed\n", encoding="utf-8")
             revision = self.commit(root, "reviewed source")
@@ -202,6 +202,16 @@ class PrimerAuditTests(unittest.TestCase):
             self.assertTrue(any("squash merge may leave it unreachable" in e for e in guard))
             self.assertEqual(MODULE.squash_base_findings(root, audit, "HEAD"), [])
             self.assertTrue(MODULE.squash_base_findings(root, audit, "missing-destination"))
+
+            preserved = Path(temporary) / "preserved"
+            subprocess.run(["git", "clone", "--quiet", "--no-local", "--single-branch",
+                            "--branch", "feature", str(root), str(preserved)], check=True)
+            subprocess.run(["git", "config", "user.name", "Fixture"], cwd=preserved, check=True)
+            subprocess.run(["git", "config", "user.email", "test@example.invalid"], cwd=preserved, check=True)
+            subprocess.run(["git", "checkout", "-qb", "destination", base], cwd=preserved, check=True)
+            subprocess.run(["git", "merge", "--no-ff", "-qm", "preserve ancestry", "feature"],
+                           cwd=preserved, check=True)
+            self.assertEqual(MODULE.squash_base_findings(preserved, preserved / "audit.md", "HEAD"), [])
 
             subprocess.run(["git", "checkout", "-q", "main"], cwd=root, check=True)
             subprocess.run(["git", "merge", "--squash", "feature"], cwd=root,
@@ -227,6 +237,31 @@ class PrimerAuditTests(unittest.TestCase):
             passed = subprocess.run(command + ["--squash-base", "main"], env=env,
                                     capture_output=True, text=True)
             self.assertEqual(passed.returncode, 0, passed.stderr)
+
+    def test_squash_guard_reports_shallow_ancestry_as_unverified(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "repo"
+            root.mkdir()
+            self.git_repo(root)
+            subprocess.run(["git", "branch", "-M", "main"], cwd=root, check=True)
+            (root / "primer.md").write_text("source\n", encoding="utf-8")
+            revision = self.commit(root, "source")
+            (root / "extra.txt").write_text("middle\n", encoding="utf-8")
+            self.commit(root, "middle")
+            (root / "extra.txt").write_text("tip\n", encoding="utf-8")
+            self.commit(root, "tip")
+            clone = Path(temporary) / "shallow"
+            env = dict(os.environ, GIT_NO_LAZY_FETCH="1")
+            subprocess.run(["git", "clone", "--quiet", "--depth=1", "--single-branch",
+                            "--branch", "main", root.as_uri(), str(clone)], check=True, env=env)
+            subprocess.run(["git", "fetch", "--quiet", "origin", revision], cwd=clone,
+                           check=True, env=env)
+            subprocess.run(["git", "cat-file", "-e", f"{revision}^{{commit}}"],
+                           cwd=clone, check=True, env=env)
+            audit = clone / "audit.md"
+            audit.write_text(f"- Source revision: {revision}\n", encoding="utf-8")
+            self.assertTrue(any("ancestry is unverified" in e
+                                for e in MODULE.squash_base_findings(clone, audit, "main")))
 
     def test_current_case_binding_and_historical_locators(self):
         with tempfile.TemporaryDirectory() as temporary:

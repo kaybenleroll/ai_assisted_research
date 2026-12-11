@@ -221,6 +221,15 @@ def squash_base_findings(root: Path, audit: Path, base: str) -> list[str]:
         return []
     if result.returncode != 1:
         return [f"squash-base: ancestry check failed: {result.stderr.strip()}"]
+    try:
+        shallow = git(root, "rev-parse", "--is-shallow-repository")
+    except RuntimeError as exc:
+        return [f"squash-base: unable to determine whether history is shallow: {exc}"]
+    if shallow == "true":
+        return ["squash-base: ancestry is unverified because repository history is shallow; "
+                "fetch sufficient history and repeat the check"]
+    if shallow != "false":
+        return [f"squash-base: unexpected shallow-history status: {shallow!r}"]
     return [f"squash-base: source revision {source} is not an ancestor of {base}; "
             "a squash merge may leave it unreachable from the destination. Use an "
             "ancestry-preserving merge or reconcile evidence against the merged "
