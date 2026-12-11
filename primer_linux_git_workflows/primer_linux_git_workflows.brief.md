@@ -2,7 +2,7 @@
 
 - Issue and milestone: #827 process validation; prior review #718; corrections #740 and #741.
 - Brief revision: linux-git-current-baseline-2026-12-05-v3
-- Source revision: 00775407866d0ee50a7f3b2ddac959cdaba104a8
+- Source revision: ad3fbbd864b6add17be72fa822f4c3fe8b8860ce
 - Layout-only revision #823 moves a PDF page break; teaching content and locators are unchanged.
 - Reader: Terminal users who want to diagnose and recover development workflows, as described in source lines 5–19.
 - Prerequisites: Basic terminal and developer workflow familiarity; Bash for shell examples.
@@ -17,6 +17,10 @@
 - Decision owner: The implementing agent adopted this provisional pilot baseline under delegated authority on 5 December 2026. The user authorised the work but did not personally adopt its detailed scope. This adopts the current pilot criteria; it does not assert personal user approval or agreement at the time the source was written.
 - Scope decision: Provisionally adopt the source's broad reader promise for this pilot; retain all major branches as primary and all known gaps. No content is demoted or removed to pass the audit. The independent qualitative review and applicable readiness gates are recorded in the audit; later substantive revisions require renewed review.
 - Evidence plan: Reuse the revision-bound #718 review only for its stated scope; trace primary passages and gaps, and repeat Git-backed locator checks. Use risk-selected verification and record remaining limits before readiness.
+
+## Evidence revision reconciliation (#981)
+
+The original reviewed revision was `00775407866d0ee50a7f3b2ddac959cdaba104a8`; it is not reachable from the destination history after squash. The source, HTML, PDF, Justfile and PDF header blobs at that revision are identical to reachable destination revision `ad3fbbd864b6add17be72fa822f4c3fe8b8860ce`. The source and published outputs also match the current main tree. The binding and matrix revisions use that reachable revision; the reviewers, observations, execution and limitations below remain those of the original review. This byte comparison is not a new content or accessibility review.
 
 ## Worked-case trace
 
