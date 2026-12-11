@@ -643,7 +643,7 @@ code span.wa { color: #da4453; } /* Warning */
   <header class="navbar">
     <span class="navbar-brand">Claude Code Alternatives: A Comprehensive
 Survey of AI Coding Agents in 2026</span>
-    <span class="navbar-meta">12 October 2026</span>
+    <span class="navbar-meta">11 December 2026</span>
     <span class="navbar-meta">Mick Cooney</span>
 
   </header>
@@ -708,7 +708,8 @@ Server, or Hosted Endpoint</a></li>
 <ul>
 <li><a href="#aider" id="toc-aider"><span class="toc-section-number">5.1</span> Aider</a></li>
 <li><a href="#opencode" id="toc-opencode"><span class="toc-section-number">5.2</span> OpenCode</a></li>
-<li><a href="#goose-by-block" id="toc-goose-by-block"><span class="toc-section-number">5.3</span> Goose (by Block)</a></li>
+<li><a href="#goose-originally-by-block" id="toc-goose-originally-by-block"><span class="toc-section-number">5.3</span> Goose (originally by
+Block)</a></li>
 <li><a href="#gemini-cli-by-google" id="toc-gemini-cli-by-google"><span class="toc-section-number">5.4</span> Gemini CLI (by Google)</a></li>
 <li><a href="#plandex" id="toc-plandex"><span class="toc-section-number">5.5</span> Plandex</a></li>
 <li><a href="#swe-agent" id="toc-swe-agent"><span class="toc-section-number">5.6</span> SWE-agent</a></li>
@@ -868,13 +869,18 @@ instructions, autonomously edits multiple files, executes shell
 commands, runs tests, and iterates until the task is done. Its
 extensibility system — skills, hooks, and Model Context Protocol (MCP)
 server support — allows deep customisation of its workflow. For heavy
-users, a Max plan (<strong>$100/month for Max 5x, $200/month for Max
-20x</strong>) can be good value relative to metered API pricing, but it
-is not unlimited: Max has a five-hour session limit and a separate
-weekly limit, and Anthropic may apply additional caps. Limits are shared
-across Claude, Claude Code, and Claude Desktop. The plan landscape for
-AI tools changes rapidly, and a prudent engineer should understand the
-full landscape of alternatives before needing them.</p>
+users, subscriptions can be good value relative to metered API pricing,
+but their allowances are not unlimited. As of <strong>11 December
+2026</strong>, <a href="https://claude.com/pricing">Anthropic lists</a>
+Max at <strong>$100/month</strong> with five times Pro usage every five
+hours and every week, and Ultra at <strong>$200/month</strong> with ten
+times Pro weekly usage and no five-hour limit for verified accounts.
+Anthropic also lists monthly API credits of $100 for Max and $200 for
+Ultra, subject to its credit terms. Usage limits and eligibility
+conditions apply; check the current terms and your account before
+comparing costs. The plan landscape for AI tools changes rapidly, and a
+prudent engineer should understand the full landscape of alternatives
+before needing them.</p>
 <p>This document surveys the landscape of AI coding agents available as
 of <strong>7 October 2026</strong>: open-source CLI tools, IDE
 extensions, dedicated AI IDEs, cloud platform agents, and commercial
@@ -897,11 +903,20 @@ launch, architecture, controls, privacy requirements, and current access
 against first-party xAI pages. The September 16 pass rechecked the
 current Claude, OpenAI, Gemini, DeepSeek, and Z.AI model lineups and
 added practitioner reports about model routing and agent-harness
-reliability. Dated facts carry a date at the point where the distinction
-matters, with corresponding sources in the References section.</p>
+reliability. A targeted 11 December check updated selected subscription,
+availability and data-handling claims, including Claude, Codex,
+Antigravity, Cursor, Devin, Grok Bot, Amp, OpenHands, Plandex, OpenCode,
+Together, Mistral and Zed; it did not revalidate the full survey. Dated
+facts carry a date at the point where the distinction matters, with
+corresponding sources in the References section.</p>
 <p><strong>Freshness note:</strong> In this field, some sections can age
 in weeks, not quarters. Treat pricing, benchmark rankings, and
-model-version statements as snapshots tied to their stated dates.</p>
+model-version statements as snapshots tied to their stated dates. The
+survey uses the historical name Cursor throughout: SpaceX acquired
+Anysphere in August 2026, and the product has since been renamed Grok
+Build. See the <a href="#cursor">product profile</a> for current plan
+and ownership context; older feature descriptions need rechecking
+against the present product.</p>
 <p><strong>How to read this document:</strong> If you want the fastest
 path to a conclusion, start with <a href="#capability-led-selection-and-adoption">Capability-led selection
 and adoption</a> for the short decision, staged rollout, and
@@ -913,14 +928,15 @@ recommendations</a> as evidence. The deep-dive profiles, concrete
 multi-model setup, and Pi section remain reference material for an
 evaluation you can reproduce.</p>
 <p>This survey covers tools that were verifiable and actively maintained
-as of October 2026. It does not cover tools no longer in active
-development, purely GUI-based editors with no API or CLI surface, or
-general-purpose LLM interfaces that happen to accept code. The model
-section is a coding- and agent-workflow survey, not a catalogue of every
-chat, image, embedding, or research model. Cloud IDE platforms (Replit,
-Gitpod, etc.) are out of scope unless they offer a dedicated
-coding-agent mode. Where a claim could not be verified, it is
-flagged.</p>
+as of October 2026. It generally excludes tools that were no longer in
+active development at that date, but retains later discontinued examples
+with a status note. It also excludes purely GUI-based editors with no
+API or CLI surface, or general-purpose LLM interfaces that happen to
+accept code. The model section is a coding- and agent-workflow survey,
+not a catalogue of every chat, image, embedding, or research model.
+Cloud IDE platforms (Replit, Gitpod, etc.) are out of scope unless they
+offer a dedicated coding-agent mode. Where a claim could not be
+verified, it is flagged.</p>
 <p><em>Verified against primary sources for all sections; unverified
 claims are flagged inline.</em></p>
 <p>Assume a working knowledge of version control, shell commands,
@@ -971,9 +987,8 @@ the priority</td>
 </tr>
 <tr>
 <td>Editor-first Plan/Act work</td>
-<td><strong>Cline</strong>; consider <strong>Continue.dev</strong> for
-local inference or <strong>Cursor</strong> for a polished commercial
-IDE</td>
+<td><strong>Cline</strong>; consider <strong>Cursor</strong> for a
+polished commercial IDE; assess other local-inference options</td>
 <td>Cline provides a model-agnostic editor workflow with reviewable
 planning, browser/MCP access, and a CLI; Continue prioritises local
 models</td>
@@ -982,7 +997,7 @@ Cursor only when its hosted, VS Code-derived boundary is acceptable</td>
 </tr>
 <tr>
 <td>Sensitive or offline routine work</td>
-<td><strong>A local model through OpenCode, Continue.dev, Aider, or
+<td><strong>A local model through OpenCode, Aider, Goose, or
 Pi</strong></td>
 <td>The inference request can remain on the workstation when the full
 tool and extension path is audited</td>
@@ -1546,10 +1561,12 @@ machine can sustain an agent loop.</p>
 October 2026, Mistral marks the <a href="https://docs.mistral.ai/models/devstral-2-25-12">Devstral 2
 endpoint deprecated</a> and points new integrations to <a href="https://docs.mistral.ai/models/mistral-medium-3-5-26-04">Mistral
 Medium 3.5</a>, a multimodal model optimised for coding and agentic use
-with 256K context and open weights under a Modified MIT licence. That
-does not invalidate an existing local Devstral checkpoint, nor establish
-that Medium fits the same hardware. Evaluate the exact release, licence,
-and deployment instructions.</p>
+with 256K context and open weights under a Modified MIT licence. By 11
+December 2026, Mistral also <a href="https://docs.mistral.ai/models/mistral-medium-3-5-26-04">marks
+Medium 3.5 deprecated</a> and points new integrations to Mistral Large
+4. Endpoint lifecycle does not invalidate an existing local checkpoint
+or establish that a replacement fits the same hardware. Evaluate the
+exact release, licence, and deployment instructions.</p>
 <h3 data-number="4.5.6" role="heading" aria-level="4" id="openai-gpt-oss"><span class="header-section-number">4.5.6</span>
 OpenAI / gpt-oss</h3>
 <p><a href="https://developers.openai.com/api/docs/models/gpt-oss-20b">OpenAI
@@ -2087,8 +2104,8 @@ distinguish the old plugin route from V2 Claude Agent and verify current
 account terms and billing - Org/rebrand churn (<code>sst/opencode</code>
 → <code>anomalyco/opencode</code>) means older documentation and links
 may be stale</p>
-<h2 data-number="5.3" role="heading" aria-level="3" id="goose-by-block"><span class="header-section-number">5.3</span> Goose
-(by Block)</h2>
+<h2 data-number="5.3" role="heading" aria-level="3" id="goose-originally-by-block"><span class="header-section-number">5.3</span> Goose (originally by
+Block)</h2>
 <p><strong>What it is:</strong> Goose is an open-source, on-device AI
 coding agent developed by Block (formerly Square, the company associated
 with Jack Dorsey). It is available as a CLI, a desktop application, and
@@ -2132,8 +2149,8 @@ transport and authentication work in Goose.</p>
 differentiator, and it is MCP-native: extensions are effectively MCP
 servers, giving Goose access to the same growing ecosystem Claude Code
 and other MCP-compatible tools draw on.</p>
-<p><strong>Strengths:</strong> - Strong corporate backing from Block —
-less likely to be abandoned - On-device execution philosophy — good for
+<p><strong>Strengths:</strong> - Community governance through the
+Agentic AI Foundation - On-device execution philosophy — good for
 privacy - MCP-native extension system with 70+ documented extensions and
 broad MCP ecosystem compatibility - Desktop app available for
 non-terminal users - Apache 2.0 licence - Model flexibility across 15+
@@ -2159,18 +2176,21 @@ licence. Open source at
 adoption after launch — it became one of the fastest-growing GitHub
 repositories in history within weeks of release.</p>
 <p><strong>Architecture:</strong> Gemini CLI is a Node.js-based CLI
-agent. It uses Gemini’s Pro-tier model by default, which provides a very
-large context window — among the largest of any CLI coding tool. This
-means you can load entire codebases into context rather than managing
-file additions manually.</p>
+agent. Available models and defaults depend on the authentication route
+and installed version. Large context windows can help with
+repository-scale work, but do not assume an entire codebase fits or that
+every constraint will be retained; check the selected model and test the
+workflow.</p>
 <p><strong>Installation:</strong></p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> install <span class="at">-g</span> @google/gemini-cli</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="ex">gemini</span></span></code></pre></div>
 <p><strong>LLM provider support:</strong> Gemini CLI is primarily
 designed for Google’s Gemini models; exact aliases exposed by the
 installed release change as Google migrates the consumer path towards
-Antigravity CLI. The current Gemini API catalogue includes Gemini 3.8
-Flash, 3.7 Flash, 3.5 Flash-Lite, and 3.1 Pro Preview. It is not
+Antigravity CLI. The <a href="https://ai.google.dev/gemini-api/docs/models">Gemini API
+catalogue</a> lists Gemini 4 Carbon, Neon and Hydrogen as of 11 December
+2026 alongside earlier models; API catalogue presence does not establish
+access through a particular CLI account. Gemini CLI is not
 model-agnostic in the same way as Aider or OpenCode.</p>
 <p><strong>Access and quotas:</strong> Google’s transition announcement
 says individual free, Pro, and Ultra access moved to Antigravity CLI on
@@ -2188,17 +2208,18 @@ Code and Goose. Configuration is via a
 that allows adding capabilities beyond the default file editing and
 shell execution.</p>
 <p><strong>Agentic capabilities:</strong> Gemini CLI can read and edit
-files, run shell commands, search the web, and iterate autonomously. Its
-large context window means it is uniquely capable at tasks involving
-entire-codebase understanding.</p>
+files, run shell commands, search the web, and iterate autonomously.
+Available context depends on the selected model and does not guarantee
+whole-codebase understanding.</p>
 <p><strong>Cost model:</strong> Individual Google-account access has
 moved to Antigravity CLI. Gemini CLI remains usable for enterprise
 Gemini Code Assist accounts and through Gemini API/Vertex AI
 authentication; those paths have their own quotas, billing, and data-use
 terms.</p>
-<p><strong>Strengths:</strong> - Large context window — can load entire
-codebases - MCP support - Open source (Apache 2.0) - Google backing
-means long-term support likely - Very active development</p>
+<p><strong>Strengths:</strong> - Large model context can help with
+repository-scale work, subject to the selected model and workload - MCP
+support - Open source (Apache 2.0) - Google backing means long-term
+support likely - Very active development</p>
 <p><strong>Weaknesses:</strong> - Locked to Gemini models — no
 OpenRouter or third-party model support - Individual consumer access is
 no longer the supported Gemini CLI path; migrate to Antigravity CLI -
@@ -2221,21 +2242,21 @@ buffer that you can review, modify, or reject before applying to the
 working tree. This makes Plandex the most review-oriented tool in the
 category — it assumes you want to understand what’s happening before it
 happens.</p>
-<p><strong>Installation:</strong></p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Install client</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-sL</span> https://plandex.ai/install.sh <span class="kw">|</span> <span class="fu">bash</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Use cloud server (free tier available)</span></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="ex">plandex</span> sign-in</span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Or self-host the server</span></span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="ex">docker-compose</span> up <span class="at">-d</span>  <span class="co"># with the plandex-server repo</span></span></code></pre></div>
+<p><strong>Installation and hosting:</strong> As of 11 December 2026,
+the <a href="https://github.com/plandex-ai/plandex">Plandex
+repository</a> says Plandex Cloud is winding down and no longer accepts
+new users. It offers local/self-hosted mode with Docker and provider
+credentials. Follow its current local-mode documentation, review the
+installer before running it, and verify the server and model endpoint
+before sending repository content. The local-mode setup was not
+independently executed for this survey.</p>
 <p><strong>LLM provider support:</strong> Plandex supports OpenAI models
 directly and OpenAI-compatible APIs, which includes many providers.
 OpenRouter support via the OpenAI-compatible endpoint is possible.</p>
-<p><strong>Self-hosting:</strong> A key differentiator — you can run the
-entire Plandex server yourself, meaning no data leaves your
-infrastructure.</p>
+<p><strong>Self-hosting:</strong> You can run the Plandex server
+yourself. A hosted model provider can still receive prompts and
+repository context; keeping inference local requires a separately
+verified local endpoint and compatible model.</p>
 <p><strong>Agentic capabilities:</strong> Plandex is specifically
 designed for large, multi-step tasks: “implement this feature across 20
 files.” Its planning mechanism handles long sequences of related changes
@@ -2262,11 +2283,11 @@ introduces provides structured tools for file navigation, editing, and
 execution in a way that is particularly suited for benchmark tasks. Its
 strongest benchmark claims in this document are date-stamped to early
 2026 and should be treated as historical snapshots, not permanent
-rankings. Active development in this lineage has shifted to a sibling
-project: <strong>mini-swe-agent</strong>, a ~100-line Python
-reimplementation of the same core idea. If you’re evaluating this family
-today, check both projects and verify current SWE-bench standings before
-making a decision.</p>
+rankings. The <a href="https://swe-agent.com/latest/">project
+documentation</a> now recommends its successor
+<strong>mini-swe-agent</strong> and says most development effort has
+shifted there. If evaluating this family, check both projects and their
+current behaviour and benchmarks before making a decision.</p>
 <p><strong>Intended use:</strong> Automated bug-fixing on GitHub issues,
 especially in batch/CI contexts. Not designed for interactive
 development sessions.</p>
@@ -2294,9 +2315,9 @@ a fast startup and low overhead compared to Node.js- or Python-based
 competitors. It defaults to OpenAI’s own hosted models but also supports
 local model backends.</p>
 <p><strong>Installation:</strong></p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> install <span class="at">-g</span> @openai/codex</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co"># or via the standalone Rust binary release</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="ex">codex</span></span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> install <span class="at">-g</span> @openai/codex</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co"># or via the standalone Rust binary release</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="ex">codex</span></span></code></pre></div>
 <p><strong>Model support:</strong> As checked on 20 November 2026, <a href="https://learn.chatgpt.com/docs/models">OpenAI’s Work and Codex
 model guide</a> lists GPT-6.2 Astra and GPT-6.2 Sol for supported plans
 and clients, as well as GPT-6.1 Terra and GPT-6 Luna. Availability
@@ -2312,12 +2333,11 @@ Studio providers. This gives it a genuine offline/local-only mode,
 something Gemini CLI lacks entirely.</p>
 <p><strong>Bundled pricing:</strong> Codex is included in ChatGPT Free,
 Go, Plus, Pro, Business, and Enterprise plans. Allowances vary by plan
-and model; the official pricing page publishes five-hour local-message
-limits and notes that additional weekly limits may apply. Users who
-exhaust an allowance can buy credits on eligible plans or run additional
-local tasks with an API key at standard API rates. This mirrors Claude
-Code’s subscription bundling more closely than a pay-per-token CLI tool
-like Aider.</p>
+and model; consult the official pricing page and your account for
+current limits and reset periods. Users who exhaust an allowance can buy
+credits on eligible plans or run additional local tasks with an API key
+at standard API rates. This mirrors Claude Code’s subscription bundling
+more closely than a pay-per-token CLI tool like Aider.</p>
 <p><strong>Configuration:</strong> Config lives at
 <code>~/.codex/config.toml</code>, covering model selection, sandboxing
 behaviour, and approval policy for shell commands.</p>
@@ -2368,9 +2388,11 @@ platform charge on top of members’ own plans), and a custom-priced
 Enterprise tier (pooled credits only, plus SCIM/audit logs/IP
 allowlisting) (as of 2026-09-12). Individual and non-enterprise
 workspaces do not pay a model markup; Orb compute is metered separately
-by the minute with automatic pause for idle instances. Check the live
-pricing page before budgeting: Amp’s model and compute rates are
-usage-based and have changed structure before.</p>
+by the minute with automatic pause for idle instances. A later <a href="https://ampcode.com/docs/pricing">11 December 2026 pricing
+check</a> lists $20 of monthly Amp credits with the $20 Individual tier,
+separate Orb allowances, linked subscriptions and BYOK subject to plan
+terms. Check the live page before budgeting: Amp’s model and compute
+rates are usage-based and have changed structure before.</p>
 <p><strong>Strengths:</strong> - Sourcegraph-backed product lineage and
 cloud execution for longer tasks - Hybrid local/cloud model gives a path
 to offloading long-running or parallel tasks without leaving the CLI
@@ -2410,14 +2432,16 @@ Moonshot AI. Both are classified alongside Claude Code and Aider as CLI
 tools by Artificial Analysis’s taxonomy. Both are positioned as
 competitive alternatives particularly for users who want model diversity
 or prefer models strong at certain programming languages.</p>
-<p><strong>Provider flexibility:</strong> Qwen Code uses Qwen models
-(strong at code, particularly multilingual/non-English codebases;
-current coding-focused models include <code>qwen3-coder-next</code>,
-<code>qwen3-coder-plus</code>, and <code>qwen3-coder-480b</code>). Kimi
-CLI uses Kimi’s models with a very long context window.</p>
-<p><strong>Note:</strong> These tools were not covered by this round’s
-research refresh. Treat specific capability claims with appropriate
-scepticism until you test them directly.</p>
+<p><strong>Provider flexibility:</strong> Both tools offer routes beyond
+their namesake models. <a href="https://qwenlm.github.io/qwen-code-docs/en/users/configuration/model-providers/">Qwen
+Code documents</a> several API protocols and local compatible endpoints;
+<a href="https://moonshotai.github.io/kimi-cli/en/configuration/providers.html">Kimi
+Code CLI documents</a> multiple providers and protocols. Model access,
+billing and tool behaviour still depend on the configured endpoint and
+account.</p>
+<p><strong>Note:</strong> Provider documentation was checked on 11
+December 2026; no local endpoint or account setup was executed. Check
+the installed version and test tool calls directly.</p>
 <h1 data-number="6" role="heading" aria-level="2" id="ide-extensions-and-hybrid-tools"><span class="header-section-number">6</span> IDE Extensions and Hybrid
 Tools</h1>
 <h2 data-number="6.1" role="heading" aria-level="3" id="cline-formerly-claude-dev"><span class="header-section-number">6.1</span> Cline (Formerly Claude
@@ -2433,11 +2457,13 @@ hybrid territory.</p>
 <p><strong>Community size:</strong> Roughly low-60k GitHub stars
 (late-July 2026 snapshot). This makes it one of the most popular tools
 in the entire AI coding agent space, not just this subcategory.</p>
-<p><strong>Platform reach:</strong> Beyond VS Code, Cline runs in
-JetBrains IDEs and can connect to ACP-compatible editors such as Zed and
-Neovim through its CLI. It is now a real terminal agent as well as an
-IDE extension; the CLI requires Node.js 20+ and supports interactive,
-headless, and JSON-output workflows.</p>
+<p><strong>Platform reach:</strong> Beyond VS Code, Cline offers a
+JetBrains extension and can connect to ACP-compatible editors such as
+Zed and Neovim through its CLI. Its <a href="https://cline.bot/pricing">pricing page</a> lists the JetBrains
+extension under Enterprise; check current access and terms. It is now a
+real terminal agent as well as an IDE extension; the CLI requires
+Node.js 20+ and supports interactive, headless, and JSON-output
+workflows.</p>
 <p><strong>Architecture:</strong> Cline runs as a VS Code extension and
 has deep access to the VS Code API — language servers, the file system,
 the integrated terminal, and the browser (via Puppeteer integration). It
@@ -2525,8 +2551,17 @@ assistant for VS Code and JetBrains IDEs. It combines autocomplete,
 chat, and agent capabilities in a single extension, with deep
 configurability via a YAML config file. Since September 2025 it also
 ships a headless CLI, so it is no longer purely IDE-integrated.</p>
-<p><strong>Author and licence:</strong> Open source at
-<code>github.com/continuedev/continue</code>. Apache 2.0 licence.</p>
+<p><strong>Ownership and availability:</strong> As of 11 December 2026,
+<a href="https://continue.dev/">Continue says it was acquired by
+Cursor</a> and that its open-source code remains available. Its <a href="https://github.com/continuedev/continue">repository says</a> it is
+no longer actively maintained, is read-only, and had a final 2.0.0
+release. Its current subscription and hosted-service transition terms
+could not be established from the accessible page; verify them before
+relying on an existing workflow. Treat Continue as a historical option,
+not a new long-term default. The following feature descriptions are from
+the earlier survey and should be rechecked against the installed
+release. The source was published under Apache 2.0 at
+<code>github.com/continuedev/continue</code>.</p>
 <p><strong>Architecture:</strong> Continue.dev is structured around
 three core features:</p>
 <ol type="1">
@@ -2565,16 +2600,16 @@ YAML configuration</a> for a new setup. If you already have
 entry into its existing <code>models</code> list rather than replacing
 the file. A YAML file takes precedence over the older JSON
 configuration.</p>
-<div class="sourceCode" id="cb11"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">name</span><span class="kw">:</span><span class="at"> Local coding trial</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">version</span><span class="kw">:</span><span class="at"> </span><span class="fl">1.0.0</span></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="fu">schema</span><span class="kw">:</span><span class="at"> v1</span></span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="fu">models</span><span class="kw">:</span></span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> Local coding model</span></span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">provider</span><span class="kw">:</span><span class="at"> ollama</span></span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">model</span><span class="kw">:</span><span class="at"> qwen2.5-coder:7b</span><span class="co">  # verify the installed Ollama model tag</span></span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">roles</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">chat</span><span class="kw">,</span><span class="at"> edit</span><span class="kw">]</span></span>
-<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="co">    # For remote Ollama, set the approved endpoint instead:</span></span>
-<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="co">    # apiBase: http://192.168.1.100:11434</span></span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">name</span><span class="kw">:</span><span class="at"> Local coding trial</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">version</span><span class="kw">:</span><span class="at"> </span><span class="fl">1.0.0</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="fu">schema</span><span class="kw">:</span><span class="at"> v1</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="fu">models</span><span class="kw">:</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> Local coding model</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">provider</span><span class="kw">:</span><span class="at"> ollama</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">model</span><span class="kw">:</span><span class="at"> qwen2.5-coder:7b</span><span class="co">  # verify the installed Ollama model tag</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">roles</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">chat</span><span class="kw">,</span><span class="at"> edit</span><span class="kw">]</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="co">    # For remote Ollama, set the approved endpoint instead:</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="co">    # apiBase: http://192.168.1.100:11434</span></span></code></pre></div>
 <p>Start Ollama and confirm the exact model tag is installed, then
 select this model in Continue and send a small chat request. A valid
 configuration does not prove the model can use tools: verify the
@@ -2604,30 +2639,24 @@ less mature than VS Code</p>
 <h1 data-number="7" role="heading" aria-level="2" id="dedicated-ai-ides"><span class="header-section-number">7</span>
 Dedicated AI IDEs</h1>
 <h2 data-number="7.1" role="heading" aria-level="3" id="cursor"><span class="header-section-number">7.1</span> Cursor</h2>
-<p><strong>What it is:</strong> Cursor is a VS Code fork with deep AI
-integration baked into every layer of the editor. It has become one of
-the most widely adopted commercial AI coding tools, with a large user
-base and reported ARR in the hundreds of millions.</p>
-<p><strong>Company:</strong> Anysphere, Inc. Private company,
-significant VC backing.</p>
-<p><strong>Pricing:</strong></p>
-<ul>
-<li><strong>Hobby</strong> — Free — limited completions and requests per
-month</li>
-<li><strong>Pro</strong> — $20/month — usage-based credit pool (not a
-fixed request count)</li>
-<li><strong>Pro+</strong> — $60/month — larger credit pool for heavier
-usage</li>
-<li><strong>Ultra</strong> — $200/month — highest credit pool, priority
-access to frontier models</li>
-<li><strong>Teams</strong> — $40/user/month standard or $120/user/month
-Premium — team features, admin controls, and expanded
-usage/features</li>
-<li><strong>Enterprise</strong> — custom</li>
-</ul>
-<p>Billing moved from a fixed “500 fast requests/month” allowance to a
-usage-based credit pool in mid-2025 — treat any “N requests/month”
-framing of Cursor pricing as obsolete, not merely dated.</p>
+<p><strong>What it is:</strong> Cursor was a VS Code-derived AI editor
+and is now called Grok Build. The historical name remains in this survey
+to identify the product being compared; check current documentation
+before relying on older feature descriptions.</p>
+<p><strong>Company and transition:</strong> SpaceX <a href="https://www.sec.gov/Archives/edgar/data/1181412/000162828026066903/spacex-cursorformsx8.htm">acquired
+Anysphere</a> in August 2026. <a href="https://openai.com/index/our-decision-on-cursor-following-its-acquisition-by-spacex/">OpenAI’s
+2 December update</a> identifies Grok Build as the former Cursor and
+reports a new agreement for OpenAI model access. Ownership, branding,
+availability and account terms have changed since the October
+survey.</p>
+<p><strong>Pricing:</strong> As of 11 December 2026, <a href="https://docs.grok.com/build/agents-window/models-and-pricing">Grok
+Build’s model and pricing documentation</a> describes Free, Plus
+($8/month), Premium ($30/month), Super ($100/month), and Ultra
+($200/month) individual plans. The paid plans share a weekly usage pool
+with Grok; third-party models are available from Premium and billed
+separately from prepaid credits. Existing Pro, Pro+, Ultra and certain
+Teams subscriptions are legacy plans with different monthly pools and
+terms. Check the actual account and plan before comparing cost.</p>
 <p><strong>Architecture:</strong> Cursor extends VS Code with AI
 capabilities at multiple layers: inline completions, a chat sidebar, and
 Agent mode. It maintains a shadow workspace where it can test proposed
@@ -2635,19 +2664,20 @@ changes before applying them. Current Cursor supports multiple parallel
 agents and cloud/background workflows; exact concurrency and branch
 limits are product- and plan-dependent, so avoid treating a fixed agent
 count as a durable limit.</p>
-<p><strong>LLM models available:</strong> Cursor Pro gives access to
-current-generation Claude, GPT, and Gemini models, alongside Cursor’s
-own in-house model, Composer. Cursor model/version details change
+<p><strong>LLM models available:</strong> Available models depend on the
+subscription: the documented Premium tier and above offer third-party
+models for separately prepaid usage, while Plus is limited to the
+specified first-party models. Cursor model/version details change
 frequently; check Cursor release notes for the exact current model
 lineup.</p>
 <p><strong>Terminology note:</strong> “Composer” and “Agent mode” are
-two different things, not interchangeable. Composer is the name of
-Cursor’s own in-house model — Anysphere trains and ships it as one of
-the model options in the picker. Agent mode is the autonomous multi-file
-execution feature: it accepts a task, proposes a plan, and executes
-changes across multiple files, and can run terminal commands in Yolo
-mode (automatic execution without prompting). Agent mode can be pointed
-at Composer or at any of the other bundled models.</p>
+two different things, not interchangeable. Composer is the name used for
+a Cursor model family, rather than the agent mode itself. Agent mode is
+the autonomous multi-file execution feature: it accepts a task, proposes
+a plan, and executes changes across multiple files, and can run terminal
+commands in Yolo mode (automatic execution without prompting). Agent
+mode can be pointed at Composer or at any of the other bundled
+models.</p>
 <p><strong>Context mechanisms:</strong></p>
 <ul>
 <li><code>@codebase</code> — full codebase semantic search</li>
@@ -2665,21 +2695,26 @@ the preferred format for new projects.</p>
 hooks on its paid plans. Treat plan eligibility and implementation
 details as volatile, but do not describe Cursor as having only
 rules-file customisation.</p>
-<p><strong>Provider flexibility:</strong> Limited. While Cursor allows
-“BYO API key” (bring your own Anthropic/OpenAI key), it is not natively
-designed for OpenRouter or arbitrary providers, and it has no local LLM
-support. The product is optimised for the models it bundles.</p>
+<p><strong>Provider flexibility:</strong> The current <a href="https://docs.grok.com/build/settings/reference">Grok Build
+Terminal UI settings</a> document custom OpenAI-compatible and Anthropic
+Messages endpoints. This creates a possible route to a compatible
+gateway or local server, but it does not establish that a specific
+OpenRouter or local configuration works, nor that the Agents Window
+offers the same interface. Verify endpoint, tool-call compatibility,
+plan and permissions with a read-only test.</p>
 <p><strong>Strengths:</strong> - Polished, deeply integrated AI coding
 experience - Agent mode is very capable, and now supports parallel
 multi-branch agents - Semantic codebase indexing enables large-codebase
 context - Large community, extensive documentation, many tutorials - Tab
 completion is best-in-class</p>
-<p><strong>Weaknesses:</strong> - IDE-bound — not a CLI tool - Limited
-model flexibility — still not OpenRouter compatible, no local model
-support - Proprietary — you are dependent on Anysphere remaining a going
-concern and maintaining pricing - Heavier than a terminal tool —
-requires a full VS Code instance - Usage-based credit pricing makes
-monthly cost less predictable than the old flat-request model</p>
+<p><strong>Weaknesses:</strong> - The IDE and CLI have different
+surfaces and workflows; verify the current CLI before adopting it -
+Provider routing differs between surfaces; a custom endpoint needs
+compatibility and permission testing - Proprietary — availability,
+ownership, account terms and pricing depend on the provider - Heavier
+than a terminal tool — requires a full VS Code instance - Usage-based
+credit pricing makes monthly cost less predictable than the old
+flat-request model</p>
 <h2 data-number="7.2" role="heading" aria-level="3" id="windsurf-now-devin-desktop-cognition-ai"><span class="header-section-number">7.2</span> Windsurf (Now Devin Desktop,
 Cognition AI)</h2>
 <p><strong>What it is:</strong> Windsurf was an AI-first IDE built by
@@ -2697,14 +2732,15 @@ Desktop</strong>. Treat Windsurf as the legacy name and Devin Desktop as
 the current product name, but verify the current migration and feature
 terminology before relying on old Cascade documentation.</p>
 <p><strong>Company:</strong> Cognition AI.</p>
-<p><strong>Pricing:</strong> Devin Desktop has its own pricing ladder,
-separate from Cognition’s cloud Devin product (see the Devin entry under
-Cloud Platform Agents — do not conflate the two):</p>
+<p><strong>Pricing:</strong> As of 11 December 2026, <a href="https://devin.ai/pricing">Devin’s pricing page</a> presents plans
+across its desktop and cloud surfaces; their capabilities and usage
+allowances differ:</p>
 <ul>
 <li><strong>Free</strong> — limited quota</li>
 <li><strong>Pro</strong> — $20/month</li>
 <li><strong>Max</strong> — $200/month</li>
-<li><strong>Teams</strong> — $80/month base + $40/seat</li>
+<li><strong>Teams</strong> — $80/month for up to 100 members, added to
+shared on-demand credits; extra usage requires credits</li>
 </ul>
 <p><strong>Architecture:</strong> Devin Desktop remains a VS
 Code-derived desktop IDE. Its current product page describes agents
@@ -2725,8 +2761,8 @@ product) - Clean, polished IDE experience</p>
 a rebrand in under a year — evaluate stability before committing
 long-term - Less model flexibility than Cursor - Smaller community than
 Cursor; documentation is still catching up to the rebrand - Easy to
-confuse with Cognition’s separate cloud Devin product, which has
-different pricing and a different execution model</p>
+confuse desktop and cloud execution; the shared plan does not make their
+execution environments equivalent</p>
 <h2 data-number="7.3" role="heading" aria-level="3" id="zed-ai"><span class="header-section-number">7.3</span> Zed AI</h2>
 <p><strong>What it is:</strong> Zed is a high-performance code editor
 written in Rust, designed for speed and minimal latency. Its AI
@@ -2749,8 +2785,8 @@ Vercel.</p>
 AI is billed separately on token-based usage, restructured into three
 tiers:</p>
 <ul>
-<li><strong>Personal</strong> — free permanently — 2,000 accepted edit
-predictions/month</li>
+<li><strong>Personal</strong> — free editor with bring-your-own API keys
+or external agents; provider charges may apply</li>
 <li><strong>Pro</strong> — $10/month — unlimited edit predictions, $5 of
 tokens included, overage billed at API list price + 10%</li>
 <li><strong>Business</strong> — $30/seat/month</li>
@@ -2777,20 +2813,20 @@ for individual Gemini CLI users.</p>
 <p><strong>Company:</strong> Google (Cloud/Developer Products, the same
 organisation behind Gemini CLI — not Google DeepMind).</p>
 <p><strong>Pricing and access:</strong> Antigravity has a $0 individual
-tier with basic weekly rate limits, Google AI Pro with higher limits and
-a flexible AI-credit pool, and Google AI Ultra with the highest quotas
-and access to third-party models. Google Cloud customers can use
-Antigravity through the Gemini Enterprise Agent Platform with
-consumption-based API pricing. Antigravity’s plans page says there is no
-BYOK or custom endpoint for additional account quota, although the CLI
-can separately use a Gemini API key for direct Gemini-compatible
-inference.</p>
-<p><strong>LLM models:</strong> The current Antigravity product pages
-list Gemini models, Claude Sonnet and Opus 4.6, and
-<code>gpt-oss-120b</code> among the available models; exact availability
-depends on plan and surface. Managed Antigravity agents are powered by
-Gemini 3.7 Flash by default and can be configured to use supported
-Gemini 3.x models.</p>
+tier with basic weekly rate limits, Google AI Pro with higher limits,
+optional AI-credit overages, and selected third-party models, and Google
+AI Ultra with higher quotas and fuller third-party model access. The <a href="https://antigravity.google/pricing/">plan page</a> describes trial
+and eligibility conditions; check it before relying on a particular
+model. Google Cloud customers can use Antigravity through the Gemini
+Enterprise Agent Platform with consumption-based API pricing.
+Antigravity’s plans page says there is no BYOK or custom endpoint for
+additional account quota, although the CLI can separately use a Gemini
+API key for direct Gemini-compatible inference.</p>
+<p><strong>LLM models:</strong> As of 11 December 2026, the <a href="https://antigravity.google/pricing/">plan page</a> lists Gemini 4
+variants and Claude Sonnet and Opus 5.5 among available models.
+Availability differs by plan, trial status, surface and organisation
+settings; check the current catalogue and active model selector before
+relying on a particular model or default.</p>
 <p><strong>Why it matters here:</strong> Antigravity is now the relevant
 Google alternative for both terminal-first and desktop workflows.
 Antigravity CLI is a Go-based terminal tool with skills, hooks,
@@ -2828,7 +2864,10 @@ model routing rather than arbitrary provider endpoints or OpenRouter.
 Its current model selector includes AWS’s Auto route, Anthropic Claude
 models, OpenAI GPT-5.6 variants, and selected open-weight models. Free
 users get a limited monthly credit allocation; paid plans expose
-progressively larger credit pools and access to premium models.</p>
+progressively larger credit pools and access to premium models. <a href="https://kiro.dev/docs/models/available-models/">Kiro documents</a>
+that Auto can route to active models outside an administrator-approved
+list; organisations that must restrict routing need to block Auto and
+set an approved default.</p>
 <p><strong>Pricing (31 August 2026):</strong> Kiro Free is $0/month with
 50 credits. Pro is $20/month with 1,000 credits; Pro+ is $40/month with
 2,000; Pro Max is $100/month with 5,000; and Power is $200/month with
@@ -2890,9 +2929,14 @@ rollout is handled through the Cursor account team. xAI’s August 26
 announcement says Bot usage is separate from existing Grok and Cursor
 usage, while the current team documentation describes plan-specific
 allowances. Treat access, quotas, and billing as volatile and check the
-live plan matrix before budgeting. Grok Bot is a product-level service;
-access to Grok models through the xAI API is a separate integration
-path.</p>
+live plan matrix before budgeting. A later check on 11 December 2026
+found <a href="https://grok.com/pricing">Grok’s current pricing page</a>
+lists Bot on Premium ($30/month) and higher personal tiers; it also
+describes a shared AI usage pool and separate third-party model charges
+in Grok Build. Check the current Bot-specific limits rather than
+assuming the September access rules still apply. Grok Bot is a
+product-level service; access to Grok models through the xAI API is a
+separate integration path.</p>
 <p><strong>Security and privacy:</strong> Consequential actions can
 pause for approval, with Auto Review available to inspect computer and
 tool actions before execution. Passwords, passkeys, two-factor codes,
@@ -2975,17 +3019,17 @@ others.</p>
 <p><strong>MCP support:</strong> OpenHands supports MCP server
 configuration across three transport types — SSE, Streamable HTTP, and
 stdio:</p>
-<div class="sourceCode" id="cb12"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;mcpServers&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;fetch&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;command&quot;</span><span class="fu">:</span> <span class="st">&quot;uvx&quot;</span><span class="fu">,</span></span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;args&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;mcp-server-fetch&quot;</span><span class="ot">]</span></span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">},</span></span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;notion&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;url&quot;</span><span class="fu">:</span> <span class="st">&quot;https://mcp.notion.com/mcp&quot;</span></span>
-<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
-<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
-<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;mcpServers&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;fetch&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;command&quot;</span><span class="fu">:</span> <span class="st">&quot;uvx&quot;</span><span class="fu">,</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;args&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;mcp-server-fetch&quot;</span><span class="ot">]</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">},</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;notion&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;url&quot;</span><span class="fu">:</span> <span class="st">&quot;https://mcp.notion.com/mcp&quot;</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
 <p>For stdio servers, a proxy approach (SuperGateway/FastMCP) is
 recommended over direct stdio for reliability. Note: the claim that
 OpenHands “natively discovers MCP tools automatically” remains refuted —
@@ -3004,20 +3048,22 @@ interactive sessions - Docker-backed startup can add container overhead
 <p><strong>What it is:</strong> Devin was the first high-profile “AI
 software engineer” capable of autonomously solving complex GitHub issues
 end-to-end. It is a commercial cloud product from Cognition AI.</p>
-<p><strong>Pricing:</strong> Devin now has Free ($0), Pro ($20/month),
-Max ($200/month), Teams ($80/month minimum plus $40/month per full
-seat), and custom Enterprise plans. Paid self-serve plans include daily
-and/or weekly usage allowances; extra usage is purchased as on-demand
-credits at API pricing. ACU terminology is legacy for self-serve but
-remains relevant to Enterprise billing. This makes the headline price
-easier to understand, but heavy usage can still exceed the subscription
-price.</p>
+<p><strong>Pricing:</strong> As of 11 December 2026, <a href="https://devin.ai/pricing">Devin lists</a> Free ($0), Pro
+($20/month), Max ($200/month), Teams ($80/month for up to 100 members,
+with no per-seat price), and custom Enterprise plans. The Teams
+subscription is added to shared on-demand credits, with extra usage
+funded separately. Paid self-serve plans include daily and/or weekly
+usage allowances; extra usage is purchased as on-demand credits at API
+pricing. ACU terminology is legacy for self-serve but remains relevant
+to Enterprise billing. This makes the headline price easier to
+understand, but heavy usage can still exceed the subscription price.</p>
 <p>Devin now sits alongside a sibling product, <strong>Devin
 Desktop</strong> (formerly Windsurf, rebranded June 2026 after
 Cognition’s acquisition of Windsurf) — see the Windsurf/Devin Desktop
-entry for that product’s separate pricing ladder. The two are distinct:
-Devin is the cloud autonomous-agent product with plan quotas and
-on-demand credits; Devin Desktop is an IDE and agent command centre.</p>
+entry for the shared plan family and surface-specific features. The two
+are distinct: Devin is the cloud autonomous-agent product with plan
+quotas and on-demand credits; Devin Desktop is an IDE and agent command
+centre.</p>
 <p><strong>Strengths:</strong> - Very capable for long-horizon
 autonomous tasks - Well-integrated with GitHub workflows - No longer
 prohibitively priced for individuals at light-to-moderate usage
@@ -3099,22 +3145,21 @@ AWS-console-only assistant.</p>
 <li><strong>Pro</strong> — $19/user/month; 10,000 inference calls
 (~1,000 user requests)</li>
 </ul>
-<p><strong>Important — deprecation in progress:</strong> AWS will
-discontinue support for Amazon Q Developer IDE plugins and paid
-subscriptions on 30 April 2027; new Q Developer account and subscription
-signups closed 15 May 2026. Amazon Q Developer in the AWS console and
-other first-party AWS experiences is not covered by that IDE sunset.
-<strong>AWS Kiro is the designated successor for IDE/CLI
-development</strong> (see <a href="#aws-kiro-ide-and-cli">AWS Kiro IDE
-and CLI</a>) — do not recommend Q Developer as a new IDE investment
-without flagging this scope and date.</p>
+<p><strong>Important — deprecation in progress:</strong> <a href="https://docs.aws.amazon.com/decision-guides/latest/decision-guides/modern-apps-strategy-on-aws-how-to-choose.html">AWS
+states</a> that Amazon Q Developer IDE plugin support ends on 30 April
+2027 and new IDE plugin sign-ups ended on 15 May 2026. Amazon Q
+Developer in the AWS console and other first-party AWS experiences is
+not covered by that IDE sunset. <strong>AWS Kiro is the designated
+successor for IDE/CLI development</strong> (see <a href="#aws-kiro-ide-and-cli">AWS Kiro IDE and CLI</a>) — do not
+recommend Q Developer as a new IDE investment without flagging this
+scope and date.</p>
 <p><strong>Strengths:</strong> - Best-in-class for AWS-heavy workflows -
 Security vulnerability scanning, IAM policy generation - CLI agentic
 mode is now genuinely general-purpose, not AWS-console-limited</p>
-<p><strong>Weaknesses:</strong> - Being wound down — new signups already
-closed - AWS-focused — less useful for non-AWS codebases - Provider
-choice limited to Claude via Bedrock/CLI; no OpenRouter or broad
-model-agnosticism</p>
+<p><strong>Weaknesses:</strong> - IDE plugin support is ending and new
+IDE plugin sign-ups are closed - AWS-focused — less useful for non-AWS
+codebases - Provider choice limited to Claude via Bedrock/CLI; no
+OpenRouter or broad model-agnosticism</p>
 <h2 data-number="9.3" role="heading" aria-level="3" id="jetbrains-ai-assistant"><span class="header-section-number">9.3</span> JetBrains AI Assistant</h2>
 <p><strong>What it is:</strong> JetBrains AI Assistant is integrated
 into IntelliJ IDEA, PyCharm, WebStorm, GoLand, and all other JetBrains
@@ -3156,12 +3201,13 @@ remain heavier than VS Code</p>
 long history (one of the first serious AI coding tools), historically
 focused on fast, high-quality inline completions. It has since pivoted
 towards agentic workflows.</p>
-<p><strong>Pricing (materially higher than before — the old ~$12/month
-Pro tier was sunset in 2025):</strong></p>
+<p><strong>Pricing (historical snapshot; direct current pricing
+retrieval failed during the 11 December 2026 check):</strong></p>
 <ul>
-<li><strong>Code Assistant</strong> — $39/user/month</li>
-<li><strong>Agentic Platform</strong> — $59/user/month; adds MCP
-integration, autonomous workflows, CLI access</li>
+<li><strong>Code Assistant</strong> — $39/user/month, billed
+annually</li>
+<li><strong>Agentic Platform</strong> — $59/user/month, billed annually;
+adds MCP integration, autonomous workflows, CLI access</li>
 <li><strong>Enterprise</strong> — custom, with self-hosted model
 option</li>
 </ul>
@@ -3175,11 +3221,11 @@ supports deployment options for data sovereignty.</p>
 organisations with strict data policies - Agentic Platform tier now
 offers MCP integration and CLI access, closing the gap with agent-first
 tools</p>
-<p><strong>Weaknesses:</strong> - Pricing jumped sharply ($12 →
-$39/$59/month) — no longer the budget completions option it once was -
-Agentic capability is newer and less proven than Cursor, Cline, or
-Claude Code - Being overtaken by Cursor/Windsurf on raw completion
-quality</p>
+<p><strong>Weaknesses:</strong> - Historical annual prices rose from the
+older Pro tier; check the current quote and billing terms before
+purchase - Agentic capability is newer and less proven than Cursor,
+Cline, or Claude Code - Being overtaken by Cursor/Windsurf on raw
+completion quality</p>
 <h2 data-number="9.5" role="heading" aria-level="3" id="supermaven-discontinued-folded-into-cursor"><span class="header-section-number">9.5</span> Supermaven — Discontinued,
 Folded Into Cursor</h2>
 <p><strong>What it is:</strong> Supermaven was a VS Code-focused
@@ -3249,9 +3295,10 @@ provider in Goose’s own docs.</td>
 </tr>
 <tr>
 <td>Amp (Sourcegraph)</td>
-<td>Partial</td>
-<td>Supported provider-key configuration; OpenRouter is not a named
-first-class integration in the current docs.</td>
+<td>Yes</td>
+<td><a href="https://ampcode.com/docs/customize/model-routing">Model
+routing</a> names OpenRouter and says requests originate from Amp
+servers.</td>
 </tr>
 <tr>
 <td>OpenAI Codex CLI</td>
@@ -3313,9 +3360,10 @@ account quotas; third-party model availability is
 product/plan-specific.</td>
 </tr>
 <tr>
-<td>Cursor</td>
-<td>No</td>
-<td>BYO key for direct providers only.</td>
+<td>Cursor / Grok Build</td>
+<td>Possible in Terminal UI</td>
+<td>Custom compatible endpoint is documented; OpenRouter specifically is
+not verified.</td>
 </tr>
 <tr>
 <td>Windsurf (→ Devin Desktop)</td>
@@ -3360,17 +3408,19 @@ on the enterprise configuration.</td>
 </table>
 </div>
 <p><strong>Conclusion:</strong> For OpenRouter flexibility, the
-open-source CLI tools (Aider, Cline, OpenCode, Continue.dev, and Goose)
-remain the clearest options. Amp supports provider keys but does not
-document OpenRouter as a named first-class integration. Zed AI also
+open-source tools Aider, Cline, OpenCode and Goose are candidates.
+Continue.dev also supports it, but its repository is no longer actively
+maintained. Amp documents OpenRouter and other gateways through model
+routing; Amp sends model requests from its own servers. Zed AI also
 lists OpenRouter among its supported providers. OpenAI’s Codex CLI
 supports local/OSS models via <code>--oss</code>, but OpenRouter is not
 its primary path. GitHub Copilot now has local BYOK in several clients
 and enterprise-managed custom models, but availability and feature
-coverage vary by client and plan. Cursor, Devin Desktop, Devin, and Grok
-Bot remain managed products rather than OpenRouter-style routing layers;
-Grok Bot’s cross-application computer use should not be confused with
-provider flexibility.</p>
+coverage vary by client and plan. Grok Build Terminal UI documents
+custom endpoints, while Devin Desktop, Devin, and Grok Bot remain
+managed products rather than OpenRouter-style routing layers; Grok Bot’s
+cross-application computer use should not be confused with provider
+flexibility.</p>
 <h3 data-number="10.1.2" role="heading" aria-level="4" id="local-llm-support-ollama-lm-studio"><span class="header-section-number">10.1.2</span> Local LLM Support (Ollama /
 LM Studio)</h3>
 <p>Running models locally eliminates API costs entirely, but not
@@ -3503,10 +3553,11 @@ execution with local model support.</td>
 path.</td>
 </tr>
 <tr>
-<td>Cursor</td>
-<td>No</td>
-<td>No</td>
-<td>Cloud models only.</td>
+<td>Cursor / Grok Build</td>
+<td>Possible in Terminal UI</td>
+<td>Not verified</td>
+<td>A local compatible endpoint may work; test the actual runtime and
+tool calls.</td>
 </tr>
 <tr>
 <td>Gemini CLI</td>
@@ -3545,13 +3596,14 @@ BYOK or custom endpoint for additional quota.</td>
 </table>
 </div>
 <p><strong>Best tools for local LLMs:</strong> Aider, Cline, OpenCode,
-Continue.dev, Goose, and JetBrains AI Assistant remain the clearest
-options for local model use. OpenAI’s Codex CLI supports local models
-through <code>--oss</code> with documented Ollama and LM Studio
-providers. Amp’s local CLI is not evidence of local inference; its
-current documentation describes hosted models and provider keys. Devin
-Desktop’s local-machine execution should not be treated as local model
-support without explicit provider documentation.</p>
+Goose, and JetBrains AI Assistant are candidates for local model use.
+Continue.dev also supported this route but is no longer actively
+maintained. OpenAI’s Codex CLI supports local models through
+<code>--oss</code> with documented Ollama and LM Studio providers. Amp’s
+local CLI is not evidence of local inference; its current documentation
+describes hosted models and provider keys. Devin Desktop’s local-machine
+execution should not be treated as local model support without explicit
+provider documentation.</p>
 <p>For checkpoint choices and memory sizing, see <a href="#model-alternatives-for-coding-agents">Model Alternatives for
 Coding Agents</a>, especially <a href="#deployment-fit-workstation-server-or-hosted-endpoint">Deployment
 Fit</a>. The tables above describe provider compatibility; model quality
@@ -3756,7 +3808,7 @@ Goose, Gemini CLI, OpenHands</h3>
 <td>config.yaml</td>
 <td>Extensions</td>
 <td>Settings</td>
-<td>Limited</td>
+<td>Repository hooks</td>
 </tr>
 <tr>
 <td><strong>OpenRouter</strong></td>
@@ -3788,10 +3840,10 @@ Goose, Gemini CLI, OpenHands</h3>
 </tr>
 <tr>
 <td><strong>Cost model</strong></td>
-<td>API only</td>
+<td>Provider API or local; verify hosted terms</td>
 <td>API/provider keys</td>
 <td>Enterprise, API, or Vertex; consumer status disputed¶</td>
-<td>API only</td>
+<td>Hosted free tier or self-hosted with model costs</td>
 </tr>
 <tr>
 <td><strong>Self-hosted option</strong></td>
@@ -3880,14 +3932,14 @@ Codex CLI, Amp</h3>
 </tr>
 <tr>
 <td><strong>OpenRouter</strong></td>
-<td>No</td>
+<td>Possible in Terminal UI</td>
 <td>No</td>
 <td>Partial</td>
-<td>Partial</td>
+<td>Yes</td>
 </tr>
 <tr>
 <td><strong>Local LLMs</strong></td>
-<td>No</td>
+<td>Possible in Terminal UI</td>
 <td>No</td>
 <td>Yes</td>
 <td>No</td>
@@ -3908,7 +3960,7 @@ Codex CLI, Amp</h3>
 </tr>
 <tr>
 <td><strong>Cost model</strong></td>
-<td>$20-200/mo + API</td>
+<td>Free / $8-200/mo; third-party usage extra</td>
 <td>Free / $20 / $200 / Teams</td>
 <td>Bundled ChatGPT</td>
 <td>Free / $20 Individual (orb minutes) / Teams+Enterprise pooled
@@ -4016,7 +4068,7 @@ Copilot</h3>
 <tr>
 <td><strong>Cost model</strong></td>
 <td>Free / $20 / $200 + usage</td>
-<td>Eligible plan + separate Bot usage</td>
+<td>Eligible plan; shared usage pool</td>
 <td>$10-100/mo indiv.</td>
 </tr>
 <tr>
@@ -4107,8 +4159,8 @@ Antigravity</h3>
 </tr>
 <tr>
 <td><strong>Cost model</strong></td>
-<td>$20-200/mo (credits)</td>
-<td>Free (individuals)</td>
+<td>Free / $20–$200 per month (credits)</td>
+<td>Free / paid plans; enterprise API billing</td>
 </tr>
 <tr>
 <td><strong>Self-hosted option</strong></td>
@@ -4202,9 +4254,12 @@ in their Gemini CLI release.</p>
 <p><strong>OpenHands:</strong> MCP support confirmed, with three
 transport types (SSE, Streamable HTTP, stdio) — a proxy approach
 (SuperGateway/FastMCP) is recommended over direct stdio for reliability.
-Configuration is required; MCP tools are not auto-discovered. Limited
-hook/automation equivalent otherwise. <em>Weakest extensibility story
-among the actively-developed alternatives.</em></p>
+Configuration is required; MCP tools are not auto-discovered. As of 11
+December 2026, <a href="https://docs.openhands.dev/openhands/usage/customization/hooks">OpenHands
+documents repository hooks</a> across Agent Canvas, Cloud and
+Enterprise. It describes compatibility with Claude Code hook format but
+notes different config locations and tool names; test each hook and its
+blocking behaviour in the target environment.</p>
 <p><strong>Grok Bot:</strong> Supports built-in connectors and custom
 MCP connectors, alongside skills, routines, Bot handoffs, and approval
 rules. MCP is optional rather than foundational: the Bot can use a
@@ -4246,24 +4301,26 @@ investments are often portable to any MCP-compatible tool (Cline,
 OpenCode, Gemini CLI, Goose, OpenHands, Amp, Antigravity, and Kiro), but
 transports, authentication, roots, sampling, approvals, environment
 variables, and client-specific behaviour still need testing. OpenCode,
-Cursor, Cline, Antigravity, and Kiro now have their own
+Cursor, Cline, OpenHands, Antigravity, and Kiro now have their own
 skills/hooks/plugin surfaces, but formats and event semantics differ.
-The hooks system is still the hardest part to reproduce faithfully —
-alternatives require their own plugin model, shell wrappers, or git
-hooks. If your per-tool instruction files (rather than MCP servers) are
-the bigger migration cost, look at consolidating onto AGENTS.md — it is
-now adopted across tens of thousands of projects, and Claude Code can
-import it into <code>CLAUDE.md</code>.</p>
+Reproducing hooks requires checking each tool’s event names,
+configuration locations, execution environment and blocking semantics;
+compatible formats alone do not establish equivalent behaviour. If your
+per-tool instruction files (rather than MCP servers) are the bigger
+migration cost, look at consolidating onto AGENTS.md — it is now adopted
+across tens of thousands of projects, and Claude Code can import it into
+<code>CLAUDE.md</code>.</p>
 <h2 data-number="10.4" role="heading" aria-level="3" id="cost-analysis"><span class="header-section-number">10.4</span> Cost
 Analysis</h2>
-<p>If you are a heavy Claude Code user on a Max plan, what would the
-same usage cost on each alternative? Note first that “unlimited usage”
-is not an accurate description of the Max plan: Max 5x ($100/month) and
-Max 20x ($200/month) both carry a five-hour session limit and a separate
-weekly limit, with further caps and model-specific effects possible.
-Anthropic’s live help page is the authority for the limits; do not
-convert them into a fixed message count because message capacity depends
-on model, context, and workload.</p>
+<p>If you are a heavy Claude Code user on Max or Ultra, what would the
+same usage cost on each alternative? As of <strong>11 December
+2026</strong>, <a href="https://claude.com/pricing">Anthropic lists</a>
+Max at $100/month with five-hour and weekly usage allowances, and Ultra
+at $200/month with a larger weekly allowance and no five-hour limit for
+verified accounts. Both remain subject to usage limits and conditions.
+Do not convert an allowance into a fixed message or API-token count:
+capacity depends on model, context, and workload. Check current plan and
+account terms before comparing.</p>
 <h3 data-number="10.4.1" role="heading" aria-level="4" id="defining-heavy-usage"><span class="header-section-number">10.4.1</span> Defining “Heavy Usage”</h3>
 <p>For this analysis, heavy usage means: - ~4-8 hours of active coding
 per day - Typical session: long context (50k-200k tokens input), many
@@ -4354,6 +4411,10 @@ length, and runtime; validate the actual workload rather than relying on
 a generic VRAM threshold</li>
 </ul>
 <h3 data-number="10.4.3" role="heading" aria-level="4" id="per-tool-cost-summary"><span class="header-section-number">10.4.3</span> Per-Tool Cost Summary</h3>
+<p>This table retains the survey’s October 2026 price snapshot except
+where a row or product profile explicitly states a later check. It is
+not a current rate card: verify the provider, account, model and
+applicable terms before purchase.</p>
 <div class="broad-table">
 <table>
 <colgroup>
@@ -4422,12 +4483,12 @@ validate its quantisation/context fit.</td>
 workload before any gateway markup.</td>
 </tr>
 <tr>
-<td>OpenCode (ChatGPT-native)</td>
-<td>$0 tool + ChatGPT subscription</td>
-<td>Bundled — see Codex CLI row (same OpenAI subscription tiers apply
-since the Jan 2026 OpenAI partnership)</td>
+<td>OpenCode (ChatGPT sign-in)</td>
+<td>$0 tool + eligible ChatGPT subscription</td>
+<td>Counts against the subscription allowance</td>
 <td>N/A</td>
-<td>New row.</td>
+<td>OpenCode documents Plus and Pro; do not assume every Codex
+subscription tier is eligible.</td>
 </tr>
 <tr>
 <td>Cline + OpenRouter (model varies)</td>
@@ -4439,9 +4500,8 @@ since the Jan 2026 OpenAI partnership)</td>
 <tr>
 <td>Amp (Sourcegraph)</td>
 <td>Free (Hobby, pay-as-you-go) or $20/mo (Individual)</td>
-<td>Individual $20/mo includes 45,000 minutes of orb time; Teams and
-Enterprise are pooled-credit, no fixed per-seat platform charge (as of
-2026-09-12)</td>
+<td>$20 Individual includes 45,000 Orb minutes and $20 in Amp credits;
+team and enterprise terms differ (11 December 2026)</td>
 <td>No</td>
 <td>Enterprise supports self-hosted Orbs in AWS, Google Cloud, or Azure,
 but the Amp control plane and model traffic remain hosted. No markup
@@ -4474,27 +4534,19 @@ limits; enterprise is consumption-priced</td>
 limits and model availability vary.</td>
 </tr>
 <tr>
-<td>Cursor Pro</td>
-<td>$20/mo</td>
-<td>$20/mo (usage-based credit pool, not a hard cap; heavy users may
-need Pro+/Ultra)</td>
+<td>Cursor Plus</td>
+<td>$8/mo</td>
+<td>First-party model pool shared with Grok; no third-party models</td>
 <td>N/A</td>
-<td>Old “500 fast requests/month” framing is gone; credit-pool billing
-since mid-2025.</td>
+<td>Current new-plan price checked 11 December 2026.</td>
 </tr>
 <tr>
-<td>Cursor Pro+</td>
-<td>$60/mo</td>
-<td>$60/mo (larger credit pool)</td>
+<td>Cursor Premium / Super / Ultra</td>
+<td>$30 / $100 / $200 per month</td>
+<td>Third-party models billed separately from prepaid credit</td>
 <td>N/A</td>
-<td>New tier.</td>
-</tr>
-<tr>
-<td>Cursor Ultra</td>
-<td>$200/mo</td>
-<td>$200/mo</td>
-<td>N/A</td>
-<td>New tier.</td>
+<td>Current new plans; older Pro and Pro+ accounts retain legacy
+terms.</td>
 </tr>
 <tr>
 <td>Devin Desktop (formerly Windsurf) — Pro</td>
@@ -4513,10 +4565,11 @@ local model inference.</td>
 </tr>
 <tr>
 <td>Devin Desktop — Teams</td>
-<td>$80/mo base + $40/seat</td>
-<td>$80 + $40/seat</td>
+<td>$80/mo for up to 100 members</td>
+<td>Shared on-demand credits; top up as needed</td>
 <td>No documented local inference</td>
-<td>Current tier.</td>
+<td>Same plan family as Devin Cloud; capabilities differ by
+surface.</td>
 </tr>
 <tr>
 <td>Devin (cloud agent, Pro)</td>
@@ -4535,19 +4588,18 @@ cap.</td>
 </tr>
 <tr>
 <td>Devin (cloud agent, Teams)</td>
-<td>$80/mo minimum + $40/full seat</td>
-<td>Shared on-demand credits; full seats include their own
-allowance</td>
+<td>$80/mo for up to 100 members</td>
+<td>Shared on-demand credits; top up as needed</td>
 <td>N/A</td>
-<td>Replaces the legacy ACU/Core and $500 team-plan descriptions.</td>
+<td>No per-seat fee according to the 11 December 2026 plan page.</td>
 </tr>
 <tr>
 <td>Grok Bot</td>
-<td>Eligible SuperGrok / Cursor / Teams plan</td>
-<td>Plan-dependent plus separate Bot usage allowance</td>
+<td>Premium $30/mo and higher personal tiers</td>
+<td>Plan-dependent; check Bot-specific limits</td>
 <td>N/A</td>
-<td>Beta product; access, quotas, and billing vary by plan and change
-quickly.</td>
+<td>11 December 2026 plan-page check; availability and billing can
+change.</td>
 </tr>
 <tr>
 <td>GitHub Copilot — Individual Free</td>
@@ -4612,8 +4664,8 @@ specific plan tier.</td>
 <td>$19/user/mo</td>
 <td>$19/user/mo (10,000 inference calls, ~1,000 user requests)</td>
 <td>N/A</td>
-<td>Also flag the sunset (new signups closed May 15 2026, support ends
-April 30 2027, Kiro is successor).</td>
+<td>Also flag the sunset (new IDE plugin sign-ups closed 15 May 2026,
+IDE plugin support ends 30 April 2027, Kiro is the successor).</td>
 </tr>
 <tr>
 <td>AWS Kiro — Free</td>
@@ -4692,9 +4744,10 @@ vary.</td>
 <tr>
 <td>Zed AI — Personal</td>
 <td>$0/mo</td>
-<td>$0 (2,000 edit predictions/mo)</td>
+<td>Bring-your-own keys or external agents; provider charges may
+apply</td>
 <td>N/A</td>
-<td>Replaces old doc’s vague “free tier and credits system.”</td>
+<td>Check current feature entitlements on Zed’s pricing page.</td>
 </tr>
 <tr>
 <td>Zed AI — Pro</td>
@@ -4713,9 +4766,9 @@ vary.</td>
 <tr>
 <td>OpenAI Codex CLI</td>
 <td>Bundled in ChatGPT plan</td>
-<td>Free ($0), Go ($8/mo), Plus ($20/mo), Pro ($100/mo) — plan allowance
-and purchasable credits vary by tier; local <code>--oss</code> mode has
-no API charge</td>
+<td>Free, Go, Plus, and Pro — see <a href="https://chatgpt.com/codex/pricing/">current plan terms</a>; plan
+allowance and purchasable credits vary by tier; local <code>--oss</code>
+mode has no API charge</td>
 <td>Hardware, electricity, and administration costs still apply to local
 <code>--oss</code> (Ollama/LM Studio)</td>
 <td>Usage limits and included credits change by plan.</td>
@@ -4749,10 +4802,10 @@ local coding model, then escalate to a cloud API for complex multi-file
 refactors. Cost is near zero for routine work, plus occasional API costs
 for hard tasks.</p>
 <p><strong>Scenario 4: Fixed-cost IDE subscription</strong> Move to
-Cursor (Pro $20/month, Pro+ $60/month, or Ultra $200/month) or Devin
-Desktop/Windsurf (Pro $20/month, Max $200/month). You lose
-terminal-native workflow; usage pools and on-demand usage mean the
-effective monthly cost is not necessarily fixed.</p>
+Cursor (Plus $8/month, Premium $30/month, Super $100/month, or Ultra
+$200/month) or Devin Desktop/Windsurf (Pro $20/month, Max $200/month).
+You lose terminal-native workflow; usage pools and on-demand usage mean
+the effective monthly cost is not necessarily fixed.</p>
 <p><strong>Scenario 5: Free-for-individuals alternative</strong>
 Antigravity CLI is the announced first-party migration path for
 individual Google-account users and has a $0 tier with weekly quotas.
@@ -4773,38 +4826,40 @@ open-source tool.</p>
 flexibility (75+ connected providers) in a terminal tool with a very
 large user base. One caveat that changes its positioning: older bundled
 Anthropic plugin pathways are no longer bundled in current releases,
-while ChatGPT subscriptions work natively. If part of OpenCode’s appeal
-to you was Claude-adjacency through older plugin flows, verify your
-current setup before committing.</p>
+while OpenCode documents a ChatGPT Plus or Pro sign-in route subject to
+account terms. If part of OpenCode’s appeal to you was Claude-adjacency
+through older plugin flows, verify your current setup before
+committing.</p>
 <p><strong>Worth evaluating if you want mainstream backing or hybrid
 local/cloud:</strong> OpenAI’s Codex CLI is a major CLI-native
 competitor, bundled into ChatGPT plans from Free through Enterprise,
 with local-model support via <code>--oss</code> for Ollama and LM
-Studio. Amp offers a hybrid local-CLI-plus-cloud-Orbs model with
-$20/$200 subscriptions or pay-as-you-go billing; model inference and Orb
-compute are separate meters.</p>
+Studio. Amp offers a hybrid local-CLI-plus-cloud-Orbs model with a $20
+Individual tier, other tiers, and pay-as-you-go billing; model inference
+and Orb compute are separate meters.</p>
 <h2 data-number="11.2" role="heading" aria-level="3" id="if-you-want-the-best-ide-integrated-alternative"><span class="header-section-number">11.2</span> If You Want the Best
 IDE-Integrated Alternative</h2>
 <p><strong>Primary:</strong> Cline — model-agnostic,
 OpenRouter-supported, browser use, MCP-compatible, Plan/Act mode, and
-now available beyond VS Code through JetBrains and ACP-compatible
-editors, plus a full CLI. The most capable open-source agentic IDE/CLI
-tool available. Note: Roo Code, a 2024 fork of Cline that grew its own
-multi-agent following, was archived in May 2026; most of its userbase
-returned to Cline, reinforcing Cline’s position here.</p>
-<p><strong>Secondary:</strong> Continue.dev — best-in-class local LLM
-support and deep IDE integration across VS Code and JetBrains
-simultaneously, and as of September 2025 it also ships a headless
-<code>cn</code> CLI for scriptable, non-interactive use — useful if you
-want IDE-first but occasionally need a scriptable escape hatch.</p>
-<p><strong>Commercial option:</strong> Cursor (Pro $20/month, Pro+
-$60/month, Ultra $200/month) — if you want the best polished commercial
-experience and are comfortable with a VS Code-derived workflow. Note the
-terminology shift: “Composer” is Cursor’s own in-house model, not the
-agent mode — autonomous execution is called “Agent mode.” Current Cursor
-supports multiple parallel agents, but exact concurrency and branch
-limits are plan-dependent; it remains OpenRouter- and
-local-model-incompatible.</p>
+available beyond VS Code through JetBrains and ACP-compatible editors,
+plus a full CLI; check JetBrains plan eligibility. The most capable
+open-source agentic IDE/CLI tool available. Note: Roo Code, a 2024 fork
+of Cline, was archived in May 2026; its future user migration is not
+established by that fact.</p>
+<p><strong>Historical option:</strong> Continue.dev offered local LLM
+support across VS Code, JetBrains and its <code>cn</code> CLI, but its
+repository is no longer actively maintained. Existing users should
+evaluate migration and verify their installed version; do not make it
+the default for a new deployment.</p>
+<p><strong>Commercial option:</strong> Cursor (Plus $8/month, Premium
+$30/month, Super $100/month, Ultra $200/month) — if you want the best
+polished commercial experience and are comfortable with a VS
+Code-derived workflow. Note the terminology shift: “Composer” is
+Cursor’s own in-house model, not the agent mode — autonomous execution
+is called “Agent mode.” Current Cursor supports multiple parallel
+agents, but exact concurrency and branch limits are plan-dependent; its
+Terminal UI documents custom endpoints, but verify gateway or local
+compatibility and plan access before relying on them.</p>
 <h2 data-number="11.3" role="heading" aria-level="3" id="if-cost-is-the-primary-constraint"><span class="header-section-number">11.3</span> If Cost Is the Primary
 Constraint</h2>
 <p><strong>Free option:</strong> Antigravity CLI has an official $0
@@ -4814,8 +4869,9 @@ and Google’s model ecosystem still matter.</p>
 <p><strong>Ultra-cheap option:</strong> Aider or OpenCode with a current
 low-cost model via OpenRouter. DeepSeek V4.1 Flash is one candidate, but
 quote its current provider/model rate card at the time of purchase; use
-<code>deepseek-flash</code>, not the retired <code>deepseek-chat</code>,
-<code>deepseek-reasoner</code>, or legacy V4 Flash names.</p>
+the documented <code>deepseek-flash</code> alias; the provider says some
+legacy V4 Flash names still resolve to the current Flash model, rather
+than their retired original models.</p>
 <p><strong>Zero API cost:</strong> Any Ollama- or LM Studio-compatible
 tool plus a local coding model — hardware and latency depend on the
 model, quantisation, context, and workload.</p>
@@ -4870,12 +4926,15 @@ Migration Strategy</h2>
 <p>Rather than a hard switch, a practical migration path:</p>
 <ol type="1">
 <li><strong>Set up Aider</strong> as a Claude Code complement today. Get
-comfortable with it. It is free to try with Haiku (cheap) or Ollama
-(free).</li>
+comfortable with it. The tool is free; hosted Haiku inference is
+metered, while local Ollama avoids hosted inference charges but still
+uses local resources.</li>
 <li><strong>Test OpenCode</strong> — its MCP support and provider
 flexibility make it a strong candidate for a full Claude Code
-replacement. Treat the old Claude Pro/Max plugin route as unsupported;
-use an Anthropic API key or another documented provider path.</li>
+replacement. Do not assume the old Claude Pro/Max plugin route is
+supported. Check the documented V2 Claude Agent route, account
+eligibility and billing, or use an authorised API key or another
+documented provider path.</li>
 <li><strong>Test your free-tier fallback</strong> — Antigravity CLI is
 free for individuals within product quotas. Run your own representative
 workload before relying on that allowance for daily work.</li>
@@ -4923,28 +4982,28 @@ syntax as a compatibility path, but check its migration guide and
 resolved settings before using it. A project configuration can describe
 an OpenAI-compatible local endpoint, but it must not become a place to
 store credentials:</p>
-<div class="sourceCode" id="cb13"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;$schema&quot;</span><span class="fu">:</span> <span class="st">&quot;https://opencode.ai/config.json&quot;</span><span class="fu">,</span></span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;model&quot;</span><span class="fu">:</span> <span class="st">&quot;openrouter/deepseek/deepseek-v4-pro-0813&quot;</span><span class="fu">,</span></span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;small_model&quot;</span><span class="fu">:</span> <span class="st">&quot;openrouter/z-ai/glm-5.3-flash&quot;</span><span class="fu">,</span></span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;provider&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;openrouter&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
-<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;models&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
-<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&quot;deepseek/deepseek-v4-pro-0813&quot;</span><span class="fu">:</span> <span class="fu">{},</span></span>
-<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&quot;z-ai/glm-5.3-flash&quot;</span><span class="fu">:</span> <span class="fu">{},</span></span>
-<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&quot;qwen/qwen3-coder-next&quot;</span><span class="fu">:</span> <span class="fu">{}</span></span>
-<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>      <span class="fu">}</span></span>
-<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">},</span></span>
-<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;ollama&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
-<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;npm&quot;</span><span class="fu">:</span> <span class="st">&quot;@ai-sdk/openai-compatible&quot;</span><span class="fu">,</span></span>
-<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;Ollama (local)&quot;</span><span class="fu">,</span></span>
-<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;options&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;baseURL&quot;</span><span class="fu">:</span> <span class="st">&quot;http://localhost:11434/v1&quot;</span> <span class="fu">},</span></span>
-<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;models&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
-<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&quot;&lt;local-model&gt;&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;Local coding model&quot;</span> <span class="fu">}</span></span>
-<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>      <span class="fu">}</span></span>
-<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
-<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
-<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;$schema&quot;</span><span class="fu">:</span> <span class="st">&quot;https://opencode.ai/config.json&quot;</span><span class="fu">,</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;model&quot;</span><span class="fu">:</span> <span class="st">&quot;openrouter/deepseek/deepseek-v4-pro-0813&quot;</span><span class="fu">,</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;small_model&quot;</span><span class="fu">:</span> <span class="st">&quot;openrouter/z-ai/glm-5.3-flash&quot;</span><span class="fu">,</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;provider&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;openrouter&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;models&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&quot;deepseek/deepseek-v4-pro-0813&quot;</span><span class="fu">:</span> <span class="fu">{},</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&quot;z-ai/glm-5.3-flash&quot;</span><span class="fu">:</span> <span class="fu">{},</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&quot;qwen/qwen3-coder-next&quot;</span><span class="fu">:</span> <span class="fu">{}</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>      <span class="fu">}</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">},</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;ollama&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;npm&quot;</span><span class="fu">:</span> <span class="st">&quot;@ai-sdk/openai-compatible&quot;</span><span class="fu">,</span></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;Ollama (local)&quot;</span><span class="fu">,</span></span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;options&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;baseURL&quot;</span><span class="fu">:</span> <span class="st">&quot;http://localhost:11434/v1&quot;</span> <span class="fu">},</span></span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;models&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&quot;&lt;local-model&gt;&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;Local coding model&quot;</span> <span class="fu">}</span></span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>      <span class="fu">}</span></span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
 <p>These are concrete examples, not permanent defaults. Authenticate
 through OpenCode’s credential flow, environment variables, or the
 provider’s credential store. Do not put an API key in
@@ -4987,23 +5046,28 @@ project/key, and set a daily or monthly key limit. Use
 <code>/login openrouter</code>.</td>
 <td>One endpoint for DeepSeek, GLM, Qwen, Kimi, Mistral, and other
 open-weight models; model and provider fallbacks; one usage view.</td>
-<td>OpenRouter says it does not retain prompts unless you enable prompt
-logging, but the selected inference endpoint has its own policy. Enable
-ZDR and <code>data_collection: deny</code>, and inspect the endpoint
-list before sending sensitive code. Automatic fallback can otherwise
-move a request to a different provider.</td>
+<td>OpenRouter documents opt-in logging and additional safety and legal
+retention exceptions; the selected inference endpoint also has its own
+policy. Review its <a href="https://openrouter.ai/docs/guides/privacy/data-collection">data-collection</a>
+and <a href="https://openrouter.ai/docs/guides/features/zdr">ZDR</a>
+terms, including safety-retention settings. Configure ZDR and
+<code>data_collection: deny</code> and inspect the endpoint list before
+sending sensitive code. Automatic fallback can otherwise move a request
+to a different provider.</td>
 </tr>
 <tr>
 <td><strong>DeepSeek direct</strong></td>
 <td>Create a DeepSeek API account, top up its balance, and export
 <code>DEEPSEEK_API_KEY</code>. The direct API has its own model aliases
 and peak/off-peak pricing.</td>
-<td>Lowest-cost direct access to DeepSeek V4 Pro and Flash when price
-and model-specific throughput matter more than a single gateway.</td>
-<td>DeepSeek’s privacy policy says it collects prompts and may use
-personal data for research, development, and foundation-model training,
-retaining it as needed for those purposes. Do not send confidential
-repositories without an approved organisational basis.</td>
+<td>Direct access to DeepSeek V4 Pro and Flash when price and
+model-specific throughput matter more than a single gateway; compare the
+live route-specific rates.</td>
+<td>An indexed DeepSeek privacy policy describes collection of prompts
+and use of personal data for model improvement, but the live policy
+could not be retrieved in this check. Confirm the current API-specific
+contract and retention terms; do not send confidential repositories
+without an approved organisational basis.</td>
 </tr>
 <tr>
 <td><strong>Z.ai direct</strong></td>
@@ -5012,11 +5076,11 @@ the current GLM API endpoint and model ID in the account
 documentation.</td>
 <td>GLM 5.3/Flash when you want a direct commercial relationship, a
 different provider failure domain, or a second review route.</td>
-<td>Z.ai’s API DPA states that customer content is not stored on its
-servers for the API service, while other account and service data may be
-retained and processing is generally in Singapore. Confirm the
-applicable contract and region before relying on this for regulated
-data.</td>
+<td>A previously indexed Z.ai API DPA stated that customer content was
+not stored and processing was generally in Singapore. The current text
+could not be independently retrieved in this check; verify the
+applicable contract, retention and region directly before sending
+sensitive data.</td>
 </tr>
 <tr>
 <td><strong>Qwen / Alibaba Model Studio (DashScope)</strong></td>
@@ -5041,25 +5105,29 @@ regional processing is required and supported.</td>
 <td>Devstral and Mistral’s open-weight coding models, especially when EU
 processing, direct support, or predictable regional routing
 matters.</td>
-<td>Mistral’s paid API policy describes up to 30 rolling days of
-retention for abuse monitoring unless ZDR is enabled; ZDR requires an
-eligible paid organisation and approval. Training opt-out and ZDR are
-separate controls.</td>
+<td>Mistral’s policy describes 30 rolling days of abuse-monitoring
+retention for many APIs unless ZDR is active, with different terms for
+stateful APIs such as Agents and Fine-Tuning. ZDR covers supported
+stateless calls for eligible approved organisations; training opt-out is
+separate. Check the <a href="https://legal.mistral.ai/terms/privacy-policy/">privacy policy</a>
+and endpoint-specific ZDR terms.</td>
 </tr>
 <tr>
 <td><strong>Together AI</strong></td>
 <td>Open an account, purchase prepaid credits, create a scoped key, and
-use <code>TOGETHER_API_KEY</code>. As of October 2026, Together’s
-documentation says the platform is fully prepaid, with a minimum credit
-purchase of $15 for an organisation’s first purchase and $5 afterwards,
-and supports auto-recharge by card.</td>
+use <code>TOGETHER_API_KEY</code>. As of 11 December 2026, <a href="https://support.together.ai/articles/1862638756-changes-to-free-tier-and-billing-july-2025">Together’s
+documentation</a> says access requires a minimum $5 prepaid credit
+purchase and supports auto-recharge by card; sales contracts can have
+different terms.</td>
 <td>Shared or dedicated inference for Qwen, DeepSeek, and other open
 checkpoints when throughput, hardware, or provider-specific pricing
 beats the gateway.</td>
-<td>Treat retention as provider-specific. As of October 2026, Together
-documents organisation-level ZDR, off by default and enabled in Privacy
-settings (not retroactive); it disables passthrough models. Confirm it
-against your contract before sending sensitive repositories.</td>
+<td>Treat retention as provider-specific. As of 11 December 2026, <a href="https://docs.together.ai/docs/zero-data-retention">Together
+documents</a> ZDR enabled by default for new organisations; passthrough
+models require prompt storage. Settings changes are not retroactive, and
+uploaded files and metadata have separate handling. Check the actual
+organisation settings and contract before sending sensitive
+repositories.</td>
 </tr>
 <tr>
 <td><strong>Fireworks</strong></td>
@@ -5068,10 +5136,10 @@ serverless API is a direct endpoint, while dedicated deployments have
 separate billing.</td>
 <td>Fast serverless testing of Qwen, DeepSeek, Kimi, and other open
 models, with a different provider failure domain from OpenRouter.</td>
-<td>Fireworks documents no persistent prompt/generation logging unless
-you opt in, but its Responses API stores conversations by default for up
-to 30 days; set <code>store=false</code> and verify the endpoint
-mode.</td>
+<td>Fireworks documents no persistent prompt/generation logging for open
+models without opt-in, with exceptions including Batch and the Responses
+API. Responses stores conversations by default for up to 30 days; set
+<code>store=false</code> and verify the endpoint mode and contract.</td>
 </tr>
 <tr>
 <td><strong>Groq or Cerebras</strong></td>
@@ -5081,8 +5149,9 @@ monthly caps; Cerebras offers a free key and separate paid
 channels.</td>
 <td>Very fast supplementary routes for bounded work, triage, and review;
 coverage is narrower than OpenRouter.</td>
-<td>Groq documents no customer-content retention by default but can
-retain reliability/abuse logs unless ZDR is enabled. Cerebras states
+<td>Groq documents no inference-content retention by default but can
+retain data for reliability or abuse investigations and persistence
+features; ZDR disables retention-dependent features. Cerebras states
 that prompts, outputs, and request/response logs are not retained, while
 operational and billing metrics remain. Verify current terms before
 treating either as a regulated-data route.</td>
@@ -5128,36 +5197,36 @@ provider allowlist. DeepSeek direct is a price recommendation, not a
 privacy recommendation. The model weights being openly available says
 nothing about what a hosted endpoint logs or trains on.</p>
 <p>The credential flow should be explicit:</p>
-<div class="sourceCode" id="cb14"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># OpenRouter: use a scoped key, never a key committed to the repository.</span></span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">OPENROUTER_API_KEY</span><span class="op">=</span><span class="st">&quot;...&quot;</span></span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Direct-provider alternatives; set only the one being tested.</span></span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">DEEPSEEK_API_KEY</span><span class="op">=</span><span class="st">&quot;...&quot;</span></span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">ZAI_API_KEY</span><span class="op">=</span><span class="st">&quot;...&quot;</span></span>
-<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">MISTRAL_API_KEY</span><span class="op">=</span><span class="st">&quot;...&quot;</span></span>
-<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="co"># OpenCode v1: create an isolated project with a no-tool agent.</span></span>
-<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a><span class="va">smoke_dir</span><span class="op">=</span><span class="va">$(</span><span class="fu">mktemp</span> <span class="at">-d</span><span class="va">)</span></span>
-<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> <span class="op">&gt;</span> <span class="st">&quot;</span><span class="va">$smoke_dir</span><span class="st">/opencode.json&quot;</span> <span class="op">&lt;&lt;&#39;EOF&#39;</span></span>
-<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a><span class="st">{</span></span>
-<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a><span class="st">  &quot;permission&quot;: { &quot;*&quot;: &quot;deny&quot; },</span></span>
-<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a><span class="st">  &quot;agent&quot;: {</span></span>
-<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a><span class="st">    &quot;smoke&quot;: {</span></span>
-<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a><span class="st">      &quot;description&quot;: &quot;No-tool model route check&quot;,</span></span>
-<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a><span class="st">      &quot;mode&quot;: &quot;primary&quot;,</span></span>
-<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a><span class="st">      &quot;permission&quot;: { &quot;*&quot;: &quot;deny&quot; }</span></span>
-<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a><span class="st">    }</span></span>
-<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a><span class="st">  }</span></span>
-<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a><span class="st">}</span></span>
-<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a><span class="op">EOF</span></span>
-<span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-24"><a href="#cb14-24" aria-hidden="true" tabindex="-1"></a><span class="co"># Inspect the resolved agent before making a model request.</span></span>
-<span id="cb14-25"><a href="#cb14-25" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span><span class="bu">cd</span> <span class="st">&quot;</span><span class="va">$smoke_dir</span><span class="st">&quot;</span> <span class="kw">&amp;&amp;</span> <span class="ex">opencode</span> debug agent smoke <span class="at">--pure</span><span class="kw">)</span></span>
-<span id="cb14-26"><a href="#cb14-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-27"><a href="#cb14-27" aria-hidden="true" tabindex="-1"></a><span class="co"># Only after the check below, send a bounded prompt.</span></span>
-<span id="cb14-28"><a href="#cb14-28" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span><span class="bu">cd</span> <span class="st">&quot;</span><span class="va">$smoke_dir</span><span class="st">&quot;</span> <span class="kw">&amp;&amp;</span> <span class="ex">opencode</span> run <span class="at">--pure</span> <span class="at">--agent</span> smoke <span class="dt">\</span></span>
-<span id="cb14-29"><a href="#cb14-29" aria-hidden="true" tabindex="-1"></a>  <span class="at">--model</span> openrouter/deepseek/deepseek-v4-pro-0813 <span class="dt">\</span></span>
-<span id="cb14-30"><a href="#cb14-30" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;Reply with ROUTE_OK. Do not read files, run commands, or use tools.&quot;</span><span class="kw">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># OpenRouter: use a scoped key, never a key committed to the repository.</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">OPENROUTER_API_KEY</span><span class="op">=</span><span class="st">&quot;...&quot;</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Direct-provider alternatives; set only the one being tested.</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">DEEPSEEK_API_KEY</span><span class="op">=</span><span class="st">&quot;...&quot;</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">ZAI_API_KEY</span><span class="op">=</span><span class="st">&quot;...&quot;</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">MISTRAL_API_KEY</span><span class="op">=</span><span class="st">&quot;...&quot;</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="co"># OpenCode v1: create an isolated project with a no-tool agent.</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="va">smoke_dir</span><span class="op">=</span><span class="va">$(</span><span class="fu">mktemp</span> <span class="at">-d</span><span class="va">)</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> <span class="op">&gt;</span> <span class="st">&quot;</span><span class="va">$smoke_dir</span><span class="st">/opencode.json&quot;</span> <span class="op">&lt;&lt;&#39;EOF&#39;</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a><span class="st">{</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a><span class="st">  &quot;permission&quot;: { &quot;*&quot;: &quot;deny&quot; },</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a><span class="st">  &quot;agent&quot;: {</span></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a><span class="st">    &quot;smoke&quot;: {</span></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a><span class="st">      &quot;description&quot;: &quot;No-tool model route check&quot;,</span></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a><span class="st">      &quot;mode&quot;: &quot;primary&quot;,</span></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a><span class="st">      &quot;permission&quot;: { &quot;*&quot;: &quot;deny&quot; }</span></span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a><span class="st">    }</span></span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a><span class="st">  }</span></span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a><span class="st">}</span></span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a><span class="op">EOF</span></span>
+<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a><span class="co"># Inspect the resolved agent before making a model request.</span></span>
+<span id="cb13-25"><a href="#cb13-25" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span><span class="bu">cd</span> <span class="st">&quot;</span><span class="va">$smoke_dir</span><span class="st">&quot;</span> <span class="kw">&amp;&amp;</span> <span class="ex">opencode</span> debug agent smoke <span class="at">--pure</span><span class="kw">)</span></span>
+<span id="cb13-26"><a href="#cb13-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-27"><a href="#cb13-27" aria-hidden="true" tabindex="-1"></a><span class="co"># Only after the check below, send a bounded prompt.</span></span>
+<span id="cb13-28"><a href="#cb13-28" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span><span class="bu">cd</span> <span class="st">&quot;</span><span class="va">$smoke_dir</span><span class="st">&quot;</span> <span class="kw">&amp;&amp;</span> <span class="ex">opencode</span> run <span class="at">--pure</span> <span class="at">--agent</span> smoke <span class="dt">\</span></span>
+<span id="cb13-29"><a href="#cb13-29" aria-hidden="true" tabindex="-1"></a>  <span class="at">--model</span> openrouter/deepseek/deepseek-v4-pro-0813 <span class="dt">\</span></span>
+<span id="cb13-30"><a href="#cb13-30" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;Reply with ROUTE_OK. Do not read files, run commands, or use tools.&quot;</span><span class="kw">)</span></span></code></pre></div>
 <p>This example uses the <a href="https://opencode.ai/v1/docs/permissions/">OpenCode v1 permission
 syntax</a>: the project and selected agent deny all tool permissions,
 and <code>--pure</code> disables external plugins. Before the model
@@ -5346,18 +5415,18 @@ Keep it in the routine/offline tier until it passes representative
 repository tasks; local availability is not evidence of frontier
 parity.</p>
 <p>The routing policy should remain legible in the workflow:</p>
-<div class="sourceCode" id="cb15"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Examples from the September 18, 2026 checkpoint; confirm live IDs first.</span></span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="ex">opencode</span> <span class="at">--model</span> openrouter/deepseek/deepseek-v4-pro-0813</span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="ex">opencode</span> <span class="at">--model</span> openrouter/z-ai/glm-5.3</span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="ex">opencode</span> <span class="at">--model</span> openrouter/qwen/qwen3-coder-next</span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="ex">opencode</span> <span class="at">--model</span> openrouter/qwen/qwen3-coder-30b-a3b-instruct</span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Replace the example with the name of a model available in your Ollama server.</span></span>
-<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="va">local_model</span><span class="op">=</span><span class="st">&quot;your-local-model&quot;</span></span>
-<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="ex">opencode</span> <span class="at">--model</span> <span class="st">&quot;ollama/</span><span class="va">$local_model</span><span class="st">&quot;</span></span>
-<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Aider is the deliberately smaller fallback.</span></span>
-<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a><span class="ex">aider</span> <span class="at">--model</span> openrouter/qwen/qwen3-coder-next <span class="dt">\</span></span>
-<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>      <span class="at">--weak-model</span> openrouter/z-ai/glm-5.3-flash</span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Examples from the September 18, 2026 checkpoint; confirm live IDs first.</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="ex">opencode</span> <span class="at">--model</span> openrouter/deepseek/deepseek-v4-pro-0813</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="ex">opencode</span> <span class="at">--model</span> openrouter/z-ai/glm-5.3</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="ex">opencode</span> <span class="at">--model</span> openrouter/qwen/qwen3-coder-next</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="ex">opencode</span> <span class="at">--model</span> openrouter/qwen/qwen3-coder-30b-a3b-instruct</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Replace the example with the name of a model available in your Ollama server.</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="va">local_model</span><span class="op">=</span><span class="st">&quot;your-local-model&quot;</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="ex">opencode</span> <span class="at">--model</span> <span class="st">&quot;ollama/</span><span class="va">$local_model</span><span class="st">&quot;</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Aider is the deliberately smaller fallback.</span></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a><span class="ex">aider</span> <span class="at">--model</span> openrouter/qwen/qwen3-coder-next <span class="dt">\</span></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>      <span class="at">--weak-model</span> openrouter/z-ai/glm-5.3-flash</span></code></pre></div>
 <h2 data-number="12.5" role="heading" aria-level="3" id="setup-cli-first"><span class="header-section-number">12.5</span>
 Setup: CLI-First</h2>
 <p>Install OpenCode and connect the providers you have approved. Put
@@ -5372,11 +5441,11 @@ need a different billing, region, or data-retention boundary; the same
 model name does not imply the same tool implementation. For a minimal
 Aider fallback, use a repository-level <code>.aider.conf.yml</code> with
 no secrets:</p>
-<div class="sourceCode" id="cb16"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># .aider.conf.yml -- do not store secrets here</span></span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="fu">model</span><span class="kw">:</span><span class="at"> openrouter/qwen/qwen3-coder-next</span></span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="fu">weak-model</span><span class="kw">:</span><span class="at"> openrouter/z-ai/glm-5.3-flash</span></span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="fu">edit-format</span><span class="kw">:</span><span class="at"> diff</span></span>
-<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="fu">auto-commits</span><span class="kw">:</span><span class="at"> </span><span class="ch">false</span></span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># .aider.conf.yml -- do not store secrets here</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">model</span><span class="kw">:</span><span class="at"> openrouter/qwen/qwen3-coder-next</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="fu">weak-model</span><span class="kw">:</span><span class="at"> openrouter/z-ai/glm-5.3-flash</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="fu">edit-format</span><span class="kw">:</span><span class="at"> diff</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="fu">auto-commits</span><span class="kw">:</span><span class="at"> </span><span class="ch">false</span></span></code></pre></div>
 <p>Aider’s model metadata can describe context limits, costs, edit
 format, and a weak model when a provider’s model is not already known to
 it. That is useful for reproducibility, but it is still local client
@@ -5393,13 +5462,14 @@ tasks. Cline can use the same provider and model IDs through OpenRouter,
 but that does not imply behavioural equivalence: test the full
 harness/provider/model/context/tool-schema/reasoning-settings tuple, and
 remember that approval semantics remain Cline-specific.</p>
-<p>Use Continue.dev instead when local Ollama or LM Studio inference and
-IDE context matter more than autonomous tool breadth. It is a lower-risk
-editor choice for sensitive code if the endpoint, telemetry, context
-providers, and extensions are all reviewed. In either editor, keep the
-plan reviewable, require approval before writes with external
-consequences, and do not assume that importing an <code>AGENTS.md</code>
-file reproduces Claude Code’s full instruction or hook behaviour.</p>
+<p>Existing Continue.dev users may still evaluate its local Ollama or LM
+Studio inference where IDE context matters, but should plan around the
+end of active maintenance. It is a lower-risk editor choice for
+sensitive code if the endpoint, telemetry, context providers, and
+extensions are all reviewed. In either editor, keep the plan reviewable,
+require approval before writes with external consequences, and do not
+assume that importing an <code>AGENTS.md</code> file reproduces Claude
+Code’s full instruction or hook behaviour.</p>
 <h2 data-number="12.7" role="heading" aria-level="3" id="repository-configuration-and-security-boundaries"><span class="header-section-number">12.7</span> Repository Configuration and
 Security Boundaries</h2>
 <p>Treat the harness, provider, model, repository, and external tools as
@@ -5603,12 +5673,12 @@ Controlled Run</h2>
 installation. Pin the version in a reproducible environment where the
 harness itself matters, and inspect the package source before granting
 it access to sensitive repositories:</p>
-<div class="sourceCode" id="cb17"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Verify the current command and package version before installing.</span></span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> install <span class="at">-g</span> <span class="at">--ignore-scripts</span> @earendil-works/pi-coding-agent</span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="ex">pi</span> <span class="at">--version</span></span>
-<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Start from a disposable branch or worktree.</span></span>
-<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="ex">pi</span></span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Verify the current command and package version before installing.</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> install <span class="at">-g</span> <span class="at">--ignore-scripts</span> @earendil-works/pi-coding-agent</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="ex">pi</span> <span class="at">--version</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Start from a disposable branch or worktree.</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="ex">pi</span></span></code></pre></div>
 <p>For the recommended open-weight path, run
 <code>/login openrouter</code>, add credits in the OpenRouter dashboard,
 select the OpenRouter provider, and choose a versioned model ID with
@@ -5627,8 +5697,8 @@ provider.</p>
 <code>grep</code>, <code>find</code>, and <code>ls</code> are available
 as additional read-only tools through tool options. Start with a bounded
 request and explicit checks:</p>
-<div class="sourceCode" id="cb18"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pi</span> <span class="at">-p</span> <span class="st">&quot;Inspect the repository instructions. Do not edit files. </span><span class="dt">\</span></span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="st">Report the test command, build command, and three likely failure points.&quot;</span></span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pi</span> <span class="at">-p</span> <span class="st">&quot;Inspect the repository instructions. Do not edit files. </span><span class="dt">\</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="st">Report the test command, build command, and three likely failure points.&quot;</span></span></code></pre></div>
 <p>For a write task, create a branch or worktree first, give Pi the
 repository contract, require tests, and inspect the diff yourself. Pi
 runs with the permissions of the user who starts it, so the working
@@ -5644,12 +5714,12 @@ settings, extensions, skills, prompts, and themes; global resources live
 below <code>~/.pi/agent/</code>.</p>
 <p>For example, a project settings file can select a documented startup
 model and restrict the initial built-in tools:</p>
-<div class="sourceCode" id="cb19"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;defaultProvider&quot;</span><span class="fu">:</span> <span class="st">&quot;openrouter&quot;</span><span class="fu">,</span></span>
-<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;defaultModel&quot;</span><span class="fu">:</span> <span class="st">&quot;deepseek/deepseek-v4-pro-0813&quot;</span><span class="fu">,</span></span>
-<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;defaultThinkingLevel&quot;</span><span class="fu">:</span> <span class="st">&quot;medium&quot;</span><span class="fu">,</span></span>
-<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;defaultTools&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;read&quot;</span><span class="ot">,</span> <span class="st">&quot;grep&quot;</span><span class="ot">,</span> <span class="st">&quot;find&quot;</span><span class="ot">,</span> <span class="st">&quot;ls&quot;</span><span class="ot">]</span></span>
-<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb18"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;defaultProvider&quot;</span><span class="fu">:</span> <span class="st">&quot;openrouter&quot;</span><span class="fu">,</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;defaultModel&quot;</span><span class="fu">:</span> <span class="st">&quot;deepseek/deepseek-v4-pro-0813&quot;</span><span class="fu">,</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;defaultThinkingLevel&quot;</span><span class="fu">:</span> <span class="st">&quot;medium&quot;</span><span class="fu">,</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;defaultTools&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;read&quot;</span><span class="ot">,</span> <span class="st">&quot;grep&quot;</span><span class="ot">,</span> <span class="st">&quot;find&quot;</span><span class="ot">,</span> <span class="st">&quot;ls&quot;</span><span class="ot">]</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
 <p>The model ID is a 17 September 2026 starting point, not a permanent
 default. For a cheaper Pi profile, switch to
 <code>z-ai/glm-5.3-flash</code> for summaries and small edits,
@@ -5850,7 +5920,8 @@ review study</a></li>
 <h2 data-number="14.3" role="heading" aria-level="3" id="tool-and-pricing-documentation"><span class="header-section-number">14.3</span> Tool and Pricing
 Documentation</h2>
 <ul>
-<li><a href="https://support.claude.com/en/articles/11049741-what-is-the-max-plan">Anthropic
+<li><a href="https://claude.com/pricing">Anthropic plan pricing and
+limits</a>, <a href="https://support.claude.com/en/articles/11049741-what-is-the-max-plan">Anthropic
 Max plan and usage limits</a>, <a href="https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-or-max-plan">Claude
 Code with Pro or Max</a>, and <a href="https://platform.claude.com/docs/en/about-claude/pricing">Anthropic
 API pricing</a></li>
@@ -5869,8 +5940,8 @@ overview</a>, <a href="https://antigravity.google/docs/cli/install/">CLI
 installation</a>, and <a href="https://antigravity.google/docs/mcp">MCP
 documentation</a></li>
 <li><a href="https://ampcode.com/docs/pricing">Amp pricing</a>, <a href="https://ampcode.com/docs/orbs/self-hosted">self-hosted Orbs</a>,
-<a href="https://ampcode.com/docs">documentation</a>, <a href="https://ampcode.com/docs/customise/skills">skills and plugins</a>,
-and <a href="https://ampcode.com/plugin-api">plugin API</a></li>
+<a href="https://ampcode.com/docs">documentation</a>, <a href="https://ampcode.com/docs/customize/skills">skills and plugins</a>,
+and <a href="https://ampcode.com/docs/plugin-api">plugin API</a></li>
 <li><a href="https://docs.cline.bot/cli/cli-reference">Cline CLI
 reference</a>, <a href="https://docs.cline.bot/getting-started/installing-cline">installation
 and supported surfaces</a>, and <a href="https://docs.cline.bot/provider-config/openrouter">OpenRouter

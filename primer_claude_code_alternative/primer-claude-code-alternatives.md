@@ -2,17 +2,17 @@
 
 ## Introduction
 
-Claude Code has established itself as one of the most capable agentic coding tools available: it runs in the terminal and supported integrated development environments (IDEs), takes high-level natural-language instructions, autonomously edits multiple files, executes shell commands, runs tests, and iterates until the task is done. Its extensibility system — skills, hooks, and Model Context Protocol (MCP) server support — allows deep customisation of its workflow. For heavy users, a Max plan (**$100/month for Max 5x, $200/month for Max 20x**) can be good value relative to metered API pricing, but it is not unlimited: Max has a five-hour session limit and a separate weekly limit, and Anthropic may apply additional caps. Limits are shared across Claude, Claude Code, and Claude Desktop. The plan landscape for AI tools changes rapidly, and a prudent engineer should understand the full landscape of alternatives before needing them.
+Claude Code has established itself as one of the most capable agentic coding tools available: it runs in the terminal and supported integrated development environments (IDEs), takes high-level natural-language instructions, autonomously edits multiple files, executes shell commands, runs tests, and iterates until the task is done. Its extensibility system — skills, hooks, and Model Context Protocol (MCP) server support — allows deep customisation of its workflow. For heavy users, subscriptions can be good value relative to metered API pricing, but their allowances are not unlimited. As of **11 December 2026**, [Anthropic lists](https://claude.com/pricing) Max at **$100/month** with five times Pro usage every five hours and every week, and Ultra at **$200/month** with ten times Pro weekly usage and no five-hour limit for verified accounts. Anthropic also lists monthly API credits of $100 for Max and $200 for Ultra, subject to its credit terms. Usage limits and eligibility conditions apply; check the current terms and your account before comparing costs. The plan landscape for AI tools changes rapidly, and a prudent engineer should understand the full landscape of alternatives before needing them.
 
 This document surveys the landscape of AI coding agents available as of **7 October 2026**: open-source CLI tools, IDE extensions, dedicated AI IDEs, cloud platform agents, and commercial assistants. For each, it covers architecture, provider flexibility, MCP/extensibility support, realistic cost, and the model capabilities that determine whether a tool can replace a Claude Code workflow. Choosing the agent harness and choosing the model are related but separate decisions: the same model can behave differently under different context, editing, permission, and recovery machinery.
 
-**A note on methodology and provenance:** This document was originally drafted from an AI model's training-data snapshot (accurate as of approximately August 2025), then refreshed via live web research in July, August, and September 2026. The August 31 pass rechecked the most volatile claims against first-party product pages, including Claude and Codex limits, Amp's subscription and Orb pricing, Cline's terminal/plugin/hook support, Goose's current repository, Kiro's unified IDE/CLI/Web architecture, Gemini CLI's transition status, and DeepSeek pricing. The September 9 pass added Grok Bot and checked its launch, architecture, controls, privacy requirements, and current access against first-party xAI pages. The September 16 pass rechecked the current Claude, OpenAI, Gemini, DeepSeek, and Z.AI model lineups and added practitioner reports about model routing and agent-harness reliability. Dated facts carry a date at the point where the distinction matters, with corresponding sources in the References section.
+**A note on methodology and provenance:** This document was originally drafted from an AI model's training-data snapshot (accurate as of approximately August 2025), then refreshed via live web research in July, August, and September 2026. The August 31 pass rechecked the most volatile claims against first-party product pages, including Claude and Codex limits, Amp's subscription and Orb pricing, Cline's terminal/plugin/hook support, Goose's current repository, Kiro's unified IDE/CLI/Web architecture, Gemini CLI's transition status, and DeepSeek pricing. The September 9 pass added Grok Bot and checked its launch, architecture, controls, privacy requirements, and current access against first-party xAI pages. The September 16 pass rechecked the current Claude, OpenAI, Gemini, DeepSeek, and Z.AI model lineups and added practitioner reports about model routing and agent-harness reliability. A targeted 11 December check updated selected subscription, availability and data-handling claims, including Claude, Codex, Antigravity, Cursor, Devin, Grok Bot, Amp, OpenHands, Plandex, OpenCode, Together, Mistral and Zed; it did not revalidate the full survey. Dated facts carry a date at the point where the distinction matters, with corresponding sources in the References section.
 
-**Freshness note:** In this field, some sections can age in weeks, not quarters. Treat pricing, benchmark rankings, and model-version statements as snapshots tied to their stated dates.
+**Freshness note:** In this field, some sections can age in weeks, not quarters. Treat pricing, benchmark rankings, and model-version statements as snapshots tied to their stated dates. The survey uses the historical name Cursor throughout: SpaceX acquired Anysphere in August 2026, and the product has since been renamed Grok Build. See the [product profile](#cursor) for current plan and ownership context; older feature descriptions need rechecking against the present product.
 
 **How to read this document:** If you want the fastest path to a conclusion, start with [Capability-led selection and adoption](#capability-led-selection-and-adoption) for the short decision, staged rollout, and command-safety contract. Then use [Model Alternatives for Coding Agents](#model-alternatives-for-coding-agents), the [Feature Comparison Matrix](#feature-comparison-matrix), [Provider Flexibility Analysis](#provider-flexibility-analysis), and [Detailed recommendations](#recommendations) as evidence. The deep-dive profiles, concrete multi-model setup, and Pi section remain reference material for an evaluation you can reproduce.
 
-This survey covers tools that were verifiable and actively maintained as of October 2026. It does not cover tools no longer in active development, purely GUI-based editors with no API or CLI surface, or general-purpose LLM interfaces that happen to accept code. The model section is a coding- and agent-workflow survey, not a catalogue of every chat, image, embedding, or research model. Cloud IDE platforms (Replit, Gitpod, etc.) are out of scope unless they offer a dedicated coding-agent mode. Where a claim could not be verified, it is flagged.
+This survey covers tools that were verifiable and actively maintained as of October 2026. It generally excludes tools that were no longer in active development at that date, but retains later discontinued examples with a status note. It also excludes purely GUI-based editors with no API or CLI surface, or general-purpose LLM interfaces that happen to accept code. The model section is a coding- and agent-workflow survey, not a catalogue of every chat, image, embedding, or research model. Cloud IDE platforms (Replit, Gitpod, etc.) are out of scope unless they offer a dedicated coding-agent mode. Where a claim could not be verified, it is flagged.
 
 *Verified against primary sources for all sections; unverified claims are flagged inline.*
 
@@ -31,8 +31,8 @@ Use the first row that matches the constraint that matters most. The named tools
 | Primary requirement | Start here | Why this is the default | Main reason to choose another lane |
 | --- | --- | --- | --- |
 | Terminal-native, multi-provider work with MCP | **OpenCode** with an approved provider; keep **Aider** as the small git-native fallback | OpenCode combines a terminal surface, broad provider choice, MCP, and multi-session work; V1 supports Language Server Protocol (LSP), but V2 does not run language servers. Aider is simpler and automatically git-oriented | Choose Aider when minimalism and predictable git edits matter more than MCP; choose Goose when on-device execution and MCP portability are the priority |
-| Editor-first Plan/Act work | **Cline**; consider **Continue.dev** for local inference or **Cursor** for a polished commercial IDE | Cline provides a model-agnostic editor workflow with reviewable planning, browser/MCP access, and a CLI; Continue prioritises local models | Choose a CLI when scripting or headless operation is primary; choose Cursor only when its hosted, VS Code-derived boundary is acceptable |
-| Sensitive or offline routine work | **A local model through OpenCode, Continue.dev, Aider, or Pi** | The inference request can remain on the workstation when the full tool and extension path is audited | A local model does not protect data sent by telemetry, remote MCP, extensions, model downloads, or editor integrations |
+| Editor-first Plan/Act work | **Cline**; consider **Cursor** for a polished commercial IDE; assess other local-inference options | Cline provides a model-agnostic editor workflow with reviewable planning, browser/MCP access, and a CLI; Continue prioritises local models | Choose a CLI when scripting or headless operation is primary; choose Cursor only when its hosted, VS Code-derived boundary is acceptable |
+| Sensitive or offline routine work | **A local model through OpenCode, Aider, Goose, or Pi** | The inference request can remain on the workstation when the full tool and extension path is audited | A local model does not protect data sent by telemetry, remote MCP, extensions, model downloads, or editor integrations |
 | Long-running cloud or cross-application work | **OpenHands** for an open/self-hostable coding stack; **Devin** or **Grok Bot** when a managed cloud computer is acceptable | These products address asynchronous execution and broader computer or repository boundaries | Use a local terminal harness when local source control, data locality, or interactive approval is the central requirement |
 | Small, inspectable experimental harness | **Pi** beside OpenCode, not underneath it | Pi makes model switching, session state, and TypeScript-level workflow customisation explicit | Pi has built-in MCP; choose OpenCode or Cline when their plan/approval features or richer default tool surface are required |
 
@@ -202,7 +202,7 @@ Kimi is relevant to long implementation sessions and visually informed work such
 
 Devstral is Mistral's coding-agent family, trained for repository exploration and multi-file software-engineering work. Its smaller downloadable variants offer a more realistic workstation experiment than the largest MoE families: Mistral's [Devstral release](https://mistral.ai/news/devstral-2-vibe-cli/) describes a 24B small model as well as the larger model. Quantisation, context allocation, and the serving stack still determine whether your machine can sustain an agent loop.
 
-Separate those checkpoints from hosted lifecycle status. As of October 2026, Mistral marks the [Devstral 2 endpoint deprecated](https://docs.mistral.ai/models/devstral-2-25-12) and points new integrations to [Mistral Medium 3.5](https://docs.mistral.ai/models/mistral-medium-3-5-26-04), a multimodal model optimised for coding and agentic use with 256K context and open weights under a Modified MIT licence. That does not invalidate an existing local Devstral checkpoint, nor establish that Medium fits the same hardware. Evaluate the exact release, licence, and deployment instructions.
+Separate those checkpoints from hosted lifecycle status. As of October 2026, Mistral marks the [Devstral 2 endpoint deprecated](https://docs.mistral.ai/models/devstral-2-25-12) and points new integrations to [Mistral Medium 3.5](https://docs.mistral.ai/models/mistral-medium-3-5-26-04), a multimodal model optimised for coding and agentic use with 256K context and open weights under a Modified MIT licence. By 11 December 2026, Mistral also [marks Medium 3.5 deprecated](https://docs.mistral.ai/models/mistral-medium-3-5-26-04) and points new integrations to Mistral Large 4. Endpoint lifecycle does not invalidate an existing local checkpoint or establish that a replacement fits the same hardware. Evaluate the exact release, licence, and deployment instructions.
 
 #### OpenAI / gpt-oss
 
@@ -453,7 +453,7 @@ This is the broadest provider flexibility of any CLI tool in the category.
 - Claude subscription access needs particular care: distinguish the old plugin route from V2 Claude Agent and verify current account terms and billing
 - Org/rebrand churn (`sst/opencode` → `anomalyco/opencode`) means older documentation and links may be stale
 
-### Goose (by Block)
+### Goose (originally by Block)
 
 **What it is:** Goose is an open-source, on-device AI coding agent developed by Block (formerly Square, the company associated with Jack Dorsey). It is available as a CLI, a desktop application, and an API. Its primary differentiator is an extension system built natively on MCP.
 
@@ -479,7 +479,7 @@ curl -fsSL https://github.com/aaif-goose/goose/releases/download/stable/download
 **Extensions:** The extension system is the key differentiator, and it is MCP-native: extensions are effectively MCP servers, giving Goose access to the same growing ecosystem Claude Code and other MCP-compatible tools draw on.
 
 **Strengths:**
-- Strong corporate backing from Block — less likely to be abandoned
+- Community governance through the Agentic AI Foundation
 - On-device execution philosophy — good for privacy
 - MCP-native extension system with 70+ documented extensions and broad MCP ecosystem compatibility
 - Desktop app available for non-terminal users
@@ -499,7 +499,7 @@ curl -fsSL https://github.com/aaif-goose/goose/releases/download/stable/download
 
 **Community size:** Gemini CLI saw extremely rapid adoption after launch — it became one of the fastest-growing GitHub repositories in history within weeks of release.
 
-**Architecture:** Gemini CLI is a Node.js-based CLI agent. It uses Gemini's Pro-tier model by default, which provides a very large context window — among the largest of any CLI coding tool. This means you can load entire codebases into context rather than managing file additions manually.
+**Architecture:** Gemini CLI is a Node.js-based CLI agent. Available models and defaults depend on the authentication route and installed version. Large context windows can help with repository-scale work, but do not assume an entire codebase fits or that every constraint will be retained; check the selected model and test the workflow.
 
 **Installation:**
 
@@ -508,7 +508,7 @@ npm install -g @google/gemini-cli
 gemini
 ```
 
-**LLM provider support:** Gemini CLI is primarily designed for Google's Gemini models; exact aliases exposed by the installed release change as Google migrates the consumer path towards Antigravity CLI. The current Gemini API catalogue includes Gemini 3.8 Flash, 3.7 Flash, 3.5 Flash-Lite, and 3.1 Pro Preview. It is not model-agnostic in the same way as Aider or OpenCode.
+**LLM provider support:** Gemini CLI is primarily designed for Google's Gemini models; exact aliases exposed by the installed release change as Google migrates the consumer path towards Antigravity CLI. The [Gemini API catalogue](https://ai.google.dev/gemini-api/docs/models) lists Gemini 4 Carbon, Neon and Hydrogen as of 11 December 2026 alongside earlier models; API catalogue presence does not establish access through a particular CLI account. Gemini CLI is not model-agnostic in the same way as Aider or OpenCode.
 
 **Access and quotas:** Google's transition announcement says individual free, Pro, and Ultra access moved to Antigravity CLI on 18 June 2026. Enterprise Gemini Code Assist licences remain supported, and Gemini CLI remains available through API-key and Vertex AI authentication. A Gemini CLI plans page still displays a legacy-looking individual free tier, so treat that page as inconsistent with the transition announcement and test the actual sign-in path before relying on Gemini CLI for individual use.
 
@@ -516,12 +516,12 @@ gemini
 
 **Extensions:** Gemini CLI has an extensions mechanism that allows adding capabilities beyond the default file editing and shell execution.
 
-**Agentic capabilities:** Gemini CLI can read and edit files, run shell commands, search the web, and iterate autonomously. Its large context window means it is uniquely capable at tasks involving entire-codebase understanding.
+**Agentic capabilities:** Gemini CLI can read and edit files, run shell commands, search the web, and iterate autonomously. Available context depends on the selected model and does not guarantee whole-codebase understanding.
 
 **Cost model:** Individual Google-account access has moved to Antigravity CLI. Gemini CLI remains usable for enterprise Gemini Code Assist accounts and through Gemini API/Vertex AI authentication; those paths have their own quotas, billing, and data-use terms.
 
 **Strengths:**
-- Large context window — can load entire codebases
+- Large model context can help with repository-scale work, subject to the selected model and workload
 - MCP support
 - Open source (Apache 2.0)
 - Google backing means long-term support likely
@@ -542,22 +542,11 @@ gemini
 
 **Architecture:** Plandex is written in Go and uses a client-server architecture. The server can be run locally or self-hosted on a cloud provider. Changes are accumulated in a "pending changes" buffer that you can review, modify, or reject before applying to the working tree. This makes Plandex the most review-oriented tool in the category — it assumes you want to understand what's happening before it happens.
 
-**Installation:**
-
-```bash
-# Install client
-curl -sL https://plandex.ai/install.sh | bash
-
-# Use cloud server (free tier available)
-plandex sign-in
-
-# Or self-host the server
-docker-compose up -d  # with the plandex-server repo
-```
+**Installation and hosting:** As of 11 December 2026, the [Plandex repository](https://github.com/plandex-ai/plandex) says Plandex Cloud is winding down and no longer accepts new users. It offers local/self-hosted mode with Docker and provider credentials. Follow its current local-mode documentation, review the installer before running it, and verify the server and model endpoint before sending repository content. The local-mode setup was not independently executed for this survey.
 
 **LLM provider support:** Plandex supports OpenAI models directly and OpenAI-compatible APIs, which includes many providers. OpenRouter support via the OpenAI-compatible endpoint is possible.
 
-**Self-hosting:** A key differentiator — you can run the entire Plandex server yourself, meaning no data leaves your infrastructure.
+**Self-hosting:** You can run the Plandex server yourself. A hosted model provider can still receive prompts and repository context; keeping inference local requires a separately verified local endpoint and compatible model.
 
 **Agentic capabilities:** Plandex is specifically designed for large, multi-step tasks: "implement this feature across 20 files." Its planning mechanism handles long sequences of related changes better than tools that tackle each change independently.
 
@@ -580,7 +569,7 @@ docker-compose up -d  # with the plandex-server repo
 
 **Author and licence:** Princeton NLP group. MIT licence. `github.com/SWE-agent/SWE-agent`.
 
-**Architecture:** SWE-agent uses a Docker-based sandboxed environment. The Agent-Computer Interface (ACI) pattern it introduces provides structured tools for file navigation, editing, and execution in a way that is particularly suited for benchmark tasks. Its strongest benchmark claims in this document are date-stamped to early 2026 and should be treated as historical snapshots, not permanent rankings. Active development in this lineage has shifted to a sibling project: **mini-swe-agent**, a ~100-line Python reimplementation of the same core idea. If you're evaluating this family today, check both projects and verify current SWE-bench standings before making a decision.
+**Architecture:** SWE-agent uses a Docker-based sandboxed environment. The Agent-Computer Interface (ACI) pattern it introduces provides structured tools for file navigation, editing, and execution in a way that is particularly suited for benchmark tasks. Its strongest benchmark claims in this document are date-stamped to early 2026 and should be treated as historical snapshots, not permanent rankings. The [project documentation](https://swe-agent.com/latest/) now recommends its successor **mini-swe-agent** and says most development effort has shifted there. If evaluating this family, check both projects and their current behaviour and benchmarks before making a decision.
 
 **Intended use:** Automated bug-fixing on GitHub issues, especially in batch/CI contexts. Not designed for interactive development sessions.
 
@@ -616,7 +605,7 @@ codex
 
 **Local model support:** Codex CLI can run against local models via an `--oss` flag, with documented Ollama and LM Studio providers. This gives it a genuine offline/local-only mode, something Gemini CLI lacks entirely.
 
-**Bundled pricing:** Codex is included in ChatGPT Free, Go, Plus, Pro, Business, and Enterprise plans. Allowances vary by plan and model; the official pricing page publishes five-hour local-message limits and notes that additional weekly limits may apply. Users who exhaust an allowance can buy credits on eligible plans or run additional local tasks with an API key at standard API rates. This mirrors Claude Code's subscription bundling more closely than a pay-per-token CLI tool like Aider.
+**Bundled pricing:** Codex is included in ChatGPT Free, Go, Plus, Pro, Business, and Enterprise plans. Allowances vary by plan and model; consult the official pricing page and your account for current limits and reset periods. Users who exhaust an allowance can buy credits on eligible plans or run additional local tasks with an API key at standard API rates. This mirrors Claude Code's subscription bundling more closely than a pay-per-token CLI tool like Aider.
 
 **Configuration:** Config lives at `~/.codex/config.toml`, covering model selection, sandboxing behaviour, and approval policy for shell commands.
 
@@ -647,7 +636,7 @@ codex
 
 **LLM provider support:** Multi-model, with supported provider-key configuration and plugin/skill/hook extensibility. It is flexible, but “model-agnostic” overstates the default curated product surface.
 
-**Cost model:** Amp has a free Hobby tier (pay-as-you-go orbs, no token fees or limits), a $20/month Individual tier (45,000 orb minutes, unlimited repos), a Teams tier (pooled credits, no extra platform charge on top of members' own plans), and a custom-priced Enterprise tier (pooled credits only, plus SCIM/audit logs/IP allowlisting) (as of 2026-09-12). Individual and non-enterprise workspaces do not pay a model markup; Orb compute is metered separately by the minute with automatic pause for idle instances. Check the live pricing page before budgeting: Amp's model and compute rates are usage-based and have changed structure before.
+**Cost model:** Amp has a free Hobby tier (pay-as-you-go orbs, no token fees or limits), a $20/month Individual tier (45,000 orb minutes, unlimited repos), a Teams tier (pooled credits, no extra platform charge on top of members' own plans), and a custom-priced Enterprise tier (pooled credits only, plus SCIM/audit logs/IP allowlisting) (as of 2026-09-12). Individual and non-enterprise workspaces do not pay a model markup; Orb compute is metered separately by the minute with automatic pause for idle instances. A later [11 December 2026 pricing check](https://ampcode.com/docs/pricing) lists $20 of monthly Amp credits with the $20 Individual tier, separate Orb allowances, linked subscriptions and BYOK subject to plan terms. Check the live page before budgeting: Amp's model and compute rates are usage-based and have changed structure before.
 
 **Strengths:**
 - Sourcegraph-backed product lineage and cloud execution for longer tasks
@@ -675,9 +664,9 @@ codex
 
 **What they are:** These are CLI coding agents from Chinese AI labs — Qwen Code from Alibaba's Qwen team and Kimi CLI from Moonshot AI. Both are classified alongside Claude Code and Aider as CLI tools by Artificial Analysis's taxonomy. Both are positioned as competitive alternatives particularly for users who want model diversity or prefer models strong at certain programming languages.
 
-**Provider flexibility:** Qwen Code uses Qwen models (strong at code, particularly multilingual/non-English codebases; current coding-focused models include `qwen3-coder-next`, `qwen3-coder-plus`, and `qwen3-coder-480b`). Kimi CLI uses Kimi's models with a very long context window.
+**Provider flexibility:** Both tools offer routes beyond their namesake models. [Qwen Code documents](https://qwenlm.github.io/qwen-code-docs/en/users/configuration/model-providers/) several API protocols and local compatible endpoints; [Kimi Code CLI documents](https://moonshotai.github.io/kimi-cli/en/configuration/providers.html) multiple providers and protocols. Model access, billing and tool behaviour still depend on the configured endpoint and account.
 
-**Note:** These tools were not covered by this round's research refresh. Treat specific capability claims with appropriate scepticism until you test them directly.
+**Note:** Provider documentation was checked on 11 December 2026; no local endpoint or account setup was executed. Check the installed version and test tool calls directly.
 
 ## IDE Extensions and Hybrid Tools
 
@@ -689,7 +678,7 @@ codex
 
 **Community size:** Roughly low-60k GitHub stars (late-July 2026 snapshot). This makes it one of the most popular tools in the entire AI coding agent space, not just this subcategory.
 
-**Platform reach:** Beyond VS Code, Cline runs in JetBrains IDEs and can connect to ACP-compatible editors such as Zed and Neovim through its CLI. It is now a real terminal agent as well as an IDE extension; the CLI requires Node.js 20+ and supports interactive, headless, and JSON-output workflows.
+**Platform reach:** Beyond VS Code, Cline offers a JetBrains extension and can connect to ACP-compatible editors such as Zed and Neovim through its CLI. Its [pricing page](https://cline.bot/pricing) lists the JetBrains extension under Enterprise; check current access and terms. It is now a real terminal agent as well as an IDE extension; the CLI requires Node.js 20+ and supports interactive, headless, and JSON-output workflows.
 
 **Architecture:** Cline runs as a VS Code extension and has deep access to the VS Code API — language servers, the file system, the integrated terminal, and the browser (via Puppeteer integration). It operates in two modes:
 
@@ -760,7 +749,7 @@ Model: anthropic/claude-sonnet-5 (or any OpenRouter model)
 
 **What it is:** Continue.dev is an open-source AI coding assistant for VS Code and JetBrains IDEs. It combines autocomplete, chat, and agent capabilities in a single extension, with deep configurability via a YAML config file. Since September 2025 it also ships a headless CLI, so it is no longer purely IDE-integrated.
 
-**Author and licence:** Open source at `github.com/continuedev/continue`. Apache 2.0 licence.
+**Ownership and availability:** As of 11 December 2026, [Continue says it was acquired by Cursor](https://continue.dev/) and that its open-source code remains available. Its [repository says](https://github.com/continuedev/continue) it is no longer actively maintained, is read-only, and had a final 2.0.0 release. Its current subscription and hosted-service transition terms could not be established from the accessible page; verify them before relying on an existing workflow. Treat Continue as a historical option, not a new long-term default. The following feature descriptions are from the earlier survey and should be rechecked against the installed release. The source was published under Apache 2.0 at `github.com/continuedev/continue`.
 
 **Architecture:** Continue.dev is structured around three core features:
 
@@ -821,26 +810,17 @@ Start Ollama and confirm the exact model tag is installed, then select this mode
 
 ### Cursor
 
-**What it is:** Cursor is a VS Code fork with deep AI integration baked into every layer of the editor. It has become one of the most widely adopted commercial AI coding tools, with a large user base and reported ARR in the hundreds of millions.
+**What it is:** Cursor was a VS Code-derived AI editor and is now called Grok Build. The historical name remains in this survey to identify the product being compared; check current documentation before relying on older feature descriptions.
 
-**Company:** Anysphere, Inc. Private company, significant VC backing.
+**Company and transition:** SpaceX [acquired Anysphere](https://www.sec.gov/Archives/edgar/data/1181412/000162828026066903/spacex-cursorformsx8.htm) in August 2026. [OpenAI's 2 December update](https://openai.com/index/our-decision-on-cursor-following-its-acquisition-by-spacex/) identifies Grok Build as the former Cursor and reports a new agreement for OpenAI model access. Ownership, branding, availability and account terms have changed since the October survey.
 
-**Pricing:**
-
-- **Hobby** — Free — limited completions and requests per month
-- **Pro** — $20/month — usage-based credit pool (not a fixed request count)
-- **Pro+** — $60/month — larger credit pool for heavier usage
-- **Ultra** — $200/month — highest credit pool, priority access to frontier models
-- **Teams** — $40/user/month standard or $120/user/month Premium — team features, admin controls, and expanded usage/features
-- **Enterprise** — custom
-
-Billing moved from a fixed "500 fast requests/month" allowance to a usage-based credit pool in mid-2025 — treat any "N requests/month" framing of Cursor pricing as obsolete, not merely dated.
+**Pricing:** As of 11 December 2026, [Grok Build's model and pricing documentation](https://docs.grok.com/build/agents-window/models-and-pricing) describes Free, Plus ($8/month), Premium ($30/month), Super ($100/month), and Ultra ($200/month) individual plans. The paid plans share a weekly usage pool with Grok; third-party models are available from Premium and billed separately from prepaid credits. Existing Pro, Pro+, Ultra and certain Teams subscriptions are legacy plans with different monthly pools and terms. Check the actual account and plan before comparing cost.
 
 **Architecture:** Cursor extends VS Code with AI capabilities at multiple layers: inline completions, a chat sidebar, and Agent mode. It maintains a shadow workspace where it can test proposed changes before applying them. Current Cursor supports multiple parallel agents and cloud/background workflows; exact concurrency and branch limits are product- and plan-dependent, so avoid treating a fixed agent count as a durable limit.
 
-**LLM models available:** Cursor Pro gives access to current-generation Claude, GPT, and Gemini models, alongside Cursor's own in-house model, Composer. Cursor model/version details change frequently; check Cursor release notes for the exact current model lineup.
+**LLM models available:** Available models depend on the subscription: the documented Premium tier and above offer third-party models for separately prepaid usage, while Plus is limited to the specified first-party models. Cursor model/version details change frequently; check Cursor release notes for the exact current model lineup.
 
-**Terminology note:** "Composer" and "Agent mode" are two different things, not interchangeable. Composer is the name of Cursor's own in-house model — Anysphere trains and ships it as one of the model options in the picker. Agent mode is the autonomous multi-file execution feature: it accepts a task, proposes a plan, and executes changes across multiple files, and can run terminal commands in Yolo mode (automatic execution without prompting). Agent mode can be pointed at Composer or at any of the other bundled models.
+**Terminology note:** "Composer" and "Agent mode" are two different things, not interchangeable. Composer is the name used for a Cursor model family, rather than the agent mode itself. Agent mode is the autonomous multi-file execution feature: it accepts a task, proposes a plan, and executes changes across multiple files, and can run terminal commands in Yolo mode (automatic execution without prompting). Agent mode can be pointed at Composer or at any of the other bundled models.
 
 **Context mechanisms:**
 
@@ -854,7 +834,7 @@ Billing moved from a fixed "500 fast requests/month" allowance to a usage-based 
 
 Current Cursor pricing documentation also lists MCPs, skills, and hooks on its paid plans. Treat plan eligibility and implementation details as volatile, but do not describe Cursor as having only rules-file customisation.
 
-**Provider flexibility:** Limited. While Cursor allows "BYO API key" (bring your own Anthropic/OpenAI key), it is not natively designed for OpenRouter or arbitrary providers, and it has no local LLM support. The product is optimised for the models it bundles.
+**Provider flexibility:** The current [Grok Build Terminal UI settings](https://docs.grok.com/build/settings/reference) document custom OpenAI-compatible and Anthropic Messages endpoints. This creates a possible route to a compatible gateway or local server, but it does not establish that a specific OpenRouter or local configuration works, nor that the Agents Window offers the same interface. Verify endpoint, tool-call compatibility, plan and permissions with a read-only test.
 
 **Strengths:**
 - Polished, deeply integrated AI coding experience
@@ -864,9 +844,9 @@ Current Cursor pricing documentation also lists MCPs, skills, and hooks on its p
 - Tab completion is best-in-class
 
 **Weaknesses:**
-- IDE-bound — not a CLI tool
-- Limited model flexibility — still not OpenRouter compatible, no local model support
-- Proprietary — you are dependent on Anysphere remaining a going concern and maintaining pricing
+- The IDE and CLI have different surfaces and workflows; verify the current CLI before adopting it
+- Provider routing differs between surfaces; a custom endpoint needs compatibility and permission testing
+- Proprietary — availability, ownership, account terms and pricing depend on the provider
 - Heavier than a terminal tool — requires a full VS Code instance
 - Usage-based credit pricing makes monthly cost less predictable than the old flat-request model
 
@@ -878,12 +858,12 @@ Current Cursor pricing documentation also lists MCPs, skills, and hooks on its p
 
 **Company:** Cognition AI.
 
-**Pricing:** Devin Desktop has its own pricing ladder, separate from Cognition's cloud Devin product (see the Devin entry under Cloud Platform Agents — do not conflate the two):
+**Pricing:** As of 11 December 2026, [Devin's pricing page](https://devin.ai/pricing) presents plans across its desktop and cloud surfaces; their capabilities and usage allowances differ:
 
 - **Free** — limited quota
 - **Pro** — $20/month
 - **Max** — $200/month
-- **Teams** — $80/month base + $40/seat
+- **Teams** — $80/month for up to 100 members, added to shared on-demand credits; extra usage requires credits
 
 **Architecture:** Devin Desktop remains a VS Code-derived desktop IDE. Its current product page describes agents running on the local machine and integrations such as extensions, plugins, and MCP; that does not establish local LLM inference.
 
@@ -902,7 +882,7 @@ Current Cursor pricing documentation also lists MCPs, skills, and hooks on its p
 - Two ownership changes and a rebrand in under a year — evaluate stability before committing long-term
 - Less model flexibility than Cursor
 - Smaller community than Cursor; documentation is still catching up to the rebrand
-- Easy to confuse with Cognition's separate cloud Devin product, which has different pricing and a different execution model
+- Easy to confuse desktop and cloud execution; the shared plan does not make their execution environments equivalent
 
 ### Zed AI
 
@@ -914,7 +894,7 @@ Current Cursor pricing documentation also lists MCPs, skills, and hooks on its p
 
 **Pricing:** Zed the editor is free and open source. Zed AI is billed separately on token-based usage, restructured into three tiers:
 
-- **Personal** — free permanently — 2,000 accepted edit predictions/month
+- **Personal** — free editor with bring-your-own API keys or external agents; provider charges may apply
 - **Pro** — $10/month — unlimited edit predictions, $5 of tokens included, overage billed at API list price + 10%
 - **Business** — $30/seat/month
 
@@ -936,9 +916,9 @@ Current Cursor pricing documentation also lists MCPs, skills, and hooks on its p
 
 **Company:** Google (Cloud/Developer Products, the same organisation behind Gemini CLI — not Google DeepMind).
 
-**Pricing and access:** Antigravity has a $0 individual tier with basic weekly rate limits, Google AI Pro with higher limits and a flexible AI-credit pool, and Google AI Ultra with the highest quotas and access to third-party models. Google Cloud customers can use Antigravity through the Gemini Enterprise Agent Platform with consumption-based API pricing. Antigravity's plans page says there is no BYOK or custom endpoint for additional account quota, although the CLI can separately use a Gemini API key for direct Gemini-compatible inference.
+**Pricing and access:** Antigravity has a $0 individual tier with basic weekly rate limits, Google AI Pro with higher limits, optional AI-credit overages, and selected third-party models, and Google AI Ultra with higher quotas and fuller third-party model access. The [plan page](https://antigravity.google/pricing/) describes trial and eligibility conditions; check it before relying on a particular model. Google Cloud customers can use Antigravity through the Gemini Enterprise Agent Platform with consumption-based API pricing. Antigravity's plans page says there is no BYOK or custom endpoint for additional account quota, although the CLI can separately use a Gemini API key for direct Gemini-compatible inference.
 
-**LLM models:** The current Antigravity product pages list Gemini models, Claude Sonnet and Opus 4.6, and `gpt-oss-120b` among the available models; exact availability depends on plan and surface. Managed Antigravity agents are powered by Gemini 3.7 Flash by default and can be configured to use supported Gemini 3.x models.
+**LLM models:** As of 11 December 2026, the [plan page](https://antigravity.google/pricing/) lists Gemini 4 variants and Claude Sonnet and Opus 5.5 among available models. Availability differs by plan, trial status, surface and organisation settings; check the current catalogue and active model selector before relying on a particular model or default.
 
 **Why it matters here:** Antigravity is now the relevant Google alternative for both terminal-first and desktop workflows. Antigravity CLI is a Go-based terminal tool with skills, hooks, subagents, and plugins; Antigravity 2.0 is a standalone desktop application for synchronous and asynchronous multi-agent work. The products are new and still evolving, so verify the current plan, model, and regional availability before standardising on them.
 
@@ -958,7 +938,7 @@ Current Cursor pricing documentation also lists MCPs, skills, and hooks on its p
 
 **Architecture and extensibility:** Kiro combines project steering files, custom agents, skills, hooks, MCP servers, permissions, Powers, and checkpoints/rewind. It also discovers `AGENTS.md` files as steering context. Hooks can run shell commands or send prompts to the agent at events such as prompt submission, tool use, file changes, and agent lifecycle transitions. This makes Kiro one of the closest alternatives to Claude Code's skills-plus-hooks model, although the file formats and event semantics differ.
 
-**Provider and model support:** Kiro uses AWS-managed model routing rather than arbitrary provider endpoints or OpenRouter. Its current model selector includes AWS's Auto route, Anthropic Claude models, OpenAI GPT-5.6 variants, and selected open-weight models. Free users get a limited monthly credit allocation; paid plans expose progressively larger credit pools and access to premium models.
+**Provider and model support:** Kiro uses AWS-managed model routing rather than arbitrary provider endpoints or OpenRouter. Its current model selector includes AWS's Auto route, Anthropic Claude models, OpenAI GPT-5.6 variants, and selected open-weight models. Free users get a limited monthly credit allocation; paid plans expose progressively larger credit pools and access to premium models. [Kiro documents](https://kiro.dev/docs/models/available-models/) that Auto can route to active models outside an administrator-approved list; organisations that must restrict routing need to block Auto and set an approved default.
 
 **Pricing (31 August 2026):** Kiro Free is $0/month with 50 credits. Pro is $20/month with 1,000 credits; Pro+ is $40/month with 2,000; Pro Max is $100/month with 5,000; and Power is $200/month with 10,000. Paid users can buy add-on credits at $0.04 each. Credits are fractional and model-dependent, so request counts are not a reliable substitute for the credit budget.
 
@@ -987,7 +967,7 @@ Current Cursor pricing documentation also lists MCPs, skills, and hooks on its p
 
 **Agentic workflow:** You message a Bot like a colleague, give it a task and access to the required tools or files, and let it work asynchronously. Bots can remember stable preferences, run recurring routines, collaborate through handoffs, and return when they need approval. The product is closer to a persistent operations teammate than to a terminal REPL. It is not a drop-in replacement for Claude Code's local repository workflow: its execution environment is hosted, and its strongest differentiator is cross-application computer use rather than terminal-native editing.
 
-**Access and cost (9 September 2026 snapshot):** Grok Bot launched for eligible SuperGrok and Cursor subscribers and later expanded to SuperGrok, paid Cursor, and Cursor Teams plans; enterprise rollout is handled through the Cursor account team. xAI's August 26 announcement says Bot usage is separate from existing Grok and Cursor usage, while the current team documentation describes plan-specific allowances. Treat access, quotas, and billing as volatile and check the live plan matrix before budgeting. Grok Bot is a product-level service; access to Grok models through the xAI API is a separate integration path.
+**Access and cost (9 September 2026 snapshot):** Grok Bot launched for eligible SuperGrok and Cursor subscribers and later expanded to SuperGrok, paid Cursor, and Cursor Teams plans; enterprise rollout is handled through the Cursor account team. xAI's August 26 announcement says Bot usage is separate from existing Grok and Cursor usage, while the current team documentation describes plan-specific allowances. Treat access, quotas, and billing as volatile and check the live plan matrix before budgeting. A later check on 11 December 2026 found [Grok's current pricing page](https://grok.com/pricing) lists Bot on Premium ($30/month) and higher personal tiers; it also describes a shared AI usage pool and separate third-party model charges in Grok Build. Check the current Bot-specific limits rather than assuming the September access rules still apply. Grok Bot is a product-level service; access to Grok models through the xAI API is a separate integration path.
 
 **Security and privacy:** Consequential actions can pause for approval, with Auto Review available to inspect computer and tool actions before execution. Passwords, passkeys, two-factor codes, CAPTCHAs, and payment confirmations are handed back to the user through computer takeover rather than entered into ordinary chat. Grok Bot requires cloud data storage and does not support Cursor's Legacy Privacy Mode. Optional execution on the user's local computer is separate from the shared cloud computer and asks for approval by default. Start with read-only tasks, least-privilege connectors, and explicit approval boundaries for sending, publishing, purchasing, deletion, permission changes, and production changes.
 
@@ -1062,9 +1042,9 @@ For stdio servers, a proxy approach (SuperGateway/FastMCP) is recommended over d
 
 **What it is:** Devin was the first high-profile "AI software engineer" capable of autonomously solving complex GitHub issues end-to-end. It is a commercial cloud product from Cognition AI.
 
-**Pricing:** Devin now has Free ($0), Pro ($20/month), Max ($200/month), Teams ($80/month minimum plus $40/month per full seat), and custom Enterprise plans. Paid self-serve plans include daily and/or weekly usage allowances; extra usage is purchased as on-demand credits at API pricing. ACU terminology is legacy for self-serve but remains relevant to Enterprise billing. This makes the headline price easier to understand, but heavy usage can still exceed the subscription price.
+**Pricing:** As of 11 December 2026, [Devin lists](https://devin.ai/pricing) Free ($0), Pro ($20/month), Max ($200/month), Teams ($80/month for up to 100 members, with no per-seat price), and custom Enterprise plans. The Teams subscription is added to shared on-demand credits, with extra usage funded separately. Paid self-serve plans include daily and/or weekly usage allowances; extra usage is purchased as on-demand credits at API pricing. ACU terminology is legacy for self-serve but remains relevant to Enterprise billing. This makes the headline price easier to understand, but heavy usage can still exceed the subscription price.
 
-Devin now sits alongside a sibling product, **Devin Desktop** (formerly Windsurf, rebranded June 2026 after Cognition's acquisition of Windsurf) — see the Windsurf/Devin Desktop entry for that product's separate pricing ladder. The two are distinct: Devin is the cloud autonomous-agent product with plan quotas and on-demand credits; Devin Desktop is an IDE and agent command centre.
+Devin now sits alongside a sibling product, **Devin Desktop** (formerly Windsurf, rebranded June 2026 after Cognition's acquisition of Windsurf) — see the Windsurf/Devin Desktop entry for the shared plan family and surface-specific features. The two are distinct: Devin is the cloud autonomous-agent product with plan quotas and on-demand credits; Devin Desktop is an IDE and agent command centre.
 
 **Strengths:**
 - Very capable for long-horizon autonomous tasks
@@ -1117,7 +1097,7 @@ Devin now sits alongside a sibling product, **Devin Desktop** (formerly Windsurf
 - **Free** — 50 agentic requests/month
 - **Pro** — $19/user/month; 10,000 inference calls (~1,000 user requests)
 
-**Important — deprecation in progress:** AWS will discontinue support for Amazon Q Developer IDE plugins and paid subscriptions on 30 April 2027; new Q Developer account and subscription signups closed 15 May 2026. Amazon Q Developer in the AWS console and other first-party AWS experiences is not covered by that IDE sunset. **AWS Kiro is the designated successor for IDE/CLI development** (see [AWS Kiro IDE and CLI](#aws-kiro-ide-and-cli)) — do not recommend Q Developer as a new IDE investment without flagging this scope and date.
+**Important — deprecation in progress:** [AWS states](https://docs.aws.amazon.com/decision-guides/latest/decision-guides/modern-apps-strategy-on-aws-how-to-choose.html) that Amazon Q Developer IDE plugin support ends on 30 April 2027 and new IDE plugin sign-ups ended on 15 May 2026. Amazon Q Developer in the AWS console and other first-party AWS experiences is not covered by that IDE sunset. **AWS Kiro is the designated successor for IDE/CLI development** (see [AWS Kiro IDE and CLI](#aws-kiro-ide-and-cli)) — do not recommend Q Developer as a new IDE investment without flagging this scope and date.
 
 **Strengths:**
 - Best-in-class for AWS-heavy workflows
@@ -1125,7 +1105,7 @@ Devin now sits alongside a sibling product, **Devin Desktop** (formerly Windsurf
 - CLI agentic mode is now genuinely general-purpose, not AWS-console-limited
 
 **Weaknesses:**
-- Being wound down — new signups already closed
+- IDE plugin support is ending and new IDE plugin sign-ups are closed
 - AWS-focused — less useful for non-AWS codebases
 - Provider choice limited to Claude via Bedrock/CLI; no OpenRouter or broad model-agnosticism
 
@@ -1159,10 +1139,10 @@ All Products Pack, dotUltimate, and some IDE licences can include AI entitlement
 
 **What it is:** Tabnine is an AI coding assistant with a long history (one of the first serious AI coding tools), historically focused on fast, high-quality inline completions. It has since pivoted towards agentic workflows.
 
-**Pricing (materially higher than before — the old ~$12/month Pro tier was sunset in 2025):**
+**Pricing (historical snapshot; direct current pricing retrieval failed during the 11 December 2026 check):**
 
-- **Code Assistant** — $39/user/month
-- **Agentic Platform** — $59/user/month; adds MCP integration, autonomous workflows, CLI access
+- **Code Assistant** — $39/user/month, billed annually
+- **Agentic Platform** — $59/user/month, billed annually; adds MCP integration, autonomous workflows, CLI access
 - **Enterprise** — custom, with self-hosted model option
 
 **Ownership and LLM provider:** Tabnine announced its acquisition by Tricentis on 30 July 2026. Tabnine uses its own models plus third-party models (Anthropic, etc.); provider-hosted inference can add variable token charges and a handling fee, while Enterprise still supports deployment options for data sovereignty.
@@ -1173,7 +1153,7 @@ All Products Pack, dotUltimate, and some IDE licences can include AI entitlement
 - Agentic Platform tier now offers MCP integration and CLI access, closing the gap with agent-first tools
 
 **Weaknesses:**
-- Pricing jumped sharply ($12 → $39/$59/month) — no longer the budget completions option it once was
+- Historical annual prices rose from the older Pro tier; check the current quote and billing terms before purchase
 - Agentic capability is newer and less proven than Cursor, Cline, or Claude Code
 - Being overtaken by Cursor/Windsurf on raw completion quality
 
@@ -1202,7 +1182,7 @@ OpenRouter is a unified API gateway that provides access to hundreds of models f
 | OpenCode | Yes (verified) | 75+ providers incl. OpenRouter; verify the current Claude Agent route and account terms rather than assuming old plugin access. |
 | Continue.dev | Yes | Via OpenRouter provider in config.yaml. |
 | Goose | Partial | Reachable via custom API endpoint config; not an explicitly named provider in Goose's own docs. |
-| Amp (Sourcegraph) | Partial | Supported provider-key configuration; OpenRouter is not a named first-class integration in the current docs. |
+| Amp (Sourcegraph) | Yes | [Model routing](https://ampcode.com/docs/customize/model-routing) names OpenRouter and says requests originate from Amp servers. |
 | OpenAI Codex CLI | Partial | ChatGPT subscription is the native path; local via `--oss`; OpenRouter reachable via API-compatible config, not a first-class integration. |
 | Plandex | Partial | Via OpenAI-compatible endpoint. |
 | SWE-agent | Partial | Typically direct Claude/OpenAI; OpenRouter-capable but not the primary pathway. |
@@ -1212,7 +1192,7 @@ OpenRouter is a unified API gateway that provides access to hundreds of models f
 | Grok Bot | No | Managed product; do not confuse xAI API access to Grok models with Grok Bot's product surface. |
 | Zed AI | **Yes (was Partial)** | Explicitly listed alongside 10+ other providers (Bedrock, DeepSeek, Copilot, LM Studio, Mistral, Ollama, Vercel). |
 | Google Antigravity 2.0 | No | Current plans do not offer BYOK/custom endpoints for extending account quotas; third-party model availability is product/plan-specific. |
-| Cursor | No | BYO key for direct providers only. |
+| Cursor / Grok Build | Possible in Terminal UI | Custom compatible endpoint is documented; OpenRouter specifically is not verified. |
 | Windsurf (→ Devin Desktop) | No | Cognition-managed inference; not OpenRouter-oriented. |
 | Devin | No | Cognition-managed inference with plan quotas and on-demand credits. |
 | Gemini CLI | No | Locked to Gemini models; individual consumer access moved to Antigravity CLI. |
@@ -1223,7 +1203,7 @@ OpenRouter is a unified API gateway that provides access to hundreds of models f
 
 :::
 
-**Conclusion:** For OpenRouter flexibility, the open-source CLI tools (Aider, Cline, OpenCode, Continue.dev, and Goose) remain the clearest options. Amp supports provider keys but does not document OpenRouter as a named first-class integration. Zed AI also lists OpenRouter among its supported providers. OpenAI's Codex CLI supports local/OSS models via `--oss`, but OpenRouter is not its primary path. GitHub Copilot now has local BYOK in several clients and enterprise-managed custom models, but availability and feature coverage vary by client and plan. Cursor, Devin Desktop, Devin, and Grok Bot remain managed products rather than OpenRouter-style routing layers; Grok Bot's cross-application computer use should not be confused with provider flexibility.
+**Conclusion:** For OpenRouter flexibility, the open-source tools Aider, Cline, OpenCode and Goose are candidates. Continue.dev also supports it, but its repository is no longer actively maintained. Amp documents OpenRouter and other gateways through model routing; Amp sends model requests from its own servers. Zed AI also lists OpenRouter among its supported providers. OpenAI's Codex CLI supports local/OSS models via `--oss`, but OpenRouter is not its primary path. GitHub Copilot now has local BYOK in several clients and enterprise-managed custom models, but availability and feature coverage vary by client and plan. Grok Build Terminal UI documents custom endpoints, while Devin Desktop, Devin, and Grok Bot remain managed products rather than OpenRouter-style routing layers; Grok Bot's cross-application computer use should not be confused with provider flexibility.
 
 #### Local LLM Support (Ollama / LM Studio)
 
@@ -1249,7 +1229,7 @@ Running models locally eliminates API costs entirely, but not hardware, electric
 | Windsurf (→ Devin Desktop) | No | No | Current product documentation confirms local-machine agent execution, not local LLM inference. |
 | Devin | No | No | Devin Cloud uses Cognition-managed inference; do not conflate local execution with local model support. |
 | Grok Bot | No | No | Hosted computer-use product; xAI API model access is a separate path. |
-| Cursor | No | No | Cloud models only. |
+| Cursor / Grok Build | Possible in Terminal UI | Not verified | A local compatible endpoint may work; test the actual runtime and tool calls. |
 | Gemini CLI | No | No | Gemini-hosted models; individual consumer access moved to Antigravity CLI. |
 | Amazon Q Developer | No | No | AWS/Bedrock-locked. |
 | AWS Kiro IDE | No | No | AWS-native. |
@@ -1259,7 +1239,7 @@ Running models locally eliminates API costs entirely, but not hardware, electric
 :::
 
 
-**Best tools for local LLMs:** Aider, Cline, OpenCode, Continue.dev, Goose, and JetBrains AI Assistant remain the clearest options for local model use. OpenAI's Codex CLI supports local models through `--oss` with documented Ollama and LM Studio providers. Amp's local CLI is not evidence of local inference; its current documentation describes hosted models and provider keys. Devin Desktop's local-machine execution should not be treated as local model support without explicit provider documentation.
+**Best tools for local LLMs:** Aider, Cline, OpenCode, Goose, and JetBrains AI Assistant are candidates for local model use. Continue.dev also supported this route but is no longer actively maintained. OpenAI's Codex CLI supports local models through `--oss` with documented Ollama and LM Studio providers. Amp's local CLI is not evidence of local inference; its current documentation describes hosted models and provider keys. Devin Desktop's local-machine execution should not be treated as local model support without explicit provider documentation.
 
 For checkpoint choices and memory sizing, see [Model Alternatives for Coding Agents](#model-alternatives-for-coding-agents), especially [Deployment Fit](#deployment-fit-workstation-server-or-hosted-endpoint). The tables above describe provider compatibility; model quality and hardware feasibility require separate evaluation.
 
@@ -1299,12 +1279,12 @@ The matrix is a shortlist rather than a complete catalogue; it spans 17 represen
 | **Web search** | No | Yes | Yes | Yes |
 | **Browser use** | No | No | No | Yes |
 | **MCP support** | Partial | Yes (native)§ | Yes | Yes (config) |
-| **Custom hooks** | config.yaml | Extensions | Settings | Limited |
+| **Custom hooks** | config.yaml | Extensions | Settings | Repository hooks |
 | **OpenRouter** | Yes | Partial | No | Partial |
 | **Local LLMs** | Yes | Yes | No | Yes |
 | **Open source** | Yes (Apache-2) | Yes (Apache-2) | Yes (Apache-2) | Yes (MIT) |
 | **Git integration** | Yes | Yes | Yes | Yes |
-| **Cost model** | API only | API/provider keys | Enterprise, API, or Vertex; consumer status disputed¶ | API only |
+| **Cost model** | Provider API or local; verify hosted terms | API/provider keys | Enterprise, API, or Vertex; consumer status disputed¶ | Hosted free tier or self-hosted with model costs |
 | **Self-hosted option** | N/A | N/A | N/A | Yes |
 
 #### Group 3: Cursor, Windsurf, Codex CLI, Amp
@@ -1319,11 +1299,11 @@ The matrix is a shortlist rather than a complete catalogue; it spans 17 represen
 | **Browser use** | No | No | No | No |
 | **MCP support** | Yes | Yes | Yes | Yes |
 | **Custom hooks** | MCP / skills / hooks | Limited | Plugins / skills / hooks | Plugins / skills / hooks |
-| **OpenRouter** | No | No | Partial | Partial |
-| **Local LLMs** | No | No | Yes | No |
+| **OpenRouter** | Possible in Terminal UI | No | Partial | Yes |
+| **Local LLMs** | Possible in Terminal UI | No | Yes | No |
 | **Open source** | No | No | Yes | No |
 | **Git integration** | Yes | Yes | Yes | Yes |
-| **Cost model** | $20-200/mo + API | Free / $20 / $200 / Teams | Bundled ChatGPT | Free / $20 Individual (orb minutes) / Teams+Enterprise pooled credits |
+| **Cost model** | Free / $8-200/mo; third-party usage extra | Free / $20 / $200 / Teams | Bundled ChatGPT | Free / $20 Individual (orb minutes) / Teams+Enterprise pooled credits |
 | **Self-hosted option** | No | No | No | Partial: self-hosted Orbs on Enterprise |
 
 #### Group 4: Devin, Grok Bot, Copilot
@@ -1342,7 +1322,7 @@ The matrix is a shortlist rather than a complete catalogue; it spans 17 represen
 | **Local LLMs** | No | No | Yes |
 | **Open source** | No | No | No |
 | **Git integration** | Yes | Yes (via cloud computer) | Yes |
-| **Cost model** | Free / $20 / $200 + usage | Eligible plan + separate Bot usage | $10-100/mo indiv. |
+| **Cost model** | Free / $20 / $200 + usage | Eligible plan; shared usage pool | $10-100/mo indiv. |
 | **Self-hosted option** | No | No | No |
 
 :::
@@ -1365,7 +1345,7 @@ The matrix is a shortlist rather than a complete catalogue; it spans 17 represen
 | **Local LLMs** | No | No |
 | **Open source** | No | No |
 | **Git integration** | Yes | Yes |
-| **Cost model** | $20-200/mo (credits) | Free (individuals) |
+| **Cost model** | Free / $20–$200 per month (credits) | Free / paid plans; enterprise API billing |
 | **Self-hosted option** | No | Partial (SDK/enterprise paths) |
 
 :::
@@ -1402,7 +1382,7 @@ For context, Claude Code's three-layer system works as follows:
 
 **Gemini CLI:** MCP, extensions, and hooks are documented. Individual consumer access is disputed across Google's current pages and the transition announcement; Antigravity CLI is the announced migration target and has skills, hooks, subagents, and plugins. Enterprise/API users should verify which features are present in their Gemini CLI release.
 
-**OpenHands:** MCP support confirmed, with three transport types (SSE, Streamable HTTP, stdio) — a proxy approach (SuperGateway/FastMCP) is recommended over direct stdio for reliability. Configuration is required; MCP tools are not auto-discovered. Limited hook/automation equivalent otherwise. *Weakest extensibility story among the actively-developed alternatives.*
+**OpenHands:** MCP support confirmed, with three transport types (SSE, Streamable HTTP, stdio) — a proxy approach (SuperGateway/FastMCP) is recommended over direct stdio for reliability. Configuration is required; MCP tools are not auto-discovered. As of 11 December 2026, [OpenHands documents repository hooks](https://docs.openhands.dev/openhands/usage/customization/hooks) across Agent Canvas, Cloud and Enterprise. It describes compatibility with Claude Code hook format but notes different config locations and tool names; test each hook and its blocking behaviour in the target environment.
 
 **Grok Bot:** Supports built-in connectors and custom MCP connectors, alongside skills, routines, Bot handoffs, and approval rules. MCP is optional rather than foundational: the Bot can use a browser and hosted computer directly when a service has no MCP server. Its routines and Auto Review controls are product-specific and are not compatible with Claude Code hooks or other agents' skill formats.
 
@@ -1414,11 +1394,11 @@ The distinction from MCP matters: MCP standardises *tool/capability* portability
 
 #### What This Means for Migration
 
-If you have heavily invested in Claude Code's extensibility system (skills, hooks, MCPs), a complete migration requires rebuilding your workflow on whatever alternative you choose. The good news: MCP server investments are often portable to any MCP-compatible tool (Cline, OpenCode, Gemini CLI, Goose, OpenHands, Amp, Antigravity, and Kiro), but transports, authentication, roots, sampling, approvals, environment variables, and client-specific behaviour still need testing. OpenCode, Cursor, Cline, Antigravity, and Kiro now have their own skills/hooks/plugin surfaces, but formats and event semantics differ. The hooks system is still the hardest part to reproduce faithfully — alternatives require their own plugin model, shell wrappers, or git hooks. If your per-tool instruction files (rather than MCP servers) are the bigger migration cost, look at consolidating onto AGENTS.md — it is now adopted across tens of thousands of projects, and Claude Code can import it into `CLAUDE.md`.
+If you have heavily invested in Claude Code's extensibility system (skills, hooks, MCPs), a complete migration requires rebuilding your workflow on whatever alternative you choose. The good news: MCP server investments are often portable to any MCP-compatible tool (Cline, OpenCode, Gemini CLI, Goose, OpenHands, Amp, Antigravity, and Kiro), but transports, authentication, roots, sampling, approvals, environment variables, and client-specific behaviour still need testing. OpenCode, Cursor, Cline, OpenHands, Antigravity, and Kiro now have their own skills/hooks/plugin surfaces, but formats and event semantics differ. Reproducing hooks requires checking each tool's event names, configuration locations, execution environment and blocking semantics; compatible formats alone do not establish equivalent behaviour. If your per-tool instruction files (rather than MCP servers) are the bigger migration cost, look at consolidating onto AGENTS.md — it is now adopted across tens of thousands of projects, and Claude Code can import it into `CLAUDE.md`.
 
 ### Cost Analysis
 
-If you are a heavy Claude Code user on a Max plan, what would the same usage cost on each alternative? Note first that "unlimited usage" is not an accurate description of the Max plan: Max 5x ($100/month) and Max 20x ($200/month) both carry a five-hour session limit and a separate weekly limit, with further caps and model-specific effects possible. Anthropic's live help page is the authority for the limits; do not convert them into a fixed message count because message capacity depends on model, context, and workload.
+If you are a heavy Claude Code user on Max or Ultra, what would the same usage cost on each alternative? As of **11 December 2026**, [Anthropic lists](https://claude.com/pricing) Max at $100/month with five-hour and weekly usage allowances, and Ultra at $200/month with a larger weekly allowance and no five-hour limit for verified accounts. Both remain subject to usage limits and conditions. Do not convert an allowance into a fixed message or API-token count: capacity depends on model, context, and workload. Check current plan and account terms before comparing.
 
 #### Defining "Heavy Usage"
 
@@ -1479,6 +1459,8 @@ At the same 150M input / 15M output workload, the corresponding estimates are ap
 
 #### Per-Tool Cost Summary
 
+This table retains the survey's October 2026 price snapshot except where a row or product profile explicitly states a later check. It is not a current rate card: verify the provider, account, model and applicable terms before purchase.
+
 \small
 
 ::: {.broad-table}
@@ -1491,22 +1473,21 @@ At the same 150M input / 15M output workload, the corresponding estimates are ap
 | Aider + a low-cost OpenRouter model | $0 tool + API | Provider/model-dependent | N/A | Use the provider's live rate card; do not treat a single gateway quote as universal. |
 | Aider + Ollama (local) | $0 | $0 | GPU hardware cost only | Choose a local coding model supported by your installed runtime and validate its quantisation/context fit. |
 | OpenCode + DeepSeek `deepseek-flash` | $0 tool + API | ~$32–$63/mo | N/A | Uses DeepSeek V4.1 Flash direct rates for the stated off-peak/peak workload before any gateway markup. |
-| OpenCode (ChatGPT-native) | $0 tool + ChatGPT subscription | Bundled — see Codex CLI row (same OpenAI subscription tiers apply since the Jan 2026 OpenAI partnership) | N/A | New row. |
+| OpenCode (ChatGPT sign-in) | $0 tool + eligible ChatGPT subscription | Counts against the subscription allowance | N/A | OpenCode documents Plus and Pro; do not assume every Codex subscription tier is eligible. |
 | Cline + OpenRouter (model varies) | $0 tool + API | Varies by provider/model | N/A | Route cheaply via OpenRouter; use current provider pricing. |
-| Amp (Sourcegraph) | Free (Hobby, pay-as-you-go) or $20/mo (Individual) | Individual $20/mo includes 45,000 minutes of orb time; Teams and Enterprise are pooled-credit, no fixed per-seat platform charge (as of 2026-09-12) | No | Enterprise supports self-hosted Orbs in AWS, Google Cloud, or Azure, but the Amp control plane and model traffic remain hosted. No markup over provider API prices for individual/non-enterprise plans; orb compute is metered separately by the minute with auto-pause. |
+| Amp (Sourcegraph) | Free (Hobby, pay-as-you-go) or $20/mo (Individual) | $20 Individual includes 45,000 Orb minutes and $20 in Amp credits; team and enterprise terms differ (11 December 2026) | No | Enterprise supports self-hosted Orbs in AWS, Google Cloud, or Azure, but the Amp control plane and model traffic remain hosted. No markup over provider API prices for individual/non-enterprise plans; orb compute is metered separately by the minute with auto-pause. |
 | Gemini CLI (individual) | Not applicable | Not applicable after the 18 June 2026 consumer transition | N/A | Use Antigravity CLI for individual Google-account access. Gemini CLI remains available through enterprise/API/Vertex paths. |
 | Gemini CLI (teams/API) | Varies | Google Developer Program, AI Studio, and Vertex AI paths differ | N/A | Choose based on identity, privacy, quota, and billing requirements. |
 | Google Antigravity 2.0 | $0 individual tier | $0 individual tier with weekly limits; Google AI Pro/Ultra raise limits; enterprise is consumption-priced | No | Direct migration target for individual Gemini CLI users; exact limits and model availability vary. |
-| Cursor Pro | $20/mo | $20/mo (usage-based credit pool, not a hard cap; heavy users may need Pro+/Ultra) | N/A | Old "500 fast requests/month" framing is gone; credit-pool billing since mid-2025. |
-| Cursor Pro+ | $60/mo | $60/mo (larger credit pool) | N/A | New tier. |
-| Cursor Ultra | $200/mo | $200/mo | N/A | New tier. |
+| Cursor Plus | $8/mo | First-party model pool shared with Grok; no third-party models | N/A | Current new-plan price checked 11 December 2026. |
+| Cursor Premium / Super / Ultra | $30 / $100 / $200 per month | Third-party models billed separately from prepaid credit | N/A | Current new plans; older Pro and Pro+ accounts retain legacy terms. |
 | Devin Desktop (formerly Windsurf) — Pro | $20/mo | $20/mo | No documented local inference | Current product name and pricing; local-machine execution is not local model inference. |
 | Devin Desktop — Max | $200/mo | $200/mo | No documented local inference | Current tier. |
-| Devin Desktop — Teams | $80/mo base + $40/seat | $80 + $40/seat | No documented local inference | Current tier. |
+| Devin Desktop — Teams | $80/mo for up to 100 members | Shared on-demand credits; top up as needed | No documented local inference | Same plan family as Devin Cloud; capabilities differ by surface. |
 | Devin (cloud agent, Pro) | $20/mo | $20/mo plus on-demand credits at API pricing | N/A | Current plan; daily and weekly usage allowances apply. |
 | Devin (cloud agent, Max) | $200/mo | $200/mo plus on-demand credits at API pricing | N/A | Current power-user plan with a larger weekly allowance and no daily cap. |
-| Devin (cloud agent, Teams) | $80/mo minimum + $40/full seat | Shared on-demand credits; full seats include their own allowance | N/A | Replaces the legacy ACU/Core and $500 team-plan descriptions. |
-| Grok Bot | Eligible SuperGrok / Cursor / Teams plan | Plan-dependent plus separate Bot usage allowance | N/A | Beta product; access, quotas, and billing vary by plan and change quickly. |
+| Devin (cloud agent, Teams) | $80/mo for up to 100 members | Shared on-demand credits; top up as needed | N/A | No per-seat fee according to the 11 December 2026 plan page. |
+| Grok Bot | Premium $30/mo and higher personal tiers | Plan-dependent; check Bot-specific limits | N/A | 11 December 2026 plan-page check; availability and billing can change. |
 | GitHub Copilot — Individual Free | $0/mo | $0 (2,000 completions/mo cap) | N/A | New tier detail. |
 | GitHub Copilot — Individual Pro | $10/mo | $10 + variable consumption after included AI credits | N/A | AI-credit consumption varies by model and workload; code completions have a separate allowance. |
 | GitHub Copilot — Individual Pro+ | $39/mo | $39 + overage ($70 credits included) | N/A | New tier, includes premium models (Claude Opus access). |
@@ -1515,7 +1496,7 @@ At the same 150M input / 15M output workload, the corresponding estimates are ap
 | GitHub Copilot — Enterprise | $39/user/mo | $39/user/mo | N/A | Unchanged from old doc. |
 | GitHub Copilot CLI | Bundled — inherits Copilot plan tiers above | Same | N/A | No standalone pricing found; open question whether it requires a specific plan tier. |
 | Amazon Q Developer — Free | $0/mo | $0 (50 agentic requests/mo cap) | N/A | New row. |
-| Amazon Q Developer — Pro | $19/user/mo | $19/user/mo (10,000 inference calls, ~1,000 user requests) | N/A | Also flag the sunset (new signups closed May 15 2026, support ends April 30 2027, Kiro is successor). |
+| Amazon Q Developer — Pro | $19/user/mo | $19/user/mo (10,000 inference calls, ~1,000 user requests) | N/A | Also flag the sunset (new IDE plugin sign-ups closed 15 May 2026, IDE plugin support ends 30 April 2027, Kiro is the successor). |
 | AWS Kiro — Free | $0/mo | $0 (50 credits) | N/A | New row. |
 | AWS Kiro — Pro | $20/mo | $20 (1,000 credits) + $0.04/credit overage | N/A | New row. |
 | AWS Kiro — Pro+ | $40/mo | $40 (2,000 credits) + overage | N/A | New row. |
@@ -1526,10 +1507,10 @@ At the same 150M input / 15M output workload, the corresponding estimates are ap
 | JetBrains AI — Ultimate | $30/user/mo individual; $60 business | Included 35/70 credits per 30 days; eligible top-ups | N/A | AI Credits are the quota unit; bundle and organisation rules vary. |
 | Tabnine — Code Assistant | $39/user/mo (annual) | $39/user/mo plus provider-dependent inference/handling charges | N/A | Replaces old doc's "~$12/month Pro" — that tier was sunset in 2025. |
 | Tabnine — Agentic Platform | $59/user/mo (annual) | $59/user/mo plus provider-dependent inference/handling charges | N/A | Adds MCP integration, autonomous workflows, and CLI access. |
-| Zed AI — Personal | $0/mo | $0 (2,000 edit predictions/mo) | N/A | Replaces old doc's vague "free tier and credits system." |
+| Zed AI — Personal | $0/mo | Bring-your-own keys or external agents; provider charges may apply | N/A | Check current feature entitlements on Zed's pricing page. |
 | Zed AI — Pro | $10/mo | $10 + token overage at API list price +10% ($5 tokens included) | N/A | New precise figure. |
 | Zed AI — Business | $30/user/mo | $30/user/mo | N/A | New tier. |
-| OpenAI Codex CLI | Bundled in ChatGPT plan | Free ($0), Go ($8/mo), Plus ($20/mo), Pro ($100/mo) — plan allowance and purchasable credits vary by tier; local `--oss` mode has no API charge | Hardware, electricity, and administration costs still apply to local `--oss` (Ollama/LM Studio) | Usage limits and included credits change by plan. |
+| OpenAI Codex CLI | Bundled in ChatGPT plan | Free, Go, Plus, and Pro — see [current plan terms](https://chatgpt.com/codex/pricing/); plan allowance and purchasable credits vary by tier; local `--oss` mode has no API charge | Hardware, electricity, and administration costs still apply to local `--oss` (Ollama/LM Studio) | Usage limits and included credits change by plan. |
 | OpenHands | $0 tool + API | Varies by chosen provider/model | N/A | Docker overhead is a hardware/time cost, not a monthly fee. |
 
 :::
@@ -1548,7 +1529,7 @@ Use Aider or OpenCode with OpenRouter. Try a low-cost model on representative ro
 Use Aider or Cline with Ollama or LM Studio and a current local coding model, then escalate to a cloud API for complex multi-file refactors. Cost is near zero for routine work, plus occasional API costs for hard tasks.
 
 **Scenario 4: Fixed-cost IDE subscription**
-Move to Cursor (Pro $20/month, Pro+ $60/month, or Ultra $200/month) or Devin Desktop/Windsurf (Pro $20/month, Max $200/month). You lose terminal-native workflow; usage pools and on-demand usage mean the effective monthly cost is not necessarily fixed.
+Move to Cursor (Plus $8/month, Premium $30/month, Super $100/month, or Ultra $200/month) or Devin Desktop/Windsurf (Pro $20/month, Max $200/month). You lose terminal-native workflow; usage pools and on-demand usage mean the effective monthly cost is not necessarily fixed.
 
 **Scenario 5: Free-for-individuals alternative**
 Antigravity CLI is the announced first-party migration path for individual Google-account users and has a $0 tier with weekly quotas. Google's current transition announcement conflicts with some Gemini CLI authentication pages, so test the live sign-in path before making it a dependency. API-key and Vertex use have their own quota, billing, and data-use terms.
@@ -1559,23 +1540,23 @@ Antigravity CLI is the announced first-party migration path for individual Googl
 
 **Primary:** Aider — mature, reliable, git-native, OpenRouter-supported, local LLM support. Start here. The absence of MCP and hooks is a real limitation if you've invested heavily in those, but the core editing workflow is the most Claude Code-like of any open-source tool.
 
-**Secondary:** OpenCode — MCP support and broad provider flexibility (75+ connected providers) in a terminal tool with a very large user base. One caveat that changes its positioning: older bundled Anthropic plugin pathways are no longer bundled in current releases, while ChatGPT subscriptions work natively. If part of OpenCode's appeal to you was Claude-adjacency through older plugin flows, verify your current setup before committing.
+**Secondary:** OpenCode — MCP support and broad provider flexibility (75+ connected providers) in a terminal tool with a very large user base. One caveat that changes its positioning: older bundled Anthropic plugin pathways are no longer bundled in current releases, while OpenCode documents a ChatGPT Plus or Pro sign-in route subject to account terms. If part of OpenCode's appeal to you was Claude-adjacency through older plugin flows, verify your current setup before committing.
 
-**Worth evaluating if you want mainstream backing or hybrid local/cloud:** OpenAI's Codex CLI is a major CLI-native competitor, bundled into ChatGPT plans from Free through Enterprise, with local-model support via `--oss` for Ollama and LM Studio. Amp offers a hybrid local-CLI-plus-cloud-Orbs model with $20/$200 subscriptions or pay-as-you-go billing; model inference and Orb compute are separate meters.
+**Worth evaluating if you want mainstream backing or hybrid local/cloud:** OpenAI's Codex CLI is a major CLI-native competitor, bundled into ChatGPT plans from Free through Enterprise, with local-model support via `--oss` for Ollama and LM Studio. Amp offers a hybrid local-CLI-plus-cloud-Orbs model with a $20 Individual tier, other tiers, and pay-as-you-go billing; model inference and Orb compute are separate meters.
 
 ### If You Want the Best IDE-Integrated Alternative
 
-**Primary:** Cline — model-agnostic, OpenRouter-supported, browser use, MCP-compatible, Plan/Act mode, and now available beyond VS Code through JetBrains and ACP-compatible editors, plus a full CLI. The most capable open-source agentic IDE/CLI tool available. Note: Roo Code, a 2024 fork of Cline that grew its own multi-agent following, was archived in May 2026; most of its userbase returned to Cline, reinforcing Cline's position here.
+**Primary:** Cline — model-agnostic, OpenRouter-supported, browser use, MCP-compatible, Plan/Act mode, and available beyond VS Code through JetBrains and ACP-compatible editors, plus a full CLI; check JetBrains plan eligibility. The most capable open-source agentic IDE/CLI tool available. Note: Roo Code, a 2024 fork of Cline, was archived in May 2026; its future user migration is not established by that fact.
 
-**Secondary:** Continue.dev — best-in-class local LLM support and deep IDE integration across VS Code and JetBrains simultaneously, and as of September 2025 it also ships a headless `cn` CLI for scriptable, non-interactive use — useful if you want IDE-first but occasionally need a scriptable escape hatch.
+**Historical option:** Continue.dev offered local LLM support across VS Code, JetBrains and its `cn` CLI, but its repository is no longer actively maintained. Existing users should evaluate migration and verify their installed version; do not make it the default for a new deployment.
 
-**Commercial option:** Cursor (Pro $20/month, Pro+ $60/month, Ultra $200/month) — if you want the best polished commercial experience and are comfortable with a VS Code-derived workflow. Note the terminology shift: "Composer" is Cursor's own in-house model, not the agent mode — autonomous execution is called "Agent mode." Current Cursor supports multiple parallel agents, but exact concurrency and branch limits are plan-dependent; it remains OpenRouter- and local-model-incompatible.
+**Commercial option:** Cursor (Plus $8/month, Premium $30/month, Super $100/month, Ultra $200/month) — if you want the best polished commercial experience and are comfortable with a VS Code-derived workflow. Note the terminology shift: "Composer" is Cursor's own in-house model, not the agent mode — autonomous execution is called "Agent mode." Current Cursor supports multiple parallel agents, but exact concurrency and branch limits are plan-dependent; its Terminal UI documents custom endpoints, but verify gateway or local compatibility and plan access before relying on them.
 
 ### If Cost Is the Primary Constraint
 
 **Free option:** Antigravity CLI has an official $0 individual tier authenticated with a Google Account. It is the simplest zero-subscription starting point in this survey, though weekly quotas and Google's model ecosystem still matter.
 
-**Ultra-cheap option:** Aider or OpenCode with a current low-cost model via OpenRouter. DeepSeek V4.1 Flash is one candidate, but quote its current provider/model rate card at the time of purchase; use `deepseek-flash`, not the retired `deepseek-chat`, `deepseek-reasoner`, or legacy V4 Flash names.
+**Ultra-cheap option:** Aider or OpenCode with a current low-cost model via OpenRouter. DeepSeek V4.1 Flash is one candidate, but quote its current provider/model rate card at the time of purchase; use the documented `deepseek-flash` alias; the provider says some legacy V4 Flash names still resolve to the current Flash model, rather than their retired original models.
 
 **Zero API cost:** Any Ollama- or LM Studio-compatible tool plus a local coding model — hardware and latency depend on the model, quantisation, context, and workload.
 
@@ -1603,8 +1584,8 @@ The honest answer: no alternative is drop-in compatible with Claude Code's skill
 
 Rather than a hard switch, a practical migration path:
 
-1. **Set up Aider** as a Claude Code complement today. Get comfortable with it. It is free to try with Haiku (cheap) or Ollama (free).
-2. **Test OpenCode** — its MCP support and provider flexibility make it a strong candidate for a full Claude Code replacement. Treat the old Claude Pro/Max plugin route as unsupported; use an Anthropic API key or another documented provider path.
+1. **Set up Aider** as a Claude Code complement today. Get comfortable with it. The tool is free; hosted Haiku inference is metered, while local Ollama avoids hosted inference charges but still uses local resources.
+2. **Test OpenCode** — its MCP support and provider flexibility make it a strong candidate for a full Claude Code replacement. Do not assume the old Claude Pro/Max plugin route is supported. Check the documented V2 Claude Agent route, account eligibility and billing, or use an authorised API key or another documented provider path.
 3. **Test your free-tier fallback** — Antigravity CLI is free for individuals within product quotas. Run your own representative workload before relying on that allowance for daily work.
 4. **Invest in OpenRouter** — get an API key if its routing breadth is useful. It reduces model lock-in, but adds a gateway dependency and does not automatically migrate you to cheaper models; select and re-evaluate models explicitly.
 5. **Protect your MCP investments** — build MCP servers in preference to tool-specific plugins wherever possible. MCP compatibility is growing across the ecosystem. **Do the same for AGENTS.md** if you maintain per-tool instruction/rule files (`.clinerules`, `.cursorrules`, `CLAUDE.md`) — it is now adopted across tens of thousands of projects and is a lower-maintenance way to keep project instructions portable than maintaining one file per vendor.
@@ -1654,14 +1635,14 @@ Create one separate API key for this coding harness, give it a small spending li
 
 | Provider | Account and credential setup | Good use in this design | Data-retention position |
 | --- | --- | --- | --- |
-| **OpenRouter** (recommended default) | Create an account, buy prepaid credits (the current minimum top-up is $5 and unused credits can expire after 365 days), create a project/key, and set a daily or monthly key limit. Use `OPENROUTER_API_KEY`; Pi also supports `/login openrouter`. | One endpoint for DeepSeek, GLM, Qwen, Kimi, Mistral, and other open-weight models; model and provider fallbacks; one usage view. | OpenRouter says it does not retain prompts unless you enable prompt logging, but the selected inference endpoint has its own policy. Enable ZDR and `data_collection: deny`, and inspect the endpoint list before sending sensitive code. Automatic fallback can otherwise move a request to a different provider. |
-| **DeepSeek direct** | Create a DeepSeek API account, top up its balance, and export `DEEPSEEK_API_KEY`. The direct API has its own model aliases and peak/off-peak pricing. | Lowest-cost direct access to DeepSeek V4 Pro and Flash when price and model-specific throughput matter more than a single gateway. | DeepSeek's privacy policy says it collects prompts and may use personal data for research, development, and foundation-model training, retaining it as needed for those purposes. Do not send confidential repositories without an approved organisational basis. |
-| **Z.ai direct** | Create an API account/key and store `ZAI_API_KEY`; verify the current GLM API endpoint and model ID in the account documentation. | GLM 5.3/Flash when you want a direct commercial relationship, a different provider failure domain, or a second review route. | Z.ai's API DPA states that customer content is not stored on its servers for the API service, while other account and service data may be retained and processing is generally in Singapore. Confirm the applicable contract and region before relying on this for regulated data. |
+| **OpenRouter** (recommended default) | Create an account, buy prepaid credits (the current minimum top-up is $5 and unused credits can expire after 365 days), create a project/key, and set a daily or monthly key limit. Use `OPENROUTER_API_KEY`; Pi also supports `/login openrouter`. | One endpoint for DeepSeek, GLM, Qwen, Kimi, Mistral, and other open-weight models; model and provider fallbacks; one usage view. | OpenRouter documents opt-in logging and additional safety and legal retention exceptions; the selected inference endpoint also has its own policy. Review its [data-collection](https://openrouter.ai/docs/guides/privacy/data-collection) and [ZDR](https://openrouter.ai/docs/guides/features/zdr) terms, including safety-retention settings. Configure ZDR and `data_collection: deny` and inspect the endpoint list before sending sensitive code. Automatic fallback can otherwise move a request to a different provider. |
+| **DeepSeek direct** | Create a DeepSeek API account, top up its balance, and export `DEEPSEEK_API_KEY`. The direct API has its own model aliases and peak/off-peak pricing. | Direct access to DeepSeek V4 Pro and Flash when price and model-specific throughput matter more than a single gateway; compare the live route-specific rates. | An indexed DeepSeek privacy policy describes collection of prompts and use of personal data for model improvement, but the live policy could not be retrieved in this check. Confirm the current API-specific contract and retention terms; do not send confidential repositories without an approved organisational basis. |
+| **Z.ai direct** | Create an API account/key and store `ZAI_API_KEY`; verify the current GLM API endpoint and model ID in the account documentation. | GLM 5.3/Flash when you want a direct commercial relationship, a different provider failure domain, or a second review route. | A previously indexed Z.ai API DPA stated that customer content was not stored and processing was generally in Singapore. The current text could not be independently retrieved in this check; verify the applicable contract, retention and region directly before sending sensitive data. |
 | **Qwen / Alibaba Model Studio (DashScope)** | Create a region-specific Alibaba Model Studio account, activate the service, create a key, and use `DASHSCOPE_API_KEY`. Billing, endpoints, quotas, and model names vary by region; coding plans and metered API billing are separate products. | Qwen3 Coder Plus/Flash/Next when you want the model owner's endpoint, regional routing, or a direct price comparison against OpenRouter. | Treat the region's current Alibaba terms and data controls as authoritative. Do not assume that a China-region free quota, an OpenRouter endpoint policy, and a US/EU Model Studio account have the same retention or training terms. |
-| **Mistral direct** | Activate Mistral Studio, create a key, and export `MISTRAL_API_KEY`. Free mode is suitable for a smoke test; paid usage uses API credits/pay-as-you-go. Use the EU endpoint when regional processing is required and supported. | Devstral and Mistral's open-weight coding models, especially when EU processing, direct support, or predictable regional routing matters. | Mistral's paid API policy describes up to 30 rolling days of retention for abuse monitoring unless ZDR is enabled; ZDR requires an eligible paid organisation and approval. Training opt-out and ZDR are separate controls. |
-| **Together AI** | Open an account, purchase prepaid credits, create a scoped key, and use `TOGETHER_API_KEY`. As of October 2026, Together's documentation says the platform is fully prepaid, with a minimum credit purchase of $15 for an organisation's first purchase and $5 afterwards, and supports auto-recharge by card. | Shared or dedicated inference for Qwen, DeepSeek, and other open checkpoints when throughput, hardware, or provider-specific pricing beats the gateway. | Treat retention as provider-specific. As of October 2026, Together documents organisation-level ZDR, off by default and enabled in Privacy settings (not retroactive); it disables passthrough models. Confirm it against your contract before sending sensitive repositories. |
-| **Fireworks** | Create an account and `FIREWORKS_API_KEY`; the hosted serverless API is a direct endpoint, while dedicated deployments have separate billing. | Fast serverless testing of Qwen, DeepSeek, Kimi, and other open models, with a different provider failure domain from OpenRouter. | Fireworks documents no persistent prompt/generation logging unless you opt in, but its Responses API stores conversations by default for up to 30 days; set `store=false` and verify the endpoint mode. |
-| **Groq or Cerebras** | Create a project/key and use `GROQ_API_KEY` or `CEREBRAS_API_KEY`. Groq has free/developer limits and paid monthly caps; Cerebras offers a free key and separate paid channels. | Very fast supplementary routes for bounded work, triage, and review; coverage is narrower than OpenRouter. | Groq documents no customer-content retention by default but can retain reliability/abuse logs unless ZDR is enabled. Cerebras states that prompts, outputs, and request/response logs are not retained, while operational and billing metrics remain. Verify current terms before treating either as a regulated-data route. |
+| **Mistral direct** | Activate Mistral Studio, create a key, and export `MISTRAL_API_KEY`. Free mode is suitable for a smoke test; paid usage uses API credits/pay-as-you-go. Use the EU endpoint when regional processing is required and supported. | Devstral and Mistral's open-weight coding models, especially when EU processing, direct support, or predictable regional routing matters. | Mistral's policy describes 30 rolling days of abuse-monitoring retention for many APIs unless ZDR is active, with different terms for stateful APIs such as Agents and Fine-Tuning. ZDR covers supported stateless calls for eligible approved organisations; training opt-out is separate. Check the [privacy policy](https://legal.mistral.ai/terms/privacy-policy/) and endpoint-specific ZDR terms. |
+| **Together AI** | Open an account, purchase prepaid credits, create a scoped key, and use `TOGETHER_API_KEY`. As of 11 December 2026, [Together's documentation](https://support.together.ai/articles/1862638756-changes-to-free-tier-and-billing-july-2025) says access requires a minimum $5 prepaid credit purchase and supports auto-recharge by card; sales contracts can have different terms. | Shared or dedicated inference for Qwen, DeepSeek, and other open checkpoints when throughput, hardware, or provider-specific pricing beats the gateway. | Treat retention as provider-specific. As of 11 December 2026, [Together documents](https://docs.together.ai/docs/zero-data-retention) ZDR enabled by default for new organisations; passthrough models require prompt storage. Settings changes are not retroactive, and uploaded files and metadata have separate handling. Check the actual organisation settings and contract before sending sensitive repositories. |
+| **Fireworks** | Create an account and `FIREWORKS_API_KEY`; the hosted serverless API is a direct endpoint, while dedicated deployments have separate billing. | Fast serverless testing of Qwen, DeepSeek, Kimi, and other open models, with a different provider failure domain from OpenRouter. | Fireworks documents no persistent prompt/generation logging for open models without opt-in, with exceptions including Batch and the Responses API. Responses stores conversations by default for up to 30 days; set `store=false` and verify the endpoint mode and contract. |
+| **Groq or Cerebras** | Create a project/key and use `GROQ_API_KEY` or `CEREBRAS_API_KEY`. Groq has free/developer limits and paid monthly caps; Cerebras offers a free key and separate paid channels. | Very fast supplementary routes for bounded work, triage, and review; coverage is narrower than OpenRouter. | Groq documents no inference-content retention by default but can retain data for reliability or abuse investigations and persistence features; ZDR disables retention-dependent features. Cerebras states that prompts, outputs, and request/response logs are not retained, while operational and billing metrics remain. Verify current terms before treating either as a regulated-data route. |
 | **NVIDIA NIM or local serving** | Use a Developer Program key for prototyping or an `NGC_API_KEY` to pull self-hosted containers; local Ollama, vLLM, SGLang, or llama.cpp needs no hosted credit account. | Shared GPU inference or full local control for Qwen, DeepSeek, Devstral, GLM, and other checkpoints. | Self-hosting can keep prompts local, but the NVIDIA hosted developer service has non-production restrictions. Local serving does not prevent telemetry or external MCP/editor integrations from exporting data. |
 | **Local Ollama, vLLM, SGLang, or llama.cpp** | Download the exact checkpoint, configure the local server, and use a loopback base URL. No hosted API credits or provider key are required. | Devstral Small 2, Qwen3-Coder-30B-A3B, or GLM-4.7-Flash for repositories that must stay on the workstation. | The inference request can remain local, but telemetry, extensions, model downloads, remote MCP servers, and editor integrations can still send data elsewhere. Audit the whole path. |
 
@@ -1783,7 +1764,7 @@ Aider's model metadata can describe context limits, costs, edit format, and a we
 
 Use Cline when the editor is the primary surface and you want Plan/Act review, browser and MCP access, and a visual diff loop. Configure OpenRouter with GLM 5.3 for difficult Act-mode changes, Qwen3 Coder Next for ordinary implementation, and GLM 5.3 Flash for bounded tasks. Cline can use the same provider and model IDs through OpenRouter, but that does not imply behavioural equivalence: test the full harness/provider/model/context/tool-schema/reasoning-settings tuple, and remember that approval semantics remain Cline-specific.
 
-Use Continue.dev instead when local Ollama or LM Studio inference and IDE context matter more than autonomous tool breadth. It is a lower-risk editor choice for sensitive code if the endpoint, telemetry, context providers, and extensions are all reviewed. In either editor, keep the plan reviewable, require approval before writes with external consequences, and do not assume that importing an `AGENTS.md` file reproduces Claude Code's full instruction or hook behaviour.
+Existing Continue.dev users may still evaluate its local Ollama or LM Studio inference where IDE context matters, but should plan around the end of active maintenance. It is a lower-risk editor choice for sensitive code if the endpoint, telemetry, context providers, and extensions are all reviewed. In either editor, keep the plan reviewable, require approval before writes with external consequences, and do not assume that importing an `AGENTS.md` file reproduces Claude Code's full instruction or hook behaviour.
 
 ### Repository Configuration and Security Boundaries
 
@@ -1943,11 +1924,11 @@ First-party sources checked on **18 September 2026** for the current model, prov
 
 ### Tool and Pricing Documentation
 
-- [Anthropic Max plan and usage limits](https://support.claude.com/en/articles/11049741-what-is-the-max-plan), [Claude Code with Pro or Max](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-or-max-plan), and [Anthropic API pricing](https://platform.claude.com/docs/en/about-claude/pricing)
+- [Anthropic plan pricing and limits](https://claude.com/pricing), [Anthropic Max plan and usage limits](https://support.claude.com/en/articles/11049741-what-is-the-max-plan), [Claude Code with Pro or Max](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-or-max-plan), and [Anthropic API pricing](https://platform.claude.com/docs/en/about-claude/pricing)
 - [OpenAI Codex pricing](https://chatgpt.com/codex/pricing/), [Codex model documentation](https://learn.chatgpt.com/docs/models), and [Codex repository/current CLI distribution](https://github.com/openai/codex)
 - [OpenAI API pricing: service tiers and short/long-context rates](https://developers.openai.com/api/docs/pricing)
 - [Gemini CLI to Antigravity CLI transition](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/), [Gemini CLI authentication](https://geminicli.com/docs/get-started/authentication/), [Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing), [Antigravity plans](https://antigravity.google/pricing), [Antigravity overview](https://antigravity.google/docs/overview?app=antigravity), [CLI installation](https://antigravity.google/docs/cli/install/), and [MCP documentation](https://antigravity.google/docs/mcp)
-- [Amp pricing](https://ampcode.com/docs/pricing), [self-hosted Orbs](https://ampcode.com/docs/orbs/self-hosted), [documentation](https://ampcode.com/docs), [skills and plugins](https://ampcode.com/docs/customise/skills), and [plugin API](https://ampcode.com/plugin-api)
+- [Amp pricing](https://ampcode.com/docs/pricing), [self-hosted Orbs](https://ampcode.com/docs/orbs/self-hosted), [documentation](https://ampcode.com/docs), [skills and plugins](https://ampcode.com/docs/customize/skills), and [plugin API](https://ampcode.com/docs/plugin-api)
 - [Cline CLI reference](https://docs.cline.bot/cli/cli-reference), [installation and supported surfaces](https://docs.cline.bot/getting-started/installing-cline), and [OpenRouter provider](https://docs.cline.bot/provider-config/openrouter)
 - [OpenCode providers](https://opencode.ai/docs/providers/), [configuration](https://dev.opencode.ai/docs/config/), [models](https://opencode.ai/v2/docs/models), [developer providers](https://dev.opencode.ai/docs/providers/), and [repository](https://github.com/anomalyco/opencode)
 - [OpenCode releases](https://github.com/anomalyco/opencode/releases), [V1-to-V2 migration](https://opencode.ai/docs/migrate-v1), [Claude Agent](https://opencode.ai/docs/claude-agent), and [Anthropic plan and SDK policy](https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan)
