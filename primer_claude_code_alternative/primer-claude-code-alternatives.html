@@ -3292,9 +3292,10 @@ provider in Goose’s own docs.</td>
 </tr>
 <tr>
 <td>Amp (Sourcegraph)</td>
-<td>Partial</td>
-<td>Supported provider-key configuration; OpenRouter is not a named
-first-class integration in the current docs.</td>
+<td>Yes</td>
+<td><a href="https://ampcode.com/docs/customize/model-routing">Model
+routing</a> names OpenRouter and says requests originate from Amp
+servers.</td>
 </tr>
 <tr>
 <td>OpenAI Codex CLI</td>
@@ -3406,16 +3407,17 @@ on the enterprise configuration.</td>
 <p><strong>Conclusion:</strong> For OpenRouter flexibility, the
 open-source tools Aider, Cline, OpenCode and Goose are candidates.
 Continue.dev also supports it, but its repository is no longer actively
-maintained. Amp supports provider keys but does not document OpenRouter
-as a named first-class integration. Zed AI also lists OpenRouter among
-its supported providers. OpenAI’s Codex CLI supports local/OSS models
-via <code>--oss</code>, but OpenRouter is not its primary path. GitHub
-Copilot now has local BYOK in several clients and enterprise-managed
-custom models, but availability and feature coverage vary by client and
-plan. Grok Build Terminal UI documents custom endpoints, while Devin
-Desktop, Devin, and Grok Bot remain managed products rather than
-OpenRouter-style routing layers; Grok Bot’s cross-application computer
-use should not be confused with provider flexibility.</p>
+maintained. Amp documents OpenRouter and other gateways through model
+routing; Amp sends model requests from its own servers. Zed AI also
+lists OpenRouter among its supported providers. OpenAI’s Codex CLI
+supports local/OSS models via <code>--oss</code>, but OpenRouter is not
+its primary path. GitHub Copilot now has local BYOK in several clients
+and enterprise-managed custom models, but availability and feature
+coverage vary by client and plan. Grok Build Terminal UI documents
+custom endpoints, while Devin Desktop, Devin, and Grok Bot remain
+managed products rather than OpenRouter-style routing layers; Grok Bot’s
+cross-application computer use should not be confused with provider
+flexibility.</p>
 <h3 data-number="10.1.2" role="heading" aria-level="4" id="local-llm-support-ollama-lm-studio"><span class="header-section-number">10.1.2</span> Local LLM Support (Ollama /
 LM Studio)</h3>
 <p>Running models locally eliminates API costs entirely, but not
@@ -3930,7 +3932,7 @@ Codex CLI, Amp</h3>
 <td>Possible in Terminal UI</td>
 <td>No</td>
 <td>Partial</td>
-<td>Partial</td>
+<td>Yes</td>
 </tr>
 <tr>
 <td><strong>Local LLMs</strong></td>

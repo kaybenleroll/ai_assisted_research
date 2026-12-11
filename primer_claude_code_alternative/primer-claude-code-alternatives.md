@@ -1182,7 +1182,7 @@ OpenRouter is a unified API gateway that provides access to hundreds of models f
 | OpenCode | Yes (verified) | 75+ providers incl. OpenRouter; verify the current Claude Agent route and account terms rather than assuming old plugin access. |
 | Continue.dev | Yes | Via OpenRouter provider in config.yaml. |
 | Goose | Partial | Reachable via custom API endpoint config; not an explicitly named provider in Goose's own docs. |
-| Amp (Sourcegraph) | Partial | Supported provider-key configuration; OpenRouter is not a named first-class integration in the current docs. |
+| Amp (Sourcegraph) | Yes | [Model routing](https://ampcode.com/docs/customize/model-routing) names OpenRouter and says requests originate from Amp servers. |
 | OpenAI Codex CLI | Partial | ChatGPT subscription is the native path; local via `--oss`; OpenRouter reachable via API-compatible config, not a first-class integration. |
 | Plandex | Partial | Via OpenAI-compatible endpoint. |
 | SWE-agent | Partial | Typically direct Claude/OpenAI; OpenRouter-capable but not the primary pathway. |
@@ -1203,7 +1203,7 @@ OpenRouter is a unified API gateway that provides access to hundreds of models f
 
 :::
 
-**Conclusion:** For OpenRouter flexibility, the open-source tools Aider, Cline, OpenCode and Goose are candidates. Continue.dev also supports it, but its repository is no longer actively maintained. Amp supports provider keys but does not document OpenRouter as a named first-class integration. Zed AI also lists OpenRouter among its supported providers. OpenAI's Codex CLI supports local/OSS models via `--oss`, but OpenRouter is not its primary path. GitHub Copilot now has local BYOK in several clients and enterprise-managed custom models, but availability and feature coverage vary by client and plan. Grok Build Terminal UI documents custom endpoints, while Devin Desktop, Devin, and Grok Bot remain managed products rather than OpenRouter-style routing layers; Grok Bot's cross-application computer use should not be confused with provider flexibility.
+**Conclusion:** For OpenRouter flexibility, the open-source tools Aider, Cline, OpenCode and Goose are candidates. Continue.dev also supports it, but its repository is no longer actively maintained. Amp documents OpenRouter and other gateways through model routing; Amp sends model requests from its own servers. Zed AI also lists OpenRouter among its supported providers. OpenAI's Codex CLI supports local/OSS models via `--oss`, but OpenRouter is not its primary path. GitHub Copilot now has local BYOK in several clients and enterprise-managed custom models, but availability and feature coverage vary by client and plan. Grok Build Terminal UI documents custom endpoints, while Devin Desktop, Devin, and Grok Bot remain managed products rather than OpenRouter-style routing layers; Grok Bot's cross-application computer use should not be confused with provider flexibility.
 
 #### Local LLM Support (Ollama / LM Studio)
 
@@ -1299,7 +1299,7 @@ The matrix is a shortlist rather than a complete catalogue; it spans 17 represen
 | **Browser use** | No | No | No | No |
 | **MCP support** | Yes | Yes | Yes | Yes |
 | **Custom hooks** | MCP / skills / hooks | Limited | Plugins / skills / hooks | Plugins / skills / hooks |
-| **OpenRouter** | Possible in Terminal UI | No | Partial | Partial |
+| **OpenRouter** | Possible in Terminal UI | No | Partial | Yes |
 | **Local LLMs** | Possible in Terminal UI | No | Yes | No |
 | **Open source** | No | No | Yes | No |
 | **Git integration** | Yes | Yes | Yes | Yes |
