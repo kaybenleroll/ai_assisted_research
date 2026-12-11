@@ -868,13 +868,18 @@ instructions, autonomously edits multiple files, executes shell
 commands, runs tests, and iterates until the task is done. Its
 extensibility system — skills, hooks, and Model Context Protocol (MCP)
 server support — allows deep customisation of its workflow. For heavy
-users, a Max plan (<strong>$100/month for Max 5x, $200/month for Max
-20x</strong>) can be good value relative to metered API pricing, but it
-is not unlimited: Max has a five-hour session limit and a separate
-weekly limit, and Anthropic may apply additional caps. Limits are shared
-across Claude, Claude Code, and Claude Desktop. The plan landscape for
-AI tools changes rapidly, and a prudent engineer should understand the
-full landscape of alternatives before needing them.</p>
+users, subscriptions can be good value relative to metered API pricing,
+but their allowances are not unlimited. As of <strong>11 December
+2026</strong>, <a href="https://claude.com/pricing">Anthropic lists</a>
+Max at <strong>$100/month</strong> with five times Pro usage every five
+hours and every week, and Ultra at <strong>$200/month</strong> with ten
+times Pro weekly usage and no five-hour limit for verified accounts.
+Anthropic also lists monthly API credits of $100 for Max and $200 for
+Ultra, subject to its credit terms. Usage limits and eligibility
+conditions apply; check the current terms and your account before
+comparing costs. The plan landscape for AI tools changes rapidly, and a
+prudent engineer should understand the full landscape of alternatives
+before needing them.</p>
 <p>This document surveys the landscape of AI coding agents available as
 of <strong>7 October 2026</strong>: open-source CLI tools, IDE
 extensions, dedicated AI IDEs, cloud platform agents, and commercial
@@ -897,8 +902,10 @@ launch, architecture, controls, privacy requirements, and current access
 against first-party xAI pages. The September 16 pass rechecked the
 current Claude, OpenAI, Gemini, DeepSeek, and Z.AI model lineups and
 added practitioner reports about model routing and agent-harness
-reliability. Dated facts carry a date at the point where the distinction
-matters, with corresponding sources in the References section.</p>
+reliability. A targeted 11 December check updated the Claude
+subscription comparison; it did not revalidate the full survey. Dated
+facts carry a date at the point where the distinction matters, with
+corresponding sources in the References section.</p>
 <p><strong>Freshness note:</strong> In this field, some sections can age
 in weeks, not quarters. Treat pricing, benchmark rankings, and
 model-version statements as snapshots tied to their stated dates.</p>
@@ -4256,14 +4263,15 @@ now adopted across tens of thousands of projects, and Claude Code can
 import it into <code>CLAUDE.md</code>.</p>
 <h2 data-number="10.4" role="heading" aria-level="3" id="cost-analysis"><span class="header-section-number">10.4</span> Cost
 Analysis</h2>
-<p>If you are a heavy Claude Code user on a Max plan, what would the
-same usage cost on each alternative? Note first that “unlimited usage”
-is not an accurate description of the Max plan: Max 5x ($100/month) and
-Max 20x ($200/month) both carry a five-hour session limit and a separate
-weekly limit, with further caps and model-specific effects possible.
-Anthropic’s live help page is the authority for the limits; do not
-convert them into a fixed message count because message capacity depends
-on model, context, and workload.</p>
+<p>If you are a heavy Claude Code user on Max or Ultra, what would the
+same usage cost on each alternative? As of <strong>11 December
+2026</strong>, <a href="https://claude.com/pricing">Anthropic lists</a>
+Max at $100/month with five-hour and weekly usage allowances, and Ultra
+at $200/month with a larger weekly allowance and no five-hour limit for
+verified accounts. Both remain subject to usage limits and conditions.
+Do not convert an allowance into a fixed message or API-token count:
+capacity depends on model, context, and workload. Check current plan and
+account terms before comparing.</p>
 <h3 data-number="10.4.1" role="heading" aria-level="4" id="defining-heavy-usage"><span class="header-section-number">10.4.1</span> Defining “Heavy Usage”</h3>
 <p>For this analysis, heavy usage means: - ~4-8 hours of active coding
 per day - Typical session: long context (50k-200k tokens input), many
@@ -4874,8 +4882,10 @@ comfortable with it. It is free to try with Haiku (cheap) or Ollama
 (free).</li>
 <li><strong>Test OpenCode</strong> — its MCP support and provider
 flexibility make it a strong candidate for a full Claude Code
-replacement. Treat the old Claude Pro/Max plugin route as unsupported;
-use an Anthropic API key or another documented provider path.</li>
+replacement. Do not assume the old Claude Pro/Max plugin route is
+supported. Check the documented V2 Claude Agent route, account
+eligibility and billing, or use an authorised API key or another
+documented provider path.</li>
 <li><strong>Test your free-tier fallback</strong> — Antigravity CLI is
 free for individuals within product quotas. Run your own representative
 workload before relying on that allowance for daily work.</li>
@@ -5850,7 +5860,8 @@ review study</a></li>
 <h2 data-number="14.3" role="heading" aria-level="3" id="tool-and-pricing-documentation"><span class="header-section-number">14.3</span> Tool and Pricing
 Documentation</h2>
 <ul>
-<li><a href="https://support.claude.com/en/articles/11049741-what-is-the-max-plan">Anthropic
+<li><a href="https://claude.com/pricing">Anthropic plan pricing and
+limits</a>, <a href="https://support.claude.com/en/articles/11049741-what-is-the-max-plan">Anthropic
 Max plan and usage limits</a>, <a href="https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-or-max-plan">Claude
 Code with Pro or Max</a>, and <a href="https://platform.claude.com/docs/en/about-claude/pricing">Anthropic
 API pricing</a></li>
