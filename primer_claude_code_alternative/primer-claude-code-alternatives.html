@@ -903,10 +903,10 @@ against first-party xAI pages. The September 16 pass rechecked the
 current Claude, OpenAI, Gemini, DeepSeek, and Z.AI model lineups and
 added practitioner reports about model routing and agent-harness
 reliability. A targeted 11 December check updated the Claude
-subscription comparison and selected Codex, Antigravity, and Devin
-pricing claims; it did not revalidate the full survey. Dated facts carry
-a date at the point where the distinction matters, with corresponding
-sources in the References section.</p>
+subscription comparison and selected Codex, Antigravity, Devin, Grok
+Bot, and Zed pricing claims; it did not revalidate the full survey.
+Dated facts carry a date at the point where the distinction matters,
+with corresponding sources in the References section.</p>
 <p><strong>Freshness note:</strong> In this field, some sections can age
 in weeks, not quarters. Treat pricing, benchmark rankings, and
 model-version statements as snapshots tied to their stated dates.</p>
@@ -2375,9 +2375,11 @@ platform charge on top of members’ own plans), and a custom-priced
 Enterprise tier (pooled credits only, plus SCIM/audit logs/IP
 allowlisting) (as of 2026-09-12). Individual and non-enterprise
 workspaces do not pay a model markup; Orb compute is metered separately
-by the minute with automatic pause for idle instances. Check the live
-pricing page before budgeting: Amp’s model and compute rates are
-usage-based and have changed structure before.</p>
+by the minute with automatic pause for idle instances. A later <a href="https://ampcode.com/docs/pricing">11 December 2026 pricing
+check</a> lists $20 of monthly Amp credits with the $20 Individual tier,
+separate Orb allowances, linked subscriptions and BYOK subject to plan
+terms. Check the live page before budgeting: Amp’s model and compute
+rates are usage-based and have changed structure before.</p>
 <p><strong>Strengths:</strong> - Sourcegraph-backed product lineage and
 cloud execution for longer tasks - Hybrid local/cloud model gives a path
 to offloading long-running or parallel tasks without leaving the CLI
@@ -2704,14 +2706,15 @@ Desktop</strong>. Treat Windsurf as the legacy name and Devin Desktop as
 the current product name, but verify the current migration and feature
 terminology before relying on old Cascade documentation.</p>
 <p><strong>Company:</strong> Cognition AI.</p>
-<p><strong>Pricing:</strong> Devin Desktop has its own pricing ladder,
-separate from Cognition’s cloud Devin product (see the Devin entry under
-Cloud Platform Agents — do not conflate the two):</p>
+<p><strong>Pricing:</strong> As of 11 December 2026, <a href="https://devin.ai/pricing">Devin’s pricing page</a> presents plans
+across its desktop and cloud surfaces; their capabilities and usage
+allowances differ:</p>
 <ul>
 <li><strong>Free</strong> — limited quota</li>
 <li><strong>Pro</strong> — $20/month</li>
 <li><strong>Max</strong> — $200/month</li>
-<li><strong>Teams</strong> — $80/month base + $40/seat</li>
+<li><strong>Teams</strong> — $80/month for up to 100 members, added to
+shared on-demand credits; extra usage requires credits</li>
 </ul>
 <p><strong>Architecture:</strong> Devin Desktop remains a VS
 Code-derived desktop IDE. Its current product page describes agents
@@ -2732,8 +2735,8 @@ product) - Clean, polished IDE experience</p>
 a rebrand in under a year — evaluate stability before committing
 long-term - Less model flexibility than Cursor - Smaller community than
 Cursor; documentation is still catching up to the rebrand - Easy to
-confuse with Cognition’s separate cloud Devin product, which has
-different pricing and a different execution model</p>
+confuse desktop and cloud execution; the shared plan does not make their
+execution environments equivalent</p>
 <h2 data-number="7.3" role="heading" aria-level="3" id="zed-ai"><span class="header-section-number">7.3</span> Zed AI</h2>
 <p><strong>What it is:</strong> Zed is a high-performance code editor
 written in Rust, designed for speed and minimal latency. Its AI
@@ -2756,8 +2759,8 @@ Vercel.</p>
 AI is billed separately on token-based usage, restructured into three
 tiers:</p>
 <ul>
-<li><strong>Personal</strong> — free permanently — 2,000 accepted edit
-predictions/month</li>
+<li><strong>Personal</strong> — free editor with bring-your-own API keys
+or external agents; provider charges may apply</li>
 <li><strong>Pro</strong> — $10/month — unlimited edit predictions, $5 of
 tokens included, overage billed at API list price + 10%</li>
 <li><strong>Business</strong> — $30/seat/month</li>
@@ -2793,12 +2796,11 @@ Enterprise Agent Platform with consumption-based API pricing.
 Antigravity’s plans page says there is no BYOK or custom endpoint for
 additional account quota, although the CLI can separately use a Gemini
 API key for direct Gemini-compatible inference.</p>
-<p><strong>LLM models:</strong> The current Antigravity product pages
-list Gemini models, Claude Sonnet and Opus 4.6, and
-<code>gpt-oss-120b</code> among the available models; exact availability
-depends on plan and surface. Managed Antigravity agents are powered by
-Gemini 3.7 Flash by default and can be configured to use supported
-Gemini 3.x models.</p>
+<p><strong>LLM models:</strong> As of 11 December 2026, the <a href="https://antigravity.google/pricing/">plan page</a> lists Gemini 4
+variants and Claude Sonnet and Opus 5.5 among available models.
+Availability differs by plan, trial status, surface and organisation
+settings; check the current catalogue and active model selector before
+relying on a particular model or default.</p>
 <p><strong>Why it matters here:</strong> Antigravity is now the relevant
 Google alternative for both terminal-first and desktop workflows.
 Antigravity CLI is a Go-based terminal tool with skills, hooks,
@@ -2898,9 +2900,14 @@ rollout is handled through the Cursor account team. xAI’s August 26
 announcement says Bot usage is separate from existing Grok and Cursor
 usage, while the current team documentation describes plan-specific
 allowances. Treat access, quotas, and billing as volatile and check the
-live plan matrix before budgeting. Grok Bot is a product-level service;
-access to Grok models through the xAI API is a separate integration
-path.</p>
+live plan matrix before budgeting. A later check on 11 December 2026
+found <a href="https://grok.com/pricing">Grok’s current pricing page</a>
+lists Bot on Premium ($30/month) and higher personal tiers; it also
+describes a shared AI usage pool and separate third-party model charges
+in Grok Build. Check the current Bot-specific limits rather than
+assuming the September access rules still apply. Grok Bot is a
+product-level service; access to Grok models through the xAI API is a
+separate integration path.</p>
 <p><strong>Security and privacy:</strong> Consequential actions can
 pause for approval, with Auto Review available to inspect computer and
 tool actions before execution. Passwords, passkeys, two-factor codes,
@@ -4449,9 +4456,8 @@ since the Jan 2026 OpenAI partnership)</td>
 <tr>
 <td>Amp (Sourcegraph)</td>
 <td>Free (Hobby, pay-as-you-go) or $20/mo (Individual)</td>
-<td>Individual $20/mo includes 45,000 minutes of orb time; Teams and
-Enterprise are pooled-credit, no fixed per-seat platform charge (as of
-2026-09-12)</td>
+<td>$20 Individual includes 45,000 Orb minutes and $20 in Amp credits;
+team and enterprise terms differ (11 December 2026)</td>
 <td>No</td>
 <td>Enterprise supports self-hosted Orbs in AWS, Google Cloud, or Azure,
 but the Amp control plane and model traffic remain hosted. No markup
@@ -4523,10 +4529,11 @@ local model inference.</td>
 </tr>
 <tr>
 <td>Devin Desktop — Teams</td>
-<td>$80/mo base + $40/seat</td>
-<td>$80 + $40/seat</td>
+<td>$80/mo for up to 100 members</td>
+<td>Shared on-demand credits; top up as needed</td>
 <td>No documented local inference</td>
-<td>Current tier.</td>
+<td>Same plan family as Devin Cloud; capabilities differ by
+surface.</td>
 </tr>
 <tr>
 <td>Devin (cloud agent, Pro)</td>
@@ -4545,19 +4552,18 @@ cap.</td>
 </tr>
 <tr>
 <td>Devin (cloud agent, Teams)</td>
-<td>$80/mo minimum + $40/full seat</td>
-<td>Shared on-demand credits; full seats include their own
-allowance</td>
+<td>$80/mo for up to 100 members</td>
+<td>Shared on-demand credits; top up as needed</td>
 <td>N/A</td>
-<td>Replaces the legacy ACU/Core and $500 team-plan descriptions.</td>
+<td>No per-seat fee according to the 11 December 2026 plan page.</td>
 </tr>
 <tr>
 <td>Grok Bot</td>
-<td>Eligible SuperGrok / Cursor / Teams plan</td>
-<td>Plan-dependent plus separate Bot usage allowance</td>
+<td>Premium $30/mo and higher personal tiers</td>
+<td>Plan-dependent; check Bot-specific limits</td>
 <td>N/A</td>
-<td>Beta product; access, quotas, and billing vary by plan and change
-quickly.</td>
+<td>11 December 2026 plan-page check; availability and billing can
+change.</td>
 </tr>
 <tr>
 <td>GitHub Copilot — Individual Free</td>
@@ -4702,9 +4708,10 @@ vary.</td>
 <tr>
 <td>Zed AI — Personal</td>
 <td>$0/mo</td>
-<td>$0 (2,000 edit predictions/mo)</td>
+<td>Bring-your-own keys or external agents; provider charges may
+apply</td>
 <td>N/A</td>
-<td>Replaces old doc’s vague “free tier and credits system.”</td>
+<td>Check current feature entitlements on Zed’s pricing page.</td>
 </tr>
 <tr>
 <td>Zed AI — Pro</td>
@@ -4723,9 +4730,9 @@ vary.</td>
 <tr>
 <td>OpenAI Codex CLI</td>
 <td>Bundled in ChatGPT plan</td>
-<td>Free ($0), Go ($8/mo), Plus ($20/mo), Pro ($100/mo) — plan allowance
-and purchasable credits vary by tier; local <code>--oss</code> mode has
-no API charge</td>
+<td>Free ($0), Go ($8/mo), Plus ($20/mo), Pro ($100 or $200/mo) — plan
+allowance and purchasable credits vary by tier; local <code>--oss</code>
+mode has no API charge</td>
 <td>Hardware, electricity, and administration costs still apply to local
 <code>--oss</code> (Ollama/LM Studio)</td>
 <td>Usage limits and included credits change by plan.</td>
