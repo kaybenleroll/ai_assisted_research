@@ -12,7 +12,7 @@ This document surveys the landscape of AI coding agents available as of **7 Octo
 
 **How to read this document:** If you want the fastest path to a conclusion, start with [Capability-led selection and adoption](#capability-led-selection-and-adoption) for the short decision, staged rollout, and command-safety contract. Then use [Model Alternatives for Coding Agents](#model-alternatives-for-coding-agents), the [Feature Comparison Matrix](#feature-comparison-matrix), [Provider Flexibility Analysis](#provider-flexibility-analysis), and [Detailed recommendations](#recommendations) as evidence. The deep-dive profiles, concrete multi-model setup, and Pi section remain reference material for an evaluation you can reproduce.
 
-This survey covers tools that were verifiable and actively maintained as of October 2026. It does not cover tools no longer in active development, purely GUI-based editors with no API or CLI surface, or general-purpose LLM interfaces that happen to accept code. The model section is a coding- and agent-workflow survey, not a catalogue of every chat, image, embedding, or research model. Cloud IDE platforms (Replit, Gitpod, etc.) are out of scope unless they offer a dedicated coding-agent mode. Where a claim could not be verified, it is flagged.
+This survey covers tools that were verifiable and actively maintained as of October 2026. It generally excludes tools that were no longer in active development at that date, but retains later discontinued examples with a status note. It also excludes purely GUI-based editors with no API or CLI surface, or general-purpose LLM interfaces that happen to accept code. The model section is a coding- and agent-workflow survey, not a catalogue of every chat, image, embedding, or research model. Cloud IDE platforms (Replit, Gitpod, etc.) are out of scope unless they offer a dedicated coding-agent mode. Where a claim could not be verified, it is flagged.
 
 *Verified against primary sources for all sections; unverified claims are flagged inline.*
 
@@ -31,7 +31,7 @@ Use the first row that matches the constraint that matters most. The named tools
 | Primary requirement | Start here | Why this is the default | Main reason to choose another lane |
 | --- | --- | --- | --- |
 | Terminal-native, multi-provider work with MCP | **OpenCode** with an approved provider; keep **Aider** as the small git-native fallback | OpenCode combines a terminal surface, broad provider choice, MCP, and multi-session work; V1 supports Language Server Protocol (LSP), but V2 does not run language servers. Aider is simpler and automatically git-oriented | Choose Aider when minimalism and predictable git edits matter more than MCP; choose Goose when on-device execution and MCP portability are the priority |
-| Editor-first Plan/Act work | **Cline**; consider **Continue.dev** for local inference or **Cursor** for a polished commercial IDE | Cline provides a model-agnostic editor workflow with reviewable planning, browser/MCP access, and a CLI; Continue prioritises local models | Choose a CLI when scripting or headless operation is primary; choose Cursor only when its hosted, VS Code-derived boundary is acceptable |
+| Editor-first Plan/Act work | **Cline**; consider **Cursor** for a polished commercial IDE; assess other local-inference options | Cline provides a model-agnostic editor workflow with reviewable planning, browser/MCP access, and a CLI; Continue prioritises local models | Choose a CLI when scripting or headless operation is primary; choose Cursor only when its hosted, VS Code-derived boundary is acceptable |
 | Sensitive or offline routine work | **A local model through OpenCode, Continue.dev, Aider, or Pi** | The inference request can remain on the workstation when the full tool and extension path is audited | A local model does not protect data sent by telemetry, remote MCP, extensions, model downloads, or editor integrations |
 | Long-running cloud or cross-application work | **OpenHands** for an open/self-hostable coding stack; **Devin** or **Grok Bot** when a managed cloud computer is acceptable | These products address asynchronous execution and broader computer or repository boundaries | Use a local terminal harness when local source control, data locality, or interactive approval is the central requirement |
 | Small, inspectable experimental harness | **Pi** beside OpenCode, not underneath it | Pi makes model switching, session state, and TypeScript-level workflow customisation explicit | Pi has built-in MCP; choose OpenCode or Cline when their plan/approval features or richer default tool surface are required |
@@ -678,7 +678,7 @@ codex
 
 **Community size:** Roughly low-60k GitHub stars (late-July 2026 snapshot). This makes it one of the most popular tools in the entire AI coding agent space, not just this subcategory.
 
-**Platform reach:** Beyond VS Code, Cline runs in JetBrains IDEs and can connect to ACP-compatible editors such as Zed and Neovim through its CLI. It is now a real terminal agent as well as an IDE extension; the CLI requires Node.js 20+ and supports interactive, headless, and JSON-output workflows.
+**Platform reach:** Beyond VS Code, Cline offers a JetBrains extension and can connect to ACP-compatible editors such as Zed and Neovim through its CLI. Its [pricing page](https://cline.bot/pricing) lists the JetBrains extension under Enterprise; check current access and terms. It is now a real terminal agent as well as an IDE extension; the CLI requires Node.js 20+ and supports interactive, headless, and JSON-output workflows.
 
 **Architecture:** Cline runs as a VS Code extension and has deep access to the VS Code API — language servers, the file system, the integrated terminal, and the browser (via Puppeteer integration). It operates in two modes:
 
@@ -749,7 +749,7 @@ Model: anthropic/claude-sonnet-5 (or any OpenRouter model)
 
 **What it is:** Continue.dev is an open-source AI coding assistant for VS Code and JetBrains IDEs. It combines autocomplete, chat, and agent capabilities in a single extension, with deep configurability via a YAML config file. Since September 2025 it also ships a headless CLI, so it is no longer purely IDE-integrated.
 
-**Author and licence:** Open source at `github.com/continuedev/continue`. Apache 2.0 licence.
+**Ownership and availability:** As of 11 December 2026, [Continue says it was acquired by Cursor](https://continue.dev/) and that its open-source code remains available. Its [repository says](https://github.com/continuedev/continue) it is no longer actively maintained, is read-only, and had a final 2.0.0 release. Its current subscription and hosted-service transition terms could not be established from the accessible page; verify them before relying on an existing workflow. Treat Continue as a historical option, not a new long-term default. The following feature descriptions are from the earlier survey and should be rechecked against the installed release. The source was published under Apache 2.0 at `github.com/continuedev/continue`.
 
 **Architecture:** Continue.dev is structured around three core features:
 
@@ -1203,7 +1203,7 @@ OpenRouter is a unified API gateway that provides access to hundreds of models f
 
 :::
 
-**Conclusion:** For OpenRouter flexibility, the open-source CLI tools (Aider, Cline, OpenCode, Continue.dev, and Goose) remain the clearest options. Amp supports provider keys but does not document OpenRouter as a named first-class integration. Zed AI also lists OpenRouter among its supported providers. OpenAI's Codex CLI supports local/OSS models via `--oss`, but OpenRouter is not its primary path. GitHub Copilot now has local BYOK in several clients and enterprise-managed custom models, but availability and feature coverage vary by client and plan. Grok Build Terminal UI documents custom endpoints, while Devin Desktop, Devin, and Grok Bot remain managed products rather than OpenRouter-style routing layers; Grok Bot's cross-application computer use should not be confused with provider flexibility.
+**Conclusion:** For OpenRouter flexibility, the open-source tools Aider, Cline, OpenCode and Goose are candidates. Continue.dev also supports it, but its repository is no longer actively maintained. Amp supports provider keys but does not document OpenRouter as a named first-class integration. Zed AI also lists OpenRouter among its supported providers. OpenAI's Codex CLI supports local/OSS models via `--oss`, but OpenRouter is not its primary path. GitHub Copilot now has local BYOK in several clients and enterprise-managed custom models, but availability and feature coverage vary by client and plan. Grok Build Terminal UI documents custom endpoints, while Devin Desktop, Devin, and Grok Bot remain managed products rather than OpenRouter-style routing layers; Grok Bot's cross-application computer use should not be confused with provider flexibility.
 
 #### Local LLM Support (Ollama / LM Studio)
 
@@ -1239,7 +1239,7 @@ Running models locally eliminates API costs entirely, but not hardware, electric
 :::
 
 
-**Best tools for local LLMs:** Aider, Cline, OpenCode, Continue.dev, Goose, and JetBrains AI Assistant remain the clearest options for local model use. OpenAI's Codex CLI supports local models through `--oss` with documented Ollama and LM Studio providers. Amp's local CLI is not evidence of local inference; its current documentation describes hosted models and provider keys. Devin Desktop's local-machine execution should not be treated as local model support without explicit provider documentation.
+**Best tools for local LLMs:** Aider, Cline, OpenCode, Goose, and JetBrains AI Assistant are candidates for local model use. Continue.dev also supported this route but is no longer actively maintained. OpenAI's Codex CLI supports local models through `--oss` with documented Ollama and LM Studio providers. Amp's local CLI is not evidence of local inference; its current documentation describes hosted models and provider keys. Devin Desktop's local-machine execution should not be treated as local model support without explicit provider documentation.
 
 For checkpoint choices and memory sizing, see [Model Alternatives for Coding Agents](#model-alternatives-for-coding-agents), especially [Deployment Fit](#deployment-fit-workstation-server-or-hosted-endpoint). The tables above describe provider compatibility; model quality and hardware feasibility require separate evaluation.
 
@@ -1284,7 +1284,7 @@ The matrix is a shortlist rather than a complete catalogue; it spans 17 represen
 | **Local LLMs** | Yes | Yes | No | Yes |
 | **Open source** | Yes (Apache-2) | Yes (Apache-2) | Yes (Apache-2) | Yes (MIT) |
 | **Git integration** | Yes | Yes | Yes | Yes |
-| **Cost model** | API only | API/provider keys | Enterprise, API, or Vertex; consumer status disputed¶ | Hosted free tier or self-hosted with model costs |
+| **Cost model** | Provider API or local; verify hosted terms | API/provider keys | Enterprise, API, or Vertex; consumer status disputed¶ | Hosted free tier or self-hosted with model costs |
 | **Self-hosted option** | N/A | N/A | N/A | Yes |
 
 #### Group 3: Cursor, Windsurf, Codex CLI, Amp
@@ -1546,9 +1546,9 @@ Antigravity CLI is the announced first-party migration path for individual Googl
 
 ### If You Want the Best IDE-Integrated Alternative
 
-**Primary:** Cline — model-agnostic, OpenRouter-supported, browser use, MCP-compatible, Plan/Act mode, and now available beyond VS Code through JetBrains and ACP-compatible editors, plus a full CLI. The most capable open-source agentic IDE/CLI tool available. Note: Roo Code, a 2024 fork of Cline that grew its own multi-agent following, was archived in May 2026; most of its userbase returned to Cline, reinforcing Cline's position here.
+**Primary:** Cline — model-agnostic, OpenRouter-supported, browser use, MCP-compatible, Plan/Act mode, and available beyond VS Code through JetBrains and ACP-compatible editors, plus a full CLI; check JetBrains plan eligibility. The most capable open-source agentic IDE/CLI tool available. Note: Roo Code, a 2024 fork of Cline that grew its own multi-agent following, was archived in May 2026; most of its userbase returned to Cline, reinforcing Cline's position here.
 
-**Secondary:** Continue.dev — best-in-class local LLM support and deep IDE integration across VS Code and JetBrains simultaneously, and as of September 2025 it also ships a headless `cn` CLI for scriptable, non-interactive use — useful if you want IDE-first but occasionally need a scriptable escape hatch.
+**Historical option:** Continue.dev offered local LLM support across VS Code, JetBrains and its `cn` CLI, but its repository is no longer actively maintained. Existing users should evaluate migration and verify their installed version; do not make it the default for a new deployment.
 
 **Commercial option:** Cursor (Plus $8/month, Premium $30/month, Super $100/month, Ultra $200/month) — if you want the best polished commercial experience and are comfortable with a VS Code-derived workflow. Note the terminology shift: "Composer" is Cursor's own in-house model, not the agent mode — autonomous execution is called "Agent mode." Current Cursor supports multiple parallel agents, but exact concurrency and branch limits are plan-dependent; its Terminal UI documents custom endpoints, but verify gateway or local compatibility and plan access before relying on them.
 
@@ -1764,7 +1764,7 @@ Aider's model metadata can describe context limits, costs, edit format, and a we
 
 Use Cline when the editor is the primary surface and you want Plan/Act review, browser and MCP access, and a visual diff loop. Configure OpenRouter with GLM 5.3 for difficult Act-mode changes, Qwen3 Coder Next for ordinary implementation, and GLM 5.3 Flash for bounded tasks. Cline can use the same provider and model IDs through OpenRouter, but that does not imply behavioural equivalence: test the full harness/provider/model/context/tool-schema/reasoning-settings tuple, and remember that approval semantics remain Cline-specific.
 
-Use Continue.dev instead when local Ollama or LM Studio inference and IDE context matter more than autonomous tool breadth. It is a lower-risk editor choice for sensitive code if the endpoint, telemetry, context providers, and extensions are all reviewed. In either editor, keep the plan reviewable, require approval before writes with external consequences, and do not assume that importing an `AGENTS.md` file reproduces Claude Code's full instruction or hook behaviour.
+Existing Continue.dev users may still evaluate its local Ollama or LM Studio inference where IDE context matters, but should plan around the end of active maintenance. It is a lower-risk editor choice for sensitive code if the endpoint, telemetry, context providers, and extensions are all reviewed. In either editor, keep the plan reviewable, require approval before writes with external consequences, and do not assume that importing an `AGENTS.md` file reproduces Claude Code's full instruction or hook behaviour.
 
 ### Repository Configuration and Security Boundaries
 
