@@ -2674,10 +2674,13 @@ the preferred format for new projects.</p>
 hooks on its paid plans. Treat plan eligibility and implementation
 details as volatile, but do not describe Cursor as having only
 rules-file customisation.</p>
-<p><strong>Provider flexibility:</strong> Limited. While Cursor allows
-“BYO API key” (bring your own Anthropic/OpenAI key), it is not natively
-designed for OpenRouter or arbitrary providers, and it has no local LLM
-support. The product is optimised for the models it bundles.</p>
+<p><strong>Provider flexibility:</strong> The current <a href="https://docs.grok.com/build/settings/reference">Grok Build
+Terminal UI settings</a> document custom OpenAI-compatible and Anthropic
+Messages endpoints. This creates a possible route to a compatible
+gateway or local server, but it does not establish that a specific
+OpenRouter or local configuration works, nor that the Agents Window
+offers the same interface. Verify endpoint, tool-call compatibility,
+plan and permissions with a read-only test.</p>
 <p><strong>Strengths:</strong> - Polished, deeply integrated AI coding
 experience - Agent mode is very capable, and now supports parallel
 multi-branch agents - Semantic codebase indexing enables large-codebase
@@ -2685,11 +2688,12 @@ context - Large community, extensive documentation, many tutorials - Tab
 completion is best-in-class</p>
 <p><strong>Weaknesses:</strong> - The IDE and CLI have different
 surfaces and workflows; verify the current CLI before adopting it -
-Limited model flexibility — still not OpenRouter compatible, no local
-model support - Proprietary — availability, ownership, account terms and
-pricing depend on the provider - Heavier than a terminal tool — requires
-a full VS Code instance - Usage-based credit pricing makes monthly cost
-less predictable than the old flat-request model</p>
+Provider routing differs between surfaces; a custom endpoint needs
+compatibility and permission testing - Proprietary — availability,
+ownership, account terms and pricing depend on the provider - Heavier
+than a terminal tool — requires a full VS Code instance - Usage-based
+credit pricing makes monthly cost less predictable than the old
+flat-request model</p>
 <h2 data-number="7.2" role="heading" aria-level="3" id="windsurf-now-devin-desktop-cognition-ai"><span class="header-section-number">7.2</span> Windsurf (Now Devin Desktop,
 Cognition AI)</h2>
 <p><strong>What it is:</strong> Windsurf was an AI-first IDE built by
@@ -3330,9 +3334,10 @@ account quotas; third-party model availability is
 product/plan-specific.</td>
 </tr>
 <tr>
-<td>Cursor</td>
-<td>No</td>
-<td>BYO key for direct providers only.</td>
+<td>Cursor / Grok Build</td>
+<td>Possible in Terminal UI</td>
+<td>Custom compatible endpoint is documented; OpenRouter specifically is
+not verified.</td>
 </tr>
 <tr>
 <td>Windsurf (→ Devin Desktop)</td>
@@ -3384,10 +3389,11 @@ lists OpenRouter among its supported providers. OpenAI’s Codex CLI
 supports local/OSS models via <code>--oss</code>, but OpenRouter is not
 its primary path. GitHub Copilot now has local BYOK in several clients
 and enterprise-managed custom models, but availability and feature
-coverage vary by client and plan. Cursor, Devin Desktop, Devin, and Grok
-Bot remain managed products rather than OpenRouter-style routing layers;
-Grok Bot’s cross-application computer use should not be confused with
-provider flexibility.</p>
+coverage vary by client and plan. Grok Build Terminal UI documents
+custom endpoints, while Devin Desktop, Devin, and Grok Bot remain
+managed products rather than OpenRouter-style routing layers; Grok Bot’s
+cross-application computer use should not be confused with provider
+flexibility.</p>
 <h3 data-number="10.1.2" role="heading" aria-level="4" id="local-llm-support-ollama-lm-studio"><span class="header-section-number">10.1.2</span> Local LLM Support (Ollama /
 LM Studio)</h3>
 <p>Running models locally eliminates API costs entirely, but not
@@ -3520,10 +3526,11 @@ execution with local model support.</td>
 path.</td>
 </tr>
 <tr>
-<td>Cursor</td>
-<td>No</td>
-<td>No</td>
-<td>Cloud models only.</td>
+<td>Cursor / Grok Build</td>
+<td>Possible in Terminal UI</td>
+<td>Not verified</td>
+<td>A local compatible endpoint may work; test the actual runtime and
+tool calls.</td>
 </tr>
 <tr>
 <td>Gemini CLI</td>
@@ -3773,7 +3780,7 @@ Goose, Gemini CLI, OpenHands</h3>
 <td>config.yaml</td>
 <td>Extensions</td>
 <td>Settings</td>
-<td>Limited</td>
+<td>Repository hooks</td>
 </tr>
 <tr>
 <td><strong>OpenRouter</strong></td>
@@ -3897,14 +3904,14 @@ Codex CLI, Amp</h3>
 </tr>
 <tr>
 <td><strong>OpenRouter</strong></td>
-<td>No</td>
+<td>Possible in Terminal UI</td>
 <td>No</td>
 <td>Partial</td>
 <td>Partial</td>
 </tr>
 <tr>
 <td><strong>Local LLMs</strong></td>
-<td>No</td>
+<td>Possible in Terminal UI</td>
 <td>No</td>
 <td>Yes</td>
 <td>No</td>
@@ -4219,9 +4226,12 @@ in their Gemini CLI release.</p>
 <p><strong>OpenHands:</strong> MCP support confirmed, with three
 transport types (SSE, Streamable HTTP, stdio) — a proxy approach
 (SuperGateway/FastMCP) is recommended over direct stdio for reliability.
-Configuration is required; MCP tools are not auto-discovered. Limited
-hook/automation equivalent otherwise. <em>Weakest extensibility story
-among the actively-developed alternatives.</em></p>
+Configuration is required; MCP tools are not auto-discovered. As of 11
+December 2026, <a href="https://docs.openhands.dev/openhands/usage/customization/hooks">OpenHands
+documents repository hooks</a> across Agent Canvas, Cloud and
+Enterprise. It describes compatibility with Claude Code hook format but
+notes different config locations and tool names; test each hook and its
+blocking behaviour in the target environment.</p>
 <p><strong>Grok Bot:</strong> Supports built-in connectors and custom
 MCP connectors, alongside skills, routines, Bot handoffs, and approval
 rules. MCP is optional rather than foundational: the Bot can use a
@@ -4263,14 +4273,15 @@ investments are often portable to any MCP-compatible tool (Cline,
 OpenCode, Gemini CLI, Goose, OpenHands, Amp, Antigravity, and Kiro), but
 transports, authentication, roots, sampling, approvals, environment
 variables, and client-specific behaviour still need testing. OpenCode,
-Cursor, Cline, Antigravity, and Kiro now have their own
+Cursor, Cline, OpenHands, Antigravity, and Kiro now have their own
 skills/hooks/plugin surfaces, but formats and event semantics differ.
-The hooks system is still the hardest part to reproduce faithfully —
-alternatives require their own plugin model, shell wrappers, or git
-hooks. If your per-tool instruction files (rather than MCP servers) are
-the bigger migration cost, look at consolidating onto AGENTS.md — it is
-now adopted across tens of thousands of projects, and Claude Code can
-import it into <code>CLAUDE.md</code>.</p>
+Reproducing hooks requires checking each tool’s event names,
+configuration locations, execution environment and blocking semantics;
+compatible formats alone do not establish equivalent behaviour. If your
+per-tool instruction files (rather than MCP servers) are the bigger
+migration cost, look at consolidating onto AGENTS.md — it is now adopted
+across tens of thousands of projects, and Claude Code can import it into
+<code>CLAUDE.md</code>.</p>
 <h2 data-number="10.4" role="heading" aria-level="3" id="cost-analysis"><span class="header-section-number">10.4</span> Cost
 Analysis</h2>
 <p>If you are a heavy Claude Code user on Max or Ultra, what would the
@@ -4813,8 +4824,9 @@ polished commercial experience and are comfortable with a VS
 Code-derived workflow. Note the terminology shift: “Composer” is
 Cursor’s own in-house model, not the agent mode — autonomous execution
 is called “Agent mode.” Current Cursor supports multiple parallel
-agents, but exact concurrency and branch limits are plan-dependent; it
-remains OpenRouter- and local-model-incompatible.</p>
+agents, but exact concurrency and branch limits are plan-dependent; its
+Terminal UI documents custom endpoints, but verify gateway or local
+compatibility and plan access before relying on them.</p>
 <h2 data-number="11.3" role="heading" aria-level="3" id="if-cost-is-the-primary-constraint"><span class="header-section-number">11.3</span> If Cost Is the Primary
 Constraint</h2>
 <p><strong>Free option:</strong> Antigravity CLI has an official $0
@@ -5080,10 +5092,10 @@ serverless API is a direct endpoint, while dedicated deployments have
 separate billing.</td>
 <td>Fast serverless testing of Qwen, DeepSeek, Kimi, and other open
 models, with a different provider failure domain from OpenRouter.</td>
-<td>Fireworks documents no persistent prompt/generation logging unless
-you opt in, but its Responses API stores conversations by default for up
-to 30 days; set <code>store=false</code> and verify the endpoint
-mode.</td>
+<td>Fireworks documents no persistent prompt/generation logging for open
+models without opt-in, with exceptions including Batch and the Responses
+API. Responses stores conversations by default for up to 30 days; set
+<code>store=false</code> and verify the endpoint mode and contract.</td>
 </tr>
 <tr>
 <td><strong>Groq or Cerebras</strong></td>
@@ -5093,8 +5105,9 @@ monthly caps; Cerebras offers a free key and separate paid
 channels.</td>
 <td>Very fast supplementary routes for bounded work, triage, and review;
 coverage is narrower than OpenRouter.</td>
-<td>Groq documents no customer-content retention by default but can
-retain reliability/abuse logs unless ZDR is enabled. Cerebras states
+<td>Groq documents no inference-content retention by default but can
+retain data for reliability or abuse investigations and persistence
+features; ZDR disables retention-dependent features. Cerebras states
 that prompts, outputs, and request/response logs are not retained, while
 operational and billing metrics remain. Verify current terms before
 treating either as a regulated-data route.</td>
@@ -5882,7 +5895,8 @@ overview</a>, <a href="https://antigravity.google/docs/cli/install/">CLI
 installation</a>, and <a href="https://antigravity.google/docs/mcp">MCP
 documentation</a></li>
 <li><a href="https://ampcode.com/docs/pricing">Amp pricing</a>, <a href="https://ampcode.com/docs/orbs/self-hosted">self-hosted Orbs</a>,
-<a href="https://ampcode.com/docs">documentation</a>, <a href="https://ampcode.com/docs/skills">skills and plugins</a>, and <a href="https://ampcode.com/docs/plugin-api">plugin API</a></li>
+<a href="https://ampcode.com/docs">documentation</a>, <a href="https://ampcode.com/docs/customize/skills">skills and plugins</a>,
+and <a href="https://ampcode.com/docs/plugin-api">plugin API</a></li>
 <li><a href="https://docs.cline.bot/cli/cli-reference">Cline CLI
 reference</a>, <a href="https://docs.cline.bot/getting-started/installing-cline">installation
 and supported surfaces</a>, and <a href="https://docs.cline.bot/provider-config/openrouter">OpenRouter
