@@ -4,7 +4,7 @@
 
 A general insurer takes on specified financial consequences of uncertain events in return for premium. The policy describes whose loss is covered, the period, limits, deductibles and exclusions. These terms matter before any calculation: a fire that is covered under one contract may be excluded under another, and a deductible leaves the policyholder responsible for the first part of a covered loss. Insurance transfers specified financial risk; it does not prevent the event or promise to pay every cost associated with it.
 
-This primer is **work in progress**. This first instalment introduces exposure, claims and a pricing bridge. Reserving, experience monitoring, catastrophe modelling, reinsurance and capital require further teaching and independent audit. The numerical case is synthetic, expressed in pounds and designed to expose assumptions; it is not a quotation or professional advice. No actuarial qualification follows from reading it.
+This primer is **work in progress**. This first instalment introduces exposure, claims and a pricing bridge. The reserving section adds a preliminary unpaid-claims method; experience monitoring, catastrophe modelling, reinsurance and capital require further teaching, and the whole primer needs independent audit. The numerical case is synthetic, expressed in pounds and designed to expose assumptions; it is not a quotation or professional advice. No actuarial qualification follows from reading it.
 
 Pricing asks what premium is appropriate for future coverage. Reserving instead estimates obligations from past coverage, while capital concerns resources against adverse outcomes under a specified framework. All three use claims information, but they answer different questions and their numbers cannot be substituted for one another. We start with the terms of a policy and a common unit of risk, then move from observed claims to an explicitly conditional future price.
 
@@ -171,6 +171,151 @@ print(list(exposure = exposure, old = old, updated = updated,
            rates = c(gross_rate(old[3]), gross_rate(updated[3]), gross_rate(updated[3], 1.1)),
            loss_ratio = loss_ratio, change = change, mean = mean_loss,
            variance = variance, blend = blend))
+```
+
+## Estimating Unpaid Claims
+
+Pricing looks forward from a proposed coverage period. An unpaid-claims estimate instead concerns events already covered before a valuation date, including claims not yet reported or settled. The estimate can inform financial reporting and management, but its measurement basis must be chosen for that purpose. A pricing ultimate, a booked reporting liability and capital are not interchangeable. Accounting requirements can require discounting, risk adjustments or other components absent from the simple undiscounted loss estimates here. This section does not implement IFRS 17 or a jurisdiction's filing rules.
+
+For a particular cohort, **paid** is cumulative claims payment through valuation. A **case estimate** is the current outstanding amount on known claims; **reported incurred** is paid plus case outstanding. The case estimate can change as a claim is investigated. **Ultimate** is the selected estimate of final loss for the cohort. Total incurred but not reported, commonly abbreviated IBNR, is ultimate less reported incurred; in this broad use it includes both claims not yet reported and development on known claims, often called incurred but not enough reported, or IBNER. Terminology varies: ask whether a source uses IBNR narrowly for entirely unreported claims. Unpaid is ultimate less paid, so it includes both case outstanding and total IBNR. Subtracting incurred instead of paid when asked for all unpaid would omit the case amounts.
+
+Our loss-only case at 31 December 2024 has £400,000 paid and £100,000 case outstanding, hence £500,000 reported incurred. An assumed ultimate of £600,000 gives £100,000 total IBNR and £200,000 unpaid. These are estimates for the 2024 accident year, not amounts available for future-year pricing without the adjustments already described. Later reports may change both the observed data and the selection. The US [Actuarial Standard of Practice No. 43, *Property/Casualty Unpaid Claim Estimates*](https://www.actuarialstandardsboard.org/asops/propertycasualty-unpaid-claim-estimates/), distinguishes the purpose and scope of an unpaid estimate; its professional terminology and requirements apply in its jurisdiction, not automatically everywhere.
+
+### Build and Read a Triangle
+
+A triangle places each accident-year cohort in a row and successive ages at the end of each calendar year in columns. Entries below are cumulative incurred losses in £000; a dash means not observed by 31 December 2024, not a zero loss. Age 12 is the first year-end for the cohort, age 24 the next, and age 36 the following year-end. These are grouped annual ages, not exact elapsed months for every individual claim. The programme constructs each cell from dated aggregate snapshots of paid and outstanding case estimates. The 2024 row is the same synthetic case as the pricing section; the older rows supply the additional history, consistent with the planned fixture. Aggregate records have already condensed the individual histories, so the extraction itself still needs reconciliation to source claims and dates.
+
+| Accident year | Age 12 | Age 24 | Age 36 |
+|---|---:|---:|---:|
+| 2022 | 500 | 550 | 600 |
+| 2023 | 400 | 440 | — |
+| 2024 | 500 | — | — |
+
+For the 12-to-24 link, use only rows observed at both ages: divide the sum at 24 by the sum at 12, giving 990/900 = 1.10. For the 24-to-36 link only the 2022 row is available: 600/550 = 12/11. Their product is 1.20. Multiplying 2024's £500,000 incurred by that cumulative factor gives the £600,000 ultimate used above. This is a volume-weighted selection from very little data, not a statistical validation. The arithmetic assumes comparable coverage, claim definitions, case adequacy and development across cohorts. A zero denominator must not be used; missing cells cannot be filled with zero to manufacture a link.
+
+The selected tail beyond age 36 is 1.00: we assume no further development for this demonstration, not that the oldest cohort has truly finished. Longer-tailed business needs evidence for development beyond observed ages, an explicit tail assumption and sensitivity to it. Negative development or recoveries can also occur; the simplified non-negative fixture does not establish a general rule that incurred losses always increase. Paid and incurred triangles provide different views of settlement and case estimation. Compare both, claim counts and individual large losses rather than relying on a single incurred triangle.
+
+### Compare a Prior-Based Alternative
+
+Bornhuetter–Ferguson combines observed incurred loss with an expected amount for the portion not yet emerged. Suppose the prior expectation is £650,000, stipulated independently as 1,000 policy-years at £650 per policy-year on the same gross loss basis. The selected 1.20 cumulative factor implies an emerged proportion of 1/1.20, or five-sixths. Multiplying the prior by the remaining one-sixth and adding the £500,000 observed incurred yields approximately £608,333 ultimate and £208,333 unpaid after subtracting £400,000 paid. This does not add the entire prior to the observed loss. The CAS text [*Estimating Unpaid Claims*, chapter 9](https://www.casact.org/sites/default/files/database/studynotes_friedland_estimating.pdf) explains the reported and paid versions.
+
+The comparison is informative because the methods respond differently to a surprising early observation. The development method scales observed incurred; the prior-based method adds the prior's expected unreported portion. Neither is automatically conservative or correct. A prior derived from the same immature data may not provide independent information, and an outdated premium, exposure mix or cost level can make it misleading. The emerged proportion also comes from the chosen development pattern, so this alternative does not eliminate pattern risk.
+
+### Diagnose Change and Reassess
+
+Suppose a review finds the 2024 valuation case estimates understated by £50,000, with paid unchanged. The revised 2024 incurred is £550,000. Applying the unchanged 1.20 factor mechanically yields £660,000 ultimate; the prior-based method with the same pattern yields approximately £658,333. A change in claims handling or a stronger case-reserving policy, however, may make the old development pattern unsuitable: this recalculation is a warning, not proof that the revision is valid. Review claim-level changes, report and settlement lags, historical case adequacy, inflation, exposure mix and large losses; reconcile paid and incurred movements against the source system before selecting a method.
+
+As a separate sensitivity, retain the revised incurred and prior but stipulate a 1.10 cumulative factor, implying more loss has emerged. The prior-based ultimate becomes approximately £609,091 and unpaid approximately £209,091. This alternative is not estimated from the tiny triangle and is not a calibrated range or probability interval. It demonstrates how the pattern selection affects the answer while paid remains fixed. Investigate whether a different factor is justified before adopting it; a prior can also be wrong. The two scenarios are conditional examples, not bounds on the true liability.
+
+### Expenses, Recoveries and Boundaries
+
+The £200,000 unpaid amount above excludes claims handling expenses and is gross of salvage and reinsurance. For a separate, deliberately simplified boundary illustration, suppose £20,000 of future claim expenses and £10,000 salvage recovery remain outstanding and are not already included in the loss figures. Adding expenses gives £220,000 gross; deducting the separate salvage gives £210,000 net of that recovery. This is not net of reinsurance. Allocated expenses attached to claims and unallocated claims-handling expenses may need different data and methods; salvage, subrogation and reinsurance can be uncertain, delayed or disputed. Confirm collectability, timing, counterparty and whether the same item is already in paid or case data before adjusting. Applicable accounting and regulatory conventions determine presentation and measurement.
+
+The standalone examples below reconstruct the observed aggregate triangle, check hand targets, compare methods and calculate the expense boundary. Money is in £000. They assert the selected factors and benchmarks to an absolute tolerance of 0.00000001 for non-integral results. Missing triangle cells are absent, and the toy scenarios do not provide stochastic uncertainty or actuarial sign-off.
+
+```{.python #reserving-python}
+"""Dated aggregate snapshots, £000; excluded expenses and recoveries."""
+from datetime import date
+from math import isclose as _isclose
+
+def isclose(a, b):
+    return _isclose(a, b, rel_tol=0, abs_tol=1e-8)
+
+D = date.fromisoformat
+# (accident year, valuation, cumulative paid, outstanding case)
+records = [(2022, '2022-12-31', 400, 100), (2022, '2023-12-31', 500, 50),
+           (2022, '2024-12-31', 600, 0), (2023, '2023-12-31', 300, 100),
+           (2023, '2024-12-31', 400, 40), (2024, '2024-12-31', 400, 100)]
+triangle = {}
+for year, valuation, paid, case in records:
+    v = D(valuation)
+    assert v.month == 12 and v.day == 31 and 2022 <= year <= v.year <= 2024
+    assert paid >= 0 and case >= 0 and (year, v.year - year + 1) not in triangle
+    triangle[year, v.year - year + 1] = (paid, paid + case)
+assert triangle == {(2022, 1): (400, 500), (2022, 2): (500, 550),
+                    (2022, 3): (600, 600), (2023, 1): (300, 400),
+                    (2023, 2): (400, 440), (2024, 1): (400, 500)}
+assert (2024, 2) not in triangle  # unobserved, not zero
+f12 = (triangle[2022, 2][1] + triangle[2023, 2][1]) / (triangle[2022, 1][1] + triangle[2023, 1][1])
+f23 = triangle[2022, 3][1] / triangle[2022, 2][1]
+cdf = f12 * f23  # tail after age 36 is stipulated to be 1
+assert isclose(f12, 1.1) and isclose(f23, 12 / 11) and isclose(cdf, 1.2)
+paid, incurred = triangle[2024, 1]
+ultimate = incurred * cdf
+ibnr = ultimate - incurred
+unpaid = ultimate - paid
+assert isclose(ultimate, 600) and isclose(ibnr, 100) and isclose(unpaid, 200)
+assert isclose(unpaid, (incurred - paid) + ibnr)
+# Prior: 1,000 policy-years at 0.65 (£000) per policy-year.
+prior = 1000 * .65
+bf = incurred + prior * (1 - 1 / cdf)
+assert isclose(bf, 1825 / 3) and isclose(bf - paid, 625 / 3)
+# Revised case adequacy: £50k higher incurred, paid unchanged.
+changed = incurred + 50
+chain_changed = changed * cdf
+bf_changed = changed + prior * (1 - 1 / cdf)
+# Selected alternative pattern is a sensitivity, not a measured correction.
+alternative_cdf = 1.1
+bf_alternative = changed + prior * (1 - 1 / alternative_cdf)
+assert isclose(chain_changed, 660) and isclose(bf_changed, 1975 / 3)
+assert isclose(bf_alternative, 6700 / 11) and isclose(bf_alternative - paid, 2300 / 11)
+# Separate outstanding expenses and salvage, not included in loss estimate.
+expense, salvage = 20, 10
+gross_with_expense = unpaid + expense
+net_after_salvage = gross_with_expense - salvage
+assert gross_with_expense == 220 and net_after_salvage == 210
+print('factors, chain ultimate, IBNR, unpaid, BF ultimate:', f12, f23, ultimate, ibnr, unpaid, bf)
+print('changed chain/BF, alternative BF:', chain_changed, bf_changed, bf_alternative)
+print('gross with expenses, net of salvage:', gross_with_expense, net_after_salvage)
+```
+
+The equivalent standalone R programme uses the same dates, assumptions and independent targets:
+
+```{.r #reserving-r}
+# Dated aggregate snapshots, £000; excluded expenses and recoveries.
+records <- data.frame(year = c(2022, 2022, 2022, 2023, 2023, 2024),
+  valuation = as.Date(c('2022-12-31', '2023-12-31', '2024-12-31',
+                        '2023-12-31', '2024-12-31', '2024-12-31')),
+  paid = c(400, 500, 600, 300, 400, 400), case = c(100, 50, 0, 100, 40, 100))
+records$age <- as.integer(format(records$valuation, '%Y')) - records$year + 1
+stopifnot(all(format(records$valuation, '%m-%d') == '12-31'), all(records$age > 0),
+          all(records$paid >= 0), all(records$case >= 0),
+          !anyDuplicated(records[c('year', 'age')]))
+records$incurred <- records$paid + records$case
+cell <- function(year, age, field) {
+  row <- records[records$year == year & records$age == age, field]
+  if (length(row) != 1) stop('missing or duplicate cell')
+  row
+}
+stopifnot(all(records$incurred == c(500, 550, 600, 400, 440, 500)),
+          nrow(records[records$year == 2024 & records$age == 2, ]) == 0)
+f12 <- (cell(2022, 2, 'incurred') + cell(2023, 2, 'incurred')) /
+       (cell(2022, 1, 'incurred') + cell(2023, 1, 'incurred'))
+f23 <- cell(2022, 3, 'incurred') / cell(2022, 2, 'incurred')
+cdf <- f12 * f23 # tail after age 36 is stipulated to be 1
+stopifnot(abs(f12 - 1.1) < 1e-10, abs(f23 - 12 / 11) < 1e-10, abs(cdf - 1.2) < 1e-10)
+paid <- cell(2024, 1, 'paid'); incurred <- cell(2024, 1, 'incurred')
+ultimate <- incurred * cdf; ibnr <- ultimate - incurred; unpaid <- ultimate - paid
+stopifnot(abs(ultimate - 600) < 1e-8, abs(ibnr - 100) < 1e-8,
+          abs(unpaid - 200) < 1e-8, abs(unpaid - (incurred - paid + ibnr)) < 1e-8)
+# Prior: 1,000 policy-years at 0.65 (£000) per policy-year.
+prior <- 1000 * .65
+bf <- incurred + prior * (1 - 1 / cdf)
+stopifnot(abs(bf - 1825 / 3) < 1e-8, abs(bf - paid - 625 / 3) < 1e-8)
+# Revised case adequacy: £50k higher incurred, paid unchanged.
+changed <- incurred + 50
+chain_changed <- changed * cdf; bf_changed <- changed + prior * (1 - 1 / cdf)
+alternative_cdf <- 1.1 # sensitivity, not a measured correction
+bf_alternative <- changed + prior * (1 - 1 / alternative_cdf)
+stopifnot(abs(chain_changed - 660) < 1e-8, abs(bf_changed - 1975 / 3) < 1e-8,
+          abs(bf_alternative - 6700 / 11) < 1e-8, abs(bf_alternative - paid - 2300 / 11) < 1e-8)
+# Separate outstanding expenses and salvage, not included in loss estimate.
+expense <- 20; salvage <- 10
+gross_with_expense <- unpaid + expense; net_after_salvage <- gross_with_expense - salvage
+stopifnot(gross_with_expense == 220, net_after_salvage == 210)
+print(list(factors = c(f12, f23), ultimate = ultimate, ibnr = ibnr, unpaid = unpaid,
+           bf = bf, changed = c(chain_changed, bf_changed, bf_alternative),
+           expenses_and_salvage = c(gross_with_expense, net_after_salvage)))
 ```
 
 ## Reproducing the Calculation

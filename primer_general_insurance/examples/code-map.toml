@@ -15,3 +15,11 @@ example = "experience-python"
 [[mapped]]
 fence = "experience-r"
 example = "experience-r"
+
+[[mapped]]
+fence = "reserving-python"
+example = "reserving-python"
+
+[[mapped]]
+fence = "reserving-r"
+example = "reserving-r"

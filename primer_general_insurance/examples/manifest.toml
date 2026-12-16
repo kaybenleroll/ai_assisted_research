@@ -23,3 +23,15 @@ id = "experience-r"
 language = "r"
 script = "examples/experience.R"
 profile = "r"
+
+[[examples]]
+id = "reserving-python"
+language = "python"
+script = "examples/reserving.py"
+profile = "python-base"
+
+[[examples]]
+id = "reserving-r"
+language = "r"
+script = "examples/reserving.R"
+profile = "r"

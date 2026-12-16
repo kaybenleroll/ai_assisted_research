@@ -674,7 +674,17 @@ Views</a></li>
 Revision</a></li>
 <li><a href="#uncertainty-and-pooling" id="toc-uncertainty-and-pooling"><span class="toc-section-number">5.3</span> Uncertainty and Pooling</a></li>
 </ul></li>
-<li><a href="#reproducing-the-calculation" id="toc-reproducing-the-calculation"><span class="toc-section-number">6</span> Reproducing the Calculation</a></li>
+<li><a href="#estimating-unpaid-claims" id="toc-estimating-unpaid-claims"><span class="toc-section-number">6</span> Estimating Unpaid Claims</a>
+<ul>
+<li><a href="#build-and-read-a-triangle" id="toc-build-and-read-a-triangle"><span class="toc-section-number">6.1</span> Build and Read a Triangle</a></li>
+<li><a href="#compare-a-prior-based-alternative" id="toc-compare-a-prior-based-alternative"><span class="toc-section-number">6.2</span> Compare a Prior-Based
+Alternative</a></li>
+<li><a href="#diagnose-change-and-reassess" id="toc-diagnose-change-and-reassess"><span class="toc-section-number">6.3</span> Diagnose Change and
+Reassess</a></li>
+<li><a href="#expenses-recoveries-and-boundaries" id="toc-expenses-recoveries-and-boundaries"><span class="toc-section-number">6.4</span> Expenses, Recoveries and
+Boundaries</a></li>
+</ul></li>
+<li><a href="#reproducing-the-calculation" id="toc-reproducing-the-calculation"><span class="toc-section-number">7</span> Reproducing the Calculation</a></li>
 </ul></nav>
 
     </aside>
@@ -696,12 +706,13 @@ responsible for the first part of a covered loss. Insurance transfers
 specified financial risk; it does not prevent the event or promise to
 pay every cost associated with it.</p>
 <p>This primer is <strong>work in progress</strong>. This first
-instalment introduces exposure, claims and a pricing bridge. Reserving,
-experience monitoring, catastrophe modelling, reinsurance and capital
-require further teaching and independent audit. The numerical case is
-synthetic, expressed in pounds and designed to expose assumptions; it is
-not a quotation or professional advice. No actuarial qualification
-follows from reading it.</p>
+instalment introduces exposure, claims and a pricing bridge. The
+reserving section adds a preliminary unpaid-claims method; experience
+monitoring, catastrophe modelling, reinsurance and capital require
+further teaching, and the whole primer needs independent audit. The
+numerical case is synthetic, expressed in pounds and designed to expose
+assumptions; it is not a quotation or professional advice. No actuarial
+qualification follows from reading it.</p>
 <p>Pricing asks what premium is appropriate for future coverage.
 Reserving instead estimates obligations from past coverage, while
 capital concerns resources against adverse outcomes under a specified
@@ -1052,7 +1063,269 @@ outputs.</p>
 <span id="experience-r-42"><a href="#experience-r-42" aria-hidden="true" tabindex="-1"></a>           <span class="at">rates =</span> <span class="fu">c</span>(<span class="fu">gross_rate</span>(old[<span class="dv">3</span>]), <span class="fu">gross_rate</span>(updated[<span class="dv">3</span>]), <span class="fu">gross_rate</span>(updated[<span class="dv">3</span>], <span class="fl">1.1</span>)),</span>
 <span id="experience-r-43"><a href="#experience-r-43" aria-hidden="true" tabindex="-1"></a>           <span class="at">loss_ratio =</span> loss_ratio, <span class="at">change =</span> change, <span class="at">mean =</span> mean_loss,</span>
 <span id="experience-r-44"><a href="#experience-r-44" aria-hidden="true" tabindex="-1"></a>           <span class="at">variance =</span> variance, <span class="at">blend =</span> blend))</span></code></pre></div>
-<h1 data-number="6" role="heading" aria-level="2" id="reproducing-the-calculation"><span class="header-section-number">6</span> Reproducing the Calculation</h1>
+<h1 data-number="6" role="heading" aria-level="2" id="estimating-unpaid-claims"><span class="header-section-number">6</span> Estimating Unpaid Claims</h1>
+<p>Pricing looks forward from a proposed coverage period. An
+unpaid-claims estimate instead concerns events already covered before a
+valuation date, including claims not yet reported or settled. The
+estimate can inform financial reporting and management, but its
+measurement basis must be chosen for that purpose. A pricing ultimate, a
+booked reporting liability and capital are not interchangeable.
+Accounting requirements can require discounting, risk adjustments or
+other components absent from the simple undiscounted loss estimates
+here. This section does not implement IFRS 17 or a jurisdiction’s filing
+rules.</p>
+<p>For a particular cohort, <strong>paid</strong> is cumulative claims
+payment through valuation. A <strong>case estimate</strong> is the
+current outstanding amount on known claims; <strong>reported
+incurred</strong> is paid plus case outstanding. The case estimate can
+change as a claim is investigated. <strong>Ultimate</strong> is the
+selected estimate of final loss for the cohort. Total incurred but not
+reported, commonly abbreviated IBNR, is ultimate less reported incurred;
+in this broad use it includes both claims not yet reported and
+development on known claims, often called incurred but not enough
+reported, or IBNER. Terminology varies: ask whether a source uses IBNR
+narrowly for entirely unreported claims. Unpaid is ultimate less paid,
+so it includes both case outstanding and total IBNR. Subtracting
+incurred instead of paid when asked for all unpaid would omit the case
+amounts.</p>
+<p>Our loss-only case at 31 December 2024 has £400,000 paid and £100,000
+case outstanding, hence £500,000 reported incurred. An assumed ultimate
+of £600,000 gives £100,000 total IBNR and £200,000 unpaid. These are
+estimates for the 2024 accident year, not amounts available for
+future-year pricing without the adjustments already described. Later
+reports may change both the observed data and the selection. The US <a href="https://www.actuarialstandardsboard.org/asops/propertycasualty-unpaid-claim-estimates/">Actuarial
+Standard of Practice No. 43, <em>Property/Casualty Unpaid Claim
+Estimates</em></a>, distinguishes the purpose and scope of an unpaid
+estimate; its professional terminology and requirements apply in its
+jurisdiction, not automatically everywhere.</p>
+<h2 data-number="6.1" role="heading" aria-level="3" id="build-and-read-a-triangle"><span class="header-section-number">6.1</span> Build and Read a Triangle</h2>
+<p>A triangle places each accident-year cohort in a row and successive
+ages at the end of each calendar year in columns. Entries below are
+cumulative incurred losses in £000; a dash means not observed by 31
+December 2024, not a zero loss. Age 12 is the first year-end for the
+cohort, age 24 the next, and age 36 the following year-end. These are
+grouped annual ages, not exact elapsed months for every individual
+claim. The programme constructs each cell from dated aggregate snapshots
+of paid and outstanding case estimates. The 2024 row is the same
+synthetic case as the pricing section; the older rows supply the
+additional history, consistent with the planned fixture. Aggregate
+records have already condensed the individual histories, so the
+extraction itself still needs reconciliation to source claims and
+dates.</p>
+<table>
+<thead>
+<tr>
+<th>Accident year</th>
+<th style="text-align: right;">Age 12</th>
+<th style="text-align: right;">Age 24</th>
+<th style="text-align: right;">Age 36</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2022</td>
+<td style="text-align: right;">500</td>
+<td style="text-align: right;">550</td>
+<td style="text-align: right;">600</td>
+</tr>
+<tr>
+<td>2023</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">440</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>2024</td>
+<td style="text-align: right;">500</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+</tbody>
+</table>
+<p>For the 12-to-24 link, use only rows observed at both ages: divide
+the sum at 24 by the sum at 12, giving 990/900 = 1.10. For the 24-to-36
+link only the 2022 row is available: 600/550 = 12/11. Their product is
+1.20. Multiplying 2024’s £500,000 incurred by that cumulative factor
+gives the £600,000 ultimate used above. This is a volume-weighted
+selection from very little data, not a statistical validation. The
+arithmetic assumes comparable coverage, claim definitions, case adequacy
+and development across cohorts. A zero denominator must not be used;
+missing cells cannot be filled with zero to manufacture a link.</p>
+<p>The selected tail beyond age 36 is 1.00: we assume no further
+development for this demonstration, not that the oldest cohort has truly
+finished. Longer-tailed business needs evidence for development beyond
+observed ages, an explicit tail assumption and sensitivity to it.
+Negative development or recoveries can also occur; the simplified
+non-negative fixture does not establish a general rule that incurred
+losses always increase. Paid and incurred triangles provide different
+views of settlement and case estimation. Compare both, claim counts and
+individual large losses rather than relying on a single incurred
+triangle.</p>
+<h2 data-number="6.2" role="heading" aria-level="3" id="compare-a-prior-based-alternative"><span class="header-section-number">6.2</span> Compare a Prior-Based
+Alternative</h2>
+<p>Bornhuetter–Ferguson combines observed incurred loss with an expected
+amount for the portion not yet emerged. Suppose the prior expectation is
+£650,000, stipulated independently as 1,000 policy-years at £650 per
+policy-year on the same gross loss basis. The selected 1.20 cumulative
+factor implies an emerged proportion of 1/1.20, or five-sixths.
+Multiplying the prior by the remaining one-sixth and adding the £500,000
+observed incurred yields approximately £608,333 ultimate and £208,333
+unpaid after subtracting £400,000 paid. This does not add the entire
+prior to the observed loss. The CAS text <a href="https://www.casact.org/sites/default/files/database/studynotes_friedland_estimating.pdf"><em>Estimating
+Unpaid Claims</em>, chapter 9</a> explains the reported and paid
+versions.</p>
+<p>The comparison is informative because the methods respond differently
+to a surprising early observation. The development method scales
+observed incurred; the prior-based method adds the prior’s expected
+unreported portion. Neither is automatically conservative or correct. A
+prior derived from the same immature data may not provide independent
+information, and an outdated premium, exposure mix or cost level can
+make it misleading. The emerged proportion also comes from the chosen
+development pattern, so this alternative does not eliminate pattern
+risk.</p>
+<h2 data-number="6.3" role="heading" aria-level="3" id="diagnose-change-and-reassess"><span class="header-section-number">6.3</span> Diagnose Change and
+Reassess</h2>
+<p>Suppose a review finds the 2024 valuation case estimates understated
+by £50,000, with paid unchanged. The revised 2024 incurred is £550,000.
+Applying the unchanged 1.20 factor mechanically yields £660,000
+ultimate; the prior-based method with the same pattern yields
+approximately £658,333. A change in claims handling or a stronger
+case-reserving policy, however, may make the old development pattern
+unsuitable: this recalculation is a warning, not proof that the revision
+is valid. Review claim-level changes, report and settlement lags,
+historical case adequacy, inflation, exposure mix and large losses;
+reconcile paid and incurred movements against the source system before
+selecting a method.</p>
+<p>As a separate sensitivity, retain the revised incurred and prior but
+stipulate a 1.10 cumulative factor, implying more loss has emerged. The
+prior-based ultimate becomes approximately £609,091 and unpaid
+approximately £209,091. This alternative is not estimated from the tiny
+triangle and is not a calibrated range or probability interval. It
+demonstrates how the pattern selection affects the answer while paid
+remains fixed. Investigate whether a different factor is justified
+before adopting it; a prior can also be wrong. The two scenarios are
+conditional examples, not bounds on the true liability.</p>
+<h2 data-number="6.4" role="heading" aria-level="3" id="expenses-recoveries-and-boundaries"><span class="header-section-number">6.4</span> Expenses, Recoveries and
+Boundaries</h2>
+<p>The £200,000 unpaid amount above excludes claims handling expenses
+and is gross of salvage and reinsurance. For a separate, deliberately
+simplified boundary illustration, suppose £20,000 of future claim
+expenses and £10,000 salvage recovery remain outstanding and are not
+already included in the loss figures. Adding expenses gives £220,000
+gross; deducting the separate salvage gives £210,000 net of that
+recovery. This is not net of reinsurance. Allocated expenses attached to
+claims and unallocated claims-handling expenses may need different data
+and methods; salvage, subrogation and reinsurance can be uncertain,
+delayed or disputed. Confirm collectability, timing, counterparty and
+whether the same item is already in paid or case data before adjusting.
+Applicable accounting and regulatory conventions determine presentation
+and measurement.</p>
+<p>The standalone examples below reconstruct the observed aggregate
+triangle, check hand targets, compare methods and calculate the expense
+boundary. Money is in £000. They assert the selected factors and
+benchmarks to an absolute tolerance of 0.00000001 for non-integral
+results. Missing triangle cells are absent, and the toy scenarios do not
+provide stochastic uncertainty or actuarial sign-off.</p>
+<div class="sourceCode" id="reserving-python"><pre class="sourceCode python"><code class="sourceCode python"><span id="reserving-python-1"><a href="#reserving-python-1" aria-hidden="true" tabindex="-1"></a><span class="co">&quot;&quot;&quot;Dated aggregate snapshots, £000; excluded expenses and recoveries.&quot;&quot;&quot;</span></span>
+<span id="reserving-python-2"><a href="#reserving-python-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> datetime <span class="im">import</span> date</span>
+<span id="reserving-python-3"><a href="#reserving-python-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> math <span class="im">import</span> isclose <span class="im">as</span> _isclose</span>
+<span id="reserving-python-4"><a href="#reserving-python-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="reserving-python-5"><a href="#reserving-python-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> isclose(a, b):</span>
+<span id="reserving-python-6"><a href="#reserving-python-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> _isclose(a, b, rel_tol<span class="op">=</span><span class="dv">0</span>, abs_tol<span class="op">=</span><span class="fl">1e-8</span>)</span>
+<span id="reserving-python-7"><a href="#reserving-python-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="reserving-python-8"><a href="#reserving-python-8" aria-hidden="true" tabindex="-1"></a>D <span class="op">=</span> date.fromisoformat</span>
+<span id="reserving-python-9"><a href="#reserving-python-9" aria-hidden="true" tabindex="-1"></a><span class="co"># (accident year, valuation, cumulative paid, outstanding case)</span></span>
+<span id="reserving-python-10"><a href="#reserving-python-10" aria-hidden="true" tabindex="-1"></a>records <span class="op">=</span> [(<span class="dv">2022</span>, <span class="st">&#39;2022-12-31&#39;</span>, <span class="dv">400</span>, <span class="dv">100</span>), (<span class="dv">2022</span>, <span class="st">&#39;2023-12-31&#39;</span>, <span class="dv">500</span>, <span class="dv">50</span>),</span>
+<span id="reserving-python-11"><a href="#reserving-python-11" aria-hidden="true" tabindex="-1"></a>           (<span class="dv">2022</span>, <span class="st">&#39;2024-12-31&#39;</span>, <span class="dv">600</span>, <span class="dv">0</span>), (<span class="dv">2023</span>, <span class="st">&#39;2023-12-31&#39;</span>, <span class="dv">300</span>, <span class="dv">100</span>),</span>
+<span id="reserving-python-12"><a href="#reserving-python-12" aria-hidden="true" tabindex="-1"></a>           (<span class="dv">2023</span>, <span class="st">&#39;2024-12-31&#39;</span>, <span class="dv">400</span>, <span class="dv">40</span>), (<span class="dv">2024</span>, <span class="st">&#39;2024-12-31&#39;</span>, <span class="dv">400</span>, <span class="dv">100</span>)]</span>
+<span id="reserving-python-13"><a href="#reserving-python-13" aria-hidden="true" tabindex="-1"></a>triangle <span class="op">=</span> {}</span>
+<span id="reserving-python-14"><a href="#reserving-python-14" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> year, valuation, paid, case <span class="kw">in</span> records:</span>
+<span id="reserving-python-15"><a href="#reserving-python-15" aria-hidden="true" tabindex="-1"></a>    v <span class="op">=</span> D(valuation)</span>
+<span id="reserving-python-16"><a href="#reserving-python-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> v.month <span class="op">==</span> <span class="dv">12</span> <span class="kw">and</span> v.day <span class="op">==</span> <span class="dv">31</span> <span class="kw">and</span> <span class="dv">2022</span> <span class="op">&lt;=</span> year <span class="op">&lt;=</span> v.year <span class="op">&lt;=</span> <span class="dv">2024</span></span>
+<span id="reserving-python-17"><a href="#reserving-python-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> paid <span class="op">&gt;=</span> <span class="dv">0</span> <span class="kw">and</span> case <span class="op">&gt;=</span> <span class="dv">0</span> <span class="kw">and</span> (year, v.year <span class="op">-</span> year <span class="op">+</span> <span class="dv">1</span>) <span class="kw">not</span> <span class="kw">in</span> triangle</span>
+<span id="reserving-python-18"><a href="#reserving-python-18" aria-hidden="true" tabindex="-1"></a>    triangle[year, v.year <span class="op">-</span> year <span class="op">+</span> <span class="dv">1</span>] <span class="op">=</span> (paid, paid <span class="op">+</span> case)</span>
+<span id="reserving-python-19"><a href="#reserving-python-19" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> triangle <span class="op">==</span> {(<span class="dv">2022</span>, <span class="dv">1</span>): (<span class="dv">400</span>, <span class="dv">500</span>), (<span class="dv">2022</span>, <span class="dv">2</span>): (<span class="dv">500</span>, <span class="dv">550</span>),</span>
+<span id="reserving-python-20"><a href="#reserving-python-20" aria-hidden="true" tabindex="-1"></a>                    (<span class="dv">2022</span>, <span class="dv">3</span>): (<span class="dv">600</span>, <span class="dv">600</span>), (<span class="dv">2023</span>, <span class="dv">1</span>): (<span class="dv">300</span>, <span class="dv">400</span>),</span>
+<span id="reserving-python-21"><a href="#reserving-python-21" aria-hidden="true" tabindex="-1"></a>                    (<span class="dv">2023</span>, <span class="dv">2</span>): (<span class="dv">400</span>, <span class="dv">440</span>), (<span class="dv">2024</span>, <span class="dv">1</span>): (<span class="dv">400</span>, <span class="dv">500</span>)}</span>
+<span id="reserving-python-22"><a href="#reserving-python-22" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> (<span class="dv">2024</span>, <span class="dv">2</span>) <span class="kw">not</span> <span class="kw">in</span> triangle  <span class="co"># unobserved, not zero</span></span>
+<span id="reserving-python-23"><a href="#reserving-python-23" aria-hidden="true" tabindex="-1"></a>f12 <span class="op">=</span> (triangle[<span class="dv">2022</span>, <span class="dv">2</span>][<span class="dv">1</span>] <span class="op">+</span> triangle[<span class="dv">2023</span>, <span class="dv">2</span>][<span class="dv">1</span>]) <span class="op">/</span> (triangle[<span class="dv">2022</span>, <span class="dv">1</span>][<span class="dv">1</span>] <span class="op">+</span> triangle[<span class="dv">2023</span>, <span class="dv">1</span>][<span class="dv">1</span>])</span>
+<span id="reserving-python-24"><a href="#reserving-python-24" aria-hidden="true" tabindex="-1"></a>f23 <span class="op">=</span> triangle[<span class="dv">2022</span>, <span class="dv">3</span>][<span class="dv">1</span>] <span class="op">/</span> triangle[<span class="dv">2022</span>, <span class="dv">2</span>][<span class="dv">1</span>]</span>
+<span id="reserving-python-25"><a href="#reserving-python-25" aria-hidden="true" tabindex="-1"></a>cdf <span class="op">=</span> f12 <span class="op">*</span> f23  <span class="co"># tail after age 36 is stipulated to be 1</span></span>
+<span id="reserving-python-26"><a href="#reserving-python-26" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> isclose(f12, <span class="fl">1.1</span>) <span class="kw">and</span> isclose(f23, <span class="dv">12</span> <span class="op">/</span> <span class="dv">11</span>) <span class="kw">and</span> isclose(cdf, <span class="fl">1.2</span>)</span>
+<span id="reserving-python-27"><a href="#reserving-python-27" aria-hidden="true" tabindex="-1"></a>paid, incurred <span class="op">=</span> triangle[<span class="dv">2024</span>, <span class="dv">1</span>]</span>
+<span id="reserving-python-28"><a href="#reserving-python-28" aria-hidden="true" tabindex="-1"></a>ultimate <span class="op">=</span> incurred <span class="op">*</span> cdf</span>
+<span id="reserving-python-29"><a href="#reserving-python-29" aria-hidden="true" tabindex="-1"></a>ibnr <span class="op">=</span> ultimate <span class="op">-</span> incurred</span>
+<span id="reserving-python-30"><a href="#reserving-python-30" aria-hidden="true" tabindex="-1"></a>unpaid <span class="op">=</span> ultimate <span class="op">-</span> paid</span>
+<span id="reserving-python-31"><a href="#reserving-python-31" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> isclose(ultimate, <span class="dv">600</span>) <span class="kw">and</span> isclose(ibnr, <span class="dv">100</span>) <span class="kw">and</span> isclose(unpaid, <span class="dv">200</span>)</span>
+<span id="reserving-python-32"><a href="#reserving-python-32" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> isclose(unpaid, (incurred <span class="op">-</span> paid) <span class="op">+</span> ibnr)</span>
+<span id="reserving-python-33"><a href="#reserving-python-33" aria-hidden="true" tabindex="-1"></a><span class="co"># Prior: 1,000 policy-years at 0.65 (£000) per policy-year.</span></span>
+<span id="reserving-python-34"><a href="#reserving-python-34" aria-hidden="true" tabindex="-1"></a>prior <span class="op">=</span> <span class="dv">1000</span> <span class="op">*</span> <span class="fl">.65</span></span>
+<span id="reserving-python-35"><a href="#reserving-python-35" aria-hidden="true" tabindex="-1"></a>bf <span class="op">=</span> incurred <span class="op">+</span> prior <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> <span class="dv">1</span> <span class="op">/</span> cdf)</span>
+<span id="reserving-python-36"><a href="#reserving-python-36" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> isclose(bf, <span class="dv">1825</span> <span class="op">/</span> <span class="dv">3</span>) <span class="kw">and</span> isclose(bf <span class="op">-</span> paid, <span class="dv">625</span> <span class="op">/</span> <span class="dv">3</span>)</span>
+<span id="reserving-python-37"><a href="#reserving-python-37" aria-hidden="true" tabindex="-1"></a><span class="co"># Revised case adequacy: £50k higher incurred, paid unchanged.</span></span>
+<span id="reserving-python-38"><a href="#reserving-python-38" aria-hidden="true" tabindex="-1"></a>changed <span class="op">=</span> incurred <span class="op">+</span> <span class="dv">50</span></span>
+<span id="reserving-python-39"><a href="#reserving-python-39" aria-hidden="true" tabindex="-1"></a>chain_changed <span class="op">=</span> changed <span class="op">*</span> cdf</span>
+<span id="reserving-python-40"><a href="#reserving-python-40" aria-hidden="true" tabindex="-1"></a>bf_changed <span class="op">=</span> changed <span class="op">+</span> prior <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> <span class="dv">1</span> <span class="op">/</span> cdf)</span>
+<span id="reserving-python-41"><a href="#reserving-python-41" aria-hidden="true" tabindex="-1"></a><span class="co"># Selected alternative pattern is a sensitivity, not a measured correction.</span></span>
+<span id="reserving-python-42"><a href="#reserving-python-42" aria-hidden="true" tabindex="-1"></a>alternative_cdf <span class="op">=</span> <span class="fl">1.1</span></span>
+<span id="reserving-python-43"><a href="#reserving-python-43" aria-hidden="true" tabindex="-1"></a>bf_alternative <span class="op">=</span> changed <span class="op">+</span> prior <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> <span class="dv">1</span> <span class="op">/</span> alternative_cdf)</span>
+<span id="reserving-python-44"><a href="#reserving-python-44" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> isclose(chain_changed, <span class="dv">660</span>) <span class="kw">and</span> isclose(bf_changed, <span class="dv">1975</span> <span class="op">/</span> <span class="dv">3</span>)</span>
+<span id="reserving-python-45"><a href="#reserving-python-45" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> isclose(bf_alternative, <span class="dv">6700</span> <span class="op">/</span> <span class="dv">11</span>) <span class="kw">and</span> isclose(bf_alternative <span class="op">-</span> paid, <span class="dv">2300</span> <span class="op">/</span> <span class="dv">11</span>)</span>
+<span id="reserving-python-46"><a href="#reserving-python-46" aria-hidden="true" tabindex="-1"></a><span class="co"># Separate outstanding expenses and salvage, not included in loss estimate.</span></span>
+<span id="reserving-python-47"><a href="#reserving-python-47" aria-hidden="true" tabindex="-1"></a>expense, salvage <span class="op">=</span> <span class="dv">20</span>, <span class="dv">10</span></span>
+<span id="reserving-python-48"><a href="#reserving-python-48" aria-hidden="true" tabindex="-1"></a>gross_with_expense <span class="op">=</span> unpaid <span class="op">+</span> expense</span>
+<span id="reserving-python-49"><a href="#reserving-python-49" aria-hidden="true" tabindex="-1"></a>net_after_salvage <span class="op">=</span> gross_with_expense <span class="op">-</span> salvage</span>
+<span id="reserving-python-50"><a href="#reserving-python-50" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> gross_with_expense <span class="op">==</span> <span class="dv">220</span> <span class="kw">and</span> net_after_salvage <span class="op">==</span> <span class="dv">210</span></span>
+<span id="reserving-python-51"><a href="#reserving-python-51" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;factors, chain ultimate, IBNR, unpaid, BF ultimate:&#39;</span>, f12, f23, ultimate, ibnr, unpaid, bf)</span>
+<span id="reserving-python-52"><a href="#reserving-python-52" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;changed chain/BF, alternative BF:&#39;</span>, chain_changed, bf_changed, bf_alternative)</span>
+<span id="reserving-python-53"><a href="#reserving-python-53" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;gross with expenses, net of salvage:&#39;</span>, gross_with_expense, net_after_salvage)</span></code></pre></div>
+<p>The equivalent standalone R programme uses the same dates,
+assumptions and independent targets:</p>
+<div class="sourceCode" id="reserving-r"><pre class="sourceCode r"><code class="sourceCode r"><span id="reserving-r-1"><a href="#reserving-r-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Dated aggregate snapshots, £000; excluded expenses and recoveries.</span></span>
+<span id="reserving-r-2"><a href="#reserving-r-2" aria-hidden="true" tabindex="-1"></a>records <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">year =</span> <span class="fu">c</span>(<span class="dv">2022</span>, <span class="dv">2022</span>, <span class="dv">2022</span>, <span class="dv">2023</span>, <span class="dv">2023</span>, <span class="dv">2024</span>),</span>
+<span id="reserving-r-3"><a href="#reserving-r-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">valuation =</span> <span class="fu">as.Date</span>(<span class="fu">c</span>(<span class="st">&#39;2022-12-31&#39;</span>, <span class="st">&#39;2023-12-31&#39;</span>, <span class="st">&#39;2024-12-31&#39;</span>,</span>
+<span id="reserving-r-4"><a href="#reserving-r-4" aria-hidden="true" tabindex="-1"></a>                        <span class="st">&#39;2023-12-31&#39;</span>, <span class="st">&#39;2024-12-31&#39;</span>, <span class="st">&#39;2024-12-31&#39;</span>)),</span>
+<span id="reserving-r-5"><a href="#reserving-r-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">paid =</span> <span class="fu">c</span>(<span class="dv">400</span>, <span class="dv">500</span>, <span class="dv">600</span>, <span class="dv">300</span>, <span class="dv">400</span>, <span class="dv">400</span>), <span class="at">case =</span> <span class="fu">c</span>(<span class="dv">100</span>, <span class="dv">50</span>, <span class="dv">0</span>, <span class="dv">100</span>, <span class="dv">40</span>, <span class="dv">100</span>))</span>
+<span id="reserving-r-6"><a href="#reserving-r-6" aria-hidden="true" tabindex="-1"></a>records<span class="sc">$</span>age <span class="ot">&lt;-</span> <span class="fu">as.integer</span>(<span class="fu">format</span>(records<span class="sc">$</span>valuation, <span class="st">&#39;%Y&#39;</span>)) <span class="sc">-</span> records<span class="sc">$</span>year <span class="sc">+</span> <span class="dv">1</span></span>
+<span id="reserving-r-7"><a href="#reserving-r-7" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">format</span>(records<span class="sc">$</span>valuation, <span class="st">&#39;%m-%d&#39;</span>) <span class="sc">==</span> <span class="st">&#39;12-31&#39;</span>), <span class="fu">all</span>(records<span class="sc">$</span>age <span class="sc">&gt;</span> <span class="dv">0</span>),</span>
+<span id="reserving-r-8"><a href="#reserving-r-8" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(records<span class="sc">$</span>paid <span class="sc">&gt;=</span> <span class="dv">0</span>), <span class="fu">all</span>(records<span class="sc">$</span>case <span class="sc">&gt;=</span> <span class="dv">0</span>),</span>
+<span id="reserving-r-9"><a href="#reserving-r-9" aria-hidden="true" tabindex="-1"></a>          <span class="sc">!</span><span class="fu">anyDuplicated</span>(records[<span class="fu">c</span>(<span class="st">&#39;year&#39;</span>, <span class="st">&#39;age&#39;</span>)]))</span>
+<span id="reserving-r-10"><a href="#reserving-r-10" aria-hidden="true" tabindex="-1"></a>records<span class="sc">$</span>incurred <span class="ot">&lt;-</span> records<span class="sc">$</span>paid <span class="sc">+</span> records<span class="sc">$</span>case</span>
+<span id="reserving-r-11"><a href="#reserving-r-11" aria-hidden="true" tabindex="-1"></a>cell <span class="ot">&lt;-</span> <span class="cf">function</span>(year, age, field) {</span>
+<span id="reserving-r-12"><a href="#reserving-r-12" aria-hidden="true" tabindex="-1"></a>  row <span class="ot">&lt;-</span> records[records<span class="sc">$</span>year <span class="sc">==</span> year <span class="sc">&amp;</span> records<span class="sc">$</span>age <span class="sc">==</span> age, field]</span>
+<span id="reserving-r-13"><a href="#reserving-r-13" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">length</span>(row) <span class="sc">!=</span> <span class="dv">1</span>) <span class="fu">stop</span>(<span class="st">&#39;missing or duplicate cell&#39;</span>)</span>
+<span id="reserving-r-14"><a href="#reserving-r-14" aria-hidden="true" tabindex="-1"></a>  row</span>
+<span id="reserving-r-15"><a href="#reserving-r-15" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="reserving-r-16"><a href="#reserving-r-16" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(records<span class="sc">$</span>incurred <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">500</span>, <span class="dv">550</span>, <span class="dv">600</span>, <span class="dv">400</span>, <span class="dv">440</span>, <span class="dv">500</span>)),</span>
+<span id="reserving-r-17"><a href="#reserving-r-17" aria-hidden="true" tabindex="-1"></a>          <span class="fu">nrow</span>(records[records<span class="sc">$</span>year <span class="sc">==</span> <span class="dv">2024</span> <span class="sc">&amp;</span> records<span class="sc">$</span>age <span class="sc">==</span> <span class="dv">2</span>, ]) <span class="sc">==</span> <span class="dv">0</span>)</span>
+<span id="reserving-r-18"><a href="#reserving-r-18" aria-hidden="true" tabindex="-1"></a>f12 <span class="ot">&lt;-</span> (<span class="fu">cell</span>(<span class="dv">2022</span>, <span class="dv">2</span>, <span class="st">&#39;incurred&#39;</span>) <span class="sc">+</span> <span class="fu">cell</span>(<span class="dv">2023</span>, <span class="dv">2</span>, <span class="st">&#39;incurred&#39;</span>)) <span class="sc">/</span></span>
+<span id="reserving-r-19"><a href="#reserving-r-19" aria-hidden="true" tabindex="-1"></a>       (<span class="fu">cell</span>(<span class="dv">2022</span>, <span class="dv">1</span>, <span class="st">&#39;incurred&#39;</span>) <span class="sc">+</span> <span class="fu">cell</span>(<span class="dv">2023</span>, <span class="dv">1</span>, <span class="st">&#39;incurred&#39;</span>))</span>
+<span id="reserving-r-20"><a href="#reserving-r-20" aria-hidden="true" tabindex="-1"></a>f23 <span class="ot">&lt;-</span> <span class="fu">cell</span>(<span class="dv">2022</span>, <span class="dv">3</span>, <span class="st">&#39;incurred&#39;</span>) <span class="sc">/</span> <span class="fu">cell</span>(<span class="dv">2022</span>, <span class="dv">2</span>, <span class="st">&#39;incurred&#39;</span>)</span>
+<span id="reserving-r-21"><a href="#reserving-r-21" aria-hidden="true" tabindex="-1"></a>cdf <span class="ot">&lt;-</span> f12 <span class="sc">*</span> f23 <span class="co"># tail after age 36 is stipulated to be 1</span></span>
+<span id="reserving-r-22"><a href="#reserving-r-22" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(f12 <span class="sc">-</span> <span class="fl">1.1</span>) <span class="sc">&lt;</span> <span class="fl">1e-10</span>, <span class="fu">abs</span>(f23 <span class="sc">-</span> <span class="dv">12</span> <span class="sc">/</span> <span class="dv">11</span>) <span class="sc">&lt;</span> <span class="fl">1e-10</span>, <span class="fu">abs</span>(cdf <span class="sc">-</span> <span class="fl">1.2</span>) <span class="sc">&lt;</span> <span class="fl">1e-10</span>)</span>
+<span id="reserving-r-23"><a href="#reserving-r-23" aria-hidden="true" tabindex="-1"></a>paid <span class="ot">&lt;-</span> <span class="fu">cell</span>(<span class="dv">2024</span>, <span class="dv">1</span>, <span class="st">&#39;paid&#39;</span>); incurred <span class="ot">&lt;-</span> <span class="fu">cell</span>(<span class="dv">2024</span>, <span class="dv">1</span>, <span class="st">&#39;incurred&#39;</span>)</span>
+<span id="reserving-r-24"><a href="#reserving-r-24" aria-hidden="true" tabindex="-1"></a>ultimate <span class="ot">&lt;-</span> incurred <span class="sc">*</span> cdf; ibnr <span class="ot">&lt;-</span> ultimate <span class="sc">-</span> incurred; unpaid <span class="ot">&lt;-</span> ultimate <span class="sc">-</span> paid</span>
+<span id="reserving-r-25"><a href="#reserving-r-25" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(ultimate <span class="sc">-</span> <span class="dv">600</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>, <span class="fu">abs</span>(ibnr <span class="sc">-</span> <span class="dv">100</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>,</span>
+<span id="reserving-r-26"><a href="#reserving-r-26" aria-hidden="true" tabindex="-1"></a>          <span class="fu">abs</span>(unpaid <span class="sc">-</span> <span class="dv">200</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>, <span class="fu">abs</span>(unpaid <span class="sc">-</span> (incurred <span class="sc">-</span> paid <span class="sc">+</span> ibnr)) <span class="sc">&lt;</span> <span class="fl">1e-8</span>)</span>
+<span id="reserving-r-27"><a href="#reserving-r-27" aria-hidden="true" tabindex="-1"></a><span class="co"># Prior: 1,000 policy-years at 0.65 (£000) per policy-year.</span></span>
+<span id="reserving-r-28"><a href="#reserving-r-28" aria-hidden="true" tabindex="-1"></a>prior <span class="ot">&lt;-</span> <span class="dv">1000</span> <span class="sc">*</span> .<span class="dv">65</span></span>
+<span id="reserving-r-29"><a href="#reserving-r-29" aria-hidden="true" tabindex="-1"></a>bf <span class="ot">&lt;-</span> incurred <span class="sc">+</span> prior <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="dv">1</span> <span class="sc">/</span> cdf)</span>
+<span id="reserving-r-30"><a href="#reserving-r-30" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(bf <span class="sc">-</span> <span class="dv">1825</span> <span class="sc">/</span> <span class="dv">3</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>, <span class="fu">abs</span>(bf <span class="sc">-</span> paid <span class="sc">-</span> <span class="dv">625</span> <span class="sc">/</span> <span class="dv">3</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>)</span>
+<span id="reserving-r-31"><a href="#reserving-r-31" aria-hidden="true" tabindex="-1"></a><span class="co"># Revised case adequacy: £50k higher incurred, paid unchanged.</span></span>
+<span id="reserving-r-32"><a href="#reserving-r-32" aria-hidden="true" tabindex="-1"></a>changed <span class="ot">&lt;-</span> incurred <span class="sc">+</span> <span class="dv">50</span></span>
+<span id="reserving-r-33"><a href="#reserving-r-33" aria-hidden="true" tabindex="-1"></a>chain_changed <span class="ot">&lt;-</span> changed <span class="sc">*</span> cdf; bf_changed <span class="ot">&lt;-</span> changed <span class="sc">+</span> prior <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="dv">1</span> <span class="sc">/</span> cdf)</span>
+<span id="reserving-r-34"><a href="#reserving-r-34" aria-hidden="true" tabindex="-1"></a>alternative_cdf <span class="ot">&lt;-</span> <span class="fl">1.1</span> <span class="co"># sensitivity, not a measured correction</span></span>
+<span id="reserving-r-35"><a href="#reserving-r-35" aria-hidden="true" tabindex="-1"></a>bf_alternative <span class="ot">&lt;-</span> changed <span class="sc">+</span> prior <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="dv">1</span> <span class="sc">/</span> alternative_cdf)</span>
+<span id="reserving-r-36"><a href="#reserving-r-36" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(chain_changed <span class="sc">-</span> <span class="dv">660</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>, <span class="fu">abs</span>(bf_changed <span class="sc">-</span> <span class="dv">1975</span> <span class="sc">/</span> <span class="dv">3</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>,</span>
+<span id="reserving-r-37"><a href="#reserving-r-37" aria-hidden="true" tabindex="-1"></a>          <span class="fu">abs</span>(bf_alternative <span class="sc">-</span> <span class="dv">6700</span> <span class="sc">/</span> <span class="dv">11</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>, <span class="fu">abs</span>(bf_alternative <span class="sc">-</span> paid <span class="sc">-</span> <span class="dv">2300</span> <span class="sc">/</span> <span class="dv">11</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>)</span>
+<span id="reserving-r-38"><a href="#reserving-r-38" aria-hidden="true" tabindex="-1"></a><span class="co"># Separate outstanding expenses and salvage, not included in loss estimate.</span></span>
+<span id="reserving-r-39"><a href="#reserving-r-39" aria-hidden="true" tabindex="-1"></a>expense <span class="ot">&lt;-</span> <span class="dv">20</span>; salvage <span class="ot">&lt;-</span> <span class="dv">10</span></span>
+<span id="reserving-r-40"><a href="#reserving-r-40" aria-hidden="true" tabindex="-1"></a>gross_with_expense <span class="ot">&lt;-</span> unpaid <span class="sc">+</span> expense; net_after_salvage <span class="ot">&lt;-</span> gross_with_expense <span class="sc">-</span> salvage</span>
+<span id="reserving-r-41"><a href="#reserving-r-41" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(gross_with_expense <span class="sc">==</span> <span class="dv">220</span>, net_after_salvage <span class="sc">==</span> <span class="dv">210</span>)</span>
+<span id="reserving-r-42"><a href="#reserving-r-42" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">list</span>(<span class="at">factors =</span> <span class="fu">c</span>(f12, f23), <span class="at">ultimate =</span> ultimate, <span class="at">ibnr =</span> ibnr, <span class="at">unpaid =</span> unpaid,</span>
+<span id="reserving-r-43"><a href="#reserving-r-43" aria-hidden="true" tabindex="-1"></a>           <span class="at">bf =</span> bf, <span class="at">changed =</span> <span class="fu">c</span>(chain_changed, bf_changed, bf_alternative),</span>
+<span id="reserving-r-44"><a href="#reserving-r-44" aria-hidden="true" tabindex="-1"></a>           <span class="at">expenses_and_salvage =</span> <span class="fu">c</span>(gross_with_expense, net_after_salvage)))</span></code></pre></div>
+<h1 data-number="7" role="heading" aria-level="2" id="reproducing-the-calculation"><span class="header-section-number">7</span> Reproducing the Calculation</h1>
 <p>The standalone Python and R programmes below use the same stipulated
 inputs, including the two-event fourth year. They check hand-derived
 benchmarks and the frequency–severity identity independently of
