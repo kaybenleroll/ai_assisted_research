@@ -17,6 +17,17 @@ Read `maintenance/docs/primer-production-procedure.md`, `maintenance/docs/templa
 Read the repository state before proposing edits: issue, branch, dirty paths,
 existing source or companion documents, and build recipe.
 
+Treat the project owner as the primary reader by default, unless the request
+specifies another audience. Consult the current request, available established
+preferences and repository guidance before defining the reader; do not ask
+again about settled choices. Unless the request specifies otherwise, assume
+general technical literacy, not domain expertise, in line with the style guide.
+Derive and justify topic-specific
+prerequisites from available evidence rather than inventing the owner's
+knowledge. Record uncertain assumptions and ask focused questions when a
+consequential decision cannot be resolved from that evidence. Honour an
+explicitly different audience and record its basis.
+
 When planning a forward test of revised guidance, calibrate against the current
 revised primer and its tracked brief and audit at identified revisions. Before
 testing, re-scope historical findings against those artefacts: distinguish gaps

@@ -4,8 +4,8 @@
 - Brief revision: <stable revision identifier>
 - Source revision: <exact commit or source artefact revision>
 - Tracked path: <repository path to this brief>
-- Reader: <who this is for>
-- Prerequisites: <knowledge, tools, or data>
+- Reader: <who this is for; basis in request or established context, including any explicit override>
+- Prerequisites: <knowledge, tools, or data; evidence and rationale for material assumptions, and uncertainties>
 - Problem and motivation: <what problem the subject solves and why it exists>
 - Intended outcome: <what the reader can explain or do afterwards>
 - Scope: <included topics>
