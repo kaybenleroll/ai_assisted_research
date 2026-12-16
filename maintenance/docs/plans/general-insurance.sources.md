@@ -114,7 +114,7 @@ The preceding claim review is bound to `4a6043ba38de6b8f16f739355f5794a4da340ef5
 The high-risk source checks retain their stated limits: GPS 110's inspected page identifies the 1 July 2023 version as in force; the Bank of England report separates eligible-own-funds-to-SCR coverage from technical provisions in liabilities; and HMRC's 2023 manual describes a specific annual-accounting comparison, not an IFRS 17 calculation. The CAS 2021 exceedance PDF was directly inspected. The FEMA notice's indexed PDF text supports its 2017 advance-payment and final-settlement description, although opening the unfragmented PDF failed in the review tool. The CAS earned-premium adjustment abstract remained inaccessible directly; its search excerpt is weaker evidence, and the separately inspected McClenahan chapter supplies the on-level method. Recheck access, effective requirements and local applicability before relying on these sources for professional use.
 
 
-## Citation locators at `dd33852`
+## Historical citation locators at `dd33852`
 
 Source revision `dd338525901abb22a0a735d09fbf3bc09a68a5bc`. The earlier 16 December 2026 claim/access review and its qualifications remain the evidence; this locator update inspects the current draft, not the external sources anew or an independent source audit.
 
@@ -132,3 +132,10 @@ Source revision `dd338525901abb22a0a735d09fbf3bc09a68a5bc`. The earlier 16 Decem
 | PRA 2026 stress test | 1453 |
 
 The CAS earned-premium adjustment direct page was inaccessible in the earlier check; its search excerpt is weaker than full inspection, while the separately inspected McClenahan chapter supports the on-level method. The FEMA 6 September 2017 Louisiana notice's indexed primary PDF text was inspected, including advance-payment deduction, although some direct openings failed. Current professional applicability, source availability, full claim support and the rendered links require independent review; this map does not certify them.
+
+
+## Citation locators at `411d6d8`
+
+Source revision `411d6d8037d142d74e562230e16ca1e7f299ef42`. Source claims and citation locations before line 1448 are unchanged from the `dd33852` table. Further Reading moved to lines 1501–1507: Friedland 1503, IFRS 1504, NAIC catastrophe models 1505, PRA stress test 1506 and FEMA notice 1507. The synthetic event-year exercise at 1448–1499 adds no external source claim; its calculations transfer the occurrence/aggregate and treaty concepts cited earlier.
+
+This is a locator update, not renewed external verification or an independent source audit. All earlier CAS direct-access and FEMA indexed-PDF qualifications, jurisdictional and currency limits remain applicable.

@@ -2,7 +2,7 @@
 
 - Issue and milestone: #1004, [General insurance actuarial primer](https://github.com/kaybenleroll/ai_assisted_research/milestone/2); related implementation issues #1005, #1013, #1014, #1015 and #1006.
 - Brief revision: `general-insurance-plan-v1`.
-- Source revision: `dd338525901abb22a0a735d09fbf3bc09a68a5bc` (current post-draft checkpoint); original planning baseline was `672d7a9d57b480bc1989758007d7dc9d1e0f7b4d`.
+- Source revision: `411d6d8037d142d74e562230e16ca1e7f299ef42` (current post-draft checkpoint); original planning baseline was `672d7a9d57b480bc1989758007d7dc9d1e0f7b4d`.
 - Tracked path: `maintenance/docs/plans/general-insurance.brief.md`; the brief and case remain under `maintenance/docs/plans/`, and the draft is `primer_general_insurance/primer_general_insurance.md`. No move is implied by implementation.
 - State: draft implementation exists and is explicitly incomplete. The checkpoint below records the draft against the planning promise; it is not an independent audit or release approval. Case assumptions are synthetic, not observed results.
 - Reader: the project owner, based on the request and established project reader guidance. Assume general technical literacy; do not assume actuarial expertise or prior calculus. The primer is also useful to a technically literate reader approaching insurance for the first time.
@@ -251,7 +251,7 @@ The transfer exercise at 1387–1438 supplies a separate portfolio, worked answe
 - The independently reviewed publication, mathematics, accessibility and release gates are not discharged by this checkpoint. In particular, the PDF is untagged and interactive accessibility has not been established here. Preserve the draft's work-in-progress status and do not open a release audit as ready while the explicit transfer time-basis blocker or source-evidence rebinding remains unresolved.
 
 
-## Current Post-Draft Checkpoint: `dd33852`
+## Historical Post-Draft Checkpoint: `dd33852`
 
 - Source revision: `dd338525901abb22a0a735d09fbf3bc09a68a5bc`; locators refer to `primer_general_insurance/primer_general_insurance.md` at that revision. Brief revision remains `general-insurance-plan-v1`; this is not a self-referential commit identifier. The preceding checkpoints retain their historical findings and line numbers.
 - Decision: **ready for qualitative post-draft handoff to independent review**, subject to that review and the separate release gates. The three reader-transition blockers recorded at `c3dca3f` are resolved in source; the claim/source navigation map is rebound below and in the source plan. This is not an independent audit, source recertification, actuarial opinion, accessibility pass or approval to publish. The primer remains explicitly incomplete.
@@ -265,3 +265,17 @@ The transfer exercise at 1387–1438 supplies a separate portfolio, worked answe
 | GI-RISK | Reporting/prudential purpose and jurisdiction comparison 933–948; historical recoverables 950–958; frozen snapshot and updated C2 management decisions 960–976; time, provision, investment and liquidity 978–992; monitoring and control cycle 994–1006. | C2 evidence reaches a re-selection and provisional decision; simplifications and no-closing-reserves assumption remain material. The examples are neither IFRS 17 measurements nor regulatory capital. GI-C16–18 and GI-C22–23 retained. |
 
 The table/prose substitutions, optional GLM connection, and concept/outline decisions in the preceding checkpoint continue unchanged; the extra four source lines shift subsequent locators. The FEMA notice is a historical Louisiana source, not a calibration dataset: indexed primary PDF text was inspected during drafting, while some direct access attempts failed. The revised source crosswalk preserves the earlier source-access qualifications; professional applicability and accessibility need independent verification. A pinned example/build/QA run was reported for the source revision, but passing arithmetic and rendering checks does not prove reader comprehension, assumptions or source validity. The PDF remains untagged and interactive accessibility was not established. Independent technical, numerical, source, visual/accessibility and publication reviews remain outstanding.
+
+
+## Current Post-Draft Checkpoint: `411d6d8`
+
+Source revision `411d6d8037d142d74e562230e16ca1e7f299ef42`; brief revision remains `general-insurance-plan-v1`. Earlier route, concept, outline and scope decisions remain as recorded at `dd33852`; their source locators before line 1448 are unchanged. The prior assessment overlooked the brief's distinct promise of an unfamiliar event-year exercise. The new exercise resolves that omission without changing the existing main case.
+
+| Route | Current teaching transition and decision |
+|---|---|
+| GI-PRICING | The 1399–1446 independent transfer continues from dated unpaid claims to prospective price and management trigger; trend interval and basis remain stipulated. No new gap identified in this bounded comparison. |
+| GI-RESERVING | Claims-to-triangle and factor-to-unpaid transitions remain at 304–356, with the dated-record checks at 358–687. The stipulated alternative and split remain sensitivities, not validated estimates. |
+| GI-CAT | The main event-year and treaty route remains at 689–802. The distinct GI-C14/15 transfer at 1448–1456 gives four new event years, asks for strict and inclusive occurrence and aggregate proportions and per-occurrence treaty recovery, derives annual maxima/sums and ceded/net outcomes, diagnoses annual-total treaty application and corrects it. The zero year and tied threshold are explicit. Complete paired code and independent expected counts/recoveries follow at 1458–1499. The catalogue is stipulated, not a calibrated probability model; actual treaty terms require evidence. This supplies the previously missed reader exercise rather than reducing the promise. |
+| GI-RISK | Reporting, recoverables, updated C2 and control-cycle handoffs remain at 933–1006. Their management and reporting boundaries are unchanged. |
+
+**Handoff decision:** qualitative post-draft comparison is ready for independent review, with no remaining blocker identified in this bounded reassessment. This is not an independent audit, actuarial opinion or release approval. Independent review must assess the whole reader route, mathematics, sources, visual/accessibility and release gates; the PDF remains untagged and interactive accessibility has not been established. The synthetic and jurisdictional limitations and source-access caveats recorded at `dd33852` remain. Further Reading now begins at 1501; the source map records its shifted citations.
