@@ -43,6 +43,13 @@ rendered contents against any explicit user requirements. Explain retained
 brief sections by their purpose; do not equate a populated matrix with a sound
 whole-document judgement.
 
+Challenge the brief's reader promise and prerequisites against the request,
+available established preferences and style guidance; do not assume the brief
+is correct merely because it states an audience. Record any contradiction or
+unsupported prerequisite and its reader consequence. Respect an explicitly
+different audience. If relevant history is unavailable, state that limitation
+instead of inferring the owner's expertise or claiming agreement.
+
 For every open item, identify the specific risk or reader consequence, the
 evidence needed to decide it, who is responsible and whether it blocks content,
 structure or release, or is an advisory limitation. Reconcile that item with

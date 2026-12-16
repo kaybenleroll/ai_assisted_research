@@ -72,6 +72,14 @@ answer:
 The brief is a planning instrument, not a promise to preserve every proposed
 section. During review, record deliberate omissions and changes in scope.
 
+Default to the project owner as primary reader unless the request specifies
+another audience. Use the request, available established preferences and the
+style guide to determine the reader and justify topic-specific prerequisites;
+do not invent the owner's knowledge or ask again about settled choices. Unless
+the request specifies otherwise, assume general technical literacy rather than
+domain expertise. Record uncertainty and
+ask a focused question where a consequential choice remains unresolved.
+
 Do not approve a broad brief because it names all relevant technologies. Before
 drafting, classify each route as primary, alternative, or reference-only and
 show the teaching spine for every primary or alternative route. If the route
@@ -158,6 +166,12 @@ the explanation or explicitly narrow or demote the route and record the effect
 on the reader promise before audit handoff.
 
 ## 5. Run the post-draft audit
+
+Compare the brief's reader promise and prerequisites with the request,
+available established preferences and style guidance. Record contradictions,
+unsupported assumptions and their reader consequences; respect explicit
+audience overrides. Where relevant history is unavailable, record that limit
+instead of claiming the promise matches it.
 
 Create the tracked audit artefact from [the audit template](templates/primer-audit.md),
 bind it to the exact source and brief revisions, use `- Audit schema: 2` and record source-read coverage, and review the complete source,
