@@ -6,6 +6,7 @@ bridge <- function(years, exposure=1000, historical_ultimate=600, historical_cat
  unit <- 1000/exposure; load <- 1-expense-margin
  c(ordinary,catloss,ceded,(ordinary+catloss)*unit/load,(ordinary+catloss-ceded+treaty_premium)*unit/load)
 }
+stopifnot(100+100==200, 300-100-100==100, 500-200==300, 600-300==300)
 years <- list(numeric(0),100,300,c(200,200),250)
 a <- bridge(years)
 stopifnot(isTRUE(all.equal(a,c(315,210,100,750,5350/7))))

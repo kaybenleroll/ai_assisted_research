@@ -8,6 +8,7 @@ def bridge(event_years, exposure=1000, historical_ultimate=600, historical_cat=3
     ceded=sum(sum(min(max(x-retention,0),limit) for x in year) for year in event_years)/len(event_years)
     unit=1000/exposure; load=1-expense-margin
     return ordinary,cat,ceded,(ordinary+cat)*unit/load,(ordinary+cat-ceded+treaty_premium)*unit/load
+assert (100+100, 300-100-100, 500-200, 600-300)==(200,100,300,300)
 Y=[[],[100],[300],[200,200],[250]]
 a=bridge(Y)
 assert all(abs(x-y)<1e-9 for x,y in zip(a,(315,210,100,750,5350/7)))
