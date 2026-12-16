@@ -31,3 +31,11 @@ example = "catastrophe-python"
 [[mapped]]
 fence = "catastrophe-r"
 example = "catastrophe-r"
+
+[[mapped]]
+fence = "risk-python"
+example = "risk-python"
+
+[[mapped]]
+fence = "risk-r"
+example = "risk-r"

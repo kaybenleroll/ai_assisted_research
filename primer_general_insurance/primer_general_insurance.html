@@ -694,7 +694,21 @@ Exceedance</a></li>
 <li><a href="#carry-the-change-into-price-and-retained-stress" id="toc-carry-the-change-into-price-and-retained-stress"><span class="toc-section-number">7.3</span> Carry the Change into Price and
 Retained Stress</a></li>
 </ul></li>
-<li><a href="#reproducing-the-calculation" id="toc-reproducing-the-calculation"><span class="toc-section-number">8</span> Reproducing the Calculation</a></li>
+<li><a href="#from-estimates-to-financial-decisions" id="toc-from-estimates-to-financial-decisions"><span class="toc-section-number">8</span> From Estimates to Financial
+Decisions</a>
+<ul>
+<li><a href="#historical-recovery-is-not-cash" id="toc-historical-recovery-is-not-cash"><span class="toc-section-number">8.1</span> Historical Recovery Is Not
+Cash</a></li>
+<li><a href="#a-dated-cash-and-stress-scenario" id="toc-a-dated-cash-and-stress-scenario"><span class="toc-section-number">8.2</span> A Dated Cash and Stress
+Scenario</a></li>
+<li><a href="#time-inflation-and-liquidity" id="toc-time-inflation-and-liquidity"><span class="toc-section-number">8.3</span> Time, Inflation and
+Liquidity</a></li>
+<li><a href="#monitor-explain-and-revise" id="toc-monitor-explain-and-revise"><span class="toc-section-number">8.4</span> Monitor, Explain and
+Revise</a></li>
+<li><a href="#exercises-and-worked-answers" id="toc-exercises-and-worked-answers"><span class="toc-section-number">8.5</span> Exercises and Worked
+Answers</a></li>
+</ul></li>
+<li><a href="#reproducing-the-calculation" id="toc-reproducing-the-calculation"><span class="toc-section-number">9</span> Reproducing the Calculation</a></li>
 </ul></nav>
 
     </aside>
@@ -1967,7 +1981,277 @@ hand targets:</p>
 <span id="catastrophe-r-54"><a href="#catastrophe-r-54" aria-hidden="true" tabindex="-1"></a>           <span class="at">base_aggregate =</span> <span class="fu">steps</span>(base<span class="sc">$</span>gross), <span class="at">higher_strict =</span> <span class="fu">steps</span>(higher<span class="sc">$</span>maximum),</span>
 <span id="catastrophe-r-55"><a href="#catastrophe-r-55" aria-hidden="true" tabindex="-1"></a>           <span class="at">higher_aggregate =</span> <span class="fu">steps</span>(higher<span class="sc">$</span>gross)))</span>
 <span id="catastrophe-r-56"><a href="#catastrophe-r-56" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(base); <span class="fu">print</span>(higher)</span></code></pre></div>
-<h1 data-number="8" role="heading" aria-level="2" id="reproducing-the-calculation"><span class="header-section-number">8</span> Reproducing the Calculation</h1>
+<h1 data-number="8" role="heading" aria-level="2" id="from-estimates-to-financial-decisions"><span class="header-section-number">8</span> From Estimates to Financial
+Decisions</h1>
+<p>The same contract can produce several numbers at one date. A
+<strong>price</strong> is an estimate of the premium needed for future
+cover under selected assumptions; it is not an amount already owed for
+an incurred claim. The £200,000 unpaid claims estimate in the reserving
+example concerns past events and is nominal, undiscounted and loss-only.
+A <strong>remaining-coverage liability</strong> concerns services and
+obligations still to be provided. An accounting liability depends on the
+applicable reporting rules, while <strong>capital</strong> is a buffer
+or requirement defined for a particular purpose and risk horizon.
+Neither is the premium or the unpaid amount. The distinction matters
+when communicating a model result: a management cash forecast, an
+accounting balance and a regulatory capital requirement have different
+boundaries even when they share data.</p>
+<p>The IFRS Foundation’s <a href="https://www.ifrs.org/supporting-implementation/supporting-materials-by-ifrs-standards/ifrs-17/key-terms/">IFRS
+17 key terms</a> distinguish liability for remaining coverage from
+liability for incurred claims. Its <a href="https://www.ifrs.org/content/dam/ifrs/project/insurance-contracts/ifrs-standard/ifrs-17-accounting-model-a3-jan-2018.pdf">2018
+educational overview of the general accounting model</a> shows
+fulfilment cash flows, including time value and an adjustment for
+non-financial risk, and the contractual service margin for remaining
+service. Other rules and eligible simplified approaches also matter. The
+following cash illustration is not an IFRS 17 measurement, and its
+simple shortfall is not an IFRS provision. Check the standard, local
+adoption and reporting date before applying an accounting treatment.</p>
+<p>Prudential requirements also differ. As checked on 16 December 2026,
+the UK’s Prudential Regulation Authority describes a solvency capital
+requirement as a buffer in addition to liabilities in its <a href="https://www.bankofengland.co.uk/prudential-regulation/key-initiatives/solvency-ii/technical-information">Solvency
+II technical information</a>. Australia’s <a href="https://www.apra.gov.au/standards/gps-110">APRA GPS 110</a> sets a
+prudential capital requirement using a prescribed capital amount and any
+supervisory adjustment; its standard method includes several risk
+charges and an aggregation benefit. In the United States, the <a href="https://content.naic.org/insurance-topics/risk-based-capital">NAIC’s
+risk-based capital overview</a> describes a statutory minimum linked to
+insurer size and risk and cautions against using it alone to determine
+solvency. These are high-level comparisons, not interchangeable
+formulas; scope, effective version, entity and local rules matter.</p>
+<h2 data-number="8.1" role="heading" aria-level="3" id="historical-recovery-is-not-cash"><span class="header-section-number">8.1</span> Historical Recovery Is Not
+Cash</h2>
+<p>Return to the 31 December 2024 accident-year snapshot. Of the
+£600,000 gross ultimate, stipulate that the historical catastrophe event
+accounts for £100,000 paid, £100,000 case outstanding and a further
+£100,000 development to ultimate. The event’s £300,000 ultimate is a
+subset of the portfolio ultimate. The stated occurrence layer recovers
+£150,000 at ultimate; assume no recovery has yet been collected and the
+full amount is recoverable. Gross portfolio unpaid is £200,000;
+subtracting the £150,000 expected outstanding recovery gives a net
+unpaid economic comparison of £50,000. Gross ultimate less ceded
+ultimate is £450,000 and, with no recovery collected, net paid is
+£400,000. These are loss-only nominal figures, not a conclusion that a
+particular reporting framework permits net presentation or recognises
+precisely this asset.</p>
+<p>A reinsurance recoverable needs its own estimate: treaty attachment,
+event definition, claim allocation, timing, collateral, counterparty and
+collectability can all matter. The insurer still owes valid policyholder
+claims even if the reinsurer pays late or defaults. The <a href="https://content.naic.org/insurance-topics/reinsurance">NAIC
+reinsurance overview</a> discusses risk transfer and regulatory credit;
+requirements depend on the jurisdiction and arrangements. A receivable
+is not cash. For comparison, the prior-based reserving method gives
+about £608,333 gross ultimate and £208,333 gross unpaid. Do not
+automatically combine that alternative portfolio estimate with the
+chain-ladder event allocation: a consistent event-level alternative and
+treaty analysis would be needed.</p>
+<h2 data-number="8.2" role="heading" aria-level="3" id="a-dated-cash-and-stress-scenario"><span class="header-section-number">8.2</span> A Dated Cash and Stress
+Scenario</h2>
+<p>The following is a projection <strong>from the 31 December 2024
+snapshot through 1 March 2026</strong>, with money in £000. It
+deliberately freezes that snapshot and ignores the later C2 report
+already introduced; this is a counterfactual illustration, not a 2025
+actual result. In an actual 2025 review, include the newly reported
+claim, update the development age and event allocation, and reselect
+assumptions. Suppose opening cash is 1,000, other liabilities are 300,
+and the assumed fully collectible historical recovery is recorded as a
+150 asset against 200 gross unpaid. This simplified opening surplus is
+650. It omits discounting, tax, investment income, asset changes and
+other accounting adjustments.</p>
+<p>For the future coverage case, suppose 1,000 policy-years are written
+at the earlier net indication of £764.29 per policy-year, giving
+approximately 764.29 premium. Treat 25% of premium as cash expenses,
+approximately 191.07. Stipulate that the historical 200 gross unpaid is
+paid and the 150 recovery is collected in 2025; no further historical
+loss or recovery remains. Future expected ordinary losses, retained
+catastrophe losses and treaty cost total 535, using the earlier net
+pricing basis. Suppose all future premium, expenses, losses and treaty
+cost also settle in the period, with no closing insurance reserves.
+These timing assumptions are intentionally unrealistic for many books
+and are essential to this arithmetic; the scenario treats cash flows
+through the end of the future coverage period as nominal amounts without
+intra-period timing.</p>
+<p>The base closing cash is approximately 988.21. The highest retained
+catastrophe year is 200, compared with the 110 mean already included in
+the future cost. Subtract the <strong>incremental</strong> 90 stress to
+obtain approximately 898.21 cash. After the other 300 liability, the
+simplified closing surplus is approximately 598.21. Paying historical
+claims and funding a future loss can both appear because they concern
+different periods. Subtracting the full 200 stress after already
+including the 110 expected catastrophe cost would count that mean twice.
+The result is a cash arithmetic scenario, not an actual or forecast
+outcome, a solvency capital requirement, an IFRS result or a calibrated
+risk measure.</p>
+<p>Now suppose only 120 of the historical recovery is collected during
+the period and no later recovery is assumed: stressed closing surplus
+falls by 30 to approximately 568.21, other inputs fixed. The lost 30 is
+not an additional gross claim payment. Alternatively, the 10% higher
+insured-value catastrophe case gives net premium 780, expected future
+net cost 546 and incremental stress 79; under the same simplified cash
+assumptions, stressed closing surplus is 610. This does not say higher
+insured value improves risk in general: the assumed premium and treaty
+cost are held to the simplified calculations and the finite event set
+has a changing mean. Compare results with a stated management threshold,
+identify which assumptions drive it, and investigate before selecting
+any action. These scenarios are not confidence limits.</p>
+<h2 data-number="8.3" role="heading" aria-level="3" id="time-inflation-and-liquidity"><span class="header-section-number">8.3</span> Time, Inflation and
+Liquidity</h2>
+<p>Cash paid later has a different value today. As a separate example, a
+certain £100,000 payment in exactly one year discounted at an assumed
+annual 5% has a present value of approximately £95,238. This is 100,000
+divided by 1.05. The rate, timing and certainty are assumptions; an
+appropriate reporting discount rate depends on the valuation purpose and
+applicable rules. Higher expected claims inflation can increase nominal
+future payments, while a higher discount rate can reduce their present
+value; neither effect should be counted twice if already embedded in
+projected cash flows. Discounting a nominal estimate without matching
+the cash-flow basis and dates is not a complete valuation.</p>
+<p>A simple future-cover comparison also needs a boundary. If expected
+future premium is £90,000 and expected cost is £100,000 on a consistent
+nominal basis, the £10,000 gap is a warning to investigate an
+unprofitable remaining obligation. It is not by itself a calculated
+unexpired-risk provision or an IFRS 17 onerous-group loss: expenses,
+existing balances, contract grouping, discounting and applicable rules
+can change the result. A policy can have both an old-claim obligation
+and remaining cover, so identify the period and cash flows before adding
+any figures.</p>
+<p>Asset–liability management asks whether assets can meet liabilities
+as they fall due as well as whether their total values appear adequate.
+Long-dated assets, a concentrated reinsurer receivable or unexpectedly
+fast claim payments can create a liquidity problem even when a
+simplified surplus is positive. Examine payment timing, asset
+maturities, marketability, collateral and adverse scenarios together; a
+liquid cash balance at the end of one toy scenario says nothing about a
+shortfall earlier in the year. <a href="https://www.iais.org/?glossary=asset-liability-management-alm">IAIS’s
+asset–liability management definition</a> describes this as coordinated
+management of assets and liabilities. This illustration does not
+prescribe an investment strategy.</p>
+<h2 data-number="8.4" role="heading" aria-level="3" id="monitor-explain-and-revise"><span class="header-section-number">8.4</span> Monitor, Explain and
+Revise</h2>
+<p>A control cycle sets assumptions, compares observed exposure, claims,
+payment lags and recoveries with them, investigates material
+differences, updates the estimate and communicates the change. The late
+claim in the ledger is a trigger to review reporting and case adequacy;
+it does not automatically validate the hypothetical revised factor.
+Record the valuation date, model version, gross or net basis,
+responsible judgement and unresolved data gaps, and compare revised
+outputs with the prior decision. Adverse selection, inflation, exposure
+mix, catastrophe clustering and counterparty deterioration can affect
+different parts of the model together. Professional judgement and local
+requirements remain necessary; checking arithmetic is not professional
+sign-off.</p>
+<h2 data-number="8.5" role="heading" aria-level="3" id="exercises-and-worked-answers"><span class="header-section-number">8.5</span> Exercises and Worked
+Answers</h2>
+<ol type="1">
+<li>If no historical recovery has been collected and only £120,000 is
+expected to be collectible, what is the net unpaid comparison?
+<strong>Answer:</strong> £200,000 gross unpaid less £120,000 expected
+recovery is £80,000. The separate cash scenario’s stressed surplus falls
+by £30,000 only under its stated settlement assumptions; assess whether
+recognition and timing also change.</li>
+<li>A colleague adds the full £200,000 stressed future catastrophe loss
+to costs already including the £110,000 mean. What is the correction?
+<strong>Answer:</strong> under this scenario replace the funded mean by
+the stress, adding only £90,000. Do not apply this shortcut if the base
+cost did not already include that same mean or if the comparison uses
+another basis.</li>
+<li>Would a positive closing surplus prove that a firm can pay an
+earlier claim? <strong>Answer:</strong> no. An earlier payment can
+precede premium or reinsurance collection; inspect dated cash flows and
+liquid assets, not only the closing balance.</li>
+</ol>
+<p>The following standalone programmes implement the historical bridge,
+both reserving methods, the conditional cash scenarios and the separate
+time-value examples. Monetary values are £000 except the stated rate in
+pounds per policy-year. Hand-derived totals and reconciliation
+identities are checked with absolute tolerance 0.00000001 where needed.
+These are synthetic inputs, not evidence that the estimates or
+assumptions are suitable.</p>
+<div class="sourceCode" id="risk-python"><pre class="sourceCode python"><code class="sourceCode python"><span id="risk-python-1"><a href="#risk-python-1" aria-hidden="true" tabindex="-1"></a><span class="co">&quot;&quot;&quot;Synthetic dated cash and liability comparisons, amounts £000 unless noted.&quot;&quot;&quot;</span></span>
+<span id="risk-python-2"><a href="#risk-python-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> math <span class="im">import</span> isclose <span class="im">as</span> _isclose</span>
+<span id="risk-python-3"><a href="#risk-python-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="risk-python-4"><a href="#risk-python-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> isclose(a, b, abs_tol<span class="op">=</span><span class="fl">1e-8</span>):</span>
+<span id="risk-python-5"><a href="#risk-python-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> _isclose(a, b, rel_tol<span class="op">=</span><span class="dv">0</span>, abs_tol<span class="op">=</span>abs_tol)</span>
+<span id="risk-python-6"><a href="#risk-python-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="risk-python-7"><a href="#risk-python-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Historical 2024 accident year at 31 December 2024, loss-only.</span></span>
+<span id="risk-python-8"><a href="#risk-python-8" aria-hidden="true" tabindex="-1"></a>paid, incurred, ultimate <span class="op">=</span> <span class="dv">400</span>, <span class="dv">500</span>, <span class="dv">600</span></span>
+<span id="risk-python-9"><a href="#risk-python-9" aria-hidden="true" tabindex="-1"></a>prior, cdf <span class="op">=</span> <span class="dv">650</span>, <span class="fl">1.2</span></span>
+<span id="risk-python-10"><a href="#risk-python-10" aria-hidden="true" tabindex="-1"></a>bf <span class="op">=</span> incurred <span class="op">+</span> prior <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> <span class="dv">1</span> <span class="op">/</span> cdf)</span>
+<span id="risk-python-11"><a href="#risk-python-11" aria-hidden="true" tabindex="-1"></a>event_paid, event_case, event_ultimate <span class="op">=</span> <span class="dv">100</span>, <span class="dv">100</span>, <span class="dv">300</span></span>
+<span id="risk-python-12"><a href="#risk-python-12" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> event_paid <span class="op">+</span> event_case <span class="op">&lt;=</span> event_ultimate <span class="op">&lt;=</span> ultimate</span>
+<span id="risk-python-13"><a href="#risk-python-13" aria-hidden="true" tabindex="-1"></a>recover <span class="op">=</span> <span class="bu">min</span>(<span class="bu">max</span>(event_ultimate <span class="op">-</span> <span class="dv">100</span>, <span class="dv">0</span>), <span class="dv">150</span>)</span>
+<span id="risk-python-14"><a href="#risk-python-14" aria-hidden="true" tabindex="-1"></a>gross_unpaid <span class="op">=</span> ultimate <span class="op">-</span> paid</span>
+<span id="risk-python-15"><a href="#risk-python-15" aria-hidden="true" tabindex="-1"></a>collected <span class="op">=</span> <span class="dv">0</span></span>
+<span id="risk-python-16"><a href="#risk-python-16" aria-hidden="true" tabindex="-1"></a>receivable <span class="op">=</span> recover <span class="op">-</span> collected</span>
+<span id="risk-python-17"><a href="#risk-python-17" aria-hidden="true" tabindex="-1"></a>net_unpaid <span class="op">=</span> gross_unpaid <span class="op">-</span> receivable</span>
+<span id="risk-python-18"><a href="#risk-python-18" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> (gross_unpaid, recover, receivable, net_unpaid) <span class="op">==</span> (<span class="dv">200</span>, <span class="dv">150</span>, <span class="dv">150</span>, <span class="dv">50</span>)</span>
+<span id="risk-python-19"><a href="#risk-python-19" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> isclose(bf, <span class="dv">1825</span> <span class="op">/</span> <span class="dv">3</span>) <span class="kw">and</span> isclose(bf <span class="op">-</span> paid, <span class="dv">625</span> <span class="op">/</span> <span class="dv">3</span>)</span>
+<span id="risk-python-20"><a href="#risk-python-20" aria-hidden="true" tabindex="-1"></a><span class="co"># Nominal scenario cash, not an accounting or regulatory valuation.</span></span>
+<span id="risk-python-21"><a href="#risk-python-21" aria-hidden="true" tabindex="-1"></a>opening_cash, other_liability <span class="op">=</span> <span class="dv">1000</span>, <span class="dv">300</span></span>
+<span id="risk-python-22"><a href="#risk-python-22" aria-hidden="true" tabindex="-1"></a>opening_surplus <span class="op">=</span> opening_cash <span class="op">+</span> receivable <span class="op">-</span> gross_unpaid <span class="op">-</span> other_liability</span>
+<span id="risk-python-23"><a href="#risk-python-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="risk-python-24"><a href="#risk-python-24" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> cash_scenario(net_rate, future_cost, stress_increment, recovery_cash<span class="op">=</span><span class="dv">150</span>):</span>
+<span id="risk-python-25"><a href="#risk-python-25" aria-hidden="true" tabindex="-1"></a>    premium <span class="op">=</span> net_rate <span class="op">*</span> <span class="dv">1000</span> <span class="op">/</span> <span class="dv">1000</span>  <span class="co"># 1,000 policy-years; pounds to £000</span></span>
+<span id="risk-python-26"><a href="#risk-python-26" aria-hidden="true" tabindex="-1"></a>    expenses <span class="op">=</span> premium <span class="op">*</span> <span class="fl">.25</span></span>
+<span id="risk-python-27"><a href="#risk-python-27" aria-hidden="true" tabindex="-1"></a>    base <span class="op">=</span> opening_cash <span class="op">-</span> gross_unpaid <span class="op">+</span> recovery_cash <span class="op">+</span> premium <span class="op">-</span> expenses <span class="op">-</span> future_cost</span>
+<span id="risk-python-28"><a href="#risk-python-28" aria-hidden="true" tabindex="-1"></a>    stress <span class="op">=</span> base <span class="op">-</span> stress_increment</span>
+<span id="risk-python-29"><a href="#risk-python-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> premium, expenses, base, stress, stress <span class="op">-</span> other_liability</span>
+<span id="risk-python-30"><a href="#risk-python-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="risk-python-31"><a href="#risk-python-31" aria-hidden="true" tabindex="-1"></a>base <span class="op">=</span> cash_scenario(<span class="dv">5350</span> <span class="op">/</span> <span class="dv">7</span>, <span class="dv">535</span>, <span class="dv">90</span>)</span>
+<span id="risk-python-32"><a href="#risk-python-32" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> opening_surplus <span class="op">==</span> <span class="dv">650</span></span>
+<span id="risk-python-33"><a href="#risk-python-33" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">all</span>(isclose(a, b, abs_tol<span class="op">=</span><span class="fl">1e-8</span>) <span class="cf">for</span> a, b <span class="kw">in</span> <span class="bu">zip</span>(</span>
+<span id="risk-python-34"><a href="#risk-python-34" aria-hidden="true" tabindex="-1"></a>    base, [<span class="dv">5350</span> <span class="op">/</span> <span class="dv">7</span>, <span class="dv">2675</span> <span class="op">/</span> <span class="dv">14</span>, <span class="dv">13835</span> <span class="op">/</span> <span class="dv">14</span>, <span class="dv">12575</span> <span class="op">/</span> <span class="dv">14</span>, <span class="dv">8375</span> <span class="op">/</span> <span class="dv">14</span>]))</span>
+<span id="risk-python-35"><a href="#risk-python-35" aria-hidden="true" tabindex="-1"></a><span class="co"># Sensitivity: only £120k recovery collected; assumptions otherwise fixed.</span></span>
+<span id="risk-python-36"><a href="#risk-python-36" aria-hidden="true" tabindex="-1"></a>shortfall <span class="op">=</span> cash_scenario(<span class="dv">5350</span> <span class="op">/</span> <span class="dv">7</span>, <span class="dv">535</span>, <span class="dv">90</span>, <span class="dv">120</span>)</span>
+<span id="risk-python-37"><a href="#risk-python-37" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> gross_unpaid <span class="op">-</span> <span class="dv">120</span> <span class="op">==</span> <span class="dv">80</span></span>
+<span id="risk-python-38"><a href="#risk-python-38" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> isclose(shortfall[<span class="dv">4</span>], base[<span class="dv">4</span>] <span class="op">-</span> <span class="dv">30</span>)</span>
+<span id="risk-python-39"><a href="#risk-python-39" aria-hidden="true" tabindex="-1"></a><span class="co"># Higher insured-value event catalogue: expected cost £546k; stress increment £79k.</span></span>
+<span id="risk-python-40"><a href="#risk-python-40" aria-hidden="true" tabindex="-1"></a>higher <span class="op">=</span> cash_scenario(<span class="dv">780</span>, <span class="dv">546</span>, <span class="dv">79</span>)</span>
+<span id="risk-python-41"><a href="#risk-python-41" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">all</span>(isclose(a, b, abs_tol<span class="op">=</span><span class="fl">1e-8</span>) <span class="cf">for</span> a, b <span class="kw">in</span> <span class="bu">zip</span>(higher, [<span class="dv">780</span>,<span class="dv">195</span>,<span class="dv">989</span>,<span class="dv">910</span>,<span class="dv">610</span>]))</span>
+<span id="risk-python-42"><a href="#risk-python-42" aria-hidden="true" tabindex="-1"></a><span class="co"># Separate time-value and remaining-coverage illustrations, not IFRS 17 measures.</span></span>
+<span id="risk-python-43"><a href="#risk-python-43" aria-hidden="true" tabindex="-1"></a>pv <span class="op">=</span> <span class="dv">100</span> <span class="op">/</span> <span class="fl">1.05</span></span>
+<span id="risk-python-44"><a href="#risk-python-44" aria-hidden="true" tabindex="-1"></a>future_premium, future_cost <span class="op">=</span> <span class="dv">90</span>, <span class="dv">100</span></span>
+<span id="risk-python-45"><a href="#risk-python-45" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> isclose(pv, <span class="dv">2000</span> <span class="op">/</span> <span class="dv">21</span>) <span class="kw">and</span> future_cost <span class="op">-</span> future_premium <span class="op">==</span> <span class="dv">10</span></span>
+<span id="risk-python-46"><a href="#risk-python-46" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;historical gross, recoverable, net unpaid:&#39;</span>, gross_unpaid, receivable, net_unpaid)</span>
+<span id="risk-python-47"><a href="#risk-python-47" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;BF ultimate and unpaid:&#39;</span>, bf, bf <span class="op">-</span> paid)</span>
+<span id="risk-python-48"><a href="#risk-python-48" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;opening surplus; base cash scenario:&#39;</span>, opening_surplus, base)</span>
+<span id="risk-python-49"><a href="#risk-python-49" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;recovery shortfall and higher-value scenario:&#39;</span>, shortfall, higher)</span>
+<span id="risk-python-50"><a href="#risk-python-50" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;one-year present value and simple coverage shortfall:&#39;</span>, pv, future_cost <span class="op">-</span> future_premium)</span></code></pre></div>
+<p>The equivalent standalone R programme uses the same assumptions and
+hand targets:</p>
+<div class="sourceCode" id="risk-r"><pre class="sourceCode r"><code class="sourceCode r"><span id="risk-r-1"><a href="#risk-r-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Synthetic dated cash and liability comparisons, amounts £000 unless noted.</span></span>
+<span id="risk-r-2"><a href="#risk-r-2" aria-hidden="true" tabindex="-1"></a>paid <span class="ot">&lt;-</span> <span class="dv">400</span>; incurred <span class="ot">&lt;-</span> <span class="dv">500</span>; ultimate <span class="ot">&lt;-</span> <span class="dv">600</span></span>
+<span id="risk-r-3"><a href="#risk-r-3" aria-hidden="true" tabindex="-1"></a>prior <span class="ot">&lt;-</span> <span class="dv">650</span>; cdf <span class="ot">&lt;-</span> <span class="fl">1.2</span></span>
+<span id="risk-r-4"><a href="#risk-r-4" aria-hidden="true" tabindex="-1"></a>bf <span class="ot">&lt;-</span> incurred <span class="sc">+</span> prior <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="dv">1</span> <span class="sc">/</span> cdf)</span>
+<span id="risk-r-5"><a href="#risk-r-5" aria-hidden="true" tabindex="-1"></a>event_paid <span class="ot">&lt;-</span> <span class="dv">100</span>; event_case <span class="ot">&lt;-</span> <span class="dv">100</span>; event_ultimate <span class="ot">&lt;-</span> <span class="dv">300</span></span>
+<span id="risk-r-6"><a href="#risk-r-6" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(event_paid <span class="sc">+</span> event_case <span class="sc">&lt;=</span> event_ultimate, event_ultimate <span class="sc">&lt;=</span> ultimate)</span>
+<span id="risk-r-7"><a href="#risk-r-7" aria-hidden="true" tabindex="-1"></a>recover <span class="ot">&lt;-</span> <span class="fu">min</span>(<span class="fu">max</span>(event_ultimate <span class="sc">-</span> <span class="dv">100</span>, <span class="dv">0</span>), <span class="dv">150</span>)</span>
+<span id="risk-r-8"><a href="#risk-r-8" aria-hidden="true" tabindex="-1"></a>gross_unpaid <span class="ot">&lt;-</span> ultimate <span class="sc">-</span> paid; collected <span class="ot">&lt;-</span> <span class="dv">0</span></span>
+<span id="risk-r-9"><a href="#risk-r-9" aria-hidden="true" tabindex="-1"></a>receivable <span class="ot">&lt;-</span> recover <span class="sc">-</span> collected; net_unpaid <span class="ot">&lt;-</span> gross_unpaid <span class="sc">-</span> receivable</span>
+<span id="risk-r-10"><a href="#risk-r-10" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(gross_unpaid <span class="sc">==</span> <span class="dv">200</span>, recover <span class="sc">==</span> <span class="dv">150</span>, receivable <span class="sc">==</span> <span class="dv">150</span>, net_unpaid <span class="sc">==</span> <span class="dv">50</span>,</span>
+<span id="risk-r-11"><a href="#risk-r-11" aria-hidden="true" tabindex="-1"></a>          <span class="fu">abs</span>(bf <span class="sc">-</span> <span class="dv">1825</span> <span class="sc">/</span> <span class="dv">3</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>, <span class="fu">abs</span>(bf <span class="sc">-</span> paid <span class="sc">-</span> <span class="dv">625</span> <span class="sc">/</span> <span class="dv">3</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>)</span>
+<span id="risk-r-12"><a href="#risk-r-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Nominal scenario cash, not an accounting or regulatory valuation.</span></span>
+<span id="risk-r-13"><a href="#risk-r-13" aria-hidden="true" tabindex="-1"></a>opening_cash <span class="ot">&lt;-</span> <span class="dv">1000</span>; other_liability <span class="ot">&lt;-</span> <span class="dv">300</span></span>
+<span id="risk-r-14"><a href="#risk-r-14" aria-hidden="true" tabindex="-1"></a>opening_surplus <span class="ot">&lt;-</span> opening_cash <span class="sc">+</span> receivable <span class="sc">-</span> gross_unpaid <span class="sc">-</span> other_liability</span>
+<span id="risk-r-15"><a href="#risk-r-15" aria-hidden="true" tabindex="-1"></a>cash_scenario <span class="ot">&lt;-</span> <span class="cf">function</span>(net_rate, future_cost, stress_increment, <span class="at">recovery_cash =</span> <span class="dv">150</span>) {</span>
+<span id="risk-r-16"><a href="#risk-r-16" aria-hidden="true" tabindex="-1"></a>  premium <span class="ot">&lt;-</span> net_rate <span class="sc">*</span> <span class="dv">1000</span> <span class="sc">/</span> <span class="dv">1000</span> <span class="co"># 1,000 policy-years; pounds to £000</span></span>
+<span id="risk-r-17"><a href="#risk-r-17" aria-hidden="true" tabindex="-1"></a>  expenses <span class="ot">&lt;-</span> premium <span class="sc">*</span> .<span class="dv">25</span></span>
+<span id="risk-r-18"><a href="#risk-r-18" aria-hidden="true" tabindex="-1"></a>  base <span class="ot">&lt;-</span> opening_cash <span class="sc">-</span> gross_unpaid <span class="sc">+</span> recovery_cash <span class="sc">+</span> premium <span class="sc">-</span> expenses <span class="sc">-</span> future_cost</span>
+<span id="risk-r-19"><a href="#risk-r-19" aria-hidden="true" tabindex="-1"></a>  stress <span class="ot">&lt;-</span> base <span class="sc">-</span> stress_increment</span>
+<span id="risk-r-20"><a href="#risk-r-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(premium, expenses, base, stress, stress <span class="sc">-</span> other_liability)</span>
+<span id="risk-r-21"><a href="#risk-r-21" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="risk-r-22"><a href="#risk-r-22" aria-hidden="true" tabindex="-1"></a>base <span class="ot">&lt;-</span> <span class="fu">cash_scenario</span>(<span class="dv">5350</span> <span class="sc">/</span> <span class="dv">7</span>, <span class="dv">535</span>, <span class="dv">90</span>)</span>
+<span id="risk-r-23"><a href="#risk-r-23" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(opening_surplus <span class="sc">==</span> <span class="dv">650</span>,</span>
+<span id="risk-r-24"><a href="#risk-r-24" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(<span class="fu">abs</span>(base <span class="sc">-</span> <span class="fu">c</span>(<span class="dv">5350</span> <span class="sc">/</span> <span class="dv">7</span>, <span class="dv">2675</span> <span class="sc">/</span> <span class="dv">14</span>, <span class="dv">13835</span> <span class="sc">/</span> <span class="dv">14</span>, <span class="dv">12575</span> <span class="sc">/</span> <span class="dv">14</span>, <span class="dv">8375</span> <span class="sc">/</span> <span class="dv">14</span>)) <span class="sc">&lt;</span> <span class="fl">1e-8</span>))</span>
+<span id="risk-r-25"><a href="#risk-r-25" aria-hidden="true" tabindex="-1"></a>shortfall <span class="ot">&lt;-</span> <span class="fu">cash_scenario</span>(<span class="dv">5350</span> <span class="sc">/</span> <span class="dv">7</span>, <span class="dv">535</span>, <span class="dv">90</span>, <span class="dv">120</span>)</span>
+<span id="risk-r-26"><a href="#risk-r-26" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(gross_unpaid <span class="sc">-</span> <span class="dv">120</span> <span class="sc">==</span> <span class="dv">80</span>, <span class="fu">abs</span>(shortfall[<span class="dv">5</span>] <span class="sc">-</span> (base[<span class="dv">5</span>] <span class="sc">-</span> <span class="dv">30</span>)) <span class="sc">&lt;</span> <span class="fl">1e-8</span>)</span>
+<span id="risk-r-27"><a href="#risk-r-27" aria-hidden="true" tabindex="-1"></a>higher <span class="ot">&lt;-</span> <span class="fu">cash_scenario</span>(<span class="dv">780</span>, <span class="dv">546</span>, <span class="dv">79</span>)</span>
+<span id="risk-r-28"><a href="#risk-r-28" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">abs</span>(higher <span class="sc">-</span> <span class="fu">c</span>(<span class="dv">780</span>, <span class="dv">195</span>, <span class="dv">989</span>, <span class="dv">910</span>, <span class="dv">610</span>)) <span class="sc">&lt;</span> <span class="fl">1e-8</span>))</span>
+<span id="risk-r-29"><a href="#risk-r-29" aria-hidden="true" tabindex="-1"></a><span class="co"># Separate time-value and remaining-coverage illustrations, not IFRS 17 measures.</span></span>
+<span id="risk-r-30"><a href="#risk-r-30" aria-hidden="true" tabindex="-1"></a>pv <span class="ot">&lt;-</span> <span class="dv">100</span> <span class="sc">/</span> <span class="fl">1.05</span>; future_premium <span class="ot">&lt;-</span> <span class="dv">90</span>; future_cost <span class="ot">&lt;-</span> <span class="dv">100</span></span>
+<span id="risk-r-31"><a href="#risk-r-31" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(pv <span class="sc">-</span> <span class="dv">2000</span> <span class="sc">/</span> <span class="dv">21</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>, future_cost <span class="sc">-</span> future_premium <span class="sc">==</span> <span class="dv">10</span>)</span>
+<span id="risk-r-32"><a href="#risk-r-32" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">list</span>(<span class="at">gross =</span> gross_unpaid, <span class="at">recoverable =</span> receivable, <span class="at">net =</span> net_unpaid,</span>
+<span id="risk-r-33"><a href="#risk-r-33" aria-hidden="true" tabindex="-1"></a>           <span class="at">bf =</span> bf, <span class="at">bf_unpaid =</span> bf <span class="sc">-</span> paid, <span class="at">opening =</span> opening_surplus, <span class="at">base =</span> base,</span>
+<span id="risk-r-34"><a href="#risk-r-34" aria-hidden="true" tabindex="-1"></a>           <span class="at">shortfall =</span> shortfall, <span class="at">higher =</span> higher, <span class="at">pv =</span> pv, <span class="at">gap =</span> future_cost <span class="sc">-</span> future_premium))</span></code></pre></div>
+<h1 data-number="9" role="heading" aria-level="2" id="reproducing-the-calculation"><span class="header-section-number">9</span> Reproducing the Calculation</h1>
 <p>The standalone Python and R programmes below use the same stipulated
 inputs, including the two-event fourth year. They check hand-derived
 benchmarks and the frequency–severity identity independently of

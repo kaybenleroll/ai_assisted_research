@@ -1,0 +1,50 @@
+"""Synthetic dated cash and liability comparisons, amounts £000 unless noted."""
+from math import isclose as _isclose
+
+def isclose(a, b, abs_tol=1e-8):
+    return _isclose(a, b, rel_tol=0, abs_tol=abs_tol)
+
+# Historical 2024 accident year at 31 December 2024, loss-only.
+paid, incurred, ultimate = 400, 500, 600
+prior, cdf = 650, 1.2
+bf = incurred + prior * (1 - 1 / cdf)
+event_paid, event_case, event_ultimate = 100, 100, 300
+assert event_paid + event_case <= event_ultimate <= ultimate
+recover = min(max(event_ultimate - 100, 0), 150)
+gross_unpaid = ultimate - paid
+collected = 0
+receivable = recover - collected
+net_unpaid = gross_unpaid - receivable
+assert (gross_unpaid, recover, receivable, net_unpaid) == (200, 150, 150, 50)
+assert isclose(bf, 1825 / 3) and isclose(bf - paid, 625 / 3)
+# Nominal scenario cash, not an accounting or regulatory valuation.
+opening_cash, other_liability = 1000, 300
+opening_surplus = opening_cash + receivable - gross_unpaid - other_liability
+
+def cash_scenario(net_rate, future_cost, stress_increment, recovery_cash=150):
+    premium = net_rate * 1000 / 1000  # 1,000 policy-years; pounds to £000
+    expenses = premium * .25
+    base = opening_cash - gross_unpaid + recovery_cash + premium - expenses - future_cost
+    stress = base - stress_increment
+    return premium, expenses, base, stress, stress - other_liability
+
+base = cash_scenario(5350 / 7, 535, 90)
+assert opening_surplus == 650
+assert all(isclose(a, b, abs_tol=1e-8) for a, b in zip(
+    base, [5350 / 7, 2675 / 14, 13835 / 14, 12575 / 14, 8375 / 14]))
+# Sensitivity: only £120k recovery collected; assumptions otherwise fixed.
+shortfall = cash_scenario(5350 / 7, 535, 90, 120)
+assert gross_unpaid - 120 == 80
+assert isclose(shortfall[4], base[4] - 30)
+# Higher insured-value event catalogue: expected cost £546k; stress increment £79k.
+higher = cash_scenario(780, 546, 79)
+assert all(isclose(a, b, abs_tol=1e-8) for a, b in zip(higher, [780,195,989,910,610]))
+# Separate time-value and remaining-coverage illustrations, not IFRS 17 measures.
+pv = 100 / 1.05
+future_premium, future_cost = 90, 100
+assert isclose(pv, 2000 / 21) and future_cost - future_premium == 10
+print('historical gross, recoverable, net unpaid:', gross_unpaid, receivable, net_unpaid)
+print('BF ultimate and unpaid:', bf, bf - paid)
+print('opening surplus; base cash scenario:', opening_surplus, base)
+print('recovery shortfall and higher-value scenario:', shortfall, higher)
+print('one-year present value and simple coverage shortfall:', pv, future_cost - future_premium)

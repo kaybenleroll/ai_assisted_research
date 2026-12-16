@@ -47,3 +47,15 @@ id = "catastrophe-r"
 language = "r"
 script = "examples/catastrophe.R"
 profile = "r"
+
+[[examples]]
+id = "risk-python"
+language = "python"
+script = "examples/risk.py"
+profile = "python-base"
+
+[[examples]]
+id = "risk-r"
+language = "r"
+script = "examples/risk.R"
+profile = "r"

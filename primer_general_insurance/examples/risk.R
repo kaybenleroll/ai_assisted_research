@@ -1,0 +1,34 @@
+# Synthetic dated cash and liability comparisons, amounts £000 unless noted.
+paid <- 400; incurred <- 500; ultimate <- 600
+prior <- 650; cdf <- 1.2
+bf <- incurred + prior * (1 - 1 / cdf)
+event_paid <- 100; event_case <- 100; event_ultimate <- 300
+stopifnot(event_paid + event_case <= event_ultimate, event_ultimate <= ultimate)
+recover <- min(max(event_ultimate - 100, 0), 150)
+gross_unpaid <- ultimate - paid; collected <- 0
+receivable <- recover - collected; net_unpaid <- gross_unpaid - receivable
+stopifnot(gross_unpaid == 200, recover == 150, receivable == 150, net_unpaid == 50,
+          abs(bf - 1825 / 3) < 1e-8, abs(bf - paid - 625 / 3) < 1e-8)
+# Nominal scenario cash, not an accounting or regulatory valuation.
+opening_cash <- 1000; other_liability <- 300
+opening_surplus <- opening_cash + receivable - gross_unpaid - other_liability
+cash_scenario <- function(net_rate, future_cost, stress_increment, recovery_cash = 150) {
+  premium <- net_rate * 1000 / 1000 # 1,000 policy-years; pounds to £000
+  expenses <- premium * .25
+  base <- opening_cash - gross_unpaid + recovery_cash + premium - expenses - future_cost
+  stress <- base - stress_increment
+  c(premium, expenses, base, stress, stress - other_liability)
+}
+base <- cash_scenario(5350 / 7, 535, 90)
+stopifnot(opening_surplus == 650,
+          all(abs(base - c(5350 / 7, 2675 / 14, 13835 / 14, 12575 / 14, 8375 / 14)) < 1e-8))
+shortfall <- cash_scenario(5350 / 7, 535, 90, 120)
+stopifnot(gross_unpaid - 120 == 80, abs(shortfall[5] - (base[5] - 30)) < 1e-8)
+higher <- cash_scenario(780, 546, 79)
+stopifnot(all(abs(higher - c(780, 195, 989, 910, 610)) < 1e-8))
+# Separate time-value and remaining-coverage illustrations, not IFRS 17 measures.
+pv <- 100 / 1.05; future_premium <- 90; future_cost <- 100
+stopifnot(abs(pv - 2000 / 21) < 1e-8, future_cost - future_premium == 10)
+print(list(gross = gross_unpaid, recoverable = receivable, net = net_unpaid,
+           bf = bf, bf_unpaid = bf - paid, opening = opening_surplus, base = base,
+           shortfall = shortfall, higher = higher, pv = pv, gap = future_cost - future_premium))
