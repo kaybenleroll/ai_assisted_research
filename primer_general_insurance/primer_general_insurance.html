@@ -1594,6 +1594,144 @@ sampling error, and changing the event generation, exposure,
 vulnerability or terms changes the answer. A reciprocal probability,
 even when meaningful under an appropriate model, is an average frequency
 interpretation rather than a schedule of guaranteed events.</p>
+<p>The following step table compares the baseline with the 10% higher
+insured-value scenario developed next. Each entry is a count out of five
+equally weighted years, not a count of events; divide by five for the
+empirical proportion. Occurrence uses the annual maximum and aggregate
+uses the annual sum. The two comparisons are shown separately so ties
+cannot be silently assigned to one side of the threshold.</p>
+<p>Strict exceedance (greater than):</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: right;">Threshold (£000)</th>
+<th style="text-align: right;">Base occurrence</th>
+<th style="text-align: right;">Base aggregate</th>
+<th style="text-align: right;">Higher occurrence</th>
+<th style="text-align: right;">Higher aggregate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td style="text-align: right;">250</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
+<p>Inclusive comparison (greater than or equal to):</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: right;">Threshold (£000)</th>
+<th style="text-align: right;">Base occurrence</th>
+<th style="text-align: right;">Base aggregate</th>
+<th style="text-align: right;">Higher occurrence</th>
+<th style="text-align: right;">Higher aggregate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td style="text-align: right;">250</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
+<p>For example, above £300,000 the baseline has no annual maximum and
+one annual aggregate exceeding the threshold; the higher-value scenario
+has one and two respectively. At exactly £300,000 the baseline includes
+its tied event only under the inclusive comparison. The table shows
+steps of this finite catalogue, not a fitted exceedance curve or a
+probability assigned to unobserved events.</p>
 <h2 data-number="7.3" role="heading" aria-level="3" id="carry-the-change-into-price-and-retained-stress"><span class="header-section-number">7.3</span> Carry the Change into Price and
 Retained Stress</h2>
 <p>The baseline mean gross catastrophe loss is £210,000 per year and
@@ -1676,10 +1814,26 @@ this toy transformation and do not validate the assumptions.</p>
 <span id="catastrophe-python-43"><a href="#catastrophe-python-43" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">all</span>(isclose(a, b) <span class="cf">for</span> a, b <span class="kw">in</span> <span class="bu">zip</span>(higher[<span class="dv">2</span>], [<span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">150</span>, <span class="dv">240</span>, <span class="dv">150</span>]))</span>
 <span id="catastrophe-python-44"><a href="#catastrophe-python-44" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> isclose(higher[<span class="dv">5</span>], <span class="dv">780</span>) <span class="kw">and</span> isclose(higher[<span class="dv">6</span>], <span class="dv">780</span>)</span>
 <span id="catastrophe-python-45"><a href="#catastrophe-python-45" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> isclose(<span class="bu">max</span>(higher[<span class="dv">3</span>]), <span class="dv">200</span>) <span class="kw">and</span> isclose(<span class="bu">max</span>(higher[<span class="dv">3</span>]) <span class="op">-</span> <span class="bu">sum</span>(higher[<span class="dv">3</span>]) <span class="op">/</span> <span class="dv">5</span>, <span class="dv">79</span>)</span>
-<span id="catastrophe-python-46"><a href="#catastrophe-python-46" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;base gross, ceded, net annual:&#39;</span>, base[<span class="dv">1</span>:<span class="dv">4</span>])</span>
-<span id="catastrophe-python-47"><a href="#catastrophe-python-47" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;gross/net rate (£ per policy-year):&#39;</span>, base[<span class="dv">5</span>:<span class="dv">7</span>])</span>
-<span id="catastrophe-python-48"><a href="#catastrophe-python-48" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;higher-value gross, ceded, net annual:&#39;</span>, higher[<span class="dv">1</span>:<span class="dv">4</span>])</span>
-<span id="catastrophe-python-49"><a href="#catastrophe-python-49" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;higher-value gross/net rate (£ per policy-year):&#39;</span>, higher[<span class="dv">5</span>:<span class="dv">7</span>])</span></code></pre></div>
+<span id="catastrophe-python-46"><a href="#catastrophe-python-46" aria-hidden="true" tabindex="-1"></a><span class="co"># Hand-counted steps: counts out of five years, including the zero-event year.</span></span>
+<span id="catastrophe-python-47"><a href="#catastrophe-python-47" aria-hidden="true" tabindex="-1"></a>thresholds <span class="op">=</span> [<span class="dv">0</span>, <span class="dv">100</span>, <span class="dv">200</span>, <span class="dv">250</span>, <span class="dv">300</span>, <span class="dv">400</span>]</span>
+<span id="catastrophe-python-48"><a href="#catastrophe-python-48" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> steps(values, inclusive<span class="op">=</span><span class="va">False</span>):</span>
+<span id="catastrophe-python-49"><a href="#catastrophe-python-49" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> [<span class="bu">sum</span>(x <span class="op">&gt;=</span> t <span class="cf">if</span> inclusive <span class="cf">else</span> x <span class="op">&gt;</span> t <span class="cf">for</span> x <span class="kw">in</span> values) <span class="cf">for</span> t <span class="kw">in</span> thresholds]</span>
+<span id="catastrophe-python-50"><a href="#catastrophe-python-50" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> steps(base[<span class="dv">4</span>]) <span class="op">==</span> [<span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>]</span>
+<span id="catastrophe-python-51"><a href="#catastrophe-python-51" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> steps(base[<span class="dv">1</span>]) <span class="op">==</span> [<span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">0</span>]</span>
+<span id="catastrophe-python-52"><a href="#catastrophe-python-52" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> steps(base[<span class="dv">4</span>], <span class="va">True</span>) <span class="op">==</span> [<span class="dv">5</span>, <span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">0</span>]</span>
+<span id="catastrophe-python-53"><a href="#catastrophe-python-53" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> steps(base[<span class="dv">1</span>], <span class="va">True</span>) <span class="op">==</span> [<span class="dv">5</span>, <span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">2</span>, <span class="dv">1</span>]</span>
+<span id="catastrophe-python-54"><a href="#catastrophe-python-54" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> steps(higher[<span class="dv">4</span>]) <span class="op">==</span> [<span class="dv">4</span>, <span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">0</span>]</span>
+<span id="catastrophe-python-55"><a href="#catastrophe-python-55" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> steps(higher[<span class="dv">1</span>]) <span class="op">==</span> [<span class="dv">4</span>, <span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">2</span>, <span class="dv">1</span>]</span>
+<span id="catastrophe-python-56"><a href="#catastrophe-python-56" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> steps(higher[<span class="dv">4</span>], <span class="va">True</span>) <span class="op">==</span> [<span class="dv">5</span>, <span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">0</span>]</span>
+<span id="catastrophe-python-57"><a href="#catastrophe-python-57" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> steps(higher[<span class="dv">1</span>], <span class="va">True</span>) <span class="op">==</span> [<span class="dv">5</span>, <span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">2</span>, <span class="dv">1</span>]</span>
+<span id="catastrophe-python-58"><a href="#catastrophe-python-58" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;thresholds (£000):&#39;</span>, thresholds)</span>
+<span id="catastrophe-python-59"><a href="#catastrophe-python-59" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> label, scenario <span class="kw">in</span> [(<span class="st">&#39;base&#39;</span>, base), (<span class="st">&#39;higher&#39;</span>, higher)]:</span>
+<span id="catastrophe-python-60"><a href="#catastrophe-python-60" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(label, <span class="st">&#39;strict occurrence/aggregate:&#39;</span>, steps(scenario[<span class="dv">4</span>]), steps(scenario[<span class="dv">1</span>]))</span>
+<span id="catastrophe-python-61"><a href="#catastrophe-python-61" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(label, <span class="st">&#39;inclusive occurrence/aggregate:&#39;</span>, steps(scenario[<span class="dv">4</span>], <span class="va">True</span>), steps(scenario[<span class="dv">1</span>], <span class="va">True</span>))</span>
+<span id="catastrophe-python-62"><a href="#catastrophe-python-62" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;base gross, ceded, net annual:&#39;</span>, base[<span class="dv">1</span>:<span class="dv">4</span>])</span>
+<span id="catastrophe-python-63"><a href="#catastrophe-python-63" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;gross/net rate (£ per policy-year):&#39;</span>, base[<span class="dv">5</span>:<span class="dv">7</span>])</span>
+<span id="catastrophe-python-64"><a href="#catastrophe-python-64" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;higher-value gross, ceded, net annual:&#39;</span>, higher[<span class="dv">1</span>:<span class="dv">4</span>])</span>
+<span id="catastrophe-python-65"><a href="#catastrophe-python-65" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;higher-value gross/net rate (£ per policy-year):&#39;</span>, higher[<span class="dv">5</span>:<span class="dv">7</span>])</span></code></pre></div>
 <p>The equivalent standalone R programme uses the same event years and
 hand targets:</p>
 <div class="sourceCode" id="catastrophe-r"><pre class="sourceCode r"><code class="sourceCode r"><span id="catastrophe-r-1"><a href="#catastrophe-r-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Synthetic event years; monetary inputs and results in £000 unless noted.</span></span>
@@ -1721,7 +1875,23 @@ hand targets:</p>
 <span id="catastrophe-r-37"><a href="#catastrophe-r-37" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(<span class="fu">abs</span>(higher<span class="sc">$</span>ceded <span class="sc">-</span> <span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">10</span>,<span class="dv">150</span>,<span class="dv">240</span>,<span class="dv">150</span>)) <span class="sc">&lt;</span> <span class="fl">1e-8</span>),</span>
 <span id="catastrophe-r-38"><a href="#catastrophe-r-38" aria-hidden="true" tabindex="-1"></a>          <span class="fu">abs</span>(higher<span class="sc">$</span>gross_rate <span class="sc">-</span> <span class="dv">780</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>, <span class="fu">abs</span>(higher<span class="sc">$</span>net_rate <span class="sc">-</span> <span class="dv">780</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>,</span>
 <span id="catastrophe-r-39"><a href="#catastrophe-r-39" aria-hidden="true" tabindex="-1"></a>          <span class="fu">abs</span>(<span class="fu">max</span>(higher<span class="sc">$</span>net) <span class="sc">-</span> <span class="dv">200</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>, <span class="fu">abs</span>(<span class="fu">max</span>(higher<span class="sc">$</span>net) <span class="sc">-</span> <span class="fu">mean</span>(higher<span class="sc">$</span>net) <span class="sc">-</span> <span class="dv">79</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>)</span>
-<span id="catastrophe-r-40"><a href="#catastrophe-r-40" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(base); <span class="fu">print</span>(higher)</span></code></pre></div>
+<span id="catastrophe-r-40"><a href="#catastrophe-r-40" aria-hidden="true" tabindex="-1"></a><span class="co"># Hand-counted steps: counts out of five years, including the zero-event year.</span></span>
+<span id="catastrophe-r-41"><a href="#catastrophe-r-41" aria-hidden="true" tabindex="-1"></a>thresholds <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">100</span>, <span class="dv">200</span>, <span class="dv">250</span>, <span class="dv">300</span>, <span class="dv">400</span>)</span>
+<span id="catastrophe-r-42"><a href="#catastrophe-r-42" aria-hidden="true" tabindex="-1"></a>steps <span class="ot">&lt;-</span> <span class="cf">function</span>(values, <span class="at">inclusive =</span> <span class="cn">FALSE</span>) {</span>
+<span id="catastrophe-r-43"><a href="#catastrophe-r-43" aria-hidden="true" tabindex="-1"></a>  <span class="fu">vapply</span>(thresholds, <span class="cf">function</span>(t) <span class="fu">sum</span>(<span class="cf">if</span> (inclusive) values <span class="sc">&gt;=</span> t <span class="cf">else</span> values <span class="sc">&gt;</span> t), <span class="fu">numeric</span>(<span class="dv">1</span>))</span>
+<span id="catastrophe-r-44"><a href="#catastrophe-r-44" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="catastrophe-r-45"><a href="#catastrophe-r-45" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">steps</span>(base<span class="sc">$</span>maximum) <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">4</span>,<span class="dv">3</span>,<span class="dv">2</span>,<span class="dv">1</span>,<span class="dv">0</span>,<span class="dv">0</span>)),</span>
+<span id="catastrophe-r-46"><a href="#catastrophe-r-46" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(<span class="fu">steps</span>(base<span class="sc">$</span>gross) <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">4</span>,<span class="dv">3</span>,<span class="dv">3</span>,<span class="dv">2</span>,<span class="dv">1</span>,<span class="dv">0</span>)),</span>
+<span id="catastrophe-r-47"><a href="#catastrophe-r-47" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(<span class="fu">steps</span>(base<span class="sc">$</span>maximum, <span class="cn">TRUE</span>) <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">5</span>,<span class="dv">4</span>,<span class="dv">3</span>,<span class="dv">2</span>,<span class="dv">1</span>,<span class="dv">0</span>)),</span>
+<span id="catastrophe-r-48"><a href="#catastrophe-r-48" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(<span class="fu">steps</span>(base<span class="sc">$</span>gross, <span class="cn">TRUE</span>) <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">5</span>,<span class="dv">4</span>,<span class="dv">3</span>,<span class="dv">3</span>,<span class="dv">2</span>,<span class="dv">1</span>)),</span>
+<span id="catastrophe-r-49"><a href="#catastrophe-r-49" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(<span class="fu">steps</span>(higher<span class="sc">$</span>maximum) <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">4</span>,<span class="dv">4</span>,<span class="dv">3</span>,<span class="dv">2</span>,<span class="dv">1</span>,<span class="dv">0</span>)),</span>
+<span id="catastrophe-r-50"><a href="#catastrophe-r-50" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(<span class="fu">steps</span>(higher<span class="sc">$</span>gross) <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">4</span>,<span class="dv">4</span>,<span class="dv">3</span>,<span class="dv">3</span>,<span class="dv">2</span>,<span class="dv">1</span>)),</span>
+<span id="catastrophe-r-51"><a href="#catastrophe-r-51" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(<span class="fu">steps</span>(higher<span class="sc">$</span>maximum, <span class="cn">TRUE</span>) <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">5</span>,<span class="dv">4</span>,<span class="dv">3</span>,<span class="dv">2</span>,<span class="dv">1</span>,<span class="dv">0</span>)),</span>
+<span id="catastrophe-r-52"><a href="#catastrophe-r-52" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(<span class="fu">steps</span>(higher<span class="sc">$</span>gross, <span class="cn">TRUE</span>) <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">5</span>,<span class="dv">4</span>,<span class="dv">3</span>,<span class="dv">3</span>,<span class="dv">2</span>,<span class="dv">1</span>)))</span>
+<span id="catastrophe-r-53"><a href="#catastrophe-r-53" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">list</span>(<span class="at">thresholds =</span> thresholds, <span class="at">base_strict =</span> <span class="fu">steps</span>(base<span class="sc">$</span>maximum),</span>
+<span id="catastrophe-r-54"><a href="#catastrophe-r-54" aria-hidden="true" tabindex="-1"></a>           <span class="at">base_aggregate =</span> <span class="fu">steps</span>(base<span class="sc">$</span>gross), <span class="at">higher_strict =</span> <span class="fu">steps</span>(higher<span class="sc">$</span>maximum),</span>
+<span id="catastrophe-r-55"><a href="#catastrophe-r-55" aria-hidden="true" tabindex="-1"></a>           <span class="at">higher_aggregate =</span> <span class="fu">steps</span>(higher<span class="sc">$</span>gross)))</span>
+<span id="catastrophe-r-56"><a href="#catastrophe-r-56" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(base); <span class="fu">print</span>(higher)</span></code></pre></div>
 <h1 data-number="8" role="heading" aria-level="2" id="reproducing-the-calculation"><span class="header-section-number">8</span> Reproducing the Calculation</h1>
 <p>The standalone Python and R programmes below use the same stipulated
 inputs, including the two-event fourth year. They check hand-derived
@@ -1819,10 +1989,10 @@ network.</p>
 that the catalogue, trend or treaty cost is suitable. The prospective
 ordinary loss and event allowance must be revisited if the portfolio,
 cover or risk environment changes. In particular, five stipulated years
-cannot establish a dependable catastrophe distribution. Later work must
-connect the selected historical ultimate to a documented reserving
-method, build a defensible event model and examine sensitivities before
-a decision is made.</p>
+cannot establish a dependable catastrophe distribution. The reserving
+section derives the historical ultimate from a deliberately small
+triangle; a defensible event model and broader sensitivities are still
+needed before a decision is made.</p>
         <footer class="doc-disclosure">Drafted with AI assistance and reviewed by the author. The document date is that of its last substantive review.</footer>
       </div>
     </main>

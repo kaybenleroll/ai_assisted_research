@@ -438,6 +438,32 @@ For an annual **occurrence exceedance** measure, take each year's largest event 
 
 Include the zero-event year in the five-year denominator. At a zero threshold, four annual sums are strictly positive but all five are at least zero. These proportions describe this small, equally weighted teaching catalogue; they are not reliable estimates of real-world annual probabilities or return periods. A larger simulated catalogue can have sampling error, and changing the event generation, exposure, vulnerability or terms changes the answer. A reciprocal probability, even when meaningful under an appropriate model, is an average frequency interpretation rather than a schedule of guaranteed events.
 
+The following step table compares the baseline with the 10% higher insured-value scenario developed next. Each entry is a count out of five equally weighted years, not a count of events; divide by five for the empirical proportion. Occurrence uses the annual maximum and aggregate uses the annual sum. The two comparisons are shown separately so ties cannot be silently assigned to one side of the threshold.
+
+Strict exceedance (greater than):
+
+| Threshold (£000) | Base occurrence | Base aggregate | Higher occurrence | Higher aggregate |
+|---:|---:|---:|---:|---:|
+| 0 | 4 | 4 | 4 | 4 |
+| 100 | 3 | 3 | 4 | 4 |
+| 200 | 2 | 3 | 3 | 3 |
+| 250 | 1 | 2 | 2 | 3 |
+| 300 | 0 | 1 | 1 | 2 |
+| 400 | 0 | 0 | 0 | 1 |
+
+Inclusive comparison (greater than or equal to):
+
+| Threshold (£000) | Base occurrence | Base aggregate | Higher occurrence | Higher aggregate |
+|---:|---:|---:|---:|---:|
+| 0 | 5 | 5 | 5 | 5 |
+| 100 | 4 | 4 | 4 | 4 |
+| 200 | 3 | 3 | 3 | 3 |
+| 250 | 2 | 3 | 2 | 3 |
+| 300 | 1 | 2 | 1 | 2 |
+| 400 | 0 | 1 | 0 | 1 |
+
+For example, above £300,000 the baseline has no annual maximum and one annual aggregate exceeding the threshold; the higher-value scenario has one and two respectively. At exactly £300,000 the baseline includes its tied event only under the inclusive comparison. The table shows steps of this finite catalogue, not a fitted exceedance curve or a probability assigned to unobserved events.
+
 ### Carry the Change into Price and Retained Stress
 
 The baseline mean gross catastrophe loss is £210,000 per year and mean ceded recovery is £100,000. These are the prospective allowances used in the pricing bridge: adding the £315,000 ordinary expected loss and applying the stated load gives £750 gross per policy-year; subtracting recovery and adding the £110,000 treaty cost gives approximately £764.29 net. The historical occurrence was removed from the historical basis before the prospective allowance was added. Neither the future event set nor the future premium is an additional past-claims reserve.
@@ -494,6 +520,22 @@ assert all(isclose(a, b) for a, b in zip(higher[1], [0, 110, 330, 440, 275]))
 assert all(isclose(a, b) for a, b in zip(higher[2], [0, 10, 150, 240, 150]))
 assert isclose(higher[5], 780) and isclose(higher[6], 780)
 assert isclose(max(higher[3]), 200) and isclose(max(higher[3]) - sum(higher[3]) / 5, 79)
+# Hand-counted steps: counts out of five years, including the zero-event year.
+thresholds = [0, 100, 200, 250, 300, 400]
+def steps(values, inclusive=False):
+    return [sum(x >= t if inclusive else x > t for x in values) for t in thresholds]
+assert steps(base[4]) == [4, 3, 2, 1, 0, 0]
+assert steps(base[1]) == [4, 3, 3, 2, 1, 0]
+assert steps(base[4], True) == [5, 4, 3, 2, 1, 0]
+assert steps(base[1], True) == [5, 4, 3, 3, 2, 1]
+assert steps(higher[4]) == [4, 4, 3, 2, 1, 0]
+assert steps(higher[1]) == [4, 4, 3, 3, 2, 1]
+assert steps(higher[4], True) == [5, 4, 3, 2, 1, 0]
+assert steps(higher[1], True) == [5, 4, 3, 3, 2, 1]
+print('thresholds (£000):', thresholds)
+for label, scenario in [('base', base), ('higher', higher)]:
+    print(label, 'strict occurrence/aggregate:', steps(scenario[4]), steps(scenario[1]))
+    print(label, 'inclusive occurrence/aggregate:', steps(scenario[4], True), steps(scenario[1], True))
 print('base gross, ceded, net annual:', base[1:4])
 print('gross/net rate (£ per policy-year):', base[5:7])
 print('higher-value gross, ceded, net annual:', higher[1:4])
@@ -542,6 +584,22 @@ stopifnot(all(abs(higher$gross - c(0,110,330,440,275)) < 1e-8),
           all(abs(higher$ceded - c(0,10,150,240,150)) < 1e-8),
           abs(higher$gross_rate - 780) < 1e-8, abs(higher$net_rate - 780) < 1e-8,
           abs(max(higher$net) - 200) < 1e-8, abs(max(higher$net) - mean(higher$net) - 79) < 1e-8)
+# Hand-counted steps: counts out of five years, including the zero-event year.
+thresholds <- c(0, 100, 200, 250, 300, 400)
+steps <- function(values, inclusive = FALSE) {
+  vapply(thresholds, function(t) sum(if (inclusive) values >= t else values > t), numeric(1))
+}
+stopifnot(all(steps(base$maximum) == c(4,3,2,1,0,0)),
+          all(steps(base$gross) == c(4,3,3,2,1,0)),
+          all(steps(base$maximum, TRUE) == c(5,4,3,2,1,0)),
+          all(steps(base$gross, TRUE) == c(5,4,3,3,2,1)),
+          all(steps(higher$maximum) == c(4,4,3,2,1,0)),
+          all(steps(higher$gross) == c(4,4,3,3,2,1)),
+          all(steps(higher$maximum, TRUE) == c(5,4,3,2,1,0)),
+          all(steps(higher$gross, TRUE) == c(5,4,3,3,2,1)))
+print(list(thresholds = thresholds, base_strict = steps(base$maximum),
+           base_aggregate = steps(base$gross), higher_strict = steps(higher$maximum),
+           higher_aggregate = steps(higher$gross)))
 print(base); print(higher)
 ```
 
@@ -639,4 +697,4 @@ names(actual) <- c("ultimate", "frequency", "severity", "ordinary", "cat mean",
 print(round(actual, 4))
 ```
 
-The two programmes reproduce the arithmetic rather than establishing that the catalogue, trend or treaty cost is suitable. The prospective ordinary loss and event allowance must be revisited if the portfolio, cover or risk environment changes. In particular, five stipulated years cannot establish a dependable catastrophe distribution. Later work must connect the selected historical ultimate to a documented reserving method, build a defensible event model and examine sensitivities before a decision is made.
+The two programmes reproduce the arithmetic rather than establishing that the catalogue, trend or treaty cost is suitable. The prospective ordinary loss and event allowance must be revisited if the portfolio, cover or risk environment changes. In particular, five stipulated years cannot establish a dependable catastrophe distribution. The reserving section derives the historical ultimate from a deliberately small triangle; a defensible event model and broader sensitivities are still needed before a decision is made.
