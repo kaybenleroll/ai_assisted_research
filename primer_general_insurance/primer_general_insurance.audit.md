@@ -30,13 +30,6 @@ The source moves from orientation and exposure (3–33) to frequency and price (
 
 ## Route transition evidence
 
-| route_id | concept_id(s) | transition (from to) | linked input and reader operation | intermediate reasoning or decision | result | interpretation | material limitation | execution status | gap and reader consequence |
-|---|---|---|---|---|---|---|---|---|---|
-| GI-PRICING | GI-C02, GI-C06, GI-C07 | Exposure to price | 13–21: earned exposure and selected ultimate | 41–47: remove historical event and trend ordinary loss | 47: gross 750 and net 764.29 | 47–55: price basis and on-level comparison | 41–47: assumptions and uncalibrated allowance | illustrative | No missing link identified in this reviewed path; independent execution remains separate. |
-| GI-RESERVING | GI-C09, GI-C10, GI-C11 | Claims to unpaid | 304–324: paid and incurred observations | 322–336: volume-weighted factors and prior | 308–310, 336: unpaid and BF alternative | 338: methods respond differently | 322–338: tiny triangle, tail and prior uncertainty | illustrative | No missing link identified in this reviewed path; full independent execution remains separate. |
-| GI-CAT | GI-C13, GI-C14, GI-C15 | Event inputs to recoveries | 689–703: proxy and events | 705–715: event treaty and annual maxima and sums | 717–753: finite steps | 1448–1456: new event-year transfer with feedback | 691–715: model and treaty assumptions | illustrative | Earlier new-event exercise gap resolved; execution remains separate. |
-| GI-RISK | GI-C16, GI-C17, GI-C18 | Estimates to decision | 933–958: bases and historical recoverable | 960–968: cash flow and incremental stress | 970–976: updated C2 decision | 994–1006: monitor and revise | 962–976: counterfactual and settlement assumptions | illustrative | No missing link identified in this reviewed path; full source and numerical verification remain separate. |
-
 The following stage trace records the intermediate handoffs and their limitations. `Illustrative` means the walkthrough was reviewed without independently checking its exact printed result; the separate pinned example execution supports the assertions but is not a substitute for this teaching judgement.
 
 | route_id | concept_id(s) | transition (from to) | linked input and reader operation | intermediate reasoning or decision | result | interpretation | material limitation | execution status | gap and reader consequence |
@@ -50,7 +43,7 @@ The following stage trace records the intermediate handoffs and their limitation
 | GI-CAT | GI-C13 | exposures to events | 691–703: proxy and susceptibilities | multiply stipulated dimensionless factors | five annual event sets | 697–703: annual event and loss table | no physical hazard calibration or policy terms | illustrative | No missing link found. |
 | GI-CAT | GI-C14, GI-C15 | events to treaty and exceedance | 705–715: event layers and yearly maximum and sum | per-occurrence recovery and strict/inclusive thresholds | 717–753: annual steps and counts | 1448–1454: unfamiliar event-year feedback | toy catalogue and treaty assumptions | illustrative | No missing link found. |
 | GI-CAT | GI-C14 | omitted peril to correction | 754–760: add 150,000 event in year 2 | recalculate treaty and annual exceedance | 762–790: revised steps and 792.86 rate | aggregate and occurrence counts change differently | assumed event and frequency | illustrative | No missing link found. |
-| GI-RISK | GI-C16, GI-C24 | historical liability to recoverable | 935–958: gross unpaid and event attribution | event layer, collection and nominal receivable | 150,000 recovery, 50,000 net unpaid | cash versus receivable reconciliation | recognition and collectability assumed | illustrative | No missing link found. |
+| GI-CAT | GI-C24 | historical liability to recoverable | 935–958: gross unpaid and event attribution | event layer, collection and nominal receivable | 150,000 recovery, 50,000 net unpaid | cash versus receivable reconciliation | recognition and collectability assumed | illustrative | No missing link found. |
 | GI-RISK | GI-C17, GI-C18 | cash stress to decision | 960–968: dated nominal cash and funded mean | add only incremental 90,000 stress | 598,214 stressed surplus and trigger comparison | 968: monitor then pause distribution on recovery shortfall | no closing reserves or intra-period cash detail | illustrative | No missing link found. |
 | GI-RISK | GI-C17 | C2 update to decision | 970–976: new paid/incurred and assumed later factor | update ultimate, ordinary loss, net rate and cash | 603,764 stressed surplus | pause distribution pending investigation | revised factor and allocation hypothetical | illustrative | No missing link found. |
 
@@ -87,11 +80,8 @@ This path review follows the linked synthetic case; no real portfolio, fitted ca
 
 ## Validation and decisions
 
-This audit is incomplete: source attribution and independent visual and accessibility examination have not been completed; the evidence schema remains incompatible with the current brief. Concept and source boundary judgements are recorded below, and the 20 examples were executed as described below. The rendered HTML table of contents was parsed and the advisory comparator was run, but visual and accessibility examination were not performed. The full source was read at the current revision, but reading is not itself a depth or structural pass. The independent audit owner must resolve schema compatibility and remaining source and output checks before deciding readiness. The direct-source FEMA PDF was inaccessible to this reviewer in an earlier bounded review; accessibility is not established by that failure alone.
+This audit is incomplete: full source attribution and independent visual and accessibility examination have not been completed. The evidence checker passes after the checker fix and the artefacts were moved to their conventional paths. Concept and source boundary judgements are recorded below, and the 20 examples were executed as described below. The rendered HTML table of contents was parsed and the advisory comparator was run, but visual and accessibility examination were not performed. The full source was read at the current revision, but reading is not itself a depth or structural pass. The independent audit owner must resolve schema compatibility and remaining source and output checks before deciding readiness. The direct-source FEMA PDF was inaccessible to this reviewer in an earlier bounded review; accessibility is not established by that failure alone.
 
-- Content gate: **fail** — The previous GI-C14 and GI-C15 transfer gap is resolved and primary reader paths have been traced. Content readiness remains blocked by the required evidence-schema reconciliation and outstanding independent source review; this is not a complete content audit.
-- Structural gate: **not-checked** — rendered TOC was parsed and source boundary dispositions recorded; visual output and formal structural evidence validation remain outstanding.
-- Release readiness: **not-ready** — content and structure are incomplete, with output freshness, accessibility, final-head CI, source support and release checks outstanding.
 - Examples executed: 20 manifest examples passed through `just examples general_insurance` outside the restricted sandbox; see current checks below. Historical reports remain separately scoped.
 - Stopping rule: initial audit checkpoint only; no approval to publish or merge.
 
@@ -101,7 +91,7 @@ The initial `dd33852` audit identified the missing catastrophe transfer. At `411
 
 ## Commands and evidence
 
-From repository root: `python3 -I maintenance/scripts/check/primer_outline_compare.py primer_general_insurance/primer_general_insurance.md primer_general_insurance/primer_general_insurance.html` reported no H2/H3 candidate differences; this is advisory. Python standard-library HTML parsing found the rendered TOC and its headings including both transfer exercises. No examples or renders were run by this reviewer. `just primer-audit primer_general_insurance` failed before later checks: restricted sandbox could not create the just temporary directory; the outside-sandbox retry reached the evidence checker, which failed because `primer_general_insurance/primer_general_insurance.brief.md` does not exist. The tracked brief is under maintenance/docs/plans. No later recipe stages ran. Earlier reported checks are historical and require separate revision-bound evidence.
+From repository root: `python3 -I maintenance/scripts/check/primer_outline_compare.py primer_general_insurance/primer_general_insurance.md primer_general_insurance/primer_general_insurance.html` reported no H2/H3 candidate differences; this is advisory. Python standard-library HTML parsing found the rendered TOC and its headings including both transfer exercises. The 20 manifest examples were run as described below; no render was run by this reviewer. `just primer-audit primer_general_insurance` failed before later checks: restricted sandbox could not create the just temporary directory; the outside-sandbox retry reached the evidence checker, which failed because `primer_general_insurance/primer_general_insurance.brief.md` does not exist. The tracked brief is under maintenance/docs/plans. No later recipe stages ran. Earlier reported checks are historical and require separate revision-bound evidence.
 
 ## Reader-scale section and boundary dispositions
 
@@ -123,7 +113,7 @@ These are source-based dispositions; the rendered TOC was parsed, but no visual 
 
 `just examples general_insurance` from the repository root initially failed in the restricted sandbox because Podman could not chmod its runtime directory. The same command succeeded outside the sandbox (exit 0) against the current working tree, using pinned offline Python 3.12.15 and R 4.5.3 containers. The manifest contains 20 example IDs. The captured tool response was truncated, so individual middle PASS lines were not all retained in this audit; the runner's overall success is recorded, not a separately reviewed log for each output. `just --justfile primer_general_insurance/Justfile sync-check` passed and maps reader fences to scripts. Passing scripts confirms the stated assertions and mapping, not the actuarial assumptions or teaching quality.
 
-The evidence checker command `python3 -I maintenance/scripts/check/primer_evidence.py maintenance/docs/plans/general-insurance.brief.md maintenance/docs/plans/general-insurance.audit.md` failed. It reports uppercase stable IDs as invalid, the brief's depth-matrix heading and source metadata as incompatible, and incomplete audit fields. Preserve the existing stable IDs; resolve checker/brief compatibility deliberately, then complete and re-run the audit evidence checks. This audit does not authorise changing the brief or checker.
+Historical at the earlier paths and checker revision: the evidence checker rejected uppercase stable IDs, brief metadata and incomplete audit fields. Checker commit `892c4cf` accepts the stable IDs and `43924ff` moved the evidence files and reconciled metadata. At `43924ff`, `just check-primer-evidence primer_general_insurance/primer_general_insurance.brief.md primer_general_insurance/primer_general_insurance.audit.md` passed. This mechanical check does not approve the reader-facing explanations.
 
 ## Risk-selected source and locator sampling
 
@@ -133,4 +123,29 @@ The FEMA PDF linked at source 792 could not be opened by this reviewer's web too
 
 For semantic locator sampling, the reviewer inspected source 13–21 for the exposure and ultimate bridge, 322–338 for triangle factors and BF interpretation, 705–715 and 1448–1454 for treaty and unfamiliar event-year feedback, and 960–976 for the management scenario. These passages contain the operations and boundaries claimed above. All 24 concept-row locator targets were inspected against their current source lines; several initially blank or mismatched targets were corrected in this working audit. GI-C19 remains reference-only and not-checked. Locator inspection does not establish source accuracy or replace route review.
 
-The earlier evidence-checker attempts above used the historical planning paths. The brief and audit were subsequently moved to their conventional primer paths; the prior failures remain historical evidence.
+The earlier evidence-checker attempts above used historical planning paths and checker versions. The brief and audit were subsequently moved to their conventional primer paths; those failures remain historical evidence.
+
+## Release readiness checklist
+
+| Gate | Decision | Evidence or limitation |
+|---|---|---|
+| Brief and audit binding | not-ready | Evidence schema passes at 43924ff; source bound to 411d6d8. Git-backed audit validation is being re-run. |
+| Route and concept teaching | reviewed | Primary concept locators and reader paths above; GI-C19 remains reference-only not-checked. |
+| Structure | not-checked | All source boundaries and HTML TOC assessed; independent visual layout inspection is outstanding. |
+| Examples | checked | 20 manifest examples and fence correspondence passed at the current source, subject to the captured-output limitation above. |
+| Rendered outputs and accessibility | not-checked | PDF sample found code/prose overlap on pages 53–55; PDF is untagged. Interactive accessibility remains untested. |
+| Sources | not-checked | NIST, HMRC and Bank sampled; FEMA PDF inaccessible to this reviewer and remaining claims not independently checked. |
+| Links and final CI | not-checked | Current scoped link checks and final-head CI not established here. |
+| Revision review | not-ready | Any subsequent change requires affected evidence and output re-review. |
+
+- Content gate: **fail** — primary reader paths are reviewed, but independent source assurance remains incomplete; this is not a final content pass.
+- Structural gate: **not-checked** — rendered contents and source boundaries were assessed, but sampled PDF pages 53–55 contain code/prose overlap requiring correction and re-review.
+- Release readiness: **not-ready** — content/source, visual/accessibility, Git-backed audit and final-head checks remain outstanding.
+
+## Current rendered-output finding and release owner
+
+At committed source/output revision `411d6d8037d142d74e562230e16ca1e7f299ef42`, the reviewer rasterised the committed PDF with `pdftoppm -f N -l N -scale-to 1200 -png -singlefile primer_general_insurance/primer_general_insurance.pdf /tmp/gi-pN` for pages 1, 17, 18, 53, 54 and 55 and visually inspected each. Pages 1 and 17–18 were legible in this sample, including the triangle continuation. Pages 53–55 show repeated collisions at prose-to-code or code-to-code transitions: page 53 overlaps the introductory prose and first Python comment, and the R introduction and first R comment; page 54 overlaps the exercise's introductory sentence and first Python comment; page 55 overlaps the last Python output statement and first R comment. This impairs reading both the explanation and code. It is a blocking rendered-output defect, and the repeated occurrences warrant wider PDF inspection after repair, including both sides of page breaks and code/prose transitions. This is a sample, not a full visual audit.
+
+`pdfinfo primer_general_insurance/primer_general_insurance.pdf` reported 55 pages and `Tagged: no`. PDF tagging is absent; interactive HTML accessibility has not been tested. Source/TOC and comparator checks do not substitute for either. The release owner must repair the overlap through the proper pinned render workflow, inspect the affected sections and representative output at the new revision, assess tagging and interactive accessibility, and repeat affected source/output audit evidence. The content owner must also complete outstanding source verification; the release owner must run required checks and CI on the exact final PR head. No merge or publication is authorised by this audit.
+
+After the move and checker fix, `just check-primer-evidence primer_general_insurance/primer_general_insurance.brief.md primer_general_insurance/primer_general_insurance.audit.md` and `python3 -I maintenance/scripts/check/primer_audit.py --repo-root . --project primer_general_insurance` passed on the working audit. These checks do not establish visual quality, accessibility or source correctness. The earlier failed commands recorded above are historical. The full `just primer-audit primer_general_insurance` was not rerun after discovering the blocking PDF defect: it would rebuild outputs outside this reviewer's write ownership, and a clean mechanical result could not resolve the observed overlap. Run it in an authorised isolated build or after repair and human re-review; record its exact result and output revision.
