@@ -15,7 +15,7 @@ These are the five most recently reviewed primary documents across the catalogue
 
 | Document | Category | Last reviewed |
 |----------|----------|---------------|
-| [General Insurance Actuarial Practice](primer_general_insurance/primer_general_insurance.html) · [PDF](primer_general_insurance/primer_general_insurance.pdf) | Quantitative Foundations | 2026-12-16 |
+| [General Insurance Actuarial Practice (incomplete draft)](primer_general_insurance/primer_general_insurance.html) · [PDF](primer_general_insurance/primer_general_insurance.pdf) | Quantitative Foundations | 2026-12-16 |
 | [Building Autonomous AI Agents](primer_building_ai_agents/primer_ai_agents_comprehensive.html) · [PDF](primer_building_ai_agents/primer_ai_agents_comprehensive.pdf) | AI Agents and Coding Tools | 2026-12-11 |
 | [Claude Code Alternatives](primer_claude_code_alternative/primer-claude-code-alternatives.html) · [PDF](primer_claude_code_alternative/primer-claude-code-alternatives.pdf) | AI Agents and Coding Tools | 2026-12-11 |
 | [Deep Learning and Generative AI](primer_deep_learning/primer_deep_learning.html) · [PDF](primer_deep_learning/primer_deep_learning.pdf) | Quantitative Foundations | 2026-12-11 |
@@ -62,7 +62,7 @@ These are the five most recently reviewed primary documents across the catalogue
 | [Fluid Mechanics](primer_fluid_mechanics/primer_fluid_mechanics.html) · [PDF](primer_fluid_mechanics/primer_fluid_mechanics.pdf) | 2026-10-24 | Continuum models, conservation laws, viscous and compressible flow, introductory CFD, and verified computational examples |
 | [Spectral Graph Theory: Connectivity, Diffusion, and Computation](primer_spectral_graph_theory/primer_spectral_graph_theory.html) · [PDF](primer_spectral_graph_theory/primer_spectral_graph_theory.pdf) | 2026-12-11 | Spectral graph theory, connectivity, diffusion, and computation |
 | [Information Theory](primer_information_theory/primer_information_theory.html) · [PDF](primer_information_theory/primer_information_theory.pdf) | 2026-10-14 | Surprise, entropy, compression, mutual information, noisy channels, capacity, error correction, and rate–distortion |
-| [General Insurance Actuarial Practice](primer_general_insurance/primer_general_insurance.html) · [PDF](primer_general_insurance/primer_general_insurance.pdf) | 2026-12-16 | Incomplete scaffold; teaching material and examples are forthcoming |
+| [General Insurance Actuarial Practice (incomplete draft)](primer_general_insurance/primer_general_insurance.html) · [PDF](primer_general_insurance/primer_general_insurance.pdf) | 2026-12-16 | Work in progress; independent review and release checks remain outstanding |
 | [Generalised Linear Models: How the Pieces Fit Together](primer_glm/primer_glm.html) · [PDF](primer_glm/primer_glm.pdf) | 2026-11-22 | GLM logic, inference, ecological models, and model extensions |
 | [Building Knowledge Graphs: From Sources to Verifiable Queries](primer_knowledge_graph/primer_knowledge_graph.html) · [PDF](primer_knowledge_graph/primer_knowledge_graph.pdf) | 2026-11-10 | Knowledge-graph construction from source records through modelling, evidence-backed queries, validation, and repeatable releases |
 | [Optimisation for Machine Learning](primer_ml_optimisation/primer_ml_optimisation.html) · [PDF](primer_ml_optimisation/primer_ml_optimisation.pdf) | 2026-10-18 | Objective formulation, gradients, convexity, numerical methods, neural-network training, and optimisation diagnostics |
