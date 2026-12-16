@@ -40,7 +40,7 @@ An indicated rate and a rate change are different quantities. Suppose historical
 
 The cohort totals can be traced to a compact synthetic ledger, rather than accepted as unexplained inputs. The example programme represents 1,000 identical policies, each active from 1 January 2024 up to but excluding 1 January 2025. Because the full leap-year coverage interval is the denominator, these earn 1,000 policy-years. A row represents 100 identical claims: each occurs on 1 March, is reported on 5 March, pays £4,000 on 1 June and has a £1,000 outstanding case estimate at the year-end valuation. The row thus represents 100 reported claims, £400,000 paid and £500,000 incurred. This compression is a teaching convenience, not evidence that real claims are identical. The dates and values are synthetic; for real records, reconcile the extract to the policy and claims ledgers and check the meaning and effective dates of every case estimate.
 
-A second claim occurs on 20 December but is reported only on 10 January 2025, and £10,000 is paid on 1 February with £30,000 then outstanding. At the December valuation it is not known to the insurer and must not enter the reported snapshot. On 1 February it is included in the same accident-year cohort: the snapshot becomes 101 reported claims, £410,000 paid and £540,000 incurred. Its policy-year and accident-year membership follows its occurrence within the cohort, but its report and payment belong to the following calendar year. The ledger deliberately has only the snapshots needed for this exercise; it does not reconstruct the case estimate on every intervening date. A retrospectively known late claim is not proof that all unreported claims are known.
+A second claim occurs on 20 December but is reported only on 10 January 2025, and £10,000 is paid on 1 February with £30,000 then outstanding. At the December valuation it is not known to the insurer and must not enter the reported snapshot. On 1 February it is included in the same accident-year cohort: the snapshot becomes 101 reported claims, £410,000 paid and £540,000 incurred. Its policy-year and accident-year membership follows its occurrence within the cohort, but its report and payment belong to the following calendar year. The ledger supports only those two valuation dates and rejects other dates; it does not reconstruct the case estimate on intervening dates. A retrospectively known late claim is not proof that all unreported claims are known.
 
 ### Reconcile Two Pricing Views
 
@@ -50,7 +50,7 @@ The comparison is easy to misuse: an on-level premium adjusts the observed portf
 
 ### A Failed Assumption and a Revision
 
-Suppose we assumed no more claims from the cohort would be reported. The late report falsifies that assumption; it does not by itself prove the selected ultimate factor wrong. Replacing the old snapshot with the later one and mechanically retaining the same 1.2 factor, £300,000 catastrophe attribution, trend and other price assumptions gives an illustrative gross indication of £822 per policy-year instead of £750. This is a sensitivity, not a recommended new selection: the older and later snapshots have different development ages, and blindly using the same age-to-ultimate factor may itself overstate the result. Re-estimate development at the later age, review the additional claim and its case estimate, and check whether it belongs in the catastrophe attribution before using a revised price. The correction exposes a failure and re-evaluates it without claiming the simplistic factor is justified.
+For this comparison, suppose future coverage runs from 1 March 2025 to 1 March 2026, after both valuations. Stipulate that the same one-year interval separates the average cost dates underlying each selected historical ultimate and the future costs; the 5% trend does not duplicate inflation already included in either ultimate. These are simplifying assumptions, not dates inferred from the valuation. Suppose we assumed no more claims from the cohort would be reported. The late report falsifies that assumption; it does not by itself prove the selected ultimate factor wrong. Replacing the old snapshot with the later one and mechanically retaining the same 1.2 factor, £300,000 catastrophe attribution, trend and other price assumptions gives an illustrative gross indication of £822 per policy-year instead of £750. This is a sensitivity, not a recommended new selection: the older and later snapshots have different development ages, and blindly using the same age-to-ultimate factor may itself overstate the result. For a transparent correction, suppose instead that a 1.1 later-age factor is selected: £540,000 becomes £594,000 ultimate, and removing £300,000, trending the remainder and adding £210,000 gives £518,700 of expected gross loss. With the same exposure and loading, the revised indication is £741 per policy-year. The 1.1 factor is hypothetical, not estimated from these records; it changes the indication by £81 from the fixed-factor sensitivity, and by £9 from the original indication. In practice, estimate development at the later age, review the additional claim and its case estimate, and check whether it belongs in the catastrophe attribution. The revision is conditional on those unverified selections, not a recommended price.
 
 ### Uncertainty and Pooling
 
@@ -78,6 +78,8 @@ assert all(n > 0 and occ <= report <= pay and paid >= 0 and case >= 0
            for n, occ, report, pay, paid, case in claims)
 exposure = sum(n * (b - a).days / (end - start).days for n, a, b in policies)
 def snapshot(valuation):
+    if valuation not in (D('2024-12-31'), D('2025-02-01')):
+        raise ValueError('only the two stipulated valuation dates are supported')
     included = [c for c in claims if start <= c[1] < end and c[2] <= valuation]
     count = sum(c[0] for c in included)
     paid = sum(c[0] * c[4] for c in included if c[3] <= valuation)
@@ -86,12 +88,21 @@ def snapshot(valuation):
 
 old = snapshot(D('2024-12-31'))
 updated = snapshot(D('2025-02-01'))
+try:
+    snapshot(D('2025-01-15'))
+except ValueError:
+    pass
+else:
+    raise AssertionError('unsupported valuation accepted')
 assert exposure == 1000 and old == (100, 400000, 500000)
 assert updated == (101, 410000, 540000)
 # The factor is deliberately held fixed to isolate the changed snapshot.
-def gross_rate(incurred):
-    return ((incurred * 1.2 - 300000) * 1.05 + 210000) / exposure / .70
+def gross_rate(incurred, factor=1.2):
+    return ((incurred * factor - 300000) * 1.05 + 210000) / exposure / .70
 assert isclose(gross_rate(old[2]), 750) and isclose(gross_rate(updated[2]), 822)
+# Hypothetical later-age selection: 540000 * 1.1 = 594000;
+# (294000 * 1.05 + 210000) / (1000 * .70) = 741.
+assert isclose(gross_rate(updated[2], 1.1), 741)
 on_level_premium = 700000 * 1.10
 loss_ratio = 525000 / on_level_premium
 change = loss_ratio / .70 - 1
@@ -108,7 +119,7 @@ blend = weight * own + (1 - weight) * complement
 assert blend == 450 and min(own, complement) <= blend <= max(own, complement)
 assert 0 * own + 1 * complement == complement and 1 * own + 0 * complement == own
 print('exposure and snapshots:', exposure, old, updated)
-print('gross indications:', gross_rate(old[2]), gross_rate(updated[2]))
+print('gross indications:', gross_rate(old[2]), gross_rate(updated[2]), gross_rate(updated[2], 1.1))
 print('loss ratio, indicated change:', loss_ratio, change)
 print('illustrative aggregate mean, variance, credibility blend:', mean, variance, blend)
 ```
@@ -128,16 +139,21 @@ stopifnot(all(policies$n > 0), all(policies$start < policies$end),
           all(claims$report <= claims$payment), all(claims$paid >= 0), all(claims$case >= 0))
 exposure <- sum(policies$n * as.numeric(policies$end - policies$start) / as.numeric(end - start))
 snapshot <- function(valuation) {
+  if (!(valuation %in% as.Date(c('2024-12-31', '2025-02-01'))))
+    stop('only the two stipulated valuation dates are supported')
   c <- claims[claims$occurrence >= start & claims$occurrence < end & claims$report <= valuation, ]
   paid <- sum(c$n * c$paid * (c$payment <= valuation))
   c(count = sum(c$n), paid = paid, incurred = paid + sum(c$n * c$case))
 }
 old <- snapshot(as.Date('2024-12-31')); updated <- snapshot(as.Date('2025-02-01'))
+stopifnot(inherits(try(snapshot(as.Date('2025-01-15')), silent = TRUE), 'try-error'))
 stopifnot(exposure == 1000, all(old == c(100, 400000, 500000)),
           all(updated == c(101, 410000, 540000)))
 # Hold the selected factor fixed to isolate the changed snapshot.
-gross_rate <- function(incurred) ((incurred * 1.2 - 300000) * 1.05 + 210000) / exposure / .70
+gross_rate <- function(incurred, factor = 1.2) ((incurred * factor - 300000) * 1.05 + 210000) / exposure / .70
 stopifnot(abs(gross_rate(old[3]) - 750) < 1e-8, abs(gross_rate(updated[3]) - 822) < 1e-8)
+# Hypothetical 1.1 factor gives 594000 ultimate and a 741 rate.
+stopifnot(abs(gross_rate(updated[3], 1.1) - 741) < 1e-8)
 on_level_premium <- 700000 * 1.10
 loss_ratio <- 525000 / on_level_premium; change <- loss_ratio / .70 - 1
 stopifnot(abs(change - (-2 / 77)) < 1e-10,
@@ -152,7 +168,7 @@ blend <- weight * own + (1 - weight) * complement
 stopifnot(blend == 450, blend >= min(own, complement), blend <= max(own, complement),
           0 * own + 1 * complement == complement, 1 * own + 0 * complement == own)
 print(list(exposure = exposure, old = old, updated = updated,
-           rates = c(gross_rate(old[3]), gross_rate(updated[3])),
+           rates = c(gross_rate(old[3]), gross_rate(updated[3]), gross_rate(updated[3], 1.1)),
            loss_ratio = loss_ratio, change = change, mean = mean_loss,
            variance = variance, blend = blend))
 ```
