@@ -41,3 +41,13 @@ The net unpaid calculation assumes the full £150,000 ceded amount is recoverabl
 For the simplified price illustration, assume the historical average cost date and the future average cost date are exactly one year apart and the 5% trend is defined on a consistent ultimate-cost basis; it must not be applied again to settlement inflation already included in that basis. These are assumptions, not dates derived from the cohort.
 
 The £900 price is a deliberately simplified gross historical-loss calculation, not the final prospective pricing method. For the actual teaching route, remove or normalise the historical catastrophe component in the ordinary-loss estimate, add a separately estimated prospective catastrophe allowance on a consistent basis, and include prospective reinsurance cost if pricing net of cover. State the relationship to the event-year fixture and test that no historical event, allowance or recovery is counted twice.
+
+## Handoffs and outstanding work
+
+The [feasibility probe](general-insurance.feasibility.md) checks a small aggregate triangle and separate event-year catalogue using Python and hand-derived targets. It does not contain individual claim or report histories, and R has not been run. Build coherent claim-level records and independently implement and check both languages before claiming the full case works.
+
+The £900 calculation is a diagnostic starting point. The taught prospective indication must replace or normalise the historical catastrophe component, add a prospective allowance derived on a stated basis, and include reinsurance cost consistently with the gross or net loss basis. Explain each transition and test against double counting. The historical occurrence does not establish prospective event probabilities.
+
+For the capital illustration, label each input by valuation date, period, gross or net basis and measurement purpose. Historical unpaid claims, future pricing losses and prospective catastrophe scenarios can overlap: reconcile the covered exposures and show the incremental stress before combining any amounts. A scenario and buffer are not a statutory capital calculation.
+
+All example amounts are nominal and undiscounted; settlement timing, inflation, discounting and investment income can change pricing and valuation. Explain those mechanisms and the consequences of the simplification in the primer, without presenting the example as a complete reporting or prudential measurement. Provide exercises with worked solutions that test reconciliation, diagnosis, correction and transfer to different assumptions.
