@@ -636,7 +636,7 @@ For the future coverage case, suppose 1,000 policy-years are written at the earl
 
 The base closing cash is approximately 988.21. The highest retained catastrophe year is 200, compared with the 110 mean already included in the future cost. Subtract the **incremental** 90 stress to obtain approximately 898.21 cash. After the other 300 liability, the simplified closing surplus is approximately 598.21. Paying historical claims and funding a future loss can both appear because they concern different periods. Subtracting the full 200 stress after already including the 110 expected catastrophe cost would count that mean twice. The result is a cash arithmetic scenario, not an actual or forecast outcome, a solvency capital requirement, an IFRS result or a calibrated risk measure.
 
-Now suppose only 120 of the historical recovery is collected during the period and no later recovery is assumed: stressed closing surplus falls by 30 to approximately 568.21, other inputs fixed. The lost 30 is not an additional gross claim payment. Alternatively, the 10% higher insured-value catastrophe case gives net premium 780, expected future net cost 546 and incremental stress 79; under the same simplified cash assumptions, stressed closing surplus is 610. This does not say higher insured value improves risk in general: the assumed premium and treaty cost are held to the simplified calculations and the finite event set has a changing mean. Compare results with a stated management threshold, identify which assumptions drive it, and investigate before selecting any action. These scenarios are not confidence limits.
+Now suppose only 120 of the historical recovery is collected during the period and no later recovery is assumed: stressed closing surplus falls by 30 to approximately 568.21, other inputs fixed. The lost 30 is not an additional gross claim payment. Alternatively, the 10% higher insured-value catastrophe case gives net premium 780, expected future net cost 546 and incremental stress 79; under the same simplified cash assumptions, stressed closing surplus is 610. This does not say higher insured value improves risk in general: the assumed premium and treaty cost are held to the simplified calculations and the finite event set has a changing mean. Suppose management has chosen a purely internal trigger of 580 for this defined stressed closing surplus. The baseline 598.21 is about 18.21 above it, so management provisionally continues the plan but monitors recovery and liquidity; passing this test is not a solvency conclusion. Later, evidence suggests only 120 of the recovery will be collected with no later receipt. The revised 568.21 is about 11.79 below the trigger. Management pauses a proposed discretionary distribution, investigates the treaty and counterparty, and updates the cash forecast and alternatives before deciding whether to arrange funding or reduce exposure. The trigger is hypothetical, not a regulatory threshold or a recommended level; the estimate and the adverse recovery assumption remain uncertain. The higher-value scenario's 610 exceeds the trigger under different assumptions, but is not evidence that the portfolio is safer. These scenarios are not confidence limits.
 
 ### Time, Inflation and Liquidity
 
@@ -645,6 +645,8 @@ Cash paid later has a different value today. As a separate example, a certain £
 A simple future-cover comparison also needs a boundary. If expected future premium is £90,000 and expected cost is £100,000 on a consistent nominal basis, the £10,000 gap is a warning to investigate an unprofitable remaining obligation. It is not by itself a calculated unexpired-risk provision or an IFRS 17 onerous-group loss: expenses, existing balances, contract grouping, discounting and applicable rules can change the result. A policy can have both an old-claim obligation and remaining cover, so identify the period and cash flows before adding any figures.
 
 Asset–liability management asks whether assets can meet liabilities as they fall due as well as whether their total values appear adequate. Long-dated assets, a concentrated reinsurer receivable or unexpectedly fast claim payments can create a liquidity problem even when a simplified surplus is positive. Examine payment timing, asset maturities, marketability, collateral and adverse scenarios together; a liquid cash balance at the end of one toy scenario says nothing about a shortfall earlier in the year. [IAIS's asset–liability management definition](https://www.iais.org/?glossary=asset-liability-management-alm) describes this as coordinated management of assets and liabilities. This illustration does not prescribe an investment strategy.
+
+Consider a separate illustrative cash schedule, not an extra cash flow in the preceding scenario. At 1 June 2025 there is £20,000 available cash and a £50,000 claim payment due that day. A £100,000 asset matures on 1 July 2025, with no other cash flows assumed. The claim-date gap is £30,000 despite the asset's larger nominal maturity value. One hypothetical response is to arrange £30,000 of temporary funding until maturity, subject to availability, repayment and financing costs. Alternatively, if part of the asset can be sold immediately for 98% of its face amount, selling approximately £30,612 of face value yields £30,000 before other costs: the implied discount is about £612. These are arithmetic choices under stipulated terms, not a recommendation or evidence that funding or a sale is available. The example does not model intraday flows, market risk, collateral, other liabilities or future liquidity.
 
 ### Monitor, Explain and Revise
 
@@ -660,6 +662,7 @@ The following standalone programmes implement the historical bridge, both reserv
 
 ```{.python #risk-python}
 """Synthetic dated cash and liability comparisons, amounts £000 unless noted."""
+from datetime import date
 from math import isclose as _isclose
 
 def isclose(a, b, abs_tol=1e-8):
@@ -700,6 +703,22 @@ assert isclose(shortfall[4], base[4] - 30)
 # Higher insured-value event catalogue: expected cost £546k; stress increment £79k.
 higher = cash_scenario(780, 546, 79)
 assert all(isclose(a, b, abs_tol=1e-8) for a, b in zip(higher, [780,195,989,910,610]))
+# Management trigger is hypothetical and applies to stressed closing surplus.
+trigger = 580
+assert base[4] > trigger and shortfall[4] < trigger
+assert isclose(base[4] - trigger, 255 / 14)
+assert isclose(trigger - shortfall[4], 165 / 14)
+# Separate liquidity vignette, not a component of the preceding cash scenario.
+claim_date = date(2025, 6, 1)
+maturity_date = date(2025, 7, 1)
+liquid_cash, claim_due, maturing_asset = 20, 50, 100
+assert claim_date < maturity_date and maturing_asset > claim_due
+liquidity_gap = max(claim_due - liquid_cash, 0)
+sale_proceeds_fraction = .98
+sale_principal = liquidity_gap / sale_proceeds_fraction
+assert liquidity_gap == 30 and isclose(sale_principal, 1500 / 49)
+assert isclose(sale_principal * sale_proceeds_fraction, liquidity_gap)
+assert isclose(sale_principal - liquidity_gap, 30 / 49)
 # Separate time-value and remaining-coverage illustrations, not IFRS 17 measures.
 pv = 100 / 1.05
 future_premium, future_cost = 90, 100
@@ -709,6 +728,8 @@ print('BF ultimate and unpaid:', bf, bf - paid)
 print('opening surplus; base cash scenario:', opening_surplus, base)
 print('recovery shortfall and higher-value scenario:', shortfall, higher)
 print('one-year present value and simple coverage shortfall:', pv, future_cost - future_premium)
+print('trigger gaps and liquidity:', base[4] - trigger,
+      trigger - shortfall[4], liquidity_gap, sale_principal)
 ```
 
 The equivalent standalone R programme uses the same assumptions and hand targets:
@@ -742,12 +763,28 @@ shortfall <- cash_scenario(5350 / 7, 535, 90, 120)
 stopifnot(gross_unpaid - 120 == 80, abs(shortfall[5] - (base[5] - 30)) < 1e-8)
 higher <- cash_scenario(780, 546, 79)
 stopifnot(all(abs(higher - c(780, 195, 989, 910, 610)) < 1e-8))
+# Management trigger is hypothetical and applies to stressed closing surplus.
+trigger <- 580
+stopifnot(base[5] > trigger, shortfall[5] < trigger,
+          abs(base[5] - trigger - 255 / 14) < 1e-8,
+          abs(trigger - shortfall[5] - 165 / 14) < 1e-8)
+# Separate liquidity vignette, not a component of the preceding cash scenario.
+claim_date <- as.Date('2025-06-01'); maturity_date <- as.Date('2025-07-01')
+liquid_cash <- 20; claim_due <- 50; maturing_asset <- 100
+stopifnot(claim_date < maturity_date, maturing_asset > claim_due)
+liquidity_gap <- max(claim_due - liquid_cash, 0); sale_fraction <- .98
+sale_principal <- liquidity_gap / sale_fraction
+stopifnot(liquidity_gap == 30, abs(sale_principal - 1500 / 49) < 1e-8,
+          abs(sale_principal * sale_fraction - liquidity_gap) < 1e-8,
+          abs(sale_principal - liquidity_gap - 30 / 49) < 1e-8)
 # Separate time-value and remaining-coverage illustrations, not IFRS 17 measures.
 pv <- 100 / 1.05; future_premium <- 90; future_cost <- 100
 stopifnot(abs(pv - 2000 / 21) < 1e-8, future_cost - future_premium == 10)
 print(list(gross = gross_unpaid, recoverable = receivable, net = net_unpaid,
            bf = bf, bf_unpaid = bf - paid, opening = opening_surplus, base = base,
            shortfall = shortfall, higher = higher, pv = pv, gap = future_cost - future_premium))
+print(list(trigger_above = base[5] - trigger, trigger_below = trigger - shortfall[5],
+           liquidity_gap = liquidity_gap, sale_principal = sale_principal))
 ```
 
 ## Reproducing the Calculation

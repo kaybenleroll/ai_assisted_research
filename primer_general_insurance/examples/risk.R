@@ -26,9 +26,25 @@ shortfall <- cash_scenario(5350 / 7, 535, 90, 120)
 stopifnot(gross_unpaid - 120 == 80, abs(shortfall[5] - (base[5] - 30)) < 1e-8)
 higher <- cash_scenario(780, 546, 79)
 stopifnot(all(abs(higher - c(780, 195, 989, 910, 610)) < 1e-8))
+# Management trigger is hypothetical and applies to stressed closing surplus.
+trigger <- 580
+stopifnot(base[5] > trigger, shortfall[5] < trigger,
+          abs(base[5] - trigger - 255 / 14) < 1e-8,
+          abs(trigger - shortfall[5] - 165 / 14) < 1e-8)
+# Separate liquidity vignette, not a component of the preceding cash scenario.
+claim_date <- as.Date('2025-06-01'); maturity_date <- as.Date('2025-07-01')
+liquid_cash <- 20; claim_due <- 50; maturing_asset <- 100
+stopifnot(claim_date < maturity_date, maturing_asset > claim_due)
+liquidity_gap <- max(claim_due - liquid_cash, 0); sale_fraction <- .98
+sale_principal <- liquidity_gap / sale_fraction
+stopifnot(liquidity_gap == 30, abs(sale_principal - 1500 / 49) < 1e-8,
+          abs(sale_principal * sale_fraction - liquidity_gap) < 1e-8,
+          abs(sale_principal - liquidity_gap - 30 / 49) < 1e-8)
 # Separate time-value and remaining-coverage illustrations, not IFRS 17 measures.
 pv <- 100 / 1.05; future_premium <- 90; future_cost <- 100
 stopifnot(abs(pv - 2000 / 21) < 1e-8, future_cost - future_premium == 10)
 print(list(gross = gross_unpaid, recoverable = receivable, net = net_unpaid,
            bf = bf, bf_unpaid = bf - paid, opening = opening_surplus, base = base,
            shortfall = shortfall, higher = higher, pv = pv, gap = future_cost - future_premium))
+print(list(trigger_above = base[5] - trigger, trigger_below = trigger - shortfall[5],
+           liquidity_gap = liquidity_gap, sale_principal = sale_principal))
