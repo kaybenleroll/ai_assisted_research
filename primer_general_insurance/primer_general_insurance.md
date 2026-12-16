@@ -14,7 +14,7 @@ A policy has an inception and an expiry. Written premium is associated with cove
 
 The case begins with 1,000 annual policies starting together on 1 January. At the end of their coverage year they have earned 1,000 policy-years. The valuation at that date contains 100 reported claims, £400,000 paid and £500,000 incurred. Here incurred means paid plus the current case estimates for reported claims, not the eventual total. A later report or revision can change the total. Occurrence date, report date, payment date and valuation date answer different questions: accident-year claims group events by occurrence, while calendar-year payments group cash paid in a calendar period. Comparing either with exposure from another period without adjustment can distort the result. Check duplicates, missing dates, zero or negative records, changes in cover and the reconciliation to source ledgers before treating an extract as experience.
 
-Suppose a selected development factor of 1.2 converts this incurred snapshot to an ultimate estimate of £600,000. It is an assumption, not something established by a single snapshot. Development addresses the maturity of past claims; it is distinct from trend, which projects costs to a future period. Later reserving work must explain how a factor is selected and challenged. The difference between ultimate and paid is not all newly reported claims: it includes the amounts still expected on claims already reported.
+Suppose a selected development factor of 1.2 converts this incurred snapshot to an ultimate estimate of £600,000. It is an assumption, not something established by a single snapshot. Development addresses the maturity of past claims; it is distinct from trend, which projects costs to a future period. The reserving section develops and challenges a selected factor. The difference between ultimate and paid is not all newly reported claims: it includes the amounts still expected on claims already reported.
 
 ## Frequency, Severity and the Cost of Claims
 
@@ -183,7 +183,7 @@ Our loss-only case at 31 December 2024 has £400,000 paid and £100,000 case out
 
 ### Build and Read a Triangle
 
-A triangle places each accident-year cohort in a row and successive ages at the end of each calendar year in columns. Entries below are cumulative incurred losses in £000; a dash means not observed by 31 December 2024, not a zero loss. Age 12 is the first year-end for the cohort, age 24 the next, and age 36 the following year-end. These are grouped annual ages, not exact elapsed months for every individual claim. The programme constructs each cell from dated aggregate snapshots of paid and outstanding case estimates. The 2024 row is the same synthetic case as the pricing section; the older rows supply the additional history, consistent with the planned fixture. Aggregate records have already condensed the individual histories, so the extraction itself still needs reconciliation to source claims and dates.
+A triangle places each accident-year cohort in a row and successive ages at the end of each calendar year in columns. Entries below are cumulative incurred losses in £000; a dash means not observed by 31 December 2024, not a zero loss. Age 12 is the first year-end for the cohort, age 24 the next, and age 36 the following year-end. These are grouped annual ages, not exact elapsed months for every individual claim. The programmes reconstruct each cell from synthetic claim occurrence and report dates, dated payments and successive outstanding case estimates. Each estimate replaces its predecessor. The 2024 row is the pricing case: one compressed record represents 100 identical claims, each contributing the same payment and case history; a separately recorded late claim is withheld at the 2024 valuation because it is not yet reported. Older individual records supply the additional history. This compression is stipulated for teaching; real records and data extraction need reconciliation and validation.
 
 | Accident year | Age 12 | Age 24 | Age 36 |
 |---|---:|---:|---:|
@@ -192,6 +192,14 @@ A triangle places each accident-year cohort in a row and successive ages at the 
 | 2024 | 500 | — | — |
 
 For the 12-to-24 link, use only rows observed at both ages: divide the sum at 24 by the sum at 12, giving 990/900 = 1.10. For the 24-to-36 link only the 2022 row is available: 600/550 = 12/11. Their product is 1.20. Multiplying 2024's £500,000 incurred by that cumulative factor gives the £600,000 ultimate used above. This is a volume-weighted selection from very little data, not a statistical validation. The arithmetic assumes comparable coverage, claim definitions, case adequacy and development across cohorts. A zero denominator must not be used; missing cells cannot be filled with zero to manufacture a link.
+
+The corresponding cumulative **paid** triangle, reconstructed from the same dated payment records, is in £000. The difference between paid and incurred in an observed cell is its current case outstanding; it is not the whole unpaid estimate. The 2022 cohort reaches £600,000 paid at age 36 with no outstanding case estimate in this fixture, while 2023 at age 24 has £400,000 paid and £40,000 case outstanding. A dash again means the cell is not yet observed, not that no payments will occur.
+
+| Accident year | Age 12 | Age 24 | Age 36 |
+|---|---:|---:|---:|
+| 2022 | 400 | 500 | 600 |
+| 2023 | 300 | 400 | — |
+| 2024 | 400 | — | — |
 
 The selected tail beyond age 36 is 1.00: we assume no further development for this demonstration, not that the oldest cohort has truly finished. Longer-tailed business needs evidence for development beyond observed ages, an explicit tail assumption and sensitivity to it. Negative development or recoveries can also occur; the simplified non-negative fixture does not establish a general rule that incurred losses always increase. Paid and incurred triangles provide different views of settlement and case estimation. Compare both, claim counts and individual large losses rather than relying on a single incurred triangle.
 
@@ -211,10 +219,10 @@ As a separate sensitivity, retain the revised incurred and prior but stipulate a
 
 The £200,000 unpaid amount above excludes claims handling expenses and is gross of salvage and reinsurance. For a separate, deliberately simplified boundary illustration, suppose £20,000 of future claim expenses and £10,000 salvage recovery remain outstanding and are not already included in the loss figures. Adding expenses gives £220,000 gross; deducting the separate salvage gives £210,000 net of that recovery. This is not net of reinsurance. Allocated expenses attached to claims and unallocated claims-handling expenses may need different data and methods; salvage, subrogation and reinsurance can be uncertain, delayed or disputed. Confirm collectability, timing, counterparty and whether the same item is already in paid or case data before adjusting. Applicable accounting and regulatory conventions determine presentation and measurement.
 
-The standalone examples below reconstruct the observed aggregate triangle, check hand targets, compare methods and calculate the expense boundary. Money is in £000. They assert the selected factors and benchmarks to an absolute tolerance of 0.00000001 for non-integral results. Missing triangle cells are absent, and the toy scenarios do not provide stochastic uncertainty or actuarial sign-off.
+The standalone examples below reconstruct both observed triangles from the claim histories, check hand targets, compare methods and calculate the expense boundary. Money is in £000. They assert the selected factors and benchmarks to an absolute tolerance of 0.00000001 for non-integral results. Missing triangle cells are absent, and the toy scenarios do not provide stochastic uncertainty or actuarial sign-off.
 
 ```{.python #reserving-python}
-"""Dated aggregate snapshots, £000; excluded expenses and recoveries."""
+"""Dated synthetic claim histories, £000; excluded expenses and recoveries."""
 from datetime import date
 from math import isclose as _isclose
 
@@ -222,22 +230,66 @@ def isclose(a, b):
     return _isclose(a, b, rel_tol=0, abs_tol=1e-8)
 
 D = date.fromisoformat
-# (accident year, valuation, cumulative paid, outstanding case)
-records = [(2022, '2022-12-31', 400, 100), (2022, '2023-12-31', 500, 50),
-           (2022, '2024-12-31', 600, 0), (2023, '2023-12-31', 300, 100),
-           (2023, '2024-12-31', 400, 40), (2024, '2024-12-31', 400, 100)]
+# A claim row with n=100 represents 100 identical, separately reported claims.
+claims = [
+    ('A1', 1, '2022-03-01', '2022-03-05',
+     [('2022-06-01',300),('2023-06-01',80),('2024-06-01',80)],
+     [('2022-12-01',80),('2023-12-01',40),('2024-12-01',0)]),
+    ('A2', 1, '2022-05-01', '2022-05-05',
+     [('2022-06-01',100),('2023-06-01',20),('2024-06-01',20)],
+     [('2022-12-01',20),('2023-12-01',10),('2024-12-01',0)]),
+    ('B1', 1, '2023-03-01', '2023-03-05',
+     [('2023-06-01',200),('2024-06-01',80)],
+     [('2023-12-01',80),('2024-12-01',30)]),
+    ('B2', 1, '2023-05-01', '2023-05-05',
+     [('2023-06-01',100),('2024-06-01',20)],
+     [('2023-12-01',20),('2024-12-01',10)]),
+    ('C1', 100, '2024-03-01', '2024-03-05', [('2024-06-01',4)], [('2024-12-01',1)]),
+    ('C2', 1, '2024-12-20', '2025-01-10', [('2025-02-01',10)], [('2025-01-10',30)])]
+assert len({c[0] for c in claims}) == len(claims)
+for _, n, occ, report, payments, estimates in claims:
+    assert n > 0 and D(occ) <= D(report)
+    for history in (payments, estimates):
+        dates = [D(t) for t, _ in history]
+        assert dates == sorted(set(dates)) and all(t >= D(report) for t in dates)
+        assert all(amount >= 0 for _, amount in history)
+def snapshot(year, valuation):
+    paid = case = count = 0
+    for _, n, occ, report, payments, estimates in claims:
+        if D(occ).year != year or D(report) > valuation:
+            continue
+        count += n
+        paid += n * sum(x for t, x in payments if D(t) <= valuation)
+        known = [x for t, x in estimates if D(t) <= valuation]
+        if not known:
+            raise ValueError('missing case estimate at valuation')
+        case += n * known[-1]  # estimates replace, rather than add to, prior values
+    return count, paid, case
+
 triangle = {}
-for year, valuation, paid, case in records:
-    v = D(valuation)
-    assert v.month == 12 and v.day == 31 and 2022 <= year <= v.year <= 2024
-    assert paid >= 0 and case >= 0 and (year, v.year - year + 1) not in triangle
-    triangle[year, v.year - year + 1] = (paid, paid + case)
+for year in (2022, 2023, 2024):
+    for calendar in range(year, 2025):
+        _, paid, case = snapshot(year, D(f'{calendar}-12-31'))
+        triangle[year, calendar-year+1] = (paid, paid + case)
 assert triangle == {(2022, 1): (400, 500), (2022, 2): (500, 550),
                     (2022, 3): (600, 600), (2023, 1): (300, 400),
                     (2023, 2): (400, 440), (2024, 1): (400, 500)}
+assert snapshot(2024, D('2024-12-31')) == (100, 400, 100)
+assert snapshot(2024, D('2025-02-01')) == (101, 410, 130)
 assert (2024, 2) not in triangle  # unobserved, not zero
-f12 = (triangle[2022, 2][1] + triangle[2023, 2][1]) / (triangle[2022, 1][1] + triangle[2023, 1][1])
-f23 = triangle[2022, 3][1] / triangle[2022, 2][1]
+def link(numerator, denominator):
+    if denominator <= 0:
+        raise ValueError('development denominator must be positive')
+    return numerator / denominator
+try:
+    link(1, 0)
+except ValueError:
+    pass
+else:
+    raise AssertionError('zero development denominator accepted')
+f12 = link(triangle[2022, 2][1] + triangle[2023, 2][1],
+           triangle[2022, 1][1] + triangle[2023, 1][1])
+f23 = link(triangle[2022, 3][1], triangle[2022, 2][1])
 cdf = f12 * f23  # tail after age 36 is stipulated to be 1
 assert isclose(f12, 1.1) and isclose(f23, 12 / 11) and isclose(cdf, 1.2)
 paid, incurred = triangle[2024, 1]
@@ -272,26 +324,66 @@ print('gross with expenses, net of salvage:', gross_with_expense, net_after_salv
 The equivalent standalone R programme uses the same dates, assumptions and independent targets:
 
 ```{.r #reserving-r}
-# Dated aggregate snapshots, £000; excluded expenses and recoveries.
-records <- data.frame(year = c(2022, 2022, 2022, 2023, 2023, 2024),
-  valuation = as.Date(c('2022-12-31', '2023-12-31', '2024-12-31',
-                        '2023-12-31', '2024-12-31', '2024-12-31')),
-  paid = c(400, 500, 600, 300, 400, 400), case = c(100, 50, 0, 100, 40, 100))
-records$age <- as.integer(format(records$valuation, '%Y')) - records$year + 1
-stopifnot(all(format(records$valuation, '%m-%d') == '12-31'), all(records$age > 0),
-          all(records$paid >= 0), all(records$case >= 0),
-          !anyDuplicated(records[c('year', 'age')]))
-records$incurred <- records$paid + records$case
+# Dated synthetic claim histories, £000; excluded expenses and recoveries.
+claims <- data.frame(id = c('A1','A2','B1','B2','C1','C2'), n = c(1,1,1,1,100,1),
+  occurrence = as.Date(c('2022-03-01','2022-05-01','2023-03-01','2023-05-01',
+                         '2024-03-01','2024-12-20')),
+  report = as.Date(c('2022-03-05','2022-05-05','2023-03-05','2023-05-05',
+                    '2024-03-05','2025-01-10')))
+# C1 represents 100 identical separately reported claims.
+payments <- data.frame(id = c('A1','A1','A1','A2','A2','A2','B1','B1','B2','B2','C1','C2'),
+  date = as.Date(c('2022-06-01','2023-06-01','2024-06-01','2022-06-01','2023-06-01','2024-06-01',
+                   '2023-06-01','2024-06-01','2023-06-01','2024-06-01','2024-06-01','2025-02-01')),
+  amount = c(300,80,80,100,20,20,200,80,100,20,4,10))
+estimates <- data.frame(id = c('A1','A1','A1','A2','A2','A2','B1','B1','B2','B2','C1','C2'),
+  date = as.Date(c('2022-12-01','2023-12-01','2024-12-01','2022-12-01','2023-12-01','2024-12-01',
+                   '2023-12-01','2024-12-01','2023-12-01','2024-12-01','2024-12-01','2025-01-10')),
+  amount = c(80,40,0,20,10,0,80,30,20,10,1,30))
+stopifnot(!anyDuplicated(claims$id), all(claims$n > 0), all(claims$occurrence <= claims$report))
+for (history in list(payments, estimates)) {
+  stopifnot(!anyDuplicated(history[c('id','date')]), all(history$amount >= 0),
+            all(history$id %in% claims$id),
+            all(history$date >= claims$report[match(history$id, claims$id)]))
+}
+snapshot <- function(year, valuation) {
+  selected <- claims[as.integer(format(claims$occurrence, '%Y')) == year &
+                     claims$report <= valuation, ]
+  count <- sum(selected$n); paid <- case <- 0
+  for (i in seq_len(nrow(selected))) {
+    id <- selected$id[i]; n <- selected$n[i]
+    p <- payments[payments$id == id & payments$date <= valuation, ]
+    e <- estimates[estimates$id == id & estimates$date <= valuation, ]
+    if (nrow(e) == 0) stop('missing case estimate at valuation')
+    paid <- paid + n * sum(p$amount)
+    case <- case + n * e$amount[which.max(e$date)] # latest replaces prior estimates
+  }
+  c(count = count, paid = paid, case = case)
+}
+records <- data.frame(year = integer(), age = integer(), paid = numeric(), incurred = numeric())
+for (year in 2022:2024) for (calendar in year:2024) {
+  x <- snapshot(year, as.Date(sprintf('%d-12-31', calendar)))
+  records <- rbind(records, data.frame(year = year, age = calendar-year+1,
+                                       paid = unname(x['paid']),
+                                       incurred = unname(x['paid'] + x['case'])))
+}
+stopifnot(all(records$paid == c(400,500,600,300,400,400)),
+          all(records$incurred == c(500,550,600,400,440,500)),
+          all(snapshot(2024, as.Date('2024-12-31')) == c(100,400,100)),
+          all(snapshot(2024, as.Date('2025-02-01')) == c(101,410,130)),
+          nrow(records[records$year == 2024 & records$age == 2, ]) == 0)
 cell <- function(year, age, field) {
   row <- records[records$year == year & records$age == age, field]
   if (length(row) != 1) stop('missing or duplicate cell')
   row
 }
-stopifnot(all(records$incurred == c(500, 550, 600, 400, 440, 500)),
-          nrow(records[records$year == 2024 & records$age == 2, ]) == 0)
-f12 <- (cell(2022, 2, 'incurred') + cell(2023, 2, 'incurred')) /
-       (cell(2022, 1, 'incurred') + cell(2023, 1, 'incurred'))
-f23 <- cell(2022, 3, 'incurred') / cell(2022, 2, 'incurred')
+link <- function(numerator, denominator) {
+  if (denominator <= 0) stop('development denominator must be positive')
+  numerator / denominator
+}
+stopifnot(inherits(try(link(1, 0), silent = TRUE), 'try-error'))
+f12 <- link(cell(2022, 2, 'incurred') + cell(2023, 2, 'incurred'),
+            cell(2022, 1, 'incurred') + cell(2023, 1, 'incurred'))
+f23 <- link(cell(2022, 3, 'incurred'), cell(2022, 2, 'incurred'))
 cdf <- f12 * f23 # tail after age 36 is stipulated to be 1
 stopifnot(abs(f12 - 1.1) < 1e-10, abs(f23 - 12 / 11) < 1e-10, abs(cdf - 1.2) < 1e-10)
 paid <- cell(2024, 1, 'paid'); incurred <- cell(2024, 1, 'incurred')

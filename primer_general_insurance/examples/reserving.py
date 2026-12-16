@@ -1,4 +1,4 @@
-"""Dated aggregate snapshots, £000; excluded expenses and recoveries."""
+"""Dated synthetic claim histories, £000; excluded expenses and recoveries."""
 from datetime import date
 from math import isclose as _isclose
 
@@ -6,22 +6,66 @@ def isclose(a, b):
     return _isclose(a, b, rel_tol=0, abs_tol=1e-8)
 
 D = date.fromisoformat
-# (accident year, valuation, cumulative paid, outstanding case)
-records = [(2022, '2022-12-31', 400, 100), (2022, '2023-12-31', 500, 50),
-           (2022, '2024-12-31', 600, 0), (2023, '2023-12-31', 300, 100),
-           (2023, '2024-12-31', 400, 40), (2024, '2024-12-31', 400, 100)]
+# A claim row with n=100 represents 100 identical, separately reported claims.
+claims = [
+    ('A1', 1, '2022-03-01', '2022-03-05',
+     [('2022-06-01',300),('2023-06-01',80),('2024-06-01',80)],
+     [('2022-12-01',80),('2023-12-01',40),('2024-12-01',0)]),
+    ('A2', 1, '2022-05-01', '2022-05-05',
+     [('2022-06-01',100),('2023-06-01',20),('2024-06-01',20)],
+     [('2022-12-01',20),('2023-12-01',10),('2024-12-01',0)]),
+    ('B1', 1, '2023-03-01', '2023-03-05',
+     [('2023-06-01',200),('2024-06-01',80)],
+     [('2023-12-01',80),('2024-12-01',30)]),
+    ('B2', 1, '2023-05-01', '2023-05-05',
+     [('2023-06-01',100),('2024-06-01',20)],
+     [('2023-12-01',20),('2024-12-01',10)]),
+    ('C1', 100, '2024-03-01', '2024-03-05', [('2024-06-01',4)], [('2024-12-01',1)]),
+    ('C2', 1, '2024-12-20', '2025-01-10', [('2025-02-01',10)], [('2025-01-10',30)])]
+assert len({c[0] for c in claims}) == len(claims)
+for _, n, occ, report, payments, estimates in claims:
+    assert n > 0 and D(occ) <= D(report)
+    for history in (payments, estimates):
+        dates = [D(t) for t, _ in history]
+        assert dates == sorted(set(dates)) and all(t >= D(report) for t in dates)
+        assert all(amount >= 0 for _, amount in history)
+def snapshot(year, valuation):
+    paid = case = count = 0
+    for _, n, occ, report, payments, estimates in claims:
+        if D(occ).year != year or D(report) > valuation:
+            continue
+        count += n
+        paid += n * sum(x for t, x in payments if D(t) <= valuation)
+        known = [x for t, x in estimates if D(t) <= valuation]
+        if not known:
+            raise ValueError('missing case estimate at valuation')
+        case += n * known[-1]  # estimates replace, rather than add to, prior values
+    return count, paid, case
+
 triangle = {}
-for year, valuation, paid, case in records:
-    v = D(valuation)
-    assert v.month == 12 and v.day == 31 and 2022 <= year <= v.year <= 2024
-    assert paid >= 0 and case >= 0 and (year, v.year - year + 1) not in triangle
-    triangle[year, v.year - year + 1] = (paid, paid + case)
+for year in (2022, 2023, 2024):
+    for calendar in range(year, 2025):
+        _, paid, case = snapshot(year, D(f'{calendar}-12-31'))
+        triangle[year, calendar-year+1] = (paid, paid + case)
 assert triangle == {(2022, 1): (400, 500), (2022, 2): (500, 550),
                     (2022, 3): (600, 600), (2023, 1): (300, 400),
                     (2023, 2): (400, 440), (2024, 1): (400, 500)}
+assert snapshot(2024, D('2024-12-31')) == (100, 400, 100)
+assert snapshot(2024, D('2025-02-01')) == (101, 410, 130)
 assert (2024, 2) not in triangle  # unobserved, not zero
-f12 = (triangle[2022, 2][1] + triangle[2023, 2][1]) / (triangle[2022, 1][1] + triangle[2023, 1][1])
-f23 = triangle[2022, 3][1] / triangle[2022, 2][1]
+def link(numerator, denominator):
+    if denominator <= 0:
+        raise ValueError('development denominator must be positive')
+    return numerator / denominator
+try:
+    link(1, 0)
+except ValueError:
+    pass
+else:
+    raise AssertionError('zero development denominator accepted')
+f12 = link(triangle[2022, 2][1] + triangle[2023, 2][1],
+           triangle[2022, 1][1] + triangle[2023, 1][1])
+f23 = link(triangle[2022, 3][1], triangle[2022, 2][1])
 cdf = f12 * f23  # tail after age 36 is stipulated to be 1
 assert isclose(f12, 1.1) and isclose(f23, 12 / 11) and isclose(cdf, 1.2)
 paid, incurred = triangle[2024, 1]
