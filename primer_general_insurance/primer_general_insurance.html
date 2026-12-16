@@ -709,6 +709,8 @@ Revise</a></li>
 Answers</a></li>
 </ul></li>
 <li><a href="#reproducing-the-calculation" id="toc-reproducing-the-calculation"><span class="toc-section-number">9</span> Reproducing the Calculation</a></li>
+<li><a href="#executable-checks-for-pricing-and-reserving" id="toc-executable-checks-for-pricing-and-reserving"><span class="toc-section-number">10</span> Executable Checks for Pricing and
+Reserving</a></li>
 </ul></nav>
 
     </aside>
@@ -745,6 +747,21 @@ framework. All three use claims information, but they answer different
 questions and their numbers cannot be substituted for one another. We
 start with the terms of a policy and a common unit of risk, then move
 from observed claims to an explicitly conditional future price.</p>
+<p>An occurrence-triggered liability policy generally responds to a
+covered occurrence during its period even when the claim is reported
+later, subject to its wording. A claims-made policy generally requires a
+claim to be made during the policy period, and its retroactive date,
+notice conditions and any extended reporting period can restrict or
+extend the result. For example, an event in December and a first claim
+in January straddle two calendar years: an occurrence policy covering
+December may respond, while a claims-made policy expiring in December
+may not respond to the January claim unless its terms provide otherwise.
+These are simplified alternatives, not a coverage opinion; the event,
+claim, notice and definitions must all satisfy the actual contract. The
+<a href="https://content.naic.org/insurance-topics/medical-malpractice-insurance">NAIC’s
+medical malpractice insurance overview</a> describes these two broad
+policy types. Different triggers also change the appropriate cohort and
+data needed for pricing or reserving.</p>
 <h1 data-number="2" role="heading" aria-level="2" id="policies-exposure-and-the-claims-record"><span class="header-section-number">2</span> Policies, Exposure and the Claims
 Record</h1>
 <p>A policy has an inception and an expiry. Written premium is
@@ -758,6 +775,17 @@ year. Seasonal weather, changing sums insured or cancellations can make
 that approximation misleading. Written policy counts alone do not
 measure earned exposure, and a different exposure unit may be more
 appropriate for another product.</p>
+<p>A small denominator example makes the boundary concrete. One policy
+runs from 1 January 2024 up to 1 January 2025 and another from 1 January
+up to 1 July 2024; end dates are excluded. The leap year has 366 days
+and the shorter interval has 182. Under a uniform time-on-risk
+convention they earn 1 + 182/366, approximately 1.4973 policy-years, not
+two. If the same coverage-period losses were £300, their loss per earned
+policy-year would be approximately £200.36. Two policy counts would give
+£150, a different and misleading denominator for that exposure measure.
+The convention can fail for seasonal risk; match the loss period,
+coverage and unit to the exposure rather than assuming time is always
+the right base.</p>
 <p>The case begins with 1,000 annual policies starting together on 1
 January. At the end of their coverage year they have earned 1,000
 policy-years. The valuation at that date contains 100 reported claims,
@@ -854,16 +882,28 @@ includes both. A recovery cannot be subtracted from a gross loss and
 then ignored when interpreting the resulting rate.</p>
 <h2 data-number="4.1" role="heading" aria-level="3" id="comparing-the-indication-with-existing-premium"><span class="header-section-number">4.1</span> Comparing the Indication with
 Existing Premium</h2>
-<p>An indicated rate and a rate change are different quantities. Suppose
-historical earned premium was £700,000 and an on-levelling factor of
-1.10 adjusts it to £770,000 at the selected current rate level, with the
-same exposure and mix. The indicated gross premium for that exposure is
-£750,000, so the implied change is approximately −2.60%. This is a
-deliberately supplied aggregate factor: actual on-levelling requires the
-timing and earning of each rate change, and changes in mix and premium
-trend can require further adjustment. On-levelling removes the effect of
-past rate changes from the comparison; it is not a loss inflation trend.
-The CAS paper on <a href="https://www.casact.org/abstract/generalized-earned-premium-rate-adjustment-factors">earned
+<p>An indicated rate and a rate change are different quantities. To
+construct the on-level factor in this toy example, suppose the
+historical earned data contain 500 policy-years at £630 and 500 at £770,
+with otherwise identical coverage and mix. Their actual earned premium
+is £315,000 + £385,000 = £700,000. Re-rating all 1,000 policy-years at
+the current £770 gives £770,000, so the factor is 770,000/700,000 =
+1.10. Assume the first rate applies to the explicitly identified
+old-rate exposures and the second to the current-rate exposures; these
+earned quantities are given, not inferred from a mid-year rate change. A
+real rate change affects policies as they renew and earn, so its
+effective date alone does not establish an equal earned split. The <a href="https://www.casact.org/sites/default/files/2021-10/syllabus_ch3.pdf">CAS
+on-level discussion</a> describes re-rating and the simplifying
+assumptions of aggregate methods.</p>
+<p>Suppose historical earned premium was £700,000 and an on-levelling
+factor of 1.10 adjusts it to £770,000 at the selected current rate
+level, with the same exposure and mix. The indicated gross premium for
+that exposure is £750,000, so the implied change is approximately
+−2.60%. This is a deliberately supplied aggregate factor: actual
+on-levelling requires the timing and earning of each rate change, and
+changes in mix and premium trend can require further adjustment.
+On-levelling removes the effect of past rate changes from the
+comparison; it is not a loss inflation trend. The CAS paper on <a href="https://www.casact.org/abstract/generalized-earned-premium-rate-adjustment-factors">earned
 premium rate adjustment factors</a> discusses how policy terms and the
 timing of rate changes affect the adjustment. The comparison assumes the
 current premium and indicated cost refer to compatible coverage,
@@ -975,6 +1015,34 @@ Standard of Practice No. 25, December 2013, sections 3.2–3.5</a>
 discusses selecting experience and applying credibility procedures; it
 is professional guidance in its jurisdiction, not a universal rule for
 this arbitrary example.</p>
+<p>The frequency–severity identity for totals is not a full
+distribution. For each of two independent exposures, let a claim occur
+with probability one-half; conditional on a claim, let its severity be
+£100 or £300 with equal probability, independently of the count and of
+the other exposure. Aggregate loss is the sum of the severities of
+claims that occur. Enumerating all 16 equally likely indicator and
+severity combinations gives counts 4, 4, 1, 4, 2 and 1 at losses £0,
+£100, £200, £300, £400 and £600 respectively. The mean is £200 and the
+chance of loss strictly above £300 is 3/16. If every claim instead costs
+£200, the mean remains £200 but the strict exceedance probability is
+1/4. The example shows that a mean does not fix a tail; it does not
+imply that changing severity variability always changes every threshold
+in the same direction. Shared storms and dependent claim sizes violate
+the independent construction, and actual exposure need not permit at
+most one claim per policy. The accompanying seeded simulation estimates
+3/16 with 16,000 trials and a tolerance of 0.02 as a check on
+enumeration, not as evidence that the portfolio follows this model.</p>
+<p>For the credibility blend, the 25% weight is selected solely to make
+the trade-off visible; no sample size, variance or calibrated formula
+supports it here. If the small group’s actual underlying expected loss
+cost were £600, blending its £600 estimate with a £400 complement would
+pull the £450 result £150 below that hypothetical truth. If its true
+cost were £400, the same blend would be £50 above it. Pooling can reduce
+sampling variation but a mismatched complement can introduce systematic
+error. Neither hypothetical truth is observed, and one example does not
+prove which weight is best. Compare cover, period, exposure, gross/net
+and cost level before pooling; distinguish predictive accuracy from
+lawful and fair use.</p>
 <p>The following standalone programmes calculate the ledger, both price
 views, the revision, the probability model and the blend. The benchmark
 totals are independently hand-added; the loss-ratio reconciliation and
@@ -1270,6 +1338,47 @@ demonstrates how the pattern selection affects the answer while paid
 remains fixed. Investigate whether a different factor is justified
 before adopting it; a prior can also be wrong. The two scenarios are
 conditional examples, not bounds on the true liability.</p>
+<p>The broad £100,000 IBNR bridge does not itself reveal its components.
+As a counterfactual estimate at 31 December 2024, suppose the entire
+£100,000 is future development on already reported claims (IBNER) and
+pure IBNR is zero. This matches the stipulated £100,000 development on
+the historical catastrophe event, but the split is an assumption, not a
+conclusion from the aggregate triangle. The later C2 claim demonstrates
+why an initial zero estimate for completely unreported claims can be
+wrong: its observed later payment and case estimate do not retroactively
+change what was known at the earlier valuation. Other decompositions
+could produce the same total IBNR; assess the individual claim evidence
+and methodology before selecting one. The <a href="https://www.casact.org/abstract/reserving-two-steps-total-ibnr-pure-ibnr-ibner">CAS
+discussion of pure IBNR and IBNER</a> notes the distinction; terminology
+must be stated when comparing sources.</p>
+<p>Consider a separate counterfactual reporting slowdown for the same
+accident-year scale. Suppose 20 of the identical C1 claims, with £80,000
+paid and £20,000 case outstanding in the original snapshot, are instead
+reported and paid after 31 December 2024. At the valuation the observed
+paid falls from £400,000 to £320,000 and reported incurred from £500,000
+to £400,000; all other observed records are unchanged. The later payment
+and estimate histories for those claims are stipulated rather than
+observed. The earlier cohorts still produce a 1.20 factor, but they
+describe the earlier reporting process. Mechanically applying it gives
+£480,000 ultimate and £160,000 unpaid. Using the £650,000 prior with the
+same factor gives approximately £508,333 ultimate and £188,333 unpaid.
+Both amounts are conditional on a pattern that the assumed process
+change calls into question.</p>
+<p>Suppose a separately investigated, hypothetical later reporting
+pattern suggests that only two-thirds of ultimate has emerged at this
+age, giving a 1.50 cumulative factor. Applying that explicitly selected
+pattern to the £400,000 observed incurred yields £600,000 ultimate and
+£280,000 unpaid; the prior-based alternative yields approximately
+£616,667 ultimate and £296,667 unpaid. The chain-ladder unpaid rises by
+£120,000 from the stale-pattern result while paid remains £320,000. The
+two-thirds assumption is stipulated for this exercise, not estimated or
+validated by the tiny triangle. A prudent decision-maker would not
+release the £120,000 difference as surplus on the old pattern:
+investigate the operational change and maintain a range of conditional
+estimates while collecting evidence. A genuine correction requires dated
+claim-level reporting and payment histories, a justified comparable
+pattern and review of case adequacy; these scenarios are not calibrated
+bounds.</p>
 <h2 data-number="6.4" role="heading" aria-level="3" id="expenses-recoveries-and-boundaries"><span class="header-section-number">6.4</span> Expenses, Recoveries and
 Boundaries</h2>
 <p>The £200,000 unpaid amount above excludes claims handling expenses
@@ -2413,6 +2522,148 @@ cannot establish a dependable catastrophe distribution. The reserving
 section derives the historical ultimate from a deliberately small
 triangle; a defensible event model and broader sensitivities are still
 needed before a decision is made.</p>
+<h1 data-number="10" role="heading" aria-level="2" id="executable-checks-for-pricing-and-reserving"><span class="header-section-number">10</span> Executable Checks for Pricing
+and Reserving</h1>
+<p>The complete companion programmes test the partial-year exposure,
+earned premium re-rating, aggregate-loss comparison, credibility
+arithmetic, stipulated IBNR split and reporting-delay scenarios. They
+use synthetic inputs, no network and the units stated in the discussion.
+The simulation seed is 417 in each language; their random streams need
+not match. Enumeration and hand-derived targets, not agreement between
+languages, check the outputs. The factor and IBNR split remain
+assumptions.</p>
+<div class="sourceCode" id="pricing-reserving-depth-python"><pre class="sourceCode python"><code class="sourceCode python"><span id="pricing-reserving-depth-python-1"><a href="#pricing-reserving-depth-python-1" aria-hidden="true" tabindex="-1"></a><span class="co">&quot;&quot;&quot;Synthetic micro-examples; monetary amounts in pounds unless stated.&quot;&quot;&quot;</span></span>
+<span id="pricing-reserving-depth-python-2"><a href="#pricing-reserving-depth-python-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> datetime <span class="im">import</span> date</span>
+<span id="pricing-reserving-depth-python-3"><a href="#pricing-reserving-depth-python-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> itertools <span class="im">import</span> product</span>
+<span id="pricing-reserving-depth-python-4"><a href="#pricing-reserving-depth-python-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> random <span class="im">import</span> Random</span>
+<span id="pricing-reserving-depth-python-5"><a href="#pricing-reserving-depth-python-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> math <span class="im">import</span> isclose</span>
+<span id="pricing-reserving-depth-python-6"><a href="#pricing-reserving-depth-python-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="pricing-reserving-depth-python-7"><a href="#pricing-reserving-depth-python-7" aria-hidden="true" tabindex="-1"></a>D <span class="op">=</span> date.fromisoformat</span>
+<span id="pricing-reserving-depth-python-8"><a href="#pricing-reserving-depth-python-8" aria-hidden="true" tabindex="-1"></a><span class="co"># One full and one half-year contract: intervals are start-inclusive, end-exclusive.</span></span>
+<span id="pricing-reserving-depth-python-9"><a href="#pricing-reserving-depth-python-9" aria-hidden="true" tabindex="-1"></a>year_start, year_end <span class="op">=</span> D(<span class="st">&#39;2024-01-01&#39;</span>), D(<span class="st">&#39;2025-01-01&#39;</span>)</span>
+<span id="pricing-reserving-depth-python-10"><a href="#pricing-reserving-depth-python-10" aria-hidden="true" tabindex="-1"></a>intervals <span class="op">=</span> [(year_start, year_end), (year_start, D(<span class="st">&#39;2024-07-01&#39;</span>))]</span>
+<span id="pricing-reserving-depth-python-11"><a href="#pricing-reserving-depth-python-11" aria-hidden="true" tabindex="-1"></a>days <span class="op">=</span> (year_end <span class="op">-</span> year_start).days</span>
+<span id="pricing-reserving-depth-python-12"><a href="#pricing-reserving-depth-python-12" aria-hidden="true" tabindex="-1"></a>exposure <span class="op">=</span> <span class="bu">sum</span>((b <span class="op">-</span> a).days <span class="op">/</span> days <span class="cf">for</span> a, b <span class="kw">in</span> intervals)</span>
+<span id="pricing-reserving-depth-python-13"><a href="#pricing-reserving-depth-python-13" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> days <span class="op">==</span> <span class="dv">366</span> <span class="kw">and</span> (intervals[<span class="dv">1</span>][<span class="dv">1</span>] <span class="op">-</span> year_start).days <span class="op">==</span> <span class="dv">182</span></span>
+<span id="pricing-reserving-depth-python-14"><a href="#pricing-reserving-depth-python-14" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> isclose(exposure, <span class="dv">274</span> <span class="op">/</span> <span class="dv">183</span>, abs_tol<span class="op">=</span><span class="fl">1e-12</span>)</span>
+<span id="pricing-reserving-depth-python-15"><a href="#pricing-reserving-depth-python-15" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> isclose(<span class="dv">300</span> <span class="op">/</span> exposure, <span class="dv">27450</span> <span class="op">/</span> <span class="dv">137</span>, abs_tol<span class="op">=</span><span class="fl">1e-10</span>) <span class="kw">and</span> <span class="dv">300</span> <span class="op">/</span> <span class="dv">2</span> <span class="op">==</span> <span class="dv">150</span></span>
+<span id="pricing-reserving-depth-python-16"><a href="#pricing-reserving-depth-python-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Equal earned policy-years under explicitly observed rates, not equal calendar time.</span></span>
+<span id="pricing-reserving-depth-python-17"><a href="#pricing-reserving-depth-python-17" aria-hidden="true" tabindex="-1"></a>periods <span class="op">=</span> [(<span class="dv">500</span>, <span class="dv">630</span>), (<span class="dv">500</span>, <span class="dv">770</span>)]</span>
+<span id="pricing-reserving-depth-python-18"><a href="#pricing-reserving-depth-python-18" aria-hidden="true" tabindex="-1"></a>old_premium <span class="op">=</span> <span class="bu">sum</span>(n <span class="op">*</span> rate <span class="cf">for</span> n, rate <span class="kw">in</span> periods)</span>
+<span id="pricing-reserving-depth-python-19"><a href="#pricing-reserving-depth-python-19" aria-hidden="true" tabindex="-1"></a>on_level <span class="op">=</span> <span class="bu">sum</span>(n <span class="op">*</span> <span class="dv">770</span> <span class="cf">for</span> n, _ <span class="kw">in</span> periods)</span>
+<span id="pricing-reserving-depth-python-20"><a href="#pricing-reserving-depth-python-20" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> [n <span class="op">*</span> rate <span class="cf">for</span> n, rate <span class="kw">in</span> periods] <span class="op">==</span> [<span class="dv">315000</span>, <span class="dv">385000</span>]</span>
+<span id="pricing-reserving-depth-python-21"><a href="#pricing-reserving-depth-python-21" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> old_premium <span class="op">==</span> <span class="dv">700000</span> <span class="kw">and</span> on_level <span class="op">==</span> <span class="dv">770000</span></span>
+<span id="pricing-reserving-depth-python-22"><a href="#pricing-reserving-depth-python-22" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> isclose(on_level <span class="op">/</span> old_premium, <span class="fl">1.1</span>)</span>
+<span id="pricing-reserving-depth-python-23"><a href="#pricing-reserving-depth-python-23" aria-hidden="true" tabindex="-1"></a><span class="co"># Two independent claim indicators and independent severities of 100 or 300.</span></span>
+<span id="pricing-reserving-depth-python-24"><a href="#pricing-reserving-depth-python-24" aria-hidden="true" tabindex="-1"></a>losses <span class="op">=</span> []</span>
+<span id="pricing-reserving-depth-python-25"><a href="#pricing-reserving-depth-python-25" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> occurrence <span class="kw">in</span> product((<span class="dv">0</span>, <span class="dv">1</span>), repeat<span class="op">=</span><span class="dv">2</span>):</span>
+<span id="pricing-reserving-depth-python-26"><a href="#pricing-reserving-depth-python-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> severity <span class="kw">in</span> product((<span class="dv">100</span>, <span class="dv">300</span>), repeat<span class="op">=</span><span class="dv">2</span>):</span>
+<span id="pricing-reserving-depth-python-27"><a href="#pricing-reserving-depth-python-27" aria-hidden="true" tabindex="-1"></a>        losses.append(<span class="bu">sum</span>(n <span class="op">*</span> x <span class="cf">for</span> n, x <span class="kw">in</span> <span class="bu">zip</span>(occurrence, severity)))</span>
+<span id="pricing-reserving-depth-python-28"><a href="#pricing-reserving-depth-python-28" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> [losses.count(x) <span class="cf">for</span> x <span class="kw">in</span> (<span class="dv">0</span>, <span class="dv">100</span>, <span class="dv">200</span>, <span class="dv">300</span>, <span class="dv">400</span>, <span class="dv">600</span>)] <span class="op">==</span> [<span class="dv">4</span>,<span class="dv">4</span>,<span class="dv">1</span>,<span class="dv">4</span>,<span class="dv">2</span>,<span class="dv">1</span>]</span>
+<span id="pricing-reserving-depth-python-29"><a href="#pricing-reserving-depth-python-29" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">sum</span>(losses) <span class="op">/</span> <span class="bu">len</span>(losses) <span class="op">==</span> <span class="dv">200</span> <span class="kw">and</span> <span class="bu">sum</span>(x <span class="op">&gt;</span> <span class="dv">300</span> <span class="cf">for</span> x <span class="kw">in</span> losses) <span class="op">==</span> <span class="dv">3</span></span>
+<span id="pricing-reserving-depth-python-30"><a href="#pricing-reserving-depth-python-30" aria-hidden="true" tabindex="-1"></a>fixed_losses <span class="op">=</span> [<span class="dv">200</span> <span class="op">*</span> <span class="bu">sum</span>(x) <span class="cf">for</span> x <span class="kw">in</span> product((<span class="dv">0</span>, <span class="dv">1</span>), repeat<span class="op">=</span><span class="dv">2</span>)]</span>
+<span id="pricing-reserving-depth-python-31"><a href="#pricing-reserving-depth-python-31" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">sum</span>(fixed_losses) <span class="op">/</span> <span class="dv">4</span> <span class="op">==</span> <span class="dv">200</span> <span class="kw">and</span> <span class="bu">sum</span>(x <span class="op">&gt;</span> <span class="dv">300</span> <span class="cf">for</span> x <span class="kw">in</span> fixed_losses) <span class="op">==</span> <span class="dv">1</span></span>
+<span id="pricing-reserving-depth-python-32"><a href="#pricing-reserving-depth-python-32" aria-hidden="true" tabindex="-1"></a><span class="co"># Seeded simulation estimates the enumerated probability; not model validation.</span></span>
+<span id="pricing-reserving-depth-python-33"><a href="#pricing-reserving-depth-python-33" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> Random(<span class="dv">417</span>)<span class="op">;</span> trials <span class="op">=</span> <span class="dv">16000</span></span>
+<span id="pricing-reserving-depth-python-34"><a href="#pricing-reserving-depth-python-34" aria-hidden="true" tabindex="-1"></a>simulated <span class="op">=</span> <span class="bu">sum</span>(<span class="bu">sum</span>((<span class="dv">100</span> <span class="cf">if</span> rng.randrange(<span class="dv">2</span>) <span class="op">==</span> <span class="dv">0</span> <span class="cf">else</span> <span class="dv">300</span>) <span class="op">*</span> rng.randrange(<span class="dv">2</span>)</span>
+<span id="pricing-reserving-depth-python-35"><a href="#pricing-reserving-depth-python-35" aria-hidden="true" tabindex="-1"></a>                    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">2</span>)) <span class="op">&gt;</span> <span class="dv">300</span> <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(trials)) <span class="op">/</span> trials</span>
+<span id="pricing-reserving-depth-python-36"><a href="#pricing-reserving-depth-python-36" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">abs</span>(simulated <span class="op">-</span> <span class="dv">3</span> <span class="op">/</span> <span class="dv">16</span>) <span class="op">&lt;</span> <span class="fl">.02</span></span>
+<span id="pricing-reserving-depth-python-37"><a href="#pricing-reserving-depth-python-37" aria-hidden="true" tabindex="-1"></a><span class="co"># Chosen credibility weight: no claim that either hypothetical group truth is known.</span></span>
+<span id="pricing-reserving-depth-python-38"><a href="#pricing-reserving-depth-python-38" aria-hidden="true" tabindex="-1"></a>blend <span class="op">=</span> <span class="fl">.25</span> <span class="op">*</span> <span class="dv">600</span> <span class="op">+</span> <span class="fl">.75</span> <span class="op">*</span> <span class="dv">400</span></span>
+<span id="pricing-reserving-depth-python-39"><a href="#pricing-reserving-depth-python-39" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> blend <span class="op">==</span> <span class="dv">450</span> <span class="kw">and</span> blend <span class="op">-</span> <span class="dv">600</span> <span class="op">==</span> <span class="op">-</span><span class="dv">150</span> <span class="kw">and</span> blend <span class="op">-</span> <span class="dv">400</span> <span class="op">==</span> <span class="dv">50</span></span>
+<span id="pricing-reserving-depth-python-40"><a href="#pricing-reserving-depth-python-40" aria-hidden="true" tabindex="-1"></a><span class="co"># 2024 total broad IBNR: stipulated components, not inferred from triangle.</span></span>
+<span id="pricing-reserving-depth-python-41"><a href="#pricing-reserving-depth-python-41" aria-hidden="true" tabindex="-1"></a>pure_ibnr, ibner <span class="op">=</span> <span class="dv">0</span>, <span class="dv">100000</span></span>
+<span id="pricing-reserving-depth-python-42"><a href="#pricing-reserving-depth-python-42" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> pure_ibnr <span class="op">+</span> ibner <span class="op">==</span> <span class="dv">100000</span></span>
+<span id="pricing-reserving-depth-python-43"><a href="#pricing-reserving-depth-python-43" aria-hidden="true" tabindex="-1"></a><span class="co"># Counterfactual delay removes 20 identical C1 claims from the snapshot.</span></span>
+<span id="pricing-reserving-depth-python-44"><a href="#pricing-reserving-depth-python-44" aria-hidden="true" tabindex="-1"></a>valuation <span class="op">=</span> D(<span class="st">&#39;2024-12-31&#39;</span>)</span>
+<span id="pricing-reserving-depth-python-45"><a href="#pricing-reserving-depth-python-45" aria-hidden="true" tabindex="-1"></a><span class="co"># (claim count, report date, payment date); £4,000 paid and £1,000 case each.</span></span>
+<span id="pricing-reserving-depth-python-46"><a href="#pricing-reserving-depth-python-46" aria-hidden="true" tabindex="-1"></a>original <span class="op">=</span> [(<span class="dv">100</span>, D(<span class="st">&#39;2024-03-05&#39;</span>), D(<span class="st">&#39;2024-06-01&#39;</span>))]</span>
+<span id="pricing-reserving-depth-python-47"><a href="#pricing-reserving-depth-python-47" aria-hidden="true" tabindex="-1"></a>delayed <span class="op">=</span> [(<span class="dv">80</span>, D(<span class="st">&#39;2024-03-05&#39;</span>), D(<span class="st">&#39;2024-06-01&#39;</span>)),</span>
+<span id="pricing-reserving-depth-python-48"><a href="#pricing-reserving-depth-python-48" aria-hidden="true" tabindex="-1"></a>           (<span class="dv">20</span>, D(<span class="st">&#39;2025-01-10&#39;</span>), D(<span class="st">&#39;2025-02-01&#39;</span>))]</span>
+<span id="pricing-reserving-depth-python-49"><a href="#pricing-reserving-depth-python-49" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> dated_snapshot(rows):</span>
+<span id="pricing-reserving-depth-python-50"><a href="#pricing-reserving-depth-python-50" aria-hidden="true" tabindex="-1"></a>    reported <span class="op">=</span> [n <span class="cf">for</span> n, report, _ <span class="kw">in</span> rows <span class="cf">if</span> report <span class="op">&lt;=</span> valuation]</span>
+<span id="pricing-reserving-depth-python-51"><a href="#pricing-reserving-depth-python-51" aria-hidden="true" tabindex="-1"></a>    paid <span class="op">=</span> <span class="bu">sum</span>(n <span class="op">*</span> <span class="dv">4000</span> <span class="cf">for</span> n, report, payment <span class="kw">in</span> rows</span>
+<span id="pricing-reserving-depth-python-52"><a href="#pricing-reserving-depth-python-52" aria-hidden="true" tabindex="-1"></a>               <span class="cf">if</span> report <span class="op">&lt;=</span> valuation <span class="kw">and</span> payment <span class="op">&lt;=</span> valuation)</span>
+<span id="pricing-reserving-depth-python-53"><a href="#pricing-reserving-depth-python-53" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> paid, paid <span class="op">+</span> <span class="bu">sum</span>(reported) <span class="op">*</span> <span class="dv">1000</span></span>
+<span id="pricing-reserving-depth-python-54"><a href="#pricing-reserving-depth-python-54" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> dated_snapshot(original) <span class="op">==</span> (<span class="dv">400000</span>, <span class="dv">500000</span>)</span>
+<span id="pricing-reserving-depth-python-55"><a href="#pricing-reserving-depth-python-55" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> dated_snapshot(delayed) <span class="op">==</span> (<span class="dv">320000</span>, <span class="dv">400000</span>)</span>
+<span id="pricing-reserving-depth-python-56"><a href="#pricing-reserving-depth-python-56" aria-hidden="true" tabindex="-1"></a>paid, incurred <span class="op">=</span> dated_snapshot(delayed)</span>
+<span id="pricing-reserving-depth-python-57"><a href="#pricing-reserving-depth-python-57" aria-hidden="true" tabindex="-1"></a>prior <span class="op">=</span> <span class="dv">650000</span></span>
+<span id="pricing-reserving-depth-python-58"><a href="#pricing-reserving-depth-python-58" aria-hidden="true" tabindex="-1"></a>old_cdf, revised_cdf <span class="op">=</span> <span class="fl">1.2</span>, <span class="fl">1.5</span></span>
+<span id="pricing-reserving-depth-python-59"><a href="#pricing-reserving-depth-python-59" aria-hidden="true" tabindex="-1"></a>old_chain <span class="op">=</span> incurred <span class="op">*</span> old_cdf</span>
+<span id="pricing-reserving-depth-python-60"><a href="#pricing-reserving-depth-python-60" aria-hidden="true" tabindex="-1"></a>old_bf <span class="op">=</span> incurred <span class="op">+</span> prior <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> <span class="dv">1</span> <span class="op">/</span> old_cdf)</span>
+<span id="pricing-reserving-depth-python-61"><a href="#pricing-reserving-depth-python-61" aria-hidden="true" tabindex="-1"></a>new_chain <span class="op">=</span> incurred <span class="op">*</span> revised_cdf</span>
+<span id="pricing-reserving-depth-python-62"><a href="#pricing-reserving-depth-python-62" aria-hidden="true" tabindex="-1"></a>new_bf <span class="op">=</span> incurred <span class="op">+</span> prior <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> <span class="dv">1</span> <span class="op">/</span> revised_cdf)</span>
+<span id="pricing-reserving-depth-python-63"><a href="#pricing-reserving-depth-python-63" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> isclose(old_chain <span class="op">-</span> paid, <span class="dv">160000</span>)</span>
+<span id="pricing-reserving-depth-python-64"><a href="#pricing-reserving-depth-python-64" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> isclose(old_bf <span class="op">-</span> paid, <span class="dv">565000</span> <span class="op">/</span> <span class="dv">3</span>)</span>
+<span id="pricing-reserving-depth-python-65"><a href="#pricing-reserving-depth-python-65" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> isclose(new_chain <span class="op">-</span> paid, <span class="dv">280000</span>)</span>
+<span id="pricing-reserving-depth-python-66"><a href="#pricing-reserving-depth-python-66" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> isclose(new_bf <span class="op">-</span> paid, <span class="dv">890000</span> <span class="op">/</span> <span class="dv">3</span>)</span>
+<span id="pricing-reserving-depth-python-67"><a href="#pricing-reserving-depth-python-67" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> isclose((new_chain <span class="op">-</span> paid) <span class="op">-</span> (old_chain <span class="op">-</span> paid), <span class="dv">120000</span>)</span>
+<span id="pricing-reserving-depth-python-68"><a href="#pricing-reserving-depth-python-68" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;exposure and £300 per exposure:&#39;</span>, exposure, <span class="dv">300</span> <span class="op">/</span> exposure)</span>
+<span id="pricing-reserving-depth-python-69"><a href="#pricing-reserving-depth-python-69" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;historical, on-level premium and factor:&#39;</span>, old_premium, on_level, on_level <span class="op">/</span> old_premium)</span>
+<span id="pricing-reserving-depth-python-70"><a href="#pricing-reserving-depth-python-70" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;aggregate simulated P(loss &gt; 300):&#39;</span>, simulated)</span>
+<span id="pricing-reserving-depth-python-71"><a href="#pricing-reserving-depth-python-71" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;blend and stated IBNR components:&#39;</span>, blend, pure_ibnr, ibner)</span>
+<span id="pricing-reserving-depth-python-72"><a href="#pricing-reserving-depth-python-72" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;old/new chain and BF unpaid:&#39;</span>, old_chain<span class="op">-</span>paid, old_bf<span class="op">-</span>paid, new_chain<span class="op">-</span>paid, new_bf<span class="op">-</span>paid)</span></code></pre></div>
+<p>The equivalent standalone R programme uses the same assumptions and
+analytic targets:</p>
+<div class="sourceCode" id="pricing-reserving-depth-r"><pre class="sourceCode r"><code class="sourceCode r"><span id="pricing-reserving-depth-r-1"><a href="#pricing-reserving-depth-r-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Synthetic micro-examples; monetary amounts in pounds unless stated.</span></span>
+<span id="pricing-reserving-depth-r-2"><a href="#pricing-reserving-depth-r-2" aria-hidden="true" tabindex="-1"></a>start <span class="ot">&lt;-</span> <span class="fu">as.Date</span>(<span class="st">&#39;2024-01-01&#39;</span>); end <span class="ot">&lt;-</span> <span class="fu">as.Date</span>(<span class="st">&#39;2025-01-01&#39;</span>)</span>
+<span id="pricing-reserving-depth-r-3"><a href="#pricing-reserving-depth-r-3" aria-hidden="true" tabindex="-1"></a>mid <span class="ot">&lt;-</span> <span class="fu">as.Date</span>(<span class="st">&#39;2024-07-01&#39;</span>); days <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(end <span class="sc">-</span> start)</span>
+<span id="pricing-reserving-depth-r-4"><a href="#pricing-reserving-depth-r-4" aria-hidden="true" tabindex="-1"></a>exposure <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">+</span> <span class="fu">as.numeric</span>(mid <span class="sc">-</span> start) <span class="sc">/</span> days</span>
+<span id="pricing-reserving-depth-r-5"><a href="#pricing-reserving-depth-r-5" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(days <span class="sc">==</span> <span class="dv">366</span>, <span class="fu">as.numeric</span>(mid <span class="sc">-</span> start) <span class="sc">==</span> <span class="dv">182</span>,</span>
+<span id="pricing-reserving-depth-r-6"><a href="#pricing-reserving-depth-r-6" aria-hidden="true" tabindex="-1"></a>          <span class="fu">abs</span>(exposure <span class="sc">-</span> <span class="dv">274</span> <span class="sc">/</span> <span class="dv">183</span>) <span class="sc">&lt;</span> <span class="fl">1e-12</span>,</span>
+<span id="pricing-reserving-depth-r-7"><a href="#pricing-reserving-depth-r-7" aria-hidden="true" tabindex="-1"></a>          <span class="fu">abs</span>(<span class="dv">300</span> <span class="sc">/</span> exposure <span class="sc">-</span> <span class="dv">27450</span> <span class="sc">/</span> <span class="dv">137</span>) <span class="sc">&lt;</span> <span class="fl">1e-10</span>, <span class="dv">300</span> <span class="sc">/</span> <span class="dv">2</span> <span class="sc">==</span> <span class="dv">150</span>)</span>
+<span id="pricing-reserving-depth-r-8"><a href="#pricing-reserving-depth-r-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Equal earned policy-years under explicitly observed rates, not equal calendar time.</span></span>
+<span id="pricing-reserving-depth-r-9"><a href="#pricing-reserving-depth-r-9" aria-hidden="true" tabindex="-1"></a>counts <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">500</span>, <span class="dv">500</span>); rates <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">630</span>, <span class="dv">770</span>)</span>
+<span id="pricing-reserving-depth-r-10"><a href="#pricing-reserving-depth-r-10" aria-hidden="true" tabindex="-1"></a>old_premium <span class="ot">&lt;-</span> <span class="fu">sum</span>(counts <span class="sc">*</span> rates); on_level <span class="ot">&lt;-</span> <span class="fu">sum</span>(counts <span class="sc">*</span> <span class="dv">770</span>)</span>
+<span id="pricing-reserving-depth-r-11"><a href="#pricing-reserving-depth-r-11" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(counts <span class="sc">*</span> rates <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">315000</span>,<span class="dv">385000</span>)), old_premium <span class="sc">==</span> <span class="dv">700000</span>,</span>
+<span id="pricing-reserving-depth-r-12"><a href="#pricing-reserving-depth-r-12" aria-hidden="true" tabindex="-1"></a>          on_level <span class="sc">==</span> <span class="dv">770000</span>, <span class="fu">abs</span>(on_level <span class="sc">/</span> old_premium <span class="sc">-</span> <span class="fl">1.1</span>) <span class="sc">&lt;</span> <span class="fl">1e-10</span>)</span>
+<span id="pricing-reserving-depth-r-13"><a href="#pricing-reserving-depth-r-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Two independent claim indicators and independent severities of 100 or 300.</span></span>
+<span id="pricing-reserving-depth-r-14"><a href="#pricing-reserving-depth-r-14" aria-hidden="true" tabindex="-1"></a>outcomes <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(<span class="at">n1 =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>, <span class="at">n2 =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>, <span class="at">s1 =</span> <span class="fu">c</span>(<span class="dv">100</span>,<span class="dv">300</span>), <span class="at">s2 =</span> <span class="fu">c</span>(<span class="dv">100</span>,<span class="dv">300</span>))</span>
+<span id="pricing-reserving-depth-r-15"><a href="#pricing-reserving-depth-r-15" aria-hidden="true" tabindex="-1"></a>losses <span class="ot">&lt;-</span> outcomes<span class="sc">$</span>n1 <span class="sc">*</span> outcomes<span class="sc">$</span>s1 <span class="sc">+</span> outcomes<span class="sc">$</span>n2 <span class="sc">*</span> outcomes<span class="sc">$</span>s2</span>
+<span id="pricing-reserving-depth-r-16"><a href="#pricing-reserving-depth-r-16" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">vapply</span>(<span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">100</span>,<span class="dv">200</span>,<span class="dv">300</span>,<span class="dv">400</span>,<span class="dv">600</span>), <span class="cf">function</span>(x) <span class="fu">sum</span>(losses <span class="sc">==</span> x), <span class="fu">integer</span>(<span class="dv">1</span>)) <span class="sc">==</span></span>
+<span id="pricing-reserving-depth-r-17"><a href="#pricing-reserving-depth-r-17" aria-hidden="true" tabindex="-1"></a>              <span class="fu">c</span>(<span class="dv">4</span>,<span class="dv">4</span>,<span class="dv">1</span>,<span class="dv">4</span>,<span class="dv">2</span>,<span class="dv">1</span>)), <span class="fu">mean</span>(losses) <span class="sc">==</span> <span class="dv">200</span>, <span class="fu">sum</span>(losses <span class="sc">&gt;</span> <span class="dv">300</span>) <span class="sc">==</span> <span class="dv">3</span>)</span>
+<span id="pricing-reserving-depth-r-18"><a href="#pricing-reserving-depth-r-18" aria-hidden="true" tabindex="-1"></a>fixed <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(<span class="at">n1 =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>, <span class="at">n2 =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>)</span>
+<span id="pricing-reserving-depth-r-19"><a href="#pricing-reserving-depth-r-19" aria-hidden="true" tabindex="-1"></a>fixed_losses <span class="ot">&lt;-</span> <span class="dv">200</span> <span class="sc">*</span> (fixed<span class="sc">$</span>n1 <span class="sc">+</span> fixed<span class="sc">$</span>n2)</span>
+<span id="pricing-reserving-depth-r-20"><a href="#pricing-reserving-depth-r-20" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">mean</span>(fixed_losses) <span class="sc">==</span> <span class="dv">200</span>, <span class="fu">sum</span>(fixed_losses <span class="sc">&gt;</span> <span class="dv">300</span>) <span class="sc">==</span> <span class="dv">1</span>)</span>
+<span id="pricing-reserving-depth-r-21"><a href="#pricing-reserving-depth-r-21" aria-hidden="true" tabindex="-1"></a><span class="co"># Seeded simulation estimates the enumerated probability; not model validation.</span></span>
+<span id="pricing-reserving-depth-r-22"><a href="#pricing-reserving-depth-r-22" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">417</span>); trials <span class="ot">&lt;-</span> <span class="dv">16000</span></span>
+<span id="pricing-reserving-depth-r-23"><a href="#pricing-reserving-depth-r-23" aria-hidden="true" tabindex="-1"></a>sim <span class="ot">&lt;-</span> <span class="fu">replicate</span>(trials, <span class="fu">sum</span>(<span class="fu">sample</span>(<span class="fu">c</span>(<span class="dv">100</span>,<span class="dv">300</span>), <span class="dv">2</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>) <span class="sc">*</span></span>
+<span id="pricing-reserving-depth-r-24"><a href="#pricing-reserving-depth-r-24" aria-hidden="true" tabindex="-1"></a>                             <span class="fu">sample</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>, <span class="dv">2</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>)) <span class="sc">&gt;</span> <span class="dv">300</span>)</span>
+<span id="pricing-reserving-depth-r-25"><a href="#pricing-reserving-depth-r-25" aria-hidden="true" tabindex="-1"></a>simulated <span class="ot">&lt;-</span> <span class="fu">mean</span>(sim)</span>
+<span id="pricing-reserving-depth-r-26"><a href="#pricing-reserving-depth-r-26" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(simulated <span class="sc">-</span> <span class="dv">3</span> <span class="sc">/</span> <span class="dv">16</span>) <span class="sc">&lt;</span> .<span class="dv">02</span>)</span>
+<span id="pricing-reserving-depth-r-27"><a href="#pricing-reserving-depth-r-27" aria-hidden="true" tabindex="-1"></a><span class="co"># Chosen credibility weight: no claim that either hypothetical group truth is known.</span></span>
+<span id="pricing-reserving-depth-r-28"><a href="#pricing-reserving-depth-r-28" aria-hidden="true" tabindex="-1"></a>blend <span class="ot">&lt;-</span> .<span class="dv">25</span> <span class="sc">*</span> <span class="dv">600</span> <span class="sc">+</span> .<span class="dv">75</span> <span class="sc">*</span> <span class="dv">400</span></span>
+<span id="pricing-reserving-depth-r-29"><a href="#pricing-reserving-depth-r-29" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(blend <span class="sc">==</span> <span class="dv">450</span>, blend <span class="sc">-</span> <span class="dv">600</span> <span class="sc">==</span> <span class="sc">-</span><span class="dv">150</span>, blend <span class="sc">-</span> <span class="dv">400</span> <span class="sc">==</span> <span class="dv">50</span>)</span>
+<span id="pricing-reserving-depth-r-30"><a href="#pricing-reserving-depth-r-30" aria-hidden="true" tabindex="-1"></a><span class="co"># 2024 total broad IBNR: stipulated components, not inferred from triangle.</span></span>
+<span id="pricing-reserving-depth-r-31"><a href="#pricing-reserving-depth-r-31" aria-hidden="true" tabindex="-1"></a>pure_ibnr <span class="ot">&lt;-</span> <span class="dv">0</span>; ibner <span class="ot">&lt;-</span> <span class="dv">100000</span></span>
+<span id="pricing-reserving-depth-r-32"><a href="#pricing-reserving-depth-r-32" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(pure_ibnr <span class="sc">+</span> ibner <span class="sc">==</span> <span class="dv">100000</span>)</span>
+<span id="pricing-reserving-depth-r-33"><a href="#pricing-reserving-depth-r-33" aria-hidden="true" tabindex="-1"></a><span class="co"># Counterfactual delay removes 20 identical C1 claims from the snapshot.</span></span>
+<span id="pricing-reserving-depth-r-34"><a href="#pricing-reserving-depth-r-34" aria-hidden="true" tabindex="-1"></a>valuation <span class="ot">&lt;-</span> <span class="fu">as.Date</span>(<span class="st">&#39;2024-12-31&#39;</span>)</span>
+<span id="pricing-reserving-depth-r-35"><a href="#pricing-reserving-depth-r-35" aria-hidden="true" tabindex="-1"></a><span class="co"># (claim count, report date, payment date); £4,000 paid and £1,000 case each.</span></span>
+<span id="pricing-reserving-depth-r-36"><a href="#pricing-reserving-depth-r-36" aria-hidden="true" tabindex="-1"></a>original <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">n =</span> <span class="dv">100</span>, <span class="at">report =</span> <span class="fu">as.Date</span>(<span class="st">&#39;2024-03-05&#39;</span>),</span>
+<span id="pricing-reserving-depth-r-37"><a href="#pricing-reserving-depth-r-37" aria-hidden="true" tabindex="-1"></a>                       <span class="at">payment =</span> <span class="fu">as.Date</span>(<span class="st">&#39;2024-06-01&#39;</span>))</span>
+<span id="pricing-reserving-depth-r-38"><a href="#pricing-reserving-depth-r-38" aria-hidden="true" tabindex="-1"></a>delayed <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">n =</span> <span class="fu">c</span>(<span class="dv">80</span>, <span class="dv">20</span>), <span class="at">report =</span> <span class="fu">as.Date</span>(<span class="fu">c</span>(<span class="st">&#39;2024-03-05&#39;</span>,<span class="st">&#39;2025-01-10&#39;</span>)),</span>
+<span id="pricing-reserving-depth-r-39"><a href="#pricing-reserving-depth-r-39" aria-hidden="true" tabindex="-1"></a>                      <span class="at">payment =</span> <span class="fu">as.Date</span>(<span class="fu">c</span>(<span class="st">&#39;2024-06-01&#39;</span>,<span class="st">&#39;2025-02-01&#39;</span>)))</span>
+<span id="pricing-reserving-depth-r-40"><a href="#pricing-reserving-depth-r-40" aria-hidden="true" tabindex="-1"></a>dated_snapshot <span class="ot">&lt;-</span> <span class="cf">function</span>(rows) {</span>
+<span id="pricing-reserving-depth-r-41"><a href="#pricing-reserving-depth-r-41" aria-hidden="true" tabindex="-1"></a>  reported <span class="ot">&lt;-</span> rows<span class="sc">$</span>report <span class="sc">&lt;=</span> valuation</span>
+<span id="pricing-reserving-depth-r-42"><a href="#pricing-reserving-depth-r-42" aria-hidden="true" tabindex="-1"></a>  paid <span class="ot">&lt;-</span> <span class="fu">sum</span>(rows<span class="sc">$</span>n <span class="sc">*</span> <span class="dv">4000</span> <span class="sc">*</span> reported <span class="sc">*</span> (rows<span class="sc">$</span>payment <span class="sc">&lt;=</span> valuation))</span>
+<span id="pricing-reserving-depth-r-43"><a href="#pricing-reserving-depth-r-43" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">paid =</span> paid, <span class="at">incurred =</span> paid <span class="sc">+</span> <span class="fu">sum</span>(rows<span class="sc">$</span>n <span class="sc">*</span> reported) <span class="sc">*</span> <span class="dv">1000</span>)</span>
+<span id="pricing-reserving-depth-r-44"><a href="#pricing-reserving-depth-r-44" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="pricing-reserving-depth-r-45"><a href="#pricing-reserving-depth-r-45" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">dated_snapshot</span>(original) <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">400000</span>, <span class="dv">500000</span>)),</span>
+<span id="pricing-reserving-depth-r-46"><a href="#pricing-reserving-depth-r-46" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(<span class="fu">dated_snapshot</span>(delayed) <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">320000</span>, <span class="dv">400000</span>)))</span>
+<span id="pricing-reserving-depth-r-47"><a href="#pricing-reserving-depth-r-47" aria-hidden="true" tabindex="-1"></a>paid <span class="ot">&lt;-</span> <span class="fu">unname</span>(<span class="fu">dated_snapshot</span>(delayed)[<span class="dv">1</span>]); incurred <span class="ot">&lt;-</span> <span class="fu">unname</span>(<span class="fu">dated_snapshot</span>(delayed)[<span class="dv">2</span>])</span>
+<span id="pricing-reserving-depth-r-48"><a href="#pricing-reserving-depth-r-48" aria-hidden="true" tabindex="-1"></a>prior <span class="ot">&lt;-</span> <span class="dv">650000</span></span>
+<span id="pricing-reserving-depth-r-49"><a href="#pricing-reserving-depth-r-49" aria-hidden="true" tabindex="-1"></a>old_cdf <span class="ot">&lt;-</span> <span class="fl">1.2</span>; revised_cdf <span class="ot">&lt;-</span> <span class="fl">1.5</span></span>
+<span id="pricing-reserving-depth-r-50"><a href="#pricing-reserving-depth-r-50" aria-hidden="true" tabindex="-1"></a>old_chain <span class="ot">&lt;-</span> incurred <span class="sc">*</span> old_cdf; old_bf <span class="ot">&lt;-</span> incurred <span class="sc">+</span> prior <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="dv">1</span> <span class="sc">/</span> old_cdf)</span>
+<span id="pricing-reserving-depth-r-51"><a href="#pricing-reserving-depth-r-51" aria-hidden="true" tabindex="-1"></a>new_chain <span class="ot">&lt;-</span> incurred <span class="sc">*</span> revised_cdf; new_bf <span class="ot">&lt;-</span> incurred <span class="sc">+</span> prior <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="dv">1</span> <span class="sc">/</span> revised_cdf)</span>
+<span id="pricing-reserving-depth-r-52"><a href="#pricing-reserving-depth-r-52" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(old_chain <span class="sc">-</span> paid <span class="sc">-</span> <span class="dv">160000</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>, <span class="fu">abs</span>(old_bf <span class="sc">-</span> paid <span class="sc">-</span> <span class="dv">565000</span> <span class="sc">/</span> <span class="dv">3</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>,</span>
+<span id="pricing-reserving-depth-r-53"><a href="#pricing-reserving-depth-r-53" aria-hidden="true" tabindex="-1"></a>          <span class="fu">abs</span>(new_chain <span class="sc">-</span> paid <span class="sc">-</span> <span class="dv">280000</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>, <span class="fu">abs</span>(new_bf <span class="sc">-</span> paid <span class="sc">-</span> <span class="dv">890000</span> <span class="sc">/</span> <span class="dv">3</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>,</span>
+<span id="pricing-reserving-depth-r-54"><a href="#pricing-reserving-depth-r-54" aria-hidden="true" tabindex="-1"></a>          <span class="fu">abs</span>(new_chain <span class="sc">-</span> old_chain <span class="sc">-</span> <span class="dv">120000</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>)</span>
+<span id="pricing-reserving-depth-r-55"><a href="#pricing-reserving-depth-r-55" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">list</span>(<span class="at">exposure =</span> exposure, <span class="at">loss_cost =</span> <span class="dv">300</span> <span class="sc">/</span> exposure, <span class="at">historical =</span> old_premium,</span>
+<span id="pricing-reserving-depth-r-56"><a href="#pricing-reserving-depth-r-56" aria-hidden="true" tabindex="-1"></a>           <span class="at">on_level =</span> on_level, <span class="at">simulated =</span> simulated, <span class="at">blend =</span> blend,</span>
+<span id="pricing-reserving-depth-r-57"><a href="#pricing-reserving-depth-r-57" aria-hidden="true" tabindex="-1"></a>           <span class="at">broad_ibnr =</span> pure_ibnr <span class="sc">+</span> ibner, <span class="at">unpaid =</span> <span class="fu">c</span>(old_chain<span class="sc">-</span>paid, old_bf<span class="sc">-</span>paid,</span>
+<span id="pricing-reserving-depth-r-58"><a href="#pricing-reserving-depth-r-58" aria-hidden="true" tabindex="-1"></a>                                                        new_chain<span class="sc">-</span>paid, new_bf<span class="sc">-</span>paid)))</span></code></pre></div>
         <footer class="doc-disclosure">Drafted with AI assistance and reviewed by the author. The document date is that of its last substantive review.</footer>
       </div>
     </main>

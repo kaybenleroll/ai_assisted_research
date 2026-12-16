@@ -8,9 +8,13 @@ This primer is **work in progress**. This first instalment introduces exposure, 
 
 Pricing asks what premium is appropriate for future coverage. Reserving instead estimates obligations from past coverage, while capital concerns resources against adverse outcomes under a specified framework. All three use claims information, but they answer different questions and their numbers cannot be substituted for one another. We start with the terms of a policy and a common unit of risk, then move from observed claims to an explicitly conditional future price.
 
+An occurrence-triggered liability policy generally responds to a covered occurrence during its period even when the claim is reported later, subject to its wording. A claims-made policy generally requires a claim to be made during the policy period, and its retroactive date, notice conditions and any extended reporting period can restrict or extend the result. For example, an event in December and a first claim in January straddle two calendar years: an occurrence policy covering December may respond, while a claims-made policy expiring in December may not respond to the January claim unless its terms provide otherwise. These are simplified alternatives, not a coverage opinion; the event, claim, notice and definitions must all satisfy the actual contract. The [NAIC's medical malpractice insurance overview](https://content.naic.org/insurance-topics/medical-malpractice-insurance) describes these two broad policy types. Different triggers also change the appropriate cohort and data needed for pricing or reserving.
+
 ## Policies, Exposure and the Claims Record
 
 A policy has an inception and an expiry. Written premium is associated with coverage issued; earned premium is the portion attributed to coverage already provided under a stated earning rule. **Exposure** measures the amount of risk coverage supplied. For homogeneous annual policies, a policy-year is one policy covered for a full year; a half-year of otherwise comparable cover contributes half a policy-year. This time weighting assumes risk is uniform through the year. Seasonal weather, changing sums insured or cancellations can make that approximation misleading. Written policy counts alone do not measure earned exposure, and a different exposure unit may be more appropriate for another product.
+
+A small denominator example makes the boundary concrete. One policy runs from 1 January 2024 up to 1 January 2025 and another from 1 January up to 1 July 2024; end dates are excluded. The leap year has 366 days and the shorter interval has 182. Under a uniform time-on-risk convention they earn 1 + 182/366, approximately 1.4973 policy-years, not two. If the same coverage-period losses were £300, their loss per earned policy-year would be approximately £200.36. Two policy counts would give £150, a different and misleading denominator for that exposure measure. The convention can fail for seasonal risk; match the loss period, coverage and unit to the exposure rather than assuming time is always the right base.
 
 The case begins with 1,000 annual policies starting together on 1 January. At the end of their coverage year they have earned 1,000 policy-years. The valuation at that date contains 100 reported claims, £400,000 paid and £500,000 incurred. Here incurred means paid plus the current case estimates for reported claims, not the eventual total. A later report or revision can change the total. Occurrence date, report date, payment date and valuation date answer different questions: accident-year claims group events by occurrence, while calendar-year payments group cash paid in a calendar period. Comparing either with exposure from another period without adjustment can distort the result. Check duplicates, missing dates, zero or negative records, changes in cover and the reconciliation to source ledgers before treating an extract as experience.
 
@@ -34,7 +38,9 @@ An occurrence excess-of-loss treaty illustrates a separate net basis. For each e
 
 ### Comparing the Indication with Existing Premium
 
-An indicated rate and a rate change are different quantities. Suppose historical earned premium was £700,000 and an on-levelling factor of 1.10 adjusts it to £770,000 at the selected current rate level, with the same exposure and mix. The indicated gross premium for that exposure is £750,000, so the implied change is approximately −2.60%. This is a deliberately supplied aggregate factor: actual on-levelling requires the timing and earning of each rate change, and changes in mix and premium trend can require further adjustment. On-levelling removes the effect of past rate changes from the comparison; it is not a loss inflation trend. The CAS paper on [earned premium rate adjustment factors](https://www.casact.org/abstract/generalized-earned-premium-rate-adjustment-factors) discusses how policy terms and the timing of rate changes affect the adjustment. The comparison assumes the current premium and indicated cost refer to compatible coverage, exposure and gross basis. Changing those assumptions changes the answer.
+An indicated rate and a rate change are different quantities. To construct the on-level factor in this toy example, suppose the historical earned data contain 500 policy-years at £630 and 500 at £770, with otherwise identical coverage and mix. Their actual earned premium is £315,000 + £385,000 = £700,000. Re-rating all 1,000 policy-years at the current £770 gives £770,000, so the factor is 770,000/700,000 = 1.10. Assume the first rate applies to the explicitly identified old-rate exposures and the second to the current-rate exposures; these earned quantities are given, not inferred from a mid-year rate change. A real rate change affects policies as they renew and earn, so its effective date alone does not establish an equal earned split. The [CAS on-level discussion](https://www.casact.org/sites/default/files/2021-10/syllabus_ch3.pdf) describes re-rating and the simplifying assumptions of aggregate methods.
+
+ Suppose historical earned premium was £700,000 and an on-levelling factor of 1.10 adjusts it to £770,000 at the selected current rate level, with the same exposure and mix. The indicated gross premium for that exposure is £750,000, so the implied change is approximately −2.60%. This is a deliberately supplied aggregate factor: actual on-levelling requires the timing and earning of each rate change, and changes in mix and premium trend can require further adjustment. On-levelling removes the effect of past rate changes from the comparison; it is not a loss inflation trend. The CAS paper on [earned premium rate adjustment factors](https://www.casact.org/abstract/generalized-earned-premium-rate-adjustment-factors) discusses how policy terms and the timing of rate changes affect the adjustment. The comparison assumes the current premium and indicated cost refer to compatible coverage, exposure and gross basis. Changing those assumptions changes the answer.
 
 ## From Dated Records to a Price Check
 
@@ -57,6 +63,10 @@ For this comparison, suppose future coverage runs from 1 March 2025 to 1 March 2
 A separate miniature probability model makes the difference between average cost and variation visible. Consider two independent, identical policies, each with a one-half chance of one £100 loss and otherwise no loss. The four equally likely pairs produce aggregate losses £0, £100, £100 and £200. The mean is £100 and the population variance is 5,000 squared pounds. Equivalently, the claim count has a binomial distribution with two trials and probability one-half; the variance is two times one-half times one-half, multiplied by £100 squared. This is a hand-check on the enumeration, not a fit to the portfolio. Each policy can have at most one claim of a fixed size. A common storm can make the two outcomes dependent, raising or lowering aggregate variation relative to independence; real frequency, severity and their dependence require their own evidence. See [OpenStax, *Introductory Statistics*, section 4.3](https://openstax.org/books/introductory-statistics/pages/4-3-binomial-distribution) for the conditions of this distribution.
 
 A small group's observed estimate may fluctuate so much that a related broader estimate is useful. Suppose a group's loss cost is £600 and a comparable external complement is £400 per policy-year on the same gross, period and cost basis. Assigning a stipulated weight of 25% to the group and 75% to the complement yields £450. At zero weight the result is the complement; at full weight it is the group. This illustrates credibility weighting, not a calculated credibility standard: the weight is not estimated from data. Assess the relevance, overlap and homogeneity of the complement, and distinguish sampling uncertainty from systematic change or unfair classification. The US [Actuarial Standard of Practice No. 25, December 2013, sections 3.2–3.5](https://www.actuarialstandardsboard.org/wp-content/uploads/2014/02/asop025_174.pdf) discusses selecting experience and applying credibility procedures; it is professional guidance in its jurisdiction, not a universal rule for this arbitrary example.
+
+The frequency–severity identity for totals is not a full distribution. For each of two independent exposures, let a claim occur with probability one-half; conditional on a claim, let its severity be £100 or £300 with equal probability, independently of the count and of the other exposure. Aggregate loss is the sum of the severities of claims that occur. Enumerating all 16 equally likely indicator and severity combinations gives counts 4, 4, 1, 4, 2 and 1 at losses £0, £100, £200, £300, £400 and £600 respectively. The mean is £200 and the chance of loss strictly above £300 is 3/16. If every claim instead costs £200, the mean remains £200 but the strict exceedance probability is 1/4. The example shows that a mean does not fix a tail; it does not imply that changing severity variability always changes every threshold in the same direction. Shared storms and dependent claim sizes violate the independent construction, and actual exposure need not permit at most one claim per policy. The accompanying seeded simulation estimates 3/16 with 16,000 trials and a tolerance of 0.02 as a check on enumeration, not as evidence that the portfolio follows this model.
+
+For the credibility blend, the 25% weight is selected solely to make the trade-off visible; no sample size, variance or calibrated formula supports it here. If the small group's actual underlying expected loss cost were £600, blending its £600 estimate with a £400 complement would pull the £450 result £150 below that hypothetical truth. If its true cost were £400, the same blend would be £50 above it. Pooling can reduce sampling variation but a mismatched complement can introduce systematic error. Neither hypothetical truth is observed, and one example does not prove which weight is best. Compare cover, period, exposure, gross/net and cost level before pooling; distinguish predictive accuracy from lawful and fair use.
 
 The following standalone programmes calculate the ledger, both price views, the revision, the probability model and the blend. The benchmark totals are independently hand-added; the loss-ratio reconciliation and binomial variance provide separate identities. Dates, payments and case estimates are deliberately limited to the stated snapshots. The selected factor and catastrophe allowance remain assumptions, not validated outputs.
 
@@ -214,6 +224,12 @@ The comparison is informative because the methods respond differently to a surpr
 Suppose a review finds the 2024 valuation case estimates understated by £50,000, with paid unchanged. The revised 2024 incurred is £550,000. Applying the unchanged 1.20 factor mechanically yields £660,000 ultimate; the prior-based method with the same pattern yields approximately £658,333. A change in claims handling or a stronger case-reserving policy, however, may make the old development pattern unsuitable: this recalculation is a warning, not proof that the revision is valid. Review claim-level changes, report and settlement lags, historical case adequacy, inflation, exposure mix and large losses; reconcile paid and incurred movements against the source system before selecting a method.
 
 As a separate sensitivity, retain the revised incurred and prior but stipulate a 1.10 cumulative factor, implying more loss has emerged. The prior-based ultimate becomes approximately £609,091 and unpaid approximately £209,091. This alternative is not estimated from the tiny triangle and is not a calibrated range or probability interval. It demonstrates how the pattern selection affects the answer while paid remains fixed. Investigate whether a different factor is justified before adopting it; a prior can also be wrong. The two scenarios are conditional examples, not bounds on the true liability.
+
+The broad £100,000 IBNR bridge does not itself reveal its components. As a counterfactual estimate at 31 December 2024, suppose the entire £100,000 is future development on already reported claims (IBNER) and pure IBNR is zero. This matches the stipulated £100,000 development on the historical catastrophe event, but the split is an assumption, not a conclusion from the aggregate triangle. The later C2 claim demonstrates why an initial zero estimate for completely unreported claims can be wrong: its observed later payment and case estimate do not retroactively change what was known at the earlier valuation. Other decompositions could produce the same total IBNR; assess the individual claim evidence and methodology before selecting one. The [CAS discussion of pure IBNR and IBNER](https://www.casact.org/abstract/reserving-two-steps-total-ibnr-pure-ibnr-ibner) notes the distinction; terminology must be stated when comparing sources.
+
+Consider a separate counterfactual reporting slowdown for the same accident-year scale. Suppose 20 of the identical C1 claims, with £80,000 paid and £20,000 case outstanding in the original snapshot, are instead reported and paid after 31 December 2024. At the valuation the observed paid falls from £400,000 to £320,000 and reported incurred from £500,000 to £400,000; all other observed records are unchanged. The later payment and estimate histories for those claims are stipulated rather than observed. The earlier cohorts still produce a 1.20 factor, but they describe the earlier reporting process. Mechanically applying it gives £480,000 ultimate and £160,000 unpaid. Using the £650,000 prior with the same factor gives approximately £508,333 ultimate and £188,333 unpaid. Both amounts are conditional on a pattern that the assumed process change calls into question.
+
+Suppose a separately investigated, hypothetical later reporting pattern suggests that only two-thirds of ultimate has emerged at this age, giving a 1.50 cumulative factor. Applying that explicitly selected pattern to the £400,000 observed incurred yields £600,000 ultimate and £280,000 unpaid; the prior-based alternative yields approximately £616,667 ultimate and £296,667 unpaid. The chain-ladder unpaid rises by £120,000 from the stale-pattern result while paid remains £320,000. The two-thirds assumption is stipulated for this exercise, not estimated or validated by the tiny triangle. A prudent decision-maker would not release the £120,000 difference as surplus on the old pattern: investigate the operational change and maintain a range of conditional estimates while collecting evidence. A genuine correction requires dated claim-level reporting and payment histories, a justified comparable pattern and review of case adequacy; these scenarios are not calibrated bounds.
 
 ### Expenses, Recoveries and Boundaries
 
@@ -882,3 +898,145 @@ print(round(actual, 4))
 ```
 
 The two programmes reproduce the arithmetic rather than establishing that the catalogue, trend or treaty cost is suitable. The prospective ordinary loss and event allowance must be revisited if the portfolio, cover or risk environment changes. In particular, five stipulated years cannot establish a dependable catastrophe distribution. The reserving section derives the historical ultimate from a deliberately small triangle; a defensible event model and broader sensitivities are still needed before a decision is made.
+
+## Executable Checks for Pricing and Reserving
+
+The complete companion programmes test the partial-year exposure, earned premium re-rating, aggregate-loss comparison, credibility arithmetic, stipulated IBNR split and reporting-delay scenarios. They use synthetic inputs, no network and the units stated in the discussion. The simulation seed is 417 in each language; their random streams need not match. Enumeration and hand-derived targets, not agreement between languages, check the outputs. The factor and IBNR split remain assumptions.
+
+```{.python #pricing-reserving-depth-python}
+"""Synthetic micro-examples; monetary amounts in pounds unless stated."""
+from datetime import date
+from itertools import product
+from random import Random
+from math import isclose
+
+D = date.fromisoformat
+# One full and one half-year contract: intervals are start-inclusive, end-exclusive.
+year_start, year_end = D('2024-01-01'), D('2025-01-01')
+intervals = [(year_start, year_end), (year_start, D('2024-07-01'))]
+days = (year_end - year_start).days
+exposure = sum((b - a).days / days for a, b in intervals)
+assert days == 366 and (intervals[1][1] - year_start).days == 182
+assert isclose(exposure, 274 / 183, abs_tol=1e-12)
+assert isclose(300 / exposure, 27450 / 137, abs_tol=1e-10) and 300 / 2 == 150
+# Equal earned policy-years under explicitly observed rates, not equal calendar time.
+periods = [(500, 630), (500, 770)]
+old_premium = sum(n * rate for n, rate in periods)
+on_level = sum(n * 770 for n, _ in periods)
+assert [n * rate for n, rate in periods] == [315000, 385000]
+assert old_premium == 700000 and on_level == 770000
+assert isclose(on_level / old_premium, 1.1)
+# Two independent claim indicators and independent severities of 100 or 300.
+losses = []
+for occurrence in product((0, 1), repeat=2):
+    for severity in product((100, 300), repeat=2):
+        losses.append(sum(n * x for n, x in zip(occurrence, severity)))
+assert [losses.count(x) for x in (0, 100, 200, 300, 400, 600)] == [4,4,1,4,2,1]
+assert sum(losses) / len(losses) == 200 and sum(x > 300 for x in losses) == 3
+fixed_losses = [200 * sum(x) for x in product((0, 1), repeat=2)]
+assert sum(fixed_losses) / 4 == 200 and sum(x > 300 for x in fixed_losses) == 1
+# Seeded simulation estimates the enumerated probability; not model validation.
+rng = Random(417); trials = 16000
+simulated = sum(sum((100 if rng.randrange(2) == 0 else 300) * rng.randrange(2)
+                    for _ in range(2)) > 300 for _ in range(trials)) / trials
+assert abs(simulated - 3 / 16) < .02
+# Chosen credibility weight: no claim that either hypothetical group truth is known.
+blend = .25 * 600 + .75 * 400
+assert blend == 450 and blend - 600 == -150 and blend - 400 == 50
+# 2024 total broad IBNR: stipulated components, not inferred from triangle.
+pure_ibnr, ibner = 0, 100000
+assert pure_ibnr + ibner == 100000
+# Counterfactual delay removes 20 identical C1 claims from the snapshot.
+valuation = D('2024-12-31')
+# (claim count, report date, payment date); £4,000 paid and £1,000 case each.
+original = [(100, D('2024-03-05'), D('2024-06-01'))]
+delayed = [(80, D('2024-03-05'), D('2024-06-01')),
+           (20, D('2025-01-10'), D('2025-02-01'))]
+def dated_snapshot(rows):
+    reported = [n for n, report, _ in rows if report <= valuation]
+    paid = sum(n * 4000 for n, report, payment in rows
+               if report <= valuation and payment <= valuation)
+    return paid, paid + sum(reported) * 1000
+assert dated_snapshot(original) == (400000, 500000)
+assert dated_snapshot(delayed) == (320000, 400000)
+paid, incurred = dated_snapshot(delayed)
+prior = 650000
+old_cdf, revised_cdf = 1.2, 1.5
+old_chain = incurred * old_cdf
+old_bf = incurred + prior * (1 - 1 / old_cdf)
+new_chain = incurred * revised_cdf
+new_bf = incurred + prior * (1 - 1 / revised_cdf)
+assert isclose(old_chain - paid, 160000)
+assert isclose(old_bf - paid, 565000 / 3)
+assert isclose(new_chain - paid, 280000)
+assert isclose(new_bf - paid, 890000 / 3)
+assert isclose((new_chain - paid) - (old_chain - paid), 120000)
+print('exposure and £300 per exposure:', exposure, 300 / exposure)
+print('historical, on-level premium and factor:', old_premium, on_level, on_level / old_premium)
+print('aggregate simulated P(loss > 300):', simulated)
+print('blend and stated IBNR components:', blend, pure_ibnr, ibner)
+print('old/new chain and BF unpaid:', old_chain-paid, old_bf-paid, new_chain-paid, new_bf-paid)
+```
+
+The equivalent standalone R programme uses the same assumptions and analytic targets:
+
+```{.r #pricing-reserving-depth-r}
+# Synthetic micro-examples; monetary amounts in pounds unless stated.
+start <- as.Date('2024-01-01'); end <- as.Date('2025-01-01')
+mid <- as.Date('2024-07-01'); days <- as.numeric(end - start)
+exposure <- 1 + as.numeric(mid - start) / days
+stopifnot(days == 366, as.numeric(mid - start) == 182,
+          abs(exposure - 274 / 183) < 1e-12,
+          abs(300 / exposure - 27450 / 137) < 1e-10, 300 / 2 == 150)
+# Equal earned policy-years under explicitly observed rates, not equal calendar time.
+counts <- c(500, 500); rates <- c(630, 770)
+old_premium <- sum(counts * rates); on_level <- sum(counts * 770)
+stopifnot(all(counts * rates == c(315000,385000)), old_premium == 700000,
+          on_level == 770000, abs(on_level / old_premium - 1.1) < 1e-10)
+# Two independent claim indicators and independent severities of 100 or 300.
+outcomes <- expand.grid(n1 = 0:1, n2 = 0:1, s1 = c(100,300), s2 = c(100,300))
+losses <- outcomes$n1 * outcomes$s1 + outcomes$n2 * outcomes$s2
+stopifnot(all(vapply(c(0,100,200,300,400,600), function(x) sum(losses == x), integer(1)) ==
+              c(4,4,1,4,2,1)), mean(losses) == 200, sum(losses > 300) == 3)
+fixed <- expand.grid(n1 = 0:1, n2 = 0:1)
+fixed_losses <- 200 * (fixed$n1 + fixed$n2)
+stopifnot(mean(fixed_losses) == 200, sum(fixed_losses > 300) == 1)
+# Seeded simulation estimates the enumerated probability; not model validation.
+set.seed(417); trials <- 16000
+sim <- replicate(trials, sum(sample(c(100,300), 2, replace = TRUE) *
+                             sample(0:1, 2, replace = TRUE)) > 300)
+simulated <- mean(sim)
+stopifnot(abs(simulated - 3 / 16) < .02)
+# Chosen credibility weight: no claim that either hypothetical group truth is known.
+blend <- .25 * 600 + .75 * 400
+stopifnot(blend == 450, blend - 600 == -150, blend - 400 == 50)
+# 2024 total broad IBNR: stipulated components, not inferred from triangle.
+pure_ibnr <- 0; ibner <- 100000
+stopifnot(pure_ibnr + ibner == 100000)
+# Counterfactual delay removes 20 identical C1 claims from the snapshot.
+valuation <- as.Date('2024-12-31')
+# (claim count, report date, payment date); £4,000 paid and £1,000 case each.
+original <- data.frame(n = 100, report = as.Date('2024-03-05'),
+                       payment = as.Date('2024-06-01'))
+delayed <- data.frame(n = c(80, 20), report = as.Date(c('2024-03-05','2025-01-10')),
+                      payment = as.Date(c('2024-06-01','2025-02-01')))
+dated_snapshot <- function(rows) {
+  reported <- rows$report <= valuation
+  paid <- sum(rows$n * 4000 * reported * (rows$payment <= valuation))
+  c(paid = paid, incurred = paid + sum(rows$n * reported) * 1000)
+}
+stopifnot(all(dated_snapshot(original) == c(400000, 500000)),
+          all(dated_snapshot(delayed) == c(320000, 400000)))
+paid <- unname(dated_snapshot(delayed)[1]); incurred <- unname(dated_snapshot(delayed)[2])
+prior <- 650000
+old_cdf <- 1.2; revised_cdf <- 1.5
+old_chain <- incurred * old_cdf; old_bf <- incurred + prior * (1 - 1 / old_cdf)
+new_chain <- incurred * revised_cdf; new_bf <- incurred + prior * (1 - 1 / revised_cdf)
+stopifnot(abs(old_chain - paid - 160000) < 1e-8, abs(old_bf - paid - 565000 / 3) < 1e-8,
+          abs(new_chain - paid - 280000) < 1e-8, abs(new_bf - paid - 890000 / 3) < 1e-8,
+          abs(new_chain - old_chain - 120000) < 1e-8)
+print(list(exposure = exposure, loss_cost = 300 / exposure, historical = old_premium,
+           on_level = on_level, simulated = simulated, blend = blend,
+           broad_ibnr = pure_ibnr + ibner, unpaid = c(old_chain-paid, old_bf-paid,
+                                                        new_chain-paid, new_bf-paid)))
+```

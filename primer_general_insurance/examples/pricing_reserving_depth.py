@@ -1,0 +1,72 @@
+"""Synthetic micro-examples; monetary amounts in pounds unless stated."""
+from datetime import date
+from itertools import product
+from random import Random
+from math import isclose
+
+D = date.fromisoformat
+# One full and one half-year contract: intervals are start-inclusive, end-exclusive.
+year_start, year_end = D('2024-01-01'), D('2025-01-01')
+intervals = [(year_start, year_end), (year_start, D('2024-07-01'))]
+days = (year_end - year_start).days
+exposure = sum((b - a).days / days for a, b in intervals)
+assert days == 366 and (intervals[1][1] - year_start).days == 182
+assert isclose(exposure, 274 / 183, abs_tol=1e-12)
+assert isclose(300 / exposure, 27450 / 137, abs_tol=1e-10) and 300 / 2 == 150
+# Equal earned policy-years under explicitly observed rates, not equal calendar time.
+periods = [(500, 630), (500, 770)]
+old_premium = sum(n * rate for n, rate in periods)
+on_level = sum(n * 770 for n, _ in periods)
+assert [n * rate for n, rate in periods] == [315000, 385000]
+assert old_premium == 700000 and on_level == 770000
+assert isclose(on_level / old_premium, 1.1)
+# Two independent claim indicators and independent severities of 100 or 300.
+losses = []
+for occurrence in product((0, 1), repeat=2):
+    for severity in product((100, 300), repeat=2):
+        losses.append(sum(n * x for n, x in zip(occurrence, severity)))
+assert [losses.count(x) for x in (0, 100, 200, 300, 400, 600)] == [4,4,1,4,2,1]
+assert sum(losses) / len(losses) == 200 and sum(x > 300 for x in losses) == 3
+fixed_losses = [200 * sum(x) for x in product((0, 1), repeat=2)]
+assert sum(fixed_losses) / 4 == 200 and sum(x > 300 for x in fixed_losses) == 1
+# Seeded simulation estimates the enumerated probability; not model validation.
+rng = Random(417); trials = 16000
+simulated = sum(sum((100 if rng.randrange(2) == 0 else 300) * rng.randrange(2)
+                    for _ in range(2)) > 300 for _ in range(trials)) / trials
+assert abs(simulated - 3 / 16) < .02
+# Chosen credibility weight: no claim that either hypothetical group truth is known.
+blend = .25 * 600 + .75 * 400
+assert blend == 450 and blend - 600 == -150 and blend - 400 == 50
+# 2024 total broad IBNR: stipulated components, not inferred from triangle.
+pure_ibnr, ibner = 0, 100000
+assert pure_ibnr + ibner == 100000
+# Counterfactual delay removes 20 identical C1 claims from the snapshot.
+valuation = D('2024-12-31')
+# (claim count, report date, payment date); £4,000 paid and £1,000 case each.
+original = [(100, D('2024-03-05'), D('2024-06-01'))]
+delayed = [(80, D('2024-03-05'), D('2024-06-01')),
+           (20, D('2025-01-10'), D('2025-02-01'))]
+def dated_snapshot(rows):
+    reported = [n for n, report, _ in rows if report <= valuation]
+    paid = sum(n * 4000 for n, report, payment in rows
+               if report <= valuation and payment <= valuation)
+    return paid, paid + sum(reported) * 1000
+assert dated_snapshot(original) == (400000, 500000)
+assert dated_snapshot(delayed) == (320000, 400000)
+paid, incurred = dated_snapshot(delayed)
+prior = 650000
+old_cdf, revised_cdf = 1.2, 1.5
+old_chain = incurred * old_cdf
+old_bf = incurred + prior * (1 - 1 / old_cdf)
+new_chain = incurred * revised_cdf
+new_bf = incurred + prior * (1 - 1 / revised_cdf)
+assert isclose(old_chain - paid, 160000)
+assert isclose(old_bf - paid, 565000 / 3)
+assert isclose(new_chain - paid, 280000)
+assert isclose(new_bf - paid, 890000 / 3)
+assert isclose((new_chain - paid) - (old_chain - paid), 120000)
+print('exposure and £300 per exposure:', exposure, 300 / exposure)
+print('historical, on-level premium and factor:', old_premium, on_level, on_level / old_premium)
+print('aggregate simulated P(loss > 300):', simulated)
+print('blend and stated IBNR components:', blend, pure_ibnr, ibner)
+print('old/new chain and BF unpaid:', old_chain-paid, old_bf-paid, new_chain-paid, new_bf-paid)

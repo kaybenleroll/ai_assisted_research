@@ -39,3 +39,11 @@ example = "risk-python"
 [[mapped]]
 fence = "risk-r"
 example = "risk-r"
+
+[[mapped]]
+fence = "pricing-reserving-depth-python"
+example = "pricing-reserving-depth-python"
+
+[[mapped]]
+fence = "pricing-reserving-depth-r"
+example = "pricing-reserving-depth-r"
