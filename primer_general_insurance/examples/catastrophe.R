@@ -1,0 +1,40 @@
+# Synthetic event years; monetary inputs and results in £000 unless noted.
+recovery <- function(loss) {
+  if (any(loss < 0)) stop('loss cannot be negative')
+  pmin(pmax(loss - 100, 0), 150)
+}
+catalogue <- function(value) {
+  if (value < 0) stop('insured value cannot be negative')
+  years <- list(numeric(0), numeric(0), numeric(0), numeric(0), numeric(0))
+  event_year <- c(2, 3, 4, 4, 5); susceptibility <- c(.2, .6, .4, .4, .5)
+  for (i in seq_along(event_year)) {
+    y <- event_year[i]
+    years[[y]] <- c(years[[y]], value * .5 * susceptibility[i])
+  }
+  years
+}
+calculate <- function(value) {
+  years <- catalogue(value)
+  gross <- vapply(years, sum, numeric(1))
+  ceded <- vapply(years, function(y) sum(recovery(y)), numeric(1))
+  net <- gross - ceded
+  maximum <- vapply(years, function(y) if (length(y)) max(y) else 0, numeric(1))
+  list(years = years, gross = gross, ceded = ceded, net = net, maximum = maximum,
+       gross_rate = (315 + mean(gross)) / .70, net_rate = (315 + mean(net) + 110) / .70)
+}
+base <- calculate(1000)
+stopifnot(all(base$gross == c(0,100,300,400,250)), all(base$ceded == c(0,0,150,200,150)),
+          all(base$net == c(0,100,150,200,100)), all(base$maximum == c(0,100,300,200,250)),
+          all(recovery(c(50,100,200,250,300)) == c(0,0,100,150,150)))
+stopifnot(recovery(sum(base$years[[4]])) == 150, base$ceded[4] == 200)
+stopifnot(sum(base$maximum > 200) == 2, sum(base$gross > 200) == 3,
+          sum(base$maximum >= 200) == 3, sum(base$gross >= 200) == 3,
+          sum(base$gross > 0) == 4, sum(base$gross >= 0) == 5)
+stopifnot(abs(base$gross_rate - 750) < 1e-8, abs(base$net_rate - 5350 / 7) < 1e-8,
+          max(base$net) == 200, max(base$net) - mean(base$net) == 90)
+higher <- calculate(1100)
+stopifnot(all(abs(higher$gross - c(0,110,330,440,275)) < 1e-8),
+          all(abs(higher$ceded - c(0,10,150,240,150)) < 1e-8),
+          abs(higher$gross_rate - 780) < 1e-8, abs(higher$net_rate - 780) < 1e-8,
+          abs(max(higher$net) - 200) < 1e-8, abs(max(higher$net) - mean(higher$net) - 79) < 1e-8)
+print(base); print(higher)

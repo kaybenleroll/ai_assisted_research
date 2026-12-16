@@ -4,7 +4,7 @@
 
 A general insurer takes on specified financial consequences of uncertain events in return for premium. The policy describes whose loss is covered, the period, limits, deductibles and exclusions. These terms matter before any calculation: a fire that is covered under one contract may be excluded under another, and a deductible leaves the policyholder responsible for the first part of a covered loss. Insurance transfers specified financial risk; it does not prevent the event or promise to pay every cost associated with it.
 
-This primer is **work in progress**. This first instalment introduces exposure, claims and a pricing bridge. The reserving section adds a preliminary unpaid-claims method; experience monitoring, catastrophe modelling, reinsurance and capital require further teaching, and the whole primer needs independent audit. The numerical case is synthetic, expressed in pounds and designed to expose assumptions; it is not a quotation or professional advice. No actuarial qualification follows from reading it.
+This primer is **work in progress**. This first instalment introduces exposure, claims and a pricing bridge. The reserving section adds a preliminary unpaid-claims method; experience monitoring, portfolio capital and reporting require further teaching; the catastrophe illustration is not a calibrated model, and the whole primer needs independent audit. The numerical case is synthetic, expressed in pounds and designed to expose assumptions; it is not a quotation or professional advice. No actuarial qualification follows from reading it.
 
 Pricing asks what premium is appropriate for future coverage. Reserving instead estimates obligations from past coverage, while capital concerns resources against adverse outcomes under a specified framework. All three use claims information, but they answer different questions and their numbers cannot be substituted for one another. We start with the terms of a policy and a common unit of risk, then move from observed claims to an explicitly conditional future price.
 
@@ -40,7 +40,7 @@ An indicated rate and a rate change are different quantities. Suppose historical
 
 The cohort totals can be traced to a compact synthetic ledger, rather than accepted as unexplained inputs. The example programme represents 1,000 identical policies, each active from 1 January 2024 up to but excluding 1 January 2025. Because the full leap-year coverage interval is the denominator, these earn 1,000 policy-years. A row represents 100 identical claims: each occurs on 1 March, is reported on 5 March, pays £4,000 on 1 June and has a £1,000 outstanding case estimate at the year-end valuation. The row thus represents 100 reported claims, £400,000 paid and £500,000 incurred. This compression is a teaching convenience, not evidence that real claims are identical. The dates and values are synthetic; for real records, reconcile the extract to the policy and claims ledgers and check the meaning and effective dates of every case estimate.
 
-A second claim occurs on 20 December but is reported only on 10 January 2025, and £10,000 is paid on 1 February with £30,000 then outstanding. At the December valuation it is not known to the insurer and must not enter the reported snapshot. On 1 February it is included in the same accident-year cohort: the snapshot becomes 101 reported claims, £410,000 paid and £540,000 incurred. Its policy-year and accident-year membership follows its occurrence within the cohort, but its report and payment belong to the following calendar year. The ledger supports only those two valuation dates and rejects other dates; it does not reconstruct the case estimate on intervening dates. A retrospectively known late claim is not proof that all unreported claims are known.
+A second claim occurs on 20 December but is reported only on 10 January 2025, and £10,000 is paid on 1 February while the £30,000 case estimate remains outstanding; the payment therefore increases incurred by £10,000. At the December valuation it is not known to the insurer and must not enter the reported snapshot. On 1 February it is included in the same accident-year cohort: the snapshot becomes 101 reported claims, £410,000 paid and £540,000 incurred. Its policy-year and accident-year membership follows its occurrence within the cohort, but its report and payment belong to the following calendar year. The ledger supports only those two valuation dates and rejects other dates; it does not reconstruct the case estimate on intervening dates. A retrospectively known late claim is not proof that all unreported claims are known.
 
 ### Reconcile Two Pricing Views
 
@@ -408,6 +408,141 @@ stopifnot(gross_with_expense == 220, net_after_salvage == 210)
 print(list(factors = c(f12, f23), ultimate = ultimate, ibnr = ibnr, unpaid = unpaid,
            bf = bf, changed = c(chain_changed, bf_changed, bf_alternative),
            expenses_and_salvage = c(gross_with_expense, net_after_salvage)))
+```
+
+## Catastrophe Events and Risk Transfer
+
+A catastrophe can affect many insured risks at once. Treating each policy as an independent ordinary claim can miss the shared event and the concentration of exposure. A catastrophe model connects a description of events and their intensity, the assets exposed, their susceptibility to damage, and policy and treaty terms. The [National Association of Insurance Commissioners' catastrophe model overview](https://content.naic.org/cipr_topics/topic_catastrophe_models.htm) describes these components and their role in financial losses. Here we use a deliberately simple arithmetic proxy; we do not construct a hazard model, estimate an engineering damage function or claim a calibrated forecast.
+
+Suppose the portfolio has an aggregate insured-value proxy of £1 million. It represents value exposed to each event, not the 1,000 policy-years used as the pricing denominator. Assign every event an intensity of 0.5 and assign successive event susceptibilities 0.2, 0.6, 0.4, 0.4 and 0.5. Multiplying value by intensity and susceptibility gives the stipulated gross losses in the table. These dimensionless factors are synthetic, not an asserted physical law. They omit location, uncertainty in event intensity, damage correlations, policy deductibles and limits. Assume full repair between events, including two in one year, and no erosion of the exposed value. Actual models must apply the relevant policy terms before treaty recovery and must justify their event catalogue and exposure data.
+
+The five illustrative years are equally weighted, including the year without an event. They are alternative prospective years, not extra losses to add to the historical £300,000 catastrophe occurrence in the reserving cohort. Year 4 has two separate events. Values in the table are £000; a dash denotes no event, and annual maximum and sum are zero in that year.
+
+| Year | Gross events | Largest event | Gross annual sum | Ceded annual sum | Net annual sum |
+|---|---|---:|---:|---:|---:|
+| 1 | — | 0 | 0 | 0 | 0 |
+| 2 | 100 | 100 | 100 | 0 | 100 |
+| 3 | 300 | 300 | 300 | 150 | 150 |
+| 4 | 200, 200 | 200 | 400 | 200 | 200 |
+| 5 | 250 | 250 | 250 | 150 | 100 |
+
+### Apply the Treaty to Each Occurrence
+
+The assumed occurrence excess-of-loss treaty has £100,000 retention and £150,000 limit. For each event, subtract the retention, floor the result at zero and cap recovery at the limit. A £100,000 event produces no recovery, a £200,000 event recovers £100,000, and a £250,000 or larger event exhausts the £150,000 limit. Net event loss is gross less ceded recovery. The table sums these event-level results by year; gross equals ceded plus net for each year under assumed full collectability.
+
+Year 4 reveals a common error. Applying the occurrence layer once to the £400,000 annual sum would produce £150,000 recovery. Applying it correctly to each £200,000 event gives £100,000 twice, or £200,000. Which events count as one occurrence is determined by the actual treaty, not by this table. We assume a fresh limit for each event with no reinstatement constraint or premium, no annual aggregate cap and no exclusions or counterparty failure. Any of these terms can change the recovery and its timing. Do not equate an estimated future ceded amount with cash already received.
+
+### Occurrence and Aggregate Exceedance
+
+For an annual **occurrence exceedance** measure, take each year's largest event and count the years in which it exceeds a threshold. For **aggregate exceedance**, sum all events in each year first. The [CAS Syllabus Committee's 2021 clarification](https://www.casact.org/sites/default/files/2021-05/8_Grossi_Kunreuther_Errata_2021.pdf) distinguishes these annual measures from the severity of a single event. At a £200,000 threshold and a strict greater-than test, two of five annual maxima exceed it, versus three of five annual sums: 40% and 60% respectively. With a greater-than-or-equal test, both counts are three of five, or 60%. The difference at the boundary is intentional: year 4's maximum equals the threshold but its sum exceeds it.
+
+Include the zero-event year in the five-year denominator. At a zero threshold, four annual sums are strictly positive but all five are at least zero. These proportions describe this small, equally weighted teaching catalogue; they are not reliable estimates of real-world annual probabilities or return periods. A larger simulated catalogue can have sampling error, and changing the event generation, exposure, vulnerability or terms changes the answer. A reciprocal probability, even when meaningful under an appropriate model, is an average frequency interpretation rather than a schedule of guaranteed events.
+
+### Carry the Change into Price and Retained Stress
+
+The baseline mean gross catastrophe loss is £210,000 per year and mean ceded recovery is £100,000. These are the prospective allowances used in the pricing bridge: adding the £315,000 ordinary expected loss and applying the stated load gives £750 gross per policy-year; subtracting recovery and adding the £110,000 treaty cost gives approximately £764.29 net. The historical occurrence was removed from the historical basis before the prospective allowance was added. Neither the future event set nor the future premium is an additional past-claims reserve.
+
+Now increase only the insured-value proxy by 10%, leaving intensity, susceptibility, event years, treaty terms, ordinary loss, treaty cost, exposure and expense assumptions fixed. The gross annual losses become £0, £110,000, £330,000, £440,000 and £275,000; per-event application changes annual ceded recoveries to £0, £10,000, £150,000, £240,000 and £150,000. The mean gross allowance rises to £231,000 and mean ceded to £110,000. Under the unchanged pricing assumptions, both the gross and net indications become £780 per policy-year. In practice treaty cost, deductibles, limits and exposure mix could change too; holding them fixed isolates this one input rather than forecasting the revised price.
+
+For this finite set, the highest annual net catastrophe loss remains £200,000. The baseline mean net catastrophe loss is £110,000, so the increment above that mean is £90,000; after the value increase, the mean is £121,000 and the increment is £79,000. This is a comparison of annual retained event losses, not a regulatory capital requirement or a probability-based capital model. If a later cash scenario already funds the mean future net catastrophe loss, adding the full stress on top of it would double count that mean: use the increment for that specific scenario and state all other cash flows and timing separately.
+
+The standalone programmes reproduce the table, threshold counts, treaty edge cases and value sensitivity. Losses are in £000; the two rate outputs are pounds per policy-year because the case uses 1,000 policy-years. The assertions use hand-derived annual vectors and layer boundary values, with numerical tolerance for the sensitivity. They test this toy transformation and do not validate the assumptions.
+
+```{.python #catastrophe-python}
+"""Synthetic event years; monetary inputs and results in £000 unless noted."""
+from math import isclose
+
+def recovery(loss):
+    if loss < 0:
+        raise ValueError('loss cannot be negative')
+    return min(max(loss - 100, 0), 150)
+
+def catalogue(value):
+    if value < 0:
+        raise ValueError('insured value cannot be negative')
+    rows = [(1, .2), (2, .6), (3, .4), (3, .4), (4, .5)]
+    years = [[] for _ in range(5)]
+    for year, susceptibility in rows:
+        years[year].append(value * .5 * susceptibility)
+    return years
+
+def calculate(value):
+    years = catalogue(value)
+    gross = [sum(y) for y in years]
+    ceded = [sum(recovery(x) for x in y) for y in years]
+    net = [g - c for g, c in zip(gross, ceded)]
+    maximum = [max(y, default=0) for y in years]
+    mean_gross, mean_ceded, mean_net = (sum(x) / 5 for x in (gross, ceded, net))
+    gross_rate = (315 + mean_gross) / .70
+    net_rate = (315 + mean_net + 110) / .70
+    return years, gross, ceded, net, maximum, gross_rate, net_rate
+
+base = calculate(1000)
+assert base[:5] == ([[], [100], [300], [200, 200], [250]],
+                    [0, 100, 300, 400, 250], [0, 0, 150, 200, 150],
+                    [0, 100, 150, 200, 100], [0, 100, 300, 200, 250])
+assert [recovery(x) for x in (50, 100, 200, 250, 300)] == [0, 0, 100, 150, 150]
+assert recovery(sum(base[0][3])) == 150 != base[2][3]  # wrong annual application
+occ, agg = base[4], base[1]
+assert sum(x > 200 for x in occ) == 2 and sum(x > 200 for x in agg) == 3
+assert sum(x >= 200 for x in occ) == 3 and sum(x >= 200 for x in agg) == 3
+assert sum(x > 0 for x in agg) == 4 and sum(x >= 0 for x in agg) == 5
+assert isclose(base[5], 750) and isclose(base[6], 5350 / 7)
+assert max(base[3]) == 200 and max(base[3]) - sum(base[3]) / 5 == 90
+higher = calculate(1100)
+assert all(isclose(a, b) for a, b in zip(higher[1], [0, 110, 330, 440, 275]))
+assert all(isclose(a, b) for a, b in zip(higher[2], [0, 10, 150, 240, 150]))
+assert isclose(higher[5], 780) and isclose(higher[6], 780)
+assert isclose(max(higher[3]), 200) and isclose(max(higher[3]) - sum(higher[3]) / 5, 79)
+print('base gross, ceded, net annual:', base[1:4])
+print('gross/net rate (£ per policy-year):', base[5:7])
+print('higher-value gross, ceded, net annual:', higher[1:4])
+print('higher-value gross/net rate (£ per policy-year):', higher[5:7])
+```
+
+The equivalent standalone R programme uses the same event years and hand targets:
+
+```{.r #catastrophe-r}
+# Synthetic event years; monetary inputs and results in £000 unless noted.
+recovery <- function(loss) {
+  if (any(loss < 0)) stop('loss cannot be negative')
+  pmin(pmax(loss - 100, 0), 150)
+}
+catalogue <- function(value) {
+  if (value < 0) stop('insured value cannot be negative')
+  years <- list(numeric(0), numeric(0), numeric(0), numeric(0), numeric(0))
+  event_year <- c(2, 3, 4, 4, 5); susceptibility <- c(.2, .6, .4, .4, .5)
+  for (i in seq_along(event_year)) {
+    y <- event_year[i]
+    years[[y]] <- c(years[[y]], value * .5 * susceptibility[i])
+  }
+  years
+}
+calculate <- function(value) {
+  years <- catalogue(value)
+  gross <- vapply(years, sum, numeric(1))
+  ceded <- vapply(years, function(y) sum(recovery(y)), numeric(1))
+  net <- gross - ceded
+  maximum <- vapply(years, function(y) if (length(y)) max(y) else 0, numeric(1))
+  list(years = years, gross = gross, ceded = ceded, net = net, maximum = maximum,
+       gross_rate = (315 + mean(gross)) / .70, net_rate = (315 + mean(net) + 110) / .70)
+}
+base <- calculate(1000)
+stopifnot(all(base$gross == c(0,100,300,400,250)), all(base$ceded == c(0,0,150,200,150)),
+          all(base$net == c(0,100,150,200,100)), all(base$maximum == c(0,100,300,200,250)),
+          all(recovery(c(50,100,200,250,300)) == c(0,0,100,150,150)))
+stopifnot(recovery(sum(base$years[[4]])) == 150, base$ceded[4] == 200)
+stopifnot(sum(base$maximum > 200) == 2, sum(base$gross > 200) == 3,
+          sum(base$maximum >= 200) == 3, sum(base$gross >= 200) == 3,
+          sum(base$gross > 0) == 4, sum(base$gross >= 0) == 5)
+stopifnot(abs(base$gross_rate - 750) < 1e-8, abs(base$net_rate - 5350 / 7) < 1e-8,
+          max(base$net) == 200, max(base$net) - mean(base$net) == 90)
+higher <- calculate(1100)
+stopifnot(all(abs(higher$gross - c(0,110,330,440,275)) < 1e-8),
+          all(abs(higher$ceded - c(0,10,150,240,150)) < 1e-8),
+          abs(higher$gross_rate - 780) < 1e-8, abs(higher$net_rate - 780) < 1e-8,
+          abs(max(higher$net) - 200) < 1e-8, abs(max(higher$net) - mean(higher$net) - 79) < 1e-8)
+print(base); print(higher)
 ```
 
 ## Reproducing the Calculation

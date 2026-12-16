@@ -35,3 +35,15 @@ id = "reserving-r"
 language = "r"
 script = "examples/reserving.R"
 profile = "r"
+
+[[examples]]
+id = "catastrophe-python"
+language = "python"
+script = "examples/catastrophe.py"
+profile = "python-base"
+
+[[examples]]
+id = "catastrophe-r"
+language = "r"
+script = "examples/catastrophe.R"
+profile = "r"

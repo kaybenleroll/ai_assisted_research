@@ -684,7 +684,17 @@ Reassess</a></li>
 <li><a href="#expenses-recoveries-and-boundaries" id="toc-expenses-recoveries-and-boundaries"><span class="toc-section-number">6.4</span> Expenses, Recoveries and
 Boundaries</a></li>
 </ul></li>
-<li><a href="#reproducing-the-calculation" id="toc-reproducing-the-calculation"><span class="toc-section-number">7</span> Reproducing the Calculation</a></li>
+<li><a href="#catastrophe-events-and-risk-transfer" id="toc-catastrophe-events-and-risk-transfer"><span class="toc-section-number">7</span> Catastrophe Events and Risk
+Transfer</a>
+<ul>
+<li><a href="#apply-the-treaty-to-each-occurrence" id="toc-apply-the-treaty-to-each-occurrence"><span class="toc-section-number">7.1</span> Apply the Treaty to Each
+Occurrence</a></li>
+<li><a href="#occurrence-and-aggregate-exceedance" id="toc-occurrence-and-aggregate-exceedance"><span class="toc-section-number">7.2</span> Occurrence and Aggregate
+Exceedance</a></li>
+<li><a href="#carry-the-change-into-price-and-retained-stress" id="toc-carry-the-change-into-price-and-retained-stress"><span class="toc-section-number">7.3</span> Carry the Change into Price and
+Retained Stress</a></li>
+</ul></li>
+<li><a href="#reproducing-the-calculation" id="toc-reproducing-the-calculation"><span class="toc-section-number">8</span> Reproducing the Calculation</a></li>
 </ul></nav>
 
     </aside>
@@ -708,11 +718,12 @@ pay every cost associated with it.</p>
 <p>This primer is <strong>work in progress</strong>. This first
 instalment introduces exposure, claims and a pricing bridge. The
 reserving section adds a preliminary unpaid-claims method; experience
-monitoring, catastrophe modelling, reinsurance and capital require
-further teaching, and the whole primer needs independent audit. The
-numerical case is synthetic, expressed in pounds and designed to expose
-assumptions; it is not a quotation or professional advice. No actuarial
-qualification follows from reading it.</p>
+monitoring, portfolio capital and reporting require further teaching;
+the catastrophe illustration is not a calibrated model, and the whole
+primer needs independent audit. The numerical case is synthetic,
+expressed in pounds and designed to expose assumptions; it is not a
+quotation or professional advice. No actuarial qualification follows
+from reading it.</p>
 <p>Pricing asks what premium is appropriate for future coverage.
 Reserving instead estimates obligations from past coverage, while
 capital concerns resources against adverse outcomes under a specified
@@ -860,17 +871,17 @@ values are synthetic; for real records, reconcile the extract to the
 policy and claims ledgers and check the meaning and effective dates of
 every case estimate.</p>
 <p>A second claim occurs on 20 December but is reported only on 10
-January 2025, and £10,000 is paid on 1 February with £30,000 then
-outstanding. At the December valuation it is not known to the insurer
-and must not enter the reported snapshot. On 1 February it is included
-in the same accident-year cohort: the snapshot becomes 101 reported
-claims, £410,000 paid and £540,000 incurred. Its policy-year and
-accident-year membership follows its occurrence within the cohort, but
-its report and payment belong to the following calendar year. The ledger
-supports only those two valuation dates and rejects other dates; it does
-not reconstruct the case estimate on intervening dates. A
-retrospectively known late claim is not proof that all unreported claims
-are known.</p>
+January 2025, and £10,000 is paid on 1 February while the £30,000 case
+estimate remains outstanding; the payment therefore increases incurred
+by £10,000. At the December valuation it is not known to the insurer and
+must not enter the reported snapshot. On 1 February it is included in
+the same accident-year cohort: the snapshot becomes 101 reported claims,
+£410,000 paid and £540,000 incurred. Its policy-year and accident-year
+membership follows its occurrence within the cohort, but its report and
+payment belong to the following calendar year. The ledger supports only
+those two valuation dates and rejects other dates; it does not
+reconstruct the case estimate on intervening dates. A retrospectively
+known late claim is not proof that all unreported claims are known.</p>
 <h2 data-number="5.1" role="heading" aria-level="3" id="reconcile-two-pricing-views"><span class="header-section-number">5.1</span> Reconcile Two Pricing
 Views</h2>
 <p>The pure-premium method divides future expected gross loss by future
@@ -1450,7 +1461,268 @@ assumptions and independent targets:</p>
 <span id="reserving-r-82"><a href="#reserving-r-82" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">list</span>(<span class="at">factors =</span> <span class="fu">c</span>(f12, f23), <span class="at">ultimate =</span> ultimate, <span class="at">ibnr =</span> ibnr, <span class="at">unpaid =</span> unpaid,</span>
 <span id="reserving-r-83"><a href="#reserving-r-83" aria-hidden="true" tabindex="-1"></a>           <span class="at">bf =</span> bf, <span class="at">changed =</span> <span class="fu">c</span>(chain_changed, bf_changed, bf_alternative),</span>
 <span id="reserving-r-84"><a href="#reserving-r-84" aria-hidden="true" tabindex="-1"></a>           <span class="at">expenses_and_salvage =</span> <span class="fu">c</span>(gross_with_expense, net_after_salvage)))</span></code></pre></div>
-<h1 data-number="7" role="heading" aria-level="2" id="reproducing-the-calculation"><span class="header-section-number">7</span> Reproducing the Calculation</h1>
+<h1 data-number="7" role="heading" aria-level="2" id="catastrophe-events-and-risk-transfer"><span class="header-section-number">7</span> Catastrophe Events and Risk
+Transfer</h1>
+<p>A catastrophe can affect many insured risks at once. Treating each
+policy as an independent ordinary claim can miss the shared event and
+the concentration of exposure. A catastrophe model connects a
+description of events and their intensity, the assets exposed, their
+susceptibility to damage, and policy and treaty terms. The <a href="https://content.naic.org/cipr_topics/topic_catastrophe_models.htm">National
+Association of Insurance Commissioners’ catastrophe model overview</a>
+describes these components and their role in financial losses. Here we
+use a deliberately simple arithmetic proxy; we do not construct a hazard
+model, estimate an engineering damage function or claim a calibrated
+forecast.</p>
+<p>Suppose the portfolio has an aggregate insured-value proxy of £1
+million. It represents value exposed to each event, not the 1,000
+policy-years used as the pricing denominator. Assign every event an
+intensity of 0.5 and assign successive event susceptibilities 0.2, 0.6,
+0.4, 0.4 and 0.5. Multiplying value by intensity and susceptibility
+gives the stipulated gross losses in the table. These dimensionless
+factors are synthetic, not an asserted physical law. They omit location,
+uncertainty in event intensity, damage correlations, policy deductibles
+and limits. Assume full repair between events, including two in one
+year, and no erosion of the exposed value. Actual models must apply the
+relevant policy terms before treaty recovery and must justify their
+event catalogue and exposure data.</p>
+<p>The five illustrative years are equally weighted, including the year
+without an event. They are alternative prospective years, not extra
+losses to add to the historical £300,000 catastrophe occurrence in the
+reserving cohort. Year 4 has two separate events. Values in the table
+are £000; a dash denotes no event, and annual maximum and sum are zero
+in that year.</p>
+<table>
+<colgroup>
+<col style="width: 13%" />
+<col style="width: 13%" />
+<col style="width: 18%" />
+<col style="width: 18%" />
+<col style="width: 18%" />
+<col style="width: 18%" />
+</colgroup>
+<thead>
+<tr>
+<th>Year</th>
+<th>Gross events</th>
+<th style="text-align: right;">Largest event</th>
+<th style="text-align: right;">Gross annual sum</th>
+<th style="text-align: right;">Ceded annual sum</th>
+<th style="text-align: right;">Net annual sum</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>—</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>2</td>
+<td>100</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">100</td>
+</tr>
+<tr>
+<td>3</td>
+<td>300</td>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">150</td>
+<td style="text-align: right;">150</td>
+</tr>
+<tr>
+<td>4</td>
+<td>200, 200</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">200</td>
+</tr>
+<tr>
+<td>5</td>
+<td>250</td>
+<td style="text-align: right;">250</td>
+<td style="text-align: right;">250</td>
+<td style="text-align: right;">150</td>
+<td style="text-align: right;">100</td>
+</tr>
+</tbody>
+</table>
+<h2 data-number="7.1" role="heading" aria-level="3" id="apply-the-treaty-to-each-occurrence"><span class="header-section-number">7.1</span> Apply the Treaty to Each
+Occurrence</h2>
+<p>The assumed occurrence excess-of-loss treaty has £100,000 retention
+and £150,000 limit. For each event, subtract the retention, floor the
+result at zero and cap recovery at the limit. A £100,000 event produces
+no recovery, a £200,000 event recovers £100,000, and a £250,000 or
+larger event exhausts the £150,000 limit. Net event loss is gross less
+ceded recovery. The table sums these event-level results by year; gross
+equals ceded plus net for each year under assumed full
+collectability.</p>
+<p>Year 4 reveals a common error. Applying the occurrence layer once to
+the £400,000 annual sum would produce £150,000 recovery. Applying it
+correctly to each £200,000 event gives £100,000 twice, or £200,000.
+Which events count as one occurrence is determined by the actual treaty,
+not by this table. We assume a fresh limit for each event with no
+reinstatement constraint or premium, no annual aggregate cap and no
+exclusions or counterparty failure. Any of these terms can change the
+recovery and its timing. Do not equate an estimated future ceded amount
+with cash already received.</p>
+<h2 data-number="7.2" role="heading" aria-level="3" id="occurrence-and-aggregate-exceedance"><span class="header-section-number">7.2</span> Occurrence and Aggregate
+Exceedance</h2>
+<p>For an annual <strong>occurrence exceedance</strong> measure, take
+each year’s largest event and count the years in which it exceeds a
+threshold. For <strong>aggregate exceedance</strong>, sum all events in
+each year first. The <a href="https://www.casact.org/sites/default/files/2021-05/8_Grossi_Kunreuther_Errata_2021.pdf">CAS
+Syllabus Committee’s 2021 clarification</a> distinguishes these annual
+measures from the severity of a single event. At a £200,000 threshold
+and a strict greater-than test, two of five annual maxima exceed it,
+versus three of five annual sums: 40% and 60% respectively. With a
+greater-than-or-equal test, both counts are three of five, or 60%. The
+difference at the boundary is intentional: year 4’s maximum equals the
+threshold but its sum exceeds it.</p>
+<p>Include the zero-event year in the five-year denominator. At a zero
+threshold, four annual sums are strictly positive but all five are at
+least zero. These proportions describe this small, equally weighted
+teaching catalogue; they are not reliable estimates of real-world annual
+probabilities or return periods. A larger simulated catalogue can have
+sampling error, and changing the event generation, exposure,
+vulnerability or terms changes the answer. A reciprocal probability,
+even when meaningful under an appropriate model, is an average frequency
+interpretation rather than a schedule of guaranteed events.</p>
+<h2 data-number="7.3" role="heading" aria-level="3" id="carry-the-change-into-price-and-retained-stress"><span class="header-section-number">7.3</span> Carry the Change into Price and
+Retained Stress</h2>
+<p>The baseline mean gross catastrophe loss is £210,000 per year and
+mean ceded recovery is £100,000. These are the prospective allowances
+used in the pricing bridge: adding the £315,000 ordinary expected loss
+and applying the stated load gives £750 gross per policy-year;
+subtracting recovery and adding the £110,000 treaty cost gives
+approximately £764.29 net. The historical occurrence was removed from
+the historical basis before the prospective allowance was added. Neither
+the future event set nor the future premium is an additional past-claims
+reserve.</p>
+<p>Now increase only the insured-value proxy by 10%, leaving intensity,
+susceptibility, event years, treaty terms, ordinary loss, treaty cost,
+exposure and expense assumptions fixed. The gross annual losses become
+£0, £110,000, £330,000, £440,000 and £275,000; per-event application
+changes annual ceded recoveries to £0, £10,000, £150,000, £240,000 and
+£150,000. The mean gross allowance rises to £231,000 and mean ceded to
+£110,000. Under the unchanged pricing assumptions, both the gross and
+net indications become £780 per policy-year. In practice treaty cost,
+deductibles, limits and exposure mix could change too; holding them
+fixed isolates this one input rather than forecasting the revised
+price.</p>
+<p>For this finite set, the highest annual net catastrophe loss remains
+£200,000. The baseline mean net catastrophe loss is £110,000, so the
+increment above that mean is £90,000; after the value increase, the mean
+is £121,000 and the increment is £79,000. This is a comparison of annual
+retained event losses, not a regulatory capital requirement or a
+probability-based capital model. If a later cash scenario already funds
+the mean future net catastrophe loss, adding the full stress on top of
+it would double count that mean: use the increment for that specific
+scenario and state all other cash flows and timing separately.</p>
+<p>The standalone programmes reproduce the table, threshold counts,
+treaty edge cases and value sensitivity. Losses are in £000; the two
+rate outputs are pounds per policy-year because the case uses 1,000
+policy-years. The assertions use hand-derived annual vectors and layer
+boundary values, with numerical tolerance for the sensitivity. They test
+this toy transformation and do not validate the assumptions.</p>
+<div class="sourceCode" id="catastrophe-python"><pre class="sourceCode python"><code class="sourceCode python"><span id="catastrophe-python-1"><a href="#catastrophe-python-1" aria-hidden="true" tabindex="-1"></a><span class="co">&quot;&quot;&quot;Synthetic event years; monetary inputs and results in £000 unless noted.&quot;&quot;&quot;</span></span>
+<span id="catastrophe-python-2"><a href="#catastrophe-python-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> math <span class="im">import</span> isclose</span>
+<span id="catastrophe-python-3"><a href="#catastrophe-python-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="catastrophe-python-4"><a href="#catastrophe-python-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> recovery(loss):</span>
+<span id="catastrophe-python-5"><a href="#catastrophe-python-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> loss <span class="op">&lt;</span> <span class="dv">0</span>:</span>
+<span id="catastrophe-python-6"><a href="#catastrophe-python-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&#39;loss cannot be negative&#39;</span>)</span>
+<span id="catastrophe-python-7"><a href="#catastrophe-python-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">min</span>(<span class="bu">max</span>(loss <span class="op">-</span> <span class="dv">100</span>, <span class="dv">0</span>), <span class="dv">150</span>)</span>
+<span id="catastrophe-python-8"><a href="#catastrophe-python-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="catastrophe-python-9"><a href="#catastrophe-python-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> catalogue(value):</span>
+<span id="catastrophe-python-10"><a href="#catastrophe-python-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> value <span class="op">&lt;</span> <span class="dv">0</span>:</span>
+<span id="catastrophe-python-11"><a href="#catastrophe-python-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&#39;insured value cannot be negative&#39;</span>)</span>
+<span id="catastrophe-python-12"><a href="#catastrophe-python-12" aria-hidden="true" tabindex="-1"></a>    rows <span class="op">=</span> [(<span class="dv">1</span>, <span class="fl">.2</span>), (<span class="dv">2</span>, <span class="fl">.6</span>), (<span class="dv">3</span>, <span class="fl">.4</span>), (<span class="dv">3</span>, <span class="fl">.4</span>), (<span class="dv">4</span>, <span class="fl">.5</span>)]</span>
+<span id="catastrophe-python-13"><a href="#catastrophe-python-13" aria-hidden="true" tabindex="-1"></a>    years <span class="op">=</span> [[] <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">5</span>)]</span>
+<span id="catastrophe-python-14"><a href="#catastrophe-python-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> year, susceptibility <span class="kw">in</span> rows:</span>
+<span id="catastrophe-python-15"><a href="#catastrophe-python-15" aria-hidden="true" tabindex="-1"></a>        years[year].append(value <span class="op">*</span> <span class="fl">.5</span> <span class="op">*</span> susceptibility)</span>
+<span id="catastrophe-python-16"><a href="#catastrophe-python-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> years</span>
+<span id="catastrophe-python-17"><a href="#catastrophe-python-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="catastrophe-python-18"><a href="#catastrophe-python-18" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> calculate(value):</span>
+<span id="catastrophe-python-19"><a href="#catastrophe-python-19" aria-hidden="true" tabindex="-1"></a>    years <span class="op">=</span> catalogue(value)</span>
+<span id="catastrophe-python-20"><a href="#catastrophe-python-20" aria-hidden="true" tabindex="-1"></a>    gross <span class="op">=</span> [<span class="bu">sum</span>(y) <span class="cf">for</span> y <span class="kw">in</span> years]</span>
+<span id="catastrophe-python-21"><a href="#catastrophe-python-21" aria-hidden="true" tabindex="-1"></a>    ceded <span class="op">=</span> [<span class="bu">sum</span>(recovery(x) <span class="cf">for</span> x <span class="kw">in</span> y) <span class="cf">for</span> y <span class="kw">in</span> years]</span>
+<span id="catastrophe-python-22"><a href="#catastrophe-python-22" aria-hidden="true" tabindex="-1"></a>    net <span class="op">=</span> [g <span class="op">-</span> c <span class="cf">for</span> g, c <span class="kw">in</span> <span class="bu">zip</span>(gross, ceded)]</span>
+<span id="catastrophe-python-23"><a href="#catastrophe-python-23" aria-hidden="true" tabindex="-1"></a>    maximum <span class="op">=</span> [<span class="bu">max</span>(y, default<span class="op">=</span><span class="dv">0</span>) <span class="cf">for</span> y <span class="kw">in</span> years]</span>
+<span id="catastrophe-python-24"><a href="#catastrophe-python-24" aria-hidden="true" tabindex="-1"></a>    mean_gross, mean_ceded, mean_net <span class="op">=</span> (<span class="bu">sum</span>(x) <span class="op">/</span> <span class="dv">5</span> <span class="cf">for</span> x <span class="kw">in</span> (gross, ceded, net))</span>
+<span id="catastrophe-python-25"><a href="#catastrophe-python-25" aria-hidden="true" tabindex="-1"></a>    gross_rate <span class="op">=</span> (<span class="dv">315</span> <span class="op">+</span> mean_gross) <span class="op">/</span> <span class="fl">.70</span></span>
+<span id="catastrophe-python-26"><a href="#catastrophe-python-26" aria-hidden="true" tabindex="-1"></a>    net_rate <span class="op">=</span> (<span class="dv">315</span> <span class="op">+</span> mean_net <span class="op">+</span> <span class="dv">110</span>) <span class="op">/</span> <span class="fl">.70</span></span>
+<span id="catastrophe-python-27"><a href="#catastrophe-python-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> years, gross, ceded, net, maximum, gross_rate, net_rate</span>
+<span id="catastrophe-python-28"><a href="#catastrophe-python-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="catastrophe-python-29"><a href="#catastrophe-python-29" aria-hidden="true" tabindex="-1"></a>base <span class="op">=</span> calculate(<span class="dv">1000</span>)</span>
+<span id="catastrophe-python-30"><a href="#catastrophe-python-30" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> base[:<span class="dv">5</span>] <span class="op">==</span> ([[], [<span class="dv">100</span>], [<span class="dv">300</span>], [<span class="dv">200</span>, <span class="dv">200</span>], [<span class="dv">250</span>]],</span>
+<span id="catastrophe-python-31"><a href="#catastrophe-python-31" aria-hidden="true" tabindex="-1"></a>                    [<span class="dv">0</span>, <span class="dv">100</span>, <span class="dv">300</span>, <span class="dv">400</span>, <span class="dv">250</span>], [<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">150</span>, <span class="dv">200</span>, <span class="dv">150</span>],</span>
+<span id="catastrophe-python-32"><a href="#catastrophe-python-32" aria-hidden="true" tabindex="-1"></a>                    [<span class="dv">0</span>, <span class="dv">100</span>, <span class="dv">150</span>, <span class="dv">200</span>, <span class="dv">100</span>], [<span class="dv">0</span>, <span class="dv">100</span>, <span class="dv">300</span>, <span class="dv">200</span>, <span class="dv">250</span>])</span>
+<span id="catastrophe-python-33"><a href="#catastrophe-python-33" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> [recovery(x) <span class="cf">for</span> x <span class="kw">in</span> (<span class="dv">50</span>, <span class="dv">100</span>, <span class="dv">200</span>, <span class="dv">250</span>, <span class="dv">300</span>)] <span class="op">==</span> [<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">100</span>, <span class="dv">150</span>, <span class="dv">150</span>]</span>
+<span id="catastrophe-python-34"><a href="#catastrophe-python-34" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> recovery(<span class="bu">sum</span>(base[<span class="dv">0</span>][<span class="dv">3</span>])) <span class="op">==</span> <span class="dv">150</span> <span class="op">!=</span> base[<span class="dv">2</span>][<span class="dv">3</span>]  <span class="co"># wrong annual application</span></span>
+<span id="catastrophe-python-35"><a href="#catastrophe-python-35" aria-hidden="true" tabindex="-1"></a>occ, agg <span class="op">=</span> base[<span class="dv">4</span>], base[<span class="dv">1</span>]</span>
+<span id="catastrophe-python-36"><a href="#catastrophe-python-36" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">sum</span>(x <span class="op">&gt;</span> <span class="dv">200</span> <span class="cf">for</span> x <span class="kw">in</span> occ) <span class="op">==</span> <span class="dv">2</span> <span class="kw">and</span> <span class="bu">sum</span>(x <span class="op">&gt;</span> <span class="dv">200</span> <span class="cf">for</span> x <span class="kw">in</span> agg) <span class="op">==</span> <span class="dv">3</span></span>
+<span id="catastrophe-python-37"><a href="#catastrophe-python-37" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">sum</span>(x <span class="op">&gt;=</span> <span class="dv">200</span> <span class="cf">for</span> x <span class="kw">in</span> occ) <span class="op">==</span> <span class="dv">3</span> <span class="kw">and</span> <span class="bu">sum</span>(x <span class="op">&gt;=</span> <span class="dv">200</span> <span class="cf">for</span> x <span class="kw">in</span> agg) <span class="op">==</span> <span class="dv">3</span></span>
+<span id="catastrophe-python-38"><a href="#catastrophe-python-38" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">sum</span>(x <span class="op">&gt;</span> <span class="dv">0</span> <span class="cf">for</span> x <span class="kw">in</span> agg) <span class="op">==</span> <span class="dv">4</span> <span class="kw">and</span> <span class="bu">sum</span>(x <span class="op">&gt;=</span> <span class="dv">0</span> <span class="cf">for</span> x <span class="kw">in</span> agg) <span class="op">==</span> <span class="dv">5</span></span>
+<span id="catastrophe-python-39"><a href="#catastrophe-python-39" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> isclose(base[<span class="dv">5</span>], <span class="dv">750</span>) <span class="kw">and</span> isclose(base[<span class="dv">6</span>], <span class="dv">5350</span> <span class="op">/</span> <span class="dv">7</span>)</span>
+<span id="catastrophe-python-40"><a href="#catastrophe-python-40" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">max</span>(base[<span class="dv">3</span>]) <span class="op">==</span> <span class="dv">200</span> <span class="kw">and</span> <span class="bu">max</span>(base[<span class="dv">3</span>]) <span class="op">-</span> <span class="bu">sum</span>(base[<span class="dv">3</span>]) <span class="op">/</span> <span class="dv">5</span> <span class="op">==</span> <span class="dv">90</span></span>
+<span id="catastrophe-python-41"><a href="#catastrophe-python-41" aria-hidden="true" tabindex="-1"></a>higher <span class="op">=</span> calculate(<span class="dv">1100</span>)</span>
+<span id="catastrophe-python-42"><a href="#catastrophe-python-42" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">all</span>(isclose(a, b) <span class="cf">for</span> a, b <span class="kw">in</span> <span class="bu">zip</span>(higher[<span class="dv">1</span>], [<span class="dv">0</span>, <span class="dv">110</span>, <span class="dv">330</span>, <span class="dv">440</span>, <span class="dv">275</span>]))</span>
+<span id="catastrophe-python-43"><a href="#catastrophe-python-43" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">all</span>(isclose(a, b) <span class="cf">for</span> a, b <span class="kw">in</span> <span class="bu">zip</span>(higher[<span class="dv">2</span>], [<span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">150</span>, <span class="dv">240</span>, <span class="dv">150</span>]))</span>
+<span id="catastrophe-python-44"><a href="#catastrophe-python-44" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> isclose(higher[<span class="dv">5</span>], <span class="dv">780</span>) <span class="kw">and</span> isclose(higher[<span class="dv">6</span>], <span class="dv">780</span>)</span>
+<span id="catastrophe-python-45"><a href="#catastrophe-python-45" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> isclose(<span class="bu">max</span>(higher[<span class="dv">3</span>]), <span class="dv">200</span>) <span class="kw">and</span> isclose(<span class="bu">max</span>(higher[<span class="dv">3</span>]) <span class="op">-</span> <span class="bu">sum</span>(higher[<span class="dv">3</span>]) <span class="op">/</span> <span class="dv">5</span>, <span class="dv">79</span>)</span>
+<span id="catastrophe-python-46"><a href="#catastrophe-python-46" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;base gross, ceded, net annual:&#39;</span>, base[<span class="dv">1</span>:<span class="dv">4</span>])</span>
+<span id="catastrophe-python-47"><a href="#catastrophe-python-47" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;gross/net rate (£ per policy-year):&#39;</span>, base[<span class="dv">5</span>:<span class="dv">7</span>])</span>
+<span id="catastrophe-python-48"><a href="#catastrophe-python-48" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;higher-value gross, ceded, net annual:&#39;</span>, higher[<span class="dv">1</span>:<span class="dv">4</span>])</span>
+<span id="catastrophe-python-49"><a href="#catastrophe-python-49" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;higher-value gross/net rate (£ per policy-year):&#39;</span>, higher[<span class="dv">5</span>:<span class="dv">7</span>])</span></code></pre></div>
+<p>The equivalent standalone R programme uses the same event years and
+hand targets:</p>
+<div class="sourceCode" id="catastrophe-r"><pre class="sourceCode r"><code class="sourceCode r"><span id="catastrophe-r-1"><a href="#catastrophe-r-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Synthetic event years; monetary inputs and results in £000 unless noted.</span></span>
+<span id="catastrophe-r-2"><a href="#catastrophe-r-2" aria-hidden="true" tabindex="-1"></a>recovery <span class="ot">&lt;-</span> <span class="cf">function</span>(loss) {</span>
+<span id="catastrophe-r-3"><a href="#catastrophe-r-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">any</span>(loss <span class="sc">&lt;</span> <span class="dv">0</span>)) <span class="fu">stop</span>(<span class="st">&#39;loss cannot be negative&#39;</span>)</span>
+<span id="catastrophe-r-4"><a href="#catastrophe-r-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pmin</span>(<span class="fu">pmax</span>(loss <span class="sc">-</span> <span class="dv">100</span>, <span class="dv">0</span>), <span class="dv">150</span>)</span>
+<span id="catastrophe-r-5"><a href="#catastrophe-r-5" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="catastrophe-r-6"><a href="#catastrophe-r-6" aria-hidden="true" tabindex="-1"></a>catalogue <span class="ot">&lt;-</span> <span class="cf">function</span>(value) {</span>
+<span id="catastrophe-r-7"><a href="#catastrophe-r-7" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (value <span class="sc">&lt;</span> <span class="dv">0</span>) <span class="fu">stop</span>(<span class="st">&#39;insured value cannot be negative&#39;</span>)</span>
+<span id="catastrophe-r-8"><a href="#catastrophe-r-8" aria-hidden="true" tabindex="-1"></a>  years <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="fu">numeric</span>(<span class="dv">0</span>), <span class="fu">numeric</span>(<span class="dv">0</span>), <span class="fu">numeric</span>(<span class="dv">0</span>), <span class="fu">numeric</span>(<span class="dv">0</span>), <span class="fu">numeric</span>(<span class="dv">0</span>))</span>
+<span id="catastrophe-r-9"><a href="#catastrophe-r-9" aria-hidden="true" tabindex="-1"></a>  event_year <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">4</span>, <span class="dv">5</span>); susceptibility <span class="ot">&lt;-</span> <span class="fu">c</span>(.<span class="dv">2</span>, .<span class="dv">6</span>, .<span class="dv">4</span>, .<span class="dv">4</span>, .<span class="dv">5</span>)</span>
+<span id="catastrophe-r-10"><a href="#catastrophe-r-10" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">seq_along</span>(event_year)) {</span>
+<span id="catastrophe-r-11"><a href="#catastrophe-r-11" aria-hidden="true" tabindex="-1"></a>    y <span class="ot">&lt;-</span> event_year[i]</span>
+<span id="catastrophe-r-12"><a href="#catastrophe-r-12" aria-hidden="true" tabindex="-1"></a>    years[[y]] <span class="ot">&lt;-</span> <span class="fu">c</span>(years[[y]], value <span class="sc">*</span> .<span class="dv">5</span> <span class="sc">*</span> susceptibility[i])</span>
+<span id="catastrophe-r-13"><a href="#catastrophe-r-13" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="catastrophe-r-14"><a href="#catastrophe-r-14" aria-hidden="true" tabindex="-1"></a>  years</span>
+<span id="catastrophe-r-15"><a href="#catastrophe-r-15" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="catastrophe-r-16"><a href="#catastrophe-r-16" aria-hidden="true" tabindex="-1"></a>calculate <span class="ot">&lt;-</span> <span class="cf">function</span>(value) {</span>
+<span id="catastrophe-r-17"><a href="#catastrophe-r-17" aria-hidden="true" tabindex="-1"></a>  years <span class="ot">&lt;-</span> <span class="fu">catalogue</span>(value)</span>
+<span id="catastrophe-r-18"><a href="#catastrophe-r-18" aria-hidden="true" tabindex="-1"></a>  gross <span class="ot">&lt;-</span> <span class="fu">vapply</span>(years, sum, <span class="fu">numeric</span>(<span class="dv">1</span>))</span>
+<span id="catastrophe-r-19"><a href="#catastrophe-r-19" aria-hidden="true" tabindex="-1"></a>  ceded <span class="ot">&lt;-</span> <span class="fu">vapply</span>(years, <span class="cf">function</span>(y) <span class="fu">sum</span>(<span class="fu">recovery</span>(y)), <span class="fu">numeric</span>(<span class="dv">1</span>))</span>
+<span id="catastrophe-r-20"><a href="#catastrophe-r-20" aria-hidden="true" tabindex="-1"></a>  net <span class="ot">&lt;-</span> gross <span class="sc">-</span> ceded</span>
+<span id="catastrophe-r-21"><a href="#catastrophe-r-21" aria-hidden="true" tabindex="-1"></a>  maximum <span class="ot">&lt;-</span> <span class="fu">vapply</span>(years, <span class="cf">function</span>(y) <span class="cf">if</span> (<span class="fu">length</span>(y)) <span class="fu">max</span>(y) <span class="cf">else</span> <span class="dv">0</span>, <span class="fu">numeric</span>(<span class="dv">1</span>))</span>
+<span id="catastrophe-r-22"><a href="#catastrophe-r-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">years =</span> years, <span class="at">gross =</span> gross, <span class="at">ceded =</span> ceded, <span class="at">net =</span> net, <span class="at">maximum =</span> maximum,</span>
+<span id="catastrophe-r-23"><a href="#catastrophe-r-23" aria-hidden="true" tabindex="-1"></a>       <span class="at">gross_rate =</span> (<span class="dv">315</span> <span class="sc">+</span> <span class="fu">mean</span>(gross)) <span class="sc">/</span> .<span class="dv">70</span>, <span class="at">net_rate =</span> (<span class="dv">315</span> <span class="sc">+</span> <span class="fu">mean</span>(net) <span class="sc">+</span> <span class="dv">110</span>) <span class="sc">/</span> .<span class="dv">70</span>)</span>
+<span id="catastrophe-r-24"><a href="#catastrophe-r-24" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="catastrophe-r-25"><a href="#catastrophe-r-25" aria-hidden="true" tabindex="-1"></a>base <span class="ot">&lt;-</span> <span class="fu">calculate</span>(<span class="dv">1000</span>)</span>
+<span id="catastrophe-r-26"><a href="#catastrophe-r-26" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(base<span class="sc">$</span>gross <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">100</span>,<span class="dv">300</span>,<span class="dv">400</span>,<span class="dv">250</span>)), <span class="fu">all</span>(base<span class="sc">$</span>ceded <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">0</span>,<span class="dv">150</span>,<span class="dv">200</span>,<span class="dv">150</span>)),</span>
+<span id="catastrophe-r-27"><a href="#catastrophe-r-27" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(base<span class="sc">$</span>net <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">100</span>,<span class="dv">150</span>,<span class="dv">200</span>,<span class="dv">100</span>)), <span class="fu">all</span>(base<span class="sc">$</span>maximum <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">100</span>,<span class="dv">300</span>,<span class="dv">200</span>,<span class="dv">250</span>)),</span>
+<span id="catastrophe-r-28"><a href="#catastrophe-r-28" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(<span class="fu">recovery</span>(<span class="fu">c</span>(<span class="dv">50</span>,<span class="dv">100</span>,<span class="dv">200</span>,<span class="dv">250</span>,<span class="dv">300</span>)) <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">0</span>,<span class="dv">100</span>,<span class="dv">150</span>,<span class="dv">150</span>)))</span>
+<span id="catastrophe-r-29"><a href="#catastrophe-r-29" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">recovery</span>(<span class="fu">sum</span>(base<span class="sc">$</span>years[[<span class="dv">4</span>]])) <span class="sc">==</span> <span class="dv">150</span>, base<span class="sc">$</span>ceded[<span class="dv">4</span>] <span class="sc">==</span> <span class="dv">200</span>)</span>
+<span id="catastrophe-r-30"><a href="#catastrophe-r-30" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">sum</span>(base<span class="sc">$</span>maximum <span class="sc">&gt;</span> <span class="dv">200</span>) <span class="sc">==</span> <span class="dv">2</span>, <span class="fu">sum</span>(base<span class="sc">$</span>gross <span class="sc">&gt;</span> <span class="dv">200</span>) <span class="sc">==</span> <span class="dv">3</span>,</span>
+<span id="catastrophe-r-31"><a href="#catastrophe-r-31" aria-hidden="true" tabindex="-1"></a>          <span class="fu">sum</span>(base<span class="sc">$</span>maximum <span class="sc">&gt;=</span> <span class="dv">200</span>) <span class="sc">==</span> <span class="dv">3</span>, <span class="fu">sum</span>(base<span class="sc">$</span>gross <span class="sc">&gt;=</span> <span class="dv">200</span>) <span class="sc">==</span> <span class="dv">3</span>,</span>
+<span id="catastrophe-r-32"><a href="#catastrophe-r-32" aria-hidden="true" tabindex="-1"></a>          <span class="fu">sum</span>(base<span class="sc">$</span>gross <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="sc">==</span> <span class="dv">4</span>, <span class="fu">sum</span>(base<span class="sc">$</span>gross <span class="sc">&gt;=</span> <span class="dv">0</span>) <span class="sc">==</span> <span class="dv">5</span>)</span>
+<span id="catastrophe-r-33"><a href="#catastrophe-r-33" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(base<span class="sc">$</span>gross_rate <span class="sc">-</span> <span class="dv">750</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>, <span class="fu">abs</span>(base<span class="sc">$</span>net_rate <span class="sc">-</span> <span class="dv">5350</span> <span class="sc">/</span> <span class="dv">7</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>,</span>
+<span id="catastrophe-r-34"><a href="#catastrophe-r-34" aria-hidden="true" tabindex="-1"></a>          <span class="fu">max</span>(base<span class="sc">$</span>net) <span class="sc">==</span> <span class="dv">200</span>, <span class="fu">max</span>(base<span class="sc">$</span>net) <span class="sc">-</span> <span class="fu">mean</span>(base<span class="sc">$</span>net) <span class="sc">==</span> <span class="dv">90</span>)</span>
+<span id="catastrophe-r-35"><a href="#catastrophe-r-35" aria-hidden="true" tabindex="-1"></a>higher <span class="ot">&lt;-</span> <span class="fu">calculate</span>(<span class="dv">1100</span>)</span>
+<span id="catastrophe-r-36"><a href="#catastrophe-r-36" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">abs</span>(higher<span class="sc">$</span>gross <span class="sc">-</span> <span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">110</span>,<span class="dv">330</span>,<span class="dv">440</span>,<span class="dv">275</span>)) <span class="sc">&lt;</span> <span class="fl">1e-8</span>),</span>
+<span id="catastrophe-r-37"><a href="#catastrophe-r-37" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(<span class="fu">abs</span>(higher<span class="sc">$</span>ceded <span class="sc">-</span> <span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">10</span>,<span class="dv">150</span>,<span class="dv">240</span>,<span class="dv">150</span>)) <span class="sc">&lt;</span> <span class="fl">1e-8</span>),</span>
+<span id="catastrophe-r-38"><a href="#catastrophe-r-38" aria-hidden="true" tabindex="-1"></a>          <span class="fu">abs</span>(higher<span class="sc">$</span>gross_rate <span class="sc">-</span> <span class="dv">780</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>, <span class="fu">abs</span>(higher<span class="sc">$</span>net_rate <span class="sc">-</span> <span class="dv">780</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>,</span>
+<span id="catastrophe-r-39"><a href="#catastrophe-r-39" aria-hidden="true" tabindex="-1"></a>          <span class="fu">abs</span>(<span class="fu">max</span>(higher<span class="sc">$</span>net) <span class="sc">-</span> <span class="dv">200</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>, <span class="fu">abs</span>(<span class="fu">max</span>(higher<span class="sc">$</span>net) <span class="sc">-</span> <span class="fu">mean</span>(higher<span class="sc">$</span>net) <span class="sc">-</span> <span class="dv">79</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>)</span>
+<span id="catastrophe-r-40"><a href="#catastrophe-r-40" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(base); <span class="fu">print</span>(higher)</span></code></pre></div>
+<h1 data-number="8" role="heading" aria-level="2" id="reproducing-the-calculation"><span class="header-section-number">8</span> Reproducing the Calculation</h1>
 <p>The standalone Python and R programmes below use the same stipulated
 inputs, including the two-event fourth year. They check hand-derived
 benchmarks and the frequency–severity identity independently of

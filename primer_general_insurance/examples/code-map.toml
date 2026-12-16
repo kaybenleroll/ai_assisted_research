@@ -23,3 +23,11 @@ example = "reserving-python"
 [[mapped]]
 fence = "reserving-r"
 example = "reserving-r"
+
+[[mapped]]
+fence = "catastrophe-python"
+example = "catastrophe-python"
+
+[[mapped]]
+fence = "catastrophe-r"
+example = "catastrophe-r"
