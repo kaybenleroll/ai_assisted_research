@@ -33,7 +33,8 @@ stopifnot(abs(change - (-2 / 77)) < 1e-10,
 outcomes <- expand.grid(a = 0:1, b = 0:1)
 losses <- 100 * (outcomes$a + outcomes$b)
 mean_loss <- mean(losses); variance <- mean((losses - mean_loss)^2)
-stopifnot(all(sort(losses) == c(0, 100, 100, 200)), mean_loss == 100, variance == 5000)
+stopifnot(all(sort(losses) == c(0, 100, 100, 200)), mean_loss == 100, variance == 5000,
+          all(sort((losses - mean_loss)^2) == c(0, 0, 10000, 10000)))
 weight <- .25; own <- 600; complement <- 400
 blend <- weight * own + (1 - weight) * complement
 stopifnot(blend == 450, blend >= min(own, complement), blend <= max(own, complement),

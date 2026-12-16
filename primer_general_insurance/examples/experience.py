@@ -50,6 +50,7 @@ losses = [100 * sum(outcome) for outcome in product((0, 1), repeat=2)]
 mean = sum(losses) / len(losses)
 variance = sum((x - mean) ** 2 for x in losses) / len(losses)
 assert sorted(losses) == [0, 100, 100, 200]
+assert [(x - mean) ** 2 for x in losses] == [10000, 0, 0, 10000]
 assert mean == 100 and variance == 5000  # also 2 * .5 * .5 * 100**2
 weight, own, complement = .25, 600, 400
 blend = weight * own + (1 - weight) * complement

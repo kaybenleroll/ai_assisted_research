@@ -13,6 +13,8 @@ def comparison(outcomes, truth, complement=400, weight=.25):
 heterogeneous = comparison([0, 1200], 600)
 homogeneous = comparison([0, 800], 400)
 assert heterogeneous == ([300, 600], 450, 22500, 45000)
+assert [(x - 450) ** 2 for x in heterogeneous[0]] == [22500, 22500]
+assert [(x - 600) ** 2 for x in heterogeneous[0]] == [90000, 0]
 assert homogeneous == ([300, 500], 400, 10000, 10000)
 assert sum((x - 600) ** 2 for x in [0, 1200]) / 2 == 360000
 assert sum((x - 400) ** 2 for x in [0, 800]) / 2 == 160000

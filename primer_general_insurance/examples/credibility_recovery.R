@@ -9,6 +9,8 @@ comparison <- function(outcomes, truth, complement = 400, weight = .25) {
 heterogeneous <- comparison(c(0,1200), 600); homogeneous <- comparison(c(0,800), 400)
 stopifnot(all(heterogeneous$blended == c(300,600)), heterogeneous$mean == 450,
           heterogeneous$variance == 22500, heterogeneous$mse == 45000,
+          all((heterogeneous$blended - 450)^2 == c(22500,22500)),
+          all((heterogeneous$blended - 600)^2 == c(90000,0)),
           all(homogeneous$blended == c(300,500)), homogeneous$mean == 400,
           homogeneous$variance == 10000, homogeneous$mse == 10000,
           mean((c(0,1200)-600)^2) == 360000, mean((c(0,800)-400)^2) == 160000,
