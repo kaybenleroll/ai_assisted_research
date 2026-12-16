@@ -93,3 +93,42 @@ Draft source revision `4a6043ba38de6b8f16f739355f5794a4da340ef5`; claim and sour
 | 1359 | PRA https://www.bankofengland.co.uk/prudential-regulation/publication/2026/november/dygist-2026, 23 Nov 2026 executive summary, inspected | 25 insurer stress exercise and reinsurance dependency; not real-world forecast or synthetic model calibration. |
 
 Prior independent arithmetic reviews verified fixed pricing, reserving, catastrophe and cash targets against hand calculations and source/standalone correspondence. Cross-language agreement is not an independent benchmark, and these checks do not validate synthetic assumptions. Later changes require their own revision-bound verification. Full PDFs, inaccessible CAS on-level article, source link checks and current jurisdiction-specific legal compliance were not comprehensively reviewed here.
+
+## Historical citation locators at `c3dca3f`
+
+The preceding claim review is bound to `4a6043ba38de6b8f16f739355f5794a4da340ef5`. At draft revision `c3dca3f19b74c41cd6eab8656f589f12fb7fb9f1`, the cited URLs are unchanged, but their line numbers have moved. The following locators update navigation; they do not represent an independent whole-document audit or replace the earlier source-access qualifications.
+
+| Source or claim | Draft lines at `c3dca3f` |
+|---|---|
+| NAIC occurrence and claims-made example | 11 |
+| CAS premium trend; McClenahan on-level discussion; earned premium adjustment abstract | 47; 53; 55 |
+| OpenStax binomial; ASOP 25 credibility | 171; 173, 181 |
+| ASOP 43 unpaid claims; Friedland Bornhuetter–Ferguson; CAS IBNR and IBNER | 306; 332, 1442; 342 |
+| NAIC catastrophe model; CAS 2021 exceedance clarification | 687, 1444; 709 |
+| NIST Wilson interval; FEMA Harvey notice | 786; 788, 1446 |
+| IFRS 17 key terms and educational model | 933, 1443 |
+| Bank of England SCR coverage; APRA GPS 110; NAIC risk-based capital | 935 |
+| NAIC reinsurance; HMRC unexpired-risk comparison; IAIS asset–liability management | 950; 982; 986 |
+| PRA 2026 general insurance stress test | 1445 |
+
+The high-risk source checks retain their stated limits: GPS 110's inspected page identifies the 1 July 2023 version as in force; the Bank of England report separates eligible-own-funds-to-SCR coverage from technical provisions in liabilities; and HMRC's 2023 manual describes a specific annual-accounting comparison, not an IFRS 17 calculation. The CAS 2021 exceedance PDF was directly inspected. The FEMA notice's indexed PDF text supports its 2017 advance-payment and final-settlement description, although opening the unfragmented PDF failed in the review tool. The CAS earned-premium adjustment abstract remained inaccessible directly; its search excerpt is weaker evidence, and the separately inspected McClenahan chapter supplies the on-level method. Recheck access, effective requirements and local applicability before relying on these sources for professional use.
+
+
+## Citation locators at `dd33852`
+
+Source revision `dd338525901abb22a0a735d09fbf3bc09a68a5bc`. The earlier 16 December 2026 claim/access review and its qualifications remain the evidence; this locator update inspects the current draft, not the external sources anew or an independent source audit.
+
+| Source or claim | Current source lines |
+|---|---|
+| NAIC occurrence/claims-made | 11 |
+| CAS premium trend; McClenahan on-level; earned-premium adjustment | 47; 53; 55 |
+| OpenStax binomial; ASOP 25 | 173; 175, 183 |
+| ASOP 43; Friedland BF; CAS IBNR/IBNER | 310; 336, 1450; 346 |
+| NAIC catastrophe model; CAS 2021 exceedance | 691, 1452; 713 |
+| NIST Wilson; FEMA Harvey | 790; 792, 1454 |
+| IFRS 17 key terms and educational model | 937, 1451 |
+| Bank of England SCR coverage; APRA GPS 110; NAIC RBC | 939 |
+| NAIC reinsurance; HMRC unexpired risk; IAIS ALM | 954; 986; 990 |
+| PRA 2026 stress test | 1453 |
+
+The CAS earned-premium adjustment direct page was inaccessible in the earlier check; its search excerpt is weaker than full inspection, while the separately inspected McClenahan chapter supports the on-level method. The FEMA 6 September 2017 Louisiana notice's indexed primary PDF text was inspected, including advance-payment deduction, although some direct openings failed. Current professional applicability, source availability, full claim support and the rendered links require independent review; this map does not certify them.
