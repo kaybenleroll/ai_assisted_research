@@ -32,6 +32,14 @@ The dated case has a policy-to-claim lineage. End dates for coverage are exclusi
 
 This order connects the policy denominator to the claims ledger, reported incurred, selected ultimate and the future-price or unpaid-claims decision. It does not imply that every policy uses an occurrence trigger or that all claims follow this reporting pattern.
 
+### How the Operating Record Reaches a Decision
+
+Insurance is a sequence of connected decisions. An underwriter considers the risk and terms, quotes a premium and, if accepted, records the bound policy. As time passes the insurer earns exposure; claims staff record reports, investigate cover and loss, set case estimates and make payments. Finance reconciles those records to cash and ledgers. Reinsurance staff identify the applicable treaty and pursue recoveries; actuarial analysis uses a dated, reconciled extract to estimate future price or unpaid loss. These are illustrative responsibilities: one person may perform several, outsourcing can change the handoffs, and contract and local rules govern actual obligations. A quote is not automatically a bound policy; a case estimate is not a payment; an expected recovery is not cash.
+
+C2 shows why each handoff needs a date and a version. On 31 December 2024 the claims extract excludes C2 because it had not been reported. On 10 January 2025 the claims team records its report and £30,000 case estimate. By 1 February, £10,000 has been paid and the case estimate remains £30,000: C2 adds £40,000 incurred to the original £500,000 snapshot. The finance owner checks that the payment appears in both claims and cash records; the actuarial owner then uses the £540,000 updated incurred on the later valuation date, while reinsurance staff investigate whether the event is ceded. If the cash ledger lacks the £10,000 entry, a named reconciliation owner records the exception, asks finance and claims to resolve it before the estimate is issued, and communicates any unresolved difference and its effect. These owners and deadline are hypothetical controls, not prescribed roles. The earlier extract remains a record of what was known then; backdating C2 into it would conceal the reporting lag.
+
+At renewal, a changed address, limit or deductible can change both premium and event exposure. A prudent handoff checks policy effective dates and terms against the exposure file before aggregating by segment or location. Underwriting, claims, finance and reinsurance can each have a correct figure for a different date or gross/net basis; reconciliation starts by explaining those definitions rather than forcing the figures to match. The later C2 decision uses a stipulated allocation and factor, not a discovery made by this illustrative workflow.
+
 ## Frequency, Severity and the Cost of Claims
 
 For the same cohort and claim definition, frequency is claim count divided by earned exposure, and average severity is the corresponding loss divided by that count. With 100 claims and 1,000 policy-years, the observed reported frequency is 0.1 claims per policy-year. If, solely for this illustration, the selected ultimate loss is allocated to those same 100 claims, its average is £6,000 per claim. Multiplying frequency by severity gives £600 per policy-year, the same result as ultimate divided by exposure. This identity reconciles totals; it does not show that the observed count is ultimate. If unreported future claims are expected, their count must also be developed before interpreting frequency and severity as ultimate estimates. Payments and claims counts must use compatible coverage, period and gross or net definitions.
@@ -53,6 +61,16 @@ An occurrence excess-of-loss treaty illustrates a separate net basis. For each e
 An indicated rate and a rate change are different quantities. To construct the on-level factor in this toy example, suppose the historical earned data contain 500 policy-years at £630 and 500 at £770, with otherwise identical coverage and mix. Their actual earned premium is £315,000 + £385,000 = £700,000. Re-rating all 1,000 policy-years at the current £770 gives £770,000, so the factor is 770,000/700,000 = 1.10. Assume the first rate applies to the explicitly identified old-rate exposures and the second to the current-rate exposures; these earned quantities are given, not inferred from a mid-year rate change. A real rate change affects policies as they renew and earn, so its effective date alone does not establish an equal earned split. The [CAS on-level discussion](https://www.casact.org/sites/default/files/2021-10/syllabus_ch3.pdf) describes re-rating and the simplifying assumptions of aggregate methods.
 
 Suppose historical earned premium was £700,000 and an on-levelling factor of 1.10 adjusts it to £770,000 at the selected current rate level, with the same exposure and mix. The indicated gross premium for that exposure is £750,000, so the implied change is approximately −2.60%. The rate-period exposures and rates are stipulated; the 1.10 factor is calculated from them. Actual on-levelling requires the timing and earning of each rate change, and changes in mix and premium trend can require further adjustment. On-levelling removes the effect of past rate changes from the comparison; it is not a loss inflation trend. The CAS paper on [earned premium rate adjustment factors](https://www.casact.org/abstract/generalized-earned-premium-rate-adjustment-factors) discusses how policy terms and the timing of rate changes affect the adjustment. The comparison assumes the current premium and indicated cost refer to compatible coverage, exposure and gross basis. Changing those assumptions changes the answer.
+
+### Separate Mix, Rate Level and Cost Trend
+
+An average can move even if no individual segment changes. Consider a separate illustrative book with two segments, A and B. Each cost and rate below is pounds per earned policy-year on the same gross coverage and cost-date basis. Initially 80% of exposure is A and 20% is B; prospective exposure is 20% A and 80% B. Suppose A's expected loss cost is £100 and B's is £300 at the historical cost level. The weighted average is 0.8 × £100 + 0.2 × £300 = £140 for the old mix, but 0.2 × £100 + 0.8 × £300 = £260 for the new mix. Nothing happened to either segment's cost: the book contains more B. This is a composition effect, not evidence that claims became more expensive within a segment.
+
+Now suppose the current segment rates are £150 and £350, unchanged throughout. Applying those same rates to the two mixes gives £190 and £310 respectively. Average premium per exposure has risen even though no rate change was implemented. On-levelling asks what the historical exposure would have earned at current rates; it does not by itself convert the old mix into the future mix. Here the segment rates and weights are given, with no mid-period rate change. The CAS [premium trend discussion](https://www.casact.org/abstract/introduction-premium-trend) explains why average premium per exposure may change without a rate change. In practice, compare segments on consistent cover and exposure, and investigate shifts within each segment rather than assuming these two groups are homogeneous.
+
+Suppose the average cost dates are exactly one year apart and a 5% cost trend applies once to each segment, with no inflation already in the historical costs. Future segment costs are £105 and £315; on the prospective mix they average £273. If 20% of premium funds variable expenses and 5% is the target margin, 75% remains for loss. The gross indicated rate is £273 / 0.75 = £364 per policy-year. Current rates applied to that same prospective mix produce £310, so the indicated change is £364 / £310 − 1, approximately 17.42%. The equivalent loss-ratio calculation divides £273 / £310 by the permissible 0.75 and subtracts one. A misleading comparison of £364 with the old-mix £190 would combine a mix change with the rate indication.
+
+This calculation assumes all expenses vary with premium, no fixed expenses or investment income, a stable segment definition and a prospective mix known in advance. Rate adequacy by segment need not follow from the aggregate result. Changing rates can itself alter who buys or renews: monitor the actual mix, retention and claims after implementation. Trend, competitive response and lawful use of classification require evidence and local judgement; this illustrative rate is not a filing or recommendation. The complete paired checks appear after the reserving comparison below.
 
 ### Reproducing the Calculation
 
@@ -348,6 +366,18 @@ The broad £100,000 IBNR bridge does not itself reveal its components. As a coun
 Consider a separate counterfactual reporting slowdown for the same accident-year scale. Suppose 20 of the identical C1 claims, with £80,000 paid and £20,000 case outstanding in the original snapshot, are instead reported and paid after 31 December 2024. At the valuation the observed paid falls from £400,000 to £320,000 and reported incurred from £500,000 to £400,000; all other observed records are unchanged. The later payment and estimate histories for those claims are stipulated rather than observed. The earlier cohorts still produce a 1.20 factor, but they describe the earlier reporting process. Mechanically applying it gives £480,000 ultimate and £160,000 unpaid. Using the £650,000 prior with the same factor gives approximately £508,333 ultimate and £188,333 unpaid. Both amounts are conditional on a pattern that the assumed process change calls into question.
 
 Suppose a separately investigated, hypothetical later reporting pattern suggests that only two-thirds of ultimate has emerged at this age, giving a 1.50 cumulative factor. Applying that explicitly selected pattern to the £400,000 observed incurred yields £600,000 ultimate and £280,000 unpaid; the prior-based alternative yields approximately £616,667 ultimate and £296,667 unpaid. The chain-ladder unpaid rises by £120,000 from the stale-pattern result while paid remains £320,000. The two-thirds assumption is stipulated for this exercise, not estimated or validated by the tiny triangle. A prudent decision-maker would not release the £120,000 difference as surplus on the old pattern: investigate the operational change and maintain a range of conditional estimates while collecting evidence. A genuine correction requires dated claim-level reporting and payment histories, a justified comparable pattern and review of case adequacy; these scenarios are not calibrated bounds.
+
+### When Paid and Incurred Tell Different Stories
+
+A paid triangle and an incurred triangle record different processes. Paid losses emerge as claims are settled; incurred losses also include case estimates on reported claims. Faster settlement can change paid development without changing final claim cost, while a change in case-estimation practice can change incurred development before any extra cash is paid. Compare the same accident cohorts at the same ages, with consistent coverage and gross/net treatment. Missing future cells are unknown, not zero.
+
+Use a separate small diagnostic in £000, not a replacement for the main case. An older cohort has cumulative paid 40 at age 12 months and 80 at age 24; incurred is 80 then 100. Assume, solely for this comparison, that age 24 is ultimate and there is no tail. The observed paid age-to-age factor is 80/40 = 2; the incurred factor is 100/80 = 1.25. With several cohorts a volume-weighted factor is the sum at the later age divided by the sum at the earlier age, not an unweighted average of ratios. One older cohort cannot establish a dependable pattern.
+
+The current cohort at age 12 has paid 30 and incurred 90, so its reported case outstanding is 60. Mechanical paid development gives ultimate 30 × 2 = 60 and unpaid 60 − 30 = 30. That unpaid is less than the existing 60 case estimate: it implies negative total IBNR of 30. Negative development is possible, but adopting it without explanation would assume the known claims are materially overstated or recoveries change the basis. Incurred development instead gives 90 × 1.25 = 112.5 ultimate and 82.5 unpaid. The disagreement is a reason to check case adequacy, settlement speed, large claims, recoveries and the older cohort's comparability, not a reason to average the two automatically.
+
+As a separate comparison, stipulate an independently selected prior ultimate of 100 on the same exposure, gross and cost basis. With the incurred factor 1.25, the implied emerged proportion is 1/1.25 = 0.8. Bornhuetter–Ferguson adds the prior's remaining 20%, or 20, to incurred 90, giving ultimate 110 and unpaid 80. The prior is not estimated from this tiny triangle. If investigation suggested a different but still hypothetical incurred factor of 1.20, incurred development would give ultimate 108 and unpaid 78. The earlier 112.5 and this 108 are conditional sensitivities, not statistically calibrated bounds.
+
+A responsible selection would retain the conflicting results for discussion, reconcile payment and case movements, check whether a process or mix change explains the difference, and seek comparable cohorts and tail evidence before choosing a basis. For a provisional decision, do not release the difference between the paid and incurred results merely because the paid calculation is lower. The case estimate itself is uncertain, and a negative IBNR is not automatically an error. The CAS text [*Estimating Unpaid Claims Using Basic Techniques*](https://www.casact.org/sites/default/files/database/studynotes_friedland_estimating.pdf), version 3 (2010), discusses alternative methods and data limitations; the US [ASOP 43](https://www.actuarialstandardsboard.org/asops/propertycasualty-unpaid-claim-estimates/) addresses methods, assumptions and changing conditions within its professional scope. Neither validates this illustrative selection or determines a local reporting rule.
 
 ### Expenses, Recoveries and Boundaries
 
@@ -684,6 +714,79 @@ print(list(exposure = exposure, loss_cost = 300 / exposure, historical = old_pre
            on_level = on_level, simulated = simulated, blend = blend,
            broad_ibnr = pure_ibnr + ibner, unpaid = c(old_chain-paid, old_bf-paid,
                                                         new_chain-paid, new_bf-paid)))
+```
+
+### Checks for Mix and Development Comparisons
+
+These standalone programmes independently reproduce the mix, prospective indication and separate paid/incurred comparison. The expected values are hand-derived targets, not fitted estimates; prices are pounds per policy-year and the reserving example uses £000. The comparisons assume non-zero denominators, matching dates and bases, and the stated 24-month tail assumption.
+
+```{.python #operating-depth-python}
+"""Mix, pricing and reserving diagnostic; money in £000 unless stated."""
+from math import isclose
+
+old_weights, new_weights = (.8, .2), (.2, .8)
+costs, rates = (100, 300), (150, 350)  # pounds per policy-year
+average = lambda weights, values: sum(w * v for w, v in zip(weights, values))
+old_cost, new_cost = average(old_weights, costs), average(new_weights, costs)
+old_rate, new_rate = average(old_weights, rates), average(new_weights, rates)
+future_cost = average(new_weights, [x * 1.05 for x in costs])
+indication = future_cost / .75
+change = indication / new_rate - 1
+assert (old_cost, new_cost, old_rate, new_rate, future_cost) == (140, 260, 190, 310, 273)
+assert indication == 364 and isclose(change, 54 / 310, abs_tol=1e-12)
+assert isclose((future_cost / new_rate) / .75 - 1, change, abs_tol=1e-12)
+
+older_paid = (40, 80); older_incurred = (80, 100)
+paid, incurred, prior = 30, 90, 100
+paid_factor = older_paid[1] / older_paid[0]
+incurred_factor = older_incurred[1] / older_incurred[0]
+paid_ultimate = paid * paid_factor
+incurred_ultimate = incurred * incurred_factor
+case = incurred - paid
+bf_ultimate = incurred + prior * (1 - 1 / incurred_factor)
+revised_ultimate = incurred * 1.20
+assert (paid_factor, incurred_factor) == (2, 1.25)
+assert (case, paid_ultimate, incurred_ultimate, bf_ultimate,
+        revised_ultimate) == (60, 60, 112.5, 110, 108)
+assert (paid_ultimate - paid, incurred_ultimate - paid,
+        bf_ultimate - paid, revised_ultimate - paid) == (30, 82.5, 80, 78)
+assert paid_ultimate - paid < case  # investigate, do not automatically select
+print('mix costs and rates:', old_cost, new_cost, old_rate, new_rate)
+print('future cost, indication, change:', future_cost, indication, change)
+print('ultimate (£000):', paid_ultimate, incurred_ultimate,
+      bf_ultimate, revised_ultimate)
+```
+
+```{.r #operating-depth-r}
+# Mix, pricing and reserving diagnostic; money in £000 unless stated.
+old_weights <- c(.8, .2); new_weights <- c(.2, .8)
+costs <- c(100, 300); rates <- c(150, 350) # pounds per policy-year
+average <- function(weights, values) sum(weights * values)
+old_cost <- average(old_weights, costs); new_cost <- average(new_weights, costs)
+old_rate <- average(old_weights, rates); new_rate <- average(new_weights, rates)
+future_cost <- average(new_weights, costs * 1.05)
+indication <- future_cost / .75; change <- indication / new_rate - 1
+stopifnot(all(c(old_cost, new_cost, old_rate, new_rate, future_cost) ==
+              c(140, 260, 190, 310, 273)),
+          indication == 364, abs(change - 54 / 310) < 1e-12,
+          abs((future_cost / new_rate) / .75 - 1 - change) < 1e-12)
+older_paid <- c(40, 80); older_incurred <- c(80, 100)
+paid <- 30; incurred <- 90; prior <- 100
+paid_factor <- older_paid[2] / older_paid[1]
+incurred_factor <- older_incurred[2] / older_incurred[1]
+paid_ultimate <- paid * paid_factor; incurred_ultimate <- incurred * incurred_factor
+case <- incurred - paid
+bf_ultimate <- incurred + prior * (1 - 1 / incurred_factor)
+revised_ultimate <- incurred * 1.20
+stopifnot(paid_factor == 2, incurred_factor == 1.25,
+          all(c(case, paid_ultimate, incurred_ultimate, bf_ultimate,
+                revised_ultimate) == c(60, 60, 112.5, 110, 108)),
+          all(c(paid_ultimate, incurred_ultimate, bf_ultimate,
+                revised_ultimate) - paid == c(30, 82.5, 80, 78)),
+          paid_ultimate - paid < case) # investigate, do not automatically select
+print(list(old_cost = old_cost, new_cost = new_cost, old_rate = old_rate, new_rate = new_rate,
+           future_cost = future_cost, indication = indication, change = change,
+           paid = paid_ultimate, incurred = incurred_ultimate, bf = bf_ultimate, revised = revised_ultimate))
 ```
 
 ## Catastrophe Events and Risk Transfer

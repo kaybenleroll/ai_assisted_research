@@ -656,7 +656,11 @@ Practice</span>
       <nav id="TOC" aria-label="Table of contents"><ul>
 <li><a href="#orientation-and-status" id="toc-orientation-and-status"><span class="toc-section-number">1</span> Orientation and Status</a></li>
 <li><a href="#policies-exposure-and-the-claims-record" id="toc-policies-exposure-and-the-claims-record"><span class="toc-section-number">2</span> Policies, Exposure and the Claims
-Record</a></li>
+Record</a>
+<ul>
+<li><a href="#how-the-operating-record-reaches-a-decision" id="toc-how-the-operating-record-reaches-a-decision"><span class="toc-section-number">2.1</span> How the Operating Record Reaches a
+Decision</a></li>
+</ul></li>
 <li><a href="#frequency-severity-and-the-cost-of-claims" id="toc-frequency-severity-and-the-cost-of-claims"><span class="toc-section-number">3</span> Frequency, Severity and the Cost of
 Claims</a></li>
 <li><a href="#from-experience-to-a-future-indication" id="toc-from-experience-to-a-future-indication"><span class="toc-section-number">4</span> From Experience to a Future
@@ -664,16 +668,18 @@ Indication</a>
 <ul>
 <li><a href="#comparing-the-indication-with-existing-premium" id="toc-comparing-the-indication-with-existing-premium"><span class="toc-section-number">4.1</span> Comparing the Indication with
 Existing Premium</a></li>
-<li><a href="#reproducing-the-calculation" id="toc-reproducing-the-calculation"><span class="toc-section-number">4.2</span> Reproducing the
+<li><a href="#separate-mix-rate-level-and-cost-trend" id="toc-separate-mix-rate-level-and-cost-trend"><span class="toc-section-number">4.2</span> Separate Mix, Rate Level and Cost
+Trend</a></li>
+<li><a href="#reproducing-the-calculation" id="toc-reproducing-the-calculation"><span class="toc-section-number">4.3</span> Reproducing the
 Calculation</a></li>
-<li><a href="#from-dated-records-to-a-price-check" id="toc-from-dated-records-to-a-price-check"><span class="toc-section-number">4.3</span> From Dated Records to a Price
+<li><a href="#from-dated-records-to-a-price-check" id="toc-from-dated-records-to-a-price-check"><span class="toc-section-number">4.4</span> From Dated Records to a Price
 Check</a>
 <ul>
-<li><a href="#reconcile-two-pricing-views" id="toc-reconcile-two-pricing-views"><span class="toc-section-number">4.3.1</span> Reconcile Two Pricing
+<li><a href="#reconcile-two-pricing-views" id="toc-reconcile-two-pricing-views"><span class="toc-section-number">4.4.1</span> Reconcile Two Pricing
 Views</a></li>
-<li><a href="#a-failed-assumption-and-a-revision" id="toc-a-failed-assumption-and-a-revision"><span class="toc-section-number">4.3.2</span> A Failed Assumption and a
+<li><a href="#a-failed-assumption-and-a-revision" id="toc-a-failed-assumption-and-a-revision"><span class="toc-section-number">4.4.2</span> A Failed Assumption and a
 Revision</a></li>
-<li><a href="#uncertainty-and-pooling" id="toc-uncertainty-and-pooling"><span class="toc-section-number">4.3.3</span> Uncertainty and Pooling</a></li>
+<li><a href="#uncertainty-and-pooling" id="toc-uncertainty-and-pooling"><span class="toc-section-number">4.4.3</span> Uncertainty and Pooling</a></li>
 </ul></li>
 </ul></li>
 <li><a href="#estimating-unpaid-claims" id="toc-estimating-unpaid-claims"><span class="toc-section-number">5</span> Estimating Unpaid Claims</a>
@@ -683,10 +689,14 @@ Revision</a></li>
 Alternative</a></li>
 <li><a href="#diagnose-change-and-reassess" id="toc-diagnose-change-and-reassess"><span class="toc-section-number">5.3</span> Diagnose Change and
 Reassess</a></li>
-<li><a href="#expenses-recoveries-and-boundaries" id="toc-expenses-recoveries-and-boundaries"><span class="toc-section-number">5.4</span> Expenses, Recoveries and
+<li><a href="#when-paid-and-incurred-tell-different-stories" id="toc-when-paid-and-incurred-tell-different-stories"><span class="toc-section-number">5.4</span> When Paid and Incurred Tell
+Different Stories</a></li>
+<li><a href="#expenses-recoveries-and-boundaries" id="toc-expenses-recoveries-and-boundaries"><span class="toc-section-number">5.5</span> Expenses, Recoveries and
 Boundaries</a></li>
-<li><a href="#executable-checks-for-pricing-and-reserving" id="toc-executable-checks-for-pricing-and-reserving"><span class="toc-section-number">5.5</span> Executable Checks for Pricing and
+<li><a href="#executable-checks-for-pricing-and-reserving" id="toc-executable-checks-for-pricing-and-reserving"><span class="toc-section-number">5.6</span> Executable Checks for Pricing and
 Reserving</a></li>
+<li><a href="#checks-for-mix-and-development-comparisons" id="toc-checks-for-mix-and-development-comparisons"><span class="toc-section-number">5.7</span> Checks for Mix and Development
+Comparisons</a></li>
 </ul></li>
 <li><a href="#catastrophe-events-and-risk-transfer" id="toc-catastrophe-events-and-risk-transfer"><span class="toc-section-number">6</span> Catastrophe Events and Risk
 Transfer</a>
@@ -872,6 +882,43 @@ snapshot.</td>
 reported incurred, selected ultimate and the future-price or
 unpaid-claims decision. It does not imply that every policy uses an
 occurrence trigger or that all claims follow this reporting pattern.</p>
+<h2 data-number="2.1" role="heading" aria-level="3" id="how-the-operating-record-reaches-a-decision"><span class="header-section-number">2.1</span> How the Operating Record
+Reaches a Decision</h2>
+<p>Insurance is a sequence of connected decisions. An underwriter
+considers the risk and terms, quotes a premium and, if accepted, records
+the bound policy. As time passes the insurer earns exposure; claims
+staff record reports, investigate cover and loss, set case estimates and
+make payments. Finance reconciles those records to cash and ledgers.
+Reinsurance staff identify the applicable treaty and pursue recoveries;
+actuarial analysis uses a dated, reconciled extract to estimate future
+price or unpaid loss. These are illustrative responsibilities: one
+person may perform several, outsourcing can change the handoffs, and
+contract and local rules govern actual obligations. A quote is not
+automatically a bound policy; a case estimate is not a payment; an
+expected recovery is not cash.</p>
+<p>C2 shows why each handoff needs a date and a version. On 31 December
+2024 the claims extract excludes C2 because it had not been reported. On
+10 January 2025 the claims team records its report and £30,000 case
+estimate. By 1 February, £10,000 has been paid and the case estimate
+remains £30,000: C2 adds £40,000 incurred to the original £500,000
+snapshot. The finance owner checks that the payment appears in both
+claims and cash records; the actuarial owner then uses the £540,000
+updated incurred on the later valuation date, while reinsurance staff
+investigate whether the event is ceded. If the cash ledger lacks the
+£10,000 entry, a named reconciliation owner records the exception, asks
+finance and claims to resolve it before the estimate is issued, and
+communicates any unresolved difference and its effect. These owners and
+deadline are hypothetical controls, not prescribed roles. The earlier
+extract remains a record of what was known then; backdating C2 into it
+would conceal the reporting lag.</p>
+<p>At renewal, a changed address, limit or deductible can change both
+premium and event exposure. A prudent handoff checks policy effective
+dates and terms against the exposure file before aggregating by segment
+or location. Underwriting, claims, finance and reinsurance can each have
+a correct figure for a different date or gross/net basis; reconciliation
+starts by explaining those definitions rather than forcing the figures
+to match. The later C2 decision uses a stipulated allocation and factor,
+not a discovery made by this illustrative workflow.</p>
 <h1 data-number="3" role="heading" aria-level="2" id="frequency-severity-and-the-cost-of-claims"><span class="header-section-number">3</span> Frequency, Severity and the Cost
 of Claims</h1>
 <p>For the same cohort and claim definition, frequency is claim count
@@ -975,7 +1022,50 @@ timing of rate changes affect the adjustment. The comparison assumes the
 current premium and indicated cost refer to compatible coverage,
 exposure and gross basis. Changing those assumptions changes the
 answer.</p>
-<h2 data-number="4.2" role="heading" aria-level="3" id="reproducing-the-calculation"><span class="header-section-number">4.2</span> Reproducing the
+<h2 data-number="4.2" role="heading" aria-level="3" id="separate-mix-rate-level-and-cost-trend"><span class="header-section-number">4.2</span> Separate Mix, Rate Level and
+Cost Trend</h2>
+<p>An average can move even if no individual segment changes. Consider a
+separate illustrative book with two segments, A and B. Each cost and
+rate below is pounds per earned policy-year on the same gross coverage
+and cost-date basis. Initially 80% of exposure is A and 20% is B;
+prospective exposure is 20% A and 80% B. Suppose A’s expected loss cost
+is £100 and B’s is £300 at the historical cost level. The weighted
+average is 0.8 × £100 + 0.2 × £300 = £140 for the old mix, but 0.2 ×
+£100 + 0.8 × £300 = £260 for the new mix. Nothing happened to either
+segment’s cost: the book contains more B. This is a composition effect,
+not evidence that claims became more expensive within a segment.</p>
+<p>Now suppose the current segment rates are £150 and £350, unchanged
+throughout. Applying those same rates to the two mixes gives £190 and
+£310 respectively. Average premium per exposure has risen even though no
+rate change was implemented. On-levelling asks what the historical
+exposure would have earned at current rates; it does not by itself
+convert the old mix into the future mix. Here the segment rates and
+weights are given, with no mid-period rate change. The CAS <a href="https://www.casact.org/abstract/introduction-premium-trend">premium
+trend discussion</a> explains why average premium per exposure may
+change without a rate change. In practice, compare segments on
+consistent cover and exposure, and investigate shifts within each
+segment rather than assuming these two groups are homogeneous.</p>
+<p>Suppose the average cost dates are exactly one year apart and a 5%
+cost trend applies once to each segment, with no inflation already in
+the historical costs. Future segment costs are £105 and £315; on the
+prospective mix they average £273. If 20% of premium funds variable
+expenses and 5% is the target margin, 75% remains for loss. The gross
+indicated rate is £273 / 0.75 = £364 per policy-year. Current rates
+applied to that same prospective mix produce £310, so the indicated
+change is £364 / £310 − 1, approximately 17.42%. The equivalent
+loss-ratio calculation divides £273 / £310 by the permissible 0.75 and
+subtracts one. A misleading comparison of £364 with the old-mix £190
+would combine a mix change with the rate indication.</p>
+<p>This calculation assumes all expenses vary with premium, no fixed
+expenses or investment income, a stable segment definition and a
+prospective mix known in advance. Rate adequacy by segment need not
+follow from the aggregate result. Changing rates can itself alter who
+buys or renews: monitor the actual mix, retention and claims after
+implementation. Trend, competitive response and lawful use of
+classification require evidence and local judgement; this illustrative
+rate is not a filing or recommendation. The complete paired checks
+appear after the reserving comparison below.</p>
+<h2 data-number="4.3" role="heading" aria-level="3" id="reproducing-the-calculation"><span class="header-section-number">4.3</span> Reproducing the
 Calculation</h2>
 <p>The standalone Python and R programmes below use the same stipulated
 inputs, including the two-event fourth year. They check hand-derived
@@ -1077,7 +1167,7 @@ cannot establish a dependable catastrophe distribution. The reserving
 section derives the historical ultimate from a deliberately small
 triangle; a defensible event model and broader sensitivities are still
 needed before a decision is made.</p>
-<h2 data-number="4.3" role="heading" aria-level="3" id="from-dated-records-to-a-price-check"><span class="header-section-number">4.3</span> From Dated Records to a Price
+<h2 data-number="4.4" role="heading" aria-level="3" id="from-dated-records-to-a-price-check"><span class="header-section-number">4.4</span> From Dated Records to a Price
 Check</h2>
 <p>The cohort totals can be traced to a compact synthetic ledger, rather
 than accepted as unexplained inputs. The example programme represents
@@ -1104,7 +1194,7 @@ payment belong to the following calendar year. The ledger supports only
 those two valuation dates and rejects other dates; it does not
 reconstruct the case estimate on intervening dates. A retrospectively
 known late claim is not proof that all unreported claims are known.</p>
-<h3 data-number="4.3.1" role="heading" aria-level="4" id="reconcile-two-pricing-views"><span class="header-section-number">4.3.1</span> Reconcile Two Pricing
+<h3 data-number="4.4.1" role="heading" aria-level="4" id="reconcile-two-pricing-views"><span class="header-section-number">4.4.1</span> Reconcile Two Pricing
 Views</h3>
 <p>The pure-premium method divides future expected gross loss by future
 exposure, then loads it for variable expenses and margin. A loss-ratio
@@ -1125,7 +1215,7 @@ pattern or coverage changes the appropriate adjustment. Distinguish the
 experience-period on-levelling step from a projection of premium per
 exposure and from a trend in losses. Both the pure-premium and
 loss-ratio views need a consistent prospective basis.</p>
-<h3 data-number="4.3.2" role="heading" aria-level="4" id="a-failed-assumption-and-a-revision"><span class="header-section-number">4.3.2</span> A Failed Assumption and a
+<h3 data-number="4.4.2" role="heading" aria-level="4" id="a-failed-assumption-and-a-revision"><span class="header-section-number">4.4.2</span> A Failed Assumption and a
 Revision</h3>
 <p>For this comparison, suppose future coverage runs from 1 March 2025
 to 1 March 2026, after both valuations. Stipulate that the same one-year
@@ -1153,7 +1243,7 @@ practice, estimate development at the later age, review the additional
 claim and its case estimate, and check whether it belongs in the
 catastrophe attribution. The revision is conditional on those unverified
 selections, not a recommended price.</p>
-<h3 data-number="4.3.3" role="heading" aria-level="4" id="uncertainty-and-pooling"><span class="header-section-number">4.3.3</span> Uncertainty and Pooling</h3>
+<h3 data-number="4.4.3" role="heading" aria-level="4" id="uncertainty-and-pooling"><span class="header-section-number">4.4.3</span> Uncertainty and Pooling</h3>
 <p>A separate miniature probability model makes the difference between
 average cost and variation visible. Consider two independent, identical
 policies, each with a one-half chance of one £100 loss and otherwise no
@@ -1606,7 +1696,59 @@ estimates while collecting evidence. A genuine correction requires dated
 claim-level reporting and payment histories, a justified comparable
 pattern and review of case adequacy; these scenarios are not calibrated
 bounds.</p>
-<h2 data-number="5.4" role="heading" aria-level="3" id="expenses-recoveries-and-boundaries"><span class="header-section-number">5.4</span> Expenses, Recoveries and
+<h2 data-number="5.4" role="heading" aria-level="3" id="when-paid-and-incurred-tell-different-stories"><span class="header-section-number">5.4</span> When Paid and Incurred Tell
+Different Stories</h2>
+<p>A paid triangle and an incurred triangle record different processes.
+Paid losses emerge as claims are settled; incurred losses also include
+case estimates on reported claims. Faster settlement can change paid
+development without changing final claim cost, while a change in
+case-estimation practice can change incurred development before any
+extra cash is paid. Compare the same accident cohorts at the same ages,
+with consistent coverage and gross/net treatment. Missing future cells
+are unknown, not zero.</p>
+<p>Use a separate small diagnostic in £000, not a replacement for the
+main case. An older cohort has cumulative paid 40 at age 12 months and
+80 at age 24; incurred is 80 then 100. Assume, solely for this
+comparison, that age 24 is ultimate and there is no tail. The observed
+paid age-to-age factor is 80/40 = 2; the incurred factor is 100/80 =
+1.25. With several cohorts a volume-weighted factor is the sum at the
+later age divided by the sum at the earlier age, not an unweighted
+average of ratios. One older cohort cannot establish a dependable
+pattern.</p>
+<p>The current cohort at age 12 has paid 30 and incurred 90, so its
+reported case outstanding is 60. Mechanical paid development gives
+ultimate 30 × 2 = 60 and unpaid 60 − 30 = 30. That unpaid is less than
+the existing 60 case estimate: it implies negative total IBNR of 30.
+Negative development is possible, but adopting it without explanation
+would assume the known claims are materially overstated or recoveries
+change the basis. Incurred development instead gives 90 × 1.25 = 112.5
+ultimate and 82.5 unpaid. The disagreement is a reason to check case
+adequacy, settlement speed, large claims, recoveries and the older
+cohort’s comparability, not a reason to average the two
+automatically.</p>
+<p>As a separate comparison, stipulate an independently selected prior
+ultimate of 100 on the same exposure, gross and cost basis. With the
+incurred factor 1.25, the implied emerged proportion is 1/1.25 = 0.8.
+Bornhuetter–Ferguson adds the prior’s remaining 20%, or 20, to incurred
+90, giving ultimate 110 and unpaid 80. The prior is not estimated from
+this tiny triangle. If investigation suggested a different but still
+hypothetical incurred factor of 1.20, incurred development would give
+ultimate 108 and unpaid 78. The earlier 112.5 and this 108 are
+conditional sensitivities, not statistically calibrated bounds.</p>
+<p>A responsible selection would retain the conflicting results for
+discussion, reconcile payment and case movements, check whether a
+process or mix change explains the difference, and seek comparable
+cohorts and tail evidence before choosing a basis. For a provisional
+decision, do not release the difference between the paid and incurred
+results merely because the paid calculation is lower. The case estimate
+itself is uncertain, and a negative IBNR is not automatically an error.
+The CAS text <a href="https://www.casact.org/sites/default/files/database/studynotes_friedland_estimating.pdf"><em>Estimating
+Unpaid Claims Using Basic Techniques</em></a>, version 3 (2010),
+discusses alternative methods and data limitations; the US <a href="https://www.actuarialstandardsboard.org/asops/propertycasualty-unpaid-claim-estimates/">ASOP
+43</a> addresses methods, assumptions and changing conditions within its
+professional scope. Neither validates this illustrative selection or
+determines a local reporting rule.</p>
+<h2 data-number="5.5" role="heading" aria-level="3" id="expenses-recoveries-and-boundaries"><span class="header-section-number">5.5</span> Expenses, Recoveries and
 Boundaries</h2>
 <p>The £200,000 unpaid amount above excludes claims handling expenses
 and is gross of salvage and reinsurance. For a separate, deliberately
@@ -1811,7 +1953,7 @@ assumptions and independent targets:</p>
 <span id="reserving-r-82"><a href="#reserving-r-82" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">list</span>(<span class="at">factors =</span> <span class="fu">c</span>(f12, f23), <span class="at">ultimate =</span> ultimate, <span class="at">ibnr =</span> ibnr, <span class="at">unpaid =</span> unpaid,</span>
 <span id="reserving-r-83"><a href="#reserving-r-83" aria-hidden="true" tabindex="-1"></a>           <span class="at">bf =</span> bf, <span class="at">changed =</span> <span class="fu">c</span>(chain_changed, bf_changed, bf_alternative),</span>
 <span id="reserving-r-84"><a href="#reserving-r-84" aria-hidden="true" tabindex="-1"></a>           <span class="at">expenses_and_salvage =</span> <span class="fu">c</span>(gross_with_expense, net_after_salvage)))</span></code></pre></div>
-<h2 data-number="5.5" role="heading" aria-level="3" id="executable-checks-for-pricing-and-reserving"><span class="header-section-number">5.5</span> Executable Checks for Pricing
+<h2 data-number="5.6" role="heading" aria-level="3" id="executable-checks-for-pricing-and-reserving"><span class="header-section-number">5.6</span> Executable Checks for Pricing
 and Reserving</h2>
 <p>The complete companion programmes test the partial-year exposure,
 earned premium re-rating, aggregate-loss comparison, credibility
@@ -1953,6 +2095,77 @@ analytic targets:</p>
 <span id="pricing-reserving-depth-r-56"><a href="#pricing-reserving-depth-r-56" aria-hidden="true" tabindex="-1"></a>           <span class="at">on_level =</span> on_level, <span class="at">simulated =</span> simulated, <span class="at">blend =</span> blend,</span>
 <span id="pricing-reserving-depth-r-57"><a href="#pricing-reserving-depth-r-57" aria-hidden="true" tabindex="-1"></a>           <span class="at">broad_ibnr =</span> pure_ibnr <span class="sc">+</span> ibner, <span class="at">unpaid =</span> <span class="fu">c</span>(old_chain<span class="sc">-</span>paid, old_bf<span class="sc">-</span>paid,</span>
 <span id="pricing-reserving-depth-r-58"><a href="#pricing-reserving-depth-r-58" aria-hidden="true" tabindex="-1"></a>                                                        new_chain<span class="sc">-</span>paid, new_bf<span class="sc">-</span>paid)))</span></code></pre></div>
+<h2 data-number="5.7" role="heading" aria-level="3" id="checks-for-mix-and-development-comparisons"><span class="header-section-number">5.7</span> Checks for Mix and Development
+Comparisons</h2>
+<p>These standalone programmes independently reproduce the mix,
+prospective indication and separate paid/incurred comparison. The
+expected values are hand-derived targets, not fitted estimates; prices
+are pounds per policy-year and the reserving example uses £000. The
+comparisons assume non-zero denominators, matching dates and bases, and
+the stated 24-month tail assumption.</p>
+<div class="sourceCode" id="operating-depth-python"><pre class="sourceCode python"><code class="sourceCode python"><span id="operating-depth-python-1"><a href="#operating-depth-python-1" aria-hidden="true" tabindex="-1"></a><span class="co">&quot;&quot;&quot;Mix, pricing and reserving diagnostic; money in £000 unless stated.&quot;&quot;&quot;</span></span>
+<span id="operating-depth-python-2"><a href="#operating-depth-python-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> math <span class="im">import</span> isclose</span>
+<span id="operating-depth-python-3"><a href="#operating-depth-python-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="operating-depth-python-4"><a href="#operating-depth-python-4" aria-hidden="true" tabindex="-1"></a>old_weights, new_weights <span class="op">=</span> (<span class="fl">.8</span>, <span class="fl">.2</span>), (<span class="fl">.2</span>, <span class="fl">.8</span>)</span>
+<span id="operating-depth-python-5"><a href="#operating-depth-python-5" aria-hidden="true" tabindex="-1"></a>costs, rates <span class="op">=</span> (<span class="dv">100</span>, <span class="dv">300</span>), (<span class="dv">150</span>, <span class="dv">350</span>)  <span class="co"># pounds per policy-year</span></span>
+<span id="operating-depth-python-6"><a href="#operating-depth-python-6" aria-hidden="true" tabindex="-1"></a>average <span class="op">=</span> <span class="kw">lambda</span> weights, values: <span class="bu">sum</span>(w <span class="op">*</span> v <span class="cf">for</span> w, v <span class="kw">in</span> <span class="bu">zip</span>(weights, values))</span>
+<span id="operating-depth-python-7"><a href="#operating-depth-python-7" aria-hidden="true" tabindex="-1"></a>old_cost, new_cost <span class="op">=</span> average(old_weights, costs), average(new_weights, costs)</span>
+<span id="operating-depth-python-8"><a href="#operating-depth-python-8" aria-hidden="true" tabindex="-1"></a>old_rate, new_rate <span class="op">=</span> average(old_weights, rates), average(new_weights, rates)</span>
+<span id="operating-depth-python-9"><a href="#operating-depth-python-9" aria-hidden="true" tabindex="-1"></a>future_cost <span class="op">=</span> average(new_weights, [x <span class="op">*</span> <span class="fl">1.05</span> <span class="cf">for</span> x <span class="kw">in</span> costs])</span>
+<span id="operating-depth-python-10"><a href="#operating-depth-python-10" aria-hidden="true" tabindex="-1"></a>indication <span class="op">=</span> future_cost <span class="op">/</span> <span class="fl">.75</span></span>
+<span id="operating-depth-python-11"><a href="#operating-depth-python-11" aria-hidden="true" tabindex="-1"></a>change <span class="op">=</span> indication <span class="op">/</span> new_rate <span class="op">-</span> <span class="dv">1</span></span>
+<span id="operating-depth-python-12"><a href="#operating-depth-python-12" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> (old_cost, new_cost, old_rate, new_rate, future_cost) <span class="op">==</span> (<span class="dv">140</span>, <span class="dv">260</span>, <span class="dv">190</span>, <span class="dv">310</span>, <span class="dv">273</span>)</span>
+<span id="operating-depth-python-13"><a href="#operating-depth-python-13" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> indication <span class="op">==</span> <span class="dv">364</span> <span class="kw">and</span> isclose(change, <span class="dv">54</span> <span class="op">/</span> <span class="dv">310</span>, abs_tol<span class="op">=</span><span class="fl">1e-12</span>)</span>
+<span id="operating-depth-python-14"><a href="#operating-depth-python-14" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> isclose((future_cost <span class="op">/</span> new_rate) <span class="op">/</span> <span class="fl">.75</span> <span class="op">-</span> <span class="dv">1</span>, change, abs_tol<span class="op">=</span><span class="fl">1e-12</span>)</span>
+<span id="operating-depth-python-15"><a href="#operating-depth-python-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="operating-depth-python-16"><a href="#operating-depth-python-16" aria-hidden="true" tabindex="-1"></a>older_paid <span class="op">=</span> (<span class="dv">40</span>, <span class="dv">80</span>)<span class="op">;</span> older_incurred <span class="op">=</span> (<span class="dv">80</span>, <span class="dv">100</span>)</span>
+<span id="operating-depth-python-17"><a href="#operating-depth-python-17" aria-hidden="true" tabindex="-1"></a>paid, incurred, prior <span class="op">=</span> <span class="dv">30</span>, <span class="dv">90</span>, <span class="dv">100</span></span>
+<span id="operating-depth-python-18"><a href="#operating-depth-python-18" aria-hidden="true" tabindex="-1"></a>paid_factor <span class="op">=</span> older_paid[<span class="dv">1</span>] <span class="op">/</span> older_paid[<span class="dv">0</span>]</span>
+<span id="operating-depth-python-19"><a href="#operating-depth-python-19" aria-hidden="true" tabindex="-1"></a>incurred_factor <span class="op">=</span> older_incurred[<span class="dv">1</span>] <span class="op">/</span> older_incurred[<span class="dv">0</span>]</span>
+<span id="operating-depth-python-20"><a href="#operating-depth-python-20" aria-hidden="true" tabindex="-1"></a>paid_ultimate <span class="op">=</span> paid <span class="op">*</span> paid_factor</span>
+<span id="operating-depth-python-21"><a href="#operating-depth-python-21" aria-hidden="true" tabindex="-1"></a>incurred_ultimate <span class="op">=</span> incurred <span class="op">*</span> incurred_factor</span>
+<span id="operating-depth-python-22"><a href="#operating-depth-python-22" aria-hidden="true" tabindex="-1"></a>case <span class="op">=</span> incurred <span class="op">-</span> paid</span>
+<span id="operating-depth-python-23"><a href="#operating-depth-python-23" aria-hidden="true" tabindex="-1"></a>bf_ultimate <span class="op">=</span> incurred <span class="op">+</span> prior <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> <span class="dv">1</span> <span class="op">/</span> incurred_factor)</span>
+<span id="operating-depth-python-24"><a href="#operating-depth-python-24" aria-hidden="true" tabindex="-1"></a>revised_ultimate <span class="op">=</span> incurred <span class="op">*</span> <span class="fl">1.20</span></span>
+<span id="operating-depth-python-25"><a href="#operating-depth-python-25" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> (paid_factor, incurred_factor) <span class="op">==</span> (<span class="dv">2</span>, <span class="fl">1.25</span>)</span>
+<span id="operating-depth-python-26"><a href="#operating-depth-python-26" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> (case, paid_ultimate, incurred_ultimate, bf_ultimate,</span>
+<span id="operating-depth-python-27"><a href="#operating-depth-python-27" aria-hidden="true" tabindex="-1"></a>        revised_ultimate) <span class="op">==</span> (<span class="dv">60</span>, <span class="dv">60</span>, <span class="fl">112.5</span>, <span class="dv">110</span>, <span class="dv">108</span>)</span>
+<span id="operating-depth-python-28"><a href="#operating-depth-python-28" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> (paid_ultimate <span class="op">-</span> paid, incurred_ultimate <span class="op">-</span> paid,</span>
+<span id="operating-depth-python-29"><a href="#operating-depth-python-29" aria-hidden="true" tabindex="-1"></a>        bf_ultimate <span class="op">-</span> paid, revised_ultimate <span class="op">-</span> paid) <span class="op">==</span> (<span class="dv">30</span>, <span class="fl">82.5</span>, <span class="dv">80</span>, <span class="dv">78</span>)</span>
+<span id="operating-depth-python-30"><a href="#operating-depth-python-30" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> paid_ultimate <span class="op">-</span> paid <span class="op">&lt;</span> case  <span class="co"># investigate, do not automatically select</span></span>
+<span id="operating-depth-python-31"><a href="#operating-depth-python-31" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;mix costs and rates:&#39;</span>, old_cost, new_cost, old_rate, new_rate)</span>
+<span id="operating-depth-python-32"><a href="#operating-depth-python-32" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;future cost, indication, change:&#39;</span>, future_cost, indication, change)</span>
+<span id="operating-depth-python-33"><a href="#operating-depth-python-33" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;ultimate (£000):&#39;</span>, paid_ultimate, incurred_ultimate,</span>
+<span id="operating-depth-python-34"><a href="#operating-depth-python-34" aria-hidden="true" tabindex="-1"></a>      bf_ultimate, revised_ultimate)</span></code></pre></div>
+<div class="sourceCode" id="operating-depth-r"><pre class="sourceCode r"><code class="sourceCode r"><span id="operating-depth-r-1"><a href="#operating-depth-r-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Mix, pricing and reserving diagnostic; money in £000 unless stated.</span></span>
+<span id="operating-depth-r-2"><a href="#operating-depth-r-2" aria-hidden="true" tabindex="-1"></a>old_weights <span class="ot">&lt;-</span> <span class="fu">c</span>(.<span class="dv">8</span>, .<span class="dv">2</span>); new_weights <span class="ot">&lt;-</span> <span class="fu">c</span>(.<span class="dv">2</span>, .<span class="dv">8</span>)</span>
+<span id="operating-depth-r-3"><a href="#operating-depth-r-3" aria-hidden="true" tabindex="-1"></a>costs <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">100</span>, <span class="dv">300</span>); rates <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">150</span>, <span class="dv">350</span>) <span class="co"># pounds per policy-year</span></span>
+<span id="operating-depth-r-4"><a href="#operating-depth-r-4" aria-hidden="true" tabindex="-1"></a>average <span class="ot">&lt;-</span> <span class="cf">function</span>(weights, values) <span class="fu">sum</span>(weights <span class="sc">*</span> values)</span>
+<span id="operating-depth-r-5"><a href="#operating-depth-r-5" aria-hidden="true" tabindex="-1"></a>old_cost <span class="ot">&lt;-</span> <span class="fu">average</span>(old_weights, costs); new_cost <span class="ot">&lt;-</span> <span class="fu">average</span>(new_weights, costs)</span>
+<span id="operating-depth-r-6"><a href="#operating-depth-r-6" aria-hidden="true" tabindex="-1"></a>old_rate <span class="ot">&lt;-</span> <span class="fu">average</span>(old_weights, rates); new_rate <span class="ot">&lt;-</span> <span class="fu">average</span>(new_weights, rates)</span>
+<span id="operating-depth-r-7"><a href="#operating-depth-r-7" aria-hidden="true" tabindex="-1"></a>future_cost <span class="ot">&lt;-</span> <span class="fu">average</span>(new_weights, costs <span class="sc">*</span> <span class="fl">1.05</span>)</span>
+<span id="operating-depth-r-8"><a href="#operating-depth-r-8" aria-hidden="true" tabindex="-1"></a>indication <span class="ot">&lt;-</span> future_cost <span class="sc">/</span> .<span class="dv">75</span>; change <span class="ot">&lt;-</span> indication <span class="sc">/</span> new_rate <span class="sc">-</span> <span class="dv">1</span></span>
+<span id="operating-depth-r-9"><a href="#operating-depth-r-9" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">c</span>(old_cost, new_cost, old_rate, new_rate, future_cost) <span class="sc">==</span></span>
+<span id="operating-depth-r-10"><a href="#operating-depth-r-10" aria-hidden="true" tabindex="-1"></a>              <span class="fu">c</span>(<span class="dv">140</span>, <span class="dv">260</span>, <span class="dv">190</span>, <span class="dv">310</span>, <span class="dv">273</span>)),</span>
+<span id="operating-depth-r-11"><a href="#operating-depth-r-11" aria-hidden="true" tabindex="-1"></a>          indication <span class="sc">==</span> <span class="dv">364</span>, <span class="fu">abs</span>(change <span class="sc">-</span> <span class="dv">54</span> <span class="sc">/</span> <span class="dv">310</span>) <span class="sc">&lt;</span> <span class="fl">1e-12</span>,</span>
+<span id="operating-depth-r-12"><a href="#operating-depth-r-12" aria-hidden="true" tabindex="-1"></a>          <span class="fu">abs</span>((future_cost <span class="sc">/</span> new_rate) <span class="sc">/</span> .<span class="dv">75</span> <span class="sc">-</span> <span class="dv">1</span> <span class="sc">-</span> change) <span class="sc">&lt;</span> <span class="fl">1e-12</span>)</span>
+<span id="operating-depth-r-13"><a href="#operating-depth-r-13" aria-hidden="true" tabindex="-1"></a>older_paid <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">40</span>, <span class="dv">80</span>); older_incurred <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">80</span>, <span class="dv">100</span>)</span>
+<span id="operating-depth-r-14"><a href="#operating-depth-r-14" aria-hidden="true" tabindex="-1"></a>paid <span class="ot">&lt;-</span> <span class="dv">30</span>; incurred <span class="ot">&lt;-</span> <span class="dv">90</span>; prior <span class="ot">&lt;-</span> <span class="dv">100</span></span>
+<span id="operating-depth-r-15"><a href="#operating-depth-r-15" aria-hidden="true" tabindex="-1"></a>paid_factor <span class="ot">&lt;-</span> older_paid[<span class="dv">2</span>] <span class="sc">/</span> older_paid[<span class="dv">1</span>]</span>
+<span id="operating-depth-r-16"><a href="#operating-depth-r-16" aria-hidden="true" tabindex="-1"></a>incurred_factor <span class="ot">&lt;-</span> older_incurred[<span class="dv">2</span>] <span class="sc">/</span> older_incurred[<span class="dv">1</span>]</span>
+<span id="operating-depth-r-17"><a href="#operating-depth-r-17" aria-hidden="true" tabindex="-1"></a>paid_ultimate <span class="ot">&lt;-</span> paid <span class="sc">*</span> paid_factor; incurred_ultimate <span class="ot">&lt;-</span> incurred <span class="sc">*</span> incurred_factor</span>
+<span id="operating-depth-r-18"><a href="#operating-depth-r-18" aria-hidden="true" tabindex="-1"></a>case <span class="ot">&lt;-</span> incurred <span class="sc">-</span> paid</span>
+<span id="operating-depth-r-19"><a href="#operating-depth-r-19" aria-hidden="true" tabindex="-1"></a>bf_ultimate <span class="ot">&lt;-</span> incurred <span class="sc">+</span> prior <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="dv">1</span> <span class="sc">/</span> incurred_factor)</span>
+<span id="operating-depth-r-20"><a href="#operating-depth-r-20" aria-hidden="true" tabindex="-1"></a>revised_ultimate <span class="ot">&lt;-</span> incurred <span class="sc">*</span> <span class="fl">1.20</span></span>
+<span id="operating-depth-r-21"><a href="#operating-depth-r-21" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(paid_factor <span class="sc">==</span> <span class="dv">2</span>, incurred_factor <span class="sc">==</span> <span class="fl">1.25</span>,</span>
+<span id="operating-depth-r-22"><a href="#operating-depth-r-22" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(<span class="fu">c</span>(case, paid_ultimate, incurred_ultimate, bf_ultimate,</span>
+<span id="operating-depth-r-23"><a href="#operating-depth-r-23" aria-hidden="true" tabindex="-1"></a>                revised_ultimate) <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">60</span>, <span class="dv">60</span>, <span class="fl">112.5</span>, <span class="dv">110</span>, <span class="dv">108</span>)),</span>
+<span id="operating-depth-r-24"><a href="#operating-depth-r-24" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(<span class="fu">c</span>(paid_ultimate, incurred_ultimate, bf_ultimate,</span>
+<span id="operating-depth-r-25"><a href="#operating-depth-r-25" aria-hidden="true" tabindex="-1"></a>                revised_ultimate) <span class="sc">-</span> paid <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">30</span>, <span class="fl">82.5</span>, <span class="dv">80</span>, <span class="dv">78</span>)),</span>
+<span id="operating-depth-r-26"><a href="#operating-depth-r-26" aria-hidden="true" tabindex="-1"></a>          paid_ultimate <span class="sc">-</span> paid <span class="sc">&lt;</span> case) <span class="co"># investigate, do not automatically select</span></span>
+<span id="operating-depth-r-27"><a href="#operating-depth-r-27" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">list</span>(<span class="at">old_cost =</span> old_cost, <span class="at">new_cost =</span> new_cost, <span class="at">old_rate =</span> old_rate, <span class="at">new_rate =</span> new_rate,</span>
+<span id="operating-depth-r-28"><a href="#operating-depth-r-28" aria-hidden="true" tabindex="-1"></a>           <span class="at">future_cost =</span> future_cost, <span class="at">indication =</span> indication, <span class="at">change =</span> change,</span>
+<span id="operating-depth-r-29"><a href="#operating-depth-r-29" aria-hidden="true" tabindex="-1"></a>           <span class="at">paid =</span> paid_ultimate, <span class="at">incurred =</span> incurred_ultimate, <span class="at">bf =</span> bf_ultimate, <span class="at">revised =</span> revised_ultimate))</span></code></pre></div>
 <h1 data-number="6" role="heading" aria-level="2" id="catastrophe-events-and-risk-transfer"><span class="header-section-number">6</span> Catastrophe Events and Risk
 Transfer</h1>
 <p>A catastrophe can affect many insured risks at once. Treating each

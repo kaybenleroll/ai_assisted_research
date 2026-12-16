@@ -119,3 +119,15 @@ id = "event-transfer-r"
 language = "r"
 script = "examples/event_transfer.R"
 profile = "r"
+
+[[examples]]
+id = "operating-depth-python"
+language = "python"
+script = "examples/operating_depth.py"
+profile = "python-base"
+
+[[examples]]
+id = "operating-depth-r"
+language = "r"
+script = "examples/operating_depth.R"
+profile = "r"
