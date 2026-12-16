@@ -3,7 +3,7 @@ from math import isclose
 
 exposure, claims, incurred, paid = 1000, 100, 500000, 400000
 factor, event_ultimate, trend = 1.2, 300000, 0.05
-annual_events = [[100000], [300000], [200000], [], [200000, 250000]]
+annual_events = [[], [100000], [300000], [200000, 200000], [250000]]
 retention, limit, treaty_cost = 100000, 150000, 110000
 expense, margin = 0.25, 0.05
 historical_premium, on_level_factor = 700000, 1.10
@@ -14,6 +14,11 @@ ordinary = (ultimate - event_ultimate) * (1 + trend)
 annual_gross = [sum(year) for year in annual_events]
 annual_ceded = [sum(min(max(x - retention, 0), limit) for x in year)
                 for year in annual_events]
+annual_net = [g - c for g, c in zip(annual_gross, annual_ceded)]
+assert annual_gross == [0, 100000, 300000, 400000, 250000]
+assert max(x for year in annual_events for x in year) == 300000
+assert max(annual_gross) == 400000 and max(annual_net) == 200000
+assert max(annual_net) - sum(annual_net) / len(annual_net) == 90000
 mean_gross = sum(annual_gross) / len(annual_gross)
 mean_ceded = sum(annual_ceded) / len(annual_ceded)
 gross_loss = ordinary + mean_gross

@@ -24,7 +24,7 @@ A mean does not describe the distribution around it. Many modest losses and a po
 
 ## From Experience to a Future Indication
 
-The historical £600 per policy-year contains a stipulated £300,000 catastrophe occurrence within the £600,000 ultimate; it is not an additional loss. Adding a separate prospective catastrophe allowance without removing that occurrence would count it twice. The illustration removes it, trends the remaining £300,000 ordinary ultimate by 5% over a stipulated one-year interval, and obtains £315,000. This trend is a chosen teaching input, not a forecast supported by the data. A real projection would examine separate frequency and severity movements, timing and changes in exposure mix.
+The historical £600 per policy-year contains a stipulated £300,000 catastrophe occurrence within the £600,000 ultimate; it is not an additional loss. The historical event and future events belong to different periods. The error arises if its historical component is retained in the future loss estimate while a separate future catastrophe allowance is also included. The illustration removes it, trends the remaining £300,000 ordinary ultimate by 5% over a stipulated one-year interval between the average cost dates underlying the historical ultimate and future losses, and obtains £315,000. The selected ultimate must not already include this same future inflation; otherwise the trend would count it twice. This trend is a chosen teaching input, not a forecast supported by the data. A real projection would examine separate frequency and severity movements, timing and changes in exposure mix.
 
 To illustrate a replacement rather than a model, take five stipulated annual event sets in the code below, including a year with no event. Their gross annual mean is £210,000. They are a toy catalogue, not enough evidence for the tail or a calibrated catastrophe model. Adding that mean to the trended ordinary amount gives £525,000 expected gross loss for the 1,000 future policy-years. We assume the exposure basis and mix remain comparable. In practice, analyse both ordinary and catastrophe risk, avoid overlap, and account for uncertainty and policy conditions.
 
@@ -38,7 +38,7 @@ An indicated rate and a rate change are different quantities. Suppose historical
 
 ## Reproducing the Calculation
 
-The standalone Python and R programmes below use the same stipulated inputs, including the two-event final year. They check hand-derived benchmarks and the frequency–severity identity independently of agreement between languages. Values are pounds unless described as rates or proportions; rates are per policy-year. Assertions allow absolute tolerance 0.00000001 and relative tolerance 0.0000000001. The checks include treaty attachment and exhaustion. They test arithmetic, not the adequacy of the assumptions. The examples require no input files or network.
+The standalone Python and R programmes below use the same stipulated inputs, including the two-event fourth year. They check hand-derived benchmarks and the frequency–severity identity independently of agreement between languages. Values are pounds unless described as rates or proportions; rates are per policy-year. Assertions allow absolute tolerance 0.00000001 and relative tolerance 0.0000000001. The checks include treaty attachment and exhaustion. They test arithmetic, not the adequacy of the assumptions. The examples require no input files or network.
 
 ```{.python #pricing-python}
 """Synthetic portfolio, pounds and policy-years; not a commercial quote."""
@@ -46,7 +46,7 @@ from math import isclose
 
 exposure, claims, incurred, paid = 1000, 100, 500000, 400000
 factor, event_ultimate, trend = 1.2, 300000, 0.05
-annual_events = [[100000], [300000], [200000], [], [200000, 250000]]
+annual_events = [[], [100000], [300000], [200000, 200000], [250000]]
 retention, limit, treaty_cost = 100000, 150000, 110000
 expense, margin = 0.25, 0.05
 historical_premium, on_level_factor = 700000, 1.10
@@ -57,6 +57,11 @@ ordinary = (ultimate - event_ultimate) * (1 + trend)
 annual_gross = [sum(year) for year in annual_events]
 annual_ceded = [sum(min(max(x - retention, 0), limit) for x in year)
                 for year in annual_events]
+annual_net = [g - c for g, c in zip(annual_gross, annual_ceded)]
+assert annual_gross == [0, 100000, 300000, 400000, 250000]
+assert max(x for year in annual_events for x in year) == 300000
+assert max(annual_gross) == 400000 and max(annual_net) == 200000
+assert max(annual_net) - sum(annual_net) / len(annual_net) == 90000
 mean_gross = sum(annual_gross) / len(annual_gross)
 mean_ceded = sum(annual_ceded) / len(annual_ceded)
 gross_loss = ordinary + mean_gross
@@ -89,7 +94,7 @@ The equivalent R programme uses base R and the same hand targets:
 # Synthetic portfolio, pounds and policy-years; not a commercial quote.
 exposure <- 1000; claims <- 100; incurred <- 500000; paid <- 400000
 factor <- 1.2; event_ultimate <- 300000; trend <- 0.05
-annual_events <- list(c(100000), c(300000), c(200000), numeric(0), c(200000, 250000))
+annual_events <- list(numeric(0), c(100000), c(300000), c(200000, 200000), c(250000))
 retention <- 100000; limit <- 150000; treaty_cost <- 110000
 expense <- 0.25; margin <- 0.05
 historical_premium <- 700000; on_level_factor <- 1.10
@@ -99,6 +104,10 @@ frequency <- claims / exposure; severity <- ultimate / claims
 ordinary <- (ultimate - event_ultimate) * (1 + trend)
 annual_gross <- vapply(annual_events, sum, numeric(1))
 annual_ceded <- vapply(annual_events, function(y) sum(pmin(pmax(y - retention, 0), limit)), numeric(1))
+annual_net <- annual_gross - annual_ceded
+stopifnot(identical(annual_gross, c(0, 100000, 300000, 400000, 250000)),
+          max(unlist(annual_events)) == 300000, max(annual_gross) == 400000,
+          max(annual_net) == 200000, max(annual_net) - mean(annual_net) == 90000)
 mean_gross <- mean(annual_gross); mean_ceded <- mean(annual_ceded)
 gross_loss <- ordinary + mean_gross
 net_loss <- gross_loss - mean_ceded + treaty_cost

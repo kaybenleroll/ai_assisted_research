@@ -1,7 +1,7 @@
 # Synthetic portfolio, pounds and policy-years; not a commercial quote.
 exposure <- 1000; claims <- 100; incurred <- 500000; paid <- 400000
 factor <- 1.2; event_ultimate <- 300000; trend <- 0.05
-annual_events <- list(c(100000), c(300000), c(200000), numeric(0), c(200000, 250000))
+annual_events <- list(numeric(0), c(100000), c(300000), c(200000, 200000), c(250000))
 retention <- 100000; limit <- 150000; treaty_cost <- 110000
 expense <- 0.25; margin <- 0.05
 historical_premium <- 700000; on_level_factor <- 1.10
@@ -11,6 +11,10 @@ frequency <- claims / exposure; severity <- ultimate / claims
 ordinary <- (ultimate - event_ultimate) * (1 + trend)
 annual_gross <- vapply(annual_events, sum, numeric(1))
 annual_ceded <- vapply(annual_events, function(y) sum(pmin(pmax(y - retention, 0), limit)), numeric(1))
+annual_net <- annual_gross - annual_ceded
+stopifnot(identical(annual_gross, c(0, 100000, 300000, 400000, 250000)),
+          max(unlist(annual_events)) == 300000, max(annual_gross) == 400000,
+          max(annual_net) == 200000, max(annual_net) - mean(annual_net) == 90000)
 mean_gross <- mean(annual_gross); mean_ceded <- mean(annual_ceded)
 gross_loss <- ordinary + mean_gross
 net_loss <- gross_loss - mean_ceded + treaty_cost
