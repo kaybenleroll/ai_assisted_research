@@ -665,7 +665,16 @@ Indication</a>
 <li><a href="#comparing-the-indication-with-existing-premium" id="toc-comparing-the-indication-with-existing-premium"><span class="toc-section-number">4.1</span> Comparing the Indication with
 Existing Premium</a></li>
 </ul></li>
-<li><a href="#reproducing-the-calculation" id="toc-reproducing-the-calculation"><span class="toc-section-number">5</span> Reproducing the Calculation</a></li>
+<li><a href="#from-dated-records-to-a-price-check" id="toc-from-dated-records-to-a-price-check"><span class="toc-section-number">5</span> From Dated Records to a Price
+Check</a>
+<ul>
+<li><a href="#reconcile-two-pricing-views" id="toc-reconcile-two-pricing-views"><span class="toc-section-number">5.1</span> Reconcile Two Pricing
+Views</a></li>
+<li><a href="#a-failed-assumption-and-a-revision" id="toc-a-failed-assumption-and-a-revision"><span class="toc-section-number">5.2</span> A Failed Assumption and a
+Revision</a></li>
+<li><a href="#uncertainty-and-pooling" id="toc-uncertainty-and-pooling"><span class="toc-section-number">5.3</span> Uncertainty and Pooling</a></li>
+</ul></li>
+<li><a href="#reproducing-the-calculation" id="toc-reproducing-the-calculation"><span class="toc-section-number">6</span> Reproducing the Calculation</a></li>
 </ul></nav>
 
     </aside>
@@ -824,7 +833,197 @@ timing of rate changes affect the adjustment. The comparison assumes the
 current premium and indicated cost refer to compatible coverage,
 exposure and gross basis. Changing those assumptions changes the
 answer.</p>
-<h1 data-number="5" role="heading" aria-level="2" id="reproducing-the-calculation"><span class="header-section-number">5</span> Reproducing the Calculation</h1>
+<h1 data-number="5" role="heading" aria-level="2" id="from-dated-records-to-a-price-check"><span class="header-section-number">5</span> From Dated Records to a Price
+Check</h1>
+<p>The cohort totals can be traced to a compact synthetic ledger, rather
+than accepted as unexplained inputs. The example programme represents
+1,000 identical policies, each active from 1 January 2024 up to but
+excluding 1 January 2025. Because the full leap-year coverage interval
+is the denominator, these earn 1,000 policy-years. A row represents 100
+identical claims: each occurs on 1 March, is reported on 5 March, pays
+£4,000 on 1 June and has a £1,000 outstanding case estimate at the
+year-end valuation. The row thus represents 100 reported claims,
+£400,000 paid and £500,000 incurred. This compression is a teaching
+convenience, not evidence that real claims are identical. The dates and
+values are synthetic; for real records, reconcile the extract to the
+policy and claims ledgers and check the meaning and effective dates of
+every case estimate.</p>
+<p>A second claim occurs on 20 December but is reported only on 10
+January 2025, and £10,000 is paid on 1 February with £30,000 then
+outstanding. At the December valuation it is not known to the insurer
+and must not enter the reported snapshot. On 1 February it is included
+in the same accident-year cohort: the snapshot becomes 101 reported
+claims, £410,000 paid and £540,000 incurred. Its policy-year and
+accident-year membership follows its occurrence within the cohort, but
+its report and payment belong to the following calendar year. The ledger
+deliberately has only the snapshots needed for this exercise; it does
+not reconstruct the case estimate on every intervening date. A
+retrospectively known late claim is not proof that all unreported claims
+are known.</p>
+<h2 data-number="5.1" role="heading" aria-level="3" id="reconcile-two-pricing-views"><span class="header-section-number">5.1</span> Reconcile Two Pricing
+Views</h2>
+<p>The pure-premium method divides future expected gross loss by future
+exposure, then loads it for variable expenses and margin. A loss-ratio
+view starts from the same £525,000 expected gross loss and the £770,000
+on-level premium for comparable exposure. The projected loss ratio is
+approximately 68.18%; the permissible ratio under the stated expense and
+margin assumptions is 70%. Dividing the former by the latter and
+subtracting one produces the same approximately −2.60% change. Applying
+that change to the on-level premium gives £750,000, or £750 per
+policy-year. This reconciliation works because the two views use the
+same future loss, exposure, cost level and gross basis. It is not a
+second independent estimate of loss, and does not establish that the
+stipulated on-level factor or future loss is correct.</p>
+<p>The comparison is easy to misuse: an on-level premium adjusts the
+observed portfolio to a common rate level, whereas changes in mix or
+exposure may still change future premium per unit. A different earning
+pattern or coverage changes the appropriate adjustment. Distinguish the
+experience-period on-levelling step from a projection of premium per
+exposure and from a trend in losses. Both the pure-premium and
+loss-ratio views need a consistent prospective basis.</p>
+<h2 data-number="5.2" role="heading" aria-level="3" id="a-failed-assumption-and-a-revision"><span class="header-section-number">5.2</span> A Failed Assumption and a
+Revision</h2>
+<p>Suppose we assumed no more claims from the cohort would be reported.
+The late report falsifies that assumption; it does not by itself prove
+the selected ultimate factor wrong. Replacing the old snapshot with the
+later one and mechanically retaining the same 1.2 factor, £300,000
+catastrophe attribution, trend and other price assumptions gives an
+illustrative gross indication of £822 per policy-year instead of £750.
+This is a sensitivity, not a recommended new selection: the older and
+later snapshots have different development ages, and blindly using the
+same age-to-ultimate factor may itself overstate the result. Re-estimate
+development at the later age, review the additional claim and its case
+estimate, and check whether it belongs in the catastrophe attribution
+before using a revised price. The correction exposes a failure and
+re-evaluates it without claiming the simplistic factor is justified.</p>
+<h2 data-number="5.3" role="heading" aria-level="3" id="uncertainty-and-pooling"><span class="header-section-number">5.3</span> Uncertainty and Pooling</h2>
+<p>A separate miniature probability model makes the difference between
+average cost and variation visible. Consider two independent, identical
+policies, each with a one-half chance of one £100 loss and otherwise no
+loss. The four equally likely pairs produce aggregate losses £0, £100,
+£100 and £200. The mean is £100 and the population variance is 5,000
+squared pounds. Equivalently, the claim count has a binomial
+distribution with two trials and probability one-half; the variance is
+two times one-half times one-half, multiplied by £100 squared. This is a
+hand-check on the enumeration, not a fit to the portfolio. Each policy
+can have at most one claim of a fixed size. A common storm can make the
+two outcomes dependent, raising or lowering aggregate variation relative
+to independence; real frequency, severity and their dependence require
+their own evidence. See <a href="https://openstax.org/books/introductory-statistics/pages/4-3-binomial-distribution">OpenStax,
+<em>Introductory Statistics</em>, section 4.3</a> for the conditions of
+this distribution.</p>
+<p>A small group’s observed estimate may fluctuate so much that a
+related broader estimate is useful. Suppose a group’s loss cost is £600
+and a comparable external complement is £400 per policy-year on the same
+gross, period and cost basis. Assigning a stipulated weight of 25% to
+the group and 75% to the complement yields £450. At zero weight the
+result is the complement; at full weight it is the group. This
+illustrates credibility weighting, not a calculated credibility
+standard: the weight is not estimated from data. Assess the relevance,
+overlap and homogeneity of the complement, and distinguish sampling
+uncertainty from systematic change or unfair classification. The US <a href="https://www.actuarialstandardsboard.org/wp-content/uploads/2014/02/asop025_174.pdf">Actuarial
+Standard of Practice No. 25, December 2013, sections 3.2–3.5</a>
+discusses selecting experience and applying credibility procedures; it
+is professional guidance in its jurisdiction, not a universal rule for
+this arbitrary example.</p>
+<p>The following standalone programmes calculate the ledger, both price
+views, the revision, the probability model and the blend. The benchmark
+totals are independently hand-added; the loss-ratio reconciliation and
+binomial variance provide separate identities. Dates, payments and case
+estimates are deliberately limited to the stated snapshots. The selected
+factor and catastrophe allowance remain assumptions, not validated
+outputs.</p>
+<div class="sourceCode" id="experience-python"><pre class="sourceCode python"><code class="sourceCode python"><span id="experience-python-1"><a href="#experience-python-1" aria-hidden="true" tabindex="-1"></a><span class="co">&quot;&quot;&quot;Synthetic dated ledger and pricing checks; money is in pounds.&quot;&quot;&quot;</span></span>
+<span id="experience-python-2"><a href="#experience-python-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> datetime <span class="im">import</span> date</span>
+<span id="experience-python-3"><a href="#experience-python-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> itertools <span class="im">import</span> product</span>
+<span id="experience-python-4"><a href="#experience-python-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> math <span class="im">import</span> isclose</span>
+<span id="experience-python-5"><a href="#experience-python-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="experience-python-6"><a href="#experience-python-6" aria-hidden="true" tabindex="-1"></a>D <span class="op">=</span> date.fromisoformat</span>
+<span id="experience-python-7"><a href="#experience-python-7" aria-hidden="true" tabindex="-1"></a>start, end <span class="op">=</span> D(<span class="st">&#39;2024-01-01&#39;</span>), D(<span class="st">&#39;2025-01-01&#39;</span>)  <span class="co"># end is exclusive</span></span>
+<span id="experience-python-8"><a href="#experience-python-8" aria-hidden="true" tabindex="-1"></a>policies <span class="op">=</span> [(<span class="dv">1000</span>, start, end)]</span>
+<span id="experience-python-9"><a href="#experience-python-9" aria-hidden="true" tabindex="-1"></a>claims <span class="op">=</span> [(<span class="dv">100</span>, D(<span class="st">&#39;2024-03-01&#39;</span>), D(<span class="st">&#39;2024-03-05&#39;</span>),</span>
+<span id="experience-python-10"><a href="#experience-python-10" aria-hidden="true" tabindex="-1"></a>           D(<span class="st">&#39;2024-06-01&#39;</span>), <span class="dv">4000</span>, <span class="dv">1000</span>),</span>
+<span id="experience-python-11"><a href="#experience-python-11" aria-hidden="true" tabindex="-1"></a>          (<span class="dv">1</span>, D(<span class="st">&#39;2024-12-20&#39;</span>), D(<span class="st">&#39;2025-01-10&#39;</span>),</span>
+<span id="experience-python-12"><a href="#experience-python-12" aria-hidden="true" tabindex="-1"></a>           D(<span class="st">&#39;2025-02-01&#39;</span>), <span class="dv">10000</span>, <span class="dv">30000</span>)]</span>
+<span id="experience-python-13"><a href="#experience-python-13" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">all</span>(n <span class="op">&gt;</span> <span class="dv">0</span> <span class="kw">and</span> a <span class="op">&lt;</span> b <span class="cf">for</span> n, a, b <span class="kw">in</span> policies)</span>
+<span id="experience-python-14"><a href="#experience-python-14" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">all</span>(n <span class="op">&gt;</span> <span class="dv">0</span> <span class="kw">and</span> occ <span class="op">&lt;=</span> report <span class="op">&lt;=</span> pay <span class="kw">and</span> paid <span class="op">&gt;=</span> <span class="dv">0</span> <span class="kw">and</span> case <span class="op">&gt;=</span> <span class="dv">0</span></span>
+<span id="experience-python-15"><a href="#experience-python-15" aria-hidden="true" tabindex="-1"></a>           <span class="cf">for</span> n, occ, report, pay, paid, case <span class="kw">in</span> claims)</span>
+<span id="experience-python-16"><a href="#experience-python-16" aria-hidden="true" tabindex="-1"></a>exposure <span class="op">=</span> <span class="bu">sum</span>(n <span class="op">*</span> (b <span class="op">-</span> a).days <span class="op">/</span> (end <span class="op">-</span> start).days <span class="cf">for</span> n, a, b <span class="kw">in</span> policies)</span>
+<span id="experience-python-17"><a href="#experience-python-17" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> snapshot(valuation):</span>
+<span id="experience-python-18"><a href="#experience-python-18" aria-hidden="true" tabindex="-1"></a>    included <span class="op">=</span> [c <span class="cf">for</span> c <span class="kw">in</span> claims <span class="cf">if</span> start <span class="op">&lt;=</span> c[<span class="dv">1</span>] <span class="op">&lt;</span> end <span class="kw">and</span> c[<span class="dv">2</span>] <span class="op">&lt;=</span> valuation]</span>
+<span id="experience-python-19"><a href="#experience-python-19" aria-hidden="true" tabindex="-1"></a>    count <span class="op">=</span> <span class="bu">sum</span>(c[<span class="dv">0</span>] <span class="cf">for</span> c <span class="kw">in</span> included)</span>
+<span id="experience-python-20"><a href="#experience-python-20" aria-hidden="true" tabindex="-1"></a>    paid <span class="op">=</span> <span class="bu">sum</span>(c[<span class="dv">0</span>] <span class="op">*</span> c[<span class="dv">4</span>] <span class="cf">for</span> c <span class="kw">in</span> included <span class="cf">if</span> c[<span class="dv">3</span>] <span class="op">&lt;=</span> valuation)</span>
+<span id="experience-python-21"><a href="#experience-python-21" aria-hidden="true" tabindex="-1"></a>    case <span class="op">=</span> <span class="bu">sum</span>(c[<span class="dv">0</span>] <span class="op">*</span> c[<span class="dv">5</span>] <span class="cf">for</span> c <span class="kw">in</span> included)</span>
+<span id="experience-python-22"><a href="#experience-python-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> count, paid, paid <span class="op">+</span> case</span>
+<span id="experience-python-23"><a href="#experience-python-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="experience-python-24"><a href="#experience-python-24" aria-hidden="true" tabindex="-1"></a>old <span class="op">=</span> snapshot(D(<span class="st">&#39;2024-12-31&#39;</span>))</span>
+<span id="experience-python-25"><a href="#experience-python-25" aria-hidden="true" tabindex="-1"></a>updated <span class="op">=</span> snapshot(D(<span class="st">&#39;2025-02-01&#39;</span>))</span>
+<span id="experience-python-26"><a href="#experience-python-26" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> exposure <span class="op">==</span> <span class="dv">1000</span> <span class="kw">and</span> old <span class="op">==</span> (<span class="dv">100</span>, <span class="dv">400000</span>, <span class="dv">500000</span>)</span>
+<span id="experience-python-27"><a href="#experience-python-27" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> updated <span class="op">==</span> (<span class="dv">101</span>, <span class="dv">410000</span>, <span class="dv">540000</span>)</span>
+<span id="experience-python-28"><a href="#experience-python-28" aria-hidden="true" tabindex="-1"></a><span class="co"># The factor is deliberately held fixed to isolate the changed snapshot.</span></span>
+<span id="experience-python-29"><a href="#experience-python-29" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> gross_rate(incurred):</span>
+<span id="experience-python-30"><a href="#experience-python-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> ((incurred <span class="op">*</span> <span class="fl">1.2</span> <span class="op">-</span> <span class="dv">300000</span>) <span class="op">*</span> <span class="fl">1.05</span> <span class="op">+</span> <span class="dv">210000</span>) <span class="op">/</span> exposure <span class="op">/</span> <span class="fl">.70</span></span>
+<span id="experience-python-31"><a href="#experience-python-31" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> isclose(gross_rate(old[<span class="dv">2</span>]), <span class="dv">750</span>) <span class="kw">and</span> isclose(gross_rate(updated[<span class="dv">2</span>]), <span class="dv">822</span>)</span>
+<span id="experience-python-32"><a href="#experience-python-32" aria-hidden="true" tabindex="-1"></a>on_level_premium <span class="op">=</span> <span class="dv">700000</span> <span class="op">*</span> <span class="fl">1.10</span></span>
+<span id="experience-python-33"><a href="#experience-python-33" aria-hidden="true" tabindex="-1"></a>loss_ratio <span class="op">=</span> <span class="dv">525000</span> <span class="op">/</span> on_level_premium</span>
+<span id="experience-python-34"><a href="#experience-python-34" aria-hidden="true" tabindex="-1"></a>change <span class="op">=</span> loss_ratio <span class="op">/</span> <span class="fl">.70</span> <span class="op">-</span> <span class="dv">1</span></span>
+<span id="experience-python-35"><a href="#experience-python-35" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> isclose(change, <span class="op">-</span><span class="dv">2</span> <span class="op">/</span> <span class="dv">77</span>)</span>
+<span id="experience-python-36"><a href="#experience-python-36" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> isclose(on_level_premium <span class="op">*</span> (<span class="dv">1</span> <span class="op">+</span> change) <span class="op">/</span> exposure, <span class="dv">750</span>)</span>
+<span id="experience-python-37"><a href="#experience-python-37" aria-hidden="true" tabindex="-1"></a><span class="co"># Four equiprobable outcomes: each policy independently incurs zero or 100.</span></span>
+<span id="experience-python-38"><a href="#experience-python-38" aria-hidden="true" tabindex="-1"></a>losses <span class="op">=</span> [<span class="dv">100</span> <span class="op">*</span> <span class="bu">sum</span>(outcome) <span class="cf">for</span> outcome <span class="kw">in</span> product((<span class="dv">0</span>, <span class="dv">1</span>), repeat<span class="op">=</span><span class="dv">2</span>)]</span>
+<span id="experience-python-39"><a href="#experience-python-39" aria-hidden="true" tabindex="-1"></a>mean <span class="op">=</span> <span class="bu">sum</span>(losses) <span class="op">/</span> <span class="bu">len</span>(losses)</span>
+<span id="experience-python-40"><a href="#experience-python-40" aria-hidden="true" tabindex="-1"></a>variance <span class="op">=</span> <span class="bu">sum</span>((x <span class="op">-</span> mean) <span class="op">**</span> <span class="dv">2</span> <span class="cf">for</span> x <span class="kw">in</span> losses) <span class="op">/</span> <span class="bu">len</span>(losses)</span>
+<span id="experience-python-41"><a href="#experience-python-41" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">sorted</span>(losses) <span class="op">==</span> [<span class="dv">0</span>, <span class="dv">100</span>, <span class="dv">100</span>, <span class="dv">200</span>]</span>
+<span id="experience-python-42"><a href="#experience-python-42" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> mean <span class="op">==</span> <span class="dv">100</span> <span class="kw">and</span> variance <span class="op">==</span> <span class="dv">5000</span>  <span class="co"># also 2 * .5 * .5 * 100**2</span></span>
+<span id="experience-python-43"><a href="#experience-python-43" aria-hidden="true" tabindex="-1"></a>weight, own, complement <span class="op">=</span> <span class="fl">.25</span>, <span class="dv">600</span>, <span class="dv">400</span></span>
+<span id="experience-python-44"><a href="#experience-python-44" aria-hidden="true" tabindex="-1"></a>blend <span class="op">=</span> weight <span class="op">*</span> own <span class="op">+</span> (<span class="dv">1</span> <span class="op">-</span> weight) <span class="op">*</span> complement</span>
+<span id="experience-python-45"><a href="#experience-python-45" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> blend <span class="op">==</span> <span class="dv">450</span> <span class="kw">and</span> <span class="bu">min</span>(own, complement) <span class="op">&lt;=</span> blend <span class="op">&lt;=</span> <span class="bu">max</span>(own, complement)</span>
+<span id="experience-python-46"><a href="#experience-python-46" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="dv">0</span> <span class="op">*</span> own <span class="op">+</span> <span class="dv">1</span> <span class="op">*</span> complement <span class="op">==</span> complement <span class="kw">and</span> <span class="dv">1</span> <span class="op">*</span> own <span class="op">+</span> <span class="dv">0</span> <span class="op">*</span> complement <span class="op">==</span> own</span>
+<span id="experience-python-47"><a href="#experience-python-47" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;exposure and snapshots:&#39;</span>, exposure, old, updated)</span>
+<span id="experience-python-48"><a href="#experience-python-48" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;gross indications:&#39;</span>, gross_rate(old[<span class="dv">2</span>]), gross_rate(updated[<span class="dv">2</span>]))</span>
+<span id="experience-python-49"><a href="#experience-python-49" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;loss ratio, indicated change:&#39;</span>, loss_ratio, change)</span>
+<span id="experience-python-50"><a href="#experience-python-50" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;illustrative aggregate mean, variance, credibility blend:&#39;</span>, mean, variance, blend)</span></code></pre></div>
+<p>The equivalent complete R programme follows:</p>
+<div class="sourceCode" id="experience-r"><pre class="sourceCode r"><code class="sourceCode r"><span id="experience-r-1"><a href="#experience-r-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Synthetic dated ledger and pricing checks; money is in pounds.</span></span>
+<span id="experience-r-2"><a href="#experience-r-2" aria-hidden="true" tabindex="-1"></a>start <span class="ot">&lt;-</span> <span class="fu">as.Date</span>(<span class="st">&#39;2024-01-01&#39;</span>); end <span class="ot">&lt;-</span> <span class="fu">as.Date</span>(<span class="st">&#39;2025-01-01&#39;</span>) <span class="co"># end exclusive</span></span>
+<span id="experience-r-3"><a href="#experience-r-3" aria-hidden="true" tabindex="-1"></a>policies <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">n =</span> <span class="dv">1000</span>, <span class="at">start =</span> start, <span class="at">end =</span> end)</span>
+<span id="experience-r-4"><a href="#experience-r-4" aria-hidden="true" tabindex="-1"></a>claims <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">n =</span> <span class="fu">c</span>(<span class="dv">100</span>, <span class="dv">1</span>), <span class="at">occurrence =</span> <span class="fu">as.Date</span>(<span class="fu">c</span>(<span class="st">&#39;2024-03-01&#39;</span>, <span class="st">&#39;2024-12-20&#39;</span>)),</span>
+<span id="experience-r-5"><a href="#experience-r-5" aria-hidden="true" tabindex="-1"></a>                     <span class="at">report =</span> <span class="fu">as.Date</span>(<span class="fu">c</span>(<span class="st">&#39;2024-03-05&#39;</span>, <span class="st">&#39;2025-01-10&#39;</span>)),</span>
+<span id="experience-r-6"><a href="#experience-r-6" aria-hidden="true" tabindex="-1"></a>                     <span class="at">payment =</span> <span class="fu">as.Date</span>(<span class="fu">c</span>(<span class="st">&#39;2024-06-01&#39;</span>, <span class="st">&#39;2025-02-01&#39;</span>)),</span>
+<span id="experience-r-7"><a href="#experience-r-7" aria-hidden="true" tabindex="-1"></a>                     <span class="at">paid =</span> <span class="fu">c</span>(<span class="dv">4000</span>, <span class="dv">10000</span>), <span class="at">case =</span> <span class="fu">c</span>(<span class="dv">1000</span>, <span class="dv">30000</span>))</span>
+<span id="experience-r-8"><a href="#experience-r-8" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(policies<span class="sc">$</span>n <span class="sc">&gt;</span> <span class="dv">0</span>), <span class="fu">all</span>(policies<span class="sc">$</span>start <span class="sc">&lt;</span> policies<span class="sc">$</span>end),</span>
+<span id="experience-r-9"><a href="#experience-r-9" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(claims<span class="sc">$</span>n <span class="sc">&gt;</span> <span class="dv">0</span>), <span class="fu">all</span>(claims<span class="sc">$</span>occurrence <span class="sc">&lt;=</span> claims<span class="sc">$</span>report),</span>
+<span id="experience-r-10"><a href="#experience-r-10" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(claims<span class="sc">$</span>report <span class="sc">&lt;=</span> claims<span class="sc">$</span>payment), <span class="fu">all</span>(claims<span class="sc">$</span>paid <span class="sc">&gt;=</span> <span class="dv">0</span>), <span class="fu">all</span>(claims<span class="sc">$</span>case <span class="sc">&gt;=</span> <span class="dv">0</span>))</span>
+<span id="experience-r-11"><a href="#experience-r-11" aria-hidden="true" tabindex="-1"></a>exposure <span class="ot">&lt;-</span> <span class="fu">sum</span>(policies<span class="sc">$</span>n <span class="sc">*</span> <span class="fu">as.numeric</span>(policies<span class="sc">$</span>end <span class="sc">-</span> policies<span class="sc">$</span>start) <span class="sc">/</span> <span class="fu">as.numeric</span>(end <span class="sc">-</span> start))</span>
+<span id="experience-r-12"><a href="#experience-r-12" aria-hidden="true" tabindex="-1"></a>snapshot <span class="ot">&lt;-</span> <span class="cf">function</span>(valuation) {</span>
+<span id="experience-r-13"><a href="#experience-r-13" aria-hidden="true" tabindex="-1"></a>  c <span class="ot">&lt;-</span> claims[claims<span class="sc">$</span>occurrence <span class="sc">&gt;=</span> start <span class="sc">&amp;</span> claims<span class="sc">$</span>occurrence <span class="sc">&lt;</span> end <span class="sc">&amp;</span> claims<span class="sc">$</span>report <span class="sc">&lt;=</span> valuation, ]</span>
+<span id="experience-r-14"><a href="#experience-r-14" aria-hidden="true" tabindex="-1"></a>  paid <span class="ot">&lt;-</span> <span class="fu">sum</span>(c<span class="sc">$</span>n <span class="sc">*</span> c<span class="sc">$</span>paid <span class="sc">*</span> (c<span class="sc">$</span>payment <span class="sc">&lt;=</span> valuation))</span>
+<span id="experience-r-15"><a href="#experience-r-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">count =</span> <span class="fu">sum</span>(c<span class="sc">$</span>n), <span class="at">paid =</span> paid, <span class="at">incurred =</span> paid <span class="sc">+</span> <span class="fu">sum</span>(c<span class="sc">$</span>n <span class="sc">*</span> c<span class="sc">$</span>case))</span>
+<span id="experience-r-16"><a href="#experience-r-16" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="experience-r-17"><a href="#experience-r-17" aria-hidden="true" tabindex="-1"></a>old <span class="ot">&lt;-</span> <span class="fu">snapshot</span>(<span class="fu">as.Date</span>(<span class="st">&#39;2024-12-31&#39;</span>)); updated <span class="ot">&lt;-</span> <span class="fu">snapshot</span>(<span class="fu">as.Date</span>(<span class="st">&#39;2025-02-01&#39;</span>))</span>
+<span id="experience-r-18"><a href="#experience-r-18" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(exposure <span class="sc">==</span> <span class="dv">1000</span>, <span class="fu">all</span>(old <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">100</span>, <span class="dv">400000</span>, <span class="dv">500000</span>)),</span>
+<span id="experience-r-19"><a href="#experience-r-19" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(updated <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">101</span>, <span class="dv">410000</span>, <span class="dv">540000</span>)))</span>
+<span id="experience-r-20"><a href="#experience-r-20" aria-hidden="true" tabindex="-1"></a><span class="co"># Hold the selected factor fixed to isolate the changed snapshot.</span></span>
+<span id="experience-r-21"><a href="#experience-r-21" aria-hidden="true" tabindex="-1"></a>gross_rate <span class="ot">&lt;-</span> <span class="cf">function</span>(incurred) ((incurred <span class="sc">*</span> <span class="fl">1.2</span> <span class="sc">-</span> <span class="dv">300000</span>) <span class="sc">*</span> <span class="fl">1.05</span> <span class="sc">+</span> <span class="dv">210000</span>) <span class="sc">/</span> exposure <span class="sc">/</span> .<span class="dv">70</span></span>
+<span id="experience-r-22"><a href="#experience-r-22" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(<span class="fu">gross_rate</span>(old[<span class="dv">3</span>]) <span class="sc">-</span> <span class="dv">750</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>, <span class="fu">abs</span>(<span class="fu">gross_rate</span>(updated[<span class="dv">3</span>]) <span class="sc">-</span> <span class="dv">822</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>)</span>
+<span id="experience-r-23"><a href="#experience-r-23" aria-hidden="true" tabindex="-1"></a>on_level_premium <span class="ot">&lt;-</span> <span class="dv">700000</span> <span class="sc">*</span> <span class="fl">1.10</span></span>
+<span id="experience-r-24"><a href="#experience-r-24" aria-hidden="true" tabindex="-1"></a>loss_ratio <span class="ot">&lt;-</span> <span class="dv">525000</span> <span class="sc">/</span> on_level_premium; change <span class="ot">&lt;-</span> loss_ratio <span class="sc">/</span> .<span class="dv">70</span> <span class="sc">-</span> <span class="dv">1</span></span>
+<span id="experience-r-25"><a href="#experience-r-25" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(change <span class="sc">-</span> (<span class="sc">-</span><span class="dv">2</span> <span class="sc">/</span> <span class="dv">77</span>)) <span class="sc">&lt;</span> <span class="fl">1e-10</span>,</span>
+<span id="experience-r-26"><a href="#experience-r-26" aria-hidden="true" tabindex="-1"></a>          <span class="fu">abs</span>(on_level_premium <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">+</span> change) <span class="sc">/</span> exposure <span class="sc">-</span> <span class="dv">750</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>)</span>
+<span id="experience-r-27"><a href="#experience-r-27" aria-hidden="true" tabindex="-1"></a><span class="co"># Four equiprobable outcomes: each policy independently incurs zero or 100.</span></span>
+<span id="experience-r-28"><a href="#experience-r-28" aria-hidden="true" tabindex="-1"></a>outcomes <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(<span class="at">a =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>, <span class="at">b =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>)</span>
+<span id="experience-r-29"><a href="#experience-r-29" aria-hidden="true" tabindex="-1"></a>losses <span class="ot">&lt;-</span> <span class="dv">100</span> <span class="sc">*</span> (outcomes<span class="sc">$</span>a <span class="sc">+</span> outcomes<span class="sc">$</span>b)</span>
+<span id="experience-r-30"><a href="#experience-r-30" aria-hidden="true" tabindex="-1"></a>mean_loss <span class="ot">&lt;-</span> <span class="fu">mean</span>(losses); variance <span class="ot">&lt;-</span> <span class="fu">mean</span>((losses <span class="sc">-</span> mean_loss)<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="experience-r-31"><a href="#experience-r-31" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">sort</span>(losses) <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">100</span>, <span class="dv">100</span>, <span class="dv">200</span>)), mean_loss <span class="sc">==</span> <span class="dv">100</span>, variance <span class="sc">==</span> <span class="dv">5000</span>)</span>
+<span id="experience-r-32"><a href="#experience-r-32" aria-hidden="true" tabindex="-1"></a>weight <span class="ot">&lt;-</span> .<span class="dv">25</span>; own <span class="ot">&lt;-</span> <span class="dv">600</span>; complement <span class="ot">&lt;-</span> <span class="dv">400</span></span>
+<span id="experience-r-33"><a href="#experience-r-33" aria-hidden="true" tabindex="-1"></a>blend <span class="ot">&lt;-</span> weight <span class="sc">*</span> own <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">-</span> weight) <span class="sc">*</span> complement</span>
+<span id="experience-r-34"><a href="#experience-r-34" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(blend <span class="sc">==</span> <span class="dv">450</span>, blend <span class="sc">&gt;=</span> <span class="fu">min</span>(own, complement), blend <span class="sc">&lt;=</span> <span class="fu">max</span>(own, complement),</span>
+<span id="experience-r-35"><a href="#experience-r-35" aria-hidden="true" tabindex="-1"></a>          <span class="dv">0</span> <span class="sc">*</span> own <span class="sc">+</span> <span class="dv">1</span> <span class="sc">*</span> complement <span class="sc">==</span> complement, <span class="dv">1</span> <span class="sc">*</span> own <span class="sc">+</span> <span class="dv">0</span> <span class="sc">*</span> complement <span class="sc">==</span> own)</span>
+<span id="experience-r-36"><a href="#experience-r-36" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">list</span>(<span class="at">exposure =</span> exposure, <span class="at">old =</span> old, <span class="at">updated =</span> updated,</span>
+<span id="experience-r-37"><a href="#experience-r-37" aria-hidden="true" tabindex="-1"></a>           <span class="at">rates =</span> <span class="fu">c</span>(<span class="fu">gross_rate</span>(old[<span class="dv">3</span>]), <span class="fu">gross_rate</span>(updated[<span class="dv">3</span>])),</span>
+<span id="experience-r-38"><a href="#experience-r-38" aria-hidden="true" tabindex="-1"></a>           <span class="at">loss_ratio =</span> loss_ratio, <span class="at">change =</span> change, <span class="at">mean =</span> mean_loss,</span>
+<span id="experience-r-39"><a href="#experience-r-39" aria-hidden="true" tabindex="-1"></a>           <span class="at">variance =</span> variance, <span class="at">blend =</span> blend))</span></code></pre></div>
+<h1 data-number="6" role="heading" aria-level="2" id="reproducing-the-calculation"><span class="header-section-number">6</span> Reproducing the Calculation</h1>
 <p>The standalone Python and R programmes below use the same stipulated
 inputs, including the two-event fourth year. They check hand-derived
 benchmarks and the frequency–severity identity independently of

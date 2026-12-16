@@ -7,3 +7,11 @@ example = "pricing-python"
 [[mapped]]
 fence = "pricing-r"
 example = "pricing-r"
+
+[[mapped]]
+fence = "experience-python"
+example = "experience-python"
+
+[[mapped]]
+fence = "experience-r"
+example = "experience-r"

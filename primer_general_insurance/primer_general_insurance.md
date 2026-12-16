@@ -36,6 +36,127 @@ An occurrence excess-of-loss treaty illustrates a separate net basis. For each e
 
 An indicated rate and a rate change are different quantities. Suppose historical earned premium was £700,000 and an on-levelling factor of 1.10 adjusts it to £770,000 at the selected current rate level, with the same exposure and mix. The indicated gross premium for that exposure is £750,000, so the implied change is approximately −2.60%. This is a deliberately supplied aggregate factor: actual on-levelling requires the timing and earning of each rate change, and changes in mix and premium trend can require further adjustment. On-levelling removes the effect of past rate changes from the comparison; it is not a loss inflation trend. The CAS paper on [earned premium rate adjustment factors](https://www.casact.org/abstract/generalized-earned-premium-rate-adjustment-factors) discusses how policy terms and the timing of rate changes affect the adjustment. The comparison assumes the current premium and indicated cost refer to compatible coverage, exposure and gross basis. Changing those assumptions changes the answer.
 
+## From Dated Records to a Price Check
+
+The cohort totals can be traced to a compact synthetic ledger, rather than accepted as unexplained inputs. The example programme represents 1,000 identical policies, each active from 1 January 2024 up to but excluding 1 January 2025. Because the full leap-year coverage interval is the denominator, these earn 1,000 policy-years. A row represents 100 identical claims: each occurs on 1 March, is reported on 5 March, pays £4,000 on 1 June and has a £1,000 outstanding case estimate at the year-end valuation. The row thus represents 100 reported claims, £400,000 paid and £500,000 incurred. This compression is a teaching convenience, not evidence that real claims are identical. The dates and values are synthetic; for real records, reconcile the extract to the policy and claims ledgers and check the meaning and effective dates of every case estimate.
+
+A second claim occurs on 20 December but is reported only on 10 January 2025, and £10,000 is paid on 1 February with £30,000 then outstanding. At the December valuation it is not known to the insurer and must not enter the reported snapshot. On 1 February it is included in the same accident-year cohort: the snapshot becomes 101 reported claims, £410,000 paid and £540,000 incurred. Its policy-year and accident-year membership follows its occurrence within the cohort, but its report and payment belong to the following calendar year. The ledger deliberately has only the snapshots needed for this exercise; it does not reconstruct the case estimate on every intervening date. A retrospectively known late claim is not proof that all unreported claims are known.
+
+### Reconcile Two Pricing Views
+
+The pure-premium method divides future expected gross loss by future exposure, then loads it for variable expenses and margin. A loss-ratio view starts from the same £525,000 expected gross loss and the £770,000 on-level premium for comparable exposure. The projected loss ratio is approximately 68.18%; the permissible ratio under the stated expense and margin assumptions is 70%. Dividing the former by the latter and subtracting one produces the same approximately −2.60% change. Applying that change to the on-level premium gives £750,000, or £750 per policy-year. This reconciliation works because the two views use the same future loss, exposure, cost level and gross basis. It is not a second independent estimate of loss, and does not establish that the stipulated on-level factor or future loss is correct.
+
+The comparison is easy to misuse: an on-level premium adjusts the observed portfolio to a common rate level, whereas changes in mix or exposure may still change future premium per unit. A different earning pattern or coverage changes the appropriate adjustment. Distinguish the experience-period on-levelling step from a projection of premium per exposure and from a trend in losses. Both the pure-premium and loss-ratio views need a consistent prospective basis.
+
+### A Failed Assumption and a Revision
+
+Suppose we assumed no more claims from the cohort would be reported. The late report falsifies that assumption; it does not by itself prove the selected ultimate factor wrong. Replacing the old snapshot with the later one and mechanically retaining the same 1.2 factor, £300,000 catastrophe attribution, trend and other price assumptions gives an illustrative gross indication of £822 per policy-year instead of £750. This is a sensitivity, not a recommended new selection: the older and later snapshots have different development ages, and blindly using the same age-to-ultimate factor may itself overstate the result. Re-estimate development at the later age, review the additional claim and its case estimate, and check whether it belongs in the catastrophe attribution before using a revised price. The correction exposes a failure and re-evaluates it without claiming the simplistic factor is justified.
+
+### Uncertainty and Pooling
+
+A separate miniature probability model makes the difference between average cost and variation visible. Consider two independent, identical policies, each with a one-half chance of one £100 loss and otherwise no loss. The four equally likely pairs produce aggregate losses £0, £100, £100 and £200. The mean is £100 and the population variance is 5,000 squared pounds. Equivalently, the claim count has a binomial distribution with two trials and probability one-half; the variance is two times one-half times one-half, multiplied by £100 squared. This is a hand-check on the enumeration, not a fit to the portfolio. Each policy can have at most one claim of a fixed size. A common storm can make the two outcomes dependent, raising or lowering aggregate variation relative to independence; real frequency, severity and their dependence require their own evidence. See [OpenStax, *Introductory Statistics*, section 4.3](https://openstax.org/books/introductory-statistics/pages/4-3-binomial-distribution) for the conditions of this distribution.
+
+A small group's observed estimate may fluctuate so much that a related broader estimate is useful. Suppose a group's loss cost is £600 and a comparable external complement is £400 per policy-year on the same gross, period and cost basis. Assigning a stipulated weight of 25% to the group and 75% to the complement yields £450. At zero weight the result is the complement; at full weight it is the group. This illustrates credibility weighting, not a calculated credibility standard: the weight is not estimated from data. Assess the relevance, overlap and homogeneity of the complement, and distinguish sampling uncertainty from systematic change or unfair classification. The US [Actuarial Standard of Practice No. 25, December 2013, sections 3.2–3.5](https://www.actuarialstandardsboard.org/wp-content/uploads/2014/02/asop025_174.pdf) discusses selecting experience and applying credibility procedures; it is professional guidance in its jurisdiction, not a universal rule for this arbitrary example.
+
+The following standalone programmes calculate the ledger, both price views, the revision, the probability model and the blend. The benchmark totals are independently hand-added; the loss-ratio reconciliation and binomial variance provide separate identities. Dates, payments and case estimates are deliberately limited to the stated snapshots. The selected factor and catastrophe allowance remain assumptions, not validated outputs.
+
+```{.python #experience-python}
+"""Synthetic dated ledger and pricing checks; money is in pounds."""
+from datetime import date
+from itertools import product
+from math import isclose
+
+D = date.fromisoformat
+start, end = D('2024-01-01'), D('2025-01-01')  # end is exclusive
+policies = [(1000, start, end)]
+claims = [(100, D('2024-03-01'), D('2024-03-05'),
+           D('2024-06-01'), 4000, 1000),
+          (1, D('2024-12-20'), D('2025-01-10'),
+           D('2025-02-01'), 10000, 30000)]
+assert all(n > 0 and a < b for n, a, b in policies)
+assert all(n > 0 and occ <= report <= pay and paid >= 0 and case >= 0
+           for n, occ, report, pay, paid, case in claims)
+exposure = sum(n * (b - a).days / (end - start).days for n, a, b in policies)
+def snapshot(valuation):
+    included = [c for c in claims if start <= c[1] < end and c[2] <= valuation]
+    count = sum(c[0] for c in included)
+    paid = sum(c[0] * c[4] for c in included if c[3] <= valuation)
+    case = sum(c[0] * c[5] for c in included)
+    return count, paid, paid + case
+
+old = snapshot(D('2024-12-31'))
+updated = snapshot(D('2025-02-01'))
+assert exposure == 1000 and old == (100, 400000, 500000)
+assert updated == (101, 410000, 540000)
+# The factor is deliberately held fixed to isolate the changed snapshot.
+def gross_rate(incurred):
+    return ((incurred * 1.2 - 300000) * 1.05 + 210000) / exposure / .70
+assert isclose(gross_rate(old[2]), 750) and isclose(gross_rate(updated[2]), 822)
+on_level_premium = 700000 * 1.10
+loss_ratio = 525000 / on_level_premium
+change = loss_ratio / .70 - 1
+assert isclose(change, -2 / 77)
+assert isclose(on_level_premium * (1 + change) / exposure, 750)
+# Four equiprobable outcomes: each policy independently incurs zero or 100.
+losses = [100 * sum(outcome) for outcome in product((0, 1), repeat=2)]
+mean = sum(losses) / len(losses)
+variance = sum((x - mean) ** 2 for x in losses) / len(losses)
+assert sorted(losses) == [0, 100, 100, 200]
+assert mean == 100 and variance == 5000  # also 2 * .5 * .5 * 100**2
+weight, own, complement = .25, 600, 400
+blend = weight * own + (1 - weight) * complement
+assert blend == 450 and min(own, complement) <= blend <= max(own, complement)
+assert 0 * own + 1 * complement == complement and 1 * own + 0 * complement == own
+print('exposure and snapshots:', exposure, old, updated)
+print('gross indications:', gross_rate(old[2]), gross_rate(updated[2]))
+print('loss ratio, indicated change:', loss_ratio, change)
+print('illustrative aggregate mean, variance, credibility blend:', mean, variance, blend)
+```
+
+The equivalent complete R programme follows:
+
+```{.r #experience-r}
+# Synthetic dated ledger and pricing checks; money is in pounds.
+start <- as.Date('2024-01-01'); end <- as.Date('2025-01-01') # end exclusive
+policies <- data.frame(n = 1000, start = start, end = end)
+claims <- data.frame(n = c(100, 1), occurrence = as.Date(c('2024-03-01', '2024-12-20')),
+                     report = as.Date(c('2024-03-05', '2025-01-10')),
+                     payment = as.Date(c('2024-06-01', '2025-02-01')),
+                     paid = c(4000, 10000), case = c(1000, 30000))
+stopifnot(all(policies$n > 0), all(policies$start < policies$end),
+          all(claims$n > 0), all(claims$occurrence <= claims$report),
+          all(claims$report <= claims$payment), all(claims$paid >= 0), all(claims$case >= 0))
+exposure <- sum(policies$n * as.numeric(policies$end - policies$start) / as.numeric(end - start))
+snapshot <- function(valuation) {
+  c <- claims[claims$occurrence >= start & claims$occurrence < end & claims$report <= valuation, ]
+  paid <- sum(c$n * c$paid * (c$payment <= valuation))
+  c(count = sum(c$n), paid = paid, incurred = paid + sum(c$n * c$case))
+}
+old <- snapshot(as.Date('2024-12-31')); updated <- snapshot(as.Date('2025-02-01'))
+stopifnot(exposure == 1000, all(old == c(100, 400000, 500000)),
+          all(updated == c(101, 410000, 540000)))
+# Hold the selected factor fixed to isolate the changed snapshot.
+gross_rate <- function(incurred) ((incurred * 1.2 - 300000) * 1.05 + 210000) / exposure / .70
+stopifnot(abs(gross_rate(old[3]) - 750) < 1e-8, abs(gross_rate(updated[3]) - 822) < 1e-8)
+on_level_premium <- 700000 * 1.10
+loss_ratio <- 525000 / on_level_premium; change <- loss_ratio / .70 - 1
+stopifnot(abs(change - (-2 / 77)) < 1e-10,
+          abs(on_level_premium * (1 + change) / exposure - 750) < 1e-8)
+# Four equiprobable outcomes: each policy independently incurs zero or 100.
+outcomes <- expand.grid(a = 0:1, b = 0:1)
+losses <- 100 * (outcomes$a + outcomes$b)
+mean_loss <- mean(losses); variance <- mean((losses - mean_loss)^2)
+stopifnot(all(sort(losses) == c(0, 100, 100, 200)), mean_loss == 100, variance == 5000)
+weight <- .25; own <- 600; complement <- 400
+blend <- weight * own + (1 - weight) * complement
+stopifnot(blend == 450, blend >= min(own, complement), blend <= max(own, complement),
+          0 * own + 1 * complement == complement, 1 * own + 0 * complement == own)
+print(list(exposure = exposure, old = old, updated = updated,
+           rates = c(gross_rate(old[3]), gross_rate(updated[3])),
+           loss_ratio = loss_ratio, change = change, mean = mean_loss,
+           variance = variance, blend = blend))
+```
+
 ## Reproducing the Calculation
 
 The standalone Python and R programmes below use the same stipulated inputs, including the two-event fourth year. They check hand-derived benchmarks and the frequency–severity identity independently of agreement between languages. Values are pounds unless described as rates or proportions; rates are per policy-year. Assertions allow absolute tolerance 0.00000001 and relative tolerance 0.0000000001. The checks include treaty attachment and exhaustion. They test arithmetic, not the adequacy of the assumptions. The examples require no input files or network.
