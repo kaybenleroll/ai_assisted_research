@@ -55,3 +55,11 @@ example = "model-risk-python"
 [[mapped]]
 fence = "model-risk-r"
 example = "model-risk-r"
+
+[[mapped]]
+fence = "credibility-recovery-python"
+example = "credibility-recovery-python"
+
+[[mapped]]
+fence = "credibility-recovery-r"
+example = "credibility-recovery-r"

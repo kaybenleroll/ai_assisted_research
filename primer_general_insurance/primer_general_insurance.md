@@ -68,6 +68,10 @@ The frequency–severity identity for totals is not a full distribution. For eac
 
 For the credibility blend, the 25% weight is selected solely to make the trade-off visible; no sample size, variance or calibrated formula supports it here. If the small group's actual underlying expected loss cost were £600, blending its £600 estimate with a £400 complement would pull the £450 result £150 below that hypothetical truth. If its true cost were £400, the same blend would be £50 above it. Pooling can reduce sampling variation but a mismatched complement can introduce systematic error. Neither hypothetical truth is observed, and one example does not prove which weight is best. Compare cover, period, exposure, gross/net and cost level before pooling; distinguish predictive accuracy from lawful and fair use.
 
+To see the stability trade-off rather than only one blended estimate, imagine repeated samples from a group with true expected cost £600 per policy-year. In this deliberately simple population, the group's estimate is equally likely to be £0 or £1,200. Its mean is £600 and its variance is 360,000 squared pounds per policy-year squared. Blend each observation with the same fixed £400 complement using the stipulated 25% group weight. The two possible blends are £300 and £600, with mean £450 and variance 22,500. The blend fluctuates less, but its mean is £150 below this group's assumed true cost. Its mean squared error is 45,000: the 22,500 variance plus the squared £150 bias. The unblended estimate's mean squared error here is 360,000. This advantage follows from the deliberately chosen high sample variability, complement and weight; it is not a universal result.
+
+For contrast, suppose a different group's true cost is £400 and its estimate is equally likely to be £0 or £800. With the same complement and weight, the two blends are £300 and £500, their mean is £400 and variance is 10,000, compared with 160,000 for the unblended estimate. The complement happens to match this group's truth; in the first group it does not. These are exact enumerations of two hypothetical sampling distributions, not fitted credibility models. A real weight depends on data volume, variation and the predictive relevance of the complement; a smaller variance does not by itself establish fairness, calibration or lower error in every setting. The [US Actuarial Standard of Practice No. 25](https://www.actuarialstandardsboard.org/wp-content/uploads/2014/02/asop025_174.pdf) discusses selecting relevant experience and credibility procedures in its jurisdiction.
+
 The following standalone programmes calculate the ledger, both price views, the revision, the probability model and the blend. The benchmark totals are independently hand-added; the loss-ratio reconciliation and binomial variance provide separate identities. Dates, payments and case estimates are deliberately limited to the stated snapshots. The selected factor and catastrophe allowance remain assumptions, not validated outputs.
 
 ```{.python #experience-python}
@@ -686,6 +690,8 @@ A reinsurance recoverable needs its own estimate: treaty attachment, event defin
 
 A separate allocation sensitivity holds the portfolio's £600,000 gross ultimate and £400,000 paid fixed but supposes the selected historical event ultimate is £240,000 rather than £300,000; the £60,000 difference is attributed to other loss. Under the same occurrence layer, recovery falls from £150,000 to £140,000, so gross unpaid remains £200,000 while the loss-only net unpaid comparison rises from £50,000 to £60,000. This is an allocation assumption, not evidence that the revised split is correct. If the £140,000 is collectible but received after the cash horizon, it can remain an estimated receivable while contributing no cash during that horizon; accounting recognition and discounting require their own basis. The allocation and settlement date can therefore change reinsurance and liquidity conclusions without changing gross loss.
 
+A dated reconciliation makes the timing distinction concrete. This is a separate loss-only vignette, not an extra flow in the later cash scenario. At 31 December 2024, suppose opening cash is £1 million and gross unpaid is £200,000. In the baseline, the selected £150,000 recovery is fully collectible and received on 31 December 2025. In the alternative allocation, the £140,000 recovery is fully collectible but not received until 1 March 2026. Stipulate that the full £200,000 gross claim is paid on 1 June 2025, no other flows occur, and both recoverables are recognised at their nominal stated amounts for this comparison. At the 2025 year-end horizon, baseline cash is £950,000 and its receivable is zero; alternative cash is £800,000 and its receivable is £140,000. Gross unpaid is zero in both. Cash plus the assumed receivable is therefore £950,000 versus £940,000: the £10,000 difference is the changed allocation, while the £140,000 timing delay explains the much larger cash difference. On 1 March 2026, assuming no other flows and full collection, the alternative has £940,000 cash and no receivable. These are undiscounted bookkeeping assumptions, not an accounting opinion: recognition, present value, credit risk, payment date and treaty terms require separate evidence and applicable rules.
+
 ### A Dated Cash and Stress Scenario
 
 The following is a projection **from the 31 December 2024 snapshot through 1 March 2026**, with money in £000. It deliberately freezes that snapshot and ignores the later C2 report already introduced; this is a counterfactual illustration, not a 2025 actual result. In an actual 2025 review, include the newly reported claim, update the development age and event allocation, and reselect assumptions. Suppose opening cash is 1,000, other liabilities are 300, and the assumed fully collectible historical recovery is recorded as a 150 asset against 200 gross unpaid. This simplified opening surplus is 650. It omits discounting, tax, investment income, asset changes and other accounting adjustments.
@@ -1244,6 +1250,105 @@ stopifnot(asset * 1.05 == 105, asset * 1.03 == 103,
           asset * 1.05 - 104 == 1, asset * 1.03 - 104 == -1)
 print(list(revised = r, interval = c(centre-half, centre+half),
            updated = c(ultimate, unpaid, rate, closing), provision = provision))
+```
+
+## Credibility and Recovery Timing Checks
+
+These standalone programmes enumerate both stipulated sampling populations and reconcile the dated gross payment, assumed receivable and cash positions. Credibility loss costs use pounds per policy-year and variances use squared pounds per policy-year squared; the recovery vignette uses £000. The expected values are hand-derived checks, not observations or actuarial selections.
+
+```{.python #credibility-recovery-python}
+"""Illustrative exact sampling and recovery timing; money is £000 unless noted."""
+from datetime import date
+from math import isclose
+
+# Loss costs in pounds per policy-year, two equally likely samples per population.
+def comparison(outcomes, truth, complement=400, weight=.25):
+    blended = [weight * x + (1 - weight) * complement for x in outcomes]
+    mean = sum(blended) / len(blended)
+    variance = sum((x - mean) ** 2 for x in blended) / len(blended)
+    mse = sum((x - truth) ** 2 for x in blended) / len(blended)
+    return blended, mean, variance, mse
+
+heterogeneous = comparison([0, 1200], 600)
+homogeneous = comparison([0, 800], 400)
+assert heterogeneous == ([300, 600], 450, 22500, 45000)
+assert homogeneous == ([300, 500], 400, 10000, 10000)
+assert sum((x - 600) ** 2 for x in [0, 1200]) / 2 == 360000
+assert sum((x - 400) ** 2 for x in [0, 800]) / 2 == 160000
+assert heterogeneous[3] == heterogeneous[2] + (heterogeneous[1] - 600) ** 2
+# Dated, loss-only cash vignette, not a financial-reporting measurement.
+valuation = date(2024, 12, 31)
+payment_date = date(2025, 6, 1)
+horizon = date(2025, 12, 31)
+late_receipt = date(2026, 3, 1)
+assert valuation < payment_date <= horizon < late_receipt
+opening_cash, gross_unpaid = 1000, 200
+
+def position(recoverable, receipt_date, as_of):
+    assert 0 <= recoverable <= gross_unpaid and valuation <= as_of
+    paid = gross_unpaid if as_of >= payment_date else 0
+    collected = recoverable if as_of >= receipt_date else 0
+    return opening_cash - paid + collected, recoverable - collected, gross_unpaid - paid
+
+opening_base = position(150, horizon, valuation)
+opening_delayed = position(140, late_receipt, valuation)
+assert opening_base == (1000, 150, 200) and opening_delayed == (1000, 140, 200)
+assert opening_base[0] + opening_base[1] - opening_base[2] == 950
+assert opening_delayed[0] + opening_delayed[1] - opening_delayed[2] == 940
+base = position(150, horizon, horizon)
+delayed = position(140, late_receipt, horizon)
+settled = position(140, late_receipt, late_receipt)
+assert base == (950, 0, 0) and delayed == (800, 140, 0)
+assert settled == (940, 0, 0)
+assert sum(base) - sum(delayed) == 10
+assert isclose(delayed[0] + delayed[1], settled[0] + settled[1])
+print('heterogeneous and homogeneous blends:', heterogeneous, homogeneous)
+print('cash, receivable, unpaid at horizon and later:', base, delayed, settled)
+```
+
+The equivalent standalone R programme uses the same assumptions and targets:
+
+```{.r #credibility-recovery-r}
+# Illustrative exact sampling and recovery timing; money is £000 unless noted.
+# Loss costs in pounds per policy-year, two equally likely samples per population.
+comparison <- function(outcomes, truth, complement = 400, weight = .25) {
+  blended <- weight * outcomes + (1 - weight) * complement
+  centre <- mean(blended)
+  list(blended = blended, mean = centre, variance = mean((blended-centre)^2),
+       mse = mean((blended-truth)^2))
+}
+heterogeneous <- comparison(c(0,1200), 600); homogeneous <- comparison(c(0,800), 400)
+stopifnot(all(heterogeneous$blended == c(300,600)), heterogeneous$mean == 450,
+          heterogeneous$variance == 22500, heterogeneous$mse == 45000,
+          all(homogeneous$blended == c(300,500)), homogeneous$mean == 400,
+          homogeneous$variance == 10000, homogeneous$mse == 10000,
+          mean((c(0,1200)-600)^2) == 360000, mean((c(0,800)-400)^2) == 160000,
+          heterogeneous$mse == heterogeneous$variance + (heterogeneous$mean-600)^2)
+# Dated, loss-only cash vignette, not a financial-reporting measurement.
+valuation <- as.Date('2024-12-31'); payment_date <- as.Date('2025-06-01')
+horizon <- as.Date('2025-12-31'); late_receipt <- as.Date('2026-03-01')
+stopifnot(valuation < payment_date, payment_date <= horizon, horizon < late_receipt)
+opening_cash <- 1000; gross_unpaid <- 200
+position <- function(recoverable, receipt_date, as_of) {
+  stopifnot(recoverable >= 0, recoverable <= gross_unpaid, as_of >= valuation)
+  paid <- if (as_of >= payment_date) gross_unpaid else 0
+  collected <- if (as_of >= receipt_date) recoverable else 0
+  c(cash = opening_cash - paid + collected, receivable = recoverable - collected,
+    unpaid = gross_unpaid - paid)
+}
+opening_base <- position(150, horizon, valuation)
+opening_delayed <- position(140, late_receipt, valuation)
+stopifnot(all(opening_base == c(1000,150,200)), all(opening_delayed == c(1000,140,200)),
+          opening_base[1] + opening_base[2] - opening_base[3] == 950,
+          opening_delayed[1] + opening_delayed[2] - opening_delayed[3] == 940)
+base <- position(150, horizon, horizon)
+delayed <- position(140, late_receipt, horizon)
+settled <- position(140, late_receipt, late_receipt)
+stopifnot(all(base == c(950,0,0)), all(delayed == c(800,140,0)),
+          all(settled == c(940,0,0)), sum(base) - sum(delayed) == 10,
+          delayed['cash'] + delayed['receivable'] == settled['cash'] + settled['receivable'])
+print(list(heterogeneous = heterogeneous, homogeneous = homogeneous,
+           base = base, delayed = delayed, settled = settled))
 ```
 
 ## Further Reading

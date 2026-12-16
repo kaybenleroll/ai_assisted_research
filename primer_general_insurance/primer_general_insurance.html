@@ -717,7 +717,9 @@ Answers</a></li>
 Reserving</a></li>
 <li><a href="#model-and-decision-sensitivity-checks" id="toc-model-and-decision-sensitivity-checks"><span class="toc-section-number">11</span> Model and Decision Sensitivity
 Checks</a></li>
-<li><a href="#further-reading" id="toc-further-reading"><span class="toc-section-number">12</span> Further Reading</a></li>
+<li><a href="#credibility-and-recovery-timing-checks" id="toc-credibility-and-recovery-timing-checks"><span class="toc-section-number">12</span> Credibility and Recovery Timing
+Checks</a></li>
+<li><a href="#further-reading" id="toc-further-reading"><span class="toc-section-number">13</span> Further Reading</a></li>
 </ul></nav>
 
     </aside>
@@ -1051,6 +1053,31 @@ error. Neither hypothetical truth is observed, and one example does not
 prove which weight is best. Compare cover, period, exposure, gross/net
 and cost level before pooling; distinguish predictive accuracy from
 lawful and fair use.</p>
+<p>To see the stability trade-off rather than only one blended estimate,
+imagine repeated samples from a group with true expected cost £600 per
+policy-year. In this deliberately simple population, the group’s
+estimate is equally likely to be £0 or £1,200. Its mean is £600 and its
+variance is 360,000 squared pounds per policy-year squared. Blend each
+observation with the same fixed £400 complement using the stipulated 25%
+group weight. The two possible blends are £300 and £600, with mean £450
+and variance 22,500. The blend fluctuates less, but its mean is £150
+below this group’s assumed true cost. Its mean squared error is 45,000:
+the 22,500 variance plus the squared £150 bias. The unblended estimate’s
+mean squared error here is 360,000. This advantage follows from the
+deliberately chosen high sample variability, complement and weight; it
+is not a universal result.</p>
+<p>For contrast, suppose a different group’s true cost is £400 and its
+estimate is equally likely to be £0 or £800. With the same complement
+and weight, the two blends are £300 and £500, their mean is £400 and
+variance is 10,000, compared with 160,000 for the unblended estimate.
+The complement happens to match this group’s truth; in the first group
+it does not. These are exact enumerations of two hypothetical sampling
+distributions, not fitted credibility models. A real weight depends on
+data volume, variation and the predictive relevance of the complement; a
+smaller variance does not by itself establish fairness, calibration or
+lower error in every setting. The <a href="https://www.actuarialstandardsboard.org/wp-content/uploads/2014/02/asop025_174.pdf">US
+Actuarial Standard of Practice No. 25</a> discusses selecting relevant
+experience and credibility procedures in its jurisdiction.</p>
 <p>The following standalone programmes calculate the ledger, both price
 views, the revision, the probability model and the blend. The benchmark
 totals are independently hand-added; the loss-ratio reconciliation and
@@ -2386,6 +2413,26 @@ no cash during that horizon; accounting recognition and discounting
 require their own basis. The allocation and settlement date can
 therefore change reinsurance and liquidity conclusions without changing
 gross loss.</p>
+<p>A dated reconciliation makes the timing distinction concrete. This is
+a separate loss-only vignette, not an extra flow in the later cash
+scenario. At 31 December 2024, suppose opening cash is £1 million and
+gross unpaid is £200,000. In the baseline, the selected £150,000
+recovery is fully collectible and received on 31 December 2025. In the
+alternative allocation, the £140,000 recovery is fully collectible but
+not received until 1 March 2026. Stipulate that the full £200,000 gross
+claim is paid on 1 June 2025, no other flows occur, and both
+recoverables are recognised at their nominal stated amounts for this
+comparison. At the 2025 year-end horizon, baseline cash is £950,000 and
+its receivable is zero; alternative cash is £800,000 and its receivable
+is £140,000. Gross unpaid is zero in both. Cash plus the assumed
+receivable is therefore £950,000 versus £940,000: the £10,000 difference
+is the changed allocation, while the £140,000 timing delay explains the
+much larger cash difference. On 1 March 2026, assuming no other flows
+and full collection, the alternative has £940,000 cash and no
+receivable. These are undiscounted bookkeeping assumptions, not an
+accounting opinion: recognition, present value, credit risk, payment
+date and treaty terms require separate evidence and applicable
+rules.</p>
 <h2 data-number="8.2" role="heading" aria-level="3" id="a-dated-cash-and-stress-scenario"><span class="header-section-number">8.2</span> A Dated Cash and Stress
 Scenario</h2>
 <p>The following is a projection <strong>from the 31 December 2024
@@ -3117,7 +3164,104 @@ independent arithmetic targets:</p>
 <span id="model-risk-r-63"><a href="#model-risk-r-63" aria-hidden="true" tabindex="-1"></a>          asset <span class="sc">*</span> <span class="fl">1.05</span> <span class="sc">-</span> <span class="dv">104</span> <span class="sc">==</span> <span class="dv">1</span>, asset <span class="sc">*</span> <span class="fl">1.03</span> <span class="sc">-</span> <span class="dv">104</span> <span class="sc">==</span> <span class="sc">-</span><span class="dv">1</span>)</span>
 <span id="model-risk-r-64"><a href="#model-risk-r-64" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">list</span>(<span class="at">revised =</span> r, <span class="at">interval =</span> <span class="fu">c</span>(centre<span class="sc">-</span>half, centre<span class="sc">+</span>half),</span>
 <span id="model-risk-r-65"><a href="#model-risk-r-65" aria-hidden="true" tabindex="-1"></a>           <span class="at">updated =</span> <span class="fu">c</span>(ultimate, unpaid, rate, closing), <span class="at">provision =</span> provision))</span></code></pre></div>
-<h1 data-number="12" role="heading" aria-level="2" id="further-reading"><span class="header-section-number">12</span>
+<h1 data-number="12" role="heading" aria-level="2" id="credibility-and-recovery-timing-checks"><span class="header-section-number">12</span> Credibility and Recovery Timing
+Checks</h1>
+<p>These standalone programmes enumerate both stipulated sampling
+populations and reconcile the dated gross payment, assumed receivable
+and cash positions. Credibility loss costs use pounds per policy-year
+and variances use squared pounds per policy-year squared; the recovery
+vignette uses £000. The expected values are hand-derived checks, not
+observations or actuarial selections.</p>
+<div class="sourceCode" id="credibility-recovery-python"><pre class="sourceCode python"><code class="sourceCode python"><span id="credibility-recovery-python-1"><a href="#credibility-recovery-python-1" aria-hidden="true" tabindex="-1"></a><span class="co">&quot;&quot;&quot;Illustrative exact sampling and recovery timing; money is £000 unless noted.&quot;&quot;&quot;</span></span>
+<span id="credibility-recovery-python-2"><a href="#credibility-recovery-python-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> datetime <span class="im">import</span> date</span>
+<span id="credibility-recovery-python-3"><a href="#credibility-recovery-python-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> math <span class="im">import</span> isclose</span>
+<span id="credibility-recovery-python-4"><a href="#credibility-recovery-python-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="credibility-recovery-python-5"><a href="#credibility-recovery-python-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Loss costs in pounds per policy-year, two equally likely samples per population.</span></span>
+<span id="credibility-recovery-python-6"><a href="#credibility-recovery-python-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> comparison(outcomes, truth, complement<span class="op">=</span><span class="dv">400</span>, weight<span class="op">=</span><span class="fl">.25</span>):</span>
+<span id="credibility-recovery-python-7"><a href="#credibility-recovery-python-7" aria-hidden="true" tabindex="-1"></a>    blended <span class="op">=</span> [weight <span class="op">*</span> x <span class="op">+</span> (<span class="dv">1</span> <span class="op">-</span> weight) <span class="op">*</span> complement <span class="cf">for</span> x <span class="kw">in</span> outcomes]</span>
+<span id="credibility-recovery-python-8"><a href="#credibility-recovery-python-8" aria-hidden="true" tabindex="-1"></a>    mean <span class="op">=</span> <span class="bu">sum</span>(blended) <span class="op">/</span> <span class="bu">len</span>(blended)</span>
+<span id="credibility-recovery-python-9"><a href="#credibility-recovery-python-9" aria-hidden="true" tabindex="-1"></a>    variance <span class="op">=</span> <span class="bu">sum</span>((x <span class="op">-</span> mean) <span class="op">**</span> <span class="dv">2</span> <span class="cf">for</span> x <span class="kw">in</span> blended) <span class="op">/</span> <span class="bu">len</span>(blended)</span>
+<span id="credibility-recovery-python-10"><a href="#credibility-recovery-python-10" aria-hidden="true" tabindex="-1"></a>    mse <span class="op">=</span> <span class="bu">sum</span>((x <span class="op">-</span> truth) <span class="op">**</span> <span class="dv">2</span> <span class="cf">for</span> x <span class="kw">in</span> blended) <span class="op">/</span> <span class="bu">len</span>(blended)</span>
+<span id="credibility-recovery-python-11"><a href="#credibility-recovery-python-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> blended, mean, variance, mse</span>
+<span id="credibility-recovery-python-12"><a href="#credibility-recovery-python-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="credibility-recovery-python-13"><a href="#credibility-recovery-python-13" aria-hidden="true" tabindex="-1"></a>heterogeneous <span class="op">=</span> comparison([<span class="dv">0</span>, <span class="dv">1200</span>], <span class="dv">600</span>)</span>
+<span id="credibility-recovery-python-14"><a href="#credibility-recovery-python-14" aria-hidden="true" tabindex="-1"></a>homogeneous <span class="op">=</span> comparison([<span class="dv">0</span>, <span class="dv">800</span>], <span class="dv">400</span>)</span>
+<span id="credibility-recovery-python-15"><a href="#credibility-recovery-python-15" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> heterogeneous <span class="op">==</span> ([<span class="dv">300</span>, <span class="dv">600</span>], <span class="dv">450</span>, <span class="dv">22500</span>, <span class="dv">45000</span>)</span>
+<span id="credibility-recovery-python-16"><a href="#credibility-recovery-python-16" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> homogeneous <span class="op">==</span> ([<span class="dv">300</span>, <span class="dv">500</span>], <span class="dv">400</span>, <span class="dv">10000</span>, <span class="dv">10000</span>)</span>
+<span id="credibility-recovery-python-17"><a href="#credibility-recovery-python-17" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">sum</span>((x <span class="op">-</span> <span class="dv">600</span>) <span class="op">**</span> <span class="dv">2</span> <span class="cf">for</span> x <span class="kw">in</span> [<span class="dv">0</span>, <span class="dv">1200</span>]) <span class="op">/</span> <span class="dv">2</span> <span class="op">==</span> <span class="dv">360000</span></span>
+<span id="credibility-recovery-python-18"><a href="#credibility-recovery-python-18" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">sum</span>((x <span class="op">-</span> <span class="dv">400</span>) <span class="op">**</span> <span class="dv">2</span> <span class="cf">for</span> x <span class="kw">in</span> [<span class="dv">0</span>, <span class="dv">800</span>]) <span class="op">/</span> <span class="dv">2</span> <span class="op">==</span> <span class="dv">160000</span></span>
+<span id="credibility-recovery-python-19"><a href="#credibility-recovery-python-19" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> heterogeneous[<span class="dv">3</span>] <span class="op">==</span> heterogeneous[<span class="dv">2</span>] <span class="op">+</span> (heterogeneous[<span class="dv">1</span>] <span class="op">-</span> <span class="dv">600</span>) <span class="op">**</span> <span class="dv">2</span></span>
+<span id="credibility-recovery-python-20"><a href="#credibility-recovery-python-20" aria-hidden="true" tabindex="-1"></a><span class="co"># Dated, loss-only cash vignette, not a financial-reporting measurement.</span></span>
+<span id="credibility-recovery-python-21"><a href="#credibility-recovery-python-21" aria-hidden="true" tabindex="-1"></a>valuation <span class="op">=</span> date(<span class="dv">2024</span>, <span class="dv">12</span>, <span class="dv">31</span>)</span>
+<span id="credibility-recovery-python-22"><a href="#credibility-recovery-python-22" aria-hidden="true" tabindex="-1"></a>payment_date <span class="op">=</span> date(<span class="dv">2025</span>, <span class="dv">6</span>, <span class="dv">1</span>)</span>
+<span id="credibility-recovery-python-23"><a href="#credibility-recovery-python-23" aria-hidden="true" tabindex="-1"></a>horizon <span class="op">=</span> date(<span class="dv">2025</span>, <span class="dv">12</span>, <span class="dv">31</span>)</span>
+<span id="credibility-recovery-python-24"><a href="#credibility-recovery-python-24" aria-hidden="true" tabindex="-1"></a>late_receipt <span class="op">=</span> date(<span class="dv">2026</span>, <span class="dv">3</span>, <span class="dv">1</span>)</span>
+<span id="credibility-recovery-python-25"><a href="#credibility-recovery-python-25" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> valuation <span class="op">&lt;</span> payment_date <span class="op">&lt;=</span> horizon <span class="op">&lt;</span> late_receipt</span>
+<span id="credibility-recovery-python-26"><a href="#credibility-recovery-python-26" aria-hidden="true" tabindex="-1"></a>opening_cash, gross_unpaid <span class="op">=</span> <span class="dv">1000</span>, <span class="dv">200</span></span>
+<span id="credibility-recovery-python-27"><a href="#credibility-recovery-python-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="credibility-recovery-python-28"><a href="#credibility-recovery-python-28" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> position(recoverable, receipt_date, as_of):</span>
+<span id="credibility-recovery-python-29"><a href="#credibility-recovery-python-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="dv">0</span> <span class="op">&lt;=</span> recoverable <span class="op">&lt;=</span> gross_unpaid <span class="kw">and</span> valuation <span class="op">&lt;=</span> as_of</span>
+<span id="credibility-recovery-python-30"><a href="#credibility-recovery-python-30" aria-hidden="true" tabindex="-1"></a>    paid <span class="op">=</span> gross_unpaid <span class="cf">if</span> as_of <span class="op">&gt;=</span> payment_date <span class="cf">else</span> <span class="dv">0</span></span>
+<span id="credibility-recovery-python-31"><a href="#credibility-recovery-python-31" aria-hidden="true" tabindex="-1"></a>    collected <span class="op">=</span> recoverable <span class="cf">if</span> as_of <span class="op">&gt;=</span> receipt_date <span class="cf">else</span> <span class="dv">0</span></span>
+<span id="credibility-recovery-python-32"><a href="#credibility-recovery-python-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> opening_cash <span class="op">-</span> paid <span class="op">+</span> collected, recoverable <span class="op">-</span> collected, gross_unpaid <span class="op">-</span> paid</span>
+<span id="credibility-recovery-python-33"><a href="#credibility-recovery-python-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="credibility-recovery-python-34"><a href="#credibility-recovery-python-34" aria-hidden="true" tabindex="-1"></a>opening_base <span class="op">=</span> position(<span class="dv">150</span>, horizon, valuation)</span>
+<span id="credibility-recovery-python-35"><a href="#credibility-recovery-python-35" aria-hidden="true" tabindex="-1"></a>opening_delayed <span class="op">=</span> position(<span class="dv">140</span>, late_receipt, valuation)</span>
+<span id="credibility-recovery-python-36"><a href="#credibility-recovery-python-36" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> opening_base <span class="op">==</span> (<span class="dv">1000</span>, <span class="dv">150</span>, <span class="dv">200</span>) <span class="kw">and</span> opening_delayed <span class="op">==</span> (<span class="dv">1000</span>, <span class="dv">140</span>, <span class="dv">200</span>)</span>
+<span id="credibility-recovery-python-37"><a href="#credibility-recovery-python-37" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> opening_base[<span class="dv">0</span>] <span class="op">+</span> opening_base[<span class="dv">1</span>] <span class="op">-</span> opening_base[<span class="dv">2</span>] <span class="op">==</span> <span class="dv">950</span></span>
+<span id="credibility-recovery-python-38"><a href="#credibility-recovery-python-38" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> opening_delayed[<span class="dv">0</span>] <span class="op">+</span> opening_delayed[<span class="dv">1</span>] <span class="op">-</span> opening_delayed[<span class="dv">2</span>] <span class="op">==</span> <span class="dv">940</span></span>
+<span id="credibility-recovery-python-39"><a href="#credibility-recovery-python-39" aria-hidden="true" tabindex="-1"></a>base <span class="op">=</span> position(<span class="dv">150</span>, horizon, horizon)</span>
+<span id="credibility-recovery-python-40"><a href="#credibility-recovery-python-40" aria-hidden="true" tabindex="-1"></a>delayed <span class="op">=</span> position(<span class="dv">140</span>, late_receipt, horizon)</span>
+<span id="credibility-recovery-python-41"><a href="#credibility-recovery-python-41" aria-hidden="true" tabindex="-1"></a>settled <span class="op">=</span> position(<span class="dv">140</span>, late_receipt, late_receipt)</span>
+<span id="credibility-recovery-python-42"><a href="#credibility-recovery-python-42" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> base <span class="op">==</span> (<span class="dv">950</span>, <span class="dv">0</span>, <span class="dv">0</span>) <span class="kw">and</span> delayed <span class="op">==</span> (<span class="dv">800</span>, <span class="dv">140</span>, <span class="dv">0</span>)</span>
+<span id="credibility-recovery-python-43"><a href="#credibility-recovery-python-43" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> settled <span class="op">==</span> (<span class="dv">940</span>, <span class="dv">0</span>, <span class="dv">0</span>)</span>
+<span id="credibility-recovery-python-44"><a href="#credibility-recovery-python-44" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">sum</span>(base) <span class="op">-</span> <span class="bu">sum</span>(delayed) <span class="op">==</span> <span class="dv">10</span></span>
+<span id="credibility-recovery-python-45"><a href="#credibility-recovery-python-45" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> isclose(delayed[<span class="dv">0</span>] <span class="op">+</span> delayed[<span class="dv">1</span>], settled[<span class="dv">0</span>] <span class="op">+</span> settled[<span class="dv">1</span>])</span>
+<span id="credibility-recovery-python-46"><a href="#credibility-recovery-python-46" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;heterogeneous and homogeneous blends:&#39;</span>, heterogeneous, homogeneous)</span>
+<span id="credibility-recovery-python-47"><a href="#credibility-recovery-python-47" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;cash, receivable, unpaid at horizon and later:&#39;</span>, base, delayed, settled)</span></code></pre></div>
+<p>The equivalent standalone R programme uses the same assumptions and
+targets:</p>
+<div class="sourceCode" id="credibility-recovery-r"><pre class="sourceCode r"><code class="sourceCode r"><span id="credibility-recovery-r-1"><a href="#credibility-recovery-r-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Illustrative exact sampling and recovery timing; money is £000 unless noted.</span></span>
+<span id="credibility-recovery-r-2"><a href="#credibility-recovery-r-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Loss costs in pounds per policy-year, two equally likely samples per population.</span></span>
+<span id="credibility-recovery-r-3"><a href="#credibility-recovery-r-3" aria-hidden="true" tabindex="-1"></a>comparison <span class="ot">&lt;-</span> <span class="cf">function</span>(outcomes, truth, <span class="at">complement =</span> <span class="dv">400</span>, <span class="at">weight =</span> .<span class="dv">25</span>) {</span>
+<span id="credibility-recovery-r-4"><a href="#credibility-recovery-r-4" aria-hidden="true" tabindex="-1"></a>  blended <span class="ot">&lt;-</span> weight <span class="sc">*</span> outcomes <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">-</span> weight) <span class="sc">*</span> complement</span>
+<span id="credibility-recovery-r-5"><a href="#credibility-recovery-r-5" aria-hidden="true" tabindex="-1"></a>  centre <span class="ot">&lt;-</span> <span class="fu">mean</span>(blended)</span>
+<span id="credibility-recovery-r-6"><a href="#credibility-recovery-r-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">blended =</span> blended, <span class="at">mean =</span> centre, <span class="at">variance =</span> <span class="fu">mean</span>((blended<span class="sc">-</span>centre)<span class="sc">^</span><span class="dv">2</span>),</span>
+<span id="credibility-recovery-r-7"><a href="#credibility-recovery-r-7" aria-hidden="true" tabindex="-1"></a>       <span class="at">mse =</span> <span class="fu">mean</span>((blended<span class="sc">-</span>truth)<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="credibility-recovery-r-8"><a href="#credibility-recovery-r-8" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="credibility-recovery-r-9"><a href="#credibility-recovery-r-9" aria-hidden="true" tabindex="-1"></a>heterogeneous <span class="ot">&lt;-</span> <span class="fu">comparison</span>(<span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">1200</span>), <span class="dv">600</span>); homogeneous <span class="ot">&lt;-</span> <span class="fu">comparison</span>(<span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">800</span>), <span class="dv">400</span>)</span>
+<span id="credibility-recovery-r-10"><a href="#credibility-recovery-r-10" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(heterogeneous<span class="sc">$</span>blended <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">300</span>,<span class="dv">600</span>)), heterogeneous<span class="sc">$</span>mean <span class="sc">==</span> <span class="dv">450</span>,</span>
+<span id="credibility-recovery-r-11"><a href="#credibility-recovery-r-11" aria-hidden="true" tabindex="-1"></a>          heterogeneous<span class="sc">$</span>variance <span class="sc">==</span> <span class="dv">22500</span>, heterogeneous<span class="sc">$</span>mse <span class="sc">==</span> <span class="dv">45000</span>,</span>
+<span id="credibility-recovery-r-12"><a href="#credibility-recovery-r-12" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(homogeneous<span class="sc">$</span>blended <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">300</span>,<span class="dv">500</span>)), homogeneous<span class="sc">$</span>mean <span class="sc">==</span> <span class="dv">400</span>,</span>
+<span id="credibility-recovery-r-13"><a href="#credibility-recovery-r-13" aria-hidden="true" tabindex="-1"></a>          homogeneous<span class="sc">$</span>variance <span class="sc">==</span> <span class="dv">10000</span>, homogeneous<span class="sc">$</span>mse <span class="sc">==</span> <span class="dv">10000</span>,</span>
+<span id="credibility-recovery-r-14"><a href="#credibility-recovery-r-14" aria-hidden="true" tabindex="-1"></a>          <span class="fu">mean</span>((<span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">1200</span>)<span class="sc">-</span><span class="dv">600</span>)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">==</span> <span class="dv">360000</span>, <span class="fu">mean</span>((<span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">800</span>)<span class="sc">-</span><span class="dv">400</span>)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">==</span> <span class="dv">160000</span>,</span>
+<span id="credibility-recovery-r-15"><a href="#credibility-recovery-r-15" aria-hidden="true" tabindex="-1"></a>          heterogeneous<span class="sc">$</span>mse <span class="sc">==</span> heterogeneous<span class="sc">$</span>variance <span class="sc">+</span> (heterogeneous<span class="sc">$</span>mean<span class="dv">-600</span>)<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="credibility-recovery-r-16"><a href="#credibility-recovery-r-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Dated, loss-only cash vignette, not a financial-reporting measurement.</span></span>
+<span id="credibility-recovery-r-17"><a href="#credibility-recovery-r-17" aria-hidden="true" tabindex="-1"></a>valuation <span class="ot">&lt;-</span> <span class="fu">as.Date</span>(<span class="st">&#39;2024-12-31&#39;</span>); payment_date <span class="ot">&lt;-</span> <span class="fu">as.Date</span>(<span class="st">&#39;2025-06-01&#39;</span>)</span>
+<span id="credibility-recovery-r-18"><a href="#credibility-recovery-r-18" aria-hidden="true" tabindex="-1"></a>horizon <span class="ot">&lt;-</span> <span class="fu">as.Date</span>(<span class="st">&#39;2025-12-31&#39;</span>); late_receipt <span class="ot">&lt;-</span> <span class="fu">as.Date</span>(<span class="st">&#39;2026-03-01&#39;</span>)</span>
+<span id="credibility-recovery-r-19"><a href="#credibility-recovery-r-19" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(valuation <span class="sc">&lt;</span> payment_date, payment_date <span class="sc">&lt;=</span> horizon, horizon <span class="sc">&lt;</span> late_receipt)</span>
+<span id="credibility-recovery-r-20"><a href="#credibility-recovery-r-20" aria-hidden="true" tabindex="-1"></a>opening_cash <span class="ot">&lt;-</span> <span class="dv">1000</span>; gross_unpaid <span class="ot">&lt;-</span> <span class="dv">200</span></span>
+<span id="credibility-recovery-r-21"><a href="#credibility-recovery-r-21" aria-hidden="true" tabindex="-1"></a>position <span class="ot">&lt;-</span> <span class="cf">function</span>(recoverable, receipt_date, as_of) {</span>
+<span id="credibility-recovery-r-22"><a href="#credibility-recovery-r-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(recoverable <span class="sc">&gt;=</span> <span class="dv">0</span>, recoverable <span class="sc">&lt;=</span> gross_unpaid, as_of <span class="sc">&gt;=</span> valuation)</span>
+<span id="credibility-recovery-r-23"><a href="#credibility-recovery-r-23" aria-hidden="true" tabindex="-1"></a>  paid <span class="ot">&lt;-</span> <span class="cf">if</span> (as_of <span class="sc">&gt;=</span> payment_date) gross_unpaid <span class="cf">else</span> <span class="dv">0</span></span>
+<span id="credibility-recovery-r-24"><a href="#credibility-recovery-r-24" aria-hidden="true" tabindex="-1"></a>  collected <span class="ot">&lt;-</span> <span class="cf">if</span> (as_of <span class="sc">&gt;=</span> receipt_date) recoverable <span class="cf">else</span> <span class="dv">0</span></span>
+<span id="credibility-recovery-r-25"><a href="#credibility-recovery-r-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">cash =</span> opening_cash <span class="sc">-</span> paid <span class="sc">+</span> collected, <span class="at">receivable =</span> recoverable <span class="sc">-</span> collected,</span>
+<span id="credibility-recovery-r-26"><a href="#credibility-recovery-r-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">unpaid =</span> gross_unpaid <span class="sc">-</span> paid)</span>
+<span id="credibility-recovery-r-27"><a href="#credibility-recovery-r-27" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="credibility-recovery-r-28"><a href="#credibility-recovery-r-28" aria-hidden="true" tabindex="-1"></a>opening_base <span class="ot">&lt;-</span> <span class="fu">position</span>(<span class="dv">150</span>, horizon, valuation)</span>
+<span id="credibility-recovery-r-29"><a href="#credibility-recovery-r-29" aria-hidden="true" tabindex="-1"></a>opening_delayed <span class="ot">&lt;-</span> <span class="fu">position</span>(<span class="dv">140</span>, late_receipt, valuation)</span>
+<span id="credibility-recovery-r-30"><a href="#credibility-recovery-r-30" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(opening_base <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">1000</span>,<span class="dv">150</span>,<span class="dv">200</span>)), <span class="fu">all</span>(opening_delayed <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">1000</span>,<span class="dv">140</span>,<span class="dv">200</span>)),</span>
+<span id="credibility-recovery-r-31"><a href="#credibility-recovery-r-31" aria-hidden="true" tabindex="-1"></a>          opening_base[<span class="dv">1</span>] <span class="sc">+</span> opening_base[<span class="dv">2</span>] <span class="sc">-</span> opening_base[<span class="dv">3</span>] <span class="sc">==</span> <span class="dv">950</span>,</span>
+<span id="credibility-recovery-r-32"><a href="#credibility-recovery-r-32" aria-hidden="true" tabindex="-1"></a>          opening_delayed[<span class="dv">1</span>] <span class="sc">+</span> opening_delayed[<span class="dv">2</span>] <span class="sc">-</span> opening_delayed[<span class="dv">3</span>] <span class="sc">==</span> <span class="dv">940</span>)</span>
+<span id="credibility-recovery-r-33"><a href="#credibility-recovery-r-33" aria-hidden="true" tabindex="-1"></a>base <span class="ot">&lt;-</span> <span class="fu">position</span>(<span class="dv">150</span>, horizon, horizon)</span>
+<span id="credibility-recovery-r-34"><a href="#credibility-recovery-r-34" aria-hidden="true" tabindex="-1"></a>delayed <span class="ot">&lt;-</span> <span class="fu">position</span>(<span class="dv">140</span>, late_receipt, horizon)</span>
+<span id="credibility-recovery-r-35"><a href="#credibility-recovery-r-35" aria-hidden="true" tabindex="-1"></a>settled <span class="ot">&lt;-</span> <span class="fu">position</span>(<span class="dv">140</span>, late_receipt, late_receipt)</span>
+<span id="credibility-recovery-r-36"><a href="#credibility-recovery-r-36" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(base <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">950</span>,<span class="dv">0</span>,<span class="dv">0</span>)), <span class="fu">all</span>(delayed <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">800</span>,<span class="dv">140</span>,<span class="dv">0</span>)),</span>
+<span id="credibility-recovery-r-37"><a href="#credibility-recovery-r-37" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(settled <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">940</span>,<span class="dv">0</span>,<span class="dv">0</span>)), <span class="fu">sum</span>(base) <span class="sc">-</span> <span class="fu">sum</span>(delayed) <span class="sc">==</span> <span class="dv">10</span>,</span>
+<span id="credibility-recovery-r-38"><a href="#credibility-recovery-r-38" aria-hidden="true" tabindex="-1"></a>          delayed[<span class="st">&#39;cash&#39;</span>] <span class="sc">+</span> delayed[<span class="st">&#39;receivable&#39;</span>] <span class="sc">==</span> settled[<span class="st">&#39;cash&#39;</span>] <span class="sc">+</span> settled[<span class="st">&#39;receivable&#39;</span>])</span>
+<span id="credibility-recovery-r-39"><a href="#credibility-recovery-r-39" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">list</span>(<span class="at">heterogeneous =</span> heterogeneous, <span class="at">homogeneous =</span> homogeneous,</span>
+<span id="credibility-recovery-r-40"><a href="#credibility-recovery-r-40" aria-hidden="true" tabindex="-1"></a>           <span class="at">base =</span> base, <span class="at">delayed =</span> delayed, <span class="at">settled =</span> settled))</span></code></pre></div>
+<h1 data-number="13" role="heading" aria-level="2" id="further-reading"><span class="header-section-number">13</span>
 Further Reading</h1>
 <ul>
 <li><a href="https://www.casact.org/sites/default/files/database/studynotes_friedland_estimating.pdf">Friedland,

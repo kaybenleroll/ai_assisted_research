@@ -83,3 +83,15 @@ id = "model-risk-r"
 language = "r"
 script = "examples/model_risk.R"
 profile = "r"
+
+[[examples]]
+id = "credibility-recovery-python"
+language = "python"
+script = "examples/credibility_recovery.py"
+profile = "python-base"
+
+[[examples]]
+id = "credibility-recovery-r"
+language = "r"
+script = "examples/credibility_recovery.R"
+profile = "r"

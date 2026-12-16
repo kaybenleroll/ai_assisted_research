@@ -1,0 +1,40 @@
+# Illustrative exact sampling and recovery timing; money is £000 unless noted.
+# Loss costs in pounds per policy-year, two equally likely samples per population.
+comparison <- function(outcomes, truth, complement = 400, weight = .25) {
+  blended <- weight * outcomes + (1 - weight) * complement
+  centre <- mean(blended)
+  list(blended = blended, mean = centre, variance = mean((blended-centre)^2),
+       mse = mean((blended-truth)^2))
+}
+heterogeneous <- comparison(c(0,1200), 600); homogeneous <- comparison(c(0,800), 400)
+stopifnot(all(heterogeneous$blended == c(300,600)), heterogeneous$mean == 450,
+          heterogeneous$variance == 22500, heterogeneous$mse == 45000,
+          all(homogeneous$blended == c(300,500)), homogeneous$mean == 400,
+          homogeneous$variance == 10000, homogeneous$mse == 10000,
+          mean((c(0,1200)-600)^2) == 360000, mean((c(0,800)-400)^2) == 160000,
+          heterogeneous$mse == heterogeneous$variance + (heterogeneous$mean-600)^2)
+# Dated, loss-only cash vignette, not a financial-reporting measurement.
+valuation <- as.Date('2024-12-31'); payment_date <- as.Date('2025-06-01')
+horizon <- as.Date('2025-12-31'); late_receipt <- as.Date('2026-03-01')
+stopifnot(valuation < payment_date, payment_date <= horizon, horizon < late_receipt)
+opening_cash <- 1000; gross_unpaid <- 200
+position <- function(recoverable, receipt_date, as_of) {
+  stopifnot(recoverable >= 0, recoverable <= gross_unpaid, as_of >= valuation)
+  paid <- if (as_of >= payment_date) gross_unpaid else 0
+  collected <- if (as_of >= receipt_date) recoverable else 0
+  c(cash = opening_cash - paid + collected, receivable = recoverable - collected,
+    unpaid = gross_unpaid - paid)
+}
+opening_base <- position(150, horizon, valuation)
+opening_delayed <- position(140, late_receipt, valuation)
+stopifnot(all(opening_base == c(1000,150,200)), all(opening_delayed == c(1000,140,200)),
+          opening_base[1] + opening_base[2] - opening_base[3] == 950,
+          opening_delayed[1] + opening_delayed[2] - opening_delayed[3] == 940)
+base <- position(150, horizon, horizon)
+delayed <- position(140, late_receipt, horizon)
+settled <- position(140, late_receipt, late_receipt)
+stopifnot(all(base == c(950,0,0)), all(delayed == c(800,140,0)),
+          all(settled == c(940,0,0)), sum(base) - sum(delayed) == 10,
+          delayed['cash'] + delayed['receivable'] == settled['cash'] + settled['receivable'])
+print(list(heterogeneous = heterogeneous, homogeneous = homogeneous,
+           base = base, delayed = delayed, settled = settled))
