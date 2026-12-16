@@ -71,3 +71,11 @@ example = "transfer-python"
 [[mapped]]
 fence = "transfer-r"
 example = "transfer-r"
+
+[[mapped]]
+fence = "event-transfer-python"
+example = "event-transfer-python"
+
+[[mapped]]
+fence = "event-transfer-r"
+example = "event-transfer-r"

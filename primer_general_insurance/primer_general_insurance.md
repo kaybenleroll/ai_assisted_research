@@ -1445,6 +1445,59 @@ print(list(ultimate = ultimate, unpaid = unpaid, future_loss = future_loss,
            gross_rate = rate, excess = unpaid - trigger))
 ```
 
+### A New Event-Year Exercise
+
+A different synthetic four-year catalogue contains no event in year 1, losses of £80,000 and £70,000 in year 2, £120,000 in year 3, and two £100,000 losses in year 4. At a £100,000 threshold, calculate the occurrence and aggregate exceedance proportions using both strict greater-than and inclusive greater-than-or-equal tests. A treaty pays up to £60,000 per occurrence above a £50,000 retention, with no aggregate cap or reinstatement restriction. Calculate annual ceded and net losses. What goes wrong if the layer is applied once to year 4's annual total?
+
+**Worked answer.** Annual maxima in £000 are 0, 80, 120 and 100; annual sums are 0, 150, 120 and 200. Only year 3's maximum is strictly above 100, so occurrence exceedance is 1/4; including equality adds year 4, giving 2/4. Three annual sums exceed 100, so aggregate exceedance is 3/4 under either test. The zero-event year remains in the denominator. These are proportions of a stipulated catalogue, not estimates of real-world probabilities.
+
+Apply the layer separately to each event: recoveries are 30 and 20 in year 2, 60 in year 3, and 50 and 50 in year 4. Annual ceded losses are therefore 0, 50, 60 and 100, leaving annual net losses of 0, 100, 60 and 100, all in £000. Applying the layer once to year 4's £200,000 total incorrectly gives £60,000 recovery: it misses the second occurrence's recovery and overstates retained loss by £40,000. Correct the operation to per-event application and re-evaluate; actual cover also depends on event definition, reinstatements, aggregate limits and collectability.
+
+These complete standalone examples check the hand-derived counts and recoveries, including attachment and exhaustion:
+
+```{.python #event-transfer-python}
+"""Event-year transfer; losses and recoveries in £000."""
+years = [[], [80, 70], [120], [100, 100]]
+threshold, retention, limit = 100, 50, 60
+maxima = [max(year, default=0) for year in years]
+totals = [sum(year) for year in years]
+recover = lambda loss: min(max(loss - retention, 0), limit)
+ceded = [sum(recover(loss) for loss in year) for year in years]
+net = [gross - recovery for gross, recovery in zip(totals, ceded)]
+counts = [sum(x > threshold for x in maxima),
+          sum(x >= threshold for x in maxima),
+          sum(x > threshold for x in totals),
+          sum(x >= threshold for x in totals)]
+# Independent hand targets, including the zero year and attachment/exhaustion.
+assert maxima == [0, 80, 120, 100] and totals == [0, 150, 120, 200]
+assert counts == [1, 2, 3, 3] and len(years) == 4
+assert [recover(x) for x in (0, 50, 80, 100, 110, 120)] == [0, 0, 30, 50, 60, 60]
+assert ceded == [0, 50, 60, 100] and net == [0, 100, 60, 100]
+assert recover(totals[3]) == 60 and ceded[3] - recover(totals[3]) == 40
+print('maxima, totals, ceded, net (£000):', maxima, totals, ceded, net)
+print('occurrence >, >=; aggregate >, >= counts out of four:', counts)
+```
+
+```{.r #event-transfer-r}
+# Event-year transfer; losses and recoveries in £000.
+years <- list(numeric(0), c(80, 70), 120, c(100, 100))
+threshold <- 100; retention <- 50; limit <- 60
+maxima <- vapply(years, function(y) if (length(y)) max(y) else 0, numeric(1))
+totals <- vapply(years, sum, numeric(1))
+recover <- function(loss) pmin(pmax(loss - retention, 0), limit)
+ceded <- vapply(years, function(y) sum(recover(y)), numeric(1))
+net <- totals - ceded
+counts <- c(sum(maxima > threshold), sum(maxima >= threshold),
+            sum(totals > threshold), sum(totals >= threshold))
+# Independent hand targets, including the zero year and attachment/exhaustion.
+stopifnot(all(maxima == c(0, 80, 120, 100)), all(totals == c(0, 150, 120, 200)),
+          all(counts == c(1, 2, 3, 3)), length(years) == 4,
+          all(recover(c(0, 50, 80, 100, 110, 120)) == c(0, 0, 30, 50, 60, 60)),
+          all(ceded == c(0, 50, 60, 100)), all(net == c(0, 100, 60, 100)),
+          recover(totals[4]) == 60, ceded[4] - recover(totals[4]) == 40)
+print(list(maxima = maxima, totals = totals, ceded = ceded, net = net, counts = counts))
+```
+
 ## Further Reading
 
 - [Friedland, *Estimating Unpaid Claims Using Basic Techniques*](https://www.casact.org/sites/default/files/database/studynotes_friedland_estimating.pdf), chapter 9: development and Bornhuetter–Ferguson methods. This instructional text is not a substitute for current local reporting requirements.

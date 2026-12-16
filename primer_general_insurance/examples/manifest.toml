@@ -107,3 +107,15 @@ id = "transfer-r"
 language = "r"
 script = "examples/transfer.R"
 profile = "r"
+
+[[examples]]
+id = "event-transfer-python"
+language = "python"
+script = "examples/event_transfer.py"
+profile = "python-base"
+
+[[examples]]
+id = "event-transfer-r"
+language = "r"
+script = "examples/event_transfer.R"
+profile = "r"
