@@ -96,6 +96,11 @@ Source revision `411d6d8037d142d74e562230e16ca1e7f299ef42`. The preceding implem
 The bounded qualitative checkpoint is ready for independent review, not publication or actuarial sign-off. Independent content, numerical, source and rendered-accessibility review remains outstanding; the primer is incomplete.
 
 
-## Current Implementation and Handoff: `0251257`
+## Historical Implementation and Handoff: `0251257`
 
 Source revision `0251257290c8679082858377a024c5e3bdfd4041` changes only the opening status paragraph from `411d6d8`; the synthetic case, route locators and assumptions recorded above remain unchanged. The updated line 7 correctly describes existing coverage and independent review, while retaining the incomplete-draft and publication boundary. This scoped comparison is not a new whole-document audit or actuarial sign-off; consult the independent audit for its actual review and release status.
+
+
+## Current Implementation and Handoff: `a5b1557`
+
+Source revision `a5b1557178e63f1d38bf54b6cd4a3c456428b10c` changes only the opening publication status from `0251257`; the synthetic case, route locators and assumptions recorded above are unchanged. Publication preparation is authorised. This scoped rebind is not a new whole-document audit, actuarial sign-off or evidence that final release gates have passed; consult the independent audit.

@@ -141,6 +141,11 @@ Source revision `411d6d8037d142d74e562230e16ca1e7f299ef42`. Source claims and ci
 This is a locator update, not renewed external verification or an independent source audit. All earlier CAS direct-access and FEMA indexed-PDF qualifications, jurisdictional and currency limits remain applicable.
 
 
-## Citation locators at `0251257`
+## Historical citation locators at `0251257`
 
 Source revision `0251257290c8679082858377a024c5e3bdfd4041` changes only the opening status paragraph, with no added or removed source lines. The citation locators in the `411d6d8` table remain applicable. This scoped rebind does not repeat external source verification or independently audit the revised draft; earlier access and jurisdiction qualifications remain in force.
+
+
+## Citation locators at `a5b1557`
+
+Source revision `a5b1557178e63f1d38bf54b6cd4a3c456428b10c` changes only the opening status paragraph, with no added or removed lines. The citation locators in the `411d6d8` table remain applicable. This scoped rebind does not repeat external verification or audit the current draft; earlier access and jurisdiction qualifications remain in force.
