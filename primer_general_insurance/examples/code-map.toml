@@ -63,3 +63,11 @@ example = "credibility-recovery-python"
 [[mapped]]
 fence = "credibility-recovery-r"
 example = "credibility-recovery-r"
+
+[[mapped]]
+fence = "transfer-python"
+example = "transfer-python"
+
+[[mapped]]
+fence = "transfer-r"
+example = "transfer-r"

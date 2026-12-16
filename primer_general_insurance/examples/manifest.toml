@@ -95,3 +95,15 @@ id = "credibility-recovery-r"
 language = "r"
 script = "examples/credibility_recovery.R"
 profile = "r"
+
+[[examples]]
+id = "transfer-python"
+language = "python"
+script = "examples/transfer.py"
+profile = "python-base"
+
+[[examples]]
+id = "transfer-r"
+language = "r"
+script = "examples/transfer.R"
+profile = "r"
