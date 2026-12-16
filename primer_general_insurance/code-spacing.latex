@@ -1,0 +1,4 @@
+% Offset the shared compact-code negative margins to keep prose and code apart.
+\usepackage{etoolbox}
+\BeforeBeginEnvironment{Shaded}{\vspace{0.85em}}
+\AfterEndEnvironment{Shaded}{\vspace{0.85em}}
