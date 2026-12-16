@@ -12,7 +12,7 @@ def catalogue(value):
     rows = [(1, .2), (2, .6), (3, .4), (3, .4), (4, .5)]
     years = [[] for _ in range(5)]
     for year, susceptibility in rows:
-        years[year].append(value * .5 * susceptibility)
+        years[year].append(round(value * .5 * susceptibility, 8))
     return years
 
 def calculate(value):
@@ -44,17 +44,17 @@ assert all(isclose(a, b) for a, b in zip(higher[2], [0, 10, 150, 240, 150]))
 assert isclose(higher[5], 780) and isclose(higher[6], 780)
 assert isclose(max(higher[3]), 200) and isclose(max(higher[3]) - sum(higher[3]) / 5, 79)
 # Hand-counted steps: counts out of five years, including the zero-event year.
-thresholds = [0, 100, 200, 250, 300, 400]
+thresholds = [0, 100, 110, 200, 220, 250, 275, 300, 330, 400, 440]
 def steps(values, inclusive=False):
     return [sum(x >= t if inclusive else x > t for x in values) for t in thresholds]
-assert steps(base[4]) == [4, 3, 2, 1, 0, 0]
-assert steps(base[1]) == [4, 3, 3, 2, 1, 0]
-assert steps(base[4], True) == [5, 4, 3, 2, 1, 0]
-assert steps(base[1], True) == [5, 4, 3, 3, 2, 1]
-assert steps(higher[4]) == [4, 4, 3, 2, 1, 0]
-assert steps(higher[1]) == [4, 4, 3, 3, 2, 1]
-assert steps(higher[4], True) == [5, 4, 3, 2, 1, 0]
-assert steps(higher[1], True) == [5, 4, 3, 3, 2, 1]
+assert steps(base[4]) == [4, 3, 3, 2, 2, 1, 1, 0, 0, 0, 0]
+assert steps(base[1]) == [4, 3, 3, 3, 3, 2, 2, 1, 1, 0, 0]
+assert steps(base[4], True) == [5, 4, 3, 3, 2, 2, 1, 1, 0, 0, 0]
+assert steps(base[1], True) == [5, 4, 3, 3, 3, 3, 2, 2, 1, 1, 0]
+assert steps(higher[4]) == [4, 4, 3, 3, 2, 2, 1, 1, 0, 0, 0]
+assert steps(higher[1]) == [4, 4, 3, 3, 3, 3, 2, 2, 1, 1, 0]
+assert steps(higher[4], True) == [5, 4, 4, 3, 3, 2, 2, 1, 1, 0, 0]
+assert steps(higher[1], True) == [5, 4, 4, 3, 3, 3, 3, 2, 2, 1, 1]
 print('thresholds (£000):', thresholds)
 for label, scenario in [('base', base), ('higher', higher)]:
     print(label, 'strict occurrence/aggregate:', steps(scenario[4]), steps(scenario[1]))

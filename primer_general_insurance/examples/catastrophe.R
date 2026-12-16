@@ -9,7 +9,7 @@ catalogue <- function(value) {
   event_year <- c(2, 3, 4, 4, 5); susceptibility <- c(.2, .6, .4, .4, .5)
   for (i in seq_along(event_year)) {
     y <- event_year[i]
-    years[[y]] <- c(years[[y]], value * .5 * susceptibility[i])
+    years[[y]] <- c(years[[y]], round(value * .5 * susceptibility[i], 8))
   }
   years
 }
@@ -38,18 +38,18 @@ stopifnot(all(abs(higher$gross - c(0,110,330,440,275)) < 1e-8),
           abs(higher$gross_rate - 780) < 1e-8, abs(higher$net_rate - 780) < 1e-8,
           abs(max(higher$net) - 200) < 1e-8, abs(max(higher$net) - mean(higher$net) - 79) < 1e-8)
 # Hand-counted steps: counts out of five years, including the zero-event year.
-thresholds <- c(0, 100, 200, 250, 300, 400)
+thresholds <- c(0, 100, 110, 200, 220, 250, 275, 300, 330, 400, 440)
 steps <- function(values, inclusive = FALSE) {
   vapply(thresholds, function(t) sum(if (inclusive) values >= t else values > t), numeric(1))
 }
-stopifnot(all(steps(base$maximum) == c(4,3,2,1,0,0)),
-          all(steps(base$gross) == c(4,3,3,2,1,0)),
-          all(steps(base$maximum, TRUE) == c(5,4,3,2,1,0)),
-          all(steps(base$gross, TRUE) == c(5,4,3,3,2,1)),
-          all(steps(higher$maximum) == c(4,4,3,2,1,0)),
-          all(steps(higher$gross) == c(4,4,3,3,2,1)),
-          all(steps(higher$maximum, TRUE) == c(5,4,3,2,1,0)),
-          all(steps(higher$gross, TRUE) == c(5,4,3,3,2,1)))
+stopifnot(all(steps(base$maximum) == c(4,3,3,2,2,1,1,0,0,0,0)),
+          all(steps(base$gross) == c(4,3,3,3,3,2,2,1,1,0,0)),
+          all(steps(base$maximum, TRUE) == c(5,4,3,3,2,2,1,1,0,0,0)),
+          all(steps(base$gross, TRUE) == c(5,4,3,3,3,3,2,2,1,1,0)),
+          all(steps(higher$maximum) == c(4,4,3,3,2,2,1,1,0,0,0)),
+          all(steps(higher$gross) == c(4,4,3,3,3,3,2,2,1,1,0)),
+          all(steps(higher$maximum, TRUE) == c(5,4,4,3,3,2,2,1,1,0,0)),
+          all(steps(higher$gross, TRUE) == c(5,4,4,3,3,3,3,2,2,1,1)))
 print(list(thresholds = thresholds, base_strict = steps(base$maximum),
            base_aggregate = steps(base$gross), higher_strict = steps(higher$maximum),
            higher_aggregate = steps(higher$gross)))
