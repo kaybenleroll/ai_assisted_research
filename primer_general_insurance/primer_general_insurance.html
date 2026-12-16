@@ -691,7 +691,9 @@ Transfer</a>
 Occurrence</a></li>
 <li><a href="#occurrence-and-aggregate-exceedance" id="toc-occurrence-and-aggregate-exceedance"><span class="toc-section-number">7.2</span> Occurrence and Aggregate
 Exceedance</a></li>
-<li><a href="#carry-the-change-into-price-and-retained-stress" id="toc-carry-the-change-into-price-and-retained-stress"><span class="toc-section-number">7.3</span> Carry the Change into Price and
+<li><a href="#an-omitted-peril-and-catalogue-uncertainty" id="toc-an-omitted-peril-and-catalogue-uncertainty"><span class="toc-section-number">7.3</span> An Omitted Peril and Catalogue
+Uncertainty</a></li>
+<li><a href="#carry-the-change-into-price-and-retained-stress" id="toc-carry-the-change-into-price-and-retained-stress"><span class="toc-section-number">7.4</span> Carry the Change into Price and
 Retained Stress</a></li>
 </ul></li>
 <li><a href="#from-estimates-to-financial-decisions" id="toc-from-estimates-to-financial-decisions"><span class="toc-section-number">8</span> From Estimates to Financial
@@ -701,16 +703,21 @@ Decisions</a>
 Cash</a></li>
 <li><a href="#a-dated-cash-and-stress-scenario" id="toc-a-dated-cash-and-stress-scenario"><span class="toc-section-number">8.2</span> A Dated Cash and Stress
 Scenario</a></li>
-<li><a href="#time-inflation-and-liquidity" id="toc-time-inflation-and-liquidity"><span class="toc-section-number">8.3</span> Time, Inflation and
+<li><a href="#update-the-decision-after-c2" id="toc-update-the-decision-after-c2"><span class="toc-section-number">8.3</span> Update the Decision After
+C2</a></li>
+<li><a href="#time-inflation-and-liquidity" id="toc-time-inflation-and-liquidity"><span class="toc-section-number">8.4</span> Time, Inflation and
 Liquidity</a></li>
-<li><a href="#monitor-explain-and-revise" id="toc-monitor-explain-and-revise"><span class="toc-section-number">8.4</span> Monitor, Explain and
+<li><a href="#monitor-explain-and-revise" id="toc-monitor-explain-and-revise"><span class="toc-section-number">8.5</span> Monitor, Explain and
 Revise</a></li>
-<li><a href="#exercises-and-worked-answers" id="toc-exercises-and-worked-answers"><span class="toc-section-number">8.5</span> Exercises and Worked
+<li><a href="#exercises-and-worked-answers" id="toc-exercises-and-worked-answers"><span class="toc-section-number">8.6</span> Exercises and Worked
 Answers</a></li>
 </ul></li>
 <li><a href="#reproducing-the-calculation" id="toc-reproducing-the-calculation"><span class="toc-section-number">9</span> Reproducing the Calculation</a></li>
 <li><a href="#executable-checks-for-pricing-and-reserving" id="toc-executable-checks-for-pricing-and-reserving"><span class="toc-section-number">10</span> Executable Checks for Pricing and
 Reserving</a></li>
+<li><a href="#model-and-decision-sensitivity-checks" id="toc-model-and-decision-sensitivity-checks"><span class="toc-section-number">11</span> Model and Decision Sensitivity
+Checks</a></li>
+<li><a href="#further-reading" id="toc-further-reading"><span class="toc-section-number">12</span> Further Reading</a></li>
 </ul></nav>
 
     </aside>
@@ -899,11 +906,12 @@ assumptions of aggregate methods.</p>
 factor of 1.10 adjusts it to £770,000 at the selected current rate
 level, with the same exposure and mix. The indicated gross premium for
 that exposure is £750,000, so the implied change is approximately
-−2.60%. This is a deliberately supplied aggregate factor: actual
-on-levelling requires the timing and earning of each rate change, and
-changes in mix and premium trend can require further adjustment.
-On-levelling removes the effect of past rate changes from the
-comparison; it is not a loss inflation trend. The CAS paper on <a href="https://www.casact.org/abstract/generalized-earned-premium-rate-adjustment-factors">earned
+−2.60%. The rate-period exposures and rates are stipulated; the 1.10
+factor is calculated from them. Actual on-levelling requires the timing
+and earning of each rate change, and changes in mix and premium trend
+can require further adjustment. On-levelling removes the effect of past
+rate changes from the comparison; it is not a loss inflation trend. The
+CAS paper on <a href="https://www.casact.org/abstract/generalized-earned-premium-rate-adjustment-factors">earned
 premium rate adjustment factors</a> discusses how policy terms and the
 timing of rate changes affect the adjustment. The comparison assumes the
 current premium and indicated cost refer to compatible coverage,
@@ -1930,7 +1938,64 @@ the complete finite-catalogue steps, not a fitted curve or a probability
 assigned to unobserved events. Event losses are rounded to eight decimal
 places in £000 before threshold comparisons to avoid floating-point tie
 errors; this does not change any stated event loss.</p>
-<h2 data-number="7.3" role="heading" aria-level="3" id="carry-the-change-into-price-and-retained-stress"><span class="header-section-number">7.3</span> Carry the Change into Price and
+<h2 data-number="7.3" role="heading" aria-level="3" id="an-omitted-peril-and-catalogue-uncertainty"><span class="header-section-number">7.3</span> An Omitted Peril and Catalogue
+Uncertainty</h2>
+<p>The event catalogue can be wrong before any arithmetic begins. Hazard
+describes where, when and how often damaging events may occur and their
+intensity; exposure locates and characterises insured assets, while
+vulnerability relates intensity to damage for those assets. A portfolio
+clustered in one flood plain can have correlated losses even if its
+aggregate value equals that of a geographically dispersed book.
+Uncertain local hazard frequency, outdated locations and different
+building response each affect the estimated annual distribution; a
+single aggregate susceptibility cannot distinguish them. The original
+catalogue deliberately leaves those mechanisms stipulated rather than
+estimated.</p>
+<p>Suppose a review identifies an omitted peril and, solely as a
+correction exercise, adds a separate £150,000 event to year 2. This
+changes that year from one £100,000 event to £100,000 and £150,000.
+Applying the same occurrence layer to each, year 2 gross rises from
+£100,000 to £250,000 and ceded from zero to £50,000; all other years
+remain unchanged. Mean annual gross rises from £210,000 to £240,000 and
+mean ceded from £100,000 to £110,000. Holding the ordinary loss, treaty
+cost, expense load and 1,000 policy-years fixed, both the gross and net
+indications become approximately £792.86 per policy-year. This is a new
+scenario, not a reconstruction of actual experience or a validated
+correction for every missing peril.</p>
+<p>At the strict £200,000 threshold, annual aggregate exceedance
+increases from three of five years to four, while occurrence exceedance
+remains two of five: the added event changes a year sum but its largest
+individual loss remains below the threshold. This illustrates how
+frequency and co-occurrence can affect an annual aggregate without
+creating a larger individual event. Reassess event definitions,
+dependence, susceptibility and policy and treaty terms before
+interpreting the change. The added event’s assigned year and loss are
+assumptions, not a frequency estimate.</p>
+<p>A finite set also creates statistical uncertainty if it is treated as
+a sample. As a <em>separate hypothetical</em>, if five independent
+identically distributed annual outcomes had been sampled from a stable
+population and three exceeded a fixed threshold, a 95% Wilson binomial
+interval would be approximately 23.1% to 88.2%. The <a href="https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm">NIST
+discussion of binomial confidence intervals</a> explains the Wilson
+construction. Under the assumed sampling model, the procedure is
+designed for approximately 95% repeated-sample coverage; this does not
+mean there is a 95% probability that a fixed unknown parameter is inside
+this particular interval. Its width warns against reading 3/5 as a
+precise probability. This catalogue was stipulated rather than sampled,
+so that interval is not a confidence interval for the case or a
+statement about a real peril. Independence, stationarity, exposure and
+model error need separate examination; increasing simulation runs cannot
+remove structural model bias.</p>
+<p>A real qualitative illustration is <a href="https://www.fema.gov/print/pdf/node/314605">FEMA’s 6 September
+2017 notice on the National Flood Insurance Program’s response to
+Tropical Storm Harvey in Louisiana</a>. FEMA described temporary
+advances before an adjuster visit and a modified initial proof-of-loss
+process, with advances deducted from final settlement. This primary
+historical notice illustrates why a catastrophe can change both payment
+timing and claim-handling procedures, and why an old development pattern
+may need review. It does not supply an event-loss distribution, validate
+the synthetic figures or establish current policy terms.</p>
+<h2 data-number="7.4" role="heading" aria-level="3" id="carry-the-change-into-price-and-retained-stress"><span class="header-section-number">7.4</span> Carry the Change into Price and
 Retained Stress</h2>
 <p>The baseline mean gross catastrophe loss is £210,000 per year and
 mean ceded recovery is £100,000. These are the prospective allowances
@@ -2116,12 +2181,14 @@ following cash illustration is not an IFRS 17 measurement, and its
 simple shortfall is not an IFRS provision. Check the standard, local
 adoption and reporting date before applying an accounting treatment.</p>
 <p>Prudential requirements also differ. As checked on 16 December 2026,
-the UK’s Prudential Regulation Authority describes a solvency capital
-requirement as a buffer in addition to liabilities in its <a href="https://www.bankofengland.co.uk/prudential-regulation/key-initiatives/solvency-ii/technical-information">Solvency
-II technical information</a>. Australia’s <a href="https://www.apra.gov.au/standards/gps-110">APRA GPS 110</a> sets a
-prudential capital requirement using a prescribed capital amount and any
-supervisory adjustment; its standard method includes several risk
-charges and an aggregation benefit. In the United States, the <a href="https://content.naic.org/insurance-topics/risk-based-capital">NAIC’s
+the <a href="https://www.bankofengland.co.uk/statistics/insurance-aggregate-data-report">Bank
+of England’s insurance aggregate data report</a> reports solvency
+capital requirement (SCR) coverage as eligible own funds divided by SCR
+and separately lists technical provisions among liabilities. Australia’s
+<a href="https://www.apra.gov.au/standards/gps-110">APRA GPS 110</a>
+sets a prudential capital requirement using a prescribed capital amount
+and any supervisory adjustment; its standard method includes several
+risk charges and an aggregation benefit. In the United States, the <a href="https://content.naic.org/insurance-topics/risk-based-capital">NAIC’s
 risk-based capital overview</a> describes a statutory minimum linked to
 insurer size and risk and cautions against using it alone to determine
 solvency. These are high-level comparisons, not interchangeable
@@ -2152,6 +2219,19 @@ about £608,333 gross ultimate and £208,333 gross unpaid. Do not
 automatically combine that alternative portfolio estimate with the
 chain-ladder event allocation: a consistent event-level alternative and
 treaty analysis would be needed.</p>
+<p>A separate allocation sensitivity holds the portfolio’s £600,000
+gross ultimate and £400,000 paid fixed but supposes the selected
+historical event ultimate is £240,000 rather than £300,000; the £60,000
+difference is attributed to other loss. Under the same occurrence layer,
+recovery falls from £150,000 to £140,000, so gross unpaid remains
+£200,000 while the loss-only net unpaid comparison rises from £50,000 to
+£60,000. This is an allocation assumption, not evidence that the revised
+split is correct. If the £140,000 is collectible but received after the
+cash horizon, it can remain an estimated receivable while contributing
+no cash during that horizon; accounting recognition and discounting
+require their own basis. The allocation and settlement date can
+therefore change reinsurance and liquidity conclusions without changing
+gross loss.</p>
 <h2 data-number="8.2" role="heading" aria-level="3" id="a-dated-cash-and-stress-scenario"><span class="header-section-number">8.2</span> A Dated Cash and Stress
 Scenario</h2>
 <p>The following is a projection <strong>from the 31 December 2024
@@ -2213,7 +2293,42 @@ adverse recovery assumption remain uncertain. The higher-value
 scenario’s 610 exceeds the trigger under different assumptions, but is
 not evidence that the portfolio is safer. These scenarios are not
 confidence limits.</p>
-<h2 data-number="8.3" role="heading" aria-level="3" id="time-inflation-and-liquidity"><span class="header-section-number">8.3</span> Time, Inflation and
+<h2 data-number="8.3" role="heading" aria-level="3" id="update-the-decision-after-c2"><span class="header-section-number">8.3</span> Update the Decision After
+C2</h2>
+<p>On 1 February 2025, the observed ledger contains £410,000 paid and
+£540,000 incurred. Use the already introduced hypothetical later-age
+1.10 factor, giving £594,000 ultimate and £184,000 remaining gross
+unpaid. Stipulate that C2 is ordinary rather than part of the £300,000
+historical catastrophe event, no recovery has been collected and the
+full £150,000 is still collectible. Assume the £10,000 C2 payment was
+made from the former £1 million opening cash, leaving £990,000, with no
+other intervening flows. These explicit assumptions are required for an
+updated calculation; the historical event allocation and pattern still
+need evidence.</p>
+<p>For the same prospective 1,000 policy-years and one-year cost trend,
+the revised ordinary allowance is £308,700. Add the £110,000 retained
+catastrophe mean and £110,000 treaty cost to get £528,700 net expected
+loss and treaty cost, before the same expense and margin load. The net
+indication becomes approximately £755.29 per policy-year. On the
+deliberately simplified settlement basis used earlier, collect £150,000,
+pay the £184,000 outstanding historical claims, receive this premium,
+pay 25% premium expenses and £528,700 expected future cost, and add the
+£90,000 incremental catastrophe stress. After the same £300,000 other
+liability the stressed closing surplus is approximately £603,764. This
+calculation assumes no closing claim or coverage reserves and ignores
+investment, tax and intra-period timing; it is not an accounting balance
+or regulatory capital figure.</p>
+<p>This updated result exceeds the illustrative £580,000 management
+trigger, but the result alone does not authorise a distribution. The
+newly reported claim is evidence that the earlier assumption of no
+further reports failed. Management retains the plan only provisionally,
+pauses a proposed distribution pending investigation of reporting lags
+and case adequacy, and requests a dated cash and recoverability review.
+Compare the earlier £598,214 frozen-snapshot result only as a different
+dated scenario: the £10,000 payment, revised factor and prospective
+premium have changed together. Neither number is an observed outcome,
+and a single late claim cannot establish the true reporting pattern.</p>
+<h2 data-number="8.4" role="heading" aria-level="3" id="time-inflation-and-liquidity"><span class="header-section-number">8.4</span> Time, Inflation and
 Liquidity</h2>
 <p>Cash paid later has a different value today. As a separate example, a
 certain £100,000 payment in exactly one year discounted at an assumed
@@ -2225,6 +2340,19 @@ future payments, while a higher discount rate can reduce their present
 value; neither effect should be counted twice if already embedded in
 projected cash flows. Discounting a nominal estimate without matching
 the cash-flow basis and dates is not a complete valuation.</p>
+<p>For a side-by-side purpose check, the £184,000 updated unpaid amount
+is an undiscounted selected claim estimate. Under the IFRS 17 general
+model, the incurred-claims liability involves fulfilment cash flows
+including timing and non-financial risk adjustment; the
+remaining-coverage liability addresses future service and may include a
+contractual service margin. The illustrative nominal £184,000 alone
+therefore does not determine either IFRS balance. For prudential
+analysis, technical provisions and eligible own funds are measured under
+the applicable regulatory rules and assessed against the SCR; the PRA’s
+report separates those balance-sheet and coverage measures. An
+accounting adjustment, a prudential risk measure and the management cash
+surplus answer different questions; we have not supplied the inputs to
+calculate actual IFRS balances, eligible own funds or SCR.</p>
 <p>A simple future-cover comparison also needs a boundary. If expected
 future premium is £90,000 and expected cost is £100,000 on a consistent
 nominal basis, the £10,000 gap is a warning to investigate an
@@ -2234,6 +2362,29 @@ existing balances, contract grouping, discounting and applicable rules
 can change the result. A policy can have both an old-claim obligation
 and remaining cover, so identify the period and cash flows before adding
 any figures.</p>
+<p>To show the conditional logic of a provision on one <em>specified
+simplified basis</em>, suppose expected claims and related expenses for
+unexpired policies are £100,000, the relevant unearned premium provision
+is £90,000, deferred acquisition costs and further premiums receivable
+are zero, and no other adjustment applies. The excess is £10,000; if
+expected costs were £80,000 instead, this simple excess would be zero.
+The <a href="https://www.gov.uk/hmrc-internal-manuals/general-insurance-manual/gim2130">HMRC
+general insurance manual’s unexpired-risk discussion</a> describes the
+relevant comparison in its annual-accounting context. This is an
+illustration of that stated comparison, not a claim that the calculation
+is an IFRS 17 onerous-group measure or that the manual supplies every
+current reporting rule. Verify the applicable accounting basis,
+aggregation, balances and effective requirements.</p>
+<p>A separate investment comparison shows why assumed return matters. If
+£100,000 earns a certain 5% for one year it becomes £105,000; at a
+certain 3% it becomes £103,000. Against an assumed £104,000 payment at
+that same date, the first leaves £1,000 and the second is £1,000 short.
+These are stipulated annual returns and a certain payment, with no tax,
+default, reinvestment, price change or intervening cash flow. A higher
+assumed return is not a free correction for an underfunded or illiquid
+obligation; assets and liabilities can change together. Reinvestment
+rates and liquidity may differ materially from either fixed
+assumption.</p>
 <p>Asset–liability management asks whether assets can meet liabilities
 as they fall due as well as whether their total values appear adequate.
 Long-dated assets, a concentrated reinsurer receivable or unexpectedly
@@ -2259,7 +2410,7 @@ These are arithmetic choices under stipulated terms, not a
 recommendation or evidence that funding or a sale is available. The
 example does not model intraday flows, market risk, collateral, other
 liabilities or future liquidity.</p>
-<h2 data-number="8.4" role="heading" aria-level="3" id="monitor-explain-and-revise"><span class="header-section-number">8.4</span> Monitor, Explain and
+<h2 data-number="8.5" role="heading" aria-level="3" id="monitor-explain-and-revise"><span class="header-section-number">8.5</span> Monitor, Explain and
 Revise</h2>
 <p>A control cycle sets assumptions, compares observed exposure, claims,
 payment lags and recoveries with them, investigates material
@@ -2273,7 +2424,7 @@ mix, catastrophe clustering and counterparty deterioration can affect
 different parts of the model together. Professional judgement and local
 requirements remain necessary; checking arithmetic is not professional
 sign-off.</p>
-<h2 data-number="8.5" role="heading" aria-level="3" id="exercises-and-worked-answers"><span class="header-section-number">8.5</span> Exercises and Worked
+<h2 data-number="8.6" role="heading" aria-level="3" id="exercises-and-worked-answers"><span class="header-section-number">8.6</span> Exercises and Worked
 Answers</h2>
 <ol type="1">
 <li>If no historical recovery has been collected and only £120,000 is
@@ -2664,6 +2815,144 @@ analytic targets:</p>
 <span id="pricing-reserving-depth-r-56"><a href="#pricing-reserving-depth-r-56" aria-hidden="true" tabindex="-1"></a>           <span class="at">on_level =</span> on_level, <span class="at">simulated =</span> simulated, <span class="at">blend =</span> blend,</span>
 <span id="pricing-reserving-depth-r-57"><a href="#pricing-reserving-depth-r-57" aria-hidden="true" tabindex="-1"></a>           <span class="at">broad_ibnr =</span> pure_ibnr <span class="sc">+</span> ibner, <span class="at">unpaid =</span> <span class="fu">c</span>(old_chain<span class="sc">-</span>paid, old_bf<span class="sc">-</span>paid,</span>
 <span id="pricing-reserving-depth-r-58"><a href="#pricing-reserving-depth-r-58" aria-hidden="true" tabindex="-1"></a>                                                        new_chain<span class="sc">-</span>paid, new_bf<span class="sc">-</span>paid)))</span></code></pre></div>
+<h1 data-number="11" role="heading" aria-level="2" id="model-and-decision-sensitivity-checks"><span class="header-section-number">11</span> Model and Decision Sensitivity
+Checks</h1>
+<p>These standalone programmes reproduce the omitted-peril event and
+treaty handoff, the hypothetical sampling interval, allocation
+sensitivity, updated C2 cash decision, simplified provision and
+investment comparisons. Money is in £000 except the rate in pounds per
+policy-year. The hand targets and the Wilson interval assume only the
+stated toy inputs; they do not calibrate a catastrophe model or
+establish a reporting treatment.</p>
+<div class="sourceCode" id="model-risk-python"><pre class="sourceCode python"><code class="sourceCode python"><span id="model-risk-python-1"><a href="#model-risk-python-1" aria-hidden="true" tabindex="-1"></a><span class="co">&quot;&quot;&quot;Synthetic omitted-peril and updated-cohort examples; £000 unless noted.&quot;&quot;&quot;</span></span>
+<span id="model-risk-python-2"><a href="#model-risk-python-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> math <span class="im">import</span> sqrt, isclose</span>
+<span id="model-risk-python-3"><a href="#model-risk-python-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="model-risk-python-4"><a href="#model-risk-python-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> recovery(x):</span>
+<span id="model-risk-python-5"><a href="#model-risk-python-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">min</span>(<span class="bu">max</span>(x <span class="op">-</span> <span class="dv">100</span>, <span class="dv">0</span>), <span class="dv">150</span>)</span>
+<span id="model-risk-python-6"><a href="#model-risk-python-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="model-risk-python-7"><a href="#model-risk-python-7" aria-hidden="true" tabindex="-1"></a>base <span class="op">=</span> [[], [<span class="dv">100</span>], [<span class="dv">300</span>], [<span class="dv">200</span>, <span class="dv">200</span>], [<span class="dv">250</span>]]</span>
+<span id="model-risk-python-8"><a href="#model-risk-python-8" aria-hidden="true" tabindex="-1"></a><span class="co"># A stipulated omitted peril adds a separate 150 event in the second year.</span></span>
+<span id="model-risk-python-9"><a href="#model-risk-python-9" aria-hidden="true" tabindex="-1"></a>revised <span class="op">=</span> [[], [<span class="dv">100</span>, <span class="dv">150</span>], [<span class="dv">300</span>], [<span class="dv">200</span>, <span class="dv">200</span>], [<span class="dv">250</span>]]</span>
+<span id="model-risk-python-10"><a href="#model-risk-python-10" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> summary(years):</span>
+<span id="model-risk-python-11"><a href="#model-risk-python-11" aria-hidden="true" tabindex="-1"></a>    gross <span class="op">=</span> [<span class="bu">sum</span>(y) <span class="cf">for</span> y <span class="kw">in</span> years]</span>
+<span id="model-risk-python-12"><a href="#model-risk-python-12" aria-hidden="true" tabindex="-1"></a>    ceded <span class="op">=</span> [<span class="bu">sum</span>(recovery(x) <span class="cf">for</span> x <span class="kw">in</span> y) <span class="cf">for</span> y <span class="kw">in</span> years]</span>
+<span id="model-risk-python-13"><a href="#model-risk-python-13" aria-hidden="true" tabindex="-1"></a>    maximum <span class="op">=</span> [<span class="bu">max</span>(y, default<span class="op">=</span><span class="dv">0</span>) <span class="cf">for</span> y <span class="kw">in</span> years]</span>
+<span id="model-risk-python-14"><a href="#model-risk-python-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> gross, ceded, maximum</span>
+<span id="model-risk-python-15"><a href="#model-risk-python-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="model-risk-python-16"><a href="#model-risk-python-16" aria-hidden="true" tabindex="-1"></a>bg, bc, bm <span class="op">=</span> summary(base)</span>
+<span id="model-risk-python-17"><a href="#model-risk-python-17" aria-hidden="true" tabindex="-1"></a>rg, rc, rm <span class="op">=</span> summary(revised)</span>
+<span id="model-risk-python-18"><a href="#model-risk-python-18" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> rg <span class="op">==</span> [<span class="dv">0</span>,<span class="dv">250</span>,<span class="dv">300</span>,<span class="dv">400</span>,<span class="dv">250</span>] <span class="kw">and</span> rc <span class="op">==</span> [<span class="dv">0</span>,<span class="dv">50</span>,<span class="dv">150</span>,<span class="dv">200</span>,<span class="dv">150</span>]</span>
+<span id="model-risk-python-19"><a href="#model-risk-python-19" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">sum</span>(bg) <span class="op">/</span> <span class="dv">5</span> <span class="op">==</span> <span class="dv">210</span> <span class="kw">and</span> <span class="bu">sum</span>(bc) <span class="op">/</span> <span class="dv">5</span> <span class="op">==</span> <span class="dv">100</span></span>
+<span id="model-risk-python-20"><a href="#model-risk-python-20" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">sum</span>(rg) <span class="op">/</span> <span class="dv">5</span> <span class="op">==</span> <span class="dv">240</span> <span class="kw">and</span> <span class="bu">sum</span>(rc) <span class="op">/</span> <span class="dv">5</span> <span class="op">==</span> <span class="dv">110</span></span>
+<span id="model-risk-python-21"><a href="#model-risk-python-21" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">sum</span>(x <span class="op">&gt;</span> <span class="dv">200</span> <span class="cf">for</span> x <span class="kw">in</span> bg) <span class="op">==</span> <span class="dv">3</span> <span class="kw">and</span> <span class="bu">sum</span>(x <span class="op">&gt;</span> <span class="dv">200</span> <span class="cf">for</span> x <span class="kw">in</span> rg) <span class="op">==</span> <span class="dv">4</span></span>
+<span id="model-risk-python-22"><a href="#model-risk-python-22" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">sum</span>(x <span class="op">&gt;</span> <span class="dv">200</span> <span class="cf">for</span> x <span class="kw">in</span> bm) <span class="op">==</span> <span class="bu">sum</span>(x <span class="op">&gt;</span> <span class="dv">200</span> <span class="cf">for</span> x <span class="kw">in</span> rm) <span class="op">==</span> <span class="dv">2</span></span>
+<span id="model-risk-python-23"><a href="#model-risk-python-23" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> isclose((<span class="dv">315</span> <span class="op">+</span> <span class="bu">sum</span>(rg) <span class="op">/</span> <span class="dv">5</span>) <span class="op">/</span> <span class="fl">.70</span>, <span class="dv">5550</span> <span class="op">/</span> <span class="dv">7</span>)</span>
+<span id="model-risk-python-24"><a href="#model-risk-python-24" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> isclose((<span class="dv">315</span> <span class="op">+</span> (<span class="bu">sum</span>(rg)<span class="op">-</span><span class="bu">sum</span>(rc)) <span class="op">/</span> <span class="dv">5</span> <span class="op">+</span> <span class="dv">110</span>) <span class="op">/</span> <span class="fl">.70</span>, <span class="dv">5550</span> <span class="op">/</span> <span class="dv">7</span>)</span>
+<span id="model-risk-python-25"><a href="#model-risk-python-25" aria-hidden="true" tabindex="-1"></a><span class="co"># Wilson interval for a hypothetical iid Bernoulli sample: k=3, n=5, z=1.96.</span></span>
+<span id="model-risk-python-26"><a href="#model-risk-python-26" aria-hidden="true" tabindex="-1"></a>n, k, z <span class="op">=</span> <span class="dv">5</span>, <span class="dv">3</span>, <span class="fl">1.96</span></span>
+<span id="model-risk-python-27"><a href="#model-risk-python-27" aria-hidden="true" tabindex="-1"></a>p <span class="op">=</span> k <span class="op">/</span> n</span>
+<span id="model-risk-python-28"><a href="#model-risk-python-28" aria-hidden="true" tabindex="-1"></a>centre <span class="op">=</span> (p <span class="op">+</span> z<span class="op">*</span>z <span class="op">/</span> (<span class="dv">2</span><span class="op">*</span>n)) <span class="op">/</span> (<span class="dv">1</span> <span class="op">+</span> z<span class="op">*</span>z<span class="op">/</span>n)</span>
+<span id="model-risk-python-29"><a href="#model-risk-python-29" aria-hidden="true" tabindex="-1"></a>half <span class="op">=</span> z <span class="op">*</span> sqrt(p<span class="op">*</span>(<span class="dv">1</span><span class="op">-</span>p)<span class="op">/</span>n <span class="op">+</span> z<span class="op">*</span>z<span class="op">/</span>(<span class="dv">4</span><span class="op">*</span>n<span class="op">*</span>n)) <span class="op">/</span> (<span class="dv">1</span> <span class="op">+</span> z<span class="op">*</span>z<span class="op">/</span>n)</span>
+<span id="model-risk-python-30"><a href="#model-risk-python-30" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="fl">.230</span> <span class="op">&lt;</span> centre<span class="op">-</span>half <span class="op">&lt;</span> <span class="fl">.232</span> <span class="kw">and</span> <span class="fl">.882</span> <span class="op">&lt;</span> centre<span class="op">+</span>half <span class="op">&lt;</span> <span class="fl">.883</span></span>
+<span id="model-risk-python-31"><a href="#model-risk-python-31" aria-hidden="true" tabindex="-1"></a><span class="co"># Historical event allocation sensitivity, keeping total ultimate and paid fixed.</span></span>
+<span id="model-risk-python-32"><a href="#model-risk-python-32" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> recovery(<span class="dv">300</span>) <span class="op">==</span> <span class="dv">150</span> <span class="kw">and</span> recovery(<span class="dv">240</span>) <span class="op">==</span> <span class="dv">140</span></span>
+<span id="model-risk-python-33"><a href="#model-risk-python-33" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="dv">200</span> <span class="op">-</span> recovery(<span class="dv">240</span>) <span class="op">==</span> <span class="dv">60</span> <span class="kw">and</span> (<span class="dv">150</span> <span class="op">-</span> <span class="dv">140</span>) <span class="op">==</span> <span class="dv">10</span></span>
+<span id="model-risk-python-34"><a href="#model-risk-python-34" aria-hidden="true" tabindex="-1"></a><span class="co"># C2 observation on 1 February: prior £10 paid out of the £1,000 opening cash.</span></span>
+<span id="model-risk-python-35"><a href="#model-risk-python-35" aria-hidden="true" tabindex="-1"></a>paid, incurred, factor, event_ultimate <span class="op">=</span> <span class="dv">410</span>, <span class="dv">540</span>, <span class="fl">1.1</span>, <span class="dv">300</span></span>
+<span id="model-risk-python-36"><a href="#model-risk-python-36" aria-hidden="true" tabindex="-1"></a>ultimate <span class="op">=</span> incurred <span class="op">*</span> factor<span class="op">;</span> unpaid <span class="op">=</span> ultimate <span class="op">-</span> paid</span>
+<span id="model-risk-python-37"><a href="#model-risk-python-37" aria-hidden="true" tabindex="-1"></a>ordinary <span class="op">=</span> (ultimate <span class="op">-</span> event_ultimate) <span class="op">*</span> <span class="fl">1.05</span></span>
+<span id="model-risk-python-38"><a href="#model-risk-python-38" aria-hidden="true" tabindex="-1"></a>cost <span class="op">=</span> ordinary <span class="op">+</span> <span class="dv">110</span> <span class="op">+</span> <span class="dv">110</span>  <span class="co"># retained catastrophe mean and treaty premium</span></span>
+<span id="model-risk-python-39"><a href="#model-risk-python-39" aria-hidden="true" tabindex="-1"></a>rate <span class="op">=</span> cost <span class="op">/</span> <span class="fl">.70</span>  <span class="co"># 1,000 policy-years, £000 and pounds per policy-year</span></span>
+<span id="model-risk-python-40"><a href="#model-risk-python-40" aria-hidden="true" tabindex="-1"></a>expense <span class="op">=</span> rate <span class="op">*</span> <span class="fl">.25</span></span>
+<span id="model-risk-python-41"><a href="#model-risk-python-41" aria-hidden="true" tabindex="-1"></a>opening_cash, receivable, other, stress <span class="op">=</span> <span class="dv">990</span>, <span class="dv">150</span>, <span class="dv">300</span>, <span class="dv">90</span></span>
+<span id="model-risk-python-42"><a href="#model-risk-python-42" aria-hidden="true" tabindex="-1"></a>closing <span class="op">=</span> opening_cash <span class="op">-</span> unpaid <span class="op">+</span> receivable <span class="op">+</span> rate <span class="op">-</span> expense <span class="op">-</span> cost <span class="op">-</span> stress <span class="op">-</span> other</span>
+<span id="model-risk-python-43"><a href="#model-risk-python-43" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> isclose(ultimate, <span class="dv">594</span>) <span class="kw">and</span> isclose(unpaid, <span class="dv">184</span>) <span class="kw">and</span> isclose(ordinary, <span class="fl">308.7</span>)</span>
+<span id="model-risk-python-44"><a href="#model-risk-python-44" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> isclose(cost, <span class="fl">528.7</span>) <span class="kw">and</span> isclose(rate, <span class="dv">5287</span> <span class="op">/</span> <span class="dv">7</span>)</span>
+<span id="model-risk-python-45"><a href="#model-risk-python-45" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> isclose(closing, <span class="dv">84527</span> <span class="op">/</span> <span class="dv">140</span>) <span class="kw">and</span> closing <span class="op">&gt;</span> <span class="dv">580</span></span>
+<span id="model-risk-python-46"><a href="#model-risk-python-46" aria-hidden="true" tabindex="-1"></a><span class="co"># Explicitly simplified remaining-coverage and investment illustrations.</span></span>
+<span id="model-risk-python-47"><a href="#model-risk-python-47" aria-hidden="true" tabindex="-1"></a>claims_expenses, unearned_premium, deferred_cost <span class="op">=</span> <span class="dv">100</span>, <span class="dv">90</span>, <span class="dv">0</span></span>
+<span id="model-risk-python-48"><a href="#model-risk-python-48" aria-hidden="true" tabindex="-1"></a>provision <span class="op">=</span> <span class="bu">max</span>(claims_expenses <span class="op">-</span> (unearned_premium <span class="op">-</span> deferred_cost), <span class="dv">0</span>)</span>
+<span id="model-risk-python-49"><a href="#model-risk-python-49" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> provision <span class="op">==</span> <span class="dv">10</span> <span class="kw">and</span> <span class="bu">max</span>(<span class="dv">80</span> <span class="op">-</span> (unearned_premium <span class="op">-</span> deferred_cost), <span class="dv">0</span>) <span class="op">==</span> <span class="dv">0</span></span>
+<span id="model-risk-python-50"><a href="#model-risk-python-50" aria-hidden="true" tabindex="-1"></a>asset <span class="op">=</span> <span class="dv">100</span></span>
+<span id="model-risk-python-51"><a href="#model-risk-python-51" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> asset <span class="op">*</span> <span class="fl">1.05</span> <span class="op">==</span> <span class="dv">105</span> <span class="kw">and</span> asset <span class="op">*</span> <span class="fl">1.03</span> <span class="op">==</span> <span class="dv">103</span></span>
+<span id="model-risk-python-52"><a href="#model-risk-python-52" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> asset <span class="op">*</span> <span class="fl">1.05</span> <span class="op">-</span> <span class="dv">104</span> <span class="op">==</span> <span class="dv">1</span> <span class="kw">and</span> asset <span class="op">*</span> <span class="fl">1.03</span> <span class="op">-</span> <span class="dv">104</span> <span class="op">==</span> <span class="op">-</span><span class="dv">1</span></span>
+<span id="model-risk-python-53"><a href="#model-risk-python-53" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;revised gross/ceded/max:&#39;</span>, rg, rc, rm)</span>
+<span id="model-risk-python-54"><a href="#model-risk-python-54" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;hypothetical Wilson interval:&#39;</span>, centre<span class="op">-</span>half, centre<span class="op">+</span>half)</span>
+<span id="model-risk-python-55"><a href="#model-risk-python-55" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;updated ultimate, unpaid, rate, stressed surplus:&#39;</span>, ultimate, unpaid, rate, closing)</span>
+<span id="model-risk-python-56"><a href="#model-risk-python-56" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;simple provision and future asset values:&#39;</span>, provision, <span class="dv">105</span>, <span class="dv">103</span>)</span></code></pre></div>
+<p>The equivalent standalone R programme uses the same assumptions and
+independent arithmetic targets:</p>
+<div class="sourceCode" id="model-risk-r"><pre class="sourceCode r"><code class="sourceCode r"><span id="model-risk-r-1"><a href="#model-risk-r-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Synthetic omitted-peril and updated-cohort examples; £000 unless noted.</span></span>
+<span id="model-risk-r-2"><a href="#model-risk-r-2" aria-hidden="true" tabindex="-1"></a>recovery <span class="ot">&lt;-</span> <span class="cf">function</span>(x) <span class="fu">pmin</span>(<span class="fu">pmax</span>(x <span class="sc">-</span> <span class="dv">100</span>, <span class="dv">0</span>), <span class="dv">150</span>)</span>
+<span id="model-risk-r-3"><a href="#model-risk-r-3" aria-hidden="true" tabindex="-1"></a>base <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="fu">numeric</span>(<span class="dv">0</span>), <span class="fu">c</span>(<span class="dv">100</span>), <span class="fu">c</span>(<span class="dv">300</span>), <span class="fu">c</span>(<span class="dv">200</span>,<span class="dv">200</span>), <span class="fu">c</span>(<span class="dv">250</span>))</span>
+<span id="model-risk-r-4"><a href="#model-risk-r-4" aria-hidden="true" tabindex="-1"></a>revised <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="fu">numeric</span>(<span class="dv">0</span>), <span class="fu">c</span>(<span class="dv">100</span>,<span class="dv">150</span>), <span class="fu">c</span>(<span class="dv">300</span>), <span class="fu">c</span>(<span class="dv">200</span>,<span class="dv">200</span>), <span class="fu">c</span>(<span class="dv">250</span>))</span>
+<span id="model-risk-r-5"><a href="#model-risk-r-5" aria-hidden="true" tabindex="-1"></a>summary_years <span class="ot">&lt;-</span> <span class="cf">function</span>(years) {</span>
+<span id="model-risk-r-6"><a href="#model-risk-r-6" aria-hidden="true" tabindex="-1"></a>  gross <span class="ot">&lt;-</span> <span class="fu">vapply</span>(years, sum, <span class="fu">numeric</span>(<span class="dv">1</span>))</span>
+<span id="model-risk-r-7"><a href="#model-risk-r-7" aria-hidden="true" tabindex="-1"></a>  ceded <span class="ot">&lt;-</span> <span class="fu">vapply</span>(years, <span class="cf">function</span>(y) <span class="fu">sum</span>(<span class="fu">recovery</span>(y)), <span class="fu">numeric</span>(<span class="dv">1</span>))</span>
+<span id="model-risk-r-8"><a href="#model-risk-r-8" aria-hidden="true" tabindex="-1"></a>  maximum <span class="ot">&lt;-</span> <span class="fu">vapply</span>(years, <span class="cf">function</span>(y) <span class="cf">if</span> (<span class="fu">length</span>(y)) <span class="fu">max</span>(y) <span class="cf">else</span> <span class="dv">0</span>, <span class="fu">numeric</span>(<span class="dv">1</span>))</span>
+<span id="model-risk-r-9"><a href="#model-risk-r-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">gross =</span> gross, <span class="at">ceded =</span> ceded, <span class="at">maximum =</span> maximum)</span>
+<span id="model-risk-r-10"><a href="#model-risk-r-10" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="model-risk-r-11"><a href="#model-risk-r-11" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">summary_years</span>(base); r <span class="ot">&lt;-</span> <span class="fu">summary_years</span>(revised)</span>
+<span id="model-risk-r-12"><a href="#model-risk-r-12" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(r<span class="sc">$</span>gross <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">250</span>,<span class="dv">300</span>,<span class="dv">400</span>,<span class="dv">250</span>)), <span class="fu">all</span>(r<span class="sc">$</span>ceded <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">50</span>,<span class="dv">150</span>,<span class="dv">200</span>,<span class="dv">150</span>)),</span>
+<span id="model-risk-r-13"><a href="#model-risk-r-13" aria-hidden="true" tabindex="-1"></a>          <span class="fu">mean</span>(b<span class="sc">$</span>gross) <span class="sc">==</span> <span class="dv">210</span>, <span class="fu">mean</span>(b<span class="sc">$</span>ceded) <span class="sc">==</span> <span class="dv">100</span>, <span class="fu">mean</span>(r<span class="sc">$</span>gross) <span class="sc">==</span> <span class="dv">240</span>,</span>
+<span id="model-risk-r-14"><a href="#model-risk-r-14" aria-hidden="true" tabindex="-1"></a>          <span class="fu">mean</span>(r<span class="sc">$</span>ceded) <span class="sc">==</span> <span class="dv">110</span>, <span class="fu">sum</span>(b<span class="sc">$</span>gross <span class="sc">&gt;</span> <span class="dv">200</span>) <span class="sc">==</span> <span class="dv">3</span>, <span class="fu">sum</span>(r<span class="sc">$</span>gross <span class="sc">&gt;</span> <span class="dv">200</span>) <span class="sc">==</span> <span class="dv">4</span>,</span>
+<span id="model-risk-r-15"><a href="#model-risk-r-15" aria-hidden="true" tabindex="-1"></a>          <span class="fu">sum</span>(b<span class="sc">$</span>maximum <span class="sc">&gt;</span> <span class="dv">200</span>) <span class="sc">==</span> <span class="dv">2</span>, <span class="fu">sum</span>(r<span class="sc">$</span>maximum <span class="sc">&gt;</span> <span class="dv">200</span>) <span class="sc">==</span> <span class="dv">2</span>,</span>
+<span id="model-risk-r-16"><a href="#model-risk-r-16" aria-hidden="true" tabindex="-1"></a>          <span class="fu">abs</span>((<span class="dv">315</span> <span class="sc">+</span> <span class="fu">mean</span>(r<span class="sc">$</span>gross)) <span class="sc">/</span> .<span class="dv">70</span> <span class="sc">-</span> <span class="dv">5550</span> <span class="sc">/</span> <span class="dv">7</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>,</span>
+<span id="model-risk-r-17"><a href="#model-risk-r-17" aria-hidden="true" tabindex="-1"></a>          <span class="fu">abs</span>((<span class="dv">315</span> <span class="sc">+</span> <span class="fu">mean</span>(r<span class="sc">$</span>gross<span class="sc">-</span>r<span class="sc">$</span>ceded) <span class="sc">+</span> <span class="dv">110</span>) <span class="sc">/</span> .<span class="dv">70</span> <span class="sc">-</span> <span class="dv">5550</span> <span class="sc">/</span> <span class="dv">7</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>)</span>
+<span id="model-risk-r-18"><a href="#model-risk-r-18" aria-hidden="true" tabindex="-1"></a><span class="co"># Wilson interval for a hypothetical iid Bernoulli sample: k=3, n=5, z=1.96.</span></span>
+<span id="model-risk-r-19"><a href="#model-risk-r-19" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">5</span>; k <span class="ot">&lt;-</span> <span class="dv">3</span>; z <span class="ot">&lt;-</span> <span class="fl">1.96</span>; p <span class="ot">&lt;-</span> k <span class="sc">/</span> n</span>
+<span id="model-risk-r-20"><a href="#model-risk-r-20" aria-hidden="true" tabindex="-1"></a>centre <span class="ot">&lt;-</span> (p <span class="sc">+</span> z<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> (<span class="dv">2</span><span class="sc">*</span>n)) <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">+</span> z<span class="sc">^</span><span class="dv">2</span><span class="sc">/</span>n)</span>
+<span id="model-risk-r-21"><a href="#model-risk-r-21" aria-hidden="true" tabindex="-1"></a>half <span class="ot">&lt;-</span> z <span class="sc">*</span> <span class="fu">sqrt</span>(p<span class="sc">*</span>(<span class="dv">1</span><span class="sc">-</span>p)<span class="sc">/</span>n <span class="sc">+</span> z<span class="sc">^</span><span class="dv">2</span><span class="sc">/</span>(<span class="dv">4</span><span class="sc">*</span>n<span class="sc">^</span><span class="dv">2</span>)) <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">+</span> z<span class="sc">^</span><span class="dv">2</span><span class="sc">/</span>n)</span>
+<span id="model-risk-r-22"><a href="#model-risk-r-22" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(centre<span class="sc">-</span>half <span class="sc">&gt;</span> .<span class="dv">230</span>, centre<span class="sc">-</span>half <span class="sc">&lt;</span> .<span class="dv">232</span>, centre<span class="sc">+</span>half <span class="sc">&gt;</span> .<span class="dv">882</span>, centre<span class="sc">+</span>half <span class="sc">&lt;</span> .<span class="dv">883</span>)</span>
+<span id="model-risk-r-23"><a href="#model-risk-r-23" aria-hidden="true" tabindex="-1"></a><span class="co"># Historical event allocation sensitivity, keeping total ultimate and paid fixed.</span></span>
+<span id="model-risk-r-24"><a href="#model-risk-r-24" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">recovery</span>(<span class="dv">300</span>) <span class="sc">==</span> <span class="dv">150</span>, <span class="fu">recovery</span>(<span class="dv">240</span>) <span class="sc">==</span> <span class="dv">140</span>,</span>
+<span id="model-risk-r-25"><a href="#model-risk-r-25" aria-hidden="true" tabindex="-1"></a>          <span class="dv">200</span> <span class="sc">-</span> <span class="fu">recovery</span>(<span class="dv">240</span>) <span class="sc">==</span> <span class="dv">60</span>, <span class="dv">150</span> <span class="sc">-</span> <span class="dv">140</span> <span class="sc">==</span> <span class="dv">10</span>)</span>
+<span id="model-risk-r-26"><a href="#model-risk-r-26" aria-hidden="true" tabindex="-1"></a><span class="co"># C2 observation on 1 February: prior £10 paid out of the £1,000 opening cash.</span></span>
+<span id="model-risk-r-27"><a href="#model-risk-r-27" aria-hidden="true" tabindex="-1"></a>paid <span class="ot">&lt;-</span> <span class="dv">410</span>; incurred <span class="ot">&lt;-</span> <span class="dv">540</span>; factor <span class="ot">&lt;-</span> <span class="fl">1.1</span>; event_ultimate <span class="ot">&lt;-</span> <span class="dv">300</span></span>
+<span id="model-risk-r-28"><a href="#model-risk-r-28" aria-hidden="true" tabindex="-1"></a>ultimate <span class="ot">&lt;-</span> incurred <span class="sc">*</span> factor; unpaid <span class="ot">&lt;-</span> ultimate <span class="sc">-</span> paid</span>
+<span id="model-risk-r-29"><a href="#model-risk-r-29" aria-hidden="true" tabindex="-1"></a>ordinary <span class="ot">&lt;-</span> (ultimate <span class="sc">-</span> event_ultimate) <span class="sc">*</span> <span class="fl">1.05</span></span>
+<span id="model-risk-r-30"><a href="#model-risk-r-30" aria-hidden="true" tabindex="-1"></a>cost <span class="ot">&lt;-</span> ordinary <span class="sc">+</span> <span class="dv">110</span> <span class="sc">+</span> <span class="dv">110</span> <span class="co"># retained catastrophe mean and treaty premium</span></span>
+<span id="model-risk-r-31"><a href="#model-risk-r-31" aria-hidden="true" tabindex="-1"></a>rate <span class="ot">&lt;-</span> cost <span class="sc">/</span> .<span class="dv">70</span> <span class="co"># 1,000 policy-years, £000 and pounds per policy-year</span></span>
+<span id="model-risk-r-32"><a href="#model-risk-r-32" aria-hidden="true" tabindex="-1"></a>expense <span class="ot">&lt;-</span> rate <span class="sc">*</span> .<span class="dv">25</span></span>
+<span id="model-risk-r-33"><a href="#model-risk-r-33" aria-hidden="true" tabindex="-1"></a>opening_cash <span class="ot">&lt;-</span> <span class="dv">990</span>; receivable <span class="ot">&lt;-</span> <span class="dv">150</span>; other <span class="ot">&lt;-</span> <span class="dv">300</span>; stress <span class="ot">&lt;-</span> <span class="dv">90</span></span>
+<span id="model-risk-r-34"><a href="#model-risk-r-34" aria-hidden="true" tabindex="-1"></a>closing <span class="ot">&lt;-</span> opening_cash <span class="sc">-</span> unpaid <span class="sc">+</span> receivable <span class="sc">+</span> rate <span class="sc">-</span> expense <span class="sc">-</span> cost <span class="sc">-</span> stress <span class="sc">-</span> other</span>
+<span id="model-risk-r-35"><a href="#model-risk-r-35" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(ultimate <span class="sc">-</span> <span class="dv">594</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>, <span class="fu">abs</span>(unpaid <span class="sc">-</span> <span class="dv">184</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>,</span>
+<span id="model-risk-r-36"><a href="#model-risk-r-36" aria-hidden="true" tabindex="-1"></a>          <span class="fu">abs</span>(ordinary <span class="sc">-</span> <span class="fl">308.7</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>, <span class="fu">abs</span>(cost <span class="sc">-</span> <span class="fl">528.7</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>,</span>
+<span id="model-risk-r-37"><a href="#model-risk-r-37" aria-hidden="true" tabindex="-1"></a>          <span class="fu">abs</span>(rate <span class="sc">-</span> <span class="dv">5287</span> <span class="sc">/</span> <span class="dv">7</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>, <span class="fu">abs</span>(closing <span class="sc">-</span> <span class="dv">84527</span> <span class="sc">/</span> <span class="dv">140</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>, closing <span class="sc">&gt;</span> <span class="dv">580</span>)</span>
+<span id="model-risk-r-38"><a href="#model-risk-r-38" aria-hidden="true" tabindex="-1"></a><span class="co"># Explicitly simplified remaining-coverage and investment illustrations.</span></span>
+<span id="model-risk-r-39"><a href="#model-risk-r-39" aria-hidden="true" tabindex="-1"></a>claims_expenses <span class="ot">&lt;-</span> <span class="dv">100</span>; unearned_premium <span class="ot">&lt;-</span> <span class="dv">90</span>; deferred_cost <span class="ot">&lt;-</span> <span class="dv">0</span></span>
+<span id="model-risk-r-40"><a href="#model-risk-r-40" aria-hidden="true" tabindex="-1"></a>provision <span class="ot">&lt;-</span> <span class="fu">max</span>(claims_expenses <span class="sc">-</span> (unearned_premium <span class="sc">-</span> deferred_cost), <span class="dv">0</span>)</span>
+<span id="model-risk-r-41"><a href="#model-risk-r-41" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(provision <span class="sc">==</span> <span class="dv">10</span>, <span class="fu">max</span>(<span class="dv">80</span> <span class="sc">-</span> (unearned_premium <span class="sc">-</span> deferred_cost), <span class="dv">0</span>) <span class="sc">==</span> <span class="dv">0</span>)</span>
+<span id="model-risk-r-42"><a href="#model-risk-r-42" aria-hidden="true" tabindex="-1"></a>asset <span class="ot">&lt;-</span> <span class="dv">100</span></span>
+<span id="model-risk-r-43"><a href="#model-risk-r-43" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(asset <span class="sc">*</span> <span class="fl">1.05</span> <span class="sc">==</span> <span class="dv">105</span>, asset <span class="sc">*</span> <span class="fl">1.03</span> <span class="sc">==</span> <span class="dv">103</span>,</span>
+<span id="model-risk-r-44"><a href="#model-risk-r-44" aria-hidden="true" tabindex="-1"></a>          asset <span class="sc">*</span> <span class="fl">1.05</span> <span class="sc">-</span> <span class="dv">104</span> <span class="sc">==</span> <span class="dv">1</span>, asset <span class="sc">*</span> <span class="fl">1.03</span> <span class="sc">-</span> <span class="dv">104</span> <span class="sc">==</span> <span class="sc">-</span><span class="dv">1</span>)</span>
+<span id="model-risk-r-45"><a href="#model-risk-r-45" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">list</span>(<span class="at">revised =</span> r, <span class="at">interval =</span> <span class="fu">c</span>(centre<span class="sc">-</span>half, centre<span class="sc">+</span>half),</span>
+<span id="model-risk-r-46"><a href="#model-risk-r-46" aria-hidden="true" tabindex="-1"></a>           <span class="at">updated =</span> <span class="fu">c</span>(ultimate, unpaid, rate, closing), <span class="at">provision =</span> provision))</span></code></pre></div>
+<h1 data-number="12" role="heading" aria-level="2" id="further-reading"><span class="header-section-number">12</span>
+Further Reading</h1>
+<ul>
+<li><a href="https://www.casact.org/sites/default/files/database/studynotes_friedland_estimating.pdf">Friedland,
+<em>Estimating Unpaid Claims Using Basic Techniques</em></a>, chapter 9:
+development and Bornhuetter–Ferguson methods. This instructional text is
+not a substitute for current local reporting requirements.</li>
+<li><a href="https://www.ifrs.org/supporting-implementation/supporting-materials-by-ifrs-standards/ifrs-17/key-terms/">IFRS
+Foundation, IFRS 17 key terms</a>: definitions of incurred claims,
+remaining coverage and related measures. Consult the applicable standard
+and local adoption for measurement.</li>
+<li><a href="https://content.naic.org/cipr_topics/topic_catastrophe_models.htm">NAIC,
+catastrophe models</a>: an overview of model components and their uses
+and limits; the toy catalogue in this primer is not an implementation of
+a full model.</li>
+<li><a href="https://www.bankofengland.co.uk/prudential-regulation/publication/2026/november/dygist-2026">PRA,
+Dynamic General Insurance Stress Test: 2026 results</a>: a documented
+supervisory stress exercise and discussion of reinsurance dependencies.
+Results reflect the exercise and participants, not a forecast or a
+parameter set for the synthetic case.</li>
+<li><a href="https://www.fema.gov/print/pdf/node/314605">FEMA’s 2017
+Harvey claims-process notice</a>: a historical primary example of a
+temporary change to claim advances and reporting procedures, useful when
+considering development-pattern stability.</li>
+</ul>
         <footer class="doc-disclosure">Drafted with AI assistance and reviewed by the author. The document date is that of its last substantive review.</footer>
       </div>
     </main>

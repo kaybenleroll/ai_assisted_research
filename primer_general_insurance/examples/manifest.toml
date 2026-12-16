@@ -71,3 +71,15 @@ id = "pricing-reserving-depth-r"
 language = "r"
 script = "examples/pricing_reserving_depth.R"
 profile = "r"
+
+[[examples]]
+id = "model-risk-python"
+language = "python"
+script = "examples/model_risk.py"
+profile = "python-base"
+
+[[examples]]
+id = "model-risk-r"
+language = "r"
+script = "examples/model_risk.R"
+profile = "r"
