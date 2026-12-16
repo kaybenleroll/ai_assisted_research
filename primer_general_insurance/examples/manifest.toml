@@ -1,0 +1,13 @@
+schema_version = 1
+
+[[examples]]
+id = "pricing-python"
+language = "python"
+script = "examples/pricing.py"
+profile = "python-base"
+
+[[examples]]
+id = "pricing-r"
+language = "r"
+script = "examples/pricing.R"
+profile = "r"

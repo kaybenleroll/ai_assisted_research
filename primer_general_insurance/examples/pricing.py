@@ -1,0 +1,40 @@
+"""Synthetic portfolio, pounds and policy-years; not a commercial quote."""
+from math import isclose
+
+exposure, claims, incurred, paid = 1000, 100, 500000, 400000
+factor, event_ultimate, trend = 1.2, 300000, 0.05
+annual_events = [[100000], [300000], [200000], [], [200000, 250000]]
+retention, limit, treaty_cost = 100000, 150000, 110000
+expense, margin = 0.25, 0.05
+historical_premium, on_level_factor = 700000, 1.10
+assert exposure > 0 and claims > 0 and 0 <= expense + margin < 1
+ultimate = incurred * factor
+frequency, severity = claims / exposure, ultimate / claims
+ordinary = (ultimate - event_ultimate) * (1 + trend)
+annual_gross = [sum(year) for year in annual_events]
+annual_ceded = [sum(min(max(x - retention, 0), limit) for x in year)
+                for year in annual_events]
+mean_gross = sum(annual_gross) / len(annual_gross)
+mean_ceded = sum(annual_ceded) / len(annual_ceded)
+gross_loss = ordinary + mean_gross
+net_loss = gross_loss - mean_ceded + treaty_cost
+gross_rate = gross_loss / exposure / (1 - expense - margin)
+net_rate = net_loss / exposure / (1 - expense - margin)
+on_level = historical_premium * on_level_factor
+rate_change = gross_rate * exposure / on_level - 1
+# Hand-derived benchmarks in pounds, policy-years and proportions.
+expected = [600000, .1, 6000, 315000, 210000, 100000,
+            750, 5350 / 7, 770000, -2 / 77]
+actual = [ultimate, frequency, severity, ordinary, mean_gross, mean_ceded,
+          gross_rate, net_rate, on_level, rate_change]
+assert all(isclose(a, b, rel_tol=1e-10, abs_tol=1e-8)
+           for a, b in zip(actual, expected))
+assert isclose(frequency * severity, ultimate / exposure)
+assert paid <= incurred <= ultimate and event_ultimate <= ultimate
+assert min(max(50000 - retention, 0), limit) == 0
+assert min(max(200000 - retention, 0), limit) == 100000
+assert min(max(300000 - retention, 0), limit) == limit
+for name, value in zip(["ultimate", "frequency", "severity", "ordinary",
+                        "cat mean", "ceded mean", "gross rate", "net rate",
+                        "on-level premium", "rate change"], actual):
+    print(f"{name}: {value:.4f}")

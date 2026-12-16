@@ -1,3 +1,9 @@
-# No reader-facing code has been drafted yet.
-mapped = []
 illustrative = []
+
+[[mapped]]
+fence = "pricing-python"
+example = "pricing-python"
+
+[[mapped]]
+fence = "pricing-r"
+example = "pricing-r"

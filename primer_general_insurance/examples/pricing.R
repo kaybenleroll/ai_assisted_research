@@ -1,0 +1,33 @@
+# Synthetic portfolio, pounds and policy-years; not a commercial quote.
+exposure <- 1000; claims <- 100; incurred <- 500000; paid <- 400000
+factor <- 1.2; event_ultimate <- 300000; trend <- 0.05
+annual_events <- list(c(100000), c(300000), c(200000), numeric(0), c(200000, 250000))
+retention <- 100000; limit <- 150000; treaty_cost <- 110000
+expense <- 0.25; margin <- 0.05
+historical_premium <- 700000; on_level_factor <- 1.10
+stopifnot(exposure > 0, claims > 0, expense + margin >= 0, expense + margin < 1)
+ultimate <- incurred * factor
+frequency <- claims / exposure; severity <- ultimate / claims
+ordinary <- (ultimate - event_ultimate) * (1 + trend)
+annual_gross <- vapply(annual_events, sum, numeric(1))
+annual_ceded <- vapply(annual_events, function(y) sum(pmin(pmax(y - retention, 0), limit)), numeric(1))
+mean_gross <- mean(annual_gross); mean_ceded <- mean(annual_ceded)
+gross_loss <- ordinary + mean_gross
+net_loss <- gross_loss - mean_ceded + treaty_cost
+gross_rate <- gross_loss / exposure / (1 - expense - margin)
+net_rate <- net_loss / exposure / (1 - expense - margin)
+on_level <- historical_premium * on_level_factor
+rate_change <- gross_rate * exposure / on_level - 1
+# Hand-derived benchmarks in pounds, policy-years and proportions.
+expected <- c(600000, .1, 6000, 315000, 210000, 100000,
+              750, 5350 / 7, 770000, -2 / 77)
+actual <- c(ultimate, frequency, severity, ordinary, mean_gross, mean_ceded,
+            gross_rate, net_rate, on_level, rate_change)
+stopifnot(all(abs(actual - expected) <= 1e-8 + 1e-10 * abs(expected)))
+stopifnot(abs(frequency * severity - ultimate / exposure) < 1e-8,
+          paid <= incurred, incurred <= ultimate, event_ultimate <= ultimate)
+recover <- function(x) min(max(x - retention, 0), limit)
+stopifnot(recover(50000) == 0, recover(200000) == 100000, recover(300000) == limit)
+names(actual) <- c("ultimate", "frequency", "severity", "ordinary", "cat mean",
+                   "ceded mean", "gross rate", "net rate", "on-level premium", "rate change")
+print(round(actual, 4))
