@@ -12,7 +12,7 @@ Accident years (AY) 2022–2024 are valued on 31 December 2024; columns are 12, 
 | 2023 | 300 | 400 | — | 400 | 440 | — |
 | 2024 | 400 | — | — | 500 | — | — |
 
-Case estimates are incurred less paid, respectively 100, 50, 0; 100, 40; and 100. This specifies aggregate dated paid and case-estimate histories, not individual claim or report histories: an implementation must add coherent claim-level report dates before claiming it can reconstruct triangles from claims. The latest row matches the provisional case's £400,000 paid and £500,000 incurred; the assumed occurrence is a subset of its ultimate, not an additional claim.
+Case estimates are incurred less paid, respectively 100, 50, 0; 100, 40; and 100. The claim-level Python fixture described below reconstructs these aggregate histories from dated records. The latest row matches the provisional case's £400,000 paid and £500,000 incurred; the assumed occurrence is a subset of its ultimate, not an additional claim.
 
 Volume-weighted incurred link ratios are (550 + 440)/(500 + 400) = 1.1 and 600/550 = 12/11. With no tail beyond 36 months, cumulative development factors are 1.2 and 12/11. Chain-ladder incurred ultimates are 600, 480 and 600; latest AY IBNR inclusive of IBNER is 100 and total unpaid is 200. Paid link ratios are 900/700 = 9/7 and 600/500 = 6/5; the paid chain-ladder ultimate for 2024 is 4320/7 = 617.143. Its difference from incurred chain ladder is expected: the methods use different observed patterns and neither is a validation of the other.
 
@@ -26,4 +26,43 @@ For the £100,000 per-occurrence retention and £150,000 limit, recovery is min(
 
 ## Execution and limits
 
-Command: `python3 maintenance/docs/plans/general-insurance.feasibility.py`. It ran successfully using the Python standard library and exact rational arithmetic; output: incurred factors 11/10, 12/11; incurred ultimates 600, 480, 600; paid factors 9/7, 6/5; paid latest ultimate 4320/7; BF 1825/3; OEP 0.2, AEP 0.4; inclusive OEP 0.4 and AEP 0.6; two-event gross/ceded/net 400/200/200; recoveries 0, 0, 100, 150, 150. Assertions check the stated hand-derived targets. This independently checks arithmetic within one Python implementation; it is not Python/R parity and no R implementation or runtime has been checked. The script and this note are provisional planning artefacts; publication requires durable fixtures, claim-level histories, independent language implementations and tests, authoritative method sources, and the repository's normal evidence and rendering gates.
+Command: `python3 maintenance/docs/plans/general-insurance.feasibility.py`. It ran successfully using the Python standard library and exact rational arithmetic; output: incurred factors 11/10, 12/11; incurred ultimates 600, 480, 600; paid factors 9/7, 6/5; paid latest ultimate 4320/7; BF 1825/3; OEP 0.2, AEP 0.4; inclusive OEP 0.4 and AEP 0.6; two-event gross/ceded/net 400/200/200; recoveries 0, 0, 100, 150, 150. Assertions check the stated hand-derived targets. These Python assertions check arithmetic against hand-derived targets. The script and this note are provisional planning artefacts; publication requires fuller independent language implementations and tests, authoritative method sources, and the repository's normal evidence and rendering gates.
+
+
+An independently written base-R implementation is in [general-insurance.feasibility.R](general-insurance.feasibility.R). Run it with the repository's executable-example R runtime:
+
+```sh
+podman run --rm --network=none -v "$PWD/maintenance/docs/plans:/work:ro" --entrypoint Rscript localhost/primers-r-runtime:4.5.3 --vanilla /work/general-insurance.feasibility.R
+```
+
+The runtime is built from the digest-pinned base documented in `maintenance/build/runtime/r/Containerfile`. The R assertions passed: incurred factors 1.1 and 1.090909, ultimates 600, 480 and 600; paid factors 1.285714 and 1.2, latest ultimate 617.1429; BF 608.3333; strict and inclusive OEP/AEP 0.2, 0.4, 0.4 and 0.6; two-event gross/ceded/net 400/200/200; and recoveries 0, 0, 100, 150 and 150. These agree with the Python output and independently check the stated analytical targets, but both implementations share the synthetic inputs and assumptions. This is not validation of those assumptions. The separate claim-level and pricing checks are described below.
+
+## Claim-level reconstruction
+
+Run `python3 maintenance/docs/plans/general-insurance.claims-feasibility.py`. The Python standard-library fixture ran successfully and reproduced the paid and incurred rows in the table above against separately specified hand-added targets. It contains two claims per accident year, dated occurrence and report records, payments and replacing case-estimate histories. Checks cover unique IDs, chronological and non-negative histories, rejection of a payment before reporting, and detection of a changed payment.
+
+One claim occurred in December 2024 but was reported in January 2025. It is included retrospectively to illustrate a late report, but excluded from the triangle at the 31 December 2024 valuation: the insurer could not identify it individually at that date. These six synthetic claims demonstrate reconstruction, not representative claim development or a validation of reserving assumptions. An independent base-R reconstruction of the same records also passed the hand-derived targets and date and amount mutation checks.
+
+## Independent claim and price checks
+
+The independently transcribed R claim fixture and the pricing checks ran with:
+
+```sh
+python3 maintenance/docs/plans/general-insurance.price-feasibility.py
+podman run --rm --network=none --entrypoint Rscript -v "$PWD:/work:ro" localhost/primers-r-runtime:4.5.3 /work/maintenance/docs/plans/general-insurance.claims-feasibility.R
+```
+
+Both implementations calculate £600,000 / 1,000 policy-years × 1.05 / (1 − 0.25 − 0.05) = £900, and reject zero exposure and zero, negative or near-zero premium denominators. The denominator policy rejects values at or below 1e-12 to avoid treating floating-point residuals as meaningful positive denominators. The Python and R implementations share assumptions and hand-derived targets; agreement does not validate the assumptions. This is a simplified gross historical-loss diagnostic, not a prospective rate: catastrophe normalisation and a prospective allowance remain necessary.
+
+## Prospective pricing bridge
+
+A synthetic bridge replaces the historical catastrophe rather than adding a second catastrophe allowance to it. All amounts in this paragraph are £000. The 2024 cohort has incurred 500 and developed ultimate 600. Assume the historical catastrophe accounts for 300 of both incurred and ultimate, so ordinary incurred 200 develops to ordinary ultimate 300 (factor 1.5). Trend the ordinary ultimate by 5% over one year to 315. The separate prospective event-year catalogue has annual mean gross loss (0 + 100 + 300 + 400 + 250) / 5 = 210 and mean ceded loss (0 + 0 + 150 + 200 + 150) / 5 = 100. Its losses are already expressed at the prospective cost period and receive no additional trend.
+
+Assume the future annual price period covers 1,000 policy-years with unchanged exposure and mix. The catalogue and a stipulated treaty premium of 110 apply to that same annual period and exposure. The per-occurrence treaty has retention 100 and limit 150, with no annual restrictions or reinstatement cost, and no ordinary loss recovery. With a common 25% expense and 5% margin denominator on gross and net premium, the gross indication is (315 + 210) / 1,000 × 1,000 / 0.7 = £750 per policy-year. The net indication subtracts expected ceded loss once and adds treaty premium once: (315 + 210 − 100 + 110) / 1,000 × 1,000 / 0.7 = £764.29. The catalogue probabilities, development split and treaty premium are stipulated and uncalibrated; this does not establish an adequate commercial rate.
+
+Independent Python and R implementations check those hand-derived benchmarks. Raising the 300 event to 350 raises mean gross catastrophe loss by 10 while its recovery remains capped, increasing both gross and net indications by £14.29. Raising the historical catastrophe component from 300 to 310 reduces both indications by £15 under the fixed total historical ultimate and 5% ordinary trend. Removing the assumed treaty premium lowers the net indication by £157.14. These are arithmetic sensitivities, not empirical validation. The following commands ran successfully; the R command uses the existing pinned executable-example runtime:
+
+```sh
+python3 maintenance/docs/plans/general-insurance.bridge-feasibility.py
+podman run --rm --network=none --entrypoint Rscript -v "$PWD:/work:ro" localhost/primers-r-runtime:4.5.3 /work/maintenance/docs/plans/general-insurance.bridge-feasibility.R
+```
