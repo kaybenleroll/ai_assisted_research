@@ -15,6 +15,25 @@ stopifnot(all(r$gross == c(0,250,300,400,250)), all(r$ceded == c(0,50,150,200,15
           sum(b$maximum > 200) == 2, sum(r$maximum > 200) == 2,
           abs((315 + mean(r$gross)) / .70 - 5550 / 7) < 1e-8,
           abs((315 + mean(r$gross-r$ceded) + 110) / .70 - 5550 / 7) < 1e-8)
+# Every distinct annual maximum or aggregate in either event catalogue.
+thresholds <- c(0,100,150,200,250,300,400)
+counts <- function(values, inclusive = FALSE) {
+  vapply(thresholds, function(t) sum(if (inclusive) values >= t else values > t), numeric(1))
+}
+stopifnot(all(counts(b$maximum) == c(4,3,3,2,1,0,0)),
+          all(counts(b$gross) == c(4,3,3,3,2,1,0)),
+          all(counts(r$maximum) == c(4,4,3,2,1,0,0)),
+          all(counts(r$gross) == c(4,4,4,4,2,1,0)),
+          all(counts(b$maximum, TRUE) == c(5,4,3,3,2,1,0)),
+          all(counts(b$gross, TRUE) == c(5,4,3,3,3,2,1)),
+          all(counts(r$maximum, TRUE) == c(5,4,4,3,2,1,0)),
+          all(counts(r$gross, TRUE) == c(5,4,4,4,4,2,1)))
+print(list(thresholds = thresholds, base_strict = counts(b$maximum),
+           base_aggregate = counts(b$gross), revised_strict = counts(r$maximum),
+           revised_aggregate = counts(r$gross), base_inclusive = counts(b$maximum, TRUE),
+           base_aggregate_inclusive = counts(b$gross, TRUE),
+           revised_inclusive = counts(r$maximum, TRUE),
+           revised_aggregate_inclusive = counts(r$gross, TRUE)))
 # Wilson interval for a hypothetical iid Bernoulli sample: k=3, n=5, z=1.96.
 n <- 5; k <- 3; z <- 1.96; p <- k / n
 centre <- (p + z^2 / (2*n)) / (1 + z^2/n)

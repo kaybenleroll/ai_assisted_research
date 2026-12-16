@@ -499,6 +499,34 @@ Suppose a review identifies an omitted peril and, solely as a correction exercis
 
 At the strict £200,000 threshold, annual aggregate exceedance increases from three of five years to four, while occurrence exceedance remains two of five: the added event changes a year sum but its largest individual loss remains below the threshold. This illustrates how frequency and co-occurrence can affect an annual aggregate without creating a larger individual event. Reassess event definitions, dependence, susceptibility and policy and treaty terms before interpreting the change. The added event's assigned year and loss are assumptions, not a frequency estimate.
 
+The complete step comparison for the original and omitted-peril catalogues uses the union of their distinct annual maxima and annual sums. Entries are counts out of five years; divide by five to obtain the proportion. The zero-event year remains in the denominator. Between adjacent listed breakpoints the count is constant, and beyond £400,000 it is zero. These are finite-catalogue steps, not an extrapolation to unobserved losses.
+
+Strict exceedance (greater than):
+
+| Threshold (£000) | Base occurrence | Base aggregate | Revised occurrence | Revised aggregate |
+|---:|---:|---:|---:|---:|
+| 0 | 4 | 4 | 4 | 4 |
+| 100 | 3 | 3 | 4 | 4 |
+| 150 | 3 | 3 | 3 | 4 |
+| 200 | 2 | 3 | 2 | 4 |
+| 250 | 1 | 2 | 1 | 2 |
+| 300 | 0 | 1 | 0 | 1 |
+| 400 | 0 | 0 | 0 | 0 |
+
+Inclusive comparison (greater than or equal to):
+
+| Threshold (£000) | Base occurrence | Base aggregate | Revised occurrence | Revised aggregate |
+|---:|---:|---:|---:|---:|
+| 0 | 5 | 5 | 5 | 5 |
+| 100 | 4 | 4 | 4 | 4 |
+| 150 | 3 | 3 | 4 | 4 |
+| 200 | 3 | 3 | 3 | 4 |
+| 250 | 2 | 3 | 2 | 4 |
+| 300 | 1 | 2 | 1 | 2 |
+| 400 | 0 | 1 | 0 | 1 |
+
+For example, the new year-2 maximum is exactly £150,000: it changes the strict occurrence count at £100,000 but only the inclusive occurrence count at £150,000. Its new £250,000 annual sum changes the strict aggregate count at £200,000 and the inclusive count at £250,000. Neither catalogue gains a loss above £300,000 as an annual maximum. This comparison does not imply a measured increase in real-world event frequency.
+
 A finite set also creates statistical uncertainty if it is treated as a sample. As a *separate hypothetical*, if five independent identically distributed annual outcomes had been sampled from a stable population and three exceeded a fixed threshold, a 95% Wilson binomial interval would be approximately 23.1% to 88.2%. The [NIST discussion of binomial confidence intervals](https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm) explains the Wilson construction. Under the assumed sampling model, the procedure is designed for approximately 95% repeated-sample coverage; this does not mean there is a 95% probability that a fixed unknown parameter is inside this particular interval. Its width warns against reading 3/5 as a precise probability. This catalogue was stipulated rather than sampled, so that interval is not a confidence interval for the case or a statement about a real peril. Independence, stationarity, exposure and model error need separate examination; increasing simulation runs cannot remove structural model bias.
 
 A real qualitative illustration is [FEMA's 6 September 2017 notice on the National Flood Insurance Program's response to Tropical Storm Harvey in Louisiana](https://www.fema.gov/print/pdf/node/314605). FEMA described temporary advances before an adjuster visit and a modified initial proof-of-loss process, with advances deducted from final settlement. This primary historical notice illustrates why a catastrophe can change both payment timing and claim-handling procedures, and why an old development pattern may need review. It does not supply an event-loss distribution, validate the synthetic figures or establish current policy terms.
@@ -1098,6 +1126,22 @@ assert sum(x > 200 for x in bg) == 3 and sum(x > 200 for x in rg) == 4
 assert sum(x > 200 for x in bm) == sum(x > 200 for x in rm) == 2
 assert isclose((315 + sum(rg) / 5) / .70, 5550 / 7)
 assert isclose((315 + (sum(rg)-sum(rc)) / 5 + 110) / .70, 5550 / 7)
+# Every distinct annual maximum or aggregate in either event catalogue.
+thresholds = [0, 100, 150, 200, 250, 300, 400]
+def counts(values, inclusive=False):
+    return [sum(x >= t if inclusive else x > t for x in values) for t in thresholds]
+assert counts(bm) == [4,3,3,2,1,0,0]
+assert counts(bg) == [4,3,3,3,2,1,0]
+assert counts(rm) == [4,4,3,2,1,0,0]
+assert counts(rg) == [4,4,4,4,2,1,0]
+assert counts(bm, True) == [5,4,3,3,2,1,0]
+assert counts(bg, True) == [5,4,3,3,3,2,1]
+assert counts(rm, True) == [5,4,4,3,2,1,0]
+assert counts(rg, True) == [5,4,4,4,4,2,1]
+print('breakpoints (£000):', thresholds)
+for label, maximum, aggregate in [('base', bm, bg), ('revised', rm, rg)]:
+    print(label, 'strict:', counts(maximum), counts(aggregate))
+    print(label, 'inclusive:', counts(maximum, True), counts(aggregate, True))
 # Wilson interval for a hypothetical iid Bernoulli sample: k=3, n=5, z=1.96.
 n, k, z = 5, 3, 1.96
 p = k / n
@@ -1152,6 +1196,25 @@ stopifnot(all(r$gross == c(0,250,300,400,250)), all(r$ceded == c(0,50,150,200,15
           sum(b$maximum > 200) == 2, sum(r$maximum > 200) == 2,
           abs((315 + mean(r$gross)) / .70 - 5550 / 7) < 1e-8,
           abs((315 + mean(r$gross-r$ceded) + 110) / .70 - 5550 / 7) < 1e-8)
+# Every distinct annual maximum or aggregate in either event catalogue.
+thresholds <- c(0,100,150,200,250,300,400)
+counts <- function(values, inclusive = FALSE) {
+  vapply(thresholds, function(t) sum(if (inclusive) values >= t else values > t), numeric(1))
+}
+stopifnot(all(counts(b$maximum) == c(4,3,3,2,1,0,0)),
+          all(counts(b$gross) == c(4,3,3,3,2,1,0)),
+          all(counts(r$maximum) == c(4,4,3,2,1,0,0)),
+          all(counts(r$gross) == c(4,4,4,4,2,1,0)),
+          all(counts(b$maximum, TRUE) == c(5,4,3,3,2,1,0)),
+          all(counts(b$gross, TRUE) == c(5,4,3,3,3,2,1)),
+          all(counts(r$maximum, TRUE) == c(5,4,4,3,2,1,0)),
+          all(counts(r$gross, TRUE) == c(5,4,4,4,4,2,1)))
+print(list(thresholds = thresholds, base_strict = counts(b$maximum),
+           base_aggregate = counts(b$gross), revised_strict = counts(r$maximum),
+           revised_aggregate = counts(r$gross), base_inclusive = counts(b$maximum, TRUE),
+           base_aggregate_inclusive = counts(b$gross, TRUE),
+           revised_inclusive = counts(r$maximum, TRUE),
+           revised_aggregate_inclusive = counts(r$gross, TRUE)))
 # Wilson interval for a hypothetical iid Bernoulli sample: k=3, n=5, z=1.96.
 n <- 5; k <- 3; z <- 1.96; p <- k / n
 centre <- (p + z^2 / (2*n)) / (1 + z^2/n)

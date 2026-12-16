@@ -22,6 +22,22 @@ assert sum(x > 200 for x in bg) == 3 and sum(x > 200 for x in rg) == 4
 assert sum(x > 200 for x in bm) == sum(x > 200 for x in rm) == 2
 assert isclose((315 + sum(rg) / 5) / .70, 5550 / 7)
 assert isclose((315 + (sum(rg)-sum(rc)) / 5 + 110) / .70, 5550 / 7)
+# Every distinct annual maximum or aggregate in either event catalogue.
+thresholds = [0, 100, 150, 200, 250, 300, 400]
+def counts(values, inclusive=False):
+    return [sum(x >= t if inclusive else x > t for x in values) for t in thresholds]
+assert counts(bm) == [4,3,3,2,1,0,0]
+assert counts(bg) == [4,3,3,3,2,1,0]
+assert counts(rm) == [4,4,3,2,1,0,0]
+assert counts(rg) == [4,4,4,4,2,1,0]
+assert counts(bm, True) == [5,4,3,3,2,1,0]
+assert counts(bg, True) == [5,4,3,3,3,2,1]
+assert counts(rm, True) == [5,4,4,3,2,1,0]
+assert counts(rg, True) == [5,4,4,4,4,2,1]
+print('breakpoints (£000):', thresholds)
+for label, maximum, aggregate in [('base', bm, bg), ('revised', rm, rg)]:
+    print(label, 'strict:', counts(maximum), counts(aggregate))
+    print(label, 'inclusive:', counts(maximum, True), counts(aggregate, True))
 # Wilson interval for a hypothetical iid Bernoulli sample: k=3, n=5, z=1.96.
 n, k, z = 5, 3, 1.96
 p = k / n
