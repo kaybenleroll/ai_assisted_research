@@ -134,8 +134,13 @@ Source revision `dd338525901abb22a0a735d09fbf3bc09a68a5bc`. The earlier 16 Decem
 The CAS earned-premium adjustment direct page was inaccessible in the earlier check; its search excerpt is weaker than full inspection, while the separately inspected McClenahan chapter supports the on-level method. The FEMA 6 September 2017 Louisiana notice's indexed primary PDF text was inspected, including advance-payment deduction, although some direct openings failed. Current professional applicability, source availability, full claim support and the rendered links require independent review; this map does not certify them.
 
 
-## Citation locators at `411d6d8`
+## Historical citation locators at `411d6d8`
 
 Source revision `411d6d8037d142d74e562230e16ca1e7f299ef42`. Source claims and citation locations before line 1448 are unchanged from the `dd33852` table. Further Reading moved to lines 1501–1507: Friedland 1503, IFRS 1504, NAIC catastrophe models 1505, PRA stress test 1506 and FEMA notice 1507. The synthetic event-year exercise at 1448–1499 adds no external source claim; its calculations transfer the occurrence/aggregate and treaty concepts cited earlier.
 
 This is a locator update, not renewed external verification or an independent source audit. All earlier CAS direct-access and FEMA indexed-PDF qualifications, jurisdictional and currency limits remain applicable.
+
+
+## Citation locators at `0251257`
+
+Source revision `0251257290c8679082858377a024c5e3bdfd4041` changes only the opening status paragraph, with no added or removed source lines. The citation locators in the `411d6d8` table remain applicable. This scoped rebind does not repeat external source verification or independently audit the revised draft; earlier access and jurisdiction qualifications remain in force.

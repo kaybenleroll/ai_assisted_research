@@ -2,8 +2,8 @@
 
 - Issue and milestone: #1004, [General insurance actuarial primer](https://github.com/kaybenleroll/ai_assisted_research/milestone/2); related implementation issues #1005, #1013, #1014, #1015 and #1006.
 - Brief revision: `general-insurance-plan-v1`.
-- Source revision: 411d6d8037d142d74e562230e16ca1e7f299ef42
-- Source SHA-256: ff36742c3c1b7aca0c79f5567e35b4c1440a7edbc4efc17cd70d824041c15da7
+- Source revision: 0251257290c8679082858377a024c5e3bdfd4041
+- Source SHA-256: 494c589232e85c73e6f001ff1749f7dab8d6cd1adb6f25ee440cecbf9519e430
 - Original planning baseline: `672d7a9d57b480bc1989758007d7dc9d1e0f7b4d`.
 - Tracked path: `primer_general_insurance/primer_general_insurance.brief.md`; the case remains under `maintenance/docs/plans/`, and the draft is `primer_general_insurance/primer_general_insurance.md`.
 - State: draft implementation exists and is explicitly incomplete. The checkpoint below records the draft against the planning promise; it is not an independent audit or release approval. Case assumptions are synthetic, not observed results.
@@ -269,7 +269,7 @@ The transfer exercise at 1387–1438 supplies a separate portfolio, worked answe
 The table/prose substitutions, optional GLM connection, and concept/outline decisions in the preceding checkpoint continue unchanged; the extra four source lines shift subsequent locators. The FEMA notice is a historical Louisiana source, not a calibration dataset: indexed primary PDF text was inspected during drafting, while some direct access attempts failed. The revised source crosswalk preserves the earlier source-access qualifications; professional applicability and accessibility need independent verification. A pinned example/build/QA run was reported for the source revision, but passing arithmetic and rendering checks does not prove reader comprehension, assumptions or source validity. The PDF remains untagged and interactive accessibility was not established. Independent technical, numerical, source, visual/accessibility and publication reviews remain outstanding.
 
 
-## Current Post-Draft Checkpoint: `411d6d8`
+## Historical Post-Draft Checkpoint: `411d6d8`
 
 Source revision `411d6d8037d142d74e562230e16ca1e7f299ef42`; brief revision remains `general-insurance-plan-v1`. Earlier route, concept, outline and scope decisions remain as recorded at `dd33852`; their source locators before line 1448 are unchanged. The prior assessment overlooked the brief's distinct promise of an unfamiliar event-year exercise. The new exercise resolves that omission without changing the existing main case.
 
@@ -281,3 +281,10 @@ Source revision `411d6d8037d142d74e562230e16ca1e7f299ef42`; brief revision remai
 | GI-RISK | Reporting, recoverables, updated C2 and control-cycle handoffs remain at 933–1006. Their management and reporting boundaries are unchanged. |
 
 **Handoff decision:** qualitative post-draft comparison is ready for independent review, with no remaining blocker identified in this bounded reassessment. This is not an independent audit, actuarial opinion or release approval. Independent review must assess the whole reader route, mathematics, sources, visual/accessibility and release gates; the PDF remains untagged and interactive accessibility has not been established. The synthetic and jurisdictional limitations and source-access caveats recorded at `dd33852` remain. Further Reading now begins at 1501; the source map records its shifted citations.
+
+
+## Current Post-Draft Checkpoint: `0251257`
+
+Source revision `0251257290c8679082858377a024c5e3bdfd4041`, SHA-256 `494c589232e85c73e6f001ff1749f7dab8d6cd1adb6f25ee440cecbf9519e430`; brief revision remains `general-insurance-plan-v1`. The source diff from `411d6d8` changes only the status paragraph at line 7: it describes the existing coverage and completed independent review while retaining the incomplete-draft and not-publication-ready warning. The synthetic and non-calibrated boundaries remain explicit. This corrects a stale claim that later subjects were still forthcoming; it does not assert owner review or release approval.
+
+No source lines were added or removed. The prior route locators and scope decisions at `411d6d8` remain applicable to the unchanged text: GI-PRICING 1399–1446, GI-RESERVING 304–356 and 358–687, GI-CAT 689–802 and 1448–1499, and GI-RISK 933–1006. This is a scoped opening-status comparison, not a fresh whole-document audit or re-verification of those carried-forward teaching judgements. The independent audit records the actual review, its source binding and remaining gates separately. The qualitative planning handoff remains coherent; release is not authorised and final-head checks remain outstanding.

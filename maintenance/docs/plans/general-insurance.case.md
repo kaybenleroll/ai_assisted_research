@@ -89,8 +89,13 @@ The prior reader blockers are resolved: variance and mean squared error are work
 The qualitative post-draft checkpoint is ready for independent review, not a publication or actuarial sign-off. The source plan now rebinds source locators; its historical access limitations still apply. Independent technical, numerical, source and rendered-accessibility review remains outstanding, and the primer remains incomplete.
 
 
-## Current Implementation and Handoff: `411d6d8`
+## Historical Implementation and Handoff: `411d6d8`
 
 Source revision `411d6d8037d142d74e562230e16ca1e7f299ef42`. The preceding implementation note's main-case locators remain valid. A separate unfamiliar synthetic event-year exercise at 1448–1499 now transfers GI-C14/15: four years including zero events lead to annual maxima and sums, strict and inclusive threshold counts, per-occurrence ceded and net amounts, and correction of the annual-total treaty error. Its paired standalone scripts and independent hand targets are mapped to the displayed code. These stipulated proportions are not calibrated forecasts, and the exercise does not change the main event catalogue.
 
 The bounded qualitative checkpoint is ready for independent review, not publication or actuarial sign-off. Independent content, numerical, source and rendered-accessibility review remains outstanding; the primer is incomplete.
+
+
+## Current Implementation and Handoff: `0251257`
+
+Source revision `0251257290c8679082858377a024c5e3bdfd4041` changes only the opening status paragraph from `411d6d8`; the synthetic case, route locators and assumptions recorded above remain unchanged. The updated line 7 correctly describes existing coverage and independent review, while retaining the incomplete-draft and publication boundary. This scoped comparison is not a new whole-document audit or actuarial sign-off; consult the independent audit for its actual review and release status.
