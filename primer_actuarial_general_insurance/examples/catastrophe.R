@@ -54,3 +54,10 @@ print(list(thresholds = thresholds, base_strict = steps(base$maximum),
            base_aggregate = steps(base$gross), higher_strict = steps(higher$maximum),
            higher_aggregate = steps(higher$gross)))
 print(base); print(higher)
+
+# Nearest-rank 80% annual aggregate quantile, five equally weighted years.
+gross_q <- sort(base$gross)[4]
+net_q <- sort(base$net)[4]
+stopifnot(gross_q == 300, net_q == 150,
+          gross_q - mean(base$gross) == 90, net_q - mean(base$net) == 40)
+print(list(gross_q = gross_q, net_q = net_q, gross_excess = 90, net_excess = 40))

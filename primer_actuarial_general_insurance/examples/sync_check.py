@@ -117,7 +117,7 @@ def check(primer):
     mapping = tomllib.loads((primer / 'examples/code-map.toml').read_text(encoding='utf-8'))
     if set(mapping) != {'mapped', 'illustrative'} or not isinstance(mapping['mapped'], list) or not isinstance(mapping['illustrative'], list):
         fail('invalid code map')
-    with (primer / 'primer_general_insurance.md').open(encoding='utf-8', newline='') as source:
+    with (primer / 'primer_actuarial_general_insurance.md').open(encoding='utf-8', newline='') as source:
         document = source.read()
     spans = {}
     blocks = fences(document, spans)

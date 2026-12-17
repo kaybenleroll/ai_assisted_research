@@ -43,3 +43,34 @@ print(list(exposure = exposure, old = old, updated = updated,
            rates = c(gross_rate(old[3]), gross_rate(updated[3]), gross_rate(updated[3], 1.1)),
            loss_ratio = loss_ratio, change = change, mean = mean_loss,
            variance = variance, blend = blend))
+
+# Illustrative segment rate: hand targets 857.14, 571.43 and 642.86.
+segment_exposure <- 100; segment_ultimate <- 60000; current_rate <- 800
+segment_cost <- segment_ultimate / segment_exposure
+segment_rates <- c(segment_cost, complement, blend) / .70
+segment_changes <- segment_rates / current_rate - 1
+stopifnot(segment_cost == own,
+          all(abs(segment_rates - c(6000/7, 4000/7, 4500/7)) < 1e-10),
+          all(abs(segment_changes - c(1/14, -2/7, -11/56)) < 1e-10))
+print(list(segment_rates = segment_rates, segment_changes = segment_changes))
+
+# Count/size enumeration, independent severity draws for each count.
+outcomes <- c(0, 100, 300, 200, 400, 400, 600)
+probabilities <- c(8/16, 2/16, 2/16, 1/16, 1/16, 1/16, 1/16)
+stopifnot(sum(probabilities) == 1, sum(outcomes * probabilities) == 150,
+          sum(probabilities[outcomes > 300]) == 3/16)
+# Tail selection is hypothetical; values in £000.
+ultimate_tail <- 90 * 1.25 * c(1, 1.1, 1.2)
+stopifnot(all(abs(ultimate_tail - c(112.5, 123.75, 135)) < 1e-10),
+          all(abs(ultimate_tail - 30 - c(82.5, 93.75, 105)) < 1e-10))
+print(list(outcomes = outcomes, probabilities = probabilities, ultimate_tail = ultimate_tail))
+
+# Joint conditional tail and inflation, £000; increase unpaid only.
+tail_unpaid <- 90 * 1.25 * 1.1 - 30
+no_tail_unpaid <- 90 * 1.25 - 30
+joint_unpaid <- tail_unpaid * 1.05
+inflation_only_unpaid <- no_tail_unpaid * 1.05
+stopifnot(abs(joint_unpaid - 98.4375) < 1e-10, abs(joint_unpaid + 30 - 128.4375) < 1e-10,
+          abs(inflation_only_unpaid - 86.625) < 1e-10,
+          abs(joint_unpaid - tail_unpaid - 4.6875) < 1e-10)
+print(list(joint_unpaid = joint_unpaid, inflation_only_unpaid = inflation_only_unpaid))

@@ -67,7 +67,7 @@ class SyncTests(unittest.TestCase):
             (primer / 'examples').mkdir()
             script = primer / 'examples/x.py'
             script.write_text('x = 1\n')
-            (primer / 'primer_general_insurance.md').write_text('```python {#a}\nx = 1\n```\n')
+            (primer / 'primer_actuarial_general_insurance.md').write_text('```python {#a}\nx = 1\n```\n')
             config = primer / 'examples/code-map.toml'
             config.write_text('illustrative = []\n[[mapped]]\nfence = "a"\nexample = "x"\n')
             entry = {'id': 'x', 'source': script, 'language': 'python', 'code': None}

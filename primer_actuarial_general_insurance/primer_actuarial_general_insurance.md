@@ -48,6 +48,10 @@ When a loss is reported, claims staff determine whether the reported event meets
 
 At renewal, a changed address, limit or deductible can change both premium and event exposure. A prudent handoff checks policy effective dates and terms against the exposure file before aggregating by segment or location. Underwriting, claims, finance and reinsurance can each have a correct figure for a different date or gross/net basis; reconciliation starts by explaining those definitions rather than forcing the figures to match. The later C2 decision uses a stipulated allocation and factor, not a discovery made by this illustrative workflow.
 
+![C2 occurs on 20 December 2024, after which the 31 December valuation precedes its report on 10 January 2025 and payment and updated snapshot on 1 February.](figures/claim_timeline.png){width=95%}
+
+The timeline shows why C2 belongs to the accident cohort but is absent from the December reported snapshot. The dated ledger below gives the corresponding amounts.
+
 ## Frequency, Severity and the Cost of Claims
 
 For the same cohort and claim definition, frequency is claim count divided by earned exposure, and average severity is the corresponding loss divided by that count. With 100 claims and 1,000 policy-years, the observed reported frequency is 0.1 claims per policy-year. If, solely for this illustration, the selected ultimate loss is allocated to those same 100 claims, its average is £6,000 per claim. Multiplying frequency by severity gives £600 per policy-year, the same result as ultimate divided by exposure. This identity reconciles totals; it does not show that the observed count is ultimate. If unreported future claims are expected, their count must also be developed before interpreting frequency and severity as ultimate estimates. Payments and claims counts must use compatible coverage, period and gross or net definitions.
@@ -61,6 +65,14 @@ A probability describes uncertainty before an outcome is known; it is not the fr
 The expectation does not say the insurer will actually pay £100. The chance of £200 in this stipulated model is one-quarter; the mean alone would not reveal that tail. If each policy instead has a one-quarter claim probability and the same fixed severity, the probabilities of £0, £100 and £200 become 9/16, 6/16 and 1/16, with expected loss £50 across both policies. This is a **parameter sensitivity**: we have stipulated a different probability, not learned its true value from two observations. Uncertainty about that probability and structural uncertainty about the independence and fixed-severity assumptions are different. A common storm can make the two claims occur together; varying repair costs or allowing multiple claims changes the distribution again.
 
 For a pricing decision, expected loss per consistent unit contributes to the indication. For a liquidity or reinsurance decision, the frequency of high aggregate outcomes also matters. Changing a model's probability can change both, but a small sample does not tell us which parameter is right. Compare observations on matched exposure and claim definitions, investigate dependence and test plausible alternatives. The [OpenStax binomial discussion](https://openstax.org/books/introductory-statistics/pages/4-3-binomial-distribution) describes the fixed-trial and independence assumptions; this toy is not a fitted model of the portfolio.
+
+A practical count model asks how many covered claims arise in a stated exposure period. A severity model asks how large a covered claim is, conditional on its occurrence and on the same definition of claim. The two distributions are inputs to an aggregate model: draw a count, draw that many severities and add them; when the count is zero the sum is zero. A count distribution allowing more than one claim per policy can describe repeat claims that a single yes/no indicator cannot. A severity distribution with a long upper tail can place substantial total cost in a few claims even if its median is modest. Policy limits and deductibles change the insured severity, so gross ground-up loss cannot be substituted for insurer payment without applying those terms.
+
+When expected severity is the same for each claim conditional on the count, expected aggregate loss equals expected count times expected severity. That condition matters: if a storm produces many claims and each is unusually expensive because repair capacity is scarce, the count and claim sizes can move together. Drawing independent counts and sizes would suppress that mechanism and may understate the upper tail. Conversely, dependence can have different effects in other portfolios; it is not a universal direction of error. Compare an independent model with a justified common-event scenario, retaining the zero-claim outcomes and policy terms. The difference is model sensitivity, not a probability calibrated by the comparison. Individual losses, number of claims, exposure denominators and event links must be checked before interpreting historical data as evidence for either model.
+
+For a worked count-and-size model, suppose an annual count is zero with probability 1/2, one with probability 1/4 and two with probability 1/4. Each claim independently costs either £100 or £300 with equal probability, independently of the count. Expected count is 0.75 and expected severity is £200, so expected aggregate is £150. The aggregate outcomes £0, £100, £200, £300, £400 and £600 have probabilities 8/16, 2/16, 1/16, 2/16, 2/16 and 1/16 respectively. Thus the probability of exceeding £300 is 3/16: it arises only when two claims include at least one £300 claim. This finite model permits repeat claims but still excludes larger counts and severities; it is a transparent teaching distribution, not a fitted model. The complete [Python and R checks](#experience-python) verify the outcomes; Python enumerates them, while R checks the stated outcome and probability table. A common-event dependence assumption would require a different joint distribution; the independence calculation cannot validate it.
+
+The expected aggregate informs the cost provision in a price, while a high aggregate outcome informs how much protection or readily available funding may be needed. Neither conclusion follows from an assumed distribution alone. Parameter uncertainty asks how results change when plausible frequencies or severities change; model uncertainty asks whether the assumed family, dependence and event process are suitable at all. Historical data may omit events that can occur, and a fitted curve cannot make those omissions disappear. Check historical periods, coverage and inflation, investigate large observations rather than automatically deleting them, and compare the resulting decisions under defensible alternatives.
 
 ## From Experience to a Future Indication
 
@@ -212,6 +224,14 @@ The pure-premium method divides future expected gross loss by future exposure, t
 
 The comparison is easy to misuse: an on-level premium adjusts the observed portfolio to a common rate level, whereas changes in mix or exposure may still change future premium per unit. A different earning pattern or coverage changes the appropriate adjustment. Distinguish the experience-period on-levelling step from a projection of premium per exposure and from a trend in losses. Both the pure-premium and loss-ratio views need a consistent prospective basis.
 
+#### From Experience to Segment Decisions
+
+For an experience-based segment indication, first define the period, coverage, exposure and claim basis. Reconcile earned policy-years and reported claims to the source records, estimate ultimate claims on that same basis, and bring historical costs to the prospective cost period. Divide developed, trended losses by earned exposure to obtain an experience loss cost. Apply the same expense and margin conventions used for the overall indication before comparing it with the current premium for that segment. The aggregate indication can be adequate while a segment is not: use the expected future mix to reconcile segment indications back to the portfolio, rather than comparing different mixes.
+
+The raw segment estimate may be noisy. Credibility blends it with a complement, such as a broader comparable portfolio, using a weight on the segment estimate and the remaining weight on the complement. More relevant, stable experience may justify more weight, but exposure alone does not establish credibility: claim volatility, concentration, development maturity and changes in the segment also matter. The complement must be on a compatible coverage, period and cost basis. A stable but systematically different complement can pull the estimate towards the wrong answer. Compare the segment-only, complement-only and blended indications; investigate whether the decision changes, and monitor subsequent experience. The stipulated weights in the example below illustrate this trade-off, not an estimated optimal weight.
+
+A generalised linear model (GLM) offers another way to relate expected claims or claim costs to several characteristics at once. In pricing, an analyst might fit claim frequency with earned exposure as an offset, so a longer observation period is not mistaken for a higher rate per policy-year, and model positive claim severity separately, then combine the predictions on consistent coverage and time bases. The resulting relativities are conditional on the model, available variables and data; correlated characteristics, sparse cells, shifts in portfolio mix and omitted drivers can distort them. Validate predictions on suitably separated data, inspect segment errors and large claims, and assess fairness and permitted use locally before applying a rating factor. This is a practical overview, not a derivation or a fitted pricing model; the [GLM primer](../primer_glm/primer_glm.html) develops the statistical machinery. A model prediction remains an input to actuarial judgement, expenses and the commercial decision, not a guarantee of an adequate or lawful price.
+
 #### A Failed Assumption and a Revision
 
 For this comparison, suppose future coverage runs from 1 March 2025 to 1 March 2026, after both valuations. Stipulate that the same one-year interval separates the average cost dates underlying each selected historical ultimate and the future costs; the 5% trend does not duplicate inflation already included in either ultimate. These are simplifying assumptions, not dates inferred from the valuation. Suppose we assumed no more claims from the cohort would be reported. The late report falsifies that assumption; it does not by itself prove the selected ultimate factor wrong. Replacing the old snapshot with the later one and mechanically retaining the same 1.2 factor, £300,000 catastrophe attribution, trend and other price assumptions gives an illustrative gross indication of £822 per policy-year instead of £750. This is a sensitivity, not a recommended new selection: the older and later snapshots have different development ages, and blindly using the same age-to-ultimate factor may itself overstate the result. For a transparent correction, suppose instead that a 1.1 later-age factor is selected: £540,000 becomes £594,000 ultimate, and removing £300,000, trending the remainder and adding £210,000 gives £518,700 of expected gross loss. With the same exposure and loading, the revised indication is £741 per policy-year. The 1.1 factor is hypothetical, not estimated from these records; it changes the indication by £81 from the fixed-factor sensitivity, and by £9 from the original indication. In practice, estimate development at the later age, review the additional claim and its case estimate, and check whether it belongs in the catastrophe attribution. The revision is conditional on those unverified selections, not a recommended price.
@@ -226,13 +246,13 @@ A small group's observed estimate may fluctuate so much that a related broader e
 
 The frequency–severity identity for totals is not a full distribution. For each of two independent exposures, let a claim occur with probability one-half; conditional on a claim, let its severity be £100 or £300 with equal probability, independently of the count and of the other exposure. Aggregate loss is the sum of the severities of claims that occur. Enumerating all 16 equally likely indicator and severity combinations gives counts 4, 4, 1, 4, 2 and 1 at losses £0, £100, £200, £300, £400 and £600 respectively. The mean is £200 and the chance of loss strictly above £300 is 3/16. If every claim instead costs £200, the mean remains £200 but the strict exceedance probability is 1/4. The example shows that a mean does not fix a tail; it does not imply that changing severity variability always changes every threshold in the same direction. Shared storms and dependent claim sizes violate the independent construction, and actual exposure need not permit at most one claim per policy. The accompanying seeded simulation estimates 3/16 with 16,000 trials and a tolerance of 0.02 as a check on enumeration, not as evidence that the portfolio follows this model.
 
+Carry that blend through to a segment rate. In a separate synthetic segment, suppose 100 earned policy-years have £60,000 selected ultimate loss after development and trend to the future cost level. Its experience loss cost is £600 per policy-year. On the same basis, the comparable complement is £400; the selected 25% segment weight gives £450. With the earlier assumption that 30% of premium funds expenses and margin, divide each loss cost by 0.70. The segment-only indication is £857.14, the complement-only indication £571.43 and the blended indication £642.86. Against a current segment premium of £800 on the same future exposure and coverage basis, these imply approximately +7.14%, −28.57% and −19.64%, respectively. The sign of the indicated change depends on the weighting assumption, so the small-group estimate and complement both deserve investigation before choosing a rate. These are conditional gross indications, not actual premiums or evidence that a reduction is appropriate. The £60,000 is a stipulated developed and trended amount, not a result reconstructed from claim records; check its development, trend and exposure reconciliation in real work. The assumption of variable expenses and margin excludes fixed costs and investment income. The [paired experience programmes](#experience-python) check the arithmetic.
+
 For the credibility blend, the 25% weight is selected solely to make the trade-off visible; no sample size, variance or calibrated formula supports it here. If the small group's actual underlying expected loss cost were £600, blending its £600 estimate with a £400 complement would pull the £450 result £150 below that hypothetical truth. If its true cost were £400, the same blend would be £50 above it. Pooling can reduce sampling variation but a mismatched complement can introduce systematic error. Neither hypothetical truth is observed, and one example does not prove which weight is best. Compare cover, period, exposure, gross/net and cost level before pooling; distinguish predictive accuracy from lawful and fair use.
 
 To see the stability trade-off rather than only one blended estimate, imagine repeated samples from a group with true expected cost £600 per policy-year. In this deliberately simple population, the group's estimate is equally likely to be £0 or £1,200. Its mean is £600 and its variance is 360,000 squared pounds per policy-year squared. Blend each observation with the same fixed £400 complement using the stipulated 25% group weight. The two possible blends are £300 and £600, with mean £450 and variance 22,500. The blend fluctuates less, but its mean is £150 below this group's assumed true cost. To measure error against the assumed £600 truth, subtract £600 from each blend, square those errors and average them: the errors are −£300 and £0, their squares are 90,000 and 0, and their average is 45,000. This is the **mean squared error** (MSE), in squared pounds per policy-year squared. It combines fluctuation around the blend's own mean with systematic displacement from the truth. Here the two squared deviations from the £450 blend mean are 22,500 and 22,500, giving variance 22,500; the bias is £450 − £600 = −£150, whose square is 22,500. Adding variance and squared bias gives the same MSE of 45,000. The unblended estimate's mean squared error here is 360,000. This advantage follows from the deliberately chosen high sample variability, complement and weight; it is not a universal result.
 
 For contrast, suppose a different group's true cost is £400 and its estimate is equally likely to be £0 or £800. With the same complement and weight, the two blends are £300 and £500, their mean is £400 and variance is 10,000, compared with 160,000 for the unblended estimate. The complement happens to match this group's truth; in the first group it does not. These are exact enumerations of two hypothetical sampling distributions, not fitted credibility models. A real weight depends on data volume, variation and the predictive relevance of the complement; a smaller variance does not by itself establish fairness, calibration or lower error in every setting. The [US Actuarial Standard of Practice No. 25](https://www.actuarialstandardsboard.org/wp-content/uploads/2014/02/asop025_174.pdf) discusses selecting relevant experience and credibility procedures in its jurisdiction.
-
-A generalised linear model (GLM) offers another way to relate expected claim frequency or severity to rating characteristics, rather than assigning one loss cost to an entire group. For example, a frequency model can include exposure as an offset so that a longer observation period is not mistaken for a higher rate per policy-year. The model still needs appropriate distributions, validation, fair-use review and checks for changes in mix; a fitted coefficient does not establish a causal or fair price. The separate [generalised linear models primer](../primer_glm/primer_glm.html) develops that optional method. The manual indication here remains the prerequisite and no fitted GLM is claimed for this synthetic case.
 
 The following standalone programmes calculate the ledger, both price views, the revision, the probability model and the blend. The benchmark totals are independently hand-added; the loss-ratio reconciliation and binomial variance provide separate identities. Dates, payments and case estimates are deliberately limited to the stated snapshots. The selected factor and catastrophe allowance remain assumptions, not validated outputs.
 
@@ -303,6 +323,45 @@ print('exposure and snapshots:', exposure, old, updated)
 print('gross indications:', gross_rate(old[2]), gross_rate(updated[2]), gross_rate(updated[2], 1.1))
 print('loss ratio, indicated change:', loss_ratio, change)
 print('illustrative aggregate mean, variance, credibility blend:', mean, variance, blend)
+
+# Illustrative segment rate: hand targets 857.14, 571.43 and 642.86.
+segment_exposure, segment_ultimate, current_rate = 100, 60000, 800
+segment_cost = segment_ultimate / segment_exposure
+segment_rates = [cost / .70 for cost in (segment_cost, complement, blend)]
+segment_changes = [rate / current_rate - 1 for rate in segment_rates]
+assert segment_cost == own
+assert all(abs(a - b) < 1e-10 for a, b in zip(segment_rates, (6000/7, 4000/7, 4500/7)))
+assert all(abs(a - b) < 1e-10 for a, b in zip(segment_changes, (1/14, -2/7, -11/56)))
+print('segment rates and changes:', segment_rates, segment_changes)
+
+# Count/size enumeration, independent severity draws for each count.
+from itertools import product
+count_weights = [(0, 8), (1, 4), (2, 4)]
+aggregate_prob = {}
+for count, weight in count_weights:
+    combinations = list(product((100, 300), repeat=count))
+    for severities in combinations:
+        total = sum(severities)
+        aggregate_prob[total] = aggregate_prob.get(total, 0) + weight / 16 / len(combinations)
+assert [aggregate_prob[x] for x in (0, 100, 200, 300, 400, 600)] == [8/16, 2/16, 1/16, 2/16, 2/16, 1/16]
+assert sum(x * probability for x, probability in aggregate_prob.items()) == 150
+assert sum(probability for x, probability in aggregate_prob.items() if x > 300) == 3/16
+# Tail selection is hypothetical; values in £000.
+ultimate_tail = [90 * 1.25 * factor for factor in (1, 1.1, 1.2)]
+assert all(abs(a - b) < 1e-10 for a, b in zip(ultimate_tail, (112.5, 123.75, 135)))
+assert all(abs(a - b) < 1e-10 for a, b in zip((x - 30 for x in ultimate_tail), (82.5, 93.75, 105)))
+print('aggregate distribution and tail ultimates:', aggregate_prob, ultimate_tail)
+
+# Joint conditional tail and inflation, £000; increase unpaid only.
+tail_unpaid = 90 * 1.25 * 1.1 - 30
+no_tail_unpaid = 90 * 1.25 - 30
+joint_unpaid = tail_unpaid * 1.05
+inflation_only_unpaid = no_tail_unpaid * 1.05
+assert abs(joint_unpaid - 98.4375) < 1e-10
+assert abs(joint_unpaid + 30 - 128.4375) < 1e-10
+assert abs(inflation_only_unpaid - 86.625) < 1e-10
+assert abs(joint_unpaid - tail_unpaid - 4.6875) < 1e-10
+print('joint and inflation-only unpaid:', joint_unpaid, inflation_only_unpaid)
 ```
 
 **R:**
@@ -353,6 +412,37 @@ print(list(exposure = exposure, old = old, updated = updated,
            rates = c(gross_rate(old[3]), gross_rate(updated[3]), gross_rate(updated[3], 1.1)),
            loss_ratio = loss_ratio, change = change, mean = mean_loss,
            variance = variance, blend = blend))
+
+# Illustrative segment rate: hand targets 857.14, 571.43 and 642.86.
+segment_exposure <- 100; segment_ultimate <- 60000; current_rate <- 800
+segment_cost <- segment_ultimate / segment_exposure
+segment_rates <- c(segment_cost, complement, blend) / .70
+segment_changes <- segment_rates / current_rate - 1
+stopifnot(segment_cost == own,
+          all(abs(segment_rates - c(6000/7, 4000/7, 4500/7)) < 1e-10),
+          all(abs(segment_changes - c(1/14, -2/7, -11/56)) < 1e-10))
+print(list(segment_rates = segment_rates, segment_changes = segment_changes))
+
+# Count/size enumeration, independent severity draws for each count.
+outcomes <- c(0, 100, 300, 200, 400, 400, 600)
+probabilities <- c(8/16, 2/16, 2/16, 1/16, 1/16, 1/16, 1/16)
+stopifnot(sum(probabilities) == 1, sum(outcomes * probabilities) == 150,
+          sum(probabilities[outcomes > 300]) == 3/16)
+# Tail selection is hypothetical; values in £000.
+ultimate_tail <- 90 * 1.25 * c(1, 1.1, 1.2)
+stopifnot(all(abs(ultimate_tail - c(112.5, 123.75, 135)) < 1e-10),
+          all(abs(ultimate_tail - 30 - c(82.5, 93.75, 105)) < 1e-10))
+print(list(outcomes = outcomes, probabilities = probabilities, ultimate_tail = ultimate_tail))
+
+# Joint conditional tail and inflation, £000; increase unpaid only.
+tail_unpaid <- 90 * 1.25 * 1.1 - 30
+no_tail_unpaid <- 90 * 1.25 - 30
+joint_unpaid <- tail_unpaid * 1.05
+inflation_only_unpaid <- no_tail_unpaid * 1.05
+stopifnot(abs(joint_unpaid - 98.4375) < 1e-10, abs(joint_unpaid + 30 - 128.4375) < 1e-10,
+          abs(inflation_only_unpaid - 86.625) < 1e-10,
+          abs(joint_unpaid - tail_unpaid - 4.6875) < 1e-10)
+print(list(joint_unpaid = joint_unpaid, inflation_only_unpaid = inflation_only_unpaid))
 ```
 
 ## Estimating Unpaid Claims
@@ -402,6 +492,18 @@ The broad £100,000 IBNR bridge does not itself reveal its components. As a coun
 Consider a separate counterfactual reporting slowdown for the same accident-year scale. Suppose 20 of the identical C1 claims, with £80,000 paid and £20,000 case outstanding in the original snapshot, are instead reported and paid after 31 December 2024. At the valuation the observed paid falls from £400,000 to £320,000 and reported incurred from £500,000 to £400,000; all other observed records are unchanged. The later payment and estimate histories for those claims are stipulated rather than observed. The earlier cohorts still produce a 1.20 factor, but they describe the earlier reporting process. Mechanically applying it gives £480,000 ultimate and £160,000 unpaid. Using the £650,000 prior with the same factor gives approximately £508,333 ultimate and £188,333 unpaid. Both amounts are conditional on a pattern that the assumed process change calls into question.
 
 Suppose a separately investigated, hypothetical later reporting pattern suggests that only two-thirds of ultimate has emerged at this age, giving a 1.50 cumulative factor. Applying that explicitly selected pattern to the £400,000 observed incurred yields £600,000 ultimate and £280,000 unpaid; the prior-based alternative yields approximately £616,667 ultimate and £296,667 unpaid. The chain-ladder unpaid rises by £120,000 from the stale-pattern result while paid remains £320,000. The two-thirds assumption is stipulated for this exercise, not estimated or validated by the tiny triangle. A prudent decision-maker would not release the £120,000 difference as surplus on the old pattern: investigate the operational change and maintain a range of conditional estimates while collecting evidence. A genuine correction requires dated claim-level reporting and payment histories, a justified comparable pattern and review of case adequacy; these scenarios are not calibrated bounds.
+
+#### Selecting Development and a Tail in Practice
+
+A development factor is a selection about future emergence, not a property guaranteed by the latest triangle. Start with cumulative values at consistent ages, identify missing cells, and calculate age-to-age ratios only where both observations exist. A volume-weighted selection combines the corresponding later amounts and divides by the earlier amounts; inspect individual cohort ratios as well, because a large cohort can dominate the aggregate. Compare several plausible selections and investigate exceptional claims and changes in reporting or settlement. An observation should not be discarded merely because it makes the answer inconvenient: document its cause and whether it is representative of the obligation being estimated.
+
+The last observed age is not necessarily ultimate. A tail factor extends the selected pattern beyond available development, and its impact is the developed amount before the tail multiplied by the excess of that factor over one. A factor of one assumes no further development; it does not demonstrate that later payments or reopenings cannot occur. Seek older comparable cohorts, claim-level closure and reopening information, industry evidence where appropriate, and changes in contract terms or inflation. A short-tail line and a long-tail liability book may require very different evidence. Apply an alternative tail to the same selected base and carry the difference into ultimate and unpaid amounts. If the tail is applied to an already ultimate estimate, it double counts development.
+
+Apply a tail to the separate paid/incurred diagnostic below. Its current incurred amount is £90,000, its selected age-to-age factor is 1.25 and paid is £30,000. If the remaining selected factor after that age is hypothetically 1.10, the total factor is 1.375, ultimate is £123,750 and unpaid is £93,750. With a 1.20 tail instead, ultimate is £135,000 and unpaid £105,000. These are two conditional selections, not confidence limits or a statistical range: the tail changes unpaid by £11,250 with the same observed claims and initial factor. A tail of 1.00 gives the earlier £112,500 ultimate and £82,500 unpaid; it should be chosen only with evidence that later development is negligible. The [experience programmes](#experience-python) check this arithmetic; the diagnostic has one older cohort and cannot support an empirically validated selection.
+
+Now combine two assumptions rather than changing the tail alone. Suppose the selected 1.10 tail excludes a further 5% cost increase, and that this increase applies only to the unpaid amount, not the £30,000 already paid. Tail-only unpaid is £93,750; multiplying it by 1.05 gives £98,437.50 unpaid and adding paid gives £128,437.50 ultimate. Without the tail, the £82,500 unpaid becomes £86,625 with the same inflation assumption. Relative to the tail-only result, the combined conditional unpaid is £4,687.50 higher. A manager can use the comparison to test whether that difference changes a decision, not to establish a prudent reserve: the factors and their relationship are stipulated. Check payment timing, the inflation already embedded in development and the evidence connecting inflation to the tail; applying inflation twice would overstate the result. The [experience checks](#experience-python) reproduce the arithmetic.
+
+In the earlier slowdown scenario, the stale and alternative reporting patterns produce materially different unpaid estimates while the observed paid amount is unchanged. The comparison isolates one assumption; it is not a confidence interval. A fuller uncertainty assessment varies tail, large-claim treatment, inflation and prior expectation separately and, where plausible, together. Joint scenarios matter because a common inflation shock may affect both severity and the remaining development. Avoid treating the most favourable result as a best estimate merely because it releases funds. Document why a selected method and assumptions are reasonable, the evidence that would change them, and the implications for decisions; a stochastic model can supplement this assessment but also needs assumptions and validation.
 
 ### When Paid and Incurred Tell Different Stories
 
@@ -866,6 +968,10 @@ The five illustrative years are equally weighted, including the year without an 
 
 The assumed occurrence excess-of-loss treaty has £100,000 retention and £150,000 limit. For each event, subtract the retention, floor the result at zero and cap recovery at the limit. A £100,000 event produces no recovery, a £200,000 event recovers £100,000, and a £250,000 or larger event exhausts the £150,000 limit. Net event loss is gross less ceded recovery. The table sums these event-level results by year; gross equals ceded plus net for each year under assumed full collectability.
 
+![Treaty layer: the first £100,000 of each occurrence is retained; the next £150,000 is covered by the treaty; amounts above £250,000 are retained again.](figures/treaty_layer.png){width=85%}
+
+The diagram shows the portion of a single covered occurrence allocated to each layer, not the recovery on an annual total. At £200,000, the treaty pays the £100,000 between attachment and the loss amount.
+
 Year 4 reveals a common error. Applying the occurrence layer once to the £400,000 annual sum would produce £150,000 recovery. Applying it correctly to each £200,000 event gives £100,000 twice, or £200,000. Which events count as one occurrence is determined by the actual treaty, not by this table. We assume a fresh limit for each event with no reinstatement constraint or premium, no annual aggregate cap and no exclusions or counterparty failure. Any of these terms can change the recovery and its timing. Do not equate an estimated future ceded amount with cash already received.
 
 ### From Locations and Policy Terms to the Treaty
@@ -895,6 +1001,10 @@ In a concentrated scenario, suppose both locations instead experience intensity 
 For an annual **occurrence exceedance** measure, take each year's largest event and count the years in which it exceeds a threshold. For **aggregate exceedance**, sum all events in each year first. The [CAS Syllabus Committee's 2021 clarification](https://www.casact.org/sites/default/files/2021-05/8_Grossi_Kunreuther_Errata_2021.pdf) distinguishes these annual measures from the severity of a single event. At a £200,000 threshold and a strict greater-than test, two of five annual maxima exceed it, versus three of five annual sums: 40% and 60% respectively. With a greater-than-or-equal test, both counts are three of five, or 60%. The difference at the boundary is intentional: year 4's maximum equals the threshold but its sum exceeds it.
 
 Include the zero-event year in the five-year denominator. At a zero threshold, four annual sums are strictly positive but all five are at least zero. These proportions describe this small, equally weighted teaching catalogue; they are not reliable estimates of real-world annual probabilities or return periods. A larger simulated catalogue can have sampling error, and changing the event generation, exposure, vulnerability or terms changes the answer. A reciprocal probability, even when meaningful under an appropriate model, is an average frequency interpretation rather than a schedule of guaranteed events.
+
+![Strict exceedance for five equally weighted years: at £200,000 the occurrence proportion is 40% and the aggregate proportion is 60%; the curves coincide below that threshold.](figures/exceedance.png){width=85%}
+
+The step plot uses strict exceedance: a point at a threshold shows the proportion strictly above it. The difference at £200,000 arises because one year has two £200,000 events. The tabulated values below also show the inclusive convention and the higher-value scenario.
 
 The following step tables give every distinct annual maximum or aggregate loss in either scenario and compare the baseline with the 10% higher insured-value scenario developed next. Each entry is a count out of five equally weighted years, not a count of events; divide by five for the empirical proportion. Occurrence uses the annual maximum and aggregate uses the annual sum. The two comparisons are shown separately so ties cannot be silently assigned to one side of the threshold.
 
@@ -1061,6 +1171,13 @@ print('base gross, ceded, net annual:', base[1:4])
 print('gross/net rate (£ per policy-year):', base[5:7])
 print('higher-value gross, ceded, net annual:', higher[1:4])
 print('higher-value gross/net rate (£ per policy-year):', higher[5:7])
+
+# Nearest-rank 80% annual aggregate quantile, five equally weighted years.
+gross_q = sorted(base[1])[3]
+net_q = sorted(base[3])[3]
+assert (gross_q, net_q) == (300, 150)
+assert (gross_q - sum(base[1]) / 5, net_q - sum(base[3]) / 5) == (90, 40)
+print('80% gross/net quantile and excess over mean:', gross_q, net_q, 90, 40)
 ```
 
 **R:**
@@ -1122,6 +1239,13 @@ print(list(thresholds = thresholds, base_strict = steps(base$maximum),
            base_aggregate = steps(base$gross), higher_strict = steps(higher$maximum),
            higher_aggregate = steps(higher$gross)))
 print(base); print(higher)
+
+# Nearest-rank 80% annual aggregate quantile, five equally weighted years.
+gross_q <- sort(base$gross)[4]
+net_q <- sort(base$net)[4]
+stopifnot(gross_q == 300, net_q == 150,
+          gross_q - mean(base$gross) == 90, net_q - mean(base$net) == 40)
+print(list(gross_q = gross_q, net_q = net_q, gross_excess = 90, net_excess = 40))
 ```
 
 ## From Estimates to Financial Decisions
@@ -1140,6 +1264,16 @@ The same £200,000 unpaid estimate should be read alongside the other questions,
 | Incurred-claims estimate | What remains for the 2024 accident year at 31 December 2024? | £200,000 gross nominal unpaid, based on a selected ultimate; not a booked accounting balance. |
 | Reporting liability | What is measured for incurred claims and remaining service at a reporting date? | Applicable accounting rules define cash flows, timing and risk adjustments; the nominal case alone is insufficient. |
 | Prudential capital | What eligible resources and requirement apply at a prudential valuation date? | Jurisdiction-specific measures and risks; neither the nominal reserve nor the toy stress is an SCR. |
+
+#### From an Annual Loss Distribution to a Risk Measure
+
+A single stress asks what happens under one specified outcome. A loss distribution assigns probabilities to a set of possible outcomes over a defined horizon and basis. To use one for capital planning, state the horizon, whether losses are gross or retained after reinsurance, which expenses and existing obligations are included, and what resources already fund the expected loss. Rank the annual losses from smallest to largest and accumulate their probabilities. A quantile at a chosen probability is the smallest loss at which the cumulative probability reaches that level. In a discrete catalogue, several probability levels may select the same loss, and the convention for ties matters.
+
+The difference between that quantile and the mean already funded is an illustrative unexpected-loss buffer under those assumptions. It is not the quantile of profit if premiums, expenses, assets or other liabilities also vary. Nor does it describe how severe outcomes beyond the quantile can be. A tail average, defined with a stated convention for probability mass at the threshold, considers losses beyond that point and may lead to a different decision. Apply the treaty to every event in every model year before recomputing annual retained losses: subtracting an average recovery from a gross quantile is generally not equivalent. Reinstatement terms, aggregate caps, recovery delays and counterparty default can alter the retained distribution or the available cash.
+
+For a concrete calculation, use the five equally weighted annual catastrophe totals in the earlier table, in £000. Sorted gross totals are 0, 100, 250, 300 and 400; sorted retained totals are 0, 100, 100, 150 and 200. At an 80% threshold the fourth observation is the smallest value whose cumulative probability reaches that level: 300 gross and 150 retained. The gross mean is 210 and the retained mean is 110, so the respective excesses over the funded means are 90 and 40. The [paired catastrophe checks](#catastrophe-python) reproduce these values. They measure catastrophe loss only: they omit ordinary-loss variation, assets, other risks, treaty cost and recovery failure. The treaty reduces this particular excess, but five stipulated years cannot establish the true effect on an extreme tail.
+
+The small event-year catalogue in the catastrophe section makes the mechanics visible but cannot support a reliable extreme quantile: changing a single stipulated year can change the selected tail outcome substantially. Compare the gross and treaty-adjusted annual results and their assumptions before drawing a conclusion about protection. A management buffer based on this illustration is not regulatory capital: a prudential requirement has its own confidence standard, risk aggregation, valuation and eligible-resource rules. The dated cash stress below instead answers whether specified cash flows meet a management trigger. A portfolio can pass that stress and still have material unexamined outcomes, or have sufficient long-term resources while facing a near-term liquidity shortfall.
 
 ### Historical Recovery Is Not Cash
 
@@ -1175,7 +1309,7 @@ Cash paid later has a different value today. As a separate example, a certain £
 
 For a side-by-side purpose check, the £184,000 updated unpaid amount is an undiscounted selected claim estimate. Under the IFRS 17 general model, the incurred-claims liability involves fulfilment cash flows including timing and non-financial risk adjustment; the remaining-coverage liability addresses future service and may include a contractual service margin. The illustrative nominal £184,000 alone therefore does not determine either IFRS balance. For prudential analysis, technical provisions and eligible own funds are measured under the applicable regulatory rules and assessed against the SCR; the PRA's report separates those balance-sheet and coverage measures. An accounting adjustment, a prudential risk measure and the management cash surplus answer different questions; we have not supplied the inputs to calculate actual IFRS balances, eligible own funds or SCR.
 
-To see how a purpose changes the question, take a separate hypothetical £100,000 claim payment exactly one year away and discount it at a stipulated 5%: its present value is approximately £95,238. That is a time-value calculation, not an IFRS 17 balance: it supplies neither a complete set of cash flows nor the required risk adjustment and other applicable measurement inputs. Separately suppose a management illustration has assets of £130,000 and liabilities of £100,000 on a consistent stated basis, leaving £30,000, and compares that amount with a hypothetical internal requirement of £25,000. The ratio is 120%. This only explains the arithmetic of a coverage comparison. Accounting assets less liabilities are not automatically eligible regulatory own funds, the £25,000 is not an SCR, and no jurisdiction's capital formula has been applied. Ask which measurement basis, date, recoverability and rule each question needs before combining figures.
+The preceding discounted payment is a time-value calculation, not an IFRS 17 balance: it supplies neither complete cash flows nor the required risk adjustment and other measurement inputs. Separately suppose a management illustration has assets of £130,000 and liabilities of £100,000 on a consistent stated basis, leaving £30,000, and compares that amount with a hypothetical internal requirement of £25,000. The ratio is 120%. This only explains the arithmetic of a coverage comparison. Accounting assets less liabilities are not automatically eligible regulatory own funds, the £25,000 is not an SCR, and no jurisdiction's capital formula has been applied. Ask which measurement basis, date, recoverability and rule each question needs before combining figures.
 
 A simple future-cover comparison also needs a boundary. If expected future premium is £90,000 and expected cost is £100,000 on a consistent nominal basis, the £10,000 gap is a warning to investigate an unprofitable remaining obligation. It is not by itself a calculated unexpired-risk provision or an IFRS 17 onerous-group loss: expenses, existing balances, contract grouping, discounting and applicable rules can change the result. A policy can have both an old-claim obligation and remaining cover, so identify the period and cash flows before adding any figures.
 
@@ -1200,6 +1334,10 @@ Suppose an authorised treasury officer can draw a committed 10 facility on 1 Jun
 Solvency and liquidity are connected but distinct. A receivable, an accounting liability and eligible regulatory own funds each depend on their respective recognition and valuation rules; this cash schedule computes none of them. The PRA's [2026 Dynamic General Insurance Stress Test](https://www.bankofengland.co.uk/prudential-regulation/publication/2026/november/dygist-2026) describes timing of claims and recoveries, dependency on reinsurance and the executability of management actions under its particular scenario. Its results cannot be transferred as probabilities or capital requirements for this synthetic book. The IAIS [Insurance Core Principles, ICP 16](https://www.iais.org/uploads/2024/12/IAIS-ICPs-and-ComFrame-adopted-in-December-2024.pdf) discuss risk appetite and interdependent risks as supervisory principles; local rules and the insurer's circumstances govern their application.
 
 ### Monitor, Explain and Revise
+
+![Control cycle: monitor a new report, diagnose reporting lag, re-select assumptions, recalculate reserve and price, and decide and monitor; new evidence returns the process to monitoring.](figures/control_cycle.png){width=95%}
+
+The feedback arrow makes the decision provisional: a further report can start the cycle again.
 
 A control cycle sets assumptions, compares observed exposure, claims, payment lags and recoveries with them, investigates material differences, updates the estimate and communicates the change. The late claim in the ledger is a trigger to review reporting and case adequacy; it does not automatically validate the hypothetical revised factor. Record the valuation date, model version, gross or net basis, responsible judgement and unresolved data gaps, and compare revised outputs with the prior decision. Adverse selection, inflation, exposure mix, catastrophe clustering and counterparty deterioration can affect different parts of the model together. Professional judgement and local requirements remain necessary; checking arithmetic is not professional sign-off.
 

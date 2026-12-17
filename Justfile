@@ -518,13 +518,13 @@ information-theory-all:
   cd primer_information_theory && just all
 
 general-insurance-html:
-  cd primer_general_insurance && just html
+  cd primer_actuarial_general_insurance && just html
 
 general-insurance-pdf:
-  cd primer_general_insurance && just pdf
+  cd primer_actuarial_general_insurance && just pdf
 
 general-insurance-all:
-  cd primer_general_insurance && just all
+  cd primer_actuarial_general_insurance && just all
 
 glm-html:
   cd primer_glm && just html

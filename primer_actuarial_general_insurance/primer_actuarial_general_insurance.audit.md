@@ -5,7 +5,7 @@
 - Audit schema: 2
 - Source revision: b69fa2a73b61fcdf14d9340109d2c1a26976c885
 - Readiness decision: not-ready
-- Tracked path: primer_general_insurance/primer_general_insurance.audit.md
+- Tracked path: primer_actuarial_general_insurance/primer_actuarial_general_insurance.audit.md
 - Starting branch: docs/1015-general-insurance-cat-risk
 - Reviewer(s): Codex independent reviewer
 - Date: 2026-12-17
@@ -14,6 +14,15 @@
 - Core-concept depth matrix: primer_general_insurance/primer_general_insurance.brief.md, general-insurance-plan-v1
 - Teaching-case contract: maintenance/docs/plans/general-insurance.case.md
 - Review boundary: see current re-audit below. Earlier narrative and gates record historical revisions; they are not current approvals.
+
+## Current working-tree revision boundary (2026-12-17)
+
+- Source under review: `primer_actuarial_general_insurance/primer_actuarial_general_insurance.md`, renamed and modified in the working tree based on commit `38d27c55e876c145cea402fc4ce8a89f1a7ca023`; no committed revision yet identifies its current contents.
+- Content gate: **not-checked**. Structural gate: **not-checked**. Release readiness: **not-ready**.
+- Source read coverage for this current working-tree revision: **none** by this audit editor. The coverage listed below belongs solely to the historical revision identified there.
+- The user identified insufficient breadth and depth after the earlier audit. The current revision adds teaching and changes paths. Its coverage, whole-document reader journey, sections, affected examples and semantic locator mappings require independent re-review. Earlier `verified` rows and passage locators below are historical evidence, not current approvals; old paths identify files as they existed at the recorded Git revisions. Do not mechanically migrate them or transfer their verdicts to the renamed and revised source.
+- Independent sampled calculation review: `/root/depth_review` checked the current count/severity probabilities, £150 expectation and 3/16 exceedance; segment rates and changes; 1.00/1.10/1.20 tail ultimates and unpaid differences; and 80% gross and retained quantile means and excesses. The reviewer found these arithmetically correct on the stated assumptions. Tail selection is stipulated sensitivity rather than evidence-based, and the credibility weight is stipulated. This sample is not a full-document review; bind the reviewed source to a fixed revision before retaining it as revision-specific evidence.
+- Build, examples, render freshness, link and visual checks for the current working tree: **pending**. Prior results below are historical. Reconcile this record and bind new evidence to a fixed source revision before claiming readiness.
 
 ## Findings and reader journey
 

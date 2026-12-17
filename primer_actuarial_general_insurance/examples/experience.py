@@ -60,3 +60,42 @@ print('exposure and snapshots:', exposure, old, updated)
 print('gross indications:', gross_rate(old[2]), gross_rate(updated[2]), gross_rate(updated[2], 1.1))
 print('loss ratio, indicated change:', loss_ratio, change)
 print('illustrative aggregate mean, variance, credibility blend:', mean, variance, blend)
+
+# Illustrative segment rate: hand targets 857.14, 571.43 and 642.86.
+segment_exposure, segment_ultimate, current_rate = 100, 60000, 800
+segment_cost = segment_ultimate / segment_exposure
+segment_rates = [cost / .70 for cost in (segment_cost, complement, blend)]
+segment_changes = [rate / current_rate - 1 for rate in segment_rates]
+assert segment_cost == own
+assert all(abs(a - b) < 1e-10 for a, b in zip(segment_rates, (6000/7, 4000/7, 4500/7)))
+assert all(abs(a - b) < 1e-10 for a, b in zip(segment_changes, (1/14, -2/7, -11/56)))
+print('segment rates and changes:', segment_rates, segment_changes)
+
+# Count/size enumeration, independent severity draws for each count.
+from itertools import product
+count_weights = [(0, 8), (1, 4), (2, 4)]
+aggregate_prob = {}
+for count, weight in count_weights:
+    combinations = list(product((100, 300), repeat=count))
+    for severities in combinations:
+        total = sum(severities)
+        aggregate_prob[total] = aggregate_prob.get(total, 0) + weight / 16 / len(combinations)
+assert [aggregate_prob[x] for x in (0, 100, 200, 300, 400, 600)] == [8/16, 2/16, 1/16, 2/16, 2/16, 1/16]
+assert sum(x * probability for x, probability in aggregate_prob.items()) == 150
+assert sum(probability for x, probability in aggregate_prob.items() if x > 300) == 3/16
+# Tail selection is hypothetical; values in £000.
+ultimate_tail = [90 * 1.25 * factor for factor in (1, 1.1, 1.2)]
+assert all(abs(a - b) < 1e-10 for a, b in zip(ultimate_tail, (112.5, 123.75, 135)))
+assert all(abs(a - b) < 1e-10 for a, b in zip((x - 30 for x in ultimate_tail), (82.5, 93.75, 105)))
+print('aggregate distribution and tail ultimates:', aggregate_prob, ultimate_tail)
+
+# Joint conditional tail and inflation, £000; increase unpaid only.
+tail_unpaid = 90 * 1.25 * 1.1 - 30
+no_tail_unpaid = 90 * 1.25 - 30
+joint_unpaid = tail_unpaid * 1.05
+inflation_only_unpaid = no_tail_unpaid * 1.05
+assert abs(joint_unpaid - 98.4375) < 1e-10
+assert abs(joint_unpaid + 30 - 128.4375) < 1e-10
+assert abs(inflation_only_unpaid - 86.625) < 1e-10
+assert abs(joint_unpaid - tail_unpaid - 4.6875) < 1e-10
+print('joint and inflation-only unpaid:', joint_unpaid, inflation_only_unpaid)

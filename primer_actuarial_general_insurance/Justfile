@@ -1,12 +1,12 @@
 set allow-duplicate-recipes
 
-SOURCE_MD   := "primer_general_insurance.md"
-PROJECT_DIR := "primer_general_insurance"
+SOURCE_MD   := "primer_actuarial_general_insurance.md"
+PROJECT_DIR := "primer_actuarial_general_insurance"
 TITLE       := "General Insurance Actuarial Practice"
 AUTHOR      := "Mick Cooney"
 DATE        := "16 December 2026"
 HTML_EXTRA  := "--number-sections --shift-heading-level-by=-1"
-PDF_EXTRA   := "-V mainfont='DejaVu Serif' -V sansfont='DejaVu Sans' -V monofont='DejaVu Sans Mono' --number-sections --shift-heading-level-by=-1 --include-in-header=/repo/primer_general_insurance/code-spacing.latex"
+PDF_EXTRA   := "-V mainfont='DejaVu Serif' -V sansfont='DejaVu Sans' -V monofont='DejaVu Sans Mono' --number-sections --shift-heading-level-by=-1 --include-in-header=/repo/primer_actuarial_general_insurance/code-spacing.latex"
 
 # For maths variants, add --metadata mathvariants=true to HTML_EXTRA.
 # Mermaid flag: " --lua-filter=" + MERMAID_FILTER (for both flag sets).

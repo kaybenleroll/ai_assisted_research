@@ -63,3 +63,10 @@ print('base gross, ceded, net annual:', base[1:4])
 print('gross/net rate (£ per policy-year):', base[5:7])
 print('higher-value gross, ceded, net annual:', higher[1:4])
 print('higher-value gross/net rate (£ per policy-year):', higher[5:7])
+
+# Nearest-rank 80% annual aggregate quantile, five equally weighted years.
+gross_q = sorted(base[1])[3]
+net_q = sorted(base[3])[3]
+assert (gross_q, net_q) == (300, 150)
+assert (gross_q - sum(base[1]) / 5, net_q - sum(base[3]) / 5) == (90, 40)
+print('80% gross/net quantile and excess over mean:', gross_q, net_q, 90, 40)
