@@ -9,7 +9,6 @@ paid <- 400000
 factor <- 1.2
 event_ultimate <- 300000
 trend <- 0.05
-annual_events <- list(numeric(0), c(100000), c(300000), c(200000, 200000), c(250000))
 retention <- 100000
 limit <- 150000
 treaty_cost <- 110000
@@ -34,7 +33,7 @@ annual_gross <- annual$gross
 annual_ceded <- annual$ceded
 annual_net <- annual$net
 stopifnot(identical(annual_gross, c(0, 100000, 300000, 400000, 250000)),
-          max(unlist(annual_events)) == 300000, max(annual_gross) == 400000,
+          max(events$gross) == 300000, max(annual_gross) == 400000,
           max(annual_net) == 200000, max(annual_net) - mean(annual_net) == 90000)
 mean_gross <- mean(annual_gross)
 mean_ceded <- mean(annual_ceded)

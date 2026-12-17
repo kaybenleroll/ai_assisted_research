@@ -55,11 +55,18 @@ stopifnot(all(records$paid == c(400,500,600,300,400,400)),
           all(snapshot(2024, as.Date('2024-12-31')) == c(100,400,100)),
           all(snapshot(2024, as.Date('2025-02-01')) == c(101,410,130)),
           nrow(records[records$year == 2024 & records$age == 2, ]) == 0)
-cell <- function(year, age, field) {
-  row <- records[records$year == year & records$age == age, field]
-  if (length(row) != 1) stop('missing or duplicate cell')
-  row
+cell <- function(year, age, field, data = records) {
+  values <- data |>
+    filter(.data$year == .env$year, .data$age == .env$age) |>
+    pull(all_of(field))
+  if (length(values) != 1) stop('missing or duplicate cell')
+  values
 }
+stopifnot(is.numeric(cell(2022, 1, 'incurred')),
+          inherits(try(cell(2024, 2, 'incurred'), silent = TRUE), 'try-error'))
+duplicated_records <- bind_rows(records, filter(records, year == 2022, age == 1))
+stopifnot(inherits(try(cell(2022, 1, 'incurred', duplicated_records),
+                       silent = TRUE), 'try-error'))
 link <- function(numerator, denominator) {
   if (denominator <= 0) stop('development denominator must be positive')
   numerator / denominator
