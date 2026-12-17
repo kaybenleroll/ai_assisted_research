@@ -21,14 +21,17 @@ ultimate <- incurred * factor
 frequency <- claims / exposure
 severity <- ultimate / claims
 ordinary <- (ultimate - event_ultimate) * (1 + trend)
-events <- tibble(year = c(1, 2, 3, 3, 4),
+events <- tibble(year = c(2, 3, 4, 4, 5),
                  gross = c(100000, 300000, 200000, 200000, 250000)) |>
   mutate(ceded = pmin(pmax(gross - retention, 0), limit))
 annual <- events |>
   group_by(year) |>
   summarise(gross = sum(gross), ceded = sum(ceded), .groups = "drop") |>
-  complete(year = 0:4, fill = list(gross = 0, ceded = 0)) |>
+  complete(year = 1:5, fill = list(gross = 0, ceded = 0)) |>
   mutate(net = gross - ceded)
+# Year 1 is empty; year 4 contains two separate occurrences.
+stopifnot((annual |> filter(year == 1) |> pull(gross)) == 0,
+          all((events |> filter(year == 4) |> pull(gross)) == c(200000, 200000)))
 annual_gross <- annual$gross
 annual_ceded <- annual$ceded
 annual_net <- annual$net
