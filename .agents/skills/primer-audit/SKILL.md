@@ -36,6 +36,20 @@ primer. Neither type of test replaces the human content judgement. Keep the
 content gate (`pass` or `fail`) separate from release readiness (`ready` or
 `not-ready`); unresolved primary or alternative gaps block the content gate.
 
+Before judging the source, independently inventory distinct material promised
+actions and mechanisms from the whole available request and tracked brief,
+including its reader-facing outline, scope, case and matrix; bind the inventory
+to their revisions and map existing route and concept IDs. Record what was read
+and left unassessed. For each primary or alternative action, pose an unfamiliar
+challenge and record the actual enabling teaching, reader operation, reviewer
+answer and material limit, or the gap and reader consequence, with a disposition. Seek disconfirming
+evidence; one example clears only the actions it teaches. Reconcile section and
+route judgements to every item: unchecked material prevents a complete-coverage
+claim and unresolved primary or alternative items block the content gate.
+Assess reference-only detail within its stated boundary. Use existing narrative
+or tables; this human judgement needs neither a new machine schema nor literal
+word matching.
+
 Before the final verdict, read the document as one reader journey and state
 whether the major sections develop their teaching jobs with enough reasoning,
 application and limits for the promised audience. Check the opening and
