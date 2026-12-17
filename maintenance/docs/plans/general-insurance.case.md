@@ -138,3 +138,10 @@ The expanded plan also calls for an apparent improvement driven only by mix and 
 Source revision `b125cc644278b6fe0556fe37b4bb25e001c8ad75`. The prior `788d91d` missing-handoff findings remain historical. The reverse mix at source 73 makes unchanged segment costs produce an apparent £260-to-£140 improvement and directs an investigation rather than an automatic rating decision. The separate joint stress at 1134–1136 combines cash, 1 June claim, 1 July asset maturity, 15 July and October recoveries, a floor, funding and contingency. The independent book at 1647–1659 now has its own dated historical settlement, separate receivable and facility decision; a full repayment after receipt would breach its floor. Paired hand-target checks appear at 729–805 and 1661–1807.
 
 The original case, catastrophe catalogue and synthetic assumptions remain intact. Qualitative planning handoff is ready for independent audit; no numerical/source validation, actuarial sign-off or release decision is asserted by this note.
+
+
+## Expansion Implementation Checkpoint: `c10baa3`
+
+Source revision `c10baa399be2caad110ddc28cfaca41448e3e4d4`. The case and synthetic assumptions remain as in `b125cc6`; language presentation was revised to meet Style Guide M9 after the earlier audit and checkpoint missed that requirement. The current case paths are operations 35–45, mix 69–81, reserving 338–404, catastrophe 827–956, combined liquidity 1152–1163 and integrated unfamiliar transfer 1691–1703. Paired checks remain complete at 745–825 and 1705–1859.
+
+Equivalent complete Python/R implementations must remain adjacent and labelled for HTML tabs, visible without JavaScript and sequential in PDF. Implementation reported scoped real-browser keyboard, ARIA, fragment and no-JavaScript checks; screen-reader testing remains unperformed. This revision-bound planning note is not a new whole-document audit or release approval.

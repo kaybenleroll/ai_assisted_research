@@ -202,3 +202,21 @@ Source revision `b125cc644278b6fe0556fe37b4bb25e001c8ad75`. This is a locator up
 | HMRC unexpired risk; IAIS ALM; PRA 2026 stress and IAIS ICP 16 | 1120; 1124; 1138, 1814 |
 
 Independent claim-to-source and current-applicability review is still required; an offline link pass or locator rebind does not establish support.
+
+
+## Expansion Citation Rebinding: `c10baa3`
+
+Source revision `c10baa399be2caad110ddc28cfaca41448e3e4d4`. The M9 tab-grouping change moves source locators but does not itself renew external source inspection or validate any cited claim. Preserve prior source-access, edition and jurisdiction limitations.
+
+| Source / claim | Current source locators |
+|---|---|
+| NAIC occurrence/claims-made | 11 |
+| CAS premium trend; McClenahan on-level; earned-premium adjustment | 59, 77; 65; 67 |
+| OpenStax binomial; ASOP 25 | 203; 205, 213 |
+| ASOP 43; Friedland BF/paid-incurred; CAS IBNR/IBNER | 344, 398; 370, 398, 1863; 380 |
+| NAIC catastrophe model; CAS 2021 exceedance; NIST Wilson; FEMA | 829, 853, 1865; 859; 936; 938, 1867 |
+| ASOP 56 model purpose/testing/output validation | 946 |
+| IFRS; Bank of England, APRA, NAIC RBC; NAIC reinsurance | 1095, 1864; 1097; 1112 |
+| HMRC unexpired risk; IAIS ALM; PRA 2026 stress and IAIS ICP 16 | 1144; 1148; 1162, 1866 |
+
+Independent claim-to-source support and current applicability remain separate from HTML tab, link and numerical checks.
