@@ -6,20 +6,21 @@ import pandas as pd
 segments = pd.DataFrame({"segment": ["A", "B"],
                          "old_weight": [.8, .2], "new_weight": [.2, .8],
                          "cost": [100, 300], "rate": [150, 350]})
-old_weights, new_weights = segments["old_weight"], segments["new_weight"]
-costs, rates = segments["cost"], segments["rate"]
-def average(weights, values):
-    return sum(w * v for w, v in zip(weights, values))
-old_cost, new_cost = average(old_weights, costs), average(new_weights, costs)
-old_rate, new_rate = average(old_weights, rates), average(new_weights, rates)
-future_cost = average(new_weights, costs * 1.05)
+def weighted_average(weight_column, value_column):
+    return (segments[weight_column] * segments[value_column]).sum()
+
+old_cost = weighted_average('old_weight', 'cost')
+new_cost = weighted_average('new_weight', 'cost')
+old_rate = weighted_average('old_weight', 'rate')
+new_rate = weighted_average('new_weight', 'rate')
+future_cost = new_cost * 1.05
 indication = future_cost / .75
 change = indication / new_rate - 1
 assert (old_cost, new_cost, old_rate, new_rate, future_cost) == (140, 260, 190, 310, 273)
 assert indication == 364 and isclose(change, 54 / 310, abs_tol=1e-12)
 # Reverse the mix; neither segment changes.
-assert average(new_weights, costs) == 260
-assert average(old_weights, costs) == 140
+assert weighted_average('new_weight', 'cost') == 260
+assert weighted_average('old_weight', 'cost') == 140
 assert isclose((future_cost / new_rate) / .75 - 1, change, abs_tol=1e-12)
 
 older_paid = (40, 80); older_incurred = (80, 100)

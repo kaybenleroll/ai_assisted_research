@@ -64,20 +64,22 @@ def snapshot(year, valuation):
     if joined["case"].isna().any():
         raise ValueError('missing case estimate at valuation')
     joined["paid"] = joined["paid"].fillna(0)
-    return (joined["n"].sum(), (joined["n"] * joined["paid"]).sum(),
-            (joined["n"] * joined["case"]).sum())
+    return {"count": joined["n"].sum(),
+            "paid": (joined["n"] * joined["paid"]).sum(),
+            "case": (joined["n"] * joined["case"]).sum()}
 
 cells = []
 for year in (2022, 2023, 2024):
     for calendar in range(year, 2025):
-        _, paid, case = snapshot(year, D(f'{calendar}-12-31'))
+        totals = snapshot(year, D(f'{calendar}-12-31'))
         cells.append({"year": year, "age": calendar - year + 1,
-                      "paid": paid, "incurred": paid + case})
+                      "paid": totals['paid'],
+                      "incurred": totals['paid'] + totals['case']})
 development = pd.DataFrame(cells).set_index(["year", "age"])
 assert development["paid"].tolist() == [400, 500, 600, 300, 400, 400]
 assert development["incurred"].tolist() == [500, 550, 600, 400, 440, 500]
-assert snapshot(2024, D('2024-12-31')) == (100, 400, 100)
-assert snapshot(2024, D('2025-02-01')) == (101, 410, 130)
+assert snapshot(2024, D('2024-12-31')) == {'count': 100, 'paid': 400, 'case': 100}
+assert snapshot(2024, D('2025-02-01')) == {'count': 101, 'paid': 410, 'case': 130}
 assert (2024, 2) not in development.index  # unobserved, not zero
 
 def link(numerator, denominator):

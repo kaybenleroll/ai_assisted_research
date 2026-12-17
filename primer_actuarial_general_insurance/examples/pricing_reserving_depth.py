@@ -34,9 +34,17 @@ assert sum(losses) / len(losses) == 200 and sum(x > 300 for x in losses) == 3
 fixed_losses = [200 * sum(x) for x in product((0, 1), repeat=2)]
 assert sum(fixed_losses) / 4 == 200 and sum(x > 300 for x in fixed_losses) == 1
 # Seeded simulation estimates the enumerated probability; not model validation.
-rng = Random(417); trials = 16000
-simulated = sum(sum((100 if rng.randrange(2) == 0 else 300) * rng.randrange(2)
-                    for _ in range(2)) > 300 for _ in range(trials)) / trials
+rng = Random(417)
+trials = 16000
+exceedances = 0
+for _ in range(trials):
+    aggregate = 0
+    for _ in range(2):
+        severity = 100 if rng.randrange(2) == 0 else 300
+        claim_occurred = rng.randrange(2)
+        aggregate += severity * claim_occurred
+    exceedances += aggregate > 300
+simulated = exceedances / trials
 assert abs(simulated - 3 / 16) < .02
 # Chosen credibility weight: no claim that either hypothetical group truth is known.
 blend = .25 * 600 + .75 * 400
@@ -47,17 +55,21 @@ assert pure_ibnr + ibner == 100000
 # Counterfactual delay removes 20 identical C1 claims from the snapshot.
 valuation = D('2024-12-31')
 # (claim count, report date, payment date); £4,000 paid and £1,000 case each.
-original = [(100, D('2024-03-05'), D('2024-06-01'))]
-delayed = [(80, D('2024-03-05'), D('2024-06-01')),
-           (20, D('2025-01-10'), D('2025-02-01'))]
-def dated_snapshot(rows):
-    reported = [n for n, report, _ in rows if report <= valuation]
-    paid = sum(n * 4000 for n, report, payment in rows
-               if report <= valuation and payment <= valuation)
-    return paid, paid + sum(reported) * 1000
-assert dated_snapshot(original) == (400000, 500000)
-assert dated_snapshot(delayed) == (320000, 400000)
-paid, incurred = dated_snapshot(delayed)
+original = pd.DataFrame({'count': [100], 'report': [D('2024-03-05')],
+                         'payment': [D('2024-06-01')]})
+delayed = pd.DataFrame({'count': [80, 20],
+                        'report': [D('2024-03-05'), D('2025-01-10')],
+                        'payment': [D('2024-06-01'), D('2025-02-01')]})
+
+def dated_snapshot(claims):
+    reported = claims.loc[claims['report'] <= valuation]
+    paid = (reported.loc[reported['payment'] <= valuation, 'count'] * 4000).sum()
+    return {'paid': paid, 'incurred': paid + reported['count'].sum() * 1000}
+
+assert dated_snapshot(original) == {'paid': 400000, 'incurred': 500000}
+assert dated_snapshot(delayed) == {'paid': 320000, 'incurred': 400000}
+snapshot = dated_snapshot(delayed)
+paid, incurred = snapshot['paid'], snapshot['incurred']
 prior = 650000
 old_cdf, revised_cdf = 1.2, 1.5
 old_chain = incurred * old_cdf

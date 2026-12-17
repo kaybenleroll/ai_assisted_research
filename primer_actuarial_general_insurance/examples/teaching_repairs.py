@@ -67,6 +67,8 @@ present_value = 100 / 1.05
 resources, requirement = 130 - 100, 25
 assert isclose(present_value, 2000 / 21, abs_tol=1e-10)
 assert resources == 30 and resources / requirement == 1.2
-print('selection averages:', weighted((80, 20)), weighted((20, 80)))
-print('reinstated recovery:', recoveries(1))
-print('practice exposure, IBNR, unpaid:', exposure, ibnr, unpaid)
+print('Renewal mix: old and new loss costs per policy-year:',
+      weighted((80, 20)), weighted((20, 80)))
+print('Reinsurance: recovery on each event with one reinstatement (£000):',
+      recoveries(1))
+print('Reserving practice: exposure, IBNR and unpaid:', exposure, ibnr, unpaid)

@@ -31,7 +31,8 @@ def snapshot(valuation):
         included['payment'] <= valuation, 0)
     included['case_total'] = included['count'] * included['case']
     paid = included['paid_to_date'].sum()
-    return included['count'].sum(), paid, paid + included['case_total'].sum()
+    return {'count': included['count'].sum(), 'paid': paid,
+            'incurred': paid + included['case_total'].sum()}
 
 old = snapshot(D('2024-12-31'))
 updated = snapshot(D('2025-02-01'))
@@ -41,15 +42,15 @@ except ValueError:
     pass
 else:
     raise AssertionError('unsupported valuation accepted')
-assert exposure == 1000 and old == (100, 400000, 500000)
-assert updated == (101, 410000, 540000)
+assert exposure == 1000 and old == {'count': 100, 'paid': 400000, 'incurred': 500000}
+assert updated == {'count': 101, 'paid': 410000, 'incurred': 540000}
 # The factor is deliberately held fixed to isolate the changed snapshot.
 def gross_rate(incurred, factor=1.2):
     return ((incurred * factor - 300000) * 1.05 + 210000) / exposure / .70
-assert isclose(gross_rate(old[2]), 750) and isclose(gross_rate(updated[2]), 822)
+assert isclose(gross_rate(old['incurred']), 750) and isclose(gross_rate(updated['incurred']), 822)
 # Hypothetical later-age selection: 540000 * 1.1 = 594000;
 # (294000 * 1.05 + 210000) / (1000 * .70) = 741.
-assert isclose(gross_rate(updated[2], 1.1), 741)
+assert isclose(gross_rate(updated['incurred'], 1.1), 741)
 on_level_premium = 700000 * 1.10
 loss_ratio = 525000 / on_level_premium
 change = loss_ratio / .70 - 1
@@ -67,7 +68,7 @@ blend = weight * own + (1 - weight) * complement
 assert blend == 450 and min(own, complement) <= blend <= max(own, complement)
 assert 0 * own + 1 * complement == complement and 1 * own + 0 * complement == own
 print('exposure and snapshots:', exposure, old, updated)
-print('gross indications:', gross_rate(old[2]), gross_rate(updated[2]), gross_rate(updated[2], 1.1))
+print('gross indications:', gross_rate(old['incurred']), gross_rate(updated['incurred']), gross_rate(updated['incurred'], 1.1))
 print('loss ratio, indicated change:', loss_ratio, change)
 print('illustrative aggregate mean, variance, credibility blend:', mean, variance, blend)
 

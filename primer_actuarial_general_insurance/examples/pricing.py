@@ -18,15 +18,12 @@ events["ceded"] = (events["gross"] - retention).clip(lower=0, upper=limit)
 annual = (events.groupby("year", as_index=True)[["gross", "ceded"]].sum()
           .reindex(range(5), fill_value=0))
 annual["net"] = annual["gross"] - annual["ceded"]
-annual_gross = annual["gross"].tolist()
-annual_ceded = annual["ceded"].tolist()
-annual_net = annual["net"].tolist()
-assert annual_gross == [0, 100000, 300000, 400000, 250000]
-assert events["gross"].max() == 300000
-assert max(annual_gross) == 400000 and max(annual_net) == 200000
-assert max(annual_net) - sum(annual_net) / len(annual_net) == 90000
-mean_gross = sum(annual_gross) / len(annual_gross)
-mean_ceded = sum(annual_ceded) / len(annual_ceded)
+assert annual['gross'].tolist() == [0, 100000, 300000, 400000, 250000]
+assert events['gross'].max() == 300000
+assert annual['gross'].max() == 400000 and annual['net'].max() == 200000
+assert annual['net'].max() - annual['net'].mean() == 90000
+mean_gross = annual['gross'].mean()
+mean_ceded = annual['ceded'].mean()
 gross_loss = ordinary + mean_gross
 net_loss = gross_loss - mean_ceded + treaty_cost
 gross_rate = gross_loss / exposure / (1 - expense - margin)

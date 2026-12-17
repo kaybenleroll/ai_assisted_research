@@ -3,19 +3,15 @@ library(dplyr)
 library(tidyr)
 library(tibble)
 recovery <- function(x) pmin(pmax(x - 100, 0), 150)
-base <- list(numeric(0), c(100), c(300), c(200,200), c(250))
-revised <- list(numeric(0), c(100,150), c(300), c(200,200), c(250))
-summary_years <- function(years) {
-  events <- tibble(year = rep(seq_along(years), lengths(years)),
-                   loss = unlist(years)) |>
-    mutate(ceded = recovery(loss))
-  annual <- events |>
+base <- tibble(year = c(2, 3, 4, 4, 5), loss = c(100, 300, 200, 200, 250))
+revised <- bind_rows(base, tibble(year = 2, loss = 150))
+summary_years <- function(events) {
+  events |>
+    mutate(ceded = recovery(loss)) |>
     group_by(year) |>
     summarise(maximum = max(loss), gross = sum(loss), ceded = sum(ceded),
               .groups = "drop") |>
-    complete(year = seq_along(years),
-             fill = list(maximum = 0, gross = 0, ceded = 0))
-  list(gross = annual$gross, ceded = annual$ceded, maximum = annual$maximum)
+    complete(year = 1:5, fill = list(maximum = 0, gross = 0, ceded = 0))
 }
 b <- summary_years(base)
 r <- summary_years(revised)

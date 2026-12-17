@@ -1,27 +1,28 @@
 """Event-year transfer; losses and recoveries in £000."""
 import pandas as pd
 
-years = [[], [80, 70], [120], [100, 100]]
 threshold, retention, limit = 100, 50, 60
-recover = lambda loss: min(max(loss - retention, 0), limit)
-events = pd.DataFrame([{"year": year, "loss": loss}
-                       for year, losses in enumerate(years) for loss in losses])
-events["ceded"] = (events["loss"] - retention).clip(lower=0, upper=limit)
-annual = (events.groupby("year").agg(maximum=("loss", "max"),
-          total=("loss", "sum"), ceded=("ceded", "sum"))
-          .reindex(range(len(years)), fill_value=0))
-annual["net"] = annual["total"] - annual["ceded"]
-maxima, totals, ceded, net = (annual[col].tolist()
-                              for col in ("maximum", "total", "ceded", "net"))
-counts = [sum(x > threshold for x in maxima),
-          sum(x >= threshold for x in maxima),
-          sum(x > threshold for x in totals),
-          sum(x >= threshold for x in totals)]
+
+def recover(loss):
+    return min(max(loss - retention, 0), limit)
+
+# One row per event. Year 0 deliberately has no events.
+events = pd.DataFrame({'year': [1, 1, 2, 3, 3],
+                       'loss': [80, 70, 120, 100, 100]})
+events['ceded'] = (events['loss'] - retention).clip(lower=0, upper=limit)
+annual = (events.groupby('year').agg(maximum=('loss', 'max'),
+          total=('loss', 'sum'), ceded=('ceded', 'sum'))
+          .reindex(range(4), fill_value=0))
+annual['net'] = annual['total'] - annual['ceded']
+counts = [(annual['maximum'] > threshold).sum(),
+          (annual['maximum'] >= threshold).sum(),
+          (annual['total'] > threshold).sum(),
+          (annual['total'] >= threshold).sum()]
 # Independent hand targets, including the zero year and attachment/exhaustion.
-assert maxima == [0, 80, 120, 100] and totals == [0, 150, 120, 200]
-assert counts == [1, 2, 3, 3] and len(years) == 4
+assert annual['maximum'].tolist() == [0, 80, 120, 100] and annual['total'].tolist() == [0, 150, 120, 200]
+assert counts == [1, 2, 3, 3] and len(annual) == 4
 assert [recover(x) for x in (0, 50, 80, 100, 110, 120)] == [0, 0, 30, 50, 60, 60]
-assert ceded == [0, 50, 60, 100] and net == [0, 100, 60, 100]
-assert recover(totals[3]) == 60 and ceded[3] - recover(totals[3]) == 40
-print('maxima, totals, ceded, net (£000):', maxima, totals, ceded, net)
+assert annual['ceded'].tolist() == [0, 50, 60, 100] and annual['net'].tolist() == [0, 100, 60, 100]
+assert recover(annual.loc[3, 'total']) == 60 and annual.loc[3, 'ceded'] - recover(annual.loc[3, 'total']) == 40
+print('Annual event results (£000):\n', annual)
 print('occurrence >, >=; aggregate >, >= counts out of four:', counts)

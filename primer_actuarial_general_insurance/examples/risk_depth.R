@@ -1,6 +1,7 @@
 # Catastrophe, validation and transfer examples; amounts in £000.
 library(dplyr)
 library(tibble)
+library(tidyr)
 layer <- function(loss, retention, limit) pmin(pmax(loss - retention, 0), limit)
 insured <- function(damage, deductible, limit)
   pmin(pmax(damage - deductible, 0), limit)
@@ -57,17 +58,24 @@ unpaid <- ultimate - paid
 ordinary <- (ultimate - 40) * 1.05
 future_loss <- ordinary + 16
 rate <- future_loss * 1000 / exposure / .75
-years <- list(numeric(0), c(40, 30), 100)
-maxima <- vapply(years, function(y) if (length(y)) max(y) else 0, numeric(1))
-totals <- vapply(years, sum, numeric(1))
-recoveries <- vapply(years, function(y) sum(layer(y, 30, 20)), numeric(1))
-net <- totals - recoveries
+events <- tibble(year = c(2, 2, 3), loss = c(40, 30, 100))
+annual <- events |>
+  mutate(recovery = layer(loss, 30, 20)) |>
+  group_by(year) |>
+  summarise(maximum = max(loss), total = sum(loss),
+            recovery = sum(recovery), .groups = "drop") |>
+  complete(year = 1:3, fill = list(maximum = 0, total = 0, recovery = 0)) |>
+  mutate(net = total - recovery)
+maxima <- annual$maximum
+totals <- annual$total
+recoveries <- annual$recovery
+net <- annual$net
 counts <- c(sum(maxima > 50), sum(totals > 50))
 stopifnot(ultimate == 120, unpaid == 60, ordinary == 84, future_loss == 100,
           abs(rate - 2000 / 3) < 1e-10, all(maxima == c(0, 40, 100)),
           all(totals == c(0, 70, 100)), all(counts == c(1, 2)),
           all(recoveries == c(0, 10, 20)), all(net == c(0, 60, 80)),
-          layer(totals[2], 30, 20) == 20)
+          layer(annual |> filter(year == 2) |> pull(total), 30, 20) == 20)
 print(list(event = event, ceded = ceded, capped = capped,
            residuals = residuals, cash = cash, ultimate = ultimate,
            unpaid = unpaid, rate = rate, counts = counts))

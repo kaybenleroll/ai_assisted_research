@@ -16,7 +16,9 @@ def literal(name):
 
 cat = runpy.run_path(str(root / 'examples/catastrophe.py'))
 reserve = runpy.run_path(str(root / 'examples/reserving.py'))
-assert literal('event_years') == cat['base']['years']
+event_years = [cat['base']['events'].loc[cat['base']['events']['year'] == year, 'gross'].tolist()
+               for year in range(5)]
+assert literal('event_years') == event_years
 expected = literal('incurred_development')
 observed = reserve['development']
 for year, values in expected.items():

@@ -1,6 +1,7 @@
 # Dated synthetic claim histories, £000; excluded expenses and recoveries.
 library(dplyr)
 library(tibble)
+library(tidyr)
 claims <- tibble(id = c('A1','A2','B1','B2','C1','C2'), n = c(1,1,1,1,100,1),
   occurrence = as.Date(c('2022-03-01','2022-05-01','2023-03-01','2023-05-01',
                          '2024-03-01','2024-12-20')),
@@ -42,14 +43,15 @@ snapshot <- function(year, valuation) {
   c(count = sum(joined$n), paid = sum(joined$n * joined$paid_amount),
     case = sum(joined$n * joined$case_amount))
 }
-cells <- list()
-for (year in 2022:2024) for (calendar in year:2024) {
-  x <- snapshot(year, as.Date(sprintf('%d-12-31', calendar)))
-  cells[[length(cells) + 1]] <- tibble(year = year, age = calendar-year+1,
-                                       paid = unname(x['paid']),
-                                       incurred = unname(x['paid'] + x['case']))
-}
-records <- bind_rows(cells)
+records <- crossing(year = 2022:2024, calendar = 2022:2024) |>
+  filter(calendar >= year) |>
+  rowwise() |>
+  mutate(age = calendar - year + 1,
+         values = list(snapshot(year, as.Date(sprintf('%d-12-31', calendar)))),
+         paid = unname(values['paid']),
+         incurred = unname(values['paid'] + values['case'])) |>
+  ungroup() |>
+  select(year, age, paid, incurred)
 stopifnot(all(records$paid == c(400,500,600,300,400,400)),
           all(records$incurred == c(500,550,600,400,440,500)),
           all(snapshot(2024, as.Date('2024-12-31')) == c(100,400,100)),

@@ -43,19 +43,21 @@ stopifnot(pure_ibnr + ibner == 100000)
 # Counterfactual delay removes 20 identical C1 claims from the snapshot.
 valuation <- as.Date('2024-12-31')
 # (claim count, report date, payment date); £4,000 paid and £1,000 case each.
-original <- data.frame(n = 100, report = as.Date('2024-03-05'),
+original <- tibble(n = 100, report = as.Date('2024-03-05'),
                        payment = as.Date('2024-06-01'))
-delayed <- data.frame(n = c(80, 20), report = as.Date(c('2024-03-05','2025-01-10')),
+delayed <- tibble(n = c(80, 20), report = as.Date(c('2024-03-05','2025-01-10')),
                       payment = as.Date(c('2024-06-01','2025-02-01')))
 dated_snapshot <- function(rows) {
-  reported <- rows$report <= valuation
-  paid <- sum(rows$n * 4000 * reported * (rows$payment <= valuation))
-  c(paid = paid, incurred = paid + sum(rows$n * reported) * 1000)
+  rows |>
+    filter(report <= valuation) |>
+    summarise(paid = sum(n * 4000 * (payment <= valuation)),
+              incurred = paid + sum(n) * 1000)
 }
-stopifnot(all(dated_snapshot(original) == c(400000, 500000)),
-          all(dated_snapshot(delayed) == c(320000, 400000)))
-paid <- unname(dated_snapshot(delayed)[1])
-incurred <- unname(dated_snapshot(delayed)[2])
+stopifnot(all(unlist(dated_snapshot(original), use.names = FALSE) == c(400000, 500000)),
+          all(unlist(dated_snapshot(delayed), use.names = FALSE) == c(320000, 400000)))
+delayed_totals <- dated_snapshot(delayed)
+paid <- delayed_totals$paid
+incurred <- delayed_totals$incurred
 prior <- 650000
 old_cdf <- 1.2
 revised_cdf <- 1.5

@@ -569,3 +569,18 @@ The tabular examples use pandas and tidyverse-style R; five additional quantitat
 ### Current revision checkpoint: ebea799
 
 The pricing and reserving R examples were corrected following independent review. Current validation and remaining gates are recorded in the companion audit; the user must review before a PR.
+
+### Reader-route editorial revision
+
+The catastrophe route now bridges a two-location exposure and stipulated common
+hazard intensity to the first aggregate event loss, distinguishing physical
+assumptions from covered loss and explaining what location-specific responses
+could change. The distribution route uses a funded mean and a proposed buffer to
+show both an 80% threshold decision and the residual worst-year exposure, with a
+stated discrete tail-average convention and its five-year limitation. Local
+links permit readers to continue the narrative before returning to complete
+standalone code. The cash schedules were compared for redundancy: the asset
+sale example addresses a claim-date gap, the recovery schedule distinguishes
+receivable from cash, and the funded schedule tests a maturity and facility;
+retain each distinct decision rather than delete its teaching outcome. An
+independent reader and rendered-output review remain necessary.

@@ -27,25 +27,25 @@ cash_scenario <- function(net_rate, future_cost, stress_increment, recovery_cash
   expenses <- premium * .25
   base <- opening_cash - gross_unpaid + recovery_cash + premium - expenses - future_cost
   stress <- base - stress_increment
-  c(premium = premium, expenses = expenses, base_cash = base,
-    stressed_cash = stress, stressed_surplus = stress - other_liability)
+  tibble(premium = premium, expenses = expenses, base_cash = base,
+         stressed_cash = stress, stressed_surplus = stress - other_liability)
 }
 base <- cash_scenario(5350 / 7, 535, 90)
 stopifnot(opening_surplus == 650,
-          all(abs(base - c(5350 / 7, 2675 / 14, 13835 / 14, 12575 / 14, 8375 / 14)) < 1e-8))
+          all(abs(unlist(base, use.names = FALSE) - c(5350 / 7, 2675 / 14, 13835 / 14, 12575 / 14, 8375 / 14)) < 1e-8))
 shortfall <- cash_scenario(5350 / 7, 535, 90, 120)
-stopifnot(gross_unpaid - 120 == 80, abs(shortfall["stressed_surplus"] - (base["stressed_surplus"] - 30)) < 1e-8)
+stopifnot(gross_unpaid - 120 == 80, abs(shortfall$stressed_surplus - (base$stressed_surplus - 30)) < 1e-8)
 higher <- cash_scenario(780, 546, 79)
-stopifnot(all(abs(higher - c(780, 195, 989, 910, 610)) < 1e-8))
-scenarios <- bind_rows(base = as_tibble_row(base), shortfall = as_tibble_row(shortfall),
-                       higher = as_tibble_row(higher), .id = "scenario")
+stopifnot(all(abs(unlist(higher, use.names = FALSE) - c(780, 195, 989, 910, 610)) < 1e-8))
+scenarios <- bind_rows(base = base, shortfall = shortfall,
+                       higher = higher, .id = "scenario")
 stopifnot(scenarios$stressed_surplus[scenarios$scenario == "shortfall"] <
           scenarios$stressed_surplus[scenarios$scenario == "base"])
 # Management trigger is hypothetical and applies to stressed closing surplus.
 trigger <- 580
-stopifnot(base["stressed_surplus"] > trigger, shortfall["stressed_surplus"] < trigger,
-          abs(base["stressed_surplus"] - trigger - 255 / 14) < 1e-8,
-          abs(trigger - shortfall["stressed_surplus"] - 165 / 14) < 1e-8)
+stopifnot(base$stressed_surplus > trigger, shortfall$stressed_surplus < trigger,
+          abs(base$stressed_surplus - trigger - 255 / 14) < 1e-8,
+          abs(trigger - shortfall$stressed_surplus - 165 / 14) < 1e-8)
 # Separate liquidity vignette, not a component of the preceding cash scenario.
 claim_date <- as.Date('2025-06-01')
 maturity_date <- as.Date('2025-07-01')
@@ -67,5 +67,5 @@ stopifnot(abs(pv - 2000 / 21) < 1e-8, future_cost - future_premium == 10)
 print(list(gross = gross_unpaid, recoverable = receivable, net = net_unpaid,
            bf = bf, bf_unpaid = bf - paid, opening = opening_surplus, base = base,
            shortfall = shortfall, higher = higher, pv = pv, gap = future_cost - future_premium))
-print(list(trigger_above = base["stressed_surplus"] - trigger, trigger_below = trigger - shortfall["stressed_surplus"],
+print(list(trigger_above = base$stressed_surplus - trigger, trigger_below = trigger - shortfall$stressed_surplus,
            liquidity_gap = liquidity_gap, sale_principal = sale_principal))

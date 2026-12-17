@@ -67,17 +67,20 @@ unpaid = ultimate - paid
 ordinary = (ultimate - 40) * 1.05
 future_loss = ordinary + 16
 rate = future_loss * 1000 / exposure / .75
-years = [[], [40, 30], [100]]
-maxima = [max(y, default=0) for y in years]
-totals = [sum(y) for y in years]
-recoveries = [sum(layer(x, 30, 20) for x in y) for y in years]
-net = [gross - ceded for gross, ceded in zip(totals, recoveries)]
-counts = [sum(x > 50 for x in maxima), sum(x > 50 for x in totals)]
+events = pd.DataFrame({'year': [2, 2, 3], 'loss': [40, 30, 100]})
+events['recovery'] = (events['loss'] - 30).clip(lower=0, upper=20)
+annual = (events.groupby('year').agg(maximum=('loss', 'max'),
+          total=('loss', 'sum'), recovery=('recovery', 'sum'))
+          .reindex([1, 2, 3], fill_value=0))
+annual['net'] = annual['total'] - annual['recovery']
+counts = [(annual['maximum'] > 50).sum(), (annual['total'] > 50).sum()]
 assert (ultimate, unpaid, ordinary, future_loss) == (120, 60, 84, 100)
 assert abs(rate - 2000 / 3) < 1e-10
-assert maxima == [0, 40, 100] and totals == [0, 70, 100]
-assert counts == [1, 2] and recoveries == [0, 10, 20]
-assert net == [0, 60, 80] and layer(totals[1], 30, 20) == 20
+assert annual['maximum'].tolist() == [0, 40, 100]
+assert annual['total'].tolist() == [0, 70, 100]
+assert counts == [1, 2] and annual['recovery'].tolist() == [0, 10, 20]
+assert annual['net'].tolist() == [0, 60, 80]
+assert layer(annual.loc[2, 'total'], 30, 20) == 20
 print('event, ceded, capped recoveries:', event, ceded, capped)
 print('validation residuals, cash:', residuals, cash)
 print('transfer ultimate, unpaid, rate, counts:', ultimate, unpaid, rate, counts)
