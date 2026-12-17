@@ -111,8 +111,13 @@ the published listing and complete standalone script. Challenge the example
 with a changed year or segment and check that its named result remains clear.
 Flag duplicated source data, named tables reduced to positional unlabelled
 values, token library imports, and fixture-heavy code that obscures the teaching
-operation. Correct these weaknesses or record why a scalar calculation or
-stateful loop is clearer; do not impose a quota of tables or pipelines.
+operation. Check each language independently for meaningful visual separation of
+stages, keeping related statements and their comments together. Inspect input
+records, assumptions and units, the technical reason for each stage, labelled
+outputs and whether verification obscures the teaching sequence. Prefer comments
+that explain decisions or limitations to narration of syntax. Correct weaknesses
+or record why a scalar calculation or stateful loop is clearer; do not impose a
+quota of tables, pipelines, blank lines or comments.
 
 Do not approve a broad brief because it names all relevant technologies. Before
 drafting, classify each route as primary, alternative, or reference-only and
