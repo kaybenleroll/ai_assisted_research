@@ -254,3 +254,18 @@ Source `fffc13c7f5cadd28630dd035a7375f346787ff78`; this is a source navigation a
 | HMRC, IAIS ALM, PRA 2026 and IAIS ICP16 | 1182; 1186; 1200, 2054 | Earlier source research; validate exact claims/current applicability. PRA exercise is not a forecast or toy calibration. |
 
 **Open R6 reconciliation:** the source note at 15 disclaims verification beyond three regulatory descriptions, but it does not identify which other time-sensitive claims are unverified inline. Determine each claim's actual verification status from source evidence, independently recheck as needed, and either verify it or flag it locally; make the note match only verified scope. Until this reconciliation the post-draft handoff is not complete. An offline link pass is not source verification.
+
+
+## Source-Assurance Reconciliation: `01a373f`
+
+Source `01a373f5db924aca9bee260296d0bc9b06ae3134`. The prior `fffc13c` inventory and R6 concern are historical. The current undated note at line 15 limits its positive claim to selected cited claims in sections 1–9 and says unverified claims are flagged inline. It does not assert that every uncited statement, entire cited document, jurisdiction or future version was checked. The cited-source table above retains current locators because the source repair changed no line counts; the following additions and access distinctions supersede its open concern for post-draft handoff, subject to independent review.
+
+| Claim / source | Scope and recorded inspection |
+|---|---|
+| NAIC 1991 NCCI examination, printed p84, line 424 | Directly inspected primary PDF page: claim-file versus shared claims-department costs in its workers-compensation context; it notes definitions vary. Does not prescribe all accounting systems. |
+| CAS 2016 Exam 8 examiner's report, question 20, line 885 | Directly inspected primary PDF: a stipulated one-reinstatement example with no cover after the layer is filled twice. It does not establish universal restoration or premium terms. |
+| CAS earned-premium article, line 79 | Direct page/full text inaccessible; now identified inline as a further source needing separate verification, without attributing a specific unverified claim. McClenahan chapter pp94–98 was directly checked for the re-rating method. |
+| FEMA Louisiana Harvey notice, lines 974 and 2055 | Indexed primary PDF text pp1–2 checked for notice and deduction; source now says indexed text was used and direct open unreliable. Not evidence of current terms or toy loss calibration. |
+| Other selected cited claims, lines in the `fffc13c` table | The source research table reports direct, scoped checks for NAIC triggers/cat models/reinsurance/RBC; OpenStax; CAS premium-trend and IBNR abstracts, on-level text, Friedland and 2021 exceedance clarification; ASOP 12/25/43/56; NIST; IFRS key terms/2018 education; Bank/PRA, APRA, HMRC and IAIS. These are checks of described passages or abstracts, not full-text or universal applicability claims. |
+
+Independent claim-to-source review, current effective rules and local applicability remain necessary; the R6 note is not an actuarial or legal assurance. The source's hypothetical calculations are not empirical findings.

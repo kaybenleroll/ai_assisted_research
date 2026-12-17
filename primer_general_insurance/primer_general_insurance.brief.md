@@ -2,11 +2,11 @@
 
 - Issue and milestone: #1004, [General insurance actuarial primer](https://github.com/kaybenleroll/ai_assisted_research/milestone/2); related implementation issues #1005, #1013, #1014, #1015 and #1006.
 - Brief revision: `general-insurance-plan-v1`.
-- Source revision: fffc13c7f5cadd28630dd035a7375f346787ff78
-- Source SHA-256: 911acea3d5d27969bd96af13f7cfb491169d67bdc49af82c77178c3a2841ce35
+- Source revision: 01a373f5db924aca9bee260296d0bc9b06ae3134
+- Source SHA-256: 443ae04e6a01ad43aebdcca5d1c860f6da4ba5a91c0814b779f23c0eb7b01edf
 - Original planning baseline: `672d7a9d57b480bc1989758007d7dc9d1e0f7b4d`.
 - Tracked path: `primer_general_insurance/primer_general_insurance.brief.md`; the case remains under `maintenance/docs/plans/`, and the draft is `primer_general_insurance/primer_general_insurance.md`.
-- State: source `fffc13c` implements the planned teaching repairs. The earlier independent audit `62ce6b8` withdrew its prior content pass and has not audited these revisions; source-assurance and whole-document review remain outstanding. Case assumptions are synthetic, not observed results.
+- State: source `01a373f` implements teaching and source-assurance repairs for independent review. The earlier independent audit `62ce6b8` withdrew its prior content pass and has not audited these revisions; whole-document review remains outstanding. Case assumptions are synthetic, not observed results.
 - Reader: the project owner, based on the request and established project reader guidance. Assume general technical literacy; do not assume actuarial expertise or prior calculus. The primer is also useful to a technically literate reader approaching insurance for the first time.
 - Prerequisites: comfort reading elementary algebra and charts is a working assumption, not a claim about the owner's training. Explain probability, expected values, discounting, distributions, uncertainty and necessary notation where first used. Do not require specialist actuarial texts, another primer, access to proprietary data, or knowledge of calculus. Introduce any derivatives used and their purpose before use.
 - Problem and motivation: an insurer must set a price for uncertain future claims, estimate what it still owes on past claims, and manage exposure to rare correlated losses. These decisions use related but different data, time horizons and assumptions; confusing them produces misleading prices, liabilities or capital decisions.
@@ -427,7 +427,7 @@ A same-method contextual count on 17 December 2026 counted word-like tokens outs
 After implementation, rebuild HTML/PDF with pinned container; run examples, sync, independent arithmetic, render/link/lint and interaction/accessibility checks. Re-read all new/changed routes and the whole promise inventory; rebind exact locators and source claims, then request independent audit. Any unresolved required action or unchecked scope remains blocking. No figures, sources, examples or concepts may be silently dropped to meet a size target.
 
 
-## Independent Promise Reassessment: `fffc13c`
+## Historical Independent Promise Reassessment: `fffc13c`
 
 Source revision `fffc13c7f5cadd28630dd035a7375f346787ff78`, SHA-256 `911acea3d5d27969bd96af13f7cfb491169d67bdc49af82c77178c3a2841ce35`; independently constructed full promise inventory at plan `58f0c9a` from the available request, whole brief/outline/scope/case and matrix, stable IDs `general-insurance-plan-v1`; revised workflow `af2e179`; prior independent audit `62ce6b8` withdrew its content pass. Historical findings and blind-test failures are preserved. This source-to-plan comparison does not repeat independent audit, source verification or certify reader comprehension.
 
@@ -476,3 +476,50 @@ The table independently revisits each material promise inventoried at `58f0c9a`;
 The `58f0c9a` same-method non-fenced word-like counts and comparator passages remain contextual only. Information theory 52–92 develops probability through joint and marginal distributions and an explicit dice comparison; GLM 184–218 connects denominator, count, model assumption and worked likelihood. The new GI 57–63 gives finite outcomes, expectation and a parameter sensitivity with decisions and boundaries; 219–235 separately contrasts severity and credibility. Spatial intensity → damage → policy/treaty is now at 887–891, and the non-IFRS purpose comparison at 1178–1183. These additions improve the identified teaching sequence; no claim is made that they match comparator depth in every respect or meet a token target. An independent whole-journey reader review should assess whether conditional probability, severity, parameter uncertainty, spatial uncertainty and reporting contrasts are sufficiently connected, and whether current tables/figures/navigation carry the promised jobs.
 
 Implementation reported 26 pinned Python/R examples passing, sync and eight checker unit tests, pinned HTML/PDF build, render QA, offline links and lint; final prose-only prompt edit was followed by another build/sync/render QA/offline link check. Scoped Chromium/Playwright check reported 13 tabs, keyboard, ARIA, R fragment and no-JavaScript; screen-reader/AT testing was not performed and PDF is untagged. These are execution and rendering observations, not independent technical review. Source provenance and direct/indexed access qualifications are rebound in the source map. The original cases, scope exclusions and stable IDs remain; do not use prior withdrawn audit or passing code as a content pass.
+
+
+## Independent Promise Reassessment: `01a373f`
+
+Source revision `01a373f5db924aca9bee260296d0bc9b06ae3134`, SHA-256 `443ae04e6a01ad43aebdcca5d1c860f6da4ba5a91c0814b779f23c0eb7b01edf`; the independently constructed `58f0c9a` inventory of the available request, whole brief/outline/scope/case and matrix and its `fffc13c` item-by-item challenges remain the baseline. Stable route and concept IDs and the original exclusions are unchanged. The earlier audit `62ce6b8` withdrew its content pass; its partial blind tests and earlier checkpoints retain their original scope and are not rewritten as passes.
+
+**Handoff decision: ready for independent qualitative audit**, not an audit pass, professional opinion or release approval. The prior source-assurance blocker is addressed for handoff: the undated line-15 note states that selected cited claims in sections 1–9 were checked against primary sources and warns that unverified claims are flagged inline; source 79 identifies the inaccessible CAS paper and the directly checked McClenahan fallback, while source 974 distinguishes indexed FEMA PDF text from unreliable direct opening. This scoped wording does not certify every uncited claim, complete source document, legal applicability or future currency. The source map below identifies the selected claims and the reported direct/indexed review methods; an independent source reviewer must assess the note, each actual claim, relevant version and local application.
+
+The table reconciles every inventoried material action to the current source; each row incorporates the unfamiliar challenge, answer and limit detailed in the immediately preceding historical inventory. `Present` means a candidate teaching path is available, not an independent `verified` disposition. The `01a373f` source diff changes only the note and citations/access qualifications at lines 15, 79, 424, 885 and 974, without changing line counts; other locators and their prior scoped comparison remain applicable.
+
+| Route / action | Current evidence and scoped disposition |
+|---|---|
+| GI-PRICING C01 contract trigger/parties | 3–15: occurrence/claims-made example; present, wording and jurisdiction limit. |
+| C02 earned exposure | 17–21, 1743–1747: fractions and unfamiliar practice; present, earning convention stipulated. |
+| C03 dates/ledger | 23–49, 203–207: C2 snapshot and reconciliation; present, no backdating. |
+| C04 frequency/severity | 51–63: consistent unit, count and loss; present, fixed severity and independence stipulated. |
+| C05 aggregate/uncertainty | 57–63, 219–235: finite distribution, sensitivity and credibility; present, not fitted. |
+| C06 development/trend | 65–73, 203–217: maturity versus cost-date projection; present, selected assumptions. |
+| C07 premium/load | 69–73, 85–93: variable expense, margin and fixed-cost distinction; present, not a filing. |
+| C07/C20 on-level/loss ratio | 75–93, 209–213: matched rates, mix and bases; present, CAS full text unavailable is flagged at 79 and independently checked McClenahan method cited. |
+| C20 catastrophe normalisation | 65–71, 1753–1755: historical removal and independent future allowance; present, same cost basis stipulated. |
+| C08 credibility/fairness | 225–235: stability/bias comparison; present, arbitrary weight does not establish fairness. |
+| C08/C17 selection/cycle | 95–101: take-up, mix and conditional feedback; present, no inferred causation or deterministic cycle. |
+| GI-RESERVING C09 paid/case/IBNR/unpaid | 358–364, 1743–1747: bridge and independent practice; present, terminology and split vary. |
+| C10 triangles | 366–386, 428–619: dated records to paid/incurred; present, missing cells remain unknown. |
+| C11 development/BF/tail | 388–392, 406–418, 1749–1751: factor and independent prior comparisons; present, toy selection not validated. |
+| C12 reporting change | 394–418, 1749–1751: stale factor, alternative and decision; present, no calibrated range. |
+| C21 allocated/unallocated expenses | 420–424: £8k/£12k decomposition; present; directly inspected 1991 NAIC workers-compensation context added at 424 and conventions can vary. |
+| C21 salvage/recoveries | 420–424, 1144–1153: gross/net and double-count boundary; present, no universal accounting presentation. |
+| GI-CAT C13 spatial/policy | 849–857, 871–877, 887–891: intensity, damage and terms; present, no fitted physical model. |
+| C14 event/annual exceedance | 893–974, 1672–1727: zero year, thresholds and uncertainty; present, finite catalogue uncalibrated. |
+| C15 occurrence/cap | 865–877: per-event layer and stated annual cap; present, wording and collectability matter. |
+| C15 reinstatement | 879–885: one stipulated restoration and separate premium; present; directly inspected CAS 2016 question 20 cited at 885, not a universal contract. |
+| C24 recoverable | 1144–1153, 1190–1200: gross, ceded, receivable and timing; present, collectability/recognition stipulated. |
+| GI-RISK C16 purposes | 1127–1143, 1172–1183: nominal, discounted and internal-ratio contrasts; present, no IFRS/SCR result. |
+| C17 feedback | 1164–1171, 1202–1215: C2 monitoring and re-selection; present, fictional controls. |
+| C18 stress/capital | 1154–1171: incremental stress after funded mean; present, scenario is not capital. |
+| C22 timing/remaining coverage | 1172–1184: discount and conditional provision comparison; present, applicable rules matter. |
+| C23 liquidity/ALM | 1186–1200: claim, maturity, recovery and facility; present, availability is stipulated. |
+| GI-REF C19 specialist boundaries | 2049–2059 and distributed limits: sources and next-step cautions present; sufficiency of unfamiliar boundary-action feedback remains **not checked**. The specialist fitting/filing route remains reference-only. |
+| Practice exposure/IBNR/unpaid | 1743–1747: 1.5 policy-years, incurred 70, IBNR 30, unpaid 60; present with convention. |
+| Practice reporting/reserve | 1749–1751: old and slower CL/BF plus decision; present, factors hypothetical. |
+| Practice catastrophe double count | 1753–1755: correct 800 to 500 under stipulated basis; present, different periods. |
+| S3/R6 | 3–15: background and route present; scoped R6 note and CAS/FEMA access qualifications present. Independent source reviewer must assess exact support and note wording. |
+| M9/navigation/figures/reading | 1757–1891 and all paired fences, 2049–2059: 13 paired examples and annotated reading; implementation reported browser checks and sampled PDF. Screen-reader and full visual/reader navigation sufficiency remain **not checked**; PDF untagged. |
+
+The comparator analysis at `58f0c9a` and `fffc13c` remains contextual: information-theory and GLM passages support assessment of reasoning depth, not a word quota. The current finite-probability, heterogeneous-severity, spatial and purpose comparisons provide candidate paths, but an independent reader review must judge their depth and relationships. Implementation reported 26 pinned examples, sync, eight unit tests, build, render QA, offline links and lint at `fffc13c`, with scoped 13-tab browser checks; `01a373f` prose-only source verification repair was followed by pinned build/sync/render QA, offline links and lint, and sampled PDF pages. These are execution/render observations, not current independent teaching or source audit.
