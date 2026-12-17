@@ -11,7 +11,7 @@ def recovery(loss):
 def catalogue(value):
     if value < 0:
         raise ValueError('insured value cannot be negative')
-    events = pd.DataFrame({'year': [1, 2, 3, 3, 4],
+    events = pd.DataFrame({'year': [2, 3, 4, 4, 5],
                            'susceptibility': [.2, .6, .4, .4, .5]})
     events['gross'] = (value * .5 * events['susceptibility']).round(8)
     return events
@@ -21,7 +21,7 @@ def calculate(value):
     events["ceded"] = (events["gross"] - 100).clip(lower=0, upper=150)
     annual = (events.groupby("year").agg(gross=("gross", "sum"),
               ceded=("ceded", "sum"), maximum=("gross", "max"))
-              .reindex(range(5), fill_value=0))
+              .reindex(range(1, 6), fill_value=0))
     annual["net"] = annual["gross"] - annual["ceded"]
     mean_gross, mean_ceded, mean_net = annual[["gross", "ceded", "net"]].mean()
     gross_rate = (315 + mean_gross) / .70
@@ -31,12 +31,14 @@ def calculate(value):
 
 base = calculate(1000)
 assert base['events']['gross'].tolist() == [100, 300, 200, 200, 250]
+assert base['annual'].loc[1, 'gross'] == 0  # zero-event year
+assert base['events'].loc[base['events']['year'] == 4, 'gross'].tolist() == [200, 200]
 assert base["annual"]["gross"].tolist() == [0, 100, 300, 400, 250]
 assert base["annual"]["ceded"].tolist() == [0, 0, 150, 200, 150]
 assert base["annual"]["net"].tolist() == [0, 100, 150, 200, 100]
 assert base["annual"]["maximum"].tolist() == [0, 100, 300, 200, 250]
 assert [recovery(x) for x in (50, 100, 200, 250, 300)] == [0, 0, 100, 150, 150]
-assert recovery(base['annual'].loc[3, 'gross']) == 150 != base["annual"].loc[3, "ceded"]  # wrong annual application
+assert recovery(base['annual'].loc[4, 'gross']) == 150 != base["annual"].loc[4, "ceded"]  # wrong annual application
 occ, agg = base["annual"]["maximum"], base["annual"]["gross"]
 assert sum(x > 200 for x in occ) == 2 and sum(x > 200 for x in agg) == 3
 assert sum(x >= 200 for x in occ) == 3 and sum(x >= 200 for x in agg) == 3

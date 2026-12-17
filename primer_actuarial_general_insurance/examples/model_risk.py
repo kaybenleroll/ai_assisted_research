@@ -6,19 +6,21 @@ import pandas as pd
 def recovery(x):
     return min(max(x - 100, 0), 150)
 
-base = pd.DataFrame({'year': [1, 2, 3, 3, 4],
+base = pd.DataFrame({'year': [2, 3, 4, 4, 5],
                      'loss': [100, 300, 200, 200, 250]})
 # A stipulated omitted peril adds a separate 150 event in the second year.
-revised = pd.concat([base, pd.DataFrame({'year': [1], 'loss': [150]})],
+revised = pd.concat([base, pd.DataFrame({'year': [2], 'loss': [150]})],
                     ignore_index=True)
 
 def summary(events):
     events = events.assign(ceded=(events['loss'] - 100).clip(lower=0, upper=150))
     return (events.groupby('year').agg(gross=('loss', 'sum'),
             ceded=('ceded', 'sum'), maximum=('loss', 'max'))
-            .reindex(range(5), fill_value=0))
+            .reindex(range(1, 6), fill_value=0))
 
 base_annual = summary(base)
+assert base_annual.loc[1, 'gross'] == 0
+assert base.loc[base['year'] == 4, 'loss'].tolist() == [200, 200]
 revised_annual = summary(revised)
 assert revised_annual['gross'].tolist() == [0,250,300,400,250] and revised_annual['ceded'].tolist() == [0,50,150,200,150]
 assert sum(base_annual['gross']) / 5 == 210 and sum(base_annual['ceded']) / 5 == 100

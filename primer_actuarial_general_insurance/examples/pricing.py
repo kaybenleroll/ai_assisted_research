@@ -12,12 +12,14 @@ assert exposure > 0 and claims > 0 and 0 <= expense + margin < 1
 ultimate = incurred * factor
 frequency, severity = claims / exposure, ultimate / claims
 ordinary = (ultimate - event_ultimate) * (1 + trend)
-events = pd.DataFrame({"year": [1, 2, 3, 3, 4],
+events = pd.DataFrame({"year": [2, 3, 4, 4, 5],
                        "gross": [100000, 300000, 200000, 200000, 250000]})
 events["ceded"] = (events["gross"] - retention).clip(lower=0, upper=limit)
 annual = (events.groupby("year", as_index=True)[["gross", "ceded"]].sum()
-          .reindex(range(5), fill_value=0))
+          .reindex(range(1, 6), fill_value=0))
 annual["net"] = annual["gross"] - annual["ceded"]
+assert annual.loc[1, 'gross'] == 0
+assert events.loc[events['year'] == 4, 'gross'].tolist() == [200000, 200000]
 assert annual['gross'].tolist() == [0, 100000, 300000, 400000, 250000]
 assert events['gross'].max() == 300000
 assert annual['gross'].max() == 400000 and annual['net'].max() == 200000

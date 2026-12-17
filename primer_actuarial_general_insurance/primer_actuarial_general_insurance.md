@@ -143,12 +143,14 @@ assert exposure > 0 and claims > 0 and 0 <= expense + margin < 1
 ultimate = incurred * factor
 frequency, severity = claims / exposure, ultimate / claims
 ordinary = (ultimate - event_ultimate) * (1 + trend)
-events = pd.DataFrame({"year": [1, 2, 3, 3, 4],
+events = pd.DataFrame({"year": [2, 3, 4, 4, 5],
                        "gross": [100000, 300000, 200000, 200000, 250000]})
 events["ceded"] = (events["gross"] - retention).clip(lower=0, upper=limit)
 annual = (events.groupby("year", as_index=True)[["gross", "ceded"]].sum()
-          .reindex(range(5), fill_value=0))
+          .reindex(range(1, 6), fill_value=0))
 annual["net"] = annual["gross"] - annual["ceded"]
+assert annual.loc[1, 'gross'] == 0
+assert events.loc[events['year'] == 4, 'gross'].tolist() == [200000, 200000]
 assert annual['gross'].tolist() == [0, 100000, 300000, 400000, 250000]
 assert events['gross'].max() == 300000
 assert annual['gross'].max() == 400000 and annual['net'].max() == 200000
@@ -1297,7 +1299,7 @@ def recovery(loss):
 def catalogue(value):
     if value < 0:
         raise ValueError('insured value cannot be negative')
-    events = pd.DataFrame({'year': [1, 2, 3, 3, 4],
+    events = pd.DataFrame({'year': [2, 3, 4, 4, 5],
                            'susceptibility': [.2, .6, .4, .4, .5]})
     events['gross'] = (value * .5 * events['susceptibility']).round(8)
     return events
@@ -1307,7 +1309,7 @@ def calculate(value):
     events["ceded"] = (events["gross"] - 100).clip(lower=0, upper=150)
     annual = (events.groupby("year").agg(gross=("gross", "sum"),
               ceded=("ceded", "sum"), maximum=("gross", "max"))
-              .reindex(range(5), fill_value=0))
+              .reindex(range(1, 6), fill_value=0))
     annual["net"] = annual["gross"] - annual["ceded"]
     mean_gross, mean_ceded, mean_net = annual[["gross", "ceded", "net"]].mean()
     gross_rate = (315 + mean_gross) / .70
@@ -1317,12 +1319,14 @@ def calculate(value):
 
 base = calculate(1000)
 assert base['events']['gross'].tolist() == [100, 300, 200, 200, 250]
+assert base['annual'].loc[1, 'gross'] == 0  # zero-event year
+assert base['events'].loc[base['events']['year'] == 4, 'gross'].tolist() == [200, 200]
 assert base["annual"]["gross"].tolist() == [0, 100, 300, 400, 250]
 assert base["annual"]["ceded"].tolist() == [0, 0, 150, 200, 150]
 assert base["annual"]["net"].tolist() == [0, 100, 150, 200, 100]
 assert base["annual"]["maximum"].tolist() == [0, 100, 300, 200, 250]
 assert [recovery(x) for x in (50, 100, 200, 250, 300)] == [0, 0, 100, 150, 150]
-assert recovery(base['annual'].loc[3, 'gross']) == 150 != base["annual"].loc[3, "ceded"]  # wrong annual application
+assert recovery(base['annual'].loc[4, 'gross']) == 150 != base["annual"].loc[4, "ceded"]  # wrong annual application
 occ, agg = base["annual"]["maximum"], base["annual"]["gross"]
 assert sum(x > 200 for x in occ) == 2 and sum(x > 200 for x in agg) == 3
 assert sum(x >= 200 for x in occ) == 3 and sum(x >= 200 for x in agg) == 3
@@ -1727,19 +1731,21 @@ import pandas as pd
 def recovery(x):
     return min(max(x - 100, 0), 150)
 
-base = pd.DataFrame({'year': [1, 2, 3, 3, 4],
+base = pd.DataFrame({'year': [2, 3, 4, 4, 5],
                      'loss': [100, 300, 200, 200, 250]})
 # A stipulated omitted peril adds a separate 150 event in the second year.
-revised = pd.concat([base, pd.DataFrame({'year': [1], 'loss': [150]})],
+revised = pd.concat([base, pd.DataFrame({'year': [2], 'loss': [150]})],
                     ignore_index=True)
 
 def summary(events):
     events = events.assign(ceded=(events['loss'] - 100).clip(lower=0, upper=150))
     return (events.groupby('year').agg(gross=('loss', 'sum'),
             ceded=('ceded', 'sum'), maximum=('loss', 'max'))
-            .reindex(range(5), fill_value=0))
+            .reindex(range(1, 6), fill_value=0))
 
 base_annual = summary(base)
+assert base_annual.loc[1, 'gross'] == 0
+assert base.loc[base['year'] == 4, 'loss'].tolist() == [200, 200]
 revised_annual = summary(revised)
 assert revised_annual['gross'].tolist() == [0,250,300,400,250] and revised_annual['ceded'].tolist() == [0,50,150,200,150]
 assert sum(base_annual['gross']) / 5 == 210 and sum(base_annual['ceded']) / 5 == 100
@@ -2093,24 +2099,26 @@ threshold, retention, limit = 100, 50, 60
 def recover(loss):
     return min(max(loss - retention, 0), limit)
 
-# One row per event. Year 0 deliberately has no events.
-events = pd.DataFrame({'year': [1, 1, 2, 3, 3],
+# One row per event. Year 1 deliberately has no events.
+events = pd.DataFrame({'year': [2, 2, 3, 4, 4],
                        'loss': [80, 70, 120, 100, 100]})
 events['ceded'] = (events['loss'] - retention).clip(lower=0, upper=limit)
 annual = (events.groupby('year').agg(maximum=('loss', 'max'),
           total=('loss', 'sum'), ceded=('ceded', 'sum'))
-          .reindex(range(4), fill_value=0))
+          .reindex(range(1, 5), fill_value=0))
 annual['net'] = annual['total'] - annual['ceded']
 counts = [(annual['maximum'] > threshold).sum(),
           (annual['maximum'] >= threshold).sum(),
           (annual['total'] > threshold).sum(),
           (annual['total'] >= threshold).sum()]
 # Independent hand targets, including the zero year and attachment/exhaustion.
+assert annual.loc[1, 'total'] == 0
+assert events.loc[events['year'] == 4, 'loss'].tolist() == [100, 100]
 assert annual['maximum'].tolist() == [0, 80, 120, 100] and annual['total'].tolist() == [0, 150, 120, 200]
 assert counts == [1, 2, 3, 3] and len(annual) == 4
 assert [recover(x) for x in (0, 50, 80, 100, 110, 120)] == [0, 0, 30, 50, 60, 60]
 assert annual['ceded'].tolist() == [0, 50, 60, 100] and annual['net'].tolist() == [0, 100, 60, 100]
-assert recover(annual.loc[3, 'total']) == 60 and annual.loc[3, 'ceded'] - recover(annual.loc[3, 'total']) == 40
+assert recover(annual.loc[4, 'total']) == 60 and annual.loc[4, 'ceded'] - recover(annual.loc[4, 'total']) == 40
 print('Annual event results (£000):\n', annual)
 print('occurrence >, >=; aggregate >, >= counts out of four:', counts)
 ```
