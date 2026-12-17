@@ -131,3 +131,15 @@ id = "operating-depth-r"
 language = "r"
 script = "examples/operating_depth.R"
 profile = "r"
+
+[[examples]]
+id = "risk-depth-python"
+language = "python"
+script = "examples/risk_depth.py"
+profile = "python-base"
+
+[[examples]]
+id = "risk-depth-r"
+language = "r"
+script = "examples/risk_depth.R"
+profile = "r"

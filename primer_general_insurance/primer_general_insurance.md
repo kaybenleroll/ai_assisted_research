@@ -36,7 +36,11 @@ This order connects the policy denominator to the claims ledger, reported incurr
 
 Insurance is a sequence of connected decisions. An underwriter considers the risk and terms, quotes a premium and, if accepted, records the bound policy. As time passes the insurer earns exposure; claims staff record reports, investigate cover and loss, set case estimates and make payments. Finance reconciles those records to cash and ledgers. Reinsurance staff identify the applicable treaty and pursue recoveries; actuarial analysis uses a dated, reconciled extract to estimate future price or unpaid loss. These are illustrative responsibilities: one person may perform several, outsourcing can change the handoffs, and contract and local rules govern actual obligations. A quote is not automatically a bound policy; a case estimate is not a payment; an expected recovery is not cash.
 
-C2 shows why each handoff needs a date and a version. On 31 December 2024 the claims extract excludes C2 because it had not been reported. On 10 January 2025 the claims team records its report and £30,000 case estimate. By 1 February, £10,000 has been paid and the case estimate remains £30,000: C2 adds £40,000 incurred to the original £500,000 snapshot. The finance owner checks that the payment appears in both claims and cash records; the actuarial owner then uses the £540,000 updated incurred on the later valuation date, while reinsurance staff investigate whether the event is ceded. If the cash ledger lacks the £10,000 entry, a named reconciliation owner records the exception, asks finance and claims to resolve it before the estimate is issued, and communicates any unresolved difference and its effect. These owners and deadline are hypothetical controls, not prescribed roles. The earlier extract remains a record of what was known then; backdating C2 into it would conceal the reporting lag.
+C2 shows why each handoff needs a date and a version. On 31 December 2024 the claims extract excludes C2 because it had not been reported. On 10 January 2025 the claims team records its report and £30,000 case estimate. By 1 February, £10,000 has been paid and the case estimate remains £30,000: C2 adds £40,000 incurred to the original £500,000 snapshot. The finance owner checks that the payment appears in both claims and cash records; the actuarial owner then uses the £540,000 updated incurred on the later valuation date, while reinsurance staff investigate whether the event is ceded. If the cash ledger lacks the £10,000 entry, a named reconciliation owner records the exception, asks finance and claims to resolve it by the hypothetical 3 February review meeting, and communicates any unresolved difference and its effect. These owners and deadline are hypothetical controls, not prescribed roles. The earlier extract remains a record of what was known then; backdating C2 into it would conceal the reporting lag.
+
+The commercial decision starts before a price is quoted. A proposer supplies information about the property or liability, and the underwriter checks whether the proposed activity, location and cover fit the insurer's appetite. Missing information can justify requesting evidence or declining to quote; an indication from an aggregate model does not itself establish that the specific risk is acceptable. If the proposer accepts, the insurer records the policy terms and effective dates. Written premium is associated with that contract, but receipt of cash, earning of premium and future claim payments need not happen together. Instalments, cancellation and collection failure create separate operational questions.
+
+When a loss is reported, claims staff determine whether the reported event meets the policy trigger and investigate loss and coverage. They may request documents, appoint an adjuster, make a partial payment or revise an estimate as evidence arrives. A case estimate represents the amount still expected on a known claim under its stated basis; paying part of it does not always reduce the estimate by the same amount if new information increases expected total loss. Staff distinguish reopening or a duplicate report from a new claim and record the reason for a change. Reinsurance recovery depends on the event and treaty terms as well as the gross claim; a delayed or disputed recovery does not itself remove the insurer's obligations to the policyholder. A later review compares what was expected with what happened and returns the finding to pricing, underwriting and reserving, with any action subject to authority and local rules.
 
 At renewal, a changed address, limit or deductible can change both premium and event exposure. A prudent handoff checks policy effective dates and terms against the exposure file before aggregating by segment or location. Underwriting, claims, finance and reinsurance can each have a correct figure for a different date or gross/net basis; reconciliation starts by explaining those definitions rather than forcing the figures to match. The later C2 decision uses a stipulated allocation and factor, not a discovery made by this illustrative workflow.
 
@@ -65,6 +69,8 @@ Suppose historical earned premium was £700,000 and an on-levelling factor of 1.
 ### Separate Mix, Rate Level and Cost Trend
 
 An average can move even if no individual segment changes. Consider a separate illustrative book with two segments, A and B. Each cost and rate below is pounds per earned policy-year on the same gross coverage and cost-date basis. Initially 80% of exposure is A and 20% is B; prospective exposure is 20% A and 80% B. Suppose A's expected loss cost is £100 and B's is £300 at the historical cost level. The weighted average is 0.8 × £100 + 0.2 × £300 = £140 for the old mix, but 0.2 × £100 + 0.8 × £300 = £260 for the new mix. Nothing happened to either segment's cost: the book contains more B. This is a composition effect, not evidence that claims became more expensive within a segment.
+
+Why might the mix move? A distribution partner may send more B business, A policies may not renew, or underwriting may change which risks it accepts. These possibilities have different consequences: a decline in A renewal could signal price or service friction, while a new B channel may bring risks unlike the older B experience. Investigate quote, bind and renewal counts by segment and period before treating the prospective weights as stable. Within each segment, expected loss cost can be understood as claim frequency per earned policy-year multiplied by average severity for the same claim definition and cost basis. A cost change can therefore come from more claims, larger claims, or both; shifts in reporting or coverage can imitate either. This decomposition supports a question to investigate, not proof of causation or a substitute for developing immature claims.
 
 Now suppose the current segment rates are £150 and £350, unchanged throughout. Applying those same rates to the two mixes gives £190 and £310 respectively. Average premium per exposure has risen even though no rate change was implemented. On-levelling asks what the historical exposure would have earned at current rates; it does not by itself convert the old mix into the future mix. Here the segment rates and weights are given, with no mid-period rate change. The CAS [premium trend discussion](https://www.casact.org/abstract/introduction-premium-trend) explains why average premium per exposure may change without a rate change. In practice, compare segments on consistent cover and exposure, and investigate shifts within each segment rather than assuming these two groups are homogeneous.
 
@@ -376,6 +382,8 @@ Use a separate small diagnostic in £000, not a replacement for the main case. A
 The current cohort at age 12 has paid 30 and incurred 90, so its reported case outstanding is 60. Mechanical paid development gives ultimate 30 × 2 = 60 and unpaid 60 − 30 = 30. That unpaid is less than the existing 60 case estimate: it implies negative total IBNR of 30. Negative development is possible, but adopting it without explanation would assume the known claims are materially overstated or recoveries change the basis. Incurred development instead gives 90 × 1.25 = 112.5 ultimate and 82.5 unpaid. The disagreement is a reason to check case adequacy, settlement speed, large claims, recoveries and the older cohort's comparability, not a reason to average the two automatically.
 
 As a separate comparison, stipulate an independently selected prior ultimate of 100 on the same exposure, gross and cost basis. With the incurred factor 1.25, the implied emerged proportion is 1/1.25 = 0.8. Bornhuetter–Ferguson adds the prior's remaining 20%, or 20, to incurred 90, giving ultimate 110 and unpaid 80. The prior is not estimated from this tiny triangle. If investigation suggested a different but still hypothetical incurred factor of 1.20, incurred development would give ultimate 108 and unpaid 78. The earlier 112.5 and this 108 are conditional sensitivities, not statistically calibrated bounds.
+
+To distinguish the competing explanations, compare claim-level report and settlement dates by accident cohort, coverage and size, and examine open and closed claim counts at the same age. If similar claims close sooner and case estimates at comparable stages remain adequate, faster settlement is a plausible contributor to an accelerated paid pattern. If payment timing is stable but initial case estimates have systematically become higher or lower relative to later outcomes, a change in case adequacy is a plausible contributor to the incurred pattern. Large claims, inflation, exposure mix, recoveries and incomplete recent outcomes can produce similar signals. Compare like with like, document the data and test alternative explanations before selecting factors; neither single observation proves a process change.
 
 A responsible selection would retain the conflicting results for discussion, reconcile payment and case movements, check whether a process or mix change explains the difference, and seek comparable cohorts and tail evidence before choosing a basis. For a provisional decision, do not release the difference between the paid and incurred results merely because the paid calculation is lower. The case estimate itself is uncertain, and a negative IBNR is not automatically an error. The CAS text [*Estimating Unpaid Claims Using Basic Techniques*](https://www.casact.org/sites/default/files/database/studynotes_friedland_estimating.pdf), version 3 (2010), discusses alternative methods and data limitations; the US [ASOP 43](https://www.actuarialstandardsboard.org/asops/propertycasualty-unpaid-claim-estimates/) addresses methods, assumptions and changing conditions within its professional scope. Neither validates this illustrative selection or determines a local reporting rule.
 
@@ -811,6 +819,14 @@ The assumed occurrence excess-of-loss treaty has £100,000 retention and £150,0
 
 Year 4 reveals a common error. Applying the occurrence layer once to the £400,000 annual sum would produce £150,000 recovery. Applying it correctly to each £200,000 event gives £100,000 twice, or £200,000. Which events count as one occurrence is determined by the actual treaty, not by this table. We assume a fresh limit for each event with no reinstatement constraint or premium, no annual aggregate cap and no exclusions or counterparty failure. Any of these terms can change the recovery and its timing. Do not equate an estimated future ceded amount with cash already received.
 
+### From Locations and Policy Terms to the Treaty
+
+The aggregate proxy above starts after a difficult practical step: the insurer must know what is exposed and which policy terms apply. Consider a separate two-location event in £000. Stipulate physical damage of 180 at location A and 120 at B. Each location has a policy deductible of 20 and a limit of 100 on the insurer's payment after the deductible. The covered losses are therefore min(180 − 20, 100) = 100 and min(120 − 20, 100) = 100. The occurrence gross loss is 200. Applying the existing 100 retention and 150 limit to that event gives 100 ceded and 100 retained. Applying the treaty directly to the 300 physical damage would ignore policy terms and produce a different answer. In real contracts the deductible, limit and aggregation may apply differently; check the wording rather than importing this ordering as a legal rule.
+
+The same total insured value can create different event losses when locations are clustered in one affected area rather than spread across different hazards. To investigate that, the analyst needs location, construction, occupancy, value and policy-term data, an event's local intensity and a relationship between intensity and damage. An incorrect postcode or missing limit can propagate through every later calculation. The [NAIC catastrophe model overview](https://content.naic.org/cipr_topics/topic_catastrophe_models.htm) describes hazard, exposure, vulnerability and financial components. Our two assumed damages demonstrate the financial handoff; they do not estimate the hazard, physical vulnerability or dependence. Multiple locations can be affected by the same event, so independent policy outcomes are not a safe default.
+
+Now return to the original catalogue's fourth year, with two distinct 200 events. The original treaty has a fresh per-event limit, so recovery is 100 plus 100 and annual retained loss is 200. As a *separate hypothetical contract*, add an annual aggregate recovery cap of 150 and apply it in event order. The first recovery is 100; only 50 of annual cap remains for the second, so the two recoveries are 100 and 50 and retained annual loss is 400 − 150 = 250. This illustrates how an apparent per-event protection can erode over a year. It is an explicitly stipulated cap, not an automatic feature of an occurrence treaty or a synonym for a reinstatement. Actual event definition, reinstatement rights and premiums, aggregate terms, prior utilisation, collectability and contract dates can all change the result.
+
 ### Occurrence and Aggregate Exceedance
 
 For an annual **occurrence exceedance** measure, take each year's largest event and count the years in which it exceeds a threshold. For **aggregate exceedance**, sum all events in each year first. The [CAS Syllabus Committee's 2021 clarification](https://www.casact.org/sites/default/files/2021-05/8_Grossi_Kunreuther_Errata_2021.pdf) distinguishes these annual measures from the severity of a single event. At a £200,000 threshold and a strict greater-than test, two of five annual maxima exceed it, versus three of five annual sums: 40% and 60% respectively. With a greater-than-or-equal test, both counts are three of five, or 60%. The difference at the boundary is intentional: year 4's maximum equals the threshold but its sum exceeds it.
@@ -893,6 +909,14 @@ For example, the new year-2 maximum is exactly £150,000: it changes the strict 
 A finite set also creates statistical uncertainty if it is treated as a sample. As a *separate hypothetical*, if five independent identically distributed annual outcomes had been sampled from a stable population and three exceeded a fixed threshold, a 95% Wilson binomial interval would be approximately 23.1% to 88.2%. The [NIST discussion of binomial confidence intervals](https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm) explains the Wilson construction. Under the assumed sampling model, the procedure is designed for approximately 95% repeated-sample coverage; this does not mean there is a 95% probability that a fixed unknown parameter is inside this particular interval. Its width warns against reading 3/5 as a precise probability. This catalogue was stipulated rather than sampled, so that interval is not a confidence interval for the case or a statement about a real peril. Independence, stationarity, exposure and model error need separate examination; increasing simulation runs cannot remove structural model bias.
 
 A real qualitative illustration is [FEMA's 6 September 2017 notice on the National Flood Insurance Program's response to Tropical Storm Harvey in Louisiana](https://www.fema.gov/print/pdf/node/314605). FEMA described temporary advances before an adjuster visit and a modified initial proof-of-loss process, with advances deducted from final settlement. This primary historical notice illustrates why a catastrophe can change both payment timing and claim-handling procedures, and why an old development pattern may need review. It does not supply an event-loss distribution, validate the synthetic figures or establish current policy terms.
+
+### Check a Model Before Using Its Output
+
+Start with the intended decision. A model suitable for comparing two ordinary-loss assumptions may not contain the data or dependence needed to estimate a catastrophe tail. **Implementation verification** asks whether the calculation follows its specification: for example, does a loss at the attachment produce zero recovery and does the policy limit bind? The assertions in this primer test such properties. **Input checks** ask whether exposure, dates, policy terms and claims reconcile to authoritative records. Neither proves that the underlying assumptions describe the world.
+
+**Output validation** compares predictions with suitable independent evidence and investigates discrepancies. Suppose a model predicted 10 claims in each of three comparable periods, while the actual counts were 8, 10 and 12 on matched exposure and claim definitions. Both totals are 30, so an aggregate-only reconciliation looks perfect. Actual minus predicted is −2, 0 and +2; their absolute differences sum to 4. The pattern warrants investigation of a changing mix, reporting delay, trend or chance before relying on a stable-period assumption. A fictional model owner records the data vintage, checks the denominator and dates with claims and underwriting, and pauses the proposed automatic use until the discrepancy is explained or a limitation and monitoring decision are accepted. There are only three invented observations here: the pattern does not establish a trend, quantify predictive accuracy or validate rare-event tails.
+
+A genuine validation plan states the purpose and the proposed decision first, then checks implementation, data, assumptions and outputs separately. It may compare with hold-out data not used to fit the model, perform sensitivity and stress tests, reconcile changes against a prior model version, and examine whether dependencies and omitted perils matter. Historical outcomes are informative only when the modelled exposure, terms and time period match them; a short record may contain no relevant severe event. More simulations reduce Monte Carlo noise under the chosen model but cannot repair missing perils, biased exposure or an incorrect vulnerability relationship. Document who can approve use, unresolved limitations and when new evidence triggers review. US [ASOP 56, *Modeling*](https://www.actuarialstandardsboard.org/asops/modeling-3/) discusses purpose, model testing and output validation in its professional scope; it is not a universal legal rule or a guarantee of prediction.
 
 ### Carry the Change into Price and Retained Stress
 
@@ -1093,6 +1117,14 @@ A separate investment comparison shows why assumed return matters. If £100,000 
 Asset–liability management asks whether assets can meet liabilities as they fall due as well as whether their total values appear adequate. Long-dated assets, a concentrated reinsurer receivable or unexpectedly fast claim payments can create a liquidity problem even when a simplified surplus is positive. Examine payment timing, asset maturities, marketability, collateral and adverse scenarios together; a liquid cash balance at the end of one toy scenario says nothing about a shortfall earlier in the year. [IAIS's asset–liability management definition](https://www.iais.org/?glossary=asset-liability-management-alm) describes this as coordinated management of assets and liabilities. This illustration does not prescribe an investment strategy.
 
 Consider a separate illustrative cash schedule, not an extra cash flow in the preceding scenario. At 1 June 2025 there is £20,000 available cash and a £50,000 claim payment due that day. A £100,000 asset matures on 1 July 2025, with no other cash flows assumed. The claim-date gap is £30,000 despite the asset's larger nominal maturity value. One hypothetical response is to arrange £30,000 of temporary funding until maturity, subject to availability, repayment and financing costs. Alternatively, if part of the asset can be sold immediately for 98% of its face amount, selling approximately £30,612 of face value yields £30,000 before other costs: the implied discount is about £612. These are arithmetic choices under stipulated terms, not a recommendation or evidence that funding or a sale is available. The example does not model intraday flows, market risk, collateral, other liabilities or future liquidity.
+
+### A Recovery Can Be an Asset and Still Arrive Too Late
+
+Use a separate hypothetical stress, with amounts in £000, not extra flows in the earlier case. At 1 May 2025 cash is 100 and a fully collectible 60 recovery is recognised at its nominal amount; there are no other flows. Pay 80 of gross claims on 1 June: cash becomes 20, while the 60 receivable remains. Receive 40 on 1 July and the remaining 20 on 1 October; cash then becomes 60 and 80, and the receivable falls to 20 and zero. Gross claim payment and ceded recovery are distinct flows. Counting the 60 receivable as cash on 1 June would hide the gap; counting it again when received would double count the asset. The assumed recognition and full collection are teaching assumptions, not an accounting opinion.
+
+Suppose management's internal minimum cash balance for this particular exercise is 30. The balance falls 10 below that threshold on 1 June, even though it recovers above the threshold in July. A fictional claims lead confirms payment timing, the reinsurance lead checks treaty documentation and collection dates, and the treasury owner tests committed funding or an asset sale before the claim falls due. If the facility is discretionary or collateral is required, the team tests those conditions under the same stress instead of assuming it will be available. The finance and risk owners report the timing, assumptions and remaining uncertainty to the person authorised to decide; they revisit the plan when receipts or payments change. Roles, threshold and flows are illustrative and do not establish a regulatory liquidity requirement.
+
+Solvency and liquidity are connected but distinct. A receivable, an accounting liability and eligible regulatory own funds each depend on their respective recognition and valuation rules; this cash schedule computes none of them. The PRA's [2026 Dynamic General Insurance Stress Test](https://www.bankofengland.co.uk/prudential-regulation/publication/2026/november/dygist-2026) describes timing of claims and recoveries, dependency on reinsurance and the executability of management actions under its particular scenario. Its results cannot be transferred as probabilities or capital requirements for this synthetic book. The IAIS [Insurance Core Principles, ICP 16](https://www.iais.org/uploads/2024/12/IAIS-ICPs-and-ComFrame-adopted-in-December-2024.pdf) discuss risk appetite and interdependent risks as supervisory principles; local rules and the insurer's circumstances govern their application.
 
 ### Monitor, Explain and Revise
 
@@ -1599,6 +1631,131 @@ stopifnot(all(maxima == c(0, 80, 120, 100)), all(totals == c(0, 150, 120, 200)),
           all(ceded == c(0, 50, 60, 100)), all(net == c(0, 100, 60, 100)),
           recover(totals[4]) == 60, ceded[4] - recover(totals[4]) == 40)
 print(list(maxima = maxima, totals = totals, ceded = ceded, net = net, counts = counts))
+```
+
+### An Integrated Exercise for a Different Book
+
+A separate book earns 200 policy-years in 2024. At 31 December 2024 it has paid 60 and incurred 100, in £000; a selected 1.20 incurred factor is stipulated. Of the resulting historical ultimate, 40 belongs to a catastrophe occurrence. Future cover runs for one year beginning 1 March 2025. Remove the historical catastrophe from the ordinary estimate, apply a 5% cumulative ordinary-cost adjustment over an assumed one-year interval between the historical and prospective average cost dates, and add an independent prospective catastrophe mean of 16. Assume the historical ultimate does not already contain that future inflation. Expenses are 20% of premium and the target margin 5%, both variable; future exposure is 200 policy-years. Calculate unpaid and gross rate.
+
+For a separate prospective event catalogue, three equally weighted years have events [], [40, 30] and [100], in £000. At a strict threshold of 50, calculate occurrence and aggregate exceedance proportions, including the zero year. An occurrence treaty pays up to 20 above a 30 retention for each event, with a fresh limit, no cap or reinstatement cost and full collectability. Calculate annual gross, ceded and net. A colleague applies the treaty once to the second year's total of 70. Identify the mistake and explain what further information is needed before making a decision.
+
+**Worked answer.** Ultimate is 100 × 1.20 = 120 and unpaid is 120 − 60 = 60. Ordinary historical ultimate is 120 − 40 = 80; after trend it is 84. Adding the separate future catastrophe mean gives expected gross loss 100. The 75% of premium available for loss gives an indicated rate of £100,000 / 200 / 0.75, approximately £666.67 per policy-year. The historical event and future allowance refer to different periods; retaining the former and adding the latter would double count the catastrophe component in this estimate. The factor, trend, allowance and future exposure are selected assumptions, not observed outcomes.
+
+Annual maxima are 0, 40 and 100, so one of three exceeds 50. Annual sums are 0, 70 and 100, so two of three exceed it. Per-event recoveries are zero in the first year, 10 and zero in the second, and 20 in the third. Annual gross totals are 0, 70, 100; ceded totals 0, 10, 20; net totals 0, 60, 80. The colleague's annual application gives min(70 − 30, 20) = 20 in year two and overstates recovery by 10. Correct by applying the terms to each event before summing. The proportions describe only the stipulated three years, and the separate mean allowance of 16 is not derived from this tiny catalogue. Before a pricing or risk decision, investigate the development selection, expense basis, event definitions, dependence, treaty wording, timing and collectability. No regulatory capital result follows.
+
+### Executable Checks for the Expanded Risk Examples
+
+The following complete programmes check independent hand targets for the policy and treaty handoffs, aggregate cap, validation residuals, cash timeline and integrated transfer. Values are £000 except the rate, which is pounds per policy-year. The examples are independent scenarios; do not combine their cash flows.
+
+```{.python #risk-depth-python}
+"""Catastrophe, validation and transfer examples; amounts in £000."""
+def layer(loss, retention, limit):
+    return min(max(loss - retention, 0), limit)
+
+def insured(damage, deductible, limit):
+    return min(max(damage - deductible, 0), limit)
+
+# Separate two-location event: apply policy terms before the treaty.
+damage = [180, 120]
+policy_losses = [insured(x, 20, 100) for x in damage]
+event = sum(policy_losses)
+ceded = layer(event, 100, 150)
+assert policy_losses == [100, 100]
+assert (event, ceded, event - ceded) == (200, 100, 100)
+assert insured(20, 20, 100) == 0 and insured(200, 20, 100) == 100
+
+# Main catalogue year 4: cap the aggregate annual recovery at 150.
+events = [200, 200]
+uncapped = [layer(x, 100, 150) for x in events]
+remaining = 150
+capped = []
+for amount in uncapped:
+    payment = min(amount, remaining)
+    capped.append(payment)
+    remaining -= payment
+assert uncapped == [100, 100] and capped == [100, 50]
+assert sum(events) - sum(capped) == 250 and remaining == 0
+
+# Hypothetical matched periods: a perfect total conceals period errors.
+predicted, actual = [10, 10, 10], [8, 10, 12]
+residuals = [a - p for a, p in zip(actual, predicted)]
+assert sum(predicted) == sum(actual) == 30
+assert residuals == [-2, 0, 2] and sum(map(abs, residuals)) == 4
+
+# Separate liquidity vignette, not an additional main-case cash flow.
+cash = [100, 100 - 80, 100 - 80 + 40, 100 - 80 + 40 + 20]
+receivable = [60, 60, 20, 0]
+assert cash == [100, 20, 60, 80] and receivable == [60, 60, 20, 0]
+assert cash[1] < 30 and cash[2] >= 30
+
+# Independent transfer: historical claims and future events differ.
+paid, incurred, factor, exposure = 60, 100, 1.2, 200
+ultimate = incurred * factor
+unpaid = ultimate - paid
+ordinary = (ultimate - 40) * 1.05
+future_loss = ordinary + 16
+rate = future_loss * 1000 / exposure / .75
+years = [[], [40, 30], [100]]
+maxima = [max(y, default=0) for y in years]
+totals = [sum(y) for y in years]
+recoveries = [sum(layer(x, 30, 20) for x in y) for y in years]
+net = [gross - ceded for gross, ceded in zip(totals, recoveries)]
+counts = [sum(x > 50 for x in maxima), sum(x > 50 for x in totals)]
+assert (ultimate, unpaid, ordinary, future_loss) == (120, 60, 84, 100)
+assert abs(rate - 2000 / 3) < 1e-10
+assert maxima == [0, 40, 100] and totals == [0, 70, 100]
+assert counts == [1, 2] and recoveries == [0, 10, 20]
+assert net == [0, 60, 80] and layer(totals[1], 30, 20) == 20
+print('event, ceded, capped recoveries:', event, ceded, capped)
+print('validation residuals, cash:', residuals, cash)
+print('transfer ultimate, unpaid, rate, counts:', ultimate, unpaid, rate, counts)
+```
+
+```{.r #risk-depth-r}
+# Catastrophe, validation and transfer examples; amounts in £000.
+layer <- function(loss, retention, limit) pmin(pmax(loss - retention, 0), limit)
+insured <- function(damage, deductible, limit)
+  pmin(pmax(damage - deductible, 0), limit)
+damage <- c(180, 120)
+policy_losses <- insured(damage, 20, 100)
+event <- sum(policy_losses); ceded <- layer(event, 100, 150)
+stopifnot(all(policy_losses == c(100, 100)), event == 200,
+          ceded == 100, event - ceded == 100,
+          insured(20, 20, 100) == 0, insured(200, 20, 100) == 100)
+events <- c(200, 200); uncapped <- layer(events, 100, 150)
+remaining <- 150; capped <- numeric(length(events))
+for (i in seq_along(events)) {
+  capped[i] <- min(uncapped[i], remaining)
+  remaining <- remaining - capped[i]
+}
+stopifnot(all(uncapped == c(100, 100)), all(capped == c(100, 50)),
+          sum(events) - sum(capped) == 250, remaining == 0)
+predicted <- c(10, 10, 10); actual <- c(8, 10, 12)
+residuals <- actual - predicted
+stopifnot(sum(predicted) == 30, sum(actual) == 30,
+          all(residuals == c(-2, 0, 2)), sum(abs(residuals)) == 4)
+cash <- c(100, 100 - 80, 100 - 80 + 40, 100 - 80 + 40 + 20)
+receivable <- c(60, 60, 20, 0)
+stopifnot(all(cash == c(100, 20, 60, 80)),
+          all(receivable == c(60, 60, 20, 0)), cash[2] < 30, cash[3] >= 30)
+paid <- 60; incurred <- 100; factor <- 1.2; exposure <- 200
+ultimate <- incurred * factor; unpaid <- ultimate - paid
+ordinary <- (ultimate - 40) * 1.05; future_loss <- ordinary + 16
+rate <- future_loss * 1000 / exposure / .75
+years <- list(numeric(0), c(40, 30), 100)
+maxima <- vapply(years, function(y) if (length(y)) max(y) else 0, numeric(1))
+totals <- vapply(years, sum, numeric(1))
+recoveries <- vapply(years, function(y) sum(layer(y, 30, 20)), numeric(1))
+net <- totals - recoveries
+counts <- c(sum(maxima > 50), sum(totals > 50))
+stopifnot(ultimate == 120, unpaid == 60, ordinary == 84, future_loss == 100,
+          abs(rate - 2000 / 3) < 1e-10, all(maxima == c(0, 40, 100)),
+          all(totals == c(0, 70, 100)), all(counts == c(1, 2)),
+          all(recoveries == c(0, 10, 20)), all(net == c(0, 60, 80)),
+          layer(totals[2], 30, 20) == 20)
+print(list(event = event, ceded = ceded, capped = capped,
+           residuals = residuals, cash = cash, ultimate = ultimate,
+           unpaid = unpaid, rate = rate, counts = counts))
 ```
 
 ## Further Reading

@@ -1,0 +1,44 @@
+# Catastrophe, validation and transfer examples; amounts in £000.
+layer <- function(loss, retention, limit) pmin(pmax(loss - retention, 0), limit)
+insured <- function(damage, deductible, limit)
+  pmin(pmax(damage - deductible, 0), limit)
+damage <- c(180, 120)
+policy_losses <- insured(damage, 20, 100)
+event <- sum(policy_losses); ceded <- layer(event, 100, 150)
+stopifnot(all(policy_losses == c(100, 100)), event == 200,
+          ceded == 100, event - ceded == 100,
+          insured(20, 20, 100) == 0, insured(200, 20, 100) == 100)
+events <- c(200, 200); uncapped <- layer(events, 100, 150)
+remaining <- 150; capped <- numeric(length(events))
+for (i in seq_along(events)) {
+  capped[i] <- min(uncapped[i], remaining)
+  remaining <- remaining - capped[i]
+}
+stopifnot(all(uncapped == c(100, 100)), all(capped == c(100, 50)),
+          sum(events) - sum(capped) == 250, remaining == 0)
+predicted <- c(10, 10, 10); actual <- c(8, 10, 12)
+residuals <- actual - predicted
+stopifnot(sum(predicted) == 30, sum(actual) == 30,
+          all(residuals == c(-2, 0, 2)), sum(abs(residuals)) == 4)
+cash <- c(100, 100 - 80, 100 - 80 + 40, 100 - 80 + 40 + 20)
+receivable <- c(60, 60, 20, 0)
+stopifnot(all(cash == c(100, 20, 60, 80)),
+          all(receivable == c(60, 60, 20, 0)), cash[2] < 30, cash[3] >= 30)
+paid <- 60; incurred <- 100; factor <- 1.2; exposure <- 200
+ultimate <- incurred * factor; unpaid <- ultimate - paid
+ordinary <- (ultimate - 40) * 1.05; future_loss <- ordinary + 16
+rate <- future_loss * 1000 / exposure / .75
+years <- list(numeric(0), c(40, 30), 100)
+maxima <- vapply(years, function(y) if (length(y)) max(y) else 0, numeric(1))
+totals <- vapply(years, sum, numeric(1))
+recoveries <- vapply(years, function(y) sum(layer(y, 30, 20)), numeric(1))
+net <- totals - recoveries
+counts <- c(sum(maxima > 50), sum(totals > 50))
+stopifnot(ultimate == 120, unpaid == 60, ordinary == 84, future_loss == 100,
+          abs(rate - 2000 / 3) < 1e-10, all(maxima == c(0, 40, 100)),
+          all(totals == c(0, 70, 100)), all(counts == c(1, 2)),
+          all(recoveries == c(0, 10, 20)), all(net == c(0, 60, 80)),
+          layer(totals[2], 30, 20) == 20)
+print(list(event = event, ceded = ceded, capped = capped,
+           residuals = residuals, cash = cash, ultimate = ultimate,
+           unpaid = unpaid, rate = rate, counts = counts))

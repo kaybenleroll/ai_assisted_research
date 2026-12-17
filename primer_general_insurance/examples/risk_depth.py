@@ -1,0 +1,61 @@
+"""Catastrophe, validation and transfer examples; amounts in £000."""
+def layer(loss, retention, limit):
+    return min(max(loss - retention, 0), limit)
+
+def insured(damage, deductible, limit):
+    return min(max(damage - deductible, 0), limit)
+
+# Separate two-location event: apply policy terms before the treaty.
+damage = [180, 120]
+policy_losses = [insured(x, 20, 100) for x in damage]
+event = sum(policy_losses)
+ceded = layer(event, 100, 150)
+assert policy_losses == [100, 100]
+assert (event, ceded, event - ceded) == (200, 100, 100)
+assert insured(20, 20, 100) == 0 and insured(200, 20, 100) == 100
+
+# Main catalogue year 4: cap the aggregate annual recovery at 150.
+events = [200, 200]
+uncapped = [layer(x, 100, 150) for x in events]
+remaining = 150
+capped = []
+for amount in uncapped:
+    payment = min(amount, remaining)
+    capped.append(payment)
+    remaining -= payment
+assert uncapped == [100, 100] and capped == [100, 50]
+assert sum(events) - sum(capped) == 250 and remaining == 0
+
+# Hypothetical matched periods: a perfect total conceals period errors.
+predicted, actual = [10, 10, 10], [8, 10, 12]
+residuals = [a - p for a, p in zip(actual, predicted)]
+assert sum(predicted) == sum(actual) == 30
+assert residuals == [-2, 0, 2] and sum(map(abs, residuals)) == 4
+
+# Separate liquidity vignette, not an additional main-case cash flow.
+cash = [100, 100 - 80, 100 - 80 + 40, 100 - 80 + 40 + 20]
+receivable = [60, 60, 20, 0]
+assert cash == [100, 20, 60, 80] and receivable == [60, 60, 20, 0]
+assert cash[1] < 30 and cash[2] >= 30
+
+# Independent transfer: historical claims and future events differ.
+paid, incurred, factor, exposure = 60, 100, 1.2, 200
+ultimate = incurred * factor
+unpaid = ultimate - paid
+ordinary = (ultimate - 40) * 1.05
+future_loss = ordinary + 16
+rate = future_loss * 1000 / exposure / .75
+years = [[], [40, 30], [100]]
+maxima = [max(y, default=0) for y in years]
+totals = [sum(y) for y in years]
+recoveries = [sum(layer(x, 30, 20) for x in y) for y in years]
+net = [gross - ceded for gross, ceded in zip(totals, recoveries)]
+counts = [sum(x > 50 for x in maxima), sum(x > 50 for x in totals)]
+assert (ultimate, unpaid, ordinary, future_loss) == (120, 60, 84, 100)
+assert abs(rate - 2000 / 3) < 1e-10
+assert maxima == [0, 40, 100] and totals == [0, 70, 100]
+assert counts == [1, 2] and recoveries == [0, 10, 20]
+assert net == [0, 60, 80] and layer(totals[1], 30, 20) == 20
+print('event, ceded, capped recoveries:', event, ceded, capped)
+print('validation residuals, cash:', residuals, cash)
+print('transfer ultimate, unpaid, rate, counts:', ultimate, unpaid, rate, counts)
