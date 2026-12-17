@@ -184,3 +184,21 @@ The source revision is `788d91d994a0c139a5883f0a03747a16a4b38555`. This is a loc
 | HMRC unexpired risk; IAIS ALM; PRA 2026 stress and IAIS ICP 16 | 1113; 1117; 1127, 1766 | Earlier primary searches and source review provide leads; independently verify full source claims, edition and applicability. PRA exercise is not a forecast or calibration of the synthetic book. |
 
 The source/brief/case currently identify a missing integrated dated liquidity handoff. Source navigation and passing offline link checks do not clear that teaching gap or establish source accuracy.
+
+
+## Expansion Citation Rebinding: `b125cc6`
+
+Source revision `b125cc644278b6fe0556fe37b4bb25e001c8ad75`. This is a locator update, not renewed external verification. Earlier access, version and jurisdiction caveats remain applicable, including the CAS earned-premium adjustment direct-access failure and FEMA indexed-PDF access limitation. The synthetic mix, joint stress and transfer repairs add no external claims and do not calibrate the portfolio.
+
+| Source / claim | Current source locators |
+|---|---|
+| NAIC occurrence/claims-made | 11 |
+| CAS premium trend; McClenahan on-level; earned-premium adjustment | 59, 77; 65; 67 |
+| OpenStax binomial; ASOP 25 | 199; 201, 209 |
+| ASOP 43; Friedland BF/paid-incurred; CAS IBNR/IBNER | 336, 390; 362, 390, 1811; 372 |
+| NAIC catastrophe model; CAS 2021 exceedance; NIST Wilson; FEMA | 809, 833, 1813; 839; 916; 918, 1815 |
+| ASOP 56 model purpose/testing/output validation | 926 |
+| IFRS; Bank of England, APRA, NAIC RBC; NAIC reinsurance | 1071, 1812; 1073; 1088 |
+| HMRC unexpired risk; IAIS ALM; PRA 2026 stress and IAIS ICP 16 | 1120; 1124; 1138, 1814 |
+
+Independent claim-to-source and current-applicability review is still required; an offline link pass or locator rebind does not establish support.
