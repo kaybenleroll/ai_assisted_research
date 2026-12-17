@@ -2,8 +2,8 @@
 
 - Issue and milestone: #1004, [General insurance actuarial primer](https://github.com/kaybenleroll/ai_assisted_research/milestone/2); related implementation issues #1005, #1013, #1014, #1015 and #1006.
 - Brief revision: `general-insurance-plan-v1`.
-- Source revision: 24bb7403595569cf65430d00a684380b28fbf004
-- Source SHA-256: 0f7f50b90cce81e8abc86241875e46f58c486ff3c0c2d1ba348a7f9ddd258f41
+- Source revision: 218a9e05865336deccb3c4a6e81aecb2a36681a6
+- Source SHA-256: e75d3e118243b1a21e6beb0147a4827d5f9cb5a05162959e24b7b6f65d6697ee
 - Original planning baseline: `672d7a9d57b480bc1989758007d7dc9d1e0f7b4d`.
 - Tracked path: `primer_actuarial_general_insurance/primer_actuarial_general_insurance.brief.md`; the case remains under `maintenance/docs/plans/`, and the draft is `primer_actuarial_general_insurance/primer_actuarial_general_insurance.md`.
 - State: current expanded source has bounded independent content and structural reviews; final evidence reconciliation, owner draft review and release checks remain outstanding.
