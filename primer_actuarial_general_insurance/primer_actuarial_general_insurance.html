@@ -4876,9 +4876,8 @@ catalogue, not fitted probabilities.</p>
 <h1 data-number="7" role="heading" aria-level="2" id="compound-risk-credibility-and-layer-pricing"><span class="header-section-number">7</span> Compound Risk, Credibility and
 Layer Pricing</h1>
 <p>This cross-route case connects the earlier count–severity, segment
-credibility and occurrence-layer explanations. The complete language
-examples follow the three short calculations; readers can continue to <a href="#from-estimates-to-financial-decisions">financial decisions</a>
-and return to the code later.</p>
+credibility and occurrence-layer explanations. Follow the three
+calculations first; complete language examples appear afterwards.</p>
 <p>The earlier finite distribution established how a mean and a tail
 answer different questions. Now suppose the number of claims in one year
 is Poisson with mean two, and each claim independently costs either £100
@@ -4913,17 +4912,55 @@ and £300 claim counts. The synthetic figure is reproducible with
 <code>figures/compound_distribution.py</code>. The displayed horizontal
 range omits very small far-tail probabilities; the graph is not a fitted
 claims distribution.</p>
-<p>The earlier segment example stipulated a credibility weight. Here,
-give the unknown segment mean a normal prior with mean £400 and standard
-deviation £100; suppose four conditionally independent observations
-given the segment mean have standard deviation £200 and an observed mean
-of £600. The precision-weighted credibility factor is 10,000 / (10,000 +
-40,000/4) = 0.5. The posterior mean is £500 and its variance is 5,000
-squared pounds. Using the £500 posterior loss cost with a 70% loss-ratio
-target gives an indicative gross premium of £714.29 per exposure, before
-any further adjustment. With one observation at £600 the factor falls to
-0.2 and the mean becomes £440: less data gives the prior more weight.
-For a classical Bühlmann comparison, suppose the expected within-risk
+<p>The earlier segment example stipulated a credibility weight. To see
+where a weight can come from, let the unknown true segment loss cost be
+θ. Before seeing this segment’s observations, represent uncertainty
+about θ by a normal <strong>prior distribution</strong> with mean £400
+and standard deviation £100. The prior mean is the centre of our
+starting estimate, not a second observation of this particular segment.
+Its variance is £100² = 10,000 squared pounds. A suitable complementary
+population might inform it, but only if its exposure definitions and
+risk characteristics are comparable.</p>
+<p>Suppose we observe four loss-cost measurements whose average is £600.
+Given a fixed value of θ, assume the four measurements are independent
+and each follows a normal distribution with mean θ, standard deviation
+£200 and variance 40,000. In notation, each observation conditional on θ
+is Normal(θ, 200²). Their errors can be positive or negative;
+independence means that knowing one error provides no information about
+another once θ is fixed. Averaging four such independent measurements
+reduces the variance of their average to 40,000 / 4 = 10,000. This is
+the uncertainty in the sample mean <em>conditional on θ</em>, not a
+claim that the unknown segment cost itself has variance 10,000 for the
+same reason. Correlated observations or different exposures would
+require a different calculation.</p>
+<p><strong>Precision</strong> means the reciprocal of variance: a more
+precise estimate receives more weight. Here the prior precision is
+1/10,000, and the sample-mean precision is also 1/10,000. Combining two
+equally precise sources gives each half the weight. More generally, if
+the prior variance is τ² and an average of n independent observations
+has variance σ²/n, the sample’s share of the total precision is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><mo>=</mo><mfrac><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>σ</mi><mn>2</mn></msup><mi>/</mi><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mn>1</mn><mi>/</mi><msup><mi>τ</mi><mn>2</mn></msup><mo>+</mo><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>σ</mi><mn>2</mn></msup><mi>/</mi><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo>=</mo><mfrac><msup><mi>τ</mi><mn>2</mn></msup><mrow><msup><mi>τ</mi><mn>2</mn></msup><mo>+</mo><msup><mi>σ</mi><mn>2</mn></msup><mi>/</mi><mi>n</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+Z = \frac{1/(\sigma^2/n)}{1/\tau^2 + 1/(\sigma^2/n)}
+  = \frac{\tau^2}{\tau^2 + \sigma^2/n}.
+</annotation></semantics></math></p>
+<p>With τ² = 10,000, σ² = 40,000 and n = 4, Z = 0.5. Weight the observed
+mean by Z and the prior mean by 1 − Z: 0.5 × £600 + 0.5 × £400 = £500.
+The <strong>posterior distribution</strong> is the updated uncertainty
+about θ after combining the stated prior and observations. Under these
+normal assumptions its precision is the sum of the two precisions, so
+its variance is (1/10,000 + 4/40,000)⁻¹ = 5,000 squared pounds. This
+variance describes the remaining uncertainty about θ under the model; it
+is not the variance of an individual future claim.</p>
+<p>With one observation at £600, the sample mean’s conditional variance
+is 40,000 rather than 10,000. Its weight falls to 10,000 / (10,000 +
+40,000) = 0.2, giving 0.2 × £600 + 0.8 × £400 = £440. The less precise
+evidence moves the starting estimate less. With four observations the
+resulting £500 selected loss cost, divided by a stipulated 70%
+loss-ratio target, gives an indicative gross premium of approximately
+£714.29 per exposure before further adjustments. Changing the
+observation variance, independence assumption or prior changes that
+indication.</p>
+<p>For a classical Bühlmann comparison, suppose the expected within-risk
 variance is 40,000 and the variance of risk means is 10,000. Their ratio
 is K = 4, so Z = n / (n + K): with n = 4 the classical credibility is
 also 0.5 and the estimate is £500; with n = 1 it is 0.2 and the estimate
