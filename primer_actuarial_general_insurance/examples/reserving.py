@@ -1,3 +1,4 @@
+# sync:begin reserving-records
 """Dated synthetic claim histories, £000; excluded expenses and recoveries."""
 # A valuation uses only reports, payments and estimates available by that date.
 
@@ -90,6 +91,8 @@ def snapshot(year, valuation):
             "paid": (joined["n"] * joined["paid"]).sum(),
             "case": (joined["n"] * joined["case"]).sum()}
 
+# sync:end reserving-records
+# sync:begin reserving-triangle
 cells = []
 for year in (2022, 2023, 2024):
     for calendar in range(year, 2025):
@@ -136,6 +139,8 @@ assert isclose(unpaid, (incurred - paid) + ibnr)
 print('Selected factors:', f12, f23)
 print('Chain-ladder ultimate, IBNR and unpaid (£000):', ultimate, ibnr, unpaid)
 
+# sync:end reserving-triangle
+# sync:begin reserving-diagnostics
 # Prior: 1,000 policy-years at 0.65 (£000) per policy-year.
 prior = 1000 * .65
 bf = incurred + prior * (1 - 1 / cdf)
@@ -161,3 +166,4 @@ assert gross_with_expense == 220 and net_after_salvage == 210
 print('factors, chain ultimate, IBNR, unpaid, BF ultimate:', f12, f23, ultimate, ibnr, unpaid, bf)
 print('changed chain/BF, alternative BF:', chain_changed, bf_changed, bf_alternative)
 print('gross with expenses, net of salvage:', gross_with_expense, net_after_salvage)
+# sync:end reserving-diagnostics

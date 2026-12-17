@@ -27,10 +27,15 @@ movements <- tibble(
 )
 
 # Check links and dates before aggregating, including the no-claim policy.
-stopifnot(!anyDuplicated(policies$policy_id), !anyDuplicated(claims$claim_id))
+unique_policy_ids <- !anyDuplicated(policies$policy_id)
+unique_claim_ids <- !anyDuplicated(claims$claim_id)
+stopifnot(unique_policy_ids, unique_claim_ids)
 linked <- claims |> left_join(policies, by = "policy_id")
-stopifnot(!anyNA(linked$start), all(linked$occurred >= linked$start),
-          all(linked$occurred < linked$end), all(linked$reported >= linked$occurred))
+known_policies <- !anyNA(linked$start)
+within_coverage <- all(linked$occurred >= linked$start & linked$occurred < linked$end)
+reports_follow_occurrence <- all(linked$reported >= linked$occurred)
+
+stopifnot(known_policies, within_coverage, reports_follow_occurrence)
 checked_movements <- movements |> left_join(claims, by = "claim_id")
 stopifnot(!anyNA(checked_movements$reported),
           all(checked_movements$date >= checked_movements$reported))
@@ -72,7 +77,9 @@ large_policies <- tibble(
 ) |> mutate(end = start + duration)
 
 # Some policies have no claims, some one, and some two.
-large_claims <- large_policies[rep(seq_len(nrow(large_policies)), ids %% 3), ] |>
+large_claims <- large_policies |>
+  mutate(claim_count = ids %% 3) |>
+  tidyr::uncount(claim_count) |>
   group_by(policy_id) |>
   mutate(claim_number = row_number()) |>
   ungroup() |>

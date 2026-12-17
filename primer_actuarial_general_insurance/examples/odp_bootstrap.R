@@ -1,3 +1,4 @@
+# sync:begin odp-bootstrap-fit
 # Illustrative two-stage ODP bootstrap; amounts are in £000.
 suppressPackageStartupMessages(library(ChainLadder))
 library(tibble)
@@ -47,6 +48,8 @@ require_overdispersion <- function(value) {
 stopifnot(inherits(try(require_overdispersion(.689), silent = TRUE), 'try-error'))
 require_overdispersion(dispersion)
 
+# sync:end odp-bootstrap-fit
+# sync:begin odp-bootstrap-process
 # Treat every warning as failure: the package can otherwise replace invalid NA
 # process draws by zeros. Structural NA cells in pseudo-histories are expected.
 set.seed(42)
@@ -86,6 +89,8 @@ rank_error <- 1.96 * sqrt(.95 * .05 / length(result$IBNR.Totals))
 cat('Approximate Monte Carlo rank band for q95 (£000):',
     quantile(result$IBNR.Totals, c(.95 - rank_error, .95 + rank_error)), '\n')
 
+# sync:end odp-bootstrap-process
+# sync:begin odp-bootstrap-sensitivity
 # Sensitivity: change one observed age-36 cumulative value from 240 to 250.
 # This is an input scenario, not the Python hat-adjustment sensitivity.
 changed_triangle <- triangle
@@ -106,3 +111,4 @@ cat('Changed observed cell: dispersion, predictive mean and q95 (£000):',
 stopifnot(abs(dispersion - 3.571648) < 1e-5,
           mean(result$IBNR.Totals) > 140, mean(result$IBNR.Totals) < 210,
           quantile(result$IBNR.Totals, .95) > median(result$IBNR.Totals))
+# sync:end odp-bootstrap-sensitivity

@@ -1,3 +1,4 @@
+# sync:begin experience-ledger
 """Synthetic dated ledger and pricing checks; money is in pounds."""
 # Compare what was known at each valuation before drawing conclusions about the rate.
 
@@ -79,6 +80,8 @@ change = loss_ratio / .70 - 1
 
 assert isclose(change, -2 / 77)
 assert isclose(on_level_premium * (1 + change) / exposure, 750)
+# sync:end experience-ledger
+# sync:begin experience-probability
 # Four equiprobable outcomes: each policy independently incurs zero or 100.
 losses = [100 * sum(outcome) for outcome in product((0, 1), repeat=2)]
 mean = sum(losses) / len(losses)
@@ -135,6 +138,8 @@ assert [aggregate_prob[x] for x in (0, 100, 200, 300, 400, 600)] == [
     8/16, 2/16, 1/16, 2/16, 2/16, 1/16]
 assert sum(x * probability for x, probability in aggregate_prob.items()) == 150
 assert sum(probability for x, probability in aggregate_prob.items() if x > 300) == 3/16
+# sync:end experience-probability
+# sync:begin experience-tail
 # Tail selection is hypothetical; values in £000.
 ultimate_tail = [90 * 1.25 * factor for factor in (1, 1.1, 1.2)]
 
@@ -157,3 +162,4 @@ assert abs(inflation_only_unpaid - 86.625) < 1e-10
 assert abs(joint_unpaid - tail_unpaid - 4.6875) < 1e-10
 
 print('Inflation-only unpaid (£000):', inflation_only_unpaid)
+# sync:end experience-tail

@@ -1,3 +1,4 @@
+# sync:begin experience-ledger
 # Synthetic dated ledger and pricing checks; money is in pounds.
 
 # Compare what was known at each valuation before drawing conclusions about the rate.
@@ -65,6 +66,8 @@ change <- loss_ratio / .70 - 1
 stopifnot(abs(change - (-2 / 77)) < 1e-10,
           abs(on_level_premium * (1 + change) / exposure - 750) < 1e-8)
 
+# sync:end experience-ledger
+# sync:begin experience-probability
 # Four equiprobable outcomes: each policy independently incurs zero or 100.
 outcomes <- expand.grid(a = 0:1, b = 0:1)
 losses <- 100 * (outcomes$a + outcomes$b)
@@ -115,6 +118,8 @@ print(list(aggregate_outcomes = outcomes, probabilities = probabilities))
 stopifnot(sum(probabilities) == 1, sum(outcomes * probabilities) == 150,
           sum(probabilities[outcomes > 300]) == 3/16)
 
+# sync:end experience-probability
+# sync:begin experience-tail
 # Tail selection is hypothetical; values in £000.
 ultimate_tail <- 90 * 1.25 * c(1, 1.1, 1.2)
 
@@ -135,3 +140,4 @@ print(list(joint_unpaid = joint_unpaid, inflation_only = inflation_only_unpaid))
 stopifnot(abs(joint_unpaid - 98.4375) < 1e-10, abs(joint_unpaid + 30 - 128.4375) < 1e-10,
           abs(inflation_only_unpaid - 86.625) < 1e-10,
           abs(joint_unpaid - tail_unpaid - 4.6875) < 1e-10)
+# sync:end experience-tail

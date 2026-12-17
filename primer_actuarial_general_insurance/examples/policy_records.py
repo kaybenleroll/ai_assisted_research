@@ -26,12 +26,16 @@ movements = pd.DataFrame({
 })
 
 # Check links and dates before aggregating, including the no-claim policy.
-assert policies.policy_id.is_unique and claims.claim_id.is_unique
+unique_policy_ids = policies.policy_id.is_unique
+unique_claim_ids = claims.claim_id.is_unique
+assert unique_policy_ids and unique_claim_ids
 linked = claims.merge(policies, on="policy_id", how="left", validate="many_to_one")
 assert linked.start.notna().all()
 assert ((linked.occurred >= linked.start) & (linked.occurred < linked.end)).all()
-assert (linked.reported >= linked.occurred).all()
-assert movements.claim_id.isin(claims.claim_id).all()
+reports_follow_occurrence = (linked.reported >= linked.occurred).all()
+assert reports_follow_occurrence
+movements_have_claims = movements.claim_id.isin(claims.claim_id).all()
+assert movements_have_claims
 assert (movements.date >= movements.claim_id.map(claims.set_index("claim_id").reported)).all()
 
 policies["exposure"] = (policies.end - policies.start).dt.days / 366

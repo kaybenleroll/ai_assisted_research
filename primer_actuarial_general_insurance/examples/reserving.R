@@ -1,3 +1,4 @@
+# sync:begin reserving-records
 # Dated synthetic claim histories, £000; excluded expenses and recoveries.
 
 # A valuation uses only reports, payments and estimates available by that date.
@@ -87,6 +88,8 @@ snapshot <- function(year, valuation) {
   c(count = sum(joined$n), paid = sum(joined$n * joined$paid_amount),
     case = sum(joined$n * joined$case_amount))
 }
+# sync:end reserving-records
+# sync:begin reserving-triangle
 records <- crossing(year = 2022:2024, calendar = 2022:2024) |>
   filter(calendar >= year) |>
   rowwise() |>
@@ -151,6 +154,8 @@ stopifnot(abs(f12 - 1.1) < 1e-10, abs(f23 - 12 / 11) < 1e-10, abs(cdf - 1.2) < 1
 stopifnot(abs(ultimate - 600) < 1e-8, abs(ibnr - 100) < 1e-8,
           abs(unpaid - 200) < 1e-8, abs(unpaid - (incurred - paid + ibnr)) < 1e-8)
 
+# sync:end reserving-triangle
+# sync:begin reserving-diagnostics
 # Prior: 1,000 policy-years at 0.65 (£000) per policy-year.
 prior <- 1000 * .65
 bf <- incurred + prior * (1 - 1 / cdf)
@@ -178,3 +183,4 @@ stopifnot(gross_with_expense == 220, net_after_salvage == 210)
 print(list(factors = c(f12, f23), ultimate = ultimate, ibnr = ibnr, unpaid = unpaid,
            bf = bf, changed = c(chain_changed, bf_changed, bf_alternative),
            expenses_and_salvage = c(gross_with_expense, net_after_salvage)))
+# sync:end reserving-diagnostics

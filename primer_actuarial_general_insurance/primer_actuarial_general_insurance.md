@@ -57,7 +57,7 @@ The first rows are shown here before the code. Dates use the ISO year-month-day 
 
 The claims table links each event to its policy. The movements table records incremental payments and replacement case estimates. At 31 December C2 is not yet known: C1 has £100 paid and £150 outstanding, and C3 has £100 outstanding, giving £350 incurred. At 1 February the late report adds £300, giving £650. The earlier snapshot must not include that later information. Dividing the two reported claims by 2 + 182/366 earned policy-years gives an observed frequency of about 0.801 claims per policy-year; £350 divided by two gives observed incurred severity of £175. These are immature observed amounts, not ultimate losses or a future price. The policy with no claims remains in the exposure denominator.
 
-The complete examples print the records and check their links and dates. They use a uniform earning convention and exclude the coverage end date. A cancellation, seasonal risk, endorsements or inconsistent reporting would need further treatment. The scripts also generate the same 300-policy synthetic book in each language using deterministic arithmetic rules. Policy dates, limits, deductibles and premiums vary; each policy has zero, one or two claims, with varying report delays and case estimates. These deliberately simple relationships are not calibrated and must not be interpreted as realistic statistical dependence. For the larger book, the examples compare reported-claim frequency by deductible in calendar 2024. They clip each policy at 1 January 2025 before dividing covered days by 366; later coverage belongs to a different period. A difference in observed frequency is a prompt to investigate mix and reporting, not evidence that the deductible caused it. For a deliberately simplified indication, the examples divide each group’s initial reported case estimates by its reported claims for severity, and by earned exposure for pure premium. Dividing pure premium by 0.70 adds a stipulated 30% expense and margin share of premium. For the £100 deductible group, £74,440 over 19,314/366 policy-years gives approximately £1,411 per policy-year, or £2,015 after that loading. This is a diagnostic calculation, not an actual quote: reported cases are immature, and no development, trend or unreported claims are included. This small case is independent of the aggregate case that follows.
+The complete examples print the records and check their links and dates. They use a uniform earning convention and exclude the coverage end date. A cancellation, seasonal risk, endorsements or inconsistent reporting would need further treatment. The scripts also generate the same 300-policy synthetic book in each language using deterministic arithmetic rules. Policy dates, limits, deductibles and premiums vary; each policy has zero, one or two claims, with varying report delays and case estimates. For example, policy P001 starts on 2 January, has 181 days of cover, a £200 deductible and one generated claim; its claim occurs on 1 February and is reported on 13 February with an initial £735 estimate. The generator assigns counts and terms using modular arithmetic, which deliberately balances the deductible groups; their similar frequencies are built into the fixture, not evidence about customer behaviour. These deliberately simple relationships are not calibrated and must not be interpreted as realistic statistical dependence. For the larger book, the examples compare reported-claim frequency by deductible in calendar 2024. They clip each policy at 1 January 2025 before dividing covered days by 366; later coverage belongs to a different period. A difference in observed frequency is a prompt to investigate mix and reporting, not evidence that the deductible caused it. For a deliberately simplified indication, the examples divide each group’s initial reported case estimates by its reported claims for severity, and by earned exposure for pure premium. Dividing pure premium by 0.70 adds a stipulated 30% expense and margin share of premium. For the £100 deductible group, £74,440 over 19,314/366 policy-years gives approximately £1,411 per policy-year, or £2,015 after that loading. This is a diagnostic calculation, not an actual quote: reported cases are immature, and no development, trend or unreported claims are included. This small case is independent of the aggregate case that follows.
 
 Each deductible group has 75 policies and 75 reported claims. Earned exposure differs slightly, from about 52.12 to 52.77 policy-years, giving observed frequencies of about 1.42–1.44. The similarity here follows the constructed inputs; it is not a finding about actual policyholders. The figure uses the same calculated table as the Python example.
 
@@ -107,12 +107,16 @@ movements = pd.DataFrame({
 })
 
 # Check links and dates before aggregating, including the no-claim policy.
-assert policies.policy_id.is_unique and claims.claim_id.is_unique
+unique_policy_ids = policies.policy_id.is_unique
+unique_claim_ids = claims.claim_id.is_unique
+assert unique_policy_ids and unique_claim_ids
 linked = claims.merge(policies, on="policy_id", how="left", validate="many_to_one")
 assert linked.start.notna().all()
 assert ((linked.occurred >= linked.start) & (linked.occurred < linked.end)).all()
-assert (linked.reported >= linked.occurred).all()
-assert movements.claim_id.isin(claims.claim_id).all()
+reports_follow_occurrence = (linked.reported >= linked.occurred).all()
+assert reports_follow_occurrence
+movements_have_claims = movements.claim_id.isin(claims.claim_id).all()
+assert movements_have_claims
 assert (movements.date >= movements.claim_id.map(claims.set_index("claim_id").reported)).all()
 
 policies["exposure"] = (policies.end - policies.start).dt.days / 366
@@ -170,10 +174,15 @@ movements <- tibble(
 )
 
 # Check links and dates before aggregating, including the no-claim policy.
-stopifnot(!anyDuplicated(policies$policy_id), !anyDuplicated(claims$claim_id))
+unique_policy_ids <- !anyDuplicated(policies$policy_id)
+unique_claim_ids <- !anyDuplicated(claims$claim_id)
+stopifnot(unique_policy_ids, unique_claim_ids)
 linked <- claims |> left_join(policies, by = "policy_id")
-stopifnot(!anyNA(linked$start), all(linked$occurred >= linked$start),
-          all(linked$occurred < linked$end), all(linked$reported >= linked$occurred))
+known_policies <- !anyNA(linked$start)
+within_coverage <- all(linked$occurred >= linked$start & linked$occurred < linked$end)
+reports_follow_occurrence <- all(linked$reported >= linked$occurred)
+
+stopifnot(known_policies, within_coverage, reports_follow_occurrence)
 checked_movements <- movements |> left_join(claims, by = "claim_id")
 stopifnot(!anyNA(checked_movements$reported),
           all(checked_movements$date >= checked_movements$reported))
@@ -264,7 +273,9 @@ large_policies <- tibble(
 ) |> mutate(end = start + duration)
 
 # Some policies have no claims, some one, and some two.
-large_claims <- large_policies[rep(seq_len(nrow(large_policies)), ids %% 3), ] |>
+large_claims <- large_policies |>
+  mutate(claim_count = ids %% 3) |>
+  tidyr::uncount(claim_count) |>
   group_by(policy_id) |>
   mutate(claim_number = row_number()) |>
   ungroup() |>
@@ -1480,6 +1491,8 @@ These programmes first select claims reported by each valuation date, then combi
 \ifdim\dimexpr\pagegoal-\pagetotal\relax<14\baselineskip\newpage\fi
 ```
 
+**Stage 1 — Ledger.** Run stages in order; the complete standalone scripts contain all stages.
+
 **Python:**
 
 ```{.python #experience-python}
@@ -1564,84 +1577,6 @@ change = loss_ratio / .70 - 1
 
 assert isclose(change, -2 / 77)
 assert isclose(on_level_premium * (1 + change) / exposure, 750)
-# Four equiprobable outcomes: each policy independently incurs zero or 100.
-losses = [100 * sum(outcome) for outcome in product((0, 1), repeat=2)]
-mean = sum(losses) / len(losses)
-variance = sum((x - mean) ** 2 for x in losses) / len(losses)
-
-assert sorted(losses) == [0, 100, 100, 200]
-assert [(x - mean) ** 2 for x in losses] == [10000, 0, 0, 10000]
-assert mean == 100 and variance == 5000  # also 2 * .5 * .5 * 100**2
-
-# Separate credibility example: blend own and complementary loss costs.
-weight = .25
-own = 600
-complement = 400
-blend = weight * own + (1 - weight) * complement
-
-assert blend == 450 and min(own, complement) <= blend <= max(own, complement)
-assert 0 * own + 1 * complement == complement and 1 * own + 0 * complement == own
-
-print('Gross rate with reselected factor (£ per policy-year):',
-      gross_rate(updated['incurred'], 1.1))
-
-print('loss ratio, indicated change:', loss_ratio, change)
-print('illustrative aggregate mean, variance, credibility blend:', mean, variance, blend)
-
-# Illustrative segment rate: hand targets 857.14, 571.43 and 642.86.
-segment_exposure = 100
-segment_ultimate = 60000
-current_rate = 800
-segment_cost = segment_ultimate / segment_exposure
-segment_rates = [cost / .70 for cost in (segment_cost, complement, blend)]
-segment_changes = [rate / current_rate - 1 for rate in segment_rates]
-
-print('Segment own, complement and blended rates:', segment_rates)
-# Verify each rate and its change from the current rate.
-assert segment_cost == own
-assert all(abs(a - b) < 1e-10 for a, b in zip(segment_rates, (6000/7, 4000/7, 4500/7)))
-assert all(abs(a - b) < 1e-10 for a, b in zip(segment_changes, (1/14, -2/7, -11/56)))
-
-print('Segment changes from current rate:', segment_changes)
-
-# Count/size enumeration, independent severity draws for each count.
-from itertools import product
-count_weights = [(0, 8), (1, 4), (2, 4)]
-aggregate_prob = {}
-for count, weight in count_weights:
-    combinations = list(product((100, 300), repeat=count))
-    for severities in combinations:
-        total = sum(severities)
-        aggregate_prob[total] = aggregate_prob.get(total, 0) + weight / 16 / len(combinations)
-
-print('Aggregate loss probabilities:', aggregate_prob)
-# Check the distribution against hand enumeration.
-assert [aggregate_prob[x] for x in (0, 100, 200, 300, 400, 600)] == [
-    8/16, 2/16, 1/16, 2/16, 2/16, 1/16]
-assert sum(x * probability for x, probability in aggregate_prob.items()) == 150
-assert sum(probability for x, probability in aggregate_prob.items() if x > 300) == 3/16
-# Tail selection is hypothetical; values in £000.
-ultimate_tail = [90 * 1.25 * factor for factor in (1, 1.1, 1.2)]
-
-assert all(abs(a - b) < 1e-10 for a, b in zip(ultimate_tail, (112.5, 123.75, 135)))
-assert all(abs(a - b) < 1e-10 for a, b in zip((x - 30 for x in ultimate_tail), (82.5, 93.75, 105)))
-
-print('Tail ultimates (£000):', ultimate_tail)
-
-# Joint conditional tail and inflation, £000; increase unpaid only.
-tail_unpaid = 90 * 1.25 * 1.1 - 30
-no_tail_unpaid = 90 * 1.25 - 30
-joint_unpaid = tail_unpaid * 1.05
-inflation_only_unpaid = no_tail_unpaid * 1.05
-
-print('Unpaid after tail and inflation (£000):', joint_unpaid)
-# Verify combined and inflation-only sensitivities.
-assert abs(joint_unpaid - 98.4375) < 1e-10
-assert abs(joint_unpaid + 30 - 128.4375) < 1e-10
-assert abs(inflation_only_unpaid - 86.625) < 1e-10
-assert abs(joint_unpaid - tail_unpaid - 4.6875) < 1e-10
-
-print('Inflation-only unpaid (£000):', inflation_only_unpaid)
 ```
 
 **R:**
@@ -1714,6 +1649,74 @@ change <- loss_ratio / .70 - 1
 stopifnot(abs(change - (-2 / 77)) < 1e-10,
           abs(on_level_premium * (1 + change) / exposure - 750) < 1e-8)
 
+```
+
+**Stage 2 — Probability.** Continue from the preceding stage; inputs and imports carry forward.
+
+**Python:**
+
+```{.python #experience-probability-python}
+# Four equiprobable outcomes: each policy independently incurs zero or 100.
+losses = [100 * sum(outcome) for outcome in product((0, 1), repeat=2)]
+mean = sum(losses) / len(losses)
+variance = sum((x - mean) ** 2 for x in losses) / len(losses)
+
+assert sorted(losses) == [0, 100, 100, 200]
+assert [(x - mean) ** 2 for x in losses] == [10000, 0, 0, 10000]
+assert mean == 100 and variance == 5000  # also 2 * .5 * .5 * 100**2
+
+# Separate credibility example: blend own and complementary loss costs.
+weight = .25
+own = 600
+complement = 400
+blend = weight * own + (1 - weight) * complement
+
+assert blend == 450 and min(own, complement) <= blend <= max(own, complement)
+assert 0 * own + 1 * complement == complement and 1 * own + 0 * complement == own
+
+print('Gross rate with reselected factor (£ per policy-year):',
+      gross_rate(updated['incurred'], 1.1))
+
+print('loss ratio, indicated change:', loss_ratio, change)
+print('illustrative aggregate mean, variance, credibility blend:', mean, variance, blend)
+
+# Illustrative segment rate: hand targets 857.14, 571.43 and 642.86.
+segment_exposure = 100
+segment_ultimate = 60000
+current_rate = 800
+segment_cost = segment_ultimate / segment_exposure
+segment_rates = [cost / .70 for cost in (segment_cost, complement, blend)]
+segment_changes = [rate / current_rate - 1 for rate in segment_rates]
+
+print('Segment own, complement and blended rates:', segment_rates)
+# Verify each rate and its change from the current rate.
+assert segment_cost == own
+assert all(abs(a - b) < 1e-10 for a, b in zip(segment_rates, (6000/7, 4000/7, 4500/7)))
+assert all(abs(a - b) < 1e-10 for a, b in zip(segment_changes, (1/14, -2/7, -11/56)))
+
+print('Segment changes from current rate:', segment_changes)
+
+# Count/size enumeration, independent severity draws for each count.
+from itertools import product
+count_weights = [(0, 8), (1, 4), (2, 4)]
+aggregate_prob = {}
+for count, weight in count_weights:
+    combinations = list(product((100, 300), repeat=count))
+    for severities in combinations:
+        total = sum(severities)
+        aggregate_prob[total] = aggregate_prob.get(total, 0) + weight / 16 / len(combinations)
+
+print('Aggregate loss probabilities:', aggregate_prob)
+# Check the distribution against hand enumeration.
+assert [aggregate_prob[x] for x in (0, 100, 200, 300, 400, 600)] == [
+    8/16, 2/16, 1/16, 2/16, 2/16, 1/16]
+assert sum(x * probability for x, probability in aggregate_prob.items()) == 150
+assert sum(probability for x, probability in aggregate_prob.items() if x > 300) == 3/16
+```
+
+**R:**
+
+```{.r #experience-probability-r}
 # Four equiprobable outcomes: each policy independently incurs zero or 100.
 outcomes <- expand.grid(a = 0:1, b = 0:1)
 losses <- 100 * (outcomes$a + outcomes$b)
@@ -1764,6 +1767,40 @@ print(list(aggregate_outcomes = outcomes, probabilities = probabilities))
 stopifnot(sum(probabilities) == 1, sum(outcomes * probabilities) == 150,
           sum(probabilities[outcomes > 300]) == 3/16)
 
+```
+
+**Stage 3 — Tail.** Continue from the preceding stage; inputs and imports carry forward.
+
+**Python:**
+
+```{.python #experience-tail-python}
+# Tail selection is hypothetical; values in £000.
+ultimate_tail = [90 * 1.25 * factor for factor in (1, 1.1, 1.2)]
+
+assert all(abs(a - b) < 1e-10 for a, b in zip(ultimate_tail, (112.5, 123.75, 135)))
+assert all(abs(a - b) < 1e-10 for a, b in zip((x - 30 for x in ultimate_tail), (82.5, 93.75, 105)))
+
+print('Tail ultimates (£000):', ultimate_tail)
+
+# Joint conditional tail and inflation, £000; increase unpaid only.
+tail_unpaid = 90 * 1.25 * 1.1 - 30
+no_tail_unpaid = 90 * 1.25 - 30
+joint_unpaid = tail_unpaid * 1.05
+inflation_only_unpaid = no_tail_unpaid * 1.05
+
+print('Unpaid after tail and inflation (£000):', joint_unpaid)
+# Verify combined and inflation-only sensitivities.
+assert abs(joint_unpaid - 98.4375) < 1e-10
+assert abs(joint_unpaid + 30 - 128.4375) < 1e-10
+assert abs(inflation_only_unpaid - 86.625) < 1e-10
+assert abs(joint_unpaid - tail_unpaid - 4.6875) < 1e-10
+
+print('Inflation-only unpaid (£000):', inflation_only_unpaid)
+```
+
+**R:**
+
+```{.r #experience-tail-r}
 # Tail selection is hypothetical; values in £000.
 ultimate_tail <- 90 * 1.25 * c(1, 1.1, 1.2)
 
@@ -1785,6 +1822,8 @@ stopifnot(abs(joint_unpaid - 98.4375) < 1e-10, abs(joint_unpaid + 30 - 128.4375)
           abs(inflation_only_unpaid - 86.625) < 1e-10,
           abs(joint_unpaid - tail_unpaid - 4.6875) < 1e-10)
 ```
+
+
 
 The later [compound risk, credibility and layer-pricing case](#compound-risk-credibility-and-layer-pricing) develops these methods beyond the stipulated initial indication.
 
@@ -1888,6 +1927,8 @@ The equivalent standalone R programme uses the same dates, assumptions and indep
 
 Start with claim, payment and case-estimate records in £000. Each snapshot selects information available at its valuation date; the development table collects those snapshots by accident year and age. Follow the selected link factors into ultimate, IBNR and unpaid: for 2024 the example produces £600,000 ultimate and £200,000 unpaid. The Bornhuetter–Ferguson comparison uses a separate prior, not a second observation of the same claims.
 
+**Stage 1 — Records.** Run stages in order; the complete standalone scripts contain all stages.
+
 **Python:**
 
 ```{.python #reserving-python}
@@ -1983,77 +2024,6 @@ def snapshot(year, valuation):
             "paid": (joined["n"] * joined["paid"]).sum(),
             "case": (joined["n"] * joined["case"]).sum()}
 
-cells = []
-for year in (2022, 2023, 2024):
-    for calendar in range(year, 2025):
-        totals = snapshot(year, D(f'{calendar}-12-31'))
-        cells.append({"year": year, "age": calendar - year + 1,
-                      "paid": totals['paid'],
-                      "incurred": totals['paid'] + totals['case']})
-development = pd.DataFrame(cells).set_index(["year", "age"])
-
-print("Observed development cells (£000):")
-print(development)
-
-assert development["paid"].tolist() == [400, 500, 600, 300, 400, 400]
-assert development["incurred"].tolist() == [500, 550, 600, 400, 440, 500]
-assert snapshot(2024, D('2024-12-31')) == {'count': 100, 'paid': 400, 'case': 100}
-assert snapshot(2024, D('2025-02-01')) == {'count': 101, 'paid': 410, 'case': 130}
-assert (2024, 2) not in development.index  # unobserved, not zero
-
-def link(numerator, denominator):
-    if denominator <= 0:
-        raise ValueError('development denominator must be positive')
-    return numerator / denominator
-try:
-    link(1, 0)
-except ValueError:
-    pass
-else:
-    raise AssertionError('zero development denominator accepted')
-f12 = link(development.loc[(2022, 2), "incurred"] + development.loc[(2023, 2), "incurred"],
-           development.loc[(2022, 1), "incurred"] + development.loc[(2023, 1), "incurred"])
-f23 = link(development.loc[(2022, 3), "incurred"], development.loc[(2022, 2), "incurred"])
-cdf = f12 * f23  # tail after age 36 is stipulated to be 1
-
-assert isclose(f12, 1.1) and isclose(f23, 12 / 11) and isclose(cdf, 1.2)
-# Unpaid includes both case reserves and IBNR; it is not ultimate.
-paid, incurred = development.loc[(2024, 1), ["paid", "incurred"]]
-ultimate = incurred * cdf
-ibnr = ultimate - incurred
-unpaid = ultimate - paid
-
-assert isclose(ultimate, 600) and isclose(ibnr, 100) and isclose(unpaid, 200)
-assert isclose(unpaid, (incurred - paid) + ibnr)
-
-print('Selected factors:', f12, f23)
-print('Chain-ladder ultimate, IBNR and unpaid (£000):', ultimate, ibnr, unpaid)
-
-# Prior: 1,000 policy-years at 0.65 (£000) per policy-year.
-prior = 1000 * .65
-bf = incurred + prior * (1 - 1 / cdf)
-
-assert isclose(bf, 1825 / 3) and isclose(bf - paid, 625 / 3)
-# Revised case adequacy: £50k higher incurred, paid unchanged.
-changed = incurred + 50
-chain_changed = changed * cdf
-bf_changed = changed + prior * (1 - 1 / cdf)
-# Selected alternative pattern is a sensitivity, not a measured correction.
-alternative_cdf = 1.1
-bf_alternative = changed + prior * (1 - 1 / alternative_cdf)
-
-assert isclose(chain_changed, 660) and isclose(bf_changed, 1975 / 3)
-assert isclose(bf_alternative, 6700 / 11) and isclose(bf_alternative - paid, 2300 / 11)
-# Separate outstanding expenses and salvage, not included in loss estimate.
-expense, salvage = 20, 10
-gross_with_expense = unpaid + expense
-net_after_salvage = gross_with_expense - salvage
-
-assert gross_with_expense == 220 and net_after_salvage == 210
-
-print('factors, chain ultimate, IBNR, unpaid, BF ultimate:', f12, f23, ultimate, ibnr, unpaid, bf)
-print('changed chain/BF, alternative BF:', chain_changed, bf_changed, bf_alternative)
-print('gross with expenses, net of salvage:', gross_with_expense, net_after_salvage)
 ```
 
 **R:**
@@ -2148,6 +2118,64 @@ snapshot <- function(year, valuation) {
   c(count = sum(joined$n), paid = sum(joined$n * joined$paid_amount),
     case = sum(joined$n * joined$case_amount))
 }
+```
+
+**Stage 2 — Triangle.** Continue from the preceding stage; inputs and imports carry forward.
+
+**Python:**
+
+```{.python #reserving-triangle-python}
+cells = []
+for year in (2022, 2023, 2024):
+    for calendar in range(year, 2025):
+        totals = snapshot(year, D(f'{calendar}-12-31'))
+        cells.append({"year": year, "age": calendar - year + 1,
+                      "paid": totals['paid'],
+                      "incurred": totals['paid'] + totals['case']})
+development = pd.DataFrame(cells).set_index(["year", "age"])
+
+print("Observed development cells (£000):")
+print(development)
+
+assert development["paid"].tolist() == [400, 500, 600, 300, 400, 400]
+assert development["incurred"].tolist() == [500, 550, 600, 400, 440, 500]
+assert snapshot(2024, D('2024-12-31')) == {'count': 100, 'paid': 400, 'case': 100}
+assert snapshot(2024, D('2025-02-01')) == {'count': 101, 'paid': 410, 'case': 130}
+assert (2024, 2) not in development.index  # unobserved, not zero
+
+def link(numerator, denominator):
+    if denominator <= 0:
+        raise ValueError('development denominator must be positive')
+    return numerator / denominator
+try:
+    link(1, 0)
+except ValueError:
+    pass
+else:
+    raise AssertionError('zero development denominator accepted')
+f12 = link(development.loc[(2022, 2), "incurred"] + development.loc[(2023, 2), "incurred"],
+           development.loc[(2022, 1), "incurred"] + development.loc[(2023, 1), "incurred"])
+f23 = link(development.loc[(2022, 3), "incurred"], development.loc[(2022, 2), "incurred"])
+cdf = f12 * f23  # tail after age 36 is stipulated to be 1
+
+assert isclose(f12, 1.1) and isclose(f23, 12 / 11) and isclose(cdf, 1.2)
+# Unpaid includes both case reserves and IBNR; it is not ultimate.
+paid, incurred = development.loc[(2024, 1), ["paid", "incurred"]]
+ultimate = incurred * cdf
+ibnr = ultimate - incurred
+unpaid = ultimate - paid
+
+assert isclose(ultimate, 600) and isclose(ibnr, 100) and isclose(unpaid, 200)
+assert isclose(unpaid, (incurred - paid) + ibnr)
+
+print('Selected factors:', f12, f23)
+print('Chain-ladder ultimate, IBNR and unpaid (£000):', ultimate, ibnr, unpaid)
+
+```
+
+**R:**
+
+```{.r #reserving-triangle-r}
 records <- crossing(year = 2022:2024, calendar = 2022:2024) |>
   filter(calendar >= year) |>
   rowwise() |>
@@ -2212,6 +2240,43 @@ stopifnot(abs(f12 - 1.1) < 1e-10, abs(f23 - 12 / 11) < 1e-10, abs(cdf - 1.2) < 1
 stopifnot(abs(ultimate - 600) < 1e-8, abs(ibnr - 100) < 1e-8,
           abs(unpaid - 200) < 1e-8, abs(unpaid - (incurred - paid + ibnr)) < 1e-8)
 
+```
+
+**Stage 3 — Diagnostics.** Continue from the preceding stage; inputs and imports carry forward.
+
+**Python:**
+
+```{.python #reserving-diagnostics-python}
+# Prior: 1,000 policy-years at 0.65 (£000) per policy-year.
+prior = 1000 * .65
+bf = incurred + prior * (1 - 1 / cdf)
+
+assert isclose(bf, 1825 / 3) and isclose(bf - paid, 625 / 3)
+# Revised case adequacy: £50k higher incurred, paid unchanged.
+changed = incurred + 50
+chain_changed = changed * cdf
+bf_changed = changed + prior * (1 - 1 / cdf)
+# Selected alternative pattern is a sensitivity, not a measured correction.
+alternative_cdf = 1.1
+bf_alternative = changed + prior * (1 - 1 / alternative_cdf)
+
+assert isclose(chain_changed, 660) and isclose(bf_changed, 1975 / 3)
+assert isclose(bf_alternative, 6700 / 11) and isclose(bf_alternative - paid, 2300 / 11)
+# Separate outstanding expenses and salvage, not included in loss estimate.
+expense, salvage = 20, 10
+gross_with_expense = unpaid + expense
+net_after_salvage = gross_with_expense - salvage
+
+assert gross_with_expense == 220 and net_after_salvage == 210
+
+print('factors, chain ultimate, IBNR, unpaid, BF ultimate:', f12, f23, ultimate, ibnr, unpaid, bf)
+print('changed chain/BF, alternative BF:', chain_changed, bf_changed, bf_alternative)
+print('gross with expenses, net of salvage:', gross_with_expense, net_after_salvage)
+```
+
+**R:**
+
+```{.r #reserving-diagnostics-r}
 # Prior: 1,000 policy-years at 0.65 (£000) per policy-year.
 prior <- 1000 * .65
 bf <- incurred + prior * (1 - 1 / cdf)
@@ -2240,6 +2305,8 @@ print(list(factors = c(f12, f23), ultimate = ultimate, ibnr = ibnr, unpaid = unp
            bf = bf, changed = c(chain_changed, bf_changed, bf_alternative),
            expenses_and_salvage = c(gross_with_expense, net_after_salvage)))
 ```
+
+
 
 ### Reporting Delay and Reserve Diagnostics {#executable-checks-for-pricing-and-reserving}
 
@@ -2519,6 +2586,8 @@ Before simulation, both examples check that estimated dispersion is finite and g
 
 The complete paired programmes below print the triangle, estimated dispersion, one pseudo-history and its two stages, and simulation summaries. They intentionally do not force matching draws or quantiles. The [R package reference](https://mages.github.io/ChainLadder/reference/BootChainLadder.html) and [Python bootstrap reference](https://chainladder-python.readthedocs.io/main/library/generated/chainladder.BootstrapODPSample.html) describe the respective implementations and should be consulted alongside the assumptions above. To continue the narrative before the complete listings, go to [catastrophe events and risk transfer](#catastrophe-events-and-risk-transfer); return here to run the bootstrap programmes.
 
+**Stage 1 — Prepare the triangle and guards.** The two libraries organise their inputs differently. Python defines guards on dispersion and pseudo-increments; R reconstructs dispersion before its package call. Both reject the stipulated under-dispersed example. Run the stages in order or use the complete standalone scripts.
+
 **Python:**
 
 ```{.python #odp-bootstrap-python}
@@ -2572,6 +2641,67 @@ except ValueError:
 else:
     raise AssertionError('under-dispersion was not rejected')
 
+```
+
+**R:**
+
+```{.r #odp-bootstrap-r}
+# Illustrative two-stage ODP bootstrap; amounts are in £000.
+suppressPackageStartupMessages(library(ChainLadder))
+library(tibble)
+
+# Separate over-dispersed example; blanks are unobserved, not zero.
+triangle <- matrix(c(
+  100, 150, 180, 198,
+  120, 180, 240, NA,
+  80, 100, NA, NA,
+  110, NA, NA, NA
+), nrow = 4, byrow = TRUE,
+dimnames = list(2020:2023, c('12', '24', '36', '48')))
+
+# Reconstruct the package's pre-simulation dispersion from the fitted mean
+# triangle.  This prevents its ODP process from silently zeroing invalid draws.
+estimate_dispersion <- function(triangle) {
+  # These internal helper names belong to ChainLadder 0.2.21; verify them
+  # when changing package version. They expose the package's fitting steps.
+  ns <- asNamespace('ChainLadder')
+  # Convert cumulative paid amounts to increments before fitting.
+  inc <- get('getIncremental', ns)(array(triangle, c(4, 4, 1)))
+  # Fit volume-weighted links and project each origin's ultimate.
+  factors <- get('getAvDFs', ns)(get('getIndivDFs', ns)(array(triangle, c(4, 4, 1))),
+                                  array(triangle, c(4, 4, 1)))
+  ultimate_factors <- get('getUltDFs', ns)(factors)
+  latest <- get('getDiagonal', ns)(array(triangle, c(4, 4, 1)), 4)
+  ultimates <- get('getUltimates', ns)(latest, ultimate_factors)
+  # Reconstruct fitted increments and Pearson residuals for dispersion.
+  expected <- get('getIncremental', ns)(get('getExpected', ns)(ultimates, 1 / ultimate_factors))
+  observed <- !is.na(inc)
+  if (any(!is.finite(inc[observed])) || any(inc[observed] <= 0) ||
+      any(!is.finite(expected[observed])) || any(expected[observed] <= 0)) {
+    stop('invalid observed increments or fitted incremental means')
+  }
+  expected[!observed] <- NA
+  residuals <- (inc - expected) / sqrt(abs(expected))
+  if (any(!is.finite(residuals[observed]))) stop('invalid observed residuals')
+  sum(residuals[observed]^2) / (10 - 2 * 4 + 1)
+}
+dispersion <- estimate_dispersion(triangle)
+require_overdispersion <- function(value) {
+  if (!is.finite(value) || value <= 1) {
+    stop('negative-binomial ODP process requires finite dispersion > 1')
+  }
+}
+# Confirm the under-dispersed case is rejected before calling the package.
+stopifnot(inherits(try(require_overdispersion(.689), silent = TRUE), 'try-error'))
+require_overdispersion(dispersion)
+
+```
+
+**Stage 2 — Resample, refit and simulate.** Python checks observed pseudo-increments before refitting and drawing the process variation; R checks results after the package call and treats warnings as errors. Their residual adjustments differ. The Python stage also tests its alternative adjustment; the examples do not assert identical draws or quantiles.
+
+**Python:**
+
+```{.python #odp-bootstrap-process-python}
 with warnings.catch_warnings():
     warnings.simplefilter('error')
     bootstrap = cl.BootstrapODPSample(
@@ -2642,6 +2772,57 @@ with warnings.catch_warnings():
 print('Alternate hat adjustment: predictive mean and 95% sample quantile (£000):',
       adjusted_totals.mean(), np.quantile(adjusted_totals, .95))
 
+```
+
+**R:**
+
+```{.r #odp-bootstrap-process-r}
+# Treat every warning as failure: the package can otherwise replace invalid NA
+# process draws by zeros. Structural NA cells in pseudo-histories are expected.
+set.seed(42)
+result <- withCallingHandlers(
+  BootChainLadder(triangle, R = 2000, process.distr = 'od.pois', seed = NULL),
+  warning = function(w) stop(conditionMessage(w))
+)
+validate_result <- function(result, triangle) {
+  observed_mask <- !is.na(triangle)
+  observed_simulations <- result$simClaims[rep(observed_mask, 2000)]
+  if (any(!is.finite(observed_simulations)) || any(observed_simulations <= 0) ||
+      any(!is.finite(result$IBNR.Triangles)) || any(result$IBNR.Triangles < 0) ||
+      any(!is.finite(result$ParamDist.ByOrigin)) ||
+      any(result$ParamDist.ByOrigin < 0) ||
+      any(!is.finite(result$IBNR.Totals)) || !any(result$IBNR.Totals > 0)) {
+    stop('invalid pseudo-history or process output')
+  }
+}
+validate_result(result, triangle)
+
+# The first pseudo-history is refitted before process variation is added.
+cat('Observed cumulative triangle (£000):\n')
+print(triangle)
+cat('Dispersion and simulation count:', dispersion, length(result$IBNR.Totals), '\n')
+cat('First pseudo-history, observed incremental cells (£000):\n')
+print(result$simClaims[, , 1])
+cat('First pseudo-history: parameter-stage unpaid and process total (£000):',
+    sum(result$ParamDist.ByOrigin[, 1, 1]), result$IBNR.Totals[1], '\n')
+cat('First pseudo-history: 2021 age-48 process increment (£000):',
+    result$IBNR.Triangles[2, 4, 1], '\n')
+cat('Parameter-only mean; predictive mean and 95% sample quantile (£000):',
+    mean(apply(result$ParamDist.ByOrigin, 3, sum)), mean(result$IBNR.Totals),
+    unname(quantile(result$IBNR.Totals, .95)), '\n')
+
+# Approximate Monte Carlo rank band for the 95% sample quantile.
+rank_error <- 1.96 * sqrt(.95 * .05 / length(result$IBNR.Totals))
+cat('Approximate Monte Carlo rank band for q95 (£000):',
+    quantile(result$IBNR.Totals, c(.95 - rank_error, .95 + rank_error)), '\n')
+
+```
+
+**Stage 3 — Changed observed cell.** Continue from the preceding stage; inputs and imports carry forward. Both implementations change the observed age-36 cumulative value, retaining their stated package-specific methods.
+
+**Python:**
+
+```{.python #odp-bootstrap-sensitivity-python}
 # Sensitivity to a changed observed cumulative cell, independently of the
 # residual-adjustment comparison: 2021 at 36 months is 250, not 240.
 changed_cells = cells.copy()
@@ -2700,95 +2881,7 @@ assert np.quantile(totals, .95) > np.median(totals)
 
 **R:**
 
-```{.r #odp-bootstrap-r}
-# Illustrative two-stage ODP bootstrap; amounts are in £000.
-suppressPackageStartupMessages(library(ChainLadder))
-library(tibble)
-
-# Separate over-dispersed example; blanks are unobserved, not zero.
-triangle <- matrix(c(
-  100, 150, 180, 198,
-  120, 180, 240, NA,
-  80, 100, NA, NA,
-  110, NA, NA, NA
-), nrow = 4, byrow = TRUE,
-dimnames = list(2020:2023, c('12', '24', '36', '48')))
-
-# Reconstruct the package's pre-simulation dispersion from the fitted mean
-# triangle.  This prevents its ODP process from silently zeroing invalid draws.
-estimate_dispersion <- function(triangle) {
-  # These internal helper names belong to ChainLadder 0.2.21; verify them
-  # when changing package version. They expose the package's fitting steps.
-  ns <- asNamespace('ChainLadder')
-  # Convert cumulative paid amounts to increments before fitting.
-  inc <- get('getIncremental', ns)(array(triangle, c(4, 4, 1)))
-  # Fit volume-weighted links and project each origin's ultimate.
-  factors <- get('getAvDFs', ns)(get('getIndivDFs', ns)(array(triangle, c(4, 4, 1))),
-                                  array(triangle, c(4, 4, 1)))
-  ultimate_factors <- get('getUltDFs', ns)(factors)
-  latest <- get('getDiagonal', ns)(array(triangle, c(4, 4, 1)), 4)
-  ultimates <- get('getUltimates', ns)(latest, ultimate_factors)
-  # Reconstruct fitted increments and Pearson residuals for dispersion.
-  expected <- get('getIncremental', ns)(get('getExpected', ns)(ultimates, 1 / ultimate_factors))
-  observed <- !is.na(inc)
-  if (any(!is.finite(inc[observed])) || any(inc[observed] <= 0) ||
-      any(!is.finite(expected[observed])) || any(expected[observed] <= 0)) {
-    stop('invalid observed increments or fitted incremental means')
-  }
-  expected[!observed] <- NA
-  residuals <- (inc - expected) / sqrt(abs(expected))
-  if (any(!is.finite(residuals[observed]))) stop('invalid observed residuals')
-  sum(residuals[observed]^2) / (10 - 2 * 4 + 1)
-}
-dispersion <- estimate_dispersion(triangle)
-require_overdispersion <- function(value) {
-  if (!is.finite(value) || value <= 1) {
-    stop('negative-binomial ODP process requires finite dispersion > 1')
-  }
-}
-# Confirm the under-dispersed case is rejected before calling the package.
-stopifnot(inherits(try(require_overdispersion(.689), silent = TRUE), 'try-error'))
-require_overdispersion(dispersion)
-
-# Treat every warning as failure: the package can otherwise replace invalid NA
-# process draws by zeros. Structural NA cells in pseudo-histories are expected.
-set.seed(42)
-result <- withCallingHandlers(
-  BootChainLadder(triangle, R = 2000, process.distr = 'od.pois', seed = NULL),
-  warning = function(w) stop(conditionMessage(w))
-)
-validate_result <- function(result, triangle) {
-  observed_mask <- !is.na(triangle)
-  observed_simulations <- result$simClaims[rep(observed_mask, 2000)]
-  if (any(!is.finite(observed_simulations)) || any(observed_simulations <= 0) ||
-      any(!is.finite(result$IBNR.Triangles)) || any(result$IBNR.Triangles < 0) ||
-      any(!is.finite(result$ParamDist.ByOrigin)) ||
-      any(result$ParamDist.ByOrigin < 0) ||
-      any(!is.finite(result$IBNR.Totals)) || !any(result$IBNR.Totals > 0)) {
-    stop('invalid pseudo-history or process output')
-  }
-}
-validate_result(result, triangle)
-
-# The first pseudo-history is refitted before process variation is added.
-cat('Observed cumulative triangle (£000):\n')
-print(triangle)
-cat('Dispersion and simulation count:', dispersion, length(result$IBNR.Totals), '\n')
-cat('First pseudo-history, observed incremental cells (£000):\n')
-print(result$simClaims[, , 1])
-cat('First pseudo-history: parameter-stage unpaid and process total (£000):',
-    sum(result$ParamDist.ByOrigin[, 1, 1]), result$IBNR.Totals[1], '\n')
-cat('First pseudo-history: 2021 age-48 process increment (£000):',
-    result$IBNR.Triangles[2, 4, 1], '\n')
-cat('Parameter-only mean; predictive mean and 95% sample quantile (£000):',
-    mean(apply(result$ParamDist.ByOrigin, 3, sum)), mean(result$IBNR.Totals),
-    unname(quantile(result$IBNR.Totals, .95)), '\n')
-
-# Approximate Monte Carlo rank band for the 95% sample quantile.
-rank_error <- 1.96 * sqrt(.95 * .05 / length(result$IBNR.Totals))
-cat('Approximate Monte Carlo rank band for q95 (£000):',
-    quantile(result$IBNR.Totals, c(.95 - rank_error, .95 + rank_error)), '\n')
-
+```{.r #odp-bootstrap-sensitivity-r}
 # Sensitivity: change one observed age-36 cumulative value from 240 to 250.
 # This is an input scenario, not the Python hat-adjustment sensitivity.
 changed_triangle <- triangle
@@ -2810,6 +2903,8 @@ stopifnot(abs(dispersion - 3.571648) < 1e-5,
           mean(result$IBNR.Totals) > 140, mean(result$IBNR.Totals) < 210,
           quantile(result$IBNR.Totals, .95) > median(result$IBNR.Totals))
 ```
+
+
 
 ## Catastrophe Events and Risk Transfer {#catastrophe-events-and-risk-transfer}
 

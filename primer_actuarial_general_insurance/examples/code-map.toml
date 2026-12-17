@@ -11,18 +11,22 @@ example = "pricing-r"
 [[mapped]]
 fence = "experience-python"
 example = "experience-python"
+region = "experience-ledger"
 
 [[mapped]]
 fence = "experience-r"
 example = "experience-r"
+region = "experience-ledger"
 
 [[mapped]]
 fence = "reserving-python"
 example = "reserving-python"
+region = "reserving-records"
 
 [[mapped]]
 fence = "reserving-r"
 example = "reserving-r"
+region = "reserving-records"
 
 [[mapped]]
 fence = "catastrophe-python"
@@ -141,10 +145,12 @@ example = "stochastic-reserving-r"
 [[mapped]]
 fence = "odp-bootstrap-python"
 example = "odp-bootstrap-python"
+region = "odp-bootstrap-fit"
 
 [[mapped]]
 fence = "odp-bootstrap-r"
 example = "odp-bootstrap-r"
+region = "odp-bootstrap-fit"
 
 
 
@@ -273,3 +279,63 @@ example = "matched-decision-python"
 [[mapped]]
 fence = "matched-decision-r"
 example = "matched-decision-r"
+
+[[mapped]]
+fence = "experience-probability-python"
+example = "experience-python"
+region = "experience-probability"
+
+[[mapped]]
+fence = "experience-tail-python"
+example = "experience-python"
+region = "experience-tail"
+
+[[mapped]]
+fence = "experience-probability-r"
+example = "experience-r"
+region = "experience-probability"
+
+[[mapped]]
+fence = "experience-tail-r"
+example = "experience-r"
+region = "experience-tail"
+
+[[mapped]]
+fence = "reserving-triangle-python"
+example = "reserving-python"
+region = "reserving-triangle"
+
+[[mapped]]
+fence = "reserving-diagnostics-python"
+example = "reserving-python"
+region = "reserving-diagnostics"
+
+[[mapped]]
+fence = "reserving-triangle-r"
+example = "reserving-r"
+region = "reserving-triangle"
+
+[[mapped]]
+fence = "reserving-diagnostics-r"
+example = "reserving-r"
+region = "reserving-diagnostics"
+
+[[mapped]]
+fence = "odp-bootstrap-sensitivity-python"
+example = "odp-bootstrap-python"
+region = "odp-bootstrap-sensitivity"
+
+[[mapped]]
+fence = "odp-bootstrap-sensitivity-r"
+example = "odp-bootstrap-r"
+region = "odp-bootstrap-sensitivity"
+
+[[mapped]]
+fence = "odp-bootstrap-process-python"
+example = "odp-bootstrap-python"
+region = "odp-bootstrap-process"
+
+[[mapped]]
+fence = "odp-bootstrap-process-r"
+example = "odp-bootstrap-r"
+region = "odp-bootstrap-process"

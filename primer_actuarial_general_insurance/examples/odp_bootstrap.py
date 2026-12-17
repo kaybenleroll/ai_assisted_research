@@ -1,3 +1,4 @@
+# sync:begin odp-bootstrap-fit
 """Illustrative two-stage ODP bootstrap; values are in £000."""
 
 import warnings
@@ -48,6 +49,8 @@ except ValueError:
 else:
     raise AssertionError('under-dispersion was not rejected')
 
+# sync:end odp-bootstrap-fit
+# sync:begin odp-bootstrap-process
 with warnings.catch_warnings():
     warnings.simplefilter('error')
     bootstrap = cl.BootstrapODPSample(
@@ -118,6 +121,8 @@ with warnings.catch_warnings():
 print('Alternate hat adjustment: predictive mean and 95% sample quantile (£000):',
       adjusted_totals.mean(), np.quantile(adjusted_totals, .95))
 
+# sync:end odp-bootstrap-process
+# sync:begin odp-bootstrap-sensitivity
 # Sensitivity to a changed observed cumulative cell, independently of the
 # residual-adjustment comparison: 2021 at 36 months is 250, not 240.
 changed_cells = cells.copy()
@@ -172,3 +177,4 @@ for invalid in [-1.0, np.nan]:
 assert abs(dispersion - 3.571648) < 1e-5
 assert 140 < totals.mean() < 210
 assert np.quantile(totals, .95) > np.median(totals)
+# sync:end odp-bootstrap-sensitivity
