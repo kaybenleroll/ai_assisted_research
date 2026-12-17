@@ -967,3 +967,18 @@ references. The rendered HTML contents contains the ten numbered sections and
 nested headings; the advisory outline comparison found no differences. The
 section-seven narrative link follows its three calculations. This is a scoped
 source and navigation pass, not an assistive-technology or exhaustive PDF claim.
+
+## Final automated audit at `07be3ca`
+
+At HEAD `07be3ca`, with source revision `f432e89`,
+`just primer-audit primer_actuarial_general_insurance` completed with exit
+status 0. The evidence check, all 34 standalone examples and two figure checks,
+pinned rebuild, render QA, freshness and scoped offline link checks passed.
+Markdown lint reported five existing advisory MD051 code-fragment warnings;
+the actual rendered fragments were checked in the browser. The rebuild changed
+the PDF binary, and the original committed PDF that had already been visually
+reviewed was restored afterwards. This is not a claim of byte-identical PDF
+reproduction. The bounded content and structural passes remain as recorded;
+release remains **not-ready** pending the owner's draft review. The automation
+does not substitute for the independent content, visual or accessibility
+judgements recorded above.
