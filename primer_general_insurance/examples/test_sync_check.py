@@ -44,6 +44,23 @@ class SyncTests(unittest.TestCase):
             with self.subTest(line=line), self.assertRaisesRegex(ValueError, 'malformed'):
                 sync.regions(line)
 
+    def test_authored_pair_adjacency_and_labels(self):
+        document = ('**Python:**\n\n```{.python #sample-python}\nx = 1\n```\n'
+                    '\n**R:**\n\n```{.r #sample-r}\nx <- 1\n```\n')
+        def verify(text):
+            spans = {}
+            sync.fences(text, spans)
+            sync.check_pairs(text.splitlines(), spans)
+        with patch.object(sync, 'PAIRED_EXAMPLES', ('sample',)):
+            verify(document)
+            verify(document.replace('**R:**', '```{=latex}\n\\clearpage\n```\n\n**R:**'))
+            for bad in (document.replace('**R:**', 'Explanation.\n\n**R:**'),
+                        document.replace('**R:**', ''),
+                        document.replace('**Python:**', ''),
+                        document.replace('#sample-r', '#other-r')):
+                with self.subTest(bad=bad), self.assertRaises(ValueError):
+                    verify(bad)
+
     def test_mapping_and_drift(self):
         with tempfile.TemporaryDirectory() as directory:
             primer = Path(directory)
@@ -54,7 +71,8 @@ class SyncTests(unittest.TestCase):
             config = primer / 'examples/code-map.toml'
             config.write_text('illustrative = []\n[[mapped]]\nfence = "a"\nexample = "x"\n')
             entry = {'id': 'x', 'source': script, 'language': 'python', 'code': None}
-            with patch.object(sync.runner, 'load_manifest', return_value=[entry]):
+            with patch.object(sync.runner, 'load_manifest', return_value=[entry]), \
+                    patch.object(sync, 'PAIRED_EXAMPLES', ()):
                 sync.check(primer)
                 script.write_text('x = 2\n')
                 with self.assertRaisesRegex(ValueError, 'differs'):

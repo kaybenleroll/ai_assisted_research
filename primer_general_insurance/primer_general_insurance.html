@@ -1135,6 +1135,8 @@ include treaty attachment and exhaustion. They test arithmetic, not the
 adequacy of the assumptions. The examples require no input files or
 network. To continue the narrative first, go to <a href="#from-dated-records-to-a-price-check">the dated-record price
 check</a>; return here for the complete code.</p>
+<p>The equivalent R programme uses base R and the same hand targets:</p>
+<p><strong>Python:</strong></p>
 <div class="sourceCode" id="pricing-python"><pre class="sourceCode python"><code class="sourceCode python"><span id="pricing-python-1"><a href="#pricing-python-1" aria-hidden="true" tabindex="-1"></a><span class="co">&quot;&quot;&quot;Synthetic portfolio, pounds and policy-years; not a commercial quote.&quot;&quot;&quot;</span></span>
 <span id="pricing-python-2"><a href="#pricing-python-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> math <span class="im">import</span> isclose</span>
 <span id="pricing-python-3"><a href="#pricing-python-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -1180,7 +1182,7 @@ check</a>; return here for the complete code.</p>
 <span id="pricing-python-43"><a href="#pricing-python-43" aria-hidden="true" tabindex="-1"></a>                        <span class="st">&quot;cat mean&quot;</span>, <span class="st">&quot;ceded mean&quot;</span>, <span class="st">&quot;gross rate&quot;</span>, <span class="st">&quot;net rate&quot;</span>,</span>
 <span id="pricing-python-44"><a href="#pricing-python-44" aria-hidden="true" tabindex="-1"></a>                        <span class="st">&quot;on-level premium&quot;</span>, <span class="st">&quot;rate change&quot;</span>], actual):</span>
 <span id="pricing-python-45"><a href="#pricing-python-45" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>value<span class="sc">:.4f}</span><span class="ss">&quot;</span>)</span></code></pre></div>
-<p>The equivalent R programme uses base R and the same hand targets:</p>
+<p><strong>R:</strong></p>
 <div class="sourceCode" id="pricing-r"><pre class="sourceCode r"><code class="sourceCode r"><span id="pricing-r-1"><a href="#pricing-r-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Synthetic portfolio, pounds and policy-years; not a commercial quote.</span></span>
 <span id="pricing-r-2"><a href="#pricing-r-2" aria-hidden="true" tabindex="-1"></a>exposure <span class="ot">&lt;-</span> <span class="dv">1000</span>; claims <span class="ot">&lt;-</span> <span class="dv">100</span>; incurred <span class="ot">&lt;-</span> <span class="dv">500000</span>; paid <span class="ot">&lt;-</span> <span class="dv">400000</span></span>
 <span id="pricing-r-3"><a href="#pricing-r-3" aria-hidden="true" tabindex="-1"></a>factor <span class="ot">&lt;-</span> <span class="fl">1.2</span>; event_ultimate <span class="ot">&lt;-</span> <span class="dv">300000</span>; trend <span class="ot">&lt;-</span> <span class="fl">0.05</span></span>
@@ -1424,6 +1426,8 @@ binomial variance provide separate identities. Dates, payments and case
 estimates are deliberately limited to the stated snapshots. The selected
 factor and catastrophe allowance remain assumptions, not validated
 outputs.</p>
+<p>The equivalent complete R programme follows:</p>
+<p><strong>Python:</strong></p>
 <div class="sourceCode" id="experience-python"><pre class="sourceCode python"><code class="sourceCode python"><span id="experience-python-1"><a href="#experience-python-1" aria-hidden="true" tabindex="-1"></a><span class="co">&quot;&quot;&quot;Synthetic dated ledger and pricing checks; money is in pounds.&quot;&quot;&quot;</span></span>
 <span id="experience-python-2"><a href="#experience-python-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> datetime <span class="im">import</span> date</span>
 <span id="experience-python-3"><a href="#experience-python-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> itertools <span class="im">import</span> product</span>
@@ -1486,7 +1490,7 @@ outputs.</p>
 <span id="experience-python-60"><a href="#experience-python-60" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;gross indications:&#39;</span>, gross_rate(old[<span class="dv">2</span>]), gross_rate(updated[<span class="dv">2</span>]), gross_rate(updated[<span class="dv">2</span>], <span class="fl">1.1</span>))</span>
 <span id="experience-python-61"><a href="#experience-python-61" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;loss ratio, indicated change:&#39;</span>, loss_ratio, change)</span>
 <span id="experience-python-62"><a href="#experience-python-62" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;illustrative aggregate mean, variance, credibility blend:&#39;</span>, mean, variance, blend)</span></code></pre></div>
-<p>The equivalent complete R programme follows:</p>
+<p><strong>R:</strong></p>
 <div class="sourceCode" id="experience-r"><pre class="sourceCode r"><code class="sourceCode r"><span id="experience-r-1"><a href="#experience-r-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Synthetic dated ledger and pricing checks; money is in pounds.</span></span>
 <span id="experience-r-2"><a href="#experience-r-2" aria-hidden="true" tabindex="-1"></a>start <span class="ot">&lt;-</span> <span class="fu">as.Date</span>(<span class="st">&#39;2024-01-01&#39;</span>); end <span class="ot">&lt;-</span> <span class="fu">as.Date</span>(<span class="st">&#39;2025-01-01&#39;</span>) <span class="co"># end exclusive</span></span>
 <span id="experience-r-3"><a href="#experience-r-3" aria-hidden="true" tabindex="-1"></a>policies <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">n =</span> <span class="dv">1000</span>, <span class="at">start =</span> start, <span class="at">end =</span> end)</span>
@@ -1842,6 +1846,9 @@ for non-integral results. Missing triangle cells are absent, and the toy
 scenarios do not provide stochastic uncertainty or actuarial sign-off.
 To continue to the next topic first, go to <a href="#catastrophe-events-and-risk-transfer">catastrophe events and risk
 transfer</a>; return here to inspect the complete code.</p>
+<p>The equivalent standalone R programme uses the same dates,
+assumptions and independent targets:</p>
+<p><strong>Python:</strong></p>
 <div class="sourceCode" id="reserving-python"><pre class="sourceCode python"><code class="sourceCode python"><span id="reserving-python-1"><a href="#reserving-python-1" aria-hidden="true" tabindex="-1"></a><span class="co">&quot;&quot;&quot;Dated synthetic claim histories, £000; excluded expenses and recoveries.&quot;&quot;&quot;</span></span>
 <span id="reserving-python-2"><a href="#reserving-python-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> datetime <span class="im">import</span> date</span>
 <span id="reserving-python-3"><a href="#reserving-python-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> math <span class="im">import</span> isclose <span class="im">as</span> _isclose</span>
@@ -1939,8 +1946,7 @@ transfer</a>; return here to inspect the complete code.</p>
 <span id="reserving-python-95"><a href="#reserving-python-95" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;factors, chain ultimate, IBNR, unpaid, BF ultimate:&#39;</span>, f12, f23, ultimate, ibnr, unpaid, bf)</span>
 <span id="reserving-python-96"><a href="#reserving-python-96" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;changed chain/BF, alternative BF:&#39;</span>, chain_changed, bf_changed, bf_alternative)</span>
 <span id="reserving-python-97"><a href="#reserving-python-97" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;gross with expenses, net of salvage:&#39;</span>, gross_with_expense, net_after_salvage)</span></code></pre></div>
-<p>The equivalent standalone R programme uses the same dates,
-assumptions and independent targets:</p>
+<p><strong>R:</strong></p>
 <div class="sourceCode" id="reserving-r"><pre class="sourceCode r"><code class="sourceCode r"><span id="reserving-r-1"><a href="#reserving-r-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Dated synthetic claim histories, £000; excluded expenses and recoveries.</span></span>
 <span id="reserving-r-2"><a href="#reserving-r-2" aria-hidden="true" tabindex="-1"></a>claims <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">id =</span> <span class="fu">c</span>(<span class="st">&#39;A1&#39;</span>,<span class="st">&#39;A2&#39;</span>,<span class="st">&#39;B1&#39;</span>,<span class="st">&#39;B2&#39;</span>,<span class="st">&#39;C1&#39;</span>,<span class="st">&#39;C2&#39;</span>), <span class="at">n =</span> <span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">1</span>,<span class="dv">1</span>,<span class="dv">1</span>,<span class="dv">100</span>,<span class="dv">1</span>),</span>
 <span id="reserving-r-3"><a href="#reserving-r-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">occurrence =</span> <span class="fu">as.Date</span>(<span class="fu">c</span>(<span class="st">&#39;2022-03-01&#39;</span>,<span class="st">&#39;2022-05-01&#39;</span>,<span class="st">&#39;2023-03-01&#39;</span>,<span class="st">&#39;2023-05-01&#39;</span>,</span>
@@ -2035,6 +2041,9 @@ The simulation seed is 417 in each language; their random streams need
 not match. Enumeration and hand-derived targets, not agreement between
 languages, check the outputs. The factor and IBNR split remain
 assumptions.</p>
+<p>The equivalent standalone R programme uses the same assumptions and
+analytic targets:</p>
+<p><strong>Python:</strong></p>
 <div class="sourceCode" id="pricing-reserving-depth-python"><pre class="sourceCode python"><code class="sourceCode python"><span id="pricing-reserving-depth-python-1"><a href="#pricing-reserving-depth-python-1" aria-hidden="true" tabindex="-1"></a><span class="co">&quot;&quot;&quot;Synthetic micro-examples; monetary amounts in pounds unless stated.&quot;&quot;&quot;</span></span>
 <span id="pricing-reserving-depth-python-2"><a href="#pricing-reserving-depth-python-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> datetime <span class="im">import</span> date</span>
 <span id="pricing-reserving-depth-python-3"><a href="#pricing-reserving-depth-python-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> itertools <span class="im">import</span> product</span>
@@ -2107,8 +2116,7 @@ assumptions.</p>
 <span id="pricing-reserving-depth-python-70"><a href="#pricing-reserving-depth-python-70" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;aggregate simulated P(loss &gt; 300):&#39;</span>, simulated)</span>
 <span id="pricing-reserving-depth-python-71"><a href="#pricing-reserving-depth-python-71" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;blend and stated IBNR components:&#39;</span>, blend, pure_ibnr, ibner)</span>
 <span id="pricing-reserving-depth-python-72"><a href="#pricing-reserving-depth-python-72" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;old/new chain and BF unpaid:&#39;</span>, old_chain<span class="op">-</span>paid, old_bf<span class="op">-</span>paid, new_chain<span class="op">-</span>paid, new_bf<span class="op">-</span>paid)</span></code></pre></div>
-<p>The equivalent standalone R programme uses the same assumptions and
-analytic targets:</p>
+<p><strong>R:</strong></p>
 <div class="sourceCode" id="pricing-reserving-depth-r"><pre class="sourceCode r"><code class="sourceCode r"><span id="pricing-reserving-depth-r-1"><a href="#pricing-reserving-depth-r-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Synthetic micro-examples; monetary amounts in pounds unless stated.</span></span>
 <span id="pricing-reserving-depth-r-2"><a href="#pricing-reserving-depth-r-2" aria-hidden="true" tabindex="-1"></a>start <span class="ot">&lt;-</span> <span class="fu">as.Date</span>(<span class="st">&#39;2024-01-01&#39;</span>); end <span class="ot">&lt;-</span> <span class="fu">as.Date</span>(<span class="st">&#39;2025-01-01&#39;</span>)</span>
 <span id="pricing-reserving-depth-r-3"><a href="#pricing-reserving-depth-r-3" aria-hidden="true" tabindex="-1"></a>mid <span class="ot">&lt;-</span> <span class="fu">as.Date</span>(<span class="st">&#39;2024-07-01&#39;</span>); days <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(end <span class="sc">-</span> start)</span>
@@ -2175,6 +2183,7 @@ expected values are hand-derived targets, not fitted estimates; prices
 are pounds per policy-year and the reserving example uses £000. The
 comparisons assume non-zero denominators, matching dates and bases, and
 the stated 24-month tail assumption.</p>
+<p><strong>Python:</strong></p>
 <div class="sourceCode" id="operating-depth-python"><pre class="sourceCode python"><code class="sourceCode python"><span id="operating-depth-python-1"><a href="#operating-depth-python-1" aria-hidden="true" tabindex="-1"></a><span class="co">&quot;&quot;&quot;Mix, pricing and reserving diagnostic; money in £000 unless stated.&quot;&quot;&quot;</span></span>
 <span id="operating-depth-python-2"><a href="#operating-depth-python-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> math <span class="im">import</span> isclose</span>
 <span id="operating-depth-python-3"><a href="#operating-depth-python-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -2212,6 +2221,7 @@ the stated 24-month tail assumption.</p>
 <span id="operating-depth-python-35"><a href="#operating-depth-python-35" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;future cost, indication, change:&#39;</span>, future_cost, indication, change)</span>
 <span id="operating-depth-python-36"><a href="#operating-depth-python-36" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;ultimate (£000):&#39;</span>, paid_ultimate, incurred_ultimate,</span>
 <span id="operating-depth-python-37"><a href="#operating-depth-python-37" aria-hidden="true" tabindex="-1"></a>      bf_ultimate, revised_ultimate)</span></code></pre></div>
+<p><strong>R:</strong></p>
 <div class="sourceCode" id="operating-depth-r"><pre class="sourceCode r"><code class="sourceCode r"><span id="operating-depth-r-1"><a href="#operating-depth-r-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Mix, pricing and reserving diagnostic; money in £000 unless stated.</span></span>
 <span id="operating-depth-r-2"><a href="#operating-depth-r-2" aria-hidden="true" tabindex="-1"></a>old_weights <span class="ot">&lt;-</span> <span class="fu">c</span>(.<span class="dv">8</span>, .<span class="dv">2</span>); new_weights <span class="ot">&lt;-</span> <span class="fu">c</span>(.<span class="dv">2</span>, .<span class="dv">8</span>)</span>
 <span id="operating-depth-r-3"><a href="#operating-depth-r-3" aria-hidden="true" tabindex="-1"></a>costs <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">100</span>, <span class="dv">300</span>); rates <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">150</span>, <span class="dv">350</span>) <span class="co"># pounds per policy-year</span></span>
@@ -2917,6 +2927,9 @@ rate outputs are pounds per policy-year because the case uses 1,000
 policy-years. The assertions use hand-derived annual vectors and layer
 boundary values, with numerical tolerance for the sensitivity. They test
 this toy transformation and do not validate the assumptions.</p>
+<p>The equivalent standalone R programme uses the same event years and
+hand targets:</p>
+<p><strong>Python:</strong></p>
 <div class="sourceCode" id="catastrophe-python"><pre class="sourceCode python"><code class="sourceCode python"><span id="catastrophe-python-1"><a href="#catastrophe-python-1" aria-hidden="true" tabindex="-1"></a><span class="co">&quot;&quot;&quot;Synthetic event years; monetary inputs and results in £000 unless noted.&quot;&quot;&quot;</span></span>
 <span id="catastrophe-python-2"><a href="#catastrophe-python-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> math <span class="im">import</span> isclose</span>
 <span id="catastrophe-python-3"><a href="#catastrophe-python-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -2982,8 +2995,7 @@ this toy transformation and do not validate the assumptions.</p>
 <span id="catastrophe-python-63"><a href="#catastrophe-python-63" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;gross/net rate (£ per policy-year):&#39;</span>, base[<span class="dv">5</span>:<span class="dv">7</span>])</span>
 <span id="catastrophe-python-64"><a href="#catastrophe-python-64" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;higher-value gross, ceded, net annual:&#39;</span>, higher[<span class="dv">1</span>:<span class="dv">4</span>])</span>
 <span id="catastrophe-python-65"><a href="#catastrophe-python-65" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;higher-value gross/net rate (£ per policy-year):&#39;</span>, higher[<span class="dv">5</span>:<span class="dv">7</span>])</span></code></pre></div>
-<p>The equivalent standalone R programme uses the same event years and
-hand targets:</p>
+<p><strong>R:</strong></p>
 <div class="sourceCode" id="catastrophe-r"><pre class="sourceCode r"><code class="sourceCode r"><span id="catastrophe-r-1"><a href="#catastrophe-r-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Synthetic event years; monetary inputs and results in £000 unless noted.</span></span>
 <span id="catastrophe-r-2"><a href="#catastrophe-r-2" aria-hidden="true" tabindex="-1"></a>recovery <span class="ot">&lt;-</span> <span class="cf">function</span>(loss) {</span>
 <span id="catastrophe-r-3"><a href="#catastrophe-r-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">any</span>(loss <span class="sc">&lt;</span> <span class="dv">0</span>)) <span class="fu">stop</span>(<span class="st">&#39;loss cannot be negative&#39;</span>)</span>
@@ -3508,6 +3520,9 @@ pounds per policy-year. Hand-derived totals and reconciliation
 identities are checked with absolute tolerance 0.00000001 where needed.
 These are synthetic inputs, not evidence that the estimates or
 assumptions are suitable.</p>
+<p>The equivalent standalone R programme uses the same assumptions and
+hand targets:</p>
+<p><strong>Python:</strong></p>
 <div class="sourceCode" id="risk-python"><pre class="sourceCode python"><code class="sourceCode python"><span id="risk-python-1"><a href="#risk-python-1" aria-hidden="true" tabindex="-1"></a><span class="co">&quot;&quot;&quot;Synthetic dated cash and liability comparisons, amounts £000 unless noted.&quot;&quot;&quot;</span></span>
 <span id="risk-python-2"><a href="#risk-python-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> datetime <span class="im">import</span> date</span>
 <span id="risk-python-3"><a href="#risk-python-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> math <span class="im">import</span> isclose <span class="im">as</span> _isclose</span>
@@ -3577,8 +3592,7 @@ assumptions are suitable.</p>
 <span id="risk-python-67"><a href="#risk-python-67" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;one-year present value and simple coverage shortfall:&#39;</span>, pv, future_cost <span class="op">-</span> future_premium)</span>
 <span id="risk-python-68"><a href="#risk-python-68" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;trigger gaps and liquidity:&#39;</span>, base[<span class="dv">4</span>] <span class="op">-</span> trigger,</span>
 <span id="risk-python-69"><a href="#risk-python-69" aria-hidden="true" tabindex="-1"></a>      trigger <span class="op">-</span> shortfall[<span class="dv">4</span>], liquidity_gap, sale_principal)</span></code></pre></div>
-<p>The equivalent standalone R programme uses the same assumptions and
-hand targets:</p>
+<p><strong>R:</strong></p>
 <div class="sourceCode" id="risk-r"><pre class="sourceCode r"><code class="sourceCode r"><span id="risk-r-1"><a href="#risk-r-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Synthetic dated cash and liability comparisons, amounts £000 unless noted.</span></span>
 <span id="risk-r-2"><a href="#risk-r-2" aria-hidden="true" tabindex="-1"></a>paid <span class="ot">&lt;-</span> <span class="dv">400</span>; incurred <span class="ot">&lt;-</span> <span class="dv">500</span>; ultimate <span class="ot">&lt;-</span> <span class="dv">600</span></span>
 <span id="risk-r-3"><a href="#risk-r-3" aria-hidden="true" tabindex="-1"></a>prior <span class="ot">&lt;-</span> <span class="dv">650</span>; cdf <span class="ot">&lt;-</span> <span class="fl">1.2</span></span>
@@ -3638,6 +3652,9 @@ investment comparisons. Money is in £000 except the rate in pounds per
 policy-year. The hand targets and the Wilson interval assume only the
 stated toy inputs; they do not calibrate a catastrophe model or
 establish a reporting treatment.</p>
+<p>The equivalent standalone R programme uses the same assumptions and
+independent arithmetic targets:</p>
+<p><strong>Python:</strong></p>
 <div class="sourceCode" id="model-risk-python"><pre class="sourceCode python"><code class="sourceCode python"><span id="model-risk-python-1"><a href="#model-risk-python-1" aria-hidden="true" tabindex="-1"></a><span class="co">&quot;&quot;&quot;Synthetic omitted-peril and updated-cohort examples; £000 unless noted.&quot;&quot;&quot;</span></span>
 <span id="model-risk-python-2"><a href="#model-risk-python-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> math <span class="im">import</span> sqrt, isclose</span>
 <span id="model-risk-python-3"><a href="#model-risk-python-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -3710,8 +3727,7 @@ establish a reporting treatment.</p>
 <span id="model-risk-python-70"><a href="#model-risk-python-70" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;hypothetical Wilson interval:&#39;</span>, centre<span class="op">-</span>half, centre<span class="op">+</span>half)</span>
 <span id="model-risk-python-71"><a href="#model-risk-python-71" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;updated ultimate, unpaid, rate, stressed surplus:&#39;</span>, ultimate, unpaid, rate, closing)</span>
 <span id="model-risk-python-72"><a href="#model-risk-python-72" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;simple provision and future asset values:&#39;</span>, provision, <span class="dv">105</span>, <span class="dv">103</span>)</span></code></pre></div>
-<p>The equivalent standalone R programme uses the same assumptions and
-independent arithmetic targets:</p>
+<p><strong>R:</strong></p>
 <div class="sourceCode" id="model-risk-r"><pre class="sourceCode r"><code class="sourceCode r"><span id="model-risk-r-1"><a href="#model-risk-r-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Synthetic omitted-peril and updated-cohort examples; £000 unless noted.</span></span>
 <span id="model-risk-r-2"><a href="#model-risk-r-2" aria-hidden="true" tabindex="-1"></a>recovery <span class="ot">&lt;-</span> <span class="cf">function</span>(x) <span class="fu">pmin</span>(<span class="fu">pmax</span>(x <span class="sc">-</span> <span class="dv">100</span>, <span class="dv">0</span>), <span class="dv">150</span>)</span>
 <span id="model-risk-r-3"><a href="#model-risk-r-3" aria-hidden="true" tabindex="-1"></a>base <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="fu">numeric</span>(<span class="dv">0</span>), <span class="fu">c</span>(<span class="dv">100</span>), <span class="fu">c</span>(<span class="dv">300</span>), <span class="fu">c</span>(<span class="dv">200</span>,<span class="dv">200</span>), <span class="fu">c</span>(<span class="dv">250</span>))</span>
@@ -3785,6 +3801,9 @@ and cash positions. Credibility loss costs use pounds per policy-year
 and variances use squared pounds per policy-year squared; the recovery
 vignette uses £000. The expected values are hand-derived checks, not
 observations or actuarial selections.</p>
+<p>The equivalent standalone R programme uses the same assumptions and
+targets:</p>
+<p><strong>Python:</strong></p>
 <div class="sourceCode" id="credibility-recovery-python"><pre class="sourceCode python"><code class="sourceCode python"><span id="credibility-recovery-python-1"><a href="#credibility-recovery-python-1" aria-hidden="true" tabindex="-1"></a><span class="co">&quot;&quot;&quot;Illustrative exact sampling and recovery timing; money is £000 unless noted.&quot;&quot;&quot;</span></span>
 <span id="credibility-recovery-python-2"><a href="#credibility-recovery-python-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> datetime <span class="im">import</span> date</span>
 <span id="credibility-recovery-python-3"><a href="#credibility-recovery-python-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> math <span class="im">import</span> isclose</span>
@@ -3834,8 +3853,7 @@ observations or actuarial selections.</p>
 <span id="credibility-recovery-python-47"><a href="#credibility-recovery-python-47" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> isclose(delayed[<span class="dv">0</span>] <span class="op">+</span> delayed[<span class="dv">1</span>], settled[<span class="dv">0</span>] <span class="op">+</span> settled[<span class="dv">1</span>])</span>
 <span id="credibility-recovery-python-48"><a href="#credibility-recovery-python-48" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;heterogeneous and homogeneous blends:&#39;</span>, heterogeneous, homogeneous)</span>
 <span id="credibility-recovery-python-49"><a href="#credibility-recovery-python-49" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;cash, receivable, unpaid at horizon and later:&#39;</span>, base, delayed, settled)</span></code></pre></div>
-<p>The equivalent standalone R programme uses the same assumptions and
-targets:</p>
+<p><strong>R:</strong></p>
 <div class="sourceCode" id="credibility-recovery-r"><pre class="sourceCode r"><code class="sourceCode r"><span id="credibility-recovery-r-1"><a href="#credibility-recovery-r-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Illustrative exact sampling and recovery timing; money is £000 unless noted.</span></span>
 <span id="credibility-recovery-r-2"><a href="#credibility-recovery-r-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Loss costs in pounds per policy-year, two equally likely samples per population.</span></span>
 <span id="credibility-recovery-r-3"><a href="#credibility-recovery-r-3" aria-hidden="true" tabindex="-1"></a>comparison <span class="ot">&lt;-</span> <span class="cf">function</span>(outcomes, truth, <span class="at">complement =</span> <span class="dv">400</span>, <span class="at">weight =</span> .<span class="dv">25</span>) {</span>
@@ -3916,6 +3934,8 @@ policy mix may change the result.</p>
 <p>The complete standalone programmes below check the arithmetic against
 hand-derived targets. Amounts are £000 except the rate; the choices are
 synthetic, not calibrated evidence.</p>
+<p>The equivalent R programme uses the same assumptions and targets:</p>
+<p><strong>Python:</strong></p>
 <div class="sourceCode" id="transfer-python"><pre class="sourceCode python"><code class="sourceCode python"><span id="transfer-python-1"><a href="#transfer-python-1" aria-hidden="true" tabindex="-1"></a><span class="co">&quot;&quot;&quot;A separate synthetic portfolio transfer exercise; amounts in £000.&quot;&quot;&quot;</span></span>
 <span id="transfer-python-2"><a href="#transfer-python-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> math <span class="im">import</span> isclose</span>
 <span id="transfer-python-3"><a href="#transfer-python-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -3934,7 +3954,7 @@ synthetic, not calibrated evidence.</p>
 <span id="transfer-python-16"><a href="#transfer-python-16" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> unpaid <span class="op">&gt;</span> trigger <span class="kw">and</span> unpaid <span class="op">-</span> trigger <span class="op">==</span> <span class="dv">15</span></span>
 <span id="transfer-python-17"><a href="#transfer-python-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;ultimate, unpaid, future loss (£000):&#39;</span>, ultimate, unpaid, future_loss)</span>
 <span id="transfer-python-18"><a href="#transfer-python-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;gross rate (£/policy-year), excess over trigger (£000):&#39;</span>, rate, unpaid<span class="op">-</span>trigger)</span></code></pre></div>
-<p>The equivalent R programme uses the same assumptions and targets:</p>
+<p><strong>R:</strong></p>
 <div class="sourceCode" id="transfer-r"><pre class="sourceCode r"><code class="sourceCode r"><span id="transfer-r-1"><a href="#transfer-r-1" aria-hidden="true" tabindex="-1"></a><span class="co"># A separate synthetic portfolio transfer exercise; amounts in £000.</span></span>
 <span id="transfer-r-2"><a href="#transfer-r-2" aria-hidden="true" tabindex="-1"></a>exposure <span class="ot">&lt;-</span> <span class="dv">500</span>; paid <span class="ot">&lt;-</span> <span class="dv">200</span>; incurred <span class="ot">&lt;-</span> <span class="dv">300</span>; factor <span class="ot">&lt;-</span> <span class="fl">1.25</span></span>
 <span id="transfer-r-3"><a href="#transfer-r-3" aria-hidden="true" tabindex="-1"></a>historical_event <span class="ot">&lt;-</span> <span class="dv">150</span>; future_event_mean <span class="ot">&lt;-</span> <span class="dv">100</span>; trend <span class="ot">&lt;-</span> .<span class="dv">04</span></span>
@@ -3978,6 +3998,7 @@ event definition, reinstatements, aggregate limits and
 collectability.</p>
 <p>These complete standalone examples check the hand-derived counts and
 recoveries, including attachment and exhaustion:</p>
+<p><strong>Python:</strong></p>
 <div class="sourceCode" id="event-transfer-python"><pre class="sourceCode python"><code class="sourceCode python"><span id="event-transfer-python-1"><a href="#event-transfer-python-1" aria-hidden="true" tabindex="-1"></a><span class="co">&quot;&quot;&quot;Event-year transfer; losses and recoveries in £000.&quot;&quot;&quot;</span></span>
 <span id="event-transfer-python-2"><a href="#event-transfer-python-2" aria-hidden="true" tabindex="-1"></a>years <span class="op">=</span> [[], [<span class="dv">80</span>, <span class="dv">70</span>], [<span class="dv">120</span>], [<span class="dv">100</span>, <span class="dv">100</span>]]</span>
 <span id="event-transfer-python-3"><a href="#event-transfer-python-3" aria-hidden="true" tabindex="-1"></a>threshold, retention, limit <span class="op">=</span> <span class="dv">100</span>, <span class="dv">50</span>, <span class="dv">60</span></span>
@@ -3998,6 +4019,7 @@ recoveries, including attachment and exhaustion:</p>
 <span id="event-transfer-python-18"><a href="#event-transfer-python-18" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> recover(totals[<span class="dv">3</span>]) <span class="op">==</span> <span class="dv">60</span> <span class="kw">and</span> ceded[<span class="dv">3</span>] <span class="op">-</span> recover(totals[<span class="dv">3</span>]) <span class="op">==</span> <span class="dv">40</span></span>
 <span id="event-transfer-python-19"><a href="#event-transfer-python-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;maxima, totals, ceded, net (£000):&#39;</span>, maxima, totals, ceded, net)</span>
 <span id="event-transfer-python-20"><a href="#event-transfer-python-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;occurrence &gt;, &gt;=; aggregate &gt;, &gt;= counts out of four:&#39;</span>, counts)</span></code></pre></div>
+<p><strong>R:</strong></p>
 <div class="sourceCode" id="event-transfer-r"><pre class="sourceCode r"><code class="sourceCode r"><span id="event-transfer-r-1"><a href="#event-transfer-r-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Event-year transfer; losses and recoveries in £000.</span></span>
 <span id="event-transfer-r-2"><a href="#event-transfer-r-2" aria-hidden="true" tabindex="-1"></a>years <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="fu">numeric</span>(<span class="dv">0</span>), <span class="fu">c</span>(<span class="dv">80</span>, <span class="dv">70</span>), <span class="dv">120</span>, <span class="fu">c</span>(<span class="dv">100</span>, <span class="dv">100</span>))</span>
 <span id="event-transfer-r-3"><a href="#event-transfer-r-3" aria-hidden="true" tabindex="-1"></a>threshold <span class="ot">&lt;-</span> <span class="dv">100</span>; retention <span class="ot">&lt;-</span> <span class="dv">50</span>; limit <span class="ot">&lt;-</span> <span class="dv">60</span></span>
@@ -4087,6 +4109,7 @@ the policy and treaty handoffs, aggregate cap, validation residuals,
 cash timeline and integrated transfer. Values are £000 except the rate,
 which is pounds per policy-year. The examples are independent scenarios;
 do not combine their cash flows.</p>
+<p><strong>Python:</strong></p>
 <div class="sourceCode" id="risk-depth-python"><pre class="sourceCode python"><code class="sourceCode python"><span id="risk-depth-python-1"><a href="#risk-depth-python-1" aria-hidden="true" tabindex="-1"></a><span class="co">&quot;&quot;&quot;Catastrophe, validation and transfer examples; amounts in £000.&quot;&quot;&quot;</span></span>
 <span id="risk-depth-python-2"><a href="#risk-depth-python-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> layer(loss, retention, limit):</span>
 <span id="risk-depth-python-3"><a href="#risk-depth-python-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">min</span>(<span class="bu">max</span>(loss <span class="op">-</span> retention, <span class="dv">0</span>), limit)</span>
@@ -4166,6 +4189,7 @@ do not combine their cash flows.</p>
 <span id="risk-depth-python-77"><a href="#risk-depth-python-77" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;event, ceded, capped recoveries:&#39;</span>, event, ceded, capped)</span>
 <span id="risk-depth-python-78"><a href="#risk-depth-python-78" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;validation residuals, cash:&#39;</span>, residuals, cash)</span>
 <span id="risk-depth-python-79"><a href="#risk-depth-python-79" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;transfer ultimate, unpaid, rate, counts:&#39;</span>, ultimate, unpaid, rate, counts)</span></code></pre></div>
+<p><strong>R:</strong></p>
 <div class="sourceCode" id="risk-depth-r"><pre class="sourceCode r"><code class="sourceCode r"><span id="risk-depth-r-1"><a href="#risk-depth-r-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Catastrophe, validation and transfer examples; amounts in £000.</span></span>
 <span id="risk-depth-r-2"><a href="#risk-depth-r-2" aria-hidden="true" tabindex="-1"></a>layer <span class="ot">&lt;-</span> <span class="cf">function</span>(loss, retention, limit) <span class="fu">pmin</span>(<span class="fu">pmax</span>(loss <span class="sc">-</span> retention, <span class="dv">0</span>), limit)</span>
 <span id="risk-depth-r-3"><a href="#risk-depth-r-3" aria-hidden="true" tabindex="-1"></a>insured <span class="ot">&lt;-</span> <span class="cf">function</span>(damage, deductible, limit)</span>

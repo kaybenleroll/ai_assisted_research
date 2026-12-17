@@ -84,6 +84,10 @@ This calculation assumes all expenses vary with premium, no fixed expenses or in
 
 The standalone Python and R programmes below use the same stipulated inputs, including the two-event fourth year. They check hand-derived benchmarks and the frequency–severity identity independently of agreement between languages. Values are pounds unless described as rates or proportions; rates are per policy-year. Assertions allow absolute tolerance 0.00000001 and relative tolerance 0.0000000001. The checks include treaty attachment and exhaustion. They test arithmetic, not the adequacy of the assumptions. The examples require no input files or network. To continue the narrative first, go to [the dated-record price check](#from-dated-records-to-a-price-check); return here for the complete code.
 
+The equivalent R programme uses base R and the same hand targets:
+
+**Python:**
+
 ```{.python #pricing-python}
 """Synthetic portfolio, pounds and policy-years; not a commercial quote."""
 from math import isclose
@@ -132,7 +136,7 @@ for name, value in zip(["ultimate", "frequency", "severity", "ordinary",
     print(f"{name}: {value:.4f}")
 ```
 
-The equivalent R programme uses base R and the same hand targets:
+**R:**
 
 ```{.r #pricing-r}
 # Synthetic portfolio, pounds and policy-years; not a commercial quote.
@@ -212,6 +216,10 @@ A generalised linear model (GLM) offers another way to relate expected claim fre
 
 The following standalone programmes calculate the ledger, both price views, the revision, the probability model and the blend. The benchmark totals are independently hand-added; the loss-ratio reconciliation and binomial variance provide separate identities. Dates, payments and case estimates are deliberately limited to the stated snapshots. The selected factor and catastrophe allowance remain assumptions, not validated outputs.
 
+The equivalent complete R programme follows:
+
+**Python:**
+
 ```{.python #experience-python}
 """Synthetic dated ledger and pricing checks; money is in pounds."""
 from datetime import date
@@ -277,7 +285,7 @@ print('loss ratio, indicated change:', loss_ratio, change)
 print('illustrative aggregate mean, variance, credibility blend:', mean, variance, blend)
 ```
 
-The equivalent complete R programme follows:
+**R:**
 
 ```{.r #experience-r}
 # Synthetic dated ledger and pricing checks; money is in pounds.
@@ -395,6 +403,10 @@ The £200,000 unpaid amount above excludes claims handling expenses and is gross
 
 The standalone examples below reconstruct both observed triangles from the claim histories, check hand targets, compare methods and calculate the expense boundary. Money is in £000. They assert the selected factors and benchmarks to an absolute tolerance of 0.00000001 for non-integral results. Missing triangle cells are absent, and the toy scenarios do not provide stochastic uncertainty or actuarial sign-off. To continue to the next topic first, go to [catastrophe events and risk transfer](#catastrophe-events-and-risk-transfer); return here to inspect the complete code.
 
+The equivalent standalone R programme uses the same dates, assumptions and independent targets:
+
+**Python:**
+
 ```{.python #reserving-python}
 """Dated synthetic claim histories, £000; excluded expenses and recoveries."""
 from datetime import date
@@ -495,7 +507,7 @@ print('changed chain/BF, alternative BF:', chain_changed, bf_changed, bf_alterna
 print('gross with expenses, net of salvage:', gross_with_expense, net_after_salvage)
 ```
 
-The equivalent standalone R programme uses the same dates, assumptions and independent targets:
+**R:**
 
 ```{.r #reserving-r}
 # Dated synthetic claim histories, £000; excluded expenses and recoveries.
@@ -588,6 +600,10 @@ print(list(factors = c(f12, f23), ultimate = ultimate, ibnr = ibnr, unpaid = unp
 
 The complete companion programmes test the partial-year exposure, earned premium re-rating, aggregate-loss comparison, credibility arithmetic, stipulated IBNR split and reporting-delay scenarios. They use synthetic inputs, no network and the units stated in the discussion. The simulation seed is 417 in each language; their random streams need not match. Enumeration and hand-derived targets, not agreement between languages, check the outputs. The factor and IBNR split remain assumptions.
 
+The equivalent standalone R programme uses the same assumptions and analytic targets:
+
+**Python:**
+
 ```{.python #pricing-reserving-depth-python}
 """Synthetic micro-examples; monetary amounts in pounds unless stated."""
 from datetime import date
@@ -663,7 +679,7 @@ print('blend and stated IBNR components:', blend, pure_ibnr, ibner)
 print('old/new chain and BF unpaid:', old_chain-paid, old_bf-paid, new_chain-paid, new_bf-paid)
 ```
 
-The equivalent standalone R programme uses the same assumptions and analytic targets:
+**R:**
 
 ```{.r #pricing-reserving-depth-r}
 # Synthetic micro-examples; monetary amounts in pounds unless stated.
@@ -730,6 +746,8 @@ print(list(exposure = exposure, loss_cost = 300 / exposure, historical = old_pre
 
 These standalone programmes independently reproduce the mix, prospective indication and separate paid/incurred comparison. The expected values are hand-derived targets, not fitted estimates; prices are pounds per policy-year and the reserving example uses £000. The comparisons assume non-zero denominators, matching dates and bases, and the stated 24-month tail assumption.
 
+**Python:**
+
 ```{.python #operating-depth-python}
 """Mix, pricing and reserving diagnostic; money in £000 unless stated."""
 from math import isclose
@@ -769,6 +787,8 @@ print('future cost, indication, change:', future_cost, indication, change)
 print('ultimate (£000):', paid_ultimate, incurred_ultimate,
       bf_ultimate, revised_ultimate)
 ```
+
+**R:**
 
 ```{.r #operating-depth-r}
 # Mix, pricing and reserving diagnostic; money in £000 unless stated.
@@ -935,6 +955,10 @@ For this finite set, the highest annual net catastrophe loss remains £200,000. 
 
 The standalone programmes reproduce the table, threshold counts, treaty edge cases and value sensitivity. Losses are in £000; the two rate outputs are pounds per policy-year because the case uses 1,000 policy-years. The assertions use hand-derived annual vectors and layer boundary values, with numerical tolerance for the sensitivity. They test this toy transformation and do not validate the assumptions.
 
+The equivalent standalone R programme uses the same event years and hand targets:
+
+**Python:**
+
 ```{.python #catastrophe-python}
 """Synthetic event years; monetary inputs and results in £000 unless noted."""
 from math import isclose
@@ -1003,7 +1027,7 @@ print('higher-value gross, ceded, net annual:', higher[1:4])
 print('higher-value gross/net rate (£ per policy-year):', higher[5:7])
 ```
 
-The equivalent standalone R programme uses the same event years and hand targets:
+**R:**
 
 ```{.r #catastrophe-r}
 # Synthetic event years; monetary inputs and results in £000 unless noted.
@@ -1159,6 +1183,10 @@ The C2 example shows the feedback path in a compact form. Each row passes a ques
 
 The following standalone programmes implement the historical bridge, both reserving methods, the conditional cash scenarios and the separate time-value examples. Monetary values are £000 except the stated rate in pounds per policy-year. Hand-derived totals and reconciliation identities are checked with absolute tolerance 0.00000001 where needed. These are synthetic inputs, not evidence that the estimates or assumptions are suitable.
 
+The equivalent standalone R programme uses the same assumptions and hand targets:
+
+**Python:**
+
 ```{.python #risk-python}
 """Synthetic dated cash and liability comparisons, amounts £000 unless noted."""
 from datetime import date
@@ -1231,7 +1259,7 @@ print('trigger gaps and liquidity:', base[4] - trigger,
       trigger - shortfall[4], liquidity_gap, sale_principal)
 ```
 
-The equivalent standalone R programme uses the same assumptions and hand targets:
+**R:**
 
 ```{.r #risk-r}
 # Synthetic dated cash and liability comparisons, amounts £000 unless noted.
@@ -1289,6 +1317,10 @@ print(list(trigger_above = base[5] - trigger, trigger_below = trigger - shortfal
 ### Model and Decision Sensitivity Checks
 
 These standalone programmes reproduce the omitted-peril event and treaty handoff, the hypothetical sampling interval, allocation sensitivity, updated C2 cash decision, simplified provision and investment comparisons. Money is in £000 except the rate in pounds per policy-year. The hand targets and the Wilson interval assume only the stated toy inputs; they do not calibrate a catastrophe model or establish a reporting treatment.
+
+The equivalent standalone R programme uses the same assumptions and independent arithmetic targets:
+
+**Python:**
 
 ```{.python #model-risk-python}
 """Synthetic omitted-peril and updated-cohort examples; £000 unless noted."""
@@ -1365,7 +1397,7 @@ print('updated ultimate, unpaid, rate, stressed surplus:', ultimate, unpaid, rat
 print('simple provision and future asset values:', provision, 105, 103)
 ```
 
-The equivalent standalone R programme uses the same assumptions and independent arithmetic targets:
+**R:**
 
 ```{.r #model-risk-r}
 # Synthetic omitted-peril and updated-cohort examples; £000 unless noted.
@@ -1439,6 +1471,10 @@ print(list(revised = r, interval = c(centre-half, centre+half),
 
 These standalone programmes enumerate both stipulated sampling populations and reconcile the dated gross payment, assumed receivable and cash positions. Credibility loss costs use pounds per policy-year and variances use squared pounds per policy-year squared; the recovery vignette uses £000. The expected values are hand-derived checks, not observations or actuarial selections.
 
+The equivalent standalone R programme uses the same assumptions and targets:
+
+**Python:**
+
 ```{.python #credibility-recovery-python}
 """Illustrative exact sampling and recovery timing; money is £000 unless noted."""
 from datetime import date
@@ -1491,7 +1527,7 @@ print('heterogeneous and homogeneous blends:', heterogeneous, homogeneous)
 print('cash, receivable, unpaid at horizon and later:', base, delayed, settled)
 ```
 
-The equivalent standalone R programme uses the same assumptions and targets:
+**R:**
 
 ```{.r #credibility-recovery-r}
 # Illustrative exact sampling and recovery timing; money is £000 unless noted.
@@ -1550,6 +1586,10 @@ A portfolio has 500 earned policy-years, £200,000 paid and £300,000 reported i
 
 The complete standalone programmes below check the arithmetic against hand-derived targets. Amounts are £000 except the rate; the choices are synthetic, not calibrated evidence.
 
+The equivalent R programme uses the same assumptions and targets:
+
+**Python:**
+
 ```{.python #transfer-python}
 """A separate synthetic portfolio transfer exercise; amounts in £000."""
 from math import isclose
@@ -1571,7 +1611,7 @@ print('ultimate, unpaid, future loss (£000):', ultimate, unpaid, future_loss)
 print('gross rate (£/policy-year), excess over trigger (£000):', rate, unpaid-trigger)
 ```
 
-The equivalent R programme uses the same assumptions and targets:
+**R:**
 
 ```{.r #transfer-r}
 # A separate synthetic portfolio transfer exercise; amounts in £000.
@@ -1601,6 +1641,8 @@ Apply the layer separately to each event: recoveries are 30 and 20 in year 2, 60
 
 These complete standalone examples check the hand-derived counts and recoveries, including attachment and exhaustion:
 
+**Python:**
+
 ```{.python #event-transfer-python}
 """Event-year transfer; losses and recoveries in £000."""
 years = [[], [80, 70], [120], [100, 100]]
@@ -1623,6 +1665,8 @@ assert recover(totals[3]) == 60 and ceded[3] - recover(totals[3]) == 40
 print('maxima, totals, ceded, net (£000):', maxima, totals, ceded, net)
 print('occurrence >, >=; aggregate >, >= counts out of four:', counts)
 ```
+
+**R:**
 
 ```{.r #event-transfer-r}
 # Event-year transfer; losses and recoveries in £000.
@@ -1661,6 +1705,8 @@ For the dated cash question, ignoring funding produces a notional 50 − 60 = �
 ### Executable Checks for the Expanded Risk Examples
 
 The following complete programmes check independent hand targets for the policy and treaty handoffs, aggregate cap, validation residuals, cash timeline and integrated transfer. Values are £000 except the rate, which is pounds per policy-year. The examples are independent scenarios; do not combine their cash flows.
+
+**Python:**
 
 ```{.python #risk-depth-python}
 """Catastrophe, validation and transfer examples; amounts in £000."""
@@ -1743,6 +1789,12 @@ print('event, ceded, capped recoveries:', event, ceded, capped)
 print('validation residuals, cash:', residuals, cash)
 print('transfer ultimate, unpaid, rate, counts:', ultimate, unpaid, rate, counts)
 ```
+
+```{=latex}
+\clearpage
+```
+
+**R:**
 
 ```{.r #risk-depth-r}
 # Catastrophe, validation and transfer examples; amounts in £000.

@@ -15,26 +15,33 @@ OPEN = re.compile(r'^ {0,3}(`{3,}|~{3,})(.*)$')
 ID = re.compile(r'(?<!\S)#([A-Za-z][A-Za-z0-9_-]*)(?=\s|\}|$)')
 MARKER = re.compile(r'^\s*#\s*sync:(begin|end)\s+([A-Za-z][A-Za-z0-9_-]*)\s*$')
 NESTED_FENCE = re.compile(r'^(?:\s|>|[-+*]\s|\d+[.)]\s)*(`{3,}|~{3,})')
+# These are the primer's deliberately paired complete examples, not a rule for
+# unrelated or future illustrative fences.
+PAIRED_EXAMPLES = (
+    'pricing', 'experience', 'reserving', 'catastrophe', 'risk',
+    'pricing-reserving-depth', 'model-risk', 'credibility-recovery',
+    'transfer', 'event-transfer', 'operating-depth', 'risk-depth',
+)
 
 
 def fail(message):
     raise ValueError(message)
 
 
-def fences(text):
+def fences(text, spans=None):
     found = {}
     opening = None
     content = []
-    for line in text.splitlines(keepends=True):
+    for number, line in enumerate(text.splitlines(keepends=True)):
         if opening is None:
             match = OPEN.match(line)
             if match:
-                opening = (match.group(1), match.group(2).strip())
+                opening = (match.group(1), match.group(2).strip(), number)
                 content = []
             elif NESTED_FENCE.match(line):
                 fail('nested or indented fences are unsupported')
             continue
-        delimiter, info = opening
+        delimiter, info, start = opening
         if re.fullmatch(r' {0,3}' + re.escape(delimiter[0]) + '{' + str(len(delimiter)) + r',}\s*', line):
             words = info.replace('{', ' ').replace('}', ' ').split()
             # Bare language is the first info word; Pandoc attributes use classes.
@@ -49,12 +56,35 @@ def fences(text):
                 if len(ids) != 1 or ids[0] in found:
                     fail('every Python/R fence needs one unique ID')
                 found[ids[0]] = (language, ''.join(content))
+                if spans is not None:
+                    spans[ids[0]] = (start, number)
             opening = None
         else:
             content.append(line)
     if opening is not None:
         fail('unclosed fence')
     return found
+
+
+def check_pairs(lines, spans):
+    """Check authored pair adjacency; this does not test rendered controls."""
+    for prefix in PAIRED_EXAMPLES:
+        python, r = prefix + '-python', prefix + '-r'
+        if python not in spans or r not in spans:
+            fail('missing intended pair: ' + prefix)
+        p_start, p_end = spans[python]
+        r_start, _ = spans[r]
+        before = p_start - 1
+        while before >= 0 and not lines[before].strip():
+            before -= 1
+        if before < 0 or lines[before].strip() != '**Python:**':
+            fail('missing Python label: ' + prefix)
+        between = [line.strip() for line in lines[p_end + 1:r_start] if line.strip()]
+        # Pandoc drops this explicitly raw LaTeX page break from HTML.
+        if between[:3] == ['```{=latex}', r'\clearpage', '```']:
+            between = between[3:]
+        if between != ['**R:**']:
+            fail('pair must be consecutive with an R label: ' + prefix)
 
 
 def regions(text):
@@ -88,7 +118,10 @@ def check(primer):
     if set(mapping) != {'mapped', 'illustrative'} or not isinstance(mapping['mapped'], list) or not isinstance(mapping['illustrative'], list):
         fail('invalid code map')
     with (primer / 'primer_general_insurance.md').open(encoding='utf-8', newline='') as source:
-        blocks = fences(source.read())
+        document = source.read()
+    spans = {}
+    blocks = fences(document, spans)
+    check_pairs(document.splitlines(), spans)
     classified = set()
     for name in mapping['illustrative']:
         if not isinstance(name, str) or name in classified or name not in blocks:
