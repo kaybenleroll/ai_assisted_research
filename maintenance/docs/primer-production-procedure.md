@@ -104,7 +104,15 @@ Check that plots use the worked data, explain their message and limits, and have
 an accessible textual or tabular alternative. Review the actual rendered plots.
 For tabular examples, plan tidyverse R and pandas or polars Python by default,
 record reasoned exceptions, and plan pinned runnable dependencies and equivalent
-standalone examples in both languages when promised.
+standalone examples in both languages when promised. Independently review each
+material data example in each language as a reader: trace the source table
+through each transformation to a named output and its interpretation, in both
+the published listing and complete standalone script. Challenge the example
+with a changed year or segment and check that its named result remains clear.
+Flag duplicated source data, named tables reduced to positional unlabelled
+values, token library imports, and fixture-heavy code that obscures the teaching
+operation. Correct these weaknesses or record why a scalar calculation or
+stateful loop is clearer; do not impose a quota of tables or pipelines.
 
 Do not approve a broad brief because it names all relevant technologies. Before
 drafting, classify each route as primary, alternative, or reference-only and
