@@ -3563,6 +3563,105 @@ The earlier finite distribution established how a mean and a tail answer differe
 
 The plotted spikes are exact probabilities under the stipulated model, calculated by splitting the Poisson count into independent £100 and £300 claim counts. The synthetic figure is reproducible with `figures/compound_distribution.py`. The displayed horizontal range omits very small far-tail probabilities; the graph is not a fitted claims distribution.
 
+**Code stage: Compound.** This first stage begins the complete standalone scripts.
+
+**Python:**
+
+```{.python #syllabus-foundations-python}
+"""Three synthetic decisions: compound risk, credibility and a treaty price."""
+
+import math
+
+import numpy as np
+import pandas as pd
+
+# Annual frequency and independent severity: pounds, not thousands.
+frequency = 2.0
+severity = np.array([100.0, 300.0])
+expected_annual = frequency * severity.mean()
+variance_annual = frequency * np.mean(severity ** 2)
+zero_probability = math.exp(-frequency)
+
+# Simulate event counts then severities within each annual count.
+rng = np.random.default_rng(20261217)
+counts = rng.poisson(frequency, size=100_000)
+event_sizes = rng.choice(severity, size=counts.sum())
+year = np.repeat(np.arange(len(counts)), counts)
+annual = pd.Series(event_sizes).groupby(year).sum().reindex(
+    range(len(counts)), fill_value=0
+)
+print('Compound loss: theoretical mean, variance and zero probability:',
+      expected_annual, variance_annual, zero_probability)
+print('Simulated mean, variance and zero fraction:',
+      annual.mean(), annual.var(ddof=0), (annual == 0).mean())
+
+# Increasing the number of simulated years reduces Monte Carlo noise only.
+for years in [1_000, 10_000, 100_000]:
+    standard_error = math.sqrt(variance_annual / years)
+    print(f'{years} years: mean {annual.iloc[:years].mean():.2f}; '
+          f'mean standard error {standard_error:.2f}')
+
+# Changing the high severity changes both expected loss and the tail.
+higher_sizes = np.where(event_sizes == 300, 500.0, 100.0)
+higher_annual = pd.Series(higher_sizes).groupby(year).sum().reindex(
+    range(len(counts)), fill_value=0
+)
+print('Mean and probability above £600, base:', annual.mean(), (annual > 600).mean())
+print('Mean and probability above £600, higher severity:',
+      higher_annual.mean(), (higher_annual > 600).mean())
+
+
+```
+
+**R:**
+
+```{.r #syllabus-foundations-r}
+# Three synthetic decisions: compound risk, credibility and a treaty price.
+library(dplyr)
+library(tibble)
+
+# Annual frequency and independent severity: pounds, not thousands.
+frequency <- 2
+severity <- c(100, 300)
+expected_annual <- frequency * mean(severity)
+variance_annual <- frequency * mean(severity^2)
+zero_probability <- exp(-frequency)
+
+# Retain empty years when grouping simulated event losses.
+set.seed(20261217)
+counts <- rpois(100000, frequency)
+events_simulated <- tibble(
+  year = rep(seq_along(counts), counts),
+  loss = sample(severity, sum(counts), replace = TRUE)
+)
+annual <- events_simulated |>
+  summarise(loss = sum(loss), .by = year) |>
+  tidyr::complete(year = seq_along(counts), fill = list(loss = 0))
+cat('Compound theoretical mean, variance and zero probability:',
+    expected_annual, variance_annual, zero_probability, '\n')
+cat('Simulated mean, variance and zero fraction:',
+    mean(annual$loss), mean((annual$loss - mean(annual$loss))^2),
+    mean(annual$loss == 0), '\n')
+
+# More simulated years reduce Monte Carlo error, not model uncertainty.
+for (years in c(1000, 10000, 100000)) {
+  cat(years, 'years: mean', mean(annual$loss[seq_len(years)]),
+      '; mean standard error', sqrt(variance_annual / years), '\n')
+}
+
+# Increase the high severity and retain the same simulated event years.
+higher_annual <- events_simulated |>
+  mutate(loss = if_else(loss == 300, 500, 100)) |>
+  summarise(loss = sum(loss), .by = year) |>
+  tidyr::complete(year = seq_along(counts), fill = list(loss = 0))
+cat('Mean and probability above £600, base:', mean(annual$loss),
+    mean(annual$loss > 600), '\n')
+cat('Mean and probability above £600, higher severity:', mean(higher_annual$loss),
+    mean(higher_annual$loss > 600), '\n')
+
+
+```
+
 ### Learning from Segment Experience
 
 The earlier segment example stipulated a credibility weight. To see where a weight can come from, let the unknown true segment loss cost be θ. Before seeing this segment's observations, represent uncertainty about θ by a normal **prior distribution** with mean £400 and standard deviation £100. The prior mean is the centre of our starting estimate, not a second observation of this particular segment. Its variance is £100² = 10,000 squared pounds. A suitable complementary population might inform it, but only if its exposure definitions and risk characteristics are comparable.
@@ -3656,62 +3755,11 @@ stopifnot(all(heterogeneous$blended == c(300,600)), heterogeneous$mean == 450,
 
 ```
 
-### Pricing an Occurrence Layer
-
-For an exposure-based treaty indication, use event losses of £100,000, £200,000 or £300,000 with equal probability, an annual event frequency of 1.2 and the existing £150,000 excess of £100,000 occurrence layer. Per-event recoveries are £0, £100,000 and £150,000, so their mean is £83,333 and the expected annual recovery is £100,000. If expense and margin are 20% and 10% of premium, the illustrative premium is £100,000 / 0.70 = £142,857. At frequency 1.5 the expected recovery rises to £125,000 and the same loading gives £178,571. Compare this exposure-based estimate with the earlier observed five-year layer recoveries: their annual burning cost is also £100,000, but agreement here is constructed, not independent validation. The two bases must not be mixed: this exposure model has expected gross event loss 1.2 × £200,000 = £240,000, so after its £100,000 expected ceded loss the retained mean is £140,000. The separate historical catalogue has gross mean £210,000 and ceded mean £100,000, leaving £110,000. Their equal ceded means are stipulated coincidences, not evidence that the underlying portfolios or gross means match. Neither expected future recovery is cash already collected on historical claims. Exposure rating projects current exposure through an assumed loss distribution; burning cost relies on adjusted historical recoveries. A basic limited-loss comparison makes the curve idea concrete. At attachment £100,000, the mean excess loss without an upper limit is (0 + 100 + 200)/3 = £100,000 per event; applying the £150,000 limit reduces it to £83,333. At attachment £250,000 the corresponding unlimited mean excess is (0 + 0 + 50)/3 = £16,667. These two attachments are points on the mean-excess function derived from the stipulated original losses; they show why a loss-size curve helps compare layers. They are not themselves a fitted original-loss curve: the latter requires a defined loss scale, exposure basis and distribution over losses, with sufficient external or portfolio evidence. Three stipulated points do not fit or validate a market curve. Reinstatements, exposure change, uncertainty, brokerage, discounting and capital loadings are excluded, so neither amount is a market quote.
-
-![Three equally likely gross event losses of £100k, £200k and £300k have layer recoveries of £0, £100k and £150k respectively.](figures/layer_pricing.png){width=95%}
-
-The synthetic layer diagram, generated by `figures/layer_pricing.py`, keeps the gross event and its recovery together: each event is treated separately before annual aggregation. The recovery stops increasing at the stated £150,000 limit.
-
-The complete paired programmes below print the compound moment check, the two credibility weights and the layer-recovery table. They use independent language-specific random generators with the same stated seed; their individual simulations need not match. Both use the same distributions and broad tolerances around the analytic targets. Losses in the first two exercises are in pounds; the treaty table is in thousands of pounds. The tests check the declared example, not the assumptions behind it. To continue the narrative before the complete listings, go to [financial decisions](#from-estimates-to-financial-decisions); return here to run the programmes.
+**Code stage: Credibility.** Continue from the preceding stage; its inputs and imports are needed. The complete standalone scripts contain all stages.
 
 **Python:**
 
-```{.python #syllabus-foundations-python}
-"""Three synthetic decisions: compound risk, credibility and a treaty price."""
-
-import math
-
-import numpy as np
-import pandas as pd
-
-# Annual frequency and independent severity: pounds, not thousands.
-frequency = 2.0
-severity = np.array([100.0, 300.0])
-expected_annual = frequency * severity.mean()
-variance_annual = frequency * np.mean(severity ** 2)
-zero_probability = math.exp(-frequency)
-
-# Simulate event counts then severities within each annual count.
-rng = np.random.default_rng(20261217)
-counts = rng.poisson(frequency, size=100_000)
-event_sizes = rng.choice(severity, size=counts.sum())
-year = np.repeat(np.arange(len(counts)), counts)
-annual = pd.Series(event_sizes).groupby(year).sum().reindex(
-    range(len(counts)), fill_value=0
-)
-print('Compound loss: theoretical mean, variance and zero probability:',
-      expected_annual, variance_annual, zero_probability)
-print('Simulated mean, variance and zero fraction:',
-      annual.mean(), annual.var(ddof=0), (annual == 0).mean())
-
-# Increasing the number of simulated years reduces Monte Carlo noise only.
-for years in [1_000, 10_000, 100_000]:
-    standard_error = math.sqrt(variance_annual / years)
-    print(f'{years} years: mean {annual.iloc[:years].mean():.2f}; '
-          f'mean standard error {standard_error:.2f}')
-
-# Changing the high severity changes both expected loss and the tail.
-higher_sizes = np.where(event_sizes == 300, 500.0, 100.0)
-higher_annual = pd.Series(higher_sizes).groupby(year).sum().reindex(
-    range(len(counts)), fill_value=0
-)
-print('Mean and probability above £600, base:', annual.mean(), (annual > 600).mean())
-print('Mean and probability above £600, higher severity:',
-      higher_annual.mean(), (higher_annual > 600).mean())
-
-
+```{.python #syllabus-foundations-credibility-python}
 # A normal prior and a normal observation model give a precision-weighted mean.
 prior_mean = 400.0
 prior_variance = 100.0 ** 2
@@ -3738,6 +3786,47 @@ print('Selected loss cost and gross premium per exposure (£):',
       selected_loss_cost, selected_premium)
 
 
+```
+
+**R:**
+
+```{.r #syllabus-foundations-credibility-r}
+# A normal prior and normal observations yield a precision-weighted mean.
+prior_mean <- 400
+prior_variance <- 100^2
+observation_variance <- 200^2
+observed_mean <- 600
+credibility <- tibble(observations = c(4, 1)) |>
+  mutate(weight = prior_variance / (prior_variance + observation_variance / observations),
+         posterior_mean = weight * observed_mean + (1 - weight) * prior_mean,
+         posterior_variance = (1 - weight) * prior_variance)
+print(credibility)
+
+# Use the four-observation posterior in a 70% loss-ratio indication.
+selected_loss_cost <- credibility$posterior_mean[1]
+selected_premium <- selected_loss_cost / .70
+cat('Selected loss cost and gross premium per exposure (£):',
+    selected_loss_cost, selected_premium, '\n')
+
+```
+
+### Pricing an Occurrence Layer
+
+For an exposure-based treaty indication, use event losses of £100,000, £200,000 or £300,000 with equal probability, an annual event frequency of 1.2 and the existing £150,000 excess of £100,000 occurrence layer. Per-event recoveries are £0, £100,000 and £150,000, so their mean is £83,333 and the expected annual recovery is £100,000. If expense and margin are 20% and 10% of premium, the illustrative premium is £100,000 / 0.70 = £142,857. At frequency 1.5 the expected recovery rises to £125,000 and the same loading gives £178,571. Compare this exposure-based estimate with the earlier observed five-year layer recoveries: their annual burning cost is also £100,000, but agreement here is constructed, not independent validation. The two bases must not be mixed: this exposure model has expected gross event loss 1.2 × £200,000 = £240,000, so after its £100,000 expected ceded loss the retained mean is £140,000. The separate historical catalogue has gross mean £210,000 and ceded mean £100,000, leaving £110,000. Their equal ceded means are stipulated coincidences, not evidence that the underlying portfolios or gross means match. Neither expected future recovery is cash already collected on historical claims. Exposure rating projects current exposure through an assumed loss distribution; burning cost relies on adjusted historical recoveries. A basic limited-loss comparison makes the curve idea concrete. At attachment £100,000, the mean excess loss without an upper limit is (0 + 100 + 200)/3 = £100,000 per event; applying the £150,000 limit reduces it to £83,333. At attachment £250,000 the corresponding unlimited mean excess is (0 + 0 + 50)/3 = £16,667. These two attachments are points on the mean-excess function derived from the stipulated original losses; they show why a loss-size curve helps compare layers. They are not themselves a fitted original-loss curve: the latter requires a defined loss scale, exposure basis and distribution over losses, with sufficient external or portfolio evidence. Three stipulated points do not fit or validate a market curve. Reinstatements, exposure change, uncertainty, brokerage, discounting and capital loadings are excluded, so neither amount is a market quote.
+
+![Three equally likely gross event losses of £100k, £200k and £300k have layer recoveries of £0, £100k and £150k respectively.](figures/layer_pricing.png){width=95%}
+
+The synthetic layer diagram, generated by `figures/layer_pricing.py`, keeps the gross event and its recovery together: each event is treated separately before annual aggregation. The recovery stops increasing at the stated £150,000 limit.
+
+The staged paired programmes print the compound moment check, the two credibility weights and the layer-recovery table. They use independent language-specific random generators with the same stated seed; their individual simulations need not match. Both use the same distributions and broad tolerances around the analytic targets. Losses in the first two exercises are in pounds; the treaty table is in thousands of pounds. The tests check the declared example, not the assumptions behind it.
+
+
+
+**Code stage: Layer.** Continue from the preceding stage; its inputs and imports are needed. The complete standalone scripts contain all stages.
+
+**Python:**
+
+```{.python #syllabus-foundations-layer-python}
 # Apply an occurrence layer before multiplying by annual frequency (£000).
 events = pd.DataFrame({'gross_loss': [100.0, 200.0, 300.0]})
 events['probability'] = 1 / 3
@@ -3791,68 +3880,7 @@ assert np.allclose(scenarios['premium'], [100 / .7, 125 / .7])
 
 **R:**
 
-```{.r #syllabus-foundations-r}
-# Three synthetic decisions: compound risk, credibility and a treaty price.
-library(dplyr)
-library(tibble)
-
-# Annual frequency and independent severity: pounds, not thousands.
-frequency <- 2
-severity <- c(100, 300)
-expected_annual <- frequency * mean(severity)
-variance_annual <- frequency * mean(severity^2)
-zero_probability <- exp(-frequency)
-
-# Retain empty years when grouping simulated event losses.
-set.seed(20261217)
-counts <- rpois(100000, frequency)
-events_simulated <- tibble(
-  year = rep(seq_along(counts), counts),
-  loss = sample(severity, sum(counts), replace = TRUE)
-)
-annual <- events_simulated |>
-  summarise(loss = sum(loss), .by = year) |>
-  tidyr::complete(year = seq_along(counts), fill = list(loss = 0))
-cat('Compound theoretical mean, variance and zero probability:',
-    expected_annual, variance_annual, zero_probability, '\n')
-cat('Simulated mean, variance and zero fraction:',
-    mean(annual$loss), mean((annual$loss - mean(annual$loss))^2),
-    mean(annual$loss == 0), '\n')
-
-# More simulated years reduce Monte Carlo error, not model uncertainty.
-for (years in c(1000, 10000, 100000)) {
-  cat(years, 'years: mean', mean(annual$loss[seq_len(years)]),
-      '; mean standard error', sqrt(variance_annual / years), '\n')
-}
-
-# Increase the high severity and retain the same simulated event years.
-higher_annual <- events_simulated |>
-  mutate(loss = if_else(loss == 300, 500, 100)) |>
-  summarise(loss = sum(loss), .by = year) |>
-  tidyr::complete(year = seq_along(counts), fill = list(loss = 0))
-cat('Mean and probability above £600, base:', mean(annual$loss),
-    mean(annual$loss > 600), '\n')
-cat('Mean and probability above £600, higher severity:', mean(higher_annual$loss),
-    mean(higher_annual$loss > 600), '\n')
-
-
-# A normal prior and normal observations yield a precision-weighted mean.
-prior_mean <- 400
-prior_variance <- 100^2
-observation_variance <- 200^2
-observed_mean <- 600
-credibility <- tibble(observations = c(4, 1)) |>
-  mutate(weight = prior_variance / (prior_variance + observation_variance / observations),
-         posterior_mean = weight * observed_mean + (1 - weight) * prior_mean,
-         posterior_variance = (1 - weight) * prior_variance)
-print(credibility)
-
-# Use the four-observation posterior in a 70% loss-ratio indication.
-selected_loss_cost <- credibility$posterior_mean[1]
-selected_premium <- selected_loss_cost / .70
-cat('Selected loss cost and gross premium per exposure (£):',
-    selected_loss_cost, selected_premium, '\n')
-
+```{.r #syllabus-foundations-layer-r}
 # Apply the occurrence layer to each severity before allowing for frequency (£000).
 layer_events <- tibble(gross_loss = c(100, 200, 300), probability = 1 / 3) |>
   mutate(layer_recovery = pmin(pmax(gross_loss - 100, 0), 150))
@@ -3906,6 +3934,13 @@ stopifnot(expected_annual == 400, variance_annual == 100000,
 A proportional quota share transfers an agreed share of each covered loss and premium, subject to treaty terms and commission. An occurrence excess layer responds only to the loss from each defined occurrence above its attachment; an aggregate stop-loss instead responds to total covered loss over the contract period. The basis matters: reinstatements, exclusions, expenses, commissions and aggregate limits can alter actual recoveries and premiums.
 
 Suppose three separate events cost £100,000, £200,000 and £300,000. A 25% quota share cedes £150,000 in total. A £50,000 layer excess of £100,000 per occurrence cedes £0, £50,000 and £50,000, or £100,000. Assume the layer limit is available for both paying occurrences, including any needed reinstatement, with no additional reinstatement premium. A £200,000 aggregate cover excess of £300,000 pays £200,000 against the £600,000 annual total. These are recoveries, not premiums: compare an expected recovery with expenses, commission, capital and profit before quoting a treaty. For a simplified pricing comparison, suppose subject direct premium is £1,000,000: the 25% quota share passes £250,000 to the reinsurer before a stipulated 20% ceding commission, leaving £200,000 of reinsurer premium net of ceding commission. Separately, if the £100,000 occurrence recovery is stipulated as expected annual loss and expenses plus margin are 20% of premium, divide by 0.80 for an indicated layer premium of £125,000. One year is not a credible expected loss by itself; rate changes, uncertainty, brokerage, reinstatement and capital may matter. These structures cannot be priced interchangeably by applying the same percentage to their recoveries.
+
+The delayed-report illustration uses the following hypothetical inputs (£000); the development factor for Q2 comes from a separate historical quarter.
+
+| Quarter | Reported ultimate | Selected factor | Paid |
+|---|---:|---:|---:|
+| Q1 | 100 | 1.00 | 100 |
+| Q2 | 200 | 400/350 | 80 |
 
 An inward reinsurer relies on a cedant's reports, which can arrive after the underlying claims occur and change as the cedant revises its estimates. A quarterly bordereau, its valuation date, treaty terms and a reconciliation to paid cash are therefore inputs to a reserve, not proof that every loss has been reported. Suppose Q2 reported ultimate is £200,000, paid is £80,000, and a stipulated final-to-reported factor from a separate comparable historical quarter is 400/350. That historical quarter is not Q1 in the table below. Estimated Q2 ultimate is £228,571 and unpaid is £148,571. This includes expected later reporting as well as amounts on known claims; it is not simply reported outstanding. One historical ratio is weak evidence, a change in cedant reporting or treaty terms can invalidate it, and the estimate is conditional on the same cover and units. Seek current reports, assess reporting delay and compare against an independent exposure or claims-based estimate before selecting a reserve.
 
@@ -4054,87 +4089,7 @@ A separate allocation sensitivity holds the portfolio's £600,000 gross ultimate
 
 A dated reconciliation makes the timing distinction concrete. This is a separate loss-only vignette, not an extra flow in the later cash scenario. At 31 December 2024, suppose opening cash is £1 million and gross unpaid is £200,000. In the baseline, the selected £150,000 recovery is fully collectible and received on 31 December 2025. In the alternative allocation, the £140,000 recovery is fully collectible but not received until 1 March 2026. Stipulate that the full £200,000 gross claim is paid on 1 June 2025, no other flows occur, and both recoverables are recognised at their nominal stated amounts for this comparison. At the 2025 year-end horizon, baseline cash is £950,000 and its receivable is zero; alternative cash is £800,000 and its receivable is £140,000. Gross unpaid is zero in both. Cash plus the assumed receivable is therefore £950,000 versus £940,000: the £10,000 difference is the changed allocation, while the £140,000 timing delay explains the much larger cash difference. On 1 March 2026, assuming no other flows and full collection, the alternative has £940,000 cash and no receivable. These are undiscounted bookkeeping assumptions, not an accounting opinion: recognition, present value, credit risk, payment date and treaty terms require separate evidence and applicable rules.
 
-### A Dated Cash and Stress Scenario
-
-The following is a projection **from the 31 December 2024 snapshot through 1 March 2026**, with money in £000. It deliberately freezes that snapshot and ignores the later C2 report already introduced; this is a counterfactual illustration, not a 2025 actual result. In an actual 2025 review, include the newly reported claim, update the development age and event allocation, and reselect assumptions. Suppose opening cash is 1,000, other liabilities are 300, and the assumed fully collectible historical recovery is recorded as a 150 asset against 200 gross unpaid. This simplified opening surplus is 650. It omits discounting, tax, investment income, asset changes and other accounting adjustments.
-
-For the future coverage case, suppose 1,000 policy-years are written at the earlier net indication of £764.29 per policy-year, giving approximately 764.29 premium. Treat 25% of premium as cash expenses, approximately 191.07. Stipulate that the historical 200 gross unpaid is paid and the 150 recovery is collected in 2025; no further historical loss or recovery remains. Future expected ordinary losses, retained catastrophe losses and treaty cost total 535, using the earlier net pricing basis. Suppose all future premium, expenses, losses and treaty cost also settle in the period, with no closing insurance reserves. These timing assumptions are intentionally unrealistic for many books and are essential to this arithmetic; the scenario treats cash flows through the end of the future coverage period as nominal amounts without intra-period timing.
-
-The base closing cash is approximately 988.21. The highest retained catastrophe year is 200, compared with the 110 mean already included in the future cost. Subtract the **incremental** 90 stress to obtain approximately 898.21 cash. After the other 300 liability, the simplified closing surplus is approximately 598.21. Paying historical claims and funding a future loss can both appear because they concern different periods. Subtracting the full 200 stress after already including the 110 expected catastrophe cost would count that mean twice. The result is a cash arithmetic scenario, not an actual or forecast outcome, a solvency capital requirement, an IFRS result or a calibrated risk measure.
-
-Now suppose only 120 of the historical recovery is collected during the period and no later recovery is assumed: stressed closing surplus falls by 30 to approximately 568.21, other inputs fixed. The lost 30 is not an additional gross claim payment. Alternatively, the 10% higher insured-value catastrophe case gives net premium 780, expected future net cost 546 and incremental stress 79; under the same simplified cash assumptions, stressed closing surplus is 610. This does not say higher insured value improves risk in general: the assumed premium and treaty cost are held to the simplified calculations and the finite event set has a changing mean. Suppose management has chosen a purely internal trigger of 580 for this defined stressed closing surplus. The baseline 598.21 is about 18.21 above it, so management provisionally continues the plan but monitors recovery and liquidity; passing this test is not a solvency conclusion. Later, evidence suggests only 120 of the recovery will be collected with no later receipt. The revised 568.21 is about 11.79 below the trigger. Management pauses a proposed discretionary distribution, investigates the treaty and counterparty, and updates the cash forecast and alternatives before deciding whether to arrange funding or reduce exposure. The trigger is hypothetical, not a regulatory threshold or a recommended level; the estimate and the adverse recovery assumption remain uncertain. The higher-value scenario's 610 exceeds the trigger under different assumptions, but is not evidence that the portfolio is safer. These scenarios are not confidence limits.
-
-<a id="update-the-decision-after-c2"></a>
-
-On 1 February 2025, the observed ledger contains £410,000 paid and £540,000 incurred. Use the already introduced hypothetical later-age 1.10 factor, giving £594,000 ultimate and £184,000 remaining gross unpaid. Stipulate that C2 is ordinary rather than part of the £300,000 historical catastrophe event, no recovery has been collected and the full £150,000 is still collectible. Assume the £10,000 C2 payment was made from the former £1 million opening cash, leaving £990,000, with no other intervening flows. These explicit assumptions are required for an updated calculation; the historical event allocation and pattern still need evidence.
-
-For the same prospective 1,000 policy-years and one-year cost trend, the revised ordinary allowance is £308,700. Add the £110,000 retained catastrophe mean and £110,000 treaty cost to get £528,700 net expected loss and treaty cost, before the same expense and margin load. The net indication becomes approximately £755.29 per policy-year. On the deliberately simplified settlement basis used earlier, collect £150,000, pay the £184,000 outstanding historical claims, receive this premium, pay 25% premium expenses and £528,700 expected future cost, and add the £90,000 incremental catastrophe stress. After the same £300,000 other liability the stressed closing surplus is approximately £603,764. This calculation assumes no closing claim or coverage reserves and ignores investment, tax and intra-period timing; it is not an accounting balance or regulatory capital figure.
-
-This updated result exceeds the illustrative £580,000 management trigger, but the result alone does not authorise a distribution. The newly reported claim is evidence that the earlier assumption of no further reports failed. Management retains the plan only provisionally, pauses a proposed distribution pending investigation of reporting lags and case adequacy, and requests a dated cash and recoverability review. Compare the earlier £598,214 frozen-snapshot result only as a different dated scenario: the £10,000 payment, revised factor and prospective premium have changed together. Neither number is an observed outcome, and a single late claim cannot establish the true reporting pattern.
-
-### Time, Inflation and Liquidity
-
-Cash paid later has a different value today. As a separate example, a certain £100,000 payment in exactly one year discounted at an assumed annual 5% has a present value of approximately £95,238. This is 100,000 divided by 1.05. The rate, timing and certainty are assumptions; an appropriate reporting discount rate depends on the valuation purpose and applicable rules. Higher expected claims inflation can increase nominal future payments, while a higher discount rate can reduce their present value; neither effect should be counted twice if already embedded in projected cash flows. Discounting a nominal estimate without matching the cash-flow basis and dates is not a complete valuation.
-
-For a side-by-side purpose check, the £184,000 updated unpaid amount is an undiscounted selected claim estimate. Under the IFRS 17 general model, the incurred-claims liability involves fulfilment cash flows including timing and non-financial risk adjustment; the remaining-coverage liability addresses future service and may include a contractual service margin. The illustrative nominal £184,000 alone therefore does not determine either IFRS balance. For prudential analysis, technical provisions and eligible own funds are measured under the applicable regulatory rules and assessed against the SCR; the PRA's report separates those balance-sheet and coverage measures. An accounting adjustment, a prudential risk measure and the management cash surplus answer different questions; we have not supplied the inputs to calculate actual IFRS balances, eligible own funds or SCR.
-
-The preceding discounted payment is a time-value calculation, not an IFRS 17 balance: it supplies neither complete cash flows nor the required risk adjustment and other measurement inputs. Separately suppose a management illustration has assets of £130,000 and liabilities of £100,000 on a consistent stated basis, leaving £30,000, and compares that amount with a hypothetical internal requirement of £25,000. The ratio is 120%. This only explains the arithmetic of a coverage comparison. Accounting assets less liabilities are not automatically eligible regulatory own funds, the £25,000 is not an SCR, and no jurisdiction's capital formula has been applied. Ask which measurement basis, date, recoverability and rule each question needs before combining figures.
-
-A simple future-cover comparison also needs a boundary. If expected future premium is £90,000 and expected cost is £100,000 on a consistent nominal basis, the £10,000 gap is a warning to investigate an unprofitable remaining obligation. It is not by itself a calculated unexpired-risk provision or an IFRS 17 onerous-group loss: expenses, existing balances, contract grouping, discounting and applicable rules can change the result. A policy can have both an old-claim obligation and remaining cover, so identify the period and cash flows before adding any figures.
-
-To show the conditional logic of a provision on one *specified simplified basis*, suppose expected claims and related expenses for unexpired policies are £100,000, the relevant unearned premium provision is £90,000, deferred acquisition costs and further premiums receivable are zero, and no other adjustment applies. The excess is £10,000; if expected costs were £80,000 instead, this simple excess would be zero. The [HMRC general insurance manual's unexpired-risk discussion](https://www.gov.uk/hmrc-internal-manuals/general-insurance-manual/gim2130) describes the relevant comparison in its annual-accounting context. This is an illustration of that stated comparison, not a claim that the calculation is an IFRS 17 onerous-group measure or that the manual supplies every current reporting rule. Verify the applicable accounting basis, aggregation, balances and effective requirements.
-
-A separate investment comparison shows why assumed return matters. If £100,000 earns a certain 5% for one year it becomes £105,000; at a certain 3% it becomes £103,000. Against an assumed £104,000 payment at that same date, the first leaves £1,000 and the second is £1,000 short. These are stipulated annual returns and a certain payment, with no tax, default, reinvestment, price change or intervening cash flow. A higher assumed return is not a free correction for an underfunded or illiquid obligation; assets and liabilities can change together. Reinvestment rates and liquidity may differ materially from either fixed assumption.
-
-Asset–liability management asks whether assets can meet liabilities as they fall due as well as whether their total values appear adequate. Long-dated assets, a concentrated reinsurer receivable or unexpectedly fast claim payments can create a liquidity problem even when a simplified surplus is positive. Examine payment timing, asset maturities, marketability, collateral and adverse scenarios together; a liquid cash balance at the end of one toy scenario says nothing about a shortfall earlier in the year. [IAIS's asset–liability management definition](https://www.iais.org/?glossary=asset-liability-management-alm) describes this as coordinated management of assets and liabilities. This illustration does not prescribe an investment strategy.
-
-Consider a separate illustrative cash schedule, not an extra cash flow in the preceding scenario. At 1 June 2025 there is £20,000 available cash and a £50,000 claim payment due that day. A £100,000 asset matures on 1 July 2025, with no other cash flows assumed. The claim-date gap is £30,000 despite the asset's larger nominal maturity value. One hypothetical response is to arrange £30,000 of temporary funding until maturity, subject to availability, repayment and financing costs. Alternatively, if part of the asset can be sold immediately for 98% of its face amount, selling approximately £30,612 of face value yields £30,000 before other costs: the implied discount is about £612. These are arithmetic choices under stipulated terms, not a recommendation or evidence that funding or a sale is available. The example does not model intraday flows, market risk, collateral, other liabilities or future liquidity.
-
-<a id="a-recovery-can-be-an-asset-and-still-arrive-too-late"></a>
-
-Use a separate hypothetical stress, with amounts in £000, not extra flows in the earlier case. At 1 May 2025 cash is 100 and a fully collectible 60 recovery is recognised at its nominal amount; there are no other flows. Pay 80 of gross claims on 1 June: cash becomes 20, while the 60 receivable remains. Receive 40 on 1 July and the remaining 20 on 1 October; cash then becomes 60 and 80, and the receivable falls to 20 and zero. Gross claim payment and ceded recovery are distinct flows. Counting the 60 receivable as cash on 1 June would hide the gap; counting it again when received would double count the asset. The assumed recognition and full collection are teaching assumptions, not an accounting opinion.
-
-Suppose management's internal minimum cash balance for this particular exercise is 30. The balance falls 10 below that threshold on 1 June, even though it recovers above the threshold in July. A fictional claims lead confirms payment timing, the reinsurance lead checks treaty documentation and collection dates, and the treasury owner tests committed funding or an asset sale before the claim falls due. If the facility is discretionary or collateral is required, the team tests those conditions under the same stress instead of assuming it will be available. The finance and risk owners report the timing, assumptions and remaining uncertainty to the person authorised to decide; they revisit the plan when receipts or payments change. Roles, threshold and flows are illustrative and do not establish a regulatory liquidity requirement.
-
-Now combine an asset maturity with a delayed recovery in a *separate* stress. At 1 May 2025 cash is 100 and a further asset of 25 is due to mature on 1 July. A gross claim of 80 is payable on 1 June. A fully collectible historical recovery of 60 is assumed recognised at face value: 40 will arrive on 15 July and 20 on 1 October. No other flows, financing costs or investment changes occur. Without funding, cash moves from 100 to 20 on 1 June, then to 45 on 1 July after maturity, 85 on 15 July and 105 on 1 October. The receivable is 60 until 15 July, then 20 until October. The maturity improves cash before the recovery arrives but cannot meet the claim-date floor of 30: the shortfall is 10 on 1 June. Counting the maturity or the recovery as available on 1 June is the failure.
-
-Suppose an authorised treasury officer can draw a committed 10 facility on 1 June and repay it from the 1 July maturity, with no interest or fees in this arithmetic. Cash is then 30 on 1 June, 45 after maturity and repayment, 85 after the first recovery and 105 after the second. The borrowing is a liability until repaid; it is not income or a new recovery. The officer verifies the facility's availability and maturity before the claim falls due, tells the risk owner about the temporary breach avoided, and obtains approval under the hypothetical delegation. If the facility is unavailable or the maturity delayed, the contingency is to seek authorised alternative funding or a sale on verified terms; its availability and cost are not assumed. Monitor claim timing and collection and recalculate before releasing cash. This is a liquidity decision under stipulated dates, not a financial-reporting or regulatory solvency calculation.
-
-Solvency and liquidity are connected but distinct. A receivable, an accounting liability and eligible regulatory own funds each depend on their respective recognition and valuation rules; this cash schedule computes none of them. The PRA's [2026 Dynamic General Insurance Stress Test](https://www.bankofengland.co.uk/prudential-regulation/publication/2026/november/dygist-2026) describes timing of claims and recoveries, dependency on reinsurance and the executability of management actions under its particular scenario. Its results cannot be transferred as probabilities or capital requirements for this synthetic book. The IAIS [Insurance Core Principles, ICP 16](https://www.iais.org/uploads/2024/12/IAIS-ICPs-and-ComFrame-adopted-in-December-2024.pdf) discuss risk appetite and interdependent risks as supervisory principles; local rules and the insurer's circumstances govern their application.
-
-### Monitor, Explain and Revise
-
-![Control cycle: monitor a new report, diagnose reporting lag, re-select assumptions, recalculate reserve and price, and decide and monitor; new evidence returns the process to monitoring.](figures/control_cycle.png){width=100%}
-
-The feedback arrow makes the decision provisional: a further report can start the cycle again.
-
-A control cycle sets assumptions, compares observed exposure, claims, payment lags and recoveries with them, investigates material differences, updates the estimate and communicates the change. The late claim in the ledger is a trigger to review reporting and case adequacy; it does not automatically validate the hypothetical revised factor. Record the valuation date, model version, gross or net basis, responsible judgement and unresolved data gaps, and compare revised outputs with the prior decision. Adverse selection, inflation, exposure mix, catastrophe clustering and counterparty deterioration can affect different parts of the model together. Professional judgement and local requirements remain necessary; checking arithmetic is not professional sign-off.
-
-The C2 example shows the feedback path in a compact form. Each row passes a question to the next; the re-selection remains hypothetical until the relevant evidence is reviewed.
-
-| Control step | C2 action and handoff |
-|---|---|
-| Monitor | The January report contradicts the assumption that no further claims will be reported. |
-| Diagnose | Check the report lag, case estimate, event allocation and other claims for a change in process. |
-| Re-select | Compare a later-age pattern and prior with the earlier factor; document why any selection is appropriate. |
-| Recalculate | Update the unpaid estimate and the future price on their respective dates and bases. |
-| Decide and monitor again | Pause a discretionary distribution pending investigation; revisit the decision as evidence and cash timing change. |
-
-### Exercises and Worked Answers
-
-1. If no historical recovery has been collected and only £120,000 is expected to be collectible, what is the net unpaid comparison? **Answer:** £200,000 gross unpaid less £120,000 expected recovery is £80,000. The separate cash scenario's stressed surplus falls by £30,000 only under its stated settlement assumptions; assess whether recognition and timing also change.
-2. A colleague adds the full £200,000 stressed future catastrophe loss to costs already including the £110,000 mean. What is the correction? **Answer:** under this scenario replace the funded mean by the stress, adding only £90,000. Do not apply this shortcut if the base cost did not already include that same mean or if the comparison uses another basis.
-3. Would a positive closing surplus prove that a firm can pay an earlier claim? **Answer:** no. An earlier payment can precede premium or reinsurance collection; inspect dated cash flows and liquid assets, not only the closing balance.
-
-The following standalone programmes implement the historical bridge, both reserving methods, the conditional cash scenarios and the separate time-value examples. Monetary values are £000 except the stated rate in pounds per policy-year. Hand-derived totals and reconciliation identities are checked with absolute tolerance 0.00000001 where needed. These are synthetic inputs, not evidence that the estimates or assumptions are suitable.
-
-To continue the financial-decision narrative before the remaining listings, go to [diversification, model validation and the timing of recoveries](#diversification-model-validation-and-the-timing-of-recoveries). Return here for the implementations and the subsequent sensitivity checks.
-
-```{=latex}
-\ifdim\dimexpr\pagegoal-\pagetotal\relax<8\baselineskip\newpage\fi
-```
-
-The inputs distinguish an unpaid claim, the corresponding recovery and the cash available when payment falls due. The scenario results compare the same claim under different recovery timing assumptions; read the named cash and surplus outputs separately. These are illustrative cash stresses, not a regulatory capital calculation.
+**Code stage: Recovery.** This first stage begins the complete standalone scripts.
 
 **Python:**
 
@@ -4172,6 +4127,66 @@ print('Gross unpaid, recoverable and net unpaid (£000):',
 
 assert (gross_unpaid, recover, receivable, net_unpaid) == (200, 150, 150, 50)
 assert isclose(bf, 1825 / 3) and isclose(bf - paid, 625 / 3)
+```
+
+**R:**
+
+```{.r #risk-r}
+# Synthetic dated cash and liability comparisons, amounts £000 unless noted.
+
+# A recoverable and available cash serve different purposes in a liquidity decision.
+
+library(dplyr)
+library(tibble)
+paid <- 400
+incurred <- 500
+ultimate <- 600
+prior <- 650
+cdf <- 1.2
+bf <- incurred + prior * (1 - 1 / cdf)
+event_paid <- 100
+event_case <- 100
+event_ultimate <- 300
+
+stopifnot(event_paid + event_case <= event_ultimate, event_ultimate <= ultimate)
+recover <- min(max(event_ultimate - 100, 0), 150)
+# Subtract paid claims first; a recoverable reduces net unpaid, not gross.
+gross_unpaid <- ultimate - paid
+collected <- 0
+receivable <- recover - collected
+net_unpaid <- gross_unpaid - receivable
+
+print(list(gross_unpaid = gross_unpaid, recoverable = receivable,
+           net_unpaid = net_unpaid))
+
+stopifnot(gross_unpaid == 200, recover == 150, receivable == 150, net_unpaid == 50,
+          abs(bf - 1825 / 3) < 1e-8, abs(bf - paid - 625 / 3) < 1e-8)
+
+```
+
+### A Dated Cash and Stress Scenario
+
+The following is a projection **from the 31 December 2024 snapshot through 1 March 2026**, with money in £000. It deliberately freezes that snapshot and ignores the later C2 report already introduced; this is a counterfactual illustration, not a 2025 actual result. In an actual 2025 review, include the newly reported claim, update the development age and event allocation, and reselect assumptions. Suppose opening cash is 1,000, other liabilities are 300, and the assumed fully collectible historical recovery is recorded as a 150 asset against 200 gross unpaid. This simplified opening surplus is 650. It omits discounting, tax, investment income, asset changes and other accounting adjustments.
+
+For the future coverage case, suppose 1,000 policy-years are written at the earlier net indication of £764.29 per policy-year, giving approximately 764.29 premium. Treat 25% of premium as cash expenses, approximately 191.07. Stipulate that the historical 200 gross unpaid is paid and the 150 recovery is collected in 2025; no further historical loss or recovery remains. Future expected ordinary losses, retained catastrophe losses and treaty cost total 535, using the earlier net pricing basis. Suppose all future premium, expenses, losses and treaty cost also settle in the period, with no closing insurance reserves. These timing assumptions are intentionally unrealistic for many books and are essential to this arithmetic; the scenario treats cash flows through the end of the future coverage period as nominal amounts without intra-period timing.
+
+The base closing cash is approximately 988.21. The highest retained catastrophe year is 200, compared with the 110 mean already included in the future cost. Subtract the **incremental** 90 stress to obtain approximately 898.21 cash. After the other 300 liability, the simplified closing surplus is approximately 598.21. Paying historical claims and funding a future loss can both appear because they concern different periods. Subtracting the full 200 stress after already including the 110 expected catastrophe cost would count that mean twice. The result is a cash arithmetic scenario, not an actual or forecast outcome, a solvency capital requirement, an IFRS result or a calibrated risk measure.
+
+Now suppose only 120 of the historical recovery is collected during the period and no later recovery is assumed: stressed closing surplus falls by 30 to approximately 568.21, other inputs fixed. The lost 30 is not an additional gross claim payment. Alternatively, the 10% higher insured-value catastrophe case gives net premium 780, expected future net cost 546 and incremental stress 79; under the same simplified cash assumptions, stressed closing surplus is 610. This does not say higher insured value improves risk in general: the assumed premium and treaty cost are held to the simplified calculations and the finite event set has a changing mean. Suppose management has chosen a purely internal trigger of 580 for this defined stressed closing surplus. The baseline 598.21 is about 18.21 above it, so management provisionally continues the plan but monitors recovery and liquidity; passing this test is not a solvency conclusion. Later, evidence suggests only 120 of the recovery will be collected with no later receipt. The revised 568.21 is about 11.79 below the trigger. Management pauses a proposed discretionary distribution, investigates the treaty and counterparty, and updates the cash forecast and alternatives before deciding whether to arrange funding or reduce exposure. The trigger is hypothetical, not a regulatory threshold or a recommended level; the estimate and the adverse recovery assumption remain uncertain. The higher-value scenario's 610 exceeds the trigger under different assumptions, but is not evidence that the portfolio is safer. These scenarios are not confidence limits.
+
+<a id="update-the-decision-after-c2"></a>
+
+On 1 February 2025, the observed ledger contains £410,000 paid and £540,000 incurred. Use the already introduced hypothetical later-age 1.10 factor, giving £594,000 ultimate and £184,000 remaining gross unpaid. Stipulate that C2 is ordinary rather than part of the £300,000 historical catastrophe event, no recovery has been collected and the full £150,000 is still collectible. Assume the £10,000 C2 payment was made from the former £1 million opening cash, leaving £990,000, with no other intervening flows. These explicit assumptions are required for an updated calculation; the historical event allocation and pattern still need evidence.
+
+For the same prospective 1,000 policy-years and one-year cost trend, the revised ordinary allowance is £308,700. Add the £110,000 retained catastrophe mean and £110,000 treaty cost to get £528,700 net expected loss and treaty cost, before the same expense and margin load. The net indication becomes approximately £755.29 per policy-year. On the deliberately simplified settlement basis used earlier, collect £150,000, pay the £184,000 outstanding historical claims, receive this premium, pay 25% premium expenses and £528,700 expected future cost, and add the £90,000 incremental catastrophe stress. After the same £300,000 other liability the stressed closing surplus is approximately £603,764. This calculation assumes no closing claim or coverage reserves and ignores investment, tax and intra-period timing; it is not an accounting balance or regulatory capital figure.
+
+This updated result exceeds the illustrative £580,000 management trigger, but the result alone does not authorise a distribution. The newly reported claim is evidence that the earlier assumption of no further reports failed. Management retains the plan only provisionally, pauses a proposed distribution pending investigation of reporting lags and case adequacy, and requests a dated cash and recoverability review. Compare the earlier £598,214 frozen-snapshot result only as a different dated scenario: the £10,000 payment, revised factor and prospective premium have changed together. Neither number is an observed outcome, and a single late claim cannot establish the true reporting pattern.
+
+**Code stage: Cash.** Continue from the preceding stage; its inputs and imports are needed. The complete standalone scripts contain all stages.
+
+**Python:**
+
+```{.python #risk-cash-python}
 # Nominal scenario cash, not an accounting or regulatory valuation.
 opening_cash, other_liability = 1000, 300
 # Compare assets and liabilities at the same valuation date before applying stresses.
@@ -4214,67 +4229,11 @@ trigger = 580
 assert base["stressed_surplus"] > trigger and shortfall["stressed_surplus"] < trigger
 assert isclose(base["stressed_surplus"] - trigger, 255 / 14)
 assert isclose(trigger - shortfall["stressed_surplus"], 165 / 14)
-# Separate liquidity vignette, not a component of the preceding cash scenario.
-claim_date = date(2025, 6, 1)
-maturity_date = date(2025, 7, 1)
-liquid_cash, claim_due, maturing_asset = 20, 50, 100
-
-assert claim_date < maturity_date and maturing_asset > claim_due
-liquidity_gap = max(claim_due - liquid_cash, 0)
-sale_proceeds_fraction = .98
-sale_principal = liquidity_gap / sale_proceeds_fraction
-
-print('Liquidity gap and asset sale principal (£000):', liquidity_gap, sale_principal)
-
-assert liquidity_gap == 30 and isclose(sale_principal, 1500 / 49)
-assert isclose(sale_principal * sale_proceeds_fraction, liquidity_gap)
-assert isclose(sale_principal - liquidity_gap, 30 / 49)
-# Separate time-value and remaining-coverage illustrations, not IFRS 17 measures.
-pv = 100 / 1.05
-future_premium, future_cost = 90, 100
-
-assert isclose(pv, 2000 / 21) and future_cost - future_premium == 10
-
-print('BF ultimate and unpaid:', bf, bf - paid)
-print('Opening surplus (£000):', opening_surplus)
-print('one-year present value and simple coverage shortfall:', pv, future_cost - future_premium)
-print('Trigger gaps (£000):', base["stressed_surplus"] - trigger,
-      trigger - shortfall["stressed_surplus"])
 ```
 
 **R:**
 
-```{.r #risk-r}
-# Synthetic dated cash and liability comparisons, amounts £000 unless noted.
-
-# A recoverable and available cash serve different purposes in a liquidity decision.
-
-library(dplyr)
-library(tibble)
-paid <- 400
-incurred <- 500
-ultimate <- 600
-prior <- 650
-cdf <- 1.2
-bf <- incurred + prior * (1 - 1 / cdf)
-event_paid <- 100
-event_case <- 100
-event_ultimate <- 300
-
-stopifnot(event_paid + event_case <= event_ultimate, event_ultimate <= ultimate)
-recover <- min(max(event_ultimate - 100, 0), 150)
-# Subtract paid claims first; a recoverable reduces net unpaid, not gross.
-gross_unpaid <- ultimate - paid
-collected <- 0
-receivable <- recover - collected
-net_unpaid <- gross_unpaid - receivable
-
-print(list(gross_unpaid = gross_unpaid, recoverable = receivable,
-           net_unpaid = net_unpaid))
-
-stopifnot(gross_unpaid == 200, recover == 150, receivable == 150, net_unpaid == 50,
-          abs(bf - 1825 / 3) < 1e-8, abs(bf - paid - 625 / 3) < 1e-8)
-
+```{.r #risk-cash-r}
 # Nominal scenario cash, not an accounting or regulatory valuation.
 opening_cash <- 1000
 other_liability <- 300
@@ -4319,6 +4278,74 @@ stopifnot(base$stressed_surplus > trigger, shortfall$stressed_surplus < trigger,
           abs(base$stressed_surplus - trigger - 255 / 14) < 1e-8,
           abs(trigger - shortfall$stressed_surplus - 165 / 14) < 1e-8)
 
+```
+
+### Time, Inflation and Liquidity
+
+Cash paid later has a different value today. As a separate example, a certain £100,000 payment in exactly one year discounted at an assumed annual 5% has a present value of approximately £95,238. This is 100,000 divided by 1.05. The rate, timing and certainty are assumptions; an appropriate reporting discount rate depends on the valuation purpose and applicable rules. Higher expected claims inflation can increase nominal future payments, while a higher discount rate can reduce their present value; neither effect should be counted twice if already embedded in projected cash flows. Discounting a nominal estimate without matching the cash-flow basis and dates is not a complete valuation.
+
+For a side-by-side purpose check, the £184,000 updated unpaid amount is an undiscounted selected claim estimate. Under the IFRS 17 general model, the incurred-claims liability involves fulfilment cash flows including timing and non-financial risk adjustment; the remaining-coverage liability addresses future service and may include a contractual service margin. The illustrative nominal £184,000 alone therefore does not determine either IFRS balance. For prudential analysis, technical provisions and eligible own funds are measured under the applicable regulatory rules and assessed against the SCR; the PRA's report separates those balance-sheet and coverage measures. An accounting adjustment, a prudential risk measure and the management cash surplus answer different questions; we have not supplied the inputs to calculate actual IFRS balances, eligible own funds or SCR.
+
+The preceding discounted payment is a time-value calculation, not an IFRS 17 balance: it supplies neither complete cash flows nor the required risk adjustment and other measurement inputs. Separately suppose a management illustration has assets of £130,000 and liabilities of £100,000 on a consistent stated basis, leaving £30,000, and compares that amount with a hypothetical internal requirement of £25,000. The ratio is 120%. This only explains the arithmetic of a coverage comparison. Accounting assets less liabilities are not automatically eligible regulatory own funds, the £25,000 is not an SCR, and no jurisdiction's capital formula has been applied. Ask which measurement basis, date, recoverability and rule each question needs before combining figures.
+
+A simple future-cover comparison also needs a boundary. If expected future premium is £90,000 and expected cost is £100,000 on a consistent nominal basis, the £10,000 gap is a warning to investigate an unprofitable remaining obligation. It is not by itself a calculated unexpired-risk provision or an IFRS 17 onerous-group loss: expenses, existing balances, contract grouping, discounting and applicable rules can change the result. A policy can have both an old-claim obligation and remaining cover, so identify the period and cash flows before adding any figures.
+
+To show the conditional logic of a provision on one *specified simplified basis*, suppose expected claims and related expenses for unexpired policies are £100,000, the relevant unearned premium provision is £90,000, deferred acquisition costs and further premiums receivable are zero, and no other adjustment applies. The excess is £10,000; if expected costs were £80,000 instead, this simple excess would be zero. The [HMRC general insurance manual's unexpired-risk discussion](https://www.gov.uk/hmrc-internal-manuals/general-insurance-manual/gim2130) describes the relevant comparison in its annual-accounting context. This is an illustration of that stated comparison, not a claim that the calculation is an IFRS 17 onerous-group measure or that the manual supplies every current reporting rule. Verify the applicable accounting basis, aggregation, balances and effective requirements.
+
+A separate investment comparison shows why assumed return matters. If £100,000 earns a certain 5% for one year it becomes £105,000; at a certain 3% it becomes £103,000. Against an assumed £104,000 payment at that same date, the first leaves £1,000 and the second is £1,000 short. These are stipulated annual returns and a certain payment, with no tax, default, reinvestment, price change or intervening cash flow. A higher assumed return is not a free correction for an underfunded or illiquid obligation; assets and liabilities can change together. Reinvestment rates and liquidity may differ materially from either fixed assumption.
+
+Asset–liability management asks whether assets can meet liabilities as they fall due as well as whether their total values appear adequate. Long-dated assets, a concentrated reinsurer receivable or unexpectedly fast claim payments can create a liquidity problem even when a simplified surplus is positive. Examine payment timing, asset maturities, marketability, collateral and adverse scenarios together; a liquid cash balance at the end of one toy scenario says nothing about a shortfall earlier in the year. [IAIS's asset–liability management definition](https://www.iais.org/?glossary=asset-liability-management-alm) describes this as coordinated management of assets and liabilities. This illustration does not prescribe an investment strategy.
+
+Consider a separate illustrative cash schedule, not an extra cash flow in the preceding scenario. At 1 June 2025 there is £20,000 available cash and a £50,000 claim payment due that day. A £100,000 asset matures on 1 July 2025, with no other cash flows assumed. The claim-date gap is £30,000 despite the asset's larger nominal maturity value. One hypothetical response is to arrange £30,000 of temporary funding until maturity, subject to availability, repayment and financing costs. Alternatively, if part of the asset can be sold immediately for 98% of its face amount, selling approximately £30,612 of face value yields £30,000 before other costs: the implied discount is about £612. These are arithmetic choices under stipulated terms, not a recommendation or evidence that funding or a sale is available. The example does not model intraday flows, market risk, collateral, other liabilities or future liquidity.
+
+<a id="a-recovery-can-be-an-asset-and-still-arrive-too-late"></a>
+
+Use a separate hypothetical stress, with amounts in £000, not extra flows in the earlier case. At 1 May 2025 cash is 100 and a fully collectible 60 recovery is recognised at its nominal amount; there are no other flows. Pay 80 of gross claims on 1 June: cash becomes 20, while the 60 receivable remains. Receive 40 on 1 July and the remaining 20 on 1 October; cash then becomes 60 and 80, and the receivable falls to 20 and zero. Gross claim payment and ceded recovery are distinct flows. Counting the 60 receivable as cash on 1 June would hide the gap; counting it again when received would double count the asset. The assumed recognition and full collection are teaching assumptions, not an accounting opinion.
+
+Suppose management's internal minimum cash balance for this particular exercise is 30. The balance falls 10 below that threshold on 1 June, even though it recovers above the threshold in July. A fictional claims lead confirms payment timing, the reinsurance lead checks treaty documentation and collection dates, and the treasury owner tests committed funding or an asset sale before the claim falls due. If the facility is discretionary or collateral is required, the team tests those conditions under the same stress instead of assuming it will be available. The finance and risk owners report the timing, assumptions and remaining uncertainty to the person authorised to decide; they revisit the plan when receipts or payments change. Roles, threshold and flows are illustrative and do not establish a regulatory liquidity requirement.
+
+Now combine an asset maturity with a delayed recovery in a *separate* stress. At 1 May 2025 cash is 100 and a further asset of 25 is due to mature on 1 July. A gross claim of 80 is payable on 1 June. A fully collectible historical recovery of 60 is assumed recognised at face value: 40 will arrive on 15 July and 20 on 1 October. No other flows, financing costs or investment changes occur. Without funding, cash moves from 100 to 20 on 1 June, then to 45 on 1 July after maturity, 85 on 15 July and 105 on 1 October. The receivable is 60 until 15 July, then 20 until October. The maturity improves cash before the recovery arrives but cannot meet the claim-date floor of 30: the shortfall is 10 on 1 June. Counting the maturity or the recovery as available on 1 June is the failure.
+
+Suppose an authorised treasury officer can draw a committed 10 facility on 1 June and repay it from the 1 July maturity, with no interest or fees in this arithmetic. Cash is then 30 on 1 June, 45 after maturity and repayment, 85 after the first recovery and 105 after the second. The borrowing is a liability until repaid; it is not income or a new recovery. The officer verifies the facility's availability and maturity before the claim falls due, tells the risk owner about the temporary breach avoided, and obtains approval under the hypothetical delegation. If the facility is unavailable or the maturity delayed, the contingency is to seek authorised alternative funding or a sale on verified terms; its availability and cost are not assumed. Monitor claim timing and collection and recalculate before releasing cash. This is a liquidity decision under stipulated dates, not a financial-reporting or regulatory solvency calculation.
+
+Solvency and liquidity are connected but distinct. A receivable, an accounting liability and eligible regulatory own funds each depend on their respective recognition and valuation rules; this cash schedule computes none of them. The PRA's [2026 Dynamic General Insurance Stress Test](https://www.bankofengland.co.uk/prudential-regulation/publication/2026/november/dygist-2026) describes timing of claims and recoveries, dependency on reinsurance and the executability of management actions under its particular scenario. Its results cannot be transferred as probabilities or capital requirements for this synthetic book. The IAIS [Insurance Core Principles, ICP 16](https://www.iais.org/uploads/2024/12/IAIS-ICPs-and-ComFrame-adopted-in-December-2024.pdf) discuss risk appetite and interdependent risks as supervisory principles; local rules and the insurer's circumstances govern their application.
+
+**Code stage: Liquidity.** Continue from the preceding stage; its inputs and imports are needed. The complete standalone scripts contain all stages.
+
+**Python:**
+
+```{.python #risk-liquidity-python}
+# Separate liquidity vignette, not a component of the preceding cash scenario.
+claim_date = date(2025, 6, 1)
+maturity_date = date(2025, 7, 1)
+liquid_cash, claim_due, maturing_asset = 20, 50, 100
+
+assert claim_date < maturity_date and maturing_asset > claim_due
+liquidity_gap = max(claim_due - liquid_cash, 0)
+sale_proceeds_fraction = .98
+sale_principal = liquidity_gap / sale_proceeds_fraction
+
+print('Liquidity gap and asset sale principal (£000):', liquidity_gap, sale_principal)
+
+assert liquidity_gap == 30 and isclose(sale_principal, 1500 / 49)
+assert isclose(sale_principal * sale_proceeds_fraction, liquidity_gap)
+assert isclose(sale_principal - liquidity_gap, 30 / 49)
+# Separate time-value and remaining-coverage illustrations, not IFRS 17 measures.
+pv = 100 / 1.05
+future_premium, future_cost = 90, 100
+
+assert isclose(pv, 2000 / 21) and future_cost - future_premium == 10
+
+print('BF ultimate and unpaid:', bf, bf - paid)
+print('Opening surplus (£000):', opening_surplus)
+print('one-year present value and simple coverage shortfall:', pv, future_cost - future_premium)
+print('Trigger gaps (£000):', base["stressed_surplus"] - trigger,
+      trigger - shortfall["stressed_surplus"])
+```
+
+**R:**
+
+```{.r #risk-liquidity-r}
 # Separate liquidity vignette, not a component of the preceding cash scenario.
 claim_date <- as.Date('2025-06-01')
 maturity_date <- as.Date('2025-07-01')
@@ -4350,6 +4377,42 @@ print(list(bf = bf, bf_unpaid = bf - paid, opening = opening_surplus,
 print(list(trigger_above = base$stressed_surplus - trigger,
            trigger_below = trigger - shortfall$stressed_surplus))
 ```
+
+### Monitor, Explain and Revise
+
+![Control cycle: monitor a new report, diagnose reporting lag, re-select assumptions, recalculate reserve and price, and decide and monitor; new evidence returns the process to monitoring.](figures/control_cycle.png){width=100%}
+
+The feedback arrow makes the decision provisional: a further report can start the cycle again.
+
+A control cycle sets assumptions, compares observed exposure, claims, payment lags and recoveries with them, investigates material differences, updates the estimate and communicates the change. The late claim in the ledger is a trigger to review reporting and case adequacy; it does not automatically validate the hypothetical revised factor. Record the valuation date, model version, gross or net basis, responsible judgement and unresolved data gaps, and compare revised outputs with the prior decision. Adverse selection, inflation, exposure mix, catastrophe clustering and counterparty deterioration can affect different parts of the model together. Professional judgement and local requirements remain necessary; checking arithmetic is not professional sign-off.
+
+The C2 example shows the feedback path in a compact form. Each row passes a question to the next; the re-selection remains hypothetical until the relevant evidence is reviewed.
+
+| Control step | C2 action and handoff |
+|---|---|
+| Monitor | The January report contradicts the assumption that no further claims will be reported. |
+| Diagnose | Check the report lag, case estimate, event allocation and other claims for a change in process. |
+| Re-select | Compare a later-age pattern and prior with the earlier factor; document why any selection is appropriate. |
+| Recalculate | Update the unpaid estimate and the future price on their respective dates and bases. |
+| Decide and monitor again | Pause a discretionary distribution pending investigation; revisit the decision as evidence and cash timing change. |
+
+### Exercises and Worked Answers
+
+1. If no historical recovery has been collected and only £120,000 is expected to be collectible, what is the net unpaid comparison? **Answer:** £200,000 gross unpaid less £120,000 expected recovery is £80,000. The separate cash scenario's stressed surplus falls by £30,000 only under its stated settlement assumptions; assess whether recognition and timing also change.
+2. A colleague adds the full £200,000 stressed future catastrophe loss to costs already including the £110,000 mean. What is the correction? **Answer:** under this scenario replace the funded mean by the stress, adding only £90,000. Do not apply this shortcut if the base cost did not already include that same mean or if the comparison uses another basis.
+3. Would a positive closing surplus prove that a firm can pay an earlier claim? **Answer:** no. An earlier payment can precede premium or reinsurance collection; inspect dated cash flows and liquid assets, not only the closing balance.
+
+The staged standalone programmes implement the historical bridge, both reserving methods, the conditional cash scenarios and the separate time-value examples. Monetary values are £000 except the stated rate in pounds per policy-year. Hand-derived totals and reconciliation identities are checked with absolute tolerance 0.00000001 where needed. These are synthetic inputs, not evidence that the estimates or assumptions are suitable.
+
+To continue the financial-decision narrative before the remaining listings, go to [diversification, model validation and the timing of recoveries](#diversification-model-validation-and-the-timing-of-recoveries). Return here for the implementations and the subsequent sensitivity checks.
+
+```{=latex}
+\ifdim\dimexpr\pagegoal-\pagetotal\relax<8\baselineskip\newpage\fi
+```
+
+The inputs distinguish an unpaid claim, the corresponding recovery and the cash available when payment falls due. The scenario results compare the same claim under different recovery timing assumptions; read the named cash and surplus outputs separately. These are illustrative cash stresses, not a regulatory capital calculation.
+
+
 
 ### Financial Decision Sensitivities {#model-and-decision-sensitivity-checks}
 
@@ -4555,23 +4618,7 @@ The synthetic figure is generated by `figures/dependence.py`. The left panel com
 
 Parameterisation starts with a documented decision purpose, data period, exposure, loss development, inflation and treatment of extreme events. Separate process variation from uncertainty about estimated parameters and the model itself. Investigate data quality, compare predicted and observed results by period and segment, test whether the fitted model reproduces features it is intended to explain, and assess out-of-sample or rolling-origin performance where enough data exist. Stress the dependence and tail assumptions as well as central estimates; explain when a model that matches the aggregate may conceal offsetting errors. Sparse catastrophes and structural change can make historical back-tests inconclusive. The [EIOPA study of diversification in internal models](https://www.eiopa.europa.eu/eiopa-study-diversification-between-risks-internal-models-underlines-importance-continued-2024-01-24_en) illustrates why the choice and validation of dependency assumptions matter in practice; it is not a calibration for this synthetic case.
 
-Now consider the historical unpaid claims, not prospective catastrophe events. Suppose gross unpaid is £200,000 and the expected reinsurance recovery is £140,000. A simplified gross-less-ceded reconciliation gives net unpaid £60,000, conditional on the treaty allocation and recoverability assumptions. This is not a calculation of an IFRS 17 liability or any jurisdiction's statutory reserve. Allocating individual unpaid claims to occurrence, treaty year and limits matters; a separate gross and ceded triangle, contract-level calculation or other method may be appropriate depending on the data. Counterparty default, disputes and reinstatements can make the expected recoverable differ from a simple application of the layer. The [IFoA SP7 syllabus](https://actuaries.org.uk/media/1ssii5qx/sp7-general-insurance-reserving-and-capital-modelling-syllabus-2027.pdf) identifies different approaches to outward and inward reinsurance reserving; choosing between them requires the relevant contract and claims data.
-
-To carry the dependence sensitivity into a decision, define a conditional stress rather than calling a standard deviation a quantile. The earlier claim-date illustration has a £200,000 payment and £80,000 available cash before a delayed recovery, so its funding gap is £120,000. Suppose, purely as a management sensitivity, the increase from correlation 0.25 to 1 is represented by adding one difference in aggregate standard deviation to that payment: £160,000 − £128,841 ≈ £31,159. Under this *chosen stress rule*, payment becomes approximately £231,159 and the gap rises to £151,159 before recovery. It is not a probability statement, a VaR, or a calibrated correlation-to-payment model; the assumed connection must be justified before use. If the facility is capped at £140,000, it covers the original gap but leaves approximately £11,159 unfunded in the sensitivity. Reducing the assumed correlation back to 0.25 restores the original £120,000 gap under this particular rule. A different dependency model or payment-timing assumption requires a new calculation.
-
-A small holdout exercise shows what validation can and cannot reveal. Suppose three held-out period predictions are £100,000 each and observed amounts are £80,000, £90,000 and £130,000. Both totals are £300,000, so a total-only check looks perfect, yet the period errors are −£20,000, −£10,000 and +£30,000. Investigate whether the last period reflects mix, reporting or cost changes rather than simply assuming the model is sound. If investigation supports a revised £120,000 prediction for a *subsequent*, separately held-out period and the subsequent outcome is £115,000, its absolute error is £5,000 instead of £15,000 for the unchanged £100,000 prediction. This toy sequence illustrates a correction and a new check, not statistical proof: one later observation cannot establish stable performance, and revisions chosen after inspecting the same observation would not be an independent test.
-
-An estimate also does not tell us when cash arrives. Assume £80,000 cash now and £200,000 due for claims. If the full £140,000 recovery arrives before payment, cash after payment is £20,000. If it arrives afterwards, borrow £120,000 at the claim date to meet the payment. After a later £140,000 collection, cash before repayment is £140,000 and debt is £120,000; repaying it leaves £20,000 cash and no debt, assuming no financing cost. If only £120,000 is eventually collected, the same £120,000 borrowing is repaid and cash after repayment is zero. If collection were below the debt, the unpaid borrowing would remain; the example does not assume it disappears. These cases isolate timing and collectability: they are not added to the earlier vignettes as new losses. An asset that matures after the claim date cannot by itself meet the payment; an asset–liability projection should place cash flows by date, include uncertainty in settlements and recoveries, and compare available cash, maturities and funding facilities. Recalculate when payment or recovery dates change.
-
-A pricing indication concerns future cover and its proposed premium; an insurance-reporting measurement follows the applicable accounting basis; prudential capital addresses a specified solvency framework; and the liquidity schedule asks whether cash is available on particular dates. These are related but cannot be substituted for one another. The [IFRS 17 overview](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-17-insurance-contracts/) describes one reporting standard; actual recognition, discounting and local adoption require the applicable current rules and detailed contract facts. Products also change the analysis: a short-tail property policy, a long-tail liability policy and inward reinsurance have different reporting delays, limits and data; a motor book and a weather-exposed property book may react differently to inflation and climate. Legal, tax, capital and professional requirements depend on the jurisdiction. Before turning a synthetic indication into a decision, establish the applicable product wording, valuation purpose, data and local professional requirements instead of assuming one market's rules apply everywhere.
-
-A jurisdiction comparison illustrates the next question without replacing local advice. For a UK insurer within the relevant PRA regime, consult the current [PRA supervisory statement on solvency and minimum capital requirements](https://www.bankofengland.co.uk/prudential-regulation/publication/2015/solvency2-the-solvency-and-minimum-capital-requirements-ss) and applicable rulebook before interpreting a solvency result. For a US property/casualty insurer, the [NAIC risk-based capital overview](https://content.naic.org/insurance-topics/risk-based-capital) describes a different regulatory monitoring framework; determine the applicable state requirements and current filing instructions. Neither the £128,841 standard deviation nor the toy quantile above is an input-ready answer to either framework. First identify the legal entity, valuation date and purpose, then obtain the correct rules, accounting basis and professional judgement. These references illustrate where to investigate, not an exhaustive cross-border comparison or a statement that all insurers in either country follow identical rules.
-
-For a dated version of the liquidity handoff, retain the earlier C2 dates: the event occurred on 20 December 2024, was reported on 10 January 2025 and had a payment recorded on 1 February 2025. As a *separate frozen-snapshot funding stress*, suppose the £200,000 gross unpaid figure from the older triangle were payable on 1 February, the £140,000 recovery arrived on 1 March, and an asset matured on 1 April. The asset is not included in the £80,000 opening cash; it is unavailable on the claim date. Borrowing £120,000 bridges the payment, the March recovery allows repayment without assumed costs, and the April maturity is too late to avert the February gap. This intentionally does not assert that the older £200,000 reserve remained appropriate after the C2 report: update the valuation before a real decision and recalculate recovery, payment and asset schedules consistently.
-
-The £600 excess over the mean in the preceding compound model is a separate small-pound distribution example. It cannot be added to the £000 catastrophe or reserve balances. Its handoff is a *decision procedure*: identify a stated loss distribution, choose a risk statistic, subtract a stated funded mean if appropriate, compare the result with available resources, and test assumptions. Apply that procedure to the existing five-year retained catastrophe catalogue on its own £000 basis: its 80% quantile is 150, its mean is 110, and the excess is 40. A proposed 35 buffer falls short by 5 under those stipulated outcomes; the worst retained year is 200. Neither the five-year statistic nor the covariance standard deviation is a prescribed capital requirement. To reassess, vary event frequency or dependence, recalculate the chosen distribution and repeat the funding comparison rather than adding the unrelated £600 figure.
-
-The following paired programmes reproduce the two risk-aggregation comparisons and the dated recovery scenarios. The cash table first shows the negative pre-funding balance and the amount borrowed to cover it. It then shows cash before and after debt repayment and any remaining debt, assuming funding is available and costs nothing. They check the arithmetic, not the adequacy of the assumptions or an insurer's compliance. To continue to the independent exercises before the complete listings, go to [putting the analysis together](#putting-the-analysis-together); return here to run the programmes.
+**Code stage: Dependence.** This first stage begins the complete standalone scripts.
 
 **Python:**
 
@@ -4603,6 +4650,47 @@ tail = pd.DataFrame({
 print('Joint event probabilities:')
 print(tail.to_string(index=False))
 
+```
+
+**R:**
+
+```{.r #capital-liquidity-r}
+# Synthetic dependence and cash decisions, in thousands of pounds.
+library(dplyr)
+library(tibble)
+
+# A covariance calculation describes spread, not a regulatory capital charge.
+first_sd <- 100
+second_sd <- 60
+correlations <- tibble(correlation = c(.25, 1)) |>
+  mutate(aggregate_sd = sqrt(first_sd^2 + second_sd^2 +
+                               2 * correlation * first_sd * second_sd))
+print(correlations)
+
+# Both risks have a 10% marginal event probability; their joint tails differ.
+tail <- tibble(
+  scenario = c('independent', 'same event'),
+  both_events = c(.01, .10),
+  one_event = c(.18, 0),
+  neither_event = c(.81, .90)
+)
+print(tail)
+
+```
+
+Now consider the historical unpaid claims, not prospective catastrophe events. Suppose gross unpaid is £200,000 and the expected reinsurance recovery is £140,000. A simplified gross-less-ceded reconciliation gives net unpaid £60,000, conditional on the treaty allocation and recoverability assumptions. This is not a calculation of an IFRS 17 liability or any jurisdiction's statutory reserve. Allocating individual unpaid claims to occurrence, treaty year and limits matters; a separate gross and ceded triangle, contract-level calculation or other method may be appropriate depending on the data. Counterparty default, disputes and reinstatements can make the expected recoverable differ from a simple application of the layer. The [IFoA SP7 syllabus](https://actuaries.org.uk/media/1ssii5qx/sp7-general-insurance-reserving-and-capital-modelling-syllabus-2027.pdf) identifies different approaches to outward and inward reinsurance reserving; choosing between them requires the relevant contract and claims data.
+
+To carry the dependence sensitivity into a decision, define a conditional stress rather than calling a standard deviation a quantile. The earlier claim-date illustration has a £200,000 payment and £80,000 available cash before a delayed recovery, so its funding gap is £120,000. Suppose, purely as a management sensitivity, the increase from correlation 0.25 to 1 is represented by adding one difference in aggregate standard deviation to that payment: £160,000 − £128,841 ≈ £31,159. Under this *chosen stress rule*, payment becomes approximately £231,159 and the gap rises to £151,159 before recovery. It is not a probability statement, a VaR, or a calibrated correlation-to-payment model; the assumed connection must be justified before use. If the facility is capped at £140,000, it covers the original gap but leaves approximately £11,159 unfunded in the sensitivity. Reducing the assumed correlation back to 0.25 restores the original £120,000 gap under this particular rule. A different dependency model or payment-timing assumption requires a new calculation.
+
+A small holdout exercise shows what validation can and cannot reveal. Suppose three held-out period predictions are £100,000 each and observed amounts are £80,000, £90,000 and £130,000. Both totals are £300,000, so a total-only check looks perfect, yet the period errors are −£20,000, −£10,000 and +£30,000. Investigate whether the last period reflects mix, reporting or cost changes rather than simply assuming the model is sound. If investigation supports a revised £120,000 prediction for a *subsequent*, separately held-out period and the subsequent outcome is £115,000, its absolute error is £5,000 instead of £15,000 for the unchanged £100,000 prediction. This toy sequence illustrates a correction and a new check, not statistical proof: one later observation cannot establish stable performance, and revisions chosen after inspecting the same observation would not be an independent test.
+
+An estimate also does not tell us when cash arrives. Assume £80,000 cash now and £200,000 due for claims. If the full £140,000 recovery arrives before payment, cash after payment is £20,000. If it arrives afterwards, borrow £120,000 at the claim date to meet the payment. After a later £140,000 collection, cash before repayment is £140,000 and debt is £120,000; repaying it leaves £20,000 cash and no debt, assuming no financing cost. If only £120,000 is eventually collected, the same £120,000 borrowing is repaid and cash after repayment is zero. If collection were below the debt, the unpaid borrowing would remain; the example does not assume it disappears. These cases isolate timing and collectability: they are not added to the earlier vignettes as new losses. An asset that matures after the claim date cannot by itself meet the payment; an asset–liability projection should place cash flows by date, include uncertainty in settlements and recoveries, and compare available cash, maturities and funding facilities. Recalculate when payment or recovery dates change.
+
+**Code stage: Cash.** Continue from the preceding stage; its inputs and imports are needed. The complete standalone scripts contain all stages.
+
+**Python:**
+
+```{.python #capital-liquidity-cash-python}
 # The recovery is an asset or estimate, but it does not fund cash until collected.
 gross_unpaid = 200.0
 expected_recovery = 140.0
@@ -4662,28 +4750,7 @@ assert cash_cases['cash_after_repayment'].tolist() == [20, 20, 0]
 
 **R:**
 
-```{.r #capital-liquidity-r}
-# Synthetic dependence and cash decisions, in thousands of pounds.
-library(dplyr)
-library(tibble)
-
-# A covariance calculation describes spread, not a regulatory capital charge.
-first_sd <- 100
-second_sd <- 60
-correlations <- tibble(correlation = c(.25, 1)) |>
-  mutate(aggregate_sd = sqrt(first_sd^2 + second_sd^2 +
-                               2 * correlation * first_sd * second_sd))
-print(correlations)
-
-# Both risks have a 10% marginal event probability; their joint tails differ.
-tail <- tibble(
-  scenario = c('independent', 'same event'),
-  both_events = c(.01, .10),
-  one_event = c(.18, 0),
-  neither_event = c(.81, .90)
-)
-print(tail)
-
+```{.r #capital-liquidity-cash-r}
 # A recovery estimate does not fund cash until it is collected.
 gross_unpaid <- 200
 expected_recovery <- 140
@@ -4728,6 +4795,18 @@ stopifnot(abs(correlations$aggregate_sd[1] - sqrt(16600)) < 1e-10,
           all(cash_cases$remaining_debt == c(0, 0, 0)),
           all(cash_cases$cash_after_repayment == c(20, 20, 0)))
 ```
+
+A pricing indication concerns future cover and its proposed premium; an insurance-reporting measurement follows the applicable accounting basis; prudential capital addresses a specified solvency framework; and the liquidity schedule asks whether cash is available on particular dates. These are related but cannot be substituted for one another. The [IFRS 17 overview](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-17-insurance-contracts/) describes one reporting standard; actual recognition, discounting and local adoption require the applicable current rules and detailed contract facts. Products also change the analysis: a short-tail property policy, a long-tail liability policy and inward reinsurance have different reporting delays, limits and data; a motor book and a weather-exposed property book may react differently to inflation and climate. Legal, tax, capital and professional requirements depend on the jurisdiction. Before turning a synthetic indication into a decision, establish the applicable product wording, valuation purpose, data and local professional requirements instead of assuming one market's rules apply everywhere.
+
+A jurisdiction comparison illustrates the next question without replacing local advice. For a UK insurer within the relevant PRA regime, consult the current [PRA supervisory statement on solvency and minimum capital requirements](https://www.bankofengland.co.uk/prudential-regulation/publication/2015/solvency2-the-solvency-and-minimum-capital-requirements-ss) and applicable rulebook before interpreting a solvency result. For a US property/casualty insurer, the [NAIC risk-based capital overview](https://content.naic.org/insurance-topics/risk-based-capital) describes a different regulatory monitoring framework; determine the applicable state requirements and current filing instructions. Neither the £128,841 standard deviation nor the toy quantile above is an input-ready answer to either framework. First identify the legal entity, valuation date and purpose, then obtain the correct rules, accounting basis and professional judgement. These references illustrate where to investigate, not an exhaustive cross-border comparison or a statement that all insurers in either country follow identical rules.
+
+For a dated version of the liquidity handoff, retain the earlier C2 dates: the event occurred on 20 December 2024, was reported on 10 January 2025 and had a payment recorded on 1 February 2025. As a *separate frozen-snapshot funding stress*, suppose the £200,000 gross unpaid figure from the older triangle were payable on 1 February, the £140,000 recovery arrived on 1 March, and an asset matured on 1 April. The asset is not included in the £80,000 opening cash; it is unavailable on the claim date. Borrowing £120,000 bridges the payment, the March recovery allows repayment without assumed costs, and the April maturity is too late to avert the February gap. This intentionally does not assert that the older £200,000 reserve remained appropriate after the C2 report: update the valuation before a real decision and recalculate recovery, payment and asset schedules consistently.
+
+The £600 excess over the mean in the preceding compound model is a separate small-pound distribution example. It cannot be added to the £000 catastrophe or reserve balances. Its handoff is a *decision procedure*: identify a stated loss distribution, choose a risk statistic, subtract a stated funded mean if appropriate, compare the result with available resources, and test assumptions. Apply that procedure to the existing five-year retained catastrophe catalogue on its own £000 basis: its 80% quantile is 150, its mean is 110, and the excess is 40. A proposed 35 buffer falls short by 5 under those stipulated outcomes; the worst retained year is 200. Neither the five-year statistic nor the covariance standard deviation is a prescribed capital requirement. To reassess, vary event frequency or dependence, recalculate the chosen distribution and repeat the funding comparison rather than adding the unrelated £600 figure.
+
+The staged paired programmes reproduce the two risk-aggregation comparisons and the dated recovery scenarios. The cash table first shows the negative pre-funding balance and the amount borrowed to cover it. It then shows cash before and after debt repayment and any remaining debt, assuming funding is available and costs nothing. They check the arithmetic, not the adequacy of the assumptions or an insurer's compliance.
+
+
 
 ## Putting the Analysis Together {#putting-the-analysis-together}
 

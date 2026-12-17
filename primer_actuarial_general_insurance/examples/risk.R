@@ -1,3 +1,4 @@
+# sync:begin risk-recovery
 # Synthetic dated cash and liability comparisons, amounts £000 unless noted.
 
 # A recoverable and available cash serve different purposes in a liquidity decision.
@@ -28,6 +29,8 @@ print(list(gross_unpaid = gross_unpaid, recoverable = receivable,
 stopifnot(gross_unpaid == 200, recover == 150, receivable == 150, net_unpaid == 50,
           abs(bf - 1825 / 3) < 1e-8, abs(bf - paid - 625 / 3) < 1e-8)
 
+# sync:end risk-recovery
+# sync:begin risk-cash
 # Nominal scenario cash, not an accounting or regulatory valuation.
 opening_cash <- 1000
 other_liability <- 300
@@ -72,6 +75,8 @@ stopifnot(base$stressed_surplus > trigger, shortfall$stressed_surplus < trigger,
           abs(base$stressed_surplus - trigger - 255 / 14) < 1e-8,
           abs(trigger - shortfall$stressed_surplus - 165 / 14) < 1e-8)
 
+# sync:end risk-cash
+# sync:begin risk-liquidity
 # Separate liquidity vignette, not a component of the preceding cash scenario.
 claim_date <- as.Date('2025-06-01')
 maturity_date <- as.Date('2025-07-01')
@@ -102,3 +107,4 @@ print(list(bf = bf, bf_unpaid = bf - paid, opening = opening_surplus,
 
 print(list(trigger_above = base$stressed_surplus - trigger,
            trigger_below = trigger - shortfall$stressed_surplus))
+# sync:end risk-liquidity

@@ -1,3 +1,4 @@
+# sync:begin syllabus-foundations-compound
 # Three synthetic decisions: compound risk, credibility and a treaty price.
 library(dplyr)
 library(tibble)
@@ -42,6 +43,8 @@ cat('Mean and probability above £600, higher severity:', mean(higher_annual$los
     mean(higher_annual$loss > 600), '\n')
 
 
+# sync:end syllabus-foundations-compound
+# sync:begin syllabus-foundations-credibility
 # A normal prior and normal observations yield a precision-weighted mean.
 prior_mean <- 400
 prior_variance <- 100^2
@@ -59,6 +62,8 @@ selected_premium <- selected_loss_cost / .70
 cat('Selected loss cost and gross premium per exposure (£):',
     selected_loss_cost, selected_premium, '\n')
 
+# sync:end syllabus-foundations-credibility
+# sync:begin syllabus-foundations-layer
 # Apply the occurrence layer to each severity before allowing for frequency (£000).
 layer_events <- tibble(gross_loss = c(100, 200, 300), probability = 1 / 3) |>
   mutate(layer_recovery = pmin(pmax(gross_loss - 100, 0), 150))
@@ -105,3 +110,4 @@ stopifnot(expected_annual == 400, variance_annual == 100000,
           all(layer_events$layer_recovery == c(0, 100, 150)),
           all(abs(scenarios$annual_recovery - c(100, 125)) < 1e-10),
           all(abs(scenarios$premium - c(100 / .7, 125 / .7)) < 1e-10))
+# sync:end syllabus-foundations-layer

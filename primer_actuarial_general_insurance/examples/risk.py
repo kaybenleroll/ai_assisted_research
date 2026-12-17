@@ -1,3 +1,4 @@
+# sync:begin risk-recovery
 """Synthetic dated cash and liability comparisons, amounts £000 unless noted."""
 # A recoverable and available cash serve different purposes in a liquidity decision.
 
@@ -31,6 +32,8 @@ print('Gross unpaid, recoverable and net unpaid (£000):',
 
 assert (gross_unpaid, recover, receivable, net_unpaid) == (200, 150, 150, 50)
 assert isclose(bf, 1825 / 3) and isclose(bf - paid, 625 / 3)
+# sync:end risk-recovery
+# sync:begin risk-cash
 # Nominal scenario cash, not an accounting or regulatory valuation.
 opening_cash, other_liability = 1000, 300
 # Compare assets and liabilities at the same valuation date before applying stresses.
@@ -73,6 +76,8 @@ trigger = 580
 assert base["stressed_surplus"] > trigger and shortfall["stressed_surplus"] < trigger
 assert isclose(base["stressed_surplus"] - trigger, 255 / 14)
 assert isclose(trigger - shortfall["stressed_surplus"], 165 / 14)
+# sync:end risk-cash
+# sync:begin risk-liquidity
 # Separate liquidity vignette, not a component of the preceding cash scenario.
 claim_date = date(2025, 6, 1)
 maturity_date = date(2025, 7, 1)
@@ -99,3 +104,4 @@ print('Opening surplus (£000):', opening_surplus)
 print('one-year present value and simple coverage shortfall:', pv, future_cost - future_premium)
 print('Trigger gaps (£000):', base["stressed_surplus"] - trigger,
       trigger - shortfall["stressed_surplus"])
+# sync:end risk-liquidity

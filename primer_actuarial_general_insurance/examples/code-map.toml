@@ -39,10 +39,12 @@ example = "catastrophe-r"
 [[mapped]]
 fence = "risk-python"
 example = "risk-python"
+region = "risk-recovery"
 
 [[mapped]]
 fence = "risk-r"
 example = "risk-r"
+region = "risk-recovery"
 
 [[mapped]]
 fence = "pricing-reserving-depth-python"
@@ -121,18 +123,22 @@ region = "teaching_repairs-first"
 [[mapped]]
 fence = "syllabus-foundations-python"
 example = "syllabus-foundations-python"
+region = "syllabus-foundations-compound"
 
 [[mapped]]
 fence = "syllabus-foundations-r"
 example = "syllabus-foundations-r"
+region = "syllabus-foundations-compound"
 
 [[mapped]]
 fence = "capital-liquidity-python"
 example = "capital-liquidity-python"
+region = "capital-liquidity-dependence"
 
 [[mapped]]
 fence = "capital-liquidity-r"
 example = "capital-liquidity-r"
+region = "capital-liquidity-dependence"
 
 [[mapped]]
 fence = "stochastic-reserving-python"
@@ -339,3 +345,53 @@ region = "odp-bootstrap-process"
 fence = "odp-bootstrap-process-r"
 example = "odp-bootstrap-r"
 region = "odp-bootstrap-process"
+
+[[mapped]]
+fence = "syllabus-foundations-credibility-python"
+example = "syllabus-foundations-python"
+region = "syllabus-foundations-credibility"
+
+[[mapped]]
+fence = "syllabus-foundations-layer-python"
+example = "syllabus-foundations-python"
+region = "syllabus-foundations-layer"
+
+[[mapped]]
+fence = "syllabus-foundations-credibility-r"
+example = "syllabus-foundations-r"
+region = "syllabus-foundations-credibility"
+
+[[mapped]]
+fence = "syllabus-foundations-layer-r"
+example = "syllabus-foundations-r"
+region = "syllabus-foundations-layer"
+
+[[mapped]]
+fence = "risk-cash-python"
+example = "risk-python"
+region = "risk-cash"
+
+[[mapped]]
+fence = "risk-liquidity-python"
+example = "risk-python"
+region = "risk-liquidity"
+
+[[mapped]]
+fence = "risk-cash-r"
+example = "risk-r"
+region = "risk-cash"
+
+[[mapped]]
+fence = "risk-liquidity-r"
+example = "risk-r"
+region = "risk-liquidity"
+
+[[mapped]]
+fence = "capital-liquidity-cash-python"
+example = "capital-liquidity-python"
+region = "capital-liquidity-cash"
+
+[[mapped]]
+fence = "capital-liquidity-cash-r"
+example = "capital-liquidity-r"
+region = "capital-liquidity-cash"

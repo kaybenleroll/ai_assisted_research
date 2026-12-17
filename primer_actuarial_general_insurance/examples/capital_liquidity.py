@@ -1,3 +1,4 @@
+# sync:begin capital-liquidity-dependence
 """Synthetic dependence and cash decisions, in thousands of pounds."""
 
 import math
@@ -25,6 +26,8 @@ tail = pd.DataFrame({
 print('Joint event probabilities:')
 print(tail.to_string(index=False))
 
+# sync:end capital-liquidity-dependence
+# sync:begin capital-liquidity-cash
 # The recovery is an asset or estimate, but it does not fund cash until collected.
 gross_unpaid = 200.0
 expected_recovery = 140.0
@@ -80,3 +83,4 @@ assert cash_cases['funding_needed'].tolist() == [0, 120, 120]
 assert cash_cases['cash_before_repayment'].tolist() == [20, 140, 120]
 assert cash_cases['remaining_debt'].tolist() == [0, 0, 0]
 assert cash_cases['cash_after_repayment'].tolist() == [20, 20, 0]
+# sync:end capital-liquidity-cash

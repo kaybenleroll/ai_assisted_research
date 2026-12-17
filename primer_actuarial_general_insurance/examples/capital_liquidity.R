@@ -1,3 +1,4 @@
+# sync:begin capital-liquidity-dependence
 # Synthetic dependence and cash decisions, in thousands of pounds.
 library(dplyr)
 library(tibble)
@@ -19,6 +20,8 @@ tail <- tibble(
 )
 print(tail)
 
+# sync:end capital-liquidity-dependence
+# sync:begin capital-liquidity-cash
 # A recovery estimate does not fund cash until it is collected.
 gross_unpaid <- 200
 expected_recovery <- 140
@@ -62,3 +65,4 @@ stopifnot(abs(correlations$aggregate_sd[1] - sqrt(16600)) < 1e-10,
           all(cash_cases$cash_before_repayment == c(20, 140, 120)),
           all(cash_cases$remaining_debt == c(0, 0, 0)),
           all(cash_cases$cash_after_repayment == c(20, 20, 0)))
+# sync:end capital-liquidity-cash

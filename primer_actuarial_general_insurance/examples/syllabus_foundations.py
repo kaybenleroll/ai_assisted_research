@@ -1,3 +1,4 @@
+# sync:begin syllabus-foundations-compound
 """Three synthetic decisions: compound risk, credibility and a treaty price."""
 
 import math
@@ -41,6 +42,8 @@ print('Mean and probability above £600, higher severity:',
       higher_annual.mean(), (higher_annual > 600).mean())
 
 
+# sync:end syllabus-foundations-compound
+# sync:begin syllabus-foundations-credibility
 # A normal prior and a normal observation model give a precision-weighted mean.
 prior_mean = 400.0
 prior_variance = 100.0 ** 2
@@ -67,6 +70,8 @@ print('Selected loss cost and gross premium per exposure (£):',
       selected_loss_cost, selected_premium)
 
 
+# sync:end syllabus-foundations-credibility
+# sync:begin syllabus-foundations-layer
 # Apply an occurrence layer before multiplying by annual frequency (£000).
 events = pd.DataFrame({'gross_loss': [100.0, 200.0, 300.0]})
 events['probability'] = 1 / 3
@@ -116,3 +121,4 @@ assert np.isclose(sample_sizes.loc[0, 'posterior_variance'], 5000)
 assert np.allclose(events['layer_recovery'], [0, 100, 150])
 assert np.allclose(scenarios['annual_recovery'], [100, 125])
 assert np.allclose(scenarios['premium'], [100 / .7, 125 / .7])
+# sync:end syllabus-foundations-layer
