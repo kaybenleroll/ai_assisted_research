@@ -166,3 +166,21 @@ This is a research plan, not a claim that all material has been fully inspected 
 | Reporting and liquidity | IFRS Foundation [IFRS 17 key terms](https://www.ifrs.org/supporting-implementation/supporting-materials-by-ifrs-standards/ifrs-17/key-terms/), APRA GPS 110 and NAIC RBC sources already mapped; IAIS ALM glossary and NAIC reinsurance overview. | Explain concepts and purpose only unless the applicable full standards and jurisdiction are verified; do not equate illustrative cash, receivables or net unpaid with IFRS balances, eligible own funds or capital. |
 
 After expansion, independently review claim-to-source support and exact draft locators, accessibility of original material, economic time bases and dates. Link checks do not substitute for reading sources, and the previous independent audit remains historical for changed or new material.
+
+
+## Expansion Citation Rebinding: `788d91d`
+
+The source revision is `788d91d994a0c139a5883f0a03747a16a4b38555`. This is a locator update and source-provenance inventory, not renewed independent inspection of all external sources. Earlier 16 December 2026 source-access results and qualifications remain historical; the expansion source plan above still requires claim-by-claim verification, version/current applicability and an independent reviewer.
+
+| Claims and sources | Current source lines | Evidence qualification |
+|---|---|---|
+| NAIC occurrence/claims-made | 11 | Inspected earlier; wording and local law govern. |
+| CAS premium trend; McClenahan on-level; earned-premium adjustment | 59, 75; 65; 67 | CAS abstract and McClenahan inspected; adjustment abstract was directly inaccessible, search excerpt only. |
+| OpenStax binomial; ASOP 25 | 197; 199, 207 | Earlier inspected; US standard does not calibrate toy weight. |
+| ASOP 43; Friedland BF/paid-incurred; CAS IBNR/IBNER | 334, 388; 360, 388, 1763; 370 | Phase-one implementation reported fresh primary source access for ASOP 43/Friedland; source-to-claim review and applicable edition still require independent assessment. |
+| NAIC catastrophe model; CAS 2021 exceedance; NIST Wilson; FEMA | 802, 826, 1765; 832; 909; 911, 1767 | Prior inspections as recorded above; FEMA indexed PDF supported notice despite failed direct openings. The toy catalogue is not empirical. |
+| ASOP 56 modelling | 919 | Earlier bounded research located official ASB guidance on purpose/testing/output validation; independently inspect the current full standard, scope and exact claim before release. |
+| IFRS; Bank of England, APRA, NAIC RBC; NAIC reinsurance | 1064, 1764; 1066; 1081 | Existing earlier primary checks; verify current version and jurisdiction, not toy accounting/capital. |
+| HMRC unexpired risk; IAIS ALM; PRA 2026 stress and IAIS ICP 16 | 1113; 1117; 1127, 1766 | Earlier primary searches and source review provide leads; independently verify full source claims, edition and applicability. PRA exercise is not a forecast or calibration of the synthetic book. |
+
+The source/brief/case currently identify a missing integrated dated liquidity handoff. Source navigation and passing offline link checks do not clear that teaching gap or establish source accuracy.
