@@ -1515,3 +1515,39 @@ bounded review. Release remains **not-ready** pending the separate final checks
 and the owner's review of the proposed draft before PR creation. A passing
 mechanical coverage or evidence check cannot establish visual quality, code
 execution or the owner's acceptance.
+
+### Full automated audit at `20ddb5e`
+
+At audit HEAD `20ddb5e`, against source revision `218a9e0`, the command
+`XDG_RUNTIME_DIR=/tmp/gi-final-runtime TMPDIR=/tmp just primer-audit primer_actuarial_general_insurance`
+completed with exit 0. The log is `/tmp/gi-20ddb-audit.log`. It reports the
+structural and evidence checks, 43 manifest examples/checks, pinned-container
+renders, render QA, freshness for 33 source/output pairs and offline link
+checks passing. Markdown lint reported six advisory MD051 fragment warnings;
+the affected actual rendered anchors remain to be verified separately. A clean
+mechanical or numerical run does not establish content depth or user approval.
+
+The pinned rebuild produced a PDF one byte larger than the committed PDF; the
+previously reviewed committed PDF was restored, and HTML was unchanged. This
+is not byte-identical PDF reproduction. Prior sampled browser interaction and
+PDF visual checks are bounded to their recorded revisions and samples; they do
+not establish exhaustive current interaction or assistive-technology testing.
+No current screen-reader result is claimed. Release remains **not-ready**
+pending the owner's review of the final proposed draft before PR creation and
+any outstanding final checks; a merge also requires explicit approval.
+
+### Advisory fragment verification at `20ddb5e`
+
+Independent `/root/planning` verified the six MD051 advisory links in the
+rendered HTML with pinned Playwright Chromium, using:
+
+```sh
+podman run --rm --network=none --entrypoint node -e NODE_PATH=/opt/primer-browser-qa/node_modules -v /home/mcooney/workspace/ai_assisted_research:/repo:ro,z -v /tmp/gi-fragment-qa.cjs:/tmp/gi-fragment-qa.cjs:ro,z localhost/primers-browser-qa:1.61.1 /tmp/gi-fragment-qa.cjs
+```
+
+All six pointer clicks navigated to matching hashes and visible, uniquely
+identified targets: four `experience-python`, one `syllabus-foundations-python`
+and one `catastrophe-python`. This resolves the pending fragment verification
+noted above, while the six Markdown lint advisories remain in that tool's
+output. The check used JavaScript and pointer interaction; it did not test a
+screen reader or establish comprehensive accessibility.
