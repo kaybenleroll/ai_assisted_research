@@ -1227,6 +1227,96 @@ stopifnot(all(spatial(c(.5, .1)) == c(25, 5, 20, 10, 10)),
 
 ```
 
+### Pricing One Workshop
+
+A fictional renewal record identifies policy W001, a metalworking workshop in York, for 1 January 2025 to 1 January 2026 (end-exclusive), with £500,000 insured property value and a £100,000 payment limit after deductible. Assume the expiring annual premium was £1,600 on comparable cover with the same £1,000 deductible. The simplified quote covers specified fire damage and excludes flood; liability and business interruption are not included. Verify actual wording, valuation and underwriting information before relying on this summary. The quote record is:
+
+| Field | Stipulated value |
+|---|---|
+| Policy, trade and location | W001; metalworking workshop; York |
+| Coverage period | 1 January 2025 to 1 January 2026, end-exclusive |
+| Insured property value | £500,000 |
+| Fire cover and exclusions | Specified fire damage; flood, liability and business interruption excluded |
+| Proposed and expiring deductible | £1,000 per claim |
+| Payment limit after deductible | £100,000 |
+| Expiring premium | £1,600 a year on comparable cover |
+
+The insured value and limit are different: the limit caps the insurer's payment, while the property value describes the exposure. Suppose annual claim frequency is 0.2 and gross claim severity is equally likely to be £2,000 or £12,000. With a £1,000 deductible, the insured amounts are £1,000 and £11,000; the average insured severity is £6,000 and expected annual loss is £1,200. Add £100 fixed expense and divide by 0.70 because variable expenses and margin together take 30% of premium: the indication is approximately £1,857.14.
+
+At renewal, a £3,000 deductible instead gives insured amounts £0 and £9,000, expected loss £900 and indication approximately £1,428.57 under the same assumptions. A zero insurer payment is retained in this gross-claim count convention. Against the £1,600 expiring premium on comparable cover, £1,857.14 is an increase of approximately 16.07%; the £3,000 deductible indication changes the cover and therefore is not a like-for-like renewal. For a £150,000 covered gross loss, the £1,000 deductible leaves £149,000 before the £100,000 payment limit caps the insurer payment at £100,000. Neither indication is a quote: frequency, severity, expenses, cover, customer behaviour and the policy wording need evidence, and no separate capital or catastrophe charge is included. The limit does not bind in these two loss examples. The contract, not insured value alone, decides the payment.
+
+| Gross claim | Insured after £1,000 deductible | Insured after £3,000 deductible |
+|---:|---:|---:|
+| £2,000 | £1,000 | £0 |
+| £12,000 | £11,000 | £9,000 |
+
+The stages below are parts of complete standalone scripts; run them in order so later examples retain their imports.
+
+**Python:**
+
+```{.python #practical-workshop-python}
+import pandas as pd
+
+# A £500,000 workshop has a £100,000 payment limit after deductible.
+# Annual claim frequency is 0.2; each gross severity is equally likely.
+workshop = pd.DataFrame({"gross": [2000, 12000], "probability": [0.5, 0.5]})
+
+for deductible in [1000, 3000]:
+    workshop["insured"] = (workshop.gross - deductible).clip(lower=0, upper=100000)
+    expected_loss = 0.2 * (workshop.insured * workshop.probability).sum()
+    premium = (expected_loss + 100) / 0.70
+    print("Deductible, expected annual loss, premium (£):",
+          deductible, expected_loss, premium)
+
+    # Hand targets distinguish insured loss from the insured property value.
+    if deductible == 1000:
+        assert workshop.insured.tolist() == [1000, 11000]
+        assert expected_loss == 1200 and abs(premium - 13000 / 7) < 1e-10
+    else:
+        assert workshop.insured.tolist() == [0, 9000]
+        assert expected_loss == 900 and abs(premium - 10000 / 7) < 1e-10
+# Renewal comparison uses a stipulated expiring annual premium of £1,600.
+renewal_change = ((13000 / 7) / 1600 - 1) * 100
+binding_payment = min(max(150000 - 1000, 0), 100000)
+print("Renewal percentage change, capped payment:", renewal_change, binding_payment)
+assert abs(renewal_change - 225 / 14) < 1e-10
+assert binding_payment == 100000
+```
+
+**R:**
+
+```{.r #practical-workshop-r}
+library(dplyr)
+library(tibble)
+
+# A £500,000 workshop has a £100,000 payment limit after deductible.
+# Annual claim frequency is 0.2; each gross severity is equally likely.
+workshop <- tibble(gross = c(2000, 12000), probability = c(0.5, 0.5))
+
+for (deductible in c(1000, 3000)) {
+  covered <- workshop |>
+    mutate(insured = pmin(pmax(gross - deductible, 0), 100000))
+  expected_loss <- 0.2 * sum(covered$insured * covered$probability)
+  premium <- (expected_loss + 100) / 0.70
+  cat('Deductible, expected annual loss, premium (£):',
+      deductible, expected_loss, premium, '\n')
+
+  # Hand targets distinguish insured loss from the insured property value.
+  if (deductible == 1000) {
+    stopifnot(all(covered$insured == c(1000, 11000)), expected_loss == 1200,
+              abs(premium - 13000 / 7) < 1e-10)
+  } else {
+    stopifnot(all(covered$insured == c(0, 9000)), expected_loss == 900,
+              abs(premium - 10000 / 7) < 1e-10)
+  }
+}
+# Renewal comparison uses a stipulated expiring annual premium of £1,600.
+renewal_change <- ((13000 / 7) / 1600 - 1) * 100
+binding_payment <- min(max(150000 - 1000, 0), 100000)
+cat('Renewal percentage change, capped payment:', renewal_change, binding_payment, '\n')
+stopifnot(abs(renewal_change - 225 / 14) < 1e-10, binding_payment == 100000)
+```
+
 ### Selection, Renewal and the Underwriting Cycle
 
 A change in the distribution of policies is **mix change**; it is not automatically adverse selection. Adverse selection is a mechanism in which take-up or retention differs by risk in a way that leaves the insurer with a less favourable group at the terms offered, especially where the customer knows something relevant that the price does not reflect. To see the distinction, suppose two initially equal groups have expected loss costs £100 and £300 per policy-year, and both are offered a single £200 premium before expenses. If 80 lower-cost and 20 higher-cost customers renew, their expected average loss is £140. If instead 20 lower-cost and 80 higher-cost customers renew, it is £260. The second mix has a higher expected cost, but these totals alone do not prove why customers left or that private information caused their choices. The £200 is not an adequate expense-loaded rate merely because it equals the initial average.
@@ -1872,6 +1962,78 @@ The selected tail beyond age 36 is 1.00: we assume no further development for th
 Bornhuetter–Ferguson combines observed incurred loss with an expected amount for the portion not yet emerged. Suppose the prior expectation is £650,000, stipulated independently as 1,000 policy-years at £650 per policy-year on the same gross loss basis. The selected 1.20 cumulative factor implies an emerged proportion of 1/1.20, or five-sixths. Multiplying the prior by the remaining one-sixth and adding the £500,000 observed incurred yields approximately £608,333 ultimate and £208,333 unpaid after subtracting £400,000 paid. This does not add the entire prior to the observed loss. The CAS text [*Estimating Unpaid Claims*, chapter 9](https://www.casact.org/sites/default/files/database/studynotes_friedland_estimating.pdf) explains the reported and paid versions.
 
 The comparison is informative because the methods respond differently to a surprising early observation. The development method scales observed incurred; the prior-based method adds the prior's expected unreported portion. Neither is automatically conservative or correct. A prior derived from the same immature data may not provide independent information, and an outdated premium, exposure mix or cost level can make it misleading. The emerged proportion also comes from the chosen development pattern, so this alternative does not eliminate pattern risk.
+
+### Reserve Movement and a Separate Cohort Comparison
+
+A reserve roll-forward reconciles the opening and closing amounts on a common gross basis. Suppose opening unpaid at 31 December 2023 is £200,000, payments during 2024 are £70,000 and closing unpaid at 31 December 2024 is £160,000. Opening cumulative paid was £100,000, so opening ultimate was £300,000; closing cumulative paid is £170,000 and closing ultimate £330,000. On the opening expectation, £60,000 would be paid and closing unpaid would be £150,000, producing expected emergence of £10,000. The implied incurred emergence is £70,000 + £160,000 − £200,000 = £30,000. If the opening expectation for that movement was £10,000, the £20,000 difference is adverse under this loss convention. It is a prompt to investigate settlement, new information, claim mix and data, not proof of any one cause. The closing estimate is selected at the later date and remains uncertain.
+
+A **separate** cohort at one valuation has 120 expected claims at £1,800 average ultimate severity, giving £216,000 ultimate by frequency and severity. On the same cohort and basis, £160,000 incurred and a selected 1.25 factor give £200,000 chain-ladder ultimate. With £100,000 paid under either method, unpaid is respectively £116,000 and £100,000. Investigate reporting, severity inflation, exposure and case adequacy before choosing; neither method is automatically correct, and this comparison is not the roll-forward above.
+
+Continue the standalone scripts from the workshop stage; amounts in this code are £000.
+
+**Python:**
+
+```{.python #practical-reserve-python}
+# Roll forward the same gross unpaid obligation, in £000.
+opening_unpaid, paid, closing_unpaid = 200, 70, 160
+emergence = paid + closing_unpaid - opening_unpaid
+expected_emergence = 10
+adverse_variance = emergence - expected_emergence
+print("Emergence and adverse variance (£000):", emergence, adverse_variance)
+assert emergence == 30 and adverse_variance == 20
+
+# Opening paid is £100k; expected payments and closing unpaid are 60 and 150.
+opening_paid, expected_paid, expected_closing = 100, 60, 150
+opening_ultimate = opening_paid + opening_unpaid
+closing_ultimate = opening_paid + paid + closing_unpaid
+assert opening_ultimate == 300 and closing_ultimate == 330
+assert expected_paid + expected_closing - opening_unpaid == 10
+
+# This is a separate matched cohort and valuation, not the roll-forward above.
+frequency_severity = 120 * 1.8
+chain_ladder = 160 * 1.25
+paid_to_date = 100
+print("Frequency/severity and chain-ladder ultimate (£000):",
+      frequency_severity, chain_ladder)
+print("Corresponding unpaid (£000):",
+      frequency_severity - paid_to_date, chain_ladder - paid_to_date)
+assert frequency_severity == 216 and chain_ladder == 200
+assert frequency_severity - paid_to_date == 116 and chain_ladder - paid_to_date == 100
+```
+
+**R:**
+
+```{.r #practical-reserve-r}
+# Roll forward the same gross unpaid obligation, in £000.
+opening_unpaid <- 200
+paid <- 70
+closing_unpaid <- 160
+emergence <- paid + closing_unpaid - opening_unpaid
+expected_emergence <- 10
+adverse_variance <- emergence - expected_emergence
+cat('Emergence and adverse variance (£000):', emergence, adverse_variance, '\n')
+stopifnot(emergence == 30, adverse_variance == 20)
+
+# Opening paid is £100k; expected payments and closing unpaid are 60 and 150.
+opening_paid <- 100
+expected_paid <- 60
+expected_closing <- 150
+opening_ultimate <- opening_paid + opening_unpaid
+closing_ultimate <- opening_paid + paid + closing_unpaid
+stopifnot(opening_ultimate == 300, closing_ultimate == 330,
+          expected_paid + expected_closing - opening_unpaid == 10)
+
+# This is a separate matched cohort and valuation, not the roll-forward above.
+frequency_severity <- 120 * 1.8
+chain_ladder <- 160 * 1.25
+paid_to_date <- 100
+cat('Frequency/severity and chain-ladder ultimate (£000):',
+    frequency_severity, chain_ladder, '\n')
+cat('Corresponding unpaid (£000):',
+    frequency_severity - paid_to_date, chain_ladder - paid_to_date, '\n')
+stopifnot(frequency_severity == 216, chain_ladder == 200,
+          frequency_severity - paid_to_date == 116, chain_ladder - paid_to_date == 100)
+```
 
 ### Diagnose Change and Reassess
 
@@ -3929,6 +4091,73 @@ stopifnot(expected_annual == 400, variance_annual == 100000,
           all(abs(scenarios$premium - c(100 / .7, 125 / .7)) < 1e-10))
 ```
 
+### From a Limited-Loss Curve to a Layer
+
+A normalized limited-loss curve shows the share of total expected loss retained in the limited expected loss at each limit; it is not the probability that a claim is below that limit. This synthetic example uses absolute losses of £100,000, £200,000 and £300,000, each equally likely. Define L(x) = E[min(X, x)] / E[X]. The mean severity is £200,000. At £100,000, all three limited losses are £100,000, so L(100) = 0.5. At £250,000 the limited amounts are 100, 200 and 250 (£000), giving L(250) = 11/12. The difference, multiplied by £200,000, gives £83,333 expected recovery per event for a £150,000 layer excess of £100,000. Directly applying the layer gives 0, 100 and 150 (£000), confirming the same mean.
+
+At stipulated annual event frequency 1.2, expected annual recovery is £100,000; if expenses and margin take 30% of premium, divide by 0.70 for an illustrative £142,857 indication. This curve is a discrete, normalized severity illustration, not a calibrated property market original-loss curve or a fitting procedure. Loss scale, exposure, policy limits, inflation and underlying distribution matter; the three points do not validate a market curve. See [Clark, *Basics of Reinsurance Pricing*](https://www.casact.org/sites/default/files/2021-03/8_Clark.pdf) for reinsurance pricing methods and their assumptions.
+
+| Limit (£000) | Normalized limited expected loss |
+|---:|---:|
+| 0 | 0 |
+| 100 | 0.5 |
+| 250 | 11/12 |
+| 300 | 1 |
+
+![Synthetic normalized limited-loss curve increasing from zero to one, with markers at 100 and 250 thousand pounds.](figures/practical_curve.png){width=80%}
+
+Continue the complete standalone scripts from the preceding stages; amounts here are £000.
+
+**Python:**
+
+```{.python #practical-curve-python}
+# Discrete gross severity in £000. This is not a fitted market curve.
+severity = pd.Series([100.0, 200.0, 300.0])
+mean_severity = severity.mean()
+attachments = pd.DataFrame({"limit": [0.0, 100.0, 250.0, 300.0]})
+attachments["limited_mean"] = attachments.limit.map(
+    lambda x: severity.clip(upper=x).mean()
+)
+attachments["normalized"] = attachments.limited_mean / mean_severity
+layer_mean = mean_severity * (
+    attachments.loc[2, "normalized"] - attachments.loc[1, "normalized"]
+)
+annual_layer = 1.2 * layer_mean
+layer_premium = annual_layer / 0.70
+print("Synthetic limited-loss curve:\n", attachments.to_string(index=False))
+print("Layer mean per event, annual recovery, premium (£000):",
+      layer_mean, annual_layer, layer_premium)
+assert mean_severity == 200
+assert all(abs(actual - expected) < 1e-12 for actual, expected in zip(
+    attachments.normalized, [0, 0.5, 11 / 12, 1]
+))
+assert abs(layer_mean - 250 / 3) < 1e-10
+assert abs(annual_layer - 100) < 1e-10 and abs(layer_premium - 1000 / 7) < 1e-10
+```
+
+**R:**
+
+```{.r #practical-curve-r}
+# Discrete gross severity in £000. This is not a fitted market curve.
+severity <- c(100, 200, 300)
+mean_severity <- mean(severity)
+attachments <- tibble(limit = c(0, 100, 250, 300)) |>
+  rowwise() |>
+  mutate(limited_mean = mean(pmin(severity, limit)),
+         normalized = limited_mean / mean_severity) |>
+  ungroup()
+layer_mean <- mean_severity * (attachments$normalized[3] - attachments$normalized[2])
+annual_layer <- 1.2 * layer_mean
+layer_premium <- annual_layer / 0.70
+print(attachments)
+cat('Layer mean per event, annual recovery, premium (£000):',
+    layer_mean, annual_layer, layer_premium, '\n')
+stopifnot(mean_severity == 200,
+          all(abs(attachments$normalized - c(0, .5, 11 / 12, 1)) < 1e-12),
+          abs(layer_mean - 250 / 3) < 1e-10,
+          abs(annual_layer - 100) < 1e-10, abs(layer_premium - 1000 / 7) < 1e-10)
+```
+
 ### Comparing Treaty Structures and Inward Reports
 
 A proportional quota share transfers an agreed share of each covered loss and premium, subject to treaty terms and commission. An occurrence excess layer responds only to the loss from each defined occurrence above its attachment; an aggregate stop-loss instead responds to total covered loss over the contract period. The basis matters: reinstatements, exclusions, expenses, commissions and aggregate limits can alter actual recoveries and premiums.
@@ -3943,6 +4172,85 @@ The delayed-report illustration uses the following hypothetical inputs (£000); 
 | Q2 | 200 | 400/350 | 80 |
 
 An inward reinsurer relies on a cedant's reports, which can arrive after the underlying claims occur and change as the cedant revises its estimates. A quarterly bordereau, its valuation date, treaty terms and a reconciliation to paid cash are therefore inputs to a reserve, not proof that every loss has been reported. Suppose Q2 reported ultimate is £200,000, paid is £80,000, and a stipulated final-to-reported factor from a separate comparable historical quarter is 400/350. That historical quarter is not Q1 in the table above. Estimated Q2 ultimate is £228,571 and unpaid is £148,571. This includes expected later reporting as well as amounts on known claims; it is not simply reported outstanding. One historical ratio is weak evidence, a change in cedant reporting or treaty terms can invalidate it, and the estimate is conditional on the same cover and units. Seek current reports, assess reporting delay and compare against an independent exposure or claims-based estimate before selecting a reserve.
+
+### Pricing Proportional and Aggregate Cover
+
+For a quota share with £1,000,000 subject premium, a 25% cession passes £250,000 premium to the reinsurer. A 20% ceding commission on that ceded premium is £50,000, leaving £200,000 reinsurer premium net of commission. That is not profit: claim costs, reinsurer expenses and capital remain. If expected ceded losses are £140,000, fixed reinsurer expenses £20,000, commission is 20% of gross ceded premium and target margin is 10% of that premium, required gross ceded premium is (140 + 20) / (1 − 0.20 − 0.10) = £228,571. At the stipulated £250,000 gross ceded premium, the expected remainder after commission, loss and fixed expenses is £40,000 versus a £25,000 target margin; those inputs exclude additional costs and uncertainty. This is a separate premium basis from an excess-layer loss indication.
+
+For an aggregate stop-loss, suppose four equally likely annual gross losses are £0, £100,000, £300,000 and £600,000. A £200,000 annual layer excess of £200,000 pays £0, £0, £100,000 and £200,000, respectively. Mean annual recovery is £75,000. If expenses and margin consume 20% of premium, the indication is £75,000 / 0.80 = £93,750. The contract attaches to the **annual aggregate**, not separately to each occurrence; the four outcomes are stipulated, not a fitted experience distribution. No annual cap beyond the layer limit, reinstatement, premium adjustment or counterparty failure is modelled. Compare terms and current exposure before using either indication. [Clark's CAS study note](https://www.casact.org/sites/default/files/2021-03/8_Clark.pdf) discusses proportional and excess reinsurance pricing.
+
+| Annual loss (£000) | Aggregate recovery (£000) |
+|---:|---:|
+| 0 | 0 |
+| 100 | 0 |
+| 300 | 100 |
+| 600 | 200 |
+
+Continue from the previous code stages or run the complete standalone scripts.
+
+**Python:**
+
+```{.python #practical-treaty-python}
+# Quota share: subject premium £1m; commission is a share of ceded premium.
+ceded_premium = 1000 * 0.25
+commission = ceded_premium * 0.20
+net_reinsurer_premium = ceded_premium - commission
+print("Quota premium, commission, reinsurer net (£000):",
+      ceded_premium, commission, net_reinsurer_premium)
+assert (ceded_premium, commission, net_reinsurer_premium) == (250, 50, 200)
+
+# Expected covered losses 140 and fixed reinsurer expenses 20; commission
+# is 20% and desired margin 10% of gross ceded premium.
+required_gross = (140 + 20) / (1 - 0.20 - 0.10)
+actual_profit = ceded_premium - commission - 140 - 20
+target_profit = ceded_premium * 0.10
+print("Required gross premium and actual/target profit (£000):",
+      required_gross, actual_profit, target_profit)
+assert abs(required_gross - 1600 / 7) < 1e-10
+assert actual_profit == 40 and target_profit == 25
+
+# Four equally likely annual aggregate losses; stop-loss £200 xs £200.
+years = pd.DataFrame({"annual_loss": [0, 100, 300, 600]})
+years["recovery"] = (years.annual_loss - 200).clip(lower=0, upper=200)
+expected_recovery = years.recovery.mean()
+stop_premium = expected_recovery / 0.80
+print("Aggregate stop-loss outcomes (£000):\n", years.to_string(index=False))
+print("Mean recovery and premium (£000):", expected_recovery, stop_premium)
+assert years.recovery.tolist() == [0, 0, 100, 200]
+assert expected_recovery == 75 and stop_premium == 93.75
+```
+
+**R:**
+
+```{.r #practical-treaty-r}
+# Quota share: subject premium £1m; commission is a share of ceded premium.
+ceded_premium <- 1000 * 0.25
+commission <- ceded_premium * 0.20
+net_reinsurer_premium <- ceded_premium - commission
+cat('Quota premium, commission, reinsurer net (£000):',
+    ceded_premium, commission, net_reinsurer_premium, '\n')
+stopifnot(ceded_premium == 250, commission == 50, net_reinsurer_premium == 200)
+
+# Expected covered losses 140 and fixed reinsurer expenses 20; commission
+# is 20% and desired margin 10% of gross ceded premium.
+required_gross <- (140 + 20) / (1 - 0.20 - 0.10)
+actual_profit <- ceded_premium - commission - 140 - 20
+target_profit <- ceded_premium * 0.10
+cat('Required gross premium and actual/target profit (£000):',
+    required_gross, actual_profit, target_profit, '\n')
+stopifnot(abs(required_gross - 1600 / 7) < 1e-10,
+          actual_profit == 40, target_profit == 25)
+
+# Four equally likely annual aggregate losses; stop-loss £200 xs £200.
+years <- tibble(annual_loss = c(0, 100, 300, 600)) |>
+  mutate(recovery = pmin(pmax(annual_loss - 200, 0), 200))
+expected_recovery <- mean(years$recovery)
+stop_premium <- expected_recovery / 0.80
+print(years)
+cat('Mean recovery and premium (£000):', expected_recovery, stop_premium, '\n')
+stopifnot(all(years$recovery == c(0, 0, 100, 200)),
+          expected_recovery == 75, stop_premium == 93.75)
+```
 
 ### Reading a Simplified Insurance Result
 

@@ -395,3 +395,43 @@ region = "capital-liquidity-cash"
 fence = "capital-liquidity-cash-r"
 example = "capital-liquidity-r"
 region = "capital-liquidity-cash"
+
+[[mapped]]
+fence = "practical-workshop-python"
+example = "practical-expansion-python"
+region = "practical-workshop"
+
+[[mapped]]
+fence = "practical-workshop-r"
+example = "practical-expansion-r"
+region = "practical-workshop"
+
+[[mapped]]
+fence = "practical-reserve-python"
+example = "practical-expansion-python"
+region = "practical-reserve"
+
+[[mapped]]
+fence = "practical-reserve-r"
+example = "practical-expansion-r"
+region = "practical-reserve"
+
+[[mapped]]
+fence = "practical-curve-python"
+example = "practical-expansion-python"
+region = "practical-curve"
+
+[[mapped]]
+fence = "practical-curve-r"
+example = "practical-expansion-r"
+region = "practical-curve"
+
+[[mapped]]
+fence = "practical-treaty-python"
+example = "practical-expansion-python"
+region = "practical-treaty"
+
+[[mapped]]
+fence = "practical-treaty-r"
+example = "practical-expansion-r"
+region = "practical-treaty"

@@ -21,7 +21,7 @@ PAIRED_EXAMPLES = (
     'pricing', 'experience', 'experience-probability', 'experience-tail', 'reserving', 'reserving-triangle', 'reserving-diagnostics', 'catastrophe', 'risk', 'risk-cash', 'risk-liquidity',
     'pricing-reserving-depth', 'legacy-aggregate', 'legacy-reserve', 'model-risk', 'model-decision', 'credibility-recovery', 'credibility-cash',
     'transfer', 'event-transfer', 'operating-depth', 'risk-depth', 'risk-depth-continuation', 'teaching-repairs', 'teaching-repairs-continuation',
-    'policy-records', 'policy-portfolio', 'policy-pricing', 'policy-reserving', 'policy-catastrophe', 'matched-decision', 'reinsurance-accounts',
+    'policy-records', 'policy-portfolio', 'policy-pricing', 'policy-reserving', 'policy-catastrophe', 'practical-workshop', 'practical-reserve', 'practical-curve', 'practical-treaty', 'matched-decision', 'reinsurance-accounts',
 )
 
 

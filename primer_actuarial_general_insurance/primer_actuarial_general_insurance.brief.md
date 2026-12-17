@@ -1069,3 +1069,22 @@ complete financial forecast; the added event, late-report allowance and
 funding assumptions are explicit. The additional-teaching and expanded-risk
 listings are now split into mapped paired stages at related discussions.
 Independent technical, reader-path and rendered review remains outstanding.
+
+### Planned practical expansion: individual rating, reserve movement and treaty pricing
+
+Working plan: retain existing route and concept identifiers. The additions
+below extend those existing actions rather than introducing new route IDs;
+independent review and revision-bound audit must reassess the affected rows.
+All cases are stipulated, use pounds or £000 as labelled, and require paired
+inline and standalone pandas/tidyverse examples and independent hand targets.
+
+| Existing route / concepts | Reader action and mechanism | Device, interpretation, limits and downstream use | Source plan |
+|---|---|---|---|
+| GI-PRICING / GI-C01, GI-C04, GI-C06 | Apply a workshop's policy terms to severity, multiply by frequency, load fixed and percentage expenses, then compare a deductible change. | Two-severity contract table, loss cost and indicative premium; distinguish insured value, payment limit and premium. Assumptions exclude calibration, selection and other cover; hand results to renewal. | CAS Clark reinsurance pricing; product wording is stipulated. |
+| GI-RESERVING / GI-C10–12 | Reconcile opening unpaid, payments and closing unpaid; compare emergence to a stated expectation. Separately compare frequency/severity with chain ladder on a matched cohort. | Dated bridge and separate cohort calculation; explain variance and avoid equating data bases. Both are selected assumptions; investigate rather than infer cause. | IFoA SP7; CAS Friedland. |
+| GI-REINS-PRICE / GI-C29 | Compute a normalized limited-loss curve and use differences to price an occurrence layer; distinguish it from a calibrated property market curve. | Discrete severity table, limit curve and layer comparison; frequency and premium load produce an indication. Fixed scale and equal probabilities are artificial; use as a sensitivity not market evidence. | CAS Clark, https://www.casact.org/sites/default/files/2021-03/8_Clark.pdf . |
+| GI-REINS-PRICE / GI-C29 | Compare quota premium net of commission with aggregate stop-loss expected recovery and load. | Matched annual outcome table and hand checks; policy, treaty and expense bases remain distinct. Four stipulated years are not fitted probabilities; use for treaty discussion. | CAS Clark; IFoA SP8. |
+
+Post-draft audit must trace each addition through mechanism, output,
+interpretation, limitations and downstream use. Do not treat successful code
+or a curve figure as an independent content review.

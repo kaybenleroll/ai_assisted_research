@@ -257,3 +257,21 @@ id = "matched-decision-r"
 language = "r"
 script = "examples/matched_decision.R"
 profile = "r-graph"
+
+[[examples]]
+id = "practical-expansion-python"
+language = "python"
+script = "examples/practical_expansion.py"
+profile = "python-data"
+
+[[examples]]
+id = "practical-expansion-r"
+language = "r"
+script = "examples/practical_expansion.R"
+profile = "r-graph"
+
+[[examples]]
+id = "practical-curve-figure-python"
+language = "python"
+script = "figures/check_practical_curve.py"
+profile = "python-data"
