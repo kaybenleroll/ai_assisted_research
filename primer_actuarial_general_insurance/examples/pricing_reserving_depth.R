@@ -19,13 +19,13 @@ stopifnot(days == 366, as.numeric(mid - start) == 182,
 # Equal earned policy-years under explicitly observed rates, not equal calendar time.
 # On-levelling changes premium to a common rate, not earned exposure.
 periods <- tibble(counts = c(500, 500), rates = c(630, 770)) |>
-  mutate(written_premium = counts * rates, on_level_premium = counts * 770)
+  mutate(earned_premium = counts * rates, on_level_premium = counts * 770)
 counts <- periods$counts
 rates <- periods$rates
-old_premium <- sum(periods$written_premium)
+old_premium <- sum(periods$earned_premium)
 on_level <- sum(periods$on_level_premium)
 
-print(list(written_premium = old_premium, on_level_premium = on_level))
+print(list(earned_premium = old_premium, on_level_premium = on_level))
 
 stopifnot(all(counts * rates == c(315000,385000)), old_premium == 700000,
           on_level == 770000, abs(on_level / old_premium - 1.1) < 1e-10)

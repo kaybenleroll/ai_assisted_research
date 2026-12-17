@@ -99,6 +99,9 @@ for year in (2022, 2023, 2024):
                       "incurred": totals['paid'] + totals['case']})
 development = pd.DataFrame(cells).set_index(["year", "age"])
 
+print("Observed development cells (£000):")
+print(development)
+
 assert development["paid"].tolist() == [400, 500, 600, 300, 400, 400]
 assert development["incurred"].tolist() == [500, 550, 600, 400, 440, 500]
 assert snapshot(2024, D('2024-12-31')) == {'count': 100, 'paid': 400, 'case': 100}

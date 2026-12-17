@@ -34,6 +34,21 @@ print('Year 2 gross and ceded change (£000):')
 print(revised_annual.loc[2, ['gross', 'ceded']] -
       base_annual.loc[2, ['gross', 'ceded']])
 
+# Count each threshold on a named row, retaining both catalogue versions.
+thresholds = [0, 100, 150, 200, 250, 300, 400]
+
+def counts(values, inclusive=False):
+    return [sum(x >= t if inclusive else x > t for x in values) for t in thresholds]
+
+comparison = pd.DataFrame({"threshold": thresholds})
+for label, annual in [("base", base_annual), ("revised", revised_annual)]:
+    for measure, column in [("occurrence", "maximum"), ("aggregate", "gross")]:
+        comparison[f"{label}_{measure}_strict"] = counts(annual[column])
+        comparison[f"{label}_{measure}_inclusive"] = counts(annual[column], True)
+
+print("Exceedance counts by threshold (£000):")
+print(comparison.to_string(index=False))
+
 assert revised_annual['gross'].tolist() == [0,250,300,400,250]
 assert revised_annual['ceded'].tolist() == [0,50,150,200,150]
 assert sum(base_annual['gross']) / 5 == 210 and sum(base_annual['ceded']) / 5 == 100
@@ -46,19 +61,6 @@ assert isclose((315 + sum(revised_annual['gross']) / 5) / .70, 5550 / 7)
 assert isclose((315 + (sum(revised_annual['gross']) -
                        sum(revised_annual['ceded'])) / 5 + 110) / .70,
                5550 / 7)
-# Every distinct annual maximum or aggregate in either event catalogue.
-# Count years above each threshold to compare occurrence and aggregate exceedance.
-thresholds = [0, 100, 150, 200, 250, 300, 400]
-
-def counts(values, inclusive=False):
-    return [sum(x >= t if inclusive else x > t for x in values) for t in thresholds]
-
-print('Exceedance breakpoints (£000):', thresholds)
-for label, annual in [('base', base_annual), ('revised', revised_annual)]:
-    maximum = annual['maximum']
-    aggregate = annual['gross']
-    print(label, 'strict occurrence/aggregate:', counts(maximum), counts(aggregate))
-    print(label, 'inclusive occurrence/aggregate:', counts(maximum, True), counts(aggregate, True))
 
 assert counts(base_annual['maximum']) == [4,3,3,2,1,0,0]
 assert counts(base_annual['gross']) == [4,3,3,3,2,1,0]

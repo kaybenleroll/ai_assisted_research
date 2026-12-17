@@ -23,14 +23,14 @@ assert isclose(300 / exposure, 27450 / 137, abs_tol=1e-10) and 300 / 2 == 150
 # Equal earned policy-years under explicitly observed rates, not equal calendar time.
 # On-levelling changes premium to a common rate, not earned exposure.
 periods = pd.DataFrame({"exposure": [500, 500], "rate": [630, 770]})
-periods["written_premium"] = periods["exposure"] * periods["rate"]
+periods["earned_premium"] = periods["exposure"] * periods["rate"]
 periods["on_level_premium"] = periods["exposure"] * 770
-old_premium = periods["written_premium"].sum()
+old_premium = periods["earned_premium"].sum()
 on_level = periods["on_level_premium"].sum()
 
-print('Written and on-level premium (£):', old_premium, on_level)
+print('Earned and on-level premium (£):', old_premium, on_level)
 
-assert periods["written_premium"].tolist() == [315000, 385000]
+assert periods["earned_premium"].tolist() == [315000, 385000]
 assert old_premium == 700000 and on_level == 770000
 assert isclose(on_level / old_premium, 1.1)
 # Two independent claim indicators and independent severities of 100 or 300.

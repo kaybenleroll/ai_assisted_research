@@ -49,6 +49,14 @@ updated = snapshot(D('2025-02-01'))
 print('Valuation snapshots (count, paid and incurred):')
 print('31 December:', old)
 print('1 February:', updated)
+# The factor is deliberately held fixed to isolate the changed snapshot.
+
+def gross_rate(incurred, factor=1.2):
+    return ((incurred * factor - 300000) * 1.05 + 210000) / exposure / .70
+
+print('Gross rates at the two valuations (£ per policy-year):',
+      gross_rate(old['incurred']), gross_rate(updated['incurred']))
+# Verify the dated snapshots after displaying their rate implications.
 try:
     snapshot(D('2025-01-15'))
 except ValueError:
@@ -58,13 +66,7 @@ else:
 
 assert exposure == 1000 and old == {'count': 100, 'paid': 400000, 'incurred': 500000}
 assert updated == {'count': 101, 'paid': 410000, 'incurred': 540000}
-# The factor is deliberately held fixed to isolate the changed snapshot.
 
-def gross_rate(incurred, factor=1.2):
-    return ((incurred * factor - 300000) * 1.05 + 210000) / exposure / .70
-
-print('Gross rates at the two valuations (£ per policy-year):',
-      gross_rate(old['incurred']), gross_rate(updated['incurred']))
 # Verify the fixed-factor comparison.
 assert isclose(gross_rate(old['incurred']), 750) and isclose(gross_rate(updated['incurred']), 822)
 # Hypothetical later-age selection: 540000 * 1.1 = 594000;

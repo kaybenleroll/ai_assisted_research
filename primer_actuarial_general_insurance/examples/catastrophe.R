@@ -54,6 +54,15 @@ net_excess <- net_q - mean(base$net)
 print(list(gross_q = gross_q, net_q = net_q,
            gross_excess = gross_excess, net_excess = net_excess))
 
+print(list(inclusive_occurrence = steps(base$maximum, TRUE),
+           inclusive_aggregate = steps(base$gross, TRUE),
+           higher_inclusive_occurrence = steps(higher$maximum, TRUE),
+           higher_inclusive_aggregate = steps(higher$gross, TRUE),
+           higher_gross_rate = (315 + mean(higher$gross)) / .70,
+           higher_net_rate = (315 + mean(higher$net) + 110) / .70,
+           gross_rate = (315 + mean(base$gross)) / .70,
+           net_rate = (315 + mean(base$net) + 110) / .70))
+
 # Verify annual outcomes, treaty recovery, exceedance and quantile hand values.
 stopifnot(all(base$gross == c(0,100,300,400,250)), all(base$ceded == c(0,0,150,200,150)),
           all(base$net == c(0,100,150,200,100)), all(base$maximum == c(0,100,300,200,250)),

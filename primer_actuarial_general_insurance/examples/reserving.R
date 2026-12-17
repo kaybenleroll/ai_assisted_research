@@ -126,6 +126,15 @@ cdf <- f12 * f23 # tail after age 36 is stipulated to be 1
 
 print(list(age_1_to_2 = f12, age_2_to_3 = f23, cumulative = cdf))
 
+# Unpaid includes both case reserves and IBNR; it is not ultimate.
+paid <- cell(2024, 1, 'paid')
+incurred <- cell(2024, 1, 'incurred')
+ultimate <- incurred * cdf
+ibnr <- ultimate - incurred
+unpaid <- ultimate - paid
+
+print(list(ultimate = ultimate, ibnr = ibnr, unpaid = unpaid))
+
 # Check the lookup and factor guards after displaying the selected factors.
 
 stopifnot(is.numeric(cell(2022, 1, 'incurred')),
@@ -138,12 +147,6 @@ stopifnot(inherits(try(cell(2022, 1, 'incurred', duplicated_records),
 stopifnot(inherits(try(link(1, 0), silent = TRUE), 'try-error'))
 
 stopifnot(abs(f12 - 1.1) < 1e-10, abs(f23 - 12 / 11) < 1e-10, abs(cdf - 1.2) < 1e-10)
-# Unpaid includes both case reserves and IBNR; it is not ultimate.
-paid <- cell(2024, 1, 'paid')
-incurred <- cell(2024, 1, 'incurred')
-ultimate <- incurred * cdf
-ibnr <- ultimate - incurred
-unpaid <- ultimate - paid
 
 stopifnot(abs(ultimate - 600) < 1e-8, abs(ibnr - 100) < 1e-8,
           abs(unpaid - 200) < 1e-8, abs(unpaid - (incurred - paid + ibnr)) < 1e-8)

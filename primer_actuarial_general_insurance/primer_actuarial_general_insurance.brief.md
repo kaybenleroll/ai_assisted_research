@@ -73,7 +73,15 @@ The following is the original planning hierarchy, retained as historical design 
 | GI-RESERVING | primary | Estimate unpaid past claims from loss development and paid amounts. | Construct an age-indexed triangle and compare chain ladder with an expected-loss alternative; reconcile ultimate, IBNR and unpaid. Claims process changes and immature data limit extrapolation. |
 | GI-CAT | primary | Understand correlated event losses and potential reinsurance recovery. | Map a synthetic event set to portfolio occurrence and annual aggregate losses, exceedance probabilities and treaty recoveries; interpret modelling and sampling uncertainty. Toy intensity and susceptibility generate the supplied event catalogue; these are stipulated assumptions, not a calibrated hazard model. |
 | GI-RISK | primary | Use price, unpaid claims and event results to explain management decisions, reporting measures and risk capital. | Combine outputs in a simplified stress and feedback case; distinguish obligations, accounting measures and capital. Illustrative quantities are not an IFRS 17 or regulatory capital calculation. |
-| GI-REF | reference-only | Recognise where specialist models, detailed standards or actuarial advice are required. | Give boundary examples and sources for sophisticated stochastic reserving, full catastrophe model construction, jurisdiction-specific filings and specialist lines; no fitting or compliance route is promised. |
+| GI-REF | reference-only | Recognise where specialist models, detailed standards or actuarial advice are required. | Give boundary examples and sources for stochastic methods beyond the newly planned Mack/ODP teaching, full catastrophe model construction, jurisdiction-specific filings and specialist lines; no comprehensive fitting or compliance route is promised. |
+
+| GI-AGGREGATE | primary | Use count and severity to understand aggregate annual loss. | Derive mean, simulate distribution and inspect tail; independence and finite simulation limit transfer. |
+| GI-STOCHASTIC | primary | Quantify reserve prediction uncertainty beyond deterministic selections. | Compare chain ladder, Mack standard error and ODP bootstrap; distributions and tails depend on assumptions. |
+| GI-CREDIBILITY | primary | Select a credibility weight rather than stipulate it. | Derive a variance-based blend and compare Bayesian interpretation; heterogeneity and estimated variances matter. |
+| GI-REINS-PRICE | primary | Price a treaty layer with experience and exposure information. | Develop burning cost and compare exposure/original loss curve; terms and scarcity constrain conclusions. |
+| GI-CAPITAL-MODEL | primary | Aggregate risks and assess model sensitivity and validation. | Calculate dependence sensitivity, run diagnostics and communicate tail and calibration limitations. |
+| GI-RECOVERABLE-ALM | primary | Relate gross and ceded reserves to cash, reporting and investment. | Reconcile recoverables and project a liquidity mismatch; reporting and local regulations differ. |
+| GI-ENVIRONMENT | reference-only | Recognise business, professional, legal and market boundaries. | Identify jurisdiction-specific next steps without claiming professional compliance. |
 
 ## Core-concept depth matrix
 
@@ -105,6 +113,15 @@ Source keys: CAS = [CAS Exam 5](https://www.casact.org/exam/exam-5-basic-ratemak
 | GI-RISK | primary | GI-C22 | Timing and remaining coverage | Explain discounting and identify a potential unexpired risk provision | Payment timing changes present value; future coverage may require an additional provision when expected costs exceed the relevant remaining premium | Distinguishes past claims from future obligations | Timeline and small discounted cash flow and remaining-coverage comparison | Stated payment dates, rate and expected costs | Explain why timing and valuation purpose matter | Discount rate and provision rules depend on purpose and jurisdiction | Liability comparison | IFoA SP7 3.3; applicable reporting guidance |
 | GI-RISK | primary | GI-C23 | Investments and liquidity | Explain why assets and liabilities should be considered together | Claim payment timing and uncertainty affect liquidity and investment choices | Connects reserves to financial resilience | Cash-flow timeline | Synthetic claim payments and asset maturities | Identify a potential mismatch | Simplified illustration is not an investment strategy | Management decision | IFoA SP7 5.8; investment source |
 | GI-CAT | primary | GI-C24 | Reinsurance recoverables | Explain why expected recoveries on unpaid claims need separate estimation | Treaty terms, claim timing and counterparty collectability affect gross and net amounts | Prevents treating an event recovery as a settled receivable | Gross-to-net reconciliation | Illustrative unpaid claim and treaty terms | Identify assumptions and recoverability uncertainty | No full outwards or inwards reinsurance reserving | Liability and retained risk | IFoA SP7 5.6–5.7; applicable reporting guidance |
+
+| GI-AGGREGATE | primary | GI-C25 | Compound aggregate | Calculate expected aggregate and simulate a tail | Count and severity combine under stated independence | A mean does not determine tail exposure | Analytic check and simulation | Synthetic count/severity and zero claims | Compare simulated and analytic mean | Dependence, finite simulation and severity tail | Capital stress | IFoA SP8 2.4 |
+| GI-STOCHASTIC | primary | GI-C26 | Mack uncertainty | Calculate and interpret prediction standard error | Conditional moments and development variation generate uncertainty | Point reserves omit risk | Triangle and factor comparison | Synthetic cumulative triangle and Mack standard error | Distinguish standard error from predictive quantile | Small triangle, independence and tail assumptions | Reserve range | Mack original paper; IFoA SP7 3.4 |
+| GI-STOCHASTIC | primary | GI-C27 | ODP bootstrap | Trace residual resampling, refitting and process simulation | Refitting represents parameter uncertainty and process simulation adds volatility | Distinguishes uncertainty sources | Reproducible simulation and diagnostics | Stated triangle, seed and checks | Interpret model-dependent range | Residual, negative-increment and correlation assumptions | Reserve challenge | CAS ODP back-test; IFoA SP7 3.4 |
+| GI-CREDIBILITY | primary | GI-C28 | Credibility selection | Derive a variance-based weight and compare Bayesian blend | Within and between risk variation govern shrinkage | Stipulated weights hide assumptions | Worked weighting comparison | Synthetic variance components and prior | Explain shrinkage and bias | Heterogeneity and estimation risk | Segment rate | IFoA SP8 4.1–4.3 |
+| GI-REINS-PRICE | primary | GI-C29 | Layer pricing | Calculate burning-cost layer premium and compare exposure method | Per-occurrence recovery and premium loads determine rate | Treaty price differs from direct price | Event table, layer plot and comparison | Recoveries 0,0,150,200,150 and 70 percent retained premium | Mean 100k yields 142.857k illustrative premium | Reinstatements, exposure changes and limited years | Treaty purchasing | IFoA SP8 4.4–4.6; CAS experience/exposure rating |
+| GI-CAPITAL-MODEL | primary | GI-C30 | Diversification and validation | Calculate aggregation sensitivity and design validation | Correlation controls variance while dependence and tails govern risk | Single stress is not capital modelling | Variance comparison and counterexample | SDs 100k and 60k, correlation 0.25 | Aggregate SD approximately 128.84k vs 160k at one | Not regulatory capital or tail calibration | Capital decision | IFoA SP7 4; EIOPA diversification study |
+| GI-RECOVERABLE-ALM | primary | GI-C31 | Recoverables and asset liability matching | Reconcile gross, ceded and net unpaid then compare settlement cash and asset maturity | Treaty terms, recoverability and payment timing alter liquidity | Accounting value and cash are distinct | Dated cash-flow and valuation comparison | Existing C2 reserve, recovery timing and maturity | Identify shortfall and next information | Not statutory accounting or filing; counterparty risk | Financial decision | IFoA SP7 5; IFRS 17 and local regulators |
+| GI-ENVIRONMENT | reference-only | GI-C32 | Business and professional boundaries | Identify when local product, law or practice changes the decision | Legal and business contexts alter assumptions | Prevents false universality | Boundary comparison | Two jurisdictions and specified questions | Locate relevant professional source | Reference only, no compliance competence | Specialist referral | IFoA SP7 1–2 and SP8 1–2 |
 
 ## Worked-Case Trace
 
@@ -140,6 +157,44 @@ Rows describe planned case evidence; connected synthetic probes cover selected h
 | GI-RISK | Interpretation | Decision and measures | Communicate uncertainty, limitations and jurisdiction | Decision narrative | illustrative | Check that no illustrative measure is called statutory |
 | GI-RISK | Failure or boundary | Unmodelled dependence or changed claims process | Explain why original decision may fail | Trigger for reassessment | illustrative | Identify affected case assumption and consequence |
 | GI-RISK | Correction and re-evaluation | Changed assumption or new evidence | Rerun applicable scenario and revise decision | Updated result and limitations | executable | Compare before/after inputs and outputs |
+
+| GI-AGGREGATE | Input or assumptions | Declared synthetic portfolio and valuation | Specify exposure, terms and uncertainty assumptions | Named case inputs | illustrative | Paired readable scripts, hand-checkable values and independent review |
+| GI-AGGREGATE | Transformation | Named case inputs | Use count and severity to understand aggregate annual loss. | Intermediate quantities | executable | Paired readable scripts, hand-checkable values and independent review |
+| GI-AGGREGATE | Reader-facing operation | Intermediate quantities | Derive mean, simulate distribution and inspect tail; independence and finite simulation limit transfer. | Reported result and comparison | executable | Paired readable scripts, hand-checkable values and independent review |
+| GI-AGGREGATE | Interpretation | Reported result and comparison | Explain decision, assumptions and material limit | Decision and uncertainty | illustrative | Paired readable scripts, hand-checkable values and independent review |
+| GI-AGGREGATE | Failure or boundary | Changed assumptions or evidence | Identify why the result may fail | Investigation trigger | illustrative | Paired readable scripts, hand-checkable values and independent review |
+| GI-AGGREGATE | Correction and re-evaluation | Investigation trigger | Recalculate an explicit sensitivity | Updated decision | executable | Paired readable scripts, hand-checkable values and independent review |
+| GI-STOCHASTIC | Input or assumptions | Declared synthetic portfolio and valuation | Specify exposure, terms and uncertainty assumptions | Named case inputs | illustrative | Paired readable scripts, hand-checkable values and independent review |
+| GI-STOCHASTIC | Transformation | Named case inputs | Quantify reserve prediction uncertainty beyond deterministic selections. | Intermediate quantities | executable | Paired readable scripts, hand-checkable values and independent review |
+| GI-STOCHASTIC | Reader-facing operation | Intermediate quantities | Compare chain ladder, Mack standard error and ODP bootstrap; distributions and tails depend on assumptions. | Reported result and comparison | executable | Paired readable scripts, hand-checkable values and independent review |
+| GI-STOCHASTIC | Interpretation | Reported result and comparison | Explain decision, assumptions and material limit | Decision and uncertainty | illustrative | Paired readable scripts, hand-checkable values and independent review |
+| GI-STOCHASTIC | Failure or boundary | Changed assumptions or evidence | Identify why the result may fail | Investigation trigger | illustrative | Paired readable scripts, hand-checkable values and independent review |
+| GI-STOCHASTIC | Correction and re-evaluation | Investigation trigger | Recalculate an explicit sensitivity | Updated decision | executable | Paired readable scripts, hand-checkable values and independent review |
+| GI-CREDIBILITY | Input or assumptions | Declared synthetic portfolio and valuation | Specify exposure, terms and uncertainty assumptions | Named case inputs | illustrative | Paired readable scripts, hand-checkable values and independent review |
+| GI-CREDIBILITY | Transformation | Named case inputs | Select a credibility weight rather than stipulate it. | Intermediate quantities | executable | Paired readable scripts, hand-checkable values and independent review |
+| GI-CREDIBILITY | Reader-facing operation | Intermediate quantities | Derive a variance-based blend and compare Bayesian interpretation; heterogeneity and estimated variances matter. | Reported result and comparison | executable | Paired readable scripts, hand-checkable values and independent review |
+| GI-CREDIBILITY | Interpretation | Reported result and comparison | Explain decision, assumptions and material limit | Decision and uncertainty | illustrative | Paired readable scripts, hand-checkable values and independent review |
+| GI-CREDIBILITY | Failure or boundary | Changed assumptions or evidence | Identify why the result may fail | Investigation trigger | illustrative | Paired readable scripts, hand-checkable values and independent review |
+| GI-CREDIBILITY | Correction and re-evaluation | Investigation trigger | Recalculate an explicit sensitivity | Updated decision | executable | Paired readable scripts, hand-checkable values and independent review |
+| GI-REINS-PRICE | Input or assumptions | Declared synthetic portfolio and valuation | Specify exposure, terms and uncertainty assumptions | Named case inputs | illustrative | Paired readable scripts, hand-checkable values and independent review |
+| GI-REINS-PRICE | Transformation | Named case inputs | Price a treaty layer with experience and exposure information. | Intermediate quantities | executable | Paired readable scripts, hand-checkable values and independent review |
+| GI-REINS-PRICE | Reader-facing operation | Intermediate quantities | Develop burning cost and compare exposure/original loss curve; terms and scarcity constrain conclusions. | Reported result and comparison | executable | Paired readable scripts, hand-checkable values and independent review |
+| GI-REINS-PRICE | Interpretation | Reported result and comparison | Explain decision, assumptions and material limit | Decision and uncertainty | illustrative | Paired readable scripts, hand-checkable values and independent review |
+| GI-REINS-PRICE | Failure or boundary | Changed assumptions or evidence | Identify why the result may fail | Investigation trigger | illustrative | Paired readable scripts, hand-checkable values and independent review |
+| GI-REINS-PRICE | Correction and re-evaluation | Investigation trigger | Recalculate an explicit sensitivity | Updated decision | executable | Paired readable scripts, hand-checkable values and independent review |
+| GI-CAPITAL-MODEL | Input or assumptions | Declared synthetic portfolio and valuation | Specify exposure, terms and uncertainty assumptions | Named case inputs | illustrative | Paired readable scripts, hand-checkable values and independent review |
+| GI-CAPITAL-MODEL | Transformation | Named case inputs | Aggregate risks and assess model sensitivity and validation. | Intermediate quantities | executable | Paired readable scripts, hand-checkable values and independent review |
+| GI-CAPITAL-MODEL | Reader-facing operation | Intermediate quantities | Calculate dependence sensitivity, run diagnostics and communicate tail and calibration limitations. | Reported result and comparison | executable | Paired readable scripts, hand-checkable values and independent review |
+| GI-CAPITAL-MODEL | Interpretation | Reported result and comparison | Explain decision, assumptions and material limit | Decision and uncertainty | illustrative | Paired readable scripts, hand-checkable values and independent review |
+| GI-CAPITAL-MODEL | Failure or boundary | Changed assumptions or evidence | Identify why the result may fail | Investigation trigger | illustrative | Paired readable scripts, hand-checkable values and independent review |
+| GI-CAPITAL-MODEL | Correction and re-evaluation | Investigation trigger | Recalculate an explicit sensitivity | Updated decision | executable | Paired readable scripts, hand-checkable values and independent review |
+| GI-RECOVERABLE-ALM | Input or assumptions | Declared synthetic portfolio and valuation | Specify exposure, terms and uncertainty assumptions | Named case inputs | illustrative | Paired readable scripts, hand-checkable values and independent review |
+| GI-RECOVERABLE-ALM | Transformation | Named case inputs | Relate gross and ceded reserves to cash, reporting and investment. | Intermediate quantities | executable | Paired readable scripts, hand-checkable values and independent review |
+| GI-RECOVERABLE-ALM | Reader-facing operation | Intermediate quantities | Reconcile recoverables and project a liquidity mismatch; reporting and local regulations differ. | Reported result and comparison | executable | Paired readable scripts, hand-checkable values and independent review |
+| GI-RECOVERABLE-ALM | Interpretation | Reported result and comparison | Explain decision, assumptions and material limit | Decision and uncertainty | illustrative | Paired readable scripts, hand-checkable values and independent review |
+| GI-RECOVERABLE-ALM | Failure or boundary | Changed assumptions or evidence | Identify why the result may fail | Investigation trigger | illustrative | Paired readable scripts, hand-checkable values and independent review |
+| GI-RECOVERABLE-ALM | Correction and re-evaluation | Investigation trigger | Recalculate an explicit sensitivity | Updated decision | executable | Paired readable scripts, hand-checkable values and independent review |
+| GI-ENVIRONMENT | Boundary | Local jurisdiction and business context | Identify what requires authoritative local evidence | Referral and next information | reference-only | Compare two contexts without claiming compliance |
 
 ## Exercises and feedback
 
@@ -596,3 +651,218 @@ The remaining seven paired examples now present labelled intermediate results at
 A further readability pass adds whitespace around top-level sections, outputs and verification blocks in both language versions of all thirteen examples, plus a short domain-purpose comment at each example opening. Existing explanatory comments and validations remain. This is a first formatting pass: independent review must judge whether the amount and placement of explanation throughout the longer listings meet the reader's request; no such conclusion is inferred from execution.
 
 A subsequent pass adds a context-specific actuarial reason at a calculation stage in each paired example and expands selected dense Python scalar assignments. Existing checks and output semantics remain. It does not claim that every possible dense input table or compact assignment has been rewritten; an independent reader review and rendered inspection remain required.
+
+## Expansion plan: specialist principles as a worked foundation
+
+The owner has now authorised filling the previously identified topic gaps. This
+supersedes the earlier exclusion of a complete stochastic-reserving route and
+the reference-only treatment of advanced models **for the bounded teaching
+below**. Existing route and concept identifiers remain historical and are not
+reused. The additions are intended to build practical understanding, not to
+promise coverage of every professional examination objective. GLM theory stays
+with the separate GLM primer; this document retains its applied overview.
+
+The planning comparison is the IFoA's 2027 [SP7 syllabus](https://actuaries.org.uk/media/1ssii5qx/sp7-general-insurance-reserving-and-capital-modelling-syllabus-2027.pdf)
+and [SP8 syllabus](https://actuaries.org.uk/media/ukyacaq3/sp8-general-insurance-pricing-principles-syllabus-2027.pdf).
+These identify omitted reader actions, not a mandatory single-jurisdiction
+syllabus or a numerical coverage score. The existing dated C2 portfolio, event
+years and financial decisions remain the organising case. Synthetic extensions
+must identify units, periods, inputs, assumptions and what is and is not fitted.
+
+| Addition and tier | Reader action and worked teaching | Decision, limit and evidence plan |
+|---|---|---|
+| Aggregate risk: primary | Construct an annual compound count–severity loss distribution, distinguish zero claims and mean from tail, simulate a reproducible synthetic case, and compare simulated mean with an analytic expectation. | Show convergence, Monte Carlo error, dependence and severity-tail sensitivity; do not imply independence or a toy distribution is calibrated. Provide paired standalone Python/R code and an accessible distribution figure. |
+| Reserve uncertainty: primary | Extend the observed triangle to a suitable synthetic cumulative triangle; compare deterministic reserve with a Mack prediction standard error and trace one resampling/refitting and process-simulation path for an ODP bootstrap. Explain process versus parameter uncertainty, assumptions, diagnostics, negative increments and tail selection. | Show an interpreted range and sensitivity, and when its assumptions fail. Mack is conditional-moment based, not assumption-free quantiles; bootstrap outcomes are model dependent, not guaranteed coverage. Independently verify calculations against [Mack's original paper](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/E8D207F9A4DCE30300A76780FE510437/S0515036100011764a.pdf/distributionfree_calculation_of_the_standard_error_of_chain_ladder_reserve_estimates.pdf) and a documented [ODP bootstrap back-test](https://www.casact.org/abstract/back-testing-odp-bootstrap-paid-chain-ladder-model-actual-historical-claims-data). If software or a statistically defensible triangle cannot be verified, explicitly mark that route incomplete rather than implying a fit. |
+| Credibility: primary | Derive a weight from a transparent variance model and compare its shrinkage with the existing stipulated blend; contrast classical and Bayesian reasoning with an interpretable numerical example. | Explain heterogeneity, comparability, uncertainty in variance estimates and when pooling misleads. Code uses a stated synthetic prior/variance, not a calibrated portfolio. |
+| Reinsurance pricing: primary | Carry the existing five annual layer recoveries into a burning-cost indication: mean £100,000, divided by 0.70 for a stipulated 20% expense and 10% margin share, produces about £142,857. Compare with exposure rating and a simple original-loss-curve interpretation. | State which occurrence terms, reinstatements, exposure changes, uncertainty, capital and broker costs are excluded; differentiate a gross/direct indication from a layer premium. Plot event losses and layer recoveries; include a counterexample for applying terms annually. |
+| Capital modelling: primary | Aggregate two centred risk components with standard deviations £100,000 and £60,000 at correlation 0.25, yielding approximately £128,841 versus £160,000 at correlation one; connect dependence, diversification and existing gross/net loss decisions. | Show parameterisation, sensitivity, independent validation/back-testing and a tail-dependence failure. A standard deviation is not regulatory capital; any quantile requires an explicit distribution and purpose. |
+| Recoverables, reporting and ALM: primary | Trace gross unpaid, ceded recoverable and net unpaid on a common valuation date, then distinguish a recoverable from collected cash. Compare an illustrative cash-flow projection and asset maturity with insurance and financial-reporting quantities. | Contrast solvency, accounting and internal views without presenting a toy calculation as a jurisdiction's filing; explain matching, credit risk, inflation and date/basis differences. Use current authoritative sources and mark jurisdiction-specific examples and verification dates. |
+| Business environment and advanced practice: reference-only | Orient the reader to product, professional, legal, tax and market differences and show where those change assumptions or require local investigation. | No full legal, accounting, professional or examination preparation is promised; link authoritative routes and avoid universalising local rules. |
+
+### Implementation and audit obligations
+
+Update the reader-facing outline and case trace before drafting: preserve the
+existing pricing → reserving → event → financial decision progression, add
+uncertainty after deterministic reserving, and make each new result feed an
+interpreted decision. Introduce explicit stable route/concept identifiers and
+complete the tracked schema for every promoted teaching action before claiming
+planning readiness. The writer must supply meaningful headings, dependency
+ordering, hand-checkable intermediate results, labelled units, purposeful
+figures and alt-text alternatives. Use idiomatic, spacious, explanatory pandas
+and tidyverse implementations when data work is needed; both complete scripts
+remain inline as labelled adjacent language tabs and independently runnable.
+Simulations in different languages need not share draws: document seeds,
+distribution and tolerance and check a theoretical or hand-calculated quantity.
+
+The present user-requested code-output gaps remain implementation blockers:
+display the Python development triangle and the R strict/inclusive and rate
+results, and move obstructive checks away from the core reader journey while
+retaining them. Add a named threshold comparison. Independently check the
+revised numerical work, changed code outputs and prose, source claims, figures,
+M9 browser/no-JavaScript behaviour, PDF page boundaries and full current-source
+reader journey. Prior audit passes are revision-bound historical evidence;
+update the tracked audit after the final source revision. Do not open a PR until
+the owner has reviewed the proposed draft. Planning matrix and case traces now contain stable IDs GI-C25–GI-C32 and the
+new routes. These are planned teaching promises, not evidence that the draft
+implements them; independent review of feasibility and mathematical detail is
+required before claiming planning readiness.
+
+The earned-exposure example also needs a terminology repair: 500 + 500 earned policy-years multiplied by rates gives earned premium, not written premium. Correct the Python `written_premium` variable and displayed label, inspect and correct the R counterpart, and verify both outputs and surrounding prose before audit.
+
+### Expansion case inputs and feasibility checkpoint
+
+These named synthetic inputs specify the planned reader operations and independent
+hand targets; they are not observed portfolio experience. Amounts are £000 except
+where explicitly stated. All stochastic code must state its random generator, seed,
+replication count and tolerances; matching R and Python draws are not required.
+
+| Route / concept | Explicit input → operation → result → downstream handoff | Limit and independent check |
+|---|---|---|
+| GI-AGGREGATE / GI-C25 | Annual count N is Poisson(2); each independent severity is £100 or £300 with equal probability. Compute E[N] = 2, E[X] = £200, E[X²] = £50,000, so E[S] = £400, Var(S) = £100,000 and P(S = 0) = exp(−2). Simulate 100,000 years using a recorded seed and compare its mean, variance and zero fraction with these targets; use a declared numerical tolerance appropriate to Monte Carlo error. Hand the annual distribution to the capital illustration. | The target variance has units £². Independence, fixed parameters and a two-point severity are stipulated; Monte Carlo error is not parameter or model uncertainty. Verify moment derivation and chosen tolerances independently before treating an apparent pass as evidence. |
+| GI-CREDIBILITY / GI-C28 | Let θ ~ Normal(400, 100²), with four conditionally independent observations of standard deviation 200 and observed mean 600. Posterior precision gives Z = 0.5, posterior mean 500 and variance 5,000. With one observation of 600, Z = 0.2 and mean 440. Compare shrinkage and hand the selected cost to the segment-rate illustration. | This is an explicitly normal-normal Bayesian illustration, including negative support; it is not a realistic positive-loss severity model or a fitted portfolio. Explain that a classical variance-based weight has analogous structure but does not make the models identical. |
+| GI-REINS-PRICE / GI-C29 | Event count per year has mean 1.2 and independent gross event losses of 100, 200 or 300, each with probability one third. For a 150 excess of 100 occurrence layer, recoveries are 0, 100 and 150: mean per event 83⅓ and annual mean 100. With expense and margin shares of 20% and 10% of premium, divide by 0.70 to obtain an illustrative premium 142.857. At mean count 1.5, annual recovery is 125 and the analogous premium 178.571. Compare this exposure-based calculation with the five-year observed burning cost; hand the selected recovery to net-risk and liquidity discussions. | The same annual mean under two approaches is illustrative, not independent validation. No event correlation, changing exposure, reinstatement, brokerage, discounting or capital load is included. Original loss curves need explicit loss-scale, occurrence terms and source evidence; do not imply this three-point example fits a curve. |
+| GI-CAPITAL-MODEL / GI-C30 | Centred component losses have standard deviations 100 and 60 with correlation 0.25: aggregate variance is 10,000 + 3,600 + 3,000 = 16,600, standard deviation approximately 128.841; at correlation one it is 160. Compare this with the existing retained-loss decision and hand a proposed stress to the funding timeline. Contrast correlation with a transparent dependent Bernoulli tail example using fully stated joint probabilities. | This is a second-moment calculation, not VaR or regulatory capital. Specify both Bernoulli marginals and joint probabilities before calculating any tail; compare an independent case and verify that probabilities sum to one. No tail distribution follows from correlation alone. |
+| GI-STOCHASTIC / GI-C26–27 | Use cumulative rows [100, 150, 180, 198], [120, 168, 193.2], [80, 120], [110]. Volume-weighted chain-ladder factors are 1.46, 373.2/318 and 1.10. Fitted ultimate values by row are [198, 212.52, 154.9132075, 207.3255094], total 772.75871698 and unpaid 151.55871698. Hand the point estimate and model-dependent uncertainty to the capital/communication discussion. Show how a new diagonal observation changes the selection. | The final development age has one observed link: Mack variance there cannot be estimated from a sample variance without an explicit selected tail-age variance rule. **Implementation blocker:** independently derive and validate the chosen Mack final-age treatment and complete prediction-error calculation. For ODP bootstrap, independently validate residual scaling, resampling, refitting and subsequent process simulation with declared treatment of negative increments and tail, before claiming a numerical interval. Do not invent stochastic targets or assert calibrated coverage; separate process and parameter uncertainty and sensitivity to assumptions. |
+| GI-RECOVERABLE-ALM / GI-C31 | Carry the existing gross unpaid and treaty-recovery assumptions to a dated gross → ceded → net bridge. Use the existing claim and recovery dates and asset maturity in the case; show separately what is owed, the recoverable and available cash, then compare maturity and payment dates. | A receivable is not collected cash; include counterparty shortfall and a later-recovery scenario. Label each illustration as an internal cash-flow comparison, not IFRS 17 or a statutory capital calculation; independently verify the relevant reporting and local regulatory statements. |
+| GI-ENVIRONMENT / GI-C32 | Compare named business and regulatory questions for two jurisdictions as a reference exercise, identify the authoritative local rule and professional input needed, and return the resulting assumption or unresolved boundary to the case decision. | Reference-only: no legal opinion, local filing competence or comprehensive treatment of market regulation is promised. Date-check sources before making current claims. |
+
+Before drafting, independent reviewers must validate the triangle arithmetic,
+compound moments, credibility posterior, layer terms and capital calculations;
+confirm the chosen simulation tolerances; and resolve the stochastic-reserving
+blocker above. A route is not complete because an algorithm or library is named.
+Use genuine input → transformation → output → interpretation → failure and
+re-evaluation transitions in the prose and both paired standalone implementations.
+
+### Expansion draft checkpoint: compound risk, credibility and layer pricing
+
+A worked combined case and complete paired scripts now implement GI-C25,
+GI-C28 and GI-C29 using the feasibility inputs above. An analytic compound
+Poisson probability figure complements the labelled printed results. The
+catastrophe R output now includes the higher-value inclusive counts and rates.
+The three changed/new examples passed their pinned-container runs, and the
+inline/standalone correspondence check passed. The added figure, teaching
+transitions, simulation tolerances and numerical claims require independent
+review; no source-bound content pass, rendered-output check or audit renewal is
+claimed. Other expansion routes remain unimplemented.
+
+### Expansion draft checkpoint: dependence, liquidity and phase-A handoffs
+
+The working draft now adds two-risk variance aggregation, a separately specified
+binary joint-tail comparison, model parameterisation and validation, gross/ceded
+unpaid and dated recovery cash scenarios, and international product/reporting
+boundaries. Complete `capital-liquidity` paired scripts reproduce the calculations;
+a two-panel figure makes clear that the correlation and binary-event examples are
+separate. Compound-risk code now compares three simulation sizes and an increased
+severity; the credibility estimate feeds an indicative premium; the layer mean
+feeds the retained annual event mean. The loss layer has an event/recovery plot.
+A classical variance-component comparison and two mean-excess attachment points
+make the credibility and original-loss-curve discussion concrete, without claiming
+that either is a fitted model. The displayed compound distribution probabilities
+are calculated by finite exact sums for each displayed value; the visual omits
+very small far-tail values outside its range. Phase-A and phase-B paired examples
+passed pinned container runs after a floating-point tolerance correction; the
+compound and dependence figures were regenerated with the installed matplotlib
+without installing software. Independent review of all calculations, sources,
+case handoffs, generated figures and current rendered outputs remains required.
+
+### Expansion corrections and reserving runtime feasibility
+
+The exposure-rated catastrophe model and historical event catalogue now keep
+their separate bases: the former has gross/ceded/retained annual means
+£240k/£100k/£140k, the latter £210k/£100k/£110k. Their equal ceded means
+are stipulated coincidences, not grounds to combine their gross components. The
+compound example's £1,000 95% quantile and £600 excess over its £400 mean
+are explicitly separate from the £000 catastrophe case; the handoff is a
+comparison procedure, not an arithmetic addition. The delayed-recovery cash
+case shows borrowing, cash before repayment, repayment and remaining debt,
+assuming funding is available at zero cost. A separate frozen-snapshot timeline
+connects the C2 dates to hypothetical payment, recovery and asset maturity while
+warning against treating the older reserve as a current valuation. UK PRA and
+US NAIC links provide named examples of where jurisdiction-specific capital
+questions begin, not a local filing calculation.
+
+Python `chainladder` 0.10.1 and R `ChainLadder` 0.2.21 optional container
+profiles have been built from pinned-version locks and an inherited dated R
+snapshot. Offline probes check the four-row triangle's Mack ultimate values and
+aggregate standard error 20.955667; Python's probe also checks residual
+resampling shape. These do not validate process simulation or a bootstrap
+interval. An exploratory R ODP process run on the stipulated tiny triangle
+estimated dispersion below one and emitted `rnbinom` NA warnings with all-zero
+simulated totals; those totals are invalid. A gamma-process experiment is a
+different process model and is not an ODP resolution. The ODP teaching route
+remains blocked until an independently validated specification and suitable
+triangle are available. Python artifact hashes and immutable local base image
+identities are not pinned, and R transitive versions depend on snapshot
+availability; these limit reproducibility. No simulated interval is endorsed.
+
+### Stochastic and decision teaching checkpoint
+
+Paired Mack examples now fit the declared synthetic triangle and display the
+ultimate, unpaid and aggregate prediction standard error 20.955667. The R
+example prints the package's extrapolated final-age sigma, approximately
+0.33019. ODP bootstrap mechanics and the invalid underdispersed process result
+are explained, but no validated ODP interval is claimed; an independently
+validated process implementation remains a material outstanding gap. The
+capital discussion now carries an explicitly selected one-standard-deviation
+difference into the earlier funding-gap decision, without calling it a VaR,
+and supplies an out-of-sample toy diagnostic and reassessment. These additions
+need independent technical, reader, source and rendered review before the audit
+can verify the promoted concepts.
+
+The stochastic teaching triangle is explicitly cumulative **paid** loss, so
+ultimate minus latest paid is an unpaid estimate. The new diagonal (220, 144,
+165) refits factors 1.47073, 1.18082 and 1.12004; ultimate rises from 772.759
+to 797.510 while latest paid rises from 621.2 to 727, leaving 70.510 unpaid.
+This is a changed valuation, not proof the previous reserve was excessive.
+Both language examples calculate the factors from the updated triangle; their
+pinned checks passed. Independent review remains required. The attachment
+example is explicitly a mean-excess illustration, not a fitted original-loss
+curve; the normal Bayesian and classical variance-component models are
+separately described, not treated as identical.
+
+### Guarded ODP alternative: later draft checkpoint
+
+The underdispersed four-row triangle's invalid `od.pois` simulation remains
+invalid and is not reported as an interval. A **separate**, more-variable
+four-row triangle now supports a guarded illustrative ODP-style negative-binomial
+process run with dispersion approximately 3.57165. Both complete paired
+programmes expose a pseudo-history, refit/parameter-stage output, process
+result and aggregate summary; they reject underdispersion before process draws,
+reject warnings and invalid outputs, and report a Monte Carlo rank band. The
+Python non-hat and R global residual adjustments are stated separately; their
+quantiles are not represented as equal. Both pinned examples pass. This is a
+later draft implementation, not evidence that the earlier underdispersed route
+works or that any modelled quantile is calibrated. Independent review must
+validate the process guards, positive mean assumptions, unit convention,
+residual adjustment, output and stated limitations before any readiness pass.
+
+### Expanded reader-journey draft checkpoint
+
+The expanded source places Mack and the guarded bootstrap after deterministic
+reserving and before catastrophe, a distinct cross-route compound-risk,
+credibility and layer-pricing section after catastrophe and before financial
+decisions, and dependence and recoverability before the independent exercises.
+Cross-links allow readers to continue the narrative before returning to full
+paired listings. This ordering makes prerequisite terms available before each
+application; the cross-route heading keeps the combined case from appearing as
+an unexplained continuation of the catastrophe chapter. The later stochastic
+and financial additions remain unreviewed and their source-bound locators have
+not been reconciled. The compound, layer and dependence plots have descriptive
+alternatives and identify their synthetic generator scripts; independent review
+must check mathematical inputs, provenance, source links, page placement and
+colour-independent reading. GI-C25–32 have draft teaching candidates but are
+not thereby verified: notably GI-C27's residual-adjustment and process guards,
+the selected input units, and original-loss-curve scope require independent
+methods review. The previous audit's reader actions and other sections remain
+subject to affected-scope re-review; a source reordering is not a content pass.
+
+The expansion sections have now been placed in prerequisite order: reserve
+prediction error and the guarded bootstrap follow deterministic reserving;
+compound risk, credibility and layer pricing follow the catastrophe model and
+precede financial decisions; dependence and recovery timing extend the financial
+section before independent practice. A Python hat-adjustment sensitivity now
+repeats the bootstrap with a named changed assumption; R prints a representative
+future process increment. Pinned paired bootstrap runs passed, but independent
+review must still assess the assumptions, any warning/NA handling and whether
+this sensitivity meets the stated reader action. The case is not evidence that
+an ODP interval is calibrated or that R and Python adjustments are equivalent.

@@ -430,6 +430,14 @@ updated = snapshot(D('2025-02-01'))
 print('Valuation snapshots (count, paid and incurred):')
 print('31 December:', old)
 print('1 February:', updated)
+# The factor is deliberately held fixed to isolate the changed snapshot.
+
+def gross_rate(incurred, factor=1.2):
+    return ((incurred * factor - 300000) * 1.05 + 210000) / exposure / .70
+
+print('Gross rates at the two valuations (£ per policy-year):',
+      gross_rate(old['incurred']), gross_rate(updated['incurred']))
+# Verify the dated snapshots after displaying their rate implications.
 try:
     snapshot(D('2025-01-15'))
 except ValueError:
@@ -439,13 +447,7 @@ else:
 
 assert exposure == 1000 and old == {'count': 100, 'paid': 400000, 'incurred': 500000}
 assert updated == {'count': 101, 'paid': 410000, 'incurred': 540000}
-# The factor is deliberately held fixed to isolate the changed snapshot.
 
-def gross_rate(incurred, factor=1.2):
-    return ((incurred * factor - 300000) * 1.05 + 210000) / exposure / .70
-
-print('Gross rates at the two valuations (£ per policy-year):',
-      gross_rate(old['incurred']), gross_rate(updated['incurred']))
 # Verify the fixed-factor comparison.
 assert isclose(gross_rate(old['incurred']), 750) and isclose(gross_rate(updated['incurred']), 822)
 # Hypothetical later-age selection: 540000 * 1.1 = 594000;
@@ -680,6 +682,8 @@ stopifnot(abs(joint_unpaid - 98.4375) < 1e-10, abs(joint_unpaid + 30 - 128.4375)
           abs(joint_unpaid - tail_unpaid - 4.6875) < 1e-10)
 ```
 
+The later [compound risk, credibility and layer-pricing case](#compound-risk-credibility-and-layer-pricing) develops these methods beyond the stipulated initial indication.
+
 ## Estimating Unpaid Claims
 
 Pricing looks forward from a proposed coverage period. An unpaid-claims estimate instead concerns events already covered before a valuation date, including claims not yet reported or settled. The estimate can inform financial reporting and management, but its measurement basis must be chosen for that purpose. A pricing ultimate, a booked reporting liability and capital are not interchangeable. Accounting requirements can require discounting, risk adjustments or other components absent from the simple undiscounted loss estimates here. This section does not implement IFRS 17 or a jurisdiction's filing rules.
@@ -768,7 +772,7 @@ The £200,000 unpaid amount above excludes claims handling expenses and is gross
 
 A further distinction matters before adding a single expense allowance. An external adjuster's invoice attributable to one named claim is an example of an **allocated loss adjustment expense** (ALAE); the shared costs of operating a claims department that cannot be assigned directly to individual claims are an example of **unallocated loss adjustment expense** (ULAE). The classification depends on the organisation's accounting and allocation rules, and the same cost must not appear in both. A [1991 NAIC examination of NCCI](https://content.naic.org/sites/default/files/publication-ncs-zo-executive-summary.pdf#page=187), printed page 84, gives claim-file and shared claims-department examples in its workers-compensation context and notes that definitions and treatment vary. Suppose the separate £20,000 future expense allowance above consists of £8,000 of such claim-specific costs and £12,000 of shared costs. They sum to £20,000; adding them to the £200,000 loss-only unpaid gives £220,000, and deducting the separately collectible £10,000 salvage gives £210,000. They are a breakdown of the earlier allowance, not an additional £20,000. Timing, collectability and the applicable reporting basis still matter. US [ASOP 43](https://www.actuarialstandardsboard.org/asops/propertycasualty-unpaid-claim-estimates/) includes associated claim adjustment expenses in its defined scope unless otherwise stated; its professional scope does not dictate every jurisdiction's accounting.
 
-The standalone examples below reconstruct both observed triangles from the claim histories, check hand targets, compare methods and calculate the expense boundary. Money is in £000. They assert the selected factors and benchmarks to an absolute tolerance of 0.00000001 for non-integral results. Missing triangle cells are absent, and the toy scenarios do not provide stochastic uncertainty or actuarial sign-off. To continue to the next topic first, go to [catastrophe events and risk transfer](#catastrophe-events-and-risk-transfer); return here to inspect the complete code.
+The standalone examples below reconstruct both observed triangles from the claim histories, check hand targets, compare methods and calculate the expense boundary. Money is in £000. They assert the selected factors and benchmarks to an absolute tolerance of 0.00000001 for non-integral results. Missing triangle cells are absent, and the toy scenarios do not provide stochastic uncertainty or actuarial sign-off. To continue the reserving narrative before the complete listings, go to [reserve prediction error and a bootstrap diagnostic](#reserve-prediction-error-and-a-bootstrap-diagnostic); return here to inspect the code.
 
 The equivalent standalone R programme uses the same dates, assumptions and independent targets:
 
@@ -877,6 +881,9 @@ for year in (2022, 2023, 2024):
                       "paid": totals['paid'],
                       "incurred": totals['paid'] + totals['case']})
 development = pd.DataFrame(cells).set_index(["year", "age"])
+
+print("Observed development cells (£000):")
+print(development)
 
 assert development["paid"].tolist() == [400, 500, 600, 300, 400, 400]
 assert development["incurred"].tolist() == [500, 550, 600, 400, 440, 500]
@@ -1070,6 +1077,15 @@ cdf <- f12 * f23 # tail after age 36 is stipulated to be 1
 
 print(list(age_1_to_2 = f12, age_2_to_3 = f23, cumulative = cdf))
 
+# Unpaid includes both case reserves and IBNR; it is not ultimate.
+paid <- cell(2024, 1, 'paid')
+incurred <- cell(2024, 1, 'incurred')
+ultimate <- incurred * cdf
+ibnr <- ultimate - incurred
+unpaid <- ultimate - paid
+
+print(list(ultimate = ultimate, ibnr = ibnr, unpaid = unpaid))
+
 # Check the lookup and factor guards after displaying the selected factors.
 
 stopifnot(is.numeric(cell(2022, 1, 'incurred')),
@@ -1082,12 +1098,6 @@ stopifnot(inherits(try(cell(2022, 1, 'incurred', duplicated_records),
 stopifnot(inherits(try(link(1, 0), silent = TRUE), 'try-error'))
 
 stopifnot(abs(f12 - 1.1) < 1e-10, abs(f23 - 12 / 11) < 1e-10, abs(cdf - 1.2) < 1e-10)
-# Unpaid includes both case reserves and IBNR; it is not ultimate.
-paid <- cell(2024, 1, 'paid')
-incurred <- cell(2024, 1, 'incurred')
-ultimate <- incurred * cdf
-ibnr <- ultimate - incurred
-unpaid <- ultimate - paid
 
 stopifnot(abs(ultimate - 600) < 1e-8, abs(ibnr - 100) < 1e-8,
           abs(unpaid - 200) < 1e-8, abs(unpaid - (incurred - paid + ibnr)) < 1e-8)
@@ -1125,7 +1135,7 @@ print(list(factors = c(f12, f23), ultimate = ultimate, ibnr = ibnr, unpaid = unp
 
 The complete companion programmes test the partial-year exposure, earned premium re-rating, aggregate-loss comparison, credibility arithmetic, stipulated IBNR split and reporting-delay scenarios. They use synthetic inputs, no network and the units stated in the discussion. The simulation seed is 417 in each language; their random streams need not match. Enumeration and hand-derived targets, not agreement between languages, check the outputs. The factor and IBNR split remain assumptions.
 
-To continue the narrative before the remaining pricing and reserving listings, go to [catastrophe events and risk transfer](#catastrophe-events-and-risk-transfer). Return here for the probability and reporting-delay implementations and the subsequent mix and development checks.
+To continue the reserving narrative before the remaining listings, go to [reserve prediction error and a bootstrap diagnostic](#reserve-prediction-error-and-a-bootstrap-diagnostic). Return here for the probability and reporting-delay implementations and the subsequent mix and development checks.
 
 The first calculation turns full- and partial-year policies into earned exposure and on-level premium. Later stages compare frequency and severity, simulate simple outcomes, apply credibility and estimate broad IBNR. The final dated-claims table compares the original and delayed-report datasets at the same 31 December 2024 valuation. Read the labelled results as separate illustrative calculations, not a single forecast.
 
@@ -1157,14 +1167,14 @@ assert isclose(300 / exposure, 27450 / 137, abs_tol=1e-10) and 300 / 2 == 150
 # Equal earned policy-years under explicitly observed rates, not equal calendar time.
 # On-levelling changes premium to a common rate, not earned exposure.
 periods = pd.DataFrame({"exposure": [500, 500], "rate": [630, 770]})
-periods["written_premium"] = periods["exposure"] * periods["rate"]
+periods["earned_premium"] = periods["exposure"] * periods["rate"]
 periods["on_level_premium"] = periods["exposure"] * 770
-old_premium = periods["written_premium"].sum()
+old_premium = periods["earned_premium"].sum()
 on_level = periods["on_level_premium"].sum()
 
-print('Written and on-level premium (£):', old_premium, on_level)
+print('Earned and on-level premium (£):', old_premium, on_level)
 
-assert periods["written_premium"].tolist() == [315000, 385000]
+assert periods["earned_premium"].tolist() == [315000, 385000]
 assert old_premium == 700000 and on_level == 770000
 assert isclose(on_level / old_premium, 1.1)
 # Two independent claim indicators and independent severities of 100 or 300.
@@ -1271,13 +1281,13 @@ stopifnot(days == 366, as.numeric(mid - start) == 182,
 # Equal earned policy-years under explicitly observed rates, not equal calendar time.
 # On-levelling changes premium to a common rate, not earned exposure.
 periods <- tibble(counts = c(500, 500), rates = c(630, 770)) |>
-  mutate(written_premium = counts * rates, on_level_premium = counts * 770)
+  mutate(earned_premium = counts * rates, on_level_premium = counts * 770)
 counts <- periods$counts
 rates <- periods$rates
-old_premium <- sum(periods$written_premium)
+old_premium <- sum(periods$earned_premium)
 on_level <- sum(periods$on_level_premium)
 
-print(list(written_premium = old_premium, on_level_premium = on_level))
+print(list(earned_premium = old_premium, on_level_premium = on_level))
 
 stopifnot(all(counts * rates == c(315000,385000)), old_premium == 700000,
           on_level == 770000, abs(on_level / old_premium - 1.1) < 1e-10)
@@ -1501,7 +1511,477 @@ stopifnot(paid_factor == 2, incurred_factor == 1.25,
           paid_ultimate - paid < case) # investigate, do not automatically select
 ```
 
-## Catastrophe Events and Risk Transfer
+### Reserve Prediction Error and a Bootstrap Diagnostic
+
+This section extends the deterministic reserving route above. The later guarded bootstrap uses a separate triangle; continue through its assumptions before interpreting either reserve-uncertainty example.
+
+The deterministic chain-ladder estimate answers what the selected development pattern projects. It does not by itself quantify prediction error. To make that distinction concrete, extend the loss history to the following separate synthetic cumulative paid-loss triangle in thousands of pounds. Blank cells are unobserved, not zero.
+
+| Accident year | 12 months | 24 months | 36 months | 48 months |
+|---|---:|---:|---:|---:|
+| 2020 | 100 | 150 | 180 | 198 |
+| 2021 | 120 | 168 | 193.2 | — |
+| 2022 | 80 | 120 | — | — |
+| 2023 | 110 | — | — | — |
+
+Volume-weighted factors are (150 + 168 + 120)/(100 + 120 + 80) = 1.46, (180 + 193.2)/(150 + 168) ≈ 1.17358, and 198/180 = 1.10. Applying them to the latest observation in each row gives projected ultimates 198, 212.52, 154.913 and 207.326, totalling 772.759. Latest observations total 621.2, so projected unpaid is 151.559. The example uses these four rows only; it is not the earlier C2 triangle or additional real evidence about that portfolio. The later diagonal keeps this fixed four-cohort run-off and excludes any new 2024 origin; it is not the whole insurer reserve. Because the triangle is cumulative paid loss, the difference between projected ultimate and latest paid is an unpaid estimate; using cumulative incurred instead would require a separate paid amount to calculate unpaid.
+
+Now suppose one further year of paid development is observed: the 2021 cohort reaches 220 at 48 months, 2022 reaches 144 at 36 months, and 2023 reaches 165 at 24 months. Refit the factors using all available pairs: 603/410 ≈ 1.47073, 517.2/438 ≈ 1.18082, and 418/373.2 ≈ 1.12004. Updated projected ultimates are 198, 220, 161.286 and 218.224, or 797.510 in total. The latest cumulative paid total is now 727, leaving 70.510 unpaid. The ultimate increases by approximately 24.752 from the prior 772.759, while unpaid falls from 151.559 because an additional 105.8 of payments have emerged. It would be wrong to treat the fall in unpaid alone as evidence that the earlier estimate was excessive: the valuation date and paid-to-date amount also changed. Investigate the drivers of the new diagonal and compare the selected pattern against other evidence before adopting the new projection.
+
+Mack's model supplements these factors with conditional moment assumptions. It assumes independent origin years and a common expected development factor at each age, with conditional variance governed by the preceding cumulative amount and an age-specific variance parameter under the stated weighting. Subject to those assumptions, its prediction-error calculation includes process and parameter components. For the triangle above, both programmes report aggregate Mack prediction standard error approximately 20.956. It is a standard error around a prediction, not a distribution-free 95% interval: a quantile needs further distributional assumptions. It also excludes uncertainty about model choice, inflation changes and any unmodelled tail. [Mack's original paper](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/E8D207F9A4DCE30300A76780FE510437/S0515036100011764a.pdf/distributionfree_calculation_of_the_standard_error_of_chain_ladder_reserve_estimates.pdf) develops the assumptions and calculation.
+
+The last development factor here has only one observed link. There is no sample of multiple final-age residuals from which to estimate its variance directly. The examples use the packages' Mack final-age variance extrapolation convention (`est.sigma = "Mack"` in R); the R fit reports an extrapolated final-age sigma of approximately 0.33019, and the result of 20.956 depends on that convention and the fitted prior ages. Treating the extrapolated value as observed evidence would overstate what this triangle can establish. An added diagonal, an external tail assumption or different variance selection can change both the projection and uncertainty. Investigate origin-year dependence, calendar-year effects and changing claim practices before using the model for a decision.
+
+An over-dispersed Poisson bootstrap asks a different question by generating model-dependent possible outcomes. First fit expected incremental claims to the observed triangle and calculate scaled Pearson residuals. Resample those residuals to form pseudo-histories and refit the development model: this step propagates parameter estimation variation. Then simulate future incremental claims conditional on each refit: this second step adds process variation. Aggregate future increments, inspect warnings and non-finite results, and compare the resulting distribution and diagnostics with the data and with alternative assumptions. Correlated years, negative increments, changing inflation and tail development require explicit treatment; repeating a simulation does not establish that its intervals are calibrated.
+
+Here the very small triangle exposes a concrete failure. In an exploratory R package run its estimated dispersion was approximately 0.689, below one. The package's `od.pois` process implementation attempted negative-binomial draws with an invalid size parameter, emitted NA warnings and returned zero simulated totals. Those zeros are invalid and must not be reported as a reserve interval. A gamma-process experiment can run on the same triangle, but it is a different process assumption and does not repair or validate the ODP calculation. This primer therefore does not present a validated ODP interval for this triangle. A real bootstrap application must select an appropriate data set and process model, guard against warnings and invalid values, test residuals and reproduce results independently. The [CAS ODP bootstrap back-test](https://www.casact.org/abstract/back-testing-odp-bootstrap-paid-chain-ladder-model-actual-historical-claims-data) provides context for checking a model against later observations.
+
+The paired standalone programmes below fit Mack to the same triangle using the documented `chainladder` and `ChainLadder` packages. Each prints observed cells, projected ultimates, unpaid amounts and aggregate standard error. Their benchmark checks support the numerical example; package agreement is not independent validation of its actuarial assumptions. Installation requires the separate pinned reserving runtimes documented with the examples. To continue the narrative before these complete listings, go to [the guarded bootstrap on a different triangle](#a-guarded-bootstrap-on-a-different-triangle); return here to run the Mack programmes.
+
+**Python:**
+
+```{.python #stochastic-reserving-python}
+"""Mack's chain-ladder prediction error for a small synthetic triangle (£000)."""
+
+import numpy as np
+import pandas as pd
+import chainladder as cl
+
+# One row per observed cumulative cell; missing future cells are not zero.
+cells = pd.DataFrame([
+    (2020, 12, 100.0), (2020, 24, 150.0), (2020, 36, 180.0), (2020, 48, 198.0),
+    (2021, 12, 120.0), (2021, 24, 168.0), (2021, 36, 193.2),
+    (2022, 12, 80.0), (2022, 24, 120.0), (2023, 12, 110.0),
+], columns=['origin_year', 'age_months', 'cumulative'])
+cells['valuation'] = pd.to_datetime(
+    (cells['origin_year'] + cells['age_months'] // 12 - 1).astype(str) + '-12-31'
+)
+cells['origin'] = pd.to_datetime(cells['origin_year'].astype(str) + '-01-01')
+triangle = cl.Triangle(cells, origin='origin', development='valuation',
+                       columns='cumulative', cumulative=True)
+
+# Mack supplies a conditional prediction-error estimate around chain ladder.
+model = cl.MackChainladder().fit(triangle)
+ultimate = np.asarray(model.ultimate_.values).reshape(-1)
+latest = np.array([198.0, 193.2, 120.0, 110.0])
+unpaid = ultimate - latest
+aggregate_se = float(model.total_mack_std_err_.values.reshape(-1)[0])
+result = pd.DataFrame({'origin': [2020, 2021, 2022, 2023],
+                       'latest': latest, 'ultimate': ultimate, 'unpaid': unpaid})
+print('Observed cumulative triangle (£000):')
+print(triangle)
+print('Latest, projected ultimate and unpaid by origin (£000):')
+print(result.to_string(index=False))
+print('Total unpaid and Mack prediction standard error (£000):',
+      unpaid.sum(), aggregate_se)
+
+# Add one genuinely observed diagonal and refit the volume-weighted factors.
+new_cells = pd.DataFrame([
+    (2021, 48, 220.0), (2022, 36, 144.0), (2023, 24, 165.0),
+], columns=['origin_year', 'age_months', 'cumulative'])
+updated_cells = pd.concat([cells[['origin_year', 'age_months', 'cumulative']],
+                           new_cells], ignore_index=True)
+updated_triangle = updated_cells.pivot(index='origin_year', columns='age_months',
+                                       values='cumulative')
+
+def selected_factor(first_age, second_age):
+    pairs = updated_triangle[[first_age, second_age]].dropna()
+    return pairs[second_age].sum() / pairs[first_age].sum()
+
+updated_factor_12 = selected_factor(12, 24)
+updated_factor_23 = selected_factor(24, 36)
+updated_factor_34 = selected_factor(36, 48)
+updated_ultimate = np.array([198, 220, 144 * updated_factor_34,
+                             165 * updated_factor_23 * updated_factor_34])
+updated_latest = np.array([198, 220, 144, 165])
+updated_unpaid = (updated_ultimate - updated_latest).sum()
+print('New diagonal observations (£000):')
+print(new_cells.to_string(index=False))
+print('Updated age factors:', updated_factor_12, updated_factor_23, updated_factor_34)
+print('Updated ultimate and unpaid (£000):', updated_ultimate.sum(), updated_unpaid)
+assert len(updated_cells) == len(cells) + 3
+assert np.isclose(updated_unpaid, 70.51041712549)
+assert np.isclose(updated_ultimate.sum(), 797.51041712549)
+
+# Independent hand targets; the uncertainty result also depends on sigma selection.
+assert np.allclose(ultimate, [198, 212.52, 154.9132075, 207.3255094])
+assert abs(unpaid.sum() - 151.55871698) < 1e-6
+assert abs(aggregate_se - 20.9556667) < 1e-5
+```
+
+**R:**
+
+```{.r #stochastic-reserving-r}
+# Mack's chain-ladder prediction error for a small synthetic triangle (£000).
+library(ChainLadder)
+library(dplyr)
+library(tibble)
+
+# Rows are accident years and columns are ages; missing future cells are not zero.
+triangle <- matrix(c(
+  100, 150, 180, 198,
+  120, 168, 193.2, NA,
+  80, 120, NA, NA,
+  110, NA, NA, NA
+), nrow = 4, byrow = TRUE,
+dimnames = list(2020:2023, c('12', '24', '36', '48')))
+
+# Use Mack's final-age sigma extrapolation, not a fully observed final variance.
+model <- MackChainLadder(triangle, est.sigma = 'Mack')
+ultimate <- as.numeric(model$FullTriangle[, 4])
+latest <- c(198, 193.2, 120, 110)
+unpaid <- ultimate - latest
+aggregate_se <- as.numeric(model$Total.Mack.S.E)
+result <- tibble(origin = 2020:2023, latest, ultimate, unpaid)
+cat('Observed cumulative triangle (£000):\n')
+print(triangle)
+cat('Latest, projected ultimate and unpaid by origin (£000):\n')
+print(result)
+cat('Fitted and extrapolated age sigmas:', model$sigma, '\n')
+cat('Total unpaid and Mack prediction standard error (£000):', sum(unpaid), aggregate_se, '\n')
+
+# Add a genuinely observed diagonal and refit the volume-weighted factors.
+new_cells <- tribble(
+  ~origin, ~age_months, ~cumulative,
+  2021, 48, 220,
+  2022, 36, 144,
+  2023, 24, 165
+)
+# Row names identify origin years; columns identify development ages in months.
+updated_triangle <- triangle
+updated_triangle['2021', '48'] <- new_cells$cumulative[1]
+updated_triangle['2022', '36'] <- new_cells$cumulative[2]
+updated_triangle['2023', '24'] <- new_cells$cumulative[3]
+selected_factor <- function(first_age, second_age) {
+  pairs <- updated_triangle[!is.na(updated_triangle[, second_age]), , drop = FALSE]
+  sum(pairs[, second_age]) / sum(pairs[, first_age])
+}
+updated_factor_12 <- selected_factor(1, 2)
+updated_factor_23 <- selected_factor(2, 3)
+updated_factor_34 <- selected_factor(3, 4)
+updated_ultimate <- c(198, 220, 144 * updated_factor_34,
+                      165 * updated_factor_23 * updated_factor_34)
+updated_latest <- c(198, 220, 144, 165)
+updated_unpaid <- sum(updated_ultimate - updated_latest)
+cat('New diagonal observations (£000):\n')
+print(new_cells)
+cat('Updated age factors:', updated_factor_12, updated_factor_23, updated_factor_34, '\n')
+cat('Updated ultimate and unpaid (£000):', sum(updated_ultimate), updated_unpaid, '\n')
+stopifnot(abs(updated_unpaid - 70.51041712549) < 1e-6,
+          abs(sum(updated_ultimate) - 797.51041712549) < 1e-6)
+
+# Independent hand targets; the uncertainty result also depends on sigma selection.
+stopifnot(all(abs(ultimate - c(198, 212.52, 154.9132075, 207.3255094)) < 1e-6),
+          abs(sum(unpaid) - 151.55871698) < 1e-6,
+          abs(aggregate_se - 20.9556667) < 1e-5,
+          abs(model$sigma[3] - 0.3301887) < 1e-6)
+```
+
+### A Guarded Bootstrap on a Different Triangle {#a-guarded-bootstrap-on-a-different-triangle}
+
+The failure above is not a reason to interpret invalid zeros as a result. Instead, use a separate, deliberately more variable cumulative paid triangle, in £000, with rows [100, 150, 180, 198], [120, 180, 240], [80, 100] and [110]. Its fitted dispersion is approximately 3.57165. This example asks what the selected procedure produces under this stipulated data and model; it does not repair the underdispersed triangle or establish predictive coverage.
+
+Each bootstrap first constructs fitted incremental means and adjusted residuals. A resampled residual generates an observed-cell pseudo-history; the programme refits development factors to that history, producing future incremental means. For each future mean μ, the process stage draws a negative-binomial variate with size μ/(φ−1) and probability 1/φ, where φ is dispersion. For φ > 1 this parameterisation has mean μ and variance φμ. Here numerical claim amounts are treated as count-like units of £1,000: changing the measurement unit changes this simulation convention and needs a corresponding model and scale review. This is a practical ODP-style process construction, not a proof that actual claims are negative-binomial counts.
+
+The R package uses a global residual adjustment; the Python programme explicitly selects `hat_adj=False`, its non-hat adjustment. These are not asserted to be identical. Their random number generators also differ. R sets its random seed once before the package call and passes `seed = NULL`, avoiding restarting the same random stream for the process stage. With seed 42 and 2,000 simulations, the Python example produces a predictive mean near 175 and a sample 95th percentile near 237; the R example produces a mean near 175 and percentile near 258, all £000. The difference is not a competition to pick a more reassuring interval: residual adjustment, random draws and small-sample behaviour differ. The displayed rank band around each sample percentile reflects only Monte Carlo variation conditional on that simulation, not parameter uncertainty about the process model or a guarantee of 95% coverage. As a concrete sensitivity rather than a correction known to be right, the Python programme also repeats the resampling with its hat adjustment enabled, retaining the seed and process convention. In the pinned run its mean is approximately 176.54 and its sample 95th percentile approximately 260.05, compared with 175.13 and 237.05 under the non-hat adjustment. The same seed does not eliminate Monte Carlo noise, and the two adjustments encode different residual treatments. Enabling the Python hat adjustment does not make it the same adjustment as the R implementation. A decision sensitive to the estimated upper tail should therefore investigate this modelling choice and additional data rather than report either sample percentile as a uniquely determined reserve. Both programmes also change the 2021 age-36 cumulative paid value from 240 to 250, holding their other inputs and their respective methods fixed. In the pinned runs, dispersion rises from approximately 3.572 to 4.669; the Python sample 95th percentile changes from about 237 to 256 and the R percentile from about 258 to 291 (£000). These are separate Monte Carlo comparisons, not evidence that the two implementations have identical residual adjustments or that the change is statistically significant. Investigate the changed observation and rerun with more simulations and appropriate model diagnostics before making a decision.
+
+Before simulation, both examples check that estimated dispersion is finite and greater than one. The Python programme rejects invalid observed pseudo-increments before refitting, then checks future means. In R, input incremental values and fitted means are checked before calling the package; warnings are errors, but the package returns pseudo-histories only after it has already refitted and simulated. The subsequent checks reject invalid observed pseudo-cells, returned process arrays and an all-zero set of simulated totals for this positive-data case; they cannot prove that every possible internal failure was caught. These guards matter because the R package can replace missing process cells with zero: an invalid draw must not be allowed to masquerade as a valid zero. The first printed pseudo-history, its refitted future values or parameter-stage total, and its process total make the two stages observable. The fixed four-origin triangle excludes future new origins. Residual exchangeability, common development, positive incremental values, the last-age selection, process distribution and the tiny sample are material assumptions. Test sensitivity to them and to a further valuation before interpreting a modelled range; in practice use appropriate historical data and independent validation.
+
+The complete paired programmes below print the triangle, estimated dispersion, one pseudo-history and its two stages, and simulation summaries. They intentionally do not force matching draws or quantiles. The [R package reference](https://mages.github.io/ChainLadder/reference/BootChainLadder.html) and [Python bootstrap reference](https://chainladder-python.readthedocs.io/main/library/generated/chainladder.BootstrapODPSample.html) describe the respective implementations and should be consulted alongside the assumptions above. To continue the narrative before the complete listings, go to [catastrophe events and risk transfer](#catastrophe-events-and-risk-transfer); return here to run the bootstrap programmes.
+
+**Python:**
+
+```{.python #odp-bootstrap-python}
+"""Illustrative two-stage ODP bootstrap; values are in £000."""
+
+import warnings
+import math
+
+import chainladder as cl
+import numpy as np
+import pandas as pd
+
+# A separate over-dispersed example, not the earlier Mack triangle.
+cells = pd.DataFrame([
+    (2020, 12, 100.0), (2020, 24, 150.0), (2020, 36, 180.0), (2020, 48, 198.0),
+    (2021, 12, 120.0), (2021, 24, 180.0), (2021, 36, 240.0),
+    (2022, 12, 80.0), (2022, 24, 100.0), (2023, 12, 110.0),
+], columns=['origin_year', 'age_months', 'cumulative'])
+cells['valuation'] = pd.to_datetime(
+    (cells['origin_year'] + cells['age_months'] // 12 - 1).astype(str) + '-12-31'
+)
+cells['origin'] = pd.to_datetime(cells['origin_year'].astype(str) + '-01-01')
+triangle = cl.Triangle(cells, origin='origin', development='valuation',
+                       columns='cumulative', cumulative=True)
+
+# Resample adjusted residuals into pseudo-histories.  Use the library's
+# non-hat adjustment; this differs from the R implementation's adjustment.
+def require_overdispersion(value):
+    if not np.isfinite(value) or value <= 1:
+        raise ValueError('negative-binomial ODP process requires dispersion > 1')
+
+
+def validate_pseudo_increments(pseudo_triangle):
+    # Only the observed upper triangle has values; structural missing cells are expected.
+    # Array axes are simulation, one value column, origin and development.
+    # The upper triangle has 4 + 3 + 2 + 1 = 10 observed cells.
+    incremental = np.asarray(pseudo_triangle.cum_to_incr().values)[:, 0, :, :4]
+    observed_mask = np.add.outer(np.arange(4), np.arange(4)) < 4
+    observed = incremental[:, observed_mask]
+    if (observed.shape != (incremental.shape[0], 10)
+            or not np.isfinite(observed).all() or (observed <= 0).any()):
+        raise ValueError('pseudo-history contains invalid observed increments')
+    return observed
+
+
+# Confirm the invalid under-dispersed case is rejected before process draws.
+try:
+    require_overdispersion(.689)
+except ValueError:
+    pass
+else:
+    raise AssertionError('under-dispersion was not rejected')
+
+with warnings.catch_warnings():
+    warnings.simplefilter('error')
+    bootstrap = cl.BootstrapODPSample(
+        n_sims=2000, random_state=42, hat_adj=False
+    ).fit(triangle)
+    dispersion = float(bootstrap.scale_)
+    require_overdispersion(dispersion)
+
+    # Reject invalid observed pseudo-increments before refitting.
+    pseudo_observed = validate_pseudo_increments(bootstrap.resampled_triangles_)
+
+    # Refit each pseudo-history. Future incremental means feed process draws.
+    refit = cl.Chainladder().fit(bootstrap.resampled_triangles_)
+    incremental = np.asarray(refit.full_triangle_.cum_to_incr().values)[:, 0, :, :4]
+    # Row 0 has no future cells; rows 1, 2 and 3 have 1, 2 and 3.
+    future_mask = np.add.outer(np.arange(4), np.arange(4)) >= 4
+    future_means = incremental[:, future_mask]
+    if (future_means.shape != (2000, 6) or not np.isfinite(future_means).all()
+            or (future_means <= 0).any()):
+        raise ValueError('invalid fitted future incremental means')
+
+    # NB(size=mu/(phi-1), p=1/phi) has mean mu and variance phi*mu.
+    # This construction assumes numerical amounts are counts in £000 units.
+    rng = np.random.default_rng(42)
+    process_draws = rng.negative_binomial(future_means / (dispersion - 1), 1 / dispersion)
+    totals = process_draws.sum(axis=1)
+    if not np.isfinite(totals).all() or (totals < 0).any() or not (totals > 0).any():
+        raise ValueError('invalid or degenerate simulated totals')
+
+print('Observed cumulative triangle (£000):')
+print(triangle)
+print('Dispersion and simulation count:', dispersion, len(totals))
+print('First pseudo-history, cumulative observed cells (£000):')
+print(bootstrap.resampled_triangles_.values[0, 0])
+print('First pseudo-history: future incremental means (£000):', future_means[0])
+print('First pseudo-history: process draws and total (£000):', process_draws[0], totals[0])
+print('Parameter-only mean; predictive mean and 95% sample quantile (£000):',
+      future_means.sum(axis=1).mean(), totals.mean(), np.quantile(totals, .95))
+
+# Approximate Monte Carlo rank band for the 95% sample quantile.
+rank_error = 1.96 * math.sqrt(.95 * .05 / len(totals))
+print('Approximate Monte Carlo rank band for q95 (£000):',
+      np.quantile(totals, [.95 - rank_error, .95 + rank_error]))
+
+# Refit a changed residual adjustment under the same seed as a sensitivity.
+with warnings.catch_warnings():
+    warnings.simplefilter('error')
+    adjusted = cl.BootstrapODPSample(
+        n_sims=2000, random_state=42, hat_adj=True
+    ).fit(triangle)
+    adjusted_dispersion = float(adjusted.scale_)
+    require_overdispersion(adjusted_dispersion)
+    validate_pseudo_increments(adjusted.resampled_triangles_)
+    adjusted_refit = cl.Chainladder().fit(adjusted.resampled_triangles_)
+    adjusted_incremental = np.asarray(
+        adjusted_refit.full_triangle_.cum_to_incr().values
+    )[:, 0, :, :4]
+    adjusted_means = adjusted_incremental[:, future_mask]
+    if not np.isfinite(adjusted_means).all() or (adjusted_means <= 0).any():
+        raise ValueError('invalid fitted means under alternate residual adjustment')
+    adjusted_rng = np.random.default_rng(42)
+    adjusted_draws = adjusted_rng.negative_binomial(
+        adjusted_means / (adjusted_dispersion - 1), 1 / adjusted_dispersion
+    )
+    adjusted_totals = adjusted_draws.sum(axis=1)
+    if not np.isfinite(adjusted_totals).all() or not (adjusted_totals > 0).any():
+        raise ValueError('invalid alternate-adjustment totals')
+print('Alternate hat adjustment: predictive mean and 95% sample quantile (£000):',
+      adjusted_totals.mean(), np.quantile(adjusted_totals, .95))
+
+# Sensitivity to a changed observed cumulative cell, independently of the
+# residual-adjustment comparison: 2021 at 36 months is 250, not 240.
+changed_cells = cells.copy()
+changed_cells.loc[(changed_cells['origin_year'] == 2021)
+                  & (changed_cells['age_months'] == 36), 'cumulative'] = 250
+changed_triangle = cl.Triangle(changed_cells, origin='origin', development='valuation',
+                               columns='cumulative', cumulative=True)
+with warnings.catch_warnings():
+    warnings.simplefilter('error')
+    changed_bootstrap = cl.BootstrapODPSample(
+        n_sims=2000, random_state=42, hat_adj=False
+    ).fit(changed_triangle)
+    changed_dispersion = float(changed_bootstrap.scale_)
+    require_overdispersion(changed_dispersion)
+    validate_pseudo_increments(changed_bootstrap.resampled_triangles_)
+    changed_refit = cl.Chainladder().fit(changed_bootstrap.resampled_triangles_)
+    changed_incremental = np.asarray(
+        changed_refit.full_triangle_.cum_to_incr().values
+    )[:, 0, :, :4]
+    changed_means = changed_incremental[:, future_mask]
+    if not np.isfinite(changed_means).all() or (changed_means <= 0).any():
+        raise ValueError('invalid fitted means under changed observed cell')
+    changed_rng = np.random.default_rng(42)
+    changed_draws = changed_rng.negative_binomial(
+        changed_means / (changed_dispersion - 1), 1 / changed_dispersion
+    )
+    changed_totals = changed_draws.sum(axis=1)
+    if not np.isfinite(changed_totals).all() or not (changed_totals > 0).any():
+        raise ValueError('invalid totals under changed observed cell')
+print('Changed observed cell: dispersion, predictive mean and q95 (£000):',
+      changed_dispersion, changed_totals.mean(), np.quantile(changed_totals, .95))
+
+# Test that both negative and non-finite observed pseudo-increments are rejected.
+class _FakeTriangle:
+    def __init__(self, value):
+        self.values = np.ones((1, 1, 4, 4))
+        self.values[0, 0, 0, 0] = value
+
+    def cum_to_incr(self):
+        return self
+
+
+for invalid in [-1.0, np.nan]:
+    try:
+        validate_pseudo_increments(_FakeTriangle(invalid))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError('invalid pseudo-increment accepted')
+
+# Broad regression checks catch broken runs, not calibration or model validity.
+assert abs(dispersion - 3.571648) < 1e-5
+assert 140 < totals.mean() < 210
+assert np.quantile(totals, .95) > np.median(totals)
+```
+
+**R:**
+
+```{.r #odp-bootstrap-r}
+# Illustrative two-stage ODP bootstrap; amounts are in £000.
+suppressPackageStartupMessages(library(ChainLadder))
+library(tibble)
+
+# Separate over-dispersed example; blanks are unobserved, not zero.
+triangle <- matrix(c(
+  100, 150, 180, 198,
+  120, 180, 240, NA,
+  80, 100, NA, NA,
+  110, NA, NA, NA
+), nrow = 4, byrow = TRUE,
+dimnames = list(2020:2023, c('12', '24', '36', '48')))
+
+# Reconstruct the package's pre-simulation dispersion from the fitted mean
+# triangle.  This prevents its ODP process from silently zeroing invalid draws.
+estimate_dispersion <- function(triangle) {
+  # These internal helper names belong to ChainLadder 0.2.21; verify them
+  # when changing package version. They expose the package's fitting steps.
+  ns <- asNamespace('ChainLadder')
+  # Convert cumulative paid amounts to increments before fitting.
+  inc <- get('getIncremental', ns)(array(triangle, c(4, 4, 1)))
+  # Fit volume-weighted links and project each origin's ultimate.
+  factors <- get('getAvDFs', ns)(get('getIndivDFs', ns)(array(triangle, c(4, 4, 1))),
+                                  array(triangle, c(4, 4, 1)))
+  ultimate_factors <- get('getUltDFs', ns)(factors)
+  latest <- get('getDiagonal', ns)(array(triangle, c(4, 4, 1)), 4)
+  ultimates <- get('getUltimates', ns)(latest, ultimate_factors)
+  # Reconstruct fitted increments and Pearson residuals for dispersion.
+  expected <- get('getIncremental', ns)(get('getExpected', ns)(ultimates, 1 / ultimate_factors))
+  observed <- !is.na(inc)
+  if (any(!is.finite(inc[observed])) || any(inc[observed] <= 0) ||
+      any(!is.finite(expected[observed])) || any(expected[observed] <= 0)) {
+    stop('invalid observed increments or fitted incremental means')
+  }
+  expected[!observed] <- NA
+  residuals <- (inc - expected) / sqrt(abs(expected))
+  if (any(!is.finite(residuals[observed]))) stop('invalid observed residuals')
+  sum(residuals[observed]^2) / (10 - 2 * 4 + 1)
+}
+dispersion <- estimate_dispersion(triangle)
+require_overdispersion <- function(value) {
+  if (!is.finite(value) || value <= 1) {
+    stop('negative-binomial ODP process requires finite dispersion > 1')
+  }
+}
+# Confirm the under-dispersed case is rejected before calling the package.
+stopifnot(inherits(try(require_overdispersion(.689), silent = TRUE), 'try-error'))
+require_overdispersion(dispersion)
+
+# Treat every warning as failure: the package can otherwise replace invalid NA
+# process draws by zeros. Structural NA cells in pseudo-histories are expected.
+set.seed(42)
+result <- withCallingHandlers(
+  BootChainLadder(triangle, R = 2000, process.distr = 'od.pois', seed = NULL),
+  warning = function(w) stop(conditionMessage(w))
+)
+validate_result <- function(result, triangle) {
+  observed_mask <- !is.na(triangle)
+  observed_simulations <- result$simClaims[rep(observed_mask, 2000)]
+  if (any(!is.finite(observed_simulations)) || any(observed_simulations <= 0) ||
+      any(!is.finite(result$IBNR.Triangles)) || any(result$IBNR.Triangles < 0) ||
+      any(!is.finite(result$ParamDist.ByOrigin)) ||
+      any(result$ParamDist.ByOrigin < 0) ||
+      any(!is.finite(result$IBNR.Totals)) || !any(result$IBNR.Totals > 0)) {
+    stop('invalid pseudo-history or process output')
+  }
+}
+validate_result(result, triangle)
+
+# The first pseudo-history is refitted before process variation is added.
+cat('Observed cumulative triangle (£000):\n')
+print(triangle)
+cat('Dispersion and simulation count:', dispersion, length(result$IBNR.Totals), '\n')
+cat('First pseudo-history, observed incremental cells (£000):\n')
+print(result$simClaims[, , 1])
+cat('First pseudo-history: parameter-stage unpaid and process total (£000):',
+    sum(result$ParamDist.ByOrigin[, 1, 1]), result$IBNR.Totals[1], '\n')
+cat('First pseudo-history: 2021 age-48 process increment (£000):',
+    result$IBNR.Triangles[2, 4, 1], '\n')
+cat('Parameter-only mean; predictive mean and 95% sample quantile (£000):',
+    mean(apply(result$ParamDist.ByOrigin, 3, sum)), mean(result$IBNR.Totals),
+    unname(quantile(result$IBNR.Totals, .95)), '\n')
+
+# Approximate Monte Carlo rank band for the 95% sample quantile.
+rank_error <- 1.96 * sqrt(.95 * .05 / length(result$IBNR.Totals))
+cat('Approximate Monte Carlo rank band for q95 (£000):',
+    quantile(result$IBNR.Totals, c(.95 - rank_error, .95 + rank_error)), '\n')
+
+# Sensitivity: change one observed age-36 cumulative value from 240 to 250.
+# This is an input scenario, not the Python hat-adjustment sensitivity.
+changed_triangle <- triangle
+changed_triangle[2, 3] <- 250
+changed_dispersion <- estimate_dispersion(changed_triangle)
+require_overdispersion(changed_dispersion)
+set.seed(42)
+changed_result <- withCallingHandlers(
+  BootChainLadder(changed_triangle, R = 2000, process.distr = 'od.pois', seed = NULL),
+  warning = function(w) stop(conditionMessage(w))
+)
+validate_result(changed_result, changed_triangle)
+cat('Changed observed cell: dispersion, predictive mean and q95 (£000):',
+    changed_dispersion, mean(changed_result$IBNR.Totals),
+    unname(quantile(changed_result$IBNR.Totals, .95)), '\n')
+
+# Regression checks catch a broken run, not model validity or interval coverage.
+stopifnot(abs(dispersion - 3.571648) < 1e-5,
+          mean(result$IBNR.Totals) > 140, mean(result$IBNR.Totals) < 210,
+          quantile(result$IBNR.Totals, .95) > median(result$IBNR.Totals))
+```
+
+## Catastrophe Events and Risk Transfer {#catastrophe-events-and-risk-transfer}
 
 A catastrophe can affect many insured risks at once. Treating each policy as an independent ordinary claim can miss the shared event and the concentration of exposure. A catastrophe model connects a description of events and their intensity, the assets exposed, their susceptibility to damage, and policy and treaty terms. The [National Association of Insurance Commissioners' catastrophe model overview](https://content.naic.org/cipr_topics/topic_catastrophe_models.htm) describes these components and their role in financial losses. Here we use a deliberately simple arithmetic proxy; we do not construct a hazard model, estimate an engineering damage function or claim a calibrated forecast.
 
@@ -1656,7 +2136,7 @@ For this finite set, the highest annual net catastrophe loss remains £200,000. 
 
 The standalone programmes reproduce the table, threshold counts, treaty edge cases and value sensitivity. Losses are in £000; the two rate outputs are pounds per policy-year because the case uses 1,000 policy-years. The assertions use hand-derived annual vectors and layer boundary values, with numerical tolerance for the sensitivity. They test this toy transformation and do not validate the assumptions.
 
-For the decision using these results, continue to [financial decisions](#from-estimates-to-financial-decisions); return here to run the event-year calculations.
+For the next case using these results, continue to [compound risk, credibility and layer pricing](#compound-risk-credibility-and-layer-pricing); return here to run the event-year calculations.
 
 The event table gives each loss a year; the programme applies the occurrence treaty to each event before grouping gross, ceded and retained amounts by year. The printed annual rows include the empty first year. Compare the fourth-year recovery with applying the layer once to the annual total, then read the exceedance counts and illustrative gross and net quantiles. The five years are an illustrative catalogue, not fitted probabilities.
 
@@ -1832,6 +2312,15 @@ net_excess <- net_q - mean(base$net)
 print(list(gross_q = gross_q, net_q = net_q,
            gross_excess = gross_excess, net_excess = net_excess))
 
+print(list(inclusive_occurrence = steps(base$maximum, TRUE),
+           inclusive_aggregate = steps(base$gross, TRUE),
+           higher_inclusive_occurrence = steps(higher$maximum, TRUE),
+           higher_inclusive_aggregate = steps(higher$gross, TRUE),
+           higher_gross_rate = (315 + mean(higher$gross)) / .70,
+           higher_net_rate = (315 + mean(higher$net) + 110) / .70,
+           gross_rate = (315 + mean(base$gross)) / .70,
+           net_rate = (315 + mean(base$net) + 110) / .70))
+
 # Verify annual outcomes, treaty recovery, exceedance and quantile hand values.
 stopifnot(all(base$gross == c(0,100,300,400,250)), all(base$ceded == c(0,0,150,200,150)),
           all(base$net == c(0,100,150,200,100)), all(base$maximum == c(0,100,300,200,250)),
@@ -1867,7 +2356,262 @@ stopifnot(gross_q == 300, net_q == 150,
           gross_q - mean(base$gross) == 90, net_q - mean(base$net) == 40)
 ```
 
-## From Estimates to Financial Decisions
+## Compound Risk, Credibility and Layer Pricing
+
+This cross-route case connects the earlier count–severity, segment credibility and occurrence-layer explanations. The complete language examples follow the three short calculations; readers can continue to [financial decisions](#from-estimates-to-financial-decisions) and return to the code later.
+
+The earlier finite distribution established how a mean and a tail answer different questions. Now suppose the number of claims in one year is Poisson with mean two, and each claim independently costs either £100 or £300 with equal probability. The expected severity is £200 and its second moment is £50,000. For this compound model, expected annual loss is 2 × £200 = £400 and its variance is 2 × £50,000 = £100,000 in squared pounds; the probability of no claim is exp(−2), approximately 13.5%. The variance uses the second moment rather than simply multiplying the variance of severity: claim count varies too. A simulation of 100,000 years provides a numerical check, not evidence that these stipulated distributions fit a real book. The programme compares 1,000, 10,000 and 100,000 simulated years with the analytic standard error of the sample mean, √(100,000/n). It also replaces the £300 severity with £500, increasing the expected annual loss to £600 and changing the simulated probability of exceeding £600. More simulation reduces Monte Carlo error; it does not reduce uncertainty about the model or its parameters. Under this model the exact probability of annual loss at most £900 is approximately 0.9387 and at most £1,000 is approximately 0.9641, so the smallest loss with cumulative probability at least 95% is £1,000. It exceeds the £400 mean by £600. A decision-maker can compare that conditional buffer with available resources, but this stipulated-model quantile is not a calibrated capital requirement.
+
+![Compound annual loss probabilities under the stipulated Poisson and two-point severity model; zero loss has probability approximately 13.5% and the mean is £400.](figures/compound_poisson.png){width=95%}
+
+The plotted spikes are exact probabilities under the stipulated model, calculated by splitting the Poisson count into independent £100 and £300 claim counts. The synthetic figure is reproducible with `figures/compound_distribution.py`. The displayed horizontal range omits very small far-tail probabilities; the graph is not a fitted claims distribution.
+
+The earlier segment example stipulated a credibility weight. Here, give the unknown segment mean a normal prior with mean £400 and standard deviation £100; suppose four conditionally independent observations given the segment mean have standard deviation £200 and an observed mean of £600. The precision-weighted credibility factor is 10,000 / (10,000 + 40,000/4) = 0.5. The posterior mean is £500 and its variance is 5,000 squared pounds. Using the £500 posterior loss cost with a 70% loss-ratio target gives an indicative gross premium of £714.29 per exposure, before any further adjustment. With one observation at £600 the factor falls to 0.2 and the mean becomes £440: less data gives the prior more weight. For a classical Bühlmann comparison, suppose the expected within-risk variance is 40,000 and the variance of risk means is 10,000. Their ratio is K = 4, so Z = n / (n + K): with n = 4 the classical credibility is also 0.5 and the estimate is £500; with n = 1 it is 0.2 and the estimate is £440. The two estimates coincide under these selected components, but the classical formula is a best linear predictor under its assumptions, while the normal calculation specifies a prior and likelihood and gives a full normal posterior. The numerical agreement does not make the models interchangeable. The normal model permits negative values, so it is a transparent calculation rather than a suitable universal model of positive claim amounts. Both the assumed prior and observation variation require evidence; an incompatible pooled population can bias the answer.
+
+For an exposure-based treaty indication, use event losses of £100,000, £200,000 or £300,000 with equal probability, an annual event frequency of 1.2 and the existing £150,000 excess of £100,000 occurrence layer. Per-event recoveries are £0, £100,000 and £150,000, so their mean is £83,333 and the expected annual recovery is £100,000. If expense and margin are 20% and 10% of premium, the illustrative premium is £100,000 / 0.70 = £142,857. At frequency 1.5 the expected recovery rises to £125,000 and the same loading gives £178,571. Compare this exposure-based estimate with the earlier observed five-year layer recoveries: their annual burning cost is also £100,000, but agreement here is constructed, not independent validation. The two bases must not be mixed: this exposure model has expected gross event loss 1.2 × £200,000 = £240,000, so after its £100,000 expected ceded loss the retained mean is £140,000. The separate historical catalogue has gross mean £210,000 and ceded mean £100,000, leaving £110,000. Their equal ceded means are stipulated coincidences, not evidence that the underlying portfolios or gross means match. Neither expected future recovery is cash already collected on historical claims. Exposure rating projects current exposure through an assumed loss distribution; burning cost relies on adjusted historical recoveries. A basic limited-loss comparison makes the curve idea concrete. At attachment £100,000, the mean excess loss without an upper limit is (0 + 100 + 200)/3 = £100,000 per event; applying the £150,000 limit reduces it to £83,333. At attachment £250,000 the corresponding unlimited mean excess is (0 + 0 + 50)/3 = £16,667. These two attachments are points on the mean-excess function derived from the stipulated original losses; they show why a loss-size curve helps compare layers. They are not themselves a fitted original-loss curve: the latter requires a defined loss scale, exposure basis and distribution over losses, with sufficient external or portfolio evidence. Three stipulated points do not fit or validate a market curve. Reinstatements, exposure change, uncertainty, brokerage, discounting and capital loadings are excluded, so neither amount is a market quote.
+
+![Three equally likely gross event losses of £100k, £200k and £300k have layer recoveries of £0, £100k and £150k respectively.](figures/layer_pricing.png){width=95%}
+
+The synthetic layer diagram, generated by `figures/layer_pricing.py`, keeps the gross event and its recovery together: each event is treated separately before annual aggregation. The recovery stops increasing at the stated £150,000 limit.
+
+The complete paired programmes below print the compound moment check, the two credibility weights and the layer-recovery table. They use independent language-specific random generators with the same stated seed; their individual simulations need not match. Both use the same distributions and broad tolerances around the analytic targets. Losses in the first two exercises are in pounds; the treaty table is in thousands of pounds. The tests check the declared example, not the assumptions behind it. To continue the narrative before the complete listings, go to [financial decisions](#from-estimates-to-financial-decisions); return here to run the programmes.
+
+**Python:**
+
+```{.python #syllabus-foundations-python}
+"""Three synthetic decisions: compound risk, credibility and a treaty price."""
+
+import math
+
+import numpy as np
+import pandas as pd
+
+# Annual frequency and independent severity: pounds, not thousands.
+frequency = 2.0
+severity = np.array([100.0, 300.0])
+expected_annual = frequency * severity.mean()
+variance_annual = frequency * np.mean(severity ** 2)
+zero_probability = math.exp(-frequency)
+
+# Simulate event counts then severities within each annual count.
+rng = np.random.default_rng(20261217)
+counts = rng.poisson(frequency, size=100_000)
+event_sizes = rng.choice(severity, size=counts.sum())
+year = np.repeat(np.arange(len(counts)), counts)
+annual = pd.Series(event_sizes).groupby(year).sum().reindex(
+    range(len(counts)), fill_value=0
+)
+print('Compound loss: theoretical mean, variance and zero probability:',
+      expected_annual, variance_annual, zero_probability)
+print('Simulated mean, variance and zero fraction:',
+      annual.mean(), annual.var(ddof=0), (annual == 0).mean())
+
+# Increasing the number of simulated years reduces Monte Carlo noise only.
+for years in [1_000, 10_000, 100_000]:
+    standard_error = math.sqrt(variance_annual / years)
+    print(f'{years} years: mean {annual.iloc[:years].mean():.2f}; '
+          f'mean standard error {standard_error:.2f}')
+
+# Changing the high severity changes both expected loss and the tail.
+higher_sizes = np.where(event_sizes == 300, 500.0, 100.0)
+higher_annual = pd.Series(higher_sizes).groupby(year).sum().reindex(
+    range(len(counts)), fill_value=0
+)
+print('Mean and probability above £600, base:', annual.mean(), (annual > 600).mean())
+print('Mean and probability above £600, higher severity:',
+      higher_annual.mean(), (higher_annual > 600).mean())
+
+
+# A normal prior and a normal observation model give a precision-weighted mean.
+prior_mean = 400.0
+prior_variance = 100.0 ** 2
+observation_variance = 200.0 ** 2
+observed_mean = 600.0
+sample_sizes = pd.DataFrame({'observations': [4, 1]})
+sample_sizes['weight'] = prior_variance / (
+    prior_variance + observation_variance / sample_sizes['observations']
+)
+sample_sizes['posterior_mean'] = (
+    sample_sizes['weight'] * observed_mean
+    + (1 - sample_sizes['weight']) * prior_mean
+)
+sample_sizes['posterior_variance'] = (
+    1 - sample_sizes['weight']
+) * prior_variance
+print('Credibility and normal posterior:')
+print(sample_sizes.to_string(index=False))
+
+# Use the four-observation posterior loss cost in a 70% loss-ratio indication.
+selected_loss_cost = sample_sizes.loc[0, 'posterior_mean']
+selected_premium = selected_loss_cost / .70
+print('Selected loss cost and gross premium per exposure (£):',
+      selected_loss_cost, selected_premium)
+
+
+# Apply an occurrence layer before multiplying by annual frequency (£000).
+events = pd.DataFrame({'gross_loss': [100.0, 200.0, 300.0]})
+events['probability'] = 1 / 3
+events['layer_recovery'] = (events['gross_loss'] - 100).clip(lower=0, upper=150)
+mean_recovery = (events['probability'] * events['layer_recovery']).sum()
+scenarios = pd.DataFrame({'annual_frequency': [1.2, 1.5]})
+scenarios['annual_recovery'] = scenarios['annual_frequency'] * mean_recovery
+scenarios['premium'] = scenarios['annual_recovery'] / (1 - .20 - .10)
+print('Exposure-based occurrence layer (£000):')
+print(events.to_string(index=False))
+print(scenarios.to_string(index=False))
+
+# Compare separate gross and ceded bases; equal ceded means do not equate models.
+exposure_gross_mean = 1.2 * events['gross_loss'].mean()
+exposure_ceded_mean = scenarios.loc[0, 'annual_recovery']
+exposure_retained_mean = exposure_gross_mean - exposure_ceded_mean
+catalogue_gross_mean = 210.0
+catalogue_ceded_mean = 100.0
+catalogue_retained_mean = catalogue_gross_mean - catalogue_ceded_mean
+print('Exposure-model gross, ceded, retained (£000):',
+      exposure_gross_mean, exposure_ceded_mean, exposure_retained_mean)
+print('Historical catalogue gross, ceded, retained (£000):',
+      catalogue_gross_mean, catalogue_ceded_mean, catalogue_retained_mean)
+
+# Thinning gives independent Poisson(1) counts: k £100 units arise from
+# k - 3j small claims and j large claims, for j = 0,...,floor(k/3).
+probabilities = [sum(math.exp(-2) / (math.factorial(k - 3 * j) * math.factorial(j))
+                     for j in range(k // 3 + 1)) for k in range(25)]
+cumulative = np.cumsum(probabilities)
+quantile_95 = 100 * int(np.flatnonzero(cumulative >= .95)[0])
+print('95% aggregate quantile and excess over mean (£):',
+      quantile_95, quantile_95 - expected_annual)
+
+# Hand checks and generous Monte Carlo tolerances are not model validation.
+assert expected_annual == 400 and variance_annual == 100_000
+assert abs(annual.mean() - expected_annual) < 5
+assert abs(annual.var(ddof=0) - variance_annual) < 4_000
+assert abs((annual == 0).mean() - zero_probability) < .005
+assert abs(higher_annual.mean() - 600) < 8
+assert selected_loss_cost == 500 and np.isclose(selected_premium, 500 / .7)
+assert np.isclose(exposure_retained_mean, 140)
+assert catalogue_retained_mean == 110
+assert quantile_95 == 1000
+assert np.allclose(sample_sizes['weight'], [.5, .2])
+assert np.allclose(sample_sizes['posterior_mean'], [500, 440])
+assert np.isclose(sample_sizes.loc[0, 'posterior_variance'], 5000)
+assert np.allclose(events['layer_recovery'], [0, 100, 150])
+assert np.allclose(scenarios['annual_recovery'], [100, 125])
+assert np.allclose(scenarios['premium'], [100 / .7, 125 / .7])
+```
+
+**R:**
+
+```{.r #syllabus-foundations-r}
+# Three synthetic decisions: compound risk, credibility and a treaty price.
+library(dplyr)
+library(tibble)
+
+# Annual frequency and independent severity: pounds, not thousands.
+frequency <- 2
+severity <- c(100, 300)
+expected_annual <- frequency * mean(severity)
+variance_annual <- frequency * mean(severity^2)
+zero_probability <- exp(-frequency)
+
+# Retain empty years when grouping simulated event losses.
+set.seed(20261217)
+counts <- rpois(100000, frequency)
+events_simulated <- tibble(
+  year = rep(seq_along(counts), counts),
+  loss = sample(severity, sum(counts), replace = TRUE)
+)
+annual <- events_simulated |>
+  summarise(loss = sum(loss), .by = year) |>
+  tidyr::complete(year = seq_along(counts), fill = list(loss = 0))
+cat('Compound theoretical mean, variance and zero probability:',
+    expected_annual, variance_annual, zero_probability, '\n')
+cat('Simulated mean, variance and zero fraction:',
+    mean(annual$loss), mean((annual$loss - mean(annual$loss))^2),
+    mean(annual$loss == 0), '\n')
+
+# More simulated years reduce Monte Carlo error, not model uncertainty.
+for (years in c(1000, 10000, 100000)) {
+  cat(years, 'years: mean', mean(annual$loss[seq_len(years)]),
+      '; mean standard error', sqrt(variance_annual / years), '\n')
+}
+
+# Increase the high severity and retain the same simulated event years.
+higher_annual <- events_simulated |>
+  mutate(loss = if_else(loss == 300, 500, 100)) |>
+  summarise(loss = sum(loss), .by = year) |>
+  tidyr::complete(year = seq_along(counts), fill = list(loss = 0))
+cat('Mean and probability above £600, base:', mean(annual$loss),
+    mean(annual$loss > 600), '\n')
+cat('Mean and probability above £600, higher severity:', mean(higher_annual$loss),
+    mean(higher_annual$loss > 600), '\n')
+
+
+# A normal prior and normal observations yield a precision-weighted mean.
+prior_mean <- 400
+prior_variance <- 100^2
+observation_variance <- 200^2
+observed_mean <- 600
+credibility <- tibble(observations = c(4, 1)) |>
+  mutate(weight = prior_variance / (prior_variance + observation_variance / observations),
+         posterior_mean = weight * observed_mean + (1 - weight) * prior_mean,
+         posterior_variance = (1 - weight) * prior_variance)
+print(credibility)
+
+# Use the four-observation posterior in a 70% loss-ratio indication.
+selected_loss_cost <- credibility$posterior_mean[1]
+selected_premium <- selected_loss_cost / .70
+cat('Selected loss cost and gross premium per exposure (£):',
+    selected_loss_cost, selected_premium, '\n')
+
+# Apply the occurrence layer to each severity before allowing for frequency (£000).
+layer_events <- tibble(gross_loss = c(100, 200, 300), probability = 1 / 3) |>
+  mutate(layer_recovery = pmin(pmax(gross_loss - 100, 0), 150))
+mean_recovery <- sum(layer_events$probability * layer_events$layer_recovery)
+scenarios <- tibble(annual_frequency = c(1.2, 1.5)) |>
+  mutate(annual_recovery = annual_frequency * mean_recovery,
+         premium = annual_recovery / (1 - .20 - .10))
+print(layer_events)
+print(scenarios)
+
+# Compare two separate bases; equal ceded means do not equate the models.
+exposure_gross_mean <- 1.2 * mean(layer_events$gross_loss)
+exposure_ceded_mean <- scenarios$annual_recovery[1]
+exposure_retained_mean <- exposure_gross_mean - exposure_ceded_mean
+catalogue_gross_mean <- 210
+catalogue_ceded_mean <- 100
+catalogue_retained_mean <- catalogue_gross_mean - catalogue_ceded_mean
+cat('Exposure-model gross, ceded, retained (£000):',
+    exposure_gross_mean, exposure_ceded_mean, exposure_retained_mean, '\n')
+cat('Historical catalogue gross, ceded, retained (£000):',
+    catalogue_gross_mean, catalogue_ceded_mean, catalogue_retained_mean, '\n')
+
+# Thinning gives independent Poisson(1) counts: k £100 units arise from
+# k - 3j small claims and j large claims, for j = 0,...,floor(k/3).
+probabilities <- vapply(0:24, function(k) {
+  sum(vapply(0:(k %/% 3), function(j) dpois(k - 3 * j, 1) * dpois(j, 1), numeric(1)))
+}, numeric(1))
+quantile_95 <- 100 * (which(cumsum(probabilities) >= .95)[1] - 1)
+cat('95% aggregate quantile and excess over mean (£):',
+    quantile_95, quantile_95 - expected_annual, '\n')
+
+# Check arithmetic and broad simulation tolerances, not model validity.
+stopifnot(expected_annual == 400, variance_annual == 100000,
+          abs(mean(higher_annual$loss) - 600) < 8,
+          selected_loss_cost == 500, abs(selected_premium - 500 / .7) < 1e-10,
+          abs(exposure_retained_mean - 140) < 1e-10,
+          catalogue_retained_mean == 110, quantile_95 == 1000,
+          abs(mean(annual$loss) - expected_annual) < 5,
+          abs(mean((annual$loss - mean(annual$loss))^2) - variance_annual) < 4000,
+          abs(mean(annual$loss == 0) - zero_probability) < .005,
+          all(abs(credibility$weight - c(.5, .2)) < 1e-10),
+          all(abs(credibility$posterior_mean - c(500, 440)) < 1e-10),
+          credibility$posterior_variance[1] == 5000,
+          all(layer_events$layer_recovery == c(0, 100, 150)),
+          all(abs(scenarios$annual_recovery - c(100, 125)) < 1e-10),
+          all(abs(scenarios$premium - c(100 / .7, 125 / .7)) < 1e-10))
+```
+
+## From Estimates to Financial Decisions {#from-estimates-to-financial-decisions}
 
 The same contract can produce several numbers at one date. A **price** is an estimate of the premium needed for future cover under selected assumptions; it is not an amount already owed for an incurred claim. The £200,000 unpaid claims estimate in the reserving example concerns past events and is nominal, undiscounted and loss-only. A **remaining-coverage liability** concerns services and obligations still to be provided. An accounting liability depends on the applicable reporting rules, while **capital** is a buffer or requirement defined for a particular purpose and risk horizon. Neither is the premium or the unpaid amount. The distinction matters when communicating a model result: a management cash forecast, an accounting balance and a regulatory capital requirement have different boundaries even when they share data.
 
@@ -1984,7 +2728,7 @@ The C2 example shows the feedback path in a compact form. Each row passes a ques
 
 The following standalone programmes implement the historical bridge, both reserving methods, the conditional cash scenarios and the separate time-value examples. Monetary values are £000 except the stated rate in pounds per policy-year. Hand-derived totals and reconciliation identities are checked with absolute tolerance 0.00000001 where needed. These are synthetic inputs, not evidence that the estimates or assumptions are suitable.
 
-To continue the narrative before the remaining financial-decision listings, go to [putting the analysis together](#putting-the-analysis-together). Return here for the implementations and the subsequent sensitivity checks.
+To continue the financial-decision narrative before the remaining listings, go to [diversification, model validation and the timing of recoveries](#diversification-model-validation-and-the-timing-of-recoveries). Return here for the implementations and the subsequent sensitivity checks.
 
 ```{=latex}
 \ifdim\dimexpr\pagegoal-\pagetotal\relax<8\baselineskip\newpage\fi
@@ -2254,6 +2998,21 @@ print('Year 2 gross and ceded change (£000):')
 print(revised_annual.loc[2, ['gross', 'ceded']] -
       base_annual.loc[2, ['gross', 'ceded']])
 
+# Count each threshold on a named row, retaining both catalogue versions.
+thresholds = [0, 100, 150, 200, 250, 300, 400]
+
+def counts(values, inclusive=False):
+    return [sum(x >= t if inclusive else x > t for x in values) for t in thresholds]
+
+comparison = pd.DataFrame({"threshold": thresholds})
+for label, annual in [("base", base_annual), ("revised", revised_annual)]:
+    for measure, column in [("occurrence", "maximum"), ("aggregate", "gross")]:
+        comparison[f"{label}_{measure}_strict"] = counts(annual[column])
+        comparison[f"{label}_{measure}_inclusive"] = counts(annual[column], True)
+
+print("Exceedance counts by threshold (£000):")
+print(comparison.to_string(index=False))
+
 assert revised_annual['gross'].tolist() == [0,250,300,400,250]
 assert revised_annual['ceded'].tolist() == [0,50,150,200,150]
 assert sum(base_annual['gross']) / 5 == 210 and sum(base_annual['ceded']) / 5 == 100
@@ -2266,19 +3025,6 @@ assert isclose((315 + sum(revised_annual['gross']) / 5) / .70, 5550 / 7)
 assert isclose((315 + (sum(revised_annual['gross']) -
                        sum(revised_annual['ceded'])) / 5 + 110) / .70,
                5550 / 7)
-# Every distinct annual maximum or aggregate in either event catalogue.
-# Count years above each threshold to compare occurrence and aggregate exceedance.
-thresholds = [0, 100, 150, 200, 250, 300, 400]
-
-def counts(values, inclusive=False):
-    return [sum(x >= t if inclusive else x > t for x in values) for t in thresholds]
-
-print('Exceedance breakpoints (£000):', thresholds)
-for label, annual in [('base', base_annual), ('revised', revised_annual)]:
-    maximum = annual['maximum']
-    aggregate = annual['gross']
-    print(label, 'strict occurrence/aggregate:', counts(maximum), counts(aggregate))
-    print(label, 'inclusive occurrence/aggregate:', counts(maximum, True), counts(aggregate, True))
 
 assert counts(base_annual['maximum']) == [4,3,3,2,1,0,0]
 assert counts(base_annual['gross']) == [4,3,3,3,2,1,0]
@@ -2371,6 +3117,27 @@ print('Year 2 gross and ceded values before and after the omitted peril:')
 print(bind_rows(base = filter(b, year == 2), revised = filter(r, year == 2),
                 .id = 'scenario'))
 
+# Count each threshold on a named row for each catalogue.
+thresholds <- c(0,100,150,200,250,300,400)
+counts <- function(values, inclusive = FALSE) {
+  vapply(thresholds, function(t) {
+    sum(if (inclusive) values >= t else values > t)
+  }, numeric(1))
+}
+comparison <- tibble(
+  threshold = thresholds,
+  base_occurrence_strict = counts(b$maximum),
+  base_aggregate_strict = counts(b$gross),
+  revised_occurrence_strict = counts(r$maximum),
+  revised_aggregate_strict = counts(r$gross),
+  base_occurrence_inclusive = counts(b$maximum, TRUE),
+  base_aggregate_inclusive = counts(b$gross, TRUE),
+  revised_occurrence_inclusive = counts(r$maximum, TRUE),
+  revised_aggregate_inclusive = counts(r$gross, TRUE)
+)
+print('Exceedance counts by threshold (£000):')
+print(comparison, width = Inf)
+
 stopifnot(all(r$gross == c(0,250,300,400,250)), all(r$ceded == c(0,50,150,200,150)),
           mean(b$gross) == 210, mean(b$ceded) == 100, mean(r$gross) == 240,
           mean(r$ceded) == 110, sum(b$gross > 200) == 3, sum(r$gross > 200) == 4,
@@ -2378,23 +3145,6 @@ stopifnot(all(r$gross == c(0,250,300,400,250)), all(r$ceded == c(0,50,150,200,15
           abs((315 + mean(r$gross)) / .70 - 5550 / 7) < 1e-8,
           abs((315 + mean(r$gross-r$ceded) + 110) / .70 - 5550 / 7) < 1e-8)
 
-# Every distinct annual maximum or aggregate in either event catalogue.
-# Count years above each threshold to compare occurrence and aggregate exceedance.
-thresholds <- c(0,100,150,200,250,300,400)
-counts <- function(values, inclusive = FALSE) {
-  vapply(thresholds, function(t) {
-    sum(if (inclusive) values >= t else values > t)
-  }, numeric(1))
-}
-
-print(list(thresholds = thresholds, base_strict_occurrence = counts(b$maximum),
-           base_strict_aggregate = counts(b$gross),
-           revised_strict_occurrence = counts(r$maximum),
-           revised_strict_aggregate = counts(r$gross),
-           base_inclusive_occurrence = counts(b$maximum, TRUE),
-           base_inclusive_aggregate = counts(b$gross, TRUE),
-           revised_inclusive_occurrence = counts(r$maximum, TRUE),
-           revised_inclusive_aggregate = counts(r$gross, TRUE)))
 
 stopifnot(all(counts(b$maximum) == c(4,3,3,2,1,0,0)),
           all(counts(b$gross) == c(4,3,3,3,2,1,0)),
@@ -2619,7 +3369,195 @@ positions <- bind_rows(base = base, delayed = delayed,
 stopifnot(positions$cash[positions$scenario == "delayed"] == 800)
 ```
 
-## Putting the Analysis Together
+### Diversification, Model Validation and the Timing of Recoveries
+
+This section develops the financial decisions above. The paired complete programmes follow the worked comparisons; to continue directly to independent exercises, see [putting the analysis together](#putting-the-analysis-together).
+
+The five-year quantile above is a description of a tiny stipulated catalogue. A capital model must additionally identify relevant risks, choose and justify distributions and dependence, combine them, test the resulting model and communicate uncertainty. Suppose two centred loss components, in thousands of pounds, have standard deviations 100 and 60. If their correlation is 0.25, the variance of their sum is 100² + 60² + 2 × 0.25 × 100 × 60 = 16,600; its standard deviation is approximately 128.84. Perfect positive correlation gives 160. The difference is a diversification effect on standard deviation, not an amount of regulatory capital. In particular, two portfolios with the same standard deviations and correlation need not have the same extreme losses.
+
+To see why dependence matters to a tail, suppose each of two loss events has a 10% chance. If independent, both occur with probability 1%, exactly one with probability 18%, and neither with probability 81%. If the events always occur together, both occur with probability 10% and neither with probability 90%. The marginal probabilities are unchanged but the probability of the combined loss increases tenfold. This is a deliberately discrete comparison, not a realistic fitted joint model. A linear correlation or a covariance matrix alone does not establish a tail dependency model, and a normal quantile would require an additional distributional assumption.
+
+![Aggregate standard deviations are £128.84k and £160k at correlations 0.25 and 1; in a separate Bernoulli example joint event probabilities are 1% and 10%.](figures/dependence.png){width=95%}
+
+The synthetic figure is generated by `figures/dependence.py`. The left panel compares spreads under two correlations; the right panel is a separate binary-event example, not a tail probability derived from those correlations.
+
+Parameterisation starts with a documented decision purpose, data period, exposure, loss development, inflation and treatment of extreme events. Separate process variation from uncertainty about estimated parameters and the model itself. Investigate data quality, compare predicted and observed results by period and segment, test whether the fitted model reproduces features it is intended to explain, and assess out-of-sample or rolling-origin performance where enough data exist. Stress the dependence and tail assumptions as well as central estimates; explain when a model that matches the aggregate may conceal offsetting errors. Sparse catastrophes and structural change can make historical back-tests inconclusive. The [EIOPA study of diversification in internal models](https://www.eiopa.europa.eu/eiopa-study-diversification-between-risks-internal-models-underlines-importance-continued-2024-01-24_en) illustrates why the choice and validation of dependency assumptions matter in practice; it is not a calibration for this synthetic case.
+
+Now consider the historical unpaid claims, not prospective catastrophe events. Suppose gross unpaid is £200,000 and the expected reinsurance recovery is £140,000. A simplified gross-less-ceded reconciliation gives net unpaid £60,000, conditional on the treaty allocation and recoverability assumptions. This is not a calculation of an IFRS 17 liability or any jurisdiction's statutory reserve. Allocating individual unpaid claims to occurrence, treaty year and limits matters; a separate gross and ceded triangle, contract-level calculation or other method may be appropriate depending on the data. Counterparty default, disputes and reinstatements can make the expected recoverable differ from a simple application of the layer. The [IFoA SP7 syllabus](https://actuaries.org.uk/media/1ssii5qx/sp7-general-insurance-reserving-and-capital-modelling-syllabus-2027.pdf) identifies different approaches to outward and inward reinsurance reserving; choosing between them requires the relevant contract and claims data.
+
+To carry the dependence sensitivity into a decision, define a conditional stress rather than calling a standard deviation a quantile. The earlier claim-date illustration has a £200,000 payment and £80,000 available cash before a delayed recovery, so its funding gap is £120,000. Suppose, purely as a management sensitivity, the increase from correlation 0.25 to 1 is represented by adding one difference in aggregate standard deviation to that payment: £160,000 − £128,841 ≈ £31,159. Under this *chosen stress rule*, payment becomes approximately £231,159 and the gap rises to £151,159 before recovery. It is not a probability statement, a VaR, or a calibrated correlation-to-payment model; the assumed connection must be justified before use. If the facility is capped at £140,000, it covers the original gap but leaves approximately £11,159 unfunded in the sensitivity. Reducing the assumed correlation back to 0.25 restores the original £120,000 gap under this particular rule. A different dependency model or payment-timing assumption requires a new calculation.
+
+A small holdout exercise shows what validation can and cannot reveal. Suppose three held-out period predictions are £100,000 each and observed amounts are £80,000, £90,000 and £130,000. Both totals are £300,000, so a total-only check looks perfect, yet the period errors are −£20,000, −£10,000 and +£30,000. Investigate whether the last period reflects mix, reporting or cost changes rather than simply assuming the model is sound. If investigation supports a revised £120,000 prediction for a *subsequent*, separately held-out period and the subsequent outcome is £115,000, its absolute error is £5,000 instead of £15,000 for the unchanged £100,000 prediction. This toy sequence illustrates a correction and a new check, not statistical proof: one later observation cannot establish stable performance, and revisions chosen after inspecting the same observation would not be an independent test.
+
+An estimate also does not tell us when cash arrives. Assume £80,000 cash now and £200,000 due for claims. If the full £140,000 recovery arrives before payment, cash after payment is £20,000. If it arrives afterwards, borrow £120,000 at the claim date to meet the payment. After a later £140,000 collection, cash before repayment is £140,000 and debt is £120,000; repaying it leaves £20,000 cash and no debt, assuming no financing cost. If only £120,000 is eventually collected, the same £120,000 borrowing is repaid and cash after repayment is zero. If collection were below the debt, the unpaid borrowing would remain; the example does not assume it disappears. These cases isolate timing and collectability: they are not added to the earlier vignettes as new losses. An asset that matures after the claim date cannot by itself meet the payment; an asset–liability projection should place cash flows by date, include uncertainty in settlements and recoveries, and compare available cash, maturities and funding facilities. Recalculate when payment or recovery dates change.
+
+A pricing indication concerns future cover and its proposed premium; an insurance-reporting measurement follows the applicable accounting basis; prudential capital addresses a specified solvency framework; and the liquidity schedule asks whether cash is available on particular dates. These are related but cannot be substituted for one another. The [IFRS 17 overview](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-17-insurance-contracts/) describes one reporting standard; actual recognition, discounting and local adoption require the applicable current rules and detailed contract facts. Products also change the analysis: a short-tail property policy, a long-tail liability policy and inward reinsurance have different reporting delays, limits and data; a motor book and a weather-exposed property book may react differently to inflation and climate. Legal, tax, capital and professional requirements depend on the jurisdiction. Before turning a synthetic indication into a decision, establish the applicable product wording, valuation purpose, data and local professional requirements instead of assuming one market's rules apply everywhere.
+
+A jurisdiction comparison illustrates the next question without replacing local advice. For a UK insurer within the relevant PRA regime, consult the current [PRA supervisory statement on solvency and minimum capital requirements](https://www.bankofengland.co.uk/prudential-regulation/publication/2015/solvency2-the-solvency-and-minimum-capital-requirements-ss) and applicable rulebook before interpreting a solvency result. For a US property/casualty insurer, the [NAIC risk-based capital overview](https://content.naic.org/insurance-topics/risk-based-capital) describes a different regulatory monitoring framework; determine the applicable state requirements and current filing instructions. Neither the £128,841 standard deviation nor the toy quantile above is an input-ready answer to either framework. First identify the legal entity, valuation date and purpose, then obtain the correct rules, accounting basis and professional judgement. These references illustrate where to investigate, not an exhaustive cross-border comparison or a statement that all insurers in either country follow identical rules.
+
+For a dated version of the liquidity handoff, retain the earlier C2 dates: the event occurred on 20 December 2024, was reported on 10 January 2025 and had a payment recorded on 1 February 2025. As a *separate frozen-snapshot funding stress*, suppose the £200,000 gross unpaid figure from the older triangle were payable on 1 February, the £140,000 recovery arrived on 1 March, and an asset matured on 1 April. The asset is not included in the £80,000 opening cash; it is unavailable on the claim date. Borrowing £120,000 bridges the payment, the March recovery allows repayment without assumed costs, and the April maturity is too late to avert the February gap. This intentionally does not assert that the older £200,000 reserve remained appropriate after the C2 report: update the valuation before a real decision and recalculate recovery, payment and asset schedules consistently.
+
+The £600 excess over the mean in the preceding compound model is a separate small-pound distribution example. It cannot be added to the £000 catastrophe or reserve balances. Its handoff is a *decision procedure*: identify a stated loss distribution, choose a risk statistic, subtract a stated funded mean if appropriate, compare the result with available resources, and test assumptions. Apply that procedure to the existing five-year retained catastrophe catalogue on its own £000 basis: its 80% quantile is 150, its mean is 110, and the excess is 40. A proposed 35 buffer falls short by 5 under those stipulated outcomes; the worst retained year is 200. Neither the five-year statistic nor the covariance standard deviation is a prescribed capital requirement. To reassess, vary event frequency or dependence, recalculate the chosen distribution and repeat the funding comparison rather than adding the unrelated £600 figure.
+
+The following paired programmes reproduce the two risk-aggregation comparisons and the dated recovery scenarios. The cash table first shows the negative pre-funding balance and the amount borrowed to cover it. It then shows cash before and after debt repayment and any remaining debt, assuming funding is available and costs nothing. They check the arithmetic, not the adequacy of the assumptions or an insurer's compliance. To continue to the independent exercises before the complete listings, go to [putting the analysis together](#putting-the-analysis-together); return here to run the programmes.
+
+**Python:**
+
+```{.python #capital-liquidity-python}
+"""Synthetic dependence and cash decisions, in thousands of pounds."""
+
+import math
+
+import pandas as pd
+
+# A covariance calculation describes spread, not a regulatory capital charge.
+first_sd = 100.0
+second_sd = 60.0
+correlations = pd.DataFrame({'correlation': [.25, 1.0]})
+correlations['aggregate_sd'] = (
+    first_sd ** 2 + second_sd ** 2
+    + 2 * correlations['correlation'] * first_sd * second_sd
+) ** .5
+print('Risk aggregation (£000):')
+print(correlations.to_string(index=False))
+
+# Both risks have marginal event probability 10%; dependence changes the joint tail.
+tail = pd.DataFrame({
+    'scenario': ['independent', 'same event'],
+    'both_events': [.01, .10],
+    'one_event': [.18, 0.0],
+    'neither_event': [.81, .90],
+})
+print('Joint event probabilities:')
+print(tail.to_string(index=False))
+
+# The recovery is an asset or estimate, but it does not fund cash until collected.
+gross_unpaid = 200.0
+expected_recovery = 140.0
+opening_cash = 80.0
+payment_due = 200.0
+net_unpaid = gross_unpaid - expected_recovery
+cash_cases = pd.DataFrame({
+    'scenario': ['recovery before payment', 'recovery after payment',
+                 'after payment with 20 shortfall'],
+    'recovery_before_payment': [140.0, 0.0, 0.0],
+    'eventual_recovery': [140.0, 140.0, 120.0],
+})
+cash_cases['cash_after_payment'] = (
+    opening_cash + cash_cases['recovery_before_payment'] - payment_due
+)
+cash_cases['funding_needed'] = (-cash_cases['cash_after_payment']).clip(lower=0)
+# Borrow the shortfall at payment, then collect any later recovery.
+# Repay the borrowing on collection, with no financing costs in this example.
+cash_cases['cash_after_funding'] = cash_cases['cash_after_payment'] + cash_cases['funding_needed']
+cash_cases['recovery_after_payment'] = (
+    cash_cases['eventual_recovery'] - cash_cases['recovery_before_payment']
+)
+cash_cases['cash_before_repayment'] = (
+    cash_cases['cash_after_funding'] + cash_cases['recovery_after_payment']
+)
+cash_cases['debt_repaid'] = cash_cases[['cash_before_repayment', 'funding_needed']].min(axis=1)
+cash_cases['remaining_debt'] = cash_cases['funding_needed'] - cash_cases['debt_repaid']
+cash_cases['cash_after_repayment'] = cash_cases['cash_before_repayment'] - cash_cases['debt_repaid']
+print('Gross, recoverable and net unpaid (£000):',
+      gross_unpaid, expected_recovery, net_unpaid)
+# Show the same scenarios in compact stages that fit a normal terminal.
+payment_stage = cash_cases[['scenario', 'recovery_before_payment',
+                            'cash_after_payment', 'funding_needed']].rename(columns={
+    'recovery_before_payment': 'received', 'cash_after_payment': 'balance',
+    'funding_needed': 'borrowed',
+})
+repayment_stage = cash_cases[['scenario', 'recovery_after_payment', 'debt_repaid',
+                              'remaining_debt', 'cash_after_repayment']].rename(columns={
+    'recovery_after_payment': 'collected', 'debt_repaid': 'repaid',
+    'remaining_debt': 'debt_left', 'cash_after_repayment': 'cash_left',
+})
+print('At payment: received, pre-funding balance and borrowed (£000):')
+print(payment_stage.to_string(index=False))
+print('After payment: collected, repaid, remaining debt and cash (£000):')
+print(repayment_stage.to_string(index=False))
+
+# Independent hand targets; the illustrations are not statutory measurements.
+assert math.isclose(correlations.loc[0, 'aggregate_sd'], math.sqrt(16600))
+assert correlations.loc[1, 'aggregate_sd'] == 160
+assert all(abs(tail[['both_events', 'one_event', 'neither_event']].sum(axis=1) - 1) < 1e-12)
+assert net_unpaid == 60
+assert cash_cases['funding_needed'].tolist() == [0, 120, 120]
+assert cash_cases['cash_before_repayment'].tolist() == [20, 140, 120]
+assert cash_cases['remaining_debt'].tolist() == [0, 0, 0]
+assert cash_cases['cash_after_repayment'].tolist() == [20, 20, 0]
+```
+
+**R:**
+
+```{.r #capital-liquidity-r}
+# Synthetic dependence and cash decisions, in thousands of pounds.
+library(dplyr)
+library(tibble)
+
+# A covariance calculation describes spread, not a regulatory capital charge.
+first_sd <- 100
+second_sd <- 60
+correlations <- tibble(correlation = c(.25, 1)) |>
+  mutate(aggregate_sd = sqrt(first_sd^2 + second_sd^2 +
+                               2 * correlation * first_sd * second_sd))
+print(correlations)
+
+# Both risks have a 10% marginal event probability; their joint tails differ.
+tail <- tibble(
+  scenario = c('independent', 'same event'),
+  both_events = c(.01, .10),
+  one_event = c(.18, 0),
+  neither_event = c(.81, .90)
+)
+print(tail)
+
+# A recovery estimate does not fund cash until it is collected.
+gross_unpaid <- 200
+expected_recovery <- 140
+opening_cash <- 80
+payment_due <- 200
+net_unpaid <- gross_unpaid - expected_recovery
+cash_cases <- tibble(
+  scenario = c('recovery before payment', 'recovery after payment',
+               'after payment with 20 shortfall'),
+  recovery_before_payment = c(140, 0, 0),
+  eventual_recovery = c(140, 140, 120)
+) |>
+  mutate(cash_after_payment = opening_cash + recovery_before_payment - payment_due,
+         funding_needed = pmax(-cash_after_payment, 0),
+         cash_after_funding = cash_after_payment + funding_needed,
+         recovery_after_payment = eventual_recovery - recovery_before_payment,
+         cash_before_repayment = cash_after_funding + recovery_after_payment,
+         debt_repaid = pmin(cash_before_repayment, funding_needed),
+         remaining_debt = funding_needed - debt_repaid,
+         cash_after_repayment = cash_before_repayment - debt_repaid)
+print(tibble(gross_unpaid, expected_recovery, net_unpaid))
+
+# Compact stages retain the scenario label without hiding columns at normal width.
+payment_stage <- cash_cases |>
+  transmute(scenario, received = recovery_before_payment,
+            balance = cash_after_payment, borrowed = funding_needed)
+repayment_stage <- cash_cases |>
+  transmute(scenario, collected = recovery_after_payment, repaid = debt_repaid,
+            debt_left = remaining_debt, cash_left = cash_after_repayment)
+cat('At payment: received, pre-funding balance and borrowed (£000):\n')
+print(as.data.frame(payment_stage), row.names = FALSE)
+cat('After payment: collected, repaid, remaining debt and cash (£000):\n')
+print(as.data.frame(repayment_stage), row.names = FALSE)
+
+# Independent hand targets; these are not statutory measurements.
+stopifnot(abs(correlations$aggregate_sd[1] - sqrt(16600)) < 1e-10,
+          correlations$aggregate_sd[2] == 160,
+          all(abs(tail$both_events + tail$one_event + tail$neither_event - 1) < 1e-10),
+          net_unpaid == 60,
+          all(cash_cases$funding_needed == c(0, 120, 120)),
+          all(cash_cases$cash_before_repayment == c(20, 140, 120)),
+          all(cash_cases$remaining_debt == c(0, 0, 0)),
+          all(cash_cases$cash_after_repayment == c(20, 20, 0)))
+```
+
+## Putting the Analysis Together {#putting-the-analysis-together}
 
 Transfer the case logic to a different synthetic book. Keep the historical claims, prospective coverage and management trigger separate, and identify which assumptions need evidence before acting.
 

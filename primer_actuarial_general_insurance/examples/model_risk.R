@@ -28,6 +28,27 @@ print('Year 2 gross and ceded values before and after the omitted peril:')
 print(bind_rows(base = filter(b, year == 2), revised = filter(r, year == 2),
                 .id = 'scenario'))
 
+# Count each threshold on a named row for each catalogue.
+thresholds <- c(0,100,150,200,250,300,400)
+counts <- function(values, inclusive = FALSE) {
+  vapply(thresholds, function(t) {
+    sum(if (inclusive) values >= t else values > t)
+  }, numeric(1))
+}
+comparison <- tibble(
+  threshold = thresholds,
+  base_occurrence_strict = counts(b$maximum),
+  base_aggregate_strict = counts(b$gross),
+  revised_occurrence_strict = counts(r$maximum),
+  revised_aggregate_strict = counts(r$gross),
+  base_occurrence_inclusive = counts(b$maximum, TRUE),
+  base_aggregate_inclusive = counts(b$gross, TRUE),
+  revised_occurrence_inclusive = counts(r$maximum, TRUE),
+  revised_aggregate_inclusive = counts(r$gross, TRUE)
+)
+print('Exceedance counts by threshold (£000):')
+print(comparison, width = Inf)
+
 stopifnot(all(r$gross == c(0,250,300,400,250)), all(r$ceded == c(0,50,150,200,150)),
           mean(b$gross) == 210, mean(b$ceded) == 100, mean(r$gross) == 240,
           mean(r$ceded) == 110, sum(b$gross > 200) == 3, sum(r$gross > 200) == 4,
@@ -35,23 +56,6 @@ stopifnot(all(r$gross == c(0,250,300,400,250)), all(r$ceded == c(0,50,150,200,15
           abs((315 + mean(r$gross)) / .70 - 5550 / 7) < 1e-8,
           abs((315 + mean(r$gross-r$ceded) + 110) / .70 - 5550 / 7) < 1e-8)
 
-# Every distinct annual maximum or aggregate in either event catalogue.
-# Count years above each threshold to compare occurrence and aggregate exceedance.
-thresholds <- c(0,100,150,200,250,300,400)
-counts <- function(values, inclusive = FALSE) {
-  vapply(thresholds, function(t) {
-    sum(if (inclusive) values >= t else values > t)
-  }, numeric(1))
-}
-
-print(list(thresholds = thresholds, base_strict_occurrence = counts(b$maximum),
-           base_strict_aggregate = counts(b$gross),
-           revised_strict_occurrence = counts(r$maximum),
-           revised_strict_aggregate = counts(r$gross),
-           base_inclusive_occurrence = counts(b$maximum, TRUE),
-           base_inclusive_aggregate = counts(b$gross, TRUE),
-           revised_inclusive_occurrence = counts(r$maximum, TRUE),
-           revised_inclusive_aggregate = counts(r$gross, TRUE)))
 
 stopifnot(all(counts(b$maximum) == c(4,3,3,2,1,0,0)),
           all(counts(b$gross) == c(4,3,3,3,2,1,0)),

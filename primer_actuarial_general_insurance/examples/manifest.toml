@@ -161,3 +161,57 @@ id = "figure-case-data-python"
 language = "python"
 script = "figures/check_case_data.py"
 profile = "python-data"
+
+[[examples]]
+id = "syllabus-foundations-python"
+language = "python"
+script = "examples/syllabus_foundations.py"
+profile = "python-data"
+
+[[examples]]
+id = "syllabus-foundations-r"
+language = "r"
+script = "examples/syllabus_foundations.R"
+profile = "r-graph"
+
+[[examples]]
+id = "capital-liquidity-python"
+language = "python"
+script = "examples/capital_liquidity.py"
+profile = "python-data"
+
+[[examples]]
+id = "capital-liquidity-r"
+language = "r"
+script = "examples/capital_liquidity.R"
+profile = "r-graph"
+
+[[examples]]
+id = "stochastic-reserving-python"
+language = "python"
+script = "examples/stochastic_reserving.py"
+profile = "python-chain"
+
+[[examples]]
+id = "stochastic-reserving-r"
+language = "r"
+script = "examples/stochastic_reserving.R"
+profile = "r-chain"
+
+[[examples]]
+id = "odp-bootstrap-python"
+language = "python"
+script = "examples/odp_bootstrap.py"
+profile = "python-chain"
+
+[[examples]]
+id = "odp-bootstrap-r"
+language = "r"
+script = "examples/odp_bootstrap.R"
+profile = "r-chain"
+
+[[examples]]
+id = "new-figure-freshness-python"
+language = "python"
+script = "figures/check_new_figures.py"
+profile = "python-data"

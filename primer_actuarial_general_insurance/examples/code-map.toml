@@ -103,3 +103,35 @@ example = "teaching-repairs-python"
 [[mapped]]
 fence = "teaching-repairs-r"
 example = "teaching-repairs-r"
+
+[[mapped]]
+fence = "syllabus-foundations-python"
+example = "syllabus-foundations-python"
+
+[[mapped]]
+fence = "syllabus-foundations-r"
+example = "syllabus-foundations-r"
+
+[[mapped]]
+fence = "capital-liquidity-python"
+example = "capital-liquidity-python"
+
+[[mapped]]
+fence = "capital-liquidity-r"
+example = "capital-liquidity-r"
+
+[[mapped]]
+fence = "stochastic-reserving-python"
+example = "stochastic-reserving-python"
+
+[[mapped]]
+fence = "stochastic-reserving-r"
+example = "stochastic-reserving-r"
+
+[[mapped]]
+fence = "odp-bootstrap-python"
+example = "odp-bootstrap-python"
+
+[[mapped]]
+fence = "odp-bootstrap-r"
+example = "odp-bootstrap-r"
