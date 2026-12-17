@@ -1654,3 +1654,34 @@ reader was tested. Do not infer a final full audit pass from these observations;
 current full audit, unresolved checks and owner review remain separate. The
 owner must review the final proposed draft before PR creation and must approve
 a merge. Readiness remains **not-ready**.
+
+### Final audit and independent interaction samples at `ada474b`
+
+Against source `9483e4d` at audit checkpoint `ada474b`,
+`XDG_RUNTIME_DIR=/tmp/gi-final-runtime TMPDIR=/tmp just primer-audit primer_actuarial_general_insurance`
+completed successfully; the full log is `/tmp/gi-ada474b-audit.log`. It reports
+46 manifest examples and figure checks, source/code correspondence, pinned
+renders, render QA, freshness for 33 source/output pairs and offline links.
+Markdown lint retained six advisory MD051 fragment warnings. Independent pinned
+Playwright checks using `/tmp/gi-fragment-qa.cjs` found each of the three target
+IDs unique and navigated all six links to a visible matching hash target: four
+`experience-python`, one `syllabus-foundations-python` and one
+`catastrophe-python`. These browser observations do not remove the linter's
+advisory entries or establish screen-reader behaviour.
+
+An independent pinned-browser sample using `/tmp/gi-browser-qa.cjs` switched all
+four new practical language groups by pointer; tested workshop keyboard selection
+and focus; opened an inactive reserve R fragment; and confirmed both languages
+visible with JavaScript disabled in all four groups. Independently rasterised
+PDF pages 43, 44 and 128 showed no clipping in the sampled workshop code and
+limited-loss figure. Full PDF inspection and screen-reader testing were not
+performed. The pinned rebuild changed PDF size from 1,187,954 to 1,187,960
+bytes; the reviewed committed PDF was restored, and HTML was unchanged. No
+byte-identical PDF reproduction is claimed.
+
+The revision-bound professional crosswalk contains 394 individually screened
+leaf IDs; these are bounded topic judgements, not examination readiness or a
+coverage percentage. The Australian GIHV syllabus was inaccessible and is not
+assessed. A successful mechanical audit does not replace the owner's review of
+the complete proposed draft before PR creation. Release remains **not-ready**;
+merge also requires approval.
