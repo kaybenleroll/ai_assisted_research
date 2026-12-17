@@ -19,8 +19,9 @@ NESTED_FENCE = re.compile(r'^(?:\s|>|[-+*]\s|\d+[.)]\s)*(`{3,}|~{3,})')
 # unrelated or future illustrative fences.
 PAIRED_EXAMPLES = (
     'pricing', 'experience', 'reserving', 'catastrophe', 'risk',
-    'pricing-reserving-depth', 'model-risk', 'credibility-recovery',
+    'pricing-reserving-depth', 'legacy-aggregate', 'legacy-reserve', 'model-risk', 'credibility-recovery',
     'transfer', 'event-transfer', 'operating-depth', 'risk-depth',
+    'policy-records', 'policy-portfolio', 'policy-pricing', 'policy-reserving', 'policy-catastrophe', 'reinsurance-accounts',
 )
 
 

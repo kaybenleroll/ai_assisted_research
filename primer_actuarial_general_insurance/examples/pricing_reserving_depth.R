@@ -1,3 +1,4 @@
+# sync:begin legacy-exposure
 # Synthetic micro-examples; monetary amounts in pounds unless stated.
 
 # Each small case below isolates a distinct assumption; its results are not one forecast.
@@ -30,6 +31,8 @@ print(list(earned_premium = old_premium, on_level_premium = on_level))
 stopifnot(all(counts * rates == c(315000,385000)), old_premium == 700000,
           on_level == 770000, abs(on_level / old_premium - 1.1) < 1e-10)
 
+# sync:end legacy-exposure
+# sync:begin legacy-aggregate
 # Two independent claim indicators and independent severities of 100 or 300.
 outcomes <- expand.grid(n1 = 0:1, n2 = 0:1, s1 = c(100,300), s2 = c(100,300))
 losses <- outcomes$n1 * outcomes$s1 + outcomes$n2 * outcomes$s2
@@ -62,6 +65,8 @@ print(list(credibility_blend = blend))
 
 stopifnot(blend == 450, blend - 600 == -150, blend - 400 == 50)
 
+# sync:end legacy-aggregate
+# sync:begin legacy-reserve
 # 2024 total broad IBNR: stipulated components, not inferred from triangle.
 pure_ibnr <- 0
 ibner <- 100000
@@ -106,3 +111,4 @@ print(list(old_chain_unpaid = old_chain - paid, old_bf_unpaid = old_bf - paid,
 stopifnot(abs(old_chain - paid - 160000) < 1e-8, abs(old_bf - paid - 565000 / 3) < 1e-8,
           abs(new_chain - paid - 280000) < 1e-8, abs(new_bf - paid - 890000 / 3) < 1e-8,
           abs(new_chain - old_chain - 120000) < 1e-8)
+# sync:end legacy-reserve

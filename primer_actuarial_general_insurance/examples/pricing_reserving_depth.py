@@ -1,3 +1,4 @@
+# sync:begin legacy-exposure
 """Synthetic micro-examples; monetary amounts in pounds unless stated."""
 # Each small case below isolates a distinct assumption; its results are not one forecast.
 
@@ -33,6 +34,8 @@ print('Earned and on-level premium (£):', old_premium, on_level)
 assert periods["earned_premium"].tolist() == [315000, 385000]
 assert old_premium == 700000 and on_level == 770000
 assert isclose(on_level / old_premium, 1.1)
+# sync:end legacy-exposure
+# sync:begin legacy-aggregate
 # Two independent claim indicators and independent severities of 100 or 300.
 losses = []
 for occurrence in product((0, 1), repeat=2):
@@ -69,6 +72,8 @@ blend = .25 * 600 + .75 * 400
 print('Credibility blended loss cost (£):', blend)
 
 assert blend == 450 and blend - 600 == -150 and blend - 400 == 50
+# sync:end legacy-aggregate
+# sync:begin legacy-reserve
 # 2024 total broad IBNR: stipulated components, not inferred from triangle.
 pure_ibnr, ibner = 0, 100000
 
@@ -111,3 +116,4 @@ assert isclose(old_bf - paid, 565000 / 3)
 assert isclose(new_chain - paid, 280000)
 assert isclose(new_bf - paid, 890000 / 3)
 assert isclose((new_chain - paid) - (old_chain - paid), 120000)
+# sync:end legacy-reserve

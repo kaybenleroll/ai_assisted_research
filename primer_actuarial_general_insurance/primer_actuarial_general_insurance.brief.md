@@ -872,3 +872,173 @@ The credibility route now explains conditional independence, the variance of a
 sample mean, precision, the normal posterior variance, one- versus four-observation
 weights and the indication handoff. This revision needs a fresh independent
 review and revision-bound audit; the earlier finding is not silently cleared.
+
+## Proposed revision: policy-level practical journey and syllabus gaps
+
+**Planning status:** this section proposes work; it does not claim that the
+revised examples, structure or syllabus coverage are implemented or audited.
+The reader has identified insufficient policy-level practicality, uneven
+section depth and possible missing topics. Existing route and concept IDs
+remain in force and must be remapped to revised source locations. Prior audit
+results do not settle the adequacy of the proposed revision.
+
+### Reader-facing structure
+
+1. **The insurance lifecycle and the data:** underwriting, binding, policy
+   terms and records, exposure and premium earning, claims and valuation dates;
+   inspect individual records, joins and reconciliation before aggregation.
+2. **Understanding experience and setting a price:** frequency, severity,
+   pure premium, segmentation, on-levelling, trend, expenses and margin,
+   credibility and a high-level GLM application. Follow a segment from data to
+   indication and a renewal decision; retain uncertainty and selection.
+3. **Estimating unpaid claims:** dated snapshots, incurred and IBNR, triangle
+   construction, paid and incurred development, selected factors and tails,
+   Bornhuetter–Ferguson, diagnostics, prediction error and guarded bootstrap.
+4. **Catastrophes and reinsurance:** locations and policy terms, shared events,
+   catastrophe models and exceedance, treaties and reinstatement, layer
+   pricing, and limitations; apply policy terms before treaty recovery.
+5. **Capital, financial decisions and monitoring:** aggregate distributions,
+   dependence and diversification, risk measures, liquidity and recoveries,
+   investment and liability timing, scenarios, validation and communication.
+6. **Integrated case and exercises:** connect pricing, reserves, reinsurance
+   and liquidity to a management decision, then update it after new evidence.
+
+Consolidate related short sections where that improves the argument and move
+executable demonstrations beside their explanations. Preserve substantive
+coverage, figures, sensitivity analyses and exercises; preserve anchors where
+practicable and verify links after reorganisation. Maintain complete paired
+inline R/Python tabs and standalone scripts.
+
+### Planned policy-level case
+
+Show a small, hand-checkable excerpt before generating a larger synthetic book.
+A common generated fixture or an equivalent deterministic data contract must
+let both languages analyse the same records without assuming their random
+number generators agree. Use readable tidyverse and pandas transformations,
+with named intermediate tables, explanatory comments and whitespace.
+
+- Policies: policy ID, inception, exclusive expiry, cancellation/effective end,
+  segment, location, written premium, deductible, insured limit and value.
+  Include a part-year policy and a policy with no claim; explain the earning
+  convention and treatment of endorsements.
+- Claims: claim ID, policy ID, event ID where relevant, occurrence and report
+  dates, status and coverage decision. Include a late report and a policy with
+  multiple claims. Check occurrence against effective coverage; reporting and
+  settlement may happen later.
+- Movements: claim ID, transaction date, payments and separately identified
+  case-reserve snapshots. Explain that snapshots replace earlier estimates.
+  Reconstruct at least two valuation-date views without hindsight leakage.
+- Locations and events: synthetic locations and stipulated event-specific
+  intensity or damage; show policy terms and aggregation to occurrence before
+  applying a treaty. Do not present stipulated damage as a calibrated model.
+
+Display and explain the joins, validate keys and dates, reconcile exposure and
+premium, derive frequency and severity, construct a dated triangle, and track
+one event through gross, ceded and retained loss. Tests must cover these
+invariants as well as readable output and both language implementations.
+
+The existing 1,000-policy/100-reported-claims aggregate case, compressed C1
+claim row, catastrophe catalogue and bootstrap triangle were stipulated
+independently. They are not outputs of this microdata. Either keep them clearly
+labelled as separate examples or redesign and reconcile every dependent
+number, figure, explanation and check before claiming a single integrated case.
+Synthetic examples demonstrate mechanics, not fitted commercial estimates.
+
+### Prioritised practical coverage candidates
+
+The 17 December 2026 targeted comparison against IFoA SP7, SP8 and selected SA3
+objectives identifies partial or missing topics; it is not an exhaustive
+objective-by-objective audit, an exam-readiness assessment or a universal
+actuarial syllabus. Validate the following candidates against the reader's
+needs and the final outline rather than treating a reference as adequate depth.
+
+1. **Core practical workflow:** richer policy and claims systems and data
+   quality; an individual commercial risk through exposure, pricing and
+   catastrophe terms; a real experience investigation; and a connected
+   financial plan showing price, reserves, reinsurance and liquidity.
+2. **High-value application gaps:** compare product and market types and
+   reinsurance structures; include a worked proportional or stop-loss
+   contrast, direct versus reinsurance data and pricing, and a long-tail or
+   latent-claim vignette. Explain reserve ranges and their communication, and
+   the role of capital or return on capital in an indication.
+3. **Context and boundaries:** explain Lloyd's market structure, broaden risk
+   taxonomy and capital-model purposes, and give a practical introduction to
+   accounts and valuation purposes where appropriate. Inward reinsurance
+   reserving and asset–liability strategy merit assessment for an appropriate
+   introductory treatment. Advanced tax, regulation, professional roles and
+   detailed accounting depend on jurisdiction and need explicit scoping.
+
+GLM theory remains a high-level overview because it is covered elsewhere; the
+GI application should still make the data and decision clear. Before claiming
+coverage, complete and record a source-bound mapping of relevant objectives,
+including the unreviewed sub-objectives and any intentionally deferred topics;
+reassess the reader journey, mathematical examples, rendered outputs and
+standalone code after revision. Do not infer completion percentages from the
+preliminary comparison.
+
+### First policy-record teaching slice: implementation design
+
+The first new slice serves GI-PRICING and GI-RESERVING: demonstrate how
+individual records become a dated exposure and reported-claim extract before
+any rate or reserve selection. Use end-exclusive coverage intervals, a
+calendar-year denominator of 366 days for 2024, uniform earning and no
+endorsements; a cancellation replaces the scheduled end date. Payments are
+incremental; case reserves are dated replacement snapshots, never increments.
+Filter reports, payments and case snapshots by valuation date before joining.
+
+A hand-checkable core contains policy P1, full 2024 cover, premium £366;
+P2, 1 January to 1 July 2024, premium £182; and P3, full 2024 cover,
+premium £366. The policies earn respectively 1, 182/366 and 1 policy-years.
+P1 has two claims, one reported during 2024 and one reported in January 2025;
+P2 has one reported claim, and P3 none. The 2024 view therefore contains two
+reported claims, not three. A later view includes the late report. Validate
+unique IDs, coverage dates, foreign keys, report and transaction timing, and
+independent hand targets. Supply an identical generated fixture to both
+languages without assuming their random generators agree. Explain that this
+case is separate from the existing stipulated aggregate case until all
+dependent examples have been deliberately reconciled.
+
+This is a proposed design, not evidence that a fixture, language examples,
+rendering or reader audit has been completed.
+
+
+### Adopted structural adjustments (working draft)
+
+The current source groups frequency, severity and the future indication under
+one parent; the existing frequency heading remains as a child. The related
+prior-based reserve comparison, policy-to-treaty bridge, C2 update and recovery
+timing discussion now flow within their surrounding sections, retaining their
+original fragment anchors. Compound risk, credibility and layer pricing have
+separate descriptive child headings. These structural edits preserve examples
+and figures; independent reader-depth review remains necessary, as do the
+other substantive syllabus and case expansions.
+
+
+### Practical coverage addition (working draft)
+
+The draft now compares quota share, occurrence excess and aggregate stop-loss
+recoveries; illustrates a delayed inward reinsurance estimate; and compares a
+simplified underwriting result with cash. The treaty recovery examples are not
+quotes, the inward reporting factor is stipulated, and the accounts comparison
+is not IFRS 17. Independent actuarial/content review and the full syllabus
+comparison remain outstanding.
+
+
+### Additional practical explanations (working draft)
+
+Added product and trigger comparison, a dated long-tail claim scenario, and
+climate hazard/exposure/vulnerability implications across pricing, reserving,
+reinsurance and liquidity. Cases are qualitative and contract-dependent; no
+new numerical calculation is asserted. Sources are linked in the draft;
+independent review and broader syllabus mapping remain outstanding.
+
+
+### Legacy listing restructuring (working draft)
+
+The former combined exposure, aggregate and reserve diagnostic listing is
+split into three mapped pairs beside the corresponding explanations. All
+stages remain in each runnable standalone script; later stages depend on
+earlier imports. The mix and development comparison is moved to the pricing
+mix discussion, with its original anchor retained. Other long mixed listings
+and reader-scale depth still require independent review and may need further
+restructuring; these edits do not claim a whole-document resolution.

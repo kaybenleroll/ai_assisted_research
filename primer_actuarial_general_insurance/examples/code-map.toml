@@ -43,10 +43,12 @@ example = "risk-r"
 [[mapped]]
 fence = "pricing-reserving-depth-python"
 example = "pricing-reserving-depth-python"
+region = "legacy-exposure"
 
 [[mapped]]
 fence = "pricing-reserving-depth-r"
 example = "pricing-reserving-depth-r"
+region = "legacy-exposure"
 
 [[mapped]]
 fence = "model-risk-python"
@@ -135,3 +137,83 @@ example = "odp-bootstrap-python"
 [[mapped]]
 fence = "odp-bootstrap-r"
 example = "odp-bootstrap-r"
+
+
+
+[[mapped]]
+fence = "policy-records-python"
+example = "policy-records-python"
+region = "policy-records"
+
+[[mapped]]
+fence = "policy-records-r"
+example = "policy-records-r"
+region = "policy-records"
+
+[[mapped]]
+fence = "policy-portfolio-python"
+example = "policy-records-python"
+region = "policy-portfolio"
+
+[[mapped]]
+fence = "policy-portfolio-r"
+example = "policy-records-r"
+region = "policy-portfolio"
+
+[[mapped]]
+fence = "policy-pricing-python"
+example = "policy-records-python"
+region = "policy-pricing"
+
+[[mapped]]
+fence = "policy-pricing-r"
+example = "policy-records-r"
+region = "policy-pricing"
+
+[[mapped]]
+fence = "policy-reserving-python"
+example = "policy-records-python"
+region = "policy-reserving"
+
+[[mapped]]
+fence = "policy-reserving-r"
+example = "policy-records-r"
+region = "policy-reserving"
+
+[[mapped]]
+fence = "policy-catastrophe-python"
+example = "policy-records-python"
+region = "policy-catastrophe"
+
+[[mapped]]
+fence = "policy-catastrophe-r"
+example = "policy-records-r"
+region = "policy-catastrophe"
+
+[[mapped]]
+fence = "reinsurance-accounts-python"
+example = "reinsurance-accounts-python"
+
+[[mapped]]
+fence = "reinsurance-accounts-r"
+example = "reinsurance-accounts-r"
+
+[[mapped]]
+fence = "legacy-aggregate-python"
+example = "pricing-reserving-depth-python"
+region = "legacy-aggregate"
+
+[[mapped]]
+fence = "legacy-reserve-python"
+example = "pricing-reserving-depth-python"
+region = "legacy-reserve"
+
+[[mapped]]
+fence = "legacy-aggregate-r"
+example = "pricing-reserving-depth-r"
+region = "legacy-aggregate"
+
+[[mapped]]
+fence = "legacy-reserve-r"
+example = "pricing-reserving-depth-r"
+region = "legacy-reserve"

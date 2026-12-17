@@ -215,3 +215,33 @@ id = "new-figure-freshness-python"
 language = "python"
 script = "figures/check_new_figures.py"
 profile = "python-data"
+
+[[examples]]
+id = "policy-records-python"
+language = "python"
+script = "examples/policy_records.py"
+profile = "python-data"
+
+[[examples]]
+id = "policy-records-r"
+language = "r"
+script = "examples/policy_records.R"
+profile = "r-graph"
+
+[[examples]]
+id = "reinsurance-accounts-python"
+language = "python"
+script = "examples/reinsurance_accounts.py"
+profile = "python-data"
+
+[[examples]]
+id = "reinsurance-accounts-r"
+language = "r"
+script = "examples/reinsurance_accounts.R"
+profile = "r-graph"
+
+[[examples]]
+id = "policy-frequency-figure-python"
+language = "python"
+script = "figures/check_policy_frequency.py"
+profile = "python-data"
