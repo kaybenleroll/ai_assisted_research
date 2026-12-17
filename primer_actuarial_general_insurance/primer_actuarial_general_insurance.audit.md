@@ -4,13 +4,13 @@
 - Audit revision: general-insurance-reader-depth-re-audit
 - Audit schema: 2
 - Source revision: 9483e4d44ccec534d0415ad181e995e887454d81
-- Readiness decision: not-ready
+- Readiness decision: ready
 - Tracked path: primer_actuarial_general_insurance/primer_actuarial_general_insurance.audit.md
 - Starting branch: docs/1015-general-insurance-cat-risk
 - Reviewer(s): Codex independent reviewer
 - Date: 2026-12-17
 - Reviewed revision: 9483e4d44ccec534d0415ad181e995e887454d81
-- Brief reviewed: primer_actuarial_general_insurance/primer_actuarial_general_insurance.brief.md, general-insurance-plan-v1, working-tree SHA-256 427eff464f1ce8d47155a5e15b2e2d8c5fec49a3109a4ed4b7179171cf1a5075
+- Brief reviewed: primer_actuarial_general_insurance/primer_actuarial_general_insurance.brief.md, general-insurance-plan-v1, working-tree SHA-256 7b3b618a3644e7cf3e7ea16a7c4cde1b7aeea49f4e9e2ca175ddf5c954e929e9
 - Core-concept depth matrix: primer_actuarial_general_insurance/primer_actuarial_general_insurance.brief.md, general-insurance-plan-v1
 - Teaching-case contract: maintenance/docs/plans/general-insurance.case.md
 - Review boundary: see current re-audit below. Earlier narrative and gates record historical revisions; they are not current approvals.
@@ -247,7 +247,7 @@ The earlier evidence-checker attempts above used historical planning paths and c
 
 - Content gate: **pass** — bounded primary teaching independently reviewed.
 - Structural gate: **pass** — current source and rendered contents independently reviewed within stated scope.
-- Release readiness: **not-ready** — pending current review and owner review.
+- Release readiness: **ready** — the owner approved the existing draft and authorised its PR, merge and closure; the final checkpoint and limitations are recorded below.
 
 - Historical content gate: **pass** — independently reviewed primary concepts and bounded foundational reader journey at `7117329`; scope limits apply.
 - Historical structural gate: **pass** — independent review of current source boundaries, rendered contents and sampled opening, within the scope recorded below.
@@ -1685,3 +1685,29 @@ coverage percentage. The Australian GIHV syllabus was inaccessible and is not
 assessed. A successful mechanical audit does not replace the owner's review of
 the complete proposed draft before PR creation. Release remains **not-ready**;
 merge also requires approval.
+
+
+### Owner approval and release checkpoint, 17 December 2026
+
+The owner reviewed the existing proposed draft and judged it “good enough to
+call it done for now”, expressly authorising PR creation, merge and closure.
+This decision covers the reviewed source `9483e4d` and its committed outputs;
+it does not approve unreviewed changes to that source. Earlier not-ready
+decisions above are historical records of their respective review stages. The
+brief status was updated solely to record this decision; its current working
+SHA-256 is `7b3b618a3644e7cf3e7ea16a7c4cde1b7aeea49f4e9e2ca175ddf5c954e929e9`.
+
+At checkpoint `e340f06`, the integrator reports `just primer-audit
+primer_actuarial_general_insurance` passed with all 46 example and figure
+checks, as did `just check`, `just readme-check`, offline link checks and
+`just check-agent-contract`. The six MD051 advisories remain lint advisories;
+the independent browser check recorded above verified their rendered targets.
+The pinned PDF rebuild differed in metadata bytes, but extracted text matched
+and the previously reviewed committed PDF was restored. Byte-identical PDF
+reproduction is not claimed. The PDF is untagged; assistive-technology testing
+and exhaustive PDF inspection were not performed. The professional crosswalk
+is a bounded topic screen, with the unavailable Australian GIHV syllabus
+unassessed, and does not establish examination readiness.
+
+Release readiness is **ready** for the owner-authorised existing draft, subject
+to required PR checks and the repository's revision-preserving merge process.
