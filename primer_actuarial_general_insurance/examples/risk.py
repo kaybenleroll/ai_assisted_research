@@ -25,7 +25,8 @@ opening_surplus = opening_cash + receivable - gross_unpaid - other_liability
 def cash_scenario(net_rate, future_cost, stress_increment, recovery_cash=150):
     premium = net_rate * 1000 / 1000  # 1,000 policy-years; pounds to £000
     expenses = premium * .25
-    base = opening_cash - gross_unpaid + recovery_cash + premium - expenses - future_cost
+    base = (opening_cash - gross_unpaid + recovery_cash + premium
+            - expenses - future_cost)
     stress = base - stress_increment
     return premium, expenses, base, stress, stress - other_liability
 

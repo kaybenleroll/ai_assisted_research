@@ -48,7 +48,7 @@ When a loss is reported, claims staff determine whether the reported event meets
 
 At renewal, a changed address, limit or deductible can change both premium and event exposure. A prudent handoff checks policy effective dates and terms against the exposure file before aggregating by segment or location. Underwriting, claims, finance and reinsurance can each have a correct figure for a different date or gross/net basis; reconciliation starts by explaining those definitions rather than forcing the figures to match. The later C2 decision uses a stipulated allocation and factor, not a discovery made by this illustrative workflow.
 
-![C2 occurs on 20 December 2024, after which the 31 December valuation precedes its report on 10 January 2025 and payment and updated snapshot on 1 February.](figures/claim_timeline.png){width=95%}
+![C2 occurs on 20 December 2024, after which the 31 December valuation precedes its report on 10 January 2025 and payment and updated snapshot on 1 February.](figures/claim_timeline.png){width=100%}
 
 The timeline shows why C2 belongs to the accident cohort but is absent from the December reported snapshot. The dated ledger below gives the corresponding amounts.
 
@@ -968,7 +968,7 @@ The five illustrative years are equally weighted, including the year without an 
 
 The assumed occurrence excess-of-loss treaty has £100,000 retention and £150,000 limit. For each event, subtract the retention, floor the result at zero and cap recovery at the limit. A £100,000 event produces no recovery, a £200,000 event recovers £100,000, and a £250,000 or larger event exhausts the £150,000 limit. Net event loss is gross less ceded recovery. The table sums these event-level results by year; gross equals ceded plus net for each year under assumed full collectability.
 
-![Treaty layer: the first £100,000 of each occurrence is retained; the next £150,000 is covered by the treaty; amounts above £250,000 are retained again.](figures/treaty_layer.png){width=85%}
+![Treaty layer: the first £100,000 of each occurrence is retained; the next £150,000 is covered by the treaty; amounts above £250,000 are retained again.](figures/treaty_layer.png){width=100%}
 
 The diagram shows the portion of a single covered occurrence allocated to each layer, not the recovery on an annual total. At £200,000, the treaty pays the £100,000 between attachment and the loss amount.
 
@@ -1002,7 +1002,7 @@ For an annual **occurrence exceedance** measure, take each year's largest event 
 
 Include the zero-event year in the five-year denominator. At a zero threshold, four annual sums are strictly positive but all five are at least zero. These proportions describe this small, equally weighted teaching catalogue; they are not reliable estimates of real-world annual probabilities or return periods. A larger simulated catalogue can have sampling error, and changing the event generation, exposure, vulnerability or terms changes the answer. A reciprocal probability, even when meaningful under an appropriate model, is an average frequency interpretation rather than a schedule of guaranteed events.
 
-![Strict exceedance for five equally weighted years: at £200,000 the occurrence proportion is 40% and the aggregate proportion is 60%; the curves coincide below that threshold.](figures/exceedance.png){width=85%}
+![Strict exceedance for five equally weighted years: at £200,000 the occurrence proportion is 40% and the aggregate proportion is 60%; the curves coincide below that threshold.](figures/exceedance.png){width=100%}
 
 The step plot uses strict exceedance: a point at a threshold shows the proportion strictly above it. The difference at £200,000 arises because one year has two £200,000 events. The tabulated values below also show the inclusive convention and the higher-value scenario.
 
@@ -1265,7 +1265,7 @@ The same £200,000 unpaid estimate should be read alongside the other questions,
 | Reporting liability | What is measured for incurred claims and remaining service at a reporting date? | Applicable accounting rules define cash flows, timing and risk adjustments; the nominal case alone is insufficient. |
 | Prudential capital | What eligible resources and requirement apply at a prudential valuation date? | Jurisdiction-specific measures and risks; neither the nominal reserve nor the toy stress is an SCR. |
 
-#### From an Annual Loss Distribution to a Risk Measure
+### From an Annual Loss Distribution to a Risk Measure
 
 A single stress asks what happens under one specified outcome. A loss distribution assigns probabilities to a set of possible outcomes over a defined horizon and basis. To use one for capital planning, state the horizon, whether losses are gross or retained after reinsurance, which expenses and existing obligations are included, and what resources already fund the expected loss. Rank the annual losses from smallest to largest and accumulate their probabilities. A quantile at a chosen probability is the smallest loss at which the cumulative probability reaches that level. In a discrete catalogue, several probability levels may select the same loss, and the convention for ties matters.
 
@@ -1335,7 +1335,7 @@ Solvency and liquidity are connected but distinct. A receivable, an accounting l
 
 ### Monitor, Explain and Revise
 
-![Control cycle: monitor a new report, diagnose reporting lag, re-select assumptions, recalculate reserve and price, and decide and monitor; new evidence returns the process to monitoring.](figures/control_cycle.png){width=95%}
+![Control cycle: monitor a new report, diagnose reporting lag, re-select assumptions, recalculate reserve and price, and decide and monitor; new evidence returns the process to monitoring.](figures/control_cycle.png){width=100%}
 
 The feedback arrow makes the decision provisional: a further report can start the cycle again.
 
@@ -1360,6 +1360,10 @@ The C2 example shows the feedback path in a compact form. Each row passes a ques
 The following standalone programmes implement the historical bridge, both reserving methods, the conditional cash scenarios and the separate time-value examples. Monetary values are £000 except the stated rate in pounds per policy-year. Hand-derived totals and reconciliation identities are checked with absolute tolerance 0.00000001 where needed. These are synthetic inputs, not evidence that the estimates or assumptions are suitable.
 
 The equivalent standalone R programme uses the same assumptions and hand targets:
+
+```{=latex}
+\ifdim\dimexpr\pagegoal-\pagetotal\relax<8\baselineskip\newpage\fi
+```
 
 **Python:**
 
@@ -1391,7 +1395,8 @@ opening_surplus = opening_cash + receivable - gross_unpaid - other_liability
 def cash_scenario(net_rate, future_cost, stress_increment, recovery_cash=150):
     premium = net_rate * 1000 / 1000  # 1,000 policy-years; pounds to £000
     expenses = premium * .25
-    base = opening_cash - gross_unpaid + recovery_cash + premium - expenses - future_cost
+    base = (opening_cash - gross_unpaid + recovery_cash + premium
+            - expenses - future_cost)
     stress = base - stress_increment
     return premium, expenses, base, stress, stress - other_liability
 
