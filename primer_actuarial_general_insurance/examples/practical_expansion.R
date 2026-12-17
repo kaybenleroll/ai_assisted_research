@@ -17,6 +17,7 @@ for (deductible in c(1000, 3000)) {
 
   # Hand targets distinguish insured loss from the insured property value.
   if (deductible == 1000) {
+    base_premium <- premium
     stopifnot(all(covered$insured == c(1000, 11000)), expected_loss == 1200,
               abs(premium - 13000 / 7) < 1e-10)
   } else {
@@ -25,7 +26,7 @@ for (deductible in c(1000, 3000)) {
   }
 }
 # Renewal comparison uses a stipulated expiring annual premium of £1,600.
-renewal_change <- ((13000 / 7) / 1600 - 1) * 100
+renewal_change <- (base_premium / 1600 - 1) * 100
 binding_payment <- min(max(150000 - 1000, 0), 100000)
 cat('Renewal percentage change, capped payment:', renewal_change, binding_payment, '\n')
 stopifnot(abs(renewal_change - 225 / 14) < 1e-10, binding_payment == 100000)
