@@ -160,3 +160,10 @@ Planning inputs only: independently check each value and source before implement
 - **Spatial/dependence, reporting and probability:** retain the current policy/treaty and cash cases. Specify any new location, hazard and response inputs, dates, bases, prior and alternative before coding; hand-check resulting event, annual/gross/net and conditional decision. For reporting contrasts, specify cash dates/rate and explicitly label the resulting discounted cash flow as illustrative, not an actual IFRS 17 or prudential measurement.
 
 Every published new calculation receives a complete standalone Python and R equivalent matching the labelled inline fences and existing manifest/map; independently derive hand expectations and meaningful edge cases, run offline in pinned runtimes and preserve old fixtures. Exercises need enough new inputs, a worked answer and diagnostic feedback, not merely a command to repeat the prior case.
+
+
+## Promise-Repair Implementation Checkpoint: `fffc13c`
+
+Source `fffc13c7f5cadd28630dd035a7375f346787ff78`. The fixtures planned at `58f0c9a` now appear in source: selection/cycle 95–101; claim expense allocation 420–424; reinstatement 879–885; spatial sensitivity 887–891; unfamiliar exposure/IBNR, changed-pattern CL/BF and catastrophe double count 1743–1755; paired code 1757–1891. The original portfolio and catastrophe catalogue remain separate. Those stipulated examples are candidate teaching, not an independent numerical audit or actuarial sign-off.
+
+The S3 reader orientation is at 3–13. The R6 note at 15 limits its positive claim to three checked regulatory descriptions but does not individually flag other unverified time-sensitive claims. Reconcile source inventory and inline flags with actual inspection before audit handoff; do not expand the claim beyond verified sources. Reference-only boundary sufficiency, figure/navigation quality, screen-reader use and full independent review remain unassessed.

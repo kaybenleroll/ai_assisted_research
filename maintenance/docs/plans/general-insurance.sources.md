@@ -234,3 +234,23 @@ This source plan identifies inspected evidence and remaining verification; it is
 - **Figures and reused visual material:** prefer original diagrams or accessible text/tables; verify permission and attribution for any external image or data. Record provenance and version. Comparator passages from repository primers are contextual editorial evidence, not technical authority.
 
 The prior audit `62ce6b8` withdraws its earlier content pass. New and moved claims, all numerical examples, tab behaviour, keyboard/ARIA/no-JavaScript and render changes need revision-bound review; screen-reader testing and tagged-PDF conformance must not be inferred.
+
+
+## Promise-Repair Citation Rebinding and R6 Scope: `fffc13c`
+
+Source `fffc13c7f5cadd28630dd035a7375f346787ff78`; this is a source navigation and evidence-status inventory, not renewed independent inspection of all cited material. The line-15 note states that the UK SCR coverage, APRA GPS 110 and US RBC descriptions at 1133 were checked against linked Bank of England, APRA and NAIC pages. Implementation reported direct checks on 17 December 2026: APRA page listed 1 July 2023 in force, NAIC page describes RBC as a statutory minimum, and Bank data report was consulted for coverage ratio and separately listed provisions. Verify that every part of each rendered sentence is supported and record reviewer evidence, not just page reachability.
+
+| Source / claim | Current source lines | Provenance and remaining limitation |
+|---|---|---|
+| NAIC occurrence/claims-made | 13 | Earlier inspected overview; actual terms and jurisdiction govern. |
+| OpenStax binomial | 63, 223, 2059 | Earlier accessed discussion; illustrative distributions are synthetic. |
+| CAS premium trend; McClenahan on-level; earned-premium adjustment | 71, 89; 77; 79 | Trend abstract and McClenahan chapter earlier inspected; direct earned-premium adjustment abstract remained inaccessible, search excerpt only. |
+| ASOP 12 selection; CAS underwriting-cycle abstract | 99; 101 | Implementation reported direct ASOP 12 primary review; CAS abstract accessible, full paper not inspected. Neither establishes causal inference from toy take-up. |
+| ASOP 25, ASOP 43, Friedland, CAS IBNR | 225, 233; 364, 418, 424; 390, 418, 2051; 400 | Prior direct checks and instructional text; US professional and historical-text scope limits apply. ALAE/ULAE classification conventions require independent source review. |
+| NAIC catastrophe model; Lloyd's outwards reinsurance; CAS exceedance | 851, 875, 2053; 885; 895 | NAIC and Lloyd's primary pages reported accessed; Lloyd's requirements support allocation context, not all hypothetical reinstatement mechanics. Verify treaty-mechanism support and exact claim; CAS 2021 document was earlier inspected. |
+| NIST Wilson; FEMA | 972; 974, 2055 | Prior checks; FEMA indexed primary PDF text inspected but some direct opens failed. |
+| ASOP 56 | 982, 2057 | Official guidance found in earlier research; independently inspect full current standard and purpose/scope. |
+| IFRS; Bank of England/APRA/NAIC RBC; NAIC reinsurance | 1131, 2052; 1133; 1148 | Earlier primary checks. Verify local adoption and current version; management toy is not IFRS/SCR. |
+| HMRC, IAIS ALM, PRA 2026 and IAIS ICP16 | 1182; 1186; 1200, 2054 | Earlier source research; validate exact claims/current applicability. PRA exercise is not a forecast or toy calibration. |
+
+**Open R6 reconciliation:** the source note at 15 disclaims verification beyond three regulatory descriptions, but it does not identify which other time-sensitive claims are unverified inline. Determine each claim's actual verification status from source evidence, independently recheck as needed, and either verify it or flag it locally; make the note match only verified scope. Until this reconciliation the post-draft handoff is not complete. An offline link pass is not source verification.
