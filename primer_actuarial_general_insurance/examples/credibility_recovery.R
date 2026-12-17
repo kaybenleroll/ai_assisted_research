@@ -35,14 +35,17 @@ position <- function(recoverable, receipt_date, as_of) {
 }
 opening_base <- position(150, horizon, valuation)
 opening_delayed <- position(140, late_receipt, valuation)
-stopifnot(all(unlist(opening_base, use.names = FALSE) == c(1000,150,200)), all(unlist(opening_delayed, use.names = FALSE) == c(1000,140,200)),
+stopifnot(all(unlist(opening_base, use.names = FALSE) == c(1000,150,200)),
+          all(unlist(opening_delayed, use.names = FALSE) == c(1000,140,200)),
           opening_base$cash + opening_base$receivable - opening_base$unpaid == 950,
           opening_delayed$cash + opening_delayed$receivable - opening_delayed$unpaid == 940)
 base <- position(150, horizon, horizon)
 delayed <- position(140, late_receipt, horizon)
 settled <- position(140, late_receipt, late_receipt)
-stopifnot(all(unlist(base, use.names = FALSE) == c(950,0,0)), all(unlist(delayed, use.names = FALSE) == c(800,140,0)),
-          all(unlist(settled, use.names = FALSE) == c(940,0,0)), sum(unlist(base)) - sum(unlist(delayed)) == 10,
+stopifnot(all(unlist(base, use.names = FALSE) == c(950,0,0)),
+          all(unlist(delayed, use.names = FALSE) == c(800,140,0)),
+          all(unlist(settled, use.names = FALSE) == c(940,0,0)),
+          sum(unlist(base)) - sum(unlist(delayed)) == 10,
           delayed$cash + delayed$receivable == settled$cash + settled$receivable)
 positions <- bind_rows(base = base, delayed = delayed,
                        settled = settled, .id = "scenario")

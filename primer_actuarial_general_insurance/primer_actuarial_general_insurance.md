@@ -315,8 +315,9 @@ assert ((policies['count'] > 0) & (policies['start'] < policies['end'])).all()
 assert ((claims['count'] > 0) & (claims['occurrence'] <= claims['report']) &
         (claims['report'] <= claims['payment']) & (claims['paid'] >= 0) &
         (claims['case'] >= 0)).all()
-exposure = (policies['count'] * (policies['end'] - policies['start']).map(lambda duration: duration.days) /
-            (end - start).days).sum()
+policy_days = (policies['end'] - policies['start']).map(
+    lambda duration: duration.days)
+exposure = (policies['count'] * policy_days / (end - start).days).sum()
 
 def snapshot(valuation):
     if valuation not in (D('2024-12-31'), D('2025-02-01')):
@@ -365,7 +366,8 @@ blend = weight * own + (1 - weight) * complement
 assert blend == 450 and min(own, complement) <= blend <= max(own, complement)
 assert 0 * own + 1 * complement == complement and 1 * own + 0 * complement == own
 print('exposure and snapshots:', exposure, old, updated)
-print('gross indications:', gross_rate(old['incurred']), gross_rate(updated['incurred']), gross_rate(updated['incurred'], 1.1))
+print('gross indications:', gross_rate(old['incurred']),
+      gross_rate(updated['incurred']), gross_rate(updated['incurred'], 1.1))
 print('loss ratio, indicated change:', loss_ratio, change)
 print('illustrative aggregate mean, variance, credibility blend:', mean, variance, blend)
 
@@ -388,7 +390,8 @@ for count, weight in count_weights:
     for severities in combinations:
         total = sum(severities)
         aggregate_prob[total] = aggregate_prob.get(total, 0) + weight / 16 / len(combinations)
-assert [aggregate_prob[x] for x in (0, 100, 200, 300, 400, 600)] == [8/16, 2/16, 1/16, 2/16, 2/16, 1/16]
+assert [aggregate_prob[x] for x in (0, 100, 200, 300, 400, 600)] == [
+    8/16, 2/16, 1/16, 2/16, 2/16, 1/16]
 assert sum(x * probability for x, probability in aggregate_prob.items()) == 150
 assert sum(probability for x, probability in aggregate_prob.items() if x > 300) == 3/16
 # Tail selection is hypothetical; values in £000.
@@ -444,8 +447,11 @@ stopifnot(inherits(try(snapshot(as.Date('2025-01-15')), silent = TRUE), 'try-err
 stopifnot(exposure == 1000, all(old == c(100, 400000, 500000)),
           all(updated == c(101, 410000, 540000)))
 # Hold the selected factor fixed to isolate the changed snapshot.
-gross_rate <- function(incurred, factor = 1.2) ((incurred * factor - 300000) * 1.05 + 210000) / exposure / .70
-stopifnot(abs(gross_rate(old['incurred']) - 750) < 1e-8, abs(gross_rate(updated['incurred']) - 822) < 1e-8)
+gross_rate <- function(incurred, factor = 1.2) {
+  ((incurred * factor - 300000) * 1.05 + 210000) / exposure / .70
+}
+stopifnot(abs(gross_rate(old['incurred']) - 750) < 1e-8,
+          abs(gross_rate(updated['incurred']) - 822) < 1e-8)
 # Hypothetical 1.1 factor gives 594000 ultimate and a 741 rate.
 stopifnot(abs(gross_rate(updated['incurred'], 1.1) - 741) < 1e-8)
 on_level_premium <- 700000 * 1.10
@@ -467,7 +473,9 @@ blend <- weight * own + (1 - weight) * complement
 stopifnot(blend == 450, blend >= min(own, complement), blend <= max(own, complement),
           0 * own + 1 * complement == complement, 1 * own + 0 * complement == own)
 print(list(exposure = exposure, old = old, updated = updated,
-           rates = c(gross_rate(old['incurred']), gross_rate(updated['incurred']), gross_rate(updated['incurred'], 1.1)),
+           rates = c(gross_rate(old['incurred']),
+                     gross_rate(updated['incurred']),
+                     gross_rate(updated['incurred'], 1.1)),
            loss_ratio = loss_ratio, change = change, mean = mean_loss,
            variance = variance, blend = blend))
 
@@ -1123,7 +1131,8 @@ stopifnot(paid_factor == 2, incurred_factor == 1.25,
           paid_ultimate - paid < case) # investigate, do not automatically select
 print(list(old_cost = old_cost, new_cost = new_cost, old_rate = old_rate, new_rate = new_rate,
            future_cost = future_cost, indication = indication, change = change,
-           paid = paid_ultimate, incurred = incurred_ultimate, bf = bf_ultimate, revised = revised_ultimate))
+           paid = paid_ultimate, incurred = incurred_ultimate,
+           bf = bf_ultimate, revised = revised_ultimate))
 ```
 
 ## Catastrophe Events and Risk Transfer
@@ -1326,18 +1335,23 @@ assert base["annual"]["ceded"].tolist() == [0, 0, 150, 200, 150]
 assert base["annual"]["net"].tolist() == [0, 100, 150, 200, 100]
 assert base["annual"]["maximum"].tolist() == [0, 100, 300, 200, 250]
 assert [recovery(x) for x in (50, 100, 200, 250, 300)] == [0, 0, 100, 150, 150]
-assert recovery(base['annual'].loc[4, 'gross']) == 150 != base["annual"].loc[4, "ceded"]  # wrong annual application
+# Applying the layer once to an annual sum is wrong for this treaty.
+assert recovery(base['annual'].loc[4, 'gross']) == 150
+assert base['annual'].loc[4, 'ceded'] == 200
 occ, agg = base["annual"]["maximum"], base["annual"]["gross"]
 assert sum(x > 200 for x in occ) == 2 and sum(x > 200 for x in agg) == 3
 assert sum(x >= 200 for x in occ) == 3 and sum(x >= 200 for x in agg) == 3
 assert sum(x > 0 for x in agg) == 4 and sum(x >= 0 for x in agg) == 5
 assert isclose(base["gross_rate"], 750) and isclose(base["net_rate"], 5350 / 7)
-assert max(base["annual"]["net"]) == 200 and max(base["annual"]["net"]) - sum(base["annual"]["net"]) / 5 == 90
+assert max(base["annual"]["net"]) == 200
+assert max(base["annual"]["net"]) - sum(base["annual"]["net"]) / 5 == 90
 higher = calculate(1100)
 assert all(isclose(a, b) for a, b in zip(higher["annual"]["gross"], [0, 110, 330, 440, 275]))
 assert all(isclose(a, b) for a, b in zip(higher["annual"]["ceded"], [0, 10, 150, 240, 150]))
 assert isclose(higher["gross_rate"], 780) and isclose(higher["net_rate"], 780)
-assert isclose(max(higher["annual"]["net"]), 200) and isclose(max(higher["annual"]["net"]) - sum(higher["annual"]["net"]) / 5, 79)
+assert isclose(max(higher["annual"]["net"]), 200)
+assert isclose(max(higher["annual"]["net"]) -
+               sum(higher["annual"]["net"]) / 5, 79)
 # Hand-counted steps: counts out of five years, including the zero-event year.
 thresholds = [0, 100, 110, 200, 220, 250, 275, 300, 330, 400, 440]
 def steps(values, inclusive=False):
@@ -1352,18 +1366,24 @@ assert steps(higher["annual"]["maximum"], True) == [5, 4, 4, 3, 3, 2, 2, 1, 1, 0
 assert steps(higher["annual"]["gross"], True) == [5, 4, 4, 3, 3, 3, 3, 2, 2, 1, 1]
 print('thresholds (£000):', thresholds)
 for label, scenario in [('base', base), ('higher', higher)]:
-    print(label, 'strict occurrence/aggregate:', steps(scenario["annual"]["maximum"]), steps(scenario["annual"]["gross"]))
-    print(label, 'inclusive occurrence/aggregate:', steps(scenario["annual"]["maximum"], True), steps(scenario["annual"]["gross"], True))
+    print(label, 'strict occurrence/aggregate:',
+          steps(scenario["annual"]["maximum"]),
+          steps(scenario["annual"]["gross"]))
+    print(label, 'inclusive occurrence/aggregate:',
+          steps(scenario["annual"]["maximum"], True),
+          steps(scenario["annual"]["gross"], True))
 print('base gross, ceded, net annual:', base["annual"][["gross", "ceded", "net"]])
 print('gross/net rate (£ per policy-year):', [base[name] for name in ("gross_rate", "net_rate")])
 print('higher-value gross, ceded, net annual:', higher["annual"][["gross", "ceded", "net"]])
-print('higher-value gross/net rate (£ per policy-year):', [higher[name] for name in ("gross_rate", "net_rate")])
+print('higher-value gross/net rate (£ per policy-year):',
+      [higher[name] for name in ("gross_rate", "net_rate")])
 
 # Nearest-rank 80% annual aggregate quantile, five equally weighted years.
 gross_q = sorted(base["annual"]["gross"])[3]
 net_q = sorted(base["annual"]["net"])[3]
 assert (gross_q, net_q) == (300, 150)
-assert (gross_q - sum(base["annual"]["gross"]) / 5, net_q - sum(base["annual"]["net"]) / 5) == (90, 40)
+assert (gross_q - sum(base["annual"]["gross"]) / 5,
+        net_q - sum(base["annual"]["net"]) / 5) == (90, 40)
 print('80% gross/net quantile and excess over mean:', gross_q, net_q, 90, 40)
 ```
 
@@ -1396,16 +1416,19 @@ base <- calculate(1000)
 stopifnot(all(base$gross == c(0,100,300,400,250)), all(base$ceded == c(0,0,150,200,150)),
           all(base$net == c(0,100,150,200,100)), all(base$maximum == c(0,100,300,200,250)),
           all(recovery(c(50,100,200,250,300)) == c(0,0,100,150,150)))
-stopifnot(recovery(base |> filter(year == 4) |> pull(gross)) == 150, (base |> filter(year == 4) |> pull(ceded)) == 200)
+stopifnot(recovery(base |> filter(year == 4) |> pull(gross)) == 150,
+          (base |> filter(year == 4) |> pull(ceded)) == 200)
 stopifnot(sum(base$maximum > 200) == 2, sum(base$gross > 200) == 3,
           sum(base$maximum >= 200) == 3, sum(base$gross >= 200) == 3,
           sum(base$gross > 0) == 4, sum(base$gross >= 0) == 5)
-stopifnot(abs(((315 + mean(base$gross)) / .70) - 750) < 1e-8, abs(((315 + mean(base$net) + 110) / .70) - 5350 / 7) < 1e-8,
+stopifnot(abs(((315 + mean(base$gross)) / .70) - 750) < 1e-8,
+          abs(((315 + mean(base$net) + 110) / .70) - 5350 / 7) < 1e-8,
           max(base$net) == 200, max(base$net) - mean(base$net) == 90)
 higher <- calculate(1100)
 stopifnot(all(abs(higher$gross - c(0,110,330,440,275)) < 1e-8),
           all(abs(higher$ceded - c(0,10,150,240,150)) < 1e-8),
-          abs(((315 + mean(higher$gross)) / .70) - 780) < 1e-8, abs(((315 + mean(higher$net) + 110) / .70) - 780) < 1e-8,
+          abs(((315 + mean(higher$gross)) / .70) - 780) < 1e-8,
+          abs(((315 + mean(higher$net) + 110) / .70) - 780) < 1e-8,
           abs(max(higher$net) - 200) < 1e-8, abs(max(higher$net) - mean(higher$net) - 79) < 1e-8)
 # Hand-counted steps: counts out of five years, including the zero-event year.
 thresholds <- c(0, 100, 110, 200, 220, 250, 275, 300, 330, 400, 440)
@@ -1675,9 +1698,13 @@ cash_scenario <- function(net_rate, future_cost, stress_increment, recovery_cash
 }
 base <- cash_scenario(5350 / 7, 535, 90)
 stopifnot(opening_surplus == 650,
-          all(abs(unlist(base, use.names = FALSE) - c(5350 / 7, 2675 / 14, 13835 / 14, 12575 / 14, 8375 / 14)) < 1e-8))
+          all(abs(unlist(base, use.names = FALSE) -
+                  c(5350 / 7, 2675 / 14, 13835 / 14, 12575 / 14,
+                    8375 / 14)) < 1e-8))
 shortfall <- cash_scenario(5350 / 7, 535, 90, 120)
-stopifnot(gross_unpaid - 120 == 80, abs(shortfall$stressed_surplus - (base$stressed_surplus - 30)) < 1e-8)
+stopifnot(gross_unpaid - 120 == 80,
+          abs(shortfall$stressed_surplus -
+                (base$stressed_surplus - 30)) < 1e-8)
 higher <- cash_scenario(780, 546, 79)
 stopifnot(all(abs(unlist(higher, use.names = FALSE) - c(780, 195, 989, 910, 610)) < 1e-8))
 scenarios <- bind_rows(base = base, shortfall = shortfall,
@@ -1710,7 +1737,8 @@ stopifnot(abs(pv - 2000 / 21) < 1e-8, future_cost - future_premium == 10)
 print(list(gross = gross_unpaid, recoverable = receivable, net = net_unpaid,
            bf = bf, bf_unpaid = bf - paid, opening = opening_surplus, base = base,
            shortfall = shortfall, higher = higher, pv = pv, gap = future_cost - future_premium))
-print(list(trigger_above = base$stressed_surplus - trigger, trigger_below = trigger - shortfall$stressed_surplus,
+print(list(trigger_above = base$stressed_surplus - trigger,
+           trigger_below = trigger - shortfall$stressed_surplus,
            liquidity_gap = liquidity_gap, sale_principal = sale_principal))
 ```
 
@@ -1747,13 +1775,18 @@ base_annual = summary(base)
 assert base_annual.loc[1, 'gross'] == 0
 assert base.loc[base['year'] == 4, 'loss'].tolist() == [200, 200]
 revised_annual = summary(revised)
-assert revised_annual['gross'].tolist() == [0,250,300,400,250] and revised_annual['ceded'].tolist() == [0,50,150,200,150]
+assert revised_annual['gross'].tolist() == [0,250,300,400,250]
+assert revised_annual['ceded'].tolist() == [0,50,150,200,150]
 assert sum(base_annual['gross']) / 5 == 210 and sum(base_annual['ceded']) / 5 == 100
 assert sum(revised_annual['gross']) / 5 == 240 and sum(revised_annual['ceded']) / 5 == 110
-assert sum(x > 200 for x in base_annual['gross']) == 3 and sum(x > 200 for x in revised_annual['gross']) == 4
-assert sum(x > 200 for x in base_annual['maximum']) == sum(x > 200 for x in revised_annual['maximum']) == 2
+assert sum(x > 200 for x in base_annual['gross']) == 3
+assert sum(x > 200 for x in revised_annual['gross']) == 4
+assert sum(x > 200 for x in base_annual['maximum']) == 2
+assert sum(x > 200 for x in revised_annual['maximum']) == 2
 assert isclose((315 + sum(revised_annual['gross']) / 5) / .70, 5550 / 7)
-assert isclose((315 + (sum(revised_annual['gross'])-sum(revised_annual['ceded'])) / 5 + 110) / .70, 5550 / 7)
+assert isclose((315 + (sum(revised_annual['gross']) -
+                       sum(revised_annual['ceded'])) / 5 + 110) / .70,
+               5550 / 7)
 # Every distinct annual maximum or aggregate in either event catalogue.
 thresholds = [0, 100, 150, 200, 250, 300, 400]
 def counts(values, inclusive=False):
@@ -1767,7 +1800,9 @@ assert counts(base_annual['gross'], True) == [5,4,3,3,3,2,1]
 assert counts(revised_annual['maximum'], True) == [5,4,4,3,2,1,0]
 assert counts(revised_annual['gross'], True) == [5,4,4,4,4,2,1]
 print('breakpoints (£000):', thresholds)
-for label, maximum, aggregate in [('base', base_annual['maximum'], base_annual['gross']), ('revised', revised_annual['maximum'], revised_annual['gross'])]:
+for label, annual in [('base', base_annual), ('revised', revised_annual)]:
+    maximum = annual['maximum']
+    aggregate = annual['gross']
     print(label, 'strict:', counts(maximum), counts(aggregate))
     print(label, 'inclusive:', counts(maximum, True), counts(aggregate, True))
 # Wilson interval for a hypothetical iid Bernoulli sample: k=3, n=5, z=1.96.
@@ -1798,7 +1833,8 @@ assert provision == 10 and max(80 - (unearned_premium - deferred_cost), 0) == 0
 asset = 100
 assert asset * 1.05 == 105 and asset * 1.03 == 103
 assert asset * 1.05 - 104 == 1 and asset * 1.03 - 104 == -1
-print('revised gross/ceded/max:', revised_annual['gross'], revised_annual['ceded'], revised_annual['maximum'])
+print('revised gross/ceded/max:',
+      revised_annual[['gross', 'ceded', 'maximum']])
 print('hypothetical Wilson interval:', centre-half, centre+half)
 print('updated ultimate, unpaid, rate, stressed surplus:', ultimate, unpaid, rate, closing)
 print('simple provision and future asset values:', provision, 105, 103)
@@ -1941,7 +1977,8 @@ def position(recoverable, receipt_date, as_of):
 
 opening_base = position(150, horizon, valuation)
 opening_delayed = position(140, late_receipt, valuation)
-assert tuple(opening_base.values()) == (1000, 150, 200) and tuple(opening_delayed.values()) == (1000, 140, 200)
+assert tuple(opening_base.values()) == (1000, 150, 200)
+assert tuple(opening_delayed.values()) == (1000, 140, 200)
 assert opening_base["cash"] + opening_base["receivable"] - opening_base["unpaid"] == 950
 assert opening_delayed["cash"] + opening_delayed["receivable"] - opening_delayed["unpaid"] == 940
 base = position(150, horizon, horizon)
@@ -1998,14 +2035,17 @@ position <- function(recoverable, receipt_date, as_of) {
 }
 opening_base <- position(150, horizon, valuation)
 opening_delayed <- position(140, late_receipt, valuation)
-stopifnot(all(unlist(opening_base, use.names = FALSE) == c(1000,150,200)), all(unlist(opening_delayed, use.names = FALSE) == c(1000,140,200)),
+stopifnot(all(unlist(opening_base, use.names = FALSE) == c(1000,150,200)),
+          all(unlist(opening_delayed, use.names = FALSE) == c(1000,140,200)),
           opening_base$cash + opening_base$receivable - opening_base$unpaid == 950,
           opening_delayed$cash + opening_delayed$receivable - opening_delayed$unpaid == 940)
 base <- position(150, horizon, horizon)
 delayed <- position(140, late_receipt, horizon)
 settled <- position(140, late_receipt, late_receipt)
-stopifnot(all(unlist(base, use.names = FALSE) == c(950,0,0)), all(unlist(delayed, use.names = FALSE) == c(800,140,0)),
-          all(unlist(settled, use.names = FALSE) == c(940,0,0)), sum(unlist(base)) - sum(unlist(delayed)) == 10,
+stopifnot(all(unlist(base, use.names = FALSE) == c(950,0,0)),
+          all(unlist(delayed, use.names = FALSE) == c(800,140,0)),
+          all(unlist(settled, use.names = FALSE) == c(940,0,0)),
+          sum(unlist(base)) - sum(unlist(delayed)) == 10,
           delayed$cash + delayed$receivable == settled$cash + settled$receivable)
 positions <- bind_rows(base = base, delayed = delayed,
                        settled = settled, .id = "scenario")
@@ -2114,11 +2154,13 @@ counts = [(annual['maximum'] > threshold).sum(),
 # Independent hand targets, including the zero year and attachment/exhaustion.
 assert annual.loc[1, 'total'] == 0
 assert events.loc[events['year'] == 4, 'loss'].tolist() == [100, 100]
-assert annual['maximum'].tolist() == [0, 80, 120, 100] and annual['total'].tolist() == [0, 150, 120, 200]
+assert annual['maximum'].tolist() == [0, 80, 120, 100]
+assert annual['total'].tolist() == [0, 150, 120, 200]
 assert counts == [1, 2, 3, 3] and len(annual) == 4
 assert [recover(x) for x in (0, 50, 80, 100, 110, 120)] == [0, 0, 30, 50, 60, 60]
 assert annual['ceded'].tolist() == [0, 50, 60, 100] and annual['net'].tolist() == [0, 100, 60, 100]
-assert recover(annual.loc[4, 'total']) == 60 and annual.loc[4, 'ceded'] - recover(annual.loc[4, 'total']) == 40
+assert recover(annual.loc[4, 'total']) == 60
+assert annual.loc[4, 'ceded'] - recover(annual.loc[4, 'total']) == 40
 print('Annual event results (£000):\n', annual)
 print('occurrence >, >=; aggregate >, >= counts out of four:', counts)
 ```

@@ -30,8 +30,11 @@ stopifnot(inherits(try(snapshot(as.Date('2025-01-15')), silent = TRUE), 'try-err
 stopifnot(exposure == 1000, all(old == c(100, 400000, 500000)),
           all(updated == c(101, 410000, 540000)))
 # Hold the selected factor fixed to isolate the changed snapshot.
-gross_rate <- function(incurred, factor = 1.2) ((incurred * factor - 300000) * 1.05 + 210000) / exposure / .70
-stopifnot(abs(gross_rate(old['incurred']) - 750) < 1e-8, abs(gross_rate(updated['incurred']) - 822) < 1e-8)
+gross_rate <- function(incurred, factor = 1.2) {
+  ((incurred * factor - 300000) * 1.05 + 210000) / exposure / .70
+}
+stopifnot(abs(gross_rate(old['incurred']) - 750) < 1e-8,
+          abs(gross_rate(updated['incurred']) - 822) < 1e-8)
 # Hypothetical 1.1 factor gives 594000 ultimate and a 741 rate.
 stopifnot(abs(gross_rate(updated['incurred'], 1.1) - 741) < 1e-8)
 on_level_premium <- 700000 * 1.10
@@ -53,7 +56,9 @@ blend <- weight * own + (1 - weight) * complement
 stopifnot(blend == 450, blend >= min(own, complement), blend <= max(own, complement),
           0 * own + 1 * complement == complement, 1 * own + 0 * complement == own)
 print(list(exposure = exposure, old = old, updated = updated,
-           rates = c(gross_rate(old['incurred']), gross_rate(updated['incurred']), gross_rate(updated['incurred'], 1.1)),
+           rates = c(gross_rate(old['incurred']),
+                     gross_rate(updated['incurred']),
+                     gross_rate(updated['incurred'], 1.1)),
            loss_ratio = loss_ratio, change = change, mean = mean_loss,
            variance = variance, blend = blend))
 

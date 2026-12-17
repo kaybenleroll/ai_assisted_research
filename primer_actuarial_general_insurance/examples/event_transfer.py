@@ -21,10 +21,12 @@ counts = [(annual['maximum'] > threshold).sum(),
 # Independent hand targets, including the zero year and attachment/exhaustion.
 assert annual.loc[1, 'total'] == 0
 assert events.loc[events['year'] == 4, 'loss'].tolist() == [100, 100]
-assert annual['maximum'].tolist() == [0, 80, 120, 100] and annual['total'].tolist() == [0, 150, 120, 200]
+assert annual['maximum'].tolist() == [0, 80, 120, 100]
+assert annual['total'].tolist() == [0, 150, 120, 200]
 assert counts == [1, 2, 3, 3] and len(annual) == 4
 assert [recover(x) for x in (0, 50, 80, 100, 110, 120)] == [0, 0, 30, 50, 60, 60]
 assert annual['ceded'].tolist() == [0, 50, 60, 100] and annual['net'].tolist() == [0, 100, 60, 100]
-assert recover(annual.loc[4, 'total']) == 60 and annual.loc[4, 'ceded'] - recover(annual.loc[4, 'total']) == 40
+assert recover(annual.loc[4, 'total']) == 60
+assert annual.loc[4, 'ceded'] - recover(annual.loc[4, 'total']) == 40
 print('Annual event results (£000):\n', annual)
 print('occurrence >, >=; aggregate >, >= counts out of four:', counts)

@@ -45,4 +45,5 @@ stopifnot(paid_factor == 2, incurred_factor == 1.25,
           paid_ultimate - paid < case) # investigate, do not automatically select
 print(list(old_cost = old_cost, new_cost = new_cost, old_rate = old_rate, new_rate = new_rate,
            future_cost = future_cost, indication = indication, change = change,
-           paid = paid_ultimate, incurred = incurred_ultimate, bf = bf_ultimate, revised = revised_ultimate))
+           paid = paid_ultimate, incurred = incurred_ultimate,
+           bf = bf_ultimate, revised = revised_ultimate))

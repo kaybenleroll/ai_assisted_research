@@ -18,8 +18,9 @@ assert ((policies['count'] > 0) & (policies['start'] < policies['end'])).all()
 assert ((claims['count'] > 0) & (claims['occurrence'] <= claims['report']) &
         (claims['report'] <= claims['payment']) & (claims['paid'] >= 0) &
         (claims['case'] >= 0)).all()
-exposure = (policies['count'] * (policies['end'] - policies['start']).map(lambda duration: duration.days) /
-            (end - start).days).sum()
+policy_days = (policies['end'] - policies['start']).map(
+    lambda duration: duration.days)
+exposure = (policies['count'] * policy_days / (end - start).days).sum()
 
 def snapshot(valuation):
     if valuation not in (D('2024-12-31'), D('2025-02-01')):
@@ -68,7 +69,8 @@ blend = weight * own + (1 - weight) * complement
 assert blend == 450 and min(own, complement) <= blend <= max(own, complement)
 assert 0 * own + 1 * complement == complement and 1 * own + 0 * complement == own
 print('exposure and snapshots:', exposure, old, updated)
-print('gross indications:', gross_rate(old['incurred']), gross_rate(updated['incurred']), gross_rate(updated['incurred'], 1.1))
+print('gross indications:', gross_rate(old['incurred']),
+      gross_rate(updated['incurred']), gross_rate(updated['incurred'], 1.1))
 print('loss ratio, indicated change:', loss_ratio, change)
 print('illustrative aggregate mean, variance, credibility blend:', mean, variance, blend)
 
@@ -91,7 +93,8 @@ for count, weight in count_weights:
     for severities in combinations:
         total = sum(severities)
         aggregate_prob[total] = aggregate_prob.get(total, 0) + weight / 16 / len(combinations)
-assert [aggregate_prob[x] for x in (0, 100, 200, 300, 400, 600)] == [8/16, 2/16, 1/16, 2/16, 2/16, 1/16]
+assert [aggregate_prob[x] for x in (0, 100, 200, 300, 400, 600)] == [
+    8/16, 2/16, 1/16, 2/16, 2/16, 1/16]
 assert sum(x * probability for x, probability in aggregate_prob.items()) == 150
 assert sum(probability for x, probability in aggregate_prob.items() if x > 300) == 3/16
 # Tail selection is hypothetical; values in £000.

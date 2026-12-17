@@ -22,13 +22,18 @@ base_annual = summary(base)
 assert base_annual.loc[1, 'gross'] == 0
 assert base.loc[base['year'] == 4, 'loss'].tolist() == [200, 200]
 revised_annual = summary(revised)
-assert revised_annual['gross'].tolist() == [0,250,300,400,250] and revised_annual['ceded'].tolist() == [0,50,150,200,150]
+assert revised_annual['gross'].tolist() == [0,250,300,400,250]
+assert revised_annual['ceded'].tolist() == [0,50,150,200,150]
 assert sum(base_annual['gross']) / 5 == 210 and sum(base_annual['ceded']) / 5 == 100
 assert sum(revised_annual['gross']) / 5 == 240 and sum(revised_annual['ceded']) / 5 == 110
-assert sum(x > 200 for x in base_annual['gross']) == 3 and sum(x > 200 for x in revised_annual['gross']) == 4
-assert sum(x > 200 for x in base_annual['maximum']) == sum(x > 200 for x in revised_annual['maximum']) == 2
+assert sum(x > 200 for x in base_annual['gross']) == 3
+assert sum(x > 200 for x in revised_annual['gross']) == 4
+assert sum(x > 200 for x in base_annual['maximum']) == 2
+assert sum(x > 200 for x in revised_annual['maximum']) == 2
 assert isclose((315 + sum(revised_annual['gross']) / 5) / .70, 5550 / 7)
-assert isclose((315 + (sum(revised_annual['gross'])-sum(revised_annual['ceded'])) / 5 + 110) / .70, 5550 / 7)
+assert isclose((315 + (sum(revised_annual['gross']) -
+                       sum(revised_annual['ceded'])) / 5 + 110) / .70,
+               5550 / 7)
 # Every distinct annual maximum or aggregate in either event catalogue.
 thresholds = [0, 100, 150, 200, 250, 300, 400]
 def counts(values, inclusive=False):
@@ -42,7 +47,9 @@ assert counts(base_annual['gross'], True) == [5,4,3,3,3,2,1]
 assert counts(revised_annual['maximum'], True) == [5,4,4,3,2,1,0]
 assert counts(revised_annual['gross'], True) == [5,4,4,4,4,2,1]
 print('breakpoints (£000):', thresholds)
-for label, maximum, aggregate in [('base', base_annual['maximum'], base_annual['gross']), ('revised', revised_annual['maximum'], revised_annual['gross'])]:
+for label, annual in [('base', base_annual), ('revised', revised_annual)]:
+    maximum = annual['maximum']
+    aggregate = annual['gross']
     print(label, 'strict:', counts(maximum), counts(aggregate))
     print(label, 'inclusive:', counts(maximum, True), counts(aggregate, True))
 # Wilson interval for a hypothetical iid Bernoulli sample: k=3, n=5, z=1.96.
@@ -73,7 +80,8 @@ assert provision == 10 and max(80 - (unearned_premium - deferred_cost), 0) == 0
 asset = 100
 assert asset * 1.05 == 105 and asset * 1.03 == 103
 assert asset * 1.05 - 104 == 1 and asset * 1.03 - 104 == -1
-print('revised gross/ceded/max:', revised_annual['gross'], revised_annual['ceded'], revised_annual['maximum'])
+print('revised gross/ceded/max:',
+      revised_annual[['gross', 'ceded', 'maximum']])
 print('hypothetical Wilson interval:', centre-half, centre+half)
 print('updated ultimate, unpaid, rate, stressed surplus:', ultimate, unpaid, rate, closing)
 print('simple provision and future asset values:', provision, 105, 103)

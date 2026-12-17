@@ -32,9 +32,13 @@ cash_scenario <- function(net_rate, future_cost, stress_increment, recovery_cash
 }
 base <- cash_scenario(5350 / 7, 535, 90)
 stopifnot(opening_surplus == 650,
-          all(abs(unlist(base, use.names = FALSE) - c(5350 / 7, 2675 / 14, 13835 / 14, 12575 / 14, 8375 / 14)) < 1e-8))
+          all(abs(unlist(base, use.names = FALSE) -
+                  c(5350 / 7, 2675 / 14, 13835 / 14, 12575 / 14,
+                    8375 / 14)) < 1e-8))
 shortfall <- cash_scenario(5350 / 7, 535, 90, 120)
-stopifnot(gross_unpaid - 120 == 80, abs(shortfall$stressed_surplus - (base$stressed_surplus - 30)) < 1e-8)
+stopifnot(gross_unpaid - 120 == 80,
+          abs(shortfall$stressed_surplus -
+                (base$stressed_surplus - 30)) < 1e-8)
 higher <- cash_scenario(780, 546, 79)
 stopifnot(all(abs(unlist(higher, use.names = FALSE) - c(780, 195, 989, 910, 610)) < 1e-8))
 scenarios <- bind_rows(base = base, shortfall = shortfall,
@@ -67,5 +71,6 @@ stopifnot(abs(pv - 2000 / 21) < 1e-8, future_cost - future_premium == 10)
 print(list(gross = gross_unpaid, recoverable = receivable, net = net_unpaid,
            bf = bf, bf_unpaid = bf - paid, opening = opening_surplus, base = base,
            shortfall = shortfall, higher = higher, pv = pv, gap = future_cost - future_premium))
-print(list(trigger_above = base$stressed_surplus - trigger, trigger_below = trigger - shortfall$stressed_surplus,
+print(list(trigger_above = base$stressed_surplus - trigger,
+           trigger_below = trigger - shortfall$stressed_surplus,
            liquidity_gap = liquidity_gap, sale_principal = sale_principal))
