@@ -269,3 +269,25 @@ Source `01a373f5db924aca9bee260296d0bc9b06ae3134`. The prior `fffc13c` inventory
 | Other selected cited claims, lines in the `fffc13c` table | The source research table reports direct, scoped checks for NAIC triggers/cat models/reinsurance/RBC; OpenStax; CAS premium-trend and IBNR abstracts, on-level text, Friedland and 2021 exceedance clarification; ASOP 12/25/43/56; NIST; IFRS key terms/2018 education; Bank/PRA, APRA, HMRC and IAIS. These are checks of described passages or abstracts, not full-text or universal applicability claims. |
 
 Independent claim-to-source review, current effective rules and local applicability remain necessary; the R6 note is not an actuarial or legal assurance. The source's hypothetical calculations are not empirical findings.
+
+
+## Independent Source Sweep and R6 Rebinding: `b69fa2a`
+
+Source `b69fa2a73b61fcdf14d9340109d2c1a26976c885` changes only the undated source-verification note at line 15 relative to `01a373f`, using the prescribed “sections 1–9” wording; no source locators move. Rendered contents confirms those section numbers. The note warns that unverified claims are flagged inline and retains the current-version/local-applicability caution. It is not a claim that whole documents, every general assertion, all statutory adoptions or all future versions have been independently certified.
+
+Independent reviewer `sync_design` reports reading `git show` source `01a373f` in consecutive nontruncated ranges 1–205, 206–420, 421–850, 851–1025, 1026–1205, 1206–1500, 1501–1800 and 1801–2059. The initial 851–1205 output was truncated and reread as the two listed intervals. The section-by-section time-sensitive/jurisdictional sweep identified no concrete unflagged claim; the per-claim checks below are scoped to described passages, with indexed/direct distinctions. This planning record reports that review rather than repeating it.
+
+| Current claim / locator | Independent reviewer-reported primary check and limitation |
+|---|---|
+| Occurrence/claims-made 13 | NAIC medical-malpractice overview, policy types, directly inspected; actual wording and jurisdiction govern. |
+| Binomial 63, 223, 2059 | OpenStax §4.3 directly inspected; toy data and parameter choices remain stipulated. |
+| Premium trend 71, 89, 2058; on-level 77, 79 | CAS premium-trend abstract and McClenahan chapter 3 pp94–98 directly checked. Earned-premium article at 79 remained directly inaccessible; indexed abstract only, source flags it inline and cites McClenahan fallback. |
+| Selection/cycle 99, 101; credibility 225, 233 | ASOP 12 §3.4.1/Appendix 1, CAS 2001 underwriting-cycle abstract, ASOP 25 (2013) §§3.2–3.5 directly checked; US standards and abstracts do not establish case causation or universal requirements. |
+| Unpaid claims, expenses, IBNR 364, 390, 400, 418, 424, 2051 | ASOP 43 §§1.1–1.2, Friedland v3 (2010) chapters 7 and 9 and CAS IBNR abstract directly checked; NAIC 1991 NCCI examination printed p84 directly supports allocated/unallocated examples in its historical workers-compensation context. Definitions and jurisdiction vary. |
+| Catastrophe and reinsurance 851, 875, 885, 895, 2053 | NAIC catastrophe overview and Lloyd's outwards page directly checked for their stated limited scope; CAS 2016 Exam 8 question 20 pp76–78 directly checked for stipulated one-reinstatement example; CAS 2021 EP clarification §1 p1 directly checked. Actual treaty terms govern. |
+| Wilson and FEMA 972, 974, 2055 | NIST Wilson page directly checked; 2017 Louisiana FEMA notice checked via indexed PDF text pp1–2, including advance and deduction. Plain direct opening unreliable, flagged inline; 2025 print timestamp is not release date. |
+| Model guidance 982, 2057 | ASOP 56 (adopted 2019) §§3.6.1–3.6.2 directly checked; US professional scope, not toy validation. |
+| Accounting/capital and reinsurance 1131, 1133, 1148, 2052 | IFRS key terms and 2018 education model, Bank aggregate report §§1–2, APRA GPS 110 in-force page, NAIC RBC and reinsurance overviews directly checked; not complete IFRS standard or legal-adoption review. |
+| Unexpired risk, ALM, stress 1182, 1186, 1200, 2054 | HMRC GIM2130 (2023 update), IAIS ALM glossary and PRA 23 November 2026 DyGIST summary directly checked. IAIS ICP 16 2024 PDF redirected to a 2025 URL; relevant supervisory principle accessible. Their jurisdiction and context limit use; stress results are not toy forecasts. |
+
+No exhaustive general-technical, legal-application, code or actuarial sign-off is claimed. The independent audit must assess actual source-to-claim support, currency and note scope at the current revision; offline links and this record do not supply that judgement.

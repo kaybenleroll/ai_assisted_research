@@ -172,3 +172,8 @@ The S3 reader orientation is at 3–13. The R6 note at 15 limits its positive cl
 ## Source-Assurance Handoff: `01a373f`
 
 Source `01a373f5db924aca9bee260296d0bc9b06ae3134` changes only the verification note and source qualifications/citations relative to `fffc13c`; no case numbers, fences or line counts change. The earlier line-15 source-assurance blocker is addressed for independent audit handoff by a scoped note, the inline inaccessible CAS-paper qualification and explicit indexed FEMA access. The new NAIC 1991 and CAS 2016 citations support the illustrative expense and reinstatement contexts, not universal accounting or treaty terms. The independently reviewed source map records access and scope; local applicability and full independent audit remain outstanding.
+
+
+## Source-Assurance Handoff: `b69fa2a`
+
+Source `b69fa2a73b61fcdf14d9340109d2c1a26976c885` changes only the R6 note at line 15 from `01a373f`; no case numbers, explanations or locators changed. An independent reviewer reports a full-source time-sensitive/jurisdictional sweep at `01a373f` with no concrete unflagged claim; the source map records ranges, access distinctions and limits. This rebind does not repeat that sweep or establish numerical correctness, statutory adoption, legal applicability or actuarial sign-off. Earlier partial blind tests and the withdrawn content pass remain historical.
