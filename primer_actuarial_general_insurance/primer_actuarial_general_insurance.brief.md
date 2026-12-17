@@ -2,8 +2,8 @@
 
 - Issue and milestone: #1004, [General insurance actuarial primer](https://github.com/kaybenleroll/ai_assisted_research/milestone/2); related implementation issues #1005, #1013, #1014, #1015 and #1006.
 - Brief revision: `general-insurance-plan-v1`.
-- Source revision: c79f9435fb1bf863971fe4be1fafca5478e57e3a
-- Source SHA-256: 3b30205e4d78d44379f5adb024d338f8e080ef114afb6087af0bb158a2b586c6
+- Source revision: 16a6bef708d7cc476084d21cfa433a423c3ca135
+- Source SHA-256: 7badb5cd9187e498e37cffede73604193c30634c47792a7b6e889e7d04b1bedd
 - Original planning baseline: `672d7a9d57b480bc1989758007d7dc9d1e0f7b4d`.
 - Tracked path: `primer_actuarial_general_insurance/primer_actuarial_general_insurance.brief.md`; the case remains under `maintenance/docs/plans/`, and the draft is `primer_actuarial_general_insurance/primer_actuarial_general_insurance.md`.
 - State: source `c79f943` includes the naming, depth and rendering revisions for independent review. Historical review decisions do not automatically carry forward; current route, source and rendered-review gates remain open. Case assumptions are synthetic, not observed results.
@@ -561,3 +561,7 @@ The reader requested idiomatic tidyverse R and pandas or polars Python for data 
 The gross and net pricing build-up, finite aggregate distribution, conditional reserve sensitivity, and ranked gross versus retained annual losses are plotted from the numerical cases in the source. Each figure has a textual interpretation, stated limitations, and numeric alternative in the adjoining prose; the ranked plot does not imply paired year ranks. Independent review and rendered inspection remain required.
 
 Visual decisions by quantitative case: the count/severity distribution, price basis, incurred development, reserve sensitivity, catastrophe exceedance and ranked retained loss each use a plot to expose a decision-relevant pattern. The rate-level and mix comparisons retain adjacent numerical tables and equations: their two stipulated segments and rates support direct reconstruction, while a further chart would add no distinct decision. The cash and recovery timing case uses dated tables and the control-cycle diagram because ordering of settlement, rather than a fitted trend, is the reader's decision. Policy terms and occurrence layers use the treaty diagram. Exercise cases retain their unfamiliar tables for the reader to interpret before consulting answers. These are editorial decisions, subject to independent review rather than fixed visual quotas. The figure-data example compares the chart generator's event and triangle inputs with independently reconstructed standalone Python examples; it does not check every figure or visual rendering.
+
+### Current revision checkpoint: 16a6bef
+
+The tabular examples use pandas and tidyverse-style R; five additional quantitative plots address the user feedback. The independent changed-route review and outstanding review are recorded in the audit. Earlier source-bound evidence remains historical.
