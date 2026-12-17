@@ -55,6 +55,13 @@ exclusions, dependency-led route, qualitative depth, examples, cases, figures,
 languages, evidence plan, and open decisions. Explain why the proposed
 structure solves the reader's problem.
 
+For equivalent implementations in multiple languages, plan their HTML pairing
+under Style Guide M9, with explicit language labels and all complete examples
+available without JavaScript and in print/PDF. Include primer-specific rendered
+and interaction checks in the evidence plan. Record other user-facing promises
+and applicable repository style obligations so later review can verify the
+actual artefacts, not just the intended source or build plan.
+
 Set out the proposed reader-facing heading hierarchy in the tracked brief,
 following the shared outline review in
 `maintenance/docs/primer-production-procedure.md`. Explain the teaching purpose

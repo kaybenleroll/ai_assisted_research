@@ -40,6 +40,22 @@ equation. Check HTML structure, anchors, images, extracted text, and actual
 render errors rather than relying on exit status or file existence. Keep these
 output findings separate from the audit's human teaching-depth decision.
 
+For added or changed equivalent-language examples, identify the primer's
+expected groups and verify each group in the JavaScript-enabled rendered HTML:
+the intended labelled implementations belong together and their fragment IDs
+reach the correct code. Exercise tab selection and keyboard focus on a
+representative group, including fragment navigation into an inactive panel.
+With JavaScript disabled, check that all labelled complete implementations are
+available; inspect a representative print/PDF group for all labels and code.
+Record the groups and interactions inspected, results, and any unperformed
+assistive-technology checks. A generic template or browser test does not prove
+that this primer's authored examples are grouped. Apply the accessibility policy
+below to determine any further required checks; do not claim untested behaviour.
+
+Verify other user-facing output promises and applicable style obligations in
+the actual artefacts, with checks suited to the promised behaviour. Build or
+test success alone does not establish a presentation feature works.
+
 When source or layout changes repaginate the document, widen the visual sample
 to the changed sections and relevant adjacent pages; when shared layout changes
 can affect the whole document, sample more widely. Inspect both sides of affected

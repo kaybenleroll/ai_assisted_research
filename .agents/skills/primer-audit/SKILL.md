@@ -304,6 +304,16 @@ Record what was inventoried, independently verified or sampled, with exact
 locations and limits; an inventory is not verification of every claim.
 For code, map published snippets to tests or state that they are illustrative;
 check fixtures, dependencies, ordering conventions, and expected results.
+Inventory each intended equivalent-language group against Style Guide M9:
+check consecutive fences, explicit language labels, intervening prose and
+preserved fragment IDs, then inspect the actual rendered grouping and behaviour.
+Record a presentation or structural finding and its reader consequence when a
+group fails; execution and source-to-script correspondence do not prove tabs
+work. Follow the primer-render-qa skill for scoped browser, no-JavaScript and
+print/PDF checks, recording what was and was not checked.
+Review other user-facing promises and applicable style obligations against the
+actual source and outputs as well; do not infer fulfilment from a brief, a
+successful build, or a passing test whose scope does not cover the promise.
 Reconcile earlier audits against the reviewed commit. Record verified,
 unresolved, stale, and not-checked evidence separately.
 
