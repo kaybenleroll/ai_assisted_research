@@ -2,57 +2,84 @@
 from datetime import date
 from math import isclose as _isclose
 
+import pandas as pd
+
 def isclose(a, b):
     return _isclose(a, b, rel_tol=0, abs_tol=1e-8)
 
 D = date.fromisoformat
-# A claim row with n=100 represents 100 identical, separately reported claims.
-claims = [
-    ('A1', 1, '2022-03-01', '2022-03-05',
-     [('2022-06-01',300),('2023-06-01',80),('2024-06-01',80)],
-     [('2022-12-01',80),('2023-12-01',40),('2024-12-01',0)]),
-    ('A2', 1, '2022-05-01', '2022-05-05',
-     [('2022-06-01',100),('2023-06-01',20),('2024-06-01',20)],
-     [('2022-12-01',20),('2023-12-01',10),('2024-12-01',0)]),
-    ('B1', 1, '2023-03-01', '2023-03-05',
-     [('2023-06-01',200),('2024-06-01',80)],
-     [('2023-12-01',80),('2024-12-01',30)]),
-    ('B2', 1, '2023-05-01', '2023-05-05',
-     [('2023-06-01',100),('2024-06-01',20)],
-     [('2023-12-01',20),('2024-12-01',10)]),
-    ('C1', 100, '2024-03-01', '2024-03-05', [('2024-06-01',4)], [('2024-12-01',1)]),
-    ('C2', 1, '2024-12-20', '2025-01-10', [('2025-02-01',10)], [('2025-01-10',30)])]
-assert len({c[0] for c in claims}) == len(claims)
-for _, n, occ, report, payments, estimates in claims:
-    assert n > 0 and D(occ) <= D(report)
-    for history in (payments, estimates):
-        dates = [D(t) for t, _ in history]
-        assert dates == sorted(set(dates)) and all(t >= D(report) for t in dates)
-        assert all(amount >= 0 for _, amount in history)
-def snapshot(year, valuation):
-    paid = case = count = 0
-    for _, n, occ, report, payments, estimates in claims:
-        if D(occ).year != year or D(report) > valuation:
-            continue
-        count += n
-        paid += n * sum(x for t, x in payments if D(t) <= valuation)
-        known = [x for t, x in estimates if D(t) <= valuation]
-        if not known:
-            raise ValueError('missing case estimate at valuation')
-        case += n * known[-1]  # estimates replace, rather than add to, prior values
-    return count, paid, case
+# C1 represents 100 identical, separately reported claims.
+claims = pd.DataFrame({
+    "id": ["A1", "A2", "B1", "B2", "C1", "C2"],
+    "n": [1, 1, 1, 1, 100, 1],
+    "occurrence": pd.to_datetime(["2022-03-01", "2022-05-01", "2023-03-01",
+                                  "2023-05-01", "2024-03-01", "2024-12-20"]),
+    "report": pd.to_datetime(["2022-03-05", "2022-05-05", "2023-03-05",
+                              "2023-05-05", "2024-03-05", "2025-01-10"]),
+})
+payments = pd.DataFrame({
+    "id": ["A1", "A1", "A1", "A2", "A2", "A2", "B1", "B1", "B2", "B2", "C1", "C2"],
+    "date": pd.to_datetime(["2022-06-01", "2023-06-01", "2024-06-01", "2022-06-01",
+                            "2023-06-01", "2024-06-01", "2023-06-01", "2024-06-01",
+                            "2023-06-01", "2024-06-01", "2024-06-01", "2025-02-01"]),
+    "amount": [300, 80, 80, 100, 20, 20, 200, 80, 100, 20, 4, 10],
+})
+estimates = pd.DataFrame({
+    "id": payments["id"],
+    "date": pd.to_datetime(["2022-12-01", "2023-12-01", "2024-12-01", "2022-12-01",
+                            "2023-12-01", "2024-12-01", "2023-12-01", "2024-12-01",
+                            "2023-12-01", "2024-12-01", "2024-12-01", "2025-01-10"]),
+    "amount": [80, 40, 0, 20, 10, 0, 80, 30, 20, 10, 1, 30],
+})
+assert claims["id"].is_unique and (claims["n"] > 0).all()
+assert (claims["occurrence"] <= claims["report"]).all()
+def validate_history(history):
+    if not history["id"].isin(claims["id"]).all():
+        raise ValueError('history references an unknown claim')
+    checked = history.merge(claims[["id", "report"]], on="id", validate="many_to_one")
+    assert not history.duplicated(["id", "date"]).any()
+    assert (checked["amount"] >= 0).all() and (checked["date"] >= checked["report"]).all()
 
-triangle = {}
+for history in (payments, estimates):
+    validate_history(history)
+unknown_claim = payments.iloc[[0]].copy()
+unknown_claim.loc[:, "id"] = "unknown"
+try:
+    validate_history(unknown_claim)
+except ValueError:
+    pass
+else:
+    raise AssertionError('history with unknown claim accepted')
+
+def snapshot(year, valuation):
+    valuation = pd.Timestamp(valuation)
+    selected = claims.loc[(claims["occurrence"].dt.year == year) &
+                          (claims["report"] <= valuation)]
+    paid = (payments.loc[payments["date"] <= valuation].groupby("id")["amount"]
+            .sum().rename("paid"))
+    latest = (estimates.loc[estimates["date"] <= valuation].sort_values("date")
+              .drop_duplicates("id", keep="last").set_index("id")["amount"]
+              .rename("case"))
+    joined = selected.join(paid, on="id").join(latest, on="id")
+    if joined["case"].isna().any():
+        raise ValueError('missing case estimate at valuation')
+    joined["paid"] = joined["paid"].fillna(0)
+    return (joined["n"].sum(), (joined["n"] * joined["paid"]).sum(),
+            (joined["n"] * joined["case"]).sum())
+
+cells = []
 for year in (2022, 2023, 2024):
     for calendar in range(year, 2025):
         _, paid, case = snapshot(year, D(f'{calendar}-12-31'))
-        triangle[year, calendar-year+1] = (paid, paid + case)
-assert triangle == {(2022, 1): (400, 500), (2022, 2): (500, 550),
-                    (2022, 3): (600, 600), (2023, 1): (300, 400),
-                    (2023, 2): (400, 440), (2024, 1): (400, 500)}
+        cells.append({"year": year, "age": calendar - year + 1,
+                      "paid": paid, "incurred": paid + case})
+development = pd.DataFrame(cells).set_index(["year", "age"])
+assert development["paid"].tolist() == [400, 500, 600, 300, 400, 400]
+assert development["incurred"].tolist() == [500, 550, 600, 400, 440, 500]
 assert snapshot(2024, D('2024-12-31')) == (100, 400, 100)
 assert snapshot(2024, D('2025-02-01')) == (101, 410, 130)
-assert (2024, 2) not in triangle  # unobserved, not zero
+assert (2024, 2) not in development.index  # unobserved, not zero
+
 def link(numerator, denominator):
     if denominator <= 0:
         raise ValueError('development denominator must be positive')
@@ -63,12 +90,12 @@ except ValueError:
     pass
 else:
     raise AssertionError('zero development denominator accepted')
-f12 = link(triangle[2022, 2][1] + triangle[2023, 2][1],
-           triangle[2022, 1][1] + triangle[2023, 1][1])
-f23 = link(triangle[2022, 3][1], triangle[2022, 2][1])
+f12 = link(development.loc[(2022, 2), "incurred"] + development.loc[(2023, 2), "incurred"],
+           development.loc[(2022, 1), "incurred"] + development.loc[(2023, 1), "incurred"])
+f23 = link(development.loc[(2022, 3), "incurred"], development.loc[(2022, 2), "incurred"])
 cdf = f12 * f23  # tail after age 36 is stipulated to be 1
 assert isclose(f12, 1.1) and isclose(f23, 12 / 11) and isclose(cdf, 1.2)
-paid, incurred = triangle[2024, 1]
+paid, incurred = development.loc[(2024, 1), ["paid", "incurred"]]
 ultimate = incurred * cdf
 ibnr = ultimate - incurred
 unpaid = ultimate - paid

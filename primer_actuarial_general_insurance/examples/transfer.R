@@ -1,8 +1,15 @@
 # A separate synthetic portfolio transfer exercise; amounts in £000.
-exposure <- 500; paid <- 200; incurred <- 300; factor <- 1.25
-historical_event <- 150; future_event_mean <- 100; trend <- .04
-expense <- .25; margin <- .05
-ultimate <- incurred * factor; unpaid <- ultimate - paid
+exposure <- 500
+paid <- 200
+incurred <- 300
+factor <- 1.25
+historical_event <- 150
+future_event_mean <- 100
+trend <- .04
+expense <- .25
+margin <- .05
+ultimate <- incurred * factor
+unpaid <- ultimate - paid
 ordinary <- (ultimate - historical_event) * (1 + trend)
 future_loss <- ordinary + future_event_mean
 rate <- future_loss * 1000 / exposure / (1 - expense - margin)

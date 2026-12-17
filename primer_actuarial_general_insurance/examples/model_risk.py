@@ -1,6 +1,8 @@
 """Synthetic omitted-peril and updated-cohort examples; £000 unless noted."""
 from math import sqrt, isclose
 
+import pandas as pd
+
 def recovery(x):
     return min(max(x - 100, 0), 150)
 
@@ -8,14 +10,19 @@ base = [[], [100], [300], [200, 200], [250]]
 # A stipulated omitted peril adds a separate 150 event in the second year.
 revised = [[], [100, 150], [300], [200, 200], [250]]
 def summary(years):
-    gross = [sum(y) for y in years]
-    ceded = [sum(recovery(x) for x in y) for y in years]
-    maximum = [max(y, default=0) for y in years]
-    return gross, ceded, maximum
+    events = pd.DataFrame([{"year": year, "loss": loss}
+                           for year, losses in enumerate(years) for loss in losses])
+    events["ceded"] = (events["loss"] - 100).clip(lower=0, upper=150)
+    annual = (events.groupby("year").agg(gross=("loss", "sum"),
+              ceded=("ceded", "sum"), maximum=("loss", "max"))
+              .reindex(range(len(years)), fill_value=0))
+    return annual
 
-bg, bc, bm = summary(base)
-rg, rc, rm = summary(revised)
-assert rg == [0,250,300,400,250] and rc == [0,50,150,200,150]
+base_annual = summary(base)
+revised_annual = summary(revised)
+bg, bc, bm = (base_annual[col] for col in ("gross", "ceded", "maximum"))
+rg, rc, rm = (revised_annual[col] for col in ("gross", "ceded", "maximum"))
+assert rg.tolist() == [0,250,300,400,250] and rc.tolist() == [0,50,150,200,150]
 assert sum(bg) / 5 == 210 and sum(bc) / 5 == 100
 assert sum(rg) / 5 == 240 and sum(rc) / 5 == 110
 assert sum(x > 200 for x in bg) == 3 and sum(x > 200 for x in rg) == 4

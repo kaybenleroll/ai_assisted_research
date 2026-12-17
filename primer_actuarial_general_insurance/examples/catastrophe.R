@@ -1,24 +1,28 @@
 # Synthetic event years; monetary inputs and results in £000 unless noted.
+library(dplyr)
+library(tidyr)
+library(tibble)
 recovery <- function(loss) {
   if (any(loss < 0)) stop('loss cannot be negative')
   pmin(pmax(loss - 100, 0), 150)
 }
-catalogue <- function(value) {
-  if (value < 0) stop('insured value cannot be negative')
-  years <- list(numeric(0), numeric(0), numeric(0), numeric(0), numeric(0))
-  event_year <- c(2, 3, 4, 4, 5); susceptibility <- c(.2, .6, .4, .4, .5)
-  for (i in seq_along(event_year)) {
-    y <- event_year[i]
-    years[[y]] <- c(years[[y]], round(value * .5 * susceptibility[i], 8))
-  }
-  years
-}
+
 calculate <- function(value) {
-  years <- catalogue(value)
-  gross <- vapply(years, sum, numeric(1))
-  ceded <- vapply(years, function(y) sum(recovery(y)), numeric(1))
-  net <- gross - ceded
-  maximum <- vapply(years, function(y) if (length(y)) max(y) else 0, numeric(1))
+  events <- tibble(year = c(2, 3, 4, 4, 5),
+                   susceptibility = c(.2, .6, .4, .4, .5)) |>
+    mutate(gross = round(value * .5 * susceptibility, 8),
+           ceded = recovery(gross))
+  annual <- events |>
+    group_by(year) |>
+    summarise(maximum = max(gross), gross = sum(gross),
+              ceded = sum(ceded), .groups = "drop") |>
+    complete(year = 1:5, fill = list(gross = 0, ceded = 0, maximum = 0)) |>
+    mutate(net = gross - ceded)
+  years <- split(events$gross, factor(events$year, levels = 1:5))
+  gross <- annual$gross
+  ceded <- annual$ceded
+  net <- annual$net
+  maximum <- annual$maximum
   list(years = years, gross = gross, ceded = ceded, net = net, maximum = maximum,
        gross_rate = (315 + mean(gross)) / .70, net_rate = (315 + mean(net) + 110) / .70)
 }
@@ -53,7 +57,8 @@ stopifnot(all(steps(base$maximum) == c(4,3,3,2,2,1,1,0,0,0,0)),
 print(list(thresholds = thresholds, base_strict = steps(base$maximum),
            base_aggregate = steps(base$gross), higher_strict = steps(higher$maximum),
            higher_aggregate = steps(higher$gross)))
-print(base); print(higher)
+print(base)
+print(higher)
 
 # Nearest-rank 80% annual aggregate quantile, five equally weighted years.
 gross_q <- sort(base$gross)[4]

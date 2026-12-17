@@ -5,23 +5,33 @@ from math import isclose
 
 D = date.fromisoformat
 start, end = D('2024-01-01'), D('2025-01-01')  # end is exclusive
-policies = [(1000, start, end)]
-claims = [(100, D('2024-03-01'), D('2024-03-05'),
-           D('2024-06-01'), 4000, 1000),
-          (1, D('2024-12-20'), D('2025-01-10'),
-           D('2025-02-01'), 10000, 30000)]
-assert all(n > 0 and a < b for n, a, b in policies)
-assert all(n > 0 and occ <= report <= pay and paid >= 0 and case >= 0
-           for n, occ, report, pay, paid, case in claims)
-exposure = sum(n * (b - a).days / (end - start).days for n, a, b in policies)
+import pandas as pd
+
+policies = pd.DataFrame([{"count": 1000, "start": start, "end": end}])
+claims = pd.DataFrame([
+    {"count": 100, "occurrence": D('2024-03-01'), "report": D('2024-03-05'),
+     "payment": D('2024-06-01'), "paid": 4000, "case": 1000},
+    {"count": 1, "occurrence": D('2024-12-20'), "report": D('2025-01-10'),
+     "payment": D('2025-02-01'), "paid": 10000, "case": 30000},
+])
+assert ((policies['count'] > 0) & (policies['start'] < policies['end'])).all()
+assert ((claims['count'] > 0) & (claims['occurrence'] <= claims['report']) &
+        (claims['report'] <= claims['payment']) & (claims['paid'] >= 0) &
+        (claims['case'] >= 0)).all()
+exposure = (policies['count'] * (policies['end'] - policies['start']).map(lambda duration: duration.days) /
+            (end - start).days).sum()
+
 def snapshot(valuation):
     if valuation not in (D('2024-12-31'), D('2025-02-01')):
         raise ValueError('only the two stipulated valuation dates are supported')
-    included = [c for c in claims if start <= c[1] < end and c[2] <= valuation]
-    count = sum(c[0] for c in included)
-    paid = sum(c[0] * c[4] for c in included if c[3] <= valuation)
-    case = sum(c[0] * c[5] for c in included)
-    return count, paid, paid + case
+    included = claims.loc[(claims['occurrence'] >= start) &
+                          (claims['occurrence'] < end) &
+                          (claims['report'] <= valuation)].copy()
+    included['paid_to_date'] = included['count'] * included['paid'].where(
+        included['payment'] <= valuation, 0)
+    included['case_total'] = included['count'] * included['case']
+    paid = included['paid_to_date'].sum()
+    return included['count'].sum(), paid, paid + included['case_total'].sum()
 
 old = snapshot(D('2024-12-31'))
 updated = snapshot(D('2025-02-01'))

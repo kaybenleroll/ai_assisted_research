@@ -1,11 +1,24 @@
 # Event-year transfer; losses and recoveries in £000.
+library(dplyr)
+library(tidyr)
+library(tibble)
 years <- list(numeric(0), c(80, 70), 120, c(100, 100))
-threshold <- 100; retention <- 50; limit <- 60
-maxima <- vapply(years, function(y) if (length(y)) max(y) else 0, numeric(1))
-totals <- vapply(years, sum, numeric(1))
+threshold <- 100
+retention <- 50
+limit <- 60
 recover <- function(loss) pmin(pmax(loss - retention, 0), limit)
-ceded <- vapply(years, function(y) sum(recover(y)), numeric(1))
-net <- totals - ceded
+events <- tibble(year = c(2, 2, 3, 4, 4), loss = c(80, 70, 120, 100, 100)) |>
+  mutate(ceded = recover(loss))
+annual <- events |>
+  group_by(year) |>
+  summarise(maximum = max(loss), total = sum(loss), ceded = sum(ceded),
+            .groups = "drop") |>
+  complete(year = 1:4, fill = list(maximum = 0, total = 0, ceded = 0)) |>
+  mutate(net = total - ceded)
+maxima <- annual$maximum
+totals <- annual$total
+ceded <- annual$ceded
+net <- annual$net
 counts <- c(sum(maxima > threshold), sum(maxima >= threshold),
             sum(totals > threshold), sum(totals >= threshold))
 # Independent hand targets, including the zero year and attachment/exhaustion.

@@ -1,21 +1,43 @@
 # Synthetic portfolio, pounds and policy-years; not a commercial quote.
-exposure <- 1000; claims <- 100; incurred <- 500000; paid <- 400000
-factor <- 1.2; event_ultimate <- 300000; trend <- 0.05
+library(dplyr)
+library(tidyr)
+library(tibble)
+exposure <- 1000
+claims <- 100
+incurred <- 500000
+paid <- 400000
+factor <- 1.2
+event_ultimate <- 300000
+trend <- 0.05
 annual_events <- list(numeric(0), c(100000), c(300000), c(200000, 200000), c(250000))
-retention <- 100000; limit <- 150000; treaty_cost <- 110000
-expense <- 0.25; margin <- 0.05
-historical_premium <- 700000; on_level_factor <- 1.10
+retention <- 100000
+limit <- 150000
+treaty_cost <- 110000
+expense <- 0.25
+margin <- 0.05
+historical_premium <- 700000
+on_level_factor <- 1.10
 stopifnot(exposure > 0, claims > 0, expense + margin >= 0, expense + margin < 1)
 ultimate <- incurred * factor
-frequency <- claims / exposure; severity <- ultimate / claims
+frequency <- claims / exposure
+severity <- ultimate / claims
 ordinary <- (ultimate - event_ultimate) * (1 + trend)
-annual_gross <- vapply(annual_events, sum, numeric(1))
-annual_ceded <- vapply(annual_events, function(y) sum(pmin(pmax(y - retention, 0), limit)), numeric(1))
-annual_net <- annual_gross - annual_ceded
+events <- tibble(year = c(1, 2, 3, 3, 4),
+                 gross = c(100000, 300000, 200000, 200000, 250000)) |>
+  mutate(ceded = pmin(pmax(gross - retention, 0), limit))
+annual <- events |>
+  group_by(year) |>
+  summarise(gross = sum(gross), ceded = sum(ceded), .groups = "drop") |>
+  complete(year = 0:4, fill = list(gross = 0, ceded = 0)) |>
+  mutate(net = gross - ceded)
+annual_gross <- annual$gross
+annual_ceded <- annual$ceded
+annual_net <- annual$net
 stopifnot(identical(annual_gross, c(0, 100000, 300000, 400000, 250000)),
           max(unlist(annual_events)) == 300000, max(annual_gross) == 400000,
           max(annual_net) == 200000, max(annual_net) - mean(annual_net) == 90000)
-mean_gross <- mean(annual_gross); mean_ceded <- mean(annual_ceded)
+mean_gross <- mean(annual_gross)
+mean_ceded <- mean(annual_ceded)
 gross_loss <- ordinary + mean_gross
 net_loss <- gross_loss - mean_ceded + treaty_cost
 gross_rate <- gross_loss / exposure / (1 - expense - margin)

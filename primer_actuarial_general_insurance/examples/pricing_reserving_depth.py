@@ -4,6 +4,8 @@ from itertools import product
 from random import Random
 from math import isclose
 
+import pandas as pd
+
 D = date.fromisoformat
 # One full and one half-year contract: intervals are start-inclusive, end-exclusive.
 year_start, year_end = D('2024-01-01'), D('2025-01-01')
@@ -14,10 +16,12 @@ assert days == 366 and (intervals[1][1] - year_start).days == 182
 assert isclose(exposure, 274 / 183, abs_tol=1e-12)
 assert isclose(300 / exposure, 27450 / 137, abs_tol=1e-10) and 300 / 2 == 150
 # Equal earned policy-years under explicitly observed rates, not equal calendar time.
-periods = [(500, 630), (500, 770)]
-old_premium = sum(n * rate for n, rate in periods)
-on_level = sum(n * 770 for n, _ in periods)
-assert [n * rate for n, rate in periods] == [315000, 385000]
+periods = pd.DataFrame({"exposure": [500, 500], "rate": [630, 770]})
+periods["written_premium"] = periods["exposure"] * periods["rate"]
+periods["on_level_premium"] = periods["exposure"] * 770
+old_premium = periods["written_premium"].sum()
+on_level = periods["on_level_premium"].sum()
+assert periods["written_premium"].tolist() == [315000, 385000]
 assert old_premium == 700000 and on_level == 770000
 assert isclose(on_level / old_premium, 1.1)
 # Two independent claim indicators and independent severities of 100 or 300.

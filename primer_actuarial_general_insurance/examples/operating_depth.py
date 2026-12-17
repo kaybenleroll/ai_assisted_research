@@ -1,12 +1,18 @@
 """Mix, pricing and reserving diagnostic; money in £000 unless stated."""
 from math import isclose
 
-old_weights, new_weights = (.8, .2), (.2, .8)
-costs, rates = (100, 300), (150, 350)  # pounds per policy-year
-average = lambda weights, values: sum(w * v for w, v in zip(weights, values))
+import pandas as pd
+
+segments = pd.DataFrame({"segment": ["A", "B"],
+                         "old_weight": [.8, .2], "new_weight": [.2, .8],
+                         "cost": [100, 300], "rate": [150, 350]})
+old_weights, new_weights = segments["old_weight"], segments["new_weight"]
+costs, rates = segments["cost"], segments["rate"]
+def average(weights, values):
+    return sum(w * v for w, v in zip(weights, values))
 old_cost, new_cost = average(old_weights, costs), average(new_weights, costs)
 old_rate, new_rate = average(old_weights, rates), average(new_weights, rates)
-future_cost = average(new_weights, [x * 1.05 for x in costs])
+future_cost = average(new_weights, costs * 1.05)
 indication = future_cost / .75
 change = indication / new_rate - 1
 assert (old_cost, new_cost, old_rate, new_rate, future_cost) == (140, 260, 190, 310, 273)

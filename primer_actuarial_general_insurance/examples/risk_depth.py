@@ -1,4 +1,5 @@
 """Catastrophe, validation and transfer examples; amounts in £000."""
+import pandas as pd
 def layer(loss, retention, limit):
     return min(max(loss - retention, 0), limit)
 
@@ -27,8 +28,11 @@ assert uncapped == [100, 100] and capped == [100, 50]
 assert sum(events) - sum(capped) == 250 and remaining == 0
 
 # Hypothetical matched periods: a perfect total conceals period errors.
-predicted, actual = [10, 10, 10], [8, 10, 12]
-residuals = [a - p for a, p in zip(actual, predicted)]
+periods = pd.DataFrame({"period": [1, 2, 3], "predicted": [10, 10, 10],
+                        "actual": [8, 10, 12]})
+periods["residual"] = periods["actual"] - periods["predicted"]
+predicted, actual = periods["predicted"], periods["actual"]
+residuals = periods["residual"].tolist()
 assert sum(predicted) == sum(actual) == 30
 assert residuals == [-2, 0, 2] and sum(map(abs, residuals)) == 4
 

@@ -1,11 +1,18 @@
 """Event-year transfer; losses and recoveries in £000."""
+import pandas as pd
+
 years = [[], [80, 70], [120], [100, 100]]
 threshold, retention, limit = 100, 50, 60
-maxima = [max(year, default=0) for year in years]
-totals = [sum(year) for year in years]
 recover = lambda loss: min(max(loss - retention, 0), limit)
-ceded = [sum(recover(loss) for loss in year) for year in years]
-net = [gross - recovery for gross, recovery in zip(totals, ceded)]
+events = pd.DataFrame([{"year": year, "loss": loss}
+                       for year, losses in enumerate(years) for loss in losses])
+events["ceded"] = (events["loss"] - retention).clip(lower=0, upper=limit)
+annual = (events.groupby("year").agg(maximum=("loss", "max"),
+          total=("loss", "sum"), ceded=("ceded", "sum"))
+          .reindex(range(len(years)), fill_value=0))
+annual["net"] = annual["total"] - annual["ceded"]
+maxima, totals, ceded, net = (annual[col].tolist()
+                              for col in ("maximum", "total", "ceded", "net"))
 counts = [sum(x > threshold for x in maxima),
           sum(x >= threshold for x in maxima),
           sum(x > threshold for x in totals),

@@ -1,13 +1,21 @@
 # Synthetic micro-examples; monetary amounts in pounds unless stated.
-start <- as.Date('2024-01-01'); end <- as.Date('2025-01-01')
-mid <- as.Date('2024-07-01'); days <- as.numeric(end - start)
+library(dplyr)
+library(tibble)
+start <- as.Date('2024-01-01')
+end <- as.Date('2025-01-01')
+mid <- as.Date('2024-07-01')
+days <- as.numeric(end - start)
 exposure <- 1 + as.numeric(mid - start) / days
 stopifnot(days == 366, as.numeric(mid - start) == 182,
           abs(exposure - 274 / 183) < 1e-12,
           abs(300 / exposure - 27450 / 137) < 1e-10, 300 / 2 == 150)
 # Equal earned policy-years under explicitly observed rates, not equal calendar time.
-counts <- c(500, 500); rates <- c(630, 770)
-old_premium <- sum(counts * rates); on_level <- sum(counts * 770)
+periods <- tibble(counts = c(500, 500), rates = c(630, 770)) |>
+  mutate(written_premium = counts * rates, on_level_premium = counts * 770)
+counts <- periods$counts
+rates <- periods$rates
+old_premium <- sum(periods$written_premium)
+on_level <- sum(periods$on_level_premium)
 stopifnot(all(counts * rates == c(315000,385000)), old_premium == 700000,
           on_level == 770000, abs(on_level / old_premium - 1.1) < 1e-10)
 # Two independent claim indicators and independent severities of 100 or 300.
@@ -19,7 +27,8 @@ fixed <- expand.grid(n1 = 0:1, n2 = 0:1)
 fixed_losses <- 200 * (fixed$n1 + fixed$n2)
 stopifnot(mean(fixed_losses) == 200, sum(fixed_losses > 300) == 1)
 # Seeded simulation estimates the enumerated probability; not model validation.
-set.seed(417); trials <- 16000
+set.seed(417)
+trials <- 16000
 sim <- replicate(trials, sum(sample(c(100,300), 2, replace = TRUE) *
                              sample(0:1, 2, replace = TRUE)) > 300)
 simulated <- mean(sim)
@@ -28,7 +37,8 @@ stopifnot(abs(simulated - 3 / 16) < .02)
 blend <- .25 * 600 + .75 * 400
 stopifnot(blend == 450, blend - 600 == -150, blend - 400 == 50)
 # 2024 total broad IBNR: stipulated components, not inferred from triangle.
-pure_ibnr <- 0; ibner <- 100000
+pure_ibnr <- 0
+ibner <- 100000
 stopifnot(pure_ibnr + ibner == 100000)
 # Counterfactual delay removes 20 identical C1 claims from the snapshot.
 valuation <- as.Date('2024-12-31')
@@ -44,11 +54,15 @@ dated_snapshot <- function(rows) {
 }
 stopifnot(all(dated_snapshot(original) == c(400000, 500000)),
           all(dated_snapshot(delayed) == c(320000, 400000)))
-paid <- unname(dated_snapshot(delayed)[1]); incurred <- unname(dated_snapshot(delayed)[2])
+paid <- unname(dated_snapshot(delayed)[1])
+incurred <- unname(dated_snapshot(delayed)[2])
 prior <- 650000
-old_cdf <- 1.2; revised_cdf <- 1.5
-old_chain <- incurred * old_cdf; old_bf <- incurred + prior * (1 - 1 / old_cdf)
-new_chain <- incurred * revised_cdf; new_bf <- incurred + prior * (1 - 1 / revised_cdf)
+old_cdf <- 1.2
+revised_cdf <- 1.5
+old_chain <- incurred * old_cdf
+old_bf <- incurred + prior * (1 - 1 / old_cdf)
+new_chain <- incurred * revised_cdf
+new_bf <- incurred + prior * (1 - 1 / revised_cdf)
 stopifnot(abs(old_chain - paid - 160000) < 1e-8, abs(old_bf - paid - 565000 / 3) < 1e-8,
           abs(new_chain - paid - 280000) < 1e-8, abs(new_bf - paid - 890000 / 3) < 1e-8,
           abs(new_chain - old_chain - 120000) < 1e-8)

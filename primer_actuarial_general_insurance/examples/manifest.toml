@@ -4,97 +4,97 @@ schema_version = 1
 id = "pricing-python"
 language = "python"
 script = "examples/pricing.py"
-profile = "python-base"
+profile = "python-data"
 
 [[examples]]
 id = "pricing-r"
 language = "r"
 script = "examples/pricing.R"
-profile = "r"
+profile = "r-graph"
 
 [[examples]]
 id = "experience-python"
 language = "python"
 script = "examples/experience.py"
-profile = "python-base"
+profile = "python-data"
 
 [[examples]]
 id = "experience-r"
 language = "r"
 script = "examples/experience.R"
-profile = "r"
+profile = "r-graph"
 
 [[examples]]
 id = "reserving-python"
 language = "python"
 script = "examples/reserving.py"
-profile = "python-base"
+profile = "python-data"
 
 [[examples]]
 id = "reserving-r"
 language = "r"
 script = "examples/reserving.R"
-profile = "r"
+profile = "r-graph"
 
 [[examples]]
 id = "catastrophe-python"
 language = "python"
 script = "examples/catastrophe.py"
-profile = "python-base"
+profile = "python-data"
 
 [[examples]]
 id = "catastrophe-r"
 language = "r"
 script = "examples/catastrophe.R"
-profile = "r"
+profile = "r-graph"
 
 [[examples]]
 id = "risk-python"
 language = "python"
 script = "examples/risk.py"
-profile = "python-base"
+profile = "python-data"
 
 [[examples]]
 id = "risk-r"
 language = "r"
 script = "examples/risk.R"
-profile = "r"
+profile = "r-graph"
 
 [[examples]]
 id = "pricing-reserving-depth-python"
 language = "python"
 script = "examples/pricing_reserving_depth.py"
-profile = "python-base"
+profile = "python-data"
 
 [[examples]]
 id = "pricing-reserving-depth-r"
 language = "r"
 script = "examples/pricing_reserving_depth.R"
-profile = "r"
+profile = "r-graph"
 
 [[examples]]
 id = "model-risk-python"
 language = "python"
 script = "examples/model_risk.py"
-profile = "python-base"
+profile = "python-data"
 
 [[examples]]
 id = "model-risk-r"
 language = "r"
 script = "examples/model_risk.R"
-profile = "r"
+profile = "r-graph"
 
 [[examples]]
 id = "credibility-recovery-python"
 language = "python"
 script = "examples/credibility_recovery.py"
-profile = "python-base"
+profile = "python-data"
 
 [[examples]]
 id = "credibility-recovery-r"
 language = "r"
 script = "examples/credibility_recovery.R"
-profile = "r"
+profile = "r-graph"
 
 [[examples]]
 id = "transfer-python"
@@ -112,37 +112,37 @@ profile = "r"
 id = "event-transfer-python"
 language = "python"
 script = "examples/event_transfer.py"
-profile = "python-base"
+profile = "python-data"
 
 [[examples]]
 id = "event-transfer-r"
 language = "r"
 script = "examples/event_transfer.R"
-profile = "r"
+profile = "r-graph"
 
 [[examples]]
 id = "operating-depth-python"
 language = "python"
 script = "examples/operating_depth.py"
-profile = "python-base"
+profile = "python-data"
 
 [[examples]]
 id = "operating-depth-r"
 language = "r"
 script = "examples/operating_depth.R"
-profile = "r"
+profile = "r-graph"
 
 [[examples]]
 id = "risk-depth-python"
 language = "python"
 script = "examples/risk_depth.py"
-profile = "python-base"
+profile = "python-data"
 
 [[examples]]
 id = "risk-depth-r"
 language = "r"
 script = "examples/risk_depth.R"
-profile = "r"
+profile = "r-graph"
 
 [[examples]]
 id = "teaching-repairs-python"
@@ -155,3 +155,9 @@ id = "teaching-repairs-r"
 language = "r"
 script = "examples/teaching_repairs.R"
 profile = "r"
+
+[[examples]]
+id = "figure-case-data-python"
+language = "python"
+script = "figures/check_case_data.py"
+profile = "python-data"

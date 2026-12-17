@@ -2,6 +2,8 @@
 from datetime import date
 from math import isclose as _isclose
 
+import pandas as pd
+
 def isclose(a, b, abs_tol=1e-8):
     return _isclose(a, b, rel_tol=0, abs_tol=abs_tol)
 
@@ -28,24 +30,28 @@ def cash_scenario(net_rate, future_cost, stress_increment, recovery_cash=150):
     base = (opening_cash - gross_unpaid + recovery_cash + premium
             - expenses - future_cost)
     stress = base - stress_increment
-    return premium, expenses, base, stress, stress - other_liability
+    return {"premium": premium, "expenses": expenses, "base_cash": base,
+            "stressed_cash": stress, "stressed_surplus": stress - other_liability}
 
 base = cash_scenario(5350 / 7, 535, 90)
 assert opening_surplus == 650
 assert all(isclose(a, b, abs_tol=1e-8) for a, b in zip(
-    base, [5350 / 7, 2675 / 14, 13835 / 14, 12575 / 14, 8375 / 14]))
+    base.values(), [5350 / 7, 2675 / 14, 13835 / 14, 12575 / 14, 8375 / 14]))
 # Sensitivity: only £120k recovery collected; assumptions otherwise fixed.
 shortfall = cash_scenario(5350 / 7, 535, 90, 120)
 assert gross_unpaid - 120 == 80
-assert isclose(shortfall[4], base[4] - 30)
+assert isclose(shortfall["stressed_surplus"], base["stressed_surplus"] - 30)
 # Higher insured-value event catalogue: expected cost £546k; stress increment £79k.
 higher = cash_scenario(780, 546, 79)
-assert all(isclose(a, b, abs_tol=1e-8) for a, b in zip(higher, [780,195,989,910,610]))
+assert all(isclose(a, b, abs_tol=1e-8) for a, b in zip(higher.values(), [780,195,989,910,610]))
+scenarios = pd.DataFrame.from_dict({"base": base, "shortfall": shortfall,
+                                    "higher": higher}, orient="index")
+assert scenarios.loc["shortfall", "stressed_surplus"] < scenarios.loc["base", "stressed_surplus"]
 # Management trigger is hypothetical and applies to stressed closing surplus.
 trigger = 580
-assert base[4] > trigger and shortfall[4] < trigger
-assert isclose(base[4] - trigger, 255 / 14)
-assert isclose(trigger - shortfall[4], 165 / 14)
+assert base["stressed_surplus"] > trigger and shortfall["stressed_surplus"] < trigger
+assert isclose(base["stressed_surplus"] - trigger, 255 / 14)
+assert isclose(trigger - shortfall["stressed_surplus"], 165 / 14)
 # Separate liquidity vignette, not a component of the preceding cash scenario.
 claim_date = date(2025, 6, 1)
 maturity_date = date(2025, 7, 1)
@@ -66,5 +72,5 @@ print('BF ultimate and unpaid:', bf, bf - paid)
 print('opening surplus; base cash scenario:', opening_surplus, base)
 print('recovery shortfall and higher-value scenario:', shortfall, higher)
 print('one-year present value and simple coverage shortfall:', pv, future_cost - future_premium)
-print('trigger gaps and liquidity:', base[4] - trigger,
-      trigger - shortfall[4], liquidity_gap, sale_principal)
+print('trigger gaps and liquidity:', base["stressed_surplus"] - trigger,
+      trigger - shortfall["stressed_surplus"], liquidity_gap, sale_principal)
