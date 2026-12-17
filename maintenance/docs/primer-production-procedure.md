@@ -87,6 +87,15 @@ request and established decisions. Discuss a consequential unresolved mismatch
 with the user without creating a mandatory approval gate. Do not require a fixed
 number of comparators, diagrams or words.
 
+Challenge coverage independently of the brief against representative practitioner
+tasks or authoritative outlines suited to the reader and scope. Record the
+comparison, material omissions, and reasons to include, defer, or exclude each.
+An external outline is evidence, not a mandatory syllabus. Compare similar cases
+across sections for distinct reader actions and feedback; consolidate redundant
+cases or explain their separate teaching purpose. Repeat these challenges during
+independent review. They inform judgement, but do not prove that the process
+finds every omission or duplication.
+
 Do not approve a broad brief because it names all relevant technologies. Before
 drafting, classify each route as primary, alternative, or reference-only and
 show the teaching spine for every primary or alternative route. If the route
