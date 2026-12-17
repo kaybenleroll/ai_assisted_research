@@ -2,11 +2,11 @@
 
 - Issue and milestone: #1004, [General insurance actuarial primer](https://github.com/kaybenleroll/ai_assisted_research/milestone/2); related implementation issues #1005, #1013, #1014, #1015 and #1006.
 - Brief revision: `general-insurance-plan-v1`.
-- Source revision: c4e6ba6e0d1d48c2336e29629e405af6be21a636
-- Source SHA-256: 0c9feaa1679fa2d58fb7443928fa3df03664fb93471a93374fac7d05d43f0b91
+- Source revision: f432e89f40abbeb2ebc3e6e9c9588bef3b59c4df
+- Source SHA-256: a7de71d08445832dfd0c6aa82e343ea45544e802bcda40d39f8c219826c78c82
 - Original planning baseline: `672d7a9d57b480bc1989758007d7dc9d1e0f7b4d`.
 - Tracked path: `primer_actuarial_general_insurance/primer_actuarial_general_insurance.brief.md`; the case remains under `maintenance/docs/plans/`, and the draft is `primer_actuarial_general_insurance/primer_actuarial_general_insurance.md`.
-- State: source `c4e6ba6` contains readability revisions for independent review. Historical content and structural review decisions do not automatically carry forward; current route and structure gates remain open. Case assumptions are synthetic, not observed results.
+- State: current expanded source has a bounded independent content and structural review; owner draft review and release checks remain outstanding.
 - Reader: the project owner, based on the request and established project reader guidance. Assume general technical literacy; do not assume actuarial expertise or prior calculus. The primer is also useful to a technically literate reader approaching insurance for the first time.
 - Prerequisites: comfort reading elementary algebra and charts is a working assumption, not a claim about the owner's training. Explain probability, expected values, discounting, distributions, uncertainty and necessary notation where first used. Do not require specialist actuarial texts, another primer, access to proprietary data, or knowledge of calculus. Introduce any derivatives used and their purpose before use.
 - Problem and motivation: an insurer must set a price for uncertain future claims, estimate what it still owes on past claims, and manage exposure to rare correlated losses. These decisions use related but different data, time horizons and assumptions; confusing them produces misleading prices, liabilities or capital decisions.
@@ -74,7 +74,6 @@ The following is the original planning hierarchy, retained as historical design 
 | GI-CAT | primary | Understand correlated event losses and potential reinsurance recovery. | Map a synthetic event set to portfolio occurrence and annual aggregate losses, exceedance probabilities and treaty recoveries; interpret modelling and sampling uncertainty. Toy intensity and susceptibility generate the supplied event catalogue; these are stipulated assumptions, not a calibrated hazard model. |
 | GI-RISK | primary | Use price, unpaid claims and event results to explain management decisions, reporting measures and risk capital. | Combine outputs in a simplified stress and feedback case; distinguish obligations, accounting measures and capital. Illustrative quantities are not an IFRS 17 or regulatory capital calculation. |
 | GI-REF | reference-only | Recognise where specialist models, detailed standards or actuarial advice are required. | Give boundary examples and sources for stochastic methods beyond the newly planned Mack/ODP teaching, full catastrophe model construction, jurisdiction-specific filings and specialist lines; no comprehensive fitting or compliance route is promised. |
-
 | GI-AGGREGATE | primary | Use count and severity to understand aggregate annual loss. | Derive mean, simulate distribution and inspect tail; independence and finite simulation limit transfer. |
 | GI-STOCHASTIC | primary | Quantify reserve prediction uncertainty beyond deterministic selections. | Compare chain ladder, Mack standard error and ODP bootstrap; distributions and tails depend on assumptions. |
 | GI-CREDIBILITY | primary | Select a credibility weight rather than stipulate it. | Derive a variance-based blend and compare Bayesian interpretation; heterogeneity and estimated variances matter. |
@@ -113,7 +112,6 @@ Source keys: CAS = [CAS Exam 5](https://www.casact.org/exam/exam-5-basic-ratemak
 | GI-RISK | primary | GI-C22 | Timing and remaining coverage | Explain discounting and identify a potential unexpired risk provision | Payment timing changes present value; future coverage may require an additional provision when expected costs exceed the relevant remaining premium | Distinguishes past claims from future obligations | Timeline and small discounted cash flow and remaining-coverage comparison | Stated payment dates, rate and expected costs | Explain why timing and valuation purpose matter | Discount rate and provision rules depend on purpose and jurisdiction | Liability comparison | IFoA SP7 3.3; applicable reporting guidance |
 | GI-RISK | primary | GI-C23 | Investments and liquidity | Explain why assets and liabilities should be considered together | Claim payment timing and uncertainty affect liquidity and investment choices | Connects reserves to financial resilience | Cash-flow timeline | Synthetic claim payments and asset maturities | Identify a potential mismatch | Simplified illustration is not an investment strategy | Management decision | IFoA SP7 5.8; investment source |
 | GI-CAT | primary | GI-C24 | Reinsurance recoverables | Explain why expected recoveries on unpaid claims need separate estimation | Treaty terms, claim timing and counterparty collectability affect gross and net amounts | Prevents treating an event recovery as a settled receivable | Gross-to-net reconciliation | Illustrative unpaid claim and treaty terms | Identify assumptions and recoverability uncertainty | No full outwards or inwards reinsurance reserving | Liability and retained risk | IFoA SP7 5.6–5.7; applicable reporting guidance |
-
 | GI-AGGREGATE | primary | GI-C25 | Compound aggregate | Calculate expected aggregate and simulate a tail | Count and severity combine under stated independence | A mean does not determine tail exposure | Analytic check and simulation | Synthetic count/severity and zero claims | Compare simulated and analytic mean | Dependence, finite simulation and severity tail | Capital stress | IFoA SP8 2.4 |
 | GI-STOCHASTIC | primary | GI-C26 | Mack uncertainty | Calculate and interpret prediction standard error | Conditional moments and development variation generate uncertainty | Point reserves omit risk | Triangle and factor comparison | Synthetic cumulative triangle and Mack standard error | Distinguish standard error from predictive quantile | Small triangle, independence and tail assumptions | Reserve range | Mack original paper; IFoA SP7 3.4 |
 | GI-STOCHASTIC | primary | GI-C27 | ODP bootstrap | Trace residual resampling, refitting and process simulation | Refitting represents parameter uncertainty and process simulation adds volatility | Distinguishes uncertainty sources | Reproducible simulation and diagnostics | Stated triangle, seed and checks | Interpret model-dependent range | Residual, negative-increment and correlation assumptions | Reserve challenge | CAS ODP back-test; IFoA SP7 3.4 |
@@ -157,7 +155,6 @@ Rows describe planned case evidence; connected synthetic probes cover selected h
 | GI-RISK | Interpretation | Decision and measures | Communicate uncertainty, limitations and jurisdiction | Decision narrative | illustrative | Check that no illustrative measure is called statutory |
 | GI-RISK | Failure or boundary | Unmodelled dependence or changed claims process | Explain why original decision may fail | Trigger for reassessment | illustrative | Identify affected case assumption and consequence |
 | GI-RISK | Correction and re-evaluation | Changed assumption or new evidence | Rerun applicable scenario and revise decision | Updated result and limitations | executable | Compare before/after inputs and outputs |
-
 | GI-AGGREGATE | Input or assumptions | Declared synthetic portfolio and valuation | Specify exposure, terms and uncertainty assumptions | Named case inputs | illustrative | Paired readable scripts, hand-checkable values and independent review |
 | GI-AGGREGATE | Transformation | Named case inputs | Use count and severity to understand aggregate annual loss. | Intermediate quantities | executable | Paired readable scripts, hand-checkable values and independent review |
 | GI-AGGREGATE | Reader-facing operation | Intermediate quantities | Derive mean, simulate distribution and inspect tail; independence and finite simulation limit transfer. | Reported result and comparison | executable | Paired readable scripts, hand-checkable values and independent review |
@@ -866,3 +863,12 @@ future process increment. Pinned paired bootstrap runs passed, but independent
 review must still assess the assumptions, any warning/NA handling and whether
 this sensitivity meets the stated reader action. The case is not evidence that
 an ODP interval is calibrated or that R and Python adjustments are equivalent.
+
+A final reader review identified two issues in the expanded draft: an early
+navigation link skipped the new primary calculations, and the credibility
+example stated weights and posterior variance without teaching the precision
+update. The early link is removed; the later link after the calculations remains.
+The credibility route now explains conditional independence, the variance of a
+sample mean, precision, the normal posterior variance, one- versus four-observation
+weights and the indication handoff. This revision needs a fresh independent
+review and revision-bound audit; the earlier finding is not silently cleared.
