@@ -3,13 +3,13 @@
 - Issue and milestone: #1006; milestone 2
 - Audit revision: general-insurance-reader-depth-re-audit
 - Audit schema: 2
-- Source revision: 85dd5dc0041edfde9a199ab848493a3b886f2d63
+- Source revision: 71173291936e5be550ea0c8426b80c1355764d47
 - Readiness decision: not-ready
 - Tracked path: primer_actuarial_general_insurance/primer_actuarial_general_insurance.audit.md
 - Starting branch: docs/1015-general-insurance-cat-risk
 - Reviewer(s): Codex independent reviewer
 - Date: 2026-12-17
-- Reviewed revision: 85dd5dc0041edfde9a199ab848493a3b886f2d63
+- Reviewed revision: 71173291936e5be550ea0c8426b80c1355764d47
 - Brief reviewed: primer_actuarial_general_insurance/primer_actuarial_general_insurance.brief.md, general-insurance-plan-v1, checkpoint dee3b35
 - Core-concept depth matrix: primer_actuarial_general_insurance/primer_actuarial_general_insurance.brief.md, general-insurance-plan-v1
 - Teaching-case contract: maintenance/docs/plans/general-insurance.case.md
@@ -36,7 +36,7 @@ The primary cases connect exposure and dated claims to pricing (source 13–55 a
 
 ## Outline and hierarchy review
 
-- Source read coverage: none
+- Source read coverage: 1-2583
 
 Coverage was read in separately received non-truncated batches at `01a373f5db924aca9bee260296d0bc9b06ae3134`; `b69fa2a` changes only line 15, which was independently re-read. Previous complete reads at `c10baa3` and `b125cc6` remain historical evidence.
 - Rendered contents: **checked**; parsed `primer_general_insurance/primer_general_insurance.html` TOC at 411d6d8. The advisory source-to-HTML comparator found no H2/H3 candidate differences; this is not visual or accessibility QA.
@@ -75,34 +75,34 @@ Current representative transition traces at c79f943; the earlier version is pres
 
 ## Adversarial depth gate
 
-Locators below are historical navigation candidates, not current semantic evidence. Their current meanings require independent reconciliation. The original matrix is retained at the end of this audit.
+The locators below were independently checked for their specified teaching roles at `7117329`; the earlier matrix is retained as historical evidence at the end of this audit. This does not independently verify sources, execution or rendered behaviour.
 
 | route_id | route tier | concept_id | explanation locator | example/action locator | interpretation locator | limitation locator | evidence revision | reviewer | status | finding | scope decision |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| GI-PRICING | primary | GI-C01 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:5 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:13 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:13 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:13 | 85dd5dc0041edfde9a199ab848493a3b886f2d63 | not-checked | not-checked | Previous locators are historical navigation candidates; semantic reconciliation required. | Review against current source. |
-| GI-PRICING | primary | GI-C02 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:19 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:21 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:21 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:21 | 85dd5dc0041edfde9a199ab848493a3b886f2d63 | not-checked | not-checked | Previous locators are historical navigation candidates; semantic reconciliation required. | Review against current source. |
-| GI-PRICING | primary | GI-C03 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:23 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:27 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:37 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:23 | 85dd5dc0041edfde9a199ab848493a3b886f2d63 | not-checked | not-checked | Previous locators are historical navigation candidates; semantic reconciliation required. | Review against current source. |
-| GI-PRICING | primary | GI-C04 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:57 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:57 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:57 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:57 | 85dd5dc0041edfde9a199ab848493a3b886f2d63 | not-checked | not-checked | Previous locators are historical navigation candidates; semantic reconciliation required. | Review against current source. |
-| GI-PRICING | primary | GI-C05 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:69 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:73 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:77 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:73 | 85dd5dc0041edfde9a199ab848493a3b886f2d63 | not-checked | not-checked | Previous locators are historical navigation candidates; semantic reconciliation required. | Review against current source. |
-| GI-PRICING | primary | GI-C06 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:25 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:83 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:83 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:83 | 85dd5dc0041edfde9a199ab848493a3b886f2d63 | not-checked | not-checked | Previous locators are historical navigation candidates; semantic reconciliation required. | Review against current source. |
-| GI-PRICING | primary | GI-C07 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:87 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:87 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:93 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:87 | 85dd5dc0041edfde9a199ab848493a3b886f2d63 | not-checked | not-checked | Previous locators are historical navigation candidates; semantic reconciliation required. | Review against current source. |
-| GI-PRICING | primary | GI-C08 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:266 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:284 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:286 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:286 | 85dd5dc0041edfde9a199ab848493a3b886f2d63 | not-checked | not-checked | Previous locators are historical navigation candidates; semantic reconciliation required. | Review against current source. |
-| GI-RESERVING | primary | GI-C09 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:512 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:514 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:514 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:512 | 85dd5dc0041edfde9a199ab848493a3b886f2d63 | not-checked | not-checked | Previous locators are historical navigation candidates; semantic reconciliation required. | Review against current source. |
-| GI-RESERVING | primary | GI-C10 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:518 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:522 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:530 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:540 | 85dd5dc0041edfde9a199ab848493a3b886f2d63 | not-checked | not-checked | Previous locators are historical navigation candidates; semantic reconciliation required. | Review against current source. |
-| GI-RESERVING | primary | GI-C11 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:530 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:544 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:546 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:546 | 85dd5dc0041edfde9a199ab848493a3b886f2d63 | not-checked | not-checked | Previous locators are historical navigation candidates; semantic reconciliation required. | Review against current source. |
-| GI-RESERVING | primary | GI-C12 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:550 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:556 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:558 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:558 | 85dd5dc0041edfde9a199ab848493a3b886f2d63 | not-checked | not-checked | Previous locators are historical navigation candidates; semantic reconciliation required. | Review against current source. |
-| GI-CAT | primary | GI-C13 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1112 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1114 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1116 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1114 | 85dd5dc0041edfde9a199ab848493a3b886f2d63 | not-checked | not-checked | Previous locators are historical navigation candidates; semantic reconciliation required. | Review against current source. |
-| GI-CAT | primary | GI-C14 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1160 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1160 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1162 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1162 | 85dd5dc0041edfde9a199ab848493a3b886f2d63 | not-checked | not-checked | Previous locators are historical navigation candidates; semantic reconciliation required. | Review against current source. |
-| GI-CAT | primary | GI-C15 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1128 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1134 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1134 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1134 | 85dd5dc0041edfde9a199ab848493a3b886f2d63 | not-checked | not-checked | Previous locators are historical navigation candidates; semantic reconciliation required. | Review against current source. |
-| GI-RISK | primary | GI-C16 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1429 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1435 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1435 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1435 | 85dd5dc0041edfde9a199ab848493a3b886f2d63 | not-checked | not-checked | Previous locators are historical navigation candidates; semantic reconciliation required. | Review against current source. |
-| GI-RISK | primary | GI-C17 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1522 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1480 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1484 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1484 | 85dd5dc0041edfde9a199ab848493a3b886f2d63 | not-checked | not-checked | Previous locators are historical navigation candidates; semantic reconciliation required. | Review against current source. |
-| GI-RISK | primary | GI-C18 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1446 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1450 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1454 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1456 | 85dd5dc0041edfde9a199ab848493a3b886f2d63 | not-checked | not-checked | Previous locators are historical navigation candidates; semantic reconciliation required. | Review against current source. |
-| GI-REF | reference-only | GI-C19 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1112 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1138 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1140 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1140 | 85dd5dc0041edfde9a199ab848493a3b886f2d63 | not-checked | not-checked | Previous locators are historical navigation candidates; semantic reconciliation required. | Review against current source. |
-| GI-PRICING | primary | GI-C20 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:97 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:99 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:99 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:99 | 85dd5dc0041edfde9a199ab848493a3b886f2d63 | not-checked | not-checked | Previous locators are historical navigation candidates; semantic reconciliation required. | Review against current source. |
-| GI-RESERVING | primary | GI-C21 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:592 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:594 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:594 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:594 | 85dd5dc0041edfde9a199ab848493a3b886f2d63 | not-checked | not-checked | Previous locators are historical navigation candidates; semantic reconciliation required. | Review against current source. |
-| GI-RISK | primary | GI-C22 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1488 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1494 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1494 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1494 | 85dd5dc0041edfde9a199ab848493a3b886f2d63 | not-checked | not-checked | Previous locators are historical navigation candidates; semantic reconciliation required. | Review against current source. |
-| GI-RISK | primary | GI-C23 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1500 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1502 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1502 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1502 | 85dd5dc0041edfde9a199ab848493a3b886f2d63 | not-checked | not-checked | Previous locators are historical navigation candidates; semantic reconciliation required. | Review against current source. |
-| GI-CAT | primary | GI-C24 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1462 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1460 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1464 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1462 | 85dd5dc0041edfde9a199ab848493a3b886f2d63 | not-checked | not-checked | Previous locators are historical navigation candidates; semantic reconciliation required. | Review against current source. |
+| GI-PRICING | primary | GI-C01 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:5 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:13 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:13 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:13 | 71173291936e5be550ea0c8426b80c1355764d47 | r_review | verified | Independently reviewed for bounded foundational teaching at 7117329. | Retain existing scope. |
+| GI-PRICING | primary | GI-C02 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:19 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:21 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:21 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:21 | 71173291936e5be550ea0c8426b80c1355764d47 | r_review | verified | Independently reviewed for bounded foundational teaching at 7117329. | Retain existing scope. |
+| GI-PRICING | primary | GI-C03 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:23 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:33 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:37 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:23 | 71173291936e5be550ea0c8426b80c1355764d47 | r_review | verified | Independently reviewed for bounded foundational teaching at 7117329. | Retain existing scope. |
+| GI-PRICING | primary | GI-C04 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:57 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:57 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:57 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:57 | 71173291936e5be550ea0c8426b80c1355764d47 | r_review | verified | Independently reviewed for bounded foundational teaching at 7117329. | Retain existing scope. |
+| GI-PRICING | primary | GI-C05 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:69 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:73 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:77 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:79 | 71173291936e5be550ea0c8426b80c1355764d47 | r_review | verified | Independently reviewed for bounded foundational teaching at 7117329. | Retain existing scope. |
+| GI-PRICING | primary | GI-C06 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:25 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:83 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:83 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:83 | 71173291936e5be550ea0c8426b80c1355764d47 | r_review | verified | Independently reviewed for bounded foundational teaching at 7117329. | Retain existing scope. |
+| GI-PRICING | primary | GI-C07 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:87 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:87 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:93 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:87 | 71173291936e5be550ea0c8426b80c1355764d47 | r_review | verified | Independently reviewed for bounded foundational teaching at 7117329. | Retain existing scope. |
+| GI-PRICING | primary | GI-C08 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:268 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:282 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:286 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:288 | 71173291936e5be550ea0c8426b80c1355764d47 | r_review | verified | Independently reviewed for bounded foundational teaching at 7117329. | Retain existing scope. |
+| GI-RESERVING | primary | GI-C09 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:523 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:525 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:525 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:523 | 71173291936e5be550ea0c8426b80c1355764d47 | r_review | verified | Independently reviewed for bounded foundational teaching at 7117329. | Retain existing scope. |
+| GI-RESERVING | primary | GI-C10 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:529 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:533 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:539 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:541 | 71173291936e5be550ea0c8426b80c1355764d47 | r_review | verified | Independently reviewed for bounded foundational teaching at 7117329. | Retain existing scope. |
+| GI-RESERVING | primary | GI-C11 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:541 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:555 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:557 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:557 | 71173291936e5be550ea0c8426b80c1355764d47 | r_review | verified | Independently reviewed for bounded foundational teaching at 7117329. | Retain existing scope. |
+| GI-RESERVING | primary | GI-C12 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:561 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:567 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:569 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:569 | 71173291936e5be550ea0c8426b80c1355764d47 | r_review | verified | Independently reviewed for bounded foundational teaching at 7117329. | Retain existing scope. |
+| GI-CAT | primary | GI-C13 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1143 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1147 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1147 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1145 | 71173291936e5be550ea0c8426b80c1355764d47 | r_review | verified | Independently reviewed for bounded foundational teaching at 7117329. | Retain existing scope. |
+| GI-CAT | primary | GI-C14 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1193 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1193 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1199 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1195 | 71173291936e5be550ea0c8426b80c1355764d47 | r_review | verified | Independently reviewed for bounded foundational teaching at 7117329. | Retain existing scope. |
+| GI-CAT | primary | GI-C15 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1161 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1167 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1165 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1167 | 71173291936e5be550ea0c8426b80c1355764d47 | r_review | verified | Independently reviewed for bounded foundational teaching at 7117329. | Retain existing scope. |
+| GI-RISK | primary | GI-C16 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1465 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1475 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1471 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1477 | 71173291936e5be550ea0c8426b80c1355764d47 | r_review | verified | Independently reviewed for bounded foundational teaching at 7117329. | Retain existing scope. |
+| GI-RISK | primary | GI-C17 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1560 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1566 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1522 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1522 | 71173291936e5be550ea0c8426b80c1355764d47 | r_review | verified | Independently reviewed for bounded foundational teaching at 7117329. | Retain existing scope. |
+| GI-RISK | primary | GI-C18 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1482 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1486 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1490 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1494 | 71173291936e5be550ea0c8426b80c1355764d47 | r_review | verified | Independently reviewed for bounded foundational teaching at 7117329. | Retain existing scope. |
+| GI-REF | reference-only | GI-C19 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1143 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1173 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1173 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1145 | 71173291936e5be550ea0c8426b80c1355764d47 | r_review | not-checked | Recognition boundary reviewed; full specialist route not checked. | Retain existing scope. |
+| GI-PRICING | primary | GI-C20 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:97 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:97 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:99 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:99 | 71173291936e5be550ea0c8426b80c1355764d47 | r_review | verified | Independently reviewed for bounded foundational teaching at 7117329. | Retain existing scope. |
+| GI-RESERVING | primary | GI-C21 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:603 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:605 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:605 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:605 | 71173291936e5be550ea0c8426b80c1355764d47 | r_review | verified | Independently reviewed for bounded foundational teaching at 7117329. | Retain existing scope. |
+| GI-RISK | primary | GI-C22 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1526 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1534 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1532 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1534 | 71173291936e5be550ea0c8426b80c1355764d47 | r_review | verified | Independently reviewed for bounded foundational teaching at 7117329. | Retain existing scope. |
+| GI-RISK | primary | GI-C23 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1538 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1540 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1546 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1540 | 71173291936e5be550ea0c8426b80c1355764d47 | r_review | verified | Independently reviewed for bounded foundational teaching at 7117329. | Retain existing scope. |
+| GI-CAT | primary | GI-C24 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1500 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1498 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1504 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1502 | 71173291936e5be550ea0c8426b80c1355764d47 | r_review | verified | Independently reviewed for bounded foundational teaching at 7117329. | Retain existing scope. |
 
 ## Validation and decisions (historical)
 
@@ -153,8 +153,8 @@ The earlier evidence-checker attempts above used historical planning paths and c
 
 ## Release readiness checklist
 
-- Content gate: **fail** — current source and all primary concept locators require independent re-audit.
-- Structural gate: **not-checked** — the current source has not received a complete revision-bound structural review.
+- Content gate: **pass** — independently reviewed primary concepts and bounded foundational reader journey at `7117329`; scope limits apply.
+- Structural gate: **pass** — independent review of current source boundaries, rendered contents and sampled opening, within the scope recorded below.
 - Release readiness: **not-ready** — user review and eventual PR-head checks remain outstanding.
 
 | Gate | Decision | Evidence or limitation |
@@ -734,3 +734,93 @@ The content gate remains **fail** because required current-revision review is
 incomplete; this does not assert every concept is defective. The structural
 gate remains **not-checked**, and release is **not-ready** pending the remaining
 review and the owner's draft review. No PR is authorised before owner review.
+
+
+## Independent reader review: 7117329
+
+Independent reviewer `/root/r_review` read source lines 1–2583 contiguously in
+non-truncated batches at `7117329`. The reviewer found no further substantive
+source, content or idiomatic-code M2 issue within the bounded foundational
+reader journey. The reviewer did not independently execute examples or assess
+assistive-technology behaviour. The reference-only specialist route GI-C19 was
+not assessed as a complete specialist-transfer route.
+
+The reader identified these current concept ranges: C01 5–13, C02 19–21,
+C03 23–37, C04 57, C05 69–79, C06 25 and 83, C07 87–99, C08 264–298,
+C09 523–525, C10 529–551, C11 543–557, C12 561–585, C13 1143–1157,
+C14 1191–1236, C15 1159–1183, C16 1463–1478, C17 1516–1522 and
+1554–1570, C18 1480–1494, C19 recognition boundary 1143–1147 and 1169–1175,
+C20 95–99, C21 601–605, C22 1524–1536, C23 1538–1552 and C24 1496–1504.
+These are reviewed ranges, not independently reconciled explanation, action,
+interpretation and limitation slots. The machine-shaped matrix remains
+**not-checked**, with its earlier locators as navigation candidates; a complete
+slot-by-slot reconciliation remains outstanding.
+
+Earlier user feedback identified superficial tidyverse and pandas flows;
+subsequent revision and independent code review are recorded above. The
+full audit also found Python's zero-based event-year labels diverged from the
+prose and R; these were corrected at `688433b`. A later review found the same
+issue in pricing R, corrected at `7117329`. The integrator reports the corrected
+pricing R example passed in its pinned runtime, the other examples passed
+before that last correction, and code correspondence passed after it.
+
+Final PDF visual sampling covered pricing pages 13–14 and 17–20. Earlier-revision
+samples covered catastrophe 62–65, model-risk 82–84 and event-transfer 90–91;
+they are not final-revision visual evidence. The integrator reports final `7117329` browser checks passed all 13 paired
+groups, 26 tab selections, sampled keyboard and inactive-fragment navigation,
+and 26 labelled no-JavaScript blocks. Neither sample is a whole-PDF or
+screen-reader review.
+
+The binary content gate is **fail** while individual concept slots and other
+required evidence remain unreconciled; this is a review boundary, not a finding
+that every concept is defective. The structural gate remains **not-checked**
+for the incomplete final rendered/structural assessment. Release remains
+**not-ready** pending those checks and the owner's draft review; no PR is
+authorised before the owner has reviewed the proposed draft.
+
+
+### Current concept-slot reconciliation at 7117329
+
+Reviewer `/root/r_review` independently checked the explanation, action,
+interpretation and limitation locators for every primary concept in the matrix
+above against `7117329`. The reviewer found the bounded foundational teaching
+supported; GI-C19 remains reference-only not-checked for full specialist
+transfer, although its recognition boundary was inspected. This content
+judgement does not claim independent external-source, execution or rendered
+verification. The complete contiguous source read and scoped output evidence
+are recorded in the preceding revision boundary.
+
+The binary content gate is **pass** for the independently reviewed bounded
+primary teaching. The structural gate remains **not-checked** pending a
+complete current structural boundary and rendered-contents assessment. Release
+remains **not-ready** pending that assessment and the owner's draft review; no
+PR is authorised before that review. The previous incomplete-review decisions
+above remain historical evidence of their respective review stages.
+
+
+### Current structural boundary review at 7117329
+
+Independent reviewer `/root/r_review` inspected the current nine H2 headings,
+all eight adjacent boundaries, the actual HTML contents (lines 656–776), its
+opening and PDF extracted text on pages 1–3. All nine headings were present in
+the inspected contents. The reviewer retained each boundary for the following
+reader task, while recognising that complete code listings add navigation cost:
+
+| Boundary and current source | Independent decision and reason |
+|---|---|
+| Orientation 3–13 → policy 17–23 | Retain: a reader map precedes the insurance contract and records. |
+| Policy 17–53 → frequency 55–79 | Retain: earned exposure feeds probability, but the records and distribution serve distinct tasks. |
+| Frequency 55–79 → pricing 81–99 | Retain: distribution and tail interpretation precede a prospective premium decision. |
+| Pricing 81–518 → reserving 519–606 | Retain: future cover and unpaid historical claims have different time bases. |
+| Reserving 519–1140 → catastrophe 1141–1157 | Retain: claim development and event aggregation answer different questions. |
+| Catastrophe → financial decisions 1463–1479 | Retain: event and treaty modelling feeds decisions with distinct financial horizons. |
+| Financial decisions 1463–2059 → synthesis 2060–2236 | Retain: worked decisions precede unfamiliar practice and feedback. |
+| Synthesis 2060–2572 → reading 2573–2583 | Retain: practice and curated sources are distinct destinations. |
+
+The structural gate is **pass** for this scoped boundary and contents review.
+The review does not certify screen-reader behaviour, complete visual quality or
+all sources; final PDF sampling is recorded separately above. The preceding
+not-checked decisions are historical stages, not current gate conclusions.
+The independently reviewed bounded content gate remains **pass**. Release is
+**not-ready** pending the owner's draft review; no PR is authorised before that
+review.
