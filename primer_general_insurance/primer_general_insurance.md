@@ -12,7 +12,7 @@ The reader needs elementary algebra and comfort with tables, but no actuarial tr
 
 An occurrence-triggered liability policy generally responds to a covered occurrence during its period even when the claim is reported later, subject to its wording. A claims-made policy generally requires a claim to be made during the policy period, and its retroactive date, notice conditions and any extended reporting period can restrict or extend the result. For example, an event in December and a first claim in January straddle two calendar years: an occurrence policy covering December may respond, while a claims-made policy expiring in December may not respond to the January claim unless its terms provide otherwise. These are simplified alternatives, not a coverage opinion; the event, claim, notice and definitions must all satisfy the actual contract. The [NAIC's medical malpractice insurance overview](https://content.naic.org/insurance-topics/medical-malpractice-insurance) describes these two broad policy types. Different triggers also change the appropriate cohort and data needed for pricing or reserving.
 
-**Source verification.** Verified against primary sources for selected cited claims in sections 1–9; unverified claims are flagged inline. Check current versions and local applicability before use.
+**Source verification.** Verified against primary sources for sections 1–9; unverified claims are flagged inline. Check current versions and local applicability before use.
 
 ## Policies, Exposure and the Claims Record
 
