@@ -555,9 +555,113 @@ stopifnot(facility_draw == 200, after_recovery == 300, after_short_recovery == 5
 
 ### A Decision from the Synthetic Book
 
+The following bridge makes the case's boundaries explicit. All rows use the generated policy terms, but the event and funding position are additional stipulated scenarios, not claims already included in the observed ledger.
+
+| Decision input | Date or period | What it establishes | What it does not establish |
+|---|---|---|---|
+| Reported experience and simplified indication | 2024 coverage and reports received by year end | Observed costs per earned policy-year under stated loading | Developed ultimate costs or a final quote |
+| Paid development estimate | 30 September 2024 valuation | A conditional unpaid estimate for Q2 using one selected link | The later year-end reserve or a second loss to add to pricing |
+| Hypothetical common event | 1 April 2024 occurrence | Gross £1,200 and treaty recovery £500 under stipulated terms | An event already included in the generated claims ledger |
+| Hypothetical funding | Claims paid 1 May; recovery 1 July 2024 | Funding and collection sensitivity for that event | The actual cash position or timing of other portfolio claims |
+
+A fully reconciled end-to-end financial forecast would require a single valuation date, a ledger containing that event, developed costs, future coverage assumptions and all relevant cash flows. Those inputs are not supplied here. The following decision is deliberately limited to funding the stipulated event, while the other results identify what must be investigated for pricing and reserve selection.
+
 Imagine a pricing and risk meeting after the experience analysis. The team can use the deductible-group indications as a starting point for investigation, but should not quote them as final rates: their reported case estimates are immature and omit development, trend and other pricing adjustments. The September paid triangle is an earlier valuation snapshot, so its selected Q2 unpaid estimate is evidence about past occurrences at that date, not a component to add to the later full-year observed pricing costs. Reconcile the valuation date, claim definition and gross/net basis before using reserve development to improve the indication.
 
 The event calculation is a separate hypothetical stress, not an actual claim in that ledger. Its £700 retained loss illustrates what remains after the stipulated treaty; it should not be added to historical claims or treated as an expected annual loss. Management could compare revised pricing and the treaty with a credible event distribution, verify the treaty wording and counterparty, and ask treasury to model when gross claims fall due and when recovery is collected. The preceding event calculation supplies neither a calibrated event probability nor a recovery date, so it cannot by itself establish a premium, required capital or funding amount. The next decision is to obtain those inputs and reconcile the records before approving rates or relying on a liquidity plan. For one concrete funding decision, suppose the insurer holds £1,000 cash immediately before paying this event's £1,200 gross claims on 1 May 2024. The £500 treaty recovery arrives on 1 July; assume no other flows, charges or minimum balance. A committed £200 facility avoids negative cash on 1 May. After receiving £500 and repaying that facility, cash is £300. If only £250 is collected, cash after repayment falls to £50. The decision is to confirm at least £200 of available funding and investigate recovery timing and collectability before payment; if the facility is unavailable, the stipulated plan fails. This cash illustration uses the same event loss and treaty but is a separate assumed cash position, not the historical pricing or reserve balance.
+
+### A Matched Reconciliation and Decision
+
+To see what a connected calculation needs, construct a **new hypothetical scenario** for the three-policy example. Explicitly add the common event to that small ledger: assume P1, P2 and P3 have the three event terms illustrated above and that the event is not already among C1, C2 and C3. Keep the three policies' original earned exposure of 2 + 182/366 policy-years. At 31 December 2024, assume the original reported claims have £350 incurred and £100 paid; select £350 as their ultimate with no further development. Allow £300 as an estimate at that valuation for a claim not yet reported, rather than treating its later report as known at year end; the added event has £1,200 ultimate and paid, with £500 reinsurance recovered by year end. These inputs are stipulated for this reconciliation; the earlier 300-policy triangle is not being added to it.
+
+Gross ultimate is £1,850 and net ultimate £1,350. Gross and net unpaid both equal £550 because the event is settled and its recovery collected; the remaining amount is the original claims and late-report allowance. For a deliberately crude future indication, assume this adjusted net experience repeats per policy-year and 30% of premium covers expenses and margin: £1,350 divided by 2 + 182/366 and then by 0.70 gives approximately £772 per policy-year. There is no trend, development uncertainty, treaty premium, capital charge or mix adjustment, so it is not a quote. If the event should already be in the original claims record, remove its duplicate before calculating these totals.
+
+For the same added event, retain the separate cash assumption: £1,000 available on 1 May, £1,200 gross paid that day, a £200 facility, and £500 recovered on 1 July before repaying the facility. With no other cash flows in that funding vignette, £300 remains; only £50 remains if recovery is £250. The management action is to verify the facility and recovery terms and investigate the simplified rate before renewal. This connects the stipulated claims, treaty and cash decisions on named dates; it is not a complete company cash-flow forecast.
+
+**Python:**
+
+```{.python #matched-decision-python}
+"""One explicitly reconciled synthetic 2024 underwriting and cash scenario."""
+import pandas as pd
+
+# Premium and claims are for the three-policy example, in pounds.
+# Add the separate event as an explicitly new claim; do not add it twice.
+# Assume £350 reported incurred is selected ultimate with no further development.
+# The £300 late claim is an as-at estimate, not a report known at year end.
+ledger = pd.DataFrame({
+    "component": ["original reported", "late-reported allowance", "new event"],
+    "gross_ultimate": [350, 300, 1200],
+    "paid_by_year_end": [100, 0, 1200],
+    "ceded_ultimate": [0, 0, 500],
+    "ceded_paid": [0, 0, 500],
+})
+ledger["gross_unpaid"] = ledger.gross_ultimate - ledger.paid_by_year_end
+ledger["net_ultimate"] = ledger.gross_ultimate - ledger.ceded_ultimate
+ledger["net_unpaid"] = ledger.gross_unpaid - (ledger.ceded_ultimate - ledger.ceded_paid)
+print("Reconciled ledger:\n", ledger.to_string(index=False))
+
+# This deliberately simple retrospective indication assumes future costs match
+# the adjusted past and allocates 30% of premium to expenses and margin.
+exposure = 2 + 182 / 366
+net_cost = ledger.net_ultimate.sum()
+indicated_rate = net_cost / exposure / 0.70
+print("Net cost and indicative rate:", net_cost, indicated_rate)
+assert ledger.gross_ultimate.sum() == 1850
+assert net_cost == 1350 and ledger.net_unpaid.sum() == 550
+assert abs(indicated_rate - (2470500 / 3199)) < 1e-10
+
+# On 1 May pay the event before its 1 July reinsurance recovery.
+# Exclude all other flows and repay the £200 facility on recovery.
+opening_cash = 1000
+draw = 200
+july_cash = opening_cash + draw - 1200 + 500 - draw
+short_cash = opening_cash + draw - 1200 + 250 - draw
+print("Cash after repayment, full/short recovery:", july_cash, short_cash)
+assert july_cash == 300 and short_cash == 50
+```
+
+**R:**
+
+```{.r #matched-decision-r}
+# One explicitly reconciled synthetic 2024 underwriting and cash scenario.
+library(dplyr)
+library(tibble)
+
+# Premium and claims are for the three-policy example, in pounds.
+# Add the separate event as an explicitly new claim; do not add it twice.
+# Assume £350 reported incurred is selected ultimate with no further development.
+# The £300 late claim is an as-at estimate, not a report known at year end.
+ledger <- tibble(
+  component = c("original reported", "late-reported allowance", "new event"),
+  gross_ultimate = c(350, 300, 1200),
+  paid_by_year_end = c(100, 0, 1200),
+  ceded_ultimate = c(0, 0, 500),
+  ceded_paid = c(0, 0, 500)
+) |>
+  mutate(gross_unpaid = gross_ultimate - paid_by_year_end,
+         net_ultimate = gross_ultimate - ceded_ultimate,
+         net_unpaid = gross_unpaid - (ceded_ultimate - ceded_paid))
+print(ledger)
+
+# This simple retrospective indication assumes future costs match the
+# adjusted past and allocates 30% of premium to expenses and margin.
+exposure <- 2 + 182 / 366
+net_cost <- sum(ledger$net_ultimate)
+indicated_rate <- net_cost / exposure / 0.70
+cat("Net cost and indicative rate:", net_cost, indicated_rate, "\n")
+stopifnot(sum(ledger$gross_ultimate) == 1850, net_cost == 1350,
+          sum(ledger$net_unpaid) == 550,
+          abs(indicated_rate - (2470500 / 3199)) < 1e-10)
+
+# On 1 May pay the event before its 1 July reinsurance recovery.
+# Exclude all other flows and repay the £200 facility on recovery.
+opening_cash <- 1000
+draw <- 200
+july_cash <- opening_cash + draw - 1200 + 500 - draw
+short_cash <- opening_cash + draw - 1200 + 250 - draw
+cat("Cash after repayment, full/short recovery:", july_cash, short_cash, "\n")
+stopifnot(july_cash == 300, short_cash == 50)
+```
 
 The next aggregate example is a separate stipulated portfolio, not a continuation or aggregation of the individual-policy case above.
 
@@ -957,6 +1061,159 @@ stopifnot(paid_factor == 2, incurred_factor == 1.25,
           all(c(paid_ultimate, incurred_ultimate, bf_ultimate,
                 revised_ultimate) - paid == c(30, 82.5, 80, 78)),
           paid_ultimate - paid < case) # investigate, do not automatically select
+```
+
+### Checking Renewal, Claims and Event Terms
+
+This first stage checks several distinct earlier cases: renewal mix, simple claim probabilities, treaty reinstatement and policy-location terms. These are separate examples, not quantities to add. The later standalone-script continuation covers practice and financial purpose.
+
+**Python:**
+
+```{.python #teaching-repairs-python}
+"""Additional synthetic comparisons; pounds or £000 as labelled."""
+# The sections are independent illustrative decisions; do not combine their totals.
+
+from math import isclose
+
+# Renewal mix: group loss costs in pounds per policy-year.
+costs = (100, 300)
+
+def weighted(counts):
+    return sum(n * x for n, x in zip(counts, costs)) / sum(counts)
+
+print('Renewal loss cost, old and new mix (£ per policy-year):',
+      weighted((80, 20)), weighted((20, 80)))
+# Check the calculation against the hand-worked values.
+assert weighted((80, 20)) == 140
+assert weighted((20, 80)) == 260
+
+# Two independent policies, each loss 0 or £100.
+
+def distribution(p):
+    return ((1 - p) ** 2, 2 * p * (1 - p), p ** 2)
+
+print('Loss probabilities for 0, 100 and 200 (£), p=0.5:', distribution(.5))
+# Check both probability and expected-loss calculations.
+assert distribution(.5) == (.25, .5, .25)
+assert distribution(.25) == (.5625, .375, .0625)
+assert sum(x * p for x, p in zip((0, 100, 200), distribution(.5))) == 100
+assert sum(x * p for x, p in zip((0, 100, 200), distribution(.25))) == 50
+
+# One stipulated treaty reinstatement; amounts in £000.
+events = (250, 250, 250)
+
+def recoveries(restorations):
+    remaining, restored, result = 150, 0, []
+    for event in events:
+        if remaining == 0 and restored < restorations:
+            remaining = 150
+            restored += 1
+        recovery = min(max(event - 100, 0), 150, remaining)
+        result.append(recovery)
+        remaining -= recovery
+    return result
+
+print('Event recoveries with one reinstatement (£000):', recoveries(1))
+# Check recovery with and without reinstatement.
+assert recoveries(0) == [150, 0, 0]
+assert recoveries(1) == [150, 150, 0]
+assert sum(recoveries(1)) - 15 == 285
+
+# Separately identified claim expenses and salvage; £000.
+
+print('Unpaid with expenses, before and after salvage (£000):',
+      200 + 8 + 12, 200 + 8 + 12 - 10)
+
+assert 200 + 8 + 12 == 220
+assert 200 + 8 + 12 - 10 == 210
+
+# Compare two locations (100 exposure each) before applying the event treaty.
+def spatial(intensities):
+    damage = [100 * x * .5 for x in intensities]
+    insured = [max(x - 5, 0) for x in damage]
+    event = sum(insured)
+    ceded = min(max(event - 10, 0), 20)
+    return damage, event, ceded, event - ceded
+
+print('Two-location damage, event, ceded and retained (£000):', spatial((.5, .1)))
+# Check the changed-intensity scenario too.
+assert spatial((.5, .1)) == ([25, 5], 20, 10, 10)
+assert spatial((.5, .5)) == ([25, 25], 40, 20, 20)
+
+```
+
+**R:**
+
+```{.r #teaching-repairs-r}
+# Additional synthetic comparisons; pounds or £000 as labelled.
+
+# The sections are independent illustrative decisions; do not combine their totals.
+
+# Renewal mix: loss costs in pounds per policy-year.
+costs <- c(100, 300)
+weighted <- function(counts) sum(counts * costs) / sum(counts)
+
+print(list(old_mix = weighted(c(80, 20)), new_mix = weighted(c(20, 80))))
+
+# Verify the hand-worked loss costs.
+stopifnot(weighted(c(80, 20)) == 140, weighted(c(20, 80)) == 260)
+
+# Independent losses of £0 or £100 per policy.
+distribution <- function(p) c((1-p)^2, 2*p*(1-p), p^2)
+
+print(list(loss_probabilities = distribution(.5)))
+
+# Verify the probabilities and expected loss.
+stopifnot(all(distribution(.5) == c(.25, .5, .25)),
+          all(distribution(.25) == c(.5625, .375, .0625)),
+          sum(c(0, 100, 200) * distribution(.5)) == 100,
+          sum(c(0, 100, 200) * distribution(.25)) == 50)
+
+# Treaty reinstatement: event losses and recoveries in £000.
+events <- c(250, 250, 250)
+recoveries <- function(restorations) {
+  remaining <- 150
+  restored <- 0
+  result <- numeric(length(events))
+  for (i in seq_along(events)) {
+    if (remaining == 0 && restored < restorations) {
+      remaining <- 150
+      restored <- restored + 1
+    }
+    result[i] <- min(max(events[i] - 100, 0), 150, remaining)
+    remaining <- remaining - result[i]
+  }
+  result
+}
+
+print(list(recoveries_with_reinstatement = recoveries(1)))
+
+# Verify the treaty and separate expense/salvage examples.
+
+print(list(unpaid_with_expenses = 200 + 8 + 12,
+           unpaid_after_salvage = 200 + 8 + 12 - 10))
+
+stopifnot(all(recoveries(0) == c(150, 0, 0)),
+          all(recoveries(1) == c(150, 150, 0)),
+          sum(recoveries(1)) - 15 == 285,
+          200 + 8 + 12 == 220, 200 + 8 + 12 - 10 == 210)
+
+# Two locations: damage and treaty amounts in £000.
+# Compare two locations before applying the treaty to their combined event loss.
+spatial <- function(intensities) {
+  damage <- 100 * intensities * .5
+  insured <- pmax(damage - 5, 0)
+  event <- sum(insured)
+  ceded <- min(max(event - 10, 0), 20)
+  c(damage, event, ceded, event - ceded)
+}
+
+print(list(location_damage_and_recovery = spatial(c(.5, .1))))
+
+# Verify both event intensity scenarios.
+stopifnot(all(spatial(c(.5, .1)) == c(25, 5, 20, 10, 10)),
+          all(spatial(c(.5, .5)) == c(25, 25, 40, 20, 20)))
+
 ```
 
 ### Selection, Renewal and the Underwriting Cycle
@@ -2590,6 +2847,96 @@ The same total insured value can create different event losses when locations ar
 
 Now return to the original catalogue's fourth year, with two distinct 200 events. The original treaty has a fresh per-event limit, so recovery is 100 plus 100 and annual retained loss is 200. As a *separate hypothetical contract*, add an annual aggregate recovery cap of 150 and apply it in event order. The first recovery is 100; only 50 of annual cap remains for the second, so the two recoveries are 100 and 50 and retained annual loss is 400 − 150 = 250. This illustrates how an apparent per-event protection can erode over a year. It is an explicitly stipulated cap, not an automatic feature of an occurrence treaty or a synonym for a reinstatement. Actual event definition, reinstatement rights and premiums, aggregate terms, prior utilisation, collectability and contract dates can all change the result.
 
+### Checking Policy and Treaty Boundaries
+
+This first stage applies policy terms and a treaty annual cap to stipulated event losses. The later stage of the same scripts checks separate validation and liquidity decisions. Run the stages in order or use the complete standalone scripts.
+
+**Python:**
+
+```{.python #risk-depth-python}
+"""Catastrophe, validation and transfer examples; amounts in £000."""
+# Apply policy terms before treaty terms, and keep recovery timing separate from loss.
+
+import pandas as pd
+
+def layer(loss, retention, limit):
+    return min(max(loss - retention, 0), limit)
+
+def insured(damage, deductible, limit):
+    return min(max(damage - deductible, 0), limit)
+
+# Separate two-location event: apply policy terms before the treaty.
+damage = [180, 120]
+policy_losses = [insured(x, 20, 100) for x in damage]
+event = sum(policy_losses)
+ceded = layer(event, 100, 150)
+
+print('Policy losses, event loss and treaty recovery (£000):',
+      policy_losses, event, ceded)
+# Verify the policy and treaty boundaries.
+assert policy_losses == [100, 100]
+assert (event, ceded, event - ceded) == (200, 100, 100)
+assert insured(20, 20, 100) == 0 and insured(200, 20, 100) == 100
+
+# Main catalogue year 4: cap the aggregate annual recovery at 150.
+events = [200, 200]
+# The shared annual cap makes the sequence of recoveries matter.
+uncapped = [layer(x, 100, 150) for x in events]
+remaining = 150
+capped = []
+for amount in uncapped:
+    payment = min(amount, remaining)
+    capped.append(payment)
+    remaining -= payment
+
+print('Per-event recoveries before and after the annual cap (£000):', uncapped, capped)
+# Verify the aggregate cap.
+assert uncapped == [100, 100] and capped == [100, 50]
+assert sum(events) - sum(capped) == 250 and remaining == 0
+
+```
+
+**R:**
+
+```{.r #risk-depth-r}
+# Catastrophe, validation and transfer examples; amounts in £000.
+
+# Apply policy terms before treaty terms, and keep recovery timing separate from loss.
+
+library(dplyr)
+library(tibble)
+library(tidyr)
+layer <- function(loss, retention, limit) pmin(pmax(loss - retention, 0), limit)
+insured <- function(damage, deductible, limit)
+  pmin(pmax(damage - deductible, 0), limit)
+damage <- c(180, 120)
+policy_losses <- insured(damage, 20, 100)
+event <- sum(policy_losses)
+ceded <- layer(event, 100, 150)
+
+print(list(policy_losses = policy_losses, event = event, ceded = ceded))
+
+# Verify the policy and treaty boundaries.
+stopifnot(all(policy_losses == c(100, 100)), event == 200,
+          ceded == 100, event - ceded == 100,
+          insured(20, 20, 100) == 0, insured(200, 20, 100) == 100)
+events <- c(200, 200)
+# The shared annual cap makes the sequence of recoveries matter.
+uncapped <- layer(events, 100, 150)
+remaining <- 150
+capped <- numeric(length(events))
+for (i in seq_along(events)) {
+  capped[i] <- min(uncapped[i], remaining)
+  remaining <- remaining - capped[i]
+}
+
+print(list(uncapped_recoveries = uncapped, capped_recoveries = capped))
+
+# Verify the aggregate cap.
+stopifnot(all(uncapped == c(100, 100)), all(capped == c(100, 50)),
+          sum(events) - sum(capped) == 250, remaining == 0)
+```
+
 ### Reinstating an Exhausted Layer
 
 A per-occurrence limit says how much a layer can pay for one event; it does not by itself tell us how much capacity remains for later events. A **reinstatement** can restore some or all exhausted cover under the treaty's conditions, sometimes for an additional premium. This differs from an annual aggregate cap, which limits total recovery across the year. Neither feature should be inferred without reading the contract.
@@ -2696,6 +3043,180 @@ For example, the new year-2 maximum is exactly £150,000: it changes the strict 
 A finite set also creates statistical uncertainty if it is treated as a sample. As a *separate hypothetical*, if five independent identically distributed annual outcomes had been sampled from a stable population and three exceeded a fixed threshold, a 95% Wilson binomial interval would be approximately 23.1% to 88.2%. The [NIST discussion of binomial confidence intervals](https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm) explains the Wilson construction. Under the assumed sampling model, the procedure is designed for approximately 95% repeated-sample coverage; this does not mean there is a 95% probability that a fixed unknown parameter is inside this particular interval. Its width warns against reading 3/5 as a precise probability. This catalogue was stipulated rather than sampled, so that interval is not a confidence interval for the case or a statement about a real peril. Independence, stationarity, exposure and model error need separate examination; increasing simulation runs cannot remove structural model bias.
 
 A real qualitative illustration is [FEMA's 6 September 2017 notice on the National Flood Insurance Program's response to Tropical Storm Harvey in Louisiana](https://www.fema.gov/print/pdf/node/314605). FEMA described temporary advances before an adjuster visit and a modified initial proof-of-loss process, with advances deducted from final settlement. The notice was checked through its indexed PDF text; direct opening was unreliable. This primary historical notice illustrates why a catastrophe can change both payment timing and claim-handling procedures, and why an old development pattern may need review. It does not supply an event-loss distribution, validate the synthetic figures or establish current policy terms.
+
+### Reproducing the Omitted-Peril Comparison
+
+The first stage compares the base catalogue with a revised catalogue containing an additional peril, retaining empty years, and illustrates a sampling interval. Its assumptions and hand targets do not calibrate a catastrophe model. The complete standalone scripts also contain the later, separate financial-decision stage.
+
+**Python:**
+
+```{.python #model-risk-python}
+"""Synthetic omitted-peril and updated-cohort examples; £000 unless noted."""
+# Changing the event catalogue changes the distribution even if the treaty stays fixed.
+
+from math import sqrt, isclose
+
+import pandas as pd
+
+def recovery(x):
+    return min(max(x - 100, 0), 150)
+
+base = pd.DataFrame({'year': [2, 3, 4, 4, 5],
+                     'loss': [100, 300, 200, 200, 250]})
+# Add a separate £150k omitted-peril event to year 2; retain the other events.
+revised = pd.concat([base, pd.DataFrame({'year': [2], 'loss': [150]})],
+                    ignore_index=True)
+
+def summary(events):
+    events = events.assign(ceded=(events['loss'] - 100).clip(lower=0, upper=150))
+    return (events.groupby('year').agg(gross=('loss', 'sum'),
+            ceded=('ceded', 'sum'), maximum=('loss', 'max'))
+            .reindex(range(1, 6), fill_value=0))
+
+base_annual = summary(base)
+
+assert base_annual.loc[1, 'gross'] == 0
+assert base.loc[base['year'] == 4, 'loss'].tolist() == [200, 200]
+revised_annual = summary(revised)
+
+print('Base annual catalogue (£000):')
+print(base_annual)
+print('Revised annual catalogue (£000):')
+print(revised_annual)
+print('Year 2 gross and ceded change (£000):')
+print(revised_annual.loc[2, ['gross', 'ceded']] -
+      base_annual.loc[2, ['gross', 'ceded']])
+
+# Count each threshold on a named row, retaining both catalogue versions.
+thresholds = [0, 100, 150, 200, 250, 300, 400]
+
+def counts(values, inclusive=False):
+    return [sum(x >= t if inclusive else x > t for x in values) for t in thresholds]
+
+comparison = pd.DataFrame({"threshold": thresholds})
+for label, annual in [("base", base_annual), ("revised", revised_annual)]:
+    for measure, column in [("occurrence", "maximum"), ("aggregate", "gross")]:
+        comparison[f"{label}_{measure}_strict"] = counts(annual[column])
+        comparison[f"{label}_{measure}_inclusive"] = counts(annual[column], True)
+
+print("Exceedance counts by threshold (£000):")
+print(comparison.to_string(index=False))
+
+assert revised_annual['gross'].tolist() == [0,250,300,400,250]
+assert revised_annual['ceded'].tolist() == [0,50,150,200,150]
+assert sum(base_annual['gross']) / 5 == 210 and sum(base_annual['ceded']) / 5 == 100
+assert sum(revised_annual['gross']) / 5 == 240 and sum(revised_annual['ceded']) / 5 == 110
+assert sum(x > 200 for x in base_annual['gross']) == 3
+assert sum(x > 200 for x in revised_annual['gross']) == 4
+assert sum(x > 200 for x in base_annual['maximum']) == 2
+assert sum(x > 200 for x in revised_annual['maximum']) == 2
+assert isclose((315 + sum(revised_annual['gross']) / 5) / .70, 5550 / 7)
+assert isclose((315 + (sum(revised_annual['gross']) -
+                       sum(revised_annual['ceded'])) / 5 + 110) / .70,
+               5550 / 7)
+
+assert counts(base_annual['maximum']) == [4,3,3,2,1,0,0]
+assert counts(base_annual['gross']) == [4,3,3,3,2,1,0]
+assert counts(revised_annual['maximum']) == [4,4,3,2,1,0,0]
+assert counts(revised_annual['gross']) == [4,4,4,4,2,1,0]
+assert counts(base_annual['maximum'], True) == [5,4,3,3,2,1,0]
+assert counts(base_annual['gross'], True) == [5,4,3,3,3,2,1]
+assert counts(revised_annual['maximum'], True) == [5,4,4,3,2,1,0]
+assert counts(revised_annual['gross'], True) == [5,4,4,4,4,2,1]
+# Wilson interval for a hypothetical iid Bernoulli sample: k=3, n=5, z=1.96.
+n = 5
+k = 3
+z = 1.96
+p = k / n
+centre = (p + z*z / (2*n)) / (1 + z*z/n)
+half = z * sqrt(p*(1-p)/n + z*z/(4*n*n)) / (1 + z*z/n)
+
+assert .230 < centre-half < .232 and .882 < centre+half < .883
+
+```
+
+**R:**
+
+```{.r #model-risk-r}
+# Synthetic omitted-peril and updated-cohort examples; £000 unless noted.
+
+# Changing the event catalogue changes the distribution even if the treaty stays fixed.
+
+library(dplyr)
+library(tidyr)
+library(tibble)
+recovery <- function(x) pmin(pmax(x - 100, 0), 150)
+base <- tibble(year = c(2, 3, 4, 4, 5), loss = c(100, 300, 200, 200, 250))
+# Add a peril to an existing year, preserving the rest of the catalogue.
+revised <- bind_rows(base, tibble(year = 2, loss = 150))
+summary_years <- function(events) {
+  events |>
+    mutate(ceded = recovery(loss)) |>
+    group_by(year) |>
+    summarise(maximum = max(loss), gross = sum(loss), ceded = sum(ceded),
+              .groups = "drop") |>
+    complete(year = 1:5, fill = list(maximum = 0, gross = 0, ceded = 0))
+}
+b <- summary_years(base)
+r <- summary_years(revised)
+
+print('Base annual catalogue (£000):')
+print(b)
+print('Revised annual catalogue (£000):')
+print(r)
+print('Year 2 gross and ceded values before and after the omitted peril:')
+print(bind_rows(base = filter(b, year == 2), revised = filter(r, year == 2),
+                .id = 'scenario'))
+
+# Count each threshold on a named row for each catalogue.
+thresholds <- c(0,100,150,200,250,300,400)
+counts <- function(values, inclusive = FALSE) {
+  vapply(thresholds, function(t) {
+    sum(if (inclusive) values >= t else values > t)
+  }, numeric(1))
+}
+comparison <- tibble(
+  threshold = thresholds,
+  base_occurrence_strict = counts(b$maximum),
+  base_aggregate_strict = counts(b$gross),
+  revised_occurrence_strict = counts(r$maximum),
+  revised_aggregate_strict = counts(r$gross),
+  base_occurrence_inclusive = counts(b$maximum, TRUE),
+  base_aggregate_inclusive = counts(b$gross, TRUE),
+  revised_occurrence_inclusive = counts(r$maximum, TRUE),
+  revised_aggregate_inclusive = counts(r$gross, TRUE)
+)
+print('Exceedance counts by threshold (£000):')
+print(comparison, width = Inf)
+
+stopifnot(all(r$gross == c(0,250,300,400,250)), all(r$ceded == c(0,50,150,200,150)),
+          mean(b$gross) == 210, mean(b$ceded) == 100, mean(r$gross) == 240,
+          mean(r$ceded) == 110, sum(b$gross > 200) == 3, sum(r$gross > 200) == 4,
+          sum(b$maximum > 200) == 2, sum(r$maximum > 200) == 2,
+          abs((315 + mean(r$gross)) / .70 - 5550 / 7) < 1e-8,
+          abs((315 + mean(r$gross-r$ceded) + 110) / .70 - 5550 / 7) < 1e-8)
+
+
+stopifnot(all(counts(b$maximum) == c(4,3,3,2,1,0,0)),
+          all(counts(b$gross) == c(4,3,3,3,2,1,0)),
+          all(counts(r$maximum) == c(4,4,3,2,1,0,0)),
+          all(counts(r$gross) == c(4,4,4,4,2,1,0)),
+          all(counts(b$maximum, TRUE) == c(5,4,3,3,2,1,0)),
+          all(counts(b$gross, TRUE) == c(5,4,3,3,3,2,1)),
+          all(counts(r$maximum, TRUE) == c(5,4,4,3,2,1,0)),
+          all(counts(r$gross, TRUE) == c(5,4,4,4,4,2,1)))
+
+# Wilson interval for a hypothetical iid Bernoulli sample: k=3, n=5, z=1.96.
+n <- 5
+k <- 3
+z <- 1.96
+p <- k / n
+centre <- (p + z^2 / (2*n)) / (1 + z^2/n)
+half <- z * sqrt(p*(1-p)/n + z^2/(4*n^2)) / (1 + z^2/n)
+
+stopifnot(centre-half > .230, centre-half < .232, centre+half > .882, centre+half < .883)
+
+```
 
 ### Check a Model Before Using Its Output
 
@@ -2965,6 +3486,80 @@ With τ² = 10,000, σ² = 40,000 and n = 4, Z = 0.5. Weight the observed mean b
 With one observation at £600, the sample mean's conditional variance is 40,000 rather than 10,000. Its weight falls to 10,000 / (10,000 + 40,000) = 0.2, giving 0.2 × £600 + 0.8 × £400 = £440. The less precise evidence moves the starting estimate less. With four observations the resulting £500 selected loss cost, divided by a stipulated 70% loss-ratio target, gives an indicative gross premium of approximately £714.29 per exposure before further adjustments. Changing the observation variance, independence assumption or prior changes that indication.
 
 For a classical Bühlmann comparison, suppose the expected within-risk variance is 40,000 and the variance of risk means is 10,000. Their ratio is K = 4, so Z = n / (n + K): with n = 4 the classical credibility is also 0.5 and the estimate is £500; with n = 1 it is 0.2 and the estimate is £440. The two estimates coincide under these selected components, but the classical formula is a best linear predictor under its assumptions, while the normal calculation specifies a prior and likelihood and gives a full normal posterior. The numerical agreement does not make the models interchangeable. The normal model permits negative values, so it is a transparent calculation rather than a suitable universal model of positive claim amounts. Both the assumed prior and observation variation require evidence; an incompatible pooled population can bias the answer.
+
+### Comparing Sampling Populations
+
+This first stage enumerates two stipulated populations and compares an individual estimate with a complementary estimate using a stipulated credibility weight. Loss costs are in pounds per policy-year and squared errors in pounds squared. The checks are hand-derived, not fitted actuarial selections. The standalone scripts also contain the later, separate cash-timing stage.
+
+**Python:**
+
+```{.python #credibility-recovery-python}
+"""Illustrative exact sampling and recovery timing; money is £000 unless noted."""
+# A credibility estimate and the timing of a recovery answer different questions.
+
+from datetime import date
+from math import isclose
+
+import pandas as pd
+
+# Loss costs in pounds per policy-year, two equally likely samples per population.
+
+def comparison(outcomes, truth, complement=400, weight=.25):
+    blended = [weight * x + (1 - weight) * complement for x in outcomes]
+    mean = sum(blended) / len(blended)
+    variance = sum((x - mean) ** 2 for x in blended) / len(blended)
+    mse = sum((x - truth) ** 2 for x in blended) / len(blended)
+    return {"blended": blended, "mean": mean, "variance": variance, "mse": mse}
+
+heterogeneous = comparison([0, 1200], 600)
+homogeneous = comparison([0, 800], 400)
+
+print('Heterogeneous and homogeneous population results:',
+      heterogeneous, homogeneous)
+
+assert heterogeneous == {"blended": [300, 600], "mean": 450, "variance": 22500, "mse": 45000}
+assert [(x - 450) ** 2 for x in heterogeneous["blended"]] == [22500, 22500]
+assert [(x - 600) ** 2 for x in heterogeneous["blended"]] == [90000, 0]
+assert homogeneous == {"blended": [300, 500], "mean": 400, "variance": 10000, "mse": 10000}
+assert sum((x - 600) ** 2 for x in [0, 1200]) / 2 == 360000
+assert sum((x - 400) ** 2 for x in [0, 800]) / 2 == 160000
+assert heterogeneous["mse"] == heterogeneous["variance"] + (heterogeneous["mean"] - 600) ** 2
+
+```
+
+**R:**
+
+```{.r #credibility-recovery-r}
+# Illustrative exact sampling and recovery timing; money is £000 unless noted.
+
+# A credibility estimate and the timing of a recovery answer different questions.
+
+library(dplyr)
+library(tibble)
+
+# Loss costs in pounds per policy-year, two equally likely samples per population.
+comparison <- function(outcomes, truth, complement = 400, weight = .25) {
+  blended <- weight * outcomes + (1 - weight) * complement
+  centre <- mean(blended)
+  list(blended = blended, mean = centre, variance = mean((blended-centre)^2),
+       mse = mean((blended-truth)^2))
+}
+heterogeneous <- comparison(c(0,1200), 600)
+homogeneous <- comparison(c(0,800), 400)
+
+print(list(heterogeneous = heterogeneous, homogeneous = homogeneous))
+
+stopifnot(all(heterogeneous$blended == c(300,600)), heterogeneous$mean == 450,
+          heterogeneous$variance == 22500, heterogeneous$mse == 45000,
+          all((heterogeneous$blended - 450)^2 == c(22500,22500)),
+          all((heterogeneous$blended - 600)^2 == c(90000,0)),
+          all(homogeneous$blended == c(300,500)), homogeneous$mean == 400,
+          homogeneous$variance == 10000, homogeneous$mse == 10000,
+          mean((c(0,1200)-600)^2) == 360000, mean((c(0,800)-400)^2) == 160000,
+          heterogeneous$mse == heterogeneous$variance + (heterogeneous$mean-600)^2)
+
+
+```
 
 ### Pricing an Occurrence Layer
 
@@ -3661,99 +4256,13 @@ print(list(trigger_above = base$stressed_surplus - trigger,
            trigger_below = trigger - shortfall$stressed_surplus))
 ```
 
-### Model and Decision Sensitivity Checks
+### Financial Decision Sensitivities {#model-and-decision-sensitivity-checks}
 
-These standalone programmes reproduce the omitted-peril event and treaty handoff, the hypothetical sampling interval, allocation sensitivity, updated C2 cash decision, simplified provision and investment comparisons. Money is in £000 except the rate in pounds per policy-year. The hand targets and the Wilson interval assume only the stated toy inputs; they do not calibrate a catastrophe model or establish a reporting treatment.
-
-The equivalent standalone R programme uses the same assumptions and independent arithmetic targets:
-
-Begin with event-year losses and compare the base catalogue with a revised catalogue containing an additional peril. The annual tables preserve empty years. The printed exceedance and pricing comparisons show how changing the catalogue changes a decision; sampling error and omitted hazards remain limitations.
+This second stage follows historical event allocation and the updated C2 cash decision, then checks simplified provision and investment comparisons. It uses the preceding omitted-peril stage's inputs and imports; run both in order or use the complete standalone scripts. Amounts are £000 except the rate in pounds per policy-year. The hand targets do not establish an accounting treatment.
 
 **Python:**
 
-```{.python #model-risk-python}
-"""Synthetic omitted-peril and updated-cohort examples; £000 unless noted."""
-# Changing the event catalogue changes the distribution even if the treaty stays fixed.
-
-from math import sqrt, isclose
-
-import pandas as pd
-
-def recovery(x):
-    return min(max(x - 100, 0), 150)
-
-base = pd.DataFrame({'year': [2, 3, 4, 4, 5],
-                     'loss': [100, 300, 200, 200, 250]})
-# Add a separate £150k omitted-peril event to year 2; retain the other events.
-revised = pd.concat([base, pd.DataFrame({'year': [2], 'loss': [150]})],
-                    ignore_index=True)
-
-def summary(events):
-    events = events.assign(ceded=(events['loss'] - 100).clip(lower=0, upper=150))
-    return (events.groupby('year').agg(gross=('loss', 'sum'),
-            ceded=('ceded', 'sum'), maximum=('loss', 'max'))
-            .reindex(range(1, 6), fill_value=0))
-
-base_annual = summary(base)
-
-assert base_annual.loc[1, 'gross'] == 0
-assert base.loc[base['year'] == 4, 'loss'].tolist() == [200, 200]
-revised_annual = summary(revised)
-
-print('Base annual catalogue (£000):')
-print(base_annual)
-print('Revised annual catalogue (£000):')
-print(revised_annual)
-print('Year 2 gross and ceded change (£000):')
-print(revised_annual.loc[2, ['gross', 'ceded']] -
-      base_annual.loc[2, ['gross', 'ceded']])
-
-# Count each threshold on a named row, retaining both catalogue versions.
-thresholds = [0, 100, 150, 200, 250, 300, 400]
-
-def counts(values, inclusive=False):
-    return [sum(x >= t if inclusive else x > t for x in values) for t in thresholds]
-
-comparison = pd.DataFrame({"threshold": thresholds})
-for label, annual in [("base", base_annual), ("revised", revised_annual)]:
-    for measure, column in [("occurrence", "maximum"), ("aggregate", "gross")]:
-        comparison[f"{label}_{measure}_strict"] = counts(annual[column])
-        comparison[f"{label}_{measure}_inclusive"] = counts(annual[column], True)
-
-print("Exceedance counts by threshold (£000):")
-print(comparison.to_string(index=False))
-
-assert revised_annual['gross'].tolist() == [0,250,300,400,250]
-assert revised_annual['ceded'].tolist() == [0,50,150,200,150]
-assert sum(base_annual['gross']) / 5 == 210 and sum(base_annual['ceded']) / 5 == 100
-assert sum(revised_annual['gross']) / 5 == 240 and sum(revised_annual['ceded']) / 5 == 110
-assert sum(x > 200 for x in base_annual['gross']) == 3
-assert sum(x > 200 for x in revised_annual['gross']) == 4
-assert sum(x > 200 for x in base_annual['maximum']) == 2
-assert sum(x > 200 for x in revised_annual['maximum']) == 2
-assert isclose((315 + sum(revised_annual['gross']) / 5) / .70, 5550 / 7)
-assert isclose((315 + (sum(revised_annual['gross']) -
-                       sum(revised_annual['ceded'])) / 5 + 110) / .70,
-               5550 / 7)
-
-assert counts(base_annual['maximum']) == [4,3,3,2,1,0,0]
-assert counts(base_annual['gross']) == [4,3,3,3,2,1,0]
-assert counts(revised_annual['maximum']) == [4,4,3,2,1,0,0]
-assert counts(revised_annual['gross']) == [4,4,4,4,2,1,0]
-assert counts(base_annual['maximum'], True) == [5,4,3,3,2,1,0]
-assert counts(base_annual['gross'], True) == [5,4,3,3,3,2,1]
-assert counts(revised_annual['maximum'], True) == [5,4,4,3,2,1,0]
-assert counts(revised_annual['gross'], True) == [5,4,4,4,4,2,1]
-# Wilson interval for a hypothetical iid Bernoulli sample: k=3, n=5, z=1.96.
-n = 5
-k = 3
-z = 1.96
-p = k / n
-centre = (p + z*z / (2*n)) / (1 + z*z/n)
-half = z * sqrt(p*(1-p)/n + z*z/(4*n*n)) / (1 + z*z/n)
-
-assert .230 < centre-half < .232 and .882 < centre+half < .883
-
+```{.python #model-decision-python}
 # Historical event allocation sensitivity, keeping total ultimate and paid fixed.
 assert recovery(300) == 150 and recovery(240) == 140
 assert 200 - recovery(240) == 60 and (150 - 140) == 10
@@ -3796,85 +4305,7 @@ print('simple provision and future asset values:', provision, 105, 103)
 
 **R:**
 
-```{.r #model-risk-r}
-# Synthetic omitted-peril and updated-cohort examples; £000 unless noted.
-
-# Changing the event catalogue changes the distribution even if the treaty stays fixed.
-
-library(dplyr)
-library(tidyr)
-library(tibble)
-recovery <- function(x) pmin(pmax(x - 100, 0), 150)
-base <- tibble(year = c(2, 3, 4, 4, 5), loss = c(100, 300, 200, 200, 250))
-# Add a peril to an existing year, preserving the rest of the catalogue.
-revised <- bind_rows(base, tibble(year = 2, loss = 150))
-summary_years <- function(events) {
-  events |>
-    mutate(ceded = recovery(loss)) |>
-    group_by(year) |>
-    summarise(maximum = max(loss), gross = sum(loss), ceded = sum(ceded),
-              .groups = "drop") |>
-    complete(year = 1:5, fill = list(maximum = 0, gross = 0, ceded = 0))
-}
-b <- summary_years(base)
-r <- summary_years(revised)
-
-print('Base annual catalogue (£000):')
-print(b)
-print('Revised annual catalogue (£000):')
-print(r)
-print('Year 2 gross and ceded values before and after the omitted peril:')
-print(bind_rows(base = filter(b, year == 2), revised = filter(r, year == 2),
-                .id = 'scenario'))
-
-# Count each threshold on a named row for each catalogue.
-thresholds <- c(0,100,150,200,250,300,400)
-counts <- function(values, inclusive = FALSE) {
-  vapply(thresholds, function(t) {
-    sum(if (inclusive) values >= t else values > t)
-  }, numeric(1))
-}
-comparison <- tibble(
-  threshold = thresholds,
-  base_occurrence_strict = counts(b$maximum),
-  base_aggregate_strict = counts(b$gross),
-  revised_occurrence_strict = counts(r$maximum),
-  revised_aggregate_strict = counts(r$gross),
-  base_occurrence_inclusive = counts(b$maximum, TRUE),
-  base_aggregate_inclusive = counts(b$gross, TRUE),
-  revised_occurrence_inclusive = counts(r$maximum, TRUE),
-  revised_aggregate_inclusive = counts(r$gross, TRUE)
-)
-print('Exceedance counts by threshold (£000):')
-print(comparison, width = Inf)
-
-stopifnot(all(r$gross == c(0,250,300,400,250)), all(r$ceded == c(0,50,150,200,150)),
-          mean(b$gross) == 210, mean(b$ceded) == 100, mean(r$gross) == 240,
-          mean(r$ceded) == 110, sum(b$gross > 200) == 3, sum(r$gross > 200) == 4,
-          sum(b$maximum > 200) == 2, sum(r$maximum > 200) == 2,
-          abs((315 + mean(r$gross)) / .70 - 5550 / 7) < 1e-8,
-          abs((315 + mean(r$gross-r$ceded) + 110) / .70 - 5550 / 7) < 1e-8)
-
-
-stopifnot(all(counts(b$maximum) == c(4,3,3,2,1,0,0)),
-          all(counts(b$gross) == c(4,3,3,3,2,1,0)),
-          all(counts(r$maximum) == c(4,4,3,2,1,0,0)),
-          all(counts(r$gross) == c(4,4,4,4,2,1,0)),
-          all(counts(b$maximum, TRUE) == c(5,4,3,3,2,1,0)),
-          all(counts(b$gross, TRUE) == c(5,4,3,3,3,2,1)),
-          all(counts(r$maximum, TRUE) == c(5,4,4,3,2,1,0)),
-          all(counts(r$gross, TRUE) == c(5,4,4,4,4,2,1)))
-
-# Wilson interval for a hypothetical iid Bernoulli sample: k=3, n=5, z=1.96.
-n <- 5
-k <- 3
-z <- 1.96
-p <- k / n
-centre <- (p + z^2 / (2*n)) / (1 + z^2/n)
-half <- z * sqrt(p*(1-p)/n + z^2/(4*n^2)) / (1 + z^2/n)
-
-stopifnot(centre-half > .230, centre-half < .232, centre+half > .882, centre+half < .883)
-
+```{.r #model-decision-r}
 # Historical event allocation sensitivity, keeping total ultimate and paid fixed.
 
 stopifnot(recovery(300) == 150, recovery(240) == 140,
@@ -3917,48 +4348,13 @@ print(list(interval = c(centre-half, centre+half),
            updated = c(ultimate, unpaid, rate, closing), provision = provision))
 ```
 
-### Credibility and Recovery Timing Checks
+### Recovery Timing Checks {#credibility-and-recovery-timing-checks}
 
-These standalone programmes enumerate both stipulated sampling populations and reconcile the dated gross payment, assumed receivable and cash positions. Credibility loss costs use pounds per policy-year and variances use squared pounds per policy-year squared; the recovery vignette uses £000. The expected values are hand-derived checks, not observations or actuarial selections.
-
-The equivalent standalone R programme uses the same assumptions and targets:
-
-The first part compares an individual estimate with a complementary estimate using a stipulated credibility weight. The second follows recovery amounts and dates through named scenarios. Read the weighted estimate separately from the timing of cash received; a booked recovery is not necessarily cash available today.
+This second stage follows the dated recovery and cash positions separately from the sampling comparison. Amounts are in £000; a booked recovery is not necessarily cash available today. Run the prior sampling stage first for its imports, or use the complete standalone scripts. Hand-derived checks verify the hypothetical amounts, not their accounting treatment.
 
 **Python:**
 
-```{.python #credibility-recovery-python}
-"""Illustrative exact sampling and recovery timing; money is £000 unless noted."""
-# A credibility estimate and the timing of a recovery answer different questions.
-
-from datetime import date
-from math import isclose
-
-import pandas as pd
-
-# Loss costs in pounds per policy-year, two equally likely samples per population.
-
-def comparison(outcomes, truth, complement=400, weight=.25):
-    blended = [weight * x + (1 - weight) * complement for x in outcomes]
-    mean = sum(blended) / len(blended)
-    variance = sum((x - mean) ** 2 for x in blended) / len(blended)
-    mse = sum((x - truth) ** 2 for x in blended) / len(blended)
-    return {"blended": blended, "mean": mean, "variance": variance, "mse": mse}
-
-heterogeneous = comparison([0, 1200], 600)
-homogeneous = comparison([0, 800], 400)
-
-print('Heterogeneous and homogeneous population results:',
-      heterogeneous, homogeneous)
-
-assert heterogeneous == {"blended": [300, 600], "mean": 450, "variance": 22500, "mse": 45000}
-assert [(x - 450) ** 2 for x in heterogeneous["blended"]] == [22500, 22500]
-assert [(x - 600) ** 2 for x in heterogeneous["blended"]] == [90000, 0]
-assert homogeneous == {"blended": [300, 500], "mean": 400, "variance": 10000, "mse": 10000}
-assert sum((x - 600) ** 2 for x in [0, 1200]) / 2 == 360000
-assert sum((x - 400) ** 2 for x in [0, 800]) / 2 == 160000
-assert heterogeneous["mse"] == heterogeneous["variance"] + (heterogeneous["mean"] - 600) ** 2
-
+```{.python #credibility-cash-python}
 # A separate dated cash vignette: recoverable value is not yet available cash.
 # This is a loss-only illustration, not a financial-reporting measurement.
 valuation = date(2024, 12, 31)
@@ -4005,36 +4401,7 @@ assert positions.loc["delayed", "cash"] == 800
 
 **R:**
 
-```{.r #credibility-recovery-r}
-# Illustrative exact sampling and recovery timing; money is £000 unless noted.
-
-# A credibility estimate and the timing of a recovery answer different questions.
-
-library(dplyr)
-library(tibble)
-
-# Loss costs in pounds per policy-year, two equally likely samples per population.
-comparison <- function(outcomes, truth, complement = 400, weight = .25) {
-  blended <- weight * outcomes + (1 - weight) * complement
-  centre <- mean(blended)
-  list(blended = blended, mean = centre, variance = mean((blended-centre)^2),
-       mse = mean((blended-truth)^2))
-}
-heterogeneous <- comparison(c(0,1200), 600)
-homogeneous <- comparison(c(0,800), 400)
-
-print(list(heterogeneous = heterogeneous, homogeneous = homogeneous))
-
-stopifnot(all(heterogeneous$blended == c(300,600)), heterogeneous$mean == 450,
-          heterogeneous$variance == 22500, heterogeneous$mse == 45000,
-          all((heterogeneous$blended - 450)^2 == c(22500,22500)),
-          all((heterogeneous$blended - 600)^2 == c(90000,0)),
-          all(homogeneous$blended == c(300,500)), homogeneous$mean == 400,
-          homogeneous$variance == 10000, homogeneous$mse == 10000,
-          mean((c(0,1200)-600)^2) == 360000, mean((c(0,800)-400)^2) == 160000,
-          heterogeneous$mse == heterogeneous$variance + (heterogeneous$mean-600)^2)
-
-
+```{.r #credibility-cash-r}
 # A separate dated cash vignette: recoverable value is not yet available cash.
 # This is a loss-only illustration, not a financial-reporting measurement.
 valuation <- as.Date('2024-12-31')
@@ -4500,85 +4867,13 @@ Finally, another analyst projects future catastrophe cost by taking a £600,000 
 
 **Worked answer.** Correct the double count: £600,000 − £300,000 + £200,000 = £500,000. The historical event and future losses are different periods; the error is retaining the historic component in the future estimate while adding a separate future allowance. Whether normalisation is appropriate and what allowance to select depend on evidence and purpose; no historical event alone establishes future frequency.
 
-### Checks for the Additional Teaching Cases
+### Practice and Financial-Purpose Checks {#checks-for-the-additional-teaching-cases}
 
-These complete standalone programmes reproduce the hand-derived sensitivity, treaty, expense, spatial and practice results. Amounts are labelled in code; the synthetic outcomes test arithmetic, not suitability of the assumptions.
-
-The labelled sections below are independent short decisions: portfolio mix, a two-policy distribution, treaty reinstatement, expenses and salvage, location damage, reserve practice and financial purpose. Read each section with its own inputs and units; do not combine their results as if they were one portfolio. Each section prints a labelled result before checking it against hand-worked values; the assertions also check alternative cases.
+This continuation checks exposure, reserve methods and a separate financial-purpose illustration. It follows the earlier renewal, claim and event stage in each standalone script; units and inputs remain as stated in the practice cases.
 
 **Python:**
 
-```{.python #teaching-repairs-python}
-"""Additional synthetic comparisons; pounds or £000 as labelled."""
-# The sections are independent illustrative decisions; do not combine their totals.
-
-from math import isclose
-
-# Renewal mix: group loss costs in pounds per policy-year.
-costs = (100, 300)
-
-def weighted(counts):
-    return sum(n * x for n, x in zip(counts, costs)) / sum(counts)
-
-print('Renewal loss cost, old and new mix (£ per policy-year):',
-      weighted((80, 20)), weighted((20, 80)))
-# Check the calculation against the hand-worked values.
-assert weighted((80, 20)) == 140
-assert weighted((20, 80)) == 260
-
-# Two independent policies, each loss 0 or £100.
-
-def distribution(p):
-    return ((1 - p) ** 2, 2 * p * (1 - p), p ** 2)
-
-print('Loss probabilities for 0, 100 and 200 (£), p=0.5:', distribution(.5))
-# Check both probability and expected-loss calculations.
-assert distribution(.5) == (.25, .5, .25)
-assert distribution(.25) == (.5625, .375, .0625)
-assert sum(x * p for x, p in zip((0, 100, 200), distribution(.5))) == 100
-assert sum(x * p for x, p in zip((0, 100, 200), distribution(.25))) == 50
-
-# One stipulated treaty reinstatement; amounts in £000.
-events = (250, 250, 250)
-
-def recoveries(restorations):
-    remaining, restored, result = 150, 0, []
-    for event in events:
-        if remaining == 0 and restored < restorations:
-            remaining = 150
-            restored += 1
-        recovery = min(max(event - 100, 0), 150, remaining)
-        result.append(recovery)
-        remaining -= recovery
-    return result
-
-print('Event recoveries with one reinstatement (£000):', recoveries(1))
-# Check recovery with and without reinstatement.
-assert recoveries(0) == [150, 0, 0]
-assert recoveries(1) == [150, 150, 0]
-assert sum(recoveries(1)) - 15 == 285
-
-# Separately identified claim expenses and salvage; £000.
-
-print('Unpaid with expenses, before and after salvage (£000):',
-      200 + 8 + 12, 200 + 8 + 12 - 10)
-
-assert 200 + 8 + 12 == 220
-assert 200 + 8 + 12 - 10 == 210
-
-# Compare two locations (100 exposure each) before applying the event treaty.
-def spatial(intensities):
-    damage = [100 * x * .5 for x in intensities]
-    insured = [max(x - 5, 0) for x in damage]
-    event = sum(insured)
-    ceded = min(max(event - 10, 0), 20)
-    return damage, event, ceded, event - ceded
-
-print('Two-location damage, event, ceded and retained (£000):', spatial((.5, .1)))
-# Check the changed-intensity scenario too.
-assert spatial((.5, .1)) == ([25, 5], 20, 10, 10)
-assert spatial((.5, .5)) == ([25, 25], 40, 20, 20)
-
+```{.python #teaching-repairs-continuation-python}
 # Practice: 360-day exposure year; claims in £000.
 exposure = 360 / 360 + 180 / 360
 paid = 40
@@ -4615,76 +4910,7 @@ assert resources == 30 and resources / requirement == 1.2
 
 **R:**
 
-```{.r #teaching-repairs-r}
-# Additional synthetic comparisons; pounds or £000 as labelled.
-
-# The sections are independent illustrative decisions; do not combine their totals.
-
-# Renewal mix: loss costs in pounds per policy-year.
-costs <- c(100, 300)
-weighted <- function(counts) sum(counts * costs) / sum(counts)
-
-print(list(old_mix = weighted(c(80, 20)), new_mix = weighted(c(20, 80))))
-
-# Verify the hand-worked loss costs.
-stopifnot(weighted(c(80, 20)) == 140, weighted(c(20, 80)) == 260)
-
-# Independent losses of £0 or £100 per policy.
-distribution <- function(p) c((1-p)^2, 2*p*(1-p), p^2)
-
-print(list(loss_probabilities = distribution(.5)))
-
-# Verify the probabilities and expected loss.
-stopifnot(all(distribution(.5) == c(.25, .5, .25)),
-          all(distribution(.25) == c(.5625, .375, .0625)),
-          sum(c(0, 100, 200) * distribution(.5)) == 100,
-          sum(c(0, 100, 200) * distribution(.25)) == 50)
-
-# Treaty reinstatement: event losses and recoveries in £000.
-events <- c(250, 250, 250)
-recoveries <- function(restorations) {
-  remaining <- 150
-  restored <- 0
-  result <- numeric(length(events))
-  for (i in seq_along(events)) {
-    if (remaining == 0 && restored < restorations) {
-      remaining <- 150
-      restored <- restored + 1
-    }
-    result[i] <- min(max(events[i] - 100, 0), 150, remaining)
-    remaining <- remaining - result[i]
-  }
-  result
-}
-
-print(list(recoveries_with_reinstatement = recoveries(1)))
-
-# Verify the treaty and separate expense/salvage examples.
-
-print(list(unpaid_with_expenses = 200 + 8 + 12,
-           unpaid_after_salvage = 200 + 8 + 12 - 10))
-
-stopifnot(all(recoveries(0) == c(150, 0, 0)),
-          all(recoveries(1) == c(150, 150, 0)),
-          sum(recoveries(1)) - 15 == 285,
-          200 + 8 + 12 == 220, 200 + 8 + 12 - 10 == 210)
-
-# Two locations: damage and treaty amounts in £000.
-# Compare two locations before applying the treaty to their combined event loss.
-spatial <- function(intensities) {
-  damage <- 100 * intensities * .5
-  insured <- pmax(damage - 5, 0)
-  event <- sum(insured)
-  ceded <- min(max(event - 10, 0), 20)
-  c(damage, event, ceded, event - ceded)
-}
-
-print(list(location_damage_and_recovery = spatial(c(.5, .1))))
-
-# Verify both event intensity scenarios.
-stopifnot(all(spatial(c(.5, .1)) == c(25, 5, 20, 10, 10)),
-          all(spatial(c(.5, .5)) == c(25, 25, 40, 20, 20)))
-
+```{.r #teaching-repairs-continuation-r}
 # Practice: 360-day exposure year; claims in £000.
 exposure <- 360/360 + 180/360
 paid <- 40
@@ -4723,55 +4949,13 @@ stopifnot(abs(present_value - 2000/21) < 1e-10,
           resources == 30, resources/requirement == 1.2)
 ```
 
-### Testing Policy Terms, Treaty Limits and Liquidity {#executable-checks-for-the-expanded-risk-examples}
+### Validation, Liquidity and Transfer Checks {#executable-checks-for-the-expanded-risk-examples}
 
-The following complete programmes check independent hand targets for the policy and treaty handoffs, aggregate cap, validation residuals, cash timeline and integrated transfer. Values are £000 except the rate, which is pounds per policy-year. The examples are independent scenarios; do not combine their cash flows.
-
-The calculations first follow treaty and cash decisions in their stated order, then aggregate event losses by year. The labelled outputs distinguish annual loss, per-event recovery and cash timing. A reinstatement is stateful, so the sequence of events matters.
+This continuation checks period-level validation, liquidity and transfer exercises. It follows the policy and treaty stage and uses its imports and inputs; run the complete scripts or both stages in order. All numbers remain stipulated examples.
 
 **Python:**
 
-```{.python #risk-depth-python}
-"""Catastrophe, validation and transfer examples; amounts in £000."""
-# Apply policy terms before treaty terms, and keep recovery timing separate from loss.
-
-import pandas as pd
-
-def layer(loss, retention, limit):
-    return min(max(loss - retention, 0), limit)
-
-def insured(damage, deductible, limit):
-    return min(max(damage - deductible, 0), limit)
-
-# Separate two-location event: apply policy terms before the treaty.
-damage = [180, 120]
-policy_losses = [insured(x, 20, 100) for x in damage]
-event = sum(policy_losses)
-ceded = layer(event, 100, 150)
-
-print('Policy losses, event loss and treaty recovery (£000):',
-      policy_losses, event, ceded)
-# Verify the policy and treaty boundaries.
-assert policy_losses == [100, 100]
-assert (event, ceded, event - ceded) == (200, 100, 100)
-assert insured(20, 20, 100) == 0 and insured(200, 20, 100) == 100
-
-# Main catalogue year 4: cap the aggregate annual recovery at 150.
-events = [200, 200]
-# The shared annual cap makes the sequence of recoveries matter.
-uncapped = [layer(x, 100, 150) for x in events]
-remaining = 150
-capped = []
-for amount in uncapped:
-    payment = min(amount, remaining)
-    capped.append(payment)
-    remaining -= payment
-
-print('Per-event recoveries before and after the annual cap (£000):', uncapped, capped)
-# Verify the aggregate cap.
-assert uncapped == [100, 100] and capped == [100, 50]
-assert sum(events) - sum(capped) == 250 and remaining == 0
-
+```{.python #risk-depth-continuation-python}
 # Hypothetical matched periods: a perfect total conceals period errors.
 # A correct aggregate total can hide offsetting errors in individual periods.
 periods = pd.DataFrame({"period": [1, 2, 3], "predicted": [10, 10, 10],
@@ -4854,49 +5038,9 @@ assert layer(annual.loc[2, 'total'], 30, 20) == 20
 print('transfer ultimate, unpaid, rate, counts:', ultimate, unpaid, rate, counts)
 ```
 
-```{=latex}
-\ifdim\dimexpr\pagegoal-\pagetotal\relax<8\baselineskip\newpage\fi
-```
-
 **R:**
 
-```{.r #risk-depth-r}
-# Catastrophe, validation and transfer examples; amounts in £000.
-
-# Apply policy terms before treaty terms, and keep recovery timing separate from loss.
-
-library(dplyr)
-library(tibble)
-library(tidyr)
-layer <- function(loss, retention, limit) pmin(pmax(loss - retention, 0), limit)
-insured <- function(damage, deductible, limit)
-  pmin(pmax(damage - deductible, 0), limit)
-damage <- c(180, 120)
-policy_losses <- insured(damage, 20, 100)
-event <- sum(policy_losses)
-ceded <- layer(event, 100, 150)
-
-print(list(policy_losses = policy_losses, event = event, ceded = ceded))
-
-# Verify the policy and treaty boundaries.
-stopifnot(all(policy_losses == c(100, 100)), event == 200,
-          ceded == 100, event - ceded == 100,
-          insured(20, 20, 100) == 0, insured(200, 20, 100) == 100)
-events <- c(200, 200)
-# The shared annual cap makes the sequence of recoveries matter.
-uncapped <- layer(events, 100, 150)
-remaining <- 150
-capped <- numeric(length(events))
-for (i in seq_along(events)) {
-  capped[i] <- min(uncapped[i], remaining)
-  remaining <- remaining - capped[i]
-}
-
-print(list(uncapped_recoveries = uncapped, capped_recoveries = capped))
-
-# Verify the aggregate cap.
-stopifnot(all(uncapped == c(100, 100)), all(capped == c(100, 50)),
-          sum(events) - sum(capped) == 250, remaining == 0)
+```{.r #risk-depth-continuation-r}
 # A correct aggregate total can hide offsetting errors in individual periods.
 periods <- tibble(period = 1:3, predicted = c(10, 10, 10),
                   actual = c(8, 10, 12)) |>

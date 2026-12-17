@@ -1,3 +1,4 @@
+# sync:begin model-peril
 # Synthetic omitted-peril and updated-cohort examples; £000 unless noted.
 
 # Changing the event catalogue changes the distribution even if the treaty stays fixed.
@@ -76,6 +77,8 @@ half <- z * sqrt(p*(1-p)/n + z^2/(4*n^2)) / (1 + z^2/n)
 
 stopifnot(centre-half > .230, centre-half < .232, centre+half > .882, centre+half < .883)
 
+# sync:end model-peril
+# sync:begin model-decision
 # Historical event allocation sensitivity, keeping total ultimate and paid fixed.
 
 stopifnot(recovery(300) == 150, recovery(240) == 140,
@@ -116,3 +119,4 @@ stopifnot(asset * 1.05 == 105, asset * 1.03 == 103,
 
 print(list(interval = c(centre-half, centre+half),
            updated = c(ultimate, unpaid, rate, closing), provision = provision))
+# sync:end model-decision

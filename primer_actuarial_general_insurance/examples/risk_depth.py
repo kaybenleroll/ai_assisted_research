@@ -1,3 +1,4 @@
+# sync:begin risk_depth-first
 """Catastrophe, validation and transfer examples; amounts in £000."""
 # Apply policy terms before treaty terms, and keep recovery timing separate from loss.
 
@@ -38,6 +39,8 @@ print('Per-event recoveries before and after the annual cap (£000):', uncapped,
 assert uncapped == [100, 100] and capped == [100, 50]
 assert sum(events) - sum(capped) == 250 and remaining == 0
 
+# sync:end risk_depth-first
+# sync:begin risk_depth-second
 # Hypothetical matched periods: a perfect total conceals period errors.
 # A correct aggregate total can hide offsetting errors in individual periods.
 periods = pd.DataFrame({"period": [1, 2, 3], "predicted": [10, 10, 10],
@@ -118,3 +121,4 @@ assert annual['net'].tolist() == [0, 60, 80]
 assert layer(annual.loc[2, 'total'], 30, 20) == 20
 
 print('transfer ultimate, unpaid, rate, counts:', ultimate, unpaid, rate, counts)
+# sync:end risk_depth-second

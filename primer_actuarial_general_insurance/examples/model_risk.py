@@ -1,3 +1,4 @@
+# sync:begin model-peril
 """Synthetic omitted-peril and updated-cohort examples; £000 unless noted."""
 # Changing the event catalogue changes the distribution even if the treaty stays fixed.
 
@@ -80,6 +81,8 @@ half = z * sqrt(p*(1-p)/n + z*z/(4*n*n)) / (1 + z*z/n)
 
 assert .230 < centre-half < .232 and .882 < centre+half < .883
 
+# sync:end model-peril
+# sync:begin model-decision
 # Historical event allocation sensitivity, keeping total ultimate and paid fixed.
 assert recovery(300) == 150 and recovery(240) == 140
 assert 200 - recovery(240) == 60 and (150 - 140) == 10
@@ -118,3 +121,4 @@ assert asset * 1.05 - 104 == 1 and asset * 1.03 - 104 == -1
 print('hypothetical Wilson interval:', centre-half, centre+half)
 print('updated ultimate, unpaid, rate, stressed surplus:', ultimate, unpaid, rate, closing)
 print('simple provision and future asset values:', provision, 105, 103)
+# sync:end model-decision

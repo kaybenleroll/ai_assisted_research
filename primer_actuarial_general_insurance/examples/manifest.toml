@@ -245,3 +245,15 @@ id = "policy-frequency-figure-python"
 language = "python"
 script = "figures/check_policy_frequency.py"
 profile = "python-data"
+
+[[examples]]
+id = "matched-decision-python"
+language = "python"
+script = "examples/matched_decision.py"
+profile = "python-data"
+
+[[examples]]
+id = "matched-decision-r"
+language = "r"
+script = "examples/matched_decision.R"
+profile = "r-graph"

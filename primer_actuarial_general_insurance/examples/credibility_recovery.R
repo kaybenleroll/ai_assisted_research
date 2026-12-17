@@ -1,3 +1,4 @@
+# sync:begin cred-sampling
 # Illustrative exact sampling and recovery timing; money is £000 unless noted.
 
 # A credibility estimate and the timing of a recovery answer different questions.
@@ -27,6 +28,8 @@ stopifnot(all(heterogeneous$blended == c(300,600)), heterogeneous$mean == 450,
           heterogeneous$mse == heterogeneous$variance + (heterogeneous$mean-600)^2)
 
 
+# sync:end cred-sampling
+# sync:begin cred-cash
 # A separate dated cash vignette: recoverable value is not yet available cash.
 # This is a loss-only illustration, not a financial-reporting measurement.
 valuation <- as.Date('2024-12-31')
@@ -69,3 +72,4 @@ positions <- bind_rows(base = base, delayed = delayed,
                        settled = settled, .id = "scenario")
 
 stopifnot(positions$cash[positions$scenario == "delayed"] == 800)
+# sync:end cred-cash

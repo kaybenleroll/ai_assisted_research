@@ -1,3 +1,4 @@
+# sync:begin teaching_repairs-first
 """Additional synthetic comparisons; pounds or £000 as labelled."""
 # The sections are independent illustrative decisions; do not combine their totals.
 
@@ -68,6 +69,8 @@ print('Two-location damage, event, ceded and retained (£000):', spatial((.5, .1
 assert spatial((.5, .1)) == ([25, 5], 20, 10, 10)
 assert spatial((.5, .5)) == ([25, 25], 40, 20, 20)
 
+# sync:end teaching_repairs-first
+# sync:begin teaching_repairs-second
 # Practice: 360-day exposure year; claims in £000.
 exposure = 360 / 360 + 180 / 360
 paid = 40
@@ -100,3 +103,4 @@ print('Present value, resources and requirement (£000):',
 # Check the separate financial-purpose illustration.
 assert isclose(present_value, 2000 / 21, abs_tol=1e-10)
 assert resources == 30 and resources / requirement == 1.2
+# sync:end teaching_repairs-second

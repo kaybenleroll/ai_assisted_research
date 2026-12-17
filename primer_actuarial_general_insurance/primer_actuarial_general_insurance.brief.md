@@ -1042,3 +1042,30 @@ earlier imports. The mix and development comparison is moved to the pricing
 mix discussion, with its original anchor retained. Other long mixed listings
 and reader-scale depth still require independent review and may need further
 restructuring; these edits do not claim a whole-document resolution.
+
+
+### Additional listing split (working draft)
+
+The previously combined credibility and recovery listing now places the
+sampling comparison alongside credibility and retains the cash scenario near
+liquidity. Both language scripts remain complete and region-mapped; later
+examples share imports. Other mixed checks remain and require further
+restructuring and independent reader review.
+
+The omitted-peril and financial-sensitivity listing has also been split and
+mapped to its concept and decision sections. The later stage depends on the
+first; complete scripts remain executable. The additional-teaching and
+expanded-risk listings still mix topics and need further review. The case
+bridge explicitly limits its decision to the stipulated event funding; the
+portfolio is not yet a fully reconciled end-to-end financial forecast.
+
+
+### Matched scenario and remaining mixed listings
+
+A separately stipulated three-policy 2024 scenario adds the event once to
+the small ledger and reconciles gross and net ultimate, unpaid, simplified
+indication and event funding. It is not the earlier 300-policy triangle or a
+complete financial forecast; the added event, late-report allowance and
+funding assumptions are explicit. The additional-teaching and expanded-risk
+listings are now split into mapped paired stages at related discussions.
+Independent technical, reader-path and rendered review remains outstanding.

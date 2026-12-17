@@ -1,3 +1,4 @@
+# sync:begin cred-sampling
 """Illustrative exact sampling and recovery timing; money is £000 unless noted."""
 # A credibility estimate and the timing of a recovery answer different questions.
 
@@ -29,6 +30,8 @@ assert sum((x - 600) ** 2 for x in [0, 1200]) / 2 == 360000
 assert sum((x - 400) ** 2 for x in [0, 800]) / 2 == 160000
 assert heterogeneous["mse"] == heterogeneous["variance"] + (heterogeneous["mean"] - 600) ** 2
 
+# sync:end cred-sampling
+# sync:begin cred-cash
 # A separate dated cash vignette: recoverable value is not yet available cash.
 # This is a loss-only illustration, not a financial-reporting measurement.
 valuation = date(2024, 12, 31)
@@ -71,3 +74,4 @@ positions = pd.DataFrame.from_dict({"base": base, "delayed": delayed,
                                     "settled": settled}, orient="index")
 
 assert positions.loc["delayed", "cash"] == 800
+# sync:end cred-cash

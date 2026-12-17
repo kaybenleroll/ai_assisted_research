@@ -1,3 +1,4 @@
+# sync:begin risk_depth-first
 # Catastrophe, validation and transfer examples; amounts in £000.
 
 # Apply policy terms before treaty terms, and keep recovery timing separate from loss.
@@ -34,6 +35,8 @@ print(list(uncapped_recoveries = uncapped, capped_recoveries = capped))
 # Verify the aggregate cap.
 stopifnot(all(uncapped == c(100, 100)), all(capped == c(100, 50)),
           sum(events) - sum(capped) == 250, remaining == 0)
+# sync:end risk_depth-first
+# sync:begin risk_depth-second
 # A correct aggregate total can hide offsetting errors in individual periods.
 periods <- tibble(period = 1:3, predicted = c(10, 10, 10),
                   actual = c(8, 10, 12)) |>
@@ -116,3 +119,4 @@ stopifnot(ultimate == 120, unpaid == 60, ordinary == 84, future_loss == 100,
           layer(annual |> filter(year == 2) |> pull(total), 30, 20) == 20)
 
 print(list(ultimate = ultimate, unpaid = unpaid, rate = rate, counts = counts))
+# sync:end risk_depth-second

@@ -1,3 +1,4 @@
+# sync:begin teaching_repairs-first
 # Additional synthetic comparisons; pounds or £000 as labelled.
 
 # The sections are independent illustrative decisions; do not combine their totals.
@@ -67,6 +68,8 @@ print(list(location_damage_and_recovery = spatial(c(.5, .1))))
 stopifnot(all(spatial(c(.5, .1)) == c(25, 5, 20, 10, 10)),
           all(spatial(c(.5, .5)) == c(25, 25, 40, 20, 20)))
 
+# sync:end teaching_repairs-first
+# sync:begin teaching_repairs-second
 # Practice: 360-day exposure year; claims in £000.
 exposure <- 360/360 + 180/360
 paid <- 40
@@ -103,3 +106,4 @@ print(list(present_value = present_value, resources = resources, requirement = r
 # Verify the financial-purpose calculation.
 stopifnot(abs(present_value - 2000/21) < 1e-10,
           resources == 30, resources/requirement == 1.2)
+# sync:end teaching_repairs-second

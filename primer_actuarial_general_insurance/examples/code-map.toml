@@ -53,18 +53,22 @@ region = "legacy-exposure"
 [[mapped]]
 fence = "model-risk-python"
 example = "model-risk-python"
+region = "model-peril"
 
 [[mapped]]
 fence = "model-risk-r"
 example = "model-risk-r"
+region = "model-peril"
 
 [[mapped]]
 fence = "credibility-recovery-python"
 example = "credibility-recovery-python"
+region = "cred-sampling"
 
 [[mapped]]
 fence = "credibility-recovery-r"
 example = "credibility-recovery-r"
+region = "cred-sampling"
 
 [[mapped]]
 fence = "transfer-python"
@@ -93,18 +97,22 @@ example = "operating-depth-r"
 [[mapped]]
 fence = "risk-depth-python"
 example = "risk-depth-python"
+region = "risk_depth-first"
 
 [[mapped]]
 fence = "risk-depth-r"
 example = "risk-depth-r"
+region = "risk_depth-first"
 
 [[mapped]]
 fence = "teaching-repairs-python"
 example = "teaching-repairs-python"
+region = "teaching_repairs-first"
 
 [[mapped]]
 fence = "teaching-repairs-r"
 example = "teaching-repairs-r"
+region = "teaching_repairs-first"
 
 [[mapped]]
 fence = "syllabus-foundations-python"
@@ -217,3 +225,51 @@ region = "legacy-aggregate"
 fence = "legacy-reserve-r"
 example = "pricing-reserving-depth-r"
 region = "legacy-reserve"
+
+[[mapped]]
+fence = "credibility-cash-python"
+example = "credibility-recovery-python"
+region = "cred-cash"
+
+[[mapped]]
+fence = "credibility-cash-r"
+example = "credibility-recovery-r"
+region = "cred-cash"
+
+[[mapped]]
+fence = "model-decision-python"
+example = "model-risk-python"
+region = "model-decision"
+
+[[mapped]]
+fence = "model-decision-r"
+example = "model-risk-r"
+region = "model-decision"
+
+[[mapped]]
+fence = "risk-depth-continuation-python"
+example = "risk-depth-python"
+region = "risk_depth-second"
+
+[[mapped]]
+fence = "risk-depth-continuation-r"
+example = "risk-depth-r"
+region = "risk_depth-second"
+
+[[mapped]]
+fence = "teaching-repairs-continuation-python"
+example = "teaching-repairs-python"
+region = "teaching_repairs-second"
+
+[[mapped]]
+fence = "teaching-repairs-continuation-r"
+example = "teaching-repairs-r"
+region = "teaching_repairs-second"
+
+[[mapped]]
+fence = "matched-decision-python"
+example = "matched-decision-python"
+
+[[mapped]]
+fence = "matched-decision-r"
+example = "matched-decision-r"
