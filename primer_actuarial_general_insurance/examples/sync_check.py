@@ -81,7 +81,10 @@ def check_pairs(lines, spans):
             fail('missing Python label: ' + prefix)
         between = [line.strip() for line in lines[p_end + 1:r_start] if line.strip()]
         # Pandoc drops this explicitly raw LaTeX page break from HTML.
-        if between[:3] == ['```{=latex}', r'\clearpage', '```']:
+        if (between[:3] == ['```{=latex}', r'\clearpage', '```'] or
+                between[:3] == ['```{=latex}',
+                                r'\ifdim\dimexpr\pagegoal-\pagetotal\relax<8\baselineskip\newpage\fi',
+                                '```']):
             between = between[3:]
         if between != ['**R:**']:
             fail('pair must be consecutive with an R label: ' + prefix)

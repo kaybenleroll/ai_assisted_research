@@ -1,4 +1,6 @@
 """Dated synthetic claim histories, £000; excluded expenses and recoveries."""
+# A valuation uses only reports, payments and estimates available by that date.
+
 from datetime import date
 from math import isclose as _isclose
 
@@ -31,8 +33,10 @@ estimates = pd.DataFrame({
                             "2023-12-01", "2024-12-01", "2024-12-01", "2025-01-10"]),
     "amount": [80, 40, 0, 20, 10, 0, 80, 30, 20, 10, 1, 30],
 })
+
 assert claims["id"].is_unique and (claims["n"] > 0).all()
 assert (claims["occurrence"] <= claims["report"]).all()
+
 def validate_history(history):
     if not history["id"].isin(claims["id"]).all():
         raise ValueError('history references an unknown claim')
@@ -53,13 +57,20 @@ else:
 
 def snapshot(year, valuation):
     valuation = pd.Timestamp(valuation)
+    # Select only claims occurring in this year and reported by the valuation date.
     selected = claims.loc[(claims["occurrence"].dt.year == year) &
                           (claims["report"] <= valuation)]
+
+    # Sum payments recorded by the valuation date for each claim.
     paid = (payments.loc[payments["date"] <= valuation].groupby("id")["amount"]
             .sum().rename("paid"))
+
+    # Retain the latest case estimate available at that same date.
     latest = (estimates.loc[estimates["date"] <= valuation].sort_values("date")
               .drop_duplicates("id", keep="last").set_index("id")["amount"]
               .rename("case"))
+
+    # Combine the amounts with reported claims before applying claim counts.
     joined = selected.join(paid, on="id").join(latest, on="id")
     if joined["case"].isna().any():
         raise ValueError('missing case estimate at valuation')
@@ -76,6 +87,7 @@ for year in (2022, 2023, 2024):
                       "paid": totals['paid'],
                       "incurred": totals['paid'] + totals['case']})
 development = pd.DataFrame(cells).set_index(["year", "age"])
+
 assert development["paid"].tolist() == [400, 500, 600, 300, 400, 400]
 assert development["incurred"].tolist() == [500, 550, 600, 400, 440, 500]
 assert snapshot(2024, D('2024-12-31')) == {'count': 100, 'paid': 400, 'case': 100}
@@ -96,16 +108,24 @@ f12 = link(development.loc[(2022, 2), "incurred"] + development.loc[(2023, 2), "
            development.loc[(2022, 1), "incurred"] + development.loc[(2023, 1), "incurred"])
 f23 = link(development.loc[(2022, 3), "incurred"], development.loc[(2022, 2), "incurred"])
 cdf = f12 * f23  # tail after age 36 is stipulated to be 1
+
 assert isclose(f12, 1.1) and isclose(f23, 12 / 11) and isclose(cdf, 1.2)
+# Unpaid includes both case reserves and IBNR; it is not ultimate.
 paid, incurred = development.loc[(2024, 1), ["paid", "incurred"]]
 ultimate = incurred * cdf
 ibnr = ultimate - incurred
 unpaid = ultimate - paid
+
 assert isclose(ultimate, 600) and isclose(ibnr, 100) and isclose(unpaid, 200)
 assert isclose(unpaid, (incurred - paid) + ibnr)
+
+print('Selected factors:', f12, f23)
+print('Chain-ladder ultimate, IBNR and unpaid (£000):', ultimate, ibnr, unpaid)
+
 # Prior: 1,000 policy-years at 0.65 (£000) per policy-year.
 prior = 1000 * .65
 bf = incurred + prior * (1 - 1 / cdf)
+
 assert isclose(bf, 1825 / 3) and isclose(bf - paid, 625 / 3)
 # Revised case adequacy: £50k higher incurred, paid unchanged.
 changed = incurred + 50
@@ -114,13 +134,16 @@ bf_changed = changed + prior * (1 - 1 / cdf)
 # Selected alternative pattern is a sensitivity, not a measured correction.
 alternative_cdf = 1.1
 bf_alternative = changed + prior * (1 - 1 / alternative_cdf)
+
 assert isclose(chain_changed, 660) and isclose(bf_changed, 1975 / 3)
 assert isclose(bf_alternative, 6700 / 11) and isclose(bf_alternative - paid, 2300 / 11)
 # Separate outstanding expenses and salvage, not included in loss estimate.
 expense, salvage = 20, 10
 gross_with_expense = unpaid + expense
 net_after_salvage = gross_with_expense - salvage
+
 assert gross_with_expense == 220 and net_after_salvage == 210
+
 print('factors, chain ultimate, IBNR, unpaid, BF ultimate:', f12, f23, ultimate, ibnr, unpaid, bf)
 print('changed chain/BF, alternative BF:', chain_changed, bf_changed, bf_alternative)
 print('gross with expenses, net of salvage:', gross_with_expense, net_after_salvage)

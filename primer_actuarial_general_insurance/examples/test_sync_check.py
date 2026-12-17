@@ -54,6 +54,9 @@ class SyncTests(unittest.TestCase):
         with patch.object(sync, 'PAIRED_EXAMPLES', ('sample',)):
             verify(document)
             verify(document.replace('**R:**', '```{=latex}\n\\clearpage\n```\n\n**R:**'))
+            verify(document.replace('**R:**', '```{=latex}\n'
+                                    r'\ifdim\dimexpr\pagegoal-\pagetotal\relax<8\baselineskip\newpage\fi'
+                                    '\n```\n\n**R:**'))
             for bad in (document.replace('**R:**', 'Explanation.\n\n**R:**'),
                         document.replace('**R:**', ''),
                         document.replace('**Python:**', ''),

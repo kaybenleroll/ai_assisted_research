@@ -584,3 +584,15 @@ sale example addresses a claim-date gap, the recovery schedule distinguishes
 receivable from cash, and the funded schedule tests a maturity and facility;
 retain each distinct decision rather than delete its teaching outcome. An
 independent reader and rendered-output review remain necessary.
+
+### Code comprehension revision checkpoint
+
+The current working draft adds an input, operation, output and limitation map before each paired listing. The pricing pair now separates assumptions and displays its annual table and intermediate rates; the experience, reserving and catastrophe pairs also display selected intermediate results earlier. The longer experience and teaching-repairs programmes still combine several decisions, now separated by labelled sections and intermediate outputs before their checks. Assertions are retained, and some listings remain long; an independent reader should judge whether their flow is clear enough. An independent reader review, rendered inspection and revision-bound audit remain necessary. The standalone examples and inline listings must remain complete and paired.
+
+A follow-up removes repeated outputs, places catastrophe verification after the displayed threshold and quantile results, labels the expense/salvage output, and displays event and annual risk tables. Reserving displays selected factors before testing error guards. All substantive assertions are retained; independent reader and rendered-output review remain necessary.
+
+The remaining seven paired examples now present labelled intermediate results at the relevant calculation, before their retained verification checks. These outputs cover exposure and on-level premium, catalogue comparisons, segment mix and reserves, recovery timing, event-year transfer, cash scenarios and the separate transfer exercise. The complete inline and standalone listings remain paired; independent review and rendered inspection are still required.
+
+A further readability pass adds whitespace around top-level sections, outputs and verification blocks in both language versions of all thirteen examples, plus a short domain-purpose comment at each example opening. Existing explanatory comments and validations remain. This is a first formatting pass: independent review must judge whether the amount and placement of explanation throughout the longer listings meet the reader's request; no such conclusion is inferred from execution.
+
+A subsequent pass adds a context-specific actuarial reason at a calculation stage in each paired example and expands selected dense Python scalar assignments. Existing checks and output semantics remain. It does not claim that every possible dense input table or compact assignment has been rewritten; an independent reader review and rendered inspection remain required.
