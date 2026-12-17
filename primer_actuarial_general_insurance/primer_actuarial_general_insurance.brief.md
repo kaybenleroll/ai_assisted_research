@@ -2,11 +2,11 @@
 
 - Issue and milestone: #1004, [General insurance actuarial primer](https://github.com/kaybenleroll/ai_assisted_research/milestone/2); related implementation issues #1005, #1013, #1014, #1015 and #1006.
 - Brief revision: `general-insurance-plan-v1`.
-- Source revision: 71173291936e5be550ea0c8426b80c1355764d47
-- Source SHA-256: dbc5b261389abecfb4115ac6e190682920835b15e79f02904c399a2686934867
+- Source revision: 9a576cb2728e209c34da08b5379ac255ee5ebf87
+- Source SHA-256: 93a5da48aa261ef23235ce23029af2e42c8ad0789fceed8c1965260138db2cdd
 - Original planning baseline: `672d7a9d57b480bc1989758007d7dc9d1e0f7b4d`.
 - Tracked path: `primer_actuarial_general_insurance/primer_actuarial_general_insurance.brief.md`; the case remains under `maintenance/docs/plans/`, and the draft is `primer_actuarial_general_insurance/primer_actuarial_general_insurance.md`.
-- State: source `7117329` contains the revised language examples, figures and narrative for independent review. Historical review decisions do not automatically carry forward; current route and structure gates remain open. Case assumptions are synthetic, not observed results.
+- State: source `9a576cb` contains readability revisions for independent review. Historical content and structural review decisions do not automatically carry forward; current route and structure gates remain open. Case assumptions are synthetic, not observed results.
 - Reader: the project owner, based on the request and established project reader guidance. Assume general technical literacy; do not assume actuarial expertise or prior calculus. The primer is also useful to a technically literate reader approaching insurance for the first time.
 - Prerequisites: comfort reading elementary algebra and charts is a working assumption, not a claim about the owner's training. Explain probability, expected values, discounting, distributions, uncertainty and necessary notation where first used. Do not require specialist actuarial texts, another primer, access to proprietary data, or knowledge of calculus. Introduce any derivatives used and their purpose before use.
 - Problem and motivation: an insurer must set a price for uncertain future claims, estimate what it still owes on past claims, and manage exposure to rare correlated losses. These decisions use related but different data, time horizons and assumptions; confusing them produces misleading prices, liabilities or capital decisions.
