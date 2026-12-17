@@ -2,8 +2,8 @@
 
 - Issue and milestone: #1004, [General insurance actuarial primer](https://github.com/kaybenleroll/ai_assisted_research/milestone/2); related implementation issues #1005, #1013, #1014, #1015 and #1006.
 - Brief revision: `general-insurance-plan-v1`.
-- Source revision: 16a6bef708d7cc476084d21cfa433a423c3ca135
-- Source SHA-256: 7badb5cd9187e498e37cffede73604193c30634c47792a7b6e889e7d04b1bedd
+- Source revision: ebea799c0ebfa7a045a83ff3424ee0471d729605
+- Source SHA-256: ff2d6d5d28737834766b6f92b15893c905b43c6f6febb1d1553366e0e5a818e9
 - Original planning baseline: `672d7a9d57b480bc1989758007d7dc9d1e0f7b4d`.
 - Tracked path: `primer_actuarial_general_insurance/primer_actuarial_general_insurance.brief.md`; the case remains under `maintenance/docs/plans/`, and the draft is `primer_actuarial_general_insurance/primer_actuarial_general_insurance.md`.
 - State: source `c79f943` includes the naming, depth and rendering revisions for independent review. Historical review decisions do not automatically carry forward; current route, source and rendered-review gates remain open. Case assumptions are synthetic, not observed results.
@@ -565,3 +565,7 @@ Visual decisions by quantitative case: the count/severity distribution, price ba
 ### Current revision checkpoint: 16a6bef
 
 The tabular examples use pandas and tidyverse-style R; five additional quantitative plots address the user feedback. The independent changed-route review and outstanding review are recorded in the audit. Earlier source-bound evidence remains historical.
+
+### Current revision checkpoint: ebea799
+
+The pricing and reserving R examples were corrected following independent review. Current validation and remaining gates are recorded in the companion audit; the user must review before a PR.
