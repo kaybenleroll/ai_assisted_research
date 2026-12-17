@@ -24,6 +24,21 @@ cash <- c(100, 100 - 80, 100 - 80 + 40, 100 - 80 + 40 + 20)
 receivable <- c(60, 60, 20, 0)
 stopifnot(all(cash == c(100, 20, 60, 80)),
           all(receivable == c(60, 60, 20, 0)), cash[2] < 30, cash[3] >= 30)
+# Joint stress: asset matures before the delayed recovery.
+uncorrected <- c(100, 20, 20 + 25, 20 + 25 + 40, 20 + 25 + 40 + 20)
+funded <- c(100, 20 + 10, 20 + 10 + 25 - 10,
+            20 + 25 + 40, 20 + 25 + 40 + 20)
+stopifnot(all(uncorrected == c(100, 20, 45, 85, 105)),
+          all(funded == c(100, 30, 45, 85, 105)),
+          uncorrected[2] < 30, min(funded) >= 30)
+# Transfer: historical settlement and recovery, not future events.
+transfer_unfunded <- c(50, 50 - 60, 50 - 60 + 20)
+transfer_funded <- c(50, 50 - 60 + 30, 50 - 60 + 30 + 20)
+transfer_receivable <- c(20, 20, 0)
+stopifnot(all(transfer_unfunded == c(50, -10, 10)),
+          all(transfer_funded == c(50, 20, 40)),
+          all(transfer_receivable == c(20, 20, 0)),
+          transfer_funded[2] == 20, transfer_funded[3] - 30 == 10)
 paid <- 60; incurred <- 100; factor <- 1.2; exposure <- 200
 ultimate <- incurred * factor; unpaid <- ultimate - paid
 ordinary <- (ultimate - 40) * 1.05; future_loss <- ordinary + 16

@@ -38,6 +38,24 @@ receivable = [60, 60, 20, 0]
 assert cash == [100, 20, 60, 80] and receivable == [60, 60, 20, 0]
 assert cash[1] < 30 and cash[2] >= 30
 
+# Joint stress: asset matures before the delayed recovery.
+uncorrected = [100, 100 - 80, 100 - 80 + 25,
+               100 - 80 + 25 + 40, 100 - 80 + 25 + 40 + 20]
+funded = [100, 100 - 80 + 10, 100 - 80 + 10 + 25 - 10,
+          100 - 80 + 25 + 40, 100 - 80 + 25 + 40 + 20]
+assert uncorrected == [100, 20, 45, 85, 105]
+assert funded == [100, 30, 45, 85, 105]
+assert uncorrected[1] < 30 and min(funded) >= 30
+
+# Transfer: historical settlement and historical recovery, not future events.
+transfer_unfunded = [50, 50 - 60, 50 - 60 + 20]
+transfer_funded = [50, 50 - 60 + 30, 50 - 60 + 30 + 20]
+transfer_receivable = [20, 20, 0]
+assert transfer_unfunded == [50, -10, 10]
+assert transfer_funded == [50, 20, 40]
+assert transfer_receivable == [20, 20, 0]
+assert transfer_funded[1] == 20 and transfer_funded[2] - 30 == 10
+
 # Independent transfer: historical claims and future events differ.
 paid, incurred, factor, exposure = 60, 100, 1.2, 200
 ultimate = incurred * factor

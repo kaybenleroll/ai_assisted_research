@@ -11,6 +11,9 @@ indication = future_cost / .75
 change = indication / new_rate - 1
 assert (old_cost, new_cost, old_rate, new_rate, future_cost) == (140, 260, 190, 310, 273)
 assert indication == 364 and isclose(change, 54 / 310, abs_tol=1e-12)
+# Reverse the mix; neither segment changes.
+assert average(new_weights, costs) == 260
+assert average(old_weights, costs) == 140
 assert isclose((future_cost / new_rate) / .75 - 1, change, abs_tol=1e-12)
 
 older_paid = (40, 80); older_incurred = (80, 100)

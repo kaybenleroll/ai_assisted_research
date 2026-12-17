@@ -70,17 +70,19 @@ Suppose historical earned premium was £700,000 and an on-levelling factor of 1.
 
 An average can move even if no individual segment changes. Consider a separate illustrative book with two segments, A and B. Each cost and rate below is pounds per earned policy-year on the same gross coverage and cost-date basis. Initially 80% of exposure is A and 20% is B; prospective exposure is 20% A and 80% B. Suppose A's expected loss cost is £100 and B's is £300 at the historical cost level. The weighted average is 0.8 × £100 + 0.2 × £300 = £140 for the old mix, but 0.2 × £100 + 0.8 × £300 = £260 for the new mix. Nothing happened to either segment's cost: the book contains more B. This is a composition effect, not evidence that claims became more expensive within a segment.
 
+The same arithmetic can also create an **apparent improvement**. Reverse the transition: begin with 20% A and 80% B, then move to 80% A and 20% B. The average loss cost falls from £260 to £140, although A remains £100 and B remains £300. A manager who attributes the whole fall to better underwriting would be wrong: no within-segment improvement is supplied. Compare each segment on the same exposure and cost-date basis, investigate why B's share fell, and monitor renewal and selection before changing the rating plan. The new mix is a different hypothetical period, not an observed reversal of the main portfolio.
+
 Why might the mix move? A distribution partner may send more B business, A policies may not renew, or underwriting may change which risks it accepts. These possibilities have different consequences: a decline in A renewal could signal price or service friction, while a new B channel may bring risks unlike the older B experience. Investigate quote, bind and renewal counts by segment and period before treating the prospective weights as stable. Within each segment, expected loss cost can be understood as claim frequency per earned policy-year multiplied by average severity for the same claim definition and cost basis. A cost change can therefore come from more claims, larger claims, or both; shifts in reporting or coverage can imitate either. This decomposition supports a question to investigate, not proof of causation or a substitute for developing immature claims.
 
 Now suppose the current segment rates are £150 and £350, unchanged throughout. Applying those same rates to the two mixes gives £190 and £310 respectively. Average premium per exposure has risen even though no rate change was implemented. On-levelling asks what the historical exposure would have earned at current rates; it does not by itself convert the old mix into the future mix. Here the segment rates and weights are given, with no mid-period rate change. The CAS [premium trend discussion](https://www.casact.org/abstract/introduction-premium-trend) explains why average premium per exposure may change without a rate change. In practice, compare segments on consistent cover and exposure, and investigate shifts within each segment rather than assuming these two groups are homogeneous.
 
 Suppose the average cost dates are exactly one year apart and a 5% cost trend applies once to each segment, with no inflation already in the historical costs. Future segment costs are £105 and £315; on the prospective mix they average £273. If 20% of premium funds variable expenses and 5% is the target margin, 75% remains for loss. The gross indicated rate is £273 / 0.75 = £364 per policy-year. Current rates applied to that same prospective mix produce £310, so the indicated change is £364 / £310 − 1, approximately 17.42%. The equivalent loss-ratio calculation divides £273 / £310 by the permissible 0.75 and subtracts one. A misleading comparison of £364 with the old-mix £190 would combine a mix change with the rate indication.
 
-This calculation assumes all expenses vary with premium, no fixed expenses or investment income, a stable segment definition and a prospective mix known in advance. Rate adequacy by segment need not follow from the aggregate result. Changing rates can itself alter who buys or renews: monitor the actual mix, retention and claims after implementation. Trend, competitive response and lawful use of classification require evidence and local judgement; this illustrative rate is not a filing or recommendation. The complete paired checks appear after the reserving comparison below.
+This calculation assumes all expenses vary with premium, no fixed expenses or investment income, a stable segment definition and a prospective mix known in advance. Rate adequacy by segment need not follow from the aggregate result. Changing rates can itself alter who buys or renews: monitor the actual mix, retention and claims after implementation. Trend, competitive response and lawful use of classification require evidence and local judgement; this illustrative rate is not a filing or recommendation. The [complete paired checks](#checks-for-mix-and-development-comparisons) appear after the reserving comparison below.
 
 ### Reproducing the Calculation
 
-The standalone Python and R programmes below use the same stipulated inputs, including the two-event fourth year. They check hand-derived benchmarks and the frequency–severity identity independently of agreement between languages. Values are pounds unless described as rates or proportions; rates are per policy-year. Assertions allow absolute tolerance 0.00000001 and relative tolerance 0.0000000001. The checks include treaty attachment and exhaustion. They test arithmetic, not the adequacy of the assumptions. The examples require no input files or network.
+The standalone Python and R programmes below use the same stipulated inputs, including the two-event fourth year. They check hand-derived benchmarks and the frequency–severity identity independently of agreement between languages. Values are pounds unless described as rates or proportions; rates are per policy-year. Assertions allow absolute tolerance 0.00000001 and relative tolerance 0.0000000001. The checks include treaty attachment and exhaustion. They test arithmetic, not the adequacy of the assumptions. The examples require no input files or network. To continue the narrative first, go to [the dated-record price check](#from-dated-records-to-a-price-check); return here for the complete code.
 
 ```{.python #pricing-python}
 """Synthetic portfolio, pounds and policy-years; not a commercial quote."""
@@ -391,7 +393,7 @@ A responsible selection would retain the conflicting results for discussion, rec
 
 The £200,000 unpaid amount above excludes claims handling expenses and is gross of salvage and reinsurance. For a separate, deliberately simplified boundary illustration, suppose £20,000 of future claim expenses and £10,000 salvage recovery remain outstanding and are not already included in the loss figures. Adding expenses gives £220,000 gross; deducting the separate salvage gives £210,000 net of that recovery. This is not net of reinsurance. Allocated expenses attached to claims and unallocated claims-handling expenses may need different data and methods; salvage, subrogation and reinsurance can be uncertain, delayed or disputed. Confirm collectability, timing, counterparty and whether the same item is already in paid or case data before adjusting. Applicable accounting and regulatory conventions determine presentation and measurement.
 
-The standalone examples below reconstruct both observed triangles from the claim histories, check hand targets, compare methods and calculate the expense boundary. Money is in £000. They assert the selected factors and benchmarks to an absolute tolerance of 0.00000001 for non-integral results. Missing triangle cells are absent, and the toy scenarios do not provide stochastic uncertainty or actuarial sign-off.
+The standalone examples below reconstruct both observed triangles from the claim histories, check hand targets, compare methods and calculate the expense boundary. Money is in £000. They assert the selected factors and benchmarks to an absolute tolerance of 0.00000001 for non-integral results. Missing triangle cells are absent, and the toy scenarios do not provide stochastic uncertainty or actuarial sign-off. To continue to the next topic first, go to [catastrophe events and risk transfer](#catastrophe-events-and-risk-transfer); return here to inspect the complete code.
 
 ```{.python #reserving-python}
 """Dated synthetic claim histories, £000; excluded expenses and recoveries."""
@@ -742,6 +744,9 @@ indication = future_cost / .75
 change = indication / new_rate - 1
 assert (old_cost, new_cost, old_rate, new_rate, future_cost) == (140, 260, 190, 310, 273)
 assert indication == 364 and isclose(change, 54 / 310, abs_tol=1e-12)
+# Reverse the mix; neither segment changes.
+assert average(new_weights, costs) == 260
+assert average(old_weights, costs) == 140
 assert isclose((future_cost / new_rate) / .75 - 1, change, abs_tol=1e-12)
 
 older_paid = (40, 80); older_incurred = (80, 100)
@@ -777,6 +782,8 @@ indication <- future_cost / .75; change <- indication / new_rate - 1
 stopifnot(all(c(old_cost, new_cost, old_rate, new_rate, future_cost) ==
               c(140, 260, 190, 310, 273)),
           indication == 364, abs(change - 54 / 310) < 1e-12,
+          average(new_weights, costs) == 260,
+          average(old_weights, costs) == 140,
           abs((future_cost / new_rate) / .75 - 1 - change) < 1e-12)
 older_paid <- c(40, 80); older_incurred <- c(80, 100)
 paid <- 30; incurred <- 90; prior <- 100
@@ -1123,6 +1130,10 @@ Consider a separate illustrative cash schedule, not an extra cash flow in the pr
 Use a separate hypothetical stress, with amounts in £000, not extra flows in the earlier case. At 1 May 2025 cash is 100 and a fully collectible 60 recovery is recognised at its nominal amount; there are no other flows. Pay 80 of gross claims on 1 June: cash becomes 20, while the 60 receivable remains. Receive 40 on 1 July and the remaining 20 on 1 October; cash then becomes 60 and 80, and the receivable falls to 20 and zero. Gross claim payment and ceded recovery are distinct flows. Counting the 60 receivable as cash on 1 June would hide the gap; counting it again when received would double count the asset. The assumed recognition and full collection are teaching assumptions, not an accounting opinion.
 
 Suppose management's internal minimum cash balance for this particular exercise is 30. The balance falls 10 below that threshold on 1 June, even though it recovers above the threshold in July. A fictional claims lead confirms payment timing, the reinsurance lead checks treaty documentation and collection dates, and the treasury owner tests committed funding or an asset sale before the claim falls due. If the facility is discretionary or collateral is required, the team tests those conditions under the same stress instead of assuming it will be available. The finance and risk owners report the timing, assumptions and remaining uncertainty to the person authorised to decide; they revisit the plan when receipts or payments change. Roles, threshold and flows are illustrative and do not establish a regulatory liquidity requirement.
+
+Now combine an asset maturity with a delayed recovery in a *separate* stress. At 1 May 2025 cash is 100 and a further asset of 25 is due to mature on 1 July. A gross claim of 80 is payable on 1 June. A fully collectible historical recovery of 60 is assumed recognised at face value: 40 will arrive on 15 July and 20 on 1 October. No other flows, financing costs or investment changes occur. Without funding, cash moves from 100 to 20 on 1 June, then to 45 on 1 July after maturity, 85 on 15 July and 105 on 1 October. The receivable is 60 until 15 July, then 20 until October. The maturity improves cash before the recovery arrives but cannot meet the claim-date floor of 30: the shortfall is 10 on 1 June. Counting the maturity or the recovery as available on 1 June is the failure.
+
+Suppose an authorised treasury officer can draw a committed 10 facility on 1 June and repay it from the 1 July maturity, with no interest or fees in this arithmetic. Cash is then 30 on 1 June, 45 after maturity and repayment, 85 after the first recovery and 105 after the second. The borrowing is a liability until repaid; it is not income or a new recovery. The officer verifies the facility's availability and maturity before the claim falls due, tells the risk owner about the temporary breach avoided, and obtains approval under the hypothetical delegation. If the facility is unavailable or the maturity delayed, the contingency is to seek authorised alternative funding or a sale on verified terms; its availability and cost are not assumed. Monitor claim timing and collection and recalculate before releasing cash. This is a liquidity decision under stipulated dates, not a financial-reporting or regulatory solvency calculation.
 
 Solvency and liquidity are connected but distinct. A receivable, an accounting liability and eligible regulatory own funds each depend on their respective recognition and valuation rules; this cash schedule computes none of them. The PRA's [2026 Dynamic General Insurance Stress Test](https://www.bankofengland.co.uk/prudential-regulation/publication/2026/november/dygist-2026) describes timing of claims and recoveries, dependency on reinsurance and the executability of management actions under its particular scenario. Its results cannot be transferred as probabilities or capital requirements for this synthetic book. The IAIS [Insurance Core Principles, ICP 16](https://www.iais.org/uploads/2024/12/IAIS-ICPs-and-ComFrame-adopted-in-December-2024.pdf) discuss risk appetite and interdependent risks as supervisory principles; local rules and the insurer's circumstances govern their application.
 
@@ -1639,9 +1650,13 @@ A separate book earns 200 policy-years in 2024. At 31 December 2024 it has paid 
 
 For a separate prospective event catalogue, three equally weighted years have events [], [40, 30] and [100], in £000. At a strict threshold of 50, calculate occurrence and aggregate exceedance proportions, including the zero year. An occurrence treaty pays up to 20 above a 30 retention for each event, with a fresh limit, no cap or reinstatement cost and full collectability. Calculate annual gross, ceded and net. A colleague applies the treaty once to the second year's total of 70. Identify the mistake and explain what further information is needed before making a decision.
 
+For this same book, assume the 60 historical unpaid is paid on 1 June 2025, starting cash on that date before payment is 50, and a separate historical treaty receivable of 20 is fully collectible but arrives only on 1 September. The historical receivable is not one of the future catalogue recoveries. A hypothetical management floor is 20 and no other cash flows occur in this illustration. How much funding is needed on 1 June, and can it be repaid at receipt without breaching the floor?
+
 **Worked answer.** Ultimate is 100 × 1.20 = 120 and unpaid is 120 − 60 = 60. Ordinary historical ultimate is 120 − 40 = 80; after trend it is 84. Adding the separate future catastrophe mean gives expected gross loss 100. The 75% of premium available for loss gives an indicated rate of £100,000 / 200 / 0.75, approximately £666.67 per policy-year. The historical event and future allowance refer to different periods; retaining the former and adding the latter would double count the catastrophe component in this estimate. The factor, trend, allowance and future exposure are selected assumptions, not observed outcomes.
 
 Annual maxima are 0, 40 and 100, so one of three exceeds 50. Annual sums are 0, 70 and 100, so two of three exceed it. Per-event recoveries are zero in the first year, 10 and zero in the second, and 20 in the third. Annual gross totals are 0, 70, 100; ceded totals 0, 10, 20; net totals 0, 60, 80. The colleague's annual application gives min(70 − 30, 20) = 20 in year two and overstates recovery by 10. Correct by applying the terms to each event before summing. The proportions describe only the stipulated three years, and the separate mean allowance of 16 is not derived from this tiny catalogue. Before a pricing or risk decision, investigate the development selection, expense basis, event definitions, dependence, treaty wording, timing and collectability. No regulatory capital result follows.
+
+For the dated cash question, ignoring funding produces a notional 50 − 60 = −10 on 1 June: there is insufficient cash even before the 20 floor. Treating the 20 receivable as cash at that date would incorrectly conceal part of the gap. A 30 facility drawn before payment leaves 20 cash, exactly at the hypothetical floor. On 1 September the historical recovery arrives, cash becomes 40 and the receivable becomes zero, while 30 principal is still owed. Repaying the full facility immediately would leave 10, below the floor; management must arrange a later repayment or further funding, subject to agreement and costs, and investigate whether the recovery date and collectability are reliable. The 30 is a borrowing, not a premium or additional recovery. These dates and complete settlement are assumptions, not an accounting opinion or solvency determination.
 
 ### Executable Checks for the Expanded Risk Examples
 
@@ -1687,6 +1702,24 @@ cash = [100, 100 - 80, 100 - 80 + 40, 100 - 80 + 40 + 20]
 receivable = [60, 60, 20, 0]
 assert cash == [100, 20, 60, 80] and receivable == [60, 60, 20, 0]
 assert cash[1] < 30 and cash[2] >= 30
+
+# Joint stress: asset matures before the delayed recovery.
+uncorrected = [100, 100 - 80, 100 - 80 + 25,
+               100 - 80 + 25 + 40, 100 - 80 + 25 + 40 + 20]
+funded = [100, 100 - 80 + 10, 100 - 80 + 10 + 25 - 10,
+          100 - 80 + 25 + 40, 100 - 80 + 25 + 40 + 20]
+assert uncorrected == [100, 20, 45, 85, 105]
+assert funded == [100, 30, 45, 85, 105]
+assert uncorrected[1] < 30 and min(funded) >= 30
+
+# Transfer: historical settlement and historical recovery, not future events.
+transfer_unfunded = [50, 50 - 60, 50 - 60 + 20]
+transfer_funded = [50, 50 - 60 + 30, 50 - 60 + 30 + 20]
+transfer_receivable = [20, 20, 0]
+assert transfer_unfunded == [50, -10, 10]
+assert transfer_funded == [50, 20, 40]
+assert transfer_receivable == [20, 20, 0]
+assert transfer_funded[1] == 20 and transfer_funded[2] - 30 == 10
 
 # Independent transfer: historical claims and future events differ.
 paid, incurred, factor, exposure = 60, 100, 1.2, 200
@@ -1738,6 +1771,21 @@ cash <- c(100, 100 - 80, 100 - 80 + 40, 100 - 80 + 40 + 20)
 receivable <- c(60, 60, 20, 0)
 stopifnot(all(cash == c(100, 20, 60, 80)),
           all(receivable == c(60, 60, 20, 0)), cash[2] < 30, cash[3] >= 30)
+# Joint stress: asset matures before the delayed recovery.
+uncorrected <- c(100, 20, 20 + 25, 20 + 25 + 40, 20 + 25 + 40 + 20)
+funded <- c(100, 20 + 10, 20 + 10 + 25 - 10,
+            20 + 25 + 40, 20 + 25 + 40 + 20)
+stopifnot(all(uncorrected == c(100, 20, 45, 85, 105)),
+          all(funded == c(100, 30, 45, 85, 105)),
+          uncorrected[2] < 30, min(funded) >= 30)
+# Transfer: historical settlement and recovery, not future events.
+transfer_unfunded <- c(50, 50 - 60, 50 - 60 + 20)
+transfer_funded <- c(50, 50 - 60 + 30, 50 - 60 + 30 + 20)
+transfer_receivable <- c(20, 20, 0)
+stopifnot(all(transfer_unfunded == c(50, -10, 10)),
+          all(transfer_funded == c(50, 20, 40)),
+          all(transfer_receivable == c(20, 20, 0)),
+          transfer_funded[2] == 20, transfer_funded[3] - 30 == 10)
 paid <- 60; incurred <- 100; factor <- 1.2; exposure <- 200
 ultimate <- incurred * factor; unpaid <- ultimate - paid
 ordinary <- (ultimate - 40) * 1.05; future_loss <- ordinary + 16
