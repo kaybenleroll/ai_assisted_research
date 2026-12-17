@@ -93,7 +93,7 @@ timeout_seconds = 30
 `id` is unique within the primer and is the selector accepted by `just
 examples`. `language` is one of `python`, `r`, or `julia`. Each entry uses
 exactly one of `script` or `markdown` plus `fence`; these are paths contained
-by the primer directory. `profile` must be `python-base`, `python-torch`, `python-duckdb`, `r`,
+by the primer directory. `profile` must be `python-base`, `python-data`, `python-torch`, `python-duckdb`, `r`,
 `r-graph`, or `julia`, and must match the language. `timeout_seconds` is an optional
 integer from 1 to 600. Unknown keys, duplicate IDs, unsupported
 language/profile pairs, invalid timeouts, and paths that escape the primer
@@ -192,7 +192,17 @@ LibTorch/Lantern payload are explicit exceptions recorded under
 native torch versions with networking disabled. The last clean local build took
 66 seconds and produced 2,099,951,961 bytes on x86_64.
 
-### Graph-analysis R Runtime
+### Tabular Python Runtime
+
+The opt-in `python-data` profile provides pandas 2.3.3 on the scientific Python
+base. Its default image is `localhost/primers-python-data:2.3.3`, overridable by
+`PYTHON_DATA_RUNTIME_IMAGE`. Build and run its offline probe with
+`just probe-python-data-runtime`; installation at build time requires access to
+the pinned package versions in `maintenance/build/runtime/python/data-requirements.lock`.
+The recipe builds first, which may need network access; the subsequent probe and
+example execution run without network access.
+
+### Graph-analysis and Tabular R Runtime
 
 The opt-in `r-graph` profile is tagged
 `localhost/primers-r-graph-runtime:4.5.3` by default. It is derived from the
@@ -203,6 +213,9 @@ to keep graph examples reproducible without enlarging every other R example
 environment. The probe imports the packages, checks their versions, constructs
 a Laplacian, mutates a tidy graph, and verifies the graph plotting stack with
 networking disabled.
+Tabular R examples may reuse this profile for dplyr, tidyr and ggplot2; its
+graph packages are extra dependencies. The build may need network access or a
+populated cache, while the probe and examples run offline.
 
 ### Julia Runtime
 
@@ -329,3 +342,26 @@ execution policy, and content migration can be reviewed independently:
 Changes to the catastrophe workbook remain outside this sequence. Its Quarto
 and combined R/Python image are a separate build system with its own recipes
 and dependency policy.
+
+
+### Reserving runtime probes
+
+The optional `python-chain` profile uses Python chainladder 0.10.1 atop the
+`python-data` image, with version-pinned additional Python dependencies in
+`maintenance/build/runtime/python/chain-requirements.lock`. The `r-chain`
+profile uses R ChainLadder 0.2.21 atop `r-graph` and resolves transitive R
+dependencies from its inherited dated P3M snapshot. Build with
+`just build-python-chain-runtime` and `just build-r-chain-runtime`; run the
+separate `just probe-python-chain-runtime` and `just probe-r-chain-runtime`
+offline after building. Local base image tags can be retargeted, Python pins do
+not include artifact hashes, and the R snapshot resolves transitive versions:
+these constraints limit reproducibility beyond the named package versions.
+
+The probes check the stated four-row triangle's Mack ultimate values and total
+standard error (about 20.955667); the Python probe also checks residual
+resampling returns the expected shape. Neither probe checks process simulation
+or validates a bootstrap interval. In the exploratory R 0.2.21 test, the
+stipulated triangle's estimated dispersion was below one; using the package's
+`od.pois` process produced invalid negative-binomial parameters, NA warnings
+and all-zero simulated totals. Do not treat those totals as an interval. A
+gamma-process experiment is a different distribution, not an ODP fix.

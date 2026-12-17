@@ -1,0 +1,2 @@
+# Direct dependency; transitive packages resolve from the base's dated P3M snapshot.
+ChainLadder|0.2.21

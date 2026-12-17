@@ -220,6 +220,19 @@ teaching gate. Do not use word, heading, or transition counts as quotas.
 
 ## Adversarial depth gate
 
+Before judging the source, independently inventory distinct material reader
+actions and mechanisms from the whole available request and brief, including its
+reader-facing outline, scope, case and matrix. Bind revisions, map existing IDs
+and record read and unassessed scope. For each primary or alternative action,
+pose an unfamiliar challenge and record actual enabling teaching, reader
+operation, answer and material limit, or gap and reader consequence, with a disposition. Seek
+disconfirming evidence; one example clears only what it teaches. Reconcile
+section and route judgements to every item: unchecked material prevents a
+complete-coverage claim and unresolved required actions block the content gate.
+Assess reference-only detail within its stated boundary. Use existing rows or
+narrative; code, schema checks and literal word matches do not replace this
+human judgement.
+
 For every route and core-concept row in the brief, record whether a reader can
 learn the mechanism, perform or inspect the stated operation, interpret the
 result, and recognise a material limit. A row is not verified by a definition,

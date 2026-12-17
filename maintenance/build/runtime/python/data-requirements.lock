@@ -1,0 +1,4 @@
+# pandas and its additional dependencies; scientific base supplies numpy and python-dateutil.
+pandas==2.3.3
+pytz==2025.2
+tzdata==2025.2

@@ -106,6 +106,22 @@ class PrimerEvidenceTests(unittest.TestCase):
     def test_valid_revision_bound_matrix(self):
         self.assertEqual(MODULE.validate(*self.files()), [])
 
+    def test_uppercase_ids_match_across_brief_audit_and_transition(self):
+        brief = BRIEF.replace("route-one", "GI-PRICING").replace("concept-one", "GI-C01")
+        audit = AUDIT.replace("route-one", "GI-PRICING").replace("concept-one", "GI-C01")
+        self.assertEqual(MODULE.validate(*self.files(audit=audit, brief=brief)), [])
+
+    def test_ids_reject_punctuation_and_remain_case_sensitive(self):
+        brief = BRIEF.replace("route-one", "GI-PRICING").replace("concept-one", "GI-C01")
+        audit = AUDIT.replace("route-one", "GI-PRICING").replace("concept-one", "GI-C01")
+        invalid = brief.replace("GI-C01", "GI.C01")
+        errors = MODULE.validate(*self.files(audit=audit, brief=invalid))
+        self.assertTrue(any("invalid concept_id 'GI.C01'" in error for error in errors), errors)
+        mismatched = audit.replace("GI-C01", "gi-c01")
+        errors = MODULE.validate(*self.files(audit=mismatched, brief=brief))
+        self.assertTrue(any("no matching brief" in error for error in errors), errors)
+        self.assertTrue(any("missing coverage" in error for error in errors), errors)
+
     def test_transition_table_is_required_in_its_section(self):
         audit = AUDIT.split("## Route transition evidence")[0]
         errors = MODULE.validate(*self.files(audit=audit))

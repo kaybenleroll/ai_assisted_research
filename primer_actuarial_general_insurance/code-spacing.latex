@@ -1,0 +1,13 @@
+% Offset the shared compact-code negative margins to keep prose and code apart.
+\usepackage{etoolbox}
+\BeforeBeginEnvironment{Shaded}{\vspace{0.85em}}
+\AfterEndEnvironment{Shaded}{\vspace{0.85em}}
+
+% Keep illustrations at their explanatory location.
+\usepackage{float}
+\floatplacement{figure}{H}
+
+% Allow room for two-digit subsection numbers in the table of contents.
+\makeatletter
+\renewcommand*{\l@subsection}{\@dottedtocline{2}{1.5em}{3.2em}}
+\makeatother

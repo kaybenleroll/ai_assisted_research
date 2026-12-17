@@ -80,6 +80,45 @@ the request specifies otherwise, assume general technical literacy rather than
 domain expertise. Record uncertainty and
 ask a focused question where a consequential choice remains unresolved.
 
+For substantial requested scope, use representative comparator passages and,
+where useful, same-method counts as context for the desired depth. Ask whether a
+representative teaching slice matches that depth before broad drafting, using the
+request and established decisions. Discuss a consequential unresolved mismatch
+with the user without creating a mandatory approval gate. Do not require a fixed
+number of comparators, diagrams or words.
+
+Challenge coverage independently of the brief against representative practitioner
+tasks or authoritative outlines suited to the reader and scope. Record the
+comparison, material omissions, and reasons to include, defer, or exclude each.
+An external outline is evidence, not a mandatory syllabus. Compare similar cases
+across sections for distinct reader actions and feedback; consolidate redundant
+cases or explain their separate teaching purpose. Repeat these challenges during
+independent review. They inform judgement, but do not prove that the process
+finds every omission or duplication.
+
+For quantitative topics, inspect each major dataset, comparison, distribution,
+time trend and sensitivity for opportunities where a visualisation would help
+the reader see a pattern or make a decision. Record the intended question and
+the decision to plot or use another teaching device; do not use a figure quota.
+Check that plots use the worked data, explain their message and limits, and have
+an accessible textual or tabular alternative. Review the actual rendered plots.
+For tabular examples, plan tidyverse R and pandas or polars Python by default,
+record reasoned exceptions, and plan pinned runnable dependencies and equivalent
+standalone examples in both languages when promised. Independently review each
+material data example in each language as a reader: trace the source table
+through each transformation to a named output and its interpretation, in both
+the published listing and complete standalone script. Challenge the example
+with a changed year or segment and check that its named result remains clear.
+Flag duplicated source data, named tables reduced to positional unlabelled
+values, token library imports, and fixture-heavy code that obscures the teaching
+operation. Check each language independently for meaningful visual separation of
+stages, keeping related statements and their comments together. Inspect input
+records, assumptions and units, the technical reason for each stage, labelled
+outputs and whether verification obscures the teaching sequence. Prefer comments
+that explain decisions or limitations to narration of syntax. Correct weaknesses
+or record why a scalar calculation or stateful loop is clearer; do not impose a
+quota of tables, pipelines, blank lines or comments.
+
 Do not approve a broad brief because it names all relevant technologies. Before
 drafting, classify each route as primary, alternative, or reference-only and
 show the teaching spine for every primary or alternative route. If the route
@@ -143,6 +182,19 @@ example policy: illustrative snippets are not silently presented as tested
 programs.
 
 ### Post-draft teaching-depth checkpoint
+
+Before judging the draft, independently inventory distinct material reader
+actions and mechanisms from the whole available request and brief, including its
+reader-facing outline, scope, case and matrix. Bind the inventory to their
+revisions, map existing route and concept IDs and record what was read or left
+unassessed. For each primary or alternative action, pose an unfamiliar challenge
+and record actual enabling teaching, reader operation, answer and material limit,
+or the gap and reader consequence, with a disposition. Seek disconfirming evidence; one example
+clears only what it teaches. Reconcile section and route conclusions to every
+item: unchecked material prevents a complete-coverage claim. Assess
+reference-only detail within its stated boundary. Use existing narrative or
+tables; this human judgement requires neither a new machine schema nor literal
+word matching.
 
 Before handing the draft to audit, compare every drafted `primary` and
 `alternative` route with its brief and route-keyed worked-case trace. Follow the

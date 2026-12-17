@@ -1,0 +1,277 @@
+schema_version = 1
+
+[[examples]]
+id = "pricing-python"
+language = "python"
+script = "examples/pricing.py"
+profile = "python-data"
+
+[[examples]]
+id = "pricing-r"
+language = "r"
+script = "examples/pricing.R"
+profile = "r-graph"
+
+[[examples]]
+id = "experience-python"
+language = "python"
+script = "examples/experience.py"
+profile = "python-data"
+
+[[examples]]
+id = "experience-r"
+language = "r"
+script = "examples/experience.R"
+profile = "r-graph"
+
+[[examples]]
+id = "reserving-python"
+language = "python"
+script = "examples/reserving.py"
+profile = "python-data"
+
+[[examples]]
+id = "reserving-r"
+language = "r"
+script = "examples/reserving.R"
+profile = "r-graph"
+
+[[examples]]
+id = "catastrophe-python"
+language = "python"
+script = "examples/catastrophe.py"
+profile = "python-data"
+
+[[examples]]
+id = "catastrophe-r"
+language = "r"
+script = "examples/catastrophe.R"
+profile = "r-graph"
+
+[[examples]]
+id = "risk-python"
+language = "python"
+script = "examples/risk.py"
+profile = "python-data"
+
+[[examples]]
+id = "risk-r"
+language = "r"
+script = "examples/risk.R"
+profile = "r-graph"
+
+[[examples]]
+id = "pricing-reserving-depth-python"
+language = "python"
+script = "examples/pricing_reserving_depth.py"
+profile = "python-data"
+
+[[examples]]
+id = "pricing-reserving-depth-r"
+language = "r"
+script = "examples/pricing_reserving_depth.R"
+profile = "r-graph"
+
+[[examples]]
+id = "model-risk-python"
+language = "python"
+script = "examples/model_risk.py"
+profile = "python-data"
+
+[[examples]]
+id = "model-risk-r"
+language = "r"
+script = "examples/model_risk.R"
+profile = "r-graph"
+
+[[examples]]
+id = "credibility-recovery-python"
+language = "python"
+script = "examples/credibility_recovery.py"
+profile = "python-data"
+
+[[examples]]
+id = "credibility-recovery-r"
+language = "r"
+script = "examples/credibility_recovery.R"
+profile = "r-graph"
+
+[[examples]]
+id = "transfer-python"
+language = "python"
+script = "examples/transfer.py"
+profile = "python-base"
+
+[[examples]]
+id = "transfer-r"
+language = "r"
+script = "examples/transfer.R"
+profile = "r"
+
+[[examples]]
+id = "event-transfer-python"
+language = "python"
+script = "examples/event_transfer.py"
+profile = "python-data"
+
+[[examples]]
+id = "event-transfer-r"
+language = "r"
+script = "examples/event_transfer.R"
+profile = "r-graph"
+
+[[examples]]
+id = "operating-depth-python"
+language = "python"
+script = "examples/operating_depth.py"
+profile = "python-data"
+
+[[examples]]
+id = "operating-depth-r"
+language = "r"
+script = "examples/operating_depth.R"
+profile = "r-graph"
+
+[[examples]]
+id = "risk-depth-python"
+language = "python"
+script = "examples/risk_depth.py"
+profile = "python-data"
+
+[[examples]]
+id = "risk-depth-r"
+language = "r"
+script = "examples/risk_depth.R"
+profile = "r-graph"
+
+[[examples]]
+id = "teaching-repairs-python"
+language = "python"
+script = "examples/teaching_repairs.py"
+profile = "python-base"
+
+[[examples]]
+id = "teaching-repairs-r"
+language = "r"
+script = "examples/teaching_repairs.R"
+profile = "r"
+
+[[examples]]
+id = "figure-case-data-python"
+language = "python"
+script = "figures/check_case_data.py"
+profile = "python-data"
+
+[[examples]]
+id = "syllabus-foundations-python"
+language = "python"
+script = "examples/syllabus_foundations.py"
+profile = "python-data"
+
+[[examples]]
+id = "syllabus-foundations-r"
+language = "r"
+script = "examples/syllabus_foundations.R"
+profile = "r-graph"
+
+[[examples]]
+id = "capital-liquidity-python"
+language = "python"
+script = "examples/capital_liquidity.py"
+profile = "python-data"
+
+[[examples]]
+id = "capital-liquidity-r"
+language = "r"
+script = "examples/capital_liquidity.R"
+profile = "r-graph"
+
+[[examples]]
+id = "stochastic-reserving-python"
+language = "python"
+script = "examples/stochastic_reserving.py"
+profile = "python-chain"
+
+[[examples]]
+id = "stochastic-reserving-r"
+language = "r"
+script = "examples/stochastic_reserving.R"
+profile = "r-chain"
+
+[[examples]]
+id = "odp-bootstrap-python"
+language = "python"
+script = "examples/odp_bootstrap.py"
+profile = "python-chain"
+
+[[examples]]
+id = "odp-bootstrap-r"
+language = "r"
+script = "examples/odp_bootstrap.R"
+profile = "r-chain"
+
+[[examples]]
+id = "new-figure-freshness-python"
+language = "python"
+script = "figures/check_new_figures.py"
+profile = "python-data"
+
+[[examples]]
+id = "policy-records-python"
+language = "python"
+script = "examples/policy_records.py"
+profile = "python-data"
+
+[[examples]]
+id = "policy-records-r"
+language = "r"
+script = "examples/policy_records.R"
+profile = "r-graph"
+
+[[examples]]
+id = "reinsurance-accounts-python"
+language = "python"
+script = "examples/reinsurance_accounts.py"
+profile = "python-data"
+
+[[examples]]
+id = "reinsurance-accounts-r"
+language = "r"
+script = "examples/reinsurance_accounts.R"
+profile = "r-graph"
+
+[[examples]]
+id = "policy-frequency-figure-python"
+language = "python"
+script = "figures/check_policy_frequency.py"
+profile = "python-data"
+
+[[examples]]
+id = "matched-decision-python"
+language = "python"
+script = "examples/matched_decision.py"
+profile = "python-data"
+
+[[examples]]
+id = "matched-decision-r"
+language = "r"
+script = "examples/matched_decision.R"
+profile = "r-graph"
+
+[[examples]]
+id = "practical-expansion-python"
+language = "python"
+script = "examples/practical_expansion.py"
+profile = "python-data"
+
+[[examples]]
+id = "practical-expansion-r"
+language = "r"
+script = "examples/practical_expansion.R"
+profile = "r-graph"
+
+[[examples]]
+id = "practical-curve-figure-python"
+language = "python"
+script = "figures/check_practical_curve.py"
+profile = "python-data"

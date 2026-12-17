@@ -28,7 +28,7 @@ concurrency:
 jobs:
   examples:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 60
     env:
       OCI: docker
     steps:
@@ -37,9 +37,9 @@ jobs:
           fetch-depth: 1
       - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
       - name: Build selected runtime profiles
-        run: just build-python-runtime build-python-duckdb-runtime build-r-runtime build-r-graph-runtime build-julia-runtime
+        run: just build-python-runtime build-python-data-runtime build-python-duckdb-runtime build-r-runtime build-r-graph-runtime build-python-chain-runtime build-r-chain-runtime build-julia-runtime
       - name: Probe selected runtime profiles offline
-        run: just probe-python-runtime probe-python-duckdb-runtime probe-r-runtime probe-r-graph-runtime probe-julia-runtime
+        run: just probe-python-runtime probe-python-data-runtime probe-python-duckdb-runtime probe-r-runtime probe-r-graph-runtime probe-python-chain-runtime probe-r-chain-runtime probe-julia-runtime
       - name: Test example runner
         run: python3 -I -m unittest discover -s maintenance/build/examples -p test_run.py
       - name: Run opted-in primer examples

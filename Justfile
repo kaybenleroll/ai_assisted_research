@@ -262,6 +262,13 @@ build-image:
 build-python-runtime:
   {{OCI}} build -t {{PYTHON_RUNTIME_IMAGE}} -f maintenance/build/runtime/python/Containerfile maintenance/build/runtime/python/
 
+# Build and probe the opt-in pandas runtime for tabular examples.
+build-python-data-runtime: build-python-runtime
+  {{OCI}} build --build-arg BASE_IMAGE={{PYTHON_RUNTIME_IMAGE}} -t {{PYTHON_DATA_RUNTIME_IMAGE}} -f maintenance/build/runtime/python/Containerfile.data maintenance/build/runtime/python/
+
+probe-python-data-runtime: build-python-data-runtime
+  {{OCI}} run --rm --network=none --entrypoint python {{PYTHON_DATA_RUNTIME_IMAGE}} /usr/local/bin/primer-python-data-probe
+
 # Build the opt-in CPU PyTorch profile on top of the shared Python runtime
 build-python-torch: build-python-runtime
   {{OCI}} build --build-arg BASE_IMAGE={{PYTHON_RUNTIME_IMAGE}} -t {{PYTHON_TORCH_IMAGE}} -f maintenance/build/runtime/python/Containerfile.torch maintenance/build/runtime/python/
@@ -517,6 +524,15 @@ information-theory-pdf:
 information-theory-all:
   cd primer_information_theory && just all
 
+general-insurance-html:
+  cd primer_actuarial_general_insurance && just html
+
+general-insurance-pdf:
+  cd primer_actuarial_general_insurance && just pdf
+
+general-insurance-all:
+  cd primer_actuarial_general_insurance && just all
+
 glm-html:
   cd primer_glm && just html
 
@@ -545,11 +561,11 @@ knowledge-graph-all:
   cd primer_knowledge_graph && just all
 
 # Common daily build across active document projects
-html-dev: pi-agent-html building-ai-html building-ai-docs political-html numerical-html fluid-mechanics-html spectral-graph-theory-html ml-optimisation-html openclaw-html hermes-server-html research-html linux-git-html catmodel-html-dev claude-alt-html codex-claude-html silo-html deep-learning-html digital-signal-processing-html eval-loop-html python-r-html military-html ohmyzsh-html comparative-religion-html containerization-html complex-analysis-html information-theory-html retrieval-rag-html knowledge-graph-html glm-html
+html-dev: general-insurance-html pi-agent-html building-ai-html building-ai-docs political-html numerical-html fluid-mechanics-html spectral-graph-theory-html ml-optimisation-html openclaw-html hermes-server-html research-html linux-git-html catmodel-html-dev claude-alt-html codex-claude-html silo-html deep-learning-html digital-signal-processing-html eval-loop-html python-r-html military-html ohmyzsh-html comparative-religion-html containerization-html complex-analysis-html information-theory-html retrieval-rag-html knowledge-graph-html glm-html
   @echo "✓ Dev HTML render complete across projects"
 
 # Full render where supported
-html-full: pi-agent-all building-ai-all political-all numerical-all fluid-mechanics-all spectral-graph-theory-all ml-optimisation-all openclaw-html hermes-server-all research-html linux-git-all catmodel-html-full claude-alt-docs codex-claude-docs silo-all deep-learning-all digital-signal-processing-all eval-loop-all python-r-all military-all ohmyzsh-all comparative-religion-all containerization-all complex-analysis-all information-theory-all retrieval-rag-all knowledge-graph-all glm-all
+html-full: general-insurance-all pi-agent-all building-ai-all political-all numerical-all fluid-mechanics-all spectral-graph-theory-all ml-optimisation-all openclaw-html hermes-server-all research-html linux-git-all catmodel-html-full claude-alt-docs codex-claude-docs silo-all deep-learning-all digital-signal-processing-all eval-loop-all python-r-all military-all ohmyzsh-all comparative-religion-all containerization-all complex-analysis-all information-theory-all retrieval-rag-all knowledge-graph-all glm-all
   @echo "✓ Full HTML render complete across projects"
 
 clean-generated:
@@ -578,3 +594,16 @@ clean-generated:
   cd primer_glm && just clobber
   cd primer_retrieval_rag && just clobber
   @echo "✓ Generated artifacts cleaned"
+
+# Build specialist reserving examples from the pinned data runtimes.
+build-python-chain-runtime:
+  {{OCI}} build --build-arg BASE_IMAGE={{PYTHON_DATA_RUNTIME_IMAGE}} -t {{PYTHON_CHAIN_RUNTIME_IMAGE}} -f maintenance/build/runtime/python/Containerfile.chain maintenance/build/runtime/python/
+
+probe-python-chain-runtime:
+  {{OCI}} run --rm --network=none --entrypoint python {{PYTHON_CHAIN_RUNTIME_IMAGE}} /usr/local/bin/primer-python-chain-probe
+
+build-r-chain-runtime:
+  {{OCI}} build --build-arg BASE_IMAGE={{R_GRAPH_RUNTIME_IMAGE}} -t {{R_CHAIN_RUNTIME_IMAGE}} -f maintenance/build/runtime/r-chain/Containerfile maintenance/build/runtime/r-chain/
+
+probe-r-chain-runtime:
+  {{OCI}} run --rm --network=none --entrypoint Rscript {{R_CHAIN_RUNTIME_IMAGE}} /usr/local/bin/primer-r-chain-probe.R

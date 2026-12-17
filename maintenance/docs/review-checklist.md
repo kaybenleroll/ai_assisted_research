@@ -86,6 +86,15 @@ awk '/^[ \t]*```/{if(!fence){if($0 ~ /^[ \t]*```[ \t]*$/) print FILENAME ":" NR;
 
 ## Pass 3: Render QA and Visual QA
 
+For equivalent multi-language examples, check every intended group against
+Style Guide M9: consecutive, explicitly labelled fences and preserved fragment
+IDs. Verify the primer's actual HTML groups, tab selection and keyboard/fragment
+behaviour, all labelled examples without JavaScript, and representative
+print/PDF labels and code. Record scope and unperformed accessibility checks;
+execution and source-to-script checks do not establish presentation behaviour.
+Check other user-facing promises and applicable style obligations in the
+artefacts using evidence that actually exercises each promised behaviour.
+
 Follow [CONTRIBUTING.md — Render QA](../../CONTRIBUTING.md#render-qa) for builds and render checks; this checklist does not repeat those steps.
 
 **Visual QA** means rasterising and inspecting four PDF page types: the first page, a page with a table, a page with code, and a page with a figure or equation. Record each page number and pass or fail in the PR. This runnable example uses the pinned Pandoc base image and installs Poppler only inside the disposable container. The sample page numbers target `primer_evaluation_loop`; change them for the document under review. Run from the repository root; output stays under `.scratch`:

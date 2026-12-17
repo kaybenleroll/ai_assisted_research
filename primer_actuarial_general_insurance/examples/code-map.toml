@@ -1,0 +1,437 @@
+illustrative = []
+
+[[mapped]]
+fence = "pricing-python"
+example = "pricing-python"
+
+[[mapped]]
+fence = "pricing-r"
+example = "pricing-r"
+
+[[mapped]]
+fence = "experience-python"
+example = "experience-python"
+region = "experience-ledger"
+
+[[mapped]]
+fence = "experience-r"
+example = "experience-r"
+region = "experience-ledger"
+
+[[mapped]]
+fence = "reserving-python"
+example = "reserving-python"
+region = "reserving-records"
+
+[[mapped]]
+fence = "reserving-r"
+example = "reserving-r"
+region = "reserving-records"
+
+[[mapped]]
+fence = "catastrophe-python"
+example = "catastrophe-python"
+
+[[mapped]]
+fence = "catastrophe-r"
+example = "catastrophe-r"
+
+[[mapped]]
+fence = "risk-python"
+example = "risk-python"
+region = "risk-recovery"
+
+[[mapped]]
+fence = "risk-r"
+example = "risk-r"
+region = "risk-recovery"
+
+[[mapped]]
+fence = "pricing-reserving-depth-python"
+example = "pricing-reserving-depth-python"
+region = "legacy-exposure"
+
+[[mapped]]
+fence = "pricing-reserving-depth-r"
+example = "pricing-reserving-depth-r"
+region = "legacy-exposure"
+
+[[mapped]]
+fence = "model-risk-python"
+example = "model-risk-python"
+region = "model-peril"
+
+[[mapped]]
+fence = "model-risk-r"
+example = "model-risk-r"
+region = "model-peril"
+
+[[mapped]]
+fence = "credibility-recovery-python"
+example = "credibility-recovery-python"
+region = "cred-sampling"
+
+[[mapped]]
+fence = "credibility-recovery-r"
+example = "credibility-recovery-r"
+region = "cred-sampling"
+
+[[mapped]]
+fence = "transfer-python"
+example = "transfer-python"
+
+[[mapped]]
+fence = "transfer-r"
+example = "transfer-r"
+
+[[mapped]]
+fence = "event-transfer-python"
+example = "event-transfer-python"
+
+[[mapped]]
+fence = "event-transfer-r"
+example = "event-transfer-r"
+
+[[mapped]]
+fence = "operating-depth-python"
+example = "operating-depth-python"
+
+[[mapped]]
+fence = "operating-depth-r"
+example = "operating-depth-r"
+
+[[mapped]]
+fence = "risk-depth-python"
+example = "risk-depth-python"
+region = "risk_depth-first"
+
+[[mapped]]
+fence = "risk-depth-r"
+example = "risk-depth-r"
+region = "risk_depth-first"
+
+[[mapped]]
+fence = "teaching-repairs-python"
+example = "teaching-repairs-python"
+region = "teaching_repairs-first"
+
+[[mapped]]
+fence = "teaching-repairs-r"
+example = "teaching-repairs-r"
+region = "teaching_repairs-first"
+
+[[mapped]]
+fence = "syllabus-foundations-python"
+example = "syllabus-foundations-python"
+region = "syllabus-foundations-compound"
+
+[[mapped]]
+fence = "syllabus-foundations-r"
+example = "syllabus-foundations-r"
+region = "syllabus-foundations-compound"
+
+[[mapped]]
+fence = "capital-liquidity-python"
+example = "capital-liquidity-python"
+region = "capital-liquidity-dependence"
+
+[[mapped]]
+fence = "capital-liquidity-r"
+example = "capital-liquidity-r"
+region = "capital-liquidity-dependence"
+
+[[mapped]]
+fence = "stochastic-reserving-python"
+example = "stochastic-reserving-python"
+
+[[mapped]]
+fence = "stochastic-reserving-r"
+example = "stochastic-reserving-r"
+
+[[mapped]]
+fence = "odp-bootstrap-python"
+example = "odp-bootstrap-python"
+region = "odp-bootstrap-fit"
+
+[[mapped]]
+fence = "odp-bootstrap-r"
+example = "odp-bootstrap-r"
+region = "odp-bootstrap-fit"
+
+
+
+[[mapped]]
+fence = "policy-records-python"
+example = "policy-records-python"
+region = "policy-records"
+
+[[mapped]]
+fence = "policy-records-r"
+example = "policy-records-r"
+region = "policy-records"
+
+[[mapped]]
+fence = "policy-portfolio-python"
+example = "policy-records-python"
+region = "policy-portfolio"
+
+[[mapped]]
+fence = "policy-portfolio-r"
+example = "policy-records-r"
+region = "policy-portfolio"
+
+[[mapped]]
+fence = "policy-pricing-python"
+example = "policy-records-python"
+region = "policy-pricing"
+
+[[mapped]]
+fence = "policy-pricing-r"
+example = "policy-records-r"
+region = "policy-pricing"
+
+[[mapped]]
+fence = "policy-reserving-python"
+example = "policy-records-python"
+region = "policy-reserving"
+
+[[mapped]]
+fence = "policy-reserving-r"
+example = "policy-records-r"
+region = "policy-reserving"
+
+[[mapped]]
+fence = "policy-catastrophe-python"
+example = "policy-records-python"
+region = "policy-catastrophe"
+
+[[mapped]]
+fence = "policy-catastrophe-r"
+example = "policy-records-r"
+region = "policy-catastrophe"
+
+[[mapped]]
+fence = "reinsurance-accounts-python"
+example = "reinsurance-accounts-python"
+
+[[mapped]]
+fence = "reinsurance-accounts-r"
+example = "reinsurance-accounts-r"
+
+[[mapped]]
+fence = "legacy-aggregate-python"
+example = "pricing-reserving-depth-python"
+region = "legacy-aggregate"
+
+[[mapped]]
+fence = "legacy-reserve-python"
+example = "pricing-reserving-depth-python"
+region = "legacy-reserve"
+
+[[mapped]]
+fence = "legacy-aggregate-r"
+example = "pricing-reserving-depth-r"
+region = "legacy-aggregate"
+
+[[mapped]]
+fence = "legacy-reserve-r"
+example = "pricing-reserving-depth-r"
+region = "legacy-reserve"
+
+[[mapped]]
+fence = "credibility-cash-python"
+example = "credibility-recovery-python"
+region = "cred-cash"
+
+[[mapped]]
+fence = "credibility-cash-r"
+example = "credibility-recovery-r"
+region = "cred-cash"
+
+[[mapped]]
+fence = "model-decision-python"
+example = "model-risk-python"
+region = "model-decision"
+
+[[mapped]]
+fence = "model-decision-r"
+example = "model-risk-r"
+region = "model-decision"
+
+[[mapped]]
+fence = "risk-depth-continuation-python"
+example = "risk-depth-python"
+region = "risk_depth-second"
+
+[[mapped]]
+fence = "risk-depth-continuation-r"
+example = "risk-depth-r"
+region = "risk_depth-second"
+
+[[mapped]]
+fence = "teaching-repairs-continuation-python"
+example = "teaching-repairs-python"
+region = "teaching_repairs-second"
+
+[[mapped]]
+fence = "teaching-repairs-continuation-r"
+example = "teaching-repairs-r"
+region = "teaching_repairs-second"
+
+[[mapped]]
+fence = "matched-decision-python"
+example = "matched-decision-python"
+
+[[mapped]]
+fence = "matched-decision-r"
+example = "matched-decision-r"
+
+[[mapped]]
+fence = "experience-probability-python"
+example = "experience-python"
+region = "experience-probability"
+
+[[mapped]]
+fence = "experience-tail-python"
+example = "experience-python"
+region = "experience-tail"
+
+[[mapped]]
+fence = "experience-probability-r"
+example = "experience-r"
+region = "experience-probability"
+
+[[mapped]]
+fence = "experience-tail-r"
+example = "experience-r"
+region = "experience-tail"
+
+[[mapped]]
+fence = "reserving-triangle-python"
+example = "reserving-python"
+region = "reserving-triangle"
+
+[[mapped]]
+fence = "reserving-diagnostics-python"
+example = "reserving-python"
+region = "reserving-diagnostics"
+
+[[mapped]]
+fence = "reserving-triangle-r"
+example = "reserving-r"
+region = "reserving-triangle"
+
+[[mapped]]
+fence = "reserving-diagnostics-r"
+example = "reserving-r"
+region = "reserving-diagnostics"
+
+[[mapped]]
+fence = "odp-bootstrap-sensitivity-python"
+example = "odp-bootstrap-python"
+region = "odp-bootstrap-sensitivity"
+
+[[mapped]]
+fence = "odp-bootstrap-sensitivity-r"
+example = "odp-bootstrap-r"
+region = "odp-bootstrap-sensitivity"
+
+[[mapped]]
+fence = "odp-bootstrap-process-python"
+example = "odp-bootstrap-python"
+region = "odp-bootstrap-process"
+
+[[mapped]]
+fence = "odp-bootstrap-process-r"
+example = "odp-bootstrap-r"
+region = "odp-bootstrap-process"
+
+[[mapped]]
+fence = "syllabus-foundations-credibility-python"
+example = "syllabus-foundations-python"
+region = "syllabus-foundations-credibility"
+
+[[mapped]]
+fence = "syllabus-foundations-layer-python"
+example = "syllabus-foundations-python"
+region = "syllabus-foundations-layer"
+
+[[mapped]]
+fence = "syllabus-foundations-credibility-r"
+example = "syllabus-foundations-r"
+region = "syllabus-foundations-credibility"
+
+[[mapped]]
+fence = "syllabus-foundations-layer-r"
+example = "syllabus-foundations-r"
+region = "syllabus-foundations-layer"
+
+[[mapped]]
+fence = "risk-cash-python"
+example = "risk-python"
+region = "risk-cash"
+
+[[mapped]]
+fence = "risk-liquidity-python"
+example = "risk-python"
+region = "risk-liquidity"
+
+[[mapped]]
+fence = "risk-cash-r"
+example = "risk-r"
+region = "risk-cash"
+
+[[mapped]]
+fence = "risk-liquidity-r"
+example = "risk-r"
+region = "risk-liquidity"
+
+[[mapped]]
+fence = "capital-liquidity-cash-python"
+example = "capital-liquidity-python"
+region = "capital-liquidity-cash"
+
+[[mapped]]
+fence = "capital-liquidity-cash-r"
+example = "capital-liquidity-r"
+region = "capital-liquidity-cash"
+
+[[mapped]]
+fence = "practical-workshop-python"
+example = "practical-expansion-python"
+region = "practical-workshop"
+
+[[mapped]]
+fence = "practical-workshop-r"
+example = "practical-expansion-r"
+region = "practical-workshop"
+
+[[mapped]]
+fence = "practical-reserve-python"
+example = "practical-expansion-python"
+region = "practical-reserve"
+
+[[mapped]]
+fence = "practical-reserve-r"
+example = "practical-expansion-r"
+region = "practical-reserve"
+
+[[mapped]]
+fence = "practical-curve-python"
+example = "practical-expansion-python"
+region = "practical-curve"
+
+[[mapped]]
+fence = "practical-curve-r"
+example = "practical-expansion-r"
+region = "practical-curve"
+
+[[mapped]]
+fence = "practical-treaty-python"
+example = "practical-expansion-python"
+region = "practical-treaty"
+
+[[mapped]]
+fence = "practical-treaty-r"
+example = "practical-expansion-r"
+region = "practical-treaty"

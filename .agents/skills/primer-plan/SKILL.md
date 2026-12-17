@@ -55,6 +55,13 @@ exclusions, dependency-led route, qualitative depth, examples, cases, figures,
 languages, evidence plan, and open decisions. Explain why the proposed
 structure solves the reader's problem.
 
+For equivalent implementations in multiple languages, plan their HTML pairing
+under Style Guide M9, with explicit language labels and all complete examples
+available without JavaScript and in print/PDF. Include primer-specific rendered
+and interaction checks in the evidence plan. Record other user-facing promises
+and applicable repository style obligations so later review can verify the
+actual artefacts, not just the intended source or build plan.
+
 Set out the proposed reader-facing heading hierarchy in the tracked brief,
 following the shared outline review in
 `maintenance/docs/primer-production-procedure.md`. Explain the teaching purpose
@@ -69,6 +76,13 @@ apply, then use the dependency-led route to determine the necessary depth. Word
 count is an outcome of that coverage and depth: use a range only as a rough
 planning estimate after the structure is established, never as an upper bound
 that forces omissions or shallow treatment.
+
+For substantial requested scope, use representative comparator passages and,
+where useful, counts obtained by the same method as context for the desired depth.
+Ask whether a representative teaching slice matches that depth before broad
+drafting, using the request and established decisions. Discuss a consequential
+unresolved mismatch with the user without creating a mandatory approval gate.
+Do not require a fixed number of comparators, diagrams or words.
 
 Classify every proposed route as primary, alternative, or reference-only before
 drafting. A primary or alternative route needs a teaching spine: a motivating
@@ -120,6 +134,18 @@ outcome. Record unresolved rows as blocking planning gaps. A green build plan,
 fixture, or example manifest does not discharge a missing explanation.
 The later audit must retain the same identifiers and bind its evidence to the
 reviewed source revision; do not silently rename, merge, or omit rows.
+Before judging a draft, independently inventory distinct material reader actions
+and mechanisms from the whole available request and brief, including its
+reader-facing outline, scope, case and matrix. Bind the inventory to their
+revisions, map existing route and concept IDs and record what was read or left
+unassessed. For each primary or alternative action, plan an unfamiliar challenge
+and record the actual enabling teaching, reader operation, answer and material
+limit, or the gap and reader consequence, with a disposition. Seek disconfirming evidence; one
+example clears only the actions it teaches. Reconcile section and route
+conclusions to every item; unchecked material cannot support a complete-coverage
+claim. Assess reference-only detail within its stated boundary. Use existing
+records, not a mandatory new schema or literal word matching.
+
 After drafting and before handing the source to audit, compare each drafted
 primary and alternative route with its brief and worked-case trace, keyed by
 `route_id`. Follow the reader-facing transitions from input through operation,

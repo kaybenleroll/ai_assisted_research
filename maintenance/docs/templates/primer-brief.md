@@ -33,6 +33,14 @@
 - Representative samples: <passages/pages and why they represent risk>
 - Planned independent reviewers: <bounded questions, not generic approval>
 - Content gate: <how the central case and concept-depth matrix will be checked>
+- Promise trace: <independently inventory material actions/mechanisms across the
+  whole request and brief, including outline, scope, case and matrix; bind
+  revisions, map IDs and record read/unassessed scope. For each required action,
+  trace an unfamiliar challenge to teaching, operation, answer/limit or gap and
+  consequence; seek disconfirming evidence and reconcile route/section findings>
+- Depth calibration: <for substantial scope, comparator passages and same-method
+  counts are context; ask whether a teaching slice matches desired depth without
+  creating a mandatory approval gate>
 - Depth gate: <how each route and core-concept row can be rejected for labels,
   catalogues, or unsupported jumps before drafting or publication>
 - Post-draft checkpoint: <compare each drafted primary and alternative route
