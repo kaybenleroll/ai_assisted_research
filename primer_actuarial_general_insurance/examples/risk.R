@@ -33,6 +33,7 @@ opening_cash <- 1000
 other_liability <- 300
 # Compare assets and liabilities at the same valuation date before applying stresses.
 opening_surplus <- opening_cash + receivable - gross_unpaid - other_liability
+# For the recovery shortfall, hold future cost and stress fixed.
 cash_scenario <- function(net_rate, future_cost, stress_increment, recovery_cash = 150) {
   premium <- net_rate * 1000 / 1000 # 1,000 policy-years, pounds to £000
   expenses <- premium * .25

@@ -386,9 +386,11 @@ from datetime import date
 from itertools import product
 from math import isclose
 
-D = date.fromisoformat
-start, end = D('2024-01-01'), D('2025-01-01')  # end is exclusive
 import pandas as pd
+
+D = date.fromisoformat
+start = D('2024-01-01')
+end = D('2025-01-01')  # end is exclusive
 
 policies = pd.DataFrame([{"count": 1000, "start": start, "end": end}])
 claims = pd.DataFrame([
@@ -464,7 +466,11 @@ variance = sum((x - mean) ** 2 for x in losses) / len(losses)
 assert sorted(losses) == [0, 100, 100, 200]
 assert [(x - mean) ** 2 for x in losses] == [10000, 0, 0, 10000]
 assert mean == 100 and variance == 5000  # also 2 * .5 * .5 * 100**2
-weight, own, complement = .25, 600, 400
+
+# Separate credibility example: blend own and complementary loss costs.
+weight = .25
+own = 600
+complement = 400
 blend = weight * own + (1 - weight) * complement
 
 assert blend == 450 and min(own, complement) <= blend <= max(own, complement)
@@ -477,7 +483,9 @@ print('loss ratio, indicated change:', loss_ratio, change)
 print('illustrative aggregate mean, variance, credibility blend:', mean, variance, blend)
 
 # Illustrative segment rate: hand targets 857.14, 571.43 and 642.86.
-segment_exposure, segment_ultimate, current_rate = 100, 60000, 800
+segment_exposure = 100
+segment_ultimate = 60000
+current_rate = 800
 segment_cost = segment_ultimate / segment_exposure
 segment_rates = [cost / .70 for cost in (segment_cost, complement, blend)]
 segment_changes = [rate / current_rate - 1 for rate in segment_rates]
@@ -608,10 +616,14 @@ variance <- mean((losses - mean_loss)^2)
 
 stopifnot(all(sort(losses) == c(0, 100, 100, 200)), mean_loss == 100, variance == 5000,
           all(sort((losses - mean_loss)^2) == c(0, 0, 10000, 10000)))
+
+# Separate credibility example: blend own and complementary loss costs.
 weight <- .25
 own <- 600
 complement <- 400
-# Blend own and complementary loss costs using the stipulated weight.
+
+# Now use a stipulated credibility weight; this is a separate estimate.
+# Blend own and complementary loss costs using that weight.
 blend <- weight * own + (1 - weight) * complement
 
 stopifnot(blend == 450, blend >= min(own, complement), blend <= max(own, complement),
@@ -778,28 +790,39 @@ def isclose(a, b):
 
 D = date.fromisoformat
 # C1 represents 100 identical, separately reported claims.
-claims = pd.DataFrame({
-    "id": ["A1", "A2", "B1", "B2", "C1", "C2"],
-    "n": [1, 1, 1, 1, 100, 1],
-    "occurrence": pd.to_datetime(["2022-03-01", "2022-05-01", "2023-03-01",
-                                  "2023-05-01", "2024-03-01", "2024-12-20"]),
-    "report": pd.to_datetime(["2022-03-05", "2022-05-05", "2023-03-05",
-                              "2023-05-05", "2024-03-05", "2025-01-10"]),
-})
-payments = pd.DataFrame({
-    "id": ["A1", "A1", "A1", "A2", "A2", "A2", "B1", "B1", "B2", "B2", "C1", "C2"],
-    "date": pd.to_datetime(["2022-06-01", "2023-06-01", "2024-06-01", "2022-06-01",
-                            "2023-06-01", "2024-06-01", "2023-06-01", "2024-06-01",
-                            "2023-06-01", "2024-06-01", "2024-06-01", "2025-02-01"]),
-    "amount": [300, 80, 80, 100, 20, 20, 200, 80, 100, 20, 4, 10],
-})
-estimates = pd.DataFrame({
-    "id": payments["id"],
-    "date": pd.to_datetime(["2022-12-01", "2023-12-01", "2024-12-01", "2022-12-01",
-                            "2023-12-01", "2024-12-01", "2023-12-01", "2024-12-01",
-                            "2023-12-01", "2024-12-01", "2024-12-01", "2025-01-10"]),
-    "amount": [80, 40, 0, 20, 10, 0, 80, 30, 20, 10, 1, 30],
-})
+# Each input row is one claim type; dates are occurrence and first report.
+claims = pd.DataFrame([
+    ("A1", 1, "2022-03-01", "2022-03-05"),
+    ("A2", 1, "2022-05-01", "2022-05-05"),
+    ("B1", 1, "2023-03-01", "2023-03-05"),
+    ("B2", 1, "2023-05-01", "2023-05-05"),
+    ("C1", 100, "2024-03-01", "2024-03-05"),
+    ("C2", 1, "2024-12-20", "2025-01-10"),
+], columns=["id", "n", "occurrence", "report"])
+claims["occurrence"] = pd.to_datetime(claims["occurrence"])
+claims["report"] = pd.to_datetime(claims["report"])
+
+# Incremental payments per claim; amounts are £000.
+payments = pd.DataFrame([
+    ("A1", "2022-06-01", 300), ("A1", "2023-06-01", 80),
+    ("A1", "2024-06-01", 80), ("A2", "2022-06-01", 100),
+    ("A2", "2023-06-01", 20), ("A2", "2024-06-01", 20),
+    ("B1", "2023-06-01", 200), ("B1", "2024-06-01", 80),
+    ("B2", "2023-06-01", 100), ("B2", "2024-06-01", 20),
+    ("C1", "2024-06-01", 4), ("C2", "2025-02-01", 10),
+], columns=["id", "date", "amount"])
+payments["date"] = pd.to_datetime(payments["date"])
+
+# Each case estimate replaces the previous estimate; values are not incremental.
+estimates = pd.DataFrame([
+    ("A1", "2022-12-01", 80), ("A1", "2023-12-01", 40),
+    ("A1", "2024-12-01", 0), ("A2", "2022-12-01", 20),
+    ("A2", "2023-12-01", 10), ("A2", "2024-12-01", 0),
+    ("B1", "2023-12-01", 80), ("B1", "2024-12-01", 30),
+    ("B2", "2023-12-01", 20), ("B2", "2024-12-01", 10),
+    ("C1", "2024-12-01", 1), ("C2", "2025-01-10", 30),
+], columns=["id", "date", "amount"])
+estimates["date"] = pd.to_datetime(estimates["date"])
 
 assert claims["id"].is_unique and (claims["n"] > 0).all()
 assert (claims["occurrence"] <= claims["report"]).all()
@@ -1379,7 +1402,10 @@ assert weighted_average('new_weight', 'cost') == 260
 assert weighted_average('old_weight', 'cost') == 140
 assert isclose((future_cost / new_rate) / .75 - 1, change, abs_tol=1e-12)
 
-older_paid = (40, 80); older_incurred = (80, 100)
+
+# Separately, compare paid and incurred development for the same cohort.
+older_paid = (40, 80)
+older_incurred = (80, 100)
 paid = 30
 incurred = 90
 prior = 100
@@ -1448,6 +1474,8 @@ stopifnot(all(c(old_cost, new_cost, old_rate, new_rate, future_cost) ==
           average(new_weights, costs) == 260,
           average(old_weights, costs) == 140,
           abs((future_cost / new_rate) / .75 - 1 - change) < 1e-12)
+
+# Separately, compare paid and incurred development for the same cohort.
 older_paid <- c(40, 80)
 older_incurred <- c(80, 100)
 paid <- 30
@@ -1780,6 +1808,31 @@ base <- calculate(1000)
 print('Base annual gross, ceded and net losses (£000):')
 print(base)
 
+higher <- calculate(1100)
+
+# Hand-counted steps: counts out of five years, including the zero-event year.
+# Strict exceedance excludes equality; inclusive counts include it.
+thresholds <- c(0, 100, 110, 200, 220, 250, 275, 300, 330, 400, 440)
+steps <- function(values, inclusive = FALSE) {
+  vapply(thresholds, function(t) sum(if (inclusive) values >= t else values > t), numeric(1))
+}
+
+print(list(thresholds = thresholds, base_strict = steps(base$maximum),
+           base_aggregate = steps(base$gross), higher_strict = steps(higher$maximum),
+           higher_aggregate = steps(higher$gross)))
+
+print(higher)
+
+# The fourth ordered value is the nearest-rank 80% quantile for five equally weighted years.
+gross_q <- sort(base$gross)[4]
+net_q <- sort(base$net)[4]
+
+gross_excess <- gross_q - mean(base$gross)
+net_excess <- net_q - mean(base$net)
+print(list(gross_q = gross_q, net_q = net_q,
+           gross_excess = gross_excess, net_excess = net_excess))
+
+# Verify annual outcomes, treaty recovery, exceedance and quantile hand values.
 stopifnot(all(base$gross == c(0,100,300,400,250)), all(base$ceded == c(0,0,150,200,150)),
           all(base$net == c(0,100,150,200,100)), all(base$maximum == c(0,100,300,200,250)),
           all(recovery(c(50,100,200,250,300)) == c(0,0,100,150,150)))
@@ -1794,20 +1847,12 @@ stopifnot(sum(base$maximum > 200) == 2, sum(base$gross > 200) == 3,
 stopifnot(abs(((315 + mean(base$gross)) / .70) - 750) < 1e-8,
           abs(((315 + mean(base$net) + 110) / .70) - 5350 / 7) < 1e-8,
           max(base$net) == 200, max(base$net) - mean(base$net) == 90)
-higher <- calculate(1100)
 
 stopifnot(all(abs(higher$gross - c(0,110,330,440,275)) < 1e-8),
           all(abs(higher$ceded - c(0,10,150,240,150)) < 1e-8),
           abs(((315 + mean(higher$gross)) / .70) - 780) < 1e-8,
           abs(((315 + mean(higher$net) + 110) / .70) - 780) < 1e-8,
           abs(max(higher$net) - 200) < 1e-8, abs(max(higher$net) - mean(higher$net) - 79) < 1e-8)
-
-# Hand-counted steps: counts out of five years, including the zero-event year.
-# Strict exceedance excludes equality; inclusive counts include it.
-thresholds <- c(0, 100, 110, 200, 220, 250, 275, 300, 330, 400, 440)
-steps <- function(values, inclusive = FALSE) {
-  vapply(thresholds, function(t) sum(if (inclusive) values >= t else values > t), numeric(1))
-}
 
 stopifnot(all(steps(base$maximum) == c(4,3,3,2,2,1,1,0,0,0,0)),
           all(steps(base$gross) == c(4,3,3,3,3,2,2,1,1,0,0)),
@@ -1818,24 +1863,8 @@ stopifnot(all(steps(base$maximum) == c(4,3,3,2,2,1,1,0,0,0,0)),
           all(steps(higher$maximum, TRUE) == c(5,4,4,3,3,2,2,1,1,0,0)),
           all(steps(higher$gross, TRUE) == c(5,4,4,3,3,3,3,2,2,1,1)))
 
-print(list(thresholds = thresholds, base_strict = steps(base$maximum),
-           base_aggregate = steps(base$gross), higher_strict = steps(higher$maximum),
-           higher_aggregate = steps(higher$gross)))
-
-print(base)
-print(higher)
-
-# The fourth ordered value is the nearest-rank 80% quantile for five equally weighted years.
-gross_q <- sort(base$gross)[4]
-net_q <- sort(base$net)[4]
-
 stopifnot(gross_q == 300, net_q == 150,
           gross_q - mean(base$gross) == 90, net_q - mean(base$net) == 40)
-
-gross_excess <- gross_q - mean(base$gross)
-net_excess <- net_q - mean(base$net)
-print(list(gross_q = gross_q, net_q = net_q,
-           gross_excess = gross_excess, net_excess = net_excess))
 ```
 
 ## From Estimates to Financial Decisions
@@ -2004,6 +2033,7 @@ opening_cash, other_liability = 1000, 300
 # Compare assets and liabilities at the same valuation date before applying stresses.
 opening_surplus = opening_cash + receivable - gross_unpaid - other_liability
 
+# For the recovery shortfall, hold future cost and stress fixed.
 def cash_scenario(net_rate, future_cost, stress_increment, recovery_cash=150):
     premium = net_rate * 1000 / 1000  # 1,000 policy-years; pounds to £000
     expenses = premium * .25
@@ -2106,6 +2136,7 @@ opening_cash <- 1000
 other_liability <- 300
 # Compare assets and liabilities at the same valuation date before applying stresses.
 opening_surplus <- opening_cash + receivable - gross_unpaid - other_liability
+# For the recovery shortfall, hold future cost and stress fixed.
 cash_scenario <- function(net_rate, future_cost, stress_increment, recovery_cash = 150) {
   premium <- net_rate * 1000 / 1000 # 1,000 policy-years, pounds to £000
   expenses <- premium * .25
@@ -2467,7 +2498,9 @@ assert homogeneous == {"blended": [300, 500], "mean": 400, "variance": 10000, "m
 assert sum((x - 600) ** 2 for x in [0, 1200]) / 2 == 360000
 assert sum((x - 400) ** 2 for x in [0, 800]) / 2 == 160000
 assert heterogeneous["mse"] == heterogeneous["variance"] + (heterogeneous["mean"] - 600) ** 2
-# Dated, loss-only cash vignette, not a financial-reporting measurement.
+
+# A separate dated cash vignette: recoverable value is not yet available cash.
+# This is a loss-only illustration, not a financial-reporting measurement.
 valuation = date(2024, 12, 31)
 payment_date = date(2025, 6, 1)
 horizon = date(2025, 12, 31)
@@ -2541,7 +2574,9 @@ stopifnot(all(heterogeneous$blended == c(300,600)), heterogeneous$mean == 450,
           mean((c(0,1200)-600)^2) == 360000, mean((c(0,800)-400)^2) == 160000,
           heterogeneous$mse == heterogeneous$variance + (heterogeneous$mean-600)^2)
 
-# Dated, loss-only cash vignette, not a financial-reporting measurement.
+
+# A separate dated cash vignette: recoverable value is not yet available cash.
+# This is a loss-only illustration, not a financial-reporting measurement.
 valuation <- as.Date('2024-12-31')
 payment_date <- as.Date('2025-06-01')
 horizon <- as.Date('2025-12-31')

@@ -31,7 +31,10 @@ assert weighted_average('new_weight', 'cost') == 260
 assert weighted_average('old_weight', 'cost') == 140
 assert isclose((future_cost / new_rate) / .75 - 1, change, abs_tol=1e-12)
 
-older_paid = (40, 80); older_incurred = (80, 100)
+
+# Separately, compare paid and incurred development for the same cohort.
+older_paid = (40, 80)
+older_incurred = (80, 100)
 paid = 30
 incurred = 90
 prior = 100

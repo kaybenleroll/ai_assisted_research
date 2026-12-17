@@ -11,28 +11,39 @@ def isclose(a, b):
 
 D = date.fromisoformat
 # C1 represents 100 identical, separately reported claims.
-claims = pd.DataFrame({
-    "id": ["A1", "A2", "B1", "B2", "C1", "C2"],
-    "n": [1, 1, 1, 1, 100, 1],
-    "occurrence": pd.to_datetime(["2022-03-01", "2022-05-01", "2023-03-01",
-                                  "2023-05-01", "2024-03-01", "2024-12-20"]),
-    "report": pd.to_datetime(["2022-03-05", "2022-05-05", "2023-03-05",
-                              "2023-05-05", "2024-03-05", "2025-01-10"]),
-})
-payments = pd.DataFrame({
-    "id": ["A1", "A1", "A1", "A2", "A2", "A2", "B1", "B1", "B2", "B2", "C1", "C2"],
-    "date": pd.to_datetime(["2022-06-01", "2023-06-01", "2024-06-01", "2022-06-01",
-                            "2023-06-01", "2024-06-01", "2023-06-01", "2024-06-01",
-                            "2023-06-01", "2024-06-01", "2024-06-01", "2025-02-01"]),
-    "amount": [300, 80, 80, 100, 20, 20, 200, 80, 100, 20, 4, 10],
-})
-estimates = pd.DataFrame({
-    "id": payments["id"],
-    "date": pd.to_datetime(["2022-12-01", "2023-12-01", "2024-12-01", "2022-12-01",
-                            "2023-12-01", "2024-12-01", "2023-12-01", "2024-12-01",
-                            "2023-12-01", "2024-12-01", "2024-12-01", "2025-01-10"]),
-    "amount": [80, 40, 0, 20, 10, 0, 80, 30, 20, 10, 1, 30],
-})
+# Each input row is one claim type; dates are occurrence and first report.
+claims = pd.DataFrame([
+    ("A1", 1, "2022-03-01", "2022-03-05"),
+    ("A2", 1, "2022-05-01", "2022-05-05"),
+    ("B1", 1, "2023-03-01", "2023-03-05"),
+    ("B2", 1, "2023-05-01", "2023-05-05"),
+    ("C1", 100, "2024-03-01", "2024-03-05"),
+    ("C2", 1, "2024-12-20", "2025-01-10"),
+], columns=["id", "n", "occurrence", "report"])
+claims["occurrence"] = pd.to_datetime(claims["occurrence"])
+claims["report"] = pd.to_datetime(claims["report"])
+
+# Incremental payments per claim; amounts are £000.
+payments = pd.DataFrame([
+    ("A1", "2022-06-01", 300), ("A1", "2023-06-01", 80),
+    ("A1", "2024-06-01", 80), ("A2", "2022-06-01", 100),
+    ("A2", "2023-06-01", 20), ("A2", "2024-06-01", 20),
+    ("B1", "2023-06-01", 200), ("B1", "2024-06-01", 80),
+    ("B2", "2023-06-01", 100), ("B2", "2024-06-01", 20),
+    ("C1", "2024-06-01", 4), ("C2", "2025-02-01", 10),
+], columns=["id", "date", "amount"])
+payments["date"] = pd.to_datetime(payments["date"])
+
+# Each case estimate replaces the previous estimate; values are not incremental.
+estimates = pd.DataFrame([
+    ("A1", "2022-12-01", 80), ("A1", "2023-12-01", 40),
+    ("A1", "2024-12-01", 0), ("A2", "2022-12-01", 20),
+    ("A2", "2023-12-01", 10), ("A2", "2024-12-01", 0),
+    ("B1", "2023-12-01", 80), ("B1", "2024-12-01", 30),
+    ("B2", "2023-12-01", 20), ("B2", "2024-12-01", 10),
+    ("C1", "2024-12-01", 1), ("C2", "2025-01-10", 30),
+], columns=["id", "date", "amount"])
+estimates["date"] = pd.to_datetime(estimates["date"])
 
 assert claims["id"].is_unique and (claims["n"] > 0).all()
 assert (claims["occurrence"] <= claims["report"]).all()

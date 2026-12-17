@@ -5,9 +5,11 @@ from datetime import date
 from itertools import product
 from math import isclose
 
-D = date.fromisoformat
-start, end = D('2024-01-01'), D('2025-01-01')  # end is exclusive
 import pandas as pd
+
+D = date.fromisoformat
+start = D('2024-01-01')
+end = D('2025-01-01')  # end is exclusive
 
 policies = pd.DataFrame([{"count": 1000, "start": start, "end": end}])
 claims = pd.DataFrame([
@@ -83,7 +85,11 @@ variance = sum((x - mean) ** 2 for x in losses) / len(losses)
 assert sorted(losses) == [0, 100, 100, 200]
 assert [(x - mean) ** 2 for x in losses] == [10000, 0, 0, 10000]
 assert mean == 100 and variance == 5000  # also 2 * .5 * .5 * 100**2
-weight, own, complement = .25, 600, 400
+
+# Separate credibility example: blend own and complementary loss costs.
+weight = .25
+own = 600
+complement = 400
 blend = weight * own + (1 - weight) * complement
 
 assert blend == 450 and min(own, complement) <= blend <= max(own, complement)
@@ -96,7 +102,9 @@ print('loss ratio, indicated change:', loss_ratio, change)
 print('illustrative aggregate mean, variance, credibility blend:', mean, variance, blend)
 
 # Illustrative segment rate: hand targets 857.14, 571.43 and 642.86.
-segment_exposure, segment_ultimate, current_rate = 100, 60000, 800
+segment_exposure = 100
+segment_ultimate = 60000
+current_rate = 800
 segment_cost = segment_ultimate / segment_exposure
 segment_rates = [cost / .70 for cost in (segment_cost, complement, blend)]
 segment_changes = [rate / current_rate - 1 for rate in segment_rates]

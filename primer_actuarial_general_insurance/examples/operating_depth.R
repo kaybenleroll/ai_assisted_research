@@ -34,6 +34,8 @@ stopifnot(all(c(old_cost, new_cost, old_rate, new_rate, future_cost) ==
           average(new_weights, costs) == 260,
           average(old_weights, costs) == 140,
           abs((future_cost / new_rate) / .75 - 1 - change) < 1e-12)
+
+# Separately, compare paid and incurred development for the same cohort.
 older_paid <- c(40, 80)
 older_incurred <- c(80, 100)
 paid <- 30

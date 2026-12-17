@@ -28,7 +28,9 @@ assert homogeneous == {"blended": [300, 500], "mean": 400, "variance": 10000, "m
 assert sum((x - 600) ** 2 for x in [0, 1200]) / 2 == 360000
 assert sum((x - 400) ** 2 for x in [0, 800]) / 2 == 160000
 assert heterogeneous["mse"] == heterogeneous["variance"] + (heterogeneous["mean"] - 600) ** 2
-# Dated, loss-only cash vignette, not a financial-reporting measurement.
+
+# A separate dated cash vignette: recoverable value is not yet available cash.
+# This is a loss-only illustration, not a financial-reporting measurement.
 valuation = date(2024, 12, 31)
 payment_date = date(2025, 6, 1)
 horizon = date(2025, 12, 31)

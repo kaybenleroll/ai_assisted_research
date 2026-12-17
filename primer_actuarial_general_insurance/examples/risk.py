@@ -36,6 +36,7 @@ opening_cash, other_liability = 1000, 300
 # Compare assets and liabilities at the same valuation date before applying stresses.
 opening_surplus = opening_cash + receivable - gross_unpaid - other_liability
 
+# For the recovery shortfall, hold future cost and stress fixed.
 def cash_scenario(net_rate, future_cost, stress_increment, recovery_cash=150):
     premium = net_rate * 1000 / 1000  # 1,000 policy-years; pounds to £000
     expenses = premium * .25

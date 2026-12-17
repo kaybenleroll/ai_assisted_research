@@ -73,10 +73,14 @@ variance <- mean((losses - mean_loss)^2)
 
 stopifnot(all(sort(losses) == c(0, 100, 100, 200)), mean_loss == 100, variance == 5000,
           all(sort((losses - mean_loss)^2) == c(0, 0, 10000, 10000)))
+
+# Separate credibility example: blend own and complementary loss costs.
 weight <- .25
 own <- 600
 complement <- 400
-# Blend own and complementary loss costs using the stipulated weight.
+
+# Now use a stipulated credibility weight; this is a separate estimate.
+# Blend own and complementary loss costs using that weight.
 blend <- weight * own + (1 - weight) * complement
 
 stopifnot(blend == 450, blend >= min(own, complement), blend <= max(own, complement),

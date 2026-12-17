@@ -26,7 +26,9 @@ stopifnot(all(heterogeneous$blended == c(300,600)), heterogeneous$mean == 450,
           mean((c(0,1200)-600)^2) == 360000, mean((c(0,800)-400)^2) == 160000,
           heterogeneous$mse == heterogeneous$variance + (heterogeneous$mean-600)^2)
 
-# Dated, loss-only cash vignette, not a financial-reporting measurement.
+
+# A separate dated cash vignette: recoverable value is not yet available cash.
+# This is a loss-only illustration, not a financial-reporting measurement.
 valuation <- as.Date('2024-12-31')
 payment_date <- as.Date('2025-06-01')
 horizon <- as.Date('2025-12-31')
