@@ -3,19 +3,19 @@
 - Issue and milestone: #1006; milestone 2
 - Audit revision: general-insurance-reader-depth-re-audit
 - Audit schema: 2
-- Source revision: f432e89f40abbeb2ebc3e6e9c9588bef3b59c4df
+- Source revision: 24bb7403595569cf65430d00a684380b28fbf004
 - Readiness decision: not-ready
 - Tracked path: primer_actuarial_general_insurance/primer_actuarial_general_insurance.audit.md
 - Starting branch: docs/1015-general-insurance-cat-risk
 - Reviewer(s): Codex independent reviewer
 - Date: 2026-12-17
-- Reviewed revision: f432e89f40abbeb2ebc3e6e9c9588bef3b59c4df
+- Reviewed revision: 24bb7403595569cf65430d00a684380b28fbf004
 - Brief reviewed: primer_actuarial_general_insurance/primer_actuarial_general_insurance.brief.md, general-insurance-plan-v1, checkpoint dee3b35
 - Core-concept depth matrix: primer_actuarial_general_insurance/primer_actuarial_general_insurance.brief.md, general-insurance-plan-v1
 - Teaching-case contract: maintenance/docs/plans/general-insurance.case.md
 - Review boundary: see current re-audit below. Earlier narrative and gates record historical revisions; they are not current approvals.
 
-## Current independent review: `f432e89`
+## Historical independent review: `f432e89`
 
 Independent `/root/content_audit` read current source lines 1–4299 in contiguous,
 non-truncated batches, current brief lines 1–874 and the full case contract
@@ -139,64 +139,63 @@ The reader-scale dispositions below provide the route-specific depth rationale. 
 
 ## Route transition evidence
 
-Historical representative transition traces at c79f943 are retained below. New route transitions are independently reviewed at f432e89; execution and source assurance are separate.
+Reader-transition locators below refer to `24bb740`. Reviews and unfamiliar challenges are attributed in later sections. The status `illustrative` records a reader walkthrough; execution and source assurance remain separate.
 
 | route_id | concept_id(s) | transition (from to) | linked input and reader operation | intermediate reasoning or decision | result | interpretation | material limitation | execution status | gap and reader consequence |
 |---|---|---|---|---|---|---|---|---|---|
-| GI-PRICING | GI-C02, GI-C03 | policies to cohort | 19–23 earn exposure and date claims | 33–47 exclude late report at valuation | 1,000 policy-years; 500,000 incurred | 47 later report revises snapshot | compressed identical records | illustrative | Other promised actions require further challenges. |
-| GI-PRICING | GI-C06, GI-C07 | historic loss to price | 25, 79 select 600,000 ultimate | 79–83 remove event, trend ordinary, add prospective mean | 750 gross and 764.29 net per unit | 83–91 load and compare current premium | factor, trend and event catalogue stipulated | illustrative | Selection evidence is not established by this toy. |
-| GI-PRICING | GI-C06 | late report to revised indication | 219, 237 update incurred to 540,000 | 237 compare unchanged and later-age factors | 822 versus 741 per unit | 237 avoid blindly reusing old factor | later-age factor is hypothetical | illustrative | No calibrated revised estimate is claimed. |
-| GI-RESERVING | GI-C09, GI-C10 | claim histories to triangles | 452–458 classify paid, case and incurred | 458–466 aggregate by cohort and age | 466 1.10 first link | 468 missing cells are unknown | compressed records and sparse cohorts | illustrative | Current route needs remaining detailed action inventory. |
-| GI-RESERVING | GI-C11, GI-C12 | factors and process change to decision | 466–480 select links and BF prior | 492–504 compare old and slower patterns and tail | 494 160 versus 280 unpaid | 494 investigate before release | factors and prior hypothetical | illustrative | Selections are not calibrated bounds. |
-| GI-CAT | GI-C13, GI-C14, GI-C15 | events to treaty and exceedance | 953–965 exposure proxy and event years | 969–975 apply layer per event | 1001 annual occurrence 2/5 and aggregate 3/5 | 1003 include zero year and distinguish strict thresholds | toy catalogue, no calibration | illustrative | Full physical hazard fitting is outside scope. |
-| GI-CAT | GI-C24 | historic claim to recoverable | 1280 stipulate historic event and gross unpaid | 1280–1284 apply treaty and separate receipt | 150 recoverable and 50 net economic unpaid | 1282 receivable is not cash | collectability and recognition assumed | illustrative | No reporting recognition conclusion follows. |
-| GI-RISK | GI-C17, GI-C18 | stress and report to decision | 1290–1296 stress retained loss above funded mean | 1300–1304 update C2 and conditional selection | 598.21 frozen and 603.764 updated surplus | 1304 pause distribution pending review | no closing reserves or intra-period detail | illustrative | Financial and prudential measures remain distinct. |
-| GI-AGGREGATE | GI-C25 | 69 to 2363 | count and severity | compound distribution | mean and quantile | interpret model tail | independence and simulation error | illustrative | Independently reviewed as bounded synthetic teaching; execution and source assurance separately evidenced. |
-| GI-STOCHASTIC | GI-C26, GI-C27 | 1520 to 1690 | paid triangle | factors, Mack and bootstrap | unpaid, standard error and modelled distribution | interpret prediction uncertainty | tiny triangle and ODP model assumptions | illustrative | Independently reviewed as bounded synthetic teaching; execution and source assurance separately evidenced. |
-| GI-CREDIBILITY | GI-C28 | 2369 to 2384 | normal prior and observations | precision and shrinkage | posterior mean and variance | compare one and four observations | normal support and prior sensitivity | illustrative | Independently reviewed as bounded synthetic teaching; execution and source assurance separately evidenced. |
-| GI-REINS-PRICE | GI-C29 | 2386 | event frequency and layer | apply per occurrence and load | burning and exposure indications | compare separate bases | terms, calibration and limited data | illustrative | Independently reviewed as bounded synthetic teaching; execution and source assurance separately evidenced. |
-| GI-CAPITAL-MODEL | GI-C30 | 3391 to 3403 | component risks and correlation | aggregate variance and dependence sensitivity | spread and funding stress | compare facility with selected sensitivity | standard deviation is not regulatory capital | illustrative | Independently reviewed as bounded synthetic teaching; execution and source assurance separately evidenced. |
-| GI-RECOVERABLE-ALM | GI-C31 | 3401 to 3407 | unpaid and recoverable | reconcile and schedule cash | borrowing and repayment | distinguish value from cash | timing and collection assumed | illustrative | Independently reviewed as bounded synthetic teaching; execution and source assurance separately evidenced. |
+| GI-PRICING | GI-C02, GI-C03 | policies to cohort | 19–21, 39–58: coverage and reported claims | 58: exclude late report at valuation | 2 + 182/366 policy-years, 350 incurred | 58: later report changes snapshot | uniform earning and immature observed claims | illustrative | Bounded reader trace reviewed; execution and source assurance separate. |
+| GI-PRICING | GI-C06, GI-C07 | historic loss to price | 823: selected 600,000 ultimate | 823–827: remove event, trend ordinary, add future mean | 750 gross and 764.29 net per unit | 827–831: load and distinguish gross/net | factor, trend and event catalogue stipulated | illustrative | Bounded reader trace reviewed; execution and source assurance separate. |
+| GI-PRICING | GI-C06 | late report to revised indication | 1464: updated incurred | compare unchanged and later-age factors | 822 versus 741 per unit | reselect rather than reuse factor blindly | later-age factor hypothetical | illustrative | Bounded reader trace reviewed; execution and source assurance separate. |
+| GI-RESERVING | GI-C09, GI-C10 | claim histories to triangles | 1834–1846: paid, case and dated records | 1858: aggregate cohorts and select links | 1.10 first link | 1846: missing cells are unknown | compressed records and sparse cohorts | illustrative | Bounded reader trace reviewed; execution and source assurance separate. |
+| GI-RESERVING | GI-C11, GI-C12 | factors and changed process | 1858–1874: development and BF prior | 1884–1886: compare slowdown patterns | 160 versus 280 unpaid | 1886: investigate before release | factors and prior hypothetical | illustrative | Bounded reader trace reviewed; execution and source assurance separate. |
+| GI-CAT | GI-C13, GI-C14, GI-C15 | events to treaty and exceedance | 2911–2929: exposure proxy and event years | 2929–2935: apply layer per event | 3051: occurrence 2/5, aggregate 3/5 | 3053: retain zero year | toy catalogue, no calibration | illustrative | Bounded reader trace reviewed; execution and source assurance separate. |
+| GI-CAT | GI-C24 | historic claim to recoverable | 4051: treaty and collectability | 4055: schedule separate receipt | cash and receivable differ by date | receivable is not cash | collectability and recognition assumed | illustrative | Bounded reader trace reviewed; execution and source assurance separate. |
+| GI-RISK | GI-C17, GI-C18 | stress and report to decision | 4063–4069: stress and updated report | 4071–4073: revise selection and action | 598.21 frozen and 603.764 updated surplus | 4073: pause distribution | no closing reserves or intra-period detail | illustrative | Bounded reader trace reviewed; execution and source assurance separate. |
+| GI-AGGREGATE | GI-C25 | count/severity to annual total | 3560: count and severity | compound distribution and moments | mean 400 and conditional 95% quantile 1000 | compare mean and tail | independence and simulation error | illustrative | Bounded reader trace reviewed; execution and source assurance separate. |
+| GI-STOCHASTIC | GI-C26, GI-C27 | triangle to uncertainty | 2428–2430: Mack assumptions | 2581–2583: resample, refit, simulate | standard error and modelled distribution | interpret prediction uncertainty | tiny triangle and ODP model assumptions | illustrative | Bounded reader trace reviewed; execution and source assurance separate. |
+| GI-CREDIBILITY | GI-C28 | prior and observations to indication | 3568–3572: normal prior and precision | 3579–3583: posterior and comparison | mean 500 and variance 5000 | compare one and four observations | normal support and prior sensitivity | illustrative | Bounded reader trace reviewed; execution and source assurance separate. |
+| GI-REINS-PRICE | GI-C29 | event frequency to layer premium | 3661: event frequency and layer | apply per occurrence and load | burning and exposure indications | compare separate bases | terms, calibration and limited data | illustrative | Bounded reader trace reviewed; execution and source assurance separate. |
+| GI-CAPITAL-MODEL | GI-C30 | risk components to sensitivity | 4548–4556: risks and dependence | aggregate variance and validation | spread and conditional funding stress | standard deviation is not a quantile | dependence and model assumptions | illustrative | Bounded reader trace reviewed; execution and source assurance separate. |
+| GI-RECOVERABLE-ALM | GI-C31 | unpaid to cash decision | 4558–4564: unpaid and recoverable | reconcile and schedule cash | borrowing and repayment | distinguish value from cash | timing and collection assumed | illustrative | Bounded reader trace reviewed; execution and source assurance separate. |
 
 ## Adversarial depth gate
 
-Current locators were independently reconciled against the final source; full specialist reference-only coverage remains not checked. The prior matrix remains historical evidence at the end of this audit.
+The concept locators below are semantically remapped to source `24bb740` using the bounded reader reviews recorded later in this audit. Reference-only rows are assessed only to their stated boundaries. The prior matrix remains historical evidence at the end of this audit. Code, rendering and overall readiness are separate.
 
 | route_id | route tier | concept_id | explanation locator | example/action locator | interpretation locator | limitation locator | evidence revision | reviewer | status | finding | scope decision |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| GI-PRICING | primary | GI-C01 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:5 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:13 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:13 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:13 | f432e89f40abbeb2ebc3e6e9c9588bef3b59c4df | independent content reviewer | verified | Bounded reader action and teaching independently reviewed. | Retain bounded teaching. |
-| GI-PRICING | primary | GI-C02 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:19 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:21 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:21 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:21 | f432e89f40abbeb2ebc3e6e9c9588bef3b59c4df | independent content reviewer | verified | Bounded reader action and teaching independently reviewed. | Retain bounded teaching. |
-| GI-PRICING | primary | GI-C03 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:23 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:27 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:41 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:43 | f432e89f40abbeb2ebc3e6e9c9588bef3b59c4df | independent content reviewer | verified | Bounded reader action and teaching independently reviewed. | Retain bounded teaching. |
-| GI-PRICING | primary | GI-C04 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:57 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:57 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:57 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:71 | f432e89f40abbeb2ebc3e6e9c9588bef3b59c4df | independent content reviewer | verified | Bounded reader action and teaching independently reviewed. | Retain bounded teaching. |
-| GI-PRICING | primary | GI-C05 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:63 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:73 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:77 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:71 | f432e89f40abbeb2ebc3e6e9c9588bef3b59c4df | independent content reviewer | verified | Bounded reader action and teaching independently reviewed. | Retain bounded teaching. |
-| GI-PRICING | primary | GI-C06 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:23 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:83 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:83 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:83 | f432e89f40abbeb2ebc3e6e9c9588bef3b59c4df | independent content reviewer | verified | Bounded reader action and teaching independently reviewed. | Retain bounded teaching. |
-| GI-PRICING | primary | GI-C07 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:87 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:89 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:93 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:87 | f432e89f40abbeb2ebc3e6e9c9588bef3b59c4df | independent content reviewer | verified | Bounded reader action and teaching independently reviewed. | Retain bounded teaching. |
-| GI-PRICING | primary | GI-C08 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:339 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:357 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:361 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:365 | f432e89f40abbeb2ebc3e6e9c9588bef3b59c4df | independent content reviewer | verified | Bounded reader action and teaching independently reviewed. | Retain bounded teaching. |
-| GI-RESERVING | primary | GI-C09 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:691 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:693 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:693 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:733 | f432e89f40abbeb2ebc3e6e9c9588bef3b59c4df | independent content reviewer | verified | Bounded reader action and teaching independently reviewed. | Retain bounded teaching. |
-| GI-RESERVING | primary | GI-C10 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:697 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:699 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:715 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:719 | f432e89f40abbeb2ebc3e6e9c9588bef3b59c4df | independent content reviewer | verified | Bounded reader action and teaching independently reviewed. | Retain bounded teaching. |
-| GI-RESERVING | primary | GI-C11 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:715 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:723 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:725 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:725 | f432e89f40abbeb2ebc3e6e9c9588bef3b59c4df | independent content reviewer | verified | Bounded reader action and teaching independently reviewed. | Retain bounded teaching. |
-| GI-RESERVING | primary | GI-C12 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:729 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:735 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:737 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:737 | f432e89f40abbeb2ebc3e6e9c9588bef3b59c4df | independent content reviewer | verified | Bounded reader action and teaching independently reviewed. | Retain bounded teaching. |
-| GI-CAT | primary | GI-C13 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1986 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2014 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2016 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2032 | f432e89f40abbeb2ebc3e6e9c9588bef3b59c4df | independent content reviewer | verified | Bounded reader action and teaching independently reviewed. | Retain bounded teaching. |
-| GI-CAT | primary | GI-C14 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2036 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2036 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2040 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2040 | f432e89f40abbeb2ebc3e6e9c9588bef3b59c4df | independent content reviewer | verified | Bounded reader action and teaching independently reviewed. | Retain bounded teaching. |
-| GI-CAT | primary | GI-C15 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2004 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2010 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2018 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2026 | f432e89f40abbeb2ebc3e6e9c9588bef3b59c4df | independent content reviewer | verified | Bounded reader action and teaching independently reviewed. | Retain bounded teaching. |
-| GI-RISK | primary | GI-C16 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2631 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2640 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2694 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2694 | f432e89f40abbeb2ebc3e6e9c9588bef3b59c4df | independent content reviewer | verified | Bounded reader action and teaching independently reviewed. | Retain bounded teaching. |
-| GI-RISK | primary | GI-C17 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2726 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2728 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2687 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2726 | f432e89f40abbeb2ebc3e6e9c9588bef3b59c4df | independent content reviewer | verified | Bounded reader action and teaching independently reviewed. | Retain bounded teaching. |
-| GI-RISK | primary | GI-C18 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2646 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2652 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2680 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2656 | f432e89f40abbeb2ebc3e6e9c9588bef3b59c4df | independent content reviewer | verified | Bounded reader action and teaching independently reviewed. | Retain bounded teaching. |
-| GI-REF | reference-only | GI-C19 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3409 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3411 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3411 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3411 | f432e89f40abbeb2ebc3e6e9c9588bef3b59c4df | independent content reviewer | not-checked | Reference boundary recognised; full specialist coverage not assessed. | Retain reference boundary. |
-| GI-PRICING | primary | GI-C20 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:97 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:97 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:99 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:99 | f432e89f40abbeb2ebc3e6e9c9588bef3b59c4df | independent content reviewer | verified | Bounded reader action and teaching independently reviewed. | Retain bounded teaching. |
-| GI-RESERVING | primary | GI-C21 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:771 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:773 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:773 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:771 | f432e89f40abbeb2ebc3e6e9c9588bef3b59c4df | independent content reviewer | verified | Bounded reader action and teaching independently reviewed. | Retain bounded teaching. |
-| GI-RISK | primary | GI-C22 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2692 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2700 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2700 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2692 | f432e89f40abbeb2ebc3e6e9c9588bef3b59c4df | independent content reviewer | verified | Bounded reader action and teaching independently reviewed. | Retain bounded teaching. |
-| GI-RISK | primary | GI-C23 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2704 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2708 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2720 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2708 | f432e89f40abbeb2ebc3e6e9c9588bef3b59c4df | independent content reviewer | verified | Bounded reader action and teaching independently reviewed. | Retain bounded teaching. |
-| GI-CAT | primary | GI-C24 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2664 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2668 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2670 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2666 | f432e89f40abbeb2ebc3e6e9c9588bef3b59c4df | independent content reviewer | verified | Bounded reader action and teaching independently reviewed. | Retain bounded teaching. |
-| GI-AGGREGATE | primary | GI-C25 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:69 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2363 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2363 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2367 | f432e89f40abbeb2ebc3e6e9c9588bef3b59c4df | independent content reviewer | verified | Bounded reader action and teaching independently reviewed. | Retain bounded teaching. |
-| GI-STOCHASTIC | primary | GI-C26 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1531 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1520 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1531 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1533 | f432e89f40abbeb2ebc3e6e9c9588bef3b59c4df | independent content reviewer | verified | Bounded reader action and teaching independently reviewed. | Retain bounded teaching. |
-| GI-STOCHASTIC | primary | GI-C27 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1535 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1682 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1686 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1688 | f432e89f40abbeb2ebc3e6e9c9588bef3b59c4df | independent content reviewer | verified | Bounded reader action and teaching independently reviewed. | Retain bounded teaching. |
-| GI-CREDIBILITY | primary | GI-C28 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2369 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2375 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2382 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2384 | f432e89f40abbeb2ebc3e6e9c9588bef3b59c4df | independent content reviewer | verified | Bounded reader action and teaching independently reviewed. | Retain bounded teaching. |
-| GI-REINS-PRICE | primary | GI-C29 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2386 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2386 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2386 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2386 | f432e89f40abbeb2ebc3e6e9c9588bef3b59c4df | independent content reviewer | verified | Bounded reader action and teaching independently reviewed. | Retain bounded teaching. |
-| GI-CAPITAL-MODEL | primary | GI-C30 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3391 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3391 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3403 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3399 | f432e89f40abbeb2ebc3e6e9c9588bef3b59c4df | independent content reviewer | verified | Bounded reader action and teaching independently reviewed. | Retain bounded teaching. |
-| GI-RECOVERABLE-ALM | primary | GI-C31 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3401 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3407 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3407 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3407 | f432e89f40abbeb2ebc3e6e9c9588bef3b59c4df | independent content reviewer | verified | Bounded reader action and teaching independently reviewed. | Retain bounded teaching. |
-| GI-ENVIRONMENT | reference-only | GI-C32 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3409 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3411 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3411 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3411 | f432e89f40abbeb2ebc3e6e9c9588bef3b59c4df | independent content reviewer | not-checked | Reference boundary recognised; full specialist coverage not assessed. | Retain reference boundary. |
-
+| GI-PRICING | primary | GI-C01 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:5 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:27 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:27 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:27 | 24bb7403595569cf65430d00a684380b28fbf004 | independent reader reviewer | verified | Explanation, application, interpretation and limitation inspected; earlier challenge evidence retained. | Retain bounded teaching; execution and whole-document gate separate. |
+| GI-PRICING | primary | GI-C02 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:19 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:21 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:21 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:19 | 24bb7403595569cf65430d00a684380b28fbf004 | independent reader reviewer | verified | Explanation, application, interpretation and limitation inspected; earlier challenge evidence retained. | Retain bounded teaching; execution and whole-document gate separate. |
+| GI-PRICING | primary | GI-C03 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:58 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:58 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:58 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:58 | 24bb7403595569cf65430d00a684380b28fbf004 | independent reader reviewer | verified | Explanation, application, interpretation and limitation inspected; earlier challenge evidence retained. | Retain bounded teaching; execution and whole-document gate separate. |
+| GI-PRICING | primary | GI-C04 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:715 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:715 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:715 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:715 | 24bb7403595569cf65430d00a684380b28fbf004 | independent reader reviewer | verified | Explanation, application, interpretation and limitation inspected; earlier challenge evidence retained. | Retain bounded teaching; execution and whole-document gate separate. |
+| GI-PRICING | primary | GI-C05 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:731 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:731 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:731 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:731 | 24bb7403595569cf65430d00a684380b28fbf004 | independent reader reviewer | verified | Explanation, application, interpretation and limitation inspected; earlier challenge evidence retained. | Retain bounded teaching; execution and whole-document gate separate. |
+| GI-PRICING | primary | GI-C06 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:823 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:823 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:823 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:823 | 24bb7403595569cf65430d00a684380b28fbf004 | independent reader reviewer | verified | Explanation, application, interpretation and limitation inspected; earlier challenge evidence retained. | Retain bounded teaching; execution and whole-document gate separate. |
+| GI-PRICING | primary | GI-C07 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:827 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:827 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:827 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:827 | 24bb7403595569cf65430d00a684380b28fbf004 | independent reader reviewer | verified | Explanation, application, interpretation and limitation inspected; earlier challenge evidence retained. | Retain bounded teaching; execution and whole-document gate separate. |
+| GI-PRICING | primary | GI-C08 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1480 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1480 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1480 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1480 | 24bb7403595569cf65430d00a684380b28fbf004 | independent reader reviewer | verified | Explanation, application, interpretation and limitation inspected; earlier challenge evidence retained. | Retain bounded teaching; execution and whole-document gate separate. |
+| GI-RESERVING | primary | GI-C09 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1834 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1836 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1836 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1834 | 24bb7403595569cf65430d00a684380b28fbf004 | independent reader reviewers | verified | Bounded mechanism, application, interpretation and limitation inspected; code/render separate. | Retain bounded teaching. |
+| GI-RESERVING | primary | GI-C10 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1846 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1858 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1858 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1868 | 24bb7403595569cf65430d00a684380b28fbf004 | independent reader reviewers | verified | Bounded mechanism, application, interpretation and limitation inspected; code/render separate. | Retain bounded teaching. |
+| GI-RESERVING | primary | GI-C11 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1858 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1872 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1874 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1874 | 24bb7403595569cf65430d00a684380b28fbf004 | independent reader reviewers | verified | Bounded mechanism, application, interpretation and limitation inspected; code/render separate. | Retain bounded teaching. |
+| GI-RESERVING | primary | GI-C12 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1884 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1886 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1886 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1886 | 24bb7403595569cf65430d00a684380b28fbf004 | independent reader reviewers | verified | Bounded mechanism, application, interpretation and limitation inspected; code/render separate. | Retain bounded teaching. |
+| GI-CAT | primary | GI-C13 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2911 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2915 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2915 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2915 | 24bb7403595569cf65430d00a684380b28fbf004 | independent reader reviewers | verified | Bounded mechanism, application, interpretation and limitation inspected; code/render separate. | Retain bounded teaching. |
+| GI-CAT | primary | GI-C14 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3051 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3051 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3051 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3053 | 24bb7403595569cf65430d00a684380b28fbf004 | independent reader reviewers | verified | Bounded mechanism, application, interpretation and limitation inspected; code/render separate. | Retain bounded teaching. |
+| GI-CAT | primary | GI-C15 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2929 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2929 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2929 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2935 | 24bb7403595569cf65430d00a684380b28fbf004 | independent reader reviewers | verified | Bounded mechanism, application, interpretation and limitation inspected; code/render separate. | Retain bounded teaching. |
+| GI-RISK | primary | GI-C16 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4016 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4016 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4016 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4016 | 24bb7403595569cf65430d00a684380b28fbf004 | independent reader reviewers | verified | Bounded mechanism, application, interpretation and limitation inspected; code/render separate. | Retain bounded teaching. |
+| GI-RISK | primary | GI-C17 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4069 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4071 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4073 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4073 | 24bb7403595569cf65430d00a684380b28fbf004 | independent reader reviewers | verified | Bounded mechanism, application, interpretation and limitation inspected; code/render separate. | Retain bounded teaching. |
+| GI-RISK | primary | GI-C18 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4033 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4037 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4041 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4041 | 24bb7403595569cf65430d00a684380b28fbf004 | independent reader reviewers | verified | Bounded mechanism, application, interpretation and limitation inspected; code/render separate. | Retain bounded teaching. |
+| GI-REF | reference-only | GI-C19 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2911 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2911 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2911 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2911 | 24bb7403595569cf65430d00a684380b28fbf004 | independent reader reviewers | verified | Bounded mechanism, application, interpretation and limitation inspected; code/render separate. | Retain reference boundary. |
+| GI-PRICING | primary | GI-C20 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:837 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:837 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:837 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:837 | 24bb7403595569cf65430d00a684380b28fbf004 | independent reader reviewer | verified | Explanation, application, interpretation and limitation inspected; earlier challenge evidence retained. | Retain bounded teaching; execution and whole-document gate separate. |
+| GI-RESERVING | primary | GI-C21 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1922 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1922 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1922 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1922 | 24bb7403595569cf65430d00a684380b28fbf004 | independent reader reviewers | verified | Bounded mechanism, application, interpretation and limitation inspected; code/render separate. | Retain bounded teaching. |
+| GI-RISK | primary | GI-C22 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4077 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4077 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4083 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4083 | 24bb7403595569cf65430d00a684380b28fbf004 | independent reader reviewers | verified | Bounded mechanism, application, interpretation and limitation inspected; code/render separate. | Retain bounded teaching. |
+| GI-RISK | primary | GI-C23 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4089 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4091 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4091 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4091 | 24bb7403595569cf65430d00a684380b28fbf004 | independent reader reviewers | verified | Bounded mechanism, application, interpretation and limitation inspected; code/render separate. | Retain bounded teaching. |
+| GI-CAT | primary | GI-C24 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4051 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4055 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4055 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4051 | 24bb7403595569cf65430d00a684380b28fbf004 | independent reader reviewers | verified | Bounded mechanism, application, interpretation and limitation inspected; code/render separate. | Retain bounded teaching. |
+| GI-AGGREGATE | primary | GI-C25 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3560 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3560 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3560 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3560 | 24bb7403595569cf65430d00a684380b28fbf004 | independent reader reviewers | verified | Bounded mechanism, application, interpretation and limitation inspected; code/render separate. | Retain bounded teaching. |
+| GI-STOCHASTIC | primary | GI-C26 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2428 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2428 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2428 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2430 | 24bb7403595569cf65430d00a684380b28fbf004 | independent reader reviewers | verified | Bounded mechanism, application, interpretation and limitation inspected; code/render separate. | Retain bounded teaching. |
+| GI-STOCHASTIC | primary | GI-C27 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2581 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2583 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2583 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2583 | 24bb7403595569cf65430d00a684380b28fbf004 | independent reader reviewers | verified | Bounded mechanism, application, interpretation and limitation inspected; code/render separate. | Retain bounded teaching. |
+| GI-CREDIBILITY | primary | GI-C28 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3572 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3579 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3579 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3583 | 24bb7403595569cf65430d00a684380b28fbf004 | independent reader reviewers | verified | Bounded mechanism, application, interpretation and limitation inspected; code/render separate. | Retain bounded teaching. |
+| GI-REINS-PRICE | primary | GI-C29 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3661 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3661 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3661 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3661 | 24bb7403595569cf65430d00a684380b28fbf004 | independent reader reviewers | verified | Bounded mechanism, application, interpretation and limitation inspected; code/render separate. | Retain bounded teaching. |
+| GI-CAPITAL-MODEL | primary | GI-C30 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4548 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4548 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4556 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4548 | 24bb7403595569cf65430d00a684380b28fbf004 | independent reader reviewers | verified | Bounded mechanism, application, interpretation and limitation inspected; code/render separate. | Retain bounded teaching. |
+| GI-RECOVERABLE-ALM | primary | GI-C31 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4558 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4564 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4564 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4558 | 24bb7403595569cf65430d00a684380b28fbf004 | independent reader reviewers | verified | Bounded mechanism, application, interpretation and limitation inspected; code/render separate. | Retain bounded teaching. |
+| GI-ENVIRONMENT | reference-only | GI-C32 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4568 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4568 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4568 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4568 | 24bb7403595569cf65430d00a684380b28fbf004 | independent reader reviewers | verified | Bounded mechanism, application, interpretation and limitation inspected; code/render separate. | Retain reference boundary. |
 ## Validation and decisions (historical)
 
 The content review is complete for the primary teaching routes, with risk-selected rather than exhaustive source assurance. Accessibility examination remains incomplete. Evidence schema and Git-backed checks pass, and the 20 examples were executed as described below. Source boundary judgements, rendered contents and risk-selected PDF sampling are recorded below; these do not constitute an exhaustive visual or accessibility review. The separately assigned source review is reconciled below; remaining release checks remain outstanding. The direct-source FEMA PDF was inaccessible to this reviewer in an earlier bounded review; accessibility is not established by that failure alone.
@@ -982,3 +981,459 @@ reproduction. The bounded content and structural passes remain as recorded;
 release remains **not-ready** pending the owner's draft review. The automation
 does not substitute for the independent content, visual or accessibility
 judgements recorded above.
+
+## Independent reader review in progress — 17 December 2026
+
+**Status: content gate not established; release not-ready.** This review is
+against an uncommitted working tree, not a clean revision. At the time of this
+inspection the source SHA-256 was
+`d973565b1ffdc7aa1a178fa932435e851d9ed58a39b4f5d8ca1583ac525c38e0` and
+brief SHA-256 was
+`62e4ea454b5abb885c07a861492e5064ee9245a5318608fef142667ae817dfd8`;
+HEAD remained `06c564e`. These hashes identify inspected files only, not a
+commit or all supporting scripts and figures. Concurrent work may make this
+assessment stale. Reconcile all evidence to the final committed revision.
+
+The review inspected the source diff and sampled the full-document prose and
+reader journey, with focused scrutiny of the new policy, pricing, reserving,
+catastrophe and financial passages and scripts. The whole-source prose extract
+was truncated by the review tool; the complete source, all code fences, the
+full brief's route/concept inventory, unfamiliar challenges and every row of
+prior audit evidence were not independently reviewed here. This is not the
+whole-document or route-by-route pass required for readiness. Prior checks
+above describe older revisions and do not establish this working tree's
+rendering, execution or content correctness.
+
+### Reader findings and dispositions
+
+- **Expand and integrate — policy case and decisions.** The individual tables,
+  dated snapshots, 300-policy generator and pricing/reserving demonstration
+  at source lines 29–74 and the dated shared-event calculation around line 453
+  make records and transformations visible. The decision discussion at lines
+  520–524 explicitly treats the event as a separate stress; the following
+  1,000-policy case is a different fixture. Those qualifications avoid false
+  reconciliation, but the new book does not yet carry one numerical decision
+  from individual records through pricing, reserving, reinsurance and funding.
+  The reader can inspect individual operations but cannot reproduce a fully
+  connected management decision from that one book. Complete the linked case or
+  record a specific scope decision against the updated user request.
+- **Consolidate and develop — overall structure.** The new short snippets are
+  staged with language labels and explicit dependencies, and compound risk has
+  clearer subheadings. However, the source still contains large late sections
+  of mixed executable checks (around lines 1623, 1862, 4465 and 4688); their
+  relationship to the main teaching route remains difficult to follow. Review
+  each major section's teaching job, application and limits in a complete
+  reader-scale pass; move or group checks without deleting substantive material.
+- **Expand or explicitly scope — syllabus coverage.** The new products,
+  long-tail, reinsurance/account and climate material improves breadth, but the
+  current comparison is targeted, not a complete IFoA objective/sub-objective
+  mapping; wider actuarial core and other professional bodies are unchecked.
+  A mapped topic is not necessarily a taught reader action. Complete the
+  promised source-bound comparison and make explicit scope decisions rather
+  than claiming comprehensive syllabus coverage.
+- **Recheck practical code and artefacts.** Sampled calculations gave the
+  stated three-policy incurred values, deductible indication, Q2 triangle
+  projection and event/layer recoveries; the occurrence example now states its
+  availability and reinstatement assumptions. This is a reading and arithmetic
+  sample, not execution or a complete independent numerical verification.
+  Re-run the paired scripts, their source correspondence and figure checks on
+  the final revision; inspect actual HTML tabs and PDF, plus whitespace and
+  explanatory comments across all examples. The earlier released-output QA
+  does not carry forward to changed inputs.
+
+No new passing route/concept statuses are asserted. Preserve existing stable IDs
+and assess all primary and alternative rows, including transitions, evidence
+locators, unfamiliar challenges and material limitations, against the final
+source and brief before claiming a content pass. User review of the final
+proposed draft is required before creating a PR; merge also requires approval.
+
+### Follow-up on decision and presentation
+
+At lines 520–524 the management meeting correctly warns that the 300-policy
+book's indication, the earlier Q2 reserve and the separate catastrophe stress
+cannot simply be combined. It then asks for further evidence instead of making
+and updating a reproducible decision from matched inputs. In particular, the
+£2,015 indication at line 60, £19,237 Q2 unpaid at line 74 and £700 event
+retention at line 455 are different measures and dates; a reader cannot treat
+them as a single balance. A worked decision needs deliberately aligned data,
+dates and assumptions, an explicit action, a changed observation and a
+re-evaluation, or a documented narrowing of the reader promise. At line 526,
+“The case begins” introduces the separate 1,000-policy example directly after
+the new decision: label the change of fixture before presenting its numbers.
+
+The representative remaining mixed-code headings in this source revision are
+“Model and Decision Sensitivity Checks” (3626), “Credibility and Recovery
+Timing Checks” (3882), “Checks for the Additional Teaching Cases” (4465), and
+“Testing Policy Terms, Treaty Limits and Liquidity” (4688); the earlier line
+numbers were approximate and should not be used as evidence locators. The
+extract of lines 550–2500 was also truncated, so the complete continuous
+reader-scale pass remains outstanding. This further inspection found material
+explanation and worked comparisons in the pricing, paid/incurred and reserve
+uncertainty passages; it does not support treating those sections as shallow
+solely because code is lengthy.
+
+### Follow-up on matched event-funding decision
+
+The revised, still uncommitted source inspected for this follow-up has SHA-256
+`c94506750ca542df823e82181732354e6e1911e484fabbcf6b416f5e381ed38e`;
+the brief remains
+`62e4ea454b5abb885c07a861492e5064ee9245a5318608fef142667ae817dfd8`.
+At lines 556–560, the new decision carries the same hypothetical event's
+£1,200 gross loss and £500 treaty recovery to an explicitly stipulated cash
+schedule: £1,000 starting cash, £200 funding, and £300 after recovery and debt
+repayment. With only £250 recovery the closing cash is £50. The arithmetic and
+sequence are consistent under the stated zero-cost, no-other-flows assumption;
+the reader is told this is not the earlier pricing or reserve balance. This
+addresses the specific missing event-to-funding choice, but does not make the
+pricing, reserving and event scenarios one reconciled set of cash flows or
+complete the overall reader audit. Inspect the associated scripts and outputs
+on the final revision; this follow-up did not execute them.
+
+The structural diff moves mix and development checks near their concepts and
+splits earlier example listings into stages with explicit dependencies. It
+retains explicit anchors for moved headings. This is a material improvement,
+not a complete independent assessment of every section, language tab or anchor
+in the rendered artefacts. Full reader-scale review and the other gates above
+remain outstanding; no content or release pass is asserted.
+
+### Later source update
+
+The source SHA-256 at this check was
+`29a39d880ee8bcb630f12a0828889f016c6400f97e3baa2455d37940a1155513`.
+The transition at line 562 now explicitly identifies the 1,000-policy portfolio
+as separate, resolving the ambiguity noted above. The event-funding passage at
+line 560 also clarifies which recovery date is stipulated later. A further
+attempt to inspect bounded source chunks was truncated at the aggregate tool
+output limit. Full source and all route/concept rows remain unreviewed; no
+whole-document or content pass is asserted. Recheck this hash before carrying
+forward even these focused findings.
+
+The inspected source hash `29a39d…5513` has since been verified against
+commit `df90838`. This binds the focused source observations above to that
+commit, but does not expand their scope or complete the unfinished route and
+concept evidence review. The audit file itself is uncommitted at this point.
+
+### Additional bounded prose review at `df90838`
+
+The pricing passages on mix and trend (lines 807–819) provide a worked reversal,
+a matched-basis rate indication and interpretation; retain that reasoning while
+improving its place in the complete reader journey. The selection passage
+(962–968) explains a behavioural hypothesis and distinguishes it from proof of
+adverse selection. The compound and credibility route (2938–2977) works a
+count–severity distribution, a precision-weighted posterior, a Bühlmann
+comparison and a treaty indication, with modelling limits: retain the teaching
+spine rather than treating brevity of its headings as a defect. The financial
+passage (3324–3365) distinguishes purpose, a stipulated risk measure and
+recoverable from cash with a date-based comparison. The subsequent sampled
+management scenario explains a conditional trigger and update (3371–3383).
+These are reader observations, not independent technical verification of every
+claim, a full section disposition inventory or renewed row-level evidence.
+
+Some further individually requested extracts still exceeded the tool's output
+limit; only visible passages are included above. Full continuous reading,
+whole-route unfamiliar challenges, stable-ID evidence and affected locators
+remain open. Content and release gates remain not established and not-ready.
+
+A further bounded read of catastrophe prose at 2591–2615 and 2654–2666 found
+worked comparisons of aggregate cap and reinstatement, spatial concentration,
+occurrence versus aggregate exceedance and an omitted-peril correction. Retain
+these reasoning chains. The new climate subsection is a brief qualitative
+branch; if promoted to a primary reader action, test whether its evidence
+supports the promised application and add a worked comparison if needed. This
+is not an exhaustive disposition of the catastrophe section.
+
+### Whole-prose reader pass at `df90838`
+
+A fenced-code-aware extraction retaining source line numbers was read in full
+in eleven sequential, untruncated chunks (542 nonblank prose, heading, table and
+formula lines). This covers the whole non-code narrative, not every code fence,
+rendered page, technical claim, or route/concept evidence row. It does not
+replace the required independent unfamiliar challenges and exact-locator
+checks for all primary and alternative routes.
+
+| Major section | Reader job and evidence | Disposition |
+|---|---|---|
+| Orientation | Distinguishes pricing, reserves and capital and states reader assumptions (3–15). | Retain as orientation; its connected-case claim should be read with the explicitly separate fixtures. |
+| Policies and records | Policy and movement tables, dated snapshots, 300-policy case and event-to-funding choice (29–74, 466–562). | Expand integration: it supplies useful individual operations but the data-driven price and reserve are not reconciled to the hypothetical event/funding stress; keep distinctions explicit. |
+| Pricing | Exposure, aggregate risk, experience adjustment, rate comparison, mix, renewal, late-report revision and credibility (596–1214). | Retain substantial reasoning and worked examples; consolidate navigation and reduce long uninterrupted listings where possible. |
+| Unpaid claims | Triangle construction, paid/incurred comparison, prior, reporting slowdown, tail, Mack and guarded bootstrap (1534–2263). | Retain developed mechanisms and practical limitations; improve navigation through long paired listings without losing methods or failure cases. |
+| Catastrophe and risk transfer | Event and policy terms, occurrence versus annual application, reinstatement, exceedance, omitted peril and validation (2557–2716). | Retain numerical teaching spine; expand climate branch if the brief promotes a worked climate action. |
+| Compound risk, credibility and layer pricing | Compound moments, posterior and classical comparison, treaty pricing and inward reports (2938–3224). | Retain worked applications and assumptions; the inward report is an introductory toy, not a full methods comparison. |
+| Financial decisions | Different measurement purposes, distribution and management buffer, recoverable timing, dated scenarios, control cycle and validation (3324–4112). | Consolidate related scenarios and long later check listings where doing so improves navigation; preserve the different dates and bases. |
+| Integrated exercises | New-input pricing, reserve, treaty and cash decisions with worked answers and limits (4270–4501). | Retain exercises; consolidate long mixed verification listings at 4503 and 4726 where safe. |
+| Further reading | Primary methods and contextual references (4984–4994). | Retain as reference; current source support remains subject to claim-level review. |
+
+The narrative is substantial and contains real reasoning, applications and
+limitations across all major sections; it is not uniformly shallow. The user's
+concerns about policy-level practicality and structural density nevertheless
+remain relevant: the 300-policy examples are not yet a fully reconciled
+end-to-end pricing, reserving, reinsurance and finance case, and the long mixed
+listing sections can interrupt the journey. Treat these as specific remaining
+editorial and scope decisions rather than a word or heading quota.
+
+This whole-prose pass adds no new execution, rendered-tab, accessibility,
+claim-by-claim verification or stable-ID evidence. The tracked route/concept
+matrix, unfamiliar challenges and source-to-evidence semantic remapping remain
+unchecked in this pass. Therefore a full content gate cannot be asserted and
+release remains not-ready pending those checks and owner draft review.
+
+### Matched three-policy case and staged listings: pending correction
+
+The uncommitted source inspected for this focused follow-up had SHA-256
+`c1c29367527ff6a4bc1e80b335ce271ac199c7514d67d536c310bc80fb10340f`.
+The matched bridge at lines 573–579 adds a distinct event to the three-policy
+case and correctly reconciles £1,850 gross ultimate, £1,350 net ultimate,
+£550 gross/net unpaid and an approximately £772.27 conditional net rate,
+provided that £350 is selected as the original reported claims' ultimate. The
+text identifies £350 as reported incurred, while both new scripts silently
+use £350 as ultimate. State that selected no-further-development assumption
+explicitly before the reconciliation; incurred is not automatically ultimate.
+The £300 late claim should likewise be clearly an estimate at the year-end
+valuation, not information already reported at that date. These are assumptions
+for the synthetic case, not estimates inferred from its data. The event date
+is within the three coverage periods; the event's £500 July recovery and
+£200 facility reconcile with the year-end paid/collected basis.
+
+The structural diff relocates and splits listings and retains prior removed
+heading anchors as explicit IDs. Python and R matched-case arithmetic reads
+consistently, but this review did not execute either language or inspect the
+rendered anchors or all moved code. Recheck the correction, the script mappings,
+outputs and final revision. No content pass is asserted; release remains
+not-ready.
+
+### Focused semantic review at `23b79d1`
+
+Source SHA-256 `0638282cddae8ae7a6cbcc1c0339a64b1bd3b195302cedc1afaccbebef7053df`;
+brief SHA-256 `dbe034f9d0df41512a6f26746a9739090c1221b11d500a5d575c6d389a21f439`.
+Fresh review: the matched example at 573–579 now explicitly selects reported
+incurred of £350 as ultimate without further development and treats the £300
+late-report amount as an estimate rather than known observed information at
+the valuation. This resolves the specific assumption defect above. The
+specified £1,850 gross ultimate, £1,350 net ultimate, £550 gross/net unpaid and
+£772.27 conditional rate follow from those assumptions, with the event paid
+and recovery collected; the cash dates and no-other-flows assumption are
+separately stated. This is a deliberately simplified connected example, not a
+calibrated forecast or a replacement for the separate 300-policy triangle.
+
+Fresh semantic locator spot checks on the changed source, not a renewal of all
+rows: GI-PRICING/GI-C02–03, individual coverage and snapshot 29–74, later
+aggregate case and report 668–688; GI-PRICING/GI-C06–07, historical event
+removal and ordinary trend at 812, new matched conditional rate at 573–579;
+GI-RESERVING/GI-C11–12, slower-pattern comparison at 1847;
+GI-RISK/GI-C17–18, revised recovery-trigger scenario at 3970 and updated case
+at 3976. These are spot checks of described passages, not a full row-by-row
+inspection of explanation, action, interpretation and limitations. Older
+numeric locators in earlier historical matrices refer to their original
+revisions and must not be treated as current `23b79d1` semantic evidence.
+The broader whole-prose journey reading at `df90838` is inherited evidence
+only for material unchanged by the later revision; moved listings and revised
+narrative require current inspection. Complete route/concept remapping and
+unfamiliar challenges, code correspondence, execution and rendered checks
+remain outstanding; content gate is not established and release not-ready.
+
+### Unfamiliar reader challenges at `23b79d1`: partial
+
+These fresh spot challenges do not complete the required route/concept gate.
+They assess a narrow operation using the cited prose, not every action or
+semantic locator in the corresponding IDs.
+
+| ID | Unfamiliar challenge and reviewer answer | Current teaching and material limit | Status for full ID |
+|---|---|---|---|
+| GI-C02 | A 2024 policy runs 1 January to exclusive 1 April: 91/366 policy-years under the stated convention. | Line 21 explains exclusive end and actual-day leap-year denominator; seasonal risk makes uniform earning a simplification. | not-checked: other actions and full evidence row remain. |
+| GI-C06 | Historical ultimate includes 80 of catastrophe and 120 ordinary; replace the historic event with 50 future catastrophe, trend ordinary 10%: 120 × 1.10 + 50 = 182, not 250. | Line 812 distinguishes replacing historic catastrophe and prospective trend; assumes trend not already included and matched basis. | not-checked: remaining transitions and full evidence row remain. |
+| GI-C11 | Observed incurred 90, paid 30, prior 100, factor 1.25: BF ultimate 110 and unpaid 80. | Lines 1612–1616 in the earlier revision describe this comparison; current locators must still be independently confirmed before carrying it forward. | not-checked: semantic current locator and full evidence row remain. |
+
+**Still not fully remapped/challenged:** primary routes GI-PRICING,
+GI-RESERVING, GI-CAT, GI-RISK, GI-AGGREGATE, GI-STOCHASTIC,
+GI-CREDIBILITY, GI-REINS-PRICE, GI-CAPITAL-MODEL and GI-RECOVERABLE-ALM;
+primary concepts GI-C01–GI-C18 and GI-C20–GI-C31. The three spot challenges
+above do not clear their complete IDs. Reference-only GI-REF/GI-C19 and
+GI-ENVIRONMENT/GI-C32 also have not received a fresh row-level check. Existing
+historical matrices and statuses remain bound to their original evidence
+revisions and must not be silently treated as fresh review. Unchecked primary
+rows block a full content-gate claim; release remains not-ready.
+
+### Pricing route semantic and transfer review at `23b79d1`
+
+Fresh reviewer: independent subagent. Scope: the GI-PRICING route and its nine
+concepts, prose and representative examples at the stated source revision.
+`verified` below means the cited reader teaching and this challenge were
+inspected; it is not an independent code execution, rendered-tab review, or
+validation of model assumptions. The per-concept challenges are new to this
+review. All amounts in the challenges are hypothetical.
+
+| ID | Explanation, example and interpretation; material limitation | Unfamiliar challenge, reviewer operation and answer | Status |
+|---|---|---|---|
+| GI-C01 | Contract terms and event/claim triggers 5, 25–27; the professional-liability example compares occurrence and claims-made responses, with wording and jurisdiction limits. | An occurrence takes place in December and a first claim arrives after a claims-made policy expires. Inspect trigger and extended reporting terms: the occurrence policy may respond, while the expired claims-made policy may not. Dates alone cannot determine cover. | verified |
+| GI-C02 | Exposure mechanism and end-exclusive leap-year calculation 19–21; no-claim policy retained in denominator 39–58; uniform risk can fail seasonally. | One 2024 policy runs 1 January to exclusive 1 April: 91/366 policy-years, not one policy-year. The convention matters. | verified |
+| GI-C03 | Occurrence/report/payment and valuation dates and different year bases 45–58, 668–688; C2 belongs to an occurrence cohort but is unavailable in the earlier report snapshot. | A December occurrence reported in January and paid in February belongs to the December accident cohort, but January reporting and February payment periods; it is absent from the December reported snapshot. This does not establish trigger coverage without wording. | verified |
+| GI-C04 | Frequency and severity on the same definition 704; count/size condition and dependence limitations 716–720. | Three claims totalling 600 on 10 earned policy-years give frequency 0.3, severity 200 and loss cost 60 per policy-year. These are observed values, not necessarily developed ultimate rates. | verified |
+| GI-C05 | Outcome distribution, expected value and comparison of independence/dependence 706–722; finite outcomes and parameter changes are stipulated. | Two independent 50% claims of 100 have mean 100 and chance of total exceeding 100 of 25%; perfect co-occurrence preserves mean 100 but changes that chance to 50%. The dependence scenario is assumed, not estimated. | verified |
+| GI-C06 | Distinguishes development and trend 670, historical event replacement and future-cost adjustment 812–814; revised late-report selection 1451–1453. | Historical ultimate 200 includes event 80; trend remaining 120 by 10% and add future event allowance 50: 182, assuming no duplicated inflation. A different event selection changes the result. | verified |
+| GI-C07 | Expense/margin proportion and gross indication 814–818; current-rate comparison 826–828 and two views 1439–1443; assumptions and non-filing boundary are explicit. | Loss cost 280 with 20% expense and 10% margin of premium gives 280/0.70 = 400; versus current compatible 500 the change is −20%. Fixed expenses or unmatched bases change the result. | verified |
+| GI-C08 | Segment pooling and its bias/variance and fairness limitations 1445–1449 and 1463–1471; exact sampling comparison 1469. | A group estimate 800 blended 25% with 400 gives 500; if the true group cost is 800, the blend has a 300 downward error. One sample cannot tell whether the complement is appropriate or establish fairness. | verified |
+| GI-C20 | Re-rating historical premium 826–828 and catastrophic-loss replacement 812–814; mix and trend are distinct, and the adjustment does not establish future rates. | Two equal exposure blocks at 100 and 120 produce historical 220; rerating both at 120 yields 240 and an on-level factor 240/220. Replacing a separately modelled exceptional event avoids double counting; do not delete every large loss automatically. | verified |
+| GI-PRICING | Route follows records to indication and changed reporting: 29–60, 704–720, 812–828, 1433–1453. The late report requires a reselected maturity assumption, not blind reuse; small and aggregate books remain explicitly separate. | With 500 exposures, selected ultimate 200,000 containing event 50,000, trend ordinary 10%, add future event 40,000 and divide by 70% loss share: (150,000 × 1.10 + 40,000)/500/0.70 ≈ 585.71 per exposure. This is conditional on the basis, trend, maturity and load assumptions and does not establish a filing or actual price. | verified for the stated pricing teaching route; execution and whole-document gate separate |
+
+These fresh pricing statuses supersede only the earlier statement that these
+IDs were not yet remapped. Other route and concept IDs still require their own
+review. This work does not independently execute examples or certify every
+external source and does not by itself establish the whole-primer content gate
+or release readiness.
+
+### Additional bounded concept reviews at `23b79d1`
+
+Independent reviewers `/root/planning` and `/root/policy_case` assessed the
+following specific teaching actions. The integrating reviewer spot-checked
+representative passages and arithmetic; these are not independent executions or
+exhaustive source verification. Verified means within the cited concept scope,
+not full route readiness.
+
+| ID | Explanation, application and limitation | Challenge and reviewer answer | Status |
+|---|---|---|---|
+| GI-C09 | Paid, case, incurred and IBNR 1795–1797; selection and terminology limits 1795, 1843. | Paid 80, case 30, ultimate 150: incurred 110, broad IBNR 40, unpaid 70 (£000). | verified |
+| GI-C10 | Dated history and triangles 1805–1831; missing cells, case adequacy and selected tail limits. | A missing future age is unobserved, not zero; aggregate only records available at valuation before calculating links. | verified |
+| GI-C11 | Factors and BF prior 1819, 1833–1835; prior relevance and tail risk. | Incurred 110, paid 80, prior 180, factor 1.25: BF ultimate 146 and unpaid 66 (£000). | verified |
+| GI-C12 | Case/reporting changes 1837–1847; competing paid/incurred evidence 1865–1875; scenario limits 1847. | Same 110 incurred, 80 paid and 180 prior with factor 1.5: chain-ladder ultimate 165/unpaid 85 and BF ultimate 170/unpaid 90; not calibrated bounds. | verified |
+| GI-C13 | Hazard, exposure and susceptibility 2816–2820; policy/treaty application and physical-model limits 2843 onwards. | Values 400 and 600, intensity 0.5 and susceptibilities 0.2 and 0.1 imply 40 + 30 = 70 damage before policy terms; responses are stipulated. | verified |
+| GI-C14 | Event-year catalogue 2822–2830 and subsequent exceedance comparison, including zero year and finite-catalogue limits. | At strict threshold 200, two of five maxima and three of five annual sums exceed it; catalogue proportions are stipulated. | verified |
+| GI-C15 | Per-occurrence attachment, limit and gross/net interpretation 2832–2845; subsequent reinstatement and aggregate-cap qualifications. | Event 275, attachment 100, limit 150: ceded 150, retained 125 (£000); annual capacity and collectability matter. | verified |
+| GI-C16 | Pricing, reporting and capital purposes and boundaries 3919–3933. | A price for future cover is not the booked liability for past claims; identify valuation basis and date before comparing. | verified |
+| GI-C17 | Changed C2 assumptions and provisional management action 3972–3978; control cycle 4010 onwards. | A late report triggers review of lags and selections; its arrival alone does not validate the proposed later-age factor. | verified |
+| GI-C18 | Gross and retained empirical quantiles 3936–3950; dependence and model limitations 4449–4461. | A five-year empirical threshold is a stipulated portfolio statistic, not a calibrated regulatory capital requirement. | verified |
+| GI-C21 | Allocated and unallocated claims costs, salvage and basis limits 1879–1883. | Gross unpaid 200 plus new non-overlapping unallocated expense 10 less collectible salvage 10 gives 200 (£000). | verified |
+| GI-C22 | Discounting and separate conditional remaining-coverage provision 3980 onwards. | A certain 100 one-year payment at 5% has present value 100/1.05; this alone is not an IFRS 17 balance. | verified |
+| GI-C23 | Dated payment and asset-maturity gap, sale or funding 3980 onwards. | Claim 60 due before asset maturity with cash 20 creates gap 40; eventual asset value is not available claim-date cash. | verified |
+| GI-C24 | Gross less ceded comparison, treaty-year and collectability limits 4463; funding boundary 4475. | Gross unpaid 200 and recovery 50 imply net economic unpaid 150, conditional on contract and collection. | verified |
+| GI-C26 | Mack assumptions, components and SE 2344–2363; final-age variance and model limitations 2363. | A standard error of 10 alone does not specify a distribution-free 95% quantile. | verified |
+| GI-C27 | Pseudo-history, refit, ODP process and guards 2512–2518; R post-hoc check limits 2518. | For mean 100 and dispersion 2, negative-binomial size 100 and probability 0.5 give variance 200; dispersion 0.8 is invalid for that construction, not necessarily every model. | verified |
+| GI-C28 | Prior, likelihood, precision and Bayesian/classical interpretation 3473–3488; modelling limits 3488. | Prior mean 40 variance 100, sample mean 70 with observation variance 400 and n=2: sample weight 1/3, posterior mean 50, variance 66.67. | verified |
+
+These statuses supersede earlier not-checked summary only for these bounded
+concept actions. Full route-level traces and remaining concepts still require
+review. Execution, rendered checks and whole-primer readiness remain separate.
+
+### Remaining bounded concept and route reviews at `23b79d1`
+
+Independent reviewers `/root/policy_case` (concepts) and `/root/planning`
+(routes) report the following, bounded to reader teaching rather than
+independent execution or exhaustive source validation.
+
+| ID | Explanation, operation, interpretation and limitations | Challenge and reviewer answer | Status |
+|---|---|---|---|
+| GI-C25 | Compound Poisson mean, variance, simulation and model/Monte Carlo limitations 3463–3467. | Count mean 3 and severity 50/150 equiprobable: mean 300, variance 37,500. | verified |
+| GI-C29 | Exposure versus burning-cost layer calculation and limitations 3564–3572. | Frequency 1.5 and mean per-event recovery 83⅓ imply expected annual recovery 125 and premium 178.571 on a 70% loss basis (£000). | verified |
+| GI-C30 | Standard deviation aggregation, dependence counterexample and validation limits 4449–4461. | Standard deviations 100 and 60, zero correlation: aggregate SD √13,600 ≈ 116.62, not a tail quantile. | verified |
+| GI-C31 | Gross/ceded unpaid 4463, recovery versus cash 3960, payment and asset mismatch 3996 and 4475. | Gross unpaid 200 less collectible recovery 50 gives net 150; cash 20 against payment 50 before asset maturity leaves a funding gap of 30 (£000). | verified |
+| GI-STOCHASTIC | Triangle and factors 2344–2359; Mack operation and limitations 2361–2363; bootstrap mechanism and invalid-model failure 2365–2367; resampling, refitting, process simulation and limits 2510–2518. | Standard error alone does not determine a distribution-free 95% quantile; under mean 100 and dispersion 2 the stated negative-binomial construction has variance 200. | verified bounded route |
+| GI-CREDIBILITY | Prior and likelihood 3473–3475, precision 3477–3484, sensitivity and indication 3486, Bühlmann comparison and normal-model limits 3488. | Prior mean 40 variance 100, sample mean 70, observation variance 400, n=2: weight 1/3 and posterior mean 50, variance 66.67. | verified bounded route |
+
+These statuses do not establish whole-document or release readiness. Other
+route-level traces and the reference-only concepts must be reconciled separately.
+
+### Additional primary-route transition traces at `23b79d1`
+
+Independent `/root/planning` reviewed GI-RESERVING: purpose and dated input
+1791–1797, claims-to-triangles 1805–1831, selected factors and unpaid 1819,
+1831, alternative BF prior and unpaid 1833–1835, reporting slowdown and
+reselection 1837–1847, competing paid/incurred diagnoses 1865–1875, expense
+and recovery boundary 1879 onwards, and downstream recoverable and decision
+3956, 3978. The unfamiliar 110 incurred/80 paid/180 prior example above
+reproduces both methods under alternative factors. Status: verified for this
+bounded reader trace; no independent execution or exhaustive claim validation.
+
+Independent `/root/policy_case` reviewed the remaining routes below. Status for
+each is verified for the stated reader-facing trace, not for unexecuted code,
+rendered artefacts or professional model suitability.
+
+| route_id | Trace and limit | Unfamiliar operation and answer |
+|---|---|---|
+| GI-AGGREGATE | Compound count/severity inputs, analytic mean and variance, simulation, sensitivity and interpretation 3461–3467; downstream decision procedure 4477. Independence and synthetic distributions are assumptions. | Poisson count mean 3 and equiprobable severities 50/150 give mean 300 and variance 37,500. |
+| GI-REINS-PRICE | Per-event layer recovery, burning/exposure comparison, premium and treaty limitations 3564–3572; distinguish receivable from collected cash 4463. | At frequency 1.5, expected recovery 125 and premium 178.571 on a 70% loss basis (£000). |
+| GI-CAPITAL-MODEL | Risk aggregation, dependence, validation, sensitivity and conditional decision 4449–4469; not regulatory capital or tail calibration. | SDs 100 and 60 at zero correlation give √13,600 ≈ 116.62, without determining a tail quantile. |
+| GI-RECOVERABLE-ALM | Historical gross/ceded reconciliation and collection timing 3960, 4463–4475; cash mismatch remains distinct from reporting valuation. | Gross unpaid 200 less recovery 50 gives net 150; cash 20 against payment 50 before maturity leaves gap 30 (£000). |
+
+Remaining route-level reviews: GI-CAT and GI-RISK. Reference-only GI-REF,
+GI-ENVIRONMENT, GI-C19 and GI-C32 need boundary handling, not a full teaching
+spine. Review conclusions do not imply that example execution, rendered QA,
+syllabus mapping or owner draft approval are complete.
+
+Independent `/root/policy_case` reviewed the remaining two primary routes at
+`23b79d1`, bounded to reader-facing teaching. GI-CAT: event inputs, policy and
+treaty application 2814–2851, occurrence and aggregate measures 2948–2962,
+omitted-peril correction 3007–3017, and downstream price/stress handoff
+3229–3238. A pair of event losses 180 and 260 under a 150 excess of 100 layer
+has recoveries 80 and 150, total 230, and retained total 210; event definitions
+and available capacity remain assumptions. GI-RISK: measurement purposes and
+risk measures 3919–3950, dated financial stress and re-evaluation 3962–3978,
+and control cycle 4010–4022. Reducing the stipulated historical recovery from
+150 to 100 lowers the 598.21 stressed surplus to 548.21 against the 580 trigger,
+so the proposed distribution pauses; this is not IFRS or regulatory capital.
+Both are verified as bounded reader transitions, not as code execution, output
+validation or professional actuarial sign-off.
+
+All ten primary routes now have bounded reader-trace reviews at `23b79d1` in
+these later sections, and primary concepts GI-C01–18 and GI-C20–31 have bounded
+concept reviews. Those conclusions do not repair the historical machine-shaped
+matrix's stale line locators or establish the separate code-readability gate.
+Reference-only GI-REF/GI-C19 and GI-ENVIRONMENT/GI-C32 still need their stated
+boundary checked. The source and outputs must also be rechecked after any code
+readability changes. Content and release gates are not established.
+
+Reference-only boundary check at `23b79d1`: GI-REF/GI-C19 is bounded by the
+explicit non-calibrated catastrophe-model and professional-advice scope at 7
+and 2816, with deeper reserving-model assumptions and referral information in
+2344–2367 and 2510–2518. GI-ENVIRONMENT/GI-C32 identifies product and local
+professional limits at 4471 and names UK PRA and US state/NAIC investigation
+starting points at 4473. These references identify boundaries and next sources;
+they do not establish local filing competence or comprehensive specialist
+coverage. Both reference-only rows have been checked to that limited boundary;
+no full specialist teaching spine is asserted. Historical machine-shaped
+locators still need semantic remapping before any claim that the current gate
+is mechanically and substantively reconciled.
+
+### Readability revision: preliminary affected-scope review
+
+Compared with `23b79d1`, the uncommitted source inspected here has SHA-256
+`a8e3e49ad1e73b3aac4f741900fbcfc18ad2aeff0ed7a9e64c606d3c8211e037`.
+The changed experience, reserving and ODP examples add stage markers and
+split inline listings; `policy_records.R` replaces indexed row replication
+with `tidyr::uncount`. The previously reviewed substantive mechanisms remain
+relevant, but code ordering, stage dependencies, source-to-script mapping,
+R/Python outputs and HTML tab/anchor behaviour need fresh independent checks
+on the final revision. This comparison is not execution or rendered QA.
+
+The earlier machine-shaped gate remains a historical `f432e89` matrix. Its
+four semantic locators per row have not yet been comprehensively remapped to
+this uncommitted source; the later bounded narrative/challenge reviews must not
+be mistaken for a completed current machine-readable evidence table. Source
+line offsets can still change with the active readability work. Once the source
+is stable, verify all four fields against actual content and record their exact
+revision, then rerun the evidence checker. Until then the content and release
+gates are not established.
+
+### Semantic matrix reconciliation at `24bb740`
+
+The first adversarial concept matrix has been remapped to source revision
+`24bb7403595569cf65430d00a684380b28fbf004` (source SHA-256
+`0f7f50b90cce81e8abc86241875e46f58c486ff3c0c2d1ba348a7f9ddd258f41`).
+Each explanation, application, interpretation and limitation locator was
+selected against the actual current passage; some point to the same paragraph
+because it contains all four. Earlier `23b79d1` reader challenges and reviewer
+attribution above are retained as evidence for the unchanged substantive
+teaching, not relabelled as fresh execution. Reference-only rows are verified
+only to their referral boundary, not specialist competence.
+
+The readability changes split code and change an R row expansion; this matrix
+reconciliation does not verify code execution, source correspondence, visual
+rendering, interactive tabs, or every changed reader transition. Re-review
+those affected elements on the final revision. No release-ready claim follows
+from a mechanically complete matrix or bounded content review.
+
+After the tracked brief's source metadata was updated to `24bb740`,
+`just check-primer-evidence primer_actuarial_general_insurance/primer_actuarial_general_insurance.brief.md primer_actuarial_general_insurance/primer_actuarial_general_insurance.audit.md`
+passed. This checks structural evidence consistency, not technical correctness,
+code readability, rendered behaviour or owner approval. The previous run failed
+because the brief still named the earlier source; it passed only after that
+revision mismatch was corrected. Readiness remains **not-ready** pending the
+separate final checks and owner review before PR creation.

@@ -2,11 +2,11 @@
 
 - Issue and milestone: #1004, [General insurance actuarial primer](https://github.com/kaybenleroll/ai_assisted_research/milestone/2); related implementation issues #1005, #1013, #1014, #1015 and #1006.
 - Brief revision: `general-insurance-plan-v1`.
-- Source revision: f432e89f40abbeb2ebc3e6e9c9588bef3b59c4df
-- Source SHA-256: a7de71d08445832dfd0c6aa82e343ea45544e802bcda40d39f8c219826c78c82
+- Source revision: 24bb7403595569cf65430d00a684380b28fbf004
+- Source SHA-256: 0f7f50b90cce81e8abc86241875e46f58c486ff3c0c2d1ba348a7f9ddd258f41
 - Original planning baseline: `672d7a9d57b480bc1989758007d7dc9d1e0f7b4d`.
 - Tracked path: `primer_actuarial_general_insurance/primer_actuarial_general_insurance.brief.md`; the case remains under `maintenance/docs/plans/`, and the draft is `primer_actuarial_general_insurance/primer_actuarial_general_insurance.md`.
-- State: current expanded source has a bounded independent content and structural review; owner draft review and release checks remain outstanding.
+- State: current expanded source has bounded independent content and structural reviews; final evidence reconciliation, owner draft review and release checks remain outstanding.
 - Reader: the project owner, based on the request and established project reader guidance. Assume general technical literacy; do not assume actuarial expertise or prior calculus. The primer is also useful to a technically literate reader approaching insurance for the first time.
 - Prerequisites: comfort reading elementary algebra and charts is a working assumption, not a claim about the owner's training. Explain probability, expected values, discounting, distributions, uncertainty and necessary notation where first used. Do not require specialist actuarial texts, another primer, access to proprietary data, or knowledge of calculus. Introduce any derivatives used and their purpose before use.
 - Problem and motivation: an insurer must set a price for uncertain future claims, estimate what it still owes on past claims, and manage exposure to rare correlated losses. These decisions use related but different data, time horizons and assumptions; confusing them produces misleading prices, liabilities or capital decisions.
