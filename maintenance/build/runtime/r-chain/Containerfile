@@ -1,0 +1,7 @@
+ARG BASE_IMAGE=localhost/primers-r-graph-runtime:4.5.3
+FROM ${BASE_IMAGE}
+USER root
+COPY packages.lock /tmp/chain-packages.lock
+COPY install.R /tmp/install-chain.R
+RUN Rscript /tmp/install-chain.R && rm /tmp/chain-packages.lock /tmp/install-chain.R && rm -rf /tmp/Rtmp* /root/.cache
+COPY probe.R /usr/local/bin/primer-r-chain-probe.R

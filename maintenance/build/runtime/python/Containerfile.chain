@@ -1,0 +1,5 @@
+ARG BASE_IMAGE=localhost/primers-python-data:2.3.3
+FROM ${BASE_IMAGE}
+COPY chain-requirements.lock /tmp/chain-requirements.lock
+RUN python -m pip install --no-cache-dir -r /tmp/chain-requirements.lock && python -m pip check && rm /tmp/chain-requirements.lock
+COPY chain-probe.py /usr/local/bin/primer-python-chain-probe

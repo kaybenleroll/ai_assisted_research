@@ -594,3 +594,16 @@ clean-generated:
   cd primer_glm && just clobber
   cd primer_retrieval_rag && just clobber
   @echo "✓ Generated artifacts cleaned"
+
+# Build specialist reserving examples from the pinned data runtimes.
+build-python-chain-runtime:
+  {{OCI}} build --build-arg BASE_IMAGE={{PYTHON_DATA_RUNTIME_IMAGE}} -t {{PYTHON_CHAIN_RUNTIME_IMAGE}} -f maintenance/build/runtime/python/Containerfile.chain maintenance/build/runtime/python/
+
+probe-python-chain-runtime:
+  {{OCI}} run --rm --network=none --entrypoint python {{PYTHON_CHAIN_RUNTIME_IMAGE}} /usr/local/bin/primer-python-chain-probe
+
+build-r-chain-runtime:
+  {{OCI}} build --build-arg BASE_IMAGE={{R_GRAPH_RUNTIME_IMAGE}} -t {{R_CHAIN_RUNTIME_IMAGE}} -f maintenance/build/runtime/r-chain/Containerfile maintenance/build/runtime/r-chain/
+
+probe-r-chain-runtime:
+  {{OCI}} run --rm --network=none --entrypoint Rscript {{R_CHAIN_RUNTIME_IMAGE}} /usr/local/bin/primer-r-chain-probe.R
