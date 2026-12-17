@@ -96,6 +96,16 @@ cases or explain their separate teaching purpose. Repeat these challenges during
 independent review. They inform judgement, but do not prove that the process
 finds every omission or duplication.
 
+For quantitative topics, inspect each major dataset, comparison, distribution,
+time trend and sensitivity for opportunities where a visualisation would help
+the reader see a pattern or make a decision. Record the intended question and
+the decision to plot or use another teaching device; do not use a figure quota.
+Check that plots use the worked data, explain their message and limits, and have
+an accessible textual or tabular alternative. Review the actual rendered plots.
+For tabular examples, plan tidyverse R and pandas or polars Python by default,
+record reasoned exceptions, and plan pinned runnable dependencies and equivalent
+standalone examples in both languages when promised.
+
 Do not approve a broad brief because it names all relevant technologies. Before
 drafting, classify each route as primary, alternative, or reference-only and
 show the teaching spine for every primary or alternative route. If the route

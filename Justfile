@@ -262,6 +262,13 @@ build-image:
 build-python-runtime:
   {{OCI}} build -t {{PYTHON_RUNTIME_IMAGE}} -f maintenance/build/runtime/python/Containerfile maintenance/build/runtime/python/
 
+# Build and probe the opt-in pandas runtime for tabular examples.
+build-python-data-runtime: build-python-runtime
+  {{OCI}} build --build-arg BASE_IMAGE={{PYTHON_RUNTIME_IMAGE}} -t {{PYTHON_DATA_RUNTIME_IMAGE}} -f maintenance/build/runtime/python/Containerfile.data maintenance/build/runtime/python/
+
+probe-python-data-runtime: build-python-data-runtime
+  {{OCI}} run --rm --network=none --entrypoint python {{PYTHON_DATA_RUNTIME_IMAGE}} /usr/local/bin/primer-python-data-probe
+
 # Build the opt-in CPU PyTorch profile on top of the shared Python runtime
 build-python-torch: build-python-runtime
   {{OCI}} build --build-arg BASE_IMAGE={{PYTHON_RUNTIME_IMAGE}} -t {{PYTHON_TORCH_IMAGE}} -f maintenance/build/runtime/python/Containerfile.torch maintenance/build/runtime/python/

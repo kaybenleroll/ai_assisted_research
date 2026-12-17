@@ -93,7 +93,7 @@ timeout_seconds = 30
 `id` is unique within the primer and is the selector accepted by `just
 examples`. `language` is one of `python`, `r`, or `julia`. Each entry uses
 exactly one of `script` or `markdown` plus `fence`; these are paths contained
-by the primer directory. `profile` must be `python-base`, `python-torch`, `python-duckdb`, `r`,
+by the primer directory. `profile` must be `python-base`, `python-data`, `python-torch`, `python-duckdb`, `r`,
 `r-graph`, or `julia`, and must match the language. `timeout_seconds` is an optional
 integer from 1 to 600. Unknown keys, duplicate IDs, unsupported
 language/profile pairs, invalid timeouts, and paths that escape the primer
@@ -192,7 +192,17 @@ LibTorch/Lantern payload are explicit exceptions recorded under
 native torch versions with networking disabled. The last clean local build took
 66 seconds and produced 2,099,951,961 bytes on x86_64.
 
-### Graph-analysis R Runtime
+### Tabular Python Runtime
+
+The opt-in `python-data` profile provides pandas 2.3.3 on the scientific Python
+base. Its default image is `localhost/primers-python-data:2.3.3`, overridable by
+`PYTHON_DATA_RUNTIME_IMAGE`. Build and run its offline probe with
+`just probe-python-data-runtime`; installation at build time requires access to
+the pinned package versions in `maintenance/build/runtime/python/data-requirements.lock`.
+The recipe builds first, which may need network access; the subsequent probe and
+example execution run without network access.
+
+### Graph-analysis and Tabular R Runtime
 
 The opt-in `r-graph` profile is tagged
 `localhost/primers-r-graph-runtime:4.5.3` by default. It is derived from the
@@ -203,6 +213,9 @@ to keep graph examples reproducible without enlarging every other R example
 environment. The probe imports the packages, checks their versions, constructs
 a Laplacian, mutates a tidy graph, and verifies the graph plotting stack with
 networking disabled.
+Tabular R examples may reuse this profile for dplyr, tidyr and ggplot2; its
+graph packages are extra dependencies. The build may need network access or a
+populated cache, while the probe and examples run offline.
 
 ### Julia Runtime
 

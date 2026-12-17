@@ -15,6 +15,24 @@ FIXTURE = Path(__file__).parent / "fixtures/primer_runner"
 
 
 class RunnerTests(unittest.TestCase):
+    def test_python_data_profile_command_and_manifest(self):
+        with tempfile.TemporaryDirectory(dir=runner.REPO_ROOT) as directory:
+            primer = Path(directory)
+            (primer / "examples").mkdir()
+            (primer / "examples/manifest.toml").write_text(
+                'schema_version = 1\n[[examples]]\nid = "table"\n'
+                'language = "python"\nprofile = "python-data"\nscript = "examples/table.py"\n'
+            )
+            (primer / "examples/table.py").write_text("import pandas\n")
+            entry = runner.load_manifest(primer)[0]
+            with tempfile.TemporaryDirectory() as output, patch.dict(
+                "os.environ", {"PYTHON_DATA_RUNTIME_IMAGE": "example/data:test"}
+            ):
+                command = runner.container_command("docker", primer, entry, Path(output))
+            self.assertIn("example/data:test", command)
+            self.assertIn("--network=none", command)
+            self.assertEqual(command[command.index("--entrypoint") + 1], "python")
+
     def test_discovers_manifested_primers_in_order(self):
         primers = runner.discover_primers(runner.REPO_ROOT)
         self.assertEqual(primers, sorted(primers))

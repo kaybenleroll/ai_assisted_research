@@ -1,0 +1,5 @@
+ARG BASE_IMAGE=localhost/primers-python-runtime:3.12.15
+FROM ${BASE_IMAGE}
+COPY data-requirements.lock /tmp/data-requirements.lock
+RUN python -m pip install --no-cache-dir -r /tmp/data-requirements.lock && python -m pip check && rm /tmp/data-requirements.lock
+COPY data-probe.py /usr/local/bin/primer-python-data-probe

@@ -105,6 +105,8 @@ Source: [primer_numerical_analysis/primer_numerical_analysis.md](primer_numerica
 
 **M2.** Present each language implementation in its own idiomatic style; do not port Python to R line by line. [check: review]
 
+For tabular data, default to the tidyverse in R and pandas or polars in Python, choosing the library that makes the transformation clearest. Simple scalar calculations may use the language's standard facilities. Record and pin dependencies, and keep published examples runnable as standalone scripts. [check: review]
+
 **M3.** Write each prose paragraph on one source line, with blank lines between paragraphs and around headings, lists, tables, and code fences. Use `-` for unordered bullets (Silo uses `*`) and `*italic*` for emphasis. [check: review]
 
 **M4.** Use straight double quotes as the primary quotation marks, single quotes only for nested quotations, and straight apostrophes in new and edited source text. Apply logical punctuation: full stops and commas go outside closing quotes unless a complete quoted sentence ends the sentence. For example, the label is "ready". A complete quotation is: "The agent calls the tool." Review punctuation in context. Existing curly quotes render identically under `+smart` and are not swept; legacy inside-quote punctuation is corrected per primer through issue #138. Preserve exact source quotations under L2. [check: review]
