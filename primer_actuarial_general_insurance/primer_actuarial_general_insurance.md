@@ -3755,7 +3755,7 @@ stopifnot(all(heterogeneous$blended == c(300,600)), heterogeneous$mean == 450,
 
 ```
 
-**Code stage: Credibility.** Continue from the preceding stage; its inputs and imports are needed. The complete standalone scripts contain all stages.
+**Code stage: Credibility.** Continue from the earlier [compound code stage](#syllabus-foundations-python), which supplies the imports used here; the intervening sampling example is a separate script. The complete standalone scripts contain all stages.
 
 **Python:**
 
@@ -3942,7 +3942,7 @@ The delayed-report illustration uses the following hypothetical inputs (£000); 
 | Q1 | 100 | 1.00 | 100 |
 | Q2 | 200 | 400/350 | 80 |
 
-An inward reinsurer relies on a cedant's reports, which can arrive after the underlying claims occur and change as the cedant revises its estimates. A quarterly bordereau, its valuation date, treaty terms and a reconciliation to paid cash are therefore inputs to a reserve, not proof that every loss has been reported. Suppose Q2 reported ultimate is £200,000, paid is £80,000, and a stipulated final-to-reported factor from a separate comparable historical quarter is 400/350. That historical quarter is not Q1 in the table below. Estimated Q2 ultimate is £228,571 and unpaid is £148,571. This includes expected later reporting as well as amounts on known claims; it is not simply reported outstanding. One historical ratio is weak evidence, a change in cedant reporting or treaty terms can invalidate it, and the estimate is conditional on the same cover and units. Seek current reports, assess reporting delay and compare against an independent exposure or claims-based estimate before selecting a reserve.
+An inward reinsurer relies on a cedant's reports, which can arrive after the underlying claims occur and change as the cedant revises its estimates. A quarterly bordereau, its valuation date, treaty terms and a reconciliation to paid cash are therefore inputs to a reserve, not proof that every loss has been reported. Suppose Q2 reported ultimate is £200,000, paid is £80,000, and a stipulated final-to-reported factor from a separate comparable historical quarter is 400/350. That historical quarter is not Q1 in the table above. Estimated Q2 ultimate is £228,571 and unpaid is £148,571. This includes expected later reporting as well as amounts on known claims; it is not simply reported outstanding. One historical ratio is weak evidence, a change in cedant reporting or treaty terms can invalidate it, and the estimate is conditional on the same cover and units. Seek current reports, assess reporting delay and compare against an independent exposure or claims-based estimate before selecting a reserve.
 
 ### Reading a Simplified Insurance Result
 
