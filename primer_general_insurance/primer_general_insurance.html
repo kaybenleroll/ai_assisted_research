@@ -662,7 +662,11 @@ Record</a>
 Decision</a></li>
 </ul></li>
 <li><a href="#frequency-severity-and-the-cost-of-claims" id="toc-frequency-severity-and-the-cost-of-claims"><span class="toc-section-number">3</span> Frequency, Severity and the Cost of
-Claims</a></li>
+Claims</a>
+<ul>
+<li><a href="#from-claim-probabilities-to-an-aggregate" id="toc-from-claim-probabilities-to-an-aggregate"><span class="toc-section-number">3.1</span> From Claim Probabilities to an
+Aggregate</a></li>
+</ul></li>
 <li><a href="#from-experience-to-a-future-indication" id="toc-from-experience-to-a-future-indication"><span class="toc-section-number">4</span> From Experience to a Future
 Indication</a>
 <ul>
@@ -670,16 +674,18 @@ Indication</a>
 Existing Premium</a></li>
 <li><a href="#separate-mix-rate-level-and-cost-trend" id="toc-separate-mix-rate-level-and-cost-trend"><span class="toc-section-number">4.2</span> Separate Mix, Rate Level and Cost
 Trend</a></li>
-<li><a href="#reproducing-the-calculation" id="toc-reproducing-the-calculation"><span class="toc-section-number">4.3</span> Reproducing the
+<li><a href="#selection-renewal-and-the-underwriting-cycle" id="toc-selection-renewal-and-the-underwriting-cycle"><span class="toc-section-number">4.3</span> Selection, Renewal and the
+Underwriting Cycle</a></li>
+<li><a href="#reproducing-the-calculation" id="toc-reproducing-the-calculation"><span class="toc-section-number">4.4</span> Reproducing the
 Calculation</a></li>
-<li><a href="#from-dated-records-to-a-price-check" id="toc-from-dated-records-to-a-price-check"><span class="toc-section-number">4.4</span> From Dated Records to a Price
+<li><a href="#from-dated-records-to-a-price-check" id="toc-from-dated-records-to-a-price-check"><span class="toc-section-number">4.5</span> From Dated Records to a Price
 Check</a>
 <ul>
-<li><a href="#reconcile-two-pricing-views" id="toc-reconcile-two-pricing-views"><span class="toc-section-number">4.4.1</span> Reconcile Two Pricing
+<li><a href="#reconcile-two-pricing-views" id="toc-reconcile-two-pricing-views"><span class="toc-section-number">4.5.1</span> Reconcile Two Pricing
 Views</a></li>
-<li><a href="#a-failed-assumption-and-a-revision" id="toc-a-failed-assumption-and-a-revision"><span class="toc-section-number">4.4.2</span> A Failed Assumption and a
+<li><a href="#a-failed-assumption-and-a-revision" id="toc-a-failed-assumption-and-a-revision"><span class="toc-section-number">4.5.2</span> A Failed Assumption and a
 Revision</a></li>
-<li><a href="#uncertainty-and-pooling" id="toc-uncertainty-and-pooling"><span class="toc-section-number">4.4.3</span> Uncertainty and Pooling</a></li>
+<li><a href="#uncertainty-and-pooling" id="toc-uncertainty-and-pooling"><span class="toc-section-number">4.5.3</span> Uncertainty and Pooling</a></li>
 </ul></li>
 </ul></li>
 <li><a href="#estimating-unpaid-claims" id="toc-estimating-unpaid-claims"><span class="toc-section-number">5</span> Estimating Unpaid Claims</a>
@@ -705,13 +711,17 @@ Transfer</a>
 Occurrence</a></li>
 <li><a href="#from-locations-and-policy-terms-to-the-treaty" id="toc-from-locations-and-policy-terms-to-the-treaty"><span class="toc-section-number">6.2</span> From Locations and Policy Terms to
 the Treaty</a></li>
-<li><a href="#occurrence-and-aggregate-exceedance" id="toc-occurrence-and-aggregate-exceedance"><span class="toc-section-number">6.3</span> Occurrence and Aggregate
+<li><a href="#reinstating-an-exhausted-layer" id="toc-reinstating-an-exhausted-layer"><span class="toc-section-number">6.3</span> Reinstating an Exhausted
+Layer</a></li>
+<li><a href="#a-spatial-sensitivity-before-financial-terms" id="toc-a-spatial-sensitivity-before-financial-terms"><span class="toc-section-number">6.4</span> A Spatial Sensitivity Before
+Financial Terms</a></li>
+<li><a href="#occurrence-and-aggregate-exceedance" id="toc-occurrence-and-aggregate-exceedance"><span class="toc-section-number">6.5</span> Occurrence and Aggregate
 Exceedance</a></li>
-<li><a href="#an-omitted-peril-and-catalogue-uncertainty" id="toc-an-omitted-peril-and-catalogue-uncertainty"><span class="toc-section-number">6.4</span> An Omitted Peril and Catalogue
+<li><a href="#an-omitted-peril-and-catalogue-uncertainty" id="toc-an-omitted-peril-and-catalogue-uncertainty"><span class="toc-section-number">6.6</span> An Omitted Peril and Catalogue
 Uncertainty</a></li>
-<li><a href="#check-a-model-before-using-its-output" id="toc-check-a-model-before-using-its-output"><span class="toc-section-number">6.5</span> Check a Model Before Using Its
+<li><a href="#check-a-model-before-using-its-output" id="toc-check-a-model-before-using-its-output"><span class="toc-section-number">6.7</span> Check a Model Before Using Its
 Output</a></li>
-<li><a href="#carry-the-change-into-price-and-retained-stress" id="toc-carry-the-change-into-price-and-retained-stress"><span class="toc-section-number">6.6</span> Carry the Change into Price and
+<li><a href="#carry-the-change-into-price-and-retained-stress" id="toc-carry-the-change-into-price-and-retained-stress"><span class="toc-section-number">6.8</span> Carry the Change into Price and
 Retained Stress</a></li>
 </ul></li>
 <li><a href="#from-estimates-to-financial-decisions" id="toc-from-estimates-to-financial-decisions"><span class="toc-section-number">7</span> From Estimates to Financial
@@ -742,7 +752,11 @@ Checks</a></li>
 <li><a href="#a-new-event-year-exercise" id="toc-a-new-event-year-exercise"><span class="toc-section-number">8.2</span> A New Event-Year Exercise</a></li>
 <li><a href="#an-integrated-exercise-for-a-different-book" id="toc-an-integrated-exercise-for-a-different-book"><span class="toc-section-number">8.3</span> An Integrated Exercise for a
 Different Book</a></li>
-<li><a href="#executable-checks-for-the-expanded-risk-examples" id="toc-executable-checks-for-the-expanded-risk-examples"><span class="toc-section-number">8.4</span> Executable Checks for the Expanded
+<li><a href="#practice-reconstruct-diagnose-and-correct" id="toc-practice-reconstruct-diagnose-and-correct"><span class="toc-section-number">8.4</span> Practice: Reconstruct, Diagnose
+and Correct</a></li>
+<li><a href="#checks-for-the-additional-teaching-cases" id="toc-checks-for-the-additional-teaching-cases"><span class="toc-section-number">8.5</span> Checks for the Additional Teaching
+Cases</a></li>
+<li><a href="#executable-checks-for-the-expanded-risk-examples" id="toc-executable-checks-for-the-expanded-risk-examples"><span class="toc-section-number">8.6</span> Executable Checks for the Expanded
 Risk Examples</a></li>
 </ul></li>
 <li><a href="#further-reading" id="toc-further-reading"><span class="toc-section-number">9</span> Further Reading</a></li>
@@ -779,6 +793,17 @@ framework. All three use claims information, but they answer different
 questions and their numbers cannot be substituted for one another. We
 start with the terms of a policy and a common unit of risk, then move
 from observed claims to an explicitly conditional future price.</p>
+<p>The reader needs elementary algebra and comfort with tables, but no
+actuarial training or calculus. Read the policy, exposure and
+claim-record sections first; they define the common units and dates. The
+pricing and unpaid-claims sections then answer different questions using
+that record. The catastrophe section follows events through policy and
+reinsurance terms, and the financial-decision section brings the
+separate results into reporting and liquidity discussions. Readers
+seeking a particular decision can use the contents and local recaps;
+complete Python and R checks can be read after the associated reasoning.
+Further Reading identifies sources and the questions they help
+answer.</p>
 <p>An occurrence-triggered liability policy generally responds to a
 covered occurrence during its period even when the claim is reported
 later, subject to its wording. A claims-made policy generally requires a
@@ -794,6 +819,13 @@ claim, notice and definitions must all satisfy the actual contract. The
 medical malpractice insurance overview</a> describes these two broad
 policy types. Different triggers also change the appropriate cohort and
 data needed for pricing or reserving.</p>
+<p><strong>Source verification.</strong> The descriptions of UK SCR
+coverage, Australia’s APRA GPS 110 and US risk-based capital in the
+financial-decisions section were checked against the linked Bank of
+England, APRA and NAIC primary pages. Other time-sensitive or
+jurisdiction-specific claims require their own current source and
+local-applicability check; a citation or this note does not certify the
+whole primer.</p>
 <h1 data-number="2" role="heading" aria-level="2" id="policies-exposure-and-the-claims-record"><span class="header-section-number">2</span> Policies, Exposure and the Claims
 Record</h1>
 <p>A policy has an inception and an expiry. Written premium is
@@ -977,6 +1009,42 @@ with a relevant broader group can reduce sampling variation but can also
 hide genuine differences. Risk classification requires judgement about
 predictive value, data quality, fairness and applicable local rules, not
 just a mechanically stable average.</p>
+<h2 data-number="3.1" role="heading" aria-level="3" id="from-claim-probabilities-to-an-aggregate"><span class="header-section-number">3.1</span> From Claim Probabilities to an
+Aggregate</h2>
+<p>A probability describes uncertainty before an outcome is known; it is
+not the fraction of a single policy’s eventual claim. Consider two
+otherwise comparable policy-years. For each, suppose independently that
+there is either no claim or one claim of exactly £100, each with
+probability one-half. The possibilities for the total are £0, £100 and
+£200. There is one way out of four to get no claims, two ways to get one
+and one way to get two, so their probabilities are one-quarter, one-half
+and one-quarter. Multiplying each possible total by its probability and
+adding gives expected total loss £100, or £50 per policy-year. The
+expected count is one claim across the two policy-years; multiplying it
+by the fixed £100 severity gives the same total. This frequency–severity
+identity requires the count and severity to describe compatible claims
+and exposure.</p>
+<p>The expectation does not say the insurer will actually pay £100. The
+chance of £200 in this stipulated model is one-quarter; the mean alone
+would not reveal that tail. If each policy instead has a one-quarter
+claim probability and the same fixed severity, the probabilities of £0,
+£100 and £200 become 9/16, 6/16 and 1/16, with expected loss £50 across
+both policies. This is a <strong>parameter sensitivity</strong>: we have
+stipulated a different probability, not learned its true value from two
+observations. Uncertainty about that probability and structural
+uncertainty about the independence and fixed-severity assumptions are
+different. A common storm can make the two claims occur together;
+varying repair costs or allowing multiple claims changes the
+distribution again.</p>
+<p>For a pricing decision, expected loss per consistent unit contributes
+to the indication. For a liquidity or reinsurance decision, the
+frequency of high aggregate outcomes also matters. Changing a model’s
+probability can change both, but a small sample does not tell us which
+parameter is right. Compare observations on matched exposure and claim
+definitions, investigate dependence and test plausible alternatives. The
+<a href="https://openstax.org/books/introductory-statistics/pages/4-3-binomial-distribution">OpenStax
+binomial discussion</a> describes the fixed-trial and independence
+assumptions; this toy is not a fitted model of the portfolio.</p>
 <h1 data-number="4" role="heading" aria-level="2" id="from-experience-to-a-future-indication"><span class="header-section-number">4</span> From Experience to a Future
 Indication</h1>
 <p>The historical £600 per policy-year contains a stipulated £300,000
@@ -1123,7 +1191,50 @@ implementation. Trend, competitive response and lawful use of
 classification require evidence and local judgement; this illustrative
 rate is not a filing or recommendation. The <a href="#checks-for-mix-and-development-comparisons">complete paired
 checks</a> appear after the reserving comparison below.</p>
-<h2 data-number="4.3" role="heading" aria-level="3" id="reproducing-the-calculation"><span class="header-section-number">4.3</span> Reproducing the
+<h2 data-number="4.3" role="heading" aria-level="3" id="selection-renewal-and-the-underwriting-cycle"><span class="header-section-number">4.3</span> Selection, Renewal and the
+Underwriting Cycle</h2>
+<p>A change in the distribution of policies is <strong>mix
+change</strong>; it is not automatically adverse selection. Adverse
+selection is a mechanism in which take-up or retention differs by risk
+in a way that leaves the insurer with a less favourable group at the
+terms offered, especially where the customer knows something relevant
+that the price does not reflect. To see the distinction, suppose two
+initially equal groups have expected loss costs £100 and £300 per
+policy-year, and both are offered a single £200 premium before expenses.
+If 80 lower-cost and 20 higher-cost customers renew, their expected
+average loss is £140. If instead 20 lower-cost and 80 higher-cost
+customers renew, it is £260. The second mix has a higher expected cost,
+but these totals alone do not prove why customers left or that private
+information caused their choices. The £200 is not an adequate
+expense-loaded rate merely because it equals the initial average.</p>
+<p>Suppose further, purely as a behavioural hypothesis, lower-risk
+customers have better outside offers and are more likely to leave after
+a price increase while higher-risk customers remain. The average cost of
+the retained book can rise; a further uniform increase may then change
+retention again. The insurer should compare quotes, acceptance, renewal,
+coverage and later developed claims by relevant group, examine competing
+explanations and assess lawful and fair use of data. Do not infer
+individual intent or causation from a single renewal cycle. The US <a href="https://www.actuarialstandardsboard.org/asops/risk-classification-practice-areas/">ASOP
+12 on risk classification</a> discusses adverse selection and risk
+classes in its professional context; it does not prescribe a universal
+classification. Segmentation can help match expected cost, but small
+samples, prohibited variables and changing behaviour can make a
+classification unreliable or inappropriate.</p>
+<p>The <strong>underwriting cycle</strong> is a broader pattern in which
+market pricing, capacity and profitability can change over time. In a
+competitive period, premiums may fall or terms broaden; after poor
+results or reduced capacity, insurers may raise prices or tighten terms.
+Reporting delays, reserve revisions, capital, reinsurance and
+competition can interact, and different lines can behave differently. It
+is not a guaranteed clock or a rule that prices must turn on a
+particular date. A manager compares a prospective indication with market
+and operational evidence, documents the decision and monitors actual mix
+and claims rather than assuming either that the model dictates the price
+or that low current losses prove lasting adequacy. The CAS <a href="https://www.casact.org/abstract/underwriting-cycles-and-business-strategies-0">underwriting-cycle
+abstract</a> identifies fluctuations in premiums and profitability; the
+hypothetical renewal example is not evidence that a specific market
+follows that mechanism.</p>
+<h2 data-number="4.4" role="heading" aria-level="3" id="reproducing-the-calculation"><span class="header-section-number">4.4</span> Reproducing the
 Calculation</h2>
 <p>The standalone Python and R programmes below use the same stipulated
 inputs, including the two-event fourth year. They check hand-derived
@@ -1228,7 +1339,7 @@ cannot establish a dependable catastrophe distribution. The reserving
 section derives the historical ultimate from a deliberately small
 triangle; a defensible event model and broader sensitivities are still
 needed before a decision is made.</p>
-<h2 data-number="4.4" role="heading" aria-level="3" id="from-dated-records-to-a-price-check"><span class="header-section-number">4.4</span> From Dated Records to a Price
+<h2 data-number="4.5" role="heading" aria-level="3" id="from-dated-records-to-a-price-check"><span class="header-section-number">4.5</span> From Dated Records to a Price
 Check</h2>
 <p>The cohort totals can be traced to a compact synthetic ledger, rather
 than accepted as unexplained inputs. The example programme represents
@@ -1255,7 +1366,7 @@ payment belong to the following calendar year. The ledger supports only
 those two valuation dates and rejects other dates; it does not
 reconstruct the case estimate on intervening dates. A retrospectively
 known late claim is not proof that all unreported claims are known.</p>
-<h3 data-number="4.4.1" role="heading" aria-level="4" id="reconcile-two-pricing-views"><span class="header-section-number">4.4.1</span> Reconcile Two Pricing
+<h3 data-number="4.5.1" role="heading" aria-level="4" id="reconcile-two-pricing-views"><span class="header-section-number">4.5.1</span> Reconcile Two Pricing
 Views</h3>
 <p>The pure-premium method divides future expected gross loss by future
 exposure, then loads it for variable expenses and margin. A loss-ratio
@@ -1276,7 +1387,7 @@ pattern or coverage changes the appropriate adjustment. Distinguish the
 experience-period on-levelling step from a projection of premium per
 exposure and from a trend in losses. Both the pure-premium and
 loss-ratio views need a consistent prospective basis.</p>
-<h3 data-number="4.4.2" role="heading" aria-level="4" id="a-failed-assumption-and-a-revision"><span class="header-section-number">4.4.2</span> A Failed Assumption and a
+<h3 data-number="4.5.2" role="heading" aria-level="4" id="a-failed-assumption-and-a-revision"><span class="header-section-number">4.5.2</span> A Failed Assumption and a
 Revision</h3>
 <p>For this comparison, suppose future coverage runs from 1 March 2025
 to 1 March 2026, after both valuations. Stipulate that the same one-year
@@ -1304,7 +1415,7 @@ practice, estimate development at the later age, review the additional
 claim and its case estimate, and check whether it belongs in the
 catastrophe attribution. The revision is conditional on those unverified
 selections, not a recommended price.</p>
-<h3 data-number="4.4.3" role="heading" aria-level="4" id="uncertainty-and-pooling"><span class="header-section-number">4.4.3</span> Uncertainty and Pooling</h3>
+<h3 data-number="4.5.3" role="heading" aria-level="4" id="uncertainty-and-pooling"><span class="header-section-number">4.5.3</span> Uncertainty and Pooling</h3>
 <p>A separate miniature probability model makes the difference between
 average cost and variation visible. Consider two independent, identical
 policies, each with a one-half chance of one £100 loss and otherwise no
@@ -1838,6 +1949,24 @@ delayed or disputed. Confirm collectability, timing, counterparty and
 whether the same item is already in paid or case data before adjusting.
 Applicable accounting and regulatory conventions determine presentation
 and measurement.</p>
+<p>A further distinction matters before adding a single expense
+allowance. An external adjuster’s invoice attributable to one named
+claim is an example of an <strong>allocated loss adjustment
+expense</strong> (ALAE); the shared costs of operating a claims
+department that cannot be assigned directly to individual claims are an
+example of <strong>unallocated loss adjustment expense</strong> (ULAE).
+The classification depends on the organisation’s accounting and
+allocation rules, and the same cost must not appear in both. Suppose the
+separate £20,000 future expense allowance above consists of £8,000 of
+such claim-specific costs and £12,000 of shared costs. They sum to
+£20,000; adding them to the £200,000 loss-only unpaid gives £220,000,
+and deducting the separately collectible £10,000 salvage gives £210,000.
+They are a breakdown of the earlier allowance, not an additional
+£20,000. Timing, collectability and the applicable reporting basis still
+matter. US <a href="https://www.actuarialstandardsboard.org/asops/propertycasualty-unpaid-claim-estimates/">ASOP
+43</a> includes associated claim adjustment expenses in its defined
+scope unless otherwise stated; its professional scope does not dictate
+every jurisdiction’s accounting.</p>
 <p>The standalone examples below reconstruct both observed triangles
 from the claim histories, check hand targets, compare methods and
 calculate the expense boundary. Money is in £000. They assert the
@@ -2403,7 +2532,59 @@ stipulated cap, not an automatic feature of an occurrence treaty or a
 synonym for a reinstatement. Actual event definition, reinstatement
 rights and premiums, aggregate terms, prior utilisation, collectability
 and contract dates can all change the result.</p>
-<h2 data-number="6.3" role="heading" aria-level="3" id="occurrence-and-aggregate-exceedance"><span class="header-section-number">6.3</span> Occurrence and Aggregate
+<h2 data-number="6.3" role="heading" aria-level="3" id="reinstating-an-exhausted-layer"><span class="header-section-number">6.3</span> Reinstating an Exhausted
+Layer</h2>
+<p>A per-occurrence limit says how much a layer can pay for one event;
+it does not by itself tell us how much capacity remains for later
+events. A <strong>reinstatement</strong> can restore some or all
+exhausted cover under the treaty’s conditions, sometimes for an
+additional premium. This differs from an annual aggregate cap, which
+limits total recovery across the year. Neither feature should be
+inferred without reading the contract.</p>
+<p>Consider a separate treaty paying up to £150,000 excess of £100,000,
+with three successive £250,000 covered events. Suppose its initial
+£150,000 capacity is exhausted by the first event. With no reinstatement
+and no other available capacity, recoveries are £150,000, zero and zero.
+With one stipulated full reinstatement available after the first event,
+recoveries are £150,000, £150,000 and zero: the second exhausts the
+restored capacity and no further restoration is available. If this
+particular contract charges a fixed £15,000 to restore it, the two
+recoveries total £300,000 and recovery less that separate charge is
+£285,000. The premium is a separate cash flow, not a reduction in gross
+event loss.</p>
+<p>This simple example assumes each event meets the treaty definition,
+no aggregate cap or exclusions, full collectability and restoration
+before the second event. Other treaties can restore only part of a
+layer, specify proportional charges or different timing, or cap annual
+recoveries. Compare the contract’s remaining capacity after each event
+before deciding what protection remains; do not treat the earlier
+aggregate-cap scenario as a reinstatement. <a href="https://www.lloyds.com/market-resources/requirements-and-standards/lloyds-requirements-of-the-council/operating-at-lloyds/performance-management/outwards-reinsurance">Lloyd’s
+outwards-reinsurance requirements</a> recognise allocation of
+reinstatement premiums and recoveries in their stated context; actual
+treaty wording governs this illustration.</p>
+<h2 data-number="6.4" role="heading" aria-level="3" id="a-spatial-sensitivity-before-financial-terms"><span class="header-section-number">6.4</span> A Spatial Sensitivity Before
+Financial Terms</h2>
+<p>The two-location calculation above starts with stipulated damage. To
+expose one possible earlier handoff, suppose a different toy book has
+two locations, each with £100,000 insured value. Let a dimensionless
+intensity multiplied by a stipulated susceptibility of 0.5 give the
+damaged share. In a dispersed scenario the intensities are 0.5 and 0.1,
+so physical damages are £25,000 and £5,000. With a separate £5,000
+deductible at each location and no policy limit binding, covered losses
+are £20,000 and zero. An occurrence treaty paying up to £20,000 above a
+£10,000 retention recovers £10,000 and leaves £10,000 retained.</p>
+<p>In a concentrated scenario, suppose both locations instead experience
+intensity 0.5; their physical damages are £25,000 each and covered
+losses £20,000 each. The same treaty recovers its £20,000 limit, leaving
+£20,000 retained. The change is caused by stipulated joint event
+intensity and location response, not by an increase in total insured
+value. A model must investigate where insured assets are, whether one
+event affects them together, the uncertainty in local intensity,
+response and rebuilding, and how policy terms aggregate. The simple
+multiplication is a teaching device, not an engineering vulnerability
+function or a forecast; changing concentration can change results in
+ways this two-location example does not capture.</p>
+<h2 data-number="6.5" role="heading" aria-level="3" id="occurrence-and-aggregate-exceedance"><span class="header-section-number">6.5</span> Occurrence and Aggregate
 Exceedance</h2>
 <p>For an annual <strong>occurrence exceedance</strong> measure, take
 each year’s largest event and count the years in which it exceeds a
@@ -2638,7 +2819,7 @@ the complete finite-catalogue steps, not a fitted curve or a probability
 assigned to unobserved events. Event losses are rounded to eight decimal
 places in £000 before threshold comparisons to avoid floating-point tie
 errors; this does not change any stated event loss.</p>
-<h2 data-number="6.4" role="heading" aria-level="3" id="an-omitted-peril-and-catalogue-uncertainty"><span class="header-section-number">6.4</span> An Omitted Peril and Catalogue
+<h2 data-number="6.6" role="heading" aria-level="3" id="an-omitted-peril-and-catalogue-uncertainty"><span class="header-section-number">6.6</span> An Omitted Peril and Catalogue
 Uncertainty</h2>
 <p>The event catalogue can be wrong before any arithmetic begins. Hazard
 describes where, when and how often damaging events may occur and their
@@ -2849,7 +3030,7 @@ historical notice illustrates why a catastrophe can change both payment
 timing and claim-handling procedures, and why an old development pattern
 may need review. It does not supply an event-loss distribution, validate
 the synthetic figures or establish current policy terms.</p>
-<h2 data-number="6.5" role="heading" aria-level="3" id="check-a-model-before-using-its-output"><span class="header-section-number">6.5</span> Check a Model Before Using Its
+<h2 data-number="6.7" role="heading" aria-level="3" id="check-a-model-before-using-its-output"><span class="header-section-number">6.7</span> Check a Model Before Using Its
 Output</h2>
 <p>Start with the intended decision. A model suitable for comparing two
 ordinary-loss assumptions may not contain the data or dependence needed
@@ -2890,7 +3071,7 @@ review. US <a href="https://www.actuarialstandardsboard.org/asops/modeling-3/">A
 56, <em>Modeling</em></a> discusses purpose, model testing and output
 validation in its professional scope; it is not a universal legal rule
 or a guarantee of prediction.</p>
-<h2 data-number="6.6" role="heading" aria-level="3" id="carry-the-change-into-price-and-retained-stress"><span class="header-section-number">6.6</span> Carry the Change into Price and
+<h2 data-number="6.8" role="heading" aria-level="3" id="carry-the-change-into-price-and-retained-stress"><span class="header-section-number">6.8</span> Carry the Change into Price and
 Retained Stress</h2>
 <p>The baseline mean gross catastrophe loss is £210,000 per year and
 mean ceded recovery is £100,000. These are the prospective allowances
@@ -3316,6 +3497,20 @@ report separates those balance-sheet and coverage measures. An
 accounting adjustment, a prudential risk measure and the management cash
 surplus answer different questions; we have not supplied the inputs to
 calculate actual IFRS balances, eligible own funds or SCR.</p>
+<p>To see how a purpose changes the question, take a separate
+hypothetical £100,000 claim payment exactly one year away and discount
+it at a stipulated 5%: its present value is approximately £95,238. That
+is a time-value calculation, not an IFRS 17 balance: it supplies neither
+a complete set of cash flows nor the required risk adjustment and other
+applicable measurement inputs. Separately suppose a management
+illustration has assets of £130,000 and liabilities of £100,000 on a
+consistent stated basis, leaving £30,000, and compares that amount with
+a hypothetical internal requirement of £25,000. The ratio is 120%. This
+only explains the arithmetic of a coverage comparison. Accounting assets
+less liabilities are not automatically eligible regulatory own funds,
+the £25,000 is not an SCR, and no jurisdiction’s capital formula has
+been applied. Ask which measurement basis, date, recoverability and rule
+each question needs before combining figures.</p>
 <p>A simple future-cover comparison also needs a boundary. If expected
 future premium is £90,000 and expected cost is £100,000 on a consistent
 nominal basis, the £10,000 gap is a warning to investigate an
@@ -4102,7 +4297,184 @@ the recovery date and collectability are reliable. The 30 is a
 borrowing, not a premium or additional recovery. These dates and
 complete settlement are assumptions, not an accounting opinion or
 solvency determination.</p>
-<h2 data-number="8.4" role="heading" aria-level="3" id="executable-checks-for-the-expanded-risk-examples"><span class="header-section-number">8.4</span> Executable Checks for the
+<h2 data-number="8.4" role="heading" aria-level="3" id="practice-reconstruct-diagnose-and-correct"><span class="header-section-number">8.4</span> Practice: Reconstruct, Diagnose
+and Correct</h2>
+<p>Use a new hypothetical book and the stated 360-day exposure-year
+convention. One policy is covered for 360 days and another for 180 days
+in the valuation period; assume risk is earned uniformly. At the
+valuation, paid claims are £40,000 and case outstanding on known claims
+is £30,000. A separately selected ultimate is £100,000. Calculate earned
+exposure, incurred, broad IBNR and unpaid. A colleague says unpaid is
+£30,000 because that is ultimate less incurred. What was omitted?</p>
+<p><strong>Worked answer.</strong> Earned exposure is 360/360 + 180/360
+= 1.5 policy-years. Incurred is £40,000 + £30,000 = £70,000. Broad IBNR
+is £100,000 − £70,000 = £30,000, whereas unpaid is £100,000 − £40,000 =
+£60,000. The colleague omitted the £30,000 case outstanding. The 360-day
+convention and uniform risk are explicit simplifications; a different
+time convention or seasonal exposure can change the denominator. The
+selected ultimate is not validated by the ledger.</p>
+<p>Now suppose the same £70,000 incurred and £40,000 paid are observed
+after a reporting-process slowdown. An earlier pattern gives an incurred
+factor of 1.25; an independently stipulated expected ultimate is
+£100,000. A separately hypothesised slower pattern has factor 1.50.
+Calculate ultimate and unpaid by chain ladder and Bornhuetter–Ferguson
+under both patterns, then explain whether to release funds based on the
+old result.</p>
+<p><strong>Worked answer.</strong> The old chain-ladder calculation
+gives ultimate £87,500 and unpaid £47,500. Bornhuetter–Ferguson adds the
+prior’s unreported one-fifth to incurred, giving ultimate £90,000 and
+unpaid £50,000. With the hypothesised slower factor of 1.50, chain
+ladder gives ultimate £105,000 and unpaid £65,000; the prior-based
+result is approximately £103,333 ultimate and £63,333 unpaid. A decision
+to release funds based only on the old incurred pattern needs review
+because the data-generating process changed. Compare reporting lags,
+exposure, case estimates and comparable cohorts before selecting a
+factor; these are conditional sensitivities, not a validated reserve
+range.</p>
+<p>Finally, another analyst projects future catastrophe cost by taking a
+£600,000 historical ultimate that includes a £300,000 historical
+catastrophe and adding a separate £200,000 future catastrophe allowance,
+producing £800,000 before trend. If the other £300,000 is the ordinary
+base and both figures are on the same future cost level, how would you
+correct the indication?</p>
+<p><strong>Worked answer.</strong> Correct the double count: £600,000 −
+£300,000 + £200,000 = £500,000. The historical event and future losses
+are different periods; the error is retaining the historic component in
+the future estimate while adding a separate future allowance. Whether
+normalisation is appropriate and what allowance to select depend on
+evidence and purpose; no historical event alone establishes future
+frequency.</p>
+<h2 data-number="8.5" role="heading" aria-level="3" id="checks-for-the-additional-teaching-cases"><span class="header-section-number">8.5</span> Checks for the Additional
+Teaching Cases</h2>
+<p>These complete standalone programmes reproduce the hand-derived
+sensitivity, treaty, expense, spatial and practice results. Amounts are
+labelled in code; the synthetic outcomes test arithmetic, not
+suitability of the assumptions.</p>
+<p><strong>Python:</strong></p>
+<div class="sourceCode" id="teaching-repairs-python"><pre class="sourceCode python"><code class="sourceCode python"><span id="teaching-repairs-python-1"><a href="#teaching-repairs-python-1" aria-hidden="true" tabindex="-1"></a><span class="co">&quot;&quot;&quot;Additional synthetic comparisons; pounds or £000 as labelled.&quot;&quot;&quot;</span></span>
+<span id="teaching-repairs-python-2"><a href="#teaching-repairs-python-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> math <span class="im">import</span> isclose</span>
+<span id="teaching-repairs-python-3"><a href="#teaching-repairs-python-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="teaching-repairs-python-4"><a href="#teaching-repairs-python-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Renewal mix: group loss costs in pounds per policy-year.</span></span>
+<span id="teaching-repairs-python-5"><a href="#teaching-repairs-python-5" aria-hidden="true" tabindex="-1"></a>costs <span class="op">=</span> (<span class="dv">100</span>, <span class="dv">300</span>)</span>
+<span id="teaching-repairs-python-6"><a href="#teaching-repairs-python-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> weighted(counts):</span>
+<span id="teaching-repairs-python-7"><a href="#teaching-repairs-python-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">sum</span>(n <span class="op">*</span> x <span class="cf">for</span> n, x <span class="kw">in</span> <span class="bu">zip</span>(counts, costs)) <span class="op">/</span> <span class="bu">sum</span>(counts)</span>
+<span id="teaching-repairs-python-8"><a href="#teaching-repairs-python-8" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> weighted((<span class="dv">80</span>, <span class="dv">20</span>)) <span class="op">==</span> <span class="dv">140</span></span>
+<span id="teaching-repairs-python-9"><a href="#teaching-repairs-python-9" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> weighted((<span class="dv">20</span>, <span class="dv">80</span>)) <span class="op">==</span> <span class="dv">260</span></span>
+<span id="teaching-repairs-python-10"><a href="#teaching-repairs-python-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="teaching-repairs-python-11"><a href="#teaching-repairs-python-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Two independent policies, each loss 0 or £100.</span></span>
+<span id="teaching-repairs-python-12"><a href="#teaching-repairs-python-12" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> distribution(p):</span>
+<span id="teaching-repairs-python-13"><a href="#teaching-repairs-python-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> ((<span class="dv">1</span> <span class="op">-</span> p) <span class="op">**</span> <span class="dv">2</span>, <span class="dv">2</span> <span class="op">*</span> p <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> p), p <span class="op">**</span> <span class="dv">2</span>)</span>
+<span id="teaching-repairs-python-14"><a href="#teaching-repairs-python-14" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> distribution(<span class="fl">.5</span>) <span class="op">==</span> (<span class="fl">.25</span>, <span class="fl">.5</span>, <span class="fl">.25</span>)</span>
+<span id="teaching-repairs-python-15"><a href="#teaching-repairs-python-15" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> distribution(<span class="fl">.25</span>) <span class="op">==</span> (<span class="fl">.5625</span>, <span class="fl">.375</span>, <span class="fl">.0625</span>)</span>
+<span id="teaching-repairs-python-16"><a href="#teaching-repairs-python-16" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">sum</span>(x <span class="op">*</span> p <span class="cf">for</span> x, p <span class="kw">in</span> <span class="bu">zip</span>((<span class="dv">0</span>, <span class="dv">100</span>, <span class="dv">200</span>), distribution(<span class="fl">.5</span>))) <span class="op">==</span> <span class="dv">100</span></span>
+<span id="teaching-repairs-python-17"><a href="#teaching-repairs-python-17" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">sum</span>(x <span class="op">*</span> p <span class="cf">for</span> x, p <span class="kw">in</span> <span class="bu">zip</span>((<span class="dv">0</span>, <span class="dv">100</span>, <span class="dv">200</span>), distribution(<span class="fl">.25</span>))) <span class="op">==</span> <span class="dv">50</span></span>
+<span id="teaching-repairs-python-18"><a href="#teaching-repairs-python-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="teaching-repairs-python-19"><a href="#teaching-repairs-python-19" aria-hidden="true" tabindex="-1"></a><span class="co"># One stipulated treaty reinstatement; amounts in £000.</span></span>
+<span id="teaching-repairs-python-20"><a href="#teaching-repairs-python-20" aria-hidden="true" tabindex="-1"></a>events <span class="op">=</span> (<span class="dv">250</span>, <span class="dv">250</span>, <span class="dv">250</span>)</span>
+<span id="teaching-repairs-python-21"><a href="#teaching-repairs-python-21" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> recoveries(restorations):</span>
+<span id="teaching-repairs-python-22"><a href="#teaching-repairs-python-22" aria-hidden="true" tabindex="-1"></a>    remaining, restored, result <span class="op">=</span> <span class="dv">150</span>, <span class="dv">0</span>, []</span>
+<span id="teaching-repairs-python-23"><a href="#teaching-repairs-python-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> event <span class="kw">in</span> events:</span>
+<span id="teaching-repairs-python-24"><a href="#teaching-repairs-python-24" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> remaining <span class="op">==</span> <span class="dv">0</span> <span class="kw">and</span> restored <span class="op">&lt;</span> restorations:</span>
+<span id="teaching-repairs-python-25"><a href="#teaching-repairs-python-25" aria-hidden="true" tabindex="-1"></a>            remaining <span class="op">=</span> <span class="dv">150</span></span>
+<span id="teaching-repairs-python-26"><a href="#teaching-repairs-python-26" aria-hidden="true" tabindex="-1"></a>            restored <span class="op">+=</span> <span class="dv">1</span></span>
+<span id="teaching-repairs-python-27"><a href="#teaching-repairs-python-27" aria-hidden="true" tabindex="-1"></a>        recovery <span class="op">=</span> <span class="bu">min</span>(<span class="bu">max</span>(event <span class="op">-</span> <span class="dv">100</span>, <span class="dv">0</span>), <span class="dv">150</span>, remaining)</span>
+<span id="teaching-repairs-python-28"><a href="#teaching-repairs-python-28" aria-hidden="true" tabindex="-1"></a>        result.append(recovery)</span>
+<span id="teaching-repairs-python-29"><a href="#teaching-repairs-python-29" aria-hidden="true" tabindex="-1"></a>        remaining <span class="op">-=</span> recovery</span>
+<span id="teaching-repairs-python-30"><a href="#teaching-repairs-python-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> result</span>
+<span id="teaching-repairs-python-31"><a href="#teaching-repairs-python-31" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> recoveries(<span class="dv">0</span>) <span class="op">==</span> [<span class="dv">150</span>, <span class="dv">0</span>, <span class="dv">0</span>]</span>
+<span id="teaching-repairs-python-32"><a href="#teaching-repairs-python-32" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> recoveries(<span class="dv">1</span>) <span class="op">==</span> [<span class="dv">150</span>, <span class="dv">150</span>, <span class="dv">0</span>]</span>
+<span id="teaching-repairs-python-33"><a href="#teaching-repairs-python-33" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">sum</span>(recoveries(<span class="dv">1</span>)) <span class="op">-</span> <span class="dv">15</span> <span class="op">==</span> <span class="dv">285</span></span>
+<span id="teaching-repairs-python-34"><a href="#teaching-repairs-python-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="teaching-repairs-python-35"><a href="#teaching-repairs-python-35" aria-hidden="true" tabindex="-1"></a><span class="co"># Separately identified claim expenses and salvage; £000.</span></span>
+<span id="teaching-repairs-python-36"><a href="#teaching-repairs-python-36" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="dv">200</span> <span class="op">+</span> <span class="dv">8</span> <span class="op">+</span> <span class="dv">12</span> <span class="op">==</span> <span class="dv">220</span></span>
+<span id="teaching-repairs-python-37"><a href="#teaching-repairs-python-37" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="dv">200</span> <span class="op">+</span> <span class="dv">8</span> <span class="op">+</span> <span class="dv">12</span> <span class="op">-</span> <span class="dv">10</span> <span class="op">==</span> <span class="dv">210</span></span>
+<span id="teaching-repairs-python-38"><a href="#teaching-repairs-python-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="teaching-repairs-python-39"><a href="#teaching-repairs-python-39" aria-hidden="true" tabindex="-1"></a><span class="co"># Two-location event: 100 exposure each, intensity and damage ratios.</span></span>
+<span id="teaching-repairs-python-40"><a href="#teaching-repairs-python-40" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> spatial(intensities):</span>
+<span id="teaching-repairs-python-41"><a href="#teaching-repairs-python-41" aria-hidden="true" tabindex="-1"></a>    damage <span class="op">=</span> [<span class="dv">100</span> <span class="op">*</span> x <span class="op">*</span> <span class="fl">.5</span> <span class="cf">for</span> x <span class="kw">in</span> intensities]</span>
+<span id="teaching-repairs-python-42"><a href="#teaching-repairs-python-42" aria-hidden="true" tabindex="-1"></a>    insured <span class="op">=</span> [<span class="bu">max</span>(x <span class="op">-</span> <span class="dv">5</span>, <span class="dv">0</span>) <span class="cf">for</span> x <span class="kw">in</span> damage]</span>
+<span id="teaching-repairs-python-43"><a href="#teaching-repairs-python-43" aria-hidden="true" tabindex="-1"></a>    event <span class="op">=</span> <span class="bu">sum</span>(insured)</span>
+<span id="teaching-repairs-python-44"><a href="#teaching-repairs-python-44" aria-hidden="true" tabindex="-1"></a>    ceded <span class="op">=</span> <span class="bu">min</span>(<span class="bu">max</span>(event <span class="op">-</span> <span class="dv">10</span>, <span class="dv">0</span>), <span class="dv">20</span>)</span>
+<span id="teaching-repairs-python-45"><a href="#teaching-repairs-python-45" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> damage, event, ceded, event <span class="op">-</span> ceded</span>
+<span id="teaching-repairs-python-46"><a href="#teaching-repairs-python-46" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> spatial((<span class="fl">.5</span>, <span class="fl">.1</span>)) <span class="op">==</span> ([<span class="dv">25</span>, <span class="dv">5</span>], <span class="dv">20</span>, <span class="dv">10</span>, <span class="dv">10</span>)</span>
+<span id="teaching-repairs-python-47"><a href="#teaching-repairs-python-47" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> spatial((<span class="fl">.5</span>, <span class="fl">.5</span>)) <span class="op">==</span> ([<span class="dv">25</span>, <span class="dv">25</span>], <span class="dv">40</span>, <span class="dv">20</span>, <span class="dv">20</span>)</span>
+<span id="teaching-repairs-python-48"><a href="#teaching-repairs-python-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="teaching-repairs-python-49"><a href="#teaching-repairs-python-49" aria-hidden="true" tabindex="-1"></a><span class="co"># Practice: 360-day exposure year; claims in £000.</span></span>
+<span id="teaching-repairs-python-50"><a href="#teaching-repairs-python-50" aria-hidden="true" tabindex="-1"></a>exposure <span class="op">=</span> <span class="dv">360</span> <span class="op">/</span> <span class="dv">360</span> <span class="op">+</span> <span class="dv">180</span> <span class="op">/</span> <span class="dv">360</span></span>
+<span id="teaching-repairs-python-51"><a href="#teaching-repairs-python-51" aria-hidden="true" tabindex="-1"></a>paid, case, ultimate <span class="op">=</span> <span class="dv">40</span>, <span class="dv">30</span>, <span class="dv">100</span></span>
+<span id="teaching-repairs-python-52"><a href="#teaching-repairs-python-52" aria-hidden="true" tabindex="-1"></a>incurred <span class="op">=</span> paid <span class="op">+</span> case</span>
+<span id="teaching-repairs-python-53"><a href="#teaching-repairs-python-53" aria-hidden="true" tabindex="-1"></a>ibnr, unpaid <span class="op">=</span> ultimate <span class="op">-</span> incurred, ultimate <span class="op">-</span> paid</span>
+<span id="teaching-repairs-python-54"><a href="#teaching-repairs-python-54" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> (exposure, incurred, ibnr, unpaid) <span class="op">==</span> (<span class="fl">1.5</span>, <span class="dv">70</span>, <span class="dv">30</span>, <span class="dv">60</span>)</span>
+<span id="teaching-repairs-python-55"><a href="#teaching-repairs-python-55" aria-hidden="true" tabindex="-1"></a>prior <span class="op">=</span> <span class="dv">100</span></span>
+<span id="teaching-repairs-python-56"><a href="#teaching-repairs-python-56" aria-hidden="true" tabindex="-1"></a>old_cl, new_cl <span class="op">=</span> incurred <span class="op">*</span> <span class="fl">1.25</span>, incurred <span class="op">*</span> <span class="fl">1.5</span></span>
+<span id="teaching-repairs-python-57"><a href="#teaching-repairs-python-57" aria-hidden="true" tabindex="-1"></a>old_bf <span class="op">=</span> incurred <span class="op">+</span> prior <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> <span class="dv">1</span> <span class="op">/</span> <span class="fl">1.25</span>)</span>
+<span id="teaching-repairs-python-58"><a href="#teaching-repairs-python-58" aria-hidden="true" tabindex="-1"></a>new_bf <span class="op">=</span> incurred <span class="op">+</span> prior <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> <span class="dv">1</span> <span class="op">/</span> <span class="fl">1.5</span>)</span>
+<span id="teaching-repairs-python-59"><a href="#teaching-repairs-python-59" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> (old_cl, old_bf, new_cl) <span class="op">==</span> (<span class="fl">87.5</span>, <span class="dv">90</span>, <span class="dv">105</span>)</span>
+<span id="teaching-repairs-python-60"><a href="#teaching-repairs-python-60" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> isclose(new_bf, <span class="dv">310</span> <span class="op">/</span> <span class="dv">3</span>, abs_tol<span class="op">=</span><span class="fl">1e-10</span>)</span>
+<span id="teaching-repairs-python-61"><a href="#teaching-repairs-python-61" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> (old_cl <span class="op">-</span> paid, old_bf <span class="op">-</span> paid, new_cl <span class="op">-</span> paid) <span class="op">==</span> (<span class="fl">47.5</span>, <span class="dv">50</span>, <span class="dv">65</span>)</span>
+<span id="teaching-repairs-python-62"><a href="#teaching-repairs-python-62" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> isclose(new_bf <span class="op">-</span> paid, <span class="dv">190</span> <span class="op">/</span> <span class="dv">3</span>, abs_tol<span class="op">=</span><span class="fl">1e-10</span>)</span>
+<span id="teaching-repairs-python-63"><a href="#teaching-repairs-python-63" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="dv">600</span> <span class="op">+</span> <span class="dv">200</span> <span class="op">==</span> <span class="dv">800</span> <span class="kw">and</span> <span class="dv">600</span> <span class="op">-</span> <span class="dv">300</span> <span class="op">+</span> <span class="dv">200</span> <span class="op">==</span> <span class="dv">500</span></span>
+<span id="teaching-repairs-python-64"><a href="#teaching-repairs-python-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="teaching-repairs-python-65"><a href="#teaching-repairs-python-65" aria-hidden="true" tabindex="-1"></a><span class="co"># Separate purpose illustration, £000; not IFRS or regulatory capital.</span></span>
+<span id="teaching-repairs-python-66"><a href="#teaching-repairs-python-66" aria-hidden="true" tabindex="-1"></a>present_value <span class="op">=</span> <span class="dv">100</span> <span class="op">/</span> <span class="fl">1.05</span></span>
+<span id="teaching-repairs-python-67"><a href="#teaching-repairs-python-67" aria-hidden="true" tabindex="-1"></a>resources, requirement <span class="op">=</span> <span class="dv">130</span> <span class="op">-</span> <span class="dv">100</span>, <span class="dv">25</span></span>
+<span id="teaching-repairs-python-68"><a href="#teaching-repairs-python-68" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> isclose(present_value, <span class="dv">2000</span> <span class="op">/</span> <span class="dv">21</span>, abs_tol<span class="op">=</span><span class="fl">1e-10</span>)</span>
+<span id="teaching-repairs-python-69"><a href="#teaching-repairs-python-69" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> resources <span class="op">==</span> <span class="dv">30</span> <span class="kw">and</span> resources <span class="op">/</span> requirement <span class="op">==</span> <span class="fl">1.2</span></span>
+<span id="teaching-repairs-python-70"><a href="#teaching-repairs-python-70" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;selection averages:&#39;</span>, weighted((<span class="dv">80</span>, <span class="dv">20</span>)), weighted((<span class="dv">20</span>, <span class="dv">80</span>)))</span>
+<span id="teaching-repairs-python-71"><a href="#teaching-repairs-python-71" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;reinstated recovery:&#39;</span>, recoveries(<span class="dv">1</span>))</span>
+<span id="teaching-repairs-python-72"><a href="#teaching-repairs-python-72" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;practice exposure, IBNR, unpaid:&#39;</span>, exposure, ibnr, unpaid)</span></code></pre></div>
+<p><strong>R:</strong></p>
+<div class="sourceCode" id="teaching-repairs-r"><pre class="sourceCode r"><code class="sourceCode r"><span id="teaching-repairs-r-1"><a href="#teaching-repairs-r-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Additional synthetic comparisons; pounds or £000 as labelled.</span></span>
+<span id="teaching-repairs-r-2"><a href="#teaching-repairs-r-2" aria-hidden="true" tabindex="-1"></a>costs <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">100</span>, <span class="dv">300</span>)</span>
+<span id="teaching-repairs-r-3"><a href="#teaching-repairs-r-3" aria-hidden="true" tabindex="-1"></a>weighted <span class="ot">&lt;-</span> <span class="cf">function</span>(counts) <span class="fu">sum</span>(counts <span class="sc">*</span> costs) <span class="sc">/</span> <span class="fu">sum</span>(counts)</span>
+<span id="teaching-repairs-r-4"><a href="#teaching-repairs-r-4" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">weighted</span>(<span class="fu">c</span>(<span class="dv">80</span>, <span class="dv">20</span>)) <span class="sc">==</span> <span class="dv">140</span>, <span class="fu">weighted</span>(<span class="fu">c</span>(<span class="dv">20</span>, <span class="dv">80</span>)) <span class="sc">==</span> <span class="dv">260</span>)</span>
+<span id="teaching-repairs-r-5"><a href="#teaching-repairs-r-5" aria-hidden="true" tabindex="-1"></a>distribution <span class="ot">&lt;-</span> <span class="cf">function</span>(p) <span class="fu">c</span>((<span class="dv">1</span><span class="sc">-</span>p)<span class="sc">^</span><span class="dv">2</span>, <span class="dv">2</span><span class="sc">*</span>p<span class="sc">*</span>(<span class="dv">1</span><span class="sc">-</span>p), p<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="teaching-repairs-r-6"><a href="#teaching-repairs-r-6" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">distribution</span>(.<span class="dv">5</span>) <span class="sc">==</span> <span class="fu">c</span>(.<span class="dv">25</span>, .<span class="dv">5</span>, .<span class="dv">25</span>)),</span>
+<span id="teaching-repairs-r-7"><a href="#teaching-repairs-r-7" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(<span class="fu">distribution</span>(.<span class="dv">25</span>) <span class="sc">==</span> <span class="fu">c</span>(.<span class="dv">5625</span>, .<span class="dv">375</span>, .<span class="dv">0625</span>)),</span>
+<span id="teaching-repairs-r-8"><a href="#teaching-repairs-r-8" aria-hidden="true" tabindex="-1"></a>          <span class="fu">sum</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">100</span>, <span class="dv">200</span>) <span class="sc">*</span> <span class="fu">distribution</span>(.<span class="dv">5</span>)) <span class="sc">==</span> <span class="dv">100</span>,</span>
+<span id="teaching-repairs-r-9"><a href="#teaching-repairs-r-9" aria-hidden="true" tabindex="-1"></a>          <span class="fu">sum</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">100</span>, <span class="dv">200</span>) <span class="sc">*</span> <span class="fu">distribution</span>(.<span class="dv">25</span>)) <span class="sc">==</span> <span class="dv">50</span>)</span>
+<span id="teaching-repairs-r-10"><a href="#teaching-repairs-r-10" aria-hidden="true" tabindex="-1"></a>events <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">250</span>, <span class="dv">250</span>, <span class="dv">250</span>)</span>
+<span id="teaching-repairs-r-11"><a href="#teaching-repairs-r-11" aria-hidden="true" tabindex="-1"></a>recoveries <span class="ot">&lt;-</span> <span class="cf">function</span>(restorations) {</span>
+<span id="teaching-repairs-r-12"><a href="#teaching-repairs-r-12" aria-hidden="true" tabindex="-1"></a>  remaining <span class="ot">&lt;-</span> <span class="dv">150</span>; restored <span class="ot">&lt;-</span> <span class="dv">0</span>; result <span class="ot">&lt;-</span> <span class="fu">numeric</span>(<span class="fu">length</span>(events))</span>
+<span id="teaching-repairs-r-13"><a href="#teaching-repairs-r-13" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">seq_along</span>(events)) {</span>
+<span id="teaching-repairs-r-14"><a href="#teaching-repairs-r-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (remaining <span class="sc">==</span> <span class="dv">0</span> <span class="sc">&amp;&amp;</span> restored <span class="sc">&lt;</span> restorations) {</span>
+<span id="teaching-repairs-r-15"><a href="#teaching-repairs-r-15" aria-hidden="true" tabindex="-1"></a>      remaining <span class="ot">&lt;-</span> <span class="dv">150</span>; restored <span class="ot">&lt;-</span> restored <span class="sc">+</span> <span class="dv">1</span></span>
+<span id="teaching-repairs-r-16"><a href="#teaching-repairs-r-16" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="teaching-repairs-r-17"><a href="#teaching-repairs-r-17" aria-hidden="true" tabindex="-1"></a>    result[i] <span class="ot">&lt;-</span> <span class="fu">min</span>(<span class="fu">max</span>(events[i] <span class="sc">-</span> <span class="dv">100</span>, <span class="dv">0</span>), <span class="dv">150</span>, remaining)</span>
+<span id="teaching-repairs-r-18"><a href="#teaching-repairs-r-18" aria-hidden="true" tabindex="-1"></a>    remaining <span class="ot">&lt;-</span> remaining <span class="sc">-</span> result[i]</span>
+<span id="teaching-repairs-r-19"><a href="#teaching-repairs-r-19" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="teaching-repairs-r-20"><a href="#teaching-repairs-r-20" aria-hidden="true" tabindex="-1"></a>  result</span>
+<span id="teaching-repairs-r-21"><a href="#teaching-repairs-r-21" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="teaching-repairs-r-22"><a href="#teaching-repairs-r-22" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">recoveries</span>(<span class="dv">0</span>) <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">150</span>, <span class="dv">0</span>, <span class="dv">0</span>)),</span>
+<span id="teaching-repairs-r-23"><a href="#teaching-repairs-r-23" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(<span class="fu">recoveries</span>(<span class="dv">1</span>) <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">150</span>, <span class="dv">150</span>, <span class="dv">0</span>)),</span>
+<span id="teaching-repairs-r-24"><a href="#teaching-repairs-r-24" aria-hidden="true" tabindex="-1"></a>          <span class="fu">sum</span>(<span class="fu">recoveries</span>(<span class="dv">1</span>)) <span class="sc">-</span> <span class="dv">15</span> <span class="sc">==</span> <span class="dv">285</span>,</span>
+<span id="teaching-repairs-r-25"><a href="#teaching-repairs-r-25" aria-hidden="true" tabindex="-1"></a>          <span class="dv">200</span> <span class="sc">+</span> <span class="dv">8</span> <span class="sc">+</span> <span class="dv">12</span> <span class="sc">==</span> <span class="dv">220</span>, <span class="dv">200</span> <span class="sc">+</span> <span class="dv">8</span> <span class="sc">+</span> <span class="dv">12</span> <span class="sc">-</span> <span class="dv">10</span> <span class="sc">==</span> <span class="dv">210</span>)</span>
+<span id="teaching-repairs-r-26"><a href="#teaching-repairs-r-26" aria-hidden="true" tabindex="-1"></a>spatial <span class="ot">&lt;-</span> <span class="cf">function</span>(intensities) {</span>
+<span id="teaching-repairs-r-27"><a href="#teaching-repairs-r-27" aria-hidden="true" tabindex="-1"></a>  damage <span class="ot">&lt;-</span> <span class="dv">100</span> <span class="sc">*</span> intensities <span class="sc">*</span> .<span class="dv">5</span></span>
+<span id="teaching-repairs-r-28"><a href="#teaching-repairs-r-28" aria-hidden="true" tabindex="-1"></a>  insured <span class="ot">&lt;-</span> <span class="fu">pmax</span>(damage <span class="sc">-</span> <span class="dv">5</span>, <span class="dv">0</span>)</span>
+<span id="teaching-repairs-r-29"><a href="#teaching-repairs-r-29" aria-hidden="true" tabindex="-1"></a>  event <span class="ot">&lt;-</span> <span class="fu">sum</span>(insured); ceded <span class="ot">&lt;-</span> <span class="fu">min</span>(<span class="fu">max</span>(event <span class="sc">-</span> <span class="dv">10</span>, <span class="dv">0</span>), <span class="dv">20</span>)</span>
+<span id="teaching-repairs-r-30"><a href="#teaching-repairs-r-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(damage, event, ceded, event <span class="sc">-</span> ceded)</span>
+<span id="teaching-repairs-r-31"><a href="#teaching-repairs-r-31" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="teaching-repairs-r-32"><a href="#teaching-repairs-r-32" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">spatial</span>(<span class="fu">c</span>(.<span class="dv">5</span>, .<span class="dv">1</span>)) <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">25</span>, <span class="dv">5</span>, <span class="dv">20</span>, <span class="dv">10</span>, <span class="dv">10</span>)),</span>
+<span id="teaching-repairs-r-33"><a href="#teaching-repairs-r-33" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(<span class="fu">spatial</span>(<span class="fu">c</span>(.<span class="dv">5</span>, .<span class="dv">5</span>)) <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">25</span>, <span class="dv">25</span>, <span class="dv">40</span>, <span class="dv">20</span>, <span class="dv">20</span>)))</span>
+<span id="teaching-repairs-r-34"><a href="#teaching-repairs-r-34" aria-hidden="true" tabindex="-1"></a>exposure <span class="ot">&lt;-</span> <span class="dv">360</span><span class="sc">/</span><span class="dv">360</span> <span class="sc">+</span> <span class="dv">180</span><span class="sc">/</span><span class="dv">360</span>; paid <span class="ot">&lt;-</span> <span class="dv">40</span>; case <span class="ot">&lt;-</span> <span class="dv">30</span>; ultimate <span class="ot">&lt;-</span> <span class="dv">100</span></span>
+<span id="teaching-repairs-r-35"><a href="#teaching-repairs-r-35" aria-hidden="true" tabindex="-1"></a>incurred <span class="ot">&lt;-</span> paid <span class="sc">+</span> case; ibnr <span class="ot">&lt;-</span> ultimate <span class="sc">-</span> incurred; unpaid <span class="ot">&lt;-</span> ultimate <span class="sc">-</span> paid</span>
+<span id="teaching-repairs-r-36"><a href="#teaching-repairs-r-36" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(exposure <span class="sc">==</span> <span class="fl">1.5</span>, incurred <span class="sc">==</span> <span class="dv">70</span>, ibnr <span class="sc">==</span> <span class="dv">30</span>, unpaid <span class="sc">==</span> <span class="dv">60</span>)</span>
+<span id="teaching-repairs-r-37"><a href="#teaching-repairs-r-37" aria-hidden="true" tabindex="-1"></a>prior <span class="ot">&lt;-</span> <span class="dv">100</span>; old_cl <span class="ot">&lt;-</span> incurred <span class="sc">*</span> <span class="fl">1.25</span>; new_cl <span class="ot">&lt;-</span> incurred <span class="sc">*</span> <span class="fl">1.5</span></span>
+<span id="teaching-repairs-r-38"><a href="#teaching-repairs-r-38" aria-hidden="true" tabindex="-1"></a>old_bf <span class="ot">&lt;-</span> incurred <span class="sc">+</span> prior <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="dv">1</span><span class="sc">/</span><span class="fl">1.25</span>)</span>
+<span id="teaching-repairs-r-39"><a href="#teaching-repairs-r-39" aria-hidden="true" tabindex="-1"></a>new_bf <span class="ot">&lt;-</span> incurred <span class="sc">+</span> prior <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="dv">1</span><span class="sc">/</span><span class="fl">1.5</span>)</span>
+<span id="teaching-repairs-r-40"><a href="#teaching-repairs-r-40" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(old_cl <span class="sc">==</span> <span class="fl">87.5</span>, old_bf <span class="sc">==</span> <span class="dv">90</span>, new_cl <span class="sc">==</span> <span class="dv">105</span>,</span>
+<span id="teaching-repairs-r-41"><a href="#teaching-repairs-r-41" aria-hidden="true" tabindex="-1"></a>          <span class="fu">abs</span>(new_bf <span class="sc">-</span> <span class="dv">310</span><span class="sc">/</span><span class="dv">3</span>) <span class="sc">&lt;</span> <span class="fl">1e-10</span>,</span>
+<span id="teaching-repairs-r-42"><a href="#teaching-repairs-r-42" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(<span class="fu">c</span>(old_cl, old_bf, new_cl) <span class="sc">-</span> paid <span class="sc">==</span> <span class="fu">c</span>(<span class="fl">47.5</span>, <span class="dv">50</span>, <span class="dv">65</span>)),</span>
+<span id="teaching-repairs-r-43"><a href="#teaching-repairs-r-43" aria-hidden="true" tabindex="-1"></a>          <span class="fu">abs</span>(new_bf <span class="sc">-</span> paid <span class="sc">-</span> <span class="dv">190</span><span class="sc">/</span><span class="dv">3</span>) <span class="sc">&lt;</span> <span class="fl">1e-10</span>,</span>
+<span id="teaching-repairs-r-44"><a href="#teaching-repairs-r-44" aria-hidden="true" tabindex="-1"></a>          <span class="dv">600</span> <span class="sc">+</span> <span class="dv">200</span> <span class="sc">==</span> <span class="dv">800</span>, <span class="dv">600</span> <span class="sc">-</span> <span class="dv">300</span> <span class="sc">+</span> <span class="dv">200</span> <span class="sc">==</span> <span class="dv">500</span>)</span>
+<span id="teaching-repairs-r-45"><a href="#teaching-repairs-r-45" aria-hidden="true" tabindex="-1"></a>present_value <span class="ot">&lt;-</span> <span class="dv">100</span> <span class="sc">/</span> <span class="fl">1.05</span>; resources <span class="ot">&lt;-</span> <span class="dv">130</span> <span class="sc">-</span> <span class="dv">100</span>; requirement <span class="ot">&lt;-</span> <span class="dv">25</span></span>
+<span id="teaching-repairs-r-46"><a href="#teaching-repairs-r-46" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(present_value <span class="sc">-</span> <span class="dv">2000</span><span class="sc">/</span><span class="dv">21</span>) <span class="sc">&lt;</span> <span class="fl">1e-10</span>,</span>
+<span id="teaching-repairs-r-47"><a href="#teaching-repairs-r-47" aria-hidden="true" tabindex="-1"></a>          resources <span class="sc">==</span> <span class="dv">30</span>, resources<span class="sc">/</span>requirement <span class="sc">==</span> <span class="fl">1.2</span>)</span>
+<span id="teaching-repairs-r-48"><a href="#teaching-repairs-r-48" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">list</span>(<span class="at">selection =</span> <span class="fu">c</span>(<span class="fu">weighted</span>(<span class="fu">c</span>(<span class="dv">80</span>, <span class="dv">20</span>)), <span class="fu">weighted</span>(<span class="fu">c</span>(<span class="dv">20</span>, <span class="dv">80</span>))),</span>
+<span id="teaching-repairs-r-49"><a href="#teaching-repairs-r-49" aria-hidden="true" tabindex="-1"></a>           <span class="at">reinstated =</span> <span class="fu">recoveries</span>(<span class="dv">1</span>), <span class="at">exposure =</span> exposure,</span>
+<span id="teaching-repairs-r-50"><a href="#teaching-repairs-r-50" aria-hidden="true" tabindex="-1"></a>           <span class="at">ibnr =</span> ibnr, <span class="at">unpaid =</span> unpaid))</span></code></pre></div>
+<h2 data-number="8.6" role="heading" aria-level="3" id="executable-checks-for-the-expanded-risk-examples"><span class="header-section-number">8.6</span> Executable Checks for the
 Expanded Risk Examples</h2>
 <p>The following complete programmes check independent hand targets for
 the policy and treaty handoffs, aggregate cap, validation residuals,
@@ -4252,27 +4624,39 @@ do not combine their cash flows.</p>
 <h1 data-number="9" role="heading" aria-level="2" id="further-reading"><span class="header-section-number">9</span>
 Further Reading</h1>
 <ul>
-<li><a href="https://www.casact.org/sites/default/files/database/studynotes_friedland_estimating.pdf">Friedland,
+<li><p><a href="https://www.casact.org/sites/default/files/database/studynotes_friedland_estimating.pdf">Friedland,
 <em>Estimating Unpaid Claims Using Basic Techniques</em></a>, chapter 9:
 development and Bornhuetter–Ferguson methods. This instructional text is
-not a substitute for current local reporting requirements.</li>
-<li><a href="https://www.ifrs.org/supporting-implementation/supporting-materials-by-ifrs-standards/ifrs-17/key-terms/">IFRS
+not a substitute for current local reporting requirements.</p></li>
+<li><p><a href="https://www.ifrs.org/supporting-implementation/supporting-materials-by-ifrs-standards/ifrs-17/key-terms/">IFRS
 Foundation, IFRS 17 key terms</a>: definitions of incurred claims,
 remaining coverage and related measures. Consult the applicable standard
-and local adoption for measurement.</li>
-<li><a href="https://content.naic.org/cipr_topics/topic_catastrophe_models.htm">NAIC,
+and local adoption for measurement.</p></li>
+<li><p><a href="https://content.naic.org/cipr_topics/topic_catastrophe_models.htm">NAIC,
 catastrophe models</a>: an overview of model components and their uses
 and limits; the toy catalogue in this primer is not an implementation of
-a full model.</li>
-<li><a href="https://www.bankofengland.co.uk/prudential-regulation/publication/2026/november/dygist-2026">PRA,
+a full model.</p></li>
+<li><p><a href="https://www.bankofengland.co.uk/prudential-regulation/publication/2026/november/dygist-2026">PRA,
 Dynamic General Insurance Stress Test: 2026 results</a>: a documented
 supervisory stress exercise and discussion of reinsurance dependencies.
 Results reflect the exercise and participants, not a forecast or a
-parameter set for the synthetic case.</li>
-<li><a href="https://www.fema.gov/print/pdf/node/314605">FEMA’s 2017
+parameter set for the synthetic case.</p></li>
+<li><p><a href="https://www.fema.gov/print/pdf/node/314605">FEMA’s 2017
 Harvey claims-process notice</a>: a historical primary example of a
 temporary change to claim advances and reporting procedures, useful when
-considering development-pattern stability.</li>
+considering development-pattern stability.</p></li>
+<li><p><a href="https://www.actuarialstandardsboard.org/asops/modeling-3/">ASOP
+56, <em>Modeling</em></a>: purpose, model testing and validation from a
+US actuarial practice perspective; use it to frame a model review, not
+as evidence that the toy model is calibrated.</p></li>
+<li><p><a href="https://www.casact.org/abstract/introduction-premium-trend">CAS
+premium trend</a>: why average premium per exposure can move without a
+rate change; pair with the on-level example when investigating
+mix.</p></li>
+<li><p><a href="https://openstax.org/books/introductory-statistics/pages/4-3-binomial-distribution">OpenStax
+binomial distribution</a>: a starting point for the fixed-trial,
+common-probability and independence assumptions used in the small
+aggregate example.</p></li>
 </ul>
         <footer class="doc-disclosure">Drafted with AI assistance and reviewed by the author. The document date is that of its last substantive review.</footer>
       </div>

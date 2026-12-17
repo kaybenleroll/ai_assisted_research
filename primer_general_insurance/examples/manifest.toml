@@ -143,3 +143,15 @@ id = "risk-depth-r"
 language = "r"
 script = "examples/risk_depth.R"
 profile = "r"
+
+[[examples]]
+id = "teaching-repairs-python"
+language = "python"
+script = "examples/teaching_repairs.py"
+profile = "python-base"
+
+[[examples]]
+id = "teaching-repairs-r"
+language = "r"
+script = "examples/teaching_repairs.R"
+profile = "r"

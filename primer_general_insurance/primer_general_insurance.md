@@ -8,7 +8,11 @@ This primer develops exposure, pricing, unpaid claims, catastrophe and reinsuran
 
 Pricing asks what premium is appropriate for future coverage. Reserving instead estimates obligations from past coverage, while capital concerns resources against adverse outcomes under a specified framework. All three use claims information, but they answer different questions and their numbers cannot be substituted for one another. We start with the terms of a policy and a common unit of risk, then move from observed claims to an explicitly conditional future price.
 
+The reader needs elementary algebra and comfort with tables, but no actuarial training or calculus. Read the policy, exposure and claim-record sections first; they define the common units and dates. The pricing and unpaid-claims sections then answer different questions using that record. The catastrophe section follows events through policy and reinsurance terms, and the financial-decision section brings the separate results into reporting and liquidity discussions. Readers seeking a particular decision can use the contents and local recaps; complete Python and R checks can be read after the associated reasoning. Further Reading identifies sources and the questions they help answer.
+
 An occurrence-triggered liability policy generally responds to a covered occurrence during its period even when the claim is reported later, subject to its wording. A claims-made policy generally requires a claim to be made during the policy period, and its retroactive date, notice conditions and any extended reporting period can restrict or extend the result. For example, an event in December and a first claim in January straddle two calendar years: an occurrence policy covering December may respond, while a claims-made policy expiring in December may not respond to the January claim unless its terms provide otherwise. These are simplified alternatives, not a coverage opinion; the event, claim, notice and definitions must all satisfy the actual contract. The [NAIC's medical malpractice insurance overview](https://content.naic.org/insurance-topics/medical-malpractice-insurance) describes these two broad policy types. Different triggers also change the appropriate cohort and data needed for pricing or reserving.
+
+**Source verification.** The descriptions of UK SCR coverage, Australia's APRA GPS 110 and US risk-based capital in the financial-decisions section were checked against the linked Bank of England, APRA and NAIC primary pages. Other time-sensitive or jurisdiction-specific claims require their own current source and local-applicability check; a citation or this note does not certify the whole primer.
 
 ## Policies, Exposure and the Claims Record
 
@@ -50,6 +54,14 @@ For the same cohort and claim definition, frequency is claim count divided by ea
 
 A mean does not describe the distribution around it. Many modest losses and a portfolio with rare severe losses can share an average yet require different risk decisions. Exposure changes, a new claims handling process, inflation and random variation can each move the observed average. A small segment may have unstable experience; pooling with a relevant broader group can reduce sampling variation but can also hide genuine differences. Risk classification requires judgement about predictive value, data quality, fairness and applicable local rules, not just a mechanically stable average.
 
+### From Claim Probabilities to an Aggregate
+
+A probability describes uncertainty before an outcome is known; it is not the fraction of a single policy's eventual claim. Consider two otherwise comparable policy-years. For each, suppose independently that there is either no claim or one claim of exactly £100, each with probability one-half. The possibilities for the total are £0, £100 and £200. There is one way out of four to get no claims, two ways to get one and one way to get two, so their probabilities are one-quarter, one-half and one-quarter. Multiplying each possible total by its probability and adding gives expected total loss £100, or £50 per policy-year. The expected count is one claim across the two policy-years; multiplying it by the fixed £100 severity gives the same total. This frequency–severity identity requires the count and severity to describe compatible claims and exposure.
+
+The expectation does not say the insurer will actually pay £100. The chance of £200 in this stipulated model is one-quarter; the mean alone would not reveal that tail. If each policy instead has a one-quarter claim probability and the same fixed severity, the probabilities of £0, £100 and £200 become 9/16, 6/16 and 1/16, with expected loss £50 across both policies. This is a **parameter sensitivity**: we have stipulated a different probability, not learned its true value from two observations. Uncertainty about that probability and structural uncertainty about the independence and fixed-severity assumptions are different. A common storm can make the two claims occur together; varying repair costs or allowing multiple claims changes the distribution again.
+
+For a pricing decision, expected loss per consistent unit contributes to the indication. For a liquidity or reinsurance decision, the frequency of high aggregate outcomes also matters. Changing a model's probability can change both, but a small sample does not tell us which parameter is right. Compare observations on matched exposure and claim definitions, investigate dependence and test plausible alternatives. The [OpenStax binomial discussion](https://openstax.org/books/introductory-statistics/pages/4-3-binomial-distribution) describes the fixed-trial and independence assumptions; this toy is not a fitted model of the portfolio.
+
 ## From Experience to a Future Indication
 
 The historical £600 per policy-year contains a stipulated £300,000 catastrophe occurrence within the £600,000 ultimate; it is not an additional loss. The historical event and future events belong to different periods. The error arises if its historical component is retained in the future loss estimate while a separate future catastrophe allowance is also included. The illustration removes it, trends the remaining £300,000 ordinary ultimate by 5% over a stipulated one-year interval between the average cost dates underlying the historical ultimate and future losses, and obtains £315,000. The selected ultimate must not already include this same future inflation; otherwise the trend would count it twice. This trend is a chosen teaching input, not a forecast supported by the data. A real projection would examine separate frequency and severity movements, timing and changes in exposure mix.
@@ -79,6 +91,14 @@ Now suppose the current segment rates are £150 and £350, unchanged throughout.
 Suppose the average cost dates are exactly one year apart and a 5% cost trend applies once to each segment, with no inflation already in the historical costs. Future segment costs are £105 and £315; on the prospective mix they average £273. If 20% of premium funds variable expenses and 5% is the target margin, 75% remains for loss. The gross indicated rate is £273 / 0.75 = £364 per policy-year. Current rates applied to that same prospective mix produce £310, so the indicated change is £364 / £310 − 1, approximately 17.42%. The equivalent loss-ratio calculation divides £273 / £310 by the permissible 0.75 and subtracts one. A misleading comparison of £364 with the old-mix £190 would combine a mix change with the rate indication.
 
 This calculation assumes all expenses vary with premium, no fixed expenses or investment income, a stable segment definition and a prospective mix known in advance. Rate adequacy by segment need not follow from the aggregate result. Changing rates can itself alter who buys or renews: monitor the actual mix, retention and claims after implementation. Trend, competitive response and lawful use of classification require evidence and local judgement; this illustrative rate is not a filing or recommendation. The [complete paired checks](#checks-for-mix-and-development-comparisons) appear after the reserving comparison below.
+
+### Selection, Renewal and the Underwriting Cycle
+
+A change in the distribution of policies is **mix change**; it is not automatically adverse selection. Adverse selection is a mechanism in which take-up or retention differs by risk in a way that leaves the insurer with a less favourable group at the terms offered, especially where the customer knows something relevant that the price does not reflect. To see the distinction, suppose two initially equal groups have expected loss costs £100 and £300 per policy-year, and both are offered a single £200 premium before expenses. If 80 lower-cost and 20 higher-cost customers renew, their expected average loss is £140. If instead 20 lower-cost and 80 higher-cost customers renew, it is £260. The second mix has a higher expected cost, but these totals alone do not prove why customers left or that private information caused their choices. The £200 is not an adequate expense-loaded rate merely because it equals the initial average.
+
+Suppose further, purely as a behavioural hypothesis, lower-risk customers have better outside offers and are more likely to leave after a price increase while higher-risk customers remain. The average cost of the retained book can rise; a further uniform increase may then change retention again. The insurer should compare quotes, acceptance, renewal, coverage and later developed claims by relevant group, examine competing explanations and assess lawful and fair use of data. Do not infer individual intent or causation from a single renewal cycle. The US [ASOP 12 on risk classification](https://www.actuarialstandardsboard.org/asops/risk-classification-practice-areas/) discusses adverse selection and risk classes in its professional context; it does not prescribe a universal classification. Segmentation can help match expected cost, but small samples, prohibited variables and changing behaviour can make a classification unreliable or inappropriate.
+
+The **underwriting cycle** is a broader pattern in which market pricing, capacity and profitability can change over time. In a competitive period, premiums may fall or terms broaden; after poor results or reduced capacity, insurers may raise prices or tighten terms. Reporting delays, reserve revisions, capital, reinsurance and competition can interact, and different lines can behave differently. It is not a guaranteed clock or a rule that prices must turn on a particular date. A manager compares a prospective indication with market and operational evidence, documents the decision and monitors actual mix and claims rather than assuming either that the model dictates the price or that low current losses prove lasting adequacy. The CAS [underwriting-cycle abstract](https://www.casact.org/abstract/underwriting-cycles-and-business-strategies-0) identifies fluctuations in premiums and profitability; the hypothetical renewal example is not evidence that a specific market follows that mechanism.
 
 ### Reproducing the Calculation
 
@@ -400,6 +420,8 @@ A responsible selection would retain the conflicting results for discussion, rec
 ### Expenses, Recoveries and Boundaries
 
 The £200,000 unpaid amount above excludes claims handling expenses and is gross of salvage and reinsurance. For a separate, deliberately simplified boundary illustration, suppose £20,000 of future claim expenses and £10,000 salvage recovery remain outstanding and are not already included in the loss figures. Adding expenses gives £220,000 gross; deducting the separate salvage gives £210,000 net of that recovery. This is not net of reinsurance. Allocated expenses attached to claims and unallocated claims-handling expenses may need different data and methods; salvage, subrogation and reinsurance can be uncertain, delayed or disputed. Confirm collectability, timing, counterparty and whether the same item is already in paid or case data before adjusting. Applicable accounting and regulatory conventions determine presentation and measurement.
+
+A further distinction matters before adding a single expense allowance. An external adjuster's invoice attributable to one named claim is an example of an **allocated loss adjustment expense** (ALAE); the shared costs of operating a claims department that cannot be assigned directly to individual claims are an example of **unallocated loss adjustment expense** (ULAE). The classification depends on the organisation's accounting and allocation rules, and the same cost must not appear in both. Suppose the separate £20,000 future expense allowance above consists of £8,000 of such claim-specific costs and £12,000 of shared costs. They sum to £20,000; adding them to the £200,000 loss-only unpaid gives £220,000, and deducting the separately collectible £10,000 salvage gives £210,000. They are a breakdown of the earlier allowance, not an additional £20,000. Timing, collectability and the applicable reporting basis still matter. US [ASOP 43](https://www.actuarialstandardsboard.org/asops/propertycasualty-unpaid-claim-estimates/) includes associated claim adjustment expenses in its defined scope unless otherwise stated; its professional scope does not dictate every jurisdiction's accounting.
 
 The standalone examples below reconstruct both observed triangles from the claim histories, check hand targets, compare methods and calculate the expense boundary. Money is in £000. They assert the selected factors and benchmarks to an absolute tolerance of 0.00000001 for non-integral results. Missing triangle cells are absent, and the toy scenarios do not provide stochastic uncertainty or actuarial sign-off. To continue to the next topic first, go to [catastrophe events and risk transfer](#catastrophe-events-and-risk-transfer); return here to inspect the complete code.
 
@@ -854,6 +876,20 @@ The same total insured value can create different event losses when locations ar
 
 Now return to the original catalogue's fourth year, with two distinct 200 events. The original treaty has a fresh per-event limit, so recovery is 100 plus 100 and annual retained loss is 200. As a *separate hypothetical contract*, add an annual aggregate recovery cap of 150 and apply it in event order. The first recovery is 100; only 50 of annual cap remains for the second, so the two recoveries are 100 and 50 and retained annual loss is 400 − 150 = 250. This illustrates how an apparent per-event protection can erode over a year. It is an explicitly stipulated cap, not an automatic feature of an occurrence treaty or a synonym for a reinstatement. Actual event definition, reinstatement rights and premiums, aggregate terms, prior utilisation, collectability and contract dates can all change the result.
 
+### Reinstating an Exhausted Layer
+
+A per-occurrence limit says how much a layer can pay for one event; it does not by itself tell us how much capacity remains for later events. A **reinstatement** can restore some or all exhausted cover under the treaty's conditions, sometimes for an additional premium. This differs from an annual aggregate cap, which limits total recovery across the year. Neither feature should be inferred without reading the contract.
+
+Consider a separate treaty paying up to £150,000 excess of £100,000, with three successive £250,000 covered events. Suppose its initial £150,000 capacity is exhausted by the first event. With no reinstatement and no other available capacity, recoveries are £150,000, zero and zero. With one stipulated full reinstatement available after the first event, recoveries are £150,000, £150,000 and zero: the second exhausts the restored capacity and no further restoration is available. If this particular contract charges a fixed £15,000 to restore it, the two recoveries total £300,000 and recovery less that separate charge is £285,000. The premium is a separate cash flow, not a reduction in gross event loss.
+
+This simple example assumes each event meets the treaty definition, no aggregate cap or exclusions, full collectability and restoration before the second event. Other treaties can restore only part of a layer, specify proportional charges or different timing, or cap annual recoveries. Compare the contract's remaining capacity after each event before deciding what protection remains; do not treat the earlier aggregate-cap scenario as a reinstatement. [Lloyd's outwards-reinsurance requirements](https://www.lloyds.com/market-resources/requirements-and-standards/lloyds-requirements-of-the-council/operating-at-lloyds/performance-management/outwards-reinsurance) recognise allocation of reinstatement premiums and recoveries in their stated context; actual treaty wording governs this illustration.
+
+### A Spatial Sensitivity Before Financial Terms
+
+The two-location calculation above starts with stipulated damage. To expose one possible earlier handoff, suppose a different toy book has two locations, each with £100,000 insured value. Let a dimensionless intensity multiplied by a stipulated susceptibility of 0.5 give the damaged share. In a dispersed scenario the intensities are 0.5 and 0.1, so physical damages are £25,000 and £5,000. With a separate £5,000 deductible at each location and no policy limit binding, covered losses are £20,000 and zero. An occurrence treaty paying up to £20,000 above a £10,000 retention recovers £10,000 and leaves £10,000 retained.
+
+In a concentrated scenario, suppose both locations instead experience intensity 0.5; their physical damages are £25,000 each and covered losses £20,000 each. The same treaty recovers its £20,000 limit, leaving £20,000 retained. The change is caused by stipulated joint event intensity and location response, not by an increase in total insured value. A model must investigate where insured assets are, whether one event affects them together, the uncertainty in local intensity, response and rebuilding, and how policy terms aggregate. The simple multiplication is a teaching device, not an engineering vulnerability function or a forecast; changing concentration can change results in ways this two-location example does not capture.
+
 ### Occurrence and Aggregate Exceedance
 
 For an annual **occurrence exceedance** measure, take each year's largest event and count the years in which it exceeds a threshold. For **aggregate exceedance**, sum all events in each year first. The [CAS Syllabus Committee's 2021 clarification](https://www.casact.org/sites/default/files/2021-05/8_Grossi_Kunreuther_Errata_2021.pdf) distinguishes these annual measures from the severity of a single event. At a £200,000 threshold and a strict greater-than test, two of five annual maxima exceed it, versus three of five annual sums: 40% and 60% respectively. With a greater-than-or-equal test, both counts are three of five, or 60%. The difference at the boundary is intentional: year 4's maximum equals the threshold but its sum exceeds it.
@@ -1138,6 +1174,8 @@ This updated result exceeds the illustrative £580,000 management trigger, but t
 Cash paid later has a different value today. As a separate example, a certain £100,000 payment in exactly one year discounted at an assumed annual 5% has a present value of approximately £95,238. This is 100,000 divided by 1.05. The rate, timing and certainty are assumptions; an appropriate reporting discount rate depends on the valuation purpose and applicable rules. Higher expected claims inflation can increase nominal future payments, while a higher discount rate can reduce their present value; neither effect should be counted twice if already embedded in projected cash flows. Discounting a nominal estimate without matching the cash-flow basis and dates is not a complete valuation.
 
 For a side-by-side purpose check, the £184,000 updated unpaid amount is an undiscounted selected claim estimate. Under the IFRS 17 general model, the incurred-claims liability involves fulfilment cash flows including timing and non-financial risk adjustment; the remaining-coverage liability addresses future service and may include a contractual service margin. The illustrative nominal £184,000 alone therefore does not determine either IFRS balance. For prudential analysis, technical provisions and eligible own funds are measured under the applicable regulatory rules and assessed against the SCR; the PRA's report separates those balance-sheet and coverage measures. An accounting adjustment, a prudential risk measure and the management cash surplus answer different questions; we have not supplied the inputs to calculate actual IFRS balances, eligible own funds or SCR.
+
+To see how a purpose changes the question, take a separate hypothetical £100,000 claim payment exactly one year away and discount it at a stipulated 5%: its present value is approximately £95,238. That is a time-value calculation, not an IFRS 17 balance: it supplies neither a complete set of cash flows nor the required risk adjustment and other applicable measurement inputs. Separately suppose a management illustration has assets of £130,000 and liabilities of £100,000 on a consistent stated basis, leaving £30,000, and compares that amount with a hypothetical internal requirement of £25,000. The ratio is 120%. This only explains the arithmetic of a coverage comparison. Accounting assets less liabilities are not automatically eligible regulatory own funds, the £25,000 is not an SCR, and no jurisdiction's capital formula has been applied. Ask which measurement basis, date, recoverability and rule each question needs before combining figures.
 
 A simple future-cover comparison also needs a boundary. If expected future premium is £90,000 and expected cost is £100,000 on a consistent nominal basis, the £10,000 gap is a warning to investigate an unprofitable remaining obligation. It is not by itself a calculated unexpired-risk provision or an IFRS 17 onerous-group loss: expenses, existing balances, contract grouping, discounting and applicable rules can change the result. A policy can have both an old-claim obligation and remaining cover, so identify the period and cash flows before adding any figures.
 
@@ -1702,6 +1740,156 @@ Annual maxima are 0, 40 and 100, so one of three exceeds 50. Annual sums are 0, 
 
 For the dated cash question, ignoring funding produces a notional 50 − 60 = −10 on 1 June: there is insufficient cash even before the 20 floor. Treating the 20 receivable as cash at that date would incorrectly conceal part of the gap. A 30 facility drawn before payment leaves 20 cash, exactly at the hypothetical floor. On 1 September the historical recovery arrives, cash becomes 40 and the receivable becomes zero, while 30 principal is still owed. Repaying the full facility immediately would leave 10, below the floor; management must arrange a later repayment or further funding, subject to agreement and costs, and investigate whether the recovery date and collectability are reliable. The 30 is a borrowing, not a premium or additional recovery. These dates and complete settlement are assumptions, not an accounting opinion or solvency determination.
 
+### Practice: Reconstruct, Diagnose and Correct
+
+Use a new hypothetical book and the stated 360-day exposure-year convention. One policy is covered for 360 days and another for 180 days in the valuation period; assume risk is earned uniformly. At the valuation, paid claims are £40,000 and case outstanding on known claims is £30,000. A separately selected ultimate is £100,000. Calculate earned exposure, incurred, broad IBNR and unpaid. A colleague says unpaid is £30,000 because that is ultimate less incurred. What was omitted?
+
+**Worked answer.** Earned exposure is 360/360 + 180/360 = 1.5 policy-years. Incurred is £40,000 + £30,000 = £70,000. Broad IBNR is £100,000 − £70,000 = £30,000, whereas unpaid is £100,000 − £40,000 = £60,000. The colleague omitted the £30,000 case outstanding. The 360-day convention and uniform risk are explicit simplifications; a different time convention or seasonal exposure can change the denominator. The selected ultimate is not validated by the ledger.
+
+Now suppose the same £70,000 incurred and £40,000 paid are observed after a reporting-process slowdown. An earlier pattern gives an incurred factor of 1.25; an independently stipulated expected ultimate is £100,000. A separately hypothesised slower pattern has factor 1.50. Calculate ultimate and unpaid by chain ladder and Bornhuetter–Ferguson under both patterns, then explain whether to release funds based on the old result.
+
+**Worked answer.** The old chain-ladder calculation gives ultimate £87,500 and unpaid £47,500. Bornhuetter–Ferguson adds the prior's unreported one-fifth to incurred, giving ultimate £90,000 and unpaid £50,000. With the hypothesised slower factor of 1.50, chain ladder gives ultimate £105,000 and unpaid £65,000; the prior-based result is approximately £103,333 ultimate and £63,333 unpaid. A decision to release funds based only on the old incurred pattern needs review because the data-generating process changed. Compare reporting lags, exposure, case estimates and comparable cohorts before selecting a factor; these are conditional sensitivities, not a validated reserve range.
+
+Finally, another analyst projects future catastrophe cost by taking a £600,000 historical ultimate that includes a £300,000 historical catastrophe and adding a separate £200,000 future catastrophe allowance, producing £800,000 before trend. If the other £300,000 is the ordinary base and both figures are on the same future cost level, how would you correct the indication?
+
+**Worked answer.** Correct the double count: £600,000 − £300,000 + £200,000 = £500,000. The historical event and future losses are different periods; the error is retaining the historic component in the future estimate while adding a separate future allowance. Whether normalisation is appropriate and what allowance to select depend on evidence and purpose; no historical event alone establishes future frequency.
+
+### Checks for the Additional Teaching Cases
+
+These complete standalone programmes reproduce the hand-derived sensitivity, treaty, expense, spatial and practice results. Amounts are labelled in code; the synthetic outcomes test arithmetic, not suitability of the assumptions.
+
+**Python:**
+
+```{.python #teaching-repairs-python}
+"""Additional synthetic comparisons; pounds or £000 as labelled."""
+from math import isclose
+
+# Renewal mix: group loss costs in pounds per policy-year.
+costs = (100, 300)
+def weighted(counts):
+    return sum(n * x for n, x in zip(counts, costs)) / sum(counts)
+assert weighted((80, 20)) == 140
+assert weighted((20, 80)) == 260
+
+# Two independent policies, each loss 0 or £100.
+def distribution(p):
+    return ((1 - p) ** 2, 2 * p * (1 - p), p ** 2)
+assert distribution(.5) == (.25, .5, .25)
+assert distribution(.25) == (.5625, .375, .0625)
+assert sum(x * p for x, p in zip((0, 100, 200), distribution(.5))) == 100
+assert sum(x * p for x, p in zip((0, 100, 200), distribution(.25))) == 50
+
+# One stipulated treaty reinstatement; amounts in £000.
+events = (250, 250, 250)
+def recoveries(restorations):
+    remaining, restored, result = 150, 0, []
+    for event in events:
+        if remaining == 0 and restored < restorations:
+            remaining = 150
+            restored += 1
+        recovery = min(max(event - 100, 0), 150, remaining)
+        result.append(recovery)
+        remaining -= recovery
+    return result
+assert recoveries(0) == [150, 0, 0]
+assert recoveries(1) == [150, 150, 0]
+assert sum(recoveries(1)) - 15 == 285
+
+# Separately identified claim expenses and salvage; £000.
+assert 200 + 8 + 12 == 220
+assert 200 + 8 + 12 - 10 == 210
+
+# Two-location event: 100 exposure each, intensity and damage ratios.
+def spatial(intensities):
+    damage = [100 * x * .5 for x in intensities]
+    insured = [max(x - 5, 0) for x in damage]
+    event = sum(insured)
+    ceded = min(max(event - 10, 0), 20)
+    return damage, event, ceded, event - ceded
+assert spatial((.5, .1)) == ([25, 5], 20, 10, 10)
+assert spatial((.5, .5)) == ([25, 25], 40, 20, 20)
+
+# Practice: 360-day exposure year; claims in £000.
+exposure = 360 / 360 + 180 / 360
+paid, case, ultimate = 40, 30, 100
+incurred = paid + case
+ibnr, unpaid = ultimate - incurred, ultimate - paid
+assert (exposure, incurred, ibnr, unpaid) == (1.5, 70, 30, 60)
+prior = 100
+old_cl, new_cl = incurred * 1.25, incurred * 1.5
+old_bf = incurred + prior * (1 - 1 / 1.25)
+new_bf = incurred + prior * (1 - 1 / 1.5)
+assert (old_cl, old_bf, new_cl) == (87.5, 90, 105)
+assert isclose(new_bf, 310 / 3, abs_tol=1e-10)
+assert (old_cl - paid, old_bf - paid, new_cl - paid) == (47.5, 50, 65)
+assert isclose(new_bf - paid, 190 / 3, abs_tol=1e-10)
+assert 600 + 200 == 800 and 600 - 300 + 200 == 500
+
+# Separate purpose illustration, £000; not IFRS or regulatory capital.
+present_value = 100 / 1.05
+resources, requirement = 130 - 100, 25
+assert isclose(present_value, 2000 / 21, abs_tol=1e-10)
+assert resources == 30 and resources / requirement == 1.2
+print('selection averages:', weighted((80, 20)), weighted((20, 80)))
+print('reinstated recovery:', recoveries(1))
+print('practice exposure, IBNR, unpaid:', exposure, ibnr, unpaid)
+```
+
+**R:**
+
+```{.r #teaching-repairs-r}
+# Additional synthetic comparisons; pounds or £000 as labelled.
+costs <- c(100, 300)
+weighted <- function(counts) sum(counts * costs) / sum(counts)
+stopifnot(weighted(c(80, 20)) == 140, weighted(c(20, 80)) == 260)
+distribution <- function(p) c((1-p)^2, 2*p*(1-p), p^2)
+stopifnot(all(distribution(.5) == c(.25, .5, .25)),
+          all(distribution(.25) == c(.5625, .375, .0625)),
+          sum(c(0, 100, 200) * distribution(.5)) == 100,
+          sum(c(0, 100, 200) * distribution(.25)) == 50)
+events <- c(250, 250, 250)
+recoveries <- function(restorations) {
+  remaining <- 150; restored <- 0; result <- numeric(length(events))
+  for (i in seq_along(events)) {
+    if (remaining == 0 && restored < restorations) {
+      remaining <- 150; restored <- restored + 1
+    }
+    result[i] <- min(max(events[i] - 100, 0), 150, remaining)
+    remaining <- remaining - result[i]
+  }
+  result
+}
+stopifnot(all(recoveries(0) == c(150, 0, 0)),
+          all(recoveries(1) == c(150, 150, 0)),
+          sum(recoveries(1)) - 15 == 285,
+          200 + 8 + 12 == 220, 200 + 8 + 12 - 10 == 210)
+spatial <- function(intensities) {
+  damage <- 100 * intensities * .5
+  insured <- pmax(damage - 5, 0)
+  event <- sum(insured); ceded <- min(max(event - 10, 0), 20)
+  c(damage, event, ceded, event - ceded)
+}
+stopifnot(all(spatial(c(.5, .1)) == c(25, 5, 20, 10, 10)),
+          all(spatial(c(.5, .5)) == c(25, 25, 40, 20, 20)))
+exposure <- 360/360 + 180/360; paid <- 40; case <- 30; ultimate <- 100
+incurred <- paid + case; ibnr <- ultimate - incurred; unpaid <- ultimate - paid
+stopifnot(exposure == 1.5, incurred == 70, ibnr == 30, unpaid == 60)
+prior <- 100; old_cl <- incurred * 1.25; new_cl <- incurred * 1.5
+old_bf <- incurred + prior * (1 - 1/1.25)
+new_bf <- incurred + prior * (1 - 1/1.5)
+stopifnot(old_cl == 87.5, old_bf == 90, new_cl == 105,
+          abs(new_bf - 310/3) < 1e-10,
+          all(c(old_cl, old_bf, new_cl) - paid == c(47.5, 50, 65)),
+          abs(new_bf - paid - 190/3) < 1e-10,
+          600 + 200 == 800, 600 - 300 + 200 == 500)
+present_value <- 100 / 1.05; resources <- 130 - 100; requirement <- 25
+stopifnot(abs(present_value - 2000/21) < 1e-10,
+          resources == 30, resources/requirement == 1.2)
+print(list(selection = c(weighted(c(80, 20)), weighted(c(20, 80))),
+           reinstated = recoveries(1), exposure = exposure,
+           ibnr = ibnr, unpaid = unpaid))
+```
+
 ### Executable Checks for the Expanded Risk Examples
 
 The following complete programmes check independent hand targets for the policy and treaty handoffs, aggregate cap, validation residuals, cash timeline and integrated transfer. Values are £000 except the rate, which is pounds per policy-year. The examples are independent scenarios; do not combine their cash flows.
@@ -1865,3 +2053,7 @@ print(list(event = event, ceded = ceded, capped = capped,
 - [NAIC, catastrophe models](https://content.naic.org/cipr_topics/topic_catastrophe_models.htm): an overview of model components and their uses and limits; the toy catalogue in this primer is not an implementation of a full model.
 - [PRA, Dynamic General Insurance Stress Test: 2026 results](https://www.bankofengland.co.uk/prudential-regulation/publication/2026/november/dygist-2026): a documented supervisory stress exercise and discussion of reinsurance dependencies. Results reflect the exercise and participants, not a forecast or a parameter set for the synthetic case.
 - [FEMA's 2017 Harvey claims-process notice](https://www.fema.gov/print/pdf/node/314605): a historical primary example of a temporary change to claim advances and reporting procedures, useful when considering development-pattern stability.
+
+- [ASOP 56, *Modeling*](https://www.actuarialstandardsboard.org/asops/modeling-3/): purpose, model testing and validation from a US actuarial practice perspective; use it to frame a model review, not as evidence that the toy model is calibrated.
+- [CAS premium trend](https://www.casact.org/abstract/introduction-premium-trend): why average premium per exposure can move without a rate change; pair with the on-level example when investigating mix.
+- [OpenStax binomial distribution](https://openstax.org/books/introductory-statistics/pages/4-3-binomial-distribution): a starting point for the fixed-trial, common-probability and independence assumptions used in the small aggregate example.

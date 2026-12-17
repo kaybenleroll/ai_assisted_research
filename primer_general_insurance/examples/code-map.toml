@@ -95,3 +95,11 @@ example = "risk-depth-python"
 [[mapped]]
 fence = "risk-depth-r"
 example = "risk-depth-r"
+
+[[mapped]]
+fence = "teaching-repairs-python"
+example = "teaching-repairs-python"
+
+[[mapped]]
+fence = "teaching-repairs-r"
+example = "teaching-repairs-r"
