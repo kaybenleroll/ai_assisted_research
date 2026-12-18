@@ -782,7 +782,9 @@ The section “From a life insurance promise to a premium” priced the ten-year
 
 A reserve measures future cash flows for a policy still in force, conditional on being alive at the valuation date. Let V_t be the prospective value immediately before premium at time t. Set V_10=0 because cover and premium payments have ended. On the original basis, with the gross premium fixed and the £10 profit allowance excluded from future outgo,
 
-    V_t = 100000 q v + p v V_(t+1) - 1000.873786 + 20.
+$$
+V_t = 100000 q v + p v V_{t+1} - 1000.873786 + 20.
+$$
 
 The first term is next year's expected claim discounted; the second is the expected reserve for survivors discounted. Subtract the premium due now and add the expense due now. Working backwards yields V_5 = -£46.26 and V_4 = -£54.47. Negative values arise because the gross premium contains a loading for future profit which is not an outgo in this reserve calculation. They are a legitimate result of this simplified mathematical basis; a reporting framework may impose different rules. They do not mean the insurer can pay negative claims.
 
