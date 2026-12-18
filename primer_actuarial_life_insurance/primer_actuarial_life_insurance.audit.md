@@ -407,3 +407,13 @@ Parsed and read current HTML contents in sequence. The reserve section retains i
 A separate render reviewer reports `/tmp/life-tab-qa.cjs` passed for all 15 language groups, including click, arrow-key and inactive-fragment behaviour. JavaScript-disabled and print checks exposed 32 `pre` blocks. Current internal href fragments resolve. Generated `cb` code-line IDs changed: 224 previous IDs were removed and 908 shared IDs now identify different text. External use of those draft links is unknown; current internal resolution does not establish backwards compatibility.
 
 The current PDF has 89 pages. Extracted page text differs from c6db578 on pages 30–35; the reviewer visually inspected pages 29–35 and found no clipping or continuity issue. Extracted text on remaining pages is identical; prior visual evidence carries only its recorded scope. Text equality is not a new visual inspection, and no new assistive-technology test is claimed. These are separately reported reviewer results, not checks executed by this reviewer. The combined audit recipe remains outstanding; release remains **not-ready**.
+
+## Final combined checks at 4e480b3
+
+The coordinator ran `just primer-audit primer_actuarial_life_insurance` successfully (exit 0; `/tmp/life-primer-audit-final-2026-12-18.log`). The log records the evidence checks, all 30 examples, pinned build and automated render QA, freshness, Markdown lint with zero enforced and zero advisory findings, and offline HTML links with zero errors. This current pass supersedes the earlier c6db578 freshness failure and MD046 advisory; those remain historical evidence, not current failures.
+
+The coordinator reports that extracted layout text from the rebuilt PDF matched the inspected committed PDF and restored that exact committed PDF afterwards. Text comparison is not itself a visual or accessibility test. The independently sampled technical review above is not professional sign-off; screen-reader testing and physical printing were not performed. These are limits on the evidence, not assertions that those checks are mandatory release conditions.
+
+- Content gate: **pass** — current source and bounded concept assessments as recorded above.
+- Structural gate: **pass** — current source and HTML contents as recorded above.
+- Release readiness: **not-ready** — owner review remains outstanding before a PR, as requested.
