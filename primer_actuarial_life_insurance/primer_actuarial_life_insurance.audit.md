@@ -492,3 +492,5 @@ The rebuilt PDF's extracted text exactly matched the inspected committed PDF, wh
 ## Release authorisation
 
 The owner expressly authorised PR creation and merge after the recorded checks. This supersedes the earlier requirement for an owner manual review before PR; no such review is claimed. Content and structural gates remain passed on the evidence above. Independent professional sign-off, full screen-reader testing and physical printing were not performed; the recorded visual and technical review limits remain.
+
+CI identified a build-title capitalisation mismatch with the source heading. The build title was aligned and HTML/PDF regenerated; `just check-meta` passed and the regenerated PDF's extracted layout text matched the previously inspected PDF. This text comparison does not extend the earlier visual or accessibility review.
