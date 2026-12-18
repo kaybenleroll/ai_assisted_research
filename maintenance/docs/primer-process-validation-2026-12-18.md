@@ -34,6 +34,8 @@ rendered-page visual inspection, accessibility and pinned Python figure
 execution were not checked. This was not a complete primer, revision-bound
 brief or full first-draft checkpoint.
 
+A coordinator subsequently reran the [Python](../tests/fixtures/primer_process_validation_1023/queue.py) and [R](../tests/fixtures/primer_process_validation_1023/queue.R) scripts with network disabled in `localhost/primers-python-data:2.3.3` and `localhost/primers-r-graph-runtime:4.5.3`, respectively. The analytic values and simulated means matched the author-reported outputs above. These frozen trial scripts have the unguarded unstable-queue limitation described below; they are evidence, not recommended production code. This rerun does not validate the formula or statistical uncertainty.
+
 The independent reviewer reported that the waiting-time formula was asserted
 without sufficient justification; an independently inspectable review record was
 not retained. The reviewer also reported that Little's law did not independently verify it,
