@@ -3,7 +3,7 @@ library(dplyr)
 
 premium <- 120 # Aggregate annual premium, £000.
 rate <- 0.10
-# All amounts below occur at year end; reserves and capital are closing balances.
+# All flows occur at year end; reserves and capital are closing balances.
 years <- tibble(
   year = c(1, 2),
   claims = c(40, 60),

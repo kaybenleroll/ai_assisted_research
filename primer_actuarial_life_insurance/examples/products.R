@@ -18,7 +18,9 @@ maturity <- benefit * survival * v ^ 10
 endowment <- term + maturity
 
 cat(sprintf("term death EPV=%.6f\n", term))
-cat(sprintf("survival probability=%.9f maturity EPV=%.6f\n", survival, maturity))
+cat(sprintf(
+  "survival probability=%.9f maturity EPV=%.6f\n", survival, maturity
+))
 cat(sprintf("endowment benefit EPV=%.6f\n", endowment))
 
 # Independent constant-rate geometric sum and maturity identity.

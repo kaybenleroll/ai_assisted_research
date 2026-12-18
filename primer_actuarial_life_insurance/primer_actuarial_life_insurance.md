@@ -133,7 +133,7 @@ library(dplyr)
 price <- function(q, lapse) {
   # Both inputs describe mutually exclusive exits in the same year.
   if (length(q) != 1 || length(lapse) != 1 || is.na(q) || is.na(lapse) ||
-      q < 0 || lapse < 0 || q + lapse > 1) {
+        q < 0 || lapse < 0 || q + lapse > 1) {
     stop("q and lapse must be non-negative and sum to at most one")
   }
 
@@ -244,27 +244,41 @@ for mortality in (0.01, 0.015):
 ```r
 library(dplyr)
 
-# Premium is fixed at issue; compare two subsequent mortality assumptions.
+# The issue premium stays fixed in both mortality scenarios.
 premium <- 100000 * 0.01 / 1.03 + 30
-for (mortality in c(0.01, 0.015)) {
-  # Start-of-year net premiums earn interest before year-end claims.
-  years <- tibble(year = 1:10) |>
-    mutate(in_force = 1000 * (1 - mortality)^(year - 1),
-           start_net = in_force * (premium - 20),
-           claims = in_force * mortality * 100000,
-           year_end_surplus = start_net * 1.03 - claims)
 
-  # Independent benchmarks from the allowance and geometric cash-flow sums.
-  expected_first <- if (mortality == 0.01) 10300 else -489700
-  expected_pv <- if (mortality == 0.01) 84216.6113 else -3920644.9488
-  present_value <- sum(years$year_end_surplus / 1.03^years$year)
-  stopifnot(abs(years$year_end_surplus[1] - expected_first) < 0.01,
-            abs(present_value - expected_pv) < 0.01)
+# Targets are independently calculated from the allowance and geometric sums.
+scenarios <- tibble(
+  scenario = c("base", "higher mortality"),
+  mortality = c(0.01, 0.015),
+  expected_first = c(10300, -489700),
+  expected_pv = c(84216.6113, -3920644.9488)
+)
 
-  cat('\nmortality =', mortality, '\n')
-  print(years, n = 10)
-  cat('issue-date PV:', sum(years$year_end_surplus / 1.03^years$year), '\n')
-}
+# One row per scenario and year; all amounts are expected cohort cash flows.
+years <- cross_join(scenarios, tibble(year = 1:10)) |>
+  mutate(
+    in_force = 1000 * (1 - mortality) ^ (year - 1),
+    start_net = in_force * (premium - 20),
+    claims = in_force * mortality * 100000,
+    year_end_surplus = start_net * 1.03 - claims,
+    present_value = year_end_surplus / 1.03 ^ year
+  )
+
+# Compare each scenario's first year and total value with its own targets.
+checks <- years |>
+  group_by(scenario, mortality, expected_first, expected_pv) |>
+  summarise(
+    first_year = first(year_end_surplus, order_by = year),
+    issue_date_pv = sum(present_value),
+    .groups = "drop"
+  )
+
+stopifnot(all(abs(checks$first_year - checks$expected_first) < 0.01))
+stopifnot(all(abs(checks$issue_date_pv - checks$expected_pv) < 0.01))
+
+print(years, n = Inf, width = Inf)
+print(checks, n = Inf, width = Inf)
 ```
 
 
@@ -354,7 +368,7 @@ library(dplyr)
 
 premium <- 120 # Aggregate annual premium, £000.
 rate <- 0.10
-# All amounts below occur at year end; reserves and capital are closing balances.
+# All flows occur at year end; reserves and capital are closing balances.
 years <- tibble(
   year = c(1, 2),
   claims = c(40, 60),
@@ -1025,14 +1039,16 @@ for (interest in c(0.01, 0.03)) {
   # Independent geometric-sum and roll-forward benchmarks.
   targets <- if (interest == 0.01) c(52.68245718, 44.33515760, 1043.891806) else
     c(-54.46773820, -46.26441449, 954.198230)
-  left <- (table$reserve[1] + premium - 20) * (1 + interest)
-  right <- 1000 + 0.99 * table$next_reserve[1]
-  actual <- c(table$reserve[1], table$next_reserve[1], left)
+  reserve_at_four <- table |> filter(time == 4) |> pull(reserve)
+  next_reserve <- table |> filter(time == 4) |> pull(next_reserve)
+  left <- (reserve_at_four + premium - 20) * (1 + interest)
+  right <- 1000 + 0.99 * next_reserve
+  actual <- c(reserve_at_four, next_reserve, left)
   stopifnot(all(abs(actual - targets) < 0.00001))
 
-  cat('\ninterest', interest, '\n')
+  cat("\ninterest", interest, "\n")
   print(table, n = 6)
-  cat('year-four roll-forward:', left, '=', right, '\n')
+  cat("year-four roll-forward:", left, "=", right, "\n")
 }
 ```
 
@@ -1173,7 +1189,8 @@ premium <- net + 30
 # R index t + 1 holds V_t; work backwards from the end of cover.
 reserves <- numeric(11)
 for (t in 9:0) {
-  reserves[t + 1] <- benefit * q * v + p * reserves[t + 2] * v - premium + expense
+  reserves[t + 1] <- benefit * q * v + p * reserves[t + 2] * v -
+    premium + expense
 }
 
 table <- table |>
@@ -1221,7 +1238,9 @@ stopifnot(abs(retrospective - matched_prospective) < 1e-8)
 omitted_left <- (reserves[5] - expense) * (1 + i)
 expected_right <- benefit * q + p * reserves[6]
 omitted_gap <- expected_right - omitted_left
-cat(sprintf("omitted premium: left=%.6f right=%.6f\n", omitted_left, expected_right))
+cat(sprintf(
+  "omitted premium: left=%.6f right=%.6f\n", omitted_left, expected_right
+))
 cat(sprintf("gap=%.6f\n", omitted_gap))
 
 # Independent Decimal forward-sum targets, rounded only at the end.
@@ -1345,27 +1364,19 @@ rates <- c(
 )
 benefit <- 100000
 v <- 1 / 1.03
-survival <- 1
-rows <- vector("list", 10)
-for (year in 1:10) {
-  q <- rates[year]
-  rows[[year]] <- tibble(
-    year = year,
-    q = q,
-    survival = survival,
+# Earlier years' survival determines each year's opening exposure.
+schedule <- tibble(year = seq_along(rates), q = rates) |>
+  mutate(
+    survival = lag(cumprod(1 - q), default = 1),
     death = survival * q,
     premium_discount = v ^ (year - 1),
-    claim_discount = v ^ year
-  )
-  survival <- survival * (1 - q)
-}
-
-# Assemble discounted benefits and premium contributions.
-schedule <- bind_rows(rows) |>
-  mutate(
+    claim_discount = v ^ year,
     benefit_pv = benefit * death * claim_discount,
     premium_factor = survival * premium_discount
   )
+
+# The post-term bound uses survival through the final year.
+survival <- prod(1 - schedule$q)
 
 benefit_value <- sum(schedule$benefit_pv)
 annuity_factor <- sum(schedule$premium_factor)
@@ -1373,6 +1384,7 @@ net <- benefit_value / annuity_factor
 premium <- net + 30
 
 # Keep the original premium in force; exclude the £10 allowance from outgo.
+# Each reserve depends on the next year, so calculate backwards recursively.
 original_premium <- 100000 * 0.01 / 1.03 + 30
 reserve <- 0
 for (q in rev(rates[6:10])) {
@@ -1509,7 +1521,9 @@ maturity <- benefit * survival * v ^ 10
 endowment <- term + maturity
 
 cat(sprintf("term death EPV=%.6f\n", term))
-cat(sprintf("survival probability=%.9f maturity EPV=%.6f\n", survival, maturity))
+cat(sprintf(
+  "survival probability=%.9f maturity EPV=%.6f\n", survival, maturity
+))
 cat(sprintf("endowment benefit EPV=%.6f\n", endowment))
 
 # Independent constant-rate geometric sum and maturity identity.
@@ -1812,10 +1826,10 @@ initial_cash <- (down_value - initial_units * 80) / risk_free_factor
 print(c(initial_units = initial_units, initial_cash = initial_cash))
 
 # Verify the initial portfolio funds each rebalanced node.
-stopifnot(abs(initial_units * 120 + initial_cash * risk_free_factor -
-  up_value) < 1e-10)
-stopifnot(abs(initial_units * 80 + initial_cash * risk_free_factor -
-  down_value) < 1e-10)
+initial_up <- initial_units * 120 + initial_cash * risk_free_factor
+initial_down <- initial_units * 80 + initial_cash * risk_free_factor
+stopifnot(abs(initial_up - up_value) < 1e-10)
+stopifnot(abs(initial_down - down_value) < 1e-10)
 
 # Rebalance at each node and check both possible terminal payments.
 up_units <- -1 / 12
@@ -1824,13 +1838,18 @@ down_units <- -1
 down_cash <- down_value - down_units * 80
 print(c(up_units = up_units, up_cash = up_cash))
 print(c(down_units = down_units, down_cash = down_cash))
-terminal_hedges <- c(
-  up_units * 144 + up_cash * risk_free_factor,
-  up_units * 96 + up_cash * risk_free_factor,
-  down_units * 96 + down_cash * risk_free_factor,
-  down_units * 64 + down_cash * risk_free_factor
-)
-stopifnot(all(abs(terminal_hedges - c(0, 4, 4, 36)) < 1e-10))
+# Join each hedge to its path so the verification does not depend on row order.
+terminal_payoffs <- paths |> select(path, terminal_fund, top_up)
+terminal_hedges <- tibble(
+  path = c("UU", "UD", "DU", "DD"),
+  units = c(up_units, up_units, down_units, down_units),
+  cash = c(up_cash, up_cash, down_cash, down_cash)
+) |>
+  left_join(terminal_payoffs, by = "path") |>
+  mutate(replicated = units * terminal_fund + cash * risk_free_factor)
+
+print(terminal_hedges)
+stopifnot(all(abs(terminal_hedges$replicated - terminal_hedges$top_up) < 1e-10))
 
 transfer_top_up <- pmax(96 - paths$terminal_fund, 0)
 transfer_value <- sum(paths$market_probability * transfer_top_up) /
@@ -1926,19 +1945,27 @@ library(dplyr)
 units <- 100
 unit_price <- 10
 annual_premium <- 1000
+# Records bind each year's return and charge before the stateful roll-forward.
+inputs <- tibble(
+  year = c(1, 2),
+  investment_return = c(0.10, -0.10),
+  charge = c(30, 40)
+)
 policy_rows <- list()
 
-for (year in 1:2) {
-  investment_return <- c(0.10, -0.10)[year]
-  charge <- c(30, 40)[year]
+for (loop_year in inputs$year) {
+  investment_return <- inputs |>
+    filter(year == loop_year) |>
+    pull(investment_return)
+  charge <- inputs |> filter(year == loop_year) |> pull(charge)
   units_bought <- annual_premium / unit_price
   units_cancelled <- charge / unit_price
   units <- units + units_bought - units_cancelled
   unit_price <- unit_price * (1 + investment_return)
   fund_value <- units * unit_price
 
-  policy_rows[[year]] <- tibble(
-    year = year,
+  policy_rows[[as.character(loop_year)]] <- tibble(
+    year = loop_year,
     units_bought = units_bought,
     units_cancelled = units_cancelled,
     closing_units = units,
@@ -1949,12 +1976,13 @@ for (year in 1:2) {
 
 policy <- bind_rows(policy_rows)
 print(policy)
-stopifnot(abs(policy$fund_value[1] - 2167) < 1e-8)
-stopifnot(abs(policy$fund_value[2] - 2814.30) < 1e-8)
+stopifnot(abs((policy |> filter(year == 1) |> pull(fund_value)) - 2167) < 1e-8)
+year_two_fund <- policy |> filter(year == 2) |> pull(fund_value)
+stopifnot(abs(year_two_fund - 2814.30) < 1e-8)
 
 # This contract pays the greater of the fund and £3,000 on death.
-death_benefit <- max(policy$fund_value[2], 3000)
-print(death_benefit)
+death_benefit <- max(year_two_fund, 3000)
+cat("Death benefit:", death_benefit, "\n")
 stopifnot(death_benefit == 3000)
 
 # Death and lapse precede maturity; 95% remain for the guarantee.
@@ -1967,7 +1995,7 @@ scenarios <- tibble(
 expected_top_up <- sum(scenarios$probability * scenarios$top_up)
 present_value <- 0.95 * expected_top_up / 1.05
 print(scenarios)
-print(present_value)
+cat("Discounted expected top-up:", present_value, "\n")
 stopifnot(abs(present_value - 9.047619047619047) < 1e-10)
 
 # Independent lives: income is paid when at least one survives.
@@ -2111,8 +2139,9 @@ library(dplyr)
 
 value_annuity <- function(q, certain_years) {
   if (length(q) != 1 || length(certain_years) != 1 ||
-      is.na(q) || is.na(certain_years) || q < 0 || q > 1 ||
-      certain_years < 0 || certain_years > 10 || certain_years != floor(certain_years)) {
+        is.na(q) || is.na(certain_years) || q < 0 || q > 1 ||
+        certain_years < 0 || certain_years > 10 ||
+        certain_years != floor(certain_years)) {
     stop("q and certain years outside supported range")
   }
 
@@ -2364,12 +2393,12 @@ for (year in 1:10) {
 }
 ledger <- bind_rows(rows)
 print(ledger, n = 10, width = Inf)
-shortfall <- ledger$recovery[1] * 0.2
+shortfall <- (ledger |> filter(year == 1) |> pull(recovery)) * 0.2
 cat(sprintf("Year-one recovery shortfall: %.2f\n", shortfall))
-stressed_closing <- ledger$closing[1] - shortfall
+stressed_closing <- (ledger |> filter(year == 1) |> pull(closing)) - shortfall
 cat(sprintf("Stressed year-one closing assets: %.2f\n", stressed_closing))
 stopifnot(abs(shortfall - 80000) < 1e-8)
-stopifnot(abs(ledger$closing[1] - 8237940) < 1e-8)
+stopifnot(abs((ledger |> filter(year == 1) |> pull(closing)) - 8237940) < 1e-8)
 
 # Separate liquidity illustration: assets and claims are due at year end.
 ladder <- tibble(
@@ -2377,11 +2406,13 @@ ladder <- tibble(
   asset_cash = c(200000, 200000, 1200000),
   claim_cash = c(500000, 500000, 500000)
 ) |>
-  mutate(net_cash = asset_cash - claim_cash,
-         liquidity = 100000 + cumsum(net_cash))
+  mutate(
+    net_cash = asset_cash - claim_cash,
+    liquidity = 100000 + cumsum(net_cash)
+  )
 print(ladder, n = 3)
-stopifnot(ladder$liquidity[2] == -500000)
-stopifnot(ladder$liquidity[3] == 200000)
+stopifnot((ladder |> filter(year == 2) |> pull(liquidity)) == -500000)
+stopifnot((ladder |> filter(year == 3) |> pull(liquidity)) == 200000)
 
 # Alternative liquidity sleeve for the same cohort, with no interest or sales.
 sleeve <- tibble(
@@ -2396,8 +2427,10 @@ sleeve <- tibble(
     cash_after_claims = 10000 + cumsum(net_flow)
   )
 print(sleeve, n = Inf)
-stopifnot(abs(sleeve$cash_after_claims[1] - 10524.27184466) < 1e-6)
-stopifnot(abs(sleeve$cash_after_claims[2] - 1243.30097087) < 1e-6)
+year_one_cash <- sleeve |> filter(year == 1) |> pull(cash_after_claims)
+stopifnot(abs(year_one_cash - 10524.27184466) < 1e-6)
+year_two_cash <- sleeve |> filter(year == 2) |> pull(cash_after_claims)
+stopifnot(abs(year_two_cash - 1243.30097087) < 1e-6)
 ```
 
 
@@ -2521,25 +2554,32 @@ annuity <- tibble(mortality = c(0.01, 0.005)) |>
 print(annuity, n = 2, width = Inf)
 
 # Check independently derived geometric sums and cession boundaries.
-stopifnot(abs(annuity$plain[1] - 80946.063307958) < 1e-8)
-stopifnot(abs(annuity$uplift[1] - 1329.333671100) < 1e-8)
-stopifnot(abs(annuity$plain[2] - 83092.375950334) < 1e-8)
-stopifnot(abs(annuity$uplift[2] - 669.029214000) < 1e-6)
-stopifnot(shares$ceded_claim[1] == 0)
-stopifnot(shares$ceded_claim[2] == 400000)
-stopifnot(shares$retained_claim[4] == 0)
+uplift_0_005 <- annuity |> filter(mortality == 0.005) |> pull(uplift)
+plain_0_005 <- annuity |> filter(mortality == 0.005) |> pull(plain)
+uplift_0_01 <- annuity |> filter(mortality == 0.01) |> pull(uplift)
+plain_0_01 <- annuity |> filter(mortality == 0.01) |> pull(plain)
+stopifnot(abs(plain_0_01 - 80946.063307958) < 1e-8)
+stopifnot(abs(uplift_0_01 - 1329.333671100) < 1e-8)
+stopifnot(abs(plain_0_005 - 83092.375950334) < 1e-8)
+stopifnot(abs(uplift_0_005 - 669.029214000) < 1e-6)
+stopifnot((shares |> filter(share == 0) |> pull(ceded_claim)) == 0)
+stopifnot((shares |> filter(share == 0.4) |> pull(ceded_claim)) == 400000)
+stopifnot((shares |> filter(share == 1) |> pull(retained_claim)) == 0)
 
 # Compare permanent failure with a payment delay in the liquidity sleeve.
-recovery <- shares$ceded_claim[2]
+recovery <- (shares |> filter(share == 0.4) |> pull(ceded_claim))
 failed <- 0.2 * recovery
 opening_cash <- 10000
 retained_premium <- premium * 0.6
 expenses <- 20000
 asset_maturity <- 20000
 retained_claims <- 600000
-buffer <- opening_cash + retained_premium - expenses + asset_maturity - retained_claims
+buffer <- opening_cash + retained_premium - expenses +
+  asset_maturity - retained_claims
 delay_gap <- recovery - buffer
-cat(sprintf("Failed recovery=%.2f; delay funding gap=%.2f\n", failed, delay_gap))
+cat(sprintf(
+  "Failed recovery=%.2f; delay funding gap=%.2f\n", failed, delay_gap
+))
 stopifnot(failed == 80000)
 stopifnot(abs(delay_gap - 389475.728155) < 1e-6)
 # First-year certain income and the stipulated year-two asset maturity.
@@ -2549,7 +2589,7 @@ annuity_cash <- tibble(
   asset_receipt = c(0, 10000)
 ) |>
   mutate(net_cash = asset_receipt - payment)
-first_year_gap <- -annuity_cash$net_cash[1]
+first_year_gap <- -(annuity_cash |> filter(year == 1) |> pull(net_cash))
 cat(sprintf("Annuity first-year funding gap=%.2f\n", first_year_gap))
 stopifnot(first_year_gap == 10000)
 ```
@@ -2751,37 +2791,55 @@ library(tibble)
 
 # Reprice fixed cash flows on the same flat annual-effective yield curve.
 flows <- tibble(
-  kind = c('asset', 'liability'),
-  year = c(1, 5), payment = c(8884.87, 10000)
+  kind = c("asset", "liability"),
+  year = c(1, 5),
+  payment = c(8884.87, 10000)
 ) |>
-  mutate(pv_03 = payment / 1.03^year, pv_02 = payment / 1.02^year)
+  mutate(
+    pv_03 = payment / 1.03^year,
+    pv_02 = payment / 1.02^year
+  )
 print(flows)
-liability_value <- flows |> filter(kind == 'liability') |> pull(pv_03)
+liability_value <- flows |>
+  filter(kind == "liability") |>
+  pull(pv_03)
 stopifnot(abs(liability_value - 8626.09) < .02)
 asset_change <- flows |>
-  filter(kind == 'asset') |>
-  summarise(change = pv_02 - pv_03) |> pull(change)
+  filter(kind == "asset") |>
+  summarise(change = pv_02 - pv_03) |>
+  pull(change)
 liability_change <- flows |>
-  filter(kind == 'liability') |>
-  summarise(change = pv_02 - pv_03) |> pull(change)
+  filter(kind == "liability") |>
+  summarise(change = pv_02 - pv_03) |>
+  pull(change)
 stopifnot(abs(liability_change - asset_change - 346.65) < .01)
 
 # Average the guarantee payoff across scenarios, not the underlying fund first.
 scenarios <- tibble(fund = c(80, 120), probability = c(.5, .5)) |>
   mutate(payout = pmax(fund, 100))
-expected_fund <- sum(scenarios$fund * scenarios$probability)
-expected_payout <- sum(scenarios$payout * scenarios$probability)
+scenario_summary <- scenarios |>
+  summarise(
+    expected_fund = sum(fund * probability),
+    expected_payout = sum(payout * probability)
+  )
+expected_fund <- scenario_summary$expected_fund
+expected_payout <- scenario_summary$expected_payout
 print(c(expected_fund = expected_fund, expected_payout = expected_payout))
 stopifnot(expected_payout - expected_fund == 10)
 
 # Expected deaths by underwriting class; no simulation is needed.
 classes <- tibble(applicants = c(90, 10), mortality = c(.01, .05))
-expected_deaths <- sum(classes$applicants * classes$mortality)
+expected_deaths <- classes |>
+  summarise(total = sum(applicants * mortality)) |>
+  pull(total)
 gross_claims <- expected_deaths * 100000
 retained_claims <- gross_claims * .6
 print(c(expected_deaths = expected_deaths,
         gross_claims = gross_claims, retained_claims = retained_claims))
-stopifnot(abs(expected_deaths - 1.4) < 1e-12, abs(retained_claims - 84000) < 1e-8)
+stopifnot(
+  abs(expected_deaths - 1.4) < 1e-12,
+  abs(retained_claims - 84000) < 1e-8
+)
 
 # A simple reserve movement; all amounts are consistently in pounds.
 surplus <- 100 + 20 + 3 - 5 - 4 - 110
@@ -2796,8 +2854,10 @@ losses <- tibble(loss = c(0, 100, 400),
                  weight_percent = c(80, 15, 5)) |>
   mutate(cumulative = cumsum(weight_percent))
 expected_loss <- sum(losses$loss * losses$weight_percent) / 100
-percentile <- losses |> filter(cumulative >= 95) |>
-  summarise(value = min(loss)) |> pull(value)
+percentile <- losses |>
+  filter(cumulative >= 95) |>
+  summarise(value = min(loss)) |>
+  pull(value)
 unexpected_loss <- percentile - expected_loss
 resources <- 80
 print(c(expected_loss = expected_loss, percentile = percentile,
@@ -2954,20 +3014,30 @@ valuation <- tibble(rate = c(0.03, 0.02)) |>
   mutate(
     bond = 20 / (1 + rate)^2,
     claims = sum(years$claims / (1 + rate)^years$year),
-    net_outgo = sum((years$claims + years$maintenance - years$premium) /
-      (1 + rate)^years$year)
+    net_outgo = sum(
+      (years$claims + years$maintenance - years$premium) /
+        (1 + rate)^years$year
+    )
   ) |>
   ungroup()
 print(valuation)
 
 # The management target accepts the bond at book value but excludes the
 # delayed receivable. It is an eligible-backing test, not a liquidity test.
-year_one_cash <- 80 + 120 - 80 - 20 - 18
+year_one <- years |> filter(year == 1)
+year_two <- years |> filter(year == 2)
+stressed_claims <- 80
+ceded_share <- 0.4
+opening_cash <- 80
 bond_book <- 20
-receivable <- 32
+receivable <- stressed_claims * ceded_share
+backing_target <- year_one$reserve_close + year_one$capital_close
+
+year_one_cash <- opening_cash + year_one$premium - stressed_claims -
+  year_one$maintenance - year_one$treaty_premium
 eligible_backing <- year_one_cash + bond_book
 nominal_assets <- eligible_backing + receivable
-injection <- 120 - eligible_backing
+injection <- backing_target - eligible_backing
 
 # An illustrative 3% market valuation discounts both year-two payments.
 market_assets <- year_one_cash + bond_book / 1.03 + receivable / 1.03
@@ -2978,7 +3048,10 @@ print(paste("Illustrative discounted assets:", round(market_assets, 2)))
 print(paste("Injection for management target:", injection))
 
 # After injection, the bond matures and the full recovery arrives in year two.
-year_two_cash <- 120 + 120 - 60 - 20 - 26 + 24 + 32
+opening_backing <- eligible_backing + injection
+year_two_cash <- opening_backing + year_two$premium - year_two$claims -
+  year_two$maintenance - year_two$treaty_premium +
+  year_two$expected_recovery + receivable
 print(paste("Year-two cash before shareholder distribution:", year_two_cash))
 
 stopifnot(eligible_backing == 102, nominal_assets == 134)

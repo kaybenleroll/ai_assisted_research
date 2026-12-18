@@ -7,27 +7,19 @@ rates <- c(
 )
 benefit <- 100000
 v <- 1 / 1.03
-survival <- 1
-rows <- vector("list", 10)
-for (year in 1:10) {
-  q <- rates[year]
-  rows[[year]] <- tibble(
-    year = year,
-    q = q,
-    survival = survival,
+# Earlier years' survival determines each year's opening exposure.
+schedule <- tibble(year = seq_along(rates), q = rates) |>
+  mutate(
+    survival = lag(cumprod(1 - q), default = 1),
     death = survival * q,
     premium_discount = v ^ (year - 1),
-    claim_discount = v ^ year
-  )
-  survival <- survival * (1 - q)
-}
-
-# Assemble discounted benefits and premium contributions.
-schedule <- bind_rows(rows) |>
-  mutate(
+    claim_discount = v ^ year,
     benefit_pv = benefit * death * claim_discount,
     premium_factor = survival * premium_discount
   )
+
+# The post-term bound uses survival through the final year.
+survival <- prod(1 - schedule$q)
 
 benefit_value <- sum(schedule$benefit_pv)
 annuity_factor <- sum(schedule$premium_factor)
@@ -35,6 +27,7 @@ net <- benefit_value / annuity_factor
 premium <- net + 30
 
 # Keep the original premium in force; exclude the £10 allowance from outgo.
+# Each reserve depends on the next year, so calculate backwards recursively.
 original_premium <- 100000 * 0.01 / 1.03 + 30
 reserve <- 0
 for (q in rev(rates[6:10])) {

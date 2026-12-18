@@ -4,7 +4,7 @@ library(dplyr)
 price <- function(q, lapse) {
   # Both inputs describe mutually exclusive exits in the same year.
   if (length(q) != 1 || length(lapse) != 1 || is.na(q) || is.na(lapse) ||
-      q < 0 || lapse < 0 || q + lapse > 1) {
+        q < 0 || lapse < 0 || q + lapse > 1) {
     stop("q and lapse must be non-negative and sum to at most one")
   }
 

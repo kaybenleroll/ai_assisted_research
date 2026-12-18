@@ -19,20 +19,30 @@ valuation <- tibble(rate = c(0.03, 0.02)) |>
   mutate(
     bond = 20 / (1 + rate)^2,
     claims = sum(years$claims / (1 + rate)^years$year),
-    net_outgo = sum((years$claims + years$maintenance - years$premium) /
-      (1 + rate)^years$year)
+    net_outgo = sum(
+      (years$claims + years$maintenance - years$premium) /
+        (1 + rate)^years$year
+    )
   ) |>
   ungroup()
 print(valuation)
 
 # The management target accepts the bond at book value but excludes the
 # delayed receivable. It is an eligible-backing test, not a liquidity test.
-year_one_cash <- 80 + 120 - 80 - 20 - 18
+year_one <- years |> filter(year == 1)
+year_two <- years |> filter(year == 2)
+stressed_claims <- 80
+ceded_share <- 0.4
+opening_cash <- 80
 bond_book <- 20
-receivable <- 32
+receivable <- stressed_claims * ceded_share
+backing_target <- year_one$reserve_close + year_one$capital_close
+
+year_one_cash <- opening_cash + year_one$premium - stressed_claims -
+  year_one$maintenance - year_one$treaty_premium
 eligible_backing <- year_one_cash + bond_book
 nominal_assets <- eligible_backing + receivable
-injection <- 120 - eligible_backing
+injection <- backing_target - eligible_backing
 
 # An illustrative 3% market valuation discounts both year-two payments.
 market_assets <- year_one_cash + bond_book / 1.03 + receivable / 1.03
@@ -43,7 +53,10 @@ print(paste("Illustrative discounted assets:", round(market_assets, 2)))
 print(paste("Injection for management target:", injection))
 
 # After injection, the bond matures and the full recovery arrives in year two.
-year_two_cash <- 120 + 120 - 60 - 20 - 26 + 24 + 32
+opening_backing <- eligible_backing + injection
+year_two_cash <- opening_backing + year_two$premium - year_two$claims -
+  year_two$maintenance - year_two$treaty_premium +
+  year_two$expected_recovery + receivable
 print(paste("Year-two cash before shareholder distribution:", year_two_cash))
 
 stopifnot(eligible_backing == 102, nominal_assets == 134)

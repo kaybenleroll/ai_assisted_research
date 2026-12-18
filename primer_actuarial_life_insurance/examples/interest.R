@@ -24,12 +24,14 @@ for (interest in c(0.01, 0.03)) {
   # Independent geometric-sum and roll-forward benchmarks.
   targets <- if (interest == 0.01) c(52.68245718, 44.33515760, 1043.891806) else
     c(-54.46773820, -46.26441449, 954.198230)
-  left <- (table$reserve[1] + premium - 20) * (1 + interest)
-  right <- 1000 + 0.99 * table$next_reserve[1]
-  actual <- c(table$reserve[1], table$next_reserve[1], left)
+  reserve_at_four <- table |> filter(time == 4) |> pull(reserve)
+  next_reserve <- table |> filter(time == 4) |> pull(next_reserve)
+  left <- (reserve_at_four + premium - 20) * (1 + interest)
+  right <- 1000 + 0.99 * next_reserve
+  actual <- c(reserve_at_four, next_reserve, left)
   stopifnot(all(abs(actual - targets) < 0.00001))
 
-  cat('\ninterest', interest, '\n')
+  cat("\ninterest", interest, "\n")
   print(table, n = 6)
-  cat('year-four roll-forward:', left, '=', right, '\n')
+  cat("year-four roll-forward:", left, "=", right, "\n")
 }

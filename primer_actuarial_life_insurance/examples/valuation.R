@@ -25,7 +25,8 @@ premium <- net + 30
 # R index t + 1 holds V_t; work backwards from the end of cover.
 reserves <- numeric(11)
 for (t in 9:0) {
-  reserves[t + 1] <- benefit * q * v + p * reserves[t + 2] * v - premium + expense
+  reserves[t + 1] <- benefit * q * v + p * reserves[t + 2] * v -
+    premium + expense
 }
 
 table <- table |>
@@ -73,7 +74,9 @@ stopifnot(abs(retrospective - matched_prospective) < 1e-8)
 omitted_left <- (reserves[5] - expense) * (1 + i)
 expected_right <- benefit * q + p * reserves[6]
 omitted_gap <- expected_right - omitted_left
-cat(sprintf("omitted premium: left=%.6f right=%.6f\n", omitted_left, expected_right))
+cat(sprintf(
+  "omitted premium: left=%.6f right=%.6f\n", omitted_left, expected_right
+))
 cat(sprintf("gap=%.6f\n", omitted_gap))
 
 # Independent Decimal forward-sum targets, rounded only at the end.

@@ -36,10 +36,10 @@ initial_cash <- (down_value - initial_units * 80) / risk_free_factor
 print(c(initial_units = initial_units, initial_cash = initial_cash))
 
 # Verify the initial portfolio funds each rebalanced node.
-stopifnot(abs(initial_units * 120 + initial_cash * risk_free_factor -
-  up_value) < 1e-10)
-stopifnot(abs(initial_units * 80 + initial_cash * risk_free_factor -
-  down_value) < 1e-10)
+initial_up <- initial_units * 120 + initial_cash * risk_free_factor
+initial_down <- initial_units * 80 + initial_cash * risk_free_factor
+stopifnot(abs(initial_up - up_value) < 1e-10)
+stopifnot(abs(initial_down - down_value) < 1e-10)
 
 # Rebalance at each node and check both possible terminal payments.
 up_units <- -1 / 12
@@ -48,13 +48,18 @@ down_units <- -1
 down_cash <- down_value - down_units * 80
 print(c(up_units = up_units, up_cash = up_cash))
 print(c(down_units = down_units, down_cash = down_cash))
-terminal_hedges <- c(
-  up_units * 144 + up_cash * risk_free_factor,
-  up_units * 96 + up_cash * risk_free_factor,
-  down_units * 96 + down_cash * risk_free_factor,
-  down_units * 64 + down_cash * risk_free_factor
-)
-stopifnot(all(abs(terminal_hedges - c(0, 4, 4, 36)) < 1e-10))
+# Join each hedge to its path so the verification does not depend on row order.
+terminal_payoffs <- paths |> select(path, terminal_fund, top_up)
+terminal_hedges <- tibble(
+  path = c("UU", "UD", "DU", "DD"),
+  units = c(up_units, up_units, down_units, down_units),
+  cash = c(up_cash, up_cash, down_cash, down_cash)
+) |>
+  left_join(terminal_payoffs, by = "path") |>
+  mutate(replicated = units * terminal_fund + cash * risk_free_factor)
+
+print(terminal_hedges)
+stopifnot(all(abs(terminal_hedges$replicated - terminal_hedges$top_up) < 1e-10))
 
 transfer_top_up <- pmax(96 - paths$terminal_fund, 0)
 transfer_value <- sum(paths$market_probability * transfer_top_up) /

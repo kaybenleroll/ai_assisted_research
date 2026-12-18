@@ -3,8 +3,9 @@ library(dplyr)
 
 value_annuity <- function(q, certain_years) {
   if (length(q) != 1 || length(certain_years) != 1 ||
-      is.na(q) || is.na(certain_years) || q < 0 || q > 1 ||
-      certain_years < 0 || certain_years > 10 || certain_years != floor(certain_years)) {
+        is.na(q) || is.na(certain_years) || q < 0 || q > 1 ||
+        certain_years < 0 || certain_years > 10 ||
+        certain_years != floor(certain_years)) {
     stop("q and certain years outside supported range")
   }
 

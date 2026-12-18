@@ -5,19 +5,27 @@ library(dplyr)
 units <- 100
 unit_price <- 10
 annual_premium <- 1000
+# Records bind each year's return and charge before the stateful roll-forward.
+inputs <- tibble(
+  year = c(1, 2),
+  investment_return = c(0.10, -0.10),
+  charge = c(30, 40)
+)
 policy_rows <- list()
 
-for (year in 1:2) {
-  investment_return <- c(0.10, -0.10)[year]
-  charge <- c(30, 40)[year]
+for (loop_year in inputs$year) {
+  investment_return <- inputs |>
+    filter(year == loop_year) |>
+    pull(investment_return)
+  charge <- inputs |> filter(year == loop_year) |> pull(charge)
   units_bought <- annual_premium / unit_price
   units_cancelled <- charge / unit_price
   units <- units + units_bought - units_cancelled
   unit_price <- unit_price * (1 + investment_return)
   fund_value <- units * unit_price
 
-  policy_rows[[year]] <- tibble(
-    year = year,
+  policy_rows[[as.character(loop_year)]] <- tibble(
+    year = loop_year,
     units_bought = units_bought,
     units_cancelled = units_cancelled,
     closing_units = units,
@@ -28,12 +36,13 @@ for (year in 1:2) {
 
 policy <- bind_rows(policy_rows)
 print(policy)
-stopifnot(abs(policy$fund_value[1] - 2167) < 1e-8)
-stopifnot(abs(policy$fund_value[2] - 2814.30) < 1e-8)
+stopifnot(abs((policy |> filter(year == 1) |> pull(fund_value)) - 2167) < 1e-8)
+year_two_fund <- policy |> filter(year == 2) |> pull(fund_value)
+stopifnot(abs(year_two_fund - 2814.30) < 1e-8)
 
 # This contract pays the greater of the fund and £3,000 on death.
-death_benefit <- max(policy$fund_value[2], 3000)
-print(death_benefit)
+death_benefit <- max(year_two_fund, 3000)
+cat("Death benefit:", death_benefit, "\n")
 stopifnot(death_benefit == 3000)
 
 # Death and lapse precede maturity; 95% remain for the guarantee.
@@ -46,7 +55,7 @@ scenarios <- tibble(
 expected_top_up <- sum(scenarios$probability * scenarios$top_up)
 present_value <- 0.95 * expected_top_up / 1.05
 print(scenarios)
-print(present_value)
+cat("Discounted expected top-up:", present_value, "\n")
 stopifnot(abs(present_value - 9.047619047619047) < 1e-10)
 
 # Independent lives: income is paid when at least one survives.

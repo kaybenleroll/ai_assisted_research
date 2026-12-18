@@ -3,37 +3,55 @@ library(tibble)
 
 # Reprice fixed cash flows on the same flat annual-effective yield curve.
 flows <- tibble(
-  kind = c('asset', 'liability'),
-  year = c(1, 5), payment = c(8884.87, 10000)
+  kind = c("asset", "liability"),
+  year = c(1, 5),
+  payment = c(8884.87, 10000)
 ) |>
-  mutate(pv_03 = payment / 1.03^year, pv_02 = payment / 1.02^year)
+  mutate(
+    pv_03 = payment / 1.03^year,
+    pv_02 = payment / 1.02^year
+  )
 print(flows)
-liability_value <- flows |> filter(kind == 'liability') |> pull(pv_03)
+liability_value <- flows |>
+  filter(kind == "liability") |>
+  pull(pv_03)
 stopifnot(abs(liability_value - 8626.09) < .02)
 asset_change <- flows |>
-  filter(kind == 'asset') |>
-  summarise(change = pv_02 - pv_03) |> pull(change)
+  filter(kind == "asset") |>
+  summarise(change = pv_02 - pv_03) |>
+  pull(change)
 liability_change <- flows |>
-  filter(kind == 'liability') |>
-  summarise(change = pv_02 - pv_03) |> pull(change)
+  filter(kind == "liability") |>
+  summarise(change = pv_02 - pv_03) |>
+  pull(change)
 stopifnot(abs(liability_change - asset_change - 346.65) < .01)
 
 # Average the guarantee payoff across scenarios, not the underlying fund first.
 scenarios <- tibble(fund = c(80, 120), probability = c(.5, .5)) |>
   mutate(payout = pmax(fund, 100))
-expected_fund <- sum(scenarios$fund * scenarios$probability)
-expected_payout <- sum(scenarios$payout * scenarios$probability)
+scenario_summary <- scenarios |>
+  summarise(
+    expected_fund = sum(fund * probability),
+    expected_payout = sum(payout * probability)
+  )
+expected_fund <- scenario_summary$expected_fund
+expected_payout <- scenario_summary$expected_payout
 print(c(expected_fund = expected_fund, expected_payout = expected_payout))
 stopifnot(expected_payout - expected_fund == 10)
 
 # Expected deaths by underwriting class; no simulation is needed.
 classes <- tibble(applicants = c(90, 10), mortality = c(.01, .05))
-expected_deaths <- sum(classes$applicants * classes$mortality)
+expected_deaths <- classes |>
+  summarise(total = sum(applicants * mortality)) |>
+  pull(total)
 gross_claims <- expected_deaths * 100000
 retained_claims <- gross_claims * .6
 print(c(expected_deaths = expected_deaths,
         gross_claims = gross_claims, retained_claims = retained_claims))
-stopifnot(abs(expected_deaths - 1.4) < 1e-12, abs(retained_claims - 84000) < 1e-8)
+stopifnot(
+  abs(expected_deaths - 1.4) < 1e-12,
+  abs(retained_claims - 84000) < 1e-8
+)
 
 # A simple reserve movement; all amounts are consistently in pounds.
 surplus <- 100 + 20 + 3 - 5 - 4 - 110
@@ -48,8 +66,10 @@ losses <- tibble(loss = c(0, 100, 400),
                  weight_percent = c(80, 15, 5)) |>
   mutate(cumulative = cumsum(weight_percent))
 expected_loss <- sum(losses$loss * losses$weight_percent) / 100
-percentile <- losses |> filter(cumulative >= 95) |>
-  summarise(value = min(loss)) |> pull(value)
+percentile <- losses |>
+  filter(cumulative >= 95) |>
+  summarise(value = min(loss)) |>
+  pull(value)
 unexpected_loss <- percentile - expected_loss
 resources <- 80
 print(c(expected_loss = expected_loss, percentile = percentile,

@@ -30,25 +30,32 @@ annuity <- tibble(mortality = c(0.01, 0.005)) |>
 print(annuity, n = 2, width = Inf)
 
 # Check independently derived geometric sums and cession boundaries.
-stopifnot(abs(annuity$plain[1] - 80946.063307958) < 1e-8)
-stopifnot(abs(annuity$uplift[1] - 1329.333671100) < 1e-8)
-stopifnot(abs(annuity$plain[2] - 83092.375950334) < 1e-8)
-stopifnot(abs(annuity$uplift[2] - 669.029214000) < 1e-6)
-stopifnot(shares$ceded_claim[1] == 0)
-stopifnot(shares$ceded_claim[2] == 400000)
-stopifnot(shares$retained_claim[4] == 0)
+uplift_0_005 <- annuity |> filter(mortality == 0.005) |> pull(uplift)
+plain_0_005 <- annuity |> filter(mortality == 0.005) |> pull(plain)
+uplift_0_01 <- annuity |> filter(mortality == 0.01) |> pull(uplift)
+plain_0_01 <- annuity |> filter(mortality == 0.01) |> pull(plain)
+stopifnot(abs(plain_0_01 - 80946.063307958) < 1e-8)
+stopifnot(abs(uplift_0_01 - 1329.333671100) < 1e-8)
+stopifnot(abs(plain_0_005 - 83092.375950334) < 1e-8)
+stopifnot(abs(uplift_0_005 - 669.029214000) < 1e-6)
+stopifnot((shares |> filter(share == 0) |> pull(ceded_claim)) == 0)
+stopifnot((shares |> filter(share == 0.4) |> pull(ceded_claim)) == 400000)
+stopifnot((shares |> filter(share == 1) |> pull(retained_claim)) == 0)
 
 # Compare permanent failure with a payment delay in the liquidity sleeve.
-recovery <- shares$ceded_claim[2]
+recovery <- (shares |> filter(share == 0.4) |> pull(ceded_claim))
 failed <- 0.2 * recovery
 opening_cash <- 10000
 retained_premium <- premium * 0.6
 expenses <- 20000
 asset_maturity <- 20000
 retained_claims <- 600000
-buffer <- opening_cash + retained_premium - expenses + asset_maturity - retained_claims
+buffer <- opening_cash + retained_premium - expenses +
+  asset_maturity - retained_claims
 delay_gap <- recovery - buffer
-cat(sprintf("Failed recovery=%.2f; delay funding gap=%.2f\n", failed, delay_gap))
+cat(sprintf(
+  "Failed recovery=%.2f; delay funding gap=%.2f\n", failed, delay_gap
+))
 stopifnot(failed == 80000)
 stopifnot(abs(delay_gap - 389475.728155) < 1e-6)
 # First-year certain income and the stipulated year-two asset maturity.
@@ -58,6 +65,6 @@ annuity_cash <- tibble(
   asset_receipt = c(0, 10000)
 ) |>
   mutate(net_cash = asset_receipt - payment)
-first_year_gap <- -annuity_cash$net_cash[1]
+first_year_gap <- -(annuity_cash |> filter(year == 1) |> pull(net_cash))
 cat(sprintf("Annuity first-year funding gap=%.2f\n", first_year_gap))
 stopifnot(first_year_gap == 10000)
