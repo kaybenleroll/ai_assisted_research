@@ -798,15 +798,15 @@ reserves, annuities, risk management and reporting perspectives. It
 assumes general technical literacy and introduces actuarial notation as
 needed. Its figures and rates are illustrative; it does not provide a
 market quotation, regulatory calculation or full accounting
-implementation. Familiarity with percentages, basic algebra, tables and
-the idea of a discounted cash flow is useful; the text introduces
-conditional probability and its application. The examples use Python
-with pandas and R with dplyr, but the worked arithmetic can be followed
-without running code. Start with the contract and price, then follow the
-experience investigation, assumption-setting discussion and reserve
-calculation. The annuity section changes the payment trigger; the
-funding and reporting sections return to the term contract and
-distinguish cash, risk and measurement purposes.</p>
+implementation. Familiarity with percentages, basic algebra and tables
+is useful; the text introduces conditional probability, discounting and
+their application. The examples use Python with pandas and R with dplyr,
+but the worked arithmetic can be followed without running code. Start
+with the contract and price, then follow the experience investigation,
+assumption-setting discussion and reserve calculation. The annuity
+section changes the payment trigger; the funding and reporting sections
+return to the term contract and distinguish cash, risk and measurement
+purposes.</p>
 <h1 data-number="1" role="heading" aria-level="2" id="from-a-life-insurance-promise-to-a-premium"><span class="header-section-number">1</span> From a life insurance promise to
 a premium</h1>
 <p>An insurer receives premiums while a policy is in force and pays a
@@ -3965,11 +3965,14 @@ calculation.</p>
 <span id="cb27-33"><a href="#cb27-33" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(bridge<span class="sc">$</span>loss <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">20000</span>)))</span>
 <span id="cb27-34"><a href="#cb27-34" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(claims<span class="sc">$</span>retained <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">600000</span>, <span class="dv">900000</span>)))</span></code></pre></div>
 <h1 data-number="11" role="heading" aria-level="2" id="further-work-and-sources"><span class="header-section-number">11</span> Further work and sources</h1>
-<p>This provisional source does not yet establish a complete teaching
-route for experience monitoring, data-driven assumption setting,
-detailed products, guarantees, asset-liability management or regulatory
-reporting. Its assumptions are stipulated rather than estimated, and the
-illustrations need independent actuarial and source review. The <a href="https://www.soa.org/4ada2c/globalassets/assets/files/edu/2026/spring/syllabi/2026-02-fam-syllabus.pdf#page=7">SOA
+<p>The examples use synthetic data and stipulated assumptions; they do
+not calibrate a mortality or lapse model, establish a commercial price,
+or implement a complete accounting or prudential calculation. Product
+terms, guarantees, experience data and asset cash flows require evidence
+and judgement for the contract and purpose under consideration.
+Specialist methods and jurisdiction-specific implementation are outside
+these illustrations. The material needs independent actuarial and source
+review. The <a href="https://www.soa.org/4ada2c/globalassets/assets/files/edu/2026/spring/syllabi/2026-02-fam-syllabus.pdf#page=7">SOA
 Fundamentals of Actuarial Mathematics syllabus</a> identifies relevant
 life-contingency coverage, not a derivation or validation of this case.
 The professional curricula cited above identify areas of practice; they
