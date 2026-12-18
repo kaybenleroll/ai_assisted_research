@@ -215,3 +215,15 @@ id = "integrated-risk-r"
 language = "r"
 script = "examples/integrated_risk.R"
 profile = "r-graph"
+
+[[examples]]
+id = "guarantee-tree-python"
+language = "python"
+script = "examples/guarantee_tree.py"
+profile = "python-data"
+
+[[examples]]
+id = "guarantee-tree-r"
+language = "r"
+script = "examples/guarantee_tree.R"
+profile = "r-graph"

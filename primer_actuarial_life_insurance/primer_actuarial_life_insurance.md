@@ -1674,6 +1674,174 @@ A different contract guarantees a maturity fund of at least £100 at the end of 
 
 For instance, take 50 opening policies in each fund state; if 48 low-fund and 47 high-fund policies remain, expected aggregate top-up is 48 × £20 = £960, rather than £950 under uniform 95% retention. Both have 95 remaining, but selection changes the guarantee exposure. This illustrates a possible dependence, not a forecast of behaviour.
 
+### Valuing a maturity guarantee over two periods
+
+Consider a separate synthetic unit-linked contract with fund £100 and a guarantee paying the shortfall below £100 at maturity in two years. No death, lapse, charges or withdrawals occur before maturity; the guarantee is always in force. Each year the fund moves up by 20% or down by 20%, and cash earns 5% annually. Trading and borrowing at that rate and fractional fund units are possible without costs or restrictions. These assumptions define a complete, arbitrage-free two-step model: 0.8 < 1.05 < 1.2. They are not a real fund model or a quote.
+
+![A two-period fund tree starts at £100, rises or falls by 20% each year, and ends at £144, £96 or £64; the £100 floor gives top-ups of £0, £4 and £36.](figures/guarantee-tree.svg)
+
+The four fund paths UU, UD, DU and DD end at £144, £96, £96 and £64. Their guarantee top-ups are £0, £4, £4 and £36. With an illustrative conditional physical up probability of 0.55 at every node, the expected top-up is £9.27 at maturity, or £8.4082 discounted at 5%. This is a discounted physical expectation, not the hedge price. In this model the no-arbitrage up weight is q = (1.05 − 0.8)/(1.2 − 0.8) = 0.625, selected so the expected fund grows at the risk-free rate. It is not an arbitrary forecast of returns. These weights give a £6.9375 expected top-up at maturity and a **£6.2925** issue-date hedge value after discounting twice.
+
+A backward hedge demonstrates that value. At year one, the guarantee is worth £1.4286 after an up move and £15.2381 after a down move. Initially hold −0.345238 fund units (a short position) and £40.8163 in cash: their total is £6.2925. After an up move the initial holdings are worth −0.345238 × 120 + 40.8163 × 1.05 = £1.4286, matching the new holdings of −1/12 unit and £11.4286 cash; after a down move rebalance to −1 unit and £95.2381 cash. In each branch the positions fund both possible terminal top-ups; rebalancing uses the portfolio's value and no further capital. Short selling, continuous availability of the assets and costless trading are strong assumptions.
+
+**Transfer.** If the maturity floor falls to £96, what is the hedge value? Only DD pays, now £32, so its value is (0.375² × 32) / 1.05² = £4.0816. Check that the middle paths pay zero. The result is a model guarantee value, not the total policy premium: expenses, capital, profit and any death or lapse benefits remain separate. If lapse depends on the fund or the guarantee also pays on death, the payoff and hedge change; mortality and behavioural risks need assumptions and may not be hedgeable by the fund and cash alone. Real markets have transaction costs, discrete trading, model error and constraints, and may be incomplete. Calibration and applicable valuation rules matter; the two-state model alone does not establish a market-consistent price in practice.
+
+The [Actuarial Standards Board’s life pricing guidance](https://www.actuarialstandardsboard.org/asops/pricing-life-insurance-annuity-products/) discusses market-consistent analysis for replicable guarantees. This stylised model makes its assumptions explicit so that its valuation can be checked.
+
+The paired scripts enumerate the paths and check the hedge against separately specified hand benchmarks and the weighted valuation.
+
+**Python:**
+
+```python
+import pandas as pd
+
+
+# A 5% risk-free return lies between the fund's down and up factors.
+up_factor = 1.20
+down_factor = 0.80
+risk_free_factor = 1.05
+market_up = (risk_free_factor - down_factor) / (up_factor - down_factor)
+physical_up = 0.55
+
+paths = pd.DataFrame({
+    "path": ["UU", "UD", "DU", "DD"],
+    "terminal_fund": [144.0, 96.0, 96.0, 64.0],
+    "market_probability": [
+        market_up**2, market_up * (1 - market_up),
+        (1 - market_up) * market_up, (1 - market_up)**2,
+    ],
+    "physical_probability": [
+        physical_up**2, physical_up * (1 - physical_up),
+        (1 - physical_up) * physical_up, (1 - physical_up)**2,
+    ],
+})
+paths["top_up"] = (100 - paths["terminal_fund"]).clip(lower=0)
+print(paths.to_string(index=False))
+
+market_value = (
+    (paths["market_probability"] * paths["top_up"]).sum()
+    / risk_free_factor**2
+)
+physical_value = (
+    (paths["physical_probability"] * paths["top_up"]).sum()
+    / risk_free_factor**2
+)
+print("Hedge value:", market_value)
+print("Discounted physical expectation:", physical_value)
+
+# First value each year-one node, then replicate those two values at issue.
+up_value = (1 - market_up) * 4 / risk_free_factor
+down_value = (market_up * 4 + (1 - market_up) * 36) / risk_free_factor
+initial_units = (up_value - down_value) / (120 - 80)
+initial_cash = (down_value - initial_units * 80) / risk_free_factor
+print("Initial fund units and cash:", initial_units, initial_cash)
+
+# Verify the initial portfolio funds each rebalanced node.
+assert abs(
+    initial_units * 120 + initial_cash * risk_free_factor - up_value
+) < 1e-10
+assert abs(
+    initial_units * 80 + initial_cash * risk_free_factor - down_value
+) < 1e-10
+
+# Rebalance at each node and check both possible terminal payments.
+up_units = -1 / 12
+up_cash = up_value - up_units * 120
+down_units = -1.0
+down_cash = down_value - down_units * 80
+print("Up-node units and cash:", up_units, up_cash)
+print("Down-node units and cash:", down_units, down_cash)
+for actual, expected in [
+    (up_units * 144 + up_cash * risk_free_factor, 0),
+    (up_units * 96 + up_cash * risk_free_factor, 4),
+    (down_units * 96 + down_cash * risk_free_factor, 4),
+    (down_units * 64 + down_cash * risk_free_factor, 36),
+]:
+    assert abs(actual - expected) < 1e-10
+
+transfer_top_up = (96 - paths["terminal_fund"]).clip(lower=0)
+transfer_value = (
+    (paths["market_probability"] * transfer_top_up).sum()
+    / risk_free_factor**2
+)
+print("Hedge value with £96 floor:", transfer_value)
+assert abs(transfer_value - 4.081632653061225) < 1e-10
+assert abs(market_value - 6.292517006802721) < 1e-10
+assert abs(initial_units * 100 + initial_cash - market_value) < 1e-10
+assert abs(physical_value - 8.40816326530612) < 1e-10
+```
+
+**R:**
+
+```r
+library(dplyr)
+
+# A 5% risk-free return lies between the fund's down and up factors.
+up_factor <- 1.20
+down_factor <- 0.80
+risk_free_factor <- 1.05
+market_up <- (risk_free_factor - down_factor) / (up_factor - down_factor)
+physical_up <- 0.55
+
+paths <- tibble(
+  path = c("UU", "UD", "DU", "DD"),
+  terminal_fund = c(144, 96, 96, 64),
+  market_probability = c(
+    market_up^2, market_up * (1 - market_up),
+    (1 - market_up) * market_up, (1 - market_up)^2
+  ),
+  physical_probability = c(
+    physical_up^2, physical_up * (1 - physical_up),
+    (1 - physical_up) * physical_up, (1 - physical_up)^2
+  )
+) |>
+  mutate(top_up = pmax(100 - terminal_fund, 0))
+print(paths)
+
+market_value <- sum(paths$market_probability * paths$top_up) /
+  risk_free_factor^2
+physical_value <- sum(paths$physical_probability * paths$top_up) /
+  risk_free_factor^2
+print(c(hedge_value = market_value, physical_expectation = physical_value))
+
+# First value each year-one node, then replicate those two values at issue.
+up_value <- (1 - market_up) * 4 / risk_free_factor
+down_value <- (market_up * 4 + (1 - market_up) * 36) / risk_free_factor
+initial_units <- (up_value - down_value) / (120 - 80)
+initial_cash <- (down_value - initial_units * 80) / risk_free_factor
+print(c(initial_units = initial_units, initial_cash = initial_cash))
+
+# Verify the initial portfolio funds each rebalanced node.
+stopifnot(abs(initial_units * 120 + initial_cash * risk_free_factor -
+  up_value) < 1e-10)
+stopifnot(abs(initial_units * 80 + initial_cash * risk_free_factor -
+  down_value) < 1e-10)
+
+# Rebalance at each node and check both possible terminal payments.
+up_units <- -1 / 12
+up_cash <- up_value - up_units * 120
+down_units <- -1
+down_cash <- down_value - down_units * 80
+print(c(up_units = up_units, up_cash = up_cash))
+print(c(down_units = down_units, down_cash = down_cash))
+terminal_hedges <- c(
+  up_units * 144 + up_cash * risk_free_factor,
+  up_units * 96 + up_cash * risk_free_factor,
+  down_units * 96 + down_cash * risk_free_factor,
+  down_units * 64 + down_cash * risk_free_factor
+)
+stopifnot(all(abs(terminal_hedges - c(0, 4, 4, 36)) < 1e-10))
+
+transfer_top_up <- pmax(96 - paths$terminal_fund, 0)
+transfer_value <- sum(paths$market_probability * transfer_top_up) /
+  risk_free_factor^2
+print(c(transfer_hedge_value = transfer_value))
+stopifnot(abs(transfer_value - 4.081632653061225) < 1e-10)
+stopifnot(abs(market_value - 6.292517006802721) < 1e-10)
+stopifnot(abs(initial_units * 100 + initial_cash - market_value) < 1e-10)
+stopifnot(abs(physical_value - 8.40816326530612) < 1e-10)
+```
+
 ### Income for two lives
 
 For another independent illustration, an annuity pays £1,000 at the end of year one and £1,030 at the end of year two if at least one of two named people is alive. Suppose each person's annual conditional survival is constant, 0.9 and 0.8 respectively, and their survivals are independent. At year one the probability at least one survives is 1 − 0.1 × 0.2 = 0.98. At year two it is 1 − (1 − 0.81)(1 − 0.64) = 0.9316. At 5% the two-payment value is 980/1.05 + 959.548/1.05² = £1,803.67. This is a joint-survivor promise: a contract paying only while both live would use the product of their survival probabilities instead. Dependence, age, payment escalation terms and continuation percentage matter; this two-year calculation does not value a lifetime pension.
