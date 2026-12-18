@@ -11,7 +11,7 @@
 - Depth: derive the central calculations and explain their decisions and limits; rough 18,000–25,000 words, not a cap. Calibration against actual teaching passages remains outstanding.
 - Case contract: `primer_actuarial_life_insurance/case-contract.md`. Synthetic inputs are pedagogical, not market observations.
 
-- Source revision: 1bd5840f53d9d898acf373bf574df2dc817809a1
+- Source revision: 72f88d678551bfc3e22ddaf4639820194efea961
 - Problem and motivation: Long-term life insurance promises require consistent event, timing and economic assumptions.
 - Intended outcome: Construct and interpret a small policy model and distinguish pricing, accounting and regulatory perspectives.
 - Exclusions: Product-specific advice, complete accounting implementation and professional qualification syllabus.
@@ -154,10 +154,10 @@ R1 hands expected deaths to C10's observed-versus-expected investigation; R2 han
 
 ## First-draft reader checkpoint
 
-- Source revision: 1bd5840f53d9d898acf373bf574df2dc817809a1
+- Source revision: 72f88d678551bfc3e22ddaf4639820194efea961
 - Source path: primer_actuarial_life_insurance/primer_actuarial_life_insurance.md
-- Source SHA-256: 3ff6f50c820f243968a25e5c6869d6366002c64dcb13e1dcc38ec9a0ee26fdb1
-- Brief SHA-256: 09c265d23c9cae2beec018dcdb90dbdc46e3606522dc9cd15b5d270d3d877e77
+- Source SHA-256: 1c388af82cb96a1695ad48ddec76fb2588d50adb69c5e35a12aa6261f423e41c
+- Brief SHA-256: 554768aec9fbdff0a9dad4c6a9bc91f3ceb0eadfb4b4cb96299bcc878b26bc34
 
 | Category | Status | Evidence or rationale |
 |---|---|---|
@@ -169,6 +169,6 @@ R1 hands expected deaths to C10's observed-versus-expected investigation; R2 han
 
 ## Current source binding
 
-- Source revision: 1bd5840f53d9d898acf373bf574df2dc817809a1
+- Source revision: 72f88d678551bfc3e22ddaf4639820194efea961
 
-The checkpoint above is refreshed for this source; the C13 missing-exercise finding was addressed, while independent source and release review remain incomplete. Its earlier record concerned source 3acc39fe77a29207b95f6717afdbf56a9d7265f0 and did not certify this revision.
+The checkpoint carries forward the bounded observations at 1bd5840 after review of the sole source change: the accounting bridge now specifies a qualifying non-financial assumption change and unchanged discount rates. Its numerical example and other passages are unchanged. Rendered outputs were regenerated but visual, accessibility and language interaction checks have not been repeated at 72f88d6; the category evidence above remains historical. Independent source and release review remain incomplete. The earlier checkpoint concerned source 3acc39fe77a29207b95f6717afdbf56a9d7265f0.
