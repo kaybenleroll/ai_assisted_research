@@ -1,0 +1,18 @@
+% Allow two-digit section numbers in the table of contents.
+\makeatletter
+\renewcommand*\l@section{\@dottedtocline{1}{1.5em}{3.0em}}
+\renewcommand*\l@subsection{\@dottedtocline{2}{4.5em}{3.5em}}
+\renewcommand*\l@subsubsection{\@dottedtocline{3}{8.0em}{4.0em}}
+\makeatother
+
+% Use a larger code font for this example-heavy primer.
+\AtBeginDocument{\AtBeginEnvironment{Shaded}{\small}}
+
+% Keep figures at their authored positions instead of interrupting later prose.
+\usepackage{float}
+\floatplacement{figure}{H}
+
+% Keep short tables and their headings together near page boundaries.
+\newcommand{\PrimerNeedSpace}[1]{%
+  \par\ifdim\dimexpr\pagegoal-\pagetotal\relax<#1\newpage\fi%
+}

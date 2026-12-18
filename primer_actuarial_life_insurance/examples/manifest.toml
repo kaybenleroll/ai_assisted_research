@@ -1,0 +1,229 @@
+schema_version = 1
+
+[[examples]]
+id = "pricing-python"
+language = "python"
+script = "examples/pricing.py"
+profile = "python-data"
+
+[[examples]]
+id = "pricing-r"
+language = "r"
+script = "examples/pricing.R"
+profile = "r-graph"
+
+[[examples]]
+id = "valuation-python"
+language = "python"
+script = "examples/valuation.py"
+profile = "python-data"
+
+[[examples]]
+id = "valuation-r"
+language = "r"
+script = "examples/valuation.R"
+profile = "r-graph"
+
+[[examples]]
+id = "annuity-python"
+language = "python"
+script = "examples/annuity.py"
+profile = "python-data"
+
+[[examples]]
+id = "annuity-r"
+language = "r"
+script = "examples/annuity.R"
+profile = "r-graph"
+
+[[examples]]
+id = "risk-python"
+language = "python"
+script = "examples/risk.py"
+profile = "python-data"
+
+[[examples]]
+id = "risk-r"
+language = "r"
+script = "examples/risk.R"
+profile = "r-graph"
+
+[[examples]]
+id = "experience-python"
+language = "python"
+script = "examples/experience.py"
+profile = "python-data"
+
+[[examples]]
+id = "experience-r"
+language = "r"
+script = "examples/experience.R"
+profile = "r-graph"
+
+[[examples]]
+id = "select-duration-python"
+language = "python"
+script = "examples/select_duration.py"
+profile = "python-data"
+
+[[examples]]
+id = "select-duration-r"
+language = "r"
+script = "examples/select_duration.R"
+profile = "r-graph"
+
+[[examples]]
+id = "risk-comparisons-python"
+language = "python"
+script = "examples/risk_comparisons.py"
+profile = "python-data"
+
+[[examples]]
+id = "risk-comparisons-r"
+language = "r"
+script = "examples/risk_comparisons.R"
+profile = "r-graph"
+
+[[examples]]
+id = "changing-basis-python"
+language = "python"
+script = "examples/changing_basis.py"
+profile = "python-data"
+
+[[examples]]
+id = "changing-basis-r"
+language = "r"
+script = "examples/changing_basis.R"
+profile = "r-graph"
+
+[[examples]]
+id = "synthesis-python"
+language = "python"
+script = "examples/synthesis.py"
+profile = "python-data"
+
+[[examples]]
+id = "synthesis-r"
+language = "r"
+script = "examples/synthesis.R"
+profile = "r-graph"
+
+[[examples]]
+id = "products-python"
+language = "python"
+script = "examples/products.py"
+profile = "python-data"
+
+[[examples]]
+id = "products-r"
+language = "r"
+script = "examples/products.R"
+profile = "r-graph"
+
+[[examples]]
+id = "interest-python"
+language = "python"
+script = "examples/interest.py"
+profile = "python-data"
+
+[[examples]]
+id = "interest-r"
+language = "r"
+script = "examples/interest.R"
+profile = "r-graph"
+
+[[examples]]
+id = "profit-python"
+language = "python"
+script = "examples/profit.py"
+profile = "python-data"
+
+[[examples]]
+id = "profit-r"
+language = "r"
+script = "examples/profit.R"
+profile = "r-graph"
+
+[[examples]]
+id = "product-expansion-python"
+language = "python"
+script = "examples/product_expansion.py"
+profile = "python-data"
+
+[[examples]]
+id = "product-expansion-r"
+language = "r"
+script = "examples/product_expansion.R"
+profile = "r-graph"
+
+[[examples]]
+id = "experience-expansion-python"
+language = "python"
+script = "examples/experience_expansion.py"
+profile = "python-data"
+
+[[examples]]
+id = "experience-expansion-r"
+language = "r"
+script = "examples/experience_expansion.R"
+profile = "r-graph"
+
+[[examples]]
+id = "risk-expansion-python"
+language = "python"
+script = "examples/risk_expansion.py"
+profile = "python-data"
+
+[[examples]]
+id = "risk-expansion-r"
+language = "r"
+script = "examples/risk_expansion.R"
+profile = "r-graph"
+
+[[examples]]
+id = "integrated-profit-python"
+language = "python"
+script = "examples/integrated_profit.py"
+profile = "python-data"
+
+[[examples]]
+id = "integrated-profit-r"
+language = "r"
+script = "examples/integrated_profit.R"
+profile = "r-graph"
+
+[[examples]]
+id = "policy-options-python"
+language = "python"
+script = "examples/policy_options.py"
+profile = "python-data"
+
+[[examples]]
+id = "policy-options-r"
+language = "r"
+script = "examples/policy_options.R"
+profile = "r-graph"
+
+[[examples]]
+id = "integrated-risk-python"
+language = "python"
+script = "examples/integrated_risk.py"
+profile = "python-data"
+
+[[examples]]
+id = "integrated-risk-r"
+language = "r"
+script = "examples/integrated_risk.R"
+profile = "r-graph"
+
+[[examples]]
+id = "guarantee-tree-python"
+language = "python"
+script = "examples/guarantee_tree.py"
+profile = "python-data"
+
+[[examples]]
+id = "guarantee-tree-r"
+language = "r"
+script = "examples/guarantee_tree.R"
+profile = "r-graph"
