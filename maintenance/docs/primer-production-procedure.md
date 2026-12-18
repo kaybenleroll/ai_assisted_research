@@ -159,7 +159,7 @@ as a source.
 ## 3. Scaffold, register, and establish the build route
 
 Run `just new-primer <short> "<Full Title>"` from the repository root and
-complete every registration step it prints. Before adding substantial prose:
+complete every registration step it prints. An existing target may contain only the regular planning files `primer_<short>.brief.md`, `case-contract.md` and `primer_<short>.case.md`; all are preserved. Other entries or symlinks cause refusal. Before adding substantial prose:
 
 - replace the scaffold metadata and settle the source H1 and `TITLE`;
 - add the directory to the document-class list in
