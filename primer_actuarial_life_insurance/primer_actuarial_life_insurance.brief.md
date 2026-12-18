@@ -11,7 +11,7 @@
 - Depth: derive the central calculations and explain their decisions and limits; rough 18,000–25,000 words, not a cap. Calibration against actual teaching passages remains outstanding.
 - Case contract: `primer_actuarial_life_insurance/case-contract.md`. Synthetic inputs are pedagogical, not market observations.
 
-- Source revision: 8cf0d03b2f1f158a4ac839c3b1126e79ff6c7beb
+- Source revision: 1bd5840f53d9d898acf373bf574df2dc817809a1
 - Problem and motivation: Long-term life insurance promises require consistent event, timing and economic assumptions.
 - Intended outcome: Construct and interpret a small policy model and distinguish pricing, accounting and regulatory perspectives.
 - Exclusions: Product-specific advice, complete accounting implementation and professional qualification syllabus.
@@ -154,21 +154,21 @@ R1 hands expected deaths to C10's observed-versus-expected investigation; R2 han
 
 ## First-draft reader checkpoint
 
-- Source revision: 8cf0d03b2f1f158a4ac839c3b1126e79ff6c7beb
+- Source revision: 1bd5840f53d9d898acf373bf574df2dc817809a1
 - Source path: primer_actuarial_life_insurance/primer_actuarial_life_insurance.md
-- Source SHA-256: d909317a15e8cd7607c61863647f4a6b4b65cd6a567821043d180309141b33ef
-- Brief SHA-256: e1d56350b84cf25863c7db9740170c8023e2ea58b72dc9bfd412eab1724a7ea9
+- Source SHA-256: 3ff6f50c820f243968a25e5c6869d6366002c64dcb13e1dcc38ec9a0ee26fdb1
+- Brief SHA-256: 09c265d23c9cae2beec018dcdb90dbdc46e3606522dc9cd15b5d270d3d877e77
 
 | Category | Status | Evidence or rationale |
 |---|---|---|
-| coverage-depth | gap | Independent review identified remaining full-route verification and source checks; no complete reader audit. |
+| coverage-depth | checked | Independent whole-reader review at 1bd5840 found the bounded primary teaching routes and reader-scale development sufficient; source and release checks remain separate. |
 | practical-data | checked | Dated synthetic policies and claims, exposure, late-report reconciliation and A/E are shown; independent review inspected arithmetic and limits. |
-| languages | not-checked | Ten Python and R examples run in containers; complete rendered interaction and accessibility checks are outstanding. |
-| figures | not-checked | Figures are present and some package PDF pages were inspected; the integrated outputs have not received complete visual QA. |
-| issues | gap | Planning, integration, teaching packages and final review remain open; the source is provisional. |
+| languages | checked | At 1bd5840 all 24 examples passed; all 12 rendered groups and IDs were inspected, with representative click, ArrowLeft and fragment checks, and 24 blocks visible without JavaScript. Screen-reader and full print inspection remain outstanding. |
+| figures | checked | All six figures and adjacent PDF pages 10, 15, 30, 44, 50 and 60 were inspected with legible labels; prose and alt text give alternatives. Full PDF and screen-reader inspection remain outstanding. |
+| issues | checked | Issues #1001, #1010, #1011 and #1023 have progress comments and remain open; incomplete acceptance criteria and release work remain open. |
 
 ## Current source binding
 
-- Source revision: 8cf0d03b2f1f158a4ac839c3b1126e79ff6c7beb
+- Source revision: 1bd5840f53d9d898acf373bf574df2dc817809a1
 
-The checkpoint above is refreshed for this source. Its earlier record concerned source 3acc39fe77a29207b95f6717afdbf56a9d7265f0 and did not certify this revision.
+The checkpoint above is refreshed for this source; the C13 missing-exercise finding was addressed, while independent source and release review remain incomplete. Its earlier record concerned source 3acc39fe77a29207b95f6717afdbf56a9d7265f0 and did not certify this revision.
