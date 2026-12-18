@@ -59,3 +59,15 @@ id = "experience-r"
 language = "r"
 script = "examples/experience.R"
 profile = "r-graph"
+
+[[examples]]
+id = "select-duration-python"
+language = "python"
+script = "examples/select_duration.py"
+profile = "python-data"
+
+[[examples]]
+id = "select-duration-r"
+language = "r"
+script = "examples/select_duration.R"
+profile = "r-graph"

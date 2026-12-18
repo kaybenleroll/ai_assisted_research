@@ -1,6 +1,6 @@
 # An actuarial primer on life insurance
 
-Life insurance promises depend on events and cash flows that can extend across many years. This provisional primer builds a synthetic ten-year contract from conditional mortality and premium pricing through reserves, annuities, risk management and reporting perspectives. It assumes general technical literacy and introduces actuarial notation as needed. Its figures and rates are illustrative; it does not provide a market quotation, regulatory calculation or full accounting implementation. Familiarity with percentages, basic algebra, tables and the idea of a discounted cash flow is useful; the text introduces conditional probability and its application. The examples use Python with pandas and R with dplyr, but the worked arithmetic can be followed without running code. Start with the contract and price, then follow the experience investigation and reserve calculation. The annuity section changes the payment trigger; the funding and reporting sections return to the term contract and distinguish cash, risk and measurement purposes.
+Life insurance promises depend on events and cash flows that can extend across many years. This provisional primer builds a synthetic ten-year contract from conditional mortality and premium pricing through reserves, annuities, risk management and reporting perspectives. It assumes general technical literacy and introduces actuarial notation as needed. Its figures and rates are illustrative; it does not provide a market quotation, regulatory calculation or full accounting implementation. Familiarity with percentages, basic algebra, tables and the idea of a discounted cash flow is useful; the text introduces conditional probability and its application. The examples use Python with pandas and R with dplyr, but the worked arithmetic can be followed without running code. Start with the contract and price, then follow the experience investigation, assumption-setting discussion and reserve calculation. The annuity section changes the payment trigger; the funding and reporting sections return to the term contract and distinguish cash, risk and measurement purposes.
 
 ## From a life insurance promise to a premium
 
@@ -398,6 +398,122 @@ cat(sprintf(
 ))
 stopifnot(abs(illustrative_assumption - 0.012) < 1e-12)
 ```
+
+## Making assumptions useful for a life contract
+
+The preceding case is a ten-year term assurance: it pays only if death occurs during cover. The same person might instead buy a life annuity to protect income against living longer, or whole-life assurance for a death benefit without a fixed ten-year expiry. These contracts do not merely label the same risk differently. Higher mortality tends to increase the term assurance's expected claims but reduces the number of survival-contingent annuity payments. Whether an individual needs either contract depends on their circumstances; neither expected cost alone nor the buyer's age establishes suitability.
+
+### Underwriting changes who enters the table
+
+The case labels its cohort age 40 but stipulates a flat mortality rate. A real insurer must ask what lives are represented. Imagine two otherwise similar offers: one requires health questions and further evidence for some applicants; the other asks fewer questions and is available more quickly. If people know relevant information the insurer does not, the mix of people who apply, accept an offer and remain insured can differ between offers. The additional information can improve risk classification, but adds time, expense and potential barriers to access; it does not eliminate unexpected deaths or guarantee that every classification is correct.
+
+A table derived from extensively underwritten policies is therefore not automatically suitable for a lightly underwritten cohort. Nor is the mortality of all residents necessarily the mortality of applicants who chose to buy insurance. The [SOA Research Institute's underwriting study](https://www.soa.org/globalassets/assets/files/resources/research-report/2020/simplified-issue-underwriting.pdf) reports practitioners' use of industry tables, adjustments and monitoring in simplified-issue business; its surveyed practices are context, not a recommendation that those assumptions apply to this case. Ask what changed in distribution, eligibility, applicant evidence and the share of offers accepted before attributing an observed difference to the underwriting rule itself. Selection can change after issue too: people who expect to need cover may be more likely to retain it, so the remaining lives are not a random sample of initial entrants.
+
+### Choosing and challenging a mortality basis
+
+Start by defining the use: a pricing assumption for new business is not automatically suitable for financial reporting or a regulatory calculation. For pricing this case, identify a reference dataset with comparable product, underwriting, age, duration since issue, benefit size and market. Examine whether rates vary with attained age and duration rather than simply multiplying an aggregate rate by a single factor. A select-and-ultimate table distinguishes time since underwriting from attained age; the select effect may change with underwriting practice and need not follow one fixed duration. The [SOA select-period study](https://www.soa.org/globalassets/assets/Files/Research/Projects/research-2014-select-period-mortality.pdf) reports varied assumptions and advises examining both level and slope in light of each company's circumstances; its older survey is evidence of variation, not current market rates.
+
+Now return to the case's experience check: corrected claims are above the expected number based on the stipulated assumption. Before changing the rate, reconcile claim dates and exposure, assess reporting delays, check whether underwriting or distribution changed, and compare the affected durations and classes with a suitable external benchmark. A single observed-to-expected ratio is a diagnostic signal, not a self-explanatory new mortality table. The cause might be a data correction, random variation, a different mix, or a genuine change in mortality; several can coexist.
+
+Credibility formalises how much information an experience sample contributes relative to a chosen reference or prior estimate. More observations do not fix a systematically unsuitable comparison group. Nor does a single credibility weight reveal whether the ages and durations in the sample match future business. Examine variation, concentration of claims and the choice of reference, then retain judgement and sensitivity analysis. The [SOA credibility practice paper](https://www.soa.org/globalassets/assets/files/research/projects/research-cred-theory-pract.pdf) emphasises that the base estimate influences the outcome and that an aggregate mortality ratio alone is insufficient for the methods discussed. Its 2009 methods discussion illustrates a framework; it does not supply a current calibrated weight for this synthetic portfolio.
+
+#### A flat multiplier can hide a shape problem
+
+The existing case's correction from 12 reported deaths to 14 reconciled deaths changes its first-year count; it does not reveal how mortality varies by duration. For a separate, deliberately stipulated two-duration investigation, suppose each row contains 500 policies in force at the beginning of a year, with no exits other than death. Reference rates are conditional annual death probabilities and deaths are counted over that year. The 500 is an initial policy count, not person-years of exposure. The rows are different populations, not a division of those 14 case deaths.
+
+| Duration | Exposures | Reference annual probability | Expected deaths | Observed deaths |
+|---|---:|---:|---:|---:|
+| Early select | 500 | 1% | 5 | 10 |
+| Later ultimate | 500 | 2% | 10 | 10 |
+| Total | 1,000 | — | 15 | 20 |
+
+A flat adjustment of observed to expected is 20/15 = 4/3. It fits the aggregate 20 deaths exactly, but predicts 6⅔ early deaths and 13⅓ later deaths. Observed minus adjusted is therefore +3⅓ early and −3⅓ later. The reference later-to-early probability ratio remains two under a common multiplier, whereas the two observed proportions are equal. A good aggregate fit has hidden a duration-pattern discrepancy; using it without inspection would project the reference slope rather than the observed one.
+
+This is not evidence that the underlying rates are equal: ten events in each row are sparse, and the rows can differ in age, underwriting, selection, period or data quality. First check cohort composition and exposure definitions, then compare a suitable external reference and further years of experience. Consider alternative duration patterns and test their pricing and reserve consequences. Credibility calibration, statistical uncertainty intervals and a fitted basis are outside this illustration. The SOA select-period study supports checking both level and slope; it does not validate these invented numbers.
+
+Independent arithmetic: 500 × 1% = 5, 500 × 2% = 10, and multiplying each by 4/3 gives 20/3 and 40/3, which sum to 20. The following standalone examples reproduce the arithmetic.
+
+\clearpage
+
+**Python:**
+
+```python
+import pandas as pd
+
+# Each row represents 500 policies at the start of an observation year.
+experience = pd.DataFrame(
+    {
+        "duration": ["early select", "later ultimate"],
+        "exposure": [500, 500],
+        "reference_rate": [0.01, 0.02],
+        "observed_deaths": [10, 10],
+    }
+)
+experience["expected_deaths"] = (
+    experience["exposure"] * experience["reference_rate"]
+)
+multiplier = (
+    experience["observed_deaths"].sum()
+    / experience["expected_deaths"].sum()
+)
+experience["flat_adjusted_expected"] = (
+    experience["expected_deaths"] * multiplier
+)
+experience["observed_minus_adjusted"] = (
+    experience["observed_deaths"] - experience["flat_adjusted_expected"]
+)
+
+print(experience.to_string(index=False))
+print(f"Aggregate multiplier: {multiplier:.6f}")
+
+# Independent hand benchmarks: 20/15, 10 - 20/3, and 10 - 40/3.
+assert abs(multiplier - 4 / 3) < 1e-12
+assert abs(experience.loc[0, "observed_minus_adjusted"] - 10 / 3) < 1e-12
+assert abs(experience.loc[1, "observed_minus_adjusted"] + 10 / 3) < 1e-12
+```
+
+**R:**
+
+```r
+library(dplyr)
+
+# Each row represents 500 policies at the start of an observation year.
+experience <- tibble(
+  duration = c("early select", "later ultimate"),
+  exposure = c(500, 500),
+  reference_rate = c(0.01, 0.02),
+  observed_deaths = c(10, 10)
+) |>
+  mutate(expected_deaths = exposure * reference_rate)
+
+multiplier <- sum(experience$observed_deaths) / sum(experience$expected_deaths)
+experience <- experience |>
+  mutate(
+    flat_adjusted_expected = expected_deaths * multiplier,
+    observed_minus_adjusted = observed_deaths - flat_adjusted_expected
+  )
+
+print(experience, n = 2)
+cat(sprintf("Aggregate multiplier: %.6f\n", multiplier))
+
+# Independent hand benchmarks: 20/15, 10 - 20/3, and 10 - 40/3.
+stopifnot(abs(multiplier - 4 / 3) < 1e-12)
+stopifnot(abs(experience$observed_minus_adjusted[1] - 10 / 3) < 1e-12)
+stopifnot(abs(experience$observed_minus_adjusted[2] + 10 / 3) < 1e-12)
+```
+
+### A lapse competes with a death claim
+
+As in the pricing case, death and lapse are mutually exclusive events conditional on being in force at the start of the year. A lapse stops subsequent premiums; claim and surrender terms depend on the contract. Do not automatically add rates estimated separately in no-death and no-lapse populations: timing, convention and dependence determine the joint probabilities. Lower persistency reduces future premiums and expenses as well as future claims; its effect on value depends on which change dominates. If healthier lives leave disproportionately, mortality among remaining policies can rise. Test combined mortality and lapse scenarios and state their limitations.
+
+### Monitoring and deciding what to change
+
+A useful monitoring cycle begins by agreeing the question and population before calculating a ratio: which policies, time window, exposures, claim status and benefit amounts belong in the comparison? The preceding investigation illustrates reconciling policy, claim and termination sources, including deaths reported after the observation date. The [CMI description of its data uses](https://www.actuaries.org.uk/learn-and-develop/continuous-mortality-investigation/cmi-data/uses-data) identifies comparison of actual and expected experience as a purpose of its investigations; it does not certify the case's synthetic rates.
+
+Then separate descriptive evidence from a decision. A shortfall in reported claims may indicate delay, changing exposure or lower mortality. Investigate before updating; if evidence is weak, retain a defensible baseline while documenting alternative scenarios and the information that would change the decision. If a credible change is supported, update the projection appropriate to its purpose and recompute pricing and reserve sensitivity without rewriting the existing policy's contractual premium. Record the date, dataset, method, exclusions, uncertainty, reviewer and next review trigger. Check later whether the decision improved predictions, and do not treat a good fit to the same data used to choose the assumption as independent validation.
+
+These are teaching decisions, not a fitted experience study, underwriting manual or professional standard. The synthetic cohort lacks detailed policy histories, underwriting evidence and enough information to calibrate a mortality or lapse model. The cited studies are historical examples; legal, professional, data and market requirements must be checked for the actual jurisdiction and date. The two-duration calculations use stipulated inputs and do not produce a calibrated assumption.
+
 
 ## Pricing a promise and tracking its reserve
 
