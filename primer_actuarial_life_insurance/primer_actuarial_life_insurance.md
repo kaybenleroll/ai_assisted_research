@@ -1764,7 +1764,7 @@ Return to the 1,000 policies at the decision date. Suppose, purely for this comp
 
 ### A group accounting bridge
 
-Consider a separate illustrative group of insurance contracts without direct participation features, under the general measurement model. At a measurement date, suppose fulfilment cash flows for remaining coverage are a £500,000 liability and the contractual service margin (CSM) is £100,000. The combined liability is £600,000. Assume no existing loss component and isolate one adverse change relating to future service, with all other movements held fixed.
+Consider a separate illustrative group of insurance contracts without direct participation features, under the general measurement model. At a measurement date, suppose fulfilment cash flows for remaining coverage are a £500,000 liability and the contractual service margin (CSM) is £100,000. The combined liability is £600,000. Assume no existing loss component and isolate one qualifying adverse change in non-financial assumptions relating to future service, with discount rates unchanged since initial recognition and all other movements held fixed.
 
 | Adverse change | Fulfilment cash flows | Closing CSM | Loss recognised | Combined liability |
 |---:|---:|---:|---:|---:|
