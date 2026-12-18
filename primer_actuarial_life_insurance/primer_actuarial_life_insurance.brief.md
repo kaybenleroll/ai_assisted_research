@@ -11,7 +11,7 @@
 - Depth: derive the central calculations and explain their decisions and limits; rough 18,000–25,000 words, not a cap. Calibration against actual teaching passages remains outstanding.
 - Case contract: `primer_actuarial_life_insurance/case-contract.md`. Synthetic inputs are pedagogical, not market observations.
 
-- Source revision: 3c56f0e9441c8652347d6fab96a19b96363a26a6
+- Source revision: 00c811b4a2f405bedcbbc5a4370b00674b72ee8f
 - Problem and motivation: Long-term life insurance promises require consistent event, timing and economic assumptions.
 - Intended outcome: Construct and interpret a small policy model and distinguish pricing, accounting and regulatory perspectives.
 - Exclusions: Product-specific advice, complete accounting implementation and professional qualification syllabus.
@@ -154,10 +154,10 @@ R1 hands expected deaths to C10's observed-versus-expected investigation; R2 han
 
 ## First-draft reader checkpoint
 
-- Source revision: 3c56f0e9441c8652347d6fab96a19b96363a26a6
+- Source revision: 00c811b4a2f405bedcbbc5a4370b00674b72ee8f
 - Source path: primer_actuarial_life_insurance/primer_actuarial_life_insurance.md
-- Source SHA-256: 08941f9cefe40a86c6fd3666b231e42d6bd0a2c14801b5035732f156a75ebd9b
-- Brief SHA-256: 854d744b36cfcabb66b11e7161a7b50a20caa2ab1c85a2dfaec1bb57230446b0
+- Source SHA-256: aac08c8d448c6a3054b83f6e2c05ac9e41316bc00e2cb01cd76f2d0db6641952
+- Brief SHA-256: 7a4f938d49a5bc476fe793d473feecf1a2535a7ebca93bfd615cb6e9c11fb2e8
 
 | Category | Status | Evidence or rationale |
 |---|---|---|
@@ -169,10 +169,12 @@ R1 hands expected deaths to C10's observed-versus-expected investigation; R2 han
 
 ## Current source binding
 
-- Source revision: 3c56f0e9441c8652347d6fab96a19b96363a26a6
+- Source revision: 00c811b4a2f405bedcbbc5a4370b00674b72ee8f
 
 The checkpoint carries forward the bounded observations at 1bd5840 after review of the sole source change: the accounting bridge now specifies a qualifying non-financial assumption change and unchanged discount rates. Its numerical example and other passages are unchanged. Rendered outputs were regenerated but visual, accessibility and language interaction checks have not been repeated at 72f88d6; the category evidence above remains historical. Independent source and release review remain incomplete. The earlier checkpoint concerned source 3acc39fe77a29207b95f6717afdbf56a9d7265f0.
 
 The 7057dfd source revision adds a lapse reserve roll-forward and a treaty eligibility comparison, and revises example presentation. Earlier checkpoint observations and visual checks are historical; current output review remains outstanding.
 
 The 3c56f0e source wraps valuation code and removes forced page breaks; source-level changes were reviewed, but current output review remains outstanding.
+
+At 00c811b two syllabus URLs and two pagination commands change; the full read at 3c56f0e carries forward for unchanged prose. Output reinspection remains pending.
