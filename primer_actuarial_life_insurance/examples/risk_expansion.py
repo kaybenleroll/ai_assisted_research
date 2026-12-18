@@ -27,7 +27,7 @@ expected_payout = (scenarios["payout"] * scenarios["probability"]).sum()
 print('Expected fund and guaranteed payout:', expected_fund, expected_payout)
 assert expected_payout - expected_fund == 10
 
-# Independent expected deaths by underwriting class; no random simulation.
+# Expected deaths by underwriting class; no simulation is needed.
 classes = pd.DataFrame({'applicants': [90, 10], 'mortality': [.01, .05]})
 expected_deaths = (classes["applicants"] * classes["mortality"]).sum()
 gross_claims = expected_deaths * 100000
@@ -76,3 +76,26 @@ print('Discounted post-tax cash:', discounted_post_tax,
       discounted_higher_tax)
 assert abs(discounted_post_tax - 76.19047619) < 1e-8
 assert abs(discounted_higher_tax - 66.66666667) < 1e-8
+
+# Compare treaty recoveries on one covered claim, before reinsurance cost.
+claim = 80_000
+attachment = 50_000
+per_risk_limit = 40_000
+excess_recovery = min(max(claim - attachment, 0), per_risk_limit)
+excess_retained = claim - excess_recovery
+quota_recovery = claim * .40
+quota_retained = claim - quota_recovery
+print('Excess recovery and retained:', excess_recovery, excess_retained)
+print('Quota recovery and retained:', quota_recovery, quota_retained)
+assert (excess_recovery, excess_retained) == (30_000, 50_000)
+assert (quota_recovery, quota_retained) == (32_000, 48_000)
+
+# Add stipulated, pre-tax deviations to the expected surplus.
+expected_surplus = 25_000
+investment_deviation = 10_000
+expense_deviation = -4_000
+claims_deviation = -2_000
+actual_surplus = (expected_surplus + investment_deviation
+                  + expense_deviation + claims_deviation)
+print('Attributed actual surplus:', actual_surplus)
+assert actual_surplus == 29_000

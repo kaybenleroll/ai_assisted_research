@@ -26,7 +26,7 @@ expected_payout <- sum(scenarios$payout * scenarios$probability)
 print(c(expected_fund = expected_fund, expected_payout = expected_payout))
 stopifnot(expected_payout - expected_fund == 10)
 
-# Independent expected deaths by underwriting class; no random simulation.
+# Expected deaths by underwriting class; no simulation is needed.
 classes <- tibble(applicants = c(90, 10), mortality = c(.01, .05))
 expected_deaths <- sum(classes$applicants * classes$mortality)
 gross_claims <- expected_deaths * 100000
@@ -74,3 +74,26 @@ print(c(discounted_post_tax = discounted_post_tax,
         discounted_higher_tax = discounted_higher_tax))
 stopifnot(abs(discounted_post_tax - 76.19047619) < 1e-8,
           abs(discounted_higher_tax - 66.66666667) < 1e-8)
+
+# Compare treaty recoveries on one covered claim, before reinsurance cost.
+claim <- 80000
+attachment <- 50000
+per_risk_limit <- 40000
+excess_recovery <- min(max(claim - attachment, 0), per_risk_limit)
+excess_retained <- claim - excess_recovery
+quota_recovery <- claim * .40
+quota_retained <- claim - quota_recovery
+print(c(excess_recovery = excess_recovery, excess_retained = excess_retained,
+        quota_recovery = quota_recovery, quota_retained = quota_retained))
+stopifnot(excess_recovery == 30000, excess_retained == 50000,
+          quota_recovery == 32000, quota_retained == 48000)
+
+# Add stipulated, pre-tax deviations to the expected surplus.
+expected_surplus <- 25000
+investment_deviation <- 10000
+expense_deviation <- -4000
+claims_deviation <- -2000
+actual_surplus <- expected_surplus + investment_deviation +
+  expense_deviation + claims_deviation
+print(c(actual_surplus = actual_surplus))
+stopifnot(actual_surplus == 29000)

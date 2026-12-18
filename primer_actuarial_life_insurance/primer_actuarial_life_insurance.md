@@ -2126,6 +2126,12 @@ A simple 40% quota share of those claims leaves £84,000 expected claims with th
 
 Expected claims are not capital. A capital assessment considers adverse deviations, available resources and the relevant framework's valuation, risk aggregation and eligibility rules. Tax changes distributable cash flows and timing; accounting changes the measurement and recognition of reported results. Neither can be inferred from the gross claims or surplus above. The practical task is to specify the legal entity, reporting date, contract terms and applicable rules, then reconcile the different measures rather than forcing them to agree.
 
+A different treaty responds to the size of an individual covered claim. For a separate £80,000 claim, assume a per-risk excess-of-loss treaty attaches above £50,000 and pays at most £40,000 per risk. Its recovery is the smaller of £40,000 and the £30,000 excess, so the insurer retains £50,000. The earlier 40% quota share, applied to this same claim, would recover £32,000 and leave £48,000. These amounts exclude reinsurance premiums and expenses, and assume each treaty covers the claim, pays promptly and has no other restrictions. The quota share transfers a proportion of each covered claim; the excess layer protects above its attachment but stops at its limit. Comparing only this claim does not establish which treaty is cheaper or more effective for the portfolio. The insurer remains responsible for its policy obligations.
+
+### Explaining the change in surplus
+
+Suppose a separate portfolio's expected pre-tax surplus for a year is £25,000 on a specified opening basis. An end-of-year analysis attributes deviations from that expectation to £10,000 favourable investment experience, £4,000 adverse expenses and £2,000 adverse claims, giving £25,000 + £10,000 − £4,000 − £2,000 = £29,000 actual surplus. Each component is stipulated on the same basis and at the same valuation date, with interactions and other deviations assumed zero. The bridge helps management ask why experience differed from plan; it is not the earlier per-policy reserve roll-forward, a cash distribution, or a prescribed accounting attribution. In practice the chosen ordering and allocation of interacting effects can change the attribution even when the total movement is unchanged.
+
 ### A capital and liquidity decision
 
 Consider a separate one-year loss distribution, in thousands of pounds: loss 0 with probability 80%, 100 with probability 15%, and 400 with probability 5%. The expected loss is 0 × 0.80 + 100 × 0.15 + 400 × 0.05 = 35. Using the smallest loss whose cumulative probability reaches 95%, the 95th percentile is 100; the excess over the expected loss is 65. Suppose £35,000 is already funded for expected loss and £80,000 of additional resources are available: the illustrative margin over unexpected loss is £15,000. In the 5% extreme outcome, total funding of £115,000 falls £285,000 short of the £400,000 loss. The percentile does not measure the severity beyond it.
@@ -2145,6 +2151,7 @@ Reporting and solvency measures have distinct purposes. For annual periods begin
 3. If the closing reserve rises from 110 to 115, calculate the change in surplus. Does the result prove immediate insolvency?
 4. If additional resources fall to £60,000, what is the margin over the 95th-percentile unexpected loss? What happens to the extreme loss?
 5. If insurer cash tax rises to £30, what post-tax cash remains and what is its present value at 5%?
+6. If a covered claim is £120,000 under the same per-risk excess-of-loss treaty, what are the recovery and retained claim?
 
 \PrimerNeedSpace{5\baselineskip}
 
@@ -2156,6 +2163,7 @@ Reporting and solvency measures have distinct purposes. For annual periods begin
 
 4. If the resources above fall to £60,000, the illustrative percentile margin is −£5,000, while the extreme £400,000 outcome is unchanged. The shortfall is relative to the chosen 95th-percentile measure, not a regulatory verdict.
 5. If the hypothetical year-end cash tax is £30 instead of £20, post-tax cash is £70 and its value at 5% is £66.67. The result assumes unchanged pre-tax cash and no change to capital or timing.
+6. The loss exceeds the £50,000 attachment by £70,000, but the £40,000 per-risk limit caps recovery at £40,000. The insurer retains £80,000 before premiums and expenses.
 
 ### Reproduce the calculations
 
@@ -2201,7 +2209,7 @@ expected_payout = (scenarios["payout"] * scenarios["probability"]).sum()
 print('Expected fund and guaranteed payout:', expected_fund, expected_payout)
 assert expected_payout - expected_fund == 10
 
-# Independent expected deaths by underwriting class; no random simulation.
+# Expected deaths by underwriting class; no simulation is needed.
 classes = pd.DataFrame({'applicants': [90, 10], 'mortality': [.01, .05]})
 expected_deaths = (classes["applicants"] * classes["mortality"]).sum()
 gross_claims = expected_deaths * 100000
@@ -2250,6 +2258,29 @@ print('Discounted post-tax cash:', discounted_post_tax,
       discounted_higher_tax)
 assert abs(discounted_post_tax - 76.19047619) < 1e-8
 assert abs(discounted_higher_tax - 66.66666667) < 1e-8
+
+# Compare treaty recoveries on one covered claim, before reinsurance cost.
+claim = 80_000
+attachment = 50_000
+per_risk_limit = 40_000
+excess_recovery = min(max(claim - attachment, 0), per_risk_limit)
+excess_retained = claim - excess_recovery
+quota_recovery = claim * .40
+quota_retained = claim - quota_recovery
+print('Excess recovery and retained:', excess_recovery, excess_retained)
+print('Quota recovery and retained:', quota_recovery, quota_retained)
+assert (excess_recovery, excess_retained) == (30_000, 50_000)
+assert (quota_recovery, quota_retained) == (32_000, 48_000)
+
+# Add stipulated, pre-tax deviations to the expected surplus.
+expected_surplus = 25_000
+investment_deviation = 10_000
+expense_deviation = -4_000
+claims_deviation = -2_000
+actual_surplus = (expected_surplus + investment_deviation
+                  + expense_deviation + claims_deviation)
+print('Attributed actual surplus:', actual_surplus)
+assert actual_surplus == 29_000
 ```
 
 **R:**
@@ -2283,7 +2314,7 @@ expected_payout <- sum(scenarios$payout * scenarios$probability)
 print(c(expected_fund = expected_fund, expected_payout = expected_payout))
 stopifnot(expected_payout - expected_fund == 10)
 
-# Independent expected deaths by underwriting class; no random simulation.
+# Expected deaths by underwriting class; no simulation is needed.
 classes <- tibble(applicants = c(90, 10), mortality = c(.01, .05))
 expected_deaths <- sum(classes$applicants * classes$mortality)
 gross_claims <- expected_deaths * 100000
@@ -2331,6 +2362,29 @@ print(c(discounted_post_tax = discounted_post_tax,
         discounted_higher_tax = discounted_higher_tax))
 stopifnot(abs(discounted_post_tax - 76.19047619) < 1e-8,
           abs(discounted_higher_tax - 66.66666667) < 1e-8)
+
+# Compare treaty recoveries on one covered claim, before reinsurance cost.
+claim <- 80000
+attachment <- 50000
+per_risk_limit <- 40000
+excess_recovery <- min(max(claim - attachment, 0), per_risk_limit)
+excess_retained <- claim - excess_recovery
+quota_recovery <- claim * .40
+quota_retained <- claim - quota_recovery
+print(c(excess_recovery = excess_recovery, excess_retained = excess_retained,
+        quota_recovery = quota_recovery, quota_retained = quota_retained))
+stopifnot(excess_recovery == 30000, excess_retained == 50000,
+          quota_recovery == 32000, quota_retained == 48000)
+
+# Add stipulated, pre-tax deviations to the expected surplus.
+expected_surplus <- 25000
+investment_deviation <- 10000
+expense_deviation <- -4000
+claims_deviation <- -2000
+actual_surplus <- expected_surplus + investment_deviation +
+  expense_deviation + claims_deviation
+print(c(actual_surplus = actual_surplus))
+stopifnot(actual_surplus == 29000)
 ```
 
 ## Reporting the same promise for different purposes
