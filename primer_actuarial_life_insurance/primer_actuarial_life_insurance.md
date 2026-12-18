@@ -270,6 +270,8 @@ for (mortality in c(0.01, 0.015)) {
 
 ### From acquisition strain to a pricing decision
 
+[Financing the same two-year portfolio](#financing-the-same-two-year-portfolio) follows this case into a balance-sheet and reinsurance scenario.
+
 A profitable-looking annual contribution can hide the cost of setting up a contract and holding resources against its obligations. Consider a separate synthetic two-year portfolio of 1,000 policies. All amounts in the table and calculations are in £000 for the portfolio. Assume its expected premium is 120 each year, claims are 40 then 60, and maintenance expense is 20 each year. These are stipulated expected aggregate flows after deaths and any other exits have been accounted for; they do not imply that all 1,000 policies remain in force. This is not the earlier ten-year term contract. All are paid at each year end; the simplified portfolio has no lapses, tax, investment earnings, reinsurance or other policy or investment cash flows beyond those shown. At issue shareholders pay 150 in acquisition expense and contribute 100 of required capital. The reserve starts at zero, is 50 at the end of year one and zero after expiry. Required capital is 70 at the end of year one and zero at expiry. The reserve path is an arbitrary management assumption, not a prospective liability calculated from these inputs; the capital path is also stipulated. Neither is a regulatory capital or accounting calculation.
 
 Amounts below are £000. The shareholder cash flow is premium less claims and maintenance expense, plus the opening reserve less the closing reserve, plus opening capital less closing capital. At issue the two distinct outflows total 250. The reserve is money retained to meet future obligations; capital is additional money committed for this exercise. They are separate balances here, so neither is deducted twice. In a real model establish whether assets backing reserves also count as eligible capital and reconcile the allocation before using this arithmetic.
@@ -2678,6 +2680,8 @@ stopifnot(actual_surplus == 29000)
 ```
 
 ### Financing the same two-year portfolio
+
+[From acquisition strain to a pricing decision](#from-acquisition-strain-to-a-pricing-decision) introduces this portfolio and its shareholder cash flows.
 
 Continue the 1,000-policy portfolio in the pricing decision. Amounts are £000. Expected year-end premiums are 120 in each year, claims 40 then 60, and maintenance 20 each year. Closing reserves are 50 then zero; required capital is 70 then zero. These balances are stipulated management measures, not calculated regulatory or accounting values. At issue shareholders separately pay the 150 acquisition cost and contribute 100 capital. To connect that shareholder schedule to a balance sheet, assume the 100 becomes 80 cash and a zero-interest bond paying 20 at the end of year two. The bond is recorded at a stipulated book amount of 20; its acquisition and any difference between book and market value are outside the earlier profit model. No other assets, investment earnings, tax or cash flows are assumed. In reality the allocation and ownership of backing assets, eligibility of capital and distributions need reconciliation.
 
