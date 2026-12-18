@@ -179,3 +179,39 @@ id = "risk-expansion-r"
 language = "r"
 script = "examples/risk_expansion.R"
 profile = "r-graph"
+
+[[examples]]
+id = "integrated-profit-python"
+language = "python"
+script = "examples/integrated_profit.py"
+profile = "python-data"
+
+[[examples]]
+id = "integrated-profit-r"
+language = "r"
+script = "examples/integrated_profit.R"
+profile = "r-graph"
+
+[[examples]]
+id = "policy-options-python"
+language = "python"
+script = "examples/policy_options.py"
+profile = "python-data"
+
+[[examples]]
+id = "policy-options-r"
+language = "r"
+script = "examples/policy_options.R"
+profile = "r-graph"
+
+[[examples]]
+id = "integrated-risk-python"
+language = "python"
+script = "examples/integrated_risk.py"
+profile = "python-data"
+
+[[examples]]
+id = "integrated-risk-r"
+language = "r"
+script = "examples/integrated_risk.R"
+profile = "r-graph"

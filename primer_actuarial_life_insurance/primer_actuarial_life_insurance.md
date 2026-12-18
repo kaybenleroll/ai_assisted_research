@@ -268,6 +268,127 @@ for (mortality in c(0.01, 0.015)) {
 ```
 
 
+### From acquisition strain to a pricing decision
+
+A profitable-looking annual contribution can hide the cost of setting up a contract and holding resources against its obligations. Consider a separate synthetic two-year portfolio of 1,000 policies. All amounts in the table and calculations are in £000 for the portfolio. Assume its expected premium is 120 each year, claims are 40 then 60, and maintenance expense is 20 each year. These are stipulated expected aggregate flows after deaths and any other exits have been accounted for; they do not imply that all 1,000 policies remain in force. This is not the earlier ten-year term contract. All are paid at each year end; the simplified portfolio has no lapses, tax, investment earnings, reinsurance or other policy or investment cash flows beyond those shown. At issue shareholders pay 150 in acquisition expense and contribute 100 of required capital. The reserve starts at zero, is 50 at the end of year one and zero after expiry. Required capital is 70 at the end of year one and zero at expiry. The reserve path is an arbitrary management assumption, not a prospective liability calculated from these inputs; the capital path is also stipulated. Neither is a regulatory capital or accounting calculation.
+
+Amounts below are £000. The shareholder cash flow is premium less claims and maintenance expense, plus the opening reserve less the closing reserve, plus opening capital less closing capital. At issue the two distinct outflows total 250. The reserve is money retained to meet future obligations; capital is additional money committed for this exercise. They are separate balances here, so neither is deducted twice. In a real model establish whether assets backing reserves also count as eligible capital and reconcile the allocation before using this arithmetic.
+
+| Time | Premium | Claims and maintenance | Reserve change | Capital released | Shareholder cash flow |
+|---|---:|---:|---:|---:|---:|
+| Issue | — | −150 acquisition | 0 | −100 contribution | −250 |
+| End of year 1 | 120 | −60 | −50 | 30 | 40 |
+| End of year 2 | 120 | −80 | +50 | 70 | 160 |
+
+![Shareholder cash flow is an outflow of £250,000 at issue, followed by inflows of £40,000 and £160,000.](figures/integrated-profit.svg)
+
+For example, year one contributes 120 − 40 − 20 − 50 + (100 − 70) = 40. In year two the 50 reserve and 70 capital are released because both closing balances are zero; the release is available only under the stated assumptions after the final claims and expenses. The resulting cash flows are modelled as available to shareholders solely for this test; the calculation does not establish legal distributability or override capital restrictions. The acquisition expense is a separate issue-date cost, not a closing reserve. These projected shareholder flows exclude earnings on assets backing reserves or capital; adding investment income would require specifying its timing and ownership. No earlier cohort cash flows are added to this separate case.
+
+The stipulated 10% annual shareholder discount rate is a required return for valuing shareholder flows, not a return earned by the assets backing reserves or capital. At that rate, the net present value is −250 + 40/1.10 + 160/1.10² = **−81.40**. The second year releases more than the first, but the time-zero cost is larger on this basis. If the two stipulated expected premiums increase by the same amount, with every other assumption and both balances held fixed, the premium adjustment has present-value factor 1/1.10 + 1/1.10² = 1.735537. The increase needed to reach zero is 81.404959 / 1.735537 = 46.90 per year, giving a break-even aggregate premium of approximately **166.90 thousand per year**. This is a conditional calculation, not a market quotation. Test affordability, acquisition volume, lapse, claims, expenses, tax, capital and competition before choosing a price; a changed price may change take-up and invalidate the fixed-portfolio assumption.
+
+A common error is to subtract the initial 100 capital contribution and also treat its eventual release as new profit without accounting for the changing capital balance. The schedule includes each change once. Another is to subtract the full 50 closing reserve in both years: year two instead releases the opening 50 when the closing reserve falls to zero. A positive year-two cash flow does not establish a positive issue-date value.
+
+**Try a transfer.** If the year-one closing capital is 90 instead of 70, with every other input unchanged and capital still released at year two, what happens to shareholder cash flows and value?
+
+**Feedback.** Year-one capital release falls from 30 to 10, so its cash flow falls to 20; year-two release rises from 70 to 90, so its cash flow rises to 180. The same 100 is returned overall, but 20 arrives one year later. Value falls by 20/1.10 − 20/1.10² = 1.65, to approximately −83.06. This is a timing cost under the chosen rate; it is not a calibrated cost of capital or a prescribed capital requirement.
+
+The [Actuarial Standards Board’s pricing guidance](https://www.actuarialstandardsboard.org/asops/pricing-life-insurance-annuity-products/) describes profitability measures, cash-flow timing and risk capital in life product pricing. This example is a simplified illustration rather than a prescribed pricing method.
+
+The complete examples below reproduce the base and hand targets. Python requires pandas and R requires dplyr; all monetary output is in £000. Values are synthetic; the assertions check arithmetic, not the selected assumptions.
+
+**Python:**
+
+```python
+"""Illustrative two-year shareholder cash flow; portfolio amounts in £000."""
+import pandas as pd
+
+premium = 120.0  # Aggregate annual premium, £000.
+rate = 0.10
+# All amounts below occur at year end; reserves and capital are closing balances.
+years = pd.DataFrame({
+    "year": [1, 2],
+    "claims": [40.0, 60.0],
+    "expenses": [20.0, 20.0],
+    "reserve_open": [0.0, 50.0],
+    "reserve_close": [50.0, 0.0],
+    "capital_open": [100.0, 70.0],
+    "capital_close": [70.0, 0.0],
+})
+# Reserve and capital releases are opening balances less closing balances.
+years["cash_to_shareholder"] = (
+    premium - years["claims"] - years["expenses"]
+    + years["reserve_open"] - years["reserve_close"]
+    + years["capital_open"] - years["capital_close"]
+)
+years["present_value"] = (
+    years["cash_to_shareholder"] / (1 + rate) ** years["year"]
+)
+
+initial = -150.0 - 100.0  # Acquisition expense and capital funded at issue.
+npv = initial + years["present_value"].sum()
+
+# Each equal annual premium increment has this present-value factor.
+factor = sum(1 / (1 + rate) ** t for t in years["year"])
+required_premium = premium - npv / factor
+
+assert years["cash_to_shareholder"].tolist() == [40.0, 160.0]
+assert abs(npv - (-81.40495867768595)) < 1e-10
+assert abs(required_premium - 3505 / 21) < 1e-10
+
+# Keep more capital through year one and release it at expiry.
+transfer_npv = initial + 20 / 1.10 + 180 / 1.10**2
+assert abs(transfer_npv - (-83.05785123966942)) < 1e-10
+assert abs(npv - transfer_npv - (20 / 1.10 - 20 / 1.10**2)) < 1e-10
+print(years.to_string(index=False))
+print(f"issue cash: {initial:.2f}; NPV: {npv:.2f}")
+print(f"break-even annual premium: {required_premium:.2f}")
+```
+
+**R:**
+
+```r
+# Illustrative two-year shareholder cash flow; portfolio amounts in £000.
+library(dplyr)
+
+premium <- 120 # Aggregate annual premium, £000.
+rate <- 0.10
+# All amounts below occur at year end; reserves and capital are closing balances.
+years <- tibble(
+  year = c(1, 2),
+  claims = c(40, 60),
+  expenses = c(20, 20),
+  reserve_open = c(0, 50),
+  reserve_close = c(50, 0),
+  capital_open = c(100, 70),
+  capital_close = c(70, 0)
+) |>
+  # Reserve and capital releases equal opening less closing balances.
+  mutate(
+    cash_to_shareholder = premium - claims - expenses +
+      reserve_open - reserve_close + capital_open - capital_close,
+    present_value = cash_to_shareholder / (1 + rate)^year
+  )
+
+initial <- -150 - 100 # Acquisition expense and capital funded at issue.
+npv <- initial + sum(years$present_value)
+
+# Each equal annual premium increment has this present-value factor.
+factor <- sum(1 / (1 + rate)^years$year)
+required_premium <- premium - npv / factor
+
+stopifnot(all(years$cash_to_shareholder == c(40, 160)))
+stopifnot(abs(npv - (-81.40495867768595)) < 1e-10)
+stopifnot(abs(required_premium - 3505 / 21) < 1e-10)
+
+# Keep more capital through year one and release it at expiry.
+transfer_npv <- initial + 20 / 1.10 + 180 / 1.10^2
+stopifnot(abs(transfer_npv - (-83.05785123966942)) < 1e-10)
+stopifnot(abs(npv - transfer_npv - (20 / 1.10 - 20 / 1.10^2)) < 1e-10)
+print(years, n = Inf)
+cat(sprintf("issue cash: %.2f; NPV: %.2f\n", initial, npv))
+cat(sprintf("break-even annual premium: %.2f\n", required_premium))
+```
+
 ## Investigating experience before changing assumptions
 
 The 1% mortality assumption is an input to the pricing model. In practice an analyst would compare expected outcomes with experience, investigate data quality and assess whether an assumption change is justified. The [IFoA Continuous Mortality Investigation](https://www.actuaries.org.uk/learn-and-develop/continuous-mortality-investigation/cmi-data/uses-data) describes using experience data to compare actual and expected outcomes. The following synthetic first-year investigation uses the same 1,000 starting policies. It is an illustration of the workflow, not evidence about real mortality.
@@ -1533,6 +1654,162 @@ cat(sprintf("Maturity payment: £%.2f\n", maturity_payment))
 cat(sprintf("Payment less asset share: £%.2f\n", smoothing_difference))
 ```
 
+### A unit-linked contract over two years
+
+This separate synthetic contract is not the earlier cohort. Its start fund is 100 units at £10. At each year start, a £1,000 premium buys units at the current price, then a fixed policy and mortality charge cancels units at that same price. The price rises 10% during year one and falls 10% during year two. Assume no other charges, exits or fund transactions. Actual contracts may calculate mortality charges using age, sum at risk and other factors; these fixed charges are illustrative.
+
+In year one the premium buys 100 units and the £30 charge cancels three. The 197 units at £11 are worth £2,167. In year two the premium buys 90.909091 units and the £40 charge cancels 3.636364, leaving 284.272727 units. The price falls to £9.90 and the fund is £2,814.30. A 10% rise followed by a 10% fall does not restore the price: 11 × 0.9 = 9.9. The charges contribute towards expenses and insurance risk; they are not another deduction from the already reduced fund.
+
+Suppose the contract pays the greater of the fund and £3,000 on death at the end of year two. The benefit is £3,000, including a £185.70 top-up over the fund. A contract paying fund plus £3,000 would instead pay £5,814.30; its premium and risk are different. If the person survives, the fund continues and the death benefit is not paid. This example does not price the cover, model expense allocation, tax or allow the fund to become insufficient for charges. Terms must specify that situation and what happens to cover.
+
+### A dated guarantee and exits
+
+A different contract guarantees a maturity fund of at least £100 at the end of one year. From 100 opening policies, suppose 2 die and 3 lapse before maturity, as mutually exclusive events. On those exits the fund is paid without this maturity guarantee; 95 remain. Conditional on remaining, the maturity fund is £80 or £120 with equal probability. The top-up is respectively £20 or zero. Expected top-up per remaining policy is £10 and per opening policy is 0.95 × £10 = £9.50 at maturity. At 5% effective interest its issue-date value is £9.50 / 1.05 = £9.0476. This is the expected guarantee top-up on the stipulated physical scenarios, not the whole benefit or its market-consistent price. The latter requires appropriate market-consistent scenarios and discounting, where available; hedging, expenses and capital also matter. The example assumes exit probabilities do not depend on fund outcomes. If low-fund policyholders are more likely to stay for the guarantee, that independence fails and the top-up can be understated.
+
+For instance, take 50 opening policies in each fund state; if 48 low-fund and 47 high-fund policies remain, expected aggregate top-up is 48 × £20 = £960, rather than £950 under uniform 95% retention. Both have 95 remaining, but selection changes the guarantee exposure. This illustrates a possible dependence, not a forecast of behaviour.
+
+### Income for two lives
+
+For another independent illustration, an annuity pays £1,000 at the end of year one and £1,030 at the end of year two if at least one of two named people is alive. Suppose each person's annual conditional survival is constant, 0.9 and 0.8 respectively, and their survivals are independent. At year one the probability at least one survives is 1 − 0.1 × 0.2 = 0.98. At year two it is 1 − (1 − 0.81)(1 − 0.64) = 0.9316. At 5% the two-payment value is 980/1.05 + 959.548/1.05² = £1,803.67. This is a joint-survivor promise: a contract paying only while both live would use the product of their survival probabilities instead. Dependence, age, payment escalation terms and continuation percentage matter; this two-year calculation does not value a lifetime pension.
+
+The paired standalone examples reproduce the arithmetic. Figures and probabilities are stipulated, not calibrated or transferable to a real quotation.
+
+**Python:**
+
+```python
+import pandas as pd
+
+
+# Premiums buy units at the start-of-year price. Charges cancel units
+# at the same price; the investment return then changes the unit price.
+units = 100.0
+unit_price = 10.0
+annual_premium = 1000.0
+policy_rows = []
+
+for year, investment_return, charge in [(1, 0.10, 30), (2, -0.10, 40)]:
+    units_bought = annual_premium / unit_price
+    units_cancelled = charge / unit_price
+    units += units_bought - units_cancelled
+    unit_price *= 1 + investment_return
+    fund_value = units * unit_price
+
+    policy_rows.append({
+        "year": year,
+        "units_bought": units_bought,
+        "units_cancelled": units_cancelled,
+        "closing_units": units,
+        "closing_price": unit_price,
+        "fund_value": fund_value,
+    })
+
+policy = pd.DataFrame(policy_rows)
+print(policy.to_string(index=False))
+assert abs(policy.loc[0, "fund_value"] - 2167) < 1e-8
+assert abs(policy.loc[1, "fund_value"] - 2814.30) < 1e-8
+
+# This contract pays the greater of the fund and £3,000 on death.
+death_benefit = max(policy.loc[1, "fund_value"], 3000)
+print("Year-two death benefit:", death_benefit)
+assert death_benefit == 3000
+
+
+# Death and lapse precede maturity; 95% remain for the guarantee.
+scenarios = pd.DataFrame({
+    "fund": [80.0, 120.0],
+    "probability": [0.5, 0.5],
+})
+scenarios["top_up"] = (100 - scenarios["fund"]).clip(lower=0)
+expected_top_up = (scenarios["probability"] * scenarios["top_up"]).sum()
+present_value = 0.95 * expected_top_up / 1.05
+print(scenarios.to_string(index=False))
+print("Discounted top-up per opening policy:", round(present_value, 4))
+assert abs(present_value - 9.047619047619047) < 1e-10
+
+
+# Independent lives: income is paid when at least one survives.
+annuity = pd.DataFrame({
+    "year": [1, 2],
+    "payment": [1000.0, 1030.0],
+    "survival_a": [0.9, 0.81],
+    "survival_b": [0.8, 0.64],
+})
+annuity["either_alive"] = 1 - (1 - annuity["survival_a"]) * (1 - annuity["survival_b"])
+annuity["present_value"] = annuity["payment"] * annuity["either_alive"] / 1.05 ** annuity["year"]
+print(annuity.to_string(index=False))
+assert abs(annuity["present_value"].sum() - 1803.6716553287981) < 1e-8
+```
+
+**R:**
+
+```r
+library(dplyr)
+
+# Premiums buy units at the start-of-year price. Charges cancel units
+# at the same price; the investment return then changes the unit price.
+units <- 100
+unit_price <- 10
+annual_premium <- 1000
+policy_rows <- list()
+
+for (year in 1:2) {
+  investment_return <- c(0.10, -0.10)[year]
+  charge <- c(30, 40)[year]
+  units_bought <- annual_premium / unit_price
+  units_cancelled <- charge / unit_price
+  units <- units + units_bought - units_cancelled
+  unit_price <- unit_price * (1 + investment_return)
+  fund_value <- units * unit_price
+
+  policy_rows[[year]] <- tibble(
+    year = year,
+    units_bought = units_bought,
+    units_cancelled = units_cancelled,
+    closing_units = units,
+    closing_price = unit_price,
+    fund_value = fund_value
+  )
+}
+
+policy <- bind_rows(policy_rows)
+print(policy)
+stopifnot(abs(policy$fund_value[1] - 2167) < 1e-8)
+stopifnot(abs(policy$fund_value[2] - 2814.30) < 1e-8)
+
+# This contract pays the greater of the fund and £3,000 on death.
+death_benefit <- max(policy$fund_value[2], 3000)
+print(death_benefit)
+stopifnot(death_benefit == 3000)
+
+# Death and lapse precede maturity; 95% remain for the guarantee.
+scenarios <- tibble(
+  fund = c(80, 120),
+  probability = c(0.5, 0.5)
+) |>
+  mutate(top_up = pmax(100 - fund, 0))
+
+expected_top_up <- sum(scenarios$probability * scenarios$top_up)
+present_value <- 0.95 * expected_top_up / 1.05
+print(scenarios)
+print(present_value)
+stopifnot(abs(present_value - 9.047619047619047) < 1e-10)
+
+# Independent lives: income is paid when at least one survives.
+annuity <- tibble(
+  year = 1:2,
+  payment = c(1000, 1030),
+  survival_a = c(0.9, 0.81),
+  survival_b = c(0.8, 0.64)
+) |>
+  mutate(
+    either_alive = 1 - (1 - survival_a) * (1 - survival_b),
+    present_value = payment * either_alive / 1.05 ^ year
+  )
+
+print(annuity)
+stopifnot(abs(sum(annuity$present_value) - 1803.6716553287981) < 1e-8)
+```
+
 ## Annuities, guarantees and policyholder choice
 
 A life annuity turns a premium or accumulated fund into income contingent on survival. The insurer must finance payments for people who live longer than expected. This section follows the same synthetic 1,000 entrants aged 40 as the term-insurance case, but examines a separate ten-year income contract: £10,000 is paid at each year end if the recipient is alive at that date. Flat annual mortality is 1%, conditional on survival at the previous year end; interest is 3% effective annually. The annuity ends at year ten even if the person survives. There are no expenses, tax, investment defaults or lapses in this income calculation. These are assumptions for teaching, not population data or product terms.
@@ -2390,6 +2667,140 @@ print(c(actual_surplus = actual_surplus))
 stopifnot(actual_surplus == 29000)
 ```
 
+### Financing the same two-year portfolio
+
+Continue the 1,000-policy portfolio in the pricing decision. Amounts are £000. Expected year-end premiums are 120 in each year, claims 40 then 60, and maintenance 20 each year. Closing reserves are 50 then zero; required capital is 70 then zero. These balances are stipulated management measures, not calculated regulatory or accounting values. At issue shareholders separately pay the 150 acquisition cost and contribute 100 capital. To connect that shareholder schedule to a balance sheet, assume the 100 becomes 80 cash and a zero-interest bond paying 20 at the end of year two. The bond is recorded at a stipulated book amount of 20; its acquisition and any difference between book and market value are outside the earlier profit model. No other assets, investment earnings, tax or cash flows are assumed. In reality the allocation and ownership of backing assets, eligibility of capital and distributions need reconciliation.
+
+On the original un-reinsured base, year-one assets before distribution are 100 + 120 − 40 − 20 = 160. Pay the stipulated 40 to shareholders, leaving 120: 50 backing the reserve and 70 backing capital. Year two begins with these assets; the bond matures, and 120 + 120 − 60 − 20 = 160 is available after expiry. This reproduces the earlier 40 and 160 shareholder flows, provided the assumed distributions are permitted. It is not a full regulatory balance sheet.
+
+The 20 bond pays only in year two; at a 3% annual rate it is worth 18.85 at issue, and at 2% it is worth 19.22. Gross claims have present values 95.39 and 96.89 respectively. Including the same premiums and maintenance, the present value of net policy outgo is −95.96 at 3% and −97.27 at 2%: future premiums exceed these outflows. These discounted values are a separate fixed-flow illustration; do not substitute them for the stipulated reserve of 50. Neither the 10% shareholder discount rate used earlier nor the zero coupon payment establishes the current market price of the bond; the rates here are hypothetical valuation bases. Changes in rates, policyholder behaviour and actual cash flows can change the result.
+
+Now consider a separate treaty scenario. A 40% quota share covers both years; annual premiums of 18 and 26 are paid at year end. Expected recoveries are 16 and 24, so each premium includes an illustrative 2 loading. There is no commission; all claims remain the insurer's obligation. This scenario changes the earlier profit schedule and is not included in its shareholder NPV. A quotation and decision would also require treaty wording, counterparty and capital treatment.
+
+Suppose year-one claims rise from 40 to 80, while the 32 recovery is delayed to year two. Premium, maintenance and the first treaty premium are still paid at year end. With no shareholder distribution, cash after year-one flows is 80 + 120 − 80 − 20 − 18 = 82; the bond remains at book amount 20. The delayed recovery is also a receivable: if the treaty covers the claim and recovery is recognised in full, nominal assets total 82 + 20 + 32 = 134. Its recognition and value depend on the applicable basis, credit risk and expected payment date. For comparison only, discounting the bond and recovery due in one year at 3% gives 82 + 20/1.03 + 32/1.03 = 132.49, assuming full payment and no credit adjustment. That is not the book total.
+
+For this management test, assume a target of 120 of eligible backing, equal to the stipulated reserve plus capital, that counts cash and the bond at its book amount but excludes the delayed receivable. Eligible backing is therefore 102 and the target shortfall is 18; an injection of 18 restores it, leaving cash 100 and bond 20 plus the separate receivable. This is a deliberately specified eligibility policy, not a claim that the receivable has no value or that the bond is liquid. Claims have already been paid and cash is positive; the injection meets this backing target, not an immediate payment shortfall. The unchanged target, book amount and eligibility need independent review under stress and are not a regulatory capital assessment. Without the treaty, cancelling the 40 distribution leaves 120 assets in the same claim stress, but retains all claims; treaty cost and delay affect liquidity even when ultimate recovery is valuable.
+
+![Before injection, eligible cash and bond total 102 against a 120 target, while the 32 receivable raises nominal assets to 134; amounts are £000.](figures/integrated-risk.svg)
+
+In year two, the bond matures and the insurer receives 32 delayed recovery plus 24 on the second year's claim. Starting cash and bond of 120, together with a separate receivable of 32, produce 120 + 120 − 60 − 20 − 26 + 24 + 32 = 190 of cash. Collecting the 32 converts that receivable to cash; it is not new income. With both stipulated closing balances zero, 190 remains before any further costs, taxes, financing charges or restrictions. The 18 injected at year one is additional shareholder funding; do not describe the 190 as profit without accounting for it and the original contributions. No year-one shareholder distribution is assumed in this stress. If the recovery fails instead of arriving late, year-two assets fall by 32 to 158. A committee could suspend distribution, obtain the 18 funding and check recovery timing and collateral, then reassess the treaty's premium and the target capital under the wider loss distribution. One scenario cannot establish an optimal treaty or adequate capital.
+
+The [International Actuarial Association’s asset–liability management chapter](https://actuaries.org/app/uploads/2025/08/IAARiskBook_AssetLiabilityMgmt_2025_07.pdf) discusses how cash-flow timing, investment risk and the insurance obligations interact. The assumptions above are a deliberately small teaching case.
+
+The examples reproduce the arithmetic. They distinguish this management target from a prescribed capital measure and do not estimate the probability of the stress.
+
+**Python:**
+
+```python
+import pandas as pd
+
+# £000; all policy flows and treaty premiums occur at year end.
+years = pd.DataFrame({
+    "year": [1, 2],
+    "premium": [120.0, 120.0],
+    "claims": [40.0, 60.0],
+    "maintenance": [20.0, 20.0],
+    "reserve_close": [50.0, 0.0],
+    "capital_close": [70.0, 0.0],
+    "treaty_premium": [18.0, 26.0],
+})
+years["expected_recovery"] = 0.4 * years["claims"]
+print(years.to_string(index=False))
+
+# Gross asset and liability cash flows are valued separately from reserve.
+for rate in (0.03, 0.02):
+    bond = 20 / (1 + rate) ** 2
+    claims = sum(years.claims / (1 + rate) ** years.year)
+    net_policy = sum((years.claims + years.maintenance - years.premium)
+                     / (1 + rate) ** years.year)
+    print(f"Rate {rate:.0%}: bond {bond:.2f}, claims {claims:.2f}, net outgo {net_policy:.2f}")
+
+# The management target accepts the bond at book value but excludes the
+# delayed receivable. It is an eligible-backing test, not a liquidity test.
+year_one_cash = 80 + 120 - 80 - 20 - 18
+bond_book = 20
+receivable = 32
+eligible_backing = year_one_cash + bond_book
+nominal_assets = eligible_backing + receivable
+injection = 120 - eligible_backing
+
+# An illustrative 3% market valuation discounts both year-two payments.
+market_assets = year_one_cash + bond_book / 1.03 + receivable / 1.03
+print("Cash:", year_one_cash)
+print("Eligible backing before injection:", eligible_backing)
+print("Nominal assets including receivable:", nominal_assets)
+print("Illustrative discounted assets:", round(market_assets, 2))
+print("Injection for management target:", injection)
+
+# After injection, the bond matures and the full recovery arrives in year two.
+year_two_cash = 120 + 120 - 60 - 20 - 26 + 24 + 32
+print("Year-two cash before shareholder distribution:", year_two_cash)
+
+assert eligible_backing == 102
+assert nominal_assets == 134
+assert injection == 18
+assert year_two_cash == 190
+assert 80 + 20 + 120 - 40 - 20 - 40 == 120
+assert 120 + 120 - 60 - 20 == 160
+```
+
+**R:**
+
+```r
+library(dplyr)
+
+# £000; all policy flows and treaty premiums occur at year end.
+years <- tibble(
+  year = c(1, 2),
+  premium = c(120, 120),
+  claims = c(40, 60),
+  maintenance = c(20, 20),
+  reserve_close = c(50, 0),
+  capital_close = c(70, 0),
+  treaty_premium = c(18, 26)
+) |>
+  mutate(expected_recovery = 0.4 * claims)
+print(years)
+
+# Gross asset and liability cash flows are valued separately from reserve.
+valuation <- tibble(rate = c(0.03, 0.02)) |>
+  rowwise() |>
+  mutate(
+    bond = 20 / (1 + rate)^2,
+    claims = sum(years$claims / (1 + rate)^years$year),
+    net_outgo = sum((years$claims + years$maintenance - years$premium) /
+      (1 + rate)^years$year)
+  ) |>
+  ungroup()
+print(valuation)
+
+# The management target accepts the bond at book value but excludes the
+# delayed receivable. It is an eligible-backing test, not a liquidity test.
+year_one_cash <- 80 + 120 - 80 - 20 - 18
+bond_book <- 20
+receivable <- 32
+eligible_backing <- year_one_cash + bond_book
+nominal_assets <- eligible_backing + receivable
+injection <- 120 - eligible_backing
+
+# An illustrative 3% market valuation discounts both year-two payments.
+market_assets <- year_one_cash + bond_book / 1.03 + receivable / 1.03
+print(paste("Cash:", year_one_cash))
+print(paste("Eligible backing before injection:", eligible_backing))
+print(paste("Nominal assets including receivable:", nominal_assets))
+print(paste("Illustrative discounted assets:", round(market_assets, 2)))
+print(paste("Injection for management target:", injection))
+
+# After injection, the bond matures and the full recovery arrives in year two.
+year_two_cash <- 120 + 120 - 60 - 20 - 26 + 24 + 32
+print(paste("Year-two cash before shareholder distribution:", year_two_cash))
+
+stopifnot(eligible_backing == 102, nominal_assets == 134)
+stopifnot(injection == 18, year_two_cash == 190)
+stopifnot(80 + 20 + 120 - 40 - 20 - 40 == 120)
+stopifnot(120 + 120 - 60 - 20 == 160)
+```
+
 ## Reporting the same promise for different purposes
 
 The synthetic ten-year policy promises £100,000 on death, receives annual premiums while in force, and incurs expenses. Its pricing model values those cash flows using stipulated mortality and interest assumptions. A financial statement and a prudential assessment also draw on information about the promise, but answer different questions and apply different bases. The case does not contain enough information to calculate either an IFRS 17 liability or regulatory capital.
@@ -2528,4 +2939,4 @@ stopifnot(all(claims$retained == c(600000, 900000)))
 
 ## Further work and sources
 
-The examples use synthetic data and stipulated assumptions; they do not calibrate a mortality or lapse model, establish a commercial price, or implement a complete accounting or prudential calculation. Product terms, guarantees, experience data and asset cash flows require evidence and judgement for the contract and purpose under consideration. Specialist methods and jurisdiction-specific implementation are outside these illustrations. The material needs independent actuarial and source review. The [SOA Fundamentals of Actuarial Mathematics syllabus](https://www.soa.org/globalassets/assets/files/edu/2026/spring/syllabi/2026-02-fam-syllabus.pdf#page=7) identifies relevant life-contingency coverage, not a derivation or validation of this case. The professional curricula cited above identify areas of practice; they do not certify syllabus coverage. The case-specific exposure convention and reserve calculations remain illustrative and require independent actuarial review; the reserve reference supports the matched-basis comparison, not the numerical case. Current standards and local requirements must be checked before applying reporting descriptions.
+The examples use synthetic data and stipulated assumptions; they do not calibrate a mortality or lapse model, establish a commercial price, or implement a complete accounting or prudential calculation. Product terms, guarantees, experience data and asset cash flows require evidence and judgement for the contract and purpose under consideration. Specialist methods and jurisdiction-specific implementation are outside these illustrations. The [SOA Fundamentals of Actuarial Mathematics syllabus](https://www.soa.org/globalassets/assets/files/edu/2026/spring/syllabi/2026-02-fam-syllabus.pdf#page=7) identifies relevant life-contingency coverage, not a derivation or validation of this case. The professional curricula cited above identify areas of practice; they do not certify syllabus coverage. The exposure convention and reserve calculations are illustrative; the reserve reference supports the matched-basis comparison, not the numerical case. Current standards and local requirements must be checked before applying reporting descriptions.

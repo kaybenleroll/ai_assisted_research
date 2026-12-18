@@ -17,3 +17,18 @@
 | Boundary and correction | Stress mortality, interest and recovery; identify option behaviour and accounting limits; recompute changed inputs | Baseline and stress comparison | executable and illustrative; drafted |
 
 Each language uses the same assumptions and discloses rounding. The independently derived targets are separate from either implementation. An independent recalculation checked the main valuation results; individual fixture transformations and every ledger row have not been independently checked. No measured evidence exists. Do not infer market prices, capital adequacy or an IFRS 17 liability from this fixture. Verify technical IFRS and regulatory claims against current primary sources before publication. The detailed reserve basis, treaty timing and scenario connections are in the brief; retain independent review of their detailed implementation before publication.
+
+## Connected pricing and risk case
+
+A separate synthetic two-year portfolio of 1,000 policies connects the expanded pricing and financing examples. It does not silently reuse the ten-year term contract above. Figures are portfolio amounts in £000. Expected premium is 120 each year, claims are 40 then 60, and maintenance is 20 each year; those aggregate flows allow for exits. The issue-date acquisition expense is 150, required capital 100, and the stipulated closing reserve and capital are 50 and 70 in year one and both zero at expiry. No tax or asset earnings are assumed in the shareholder schedule.
+
+| Stage | Handoff and reader operation | Evidence and mode |
+|---|---|---|
+| Inputs | Expected policy cash flows, acquisition cost, reserve and capital path, and timing | Portfolio table; illustrative inputs |
+| Profit projection | Reconcile issue outlay, reserve changes and capital releases to shareholder cash flows −250, 40 and 160 | Paired executable scripts and independent hand targets |
+| Value and decision | Discount the same flows, test the premium and delay part of the capital release | Paired scripts and a transfer with feedback |
+| Asset backing | Place the initial capital in cash and a bond; reconcile base asset movements with the same 40 and 160 releases | Paired scripts and worked asset bridge |
+| Treaty and stress | Apply an explicitly priced quota share, increased claims and delayed recovery; distinguish the receivable from eligible backing | Paired scripts, cash and asset reconciliation and diagram |
+| Decision and limits | Explain the stipulated funding action, subsequent recovery and what remains uncertain or outside the model | Scenario interpretation and management response; illustrative |
+
+A unit-linked policy, guarantee scenarios and two-life annuity are separate contracts and are labelled as such. Their differing benefits and timing do not share the two-year protection portfolio's totals. All figures are invented; individual cash flows and the target eligibility rule are not market data, a regulatory calculation or prescribed policy advice.
