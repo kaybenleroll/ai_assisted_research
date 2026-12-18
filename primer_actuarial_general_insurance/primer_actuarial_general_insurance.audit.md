@@ -1739,3 +1739,160 @@ The attempt to inspect issue #1028 via `gh issue view 1028 --json title,body,sta
 The coordinator subsequently inspected live issue #1028: its criteria cover idiomatic and readable R, preserved numerical meaning and embedded identity, R lint and examples, pinned renders, reader/render QA and relevant checks, with source/output commit and bound brief/audit. The reported script, correspondence, example and render work addresses those items within the stated provenance; the combined recipe and CI remain pending. The issue inspection is coordinator evidence, not this editor’s direct network access.
 
 After the coordinator supplied current issue criteria, the draft-check command above passed with “record complete (content not verified)”; `just check-primer-evidence` and `git diff --check` also passed. These checks do not establish the outstanding reader-journey or structural verdict.
+
+### Changed R reader-path inspection at `8f3d5b6`
+
+This review inspected the revised standalone R implementations and their adjoining
+teaching, using the previously reported source-to-script correspondence and
+46-example execution rather than claiming a new run. At this checkpoint it is a
+partial path review; the remaining routes and nested outline remain unassessed.
+
+- **GI-RESERVING (GI-C09–C12):** `examples/reserving.R:9–95` constructs dated
+  reports, incremental payments and replacement case estimates; the as-at join
+  excludes unreported claims and selects the latest estimate. Lines 98–175
+  produce the paid/incurred triangle, use year/age keyed lookups and select
+  1.10 and 12/11 links, yielding 600 ultimate and 200 unpaid (£000). Lines
+  178–204 compare the prior-based result and changed assumptions. Source
+  2154–2182 explains unknown cells, factor selection and limits including a
+  stipulated 1.00 tail and unreliable prior. The arithmetic supports the stated
+  transition; the miniature triangle is not a validated reserve.
+- **GI-CAT (GI-C13–C15):** `examples/catastrophe.R:9–31` applies each event's
+  occurrence recovery before annual aggregation, retains the zero year and
+  calculates net; lines 41–60 and 85–125 compare strict/inclusive thresholds
+  and hand targets. Source 3392–3414 explains the event-to-policy-to-treaty
+  operation, and 3534–3579 interprets maximum versus sum and the five-year
+  denominator. Year 4 produces 200 ceded from two 200 events, rather than 150
+  from treating the 400 annual sum as one event. The tiny stipulated catalogue
+  cannot support a real return period.
+- **GI-AGGREGATE, GI-CREDIBILITY and GI-REINS-PRICE (GI-C25, C28, C29):**
+  `examples/syllabus_foundations.R:6–54` simulates Poisson count and two-point
+  severity, retaining zero years; 57–80 calculates the normal-prior posterior
+  and resulting premium; 83–148 applies the occurrence layer by event and
+  checks expected recoveries and the quantile. Source 4099–4107, 4218–4224 and
+  4387–4395 tie the operations to the earlier examples. The asserted outcomes
+  include annual mean 400, variance 100,000, posterior mean 500 and £100,000
+  expected layer recovery. Stipulated independence, normal prior, contract terms
+  and model parameters limit transfer to actual pricing; the three examples are
+  connected teaching cases, not a single fitted model.
+- **GI-CAPITAL-MODEL and GI-RECOVERABLE-ALM (GI-C30–C31):**
+  `examples/capital_liquidity.R:6–24` compares dependence and spread, while
+  27–82 follows recovery, payment, funding and repayment. A 200 payment against
+  80 cash requires 120 funding when the 140 recovery arrives later; a 20
+  shortfall leaves no cash after repayment. `examples/credibility_recovery.R:38–94`
+  independently tracks a receivable distinct from cash at each date. Source
+  4821–4854 and 5431–5435 distinguish the financial purposes and 5320–5430
+  develop the dated example. These are stipulated nominal cash scenarios, not
+  statutory capital or accounting valuations.
+
+These reviewed paths are consistent with the previously reported 46-example
+run; no new execution or complete changed-R review is claimed here. The other
+changed routes and structural judgement remain open, so this partial inspection
+does not change the gates recorded above.
+- **GI-PRICING (GI-C02, C03, C06–C08):** `examples/experience.R:10–91`
+  constructs a dated 1,000-policy ledger, filters known claims at each of two
+  valuations, converts exposure to policy-years and recalculates the gross
+  indication; `examples/pricing.R:12–107` develops historical incurred,
+  replaces historical catastrophe with a prospective event allowance, then
+  applies expense and margin and on-levelling. The 500,000 and 540,000 incurred
+  snapshots lead to 750 and 822 per policy-year with factor fixed, or 741 with
+  hypothetical later-age factor 1.1. Source 1702–1715 describes the dates,
+  exclusions and consistent pricing views; 1699 warns catalogue and trend are
+  stipulated. The code restricts snapshots to two dates, as the text says.
+- **GI-STOCHASTIC (GI-C26–C27):** `examples/stochastic_reserving.R:8–31`
+  specifies the four-origin triangle with missing future cells as NA and fits
+  Mack with extrapolated final-age sigma; lines 35–79 add a keyed diagonal,
+  recompute factors and check 151.56 original and 70.51 updated unpaid (£000),
+  plus 20.96 original prediction standard error. The adjacent uncertainty and
+  bootstrap discussions beginning at source 2845 and 3029 distinguish
+  sampling uncertainty from assumption risk. This verifies the inspected
+  transition's inputs and stated checks, not the general validity of Mack's
+  assumptions or a new independent execution.
+- **GI-RISK (GI-C17–C18, C24):** `examples/risk.R:9–35` moves from 600 ultimate
+  and 400 paid to 200 gross unpaid, then deducts a 150 recoverable for 50 net;
+  lines 39–103 compare conditional cash and stressed surplus with the 580
+  management trigger, including delayed collection and shortfall. Its separate
+  liquidity vignette at 107–133 sells sufficient assets at 98% of principal to
+  meet a 30 gap. Source 4821–4854 and 4944–4963 explain these as distinct
+  decision purposes under stated assumptions; they are not regulatory capital
+  measurements. The two cash examples are separate, not additive.
+- **GI-STOCHASTIC additional ODP path:** `examples/odp_bootstrap.R:8–63`
+  fits a separate positive-increment triangle and explicitly rejects invalid
+  dispersion, including the 0.689 under-dispersed example; 68–134 treats package
+  warnings as errors, checks pseudo-histories and process draws, reports a
+  predictive mean and quantile and varies one observed input. Source 2860–2868
+  explains parameter and process stages, invalid-zero failure and model limits;
+  source 3029 introduces the separate guarded fixture. The sample quantile and
+  Monte Carlo rank band are model-dependent, not a validated reserve interval.
+- **GI-REINS-PRICE additional covers:** `examples/practical_expansion.R:129–173`
+  follows 250 ceded quota premium to 50 commission and 200 net, then compares
+  the expected 140 loss and 20 expense with required premium 1600/7; its
+  distinct four-year aggregate distribution gives stop-loss recoveries
+  0, 0, 100, 200 and premium 93.75 (£000). Source 4618 onwards explains the
+  separate pricing bases and contract assumptions. `reinsurance_accounts.R`
+  separately contrasts quota, occurrence and stop-loss allocation and a delayed
+  inward report; one historical year is stipulated as an expectation, not a
+  reliable market rate.
+
+### Reconciliation of source journey and structure at `8f3d5b6`
+
+A fence-aware Git comparison of `9483e4d` and `8f3d5b6`, removing blank lines
+and raw LaTeX pagination directives, found identical ordered non-code prose and
+headings. It does not prove that the changed listings have the same behaviour;
+the R path inspections above and separately reported example runs address that
+risk. The earlier journey and section judgements are retained only for unchanged
+prose. Current full-source coverage is the two independently attributed reads
+above, not a claim that this reviewer individually re-read all 6,201 lines.
+This reviewer inspected the first and last non-code paragraph of each current
+H2/H3 section, the current top-level boundaries and the 75-entry contents
+inventory; the outline comparator found no H2/H3 differences. The full team
+reads and existing semantic row inspection supplement this boundary sample.
+
+The reader journey starts with policy terms, dated exposure and claims (17–759),
+uses those records to construct prospective indications (775–2137), then
+separates unpaid past claims (2138–3387) from future event aggregation
+(3388–4096). Compound loss, credibility and treaty pricing (4097–4820) build
+on those foundations; the financial chapter (4821–5649) makes the distinction
+between cash, reporting and capital actionable, and new-book exercises
+(5650–6186) test transfer. The major sections contain a worked operation,
+interpretation and limits rather than only naming adjacent topics. The source
+read team reported no blocking defect; this conclusion is bounded by the
+revision and scope stated above.
+
+Nested navigation was reviewed by purpose and adjoining task: retain the
+policy/claim extract, shared event, separate stress and matched decision as
+successive changes of basis (23–774); the explicit headings warn the reader when
+cases are not additive. Retain the pricing probability and credibility checks,
+preparation, on-levelling, mix, workshop and dated-ledger stages (777–2137):
+they move from the loss model through rate selection and allow code to be found
+without hiding the assumptions. Retain the long-tail narrative, observed
+triangle, movement, diagnosis, expenses and uncertainty stages (2146–3387):
+each adds a distinct issue to the same reserve task. Retain the event terms,
+reinstatement, spatial sensitivity, exceedance, omitted peril and validation
+stages (3406–4096): these change the modelling question and expose where error
+can enter. Retain the compound, credibility, layer and contract comparisons
+(4101–4820), and the cash, recovery, funding and validation checks
+(4838–5649), because their headings separate operations with different bases.
+The interim exercises at 5200 precede later financial sensitivities and can
+surprise a reader expecting a chapter-ending exercise set; the subsequent
+headings and transfer link make the continuation visible. Moving them to the
+end would improve that expectation but separate immediate feedback from the
+worked case; this is editorial, not a missing teaching route. Retain the
+separate transfer and practice destinations (5654–6186) because they pose
+new-book and new-event questions, rather than adding them to the preceding
+cash example. This judgement does not claim physical print or screen-reader
+accessibility testing.
+
+The independent reviewer sampled current boundaries at 759–775, 1699–1704,
+2138–2142, 2264–2308, 4097–4099, 4218–4222, 4387–4389, 4821–4825,
+5182–5204, 5431–5435, 5650–5655 and 5873–5877 and identified the same
+interim-exercise navigation point; that is a sample, not another full journey
+read. Reference-only routes retain their stated specialist boundaries. The two
+aggregate examples with equal tail probability and R-first introduction remain
+nonblocking editorial observations, not claimed fixes.
+
+- Content gate: **pass** for the bounded primary/alternative reader routes,
+  subject to the stated source, model and technical-verification limits.
+- Structural gate: **pass** for the recorded source and contents assessment.
+- Release readiness: **not-ready** pending the combined current audit recipe,
+  final revision checks and required PR checks. These are release checks, not
+  unperformed professional sign-off or a request for further owner approval.
