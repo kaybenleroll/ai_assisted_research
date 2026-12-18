@@ -177,6 +177,8 @@ price(q = 0.01, lapse = 0.02)
 stopifnot(abs(price(0.01, 0) - 970.873786407767) < 1e-8)
 ```
 
+\clearpage
+
 ![Expected policies in force fall from 1,000 at issue to about 904 with no lapse and 737 with 2% lapse at year ten.](figures/in-force.svg)
 
 The plot uses expected counts immediately after each year; it is not the start-of-year table shifted without explanation. By the end of year ten the no-lapse count is 1,000 × $0.99^{10}$ approximately 904, versus 1,000 × $0.97^{10}$ approximately 737 with lapse. The difference is not exclusively a count of lapses: some people who lapse would otherwise subsequently die. At expiry all remaining policies end; the plotted year-ten value is immediately before expiry.
@@ -606,12 +608,20 @@ Reconcile one year per policy in force at time 4. Start with V_4, collect the gr
 
 The reserve is not the price of buying cover at year four: the existing contract already fixes the premium. Changing the valuation mortality or interest basis while retaining that premium changes the projected future flows and reserve. Nor is this reserve automatically an accounting liability or solvency requirement. Data quality, selection, lapses, expenses, guarantees, capital and tax matter in practice; none is calibrated here. The [IFRS 17 standard](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-17-insurance-contracts/) describes its own grouping, fulfilment cash flows and service margin.
 
+### Try a roll-forward diagnosis
+
+A colleague checks a policy still in force at time 4 on the same gross-premium reserve basis. They use $V_4=-54.467738$, $V_5=-46.264414$, 3% interest, £20 start-of-year expense and 1% death probability, but write $(V_4-20)\times1.03=1000+0.99V_5$. The two sides do not agree. Before reading the feedback below, calculate the discrepancy, identify the omitted cash flow and repair the equation. Why does simply changing $V_5$ to force equality answer the wrong question?
+
 ### Independent checks
 
 The geometric sum gives a = (1-(pv)^10)/(1-pv), and B = 100000 q v a, so the net premium must be 100000 q v = £970.873786 irrespective of term *only under these flat assumptions and timing*. The gross premium exceeds net plus expense by £10. Therefore, under the stated reserve basis V_t = -10 Σ(k=0 to 9-t)(pv)^k; in particular V_0=-10a and V_10=0. This closed form is separate from the backward recursion and checks every reserve, not just the year-four movement. At q=0 the net premium should be zero. At i=0 the discount factors should all be one. These are diagnostic identities, not evidence that the assumptions reflect a population.
 
 The standalone pandas and tidyverse files print the complete annual schedule and test the closed-form price, initial reserve and roll-forward. Their results should agree, but agreement between them is not by itself independent evidence.
 
+
+### Roll-forward feedback
+
+The colleague's left side is approximately £−76.70; the right side is £954.20. The gap is £1,030.90, which is the omitted £1,000.873786 premium accumulated for one year at 3%. Adding it at time 4 gives $(V_4+1000.873786-20)\times1.03=954.20$, matching the expected claim plus survivor reserve. The arithmetic uses unrounded values, with the displayed figures rounded. The exercise assumes the premium is due immediately before the year begins: a different payment convention needs a different equation. Altering $V_5$ to conceal the gap would change the independently specified future reserve rather than correct the omitted cash flow.
 
 ### Changing the valuation basis
 
@@ -777,6 +787,18 @@ print(f"stress V5={stress_reserve:.6f}")
 print(f"matched retrospective V4={retrospective:.6f} prospective V4={matched_prospective:.6f}")
 assert abs(stress_reserve - 4360.023989915428) < 1e-8
 assert abs(retrospective - matched_prospective) < 1e-8
+
+# Diagnose the missing start-of-year premium in the time-four roll-forward.
+omitted_left = (reserves[4] - expense) * (1 + i)
+expected_right = benefit * q + p * reserves[5]
+omitted_gap = expected_right - omitted_left
+print(f"omitted premium: left={omitted_left:.6f} right={expected_right:.6f}")
+print(f"gap={omitted_gap:.6f}")
+
+# Independent Decimal forward-sum targets, rounded only at the end.
+assert abs(omitted_left - (-76.701770346)) < 1e-7
+assert abs(expected_right - 954.198229655) < 1e-7
+assert abs(omitted_gap - 1030.9) < 1e-7
 ```
 
 **R:**
@@ -843,6 +865,18 @@ cat(sprintf("stress V5=%.6f\n", stress_reserve))
 cat(sprintf("matched retrospective V4=%.6f prospective V4=%.6f\n", retrospective, matched_prospective))
 stopifnot(abs(stress_reserve - 4360.023989915428) < 1e-8)
 stopifnot(abs(retrospective - matched_prospective) < 1e-8)
+
+# Diagnose the missing start-of-year premium in the time-four roll-forward.
+omitted_left <- (reserves[5] - expense) * (1 + i)
+expected_right <- benefit * q + p * reserves[6]
+omitted_gap <- expected_right - omitted_left
+cat(sprintf("omitted premium: left=%.6f right=%.6f\n", omitted_left, expected_right))
+cat(sprintf("gap=%.6f\n", omitted_gap))
+
+# Independent Decimal forward-sum targets, rounded only at the end.
+stopifnot(abs(omitted_left - (-76.701770346)) < 1e-7)
+stopifnot(abs(expected_right - 954.198229655) < 1e-7)
+stopifnot(abs(omitted_gap - 1030.9) < 1e-7)
 ```
 
 ## A changing mortality basis and a longer promise

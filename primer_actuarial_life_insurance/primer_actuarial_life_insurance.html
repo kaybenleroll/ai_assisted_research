@@ -699,16 +699,20 @@ reserve</a>
 <ul>
 <li><a href="#what-remains-after-four-years" id="toc-what-remains-after-four-years"><span class="toc-section-number">4.1</span> What remains after four
 years?</a></li>
-<li><a href="#independent-checks" id="toc-independent-checks"><span class="toc-section-number">4.2</span> Independent checks</a></li>
-<li><a href="#changing-the-valuation-basis" id="toc-changing-the-valuation-basis"><span class="toc-section-number">4.3</span> Changing the valuation
+<li><a href="#try-a-roll-forward-diagnosis" id="toc-try-a-roll-forward-diagnosis"><span class="toc-section-number">4.2</span> Try a roll-forward
+diagnosis</a></li>
+<li><a href="#independent-checks" id="toc-independent-checks"><span class="toc-section-number">4.3</span> Independent checks</a></li>
+<li><a href="#roll-forward-feedback" id="toc-roll-forward-feedback"><span class="toc-section-number">4.4</span> Roll-forward feedback</a></li>
+<li><a href="#changing-the-valuation-basis" id="toc-changing-the-valuation-basis"><span class="toc-section-number">4.5</span> Changing the valuation
 basis</a></li>
-<li><a href="#interest-sensitivity-with-the-premium-fixed" id="toc-interest-sensitivity-with-the-premium-fixed"><span class="toc-section-number">4.4</span> Interest sensitivity with the
+<li><a href="#interest-sensitivity-with-the-premium-fixed" id="toc-interest-sensitivity-with-the-premium-fixed"><span class="toc-section-number">4.6</span> Interest sensitivity with the
 premium fixed</a></li>
-<li><a href="#reproduce-the-sensitivity" id="toc-reproduce-the-sensitivity"><span class="toc-section-number">4.5</span> Reproduce the sensitivity</a></li>
-<li><a href="#looking-backwards-on-a-matched-basis" id="toc-looking-backwards-on-a-matched-basis"><span class="toc-section-number">4.6</span> Looking backwards on a matched
+<li><a href="#reproduce-the-sensitivity" id="toc-reproduce-the-sensitivity"><span class="toc-section-number">4.7</span> Reproduce the sensitivity</a></li>
+<li><a href="#looking-backwards-on-a-matched-basis" id="toc-looking-backwards-on-a-matched-basis"><span class="toc-section-number">4.8</span> Looking backwards on a matched
 basis</a></li>
-<li><a href="#calculation-timeline" id="toc-calculation-timeline"><span class="toc-section-number">4.7</span> Calculation timeline</a></li>
-<li><a href="#reproduce-the-calculation" id="toc-reproduce-the-calculation"><span class="toc-section-number">4.8</span> Reproduce the calculation</a></li>
+<li><a href="#calculation-timeline" id="toc-calculation-timeline"><span class="toc-section-number">4.9</span> Calculation timeline</a></li>
+<li><a href="#reproduce-the-calculation" id="toc-reproduce-the-calculation"><span class="toc-section-number">4.10</span> Reproduce the
+calculation</a></li>
 </ul></li>
 <li><a href="#a-changing-mortality-basis-and-a-longer-promise" id="toc-a-changing-mortality-basis-and-a-longer-promise"><span class="toc-section-number">5</span> A changing mortality basis and a
 longer promise</a>
@@ -1903,7 +1907,21 @@ lapses, expenses, guarantees, capital and tax matter in practice; none
 is calibrated here. The <a href="https://www.ifrs.org/issued-standards/list-of-standards/ifrs-17-insurance-contracts/">IFRS
 17 standard</a> describes its own grouping, fulfilment cash flows and
 service margin.</p>
-<h2 data-number="4.2" role="heading" aria-level="3" id="independent-checks"><span class="header-section-number">4.2</span>
+<h2 data-number="4.2" role="heading" aria-level="3" id="try-a-roll-forward-diagnosis"><span class="header-section-number">4.2</span> Try a roll-forward
+diagnosis</h2>
+<p>A colleague checks a policy still in force at time 4 on the same
+gross-premium reserve basis. They use
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mn>4</mn></msub><mo>=</mo><mi>−</mi><mn>54.467738</mn></mrow><annotation encoding="application/x-tex">V_4=-54.467738</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mn>5</mn></msub><mo>=</mo><mi>−</mi><mn>46.264414</mn></mrow><annotation encoding="application/x-tex">V_5=-46.264414</annotation></semantics></math>,
+3% interest, £20 start-of-year expense and 1% death probability, but
+write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>V</mi><mn>4</mn></msub><mo>−</mo><mn>20</mn><mo stretchy="false" form="postfix">)</mo><mo>×</mo><mn>1.03</mn><mo>=</mo><mn>1000</mn><mo>+</mo><mn>0.99</mn><msub><mi>V</mi><mn>5</mn></msub></mrow><annotation encoding="application/x-tex">(V_4-20)\times1.03=1000+0.99V_5</annotation></semantics></math>.
+The two sides do not agree. Before reading the feedback below, calculate
+the discrepancy, identify the omitted cash flow and repair the equation.
+Why does simply changing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mn>5</mn></msub><annotation encoding="application/x-tex">V_5</annotation></semantics></math>
+to force equality answer the wrong question?</p>
+<h2 data-number="4.3" role="heading" aria-level="3" id="independent-checks"><span class="header-section-number">4.3</span>
 Independent checks</h2>
 <p>The geometric sum gives a = (1-(pv)^10)/(1-pv), and B = 100000 q v a,
 so the net premium must be 100000 q v = £970.873786 irrespective of term
@@ -1919,7 +1937,19 @@ population.</p>
 schedule and test the closed-form price, initial reserve and
 roll-forward. Their results should agree, but agreement between them is
 not by itself independent evidence.</p>
-<h2 data-number="4.3" role="heading" aria-level="3" id="changing-the-valuation-basis"><span class="header-section-number">4.3</span> Changing the valuation
+<h2 data-number="4.4" role="heading" aria-level="3" id="roll-forward-feedback"><span class="header-section-number">4.4</span> Roll-forward feedback</h2>
+<p>The colleague’s left side is approximately £−76.70; the right side is
+£954.20. The gap is £1,030.90, which is the omitted £1,000.873786
+premium accumulated for one year at 3%. Adding it at time 4 gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>V</mi><mn>4</mn></msub><mo>+</mo><mn>1000.873786</mn><mo>−</mo><mn>20</mn><mo stretchy="false" form="postfix">)</mo><mo>×</mo><mn>1.03</mn><mo>=</mo><mn>954.20</mn></mrow><annotation encoding="application/x-tex">(V_4+1000.873786-20)\times1.03=954.20</annotation></semantics></math>,
+matching the expected claim plus survivor reserve. The arithmetic uses
+unrounded values, with the displayed figures rounded. The exercise
+assumes the premium is due immediately before the year begins: a
+different payment convention needs a different equation. Altering
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mn>5</mn></msub><annotation encoding="application/x-tex">V_5</annotation></semantics></math>
+to conceal the gap would change the independently specified future
+reserve rather than correct the omitted cash flow.</p>
+<h2 data-number="4.5" role="heading" aria-level="3" id="changing-the-valuation-basis"><span class="header-section-number">4.5</span> Changing the valuation
 basis</h2>
 <p>Suppose the policy is still in force at time 5, and a review changes
 the conditional annual mortality assumption from 1% to 2% for each
@@ -1940,7 +1970,7 @@ expected death benefit per opening policy. The difference from -£46.26
 is precisely the present value of five future £10 allowances. This
 comparison illustrates how a basis choice changes the answer without
 changing the contractual cash flows.</p>
-<h2 data-number="4.4" role="heading" aria-level="3" id="interest-sensitivity-with-the-premium-fixed"><span class="header-section-number">4.4</span> Interest sensitivity with the
+<h2 data-number="4.6" role="heading" aria-level="3" id="interest-sensitivity-with-the-premium-fixed"><span class="header-section-number">4.6</span> Interest sensitivity with the
 premium fixed</h2>
 <p>At time four, before the next premium, compare the original 3%
 valuation interest with 1%. Keep the contractual gross premium
@@ -1968,7 +1998,7 @@ prudential measurement. Actual valuation depends on cash-flow
 characteristics, discount-rate requirements and other assumptions; see
 the <a href="https://www.ifrs.org/issued-standards/list-of-standards/ifrs-17-insurance-contracts/">IFRS
 Foundation overview</a>.</p>
-<h2 data-number="4.5" role="heading" aria-level="3" id="reproduce-the-sensitivity"><span class="header-section-number">4.5</span> Reproduce the sensitivity</h2>
+<h2 data-number="4.7" role="heading" aria-level="3" id="reproduce-the-sensitivity"><span class="header-section-number">4.7</span> Reproduce the sensitivity</h2>
 <p><strong>Python:</strong></p>
 <div class="sourceCode" id="cb11"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -2020,7 +2050,7 @@ Foundation overview</a>.</p>
 <span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(table, <span class="at">n =</span> <span class="dv">6</span>)</span>
 <span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&#39;year-four roll-forward:&#39;</span>, left, <span class="st">&#39;=&#39;</span>, right, <span class="st">&#39;</span><span class="sc">\n</span><span class="st">&#39;</span>)</span>
 <span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
-<h2 data-number="4.6" role="heading" aria-level="3" id="looking-backwards-on-a-matched-basis"><span class="header-section-number">4.6</span> Looking backwards on a matched
+<h2 data-number="4.8" role="heading" aria-level="3" id="looking-backwards-on-a-matched-basis"><span class="header-section-number">4.8</span> Looking backwards on a matched
 basis</h2>
 <p>The retrospective reserve starts at zero and accumulates past
 premiums less expenses, the £10 allowance, and expected death benefits,
@@ -2042,7 +2072,7 @@ funding assumptions explicit.</p>
 and net premium receipts give V_5 = (2000 / 1.03 - premium + 20) A =
 £4,360.023990. This is separate from the backwards iteration in both
 programs.</p>
-<h2 data-number="4.7" role="heading" aria-level="3" id="calculation-timeline"><span class="header-section-number">4.7</span>
+<h2 data-number="4.9" role="heading" aria-level="3" id="calculation-timeline"><span class="header-section-number">4.9</span>
 Calculation timeline</h2>
 <figure>
 <img role="img" aria-label="Timeline showing V4 before the premium, claims and V5 at time 5, and the end of cover at time 10." src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5MDAiIGhlaWdodD0iMjIwIiB2aWV3Qm94PSIwIDAgOTAwIDIyMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsbGVkYnk9InRpdGxlIGRlc2MiPgo8dGl0bGUgaWQ9InRpdGxlIj5SZXNlcnZlIGFuZCBjYXNoIGZsb3cgdGltZWxpbmU8L3RpdGxlPjxkZXNjIGlkPSJkZXNjIj5BdCB0aW1lIGZvdXIgcmVzZXJ2ZSBWNCBpcyBtZWFzdXJlZCBiZWZvcmUgcHJlbWl1bSBhbmQgZXhwZW5zZS4gQ2xhaW1zIGFyZSBzZXR0bGVkIGF0IHRpbWUgZml2ZSwgd2hlbiBWNSBpcyBtZWFzdXJlZCBiZWZvcmUgdGhlIG5leHQgcHJlbWl1bS4gQXQgdGltZSB0ZW4gdGhlIGNvbnRyYWN0IGVuZHMgYW5kIFYxMCBlcXVhbHMgemVyby48L2Rlc2M+CjxyZWN0IHdpZHRoPSI5MDAiIGhlaWdodD0iMjIwIiBmaWxsPSJ3aGl0ZSIvPjxwYXRoIGQ9Ik04MCAxMDUgSDgyMCBNMTIwIDkwIFYxMjAgTTQyMCA5MCBWMTIwIE03ODAgOTAgVjEyMCIgc3Ryb2tlPSIjMTgzNjUwIiBzdHJva2Utd2lkdGg9IjMiLz4KPGcgZmlsbD0iIzE4MzY1MCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTkiPjx0ZXh0IHg9IjkyIiB5PSI3OCI+VGltZSA0PC90ZXh0Pjx0ZXh0IHg9IjM5MiIgeT0iNzgiPlRpbWUgNTwvdGV4dD48dGV4dCB4PSI3NDUiIHk9Ijc4Ij5UaW1lIDEwPC90ZXh0Pjx0ZXh0IHg9IjgwIiB5PSIxNTAiPlY0OyBwcmVtaXVtPC90ZXh0Pjx0ZXh0IHg9IjgwIiB5PSIxNzYiPmFuZCBleHBlbnNlPC90ZXh0Pjx0ZXh0IHg9IjM2MiIgeT0iMTUwIj5DbGFpbXM7IFY1OzwvdGV4dD48dGV4dCB4PSIzNjIiIHk9IjE3NiI+bmV4dCBwcmVtaXVtPC90ZXh0Pjx0ZXh0IHg9IjcxNCIgeT0iMTUwIj5FbmQ7IFYxMCA9IDA8L3RleHQ+PHRleHQgeD0iMTUwIiB5PSIzNSI+QWNjdW11bGF0ZSBhdCAzJTsgY2xhaW1zIHNldHRsZWQgYXQgeWVhciBlbmQ8L3RleHQ+PC9nPjwvc3ZnPgo=" alt="Timeline showing V4 before the premium, claims and V5 at time 5, and the end of cover at time 10." />
@@ -2058,7 +2088,7 @@ claims and V5 at time 5, and the end of cover at time 10.</figcaption>
 <p>This timeline is a text figure, so its timing is available without
 colour or graphics. Each reserve label refers to the instant before the
 premium at that time; the final boundary has no premium.</p>
-<h2 data-number="4.8" role="heading" aria-level="3" id="reproduce-the-calculation"><span class="header-section-number">4.8</span> Reproduce the calculation</h2>
+<h2 data-number="4.10" role="heading" aria-level="3" id="reproduce-the-calculation"><span class="header-section-number">4.10</span> Reproduce the calculation</h2>
 <p>The examples are standalone alternatives. Both construct the ten-year
 schedule and calculate the reserves backwards. The year column is the
 coverage year, so <code>reserve_before</code> is V_(year-1), while
@@ -2122,7 +2152,19 @@ only.</p>
 <span id="cb14-55"><a href="#cb14-55" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;stress V5=</span><span class="sc">{</span>stress_reserve<span class="sc">:.6f}</span><span class="ss">&quot;</span>)</span>
 <span id="cb14-56"><a href="#cb14-56" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;matched retrospective V4=</span><span class="sc">{</span>retrospective<span class="sc">:.6f}</span><span class="ss"> prospective V4=</span><span class="sc">{</span>matched_prospective<span class="sc">:.6f}</span><span class="ss">&quot;</span>)</span>
 <span id="cb14-57"><a href="#cb14-57" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">abs</span>(stress_reserve <span class="op">-</span> <span class="fl">4360.023989915428</span>) <span class="op">&lt;</span> <span class="fl">1e-8</span></span>
-<span id="cb14-58"><a href="#cb14-58" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">abs</span>(retrospective <span class="op">-</span> matched_prospective) <span class="op">&lt;</span> <span class="fl">1e-8</span></span></code></pre></div>
+<span id="cb14-58"><a href="#cb14-58" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">abs</span>(retrospective <span class="op">-</span> matched_prospective) <span class="op">&lt;</span> <span class="fl">1e-8</span></span>
+<span id="cb14-59"><a href="#cb14-59" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-60"><a href="#cb14-60" aria-hidden="true" tabindex="-1"></a><span class="co"># Diagnose the missing start-of-year premium in the time-four roll-forward.</span></span>
+<span id="cb14-61"><a href="#cb14-61" aria-hidden="true" tabindex="-1"></a>omitted_left <span class="op">=</span> (reserves[<span class="dv">4</span>] <span class="op">-</span> expense) <span class="op">*</span> (<span class="dv">1</span> <span class="op">+</span> i)</span>
+<span id="cb14-62"><a href="#cb14-62" aria-hidden="true" tabindex="-1"></a>expected_right <span class="op">=</span> benefit <span class="op">*</span> q <span class="op">+</span> p <span class="op">*</span> reserves[<span class="dv">5</span>]</span>
+<span id="cb14-63"><a href="#cb14-63" aria-hidden="true" tabindex="-1"></a>omitted_gap <span class="op">=</span> expected_right <span class="op">-</span> omitted_left</span>
+<span id="cb14-64"><a href="#cb14-64" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;omitted premium: left=</span><span class="sc">{</span>omitted_left<span class="sc">:.6f}</span><span class="ss"> right=</span><span class="sc">{</span>expected_right<span class="sc">:.6f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb14-65"><a href="#cb14-65" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;gap=</span><span class="sc">{</span>omitted_gap<span class="sc">:.6f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb14-66"><a href="#cb14-66" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-67"><a href="#cb14-67" aria-hidden="true" tabindex="-1"></a><span class="co"># Independent Decimal forward-sum targets, rounded only at the end.</span></span>
+<span id="cb14-68"><a href="#cb14-68" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">abs</span>(omitted_left <span class="op">-</span> (<span class="op">-</span><span class="fl">76.701770346</span>)) <span class="op">&lt;</span> <span class="fl">1e-7</span></span>
+<span id="cb14-69"><a href="#cb14-69" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">abs</span>(expected_right <span class="op">-</span> <span class="fl">954.198229655</span>) <span class="op">&lt;</span> <span class="fl">1e-7</span></span>
+<span id="cb14-70"><a href="#cb14-70" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">abs</span>(omitted_gap <span class="op">-</span> <span class="fl">1030.9</span>) <span class="op">&lt;</span> <span class="fl">1e-7</span></span></code></pre></div>
 <p><strong>R:</strong></p>
 <div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -2184,7 +2226,19 @@ only.</p>
 <span id="cb15-58"><a href="#cb15-58" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;stress V5=%.6f</span><span class="sc">\n</span><span class="st">&quot;</span>, stress_reserve))</span>
 <span id="cb15-59"><a href="#cb15-59" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;matched retrospective V4=%.6f prospective V4=%.6f</span><span class="sc">\n</span><span class="st">&quot;</span>, retrospective, matched_prospective))</span>
 <span id="cb15-60"><a href="#cb15-60" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(stress_reserve <span class="sc">-</span> <span class="fl">4360.023989915428</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>)</span>
-<span id="cb15-61"><a href="#cb15-61" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(retrospective <span class="sc">-</span> matched_prospective) <span class="sc">&lt;</span> <span class="fl">1e-8</span>)</span></code></pre></div>
+<span id="cb15-61"><a href="#cb15-61" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(retrospective <span class="sc">-</span> matched_prospective) <span class="sc">&lt;</span> <span class="fl">1e-8</span>)</span>
+<span id="cb15-62"><a href="#cb15-62" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-63"><a href="#cb15-63" aria-hidden="true" tabindex="-1"></a><span class="co"># Diagnose the missing start-of-year premium in the time-four roll-forward.</span></span>
+<span id="cb15-64"><a href="#cb15-64" aria-hidden="true" tabindex="-1"></a>omitted_left <span class="ot">&lt;-</span> (reserves[<span class="dv">5</span>] <span class="sc">-</span> expense) <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">+</span> i)</span>
+<span id="cb15-65"><a href="#cb15-65" aria-hidden="true" tabindex="-1"></a>expected_right <span class="ot">&lt;-</span> benefit <span class="sc">*</span> q <span class="sc">+</span> p <span class="sc">*</span> reserves[<span class="dv">6</span>]</span>
+<span id="cb15-66"><a href="#cb15-66" aria-hidden="true" tabindex="-1"></a>omitted_gap <span class="ot">&lt;-</span> expected_right <span class="sc">-</span> omitted_left</span>
+<span id="cb15-67"><a href="#cb15-67" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;omitted premium: left=%.6f right=%.6f</span><span class="sc">\n</span><span class="st">&quot;</span>, omitted_left, expected_right))</span>
+<span id="cb15-68"><a href="#cb15-68" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;gap=%.6f</span><span class="sc">\n</span><span class="st">&quot;</span>, omitted_gap))</span>
+<span id="cb15-69"><a href="#cb15-69" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-70"><a href="#cb15-70" aria-hidden="true" tabindex="-1"></a><span class="co"># Independent Decimal forward-sum targets, rounded only at the end.</span></span>
+<span id="cb15-71"><a href="#cb15-71" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(omitted_left <span class="sc">-</span> (<span class="sc">-</span><span class="fl">76.701770346</span>)) <span class="sc">&lt;</span> <span class="fl">1e-7</span>)</span>
+<span id="cb15-72"><a href="#cb15-72" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(expected_right <span class="sc">-</span> <span class="fl">954.198229655</span>) <span class="sc">&lt;</span> <span class="fl">1e-7</span>)</span>
+<span id="cb15-73"><a href="#cb15-73" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(omitted_gap <span class="sc">-</span> <span class="fl">1030.9</span>) <span class="sc">&lt;</span> <span class="fl">1e-7</span>)</span></code></pre></div>
 <h1 data-number="5" role="heading" aria-level="2" id="a-changing-mortality-basis-and-a-longer-promise"><span class="header-section-number">5</span> A changing mortality basis and a
 longer promise</h1>
 <p>The flat 1% annual mortality in the case isolates timing, but gives

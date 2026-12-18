@@ -59,3 +59,15 @@ cat(sprintf("stress V5=%.6f\n", stress_reserve))
 cat(sprintf("matched retrospective V4=%.6f prospective V4=%.6f\n", retrospective, matched_prospective))
 stopifnot(abs(stress_reserve - 4360.023989915428) < 1e-8)
 stopifnot(abs(retrospective - matched_prospective) < 1e-8)
+
+# Diagnose the missing start-of-year premium in the time-four roll-forward.
+omitted_left <- (reserves[5] - expense) * (1 + i)
+expected_right <- benefit * q + p * reserves[6]
+omitted_gap <- expected_right - omitted_left
+cat(sprintf("omitted premium: left=%.6f right=%.6f\n", omitted_left, expected_right))
+cat(sprintf("gap=%.6f\n", omitted_gap))
+
+# Independent Decimal forward-sum targets, rounded only at the end.
+stopifnot(abs(omitted_left - (-76.701770346)) < 1e-7)
+stopifnot(abs(expected_right - 954.198229655) < 1e-7)
+stopifnot(abs(omitted_gap - 1030.9) < 1e-7)

@@ -56,3 +56,15 @@ print(f"stress V5={stress_reserve:.6f}")
 print(f"matched retrospective V4={retrospective:.6f} prospective V4={matched_prospective:.6f}")
 assert abs(stress_reserve - 4360.023989915428) < 1e-8
 assert abs(retrospective - matched_prospective) < 1e-8
+
+# Diagnose the missing start-of-year premium in the time-four roll-forward.
+omitted_left = (reserves[4] - expense) * (1 + i)
+expected_right = benefit * q + p * reserves[5]
+omitted_gap = expected_right - omitted_left
+print(f"omitted premium: left={omitted_left:.6f} right={expected_right:.6f}")
+print(f"gap={omitted_gap:.6f}")
+
+# Independent Decimal forward-sum targets, rounded only at the end.
+assert abs(omitted_left - (-76.701770346)) < 1e-7
+assert abs(expected_right - 954.198229655) < 1e-7
+assert abs(omitted_gap - 1030.9) < 1e-7
