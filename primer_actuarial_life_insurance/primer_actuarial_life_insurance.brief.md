@@ -1,7 +1,7 @@
 # Primer brief: actuarial life insurance
 
 - Issue and milestone: #1001, planning trial.
-- Brief revision: life-plan-1; base commit d3fdf82. Source revision: not yet drafted.
+- Brief revision: life-plan-1; base commit d3fdf82.
 - Tracked path: `primer_actuarial_life_insurance/primer_actuarial_life_insurance.brief.md`.
 - Reader: repository owner; general technical literacy, no assumed actuarial training.
 - Prerequisites: general technical literacy; introduce the algebra, elementary probability, discounted cash flow, survival notation and conditional expectation needed for the examples inline. Python and R familiarity helps reproduce examples, but neither is needed to follow calculations.
@@ -10,6 +10,15 @@
 - Scope: survival and mortality, cash flows, premiums, reserves, annuities, assumptions, investments, guarantees, reinsurance, IFRS 17 and regional differences. Exclude product-specific advice, complete accounting implementation and professional qualification syllabus.
 - Depth: derive the central calculations and explain their decisions and limits; rough 18,000–25,000 words, not a cap. Calibration against actual teaching passages remains outstanding.
 - Case contract: `primer_actuarial_life_insurance/case-contract.md`. Synthetic inputs are pedagogical, not market observations.
+
+- Source revision: 8cf0d03b2f1f158a4ac839c3b1126e79ff6c7beb
+- Problem and motivation: Long-term life insurance promises require consistent event, timing and economic assumptions.
+- Intended outcome: Construct and interpret a small policy model and distinguish pricing, accounting and regulatory perspectives.
+- Exclusions: Product-specific advice, complete accounting implementation and professional qualification syllabus.
+- Proposed dependency-led route: Survival, cash flows, premiums and reserves, annuities, risk management, then reporting.
+- Teaching-case contract: primer_actuarial_life_insurance/case-contract.md
+- Core-concept depth matrix: Core-concept depth matrix and additional core-concept matrix below.
+- Route classification and teaching spines: Routes and trace below; R1–R6 primary and R7 reference-only.
 
 ## Reader-facing outline
 
@@ -43,6 +52,20 @@ Each route uses the case stages in the contract; planned evidence is illustrativ
 | R4 | primary | C4 | Annuities and guarantees | Value survival income and compare guarantee | Payments depend on survival and contract terms | Longevity and options change exposure | Scenario comparison | Same cohort annuity | Higher longevity raises income cost | Deterministic stress is not option valuation | Asset matching | Actuarial reference and reproducible table |
 | R5 | primary | C5 | Assets and reinsurance | Compare mismatch and retained cash flows | Timing and risk transfer alter exposures | Assets and liabilities interact | Cash-flow comparison | Quota share and asset schedule | Transfer reduces retained risk for a cost | Counterparty and basis risk remain | Reporting | Verify with primary regulatory and reinsurance sources |
 | R6 | primary | C6 | IFRS 17 and regions | Explain distinct measurement and regulation purposes | Fulfilment cash flows, risk adjustment and contractual service margin interact | Accounting is not pricing or solvency | Mapping and comparison | Case cash-flow mapping | No numerical IFRS result claimed | Regional rules and dates vary | Interpret reports | IFRS Foundation and current regulators; verify dates and jurisdiction |
+| R1 | primary | C7 | Product design | Compare death, survival and income products | Contract triggers and duration determine payment | Different needs create different exposures | Timeline comparison | Term assurance versus annuity | Identify whose risk is transferred | Simplified terms omit charges | Construct cash flows | IFoA SP2 products verified as scope lead; product detail planned |
+| R1 | primary | C8 | Conditional probability and exposure | Calculate conditional and unconditional death probabilities | Survival to a period changes its denominator | Wrong denominators misstate rates | Cohort table | First two years of case | Expected lives are not observed lives | Selection and missing records matter | Project in-force policies | Probability reference planned |
+| R1 | primary | C9 | Competing decrements | Calculate deaths and lapses from in-force lives | Mutually exclusive year-end events partition exposure | Lapses change future premium and benefit exposures | Competing-event table | One percent death and two percent lapse | Separate event-specific and total exit probabilities | Other decrement conventions require conversion | Price revised schedule | Decrement reference planned |
+| R1 | primary | C10 | Data and experience | Compare observed and expected mortality | Exposure and event counts determine actual-to-expected ratio | Experience informs assumptions | Data-quality counterexample | Synthetic missing deaths and exposures | A discrepancy prompts investigation, not automatic refitting | Small samples and selection limit inference | Update and stress assumptions | IFoA SP2 monitoring verified as scope lead; data guidance planned |
+| R2 | primary | C11 | Interest and discounting | Discount a future benefit | Compound interest reverses to a present value | Payment timing changes cost | Cash-flow timeline | One-year benefit at three percent | Present value is basis dependent | Fixed rates omit yield curve uncertainty | Value all expected flows | Interest reference and independent arithmetic planned |
+| R2 | primary | C12 | Gross premium | Add expense and profit assumptions to net premium | Additional outflows and target margins alter equivalence | Net premium is not commercial price | Pricing reconciliation | Per-policy expense and margin stress | Separate assumptions from realised profit | Simplified loading excludes capital and tax | Construct reserve inputs | Pricing reference planned |
+| R3 | primary | C13 | Reserve movement | Reconcile reserve across one year | Premium, interest, deaths and closing liabilities must share timing and basis | Movement tests model consistency | Roll-forward and counterexample | Year-four to year-five case | Differences expose assumptions or errors | Prospective and retrospective agreement requires consistent basis | Assess experience and capital | Independent calculations and actuarial reference planned |
+| R4 | primary | C14 | Options and behaviour | Explain a guaranteed payment and the effect of a guarantee | Payments continue under stated guarantee while policyholder behaviour can change exposure | Options can create asymmetric risk | Scenario comparison | Five-year certain annuity | Guarantee increases or preserves expected payments | Deterministic stress is not stochastic option valuation | Assess assets and capital | IFoA SP2 option topic verified as scope lead; technical reference planned |
+| R5 | primary | C15 | Capital and adverse experience | Compare stressed losses with available resources | Adverse deviation can exceed expected liabilities | Capital absorbs unexpected loss | Stress table | Mortality and recovery stress | Funding gap is an illustrative risk measure | Not a prescribed regulatory capital calculation | Compare solvency purposes | Regulatory sources planned |
+| R5 | primary | C16 | Reinsurance | Reconcile gross, ceded and retained cash flows | Quota share allocates benefits and premiums | Risk transfer changes exposure and introduces counterparty risk | Treaty table and shortfall | Forty percent quota share and recovery failure | Retained cost rises on shortfall | Actual terms and timing control recovery | Risk and reporting | Treaty and regulator references planned |
+| R6 | primary | C17 | Risk adjustment | Explain compensation for non-financial uncertainty | Uncertain cash flows require a separate adjustment in the measurement framework | Expected value alone omits uncertainty | Qualitative mapping | Case mortality uncertainty | Adjustment reflects uncertainty rather than expected claims | No numerical method or estimate asserted | Interpret fulfilment cash flows | IFRS 17 primary standard technical verification planned |
+| R6 | primary | C18 | Regional frameworks | Compare financial reporting and solvency purposes | Different legal frameworks specify different measures | A single number cannot answer every reporting question | Dated jurisdiction comparison | Case mapped to accounting and selected regulatory purposes | Different results may reflect different objectives | Rules and adoption change by jurisdiction | Interpret reports | IFRS page verified as source lead; regulator and jurisdiction claims planned |
+| R6 | primary | C19 | Service margin and losses | Explain unearned profit and loss-making contracts | Service margin and recognition rules affect timing of earnings | Pricing profit is not immediate reported profit | Conceptual mapping | Case cash flows and illustrative margin | Distinguish future service from recognised result | No complete accounting calculation asserted | Interpret financial statements | IFRS 17 primary standard technical verification planned |
+| R7 | reference-only | C20 | Specialist risk-adjustment methods | Locate further authoritative methods | Methods translate uncertainty into an adjustment using additional choices | Different approaches can yield different results | Referenced comparison | Named method references planned | Method choice needs evidence and judgement | Reference only; no applied calculation promised | Further specialist study | IFRS primary text and authoritative implementation guidance planned |
 
 ## Figures, examples and verification
 
@@ -75,22 +98,7 @@ All quantities below are synthetic and planned, not yet independently checked. E
 
 C1–C6 above are retained as broad anchor IDs. C7–C20 are separate observable actions; all IDs remain stable. Numerical case results throughout this brief are unverified planning targets.
 
-| route_id | route tier | concept_id | concept | reader action | mechanism or reasoning | significance | teaching device | worked evidence | interpretation | limitations | downstream use | Evidence/source plan |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| R1 | primary | C7 | Product design | Compare death, survival and income products | Contract triggers and duration determine payment | Different needs create different exposures | Timeline comparison | Term assurance versus annuity | Identify whose risk is transferred | Simplified terms omit charges | Construct cash flows | IFoA SP2 products verified as scope lead; product detail planned |
-| R1 | primary | C8 | Conditional probability and exposure | Calculate conditional and unconditional death probabilities | Survival to a period changes its denominator | Wrong denominators misstate rates | Cohort table | First two years of case | Expected lives are not observed lives | Selection and missing records matter | Project in-force policies | Probability reference planned |
-| R1 | primary | C9 | Competing decrements | Calculate deaths and lapses from in-force lives | Mutually exclusive year-end events partition exposure | Lapses change future premium and benefit exposures | Competing-event table | One percent death and two percent lapse | Separate event-specific and total exit probabilities | Other decrement conventions require conversion | Price revised schedule | Decrement reference planned |
-| R1 | primary | C10 | Data and experience | Compare observed and expected mortality | Exposure and event counts determine actual-to-expected ratio | Experience informs assumptions | Data-quality counterexample | Synthetic missing deaths and exposures | A discrepancy prompts investigation, not automatic refitting | Small samples and selection limit inference | Update and stress assumptions | IFoA SP2 monitoring verified as scope lead; data guidance planned |
-| R2 | primary | C11 | Interest and discounting | Discount a future benefit | Compound interest reverses to a present value | Payment timing changes cost | Cash-flow timeline | One-year benefit at three percent | Present value is basis dependent | Fixed rates omit yield curve uncertainty | Value all expected flows | Interest reference and independent arithmetic planned |
-| R2 | primary | C12 | Gross premium | Add expense and profit assumptions to net premium | Additional outflows and target margins alter equivalence | Net premium is not commercial price | Pricing reconciliation | Per-policy expense and margin stress | Separate assumptions from realised profit | Simplified loading excludes capital and tax | Construct reserve inputs | Pricing reference planned |
-| R3 | primary | C13 | Reserve movement | Reconcile reserve across one year | Premium, interest, deaths and closing liabilities must share timing and basis | Movement tests model consistency | Roll-forward and counterexample | Year-four to year-five case | Differences expose assumptions or errors | Prospective and retrospective agreement requires consistent basis | Assess experience and capital | Independent calculations and actuarial reference planned |
-| R4 | primary | C14 | Options and behaviour | Explain a guaranteed payment and the effect of a guarantee | Payments continue under stated guarantee while policyholder behaviour can change exposure | Options can create asymmetric risk | Scenario comparison | Five-year certain annuity | Guarantee increases or preserves expected payments | Deterministic stress is not stochastic option valuation | Assess assets and capital | IFoA SP2 option topic verified as scope lead; technical reference planned |
-| R5 | primary | C15 | Capital and adverse experience | Compare stressed losses with available resources | Adverse deviation can exceed expected liabilities | Capital absorbs unexpected loss | Stress table | Mortality and recovery stress | Funding gap is an illustrative risk measure | Not a prescribed regulatory capital calculation | Compare solvency purposes | Regulatory sources planned |
-| R5 | primary | C16 | Reinsurance | Reconcile gross, ceded and retained cash flows | Quota share allocates benefits and premiums | Risk transfer changes exposure and introduces counterparty risk | Treaty table and shortfall | Forty percent quota share and recovery failure | Retained cost rises on shortfall | Actual terms and timing control recovery | Risk and reporting | Treaty and regulator references planned |
-| R6 | primary | C17 | Risk adjustment | Explain compensation for non-financial uncertainty | Uncertain cash flows require a separate adjustment in the measurement framework | Expected value alone omits uncertainty | Qualitative mapping | Case mortality uncertainty | Adjustment reflects uncertainty rather than expected claims | No numerical method or estimate asserted | Interpret fulfilment cash flows | IFRS 17 primary standard technical verification planned |
-| R6 | primary | C18 | Regional frameworks | Compare financial reporting and solvency purposes | Different legal frameworks specify different measures | A single number cannot answer every reporting question | Dated jurisdiction comparison | Case mapped to accounting and selected regulatory purposes | Different results may reflect different objectives | Rules and adoption change by jurisdiction | Interpret reports | IFRS page verified as source lead; regulator and jurisdiction claims planned |
-| R6 | primary | C19 | Service margin and losses | Explain unearned profit and loss-making contracts | Service margin and recognition rules affect timing of earnings | Pricing profit is not immediate reported profit | Conceptual mapping | Case cash flows and illustrative margin | Distinguish future service from recognised result | No complete accounting calculation asserted | Interpret financial statements | IFRS 17 primary standard technical verification planned |
-| R7 | reference-only | C20 | Specialist risk-adjustment methods | Locate further authoritative methods | Methods translate uncertainty into an adjustment using additional choices | Different approaches can yield different results | Referenced comparison | Named method references planned | Method choice needs evidence and judgement | Reference only; no applied calculation promised | Further specialist study | IFRS primary text and authoritative implementation guidance planned |
+The C7–C20 rows appear in the core-concept depth matrix above.
 
 R7 is reference-only: specialist methods are demoted because full implementation would displace the core cash-flow spine. IFRS risk-adjustment concepts remain primary under C17.
 
@@ -146,10 +154,10 @@ R1 hands expected deaths to C10's observed-versus-expected investigation; R2 han
 
 ## First-draft reader checkpoint
 
-- Source revision: 3acc39fe77a29207b95f6717afdbf56a9d7265f0
+- Source revision: 8cf0d03b2f1f158a4ac839c3b1126e79ff6c7beb
 - Source path: primer_actuarial_life_insurance/primer_actuarial_life_insurance.md
-- Source SHA-256: 6c6325acde945b2f444d0af83b662de988957ec64a328d81402b6e7cdcc20080
-- Brief SHA-256: 3a841b90580e744d4f600be4a7f5301e1cbfa2318125cb44aa55f8fcd57327b5
+- Source SHA-256: d909317a15e8cd7607c61863647f4a6b4b65cd6a567821043d180309141b33ef
+- Brief SHA-256: e1d56350b84cf25863c7db9740170c8023e2ea58b72dc9bfd412eab1724a7ea9
 
 | Category | Status | Evidence or rationale |
 |---|---|---|
@@ -158,3 +166,9 @@ R1 hands expected deaths to C10's observed-versus-expected investigation; R2 han
 | languages | not-checked | Ten Python and R examples run in containers; complete rendered interaction and accessibility checks are outstanding. |
 | figures | not-checked | Figures are present and some package PDF pages were inspected; the integrated outputs have not received complete visual QA. |
 | issues | gap | Planning, integration, teaching packages and final review remain open; the source is provisional. |
+
+## Current source binding
+
+- Source revision: 8cf0d03b2f1f158a4ac839c3b1126e79ff6c7beb
+
+The checkpoint above is refreshed for this source. Its earlier record concerned source 3acc39fe77a29207b95f6717afdbf56a9d7265f0 and did not certify this revision.
