@@ -16,8 +16,8 @@ respective top-ups are 0, 4 and 36.</desc>
 <g font-family="sans-serif" font-size="17" fill="#202020">
 <text x="20" y="27">Fund and maturity top-up (£)</text>
 <text x="45" y="140">100</text>
-<text x="302" y="66">120</text>
-<text x="302" y="210">80</text>
+<text x="285" y="48">120</text>
+<text x="285" y="228">80</text>
 <text x="490" y="35">144: top-up 0</text>
 <text x="490" y="140">96: top-up 4</text>
 <text x="490" y="245">64: top-up 36</text>
