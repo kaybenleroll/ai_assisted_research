@@ -1,0 +1,78 @@
+import pandas as pd
+
+# Reprice fixed cash flows on the same flat annual-effective yield curve.
+flows = pd.DataFrame({
+    'kind': ['asset', 'liability'],
+    'year': [1, 5],
+    'payment': [8884.87, 10000.],
+}).set_index('kind')
+for rate in (0.03, 0.02):
+    flows[f'pv_{rate:.2f}'] = flows["payment"] / (1 + rate) ** flows["year"]
+print('Cash-flow repricing (£):\n', flows.round(2).to_string())
+assert abs(flows.loc['liability', 'pv_0.03'] - 8626.09) < .02
+asset_change = (
+    flows.loc['asset', 'pv_0.02'] - flows.loc['asset', 'pv_0.03']
+)
+liability_change = (
+    flows.loc['liability', 'pv_0.02']
+    - flows.loc['liability', 'pv_0.03']
+)
+assert abs(liability_change - asset_change - 346.65) < .01
+
+# Average the guarantee payoff across scenarios, not the underlying fund first.
+scenarios = pd.DataFrame({'fund': [80., 120.], 'probability': [.5, .5]})
+scenarios['payout'] = scenarios["fund"].clip(lower=100)
+expected_fund = (scenarios["fund"] * scenarios["probability"]).sum()
+expected_payout = (scenarios["payout"] * scenarios["probability"]).sum()
+print('Expected fund and guaranteed payout:', expected_fund, expected_payout)
+assert expected_payout - expected_fund == 10
+
+# Independent expected deaths by underwriting class; no random simulation.
+classes = pd.DataFrame({'applicants': [90, 10], 'mortality': [.01, .05]})
+expected_deaths = (classes["applicants"] * classes["mortality"]).sum()
+gross_claims = expected_deaths * 100000
+retained_claims = gross_claims * .6
+print('Expected deaths, gross claims, retained claims:',
+      expected_deaths, gross_claims, retained_claims)
+assert abs(expected_deaths - 1.4) < 1e-12
+assert abs(retained_claims - 84000) < 1e-8
+
+# A simple reserve movement; all amounts are consistently in pounds.
+surplus = 100 + 20 + 3 - 5 - 4 - 110
+embedded_value = 100 + 50 - 5
+new_business_value = 12 - 2
+print('Surplus, embedded value, new-business value:',
+      surplus, embedded_value, new_business_value)
+assert (surplus, embedded_value, new_business_value) == (4, 145, 10)
+
+# A discrete loss distribution: use the first cumulative probability at 95%.
+losses = pd.DataFrame({
+    'loss': [0, 100, 400],
+    'weight_percent': [80, 15, 5],
+})
+losses['cumulative'] = losses['weight_percent'].cumsum()
+expected_loss = (losses['loss'] * losses['weight_percent']).sum() / 100
+percentile = losses.loc[losses['cumulative'] >= 95, 'loss'].min()
+unexpected_loss = percentile - expected_loss
+resources = 80
+print('Expected loss, 95th percentile, unexpected loss, margin:',
+      expected_loss, percentile, unexpected_loss, resources - unexpected_loss)
+assert abs(expected_loss - 35) < 1e-9
+assert percentile == 100 and abs(unexpected_loss - 65) < 1e-9
+assert abs(resources - unexpected_loss - 15) < 1e-9
+
+# Tax is hypothetical cash tax, not a rule for a particular jurisdiction.
+pretax_cash = 100
+cash_tax = 20
+post_tax_cash = pretax_cash - cash_tax
+print('Pre-tax cash, tax and post-tax cash:',
+      pretax_cash, cash_tax, post_tax_cash)
+assert post_tax_cash == 80
+
+# Discount cash available after the insurer's tax payment.
+discounted_post_tax = post_tax_cash / 1.05
+discounted_higher_tax = (pretax_cash - 30) / 1.05
+print('Discounted post-tax cash:', discounted_post_tax,
+      discounted_higher_tax)
+assert abs(discounted_post_tax - 76.19047619) < 1e-8
+assert abs(discounted_higher_tax - 66.66666667) < 1e-8

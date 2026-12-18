@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="270" viewBox="0 0 680 270" role="img" aria-labelledby="title desc">
+<title id="title">Asset and liability present values</title>
+<desc id="desc">The liability increases more than the asset when yields fall from 3% to 2%.</desc>
+<rect width="680" height="270" fill="white"/><g font-family="sans-serif" font-size="15" fill="#111">
+<text x="10" y="25">Present value by annual yield</text>
+<text x="10" y="77">3%</text>
+<rect x="80" y="55" width="345.0" height="25" fill="#286090"/>
+<text x="435.0" y="73">Asset: £8,626.09</text>
+<rect x="80" y="90" width="345.0" height="25" fill="#a34720"/>
+<text x="435.0" y="108">Liability: £8,626.09</text>
+<text x="10" y="177">2%</text>
+<rect x="80" y="155" width="348.4" height="25" fill="#286090"/>
+<text x="438.4" y="173">Asset: £8,710.66</text>
+<rect x="80" y="190" width="362.3" height="25" fill="#a34720"/>
+<text x="452.3" y="208">Liability: £9,057.31</text></g></svg>

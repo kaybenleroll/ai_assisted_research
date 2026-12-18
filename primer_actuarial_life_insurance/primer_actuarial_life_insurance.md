@@ -609,6 +609,169 @@ Then separate descriptive evidence from a decision. A shortfall in reported clai
 These are teaching decisions, not a fitted experience study, underwriting manual or professional standard. The synthetic cohort lacks detailed policy histories, underwriting evidence and enough information to calibrate a mortality or lapse model. The cited studies are historical examples; legal, professional, data and market requirements must be checked for the actual jurisdiction and date. The two-duration calculations use stipulated inputs and do not produce a calibrated assumption.
 
 
+
+### Turning experience into assumptions
+
+A monitoring report should first reconcile the population and then explain what changed relative to the basis used for a decision. Consider an invented one-year portfolio with 1,000 policies at the start, no entries, 20 deaths, 30 lapses and 950 policies at the end. All exits occur at the year end, so the cohort contributes 1,000 policy-years. Events are mutually exclusive and the record assigns each exit to its first event. The reconciliation 1,000 − 20 − 30 = 950 checks the count, although it cannot establish that the event classifications or dates are correct. Late notifications, reinstatements and duplicate records need explicit rules and reconciliation to source systems.
+
+The observed competing lapse probability on this opening cohort is 30/1,000 = 3%. If the prior basis expected 2% for this same cohort and period, expected lapses are 20 and actual-to-expected (A/E) is 30/20 = 150%. This does not mean that each policy was 50% more likely to lapse, nor does it identify a cause. Compare duration, product, premium changes and distribution channel against their own expected counts before changing an assumption. The opening-count denominator is appropriate to this complete cohort's one-year competing probability; a study with entries and exits throughout the year may use policy-years to estimate a central rate, which is not the same quantity. The observed 3% is not a standalone lapse probability with death removed. More lapses can reduce future premiums as well as future claims; the direction of their effect on value depends on policy terms and the valuation basis.
+
+Suppose maintenance expenses are £24,000 for 1,000 policy-years. Actual cost is £24 per policy-year against an expected £20, giving an adverse £4,000. Separate acquisition from maintenance, identify fixed and variable costs, and investigate allocation, inflation and unusual projects before projecting £24 indefinitely. A unit cost can rise when volumes fall even if total overhead is unchanged. The denominator must correspond to the expense and period: a claim-handling cost may be better related to claims than policy-years.
+
+For investment monitoring, suppose opening assets of £1 million become £1.04 million with no external flows, on a consistent market-value basis and before fees and tax. Total return is 4%; against 3% on the same opening assets the favourable difference is £10,000. With contributions or benefit payments during the year, timing matters: simply dividing the change in asset value by opening assets would mix return with flows. Check the asset scope, valuation dates, income, fees and benchmark; distinguish realised income from market-value movements. This isolated comparison is not an attribution of total insurance profit, because liabilities and other experience may also change.
+
+**How much weight should local data receive?** Suppose the local observed mortality rate is 1.2% and a suitable external prior is 1.0%, with the same population definition and exposure. A limited-fluctuation illustration chooses a 95% normal approximation and a 5% relative tolerance. For independent Poisson event counts with equal claim amounts, the full-credibility threshold is approximately (1.96/0.05)² = 1,536.64 expected events. If the study has one quarter of that expected count, the conventional square-root weight is 0.5. The blended rate is 0.5 × 1.2% + 0.5 × 1.0% = 1.1%. This is a disciplined compromise for review, not proof that 1.1% is correct. The tolerance is a choice; dependence, unequal amounts, changing mix and an unsuitable prior undermine the calculation. An estimate for claim amounts needs more than a count-based weight. Other credibility models make different assumptions; see the [Society of Actuaries' discussion](https://www.soa.org/globalassets/assets/files/resources/tables-calcs-tools/credibility-methods-life-health-pensions.pdf).
+
+**From observations to a mortality table.** Consider synthetic central exposures of 10,000 person-years at each of ages 40, 41 and 42, with 80, 120 and 100 deaths respectively. The crude central rates are 0.8%, 1.2% and 1.0%. As a deliberately simple smoothing illustration, the centred three-age average for age 41 is 1.0%; equal exposures make it the same as 300/30,000. It is not a complete graduated table. Unequal exposures require an appropriate weighted method, and smoothing can hide a real pattern as well as reduce noise. Check the fit and residuals, and decide how to handle boundaries, sparse ages, selection and differences between the observed and intended populations. The [Continuous Mortality Investigation](https://blog.actuaries.org.uk/the-cmi-s-approach-to-the-use-of-2020-2021-data/) describes graduation and extension where data are limited; its [table guidance](https://www.actuaries.org.uk/learn-and-develop/continuous-mortality-investigation/cmi-working-papers/annuities/cmi-wp-21-22) stresses fitness for purpose.
+
+Under an additional constant-force assumption, convert the smoothed central rate m = 0.01 to a one-year probability q = 1 − exp(−m) = 0.00995017. A hypothetical 100,000 lives at the start then yield 995.02 expected deaths and 99,004.98 survivors. These fractional values are expectations. A different within-year mortality model gives a different conversion; a period table also does not by itself project future mortality improvements. Record the population, calendar period, age and exposure definitions and any projection separately so a reviewer can judge whether the result fits the application.
+
+**Transfer.** A comparable cohort has 800 opening policies and 24 lapses; its expected competing lapse probability was 4%. What are the observed rate and A/E, and does the result justify assuming future lapse is 3%?
+
+**Feedback.** The observed rate is 24/800 = 3%; expected lapses are 32, so A/E is 75%. This alone does not justify a future 3% assumption: check cohort mix, completeness, random variation and any change in conditions. The 3% here is a competing probability on an opening cohort, not a central rate or a standalone decrement.
+
+The chart compares the three crude rates with the illustrative smoothed value at age 41. The preceding values provide a text alternative.
+
+![Crude mortality rates at ages 40, 41 and 42 are 0.8%, 1.2% and 1.0%. The smoothed rate at age 41 is 1.0%.](figures/mortality-experience.svg)
+
+**Python:**
+
+```python
+"""Synthetic experience study; monetary amounts are pounds."""
+import math
+
+import pandas as pd
+
+# Reconcile event counts before interpreting the observed lapse rate.
+portfolio = pd.DataFrame({
+    "opening": [1000],
+    "deaths": [20],
+    "lapses": [30],
+    "closing": [950],
+    "policy_years": [1000],
+    "maintenance_cost": [24000],
+})
+
+assert (portfolio.opening - portfolio.deaths - portfolio.lapses
+        == portfolio.closing).all()
+observed_lapse_rate = portfolio.lapses.sum() / portfolio.opening.sum()
+expected_lapses = (portfolio.opening * 0.02).sum()
+lapse_actual_to_expected = portfolio.lapses.sum() / expected_lapses
+
+# Compare costs on the same exposure and investment values on the same basis.
+expense_per_year = (portfolio.maintenance_cost.sum()
+                    / portfolio.policy_years.sum())
+expense_variance = (portfolio.maintenance_cost.sum()
+                    - portfolio.policy_years.sum() * 20)
+opening_assets = 1_000_000
+closing_assets = 1_040_000
+investment_return = closing_assets / opening_assets - 1
+investment_variance = closing_assets - opening_assets * 1.03
+
+# Equal exposures make this simple average equal to the pooled central rate.
+table = pd.DataFrame({
+    "age": [40, 41, 42],
+    "exposure": [10000, 10000, 10000],
+    "deaths": [80, 120, 100],
+})
+table["crude_rate"] = table.deaths / table.exposure
+smoothed_rate = table.crude_rate.mean()
+annual_probability = -math.expm1(-smoothed_rate)
+expected_deaths = 100000 * annual_probability
+
+# The chosen tolerance determines the limited-fluctuation threshold.
+full_credibility = (1.96 / 0.05) ** 2
+expected_claims = full_credibility / 4
+weight = min(1, math.sqrt(expected_claims / full_credibility))
+weighted_rate = weight * 0.012 + (1 - weight) * 0.01
+
+# Check independent identities and simple arithmetic benchmarks.
+pooled_rate = table.deaths.sum() / table.exposure.sum()
+assert math.isclose(smoothed_rate, pooled_rate)
+assert math.isclose(math.exp(-smoothed_rate), 1 - annual_probability)
+assert math.isclose(weighted_rate, 0.011)
+assert math.isclose(investment_variance, 10000)
+
+print(f"Lapses: {observed_lapse_rate:.1%}, "
+      f"A/E {lapse_actual_to_expected:.0%}")
+print(f"Maintenance: £{expense_per_year:.2f} per policy-year; "
+      f"adverse £{expense_variance:,.0f}")
+print(f"Investment: {investment_return:.1%}; "
+      f"favourable £{investment_variance:,.0f}")
+print(table.to_string(index=False))
+print(f"Smoothed central rate {smoothed_rate:.3%}; "
+      f"q {annual_probability:.5%}; deaths {expected_deaths:.2f}")
+print(f"Credibility weight {weight:.2f}; weighted rate {weighted_rate:.2%}")
+```
+
+**R:**
+
+```r
+# Synthetic experience study; monetary amounts are pounds.
+library(dplyr)
+
+# Reconcile event counts before interpreting the observed lapse rate.
+portfolio <- tibble(
+  opening = 1000,
+  deaths = 20,
+  lapses = 30,
+  closing = 950,
+  policy_years = 1000,
+  maintenance_cost = 24000
+)
+
+stopifnot(with(portfolio, all(opening - deaths - lapses == closing)))
+observed_lapse_rate <- sum(portfolio$lapses) / sum(portfolio$opening)
+expected_lapses <- sum(portfolio$opening * 0.02)
+lapse_actual_to_expected <- sum(portfolio$lapses) / expected_lapses
+
+# Compare costs on the same exposure and investment values on the same basis.
+expense_per_year <- sum(portfolio$maintenance_cost) /
+  sum(portfolio$policy_years)
+expense_variance <- sum(portfolio$maintenance_cost) -
+  sum(portfolio$policy_years) * 20
+opening_assets <- 1000000
+closing_assets <- 1040000
+investment_return <- closing_assets / opening_assets - 1
+investment_variance <- closing_assets - opening_assets * 1.03
+
+# Equal exposures make this simple average equal to the pooled central rate.
+table <- tibble(
+  age = 40:42,
+  exposure = rep(10000, 3),
+  deaths = c(80, 120, 100)
+) |>
+  mutate(crude_rate = deaths / exposure)
+smoothed_rate <- mean(table$crude_rate)
+annual_probability <- -expm1(-smoothed_rate)
+expected_deaths <- 100000 * annual_probability
+
+# The chosen tolerance determines the limited-fluctuation threshold.
+full_credibility <- (1.96 / 0.05)^2
+expected_claims <- full_credibility / 4
+weight <- min(1, sqrt(expected_claims / full_credibility))
+weighted_rate <- weight * 0.012 + (1 - weight) * 0.01
+
+# Check independent identities and simple arithmetic benchmarks.
+pooled_rate <- sum(table$deaths) / sum(table$exposure)
+stopifnot(isTRUE(all.equal(smoothed_rate, pooled_rate)))
+stopifnot(isTRUE(all.equal(exp(-smoothed_rate), 1 - annual_probability)))
+stopifnot(isTRUE(all.equal(weighted_rate, 0.011)))
+stopifnot(isTRUE(all.equal(investment_variance, 10000)))
+
+cat(sprintf("Lapses: %.1f%%, A/E %.0f%%\n",
+            100 * observed_lapse_rate, 100 * lapse_actual_to_expected))
+cat(sprintf("Maintenance: £%.2f per policy-year; adverse £%.0f\n",
+            expense_per_year, expense_variance))
+cat(sprintf("Investment: %.1f%%; favourable £%.0f\n",
+            100 * investment_return, investment_variance))
+print(table)
+cat(sprintf("Smoothed rate %.3f%%; q %.5f%%; deaths %.2f\n",
+            100 * smoothed_rate, 100 * annual_probability, expected_deaths))
+cat(sprintf("Credibility weight %.2f; weighted rate %.2f%%\n",
+            weight, 100 * weighted_rate))
+```
+
 ## Pricing a promise and tracking its reserve
 
 The section “From a life insurance promise to a premium” priced the ten-year death benefit using the unrounded gross premium £1,000.873786. Now consider an existing policy that remains in force: its contractual premium is fixed, but its remaining cash flows change as time passes. Continue with 1% annual conditional mortality, no lapse and 3% effective annual interest. Write q = 0.01, p = 0.99 and v = 1/1.03.
@@ -1240,6 +1403,132 @@ stopifnot(abs(ending_benefit - 855) < 1e-8)
 
 
 
+
+### Reading a policy's investment value and exit options
+
+A unit price and a with-profits asset share answer different questions. A unit price converts a policy's units into a value at a valuation date. An asset share estimates the accumulated experience attributable to a policy or representative group; it informs decisions about payouts but is not a personal bank account or automatically the amount payable. Both calculations depend on the policy terms and the insurer's methodology.
+
+Consider a unit-linked fund with £1,050,000 of assets, £50,000 of accrued expenses and 500,000 units outstanding. Its illustrative price is (£1,050,000 − £50,000) / 500,000 = £2.00. Immediately before purchase the price is also £2.00; a £1,000 premium, less a separate £50 entry charge, buys 475 newly issued units. The stated assets, expenses and 500,000 units are measured immediately after that purchase and include the issuance. Later, assume assets are £950,000, accrued expenses £50,000 and the number of units is unchanged. The price is £1.80 and those units are worth £855. A separate £18 policy charge, collected by cancelling 10 units at that price, leaves 465 units worth £837. The fund expense is already included in the price; deducting it again from the policy value would double count it. Actual valuation dates, asset valuations, tax, charges and transaction costs matter. Some contracts use different buying and selling prices; check the price applicable to the transaction rather than assuming a single price. The [FCA guidance](https://handbook.fca.org.uk/handbook/cobs4) distinguishes pricing bases when reporting unit-linked performance.
+
+Now consider a separate, simplified with-profits policy. Its opening asset share is £1,000. A £200 premium arrives, £40 is deducted for expenses and risk, and the balance earns 5%: (£1,000 + £200 − £40) × 1.05 = £1,218. The order and timing of cash flows are assumptions, not a general formula. Real asset shares can include other allocations and deductions, and may be estimated using representative policies.
+
+![Asset-share bridge: opening £1,000, plus premium £200, less expenses and risk £40, plus return £58, gives £1,218.](figures/asset-share-bridge.svg)
+
+Suppose the contract's guaranteed maturity sum is £1,000 and previously vested bonuses add £100. A declared 2% compound reversionary bonus on that £1,100 adds £22, making the guaranteed maturity benefit £1,122 under these terms. The insurer additionally declares a £78 final bonus at maturity, so the payment is £1,200. The £1,200 payment is £18 below the unsmoothed asset share; in this example, stipulate that the £18 difference is a smoothing adjustment. A difference from asset share need not in general arise solely from smoothing, and this is not a formula for setting a final bonus. A different bonus basis, guarantee, fund experience or smoothing decision changes the result. A final bonus is discretionary and a maturity guarantee need not apply to early exit. The [FCA with-profits rules and guidance](https://handbook.fca.org.uk/handbook/cobs20) describe asset-share methodology, smoothing and bonus distributions for relevant UK business; they do not promise every policyholder a payout equal to their asset share.
+
+Before altering a policy, compare actual dated options. Suppose, at an earlier date, the insurer quotes £950 for immediate surrender, or a paid-up guaranteed maturity benefit of £800 with no further premiums. Continuing instead requires one further £200 premium and provides a stipulated £1,122 maturity guarantee. These figures are deliberately separate from the later realised payout above: the surrender quote cannot be calculated from the later asset share. The cash amounts occur at different dates, and the options may have different death benefits, final bonuses and guarantees. Ask for the maturity date, death cover under each option, any charges or market value reduction, tax consequences, and whether replacement cover is available before deciding. A present-value comparison can clarify timing once a suitable discount rate and benefit scenarios are supplied; it cannot resolve the value of needed protection or uncertain bonuses on its own.
+
+**Try a transfer.** A fund has £2.1 million in assets, £100,000 in accrued expenses and one million units. A policy holds 300 units; a separate £20 charge is collected by cancellation at the calculated price. What remains? Net assets are £2 million, so the price is £2, the charge cancels 10 units, and 290 units worth £580 remain. If you obtained £560, check whether you deducted the accrued fund expense a second time. This is a stipulated single-price example, not a quote.
+
+The paired scripts reproduce the calculations and check their results against independently stated values.
+
+**Python:**
+
+```python
+import pandas as pd
+
+# Fund expenses are already reflected in each unit price.
+fund = pd.DataFrame({
+    "stage": ["purchase", "later"],
+    "assets": [1_050_000, 950_000],
+    "accrued_expenses": [50_000, 50_000],
+    "units_outstanding": [500_000, 500_000],
+}).set_index("stage")
+
+fund["unit_price"] = (
+    (fund["assets"] - fund["accrued_expenses"])
+    / fund["units_outstanding"]
+)
+purchase_price = fund.loc["purchase", "unit_price"]
+later_price = fund.loc["later", "unit_price"]
+
+# Entry and policy charges are separate from the fund expenses above.
+purchase_units = (1_000 - 50) / purchase_price
+later_value = purchase_units * later_price
+remaining_units = purchase_units - 18 / later_price
+net_policy_value = remaining_units * later_price
+
+# Roll forward this illustrative asset share, not an individual account.
+asset_share = (1_000 + 200 - 40) * 1.05
+vested_benefit = (1_000 + 100) * 1.02
+final_bonus = 78
+maturity_payment = vested_benefit + final_bonus
+smoothing_difference = maturity_payment - asset_share
+
+# Check independently stated results from the worked example.
+assert purchase_price == 2 and later_price == 1.8
+assert purchase_units == 475 and later_value == 855
+assert remaining_units == 465 and net_policy_value == 837
+assert abs(asset_share - 1218) < 1e-9
+assert abs(vested_benefit - 1122) < 1e-9
+assert abs(maturity_payment - 1200) < 1e-9
+assert abs(smoothing_difference + 18) < 1e-9
+
+print("Unit-linked fund and policy")
+print(fund.to_string())
+print(f"Units purchased: {purchase_units:.0f}")
+print(f"Later value: £{later_value:.2f}")
+print(f"Value after policy charge: £{net_policy_value:.2f}")
+
+print("\nWith-profits policy")
+print(f"Asset share: £{asset_share:.2f}")
+print(f"Vested maturity benefit: £{vested_benefit:.2f}")
+print(f"Maturity payment: £{maturity_payment:.2f}")
+print(f"Payment less asset share: £{smoothing_difference:.2f}")
+```
+
+**R:**
+
+```r
+library(dplyr)
+
+# Fund expenses are already reflected in each unit price.
+fund <- tibble(
+  stage = c("purchase", "later"),
+  assets = c(1050000, 950000),
+  accrued_expenses = c(50000, 50000),
+  units_outstanding = c(500000, 500000)
+) |>
+  mutate(unit_price = (assets - accrued_expenses) / units_outstanding)
+
+purchase_price <- fund |> filter(stage == "purchase") |> pull(unit_price)
+later_price <- fund |> filter(stage == "later") |> pull(unit_price)
+
+# Entry and policy charges are separate from the fund expenses above.
+purchase_units <- (1000 - 50) / purchase_price
+later_value <- purchase_units * later_price
+remaining_units <- purchase_units - 18 / later_price
+net_policy_value <- remaining_units * later_price
+
+# Roll forward this illustrative asset share, not an individual account.
+asset_share <- (1000 + 200 - 40) * 1.05
+vested_benefit <- (1000 + 100) * 1.02
+final_bonus <- 78
+maturity_payment <- vested_benefit + final_bonus
+smoothing_difference <- maturity_payment - asset_share
+
+# Check independently stated results from the worked example.
+stopifnot(purchase_price == 2, later_price == 1.8)
+stopifnot(purchase_units == 475, later_value == 855)
+stopifnot(remaining_units == 465, net_policy_value == 837)
+stopifnot(isTRUE(all.equal(asset_share, 1218)))
+stopifnot(isTRUE(all.equal(vested_benefit, 1122)))
+stopifnot(isTRUE(all.equal(maturity_payment, 1200)))
+stopifnot(isTRUE(all.equal(smoothing_difference, -18)))
+
+cat("Unit-linked fund and policy\n")
+print(fund)
+cat(sprintf("Units purchased: %.0f\n", purchase_units))
+cat(sprintf("Later value: £%.2f\n", later_value))
+cat(sprintf("Value after policy charge: £%.2f\n", net_policy_value))
+
+cat("\nWith-profits policy\n")
+cat(sprintf("Asset share: £%.2f\n", asset_share))
+cat(sprintf("Vested maturity benefit: £%.2f\n", vested_benefit))
+cat(sprintf("Maturity payment: £%.2f\n", maturity_payment))
+cat(sprintf("Payment less asset share: £%.2f\n", smoothing_difference))
+```
+
 ## Annuities, guarantees and policyholder choice
 
 A life annuity turns a premium or accumulated fund into income contingent on survival. The insurer must finance payments for people who live longer than expected. This section follows the same synthetic 1,000 entrants aged 40 as the term-insurance case, but examines a separate ten-year income contract: £10,000 is paid at each year end if the recipient is alive at that date. Flat annual mortality is 1%, conditional on survival at the previous year end; interest is 3% effective annually. The annuity ends at year ten even if the person survives. There are no expenses, tax, investment defaults or lapses in this income calculation. These are assumptions for teaching, not population data or product terms.
@@ -1804,6 +2093,240 @@ annuity_cash <- tibble(
 first_year_gap <- -annuity_cash$net_cash[1]
 cat(sprintf("Annuity first-year funding gap=%.2f\n", first_year_gap))
 stopifnot(first_year_gap == 10000)
+```
+
+
+## From policy cash flows to business decisions
+
+A sound policy price does not by itself establish that an insurer can pay claims when due, produce distributable profit or meet a capital requirement. These questions use connected projections, but different boundaries. Follow four decisions an insurer might make for a small portfolio. The figures below are synthetic and independent of the earlier cohort unless stated otherwise.
+
+### Funding the promise
+
+Suppose a certain £10,000 payment is due in five years. A zero-coupon asset pays £8,884.87 in one year. At a flat annual effective yield of 3%, each has present value approximately £8,626.09. Equal present values do not mean the cash flows match: the asset matures four years early and its proceeds must be reinvested. If all yields fall to 2%, the payment's value rises to £9,057.31 and the asset's to £8,710.66. The liability's increase exceeds the asset's by approximately £346.65. This compares exact discounted values with a parallel yield change, fixed payments and no credit risk; it is not a forecast of reinvestment returns.
+
+The portfolio manager must consider the dates, currency and certainty of payments, the assets available, liquidity and how these interact under stress. A longer asset may reduce rate sensitivity while introducing credit risk or an inconvenient maturity. A policyholder option can change the liability cash flows precisely when rates change, so a static match can fail. The [IAIS Insurance Core Principles](https://www.iais.org/uploads/2025/01/IAIS-ICPs-and-ComFrame-adopted-in-December-2024.pdf) discuss these interactions and recognise that perfect matching is often unavailable.
+
+### When does profit emerge?
+
+Take a one-year reserve roll-forward, in pounds: opening reserve 100, premium received 20, interest credited 3, claim paid 5, expense paid 4 and closing reserve required 110. The residual is 100 + 20 + 3 − 5 − 4 − 110 = 4. A higher closing reserve of 115 instead gives a loss of 1, even though no cash receipt or payment changed. The chosen reserve basis matters. The 3 is stipulated interest on the funds over the period; no separate timing formula is implied. This residual is an illustrative reserve-basis surplus, not automatically cash distributable to shareholders or reported accounting profit. Future obligations and capital restrictions can prevent distribution.
+
+A separate valuation asks what existing business is worth to shareholders. Suppose available net assets are 100, the present value of future distributable profits from existing contracts is 50, and a separately calculated frictional cost of holding capital is 5. On this deliberately simple basis embedded value is 145. A cohort sold today has present value of future distributable profits 12 and capital friction 2, yielding value of new business 10. The latter is a flow for a defined sales period; opening embedded value is a stock for business already in force. Once the cohort is in force, its value enters a subsequent in-force valuation, subject to experience and basis changes. The example assumes each item is consistently valued and excludes double counting of assets or capital costs. Real disclosures need the valuation date, tax, option costs, treatment of required capital and the particular methodology. The [International Actuarial Association's IFRS 17 note](https://actuaries.org/app/uploads/2025/04/IAA_IAN100_31August2021.pdf) explains why embedded value is not directly the IFRS 17 fair value of liabilities.
+
+### The guarantee changes the average
+
+A maturity fund has two equally likely outcomes, 80 and 120. A guarantee pays the greater of the fund and 100. The two payouts are 100 and 120, averaging 110; the average fund is 100. Applying the guarantee to that average gives only 100, missing the 10 average top-up. The asymmetry matters: the insurer pays the shortfall in the low state but does not recover it from the high state. This is a one-period expected payoff under stipulated probabilities, without discounting. Physical probabilities describe expected real-world outcomes; market-consistent valuation instead calibrates risk-neutral scenarios and discounting to relevant market prices, where available. Hedging, policyholder behaviour and model error still matter. The earlier certain-period annuity guarantee has different mechanics: it continues payments after death rather than topping up a fund.
+
+### Selection, transfer and resilience
+
+Consider 100 applicants: 90 have annual mortality 1%, and 10 have 5%. Expected deaths are 90 × 0.01 + 10 × 0.05 = 1.4. At £100,000 per death, expected gross claims are £140,000. Treating everyone as 1% would give £100,000 and miss £40,000 of expected claims. Underwriting helps identify risk and price or manage selection; it is not a promise that individual outcomes follow their averages. Data quality, consent, applicable rules and changing applicant behaviour affect the decision.
+
+A simple 40% quota share of those claims leaves £84,000 expected claims with the insurer and £56,000 expected recovery, before reinsurance premium, expenses, limits and default. The contract still obliges the insurer to its policyholders; a delayed recovery can create a liquidity need even where ultimate recovery is expected. Assess concentration and counterparty strength as well as the reduction in expected retained claims. See [IAIS guidance on reinsurance and risk transfer](https://www.iais.org/icp-online-tool/13524-icp-13reinsurance-and-other-forms-of-risk-transfer/).
+
+Expected claims are not capital. A capital assessment considers adverse deviations, available resources and the relevant framework's valuation, risk aggregation and eligibility rules. Tax changes distributable cash flows and timing; accounting changes the measurement and recognition of reported results. Neither can be inferred from the gross claims or surplus above. The practical task is to specify the legal entity, reporting date, contract terms and applicable rules, then reconcile the different measures rather than forcing them to agree.
+
+### A capital and liquidity decision
+
+Consider a separate one-year loss distribution, in thousands of pounds: loss 0 with probability 80%, 100 with probability 15%, and 400 with probability 5%. The expected loss is 0 × 0.80 + 100 × 0.15 + 400 × 0.05 = 35. Using the smallest loss whose cumulative probability reaches 95%, the 95th percentile is 100; the excess over the expected loss is 65. Suppose £35,000 is already funded for expected loss and £80,000 of additional resources are available: the illustrative margin over unexpected loss is £15,000. In the 5% extreme outcome, total funding of £115,000 falls £285,000 short of the £400,000 loss. The percentile does not measure the severity beyond it.
+
+Suppose only £20,000 of the additional resources is liquid when claims fall due and the £35,000 expected-loss funding is liquid. At the £100,000 outcome, £55,000 is immediately available and £45,000 must be raised or payments financed; the other £60,000 may eventually be realised, subject to sale terms. Solvency resources and cash available on a date answer different questions. This simplified percentile is a management illustration, not a prescribed capital requirement: actual requirements specify their own valuation, time horizon, confidence level, aggregation, eligible resources and other rules. The probabilities are assumptions, not estimated experience.
+
+### Tax and reporting change the bridge
+
+Suppose an insurer has £100 of pre-tax shareholder cash at year end and pays £20 insurer cash tax on it at the same time, leaving £80 available for shareholders. Any further tax payable by shareholders is excluded. At a 5% annual discount rate its present value is £80 / 1.05 = £76.19; discounting the £100 and forgetting tax would give £95.24. If tax is paid later, its timing also matters. The 20% is a hypothetical effective cash tax assumption; actual tax depends on the entity, taxable base, reliefs and jurisdiction. The cash is assumed available for distribution after tax and after all required capital, unlike the reserve-basis surplus above.
+
+Reporting and solvency measures have distinct purposes. For annual periods beginning on or after 1 January 2023, [IFRS 17](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-17-insurance-contracts/) measures insurance contracts using current fulfilment cash flows and recognises profit as services are provided, subject to its requirements. A UK insurer applying that standard must also consider its prudential reporting basis. In the US, financial statements using US GAAP and state statutory accounting can differ; the [NAIC's 2026 statutory accounting overview](https://content.naic.org/insurance-topics/statutory-accounting-principles) describes statutory reporting's solvency focus and state variation. A reconciliation starts with the same underlying contract data but maps cash flows, assumptions and recognition to each applicable basis; neither accounting profit nor the simple capital margin above determines tax or distributable cash by itself.
+
+### Transfer: test the decisions
+
+1. If the higher-risk group instead has 10% mortality, calculate expected deaths, gross claims and the 60% retained under the same treaty. Does the cession remove selection risk?
+2. If the guarantee states become 60 and 140, each with probability one half, calculate the average fund and payout. What changed?
+3. If the closing reserve rises from 110 to 115, calculate the change in surplus. Does the result prove immediate insolvency?
+4. If additional resources fall to £60,000, what is the margin over the 95th-percentile unexpected loss? What happens to the extreme loss?
+5. If insurer cash tax rises to £30, what post-tax cash remains and what is its present value at 5%?
+
+**Feedback.**
+
+1. Expected deaths are 0.9 + 1.0 = 1.9; gross expected claims are £190,000 and 60% retained is £114,000. This assumes unchanged membership and treaty terms. A 40% cession does not remove selection risk.
+2. The average fund remains 100 but average payout rises to 120. The increase from 110 illustrates exposure to dispersion, assuming the same floor and probabilities.
+3. Surplus changes from 4 to −1. The loss is a basis-dependent period result, not proof of immediate insolvency.
+
+4. If the resources above fall to £60,000, the illustrative percentile margin is −£5,000, while the extreme £400,000 outcome is unchanged. The shortfall is relative to the chosen 95th-percentile measure, not a regulatory verdict.
+5. If the hypothetical year-end cash tax is £30 instead of £20, post-tax cash is £70 and its value at 5% is £66.67. The result assumes unchanged pre-tax cash and no change to capital or timing.
+
+### Reproduce the calculations
+
+Both implementations use the same fixed assumptions and check independent hand results. The chart compares the two present values; the table supplies the same values in text.
+
+![Bar chart comparing asset and liability present values at 3% and 2% yields. Both are about £8,626 at 3%; at 2% the asset is £8,711 and the liability £9,057.](figures/alm-repricing.svg)
+
+| Yield | Asset present value | Liability present value |
+|---|---:|---:|
+| 3% | £8,626.09 | £8,626.09 |
+| 2% | £8,710.66 | £9,057.31 |
+
+
+**Python:**
+
+```python
+import pandas as pd
+
+# Reprice fixed cash flows on the same flat annual-effective yield curve.
+flows = pd.DataFrame({
+    'kind': ['asset', 'liability'],
+    'year': [1, 5],
+    'payment': [8884.87, 10000.],
+}).set_index('kind')
+for rate in (0.03, 0.02):
+    flows[f'pv_{rate:.2f}'] = flows["payment"] / (1 + rate) ** flows["year"]
+print('Cash-flow repricing (£):\n', flows.round(2).to_string())
+assert abs(flows.loc['liability', 'pv_0.03'] - 8626.09) < .02
+asset_change = (
+    flows.loc['asset', 'pv_0.02'] - flows.loc['asset', 'pv_0.03']
+)
+liability_change = (
+    flows.loc['liability', 'pv_0.02']
+    - flows.loc['liability', 'pv_0.03']
+)
+assert abs(liability_change - asset_change - 346.65) < .01
+
+# Average the guarantee payoff across scenarios, not the underlying fund first.
+scenarios = pd.DataFrame({'fund': [80., 120.], 'probability': [.5, .5]})
+scenarios['payout'] = scenarios["fund"].clip(lower=100)
+expected_fund = (scenarios["fund"] * scenarios["probability"]).sum()
+expected_payout = (scenarios["payout"] * scenarios["probability"]).sum()
+print('Expected fund and guaranteed payout:', expected_fund, expected_payout)
+assert expected_payout - expected_fund == 10
+
+# Independent expected deaths by underwriting class; no random simulation.
+classes = pd.DataFrame({'applicants': [90, 10], 'mortality': [.01, .05]})
+expected_deaths = (classes["applicants"] * classes["mortality"]).sum()
+gross_claims = expected_deaths * 100000
+retained_claims = gross_claims * .6
+print('Expected deaths, gross claims, retained claims:',
+      expected_deaths, gross_claims, retained_claims)
+assert abs(expected_deaths - 1.4) < 1e-12
+assert abs(retained_claims - 84000) < 1e-8
+
+# A simple reserve movement; all amounts are consistently in pounds.
+surplus = 100 + 20 + 3 - 5 - 4 - 110
+embedded_value = 100 + 50 - 5
+new_business_value = 12 - 2
+print('Surplus, embedded value, new-business value:',
+      surplus, embedded_value, new_business_value)
+assert (surplus, embedded_value, new_business_value) == (4, 145, 10)
+
+# A discrete loss distribution: use the first cumulative probability at 95%.
+losses = pd.DataFrame({
+    'loss': [0, 100, 400],
+    'weight_percent': [80, 15, 5],
+})
+losses['cumulative'] = losses['weight_percent'].cumsum()
+expected_loss = (losses['loss'] * losses['weight_percent']).sum() / 100
+percentile = losses.loc[losses['cumulative'] >= 95, 'loss'].min()
+unexpected_loss = percentile - expected_loss
+resources = 80
+print('Expected loss, 95th percentile, unexpected loss, margin:',
+      expected_loss, percentile, unexpected_loss, resources - unexpected_loss)
+assert abs(expected_loss - 35) < 1e-9
+assert percentile == 100 and abs(unexpected_loss - 65) < 1e-9
+assert abs(resources - unexpected_loss - 15) < 1e-9
+
+# Tax is hypothetical cash tax, not a rule for a particular jurisdiction.
+pretax_cash = 100
+cash_tax = 20
+post_tax_cash = pretax_cash - cash_tax
+print('Pre-tax cash, tax and post-tax cash:',
+      pretax_cash, cash_tax, post_tax_cash)
+assert post_tax_cash == 80
+
+# Discount cash available after the insurer's tax payment.
+discounted_post_tax = post_tax_cash / 1.05
+discounted_higher_tax = (pretax_cash - 30) / 1.05
+print('Discounted post-tax cash:', discounted_post_tax,
+      discounted_higher_tax)
+assert abs(discounted_post_tax - 76.19047619) < 1e-8
+assert abs(discounted_higher_tax - 66.66666667) < 1e-8
+```
+
+**R:**
+
+```r
+library(dplyr)
+library(tibble)
+
+# Reprice fixed cash flows on the same flat annual-effective yield curve.
+flows <- tibble(
+  kind = c('asset', 'liability'),
+  year = c(1, 5), payment = c(8884.87, 10000)
+) |>
+  mutate(pv_03 = payment / 1.03^year, pv_02 = payment / 1.02^year)
+print(flows)
+liability_value <- flows |> filter(kind == 'liability') |> pull(pv_03)
+stopifnot(abs(liability_value - 8626.09) < .02)
+asset_change <- flows |>
+  filter(kind == 'asset') |>
+  summarise(change = pv_02 - pv_03) |> pull(change)
+liability_change <- flows |>
+  filter(kind == 'liability') |>
+  summarise(change = pv_02 - pv_03) |> pull(change)
+stopifnot(abs(liability_change - asset_change - 346.65) < .01)
+
+# Average the guarantee payoff across scenarios, not the underlying fund first.
+scenarios <- tibble(fund = c(80, 120), probability = c(.5, .5)) |>
+  mutate(payout = pmax(fund, 100))
+expected_fund <- sum(scenarios$fund * scenarios$probability)
+expected_payout <- sum(scenarios$payout * scenarios$probability)
+print(c(expected_fund = expected_fund, expected_payout = expected_payout))
+stopifnot(expected_payout - expected_fund == 10)
+
+# Independent expected deaths by underwriting class; no random simulation.
+classes <- tibble(applicants = c(90, 10), mortality = c(.01, .05))
+expected_deaths <- sum(classes$applicants * classes$mortality)
+gross_claims <- expected_deaths * 100000
+retained_claims <- gross_claims * .6
+print(c(expected_deaths = expected_deaths,
+        gross_claims = gross_claims, retained_claims = retained_claims))
+stopifnot(abs(expected_deaths - 1.4) < 1e-12, abs(retained_claims - 84000) < 1e-8)
+
+# A simple reserve movement; all amounts are consistently in pounds.
+surplus <- 100 + 20 + 3 - 5 - 4 - 110
+embedded_value <- 100 + 50 - 5
+new_business_value <- 12 - 2
+print(c(surplus = surplus, embedded_value = embedded_value,
+        new_business_value = new_business_value))
+stopifnot(surplus == 4, embedded_value == 145, new_business_value == 10)
+
+# A discrete loss distribution: use the first cumulative probability at 95%.
+losses <- tibble(loss = c(0, 100, 400),
+                 weight_percent = c(80, 15, 5)) |>
+  mutate(cumulative = cumsum(weight_percent))
+expected_loss <- sum(losses$loss * losses$weight_percent) / 100
+percentile <- losses |> filter(cumulative >= 95) |>
+  summarise(value = min(loss)) |> pull(value)
+unexpected_loss <- percentile - expected_loss
+resources <- 80
+print(c(expected_loss = expected_loss, percentile = percentile,
+        unexpected_loss = unexpected_loss,
+        margin = resources - unexpected_loss))
+stopifnot(abs(expected_loss - 35) < 1e-9, percentile == 100,
+          abs(unexpected_loss - 65) < 1e-9,
+          abs(resources - unexpected_loss - 15) < 1e-9)
+
+# Tax is hypothetical cash tax, not a rule for a particular jurisdiction.
+pretax_cash <- 100
+cash_tax <- 20
+post_tax_cash <- pretax_cash - cash_tax
+print(c(pretax_cash = pretax_cash, cash_tax = cash_tax,
+        post_tax_cash = post_tax_cash))
+stopifnot(post_tax_cash == 80)
+
+# Discount cash available after the insurer's tax payment.
+discounted_post_tax <- post_tax_cash / 1.05
+discounted_higher_tax <- (pretax_cash - 30) / 1.05
+print(c(discounted_post_tax = discounted_post_tax,
+        discounted_higher_tax = discounted_higher_tax))
+stopifnot(abs(discounted_post_tax - 76.19047619) < 1e-8,
+          abs(discounted_higher_tax - 66.66666667) < 1e-8)
 ```
 
 ## Reporting the same promise for different purposes

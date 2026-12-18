@@ -143,3 +143,39 @@ id = "profit-r"
 language = "r"
 script = "examples/profit.R"
 profile = "r-graph"
+
+[[examples]]
+id = "product-expansion-python"
+language = "python"
+script = "examples/product_expansion.py"
+profile = "python-data"
+
+[[examples]]
+id = "product-expansion-r"
+language = "r"
+script = "examples/product_expansion.R"
+profile = "r-graph"
+
+[[examples]]
+id = "experience-expansion-python"
+language = "python"
+script = "examples/experience_expansion.py"
+profile = "python-data"
+
+[[examples]]
+id = "experience-expansion-r"
+language = "r"
+script = "examples/experience_expansion.R"
+profile = "r-graph"
+
+[[examples]]
+id = "risk-expansion-python"
+language = "python"
+script = "examples/risk_expansion.py"
+profile = "python-data"
+
+[[examples]]
+id = "risk-expansion-r"
+language = "r"
+script = "examples/risk_expansion.R"
+profile = "r-graph"
