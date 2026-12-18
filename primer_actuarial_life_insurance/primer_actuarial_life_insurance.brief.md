@@ -11,7 +11,7 @@
 - Depth: derive the central calculations and explain their decisions and limits; rough 18,000–25,000 words, not a cap. Calibration against actual teaching passages remains outstanding.
 - Case contract: `primer_actuarial_life_insurance/case-contract.md`. Synthetic inputs are pedagogical, not market observations.
 
-- Source revision: 7bbe527ddd37d2130dc97d4cfefb0a0b23930fe4
+- Source revision: c6db5789d4bb6b674cc1158efc0e8ad83b853b70
 - Problem and motivation: Long-term life insurance promises require consistent event, timing and economic assumptions.
 - Intended outcome: Construct and interpret a small policy model and distinguish pricing, accounting and regulatory perspectives.
 - Exclusions: Product-specific advice, complete accounting implementation and professional qualification syllabus.
@@ -164,10 +164,10 @@ R1 hands expected deaths to C10's observed-versus-expected investigation; R2 han
 
 ## First-draft reader checkpoint
 
-- Source revision: 7bbe527ddd37d2130dc97d4cfefb0a0b23930fe4
+- Source revision: c6db5789d4bb6b674cc1158efc0e8ad83b853b70
 - Source path: primer_actuarial_life_insurance/primer_actuarial_life_insurance.md
-- Source SHA-256: 040e876a136aaa498e3594ac0119b556c72f08c47ca666d7b6ba947aff0fd9d5
-- Brief SHA-256: 5fc5a6850bea5c79ee32b99553d8ca1b128ba1261cf2dec37d681c702f2280aa
+- Source SHA-256: df39b9876c4d113d81fcd3b06b4aab9064ef126075ce9dd303e84866986592bc
+- Brief SHA-256: 5d4bd6fd7905bea5e8f128813ad02ecf8a6f0ae12ce865ac65168a577fd00daf
 
 | Category | Status | Evidence or rationale |
 |---|---|---|
@@ -179,7 +179,7 @@ R1 hands expected deaths to C10's observed-versus-expected investigation; R2 han
 
 ## Current source binding
 
-- Source revision: 7bbe527ddd37d2130dc97d4cfefb0a0b23930fe4
+- Source revision: c6db5789d4bb6b674cc1158efc0e8ad83b853b70
 
 The checkpoint carries forward the bounded observations at 1bd5840 after review of the sole source change: the accounting bridge now specifies a qualifying non-financial assumption change and unchanged discount rates. Its numerical example and other passages are unchanged. Rendered outputs were regenerated but visual, accessibility and language interaction checks have not been repeated at 72f88d6; the category evidence above remains historical. Independent source and release review remain incomplete. The earlier checkpoint concerned source 3acc39fe77a29207b95f6717afdbf56a9d7265f0.
 
@@ -190,3 +190,5 @@ The 3c56f0e source wraps valuation code and removes forced page breaks; source-l
 At 00c811b two syllabus URLs and two pagination commands change; the full read at 3c56f0e carries forward for unchanged prose. Output reinspection remains pending.
 
 At 26eeb99 the practical expansion adds experience, product and business-decision illustrations. The prior checkpoint observations remain historical; current source and output reviews are recorded in the audit. Independent actuarial and primary-source verification remain incomplete.
+
+At eb390f3 the practical expansion adds a capped per-risk excess layer, a quota-share comparison and a pre-tax surplus attribution; the current audit records the bounded revision review. Independent professional and source verification remain outstanding.
