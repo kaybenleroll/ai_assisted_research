@@ -12,16 +12,20 @@ for (year in 1:10) {
   claims <- policies * 0.01 * 100000
   recovery <- 0.4 * claims
   opening <- assets
-  assets <- (opening + gross_premium - expense - ceded_premium) * 1.03 - claims + recovery
-  rows[[year]] <- tibble(year, policies, opening, premium = gross_premium,
-                         expense, ceded_premium, claims, recovery, closing = assets)
+  assets <- (opening + gross_premium - expense - ceded_premium) * 1.03 -
+    claims + recovery
+  rows[[year]] <- tibble(
+    year, policies, opening, premium = gross_premium, expense,
+    ceded_premium, claims, recovery, closing = assets
+  )
   policies <- policies * 0.99
 }
 ledger <- bind_rows(rows)
 print(ledger, n = 10, width = Inf)
 shortfall <- ledger$recovery[1] * 0.2
 cat(sprintf("Year-one recovery shortfall: %.2f\n", shortfall))
-cat(sprintf("Stressed year-one closing assets: %.2f\n", ledger$closing[1] - shortfall))
+stressed_closing <- ledger$closing[1] - shortfall
+cat(sprintf("Stressed year-one closing assets: %.2f\n", stressed_closing))
 stopifnot(abs(shortfall - 80000) < 1e-8)
 stopifnot(abs(ledger$closing[1] - 8237940) < 1e-8)
 

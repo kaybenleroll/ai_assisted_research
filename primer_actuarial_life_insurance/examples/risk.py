@@ -12,15 +12,28 @@ for year in range(1, 11):
     claims = policies * 0.01 * 100_000
     recovery = 0.4 * claims
     opening = assets
-    assets = (opening + gross_premium - expense - ceded_premium) * 1.03 - claims + recovery
-    rows.append((year, policies, opening, gross_premium, expense, ceded_premium, claims, recovery, assets))
+    assets = (
+        (opening + gross_premium - expense - ceded_premium) * 1.03
+        - claims + recovery
+    )
+    rows.append(
+        (year, policies, opening, gross_premium, expense,
+         ceded_premium, claims, recovery, assets)
+    )
     policies *= 0.99
 
-ledger = pd.DataFrame(rows, columns=["year", "policies", "opening", "premium", "expense", "ceded_premium", "claims", "recovery", "closing"])
+ledger = pd.DataFrame(
+    rows,
+    columns=[
+        "year", "policies", "opening", "premium", "expense",
+        "ceded_premium", "claims", "recovery", "closing",
+    ],
+)
 print(ledger.round(2).to_string(index=False))
 shortfall = ledger.loc[0, "recovery"] * 0.2
 print(f"Year-one recovery shortfall: {shortfall:.2f}")
-print(f"Stressed year-one closing assets: {ledger.loc[0, 'closing'] - shortfall:.2f}")
+stressed_closing = ledger.loc[0, "closing"] - shortfall
+print(f"Stressed year-one closing assets: {stressed_closing:.2f}")
 assert abs(shortfall - 80_000) < 1e-8
 assert abs(ledger.loc[0, "closing"] - 8_237_940) < 1e-8
 
@@ -46,7 +59,10 @@ sleeve = pd.DataFrame(
 )
 sleeve["net_start"] = sleeve["opening_policies"] * (0.6 * premium - 20)
 sleeve["retained_claims"] = sleeve["opening_policies"] * 0.01 * 100000 * 0.6
-sleeve["net_flow"] = sleeve["net_start"] + sleeve["asset_maturity"] - sleeve["retained_claims"]
+sleeve["net_flow"] = (
+    sleeve["net_start"] + sleeve["asset_maturity"]
+    - sleeve["retained_claims"]
+)
 sleeve["cash_after_claims"] = 10000 + sleeve["net_flow"].cumsum()
 print(sleeve.to_string(index=False))
 assert abs(sleeve.loc[0, "cash_after_claims"] - 10524.27184466) < 1e-6

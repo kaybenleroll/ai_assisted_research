@@ -17,7 +17,9 @@ policies <- tibble(policy_id = 1:1000) |>
 claims <- tibble(policy_id = 1:14) |>
   mutate(
     death_date = death_date,
-    reported_date = if_else(policy_id >= 13, as.Date("2028-02-01"), as.Date("2027-12-01"))
+    reported_date = if_else(
+      policy_id >= 13, as.Date("2028-02-01"), as.Date("2027-12-01")
+    )
   )
 
 stopifnot(!anyDuplicated(policies$policy_id))
@@ -37,8 +39,13 @@ person_years <- sum(policies$exposure_days) / 365
 initial_claims <- claims |> filter(reported_date <= cutoff)
 terminations <- policies |> filter(!is.na(termination_date))
 missing <- anti_join(terminations, initial_claims, by = "policy_id")
-corrected_claims <- inner_join(claims, terminations, by = "policy_id", relationship = "one-to-one")
-stopifnot(nrow(corrected_claims) == nrow(claims), nrow(claims) == nrow(terminations))
+corrected_claims <- inner_join(
+  claims, terminations, by = "policy_id", relationship = "one-to-one"
+)
+stopifnot(
+  nrow(corrected_claims) == nrow(claims),
+  nrow(claims) == nrow(terminations)
+)
 stopifnot(all(corrected_claims$death_date == corrected_claims$termination_date))
 stopifnot(all(corrected_claims$reported_date >= corrected_claims$death_date))
 
@@ -47,11 +54,19 @@ initial <- nrow(initial_claims)
 corrected <- nrow(corrected_claims)
 cat(sprintf("person-years=%.6f; missing IDs=%s\n", person_years,
             paste(missing$policy_id, collapse = ", ")))
-cat(sprintf("expected=%.0f; initial=%d; corrected=%d\n", expected, initial, corrected))
+cat(sprintf(
+  "expected=%.0f; initial=%d; corrected=%d\n", expected, initial, corrected
+))
 cat(sprintf("A/E initial=%.2f%%; corrected=%.2f%%\n", 100 * initial / expected,
             100 * corrected / expected))
-cat(sprintf("corrected observed one-year death proportion=%.4f%%\n", 100 * corrected / nrow(policies)))
-cat(sprintf("corrected central rate=%.6f per person-year\n", corrected / person_years))
+observed_proportion <- corrected / nrow(policies)
+cat(sprintf(
+  "corrected observed one-year death proportion=%.4f%%\n",
+  100 * observed_proportion
+))
+cat(sprintf(
+  "corrected central rate=%.6f per person-year\n", corrected / person_years
+))
 
 # Hand benchmarks: 986 full years plus 14 periods of 180 days.
 stopifnot(abs(person_years - (986 + 14 * 180 / 365)) < 1e-10)
@@ -64,6 +79,9 @@ stopifnot(corrected / nrow(policies) == 0.014)
 table_probability <- 0.01
 observed_proportion <- corrected / nrow(policies)
 weight <- 0.5
-illustrative_assumption <- weight * observed_proportion + (1 - weight) * table_probability
-cat(sprintf("illustrative weighted assumption=%.2f%%\n", 100 * illustrative_assumption))
+illustrative_assumption <- weight * observed_proportion +
+  (1 - weight) * table_probability
+cat(sprintf(
+  "illustrative weighted assumption=%.2f%%\n", 100 * illustrative_assumption
+))
 stopifnot(abs(illustrative_assumption - 0.012) < 1e-12)

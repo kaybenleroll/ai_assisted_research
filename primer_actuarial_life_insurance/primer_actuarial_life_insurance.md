@@ -233,21 +233,30 @@ policies.loc[policies["policy_id"] <= 14, "termination_date"] = death_date
 claims = pd.DataFrame({"policy_id": range(1, 15)})
 claims["death_date"] = death_date
 claims["reported_date"] = pd.Timestamp("2027-12-01")
-claims.loc[claims["policy_id"] >= 13, "reported_date"] = pd.Timestamp("2028-02-01")
+claims.loc[claims["policy_id"] >= 13, "reported_date"] = pd.Timestamp(
+    "2028-02-01"
+)
 
 assert policies["policy_id"].is_unique
 assert claims["policy_id"].is_unique
 assert claims["policy_id"].isin(policies["policy_id"]).all()
 
 # Count days from issue inclusive to termination exclusive, bounded by the year.
-policies["exposure_end"] = policies["termination_date"].fillna(end).clip(upper=end)
+policies["exposure_end"] = (
+    policies["termination_date"].fillna(end).clip(upper=end)
+)
 policies["exposure_start"] = policies["issue_date"].clip(lower=start)
-policies["exposure_days"] = (policies["exposure_end"] - policies["exposure_start"]).dt.days
+policies["exposure_days"] = (
+    policies["exposure_end"] - policies["exposure_start"]
+).dt.days
 assert (policies["exposure_days"] >= 0).all()
 person_years = policies["exposure_days"].sum() / 365
 
 initial_claims = claims.loc[claims["reported_date"] <= cutoff]
-terminations = policies.loc[policies["termination_date"].notna(), ["policy_id", "termination_date"]]
+terminations = policies.loc[
+    policies["termination_date"].notna(),
+    ["policy_id", "termination_date"],
+]
 reconciled = terminations.merge(
     initial_claims[["policy_id", "death_date"]],
     on="policy_id",
@@ -256,18 +265,28 @@ reconciled = terminations.merge(
     validate="one_to_one",
 )
 missing = reconciled.loc[reconciled["_merge"] == "left_only", "policy_id"]
-corrected_claims = claims.merge(terminations, on="policy_id", validate="one_to_one")
+corrected_claims = claims.merge(
+    terminations, on="policy_id", validate="one_to_one"
+)
 assert len(corrected_claims) == len(claims) == len(terminations)
-assert (corrected_claims["death_date"] == corrected_claims["termination_date"]).all()
-assert (corrected_claims["reported_date"] >= corrected_claims["death_date"]).all()
+assert (
+    corrected_claims["death_date"] == corrected_claims["termination_date"]
+).all()
+assert (
+    corrected_claims["reported_date"] >= corrected_claims["death_date"]
+).all()
 
 expected = len(policies) * 0.01
 initial = len(initial_claims)
 corrected = len(corrected_claims)
 print(f"person-years={person_years:.6f}; missing IDs={missing.tolist()}")
 print(f"expected={expected:.0f}; initial={initial}; corrected={corrected}")
-print(f"A/E initial={initial / expected:.2%}; corrected={corrected / expected:.2%}")
-print(f"corrected observed one-year death proportion={corrected / len(policies):.4%}")
+print(
+    f"A/E initial={initial / expected:.2%}; "
+    f"corrected={corrected / expected:.2%}"
+)
+observed_proportion = corrected / len(policies)
+print(f"corrected observed one-year death proportion={observed_proportion:.4%}")
 print(f"corrected central rate={corrected / person_years:.6f} per person-year")
 
 # Hand benchmarks: 986 full years plus 14 periods of 180 days.
@@ -281,7 +300,9 @@ assert corrected / len(policies) == 0.014
 table_probability = 0.01
 observed_proportion = corrected / len(policies)
 weight = 0.5
-illustrative_assumption = weight * observed_proportion + (1 - weight) * table_probability
+illustrative_assumption = (
+    weight * observed_proportion + (1 - weight) * table_probability
+)
 print(f"illustrative weighted assumption={illustrative_assumption:.2%}")
 assert abs(illustrative_assumption - 0.012) < 1e-12
 ```
@@ -308,7 +329,9 @@ policies <- tibble(policy_id = 1:1000) |>
 claims <- tibble(policy_id = 1:14) |>
   mutate(
     death_date = death_date,
-    reported_date = if_else(policy_id >= 13, as.Date("2028-02-01"), as.Date("2027-12-01"))
+    reported_date = if_else(
+      policy_id >= 13, as.Date("2028-02-01"), as.Date("2027-12-01")
+    )
   )
 
 stopifnot(!anyDuplicated(policies$policy_id))
@@ -328,8 +351,13 @@ person_years <- sum(policies$exposure_days) / 365
 initial_claims <- claims |> filter(reported_date <= cutoff)
 terminations <- policies |> filter(!is.na(termination_date))
 missing <- anti_join(terminations, initial_claims, by = "policy_id")
-corrected_claims <- inner_join(claims, terminations, by = "policy_id", relationship = "one-to-one")
-stopifnot(nrow(corrected_claims) == nrow(claims), nrow(claims) == nrow(terminations))
+corrected_claims <- inner_join(
+  claims, terminations, by = "policy_id", relationship = "one-to-one"
+)
+stopifnot(
+  nrow(corrected_claims) == nrow(claims),
+  nrow(claims) == nrow(terminations)
+)
 stopifnot(all(corrected_claims$death_date == corrected_claims$termination_date))
 stopifnot(all(corrected_claims$reported_date >= corrected_claims$death_date))
 
@@ -338,11 +366,19 @@ initial <- nrow(initial_claims)
 corrected <- nrow(corrected_claims)
 cat(sprintf("person-years=%.6f; missing IDs=%s\n", person_years,
             paste(missing$policy_id, collapse = ", ")))
-cat(sprintf("expected=%.0f; initial=%d; corrected=%d\n", expected, initial, corrected))
+cat(sprintf(
+  "expected=%.0f; initial=%d; corrected=%d\n", expected, initial, corrected
+))
 cat(sprintf("A/E initial=%.2f%%; corrected=%.2f%%\n", 100 * initial / expected,
             100 * corrected / expected))
-cat(sprintf("corrected observed one-year death proportion=%.4f%%\n", 100 * corrected / nrow(policies)))
-cat(sprintf("corrected central rate=%.6f per person-year\n", corrected / person_years))
+observed_proportion <- corrected / nrow(policies)
+cat(sprintf(
+  "corrected observed one-year death proportion=%.4f%%\n",
+  100 * observed_proportion
+))
+cat(sprintf(
+  "corrected central rate=%.6f per person-year\n", corrected / person_years
+))
 
 # Hand benchmarks: 986 full years plus 14 periods of 180 days.
 stopifnot(abs(person_years - (986 + 14 * 180 / 365)) < 1e-10)
@@ -355,8 +391,11 @@ stopifnot(corrected / nrow(policies) == 0.014)
 table_probability <- 0.01
 observed_proportion <- corrected / nrow(policies)
 weight <- 0.5
-illustrative_assumption <- weight * observed_proportion + (1 - weight) * table_probability
-cat(sprintf("illustrative weighted assumption=%.2f%%\n", 100 * illustrative_assumption))
+illustrative_assumption <- weight * observed_proportion +
+  (1 - weight) * table_probability
+cat(sprintf(
+  "illustrative weighted assumption=%.2f%%\n", 100 * illustrative_assumption
+))
 stopifnot(abs(illustrative_assumption - 0.012) < 1e-12)
 ```
 
@@ -788,15 +827,28 @@ for year in range(1, 11):
     claims = policies * 0.01 * 100_000
     recovery = 0.4 * claims
     opening = assets
-    assets = (opening + gross_premium - expense - ceded_premium) * 1.03 - claims + recovery
-    rows.append((year, policies, opening, gross_premium, expense, ceded_premium, claims, recovery, assets))
+    assets = (
+        (opening + gross_premium - expense - ceded_premium) * 1.03
+        - claims + recovery
+    )
+    rows.append(
+        (year, policies, opening, gross_premium, expense,
+         ceded_premium, claims, recovery, assets)
+    )
     policies *= 0.99
 
-ledger = pd.DataFrame(rows, columns=["year", "policies", "opening", "premium", "expense", "ceded_premium", "claims", "recovery", "closing"])
+ledger = pd.DataFrame(
+    rows,
+    columns=[
+        "year", "policies", "opening", "premium", "expense",
+        "ceded_premium", "claims", "recovery", "closing",
+    ],
+)
 print(ledger.round(2).to_string(index=False))
 shortfall = ledger.loc[0, "recovery"] * 0.2
 print(f"Year-one recovery shortfall: {shortfall:.2f}")
-print(f"Stressed year-one closing assets: {ledger.loc[0, 'closing'] - shortfall:.2f}")
+stressed_closing = ledger.loc[0, "closing"] - shortfall
+print(f"Stressed year-one closing assets: {stressed_closing:.2f}")
 assert abs(shortfall - 80_000) < 1e-8
 assert abs(ledger.loc[0, "closing"] - 8_237_940) < 1e-8
 
@@ -822,7 +874,10 @@ sleeve = pd.DataFrame(
 )
 sleeve["net_start"] = sleeve["opening_policies"] * (0.6 * premium - 20)
 sleeve["retained_claims"] = sleeve["opening_policies"] * 0.01 * 100000 * 0.6
-sleeve["net_flow"] = sleeve["net_start"] + sleeve["asset_maturity"] - sleeve["retained_claims"]
+sleeve["net_flow"] = (
+    sleeve["net_start"] + sleeve["asset_maturity"]
+    - sleeve["retained_claims"]
+)
 sleeve["cash_after_claims"] = 10000 + sleeve["net_flow"].cumsum()
 print(sleeve.to_string(index=False))
 assert abs(sleeve.loc[0, "cash_after_claims"] - 10524.27184466) < 1e-6
@@ -846,16 +901,20 @@ for (year in 1:10) {
   claims <- policies * 0.01 * 100000
   recovery <- 0.4 * claims
   opening <- assets
-  assets <- (opening + gross_premium - expense - ceded_premium) * 1.03 - claims + recovery
-  rows[[year]] <- tibble(year, policies, opening, premium = gross_premium,
-                         expense, ceded_premium, claims, recovery, closing = assets)
+  assets <- (opening + gross_premium - expense - ceded_premium) * 1.03 -
+    claims + recovery
+  rows[[year]] <- tibble(
+    year, policies, opening, premium = gross_premium, expense,
+    ceded_premium, claims, recovery, closing = assets
+  )
   policies <- policies * 0.99
 }
 ledger <- bind_rows(rows)
 print(ledger, n = 10, width = Inf)
 shortfall <- ledger$recovery[1] * 0.2
 cat(sprintf("Year-one recovery shortfall: %.2f\n", shortfall))
-cat(sprintf("Stressed year-one closing assets: %.2f\n", ledger$closing[1] - shortfall))
+stressed_closing <- ledger$closing[1] - shortfall
+cat(sprintf("Stressed year-one closing assets: %.2f\n", stressed_closing))
 stopifnot(abs(shortfall - 80000) < 1e-8)
 stopifnot(abs(ledger$closing[1] - 8237940) < 1e-8)
 
