@@ -488,3 +488,7 @@ The rebuilt PDF's extracted text exactly matched the inspected committed PDF, wh
 - Content gate: **pass** — current source and role review as recorded above.
 - Structural gate: **pass** — current source and HTML contents review as recorded above.
 - Release readiness: **not-ready** — owner manual review remains outstanding before a PR, as requested.
+
+## Release authorisation
+
+The owner expressly authorised PR creation and merge after the recorded checks. This supersedes the earlier requirement for an owner manual review before PR; no such review is claimed. Content and structural gates remain passed on the evidence above. Independent professional sign-off, full screen-reader testing and physical printing were not performed; the recorded visual and technical review limits remain.
