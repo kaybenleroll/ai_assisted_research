@@ -11,7 +11,7 @@
 - Depth: derive the central calculations and explain their decisions and limits; rough 18,000–25,000 words, not a cap. Calibration against actual teaching passages remains outstanding.
 - Case contract: `primer_actuarial_life_insurance/case-contract.md`. Synthetic inputs are pedagogical, not market observations.
 
-- Source revision: c6db5789d4bb6b674cc1158efc0e8ad83b853b70
+- Source revision: 4e480b37ea832bdbc4462bed0cf0136439e76f1b
 - Problem and motivation: Long-term life insurance promises require consistent event, timing and economic assumptions.
 - Intended outcome: Construct and interpret a small policy model and distinguish pricing, accounting and regulatory perspectives.
 - Exclusions: Product-specific advice, complete accounting implementation and professional qualification syllabus.
@@ -164,10 +164,10 @@ R1 hands expected deaths to C10's observed-versus-expected investigation; R2 han
 
 ## First-draft reader checkpoint
 
-- Source revision: c6db5789d4bb6b674cc1158efc0e8ad83b853b70
+- Source revision: 4e480b37ea832bdbc4462bed0cf0136439e76f1b
 - Source path: primer_actuarial_life_insurance/primer_actuarial_life_insurance.md
-- Source SHA-256: df39b9876c4d113d81fcd3b06b4aab9064ef126075ce9dd303e84866986592bc
-- Brief SHA-256: 5d4bd6fd7905bea5e8f128813ad02ecf8a6f0ae12ce865ac65168a577fd00daf
+- Source SHA-256: 7d3c380ffba75bcea6b4dd077916bb8b94abd6a8a60c88917fadd6f205a02549
+- Brief SHA-256: a1f780865483583fd2bbae8c9b6393c8fe15942744f7ec955f016ee8693cbf0f
 
 | Category | Status | Evidence or rationale |
 |---|---|---|
@@ -179,7 +179,7 @@ R1 hands expected deaths to C10's observed-versus-expected investigation; R2 han
 
 ## Current source binding
 
-- Source revision: c6db5789d4bb6b674cc1158efc0e8ad83b853b70
+- Source revision: 4e480b37ea832bdbc4462bed0cf0136439e76f1b
 
 The checkpoint carries forward the bounded observations at 1bd5840 after review of the sole source change: the accounting bridge now specifies a qualifying non-financial assumption change and unchanged discount rates. Its numerical example and other passages are unchanged. Rendered outputs were regenerated but visual, accessibility and language interaction checks have not been repeated at 72f88d6; the category evidence above remains historical. Independent source and release review remain incomplete. The earlier checkpoint concerned source 3acc39fe77a29207b95f6717afdbf56a9d7265f0.
 
