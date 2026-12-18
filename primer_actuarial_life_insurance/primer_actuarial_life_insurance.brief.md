@@ -11,7 +11,7 @@
 - Depth: derive the central calculations and explain their decisions and limits; rough 18,000–25,000 words, not a cap. Calibration against actual teaching passages remains outstanding.
 - Case contract: `primer_actuarial_life_insurance/case-contract.md`. Synthetic inputs are pedagogical, not market observations.
 
-- Source revision: 4e480b37ea832bdbc4462bed0cf0136439e76f1b
+- Source revision: e6b74ec5743108422a1300d3c9be99878d28a365
 - Problem and motivation: Long-term life insurance promises require consistent event, timing and economic assumptions.
 - Intended outcome: Construct and interpret a small policy model and distinguish pricing, accounting and regulatory perspectives.
 - Exclusions: Product-specific advice, complete accounting implementation and professional qualification syllabus.
@@ -23,6 +23,17 @@
 ## Practical expansion authorised on 18 December 2026
 
 The reader wants the gaps in the life-practice comparison addressed, without turning this into an exam guide. Add worked product, experience, valuation, guarantee and asset–liability decisions C21–C26. Compare underwriting and treaty structures through practical cases; explain how tax, reporting and capital bases affect a decision without presenting an exhaustive or static jurisdictional rulebook. Preserve existing source, figures, complete paired standalone Python/R code and their rendered tabs. Use synthetic records and clearly separate stipulated inputs from measured experience; show intermediate calculations, interpretation, limits and unfamiliar transfer. Review data comparisons and scenarios for useful figures with textual alternatives. Audit the additions independently against the reader actions and rebind evidence to the finished source.
+
+## Practical depth revision authorised on 18 December 2026
+
+A whole-topic review found the existing foundation stronger than several later business applications. The owner authorised expansion of all material practical gaps, without turning the primer into an examination guide or requiring professional sign-off. Retain the reader, prerequisites, route identifiers and established core coverage. Word count follows the explanations and examples, not a cap.
+
+- **R2/R3: profit and value.** Carry a synthetic life portfolio through acquisition expense, pricing, reserves, required capital and release to shareholder cash flows and a decision. State timing and avoid counting capital twice. Explain sensitivity and why the result is not immediately distributable profit.
+- **R1/R4: product mechanics and behaviour.** Extend the unit-linked example across time to show premiums, charges, protection benefits and fund depletion. Explain guarantee cost using dated outcomes, survival or lapse, and distinguish expected payout from a market-consistent value. Illustrate how selective exercise changes the remaining risk; show a useful joint-life or escalating annuity schedule.
+- **R5: business risk and management.** Connect asset and liability cash flows, stress and capital, liquidity, reinsurance cost and retained exposure to an explicit management action. Use the existing case where inputs truly reconcile; label separate product portfolios and scenario assumptions clearly. Explain what this deliberately bounded model does not capture.
+- **R6: reporting.** Preserve the distinction between economic, accounting and regulatory perspectives; a complete IFRS implementation is not required. Link the management case back to the information each view needs.
+
+The reader should be able to trace inputs, transformations, intermediate results, decision, sensitivity and failure conditions. Plan complete standalone Python/pandas and R/tidyverse implementations with identical embedded examples, readable spacing and comments; use useful diagrams or charts with text alternatives. Independent hand benchmarks, execution in pinned containers, current-source content review, paired-tab interactions, no-JavaScript and PDF checks are required. Update stable concept rows and case trace during integration, then audit the finished revision; current historical pass does not cover this expansion.
 
 ## Reader-facing outline
 
@@ -76,6 +87,11 @@ Each route uses the case stages in the contract; planned evidence is illustrativ
 | R2 | primary | C24 | Profit emergence and value | Reconcile surplus and distinguish in-force value from new business | Timing, reserves and capital costs separate profit measures | A pricing margin is not immediately distributable profit | Cash-flow and value bridge | Synthetic annual surplus, in-force value and new-business value | Explain which cash flows enter each measure | Tax, capital and contractual assumptions alter the result | Evaluate a product decision | Authoritative valuation references and independent arithmetic |
 | R4 | primary | C25 | Stochastic guarantees | Compare expected payoff with payoff at the expected input | Nonlinear guarantees respond asymmetrically to adverse outcomes | A mean-only projection can miss a guarantee cost | Two-scenario payout table | Synthetic fund outcomes and guaranteed floor | Explain the difference and what information remains | Two physical scenarios are not a market-consistent price | Consider capital and hedging | Primary option/guarantee references and independent arithmetic |
 | R5 | primary | C26 | Asset-liability sensitivity | Revalue differently timed assets and liabilities after an interest change | Cash-flow timing creates different sensitivity to the same rate movement | A matched initial value can leave a funding exposure | Maturity and scenario table | Equal initial present values with a parallel rate shift | Diagnose the mismatch and potential response | Yield shape, options, liquidity and credit are not removed | Assess risk and capital | Primary insurance risk guidance and independently computed targets |
+| R2 | primary | C27 | Integrated profit and capital | Reconcile a multi-year product's shareholder cash flows and value | Acquisition outgo, reserve movements and capital release affect cash flows at different dates | Price adequacy depends on the resources and timing as well as expected claims | Synthetic portfolio roll-forward and transfer | Multi-year premiums, expenses, reserves, capital and discounted value | Use the result to compare a price and a capital timing change | Stipulated balances, fixed cohort and excluded tax are not a commercial valuation | Manage price and capital | Pricing standard and independently derived cash-flow benchmarks |
+| R1 | primary | C28 | Unit-linked protection mechanics | Reconcile premium allocations, charges, units and death benefits | Unit cancellation and fund returns change the value and amount at risk | Protection charges and guarantees affect both policyholder value and insurer risk | Dated policy account | Multi-year units, price and death-benefit comparison | Distinguish the fund from a separate death top-up | Charges and benefit terms vary by contract | Model policy cash flows and guarantees | Primary product guidance and independent unit ledger |
+| R4 | primary | C29 | Guarantees, behaviour and dependent income | Calculate a dated guarantee top-up and distinguish survival-linked income | Fund outcomes, exit selection and survival events change payments | Behaviour and guarantees interact; dependent benefits alter annuity cash flows | Scenarios, survival schedule and transfer | Discounted guarantee, selective lapse and two-life income | Contrast expected cost and market-consistent price | Stipulated probabilities and independence are not fitted behaviour | Stress guarantees and investment risk | Insurance cash-flow guidance and independent arithmetic |
+| R5 | primary | C30 | Integrated liquidity and risk decision | Compare assets, claims, reinsurance, stresses and capital in a single scenario | Timing of cash and recoveries differs from ultimate loss and present value | Solvency resources and liquidity meet different needs | Insurer asset-liability and treaty comparison | Asset cash flows, stress and management response | Explain the chosen action and what its result leaves exposed | Stipulated stress and assets are neither comprehensive capital nor market valuation | Communicate a management decision | IAIS risk guidance and independently checked roll-forward |
+| R4 | primary | C31 | Multi-period guarantee cost and hedge | Enumerate fund paths, value a floor and reconcile a replicating hedge | State-dependent payoffs, no-arbitrage weights, discounting and rebalancing produce the illustrative value | Physical expected outgo and hedge cost answer different questions | Two-step fund tree and worked hedge | Path table, node values, self-financing positions and changed floor | Explain the cost and its dependence on assumptions | No exits, transaction costs or incomplete-market risks are modelled | Assess guarantee pricing and limitations | Primary pricing guidance and independent hand calculations |
 
 ## Figures, examples and verification
 
@@ -164,10 +180,10 @@ R1 hands expected deaths to C10's observed-versus-expected investigation; R2 han
 
 ## First-draft reader checkpoint
 
-- Source revision: 4e480b37ea832bdbc4462bed0cf0136439e76f1b
+- Source revision: e6b74ec5743108422a1300d3c9be99878d28a365
 - Source path: primer_actuarial_life_insurance/primer_actuarial_life_insurance.md
-- Source SHA-256: 7d3c380ffba75bcea6b4dd077916bb8b94abd6a8a60c88917fadd6f205a02549
-- Brief SHA-256: a1f780865483583fd2bbae8c9b6393c8fe15942744f7ec955f016ee8693cbf0f
+- Source SHA-256: 73d92a310fdac103ad5bb047bd8d83480d918729deda620ce70dd6e096b8e9c5
+- Brief SHA-256: a653eb28200169a77a40fdecb4192ab1b1f90dd267712d7510fe7d05fc7547b3
 
 | Category | Status | Evidence or rationale |
 |---|---|---|
@@ -179,7 +195,7 @@ R1 hands expected deaths to C10's observed-versus-expected investigation; R2 han
 
 ## Current source binding
 
-- Source revision: 4e480b37ea832bdbc4462bed0cf0136439e76f1b
+- Source revision: e6b74ec5743108422a1300d3c9be99878d28a365
 
 The checkpoint carries forward the bounded observations at 1bd5840 after review of the sole source change: the accounting bridge now specifies a qualifying non-financial assumption change and unchanged discount rates. Its numerical example and other passages are unchanged. Rendered outputs were regenerated but visual, accessibility and language interaction checks have not been repeated at 72f88d6; the category evidence above remains historical. Independent source and release review remain incomplete. The earlier checkpoint concerned source 3acc39fe77a29207b95f6717afdbf56a9d7265f0.
 
