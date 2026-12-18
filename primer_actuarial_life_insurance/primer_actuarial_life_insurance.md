@@ -628,6 +628,8 @@ Credibility formalises how much information an experience sample contributes rel
 
 The existing case's correction from 12 reported deaths to 14 reconciled deaths changes its first-year count; it does not reveal how mortality varies by duration. For a separate, deliberately stipulated two-duration investigation, suppose each row contains 500 policies in force at the beginning of a year, with no exits other than death. Reference rates are conditional annual death probabilities and deaths are counted over that year. The 500 is an initial policy count, not person-years of exposure. The rows are different populations, not a division of those 14 case deaths.
 
+\PrimerNeedSpace{12\baselineskip}
+
 | Duration | Exposures | Reference annual probability | Expected deaths | Observed deaths |
 |---|---:|---:|---:|---:|
 | Early select | 500 | 1% | 5 | 10 |
@@ -989,6 +991,8 @@ for interest in (0.01, 0.03):
     right = 1000 + 0.99 * row['next_reserve']
     print('year-four roll-forward:', round(left, 4), '=', round(right, 4))
 ```
+
+\PrimerNeedSpace{8\baselineskip}
 
 **R:**
 
@@ -1735,7 +1739,9 @@ annuity = pd.DataFrame({
     "survival_b": [0.8, 0.64],
 })
 annuity["either_alive"] = 1 - (1 - annuity["survival_a"]) * (1 - annuity["survival_b"])
-annuity["present_value"] = annuity["payment"] * annuity["either_alive"] / 1.05 ** annuity["year"]
+annuity["present_value"] = (
+    annuity["payment"] * annuity["either_alive"] / 1.05 ** annuity["year"]
+)
 print(annuity.to_string(index=False))
 assert abs(annuity["present_value"].sum() - 1803.6716553287981) < 1e-8
 ```
@@ -2159,6 +2165,8 @@ assert abs(sleeve.loc[0, "cash_after_claims"] - 10524.27184466) < 1e-6
 assert abs(sleeve.loc[1, "cash_after_claims"] - 1243.30097087) < 1e-6
 ```
 
+\PrimerNeedSpace{8\baselineskip}
+
 **R:**
 
 ```r
@@ -2563,6 +2571,8 @@ print('Attributed actual surplus:', actual_surplus)
 assert actual_surplus == 29_000
 ```
 
+\PrimerNeedSpace{8\baselineskip}
+
 **R:**
 
 ```r
@@ -2689,6 +2699,8 @@ The [International Actuarial Association’s asset–liability management chapte
 
 The examples reproduce the arithmetic. They distinguish this management target from a prescribed capital measure and do not estimate the probability of the stress.
 
+\PrimerNeedSpace{8\baselineskip}
+
 **Python:**
 
 ```python
@@ -2743,6 +2755,8 @@ assert year_two_cash == 190
 assert 80 + 20 + 120 - 40 - 20 - 40 == 120
 assert 120 + 120 - 60 - 20 == 160
 ```
+
+\PrimerNeedSpace{8\baselineskip}
 
 **R:**
 
@@ -2897,6 +2911,8 @@ assert list(bridge["loss"]) == [0, 20000]
 assert list(claims["retained"]) == [600000, 900000]
 ```
 
+\PrimerNeedSpace{8\baselineskip}
+
 **R:**
 
 ```r
@@ -2936,6 +2952,8 @@ stopifnot(all(bridge$loss == c(0, 20000)))
 stopifnot(all(claims$retained == c(600000, 900000)))
 ```
 
+
+\PrimerNeedSpace{20\baselineskip}
 
 ## Further work and sources
 

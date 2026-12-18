@@ -56,6 +56,8 @@ annuity = pd.DataFrame({
     "survival_b": [0.8, 0.64],
 })
 annuity["either_alive"] = 1 - (1 - annuity["survival_a"]) * (1 - annuity["survival_b"])
-annuity["present_value"] = annuity["payment"] * annuity["either_alive"] / 1.05 ** annuity["year"]
+annuity["present_value"] = (
+    annuity["payment"] * annuity["either_alive"] / 1.05 ** annuity["year"]
+)
 print(annuity.to_string(index=False))
 assert abs(annuity["present_value"].sum() - 1803.6716553287981) < 1e-8

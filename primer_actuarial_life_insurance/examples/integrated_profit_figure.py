@@ -13,15 +13,15 @@ for index, (label, amount) in enumerate(flows):
     y = zero_y - max(amount, 0) * scale
     height = abs(amount) * scale
     colour = "#38714f" if amount > 0 else "#aa5541"
-    value_y = y - 10 if amount > 0 else y + height + 20
+    value_y = y - 10 if amount > 0 else y + height + 15
     rectangles.append(
         f'<rect x="{x}" y="{y}" width="80" height="{height}" fill="{colour}"/>'
         f'<text x="{x + 40}" y="{value_y}" text-anchor="middle">{amount:+}</text>'
-        f'<text x="{x + 40}" y="322" text-anchor="middle">{label}</text>'
+        f'<text x="{x + 40}" y="337" text-anchor="middle">{label}</text>'
     )
 svg = (
-    '<svg xmlns="http://www.w3.org/2000/svg" width="520" height="345" '
-    'viewBox="0 0 520 345" role="img" aria-labelledby="title desc">\n'
+    '<svg xmlns="http://www.w3.org/2000/svg" width="520" height="360" '
+    'viewBox="0 0 520 360" role="img" aria-labelledby="title desc">\n'
     '<title id="title">Shareholder cash-flow timing</title>\n'
     '<desc id="desc">Cash flows in thousands of pounds are minus 250 at '
     'issue, plus 40 at year one and plus 160 at year two.</desc>\n'
