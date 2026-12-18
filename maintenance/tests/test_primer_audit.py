@@ -447,6 +447,76 @@ class PrimerAuditTests(unittest.TestCase):
             registry.unlink()
             self.assertNotEqual(run().returncode, 0)
 
+    def test_new_planning_only_then_draft_requires_audit(self):
+        if not shutil.which("just"):
+            self.skipTest("just is required")
+        repository = SCRIPT.parents[3]
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "checkout"
+            subprocess.run(["git", "clone", "--quiet", "--shared", str(repository), str(root)], check=True)
+            # Use the actual recipe under test, including uncommitted changes.
+            shutil.copyfile(repository / "Justfile", root / "Justfile")
+            base = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, check=True,
+                                  text=True, capture_output=True).stdout.strip()
+            project = root / "primer_planning_test"
+            project.mkdir()
+            (project / "primer_planning_test.brief.md").write_text("planning\n")
+            (project / "case-contract.md").write_text("planning\n")
+            env = dict(os.environ, BASE_REF=base, XDG_RUNTIME_DIR=temporary)
+            def run():
+                return subprocess.run(["just", "check-primer-evidence-changed"], cwd=root,
+                                      env=env, text=True, capture_output=True)
+            result = run()
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            subprocess.run(["git", "add", "primer_planning_test/primer_planning_test.brief.md"], cwd=root, check=True)
+            self.assertNotEqual(run().returncode, 0)
+            subprocess.run(["git", "add", "primer_planning_test"], cwd=root, check=True)
+            result = run()
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            subprocess.run(["git", "rm", "--cached", "-q", "primer_planning_test/case-contract.md"], cwd=root, check=True)
+            self.assertNotEqual(run().returncode, 0)
+            subprocess.run(["git", "add", "primer_planning_test/case-contract.md"], cwd=root, check=True)
+            subprocess.run(["git", "mv", "primer_planning_test/case-contract.md", "primer_planning_test/primer_planning_test.case.md"], cwd=root, check=True)
+            self.assertEqual(run().returncode, 0)
+            subprocess.run(["git", "mv", "primer_planning_test/primer_planning_test.case.md", "primer_planning_test/case-contract.md"], cwd=root, check=True)
+            brief = project / "primer_planning_test.brief.md"
+            brief.write_text("changed after staging\n")
+            self.assertNotEqual(run().returncode, 0)
+            subprocess.run(["git", "checkout", "--", str(brief.relative_to(root))], cwd=root, check=True)
+            hidden = project / ".hidden"
+            hidden.write_text("asset\n")
+            self.assertNotEqual(run().returncode, 0)
+            hidden.unlink()
+            case = project / "case-contract.md"
+            case.rename(project / "other.case.md")
+            self.assertNotEqual(run().returncode, 0)
+            (project / "other.case.md").rename(case)
+            case.unlink()
+            self.assertNotEqual(run().returncode, 0)
+            subprocess.run(["git", "checkout", "--", str(case.relative_to(root))], cwd=root, check=True)
+            (project / "primer_planning_test.md").write_text("draft\n")
+            result = run()
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("requires both tracked brief and audit", result.stderr)
+            (project / "primer_planning_test.md").unlink()
+            subprocess.run(["git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                            "commit", "-qm", "planning", "--", "primer_planning_test"], cwd=root, check=True)
+            env["BASE_REF"] = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root,
+                                              check=True, text=True, capture_output=True).stdout.strip()
+            brief.write_text("updated planning\n")
+            subprocess.run(["git", "add", str(brief.relative_to(root))], cwd=root, check=True)
+            result = run()
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            draft = project / "primer_planning_test.md"
+            draft.write_text("draft\n")
+            subprocess.run(["git", "add", str(draft.relative_to(root))], cwd=root, check=True)
+            subprocess.run(["git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                            "commit", "-qm", "draft", "--", "primer_planning_test"], cwd=root, check=True)
+            env["BASE_REF"] = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root,
+                                              check=True, text=True, capture_output=True).stdout.strip()
+            subprocess.run(["git", "rm", "-q", str(draft.relative_to(root))], cwd=root, check=True)
+            self.assertNotEqual(run().returncode, 0)
+
     def test_real_project_and_changed_discovery_enforce_baseline(self):
         if not shutil.which("just"):
             self.skipTest("just is required for the changed-project recipe")
@@ -496,6 +566,7 @@ class PrimerAuditTests(unittest.TestCase):
             # Exercise the actual changed-discovery recipe with a genuine legacy project.
             brief = root / name / f"{name}.brief.md"
             brief.write_text(brief.read_text() + "\n", encoding="utf-8")
+            subprocess.run(["git", "add", str(brief.relative_to(root))], cwd=root, check=True)
             env = dict(os.environ, BASE_REF=base, XDG_RUNTIME_DIR=temporary)
             result = subprocess.run(["just", "check-primer-evidence-changed"], cwd=root,
                                     env=env, text=True, capture_output=True)
@@ -526,9 +597,10 @@ class PrimerAuditTests(unittest.TestCase):
             for kind in ("brief", "audit"):
                 original = (root / name / f"{name}.{kind}.md").read_text()
                 (new / f"primer_new.{kind}.md").write_text(original.replace(fixture_revision, revision))
+            subprocess.run(["git", "add", "primer_new/primer_new.brief.md", "primer_new/primer_new.audit.md"], cwd=root, check=True)
             # Restore old project so only the new project is relevant.
-            subprocess.run(["git", "checkout", "--", str(brief.relative_to(root)),
-                            str(audit.relative_to(root))], cwd=root, check=True)
+            subprocess.run(["git", "restore", "--source=HEAD", "--staged", "--worktree",
+                            str(brief.relative_to(root)), str(audit.relative_to(root))], cwd=root, check=True)
             result = subprocess.run(["just", "check-primer-evidence-changed"], cwd=root,
                                     env=env, text=True, capture_output=True)
             self.assertNotEqual(result.returncode, 0)
@@ -549,6 +621,7 @@ class PrimerAuditTests(unittest.TestCase):
             content = content.replace("## Release readiness checklist", OUTLINE + f"- Source read coverage: 1-{line_count}\n\n## Release readiness checklist", 1)
             content = content.replace("- Content gate: **pass**\n", "- Content gate: **pass**\n- Structural gate: **pass**\n", 1)
             new_audit.write_text(content, encoding="utf-8")
+            subprocess.run(["git", "add", str(new_audit.relative_to(root))], cwd=root, check=True)
             result = subprocess.run(["just", "check-primer-evidence-changed"], cwd=root,
                                     env=env, text=True, capture_output=True)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -563,13 +636,13 @@ class PrimerAuditTests(unittest.TestCase):
             result = subprocess.run(["just", "check-primer-evidence-changed"], cwd=root,
                                     env=env, text=True, capture_output=True)
             self.assertNotEqual(result.returncode, 0)
-            self.assertIn("primer_new.audit.md", result.stdout + result.stderr)
+            self.assertIn("requires brief and audit matching the index", result.stdout + result.stderr)
             subprocess.run(["git", "reset", "--hard", "-q", audit_base], cwd=root, check=True)
             new_audit.unlink()
             result = subprocess.run(["just", "check-primer-evidence-changed"], cwd=root,
                                     env=env, text=True, capture_output=True)
             self.assertNotEqual(result.returncode, 0)
-            self.assertIn("primer_new.audit.md", result.stdout + result.stderr)
+            self.assertIn("requires brief and audit matching the index", result.stdout + result.stderr)
 
     def test_changed_ranges_report_affected_locators(self):
         with tempfile.TemporaryDirectory() as temporary:
