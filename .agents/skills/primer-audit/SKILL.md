@@ -102,6 +102,13 @@ calculations, sources and freshness, prerequisites and explanatory depth,
 dependency order and section fragmentation, examples and limitations,
 figures/tables/equations/accessibility, and committed outputs. Record the
 audited source revision and reviewer.
+Revisit the first-draft reader checkpoint and its recorded gaps independently;
+check that claimed corrections are present at this revision and identify any
+unresolved limitations. Do not treat the earlier checkpoint as audit evidence
+for work it did not inspect. When asked to assess a draft for its reader, apply
+the applicable checkpoint items, continuing available checks even if an earlier
+audit is stale; report each finding or specific uninspected item and why it
+remains uninspected. An incomplete checkpoint does not establish readiness.
 
 Inspect the actual source outline in sequence, using the shared outline review
 in `maintenance/docs/primer-production-procedure.md` and recording evidence in

@@ -1,0 +1,30 @@
+{
+  "primer_actuarial_general_insurance/primer_actuarial_general_insurance.brief.md": {
+    "brief_sha256": "7b3b618a3644e7cf3e7ea16a7c4cde1b7aeea49f4e9e2ca175ddf5c954e929e9",
+    "source_sha256": "1947f1400ce26ff88a03e770f0674883eeb5b0a19693e075ae71d3362978f150"
+  },
+  "primer_codex_for_claude_code_users/primer_codex_for_claude_code_users.brief.md": {
+    "brief_sha256": "0fbcb572743bb41029d19bef9503b671419234f666eb4bb06da0a6843a4abb72",
+    "source_sha256": "2ad39aec2709447623ac4bc4d0e7c826158edd0384d1cea55be3ebc601a745e6"
+  },
+  "primer_deep_learning/primer_deep_learning.brief.md": {
+    "brief_sha256": "9aa0f2e853002f898c3b27edf1a0fef97385709313c74cfb7552f10d13898b09",
+    "source_sha256": "cf78b7f472fb2a336f462f4e449b5e66c583b08740e1150c25403e565b383a45"
+  },
+  "primer_glm/primer_glm.brief.md": {
+    "brief_sha256": "a0a2fda6f8c76fa1b6b601e5e603d3de617dbbc2b666e1816ec3c4d6333d821f",
+    "source_sha256": "aeba704cd8640192ffeadcf1c47513f2bbf9025d2044aa9ab2885cc69e27df0c"
+  },
+  "primer_knowledge_graph/primer_knowledge_graph.brief.md": {
+    "brief_sha256": "56e1584d0023bcfcec23976a3ba33db6e63be0acffab8d2cb4414b2a99ec86c4",
+    "source_sha256": "cfe4a82daba02b3a9e169788b6afebe4f50868305e1c47aa137d9811203a4587"
+  },
+  "primer_linux_git_workflows/primer_linux_git_workflows.brief.md": {
+    "brief_sha256": "a2adbf625bfd484255db4a599dfa0c7c289f304865669adf65c6f91124ae3bc9",
+    "source_sha256": "dfd35e2c9392b735a878db21b946671434aed2c1cec31fa91a4c896fd8f8fc9d"
+  },
+  "primer_pi_coding_agent/primer_pi_coding_agent.brief.md": {
+    "brief_sha256": "b4405dd232603babccc3b72da222965f53bd614e80bbb57dbd38acbf34eb6958",
+    "source_sha256": "15cc80adc4515869b6bec5f2d2700919f7adac28dca0ce76285c2a85d9e49688"
+  }
+}

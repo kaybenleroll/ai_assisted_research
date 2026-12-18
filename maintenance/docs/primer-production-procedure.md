@@ -23,7 +23,8 @@ decisions visible and explain exceptions.
    settle the outline, register the document, and record the build route.
 4. **Draft:** write from the dependency structure, integrating examples,
    figures, equations, limitations, and practical use cases.
-   Complete the post-draft teaching-depth checkpoint before audit handoff.
+   Complete the reader checkpoint before presenting a first draft, and the
+   teaching-depth checkpoint before audit handoff.
 5. **Independent review:** review the whole document for coverage, claims,
    depth, and structure; sample representative passages and outputs for local
    explanation and layout risks.
@@ -35,6 +36,19 @@ decisions visible and explain exceptions.
 For a revision, begin by comparing the existing source, outputs, issue scope,
 and companion documents. Do not treat a previous audit or a clean CI result as
 evidence that the current content is correct.
+
+When delegating, give each writer the relevant reader promise, brief routes,
+applicable style and presentation requirements, issue scope, and evidence to
+return; do not assume that a root session's skill read reaches a delegate.
+For each delegated task, record the recommended capability class and reasoning
+effort, the reason and any escalation trigger in the brief or a task handoff.
+Resolve the available model ID at dispatch under the active harness's rules;
+record actual model and effort separately when observable, or mark them unknown.
+Reconsider the recommendation if the task or available models change. This is
+planning guidance, not evidence that a specific model is better or cheaper.
+At integration, compare their work and returned evidence with those requirements
+and identify unresolved findings. Record the review outcome and checked revision;
+a delegate's completion report or a passing build is not that review.
 
 ## 1. Write the brief
 
@@ -182,6 +196,55 @@ example policy: illustrative snippets are not silently presented as tested
 programs.
 
 ### Post-draft teaching-depth checkpoint
+
+Before presenting a first draft to the reader, apply this checkpoint as well as
+the planning challenges above. Record the source revision, inspected locations,
+findings, corrections and remaining limitations in the tracked brief. Check:
+
+- The promised coverage against the agreed outline and any relevant authoritative
+  comparison, distinguishing absent, deferred and unchecked topics; inspect the
+  depth and continuity of short sections, not their word counts alone.
+- Practical inputs and outputs: show representative records and provenance or
+  synthetic generation where they help the reader follow the case.
+- Each applicable language independently for readable stages, whitespace,
+  explanatory comments and idiomatic data operations; verify promised standalone
+  scripts correspond to the listings and inspect rendered equivalent-language
+  tabs. State what was actually executed and inspected.
+- Whether planned figures answer a reader question, use the case data and have
+  an accessible alternative; inspect the rendered result where available.
+- Progress and remaining work against the related issues; update issue records
+  as work proceeds and do not mark incomplete acceptance criteria complete.
+
+For each applicable item, record what was checked, what remains uninspected and
+the result; explain items that do not apply. A sample does not establish an
+uninspected item. Fix material shortcomings in scope before presentation, or
+state the gap and its consequence. This checkpoint is not a complete audit, nor
+does it require a new user approval when the work is already authorised.
+Record the results in the brief's first-draft checkpoint table and run
+`just primer-draft-check <brief> <source-revision> <source-path>` before calling
+it complete. The command checks required records and the recorded source path
+and hash against the current bytes and declared Git commit. Run it for the draft
+being handed off, not to invalidate a historical checkpoint merely because the
+source subsequently changed. The brief hash covers its UTF-8 bytes after removing
+the entire first-draft checkpoint section, including its heading, up to the next
+level-two heading or end of file. It cannot verify the underlying inspection or
+prevent an agent from bypassing the command.
+`just primer-audit` repeats the checkpoint check against the audited revision.
+After substantive source or brief changes, renew the checkpoint for that
+revision and retain earlier checkpoint evidence separately as history. Exact
+unchanged legacy brief and source pairs listed in
+`primer-draft-check-legacy.json` are exempt from the new table; changing either
+requires the current checkpoint. This is a compatibility policy, not evidence
+that legacy reviews were performed.
+For an existing primer without a brief and audit, a substantial source change
+requires adopting the current baseline under `legacy-primer-audit.md`. For a
+bounded minor edit, a reviewed entry in `primer-minor-change-waivers.json` can
+instead name the repository-relative `path`, exact `before_sha256` and
+`after_sha256` source hashes, and a substantive `rationale` explaining why the
+change is minor. The hashes bind the exception to the merge-base source and the
+actual proposed bytes. The entry is reviewed with the change; the check cannot
+judge the rationale or guarantee human review. Changes to unrelated files do
+not require adoption when the source is unchanged.
 
 Before judging the draft, independently inventory distinct material reader
 actions and mechanisms from the whole available request and brief, including its

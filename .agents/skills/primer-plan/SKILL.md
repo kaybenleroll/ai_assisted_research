@@ -158,6 +158,12 @@ or the route is explicitly narrowed or demoted. Record any scope reduction,
 its rationale, and its effect on the reader promise; revise the brief and reader
 facing scope accordingly, retaining stable IDs. This is a qualitative check,
 not a substitute for the independent audit.
+Before presenting a first draft, also apply the first-draft reader checkpoint in
+the production procedure. Record observed evidence and unresolved limitations
+in the brief; resolve material gaps within the agreed scope and keep issue
+progress accurate. Run `just primer-draft-check <brief> <source-revision> <source-path>`
+before calling the checkpoint complete; a passing record is not proof of review
+quality. This checkpoint is not an independent audit or an approval gate.
 Before handoff, check the brief against the trace and scope acceptance fields
 in `maintenance/docs/templates/primer-brief.md`, including the decision record for any
 retired IDs. Once the audit exists, run
@@ -166,9 +172,12 @@ IDs; this mechanical check does not judge the case's explanatory quality.
 
 If delegation is useful, split bounded, disjoint questions by ownership. Give
 each worker a concrete question, scope, stop condition, and requested evidence;
-choose capability and reasoning depth for the question rather than freezing a
-model name. Do not ask workers to duplicate the same survey. Record decisions
-at a checkpoint before drafting and close completed workers.
+record the recommended capability and reasoning effort, why they fit and when
+to escalate. Resolve model IDs from the active harness at dispatch rather than
+freezing them in this skill. Record the actual model and effort separately where
+observable; do not infer them from a recommendation. Do not ask workers to
+duplicate the same survey. Record decisions at a checkpoint before drafting
+and close completed workers.
 
 Do not create a document, publish, merge, or broaden scope merely because this
 skill was invoked. The user or issue controls those decisions.

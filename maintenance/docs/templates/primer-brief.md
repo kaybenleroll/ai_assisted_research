@@ -32,6 +32,9 @@
 - Whole-document checks: <coverage, claims, structure, examples, sources, outputs>
 - Representative samples: <passages/pages and why they represent risk>
 - Planned independent reviewers: <bounded questions, not generic approval>
+- Delegation plan, when used: <for each task: outcome and ownership, recommended
+  capability class and reasoning effort, reason and escalation trigger; resolve
+  available model IDs at dispatch and record actual model/effort if observable>
 - Content gate: <how the central case and concept-depth matrix will be checked>
 - Promise trace: <independently inventory material actions/mechanisms across the
   whole request and brief, including outline, scope, case and matrix; bind
@@ -94,6 +97,27 @@ retired IDs in this record and do not reuse them.
 | route_id | concept_id | unresolved gap | decision and reason | effect on reader outcome |
 |---|---|---|---|---|
 | | | | | |
+
+## First-draft reader checkpoint
+
+Record the inspected source revision and evidence for each area. Use `checked`
+when inspected, or `not-applicable` with a reason; retain `gap` or
+`not-checked` while work remains. Run `just primer-draft-check <brief>
+<source-revision> <source-path>` before calling the checkpoint complete. This checks the
+record, not the quality or truth of the review.
+
+- Source revision: <exact source commit>
+- Source path: <repository-relative primer source path>
+- Source SHA-256: <SHA-256 of inspected source bytes>
+- Brief SHA-256: <SHA-256 of UTF-8 brief with this entire checkpoint section removed>
+
+| Category | Status | Evidence or rationale |
+|---|---|---|
+| coverage-depth | not-checked | <what was inspected and found, or why not applicable> |
+| practical-data | not-checked | <what was inspected and found, or why not applicable> |
+| languages | not-checked | <each language, standalone examples and rendered grouping, or why not applicable> |
+| figures | not-checked | <visual opportunities and rendered figures, or why not applicable> |
+| issues | not-checked | <issue progress and remaining criteria, or why not applicable> |
 
 ## Post-draft teaching-depth checkpoint
 

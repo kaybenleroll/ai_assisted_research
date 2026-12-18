@@ -455,6 +455,11 @@ class PrimerAuditTests(unittest.TestCase):
             root = Path(temporary) / "checkout"
             subprocess.run(["git", "clone", "--quiet", "--shared", str(repository), str(root)], check=True)
             self.git_repo(root)
+            # This fixture exercises audit-coverage compatibility independently of
+            # the first-draft gate, which has its own entrypoint tests.
+            draft_checker = root / "maintenance/scripts/check/primer_draft_check.py"
+            if draft_checker.exists():
+                draft_checker.write_text("raise SystemExit(0)\n", encoding="utf-8")
             # Tracked historical evidence keeps the fixed baseline available in shallow clones.
             fixture = repository / "maintenance/tests/fixtures/pi-legacy"
             for path in fixture.iterdir():
