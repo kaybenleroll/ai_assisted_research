@@ -698,6 +698,184 @@ stopifnot(abs(stress_reserve - 4360.023989915428) < 1e-8)
 stopifnot(abs(retrospective - matched_prospective) < 1e-8)
 ```
 
+## A changing mortality basis and a longer promise
+
+The flat 1% annual mortality in the case isolates timing, but gives an unusual result: its level net premium is the same for every term. That is a consequence of constant conditional death probability, constant interest and the stipulated timing, not a general rule. To see the effect of a changing basis, retain the ten-year £100,000 death benefit, start-of-year premiums, £20 annual expense, £10 pricing allowance and 3% interest. Replace the mortality assumption with the following **invented** schedule; no lapse is assumed. The issue age remains 40, so policy year one begins at age 40 and each later row is one year older and one year further from issue. These rates vary with policy year; the example does not identify separate age and duration effects or fit a table.
+
+| Policy year | Conditional death probability | Policy year | Conditional death probability |
+|---:|---:|---:|---:|
+| 1 | 0.5% | 6 | 1.0% |
+| 2 | 0.6% | 7 | 1.1% |
+| 3 | 0.7% | 8 | 1.2% |
+| 4 | 0.8% | 9 | 1.3% |
+| 5 | 0.9% | 10 | 1.4% |
+
+Year-two death probability at issue is survival through year one times the conditional year-two probability: 0.995 × 0.006 = 0.00597. Expected death benefits at each year end use the product of all earlier survival probabilities and that year's conditional death probability; premium payments use survival to each year start. The schedule in both programs shows these quantities and the discounted contributions. Summing them gives a benefit EPV of £7,585.97 and premium factor 8.508387. Their ratio is a net premium of £891.59; adding the £20 expense and £10 allowance per in-force year gives £921.59. This is lower than the original flat-basis gross premium £1,000.87 for this particular schedule, not a general result for rising rates.
+
+### Revalue an existing contract
+
+Suppose the contract was already sold at the original unrounded £1,000.873786 annual gross premium, and at time five the insurer adopts the new schedule for years six to ten. The original premium stays fixed. Conditional on the policy being in force at time five, project each remaining death benefit and each remaining premium and expense using the revised year-specific probabilities. Exclude the £10 allowance from reserve outgo, as in the original illustrative reserve. The result immediately before the time-five premium is **£813.63**, compared with **−£46.26** under the original flat basis. This is a change in the model's assumed future cash flows, not a realised loss, IFRS 17 measurement or regulatory reserve. A reserve recalculated using the new-business premium £921.59 would answer a different question; it would silently change the contract.
+
+A separate forward check sums, for each remaining year, the conditional survival to its start multiplied by the discounted expected death benefit plus the discounted £20 expense less the fixed premium. An independent high-precision Decimal forward sum gives £813.633900852; the benchmark values for the benefit, premium factor, survival and tail are also calculated using direct Decimal products and sums. The programs use the backward one-year recursion instead; the two approaches share inputs but not the calculation order. At time five the first revised mortality probability is the year-six 1% rate, not the issue-year 0.5% rate. The reserve depends on the basis and payment boundary; changing either requires a fresh calculation.
+
+### Term assurance and a whole-life tail
+
+A whole-life death benefit can be paid after year ten; the ten-year term benefit cannot. Give both contracts the same £100,000 death benefit, annual year-end death settlement, and the same mortality schedule through year ten. Their first-ten-year expected benefit cash flows are identical. On this basis their shared first-ten-year benefit EPV is £7,585.97. This is a comparison of benefit cash flows only: a whole-life premium and its expenses are not specified and cannot be inferred from the term premium.
+
+The schedule does not specify mortality after year ten. The probability of surviving to that point is approximately 0.908922, but this alone cannot determine when the whole-life benefit is paid. With 3% interest and the earliest post-term payment at the end of year eleven, the omitted post-term EPV lies between zero and £65,662.45 per initial policy: £100,000 × survival to year ten × v¹¹ is the upper bound. The lower bound is deliberately conservative; the upper bound assumes every year-ten survivor dies in year eleven. Thus the whole-life benefit EPV lies between the first-ten-year value and that value plus the bound. This is a wide bound, not a calculated whole-life price. It depends on positive interest, a fixed benefit and year-end settlement; negative interest, changing benefits or other payment timing require a different bound.
+
+For actuarial context the [SOA FAM syllabus](https://www.soa.org/4ada2c/globalassets/assets/files/edu/2026/spring/syllabi/2026-02-fam-syllabus.pdf#page=7) identifies present-value, premium and policy-value calculations for long-term coverages. It is a syllabus, not a source for the invented rates or a validation of these outputs. The [SOA discussion of reserves](https://www.soa.org/globalassets/assets/files/pubs/apf0702_03.pdf#page=37) explains the distinction between prospective and retrospective reserves under net-premium assumptions. Further data, underwriting context and professional judgement are needed to select an actual basis.
+
+### Reproduce the schedule
+
+The following standalone alternatives calculate the same quantities. Monetary figures in the prose are rounded; calculations retain full precision.
+
+**Python:**
+
+```python
+import pandas as pd
+
+# Synthetic conditional annual mortality, indexed by policy year.
+rates = [
+    0.005, 0.006, 0.007, 0.008, 0.009,
+    0.010, 0.011, 0.012, 0.013, 0.014,
+]
+benefit = 100000
+v = 1 / 1.03
+survival = 1.0
+rows = []
+for year, q in enumerate(rates, start=1):
+    rows.append(
+        (year, q, survival, survival * q, v ** (year - 1), v ** year)
+    )
+    survival *= 1 - q
+
+# Assemble discounted benefits and premium contributions.
+schedule = pd.DataFrame(
+    rows,
+    columns=[
+        "year", "q", "survival", "death",
+        "premium_discount", "claim_discount",
+    ],
+)
+schedule["benefit_pv"] = benefit * schedule.death * schedule.claim_discount
+schedule["premium_factor"] = schedule.survival * schedule.premium_discount
+
+benefit_value = schedule.benefit_pv.sum()
+annuity_factor = schedule.premium_factor.sum()
+net = benefit_value / annuity_factor
+premium = net + 30
+
+# Keep the original premium in force; exclude the £10 allowance from outgo.
+original_premium = 100000 * 0.01 / 1.03 + 30
+reserve = 0.0
+for q in reversed(rates[5:]):
+    reserve = benefit * q * v + (1 - q) * v * reserve - original_premium + 20
+
+baseline_reserve = 0.0
+for _ in range(5):
+    baseline_reserve = (
+        benefit * 0.01 * v + 0.99 * v * baseline_reserve
+        - original_premium + 20
+    )
+print(f"baseline V5={baseline_reserve:.6f}")
+print(f"original gross={original_premium:.6f}")
+
+# Bound an unspecified post-year-ten whole-life death benefit by assuming
+# it can be paid no earlier than year eleven, with non-negative interest.
+tail_bound = benefit * survival * v ** 11
+print(schedule.round(6).to_string(index=False))
+print(f"benefit={benefit_value:.6f} factor={annuity_factor:.6f}")
+print(f"net={net:.6f} gross={premium:.6f}")
+print(f"fixed-premium V5={reserve:.6f} survival10={survival:.9f}")
+print(f"tail_bound={tail_bound:.6f}")
+assert abs(schedule.loc[1, "death"] - 0.995 * 0.006) < 1e-12
+assert 0 <= tail_bound <= benefit * v ** 11
+
+# Benchmarks from an independent high-precision forward cash-flow sum.
+assert abs(benefit_value - 7585.969901372861) < 1e-8
+assert abs(annuity_factor - 8.508386798082586) < 1e-10
+assert abs(net - 891.587333932962) < 1e-8
+assert abs(reserve - 813.633900851941) < 1e-8
+assert abs(survival - 0.908921839353909) < 1e-12
+assert abs(tail_bound - 65662.44755145461) < 1e-8
+```
+
+**R:**
+
+```r
+library(dplyr)
+
+# Synthetic conditional annual mortality, indexed by policy year.
+rates <- c(
+  0.005, 0.006, 0.007, 0.008, 0.009,
+  0.010, 0.011, 0.012, 0.013, 0.014
+)
+benefit <- 100000
+v <- 1 / 1.03
+survival <- 1
+rows <- vector("list", 10)
+for (year in 1:10) {
+  q <- rates[year]
+  rows[[year]] <- tibble(
+    year = year,
+    q = q,
+    survival = survival,
+    death = survival * q,
+    premium_discount = v ^ (year - 1),
+    claim_discount = v ^ year
+  )
+  survival <- survival * (1 - q)
+}
+
+# Assemble discounted benefits and premium contributions.
+schedule <- bind_rows(rows) |>
+  mutate(
+    benefit_pv = benefit * death * claim_discount,
+    premium_factor = survival * premium_discount
+  )
+
+benefit_value <- sum(schedule$benefit_pv)
+annuity_factor <- sum(schedule$premium_factor)
+net <- benefit_value / annuity_factor
+premium <- net + 30
+
+# Keep the original premium in force; exclude the £10 allowance from outgo.
+original_premium <- 100000 * 0.01 / 1.03 + 30
+reserve <- 0
+for (q in rev(rates[6:10])) {
+  reserve <- benefit * q * v + (1 - q) * v * reserve - original_premium + 20
+}
+
+baseline_reserve <- 0
+for (year in 1:5) {
+  baseline_reserve <- benefit * 0.01 * v +
+    0.99 * v * baseline_reserve - original_premium + 20
+}
+cat(sprintf("baseline V5=%.6f\n", baseline_reserve))
+cat(sprintf("original gross=%.6f\n", original_premium))
+
+# Earliest post-term payment is year eleven, with non-negative interest.
+tail_bound <- benefit * survival * v ^ 11
+print(schedule, n = 10, width = Inf)
+cat(sprintf("benefit=%.6f factor=%.6f\n", benefit_value, annuity_factor))
+cat(sprintf("net=%.6f gross=%.6f\n", net, premium))
+cat(sprintf("fixed-premium V5=%.6f survival10=%.9f\n", reserve, survival))
+cat(sprintf("tail_bound=%.6f\n", tail_bound))
+stopifnot(abs(schedule$death[2] - 0.995 * 0.006) < 1e-12)
+stopifnot(tail_bound >= 0, tail_bound <= benefit * v ^ 11)
+
+# Benchmarks from an independent high-precision forward cash-flow sum.
+stopifnot(abs(benefit_value - 7585.969901372861) < 1e-8)
+stopifnot(abs(annuity_factor - 8.508386798082586) < 1e-10)
+stopifnot(abs(net - 891.587333932962) < 1e-8)
+stopifnot(abs(reserve - 813.633900851941) < 1e-8)
+stopifnot(abs(survival - 0.908921839353909) < 1e-12)
+stopifnot(abs(tail_bound - 65662.44755145461) < 1e-8)
+```
+
+
+
 ## Annuities, guarantees and policyholder choice
 
 A life annuity turns a premium or accumulated fund into income contingent on survival. The insurer must finance payments for people who live longer than expected. This section follows the same synthetic 1,000 entrants aged 40 as the term-insurance case, but examines a separate ten-year income contract: £10,000 is paid at each year end if the recipient is alive at that date. Flat annual mortality is 1%, conditional on survival at the previous year end; interest is 3% effective annually. The annuity ends at year ten even if the person survives. There are no expenses, tax, investment defaults or lapses in this income calculation. These are assumptions for teaching, not population data or product terms.
@@ -1112,6 +1290,8 @@ stopifnot(abs(sleeve$cash_after_claims[2] - 1243.30097087) < 1e-6)
 
 These standalone examples check the geometric-sum and proportional-cession benchmarks above. They also check the sleeve delay amount; the annuity timing gap is a separately stipulated cash-flow comparison.
 
+\clearpage
+
 **Python:**
 
 ```python
@@ -1282,6 +1462,108 @@ In the UK, the [PRA's 2025 life stress-test report](https://www.bankofengland.co
 In the US, the [NAIC risk-based capital overview](https://content.naic.org/insurance-topics/risk-based-capital), updated 30 June 2026, describes risk-based capital as a regulatory minimum related to insurer size and risk and as a tool for identifying potentially weakly capitalised insurers. It is not a stand-alone measure of solvency. State law and applicable reporting requirements matter; this high-level comparison does not calculate US statutory reserves or capital and does not assume IFRS 17 is the US statutory reporting basis.
 
 For the case, an actuary might use the pricing model to compare a proposed premium, the reporting model to explain movements in the financial statements, and a prudential model to assess resilience to mortality, market or counterparty stresses. A different answer from each is not automatically an error: first check each measure's purpose, unit of account, assumptions, timing and rules. Conversely, these differences do not excuse unexplained mismatches; reconcile shared underlying data and document the basis changes. Sources accessed 18 December 2026; verify current local requirements and the applicable standard before use in practice. No jurisdiction-specific legal or accounting advice is implied.
+
+## Bringing the decisions together
+
+### Surrender and the obligations that remain
+
+Return to the 1,000 policies at the decision date. Suppose, purely for this comparison, that each continuing policy has £650 present value of future insurer outgo net of future premiums, measured at that date. This is an insurer value, distinct from the holder's personal continuation value. The surrender payment is £500 immediately. At 20% exercise, surrender costs £100,000 and the 800 remaining policies contribute £520,000, totalling £620,000. At 60% exercise these are £300,000 and £260,000, totalling £560,000. Under these stipulated values, higher exercise reduces the insurer's total by £60,000 even while immediate cash outgo rises by £200,000. If the continuing obligation were less than £500 per policy, the direction would reverse. This deterministic comparison does not price the option: it assumes both the exercise fractions and identical continuation values, with no future states, selection or interaction between exercise and value.
+
+### A group accounting bridge
+
+Consider a separate illustrative group of insurance contracts without direct participation features, under the general measurement model. At a measurement date, suppose fulfilment cash flows for remaining coverage are a £500,000 liability and the contractual service margin (CSM) is £100,000. The combined liability is £600,000. Assume no existing loss component and isolate one adverse change relating to future service, with all other movements held fixed.
+
+| Adverse change | Fulfilment cash flows | Closing CSM | Loss recognised | Combined liability |
+|---:|---:|---:|---:|---:|
+| £30,000 | £530,000 | £70,000 | £0 | £600,000 |
+| £120,000 | £620,000 | £0 | £20,000 | £620,000 |
+
+In the first scenario the CSM absorbs the change. In the second it is exhausted and the excess is recognised as a loss, with a loss component established. This is a deliberately isolated bridge, not a statutory calculation; applicable discount rates, risk adjustment, coverage units, interest, service release, grouping and existing loss components matter in practice. The accounting CSM represents unrecognised profit for future service; it is not the £10 per-policy annual pricing allowance in the earlier example. Reinsurance held is accounted for separately and is not netted into this simple issued-contract bridge. See IFRS 17 paragraphs 44 and 48 and B96–B100 in the [IFRS Foundation standard](https://www.ifrs.org/content/dam/ifrs/project/amendments-to-ifrs-17/ifrs-17-incorporating-the-june-2020-amendments.pdf).
+
+### Decision: mortality changes after the premium is fixed
+
+After investigation, a manager revises stipulated year-one conditional mortality from 1% to 1.5% for 1,000 policies. The £100,000 death benefit and already-set premium do not change; assume no lapse for this single-year comparison and a 40% quota share with full recovery. What changes, and does reinsurance settle the liquidity question?
+
+### Worked feedback
+
+Expected gross claims rise from £1,000,000 to £1,500,000. Expected recovery rises from £400,000 to £600,000, leaving £600,000 and £900,000 respectively: the insurer retains £300,000 of the £500,000 increase. The premium is unchanged for the existing policies, so the extra expected retained claims reduce the same-year undiscounted expected cash-flow result by £300,000 before any other changes, assuming the same payment date. This is not a reserve or accounting profit calculation. If recovery is delayed, the insurer must fund gross claims until it arrives: the extra expected gross payment is £500,000 even though the ultimate extra retained amount is £300,000. Actual outcomes vary, and this calculation assumes the treaty covers these claims and ignores default and other changes.
+
+The manager should compare claim-payment dates with liquid funds and recovery dates, then assess whether the revised assumptions require changes to the longer-term projections. Neither the £300,000 cash-flow change nor the temporary funding need is automatically an IFRS 17 loss or a regulatory capital requirement: the former depends on the accounting measurement and service classification, while the latter depends on the applicable prudential framework and stresses. The accounting bridge above illustrates a different, stipulated group-level change and cannot be substituted for this one-year claim calculation.
+
+### Reproduce the comparisons
+
+**Python:**
+
+```python
+import pandas as pd
+
+# Compare immediate surrender payments with the remaining obligations.
+exercise = pd.DataFrame({'fraction': [0.2, 0.6]})
+exercise['surrender'] = 1_000 * exercise['fraction'] * 500
+exercise['continuation'] = 1_000 * (1 - exercise['fraction']) * 650
+exercise['total'] = exercise['surrender'] + exercise['continuation']
+
+# Isolate one adverse future-service change in an accounting group.
+bridge = pd.DataFrame({'adverse_change': [30_000, 120_000]})
+bridge['closing_csm'] = (100_000 - bridge['adverse_change']).clip(lower=0)
+bridge['loss'] = (bridge['adverse_change'] - 100_000).clip(lower=0)
+bridge['liability'] = 500_000 + bridge['adverse_change'] + bridge['closing_csm']
+
+# Compare expected claims before and after the mortality revision.
+claims = pd.DataFrame({'mortality': [0.01, 0.015]})
+claims['gross'] = 1_000 * claims['mortality'] * 100_000
+claims['recovery'] = 0.4 * claims['gross']
+claims['retained'] = claims['gross'] - claims['recovery']
+
+print(exercise.to_string(index=False))
+print(bridge.to_string(index=False))
+print(claims.to_string(index=False))
+
+# Hand checks for the three independent scenarios.
+assert list(exercise["total"]) == [620000, 560000]
+assert list(bridge["loss"]) == [0, 20000]
+assert list(claims["retained"]) == [600000, 900000]
+```
+
+**R:**
+
+```r
+library(dplyr)
+
+# Compare immediate surrender payments with the remaining obligations.
+exercise <- tibble(fraction = c(0.2, 0.6)) |>
+  mutate(
+    surrender = 1000 * fraction * 500,
+    continuation = 1000 * (1 - fraction) * 650,
+    total = surrender + continuation
+  )
+
+# Isolate one adverse future-service change in an accounting group.
+bridge <- tibble(adverse_change = c(30000, 120000)) |>
+  mutate(
+    closing_csm = pmax(100000 - adverse_change, 0),
+    loss = pmax(adverse_change - 100000, 0),
+    liability = 500000 + adverse_change + closing_csm
+  )
+
+# Compare expected claims before and after the mortality revision.
+claims <- tibble(mortality = c(0.01, 0.015)) |>
+  mutate(
+    gross = 1000 * mortality * 100000,
+    recovery = 0.4 * gross,
+    retained = gross - recovery
+  )
+
+print(exercise)
+print(bridge)
+print(claims)
+
+# Hand checks for the three independent scenarios.
+stopifnot(all(exercise$total == c(620000, 560000)))
+stopifnot(all(bridge$loss == c(0, 20000)))
+stopifnot(all(claims$retained == c(600000, 900000)))
+```
+
 
 ## Further work and sources
 

@@ -83,3 +83,27 @@ id = "risk-comparisons-r"
 language = "r"
 script = "examples/risk_comparisons.R"
 profile = "r-graph"
+
+[[examples]]
+id = "changing-basis-python"
+language = "python"
+script = "examples/changing_basis.py"
+profile = "python-data"
+
+[[examples]]
+id = "changing-basis-r"
+language = "r"
+script = "examples/changing_basis.R"
+profile = "r-graph"
+
+[[examples]]
+id = "synthesis-python"
+language = "python"
+script = "examples/synthesis.py"
+profile = "python-data"
+
+[[examples]]
+id = "synthesis-r"
+language = "r"
+script = "examples/synthesis.R"
+profile = "r-graph"
