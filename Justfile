@@ -165,6 +165,31 @@ check-primer-evidence-changed:
   for project in "${!projects[@]}"; do
     brief="$project/$project.brief.md"
     audit="$project/$project.audit.md"
+    case_contract="$project/$project.case.md"
+    [[ -e "$root/$project/case-contract.md" ]] && case_contract="$project/case-contract.md"
+    # A new project may contain only its planning documents before
+    # drafting starts. Inspect the filesystem and index, including ignored files.
+    planning_only=1
+    while IFS= read -r -d '' item; do
+      [[ "$item" == "$brief" || "$item" == "$case_contract" ]] || planning_only=0
+    done < <(git -C "$root" ls-files -z -- "$project/"; find "$root/$project" -mindepth 1 -print0 2>/dev/null | while IFS= read -r -d '' item; do printf '%s\0' "${item#"$root/"}"; done)
+    while IFS= read -r -d '' item; do
+      [[ "$item" != "$project/"* || "$item" == "$brief" || "$item" == "$case_contract" ]] || planning_only=0
+    done < "$paths"
+    while IFS= read -r -d '' item; do
+      [[ "$item" == "$brief" || "$item" == "$case_contract" ]] || planning_only=0
+    done < <(git -C "$root" ls-tree -r --name-only -z "$merge_base" -- "$project/")
+    if [[ "$planning_only" == 1 && -f "$root/$brief" && ! -L "$root/$brief" && -f "$root/$case_contract" && ! -L "$root/$case_contract" ]]; then
+      if ! git -C "$root" ls-files --error-unmatch -- "$brief" >/dev/null 2>&1 && \
+         ! git -C "$root" ls-files --error-unmatch -- "$case_contract" >/dev/null 2>&1 && \
+         ! git -C "$root" cat-file -e "HEAD:$brief" 2>/dev/null && \
+         ! git -C "$root" cat-file -e "HEAD:$case_contract" 2>/dev/null; then
+        continue
+      fi
+      if evidence_in_index "$brief" && evidence_in_index "$case_contract"; then
+        continue
+      fi
+    fi
     if ! git -C "$root" cat-file -e "$merge_base:$project" 2>/dev/null && \
        { ! evidence_in_index "$brief" || ! evidence_in_index "$audit"; }; then
       printf 'New primer %s requires both tracked brief and audit\n' "$project" >&2
