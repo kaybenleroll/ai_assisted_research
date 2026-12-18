@@ -2,11 +2,11 @@
 
 - Issue and milestone: #1004, [General insurance actuarial primer](https://github.com/kaybenleroll/ai_assisted_research/milestone/2); related implementation issues #1005, #1013, #1014, #1015 and #1006.
 - Brief revision: `general-insurance-plan-v1`.
-- Source revision: 9483e4d44ccec534d0415ad181e995e887454d81
-- Source SHA-256: 1947f1400ce26ff88a03e770f0674883eeb5b0a19693e075ae71d3362978f150
+- Source revision: 8f3d5b618a2fa57e31f5adb9df5bd873c3a34743
+- Source SHA-256: ca0846a9fbf92bd48d2e1e52cc6f01f67d20315a86228bb80ca57750861b183e
 - Original planning baseline: `672d7a9d57b480bc1989758007d7dc9d1e0f7b4d`.
 - Tracked path: `primer_actuarial_general_insurance/primer_actuarial_general_insurance.brief.md`; the case remains under `maintenance/docs/plans/`, and the draft is `primer_actuarial_general_insurance/primer_actuarial_general_insurance.md`.
-- State: ready for the authorised release of the existing draft. On 17 December 2026 the owner judged it good enough to call done for now and authorised PR creation, merge and closure; the decision applies to the reviewed source and outputs, with the audit limitations retained.
+- State: revision review in progress; combined recipe and CI remain pending. The owner authorised release without a claim of manual review of this R-style revision. The prior 17 December approval was for the then-reviewed source and outputs; see the audit for current evidence and limitations.
 - Reader: the project owner, based on the request and established project reader guidance. Assume general technical literacy; do not assume actuarial expertise or prior calculus. The primer is also useful to a technically literate reader approaching insurance for the first time.
 - Prerequisites: comfort reading elementary algebra and charts is a working assumption, not a claim about the owner's training. Explain probability, expected values, discounting, distributions, uncertainty and necessary notation where first used. Do not require specialist actuarial texts, another primer, access to proprietary data, or knowledge of calculus. Introduce any derivatives used and their purpose before use.
 - Problem and motivation: an insurer must set a price for uncertain future claims, estimate what it still owes on past claims, and manage exposure to rare correlated losses. These decisions use related but different data, time horizons and assumptions; confusing them produces misleading prices, liabilities or capital decisions.
@@ -220,6 +220,21 @@ Plan exercises with worked solutions that explain reasoning and common errors: r
 - Review: a bounded independent agent review checked the integrated calculations, dates, event assumptions, selected sensitivities and case lineage; it is not professional actuarial sign-off. Its identified cash scaling, gross-price and date-filter issues were corrected in the probes. The matrix, reader depth, outline boundaries, sources and exclusions still need independent review; resolve findings before declaring the plan ready.
 - Test: verify brief/case links and Markdown; the paired brief/audit checker and source-bound audit cannot validate a pre-source plan as a completed audit. Run them when those artefacts exist. Mechanical shape checks do not prove teaching quality.
 - Decision: planning work is in progress. Complete the remaining independent reader and scope review, resolve its findings and agree the reader-facing scope before drafting. Verify detailed method sources during implementation and complete publication examples and checks before release.
+
+## First-draft reader checkpoint
+
+- Source revision: 8f3d5b618a2fa57e31f5adb9df5bd873c3a34743
+- Source path: primer_actuarial_general_insurance/primer_actuarial_general_insurance.md
+- Source SHA-256: ca0846a9fbf92bd48d2e1e52cc6f01f67d20315a86228bb80ca57750861b183e
+- Brief SHA-256: c911eea66d862742b3707b8329abb0d610882966dd4f167207214396d8751f91
+
+| Category | Status | Evidence or rationale |
+|---|---|---|
+| coverage-depth | checked | Two reviewers read source lines 1–3100 and 3101–6201, respectively; all current concept-role passages checked. The audit records the unfinished current route review and gate. |
+| practical-data | checked | The team read the synthetic policy and claim records and worked routes; the audit records separate execution evidence and limits. |
+| languages | checked | Coordinator reports all 21 R scripts reviewed and styled, 45 R blocks matched, and 46 examples passed on code-identical pre-pagination source. Render reviewer tested 45 paired groups. |
+| figures | checked | Render reviewer reports inspection of all 185 PDF pages using contact sheets and subsequent changed-page inspection; no clipping observed. |
+| issues | checked | Coordinator checked issue #1028 and reports 21 R scripts reviewed, 45 blocks matched, examples and render QA; combined recipe and CI remain pending. See audit for provenance and limits. |
 
 ## Post-Draft Teaching-Depth Checkpoint
 
