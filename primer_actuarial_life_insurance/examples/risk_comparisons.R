@@ -1,0 +1,58 @@
+library(dplyr)
+
+# The same proportional share applies to gross premium and expected claims.
+premium <- 1000 * (100000 * 0.01 / 1.03 + 30)
+claims <- 1000 * 0.01 * 100000
+shares <- tibble(share = c(0, 0.4, 0.6, 1)) |>
+  mutate(
+    gross_premium = premium,
+    ceded_premium = premium * share,
+    retained_premium = premium * (1 - share),
+    gross_claim = claims,
+    ceded_claim = claims * share,
+    retained_claim = claims * (1 - share)
+  )
+print(shares, n = 4, width = Inf)
+
+# Compare the life-only and five-year-certain income schedules.
+v <- 1 / 1.03
+annuity <- tibble(mortality = c(0.01, 0.005)) |>
+  rowwise() |>
+  mutate(
+    plain = sum(10000 * v ^ (1:10) * (1 - mortality) ^ (1:10)),
+    guaranteed = sum(
+      10000 * v ^ (1:10) *
+        ifelse(1:10 <= 5, 1, (1 - mortality) ^ (1:10))
+    ),
+    uplift = guaranteed - plain
+  ) |>
+  ungroup()
+print(annuity, n = 2, width = Inf)
+
+# Check independently derived geometric sums and cession boundaries.
+stopifnot(abs(annuity$plain[1] - 80946.063307958) < 1e-8)
+stopifnot(abs(annuity$uplift[1] - 1329.333671100) < 1e-8)
+stopifnot(abs(annuity$plain[2] - 83092.375950334) < 1e-8)
+stopifnot(abs(annuity$uplift[2] - 669.029214000) < 1e-6)
+stopifnot(shares$ceded_claim[1] == 0)
+stopifnot(shares$ceded_claim[2] == 400000)
+stopifnot(shares$retained_claim[4] == 0)
+
+# Compare permanent failure with a payment delay in the liquidity sleeve.
+recovery <- shares$ceded_claim[2]
+failed <- 0.2 * recovery
+buffer <- 10000 + premium * 0.6 - 20000 + 20000 - 600000
+delay_gap <- recovery - buffer
+cat(sprintf("Failed recovery=%.2f; delay funding gap=%.2f\n", failed, delay_gap))
+stopifnot(failed == 80000)
+stopifnot(abs(delay_gap - 389475.728155) < 1e-6)
+# First-year certain income and the stipulated year-two asset maturity.
+annuity_cash <- tibble(
+  year = c(1, 2),
+  payment = c(10000, 10000),
+  asset_receipt = c(0, 10000)
+) |>
+  mutate(net_cash = asset_receipt - payment)
+first_year_gap <- -annuity_cash$net_cash[1]
+cat(sprintf("Annuity first-year funding gap=%.2f\n", first_year_gap))
+stopifnot(first_year_gap == 10000)

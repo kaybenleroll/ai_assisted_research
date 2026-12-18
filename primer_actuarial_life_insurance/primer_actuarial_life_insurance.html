@@ -722,9 +722,14 @@ schedules</a></li>
 promise</a>
 <ul>
 <li><a href="#sharing-the-death-claim" id="toc-sharing-the-death-claim"><span class="toc-section-number">6.1</span> Sharing the death claim</a></li>
-<li><a href="#risk-beyond-the-expected-ledger" id="toc-risk-beyond-the-expected-ledger"><span class="toc-section-number">6.2</span> Risk beyond the expected
+<li><a href="#choosing-the-ceded-share" id="toc-choosing-the-ceded-share"><span class="toc-section-number">6.2</span> Choosing the ceded share</a></li>
+<li><a href="#risk-beyond-the-expected-ledger" id="toc-risk-beyond-the-expected-ledger"><span class="toc-section-number">6.3</span> Risk beyond the expected
 ledger</a></li>
-<li><a href="#reproduce-the-ledger" id="toc-reproduce-the-ledger"><span class="toc-section-number">6.3</span> Reproduce the ledger</a></li>
+<li><a href="#a-timing-decision-for-the-annuity" id="toc-a-timing-decision-for-the-annuity"><span class="toc-section-number">6.4</span> A timing decision for the
+annuity</a></li>
+<li><a href="#reproduce-the-ledger" id="toc-reproduce-the-ledger"><span class="toc-section-number">6.5</span> Reproduce the ledger</a></li>
+<li><a href="#reproduce-the-guarantee-and-cession-comparisons" id="toc-reproduce-the-guarantee-and-cession-comparisons"><span class="toc-section-number">6.6</span> Reproduce the guarantee and
+cession comparisons</a></li>
 </ul></li>
 <li><a href="#reporting-the-same-promise-for-different-purposes" id="toc-reporting-the-same-promise-for-different-purposes"><span class="toc-section-number">7</span> Reporting the same promise for
 different purposes</a>
@@ -2050,6 +2055,52 @@ These outcomes use opposite triggers: living to a payment date versus
 dying during a covered year. The comparison is a deterministic stress,
 not a probability distribution of outcomes or an estimate of the cost of
 hedging longevity.</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 26%" />
+<col style="width: 26%" />
+<col style="width: 26%" />
+</colgroup>
+<thead>
+<tr>
+<th>Annual mortality</th>
+<th style="text-align: right;">Plain annuity EPV</th>
+<th style="text-align: right;">Five-year-certain EPV</th>
+<th style="text-align: right;">Guarantee uplift</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1%</td>
+<td style="text-align: right;">£80,946.06</td>
+<td style="text-align: right;">£82,275.40</td>
+<td style="text-align: right;">£1,329.33</td>
+</tr>
+<tr>
+<td>0.5%</td>
+<td style="text-align: right;">£83,092.38</td>
+<td style="text-align: right;">£83,761.41</td>
+<td style="text-align: right;">£669.03</td>
+</tr>
+</tbody>
+</table>
+<p>Lower mortality raises the cost of the plain annuity because more
+payments are made to surviving annuitants, but reduces the incremental
+guarantee cost because fewer deaths occur during the certain period. The
+table changes mortality alone; no fitted longevity improvement, payment
+escalation or dependence is modelled. This guaranteed payment is not an
+exercise option: it does not depend on a policyholder choosing whether
+to surrender.</p>
+<p>A separate hand check uses v = 1/1.03 and p = 1 − q. The plain value
+is £10,000 times the ten-term geometric sum of (vp)^t, t = 1,…,10. The
+guarantee uplift is £10,000 times the sum of v^t(1 − p^t) for t = 1,…,5.
+Decimal arithmetic on these sums gives £80,946.063308 and £1,329.333671
+at q = 1%, and £83,092.375950 and £669.029214 at q = 0.5%. Adding each
+pair gives the guaranteed values. The <a href="https://www.soa.org/globalassets/assets/files/static-pages/research/arch/2005/arch05v39n2_3.pdf#page=15">SOA
+financial mathematics paper</a> derives the annual life-annuity
+survival-weighted value and its finite-term extension; the
+certain-period comparison is this example’s own calculation.</p>
 <p>A decision-maker could use the changed payment schedule to compare
 liabilities with assets expected at corresponding dates. A higher
 present value alone does not establish a liquidity shortfall: actual
@@ -2270,7 +2321,86 @@ shortfall is immediate and no other flows change, year-end assets fall
 to £8,157,940. The stress illustrates counterparty exposure, not a
 forecast of default. In practice treaty wording, timing, collateral,
 other recoveries and the reinsurer’s financial condition matter.</p>
-<h2 data-number="6.2" role="heading" aria-level="3" id="risk-beyond-the-expected-ledger"><span class="header-section-number">6.2</span> Risk beyond the expected
+<h2 data-number="6.2" role="heading" aria-level="3" id="choosing-the-ceded-share"><span class="header-section-number">6.2</span> Choosing the ceded share</h2>
+<p>Gross premium is £1,000,873.79 and gross claims are £1,000,000 in
+each scenario. The premium split is:</p>
+<table>
+<thead>
+<tr>
+<th>Ceded share</th>
+<th style="text-align: right;">Ceded premium</th>
+<th style="text-align: right;">Retained premium</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0%</td>
+<td style="text-align: right;">£0</td>
+<td style="text-align: right;">£1,000,873.79</td>
+</tr>
+<tr>
+<td>40%</td>
+<td style="text-align: right;">£400,349.51</td>
+<td style="text-align: right;">£600,524.27</td>
+</tr>
+<tr>
+<td>60%</td>
+<td style="text-align: right;">£600,524.27</td>
+<td style="text-align: right;">£400,349.51</td>
+</tr>
+<tr>
+<td>100%</td>
+<td style="text-align: right;">£1,000,873.79</td>
+<td style="text-align: right;">£0</td>
+</tr>
+</tbody>
+</table>
+<p>The expected claim split, before any recovery failure, is:</p>
+<table>
+<thead>
+<tr>
+<th>Ceded share</th>
+<th style="text-align: right;">Reinsurance recovery</th>
+<th style="text-align: right;">Retained claims</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0%</td>
+<td style="text-align: right;">£0</td>
+<td style="text-align: right;">£1,000,000</td>
+</tr>
+<tr>
+<td>40%</td>
+<td style="text-align: right;">£400,000</td>
+<td style="text-align: right;">£600,000</td>
+</tr>
+<tr>
+<td>60%</td>
+<td style="text-align: right;">£600,000</td>
+<td style="text-align: right;">£400,000</td>
+</tr>
+<tr>
+<td>100%</td>
+<td style="text-align: right;">£1,000,000</td>
+<td style="text-align: right;">£0</td>
+</tr>
+</tbody>
+</table>
+<p>Before rounding, gross equals ceded plus retained in each row;
+displayed pennies can differ by one penny because the components are
+rounded separately. The zero and full-cession rows check the boundaries.
+Independently, 40% of £1 million is £400,000 and 60% is £600,000;
+applying the same proportions to the unrounded premium gives the
+displayed values. A larger share reduces retained claim exposure but
+also transfers premium and increases reliance on the reinsurer. It does
+not erase the policyholder’s claim on the insurer. Treaty terms, cost,
+collateral, counterparty concentration and capital effects all matter to
+the decision; the proportional example establishes no optimal share.</p>
+<p>The tables compare alternative shares on the same first-year expected
+flows. The 40% row is the treaty used in the ledger above; the other
+rows are scenarios.</p>
+<h2 data-number="6.3" role="heading" aria-level="3" id="risk-beyond-the-expected-ledger"><span class="header-section-number">6.3</span> Risk beyond the expected
 ledger</h2>
 <p>The same cohort ledger gives a two-year cash-flow ladder on the 40%
 quota-share basis. Premium and expense occur at each year start, and
@@ -2339,17 +2469,17 @@ start inflow is 60% of £990,865 less £19,800 expense, or £574,719. In
 the actual illustrative £8 million ledger, start inflows join opening
 assets, the balance earns 3%, and then retained claims are paid; it
 therefore has a different closing balance from simply adding the two
-rows without interest. For a concrete maturity comparison, replace the
-idealised 3% account with a stipulated alternative asset arrangement for
-this same cohort. Earmark £10,000 cash from the initial £8 million and
-two assets, also within that £8 million, that pay £20,000 at the end of
-year one and £10,000 at the end of year two. The remaining assets are
-excluded from this sleeve; no sale, borrowing, interest or other cash
-flow is allowed within it. Apply the cohort net start flows and retained
-claims in the table to this sleeve, with each asset payment and
-reinsurance recovery available before the end-of-year claim. These are
-stipulated maturities, not a decomposition of the earlier
-interest-earning account.</p>
+rows without interest.</p>
+<p>For a concrete maturity comparison, replace the idealised 3% account
+with a stipulated alternative asset arrangement for this same cohort.
+Earmark £10,000 cash from the initial £8 million and two assets, also
+within that £8 million, that pay £20,000 at the end of year one and
+£10,000 at the end of year two. The remaining assets are excluded from
+this sleeve; no sale, borrowing, interest or other cash flow is allowed
+within it. Apply the cohort net start flows and retained claims in the
+table to this sleeve, with each asset payment and reinsurance recovery
+available before the end-of-year claim. These are stipulated maturities,
+not a decomposition of the earlier interest-earning account.</p>
 <table>
 <thead>
 <tr>
@@ -2390,14 +2520,15 @@ interest-earning account.</p>
 £1,243.30. The cushion is positive on this expected path but small
 relative to claims. A delayed £400,000 year-one reinsurance recovery,
 for example, would require £389,475.73 of interim cash at that claim
-date under these stipulated flows. The insurer would need to consider
-liquid assets, sale costs, borrowing and recovery timing; actual claims
-and asset receipts may differ from expectations. This is a timing
-comparison, not a solvency or capital calculation, and the alternative
-sleeve does not reproduce the original 3% ledger’s asset balance. The
-separate three-year ladder below illustrates how different maturities
-can create a funding gap; it is not another projection of this
-cohort.</p>
+date under these stipulated flows. Unlike the £80,000 permanent recovery
+failure above, this delay assumes eventual full recovery. The insurer
+would need to consider liquid assets, sale costs, borrowing and recovery
+timing; actual claims and asset receipts may differ from expectations.
+This is a timing comparison, not a solvency or capital calculation, and
+the alternative sleeve does not reproduce the original 3% ledger’s asset
+balance. The separate three-year ladder below illustrates how different
+maturities can create a funding gap; it is not another projection of
+this cohort.</p>
 <p>A single 3% account hides maturity and market risk. Consider a claim
 due in ten years funded by assets paying cash in twenty: equal present
 values today do not ensure cash is available at the claim date. Selling
@@ -2482,7 +2613,20 @@ life stress-test report</a> and <a href="https://content.naic.org/insurance-topi
 risk-based capital overview</a> describe UK and US approaches
 respectively; their rules are jurisdiction-specific and this
 illustration implements neither.</p>
-<h2 data-number="6.3" role="heading" aria-level="3" id="reproduce-the-ledger"><span class="header-section-number">6.3</span>
+<h2 data-number="6.4" role="heading" aria-level="3" id="a-timing-decision-for-the-annuity"><span class="header-section-number">6.4</span> A timing decision for the
+annuity</h2>
+<p>Consider the guaranteed annuity, separately from the term treaty. The
+year-one payment of £10,000 is certain under its guarantee. An asset
+that pays £10,000 only at the end of year two cannot alone fund that
+first payment, even though its nominal proceeds match the year-one
+obligation. Assume no cash or other year-one funding is available. The
+insurer must obtain funding, or sell or borrow against the asset if
+feasible. The funding gap at the payment date is £10,000 before
+financing costs. This is a timing comparison, not a market valuation; no
+price, yield, sale proceeds or regulatory capital result is assumed. The
+actual insurer would also model the other annuity payments, mortality,
+reinvestment and liquidity under stress.</p>
+<h2 data-number="6.5" role="heading" aria-level="3" id="reproduce-the-ledger"><span class="header-section-number">6.5</span>
 Reproduce the ledger</h2>
 <p>Both examples are standalone and produce the same expected ledger.
 Each tests the independent year-one balance and recovery shortfall
@@ -2616,6 +2760,141 @@ above. Rounding is for display.</p>
 <span id="cb15-56"><a href="#cb15-56" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(sleeve, <span class="at">n =</span> <span class="cn">Inf</span>)</span>
 <span id="cb15-57"><a href="#cb15-57" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(sleeve<span class="sc">$</span>cash_after_claims[<span class="dv">1</span>] <span class="sc">-</span> <span class="fl">10524.27184466</span>) <span class="sc">&lt;</span> <span class="fl">1e-6</span>)</span>
 <span id="cb15-58"><a href="#cb15-58" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(sleeve<span class="sc">$</span>cash_after_claims[<span class="dv">2</span>] <span class="sc">-</span> <span class="fl">1243.30097087</span>) <span class="sc">&lt;</span> <span class="fl">1e-6</span>)</span></code></pre></div>
+<h2 data-number="6.6" role="heading" aria-level="3" id="reproduce-the-guarantee-and-cession-comparisons"><span class="header-section-number">6.6</span> Reproduce the guarantee and
+cession comparisons</h2>
+<p>These standalone examples check the geometric-sum and
+proportional-cession benchmarks above. They also check the sleeve delay
+amount; the annuity timing gap is a separately stipulated cash-flow
+comparison.</p>
+<p><strong>Python:</strong></p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="co"># The same proportional share applies to gross premium and expected claims.</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>premium <span class="op">=</span> <span class="dv">1000</span> <span class="op">*</span> (<span class="dv">100000</span> <span class="op">*</span> <span class="fl">0.01</span> <span class="op">/</span> <span class="fl">1.03</span> <span class="op">+</span> <span class="dv">30</span>)</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>claims <span class="op">=</span> <span class="dv">1000</span> <span class="op">*</span> <span class="fl">0.01</span> <span class="op">*</span> <span class="dv">100000</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>shares <span class="op">=</span> pd.DataFrame({<span class="st">&quot;share&quot;</span>: [<span class="fl">0.0</span>, <span class="fl">0.4</span>, <span class="fl">0.6</span>, <span class="fl">1.0</span>]})</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>shares[<span class="st">&quot;gross_premium&quot;</span>] <span class="op">=</span> premium</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>shares[<span class="st">&quot;ceded_premium&quot;</span>] <span class="op">=</span> premium <span class="op">*</span> shares[<span class="st">&quot;share&quot;</span>]</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>shares[<span class="st">&quot;retained_premium&quot;</span>] <span class="op">=</span> premium <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> shares[<span class="st">&quot;share&quot;</span>])</span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>shares[<span class="st">&quot;gross_claim&quot;</span>] <span class="op">=</span> claims</span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>shares[<span class="st">&quot;ceded_claim&quot;</span>] <span class="op">=</span> claims <span class="op">*</span> shares[<span class="st">&quot;share&quot;</span>]</span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>shares[<span class="st">&quot;retained_claim&quot;</span>] <span class="op">=</span> claims <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> shares[<span class="st">&quot;share&quot;</span>])</span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(shares.<span class="bu">round</span>(<span class="dv">2</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Compare the life-only and five-year-certain income schedules.</span></span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>v <span class="op">=</span> <span class="dv">1</span> <span class="op">/</span> <span class="fl">1.03</span></span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> []</span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> q <span class="kw">in</span> (<span class="fl">0.01</span>, <span class="fl">0.005</span>):</span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> <span class="dv">1</span> <span class="op">-</span> q</span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>    plain <span class="op">=</span> <span class="bu">sum</span>(<span class="dv">10000</span> <span class="op">*</span> v<span class="op">**</span>t <span class="op">*</span> p<span class="op">**</span>t <span class="cf">for</span> t <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">11</span>))</span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a>    guaranteed <span class="op">=</span> <span class="bu">sum</span>(</span>
+<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a>        <span class="dv">10000</span> <span class="op">*</span> v<span class="op">**</span>t <span class="op">*</span> (<span class="dv">1</span> <span class="cf">if</span> t <span class="op">&lt;=</span> <span class="dv">5</span> <span class="cf">else</span> p<span class="op">**</span>t)</span>
+<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> t <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">11</span>)</span>
+<span id="cb16-24"><a href="#cb16-24" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb16-25"><a href="#cb16-25" aria-hidden="true" tabindex="-1"></a>    rows.append((q, plain, guaranteed, guaranteed <span class="op">-</span> plain))</span>
+<span id="cb16-26"><a href="#cb16-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-27"><a href="#cb16-27" aria-hidden="true" tabindex="-1"></a>annuity <span class="op">=</span> pd.DataFrame(</span>
+<span id="cb16-28"><a href="#cb16-28" aria-hidden="true" tabindex="-1"></a>    rows, columns<span class="op">=</span>[<span class="st">&quot;mortality&quot;</span>, <span class="st">&quot;plain&quot;</span>, <span class="st">&quot;guaranteed&quot;</span>, <span class="st">&quot;uplift&quot;</span>]</span>
+<span id="cb16-29"><a href="#cb16-29" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb16-30"><a href="#cb16-30" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(</span>
+<span id="cb16-31"><a href="#cb16-31" aria-hidden="true" tabindex="-1"></a>    annuity.to_string(</span>
+<span id="cb16-32"><a href="#cb16-32" aria-hidden="true" tabindex="-1"></a>        index<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb16-33"><a href="#cb16-33" aria-hidden="true" tabindex="-1"></a>        formatters<span class="op">=</span>{</span>
+<span id="cb16-34"><a href="#cb16-34" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;mortality&quot;</span>: <span class="st">&quot;</span><span class="sc">{:.3f}</span><span class="st">&quot;</span>.<span class="bu">format</span>,</span>
+<span id="cb16-35"><a href="#cb16-35" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;plain&quot;</span>: <span class="st">&quot;</span><span class="sc">{:.2f}</span><span class="st">&quot;</span>.<span class="bu">format</span>,</span>
+<span id="cb16-36"><a href="#cb16-36" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;guaranteed&quot;</span>: <span class="st">&quot;</span><span class="sc">{:.2f}</span><span class="st">&quot;</span>.<span class="bu">format</span>,</span>
+<span id="cb16-37"><a href="#cb16-37" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;uplift&quot;</span>: <span class="st">&quot;</span><span class="sc">{:.2f}</span><span class="st">&quot;</span>.<span class="bu">format</span>,</span>
+<span id="cb16-38"><a href="#cb16-38" aria-hidden="true" tabindex="-1"></a>        },</span>
+<span id="cb16-39"><a href="#cb16-39" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb16-40"><a href="#cb16-40" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb16-41"><a href="#cb16-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-42"><a href="#cb16-42" aria-hidden="true" tabindex="-1"></a><span class="co"># Check independently derived geometric sums and cession boundaries.</span></span>
+<span id="cb16-43"><a href="#cb16-43" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">abs</span>(annuity.loc[<span class="dv">0</span>, <span class="st">&quot;plain&quot;</span>] <span class="op">-</span> <span class="fl">80946.063307958</span>) <span class="op">&lt;</span> <span class="fl">1e-8</span></span>
+<span id="cb16-44"><a href="#cb16-44" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">abs</span>(annuity.loc[<span class="dv">0</span>, <span class="st">&quot;uplift&quot;</span>] <span class="op">-</span> <span class="fl">1329.333671100</span>) <span class="op">&lt;</span> <span class="fl">1e-8</span></span>
+<span id="cb16-45"><a href="#cb16-45" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">abs</span>(annuity.loc[<span class="dv">1</span>, <span class="st">&quot;plain&quot;</span>] <span class="op">-</span> <span class="fl">83092.375950334</span>) <span class="op">&lt;</span> <span class="fl">1e-8</span></span>
+<span id="cb16-46"><a href="#cb16-46" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">abs</span>(annuity.loc[<span class="dv">1</span>, <span class="st">&quot;uplift&quot;</span>] <span class="op">-</span> <span class="fl">669.029214000</span>) <span class="op">&lt;</span> <span class="fl">1e-6</span></span>
+<span id="cb16-47"><a href="#cb16-47" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> shares.loc[<span class="dv">0</span>, <span class="st">&quot;ceded_claim&quot;</span>] <span class="op">==</span> <span class="dv">0</span></span>
+<span id="cb16-48"><a href="#cb16-48" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> shares.loc[<span class="dv">1</span>, <span class="st">&quot;ceded_claim&quot;</span>] <span class="op">==</span> <span class="dv">400000</span></span>
+<span id="cb16-49"><a href="#cb16-49" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> shares.loc[<span class="dv">3</span>, <span class="st">&quot;retained_claim&quot;</span>] <span class="op">==</span> <span class="dv">0</span></span>
+<span id="cb16-50"><a href="#cb16-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-51"><a href="#cb16-51" aria-hidden="true" tabindex="-1"></a><span class="co"># Compare permanent failure with a payment delay in the liquidity sleeve.</span></span>
+<span id="cb16-52"><a href="#cb16-52" aria-hidden="true" tabindex="-1"></a>recovery <span class="op">=</span> shares.loc[<span class="dv">1</span>, <span class="st">&quot;ceded_claim&quot;</span>]</span>
+<span id="cb16-53"><a href="#cb16-53" aria-hidden="true" tabindex="-1"></a>failed <span class="op">=</span> <span class="fl">0.2</span> <span class="op">*</span> recovery</span>
+<span id="cb16-54"><a href="#cb16-54" aria-hidden="true" tabindex="-1"></a><span class="bu">buffer</span> <span class="op">=</span> <span class="dv">10000</span> <span class="op">+</span> premium <span class="op">*</span> <span class="fl">0.6</span> <span class="op">-</span> <span class="dv">20000</span> <span class="op">+</span> <span class="dv">20000</span> <span class="op">-</span> <span class="dv">600000</span></span>
+<span id="cb16-55"><a href="#cb16-55" aria-hidden="true" tabindex="-1"></a>delay_gap <span class="op">=</span> recovery <span class="op">-</span> <span class="bu">buffer</span></span>
+<span id="cb16-56"><a href="#cb16-56" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Failed recovery=</span><span class="sc">{</span>failed<span class="sc">:.2f}</span><span class="ss">; delay funding gap=</span><span class="sc">{</span>delay_gap<span class="sc">:.2f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb16-57"><a href="#cb16-57" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> failed <span class="op">==</span> <span class="dv">80000</span></span>
+<span id="cb16-58"><a href="#cb16-58" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">abs</span>(delay_gap <span class="op">-</span> <span class="fl">389475.728155</span>) <span class="op">&lt;</span> <span class="fl">1e-6</span></span>
+<span id="cb16-59"><a href="#cb16-59" aria-hidden="true" tabindex="-1"></a><span class="co"># First-year certain income and the stipulated year-two asset maturity.</span></span>
+<span id="cb16-60"><a href="#cb16-60" aria-hidden="true" tabindex="-1"></a>annuity_cash <span class="op">=</span> pd.DataFrame(</span>
+<span id="cb16-61"><a href="#cb16-61" aria-hidden="true" tabindex="-1"></a>    {<span class="st">&quot;year&quot;</span>: [<span class="dv">1</span>, <span class="dv">2</span>], <span class="st">&quot;payment&quot;</span>: [<span class="dv">10000</span>, <span class="dv">10000</span>],</span>
+<span id="cb16-62"><a href="#cb16-62" aria-hidden="true" tabindex="-1"></a>     <span class="st">&quot;asset_receipt&quot;</span>: [<span class="dv">0</span>, <span class="dv">10000</span>]}</span>
+<span id="cb16-63"><a href="#cb16-63" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb16-64"><a href="#cb16-64" aria-hidden="true" tabindex="-1"></a>annuity_cash[<span class="st">&quot;net_cash&quot;</span>] <span class="op">=</span> (</span>
+<span id="cb16-65"><a href="#cb16-65" aria-hidden="true" tabindex="-1"></a>    annuity_cash[<span class="st">&quot;asset_receipt&quot;</span>] <span class="op">-</span> annuity_cash[<span class="st">&quot;payment&quot;</span>]</span>
+<span id="cb16-66"><a href="#cb16-66" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb16-67"><a href="#cb16-67" aria-hidden="true" tabindex="-1"></a>first_year_gap <span class="op">=</span> <span class="op">-</span>annuity_cash.loc[<span class="dv">0</span>, <span class="st">&quot;net_cash&quot;</span>]</span>
+<span id="cb16-68"><a href="#cb16-68" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Annuity first-year funding gap=</span><span class="sc">{</span>first_year_gap<span class="sc">:.2f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb16-69"><a href="#cb16-69" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> first_year_gap <span class="op">==</span> <span class="dv">10000</span></span></code></pre></div>
+<p><strong>R:</strong></p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="co"># The same proportional share applies to gross premium and expected claims.</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>premium <span class="ot">&lt;-</span> <span class="dv">1000</span> <span class="sc">*</span> (<span class="dv">100000</span> <span class="sc">*</span> <span class="fl">0.01</span> <span class="sc">/</span> <span class="fl">1.03</span> <span class="sc">+</span> <span class="dv">30</span>)</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>claims <span class="ot">&lt;-</span> <span class="dv">1000</span> <span class="sc">*</span> <span class="fl">0.01</span> <span class="sc">*</span> <span class="dv">100000</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>shares <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">share =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.4</span>, <span class="fl">0.6</span>, <span class="dv">1</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">gross_premium =</span> premium,</span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">ceded_premium =</span> premium <span class="sc">*</span> share,</span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">retained_premium =</span> premium <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> share),</span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">gross_claim =</span> claims,</span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">ceded_claim =</span> claims <span class="sc">*</span> share,</span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">retained_claim =</span> claims <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> share)</span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(shares, <span class="at">n =</span> <span class="dv">4</span>, <span class="at">width =</span> <span class="cn">Inf</span>)</span>
+<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-17"><a href="#cb17-17" aria-hidden="true" tabindex="-1"></a><span class="co"># Compare the life-only and five-year-certain income schedules.</span></span>
+<span id="cb17-18"><a href="#cb17-18" aria-hidden="true" tabindex="-1"></a>v <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">/</span> <span class="fl">1.03</span></span>
+<span id="cb17-19"><a href="#cb17-19" aria-hidden="true" tabindex="-1"></a>annuity <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">mortality =</span> <span class="fu">c</span>(<span class="fl">0.01</span>, <span class="fl">0.005</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb17-20"><a href="#cb17-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rowwise</span>() <span class="sc">|&gt;</span></span>
+<span id="cb17-21"><a href="#cb17-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb17-22"><a href="#cb17-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">plain =</span> <span class="fu">sum</span>(<span class="dv">10000</span> <span class="sc">*</span> v <span class="sc">^</span> (<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>) <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> mortality) <span class="sc">^</span> (<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>)),</span>
+<span id="cb17-23"><a href="#cb17-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">guaranteed =</span> <span class="fu">sum</span>(</span>
+<span id="cb17-24"><a href="#cb17-24" aria-hidden="true" tabindex="-1"></a>      <span class="dv">10000</span> <span class="sc">*</span> v <span class="sc">^</span> (<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>) <span class="sc">*</span></span>
+<span id="cb17-25"><a href="#cb17-25" aria-hidden="true" tabindex="-1"></a>        <span class="fu">ifelse</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span> <span class="sc">&lt;=</span> <span class="dv">5</span>, <span class="dv">1</span>, (<span class="dv">1</span> <span class="sc">-</span> mortality) <span class="sc">^</span> (<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>))</span>
+<span id="cb17-26"><a href="#cb17-26" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb17-27"><a href="#cb17-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">uplift =</span> guaranteed <span class="sc">-</span> plain</span>
+<span id="cb17-28"><a href="#cb17-28" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb17-29"><a href="#cb17-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>()</span>
+<span id="cb17-30"><a href="#cb17-30" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(annuity, <span class="at">n =</span> <span class="dv">2</span>, <span class="at">width =</span> <span class="cn">Inf</span>)</span>
+<span id="cb17-31"><a href="#cb17-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-32"><a href="#cb17-32" aria-hidden="true" tabindex="-1"></a><span class="co"># Check independently derived geometric sums and cession boundaries.</span></span>
+<span id="cb17-33"><a href="#cb17-33" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(annuity<span class="sc">$</span>plain[<span class="dv">1</span>] <span class="sc">-</span> <span class="fl">80946.063307958</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>)</span>
+<span id="cb17-34"><a href="#cb17-34" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(annuity<span class="sc">$</span>uplift[<span class="dv">1</span>] <span class="sc">-</span> <span class="fl">1329.333671100</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>)</span>
+<span id="cb17-35"><a href="#cb17-35" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(annuity<span class="sc">$</span>plain[<span class="dv">2</span>] <span class="sc">-</span> <span class="fl">83092.375950334</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>)</span>
+<span id="cb17-36"><a href="#cb17-36" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(annuity<span class="sc">$</span>uplift[<span class="dv">2</span>] <span class="sc">-</span> <span class="fl">669.029214000</span>) <span class="sc">&lt;</span> <span class="fl">1e-6</span>)</span>
+<span id="cb17-37"><a href="#cb17-37" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(shares<span class="sc">$</span>ceded_claim[<span class="dv">1</span>] <span class="sc">==</span> <span class="dv">0</span>)</span>
+<span id="cb17-38"><a href="#cb17-38" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(shares<span class="sc">$</span>ceded_claim[<span class="dv">2</span>] <span class="sc">==</span> <span class="dv">400000</span>)</span>
+<span id="cb17-39"><a href="#cb17-39" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(shares<span class="sc">$</span>retained_claim[<span class="dv">4</span>] <span class="sc">==</span> <span class="dv">0</span>)</span>
+<span id="cb17-40"><a href="#cb17-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-41"><a href="#cb17-41" aria-hidden="true" tabindex="-1"></a><span class="co"># Compare permanent failure with a payment delay in the liquidity sleeve.</span></span>
+<span id="cb17-42"><a href="#cb17-42" aria-hidden="true" tabindex="-1"></a>recovery <span class="ot">&lt;-</span> shares<span class="sc">$</span>ceded_claim[<span class="dv">2</span>]</span>
+<span id="cb17-43"><a href="#cb17-43" aria-hidden="true" tabindex="-1"></a>failed <span class="ot">&lt;-</span> <span class="fl">0.2</span> <span class="sc">*</span> recovery</span>
+<span id="cb17-44"><a href="#cb17-44" aria-hidden="true" tabindex="-1"></a>buffer <span class="ot">&lt;-</span> <span class="dv">10000</span> <span class="sc">+</span> premium <span class="sc">*</span> <span class="fl">0.6</span> <span class="sc">-</span> <span class="dv">20000</span> <span class="sc">+</span> <span class="dv">20000</span> <span class="sc">-</span> <span class="dv">600000</span></span>
+<span id="cb17-45"><a href="#cb17-45" aria-hidden="true" tabindex="-1"></a>delay_gap <span class="ot">&lt;-</span> recovery <span class="sc">-</span> buffer</span>
+<span id="cb17-46"><a href="#cb17-46" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Failed recovery=%.2f; delay funding gap=%.2f</span><span class="sc">\n</span><span class="st">&quot;</span>, failed, delay_gap))</span>
+<span id="cb17-47"><a href="#cb17-47" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(failed <span class="sc">==</span> <span class="dv">80000</span>)</span>
+<span id="cb17-48"><a href="#cb17-48" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(delay_gap <span class="sc">-</span> <span class="fl">389475.728155</span>) <span class="sc">&lt;</span> <span class="fl">1e-6</span>)</span>
+<span id="cb17-49"><a href="#cb17-49" aria-hidden="true" tabindex="-1"></a><span class="co"># First-year certain income and the stipulated year-two asset maturity.</span></span>
+<span id="cb17-50"><a href="#cb17-50" aria-hidden="true" tabindex="-1"></a>annuity_cash <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb17-51"><a href="#cb17-51" aria-hidden="true" tabindex="-1"></a>  <span class="at">year =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>),</span>
+<span id="cb17-52"><a href="#cb17-52" aria-hidden="true" tabindex="-1"></a>  <span class="at">payment =</span> <span class="fu">c</span>(<span class="dv">10000</span>, <span class="dv">10000</span>),</span>
+<span id="cb17-53"><a href="#cb17-53" aria-hidden="true" tabindex="-1"></a>  <span class="at">asset_receipt =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">10000</span>)</span>
+<span id="cb17-54"><a href="#cb17-54" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb17-55"><a href="#cb17-55" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">net_cash =</span> asset_receipt <span class="sc">-</span> payment)</span>
+<span id="cb17-56"><a href="#cb17-56" aria-hidden="true" tabindex="-1"></a>first_year_gap <span class="ot">&lt;-</span> <span class="sc">-</span>annuity_cash<span class="sc">$</span>net_cash[<span class="dv">1</span>]</span>
+<span id="cb17-57"><a href="#cb17-57" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Annuity first-year funding gap=%.2f</span><span class="sc">\n</span><span class="st">&quot;</span>, first_year_gap))</span>
+<span id="cb17-58"><a href="#cb17-58" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(first_year_gap <span class="sc">==</span> <span class="dv">10000</span>)</span></code></pre></div>
 <h1 data-number="7" role="heading" aria-level="2" id="reporting-the-same-promise-for-different-purposes"><span class="header-section-number">7</span> Reporting the same promise for
 different purposes</h1>
 <p>The synthetic ten-year policy promises £100,000 on death, receives

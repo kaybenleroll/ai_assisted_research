@@ -745,6 +745,16 @@ A guarantee cannot reduce this model's payment at any date, so its expected pres
 
 Reduce the annual death probability to 0.5%, keeping the other assumptions fixed. The life-only annuity value rises to £83,092.38, an increase of £2,146.31: more people remain eligible for later payments. Under the same independent change, the separate £100,000 ten-year term death benefit from the pricing case falls from £8,176.37 to £4,175.50. These outcomes use opposite triggers: living to a payment date versus dying during a covered year. The comparison is a deterministic stress, not a probability distribution of outcomes or an estimate of the cost of hedging longevity.
 
+| Annual mortality | Plain annuity EPV | Five-year-certain EPV | Guarantee uplift |
+|---|---:|---:|---:|
+| 1% | £80,946.06 | £82,275.40 | £1,329.33 |
+| 0.5% | £83,092.38 | £83,761.41 | £669.03 |
+
+Lower mortality raises the cost of the plain annuity because more payments are made to surviving annuitants, but reduces the incremental guarantee cost because fewer deaths occur during the certain period. The table changes mortality alone; no fitted longevity improvement, payment escalation or dependence is modelled. This guaranteed payment is not an exercise option: it does not depend on a policyholder choosing whether to surrender.
+
+A separate hand check uses v = 1/1.03 and p = 1 − q. The plain value is £10,000 times the ten-term geometric sum of (vp)^t, t = 1,…,10. The guarantee uplift is £10,000 times the sum of v^t(1 − p^t) for t = 1,…,5. Decimal arithmetic on these sums gives £80,946.063308 and £1,329.333671 at q = 1%, and £83,092.375950 and £669.029214 at q = 0.5%. Adding each pair gives the guaranteed values. The [SOA financial mathematics paper](https://www.soa.org/globalassets/assets/files/static-pages/research/arch/2005/arch05v39n2_3.pdf#page=15) derives the annual life-annuity survival-weighted value and its finite-term extension; the certain-period comparison is this example's own calculation.
+
+
 A decision-maker could use the changed payment schedule to compare liabilities with assets expected at corresponding dates. A higher present value alone does not establish a liquidity shortfall: actual payment timing, asset cash flows, variability, capital and contractual expenses also matter. Mortality uncertainty affects the whole cohort and may be correlated across people; diversification of individual outcomes does not eliminate a shared assumption error. Age, selection, improvements over time and the underlying population require evidence before any practical use.
 
 ### A different guarantee: surrender choice
@@ -878,6 +888,31 @@ Independently, combine the start flows before applying interest: (8,000,000 + 0.
 
 Suppose 20% of the promised year-one recovery fails: the shortfall is 0.2 × £400,000 = £80,000. Claims remain £1 million, actual recovery falls to £320,000 and retained claim cost rises to £680,000. If the shortfall is immediate and no other flows change, year-end assets fall to £8,157,940. The stress illustrates counterparty exposure, not a forecast of default. In practice treaty wording, timing, collateral, other recoveries and the reinsurer's financial condition matter.
 
+### Choosing the ceded share
+
+Gross premium is £1,000,873.79 and gross claims are £1,000,000 in each scenario. The premium split is:
+
+| Ceded share | Ceded premium | Retained premium |
+|---|---:|---:|
+| 0% | £0 | £1,000,873.79 |
+| 40% | £400,349.51 | £600,524.27 |
+| 60% | £600,524.27 | £400,349.51 |
+| 100% | £1,000,873.79 | £0 |
+
+The expected claim split, before any recovery failure, is:
+
+| Ceded share | Reinsurance recovery | Retained claims |
+|---|---:|---:|
+| 0% | £0 | £1,000,000 |
+| 40% | £400,000 | £600,000 |
+| 60% | £600,000 | £400,000 |
+| 100% | £1,000,000 | £0 |
+
+Before rounding, gross equals ceded plus retained in each row; displayed pennies can differ by one penny because the components are rounded separately. The zero and full-cession rows check the boundaries. Independently, 40% of £1 million is £400,000 and 60% is £600,000; applying the same proportions to the unrounded premium gives the displayed values. A larger share reduces retained claim exposure but also transfers premium and increases reliance on the reinsurer. It does not erase the policyholder's claim on the insurer. Treaty terms, cost, collateral, counterparty concentration and capital effects all matter to the decision; the proportional example establishes no optimal share.
+
+
+The tables compare alternative shares on the same first-year expected flows. The 40% row is the treaty used in the ledger above; the other rows are scenarios.
+
 ### Risk beyond the expected ledger
 
 The same cohort ledger gives a two-year cash-flow ladder on the 40% quota-share basis. Premium and expense occur at each year start, and claims and recovery at year end. These expected flows are not a reserve or a guarantee of liquidity. Amounts below are pounds, rounded to the nearest pound; the examples use unrounded premium.
@@ -894,7 +929,11 @@ The same cohort ledger gives a two-year cash-flow ladder on the 40% quota-share 
 | Retained claims at end | -600,000 | -594,000 |
 | Start and end flows combined, before interest | -19,476 | -19,281 |
 
-Year two begins with 990 expected policies: 990 × 1% × £100,000 = £990,000 gross claims, of which 40% is recoverable. The year-two net start inflow is 60% of £990,865 less £19,800 expense, or £574,719. In the actual illustrative £8 million ledger, start inflows join opening assets, the balance earns 3%, and then retained claims are paid; it therefore has a different closing balance from simply adding the two rows without interest. For a concrete maturity comparison, replace the idealised 3% account with a stipulated alternative asset arrangement for this same cohort. Earmark £10,000 cash from the initial £8 million and two assets, also within that £8 million, that pay £20,000 at the end of year one and £10,000 at the end of year two. The remaining assets are excluded from this sleeve; no sale, borrowing, interest or other cash flow is allowed within it. Apply the cohort net start flows and retained claims in the table to this sleeve, with each asset payment and reinsurance recovery available before the end-of-year claim. These are stipulated maturities, not a decomposition of the earlier interest-earning account.
+Year two begins with 990 expected policies: 990 × 1% × £100,000 = £990,000 gross claims, of which 40% is recoverable. The year-two net start inflow is 60% of £990,865 less £19,800 expense, or £574,719. In the actual illustrative £8 million ledger, start inflows join opening assets, the balance earns 3%, and then retained claims are paid; it therefore has a different closing balance from simply adding the two rows without interest.
+
+\clearpage
+
+For a concrete maturity comparison, replace the idealised 3% account with a stipulated alternative asset arrangement for this same cohort. Earmark £10,000 cash from the initial £8 million and two assets, also within that £8 million, that pay £20,000 at the end of year one and £10,000 at the end of year two. The remaining assets are excluded from this sleeve; no sale, borrowing, interest or other cash flow is allowed within it. Apply the cohort net start flows and retained claims in the table to this sleeve, with each asset payment and reinsurance recovery available before the end-of-year claim. These are stipulated maturities, not a decomposition of the earlier interest-earning account.
 
 | Liquidity sleeve | Year 1 | Year 2 |
 |---|---:|---:|
@@ -904,7 +943,7 @@ Year two begins with 990 expected policies: 990 × 1% × £100,000 = £990,000 g
 | Retained claims at year end | -£600,000 | -£594,000 |
 | Cash after claims | £10,524 | £1,243 |
 
-Using unrounded flows, year one closes at £10,524.27 and year two at £1,243.30. The cushion is positive on this expected path but small relative to claims. A delayed £400,000 year-one reinsurance recovery, for example, would require £389,475.73 of interim cash at that claim date under these stipulated flows. The insurer would need to consider liquid assets, sale costs, borrowing and recovery timing; actual claims and asset receipts may differ from expectations. This is a timing comparison, not a solvency or capital calculation, and the alternative sleeve does not reproduce the original 3% ledger's asset balance. The separate three-year ladder below illustrates how different maturities can create a funding gap; it is not another projection of this cohort.
+Using unrounded flows, year one closes at £10,524.27 and year two at £1,243.30. The cushion is positive on this expected path but small relative to claims. A delayed £400,000 year-one reinsurance recovery, for example, would require £389,475.73 of interim cash at that claim date under these stipulated flows. Unlike the £80,000 permanent recovery failure above, this delay assumes eventual full recovery. The insurer would need to consider liquid assets, sale costs, borrowing and recovery timing; actual claims and asset receipts may differ from expectations. This is a timing comparison, not a solvency or capital calculation, and the alternative sleeve does not reproduce the original 3% ledger's asset balance. The separate three-year ladder below illustrates how different maturities can create a funding gap; it is not another projection of this cohort.
 
 A single 3% account hides maturity and market risk. Consider a claim due in ten years funded by assets paying cash in twenty: equal present values today do not ensure cash is available at the claim date. Selling early can realise a loss. A cash-flow ladder compares expected outflows with asset payments in each period; test adverse mortality, rate changes and correlated market or counterparty shocks as well as the expected path. Matching expected cash flows reduces some timing exposure but cannot eliminate uncertainty in when people die or in actual asset proceeds.
 
@@ -921,6 +960,11 @@ The independent running-sum check is £100,000 + £200,000 − £500,000 = −£
 Capital is a buffer against adverse outcomes, distinct from expected outgo. If an illustrative stress loss is £1.2 million and resources available to absorb it are £1 million, the gap is £200,000; adding £300,000 resources makes the margin £100,000. These stipulated amounts do not arise from this ledger and are not a regulatory capital calculation. A regulator's solvency requirement uses its own specified scope, valuation and risk rules. Financial reporting also has its own measurement purposes: IFRS 17 describes risk-adjusted fulfilment cash flows and a contractual service margin for groups of contracts. Neither a pricing premium nor this asset balance alone is an IFRS 17 liability or regulatory capital measure.
 
 For professional context, the [SOA ILA 101 syllabus](https://www.soa.org/globalassets/assets/files/edu/2026/ila-101/2026-2027-ila-101-syllabus.pdf) includes asset-liability management and reinsurance, and the [IFoA life insurance curriculum](https://actuaries.org.uk/qualify/curriculum/life-insurance/) includes life insurer risk management. The [IFRS Foundation overview](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-17-insurance-contracts/) describes the accounting framework. For prudential context, the [PRA life stress-test report](https://www.bankofengland.co.uk/prudential-regulation/publication/2025/november/list-2025-results-report) and [NAIC risk-based capital overview](https://content.naic.org/insurance-topics/risk-based-capital) describe UK and US approaches respectively; their rules are jurisdiction-specific and this illustration implements neither.
+
+### A timing decision for the annuity
+
+Consider the guaranteed annuity, separately from the term treaty. The year-one payment of £10,000 is certain under its guarantee. An asset that pays £10,000 only at the end of year two cannot alone fund that first payment, even though its nominal proceeds match the year-one obligation. Assume no cash or other year-one funding is available. The insurer must obtain funding, or sell or borrow against the asset if feasible. The funding gap at the payment date is £10,000 before financing costs. This is a timing comparison, not a market valuation; no price, yield, sale proceeds or regulatory capital result is assumed. The actual insurer would also model the other annuity payments, mortality, reinvestment and liquidity under stress.
+
 
 ### Reproduce the ledger
 
@@ -1063,6 +1107,147 @@ stopifnot(abs(sleeve$cash_after_claims[1] - 10524.27184466) < 1e-6)
 stopifnot(abs(sleeve$cash_after_claims[2] - 1243.30097087) < 1e-6)
 ```
 
+
+### Reproduce the guarantee and cession comparisons
+
+These standalone examples check the geometric-sum and proportional-cession benchmarks above. They also check the sleeve delay amount; the annuity timing gap is a separately stipulated cash-flow comparison.
+
+**Python:**
+
+```python
+import pandas as pd
+
+# The same proportional share applies to gross premium and expected claims.
+premium = 1000 * (100000 * 0.01 / 1.03 + 30)
+claims = 1000 * 0.01 * 100000
+shares = pd.DataFrame({"share": [0.0, 0.4, 0.6, 1.0]})
+shares["gross_premium"] = premium
+shares["ceded_premium"] = premium * shares["share"]
+shares["retained_premium"] = premium * (1 - shares["share"])
+shares["gross_claim"] = claims
+shares["ceded_claim"] = claims * shares["share"]
+shares["retained_claim"] = claims * (1 - shares["share"])
+print(shares.round(2).to_string(index=False))
+
+# Compare the life-only and five-year-certain income schedules.
+v = 1 / 1.03
+rows = []
+for q in (0.01, 0.005):
+    p = 1 - q
+    plain = sum(10000 * v**t * p**t for t in range(1, 11))
+    guaranteed = sum(
+        10000 * v**t * (1 if t <= 5 else p**t)
+        for t in range(1, 11)
+    )
+    rows.append((q, plain, guaranteed, guaranteed - plain))
+
+annuity = pd.DataFrame(
+    rows, columns=["mortality", "plain", "guaranteed", "uplift"]
+)
+print(
+    annuity.to_string(
+        index=False,
+        formatters={
+            "mortality": "{:.3f}".format,
+            "plain": "{:.2f}".format,
+            "guaranteed": "{:.2f}".format,
+            "uplift": "{:.2f}".format,
+        },
+    )
+)
+
+# Check independently derived geometric sums and cession boundaries.
+assert abs(annuity.loc[0, "plain"] - 80946.063307958) < 1e-8
+assert abs(annuity.loc[0, "uplift"] - 1329.333671100) < 1e-8
+assert abs(annuity.loc[1, "plain"] - 83092.375950334) < 1e-8
+assert abs(annuity.loc[1, "uplift"] - 669.029214000) < 1e-6
+assert shares.loc[0, "ceded_claim"] == 0
+assert shares.loc[1, "ceded_claim"] == 400000
+assert shares.loc[3, "retained_claim"] == 0
+
+# Compare permanent failure with a payment delay in the liquidity sleeve.
+recovery = shares.loc[1, "ceded_claim"]
+failed = 0.2 * recovery
+buffer = 10000 + premium * 0.6 - 20000 + 20000 - 600000
+delay_gap = recovery - buffer
+print(f"Failed recovery={failed:.2f}; delay funding gap={delay_gap:.2f}")
+assert failed == 80000
+assert abs(delay_gap - 389475.728155) < 1e-6
+# First-year certain income and the stipulated year-two asset maturity.
+annuity_cash = pd.DataFrame(
+    {"year": [1, 2], "payment": [10000, 10000],
+     "asset_receipt": [0, 10000]}
+)
+annuity_cash["net_cash"] = (
+    annuity_cash["asset_receipt"] - annuity_cash["payment"]
+)
+first_year_gap = -annuity_cash.loc[0, "net_cash"]
+print(f"Annuity first-year funding gap={first_year_gap:.2f}")
+assert first_year_gap == 10000
+```
+
+**R:**
+
+```r
+library(dplyr)
+
+# The same proportional share applies to gross premium and expected claims.
+premium <- 1000 * (100000 * 0.01 / 1.03 + 30)
+claims <- 1000 * 0.01 * 100000
+shares <- tibble(share = c(0, 0.4, 0.6, 1)) |>
+  mutate(
+    gross_premium = premium,
+    ceded_premium = premium * share,
+    retained_premium = premium * (1 - share),
+    gross_claim = claims,
+    ceded_claim = claims * share,
+    retained_claim = claims * (1 - share)
+  )
+print(shares, n = 4, width = Inf)
+
+# Compare the life-only and five-year-certain income schedules.
+v <- 1 / 1.03
+annuity <- tibble(mortality = c(0.01, 0.005)) |>
+  rowwise() |>
+  mutate(
+    plain = sum(10000 * v ^ (1:10) * (1 - mortality) ^ (1:10)),
+    guaranteed = sum(
+      10000 * v ^ (1:10) *
+        ifelse(1:10 <= 5, 1, (1 - mortality) ^ (1:10))
+    ),
+    uplift = guaranteed - plain
+  ) |>
+  ungroup()
+print(annuity, n = 2, width = Inf)
+
+# Check independently derived geometric sums and cession boundaries.
+stopifnot(abs(annuity$plain[1] - 80946.063307958) < 1e-8)
+stopifnot(abs(annuity$uplift[1] - 1329.333671100) < 1e-8)
+stopifnot(abs(annuity$plain[2] - 83092.375950334) < 1e-8)
+stopifnot(abs(annuity$uplift[2] - 669.029214000) < 1e-6)
+stopifnot(shares$ceded_claim[1] == 0)
+stopifnot(shares$ceded_claim[2] == 400000)
+stopifnot(shares$retained_claim[4] == 0)
+
+# Compare permanent failure with a payment delay in the liquidity sleeve.
+recovery <- shares$ceded_claim[2]
+failed <- 0.2 * recovery
+buffer <- 10000 + premium * 0.6 - 20000 + 20000 - 600000
+delay_gap <- recovery - buffer
+cat(sprintf("Failed recovery=%.2f; delay funding gap=%.2f\n", failed, delay_gap))
+stopifnot(failed == 80000)
+stopifnot(abs(delay_gap - 389475.728155) < 1e-6)
+# First-year certain income and the stipulated year-two asset maturity.
+annuity_cash <- tibble(
+  year = c(1, 2),
+  payment = c(10000, 10000),
+  asset_receipt = c(0, 10000)
+) |>
+  mutate(net_cash = asset_receipt - payment)
+first_year_gap <- -annuity_cash$net_cash[1]
+cat(sprintf("Annuity first-year funding gap=%.2f\n", first_year_gap))
+stopifnot(first_year_gap == 10000)
+```
 
 ## Reporting the same promise for different purposes
 

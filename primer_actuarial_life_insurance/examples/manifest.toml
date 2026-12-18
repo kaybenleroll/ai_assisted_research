@@ -71,3 +71,15 @@ id = "select-duration-r"
 language = "r"
 script = "examples/select_duration.R"
 profile = "r-graph"
+
+[[examples]]
+id = "risk-comparisons-python"
+language = "python"
+script = "examples/risk_comparisons.py"
+profile = "python-data"
+
+[[examples]]
+id = "risk-comparisons-r"
+language = "r"
+script = "examples/risk_comparisons.R"
+profile = "r-graph"
