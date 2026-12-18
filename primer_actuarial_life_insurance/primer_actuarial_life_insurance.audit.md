@@ -369,3 +369,13 @@ Read all source lines 1–2529 in consecutive, non-overlapping batches of 100 li
 - Content gate: **pass** — reader journey and bounded concept assessments recorded.
 - Structural gate: **pass** — complete current source and current HTML contents reviewed.
 - Release readiness: **not-ready** — current visual output and independent technical/source verification remain separate outstanding checks.
+
+## Coordinator checks at c6db578
+
+The coordinator reports that all 30 examples passed twice at this source revision. The combined `just primer-audit primer_actuarial_life_insurance` recipe passed its checkpoint, evidence, locator, example, pinned build and automated render-QA stages, but **failed `check-fresh`**: the latest source commit c6db578 adds only a raw LaTeX pagination command, leaving rebuilt HTML identical to the committed HTML whose last Git touch is eb390f3. The recipe therefore did not pass overall. The coordinator separately reports Markdown lint with zero enforced findings and one baseline advisory MD046 at source line 785, and offline HTML link checking with zero errors.
+
+The rebuilt PDF had 89 pages and extracted layout text identical to the previously visually inspected committed PDF; the coordinator restored that exact committed PDF after the check. Text equality and page count do not themselves establish visual equivalence or accessibility. Prior visual and browser evidence retains its stated revision and scope; no new visual or assistive-technology review is claimed here. These are coordinator-reported results, not checks executed by this reviewer.
+
+- Content gate: **pass** — bounded teaching review as recorded above; independent professional and source verification remain outstanding.
+- Structural gate: **pass** — source and HTML contents review as recorded above; the freshness failure is a separate release check.
+- Release readiness: **not-ready** — the combined recipe failed freshness, and independent professional/source verification and remaining output accessibility checks are outstanding.
