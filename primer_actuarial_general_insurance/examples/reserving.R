@@ -9,12 +9,12 @@ library(tidyr)
 # One row per claim type; C1 represents 100 identical reported claims.
 claims <- tribble(
   ~id, ~n, ~occurrence, ~report,
-  "A1", 1,   "2022-03-01", "2022-03-05",
-  "A2", 1,   "2022-05-01", "2022-05-05",
-  "B1", 1,   "2023-03-01", "2023-03-05",
-  "B2", 1,   "2023-05-01", "2023-05-05",
+  "A1", 1, "2022-03-01", "2022-03-05",
+  "A2", 1, "2022-05-01", "2022-05-05",
+  "B1", 1, "2023-03-01", "2023-03-05",
+  "B2", 1, "2023-05-01", "2023-05-05",
   "C1", 100, "2024-03-01", "2024-03-05",
-  "C2", 1,   "2024-12-20", "2025-01-10"
+  "C2", 1, "2024-12-20", "2025-01-10"
 ) |>
   mutate(across(c(occurrence, report), as.Date))
 
@@ -54,16 +54,20 @@ estimates <- tribble(
 ) |>
   mutate(date = as.Date(date))
 
-stopifnot(!anyDuplicated(claims$id), all(claims$n > 0), all(claims$occurrence <= claims$report))
+stopifnot(!anyDuplicated(claims$id), all(claims$n > 0),
+          all(claims$occurrence <= claims$report))
 for (history in list(payments, estimates)) {
-  stopifnot(!anyDuplicated(history[c('id','date')]), all(history$amount >= 0),
-            all(history$id %in% claims$id),
-            all(history$date >= claims$report[match(history$id, claims$id)]))
+  stopifnot(
+    !anyDuplicated(history[c("id", "date")]), all(history$amount >= 0),
+    all(history$id %in% claims$id),
+    all(history$date >= claims$report[match(history$id, claims$id)])
+  )
 }
 snapshot <- function(year, valuation) {
-  # Select only claims occurring in this year and reported by the valuation date.
+  # Select only claims occurring in this year and reported by the valuation
+  # date.
   selected <- claims |>
-    filter(as.integer(format(occurrence, '%Y')) == year, report <= valuation)
+    filter(as.integer(format(occurrence, "%Y")) == year, report <= valuation)
   # Accumulate payments made by the valuation, regardless of later payments.
   paid_by_claim <- payments |>
     filter(date <= valuation) |>
@@ -82,56 +86,64 @@ snapshot <- function(year, valuation) {
   joined <- selected |>
     left_join(paid_by_claim, by = "id") |>
     left_join(latest_case, by = "id")
-  if (any(is.na(joined$case_amount))) stop('missing case estimate at valuation')
+  if (any(is.na(joined$case_amount))) stop("missing case estimate at valuation")
 
   joined <- joined |> mutate(paid_amount = coalesce(paid_amount, 0))
-  c(count = sum(joined$n), paid = sum(joined$n * joined$paid_amount),
-    case = sum(joined$n * joined$case_amount))
+  c(
+    count = sum(joined$n), paid = sum(joined$n * joined$paid_amount),
+    case = sum(joined$n * joined$case_amount)
+  )
 }
 # sync:end reserving-records
 # sync:begin reserving-triangle
 records <- crossing(year = 2022:2024, calendar = 2022:2024) |>
   filter(calendar >= year) |>
   rowwise() |>
-  mutate(age = calendar - year + 1,
-         values = list(snapshot(year, as.Date(sprintf('%d-12-31', calendar)))),
-         paid = unname(values['paid']),
-         incurred = unname(values['paid'] + values['case'])) |>
+  mutate(
+    age = calendar - year + 1,
+    values = list(snapshot(year, as.Date(sprintf("%d-12-31", calendar)))),
+    paid = unname(values["paid"]),
+    incurred = unname(values["paid"] + values["case"])
+  ) |>
   ungroup() |>
   select(year, age, paid, incurred)
 
 # The triangle is the input to the factor selection below.
 
-print('Observed development cells (£000):')
+print("Observed development cells (£000):")
 print(records)
 
-stopifnot(all(records$paid == c(400,500,600,300,400,400)),
-          all(records$incurred == c(500,550,600,400,440,500)),
-          all(snapshot(2024, as.Date('2024-12-31')) == c(100,400,100)),
-          all(snapshot(2024, as.Date('2025-02-01')) == c(101,410,130)),
-          nrow(records[records$year == 2024 & records$age == 2, ]) == 0)
+stopifnot(
+  all(records$paid == c(400, 500, 600, 300, 400, 400)),
+  all(records$incurred == c(500, 550, 600, 400, 440, 500)),
+  all(snapshot(2024, as.Date("2024-12-31")) == c(100, 400, 100)),
+  all(snapshot(2024, as.Date("2025-02-01")) == c(101, 410, 130)),
+  nrow(records[records$year == 2024 & records$age == 2, ]) == 0
+)
 cell <- function(year, age, field, data = records) {
   values <- data |>
     filter(.data$year == .env$year, .data$age == .env$age) |>
     pull(all_of(field))
-  if (length(values) != 1) stop('missing or duplicate cell')
+  if (length(values) != 1) stop("missing or duplicate cell")
 
   values
 }
 link <- function(numerator, denominator) {
-  if (denominator <= 0) stop('development denominator must be positive')
+  if (denominator <= 0) stop("development denominator must be positive")
   numerator / denominator
 }
-f12 <- link(cell(2022, 2, 'incurred') + cell(2023, 2, 'incurred'),
-            cell(2022, 1, 'incurred') + cell(2023, 1, 'incurred'))
-f23 <- link(cell(2022, 3, 'incurred'), cell(2022, 2, 'incurred'))
+f12 <- link(
+  cell(2022, 2, "incurred") + cell(2023, 2, "incurred"),
+  cell(2022, 1, "incurred") + cell(2023, 1, "incurred")
+)
+f23 <- link(cell(2022, 3, "incurred"), cell(2022, 2, "incurred"))
 cdf <- f12 * f23 # tail after age 36 is stipulated to be 1
 
 print(list(age_1_to_2 = f12, age_2_to_3 = f23, cumulative = cdf))
 
 # Unpaid includes both case reserves and IBNR; it is not ultimate.
-paid <- cell(2024, 1, 'paid')
-incurred <- cell(2024, 1, 'incurred')
+paid <- cell(2024, 1, "paid")
+incurred <- cell(2024, 1, "incurred")
 ultimate <- incurred * cdf
 ibnr <- ultimate - incurred
 unpaid <- ultimate - paid
@@ -140,19 +152,27 @@ print(list(ultimate = ultimate, ibnr = ibnr, unpaid = unpaid))
 
 # Check the lookup and factor guards after displaying the selected factors.
 
-stopifnot(is.numeric(cell(2022, 1, 'incurred')),
-          inherits(try(cell(2024, 2, 'incurred'), silent = TRUE), 'try-error'))
-duplicated_records <- bind_rows(records, filter(records, year == 2022, age == 1))
+stopifnot(
+  is.numeric(cell(2022, 1, "incurred")),
+  inherits(try(cell(2024, 2, "incurred"), silent = TRUE), "try-error")
+)
+duplicate_cell <- filter(records, year == 2022, age == 1)
+duplicated_records <- bind_rows(records, duplicate_cell)
 
-stopifnot(inherits(try(cell(2022, 1, 'incurred', duplicated_records),
-                       silent = TRUE), 'try-error'))
+duplicate_result <- try(
+  cell(2022, 1, "incurred", duplicated_records), silent = TRUE
+)
+stopifnot(inherits(duplicate_result, "try-error"))
 
-stopifnot(inherits(try(link(1, 0), silent = TRUE), 'try-error'))
+stopifnot(inherits(try(link(1, 0), silent = TRUE), "try-error"))
 
-stopifnot(abs(f12 - 1.1) < 1e-10, abs(f23 - 12 / 11) < 1e-10, abs(cdf - 1.2) < 1e-10)
+stopifnot(abs(f12 - 1.1) < 1e-10, abs(f23 - 12 / 11) < 1e-10,
+          abs(cdf - 1.2) < 1e-10)
 
-stopifnot(abs(ultimate - 600) < 1e-8, abs(ibnr - 100) < 1e-8,
-          abs(unpaid - 200) < 1e-8, abs(unpaid - (incurred - paid + ibnr)) < 1e-8)
+stopifnot(
+  abs(ultimate - 600) < 1e-8, abs(ibnr - 100) < 1e-8,
+  abs(unpaid - 200) < 1e-8, abs(unpaid - (incurred - paid + ibnr)) < 1e-8
+)
 
 # sync:end reserving-triangle
 # sync:begin reserving-diagnostics
@@ -169,8 +189,11 @@ bf_changed <- changed + prior * (1 - 1 / cdf)
 alternative_cdf <- 1.1 # sensitivity, not a measured correction
 bf_alternative <- changed + prior * (1 - 1 / alternative_cdf)
 
-stopifnot(abs(chain_changed - 660) < 1e-8, abs(bf_changed - 1975 / 3) < 1e-8,
-          abs(bf_alternative - 6700 / 11) < 1e-8, abs(bf_alternative - paid - 2300 / 11) < 1e-8)
+stopifnot(
+  abs(chain_changed - 660) < 1e-8, abs(bf_changed - 1975 / 3) < 1e-8,
+  abs(bf_alternative - 6700 / 11) < 1e-8,
+  abs(bf_alternative - paid - 2300 / 11) < 1e-8
+)
 
 # Separate outstanding expenses and salvage, not included in loss estimate.
 expense <- 20
@@ -180,7 +203,9 @@ net_after_salvage <- gross_with_expense - salvage
 
 stopifnot(gross_with_expense == 220, net_after_salvage == 210)
 
-print(list(factors = c(f12, f23), ultimate = ultimate, ibnr = ibnr, unpaid = unpaid,
-           bf = bf, changed = c(chain_changed, bf_changed, bf_alternative),
-           expenses_and_salvage = c(gross_with_expense, net_after_salvage)))
+print(list(
+  factors = c(f12, f23), ultimate = ultimate, ibnr = ibnr, unpaid = unpaid,
+  bf = bf, changed = c(chain_changed, bf_changed, bf_alternative),
+  expenses_and_salvage = c(gross_with_expense, net_after_salvage)
+))
 # sync:end reserving-diagnostics

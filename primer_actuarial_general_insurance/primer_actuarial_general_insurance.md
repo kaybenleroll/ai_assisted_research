@@ -179,13 +179,17 @@ unique_claim_ids <- !anyDuplicated(claims$claim_id)
 stopifnot(unique_policy_ids, unique_claim_ids)
 linked <- claims |> left_join(policies, by = "policy_id")
 known_policies <- !anyNA(linked$start)
-within_coverage <- all(linked$occurred >= linked$start & linked$occurred < linked$end)
+within_coverage <- all(
+  linked$occurred >= linked$start & linked$occurred < linked$end
+)
 reports_follow_occurrence <- all(linked$reported >= linked$occurred)
 
 stopifnot(known_policies, within_coverage, reports_follow_occurrence)
 checked_movements <- movements |> left_join(claims, by = "claim_id")
-stopifnot(!anyNA(checked_movements$reported),
-          all(checked_movements$date >= checked_movements$reported))
+stopifnot(
+  !anyNA(checked_movements$reported),
+  all(checked_movements$date >= checked_movements$reported)
+)
 
 policies <- policies |> mutate(exposure = as.numeric(end - start) / 366)
 print(policies)
@@ -194,9 +198,15 @@ print(movements)
 
 for (day in c("2024-12-31", "2025-02-01")) {
   valuation <- as.Date(day)
-  known <- claims |> filter(reported <= valuation) |> select(claim_id, policy_id)
-  history <- movements |> filter(date <= valuation) |> inner_join(known, by = "claim_id")
-  summary <- history |> arrange(date) |> group_by(claim_id) |>
+  known <- claims |>
+    filter(reported <= valuation) |>
+    select(claim_id, policy_id)
+  history <- movements |>
+    filter(date <= valuation) |>
+    inner_join(known, by = "claim_id")
+  summary <- history |>
+    arrange(date) |>
+    group_by(claim_id) |>
     summarise(paid = sum(payment), case = last(case), .groups = "drop")
   incurred <- sum(summary$paid + summary$case)
   cat("At", day, ":", nrow(known), "claims, incurred £", incurred, "\n")
@@ -204,8 +214,10 @@ for (day in c("2024-12-31", "2025-02-01")) {
 }
 
 # Hand targets: 2 + 182/366 policy-years, £350 then £650 incurred.
-stopifnot(abs(sum(policies$exposure) - (2 + 182 / 366)) < 1e-12,
-          sum(claims$reported <= as.Date("2024-12-31")) == 2, incurred == 650)
+stopifnot(
+  abs(sum(policies$exposure) - (2 + 182 / 366)) < 1e-12,
+  sum(claims$reported <= as.Date("2024-12-31")) == 2, incurred == 650
+)
 cat("Observed frequency:", 2 / sum(policies$exposure), "\n")
 cat("Observed incurred severity: £", 350 / 2, "\n")
 
@@ -287,13 +299,15 @@ large_claims <- large_policies |>
   )
 large_movements <- large_claims |>
   transmute(claim_id, date = reported, case, payment = 0)
-stopifnot(!anyDuplicated(large_policies$policy_id),
-          !anyDuplicated(large_claims$claim_id),
-          all(large_claims$policy_id %in% large_policies$policy_id),
-          all(large_claims$occurred >= large_claims$start),
-          all(large_claims$occurred < large_claims$end),
-          all(large_claims$reported >= large_claims$occurred),
-          nrow(large_policies) == 300, nrow(large_claims) == 300)
+stopifnot(
+  !anyDuplicated(large_policies$policy_id),
+  !anyDuplicated(large_claims$claim_id),
+  all(large_claims$policy_id %in% large_policies$policy_id),
+  all(large_claims$occurred >= large_claims$start),
+  all(large_claims$occurred < large_claims$end),
+  all(large_claims$reported >= large_claims$occurred),
+  nrow(large_policies) == 300, nrow(large_claims) == 300
+)
 print(head(large_policies))
 print(head(large_claims))
 
@@ -344,31 +358,43 @@ print("Illustrative experience and indications:\n", experience.to_string(index=F
 # Restrict earned exposure to calendar 2024; policies may continue into 2025.
 end_of_year <- as.Date("2025-01-01")
 large_policies <- large_policies |>
-  mutate(earned_days = as.numeric(pmin(end, end_of_year) - start),
-         exposure_2024 = earned_days / 366)
+  mutate(
+    earned_days = as.numeric(pmin(end, end_of_year) - start),
+    exposure_2024 = earned_days / 366
+  )
 observed <- large_claims |> filter(reported < end_of_year)
-experience <- large_policies |> group_by(deductible) |>
+experience <- large_policies |>
+  group_by(deductible) |>
   summarise(policies = n(), exposure = sum(exposure_2024), .groups = "drop") |>
-  left_join(observed |> count(deductible, name = "claims"), by = "deductible") |>
+  left_join(observed |> count(deductible, name = "claims"),
+            by = "deductible") |>
   mutate(claims = coalesce(claims, 0L), frequency = claims / exposure)
-stopifnot(sum(experience$policies) == 300, sum(experience$claims) == nrow(observed),
-          all(large_policies$earned_days <= large_policies$duration))
+stopifnot(
+  sum(experience$policies) == 300, sum(experience$claims) == nrow(observed),
+  all(large_policies$earned_days <= large_policies$duration)
+)
 print(experience)
 
 # Treat initial case estimates as observed costs, not developed ultimates.
-costs <- observed |> group_by(deductible) |>
+costs <- observed |>
+  group_by(deductible) |>
   summarise(observed_cost = sum(case), .groups = "drop")
-experience <- experience |> left_join(costs, by = "deductible") |>
-  mutate(severity = observed_cost / claims,
-         pure_premium = observed_cost / exposure,
-         # A stipulated 30% of premium covers expenses and margin.
-         indicated_rate = pure_premium / 0.70)
+experience <- experience |>
+  left_join(costs, by = "deductible") |>
+  mutate(
+    severity = observed_cost / claims,
+    pure_premium = observed_cost / exposure,
+    # A stipulated 30% of premium covers expenses and margin.
+    indicated_rate = pure_premium / 0.70
+  )
 
 # Independently enumerated integer day and claim-cost totals, by deductible.
-stopifnot(all(experience$policies == c(75, 75, 75, 75)),
-          all(experience$claims == c(75, 75, 75, 75)),
-          all(experience$observed_cost == c(74440, 74020, 73705, 73915)),
-          all(abs(experience$exposure * 366 - c(19314, 19077, 19138, 19199)) < 1e-8))
+stopifnot(
+  all(experience$policies == c(75, 75, 75, 75)),
+  all(experience$claims == c(75, 75, 75, 75)),
+  all(experience$observed_cost == c(74440, 74020, 73705, 73915)),
+  all(abs(experience$exposure * 366 - c(19314, 19077, 19138, 19199)) < 1e-8)
+)
 print(experience)
 
 ```
@@ -434,42 +460,66 @@ assert abs((q2_ultimate - q2_latest) - 19236.648416244) < 1e-6
 **R:**
 
 ```{.r #policy-reserving-r}
-# Extend each generated claim with dated payments and replacement case estimates.
+# Extend each generated claim with dated payments and replacement case
+# estimates.
 # These are synthetic transaction histories, not forecasts or observed data.
-initial <- large_claims |> transmute(claim_id, date = reported, occurred, case, payment = 0)
-first <- initial |> mutate(date = date + 30, payment = case * 0.4, case = case * 0.6)
-settlement <- initial |> mutate(date = date + 90, payment = case * 0.6, case = 0)
+initial <- large_claims |>
+  transmute(claim_id, date = reported, occurred, case, payment = 0)
+first <- initial |>
+  mutate(date = date + 30, payment = case * 0.4, case = case * 0.6)
+settlement <- initial |>
+  mutate(date = date + 90, payment = case * 0.6, case = 0)
 ledger <- bind_rows(initial, first, settlement)
 snapshot <- function(as_at) {
-  ledger |> filter(date <= as.Date(as_at)) |> summarise(paid = sum(payment)) |> pull(paid)
+  ledger |>
+    filter(date <= as.Date(as_at)) |>
+    summarise(paid = sum(payment)) |>
+    pull(paid)
 }
 cat("Paid by 30 June:", snapshot("2024-06-30"), "\n")
 cat("Paid by 30 September:", snapshot("2024-09-30"), "\n")
 stopifnot(snapshot("2024-06-30") <= snapshot("2024-09-30"))
 
 # Calendar-quarter origin and development, observed only to 30 September.
-observed_payments <- ledger |> filter(date <= as.Date("2024-09-30"), payment > 0) |>
-  mutate(origin = (as.integer(format(occurred, "%m")) - 1) %/% 3 + 1,
-         age = (as.integer(format(date, "%m")) - 1) %/% 3 + 2 - origin)
-triangle <- observed_payments |> group_by(origin, age) |>
+observed_payments <- ledger |>
+  filter(date <= as.Date("2024-09-30"), payment > 0) |>
+  mutate(
+    origin = (as.integer(format(occurred, "%m")) - 1) %/% 3 + 1,
+    age = (as.integer(format(date, "%m")) - 1) %/% 3 + 2 - origin
+  )
+triangle <- observed_payments |>
+  group_by(origin, age) |>
   summarise(incremental = sum(payment), .groups = "drop") |>
   tidyr::complete(origin = 1:3, age = 1:3, fill = list(incremental = 0)) |>
-  arrange(origin, age) |> group_by(origin) |>
-  mutate(cumulative = cumsum(incremental)) |> ungroup() |>
+  arrange(origin, age) |>
+  group_by(origin) |>
+  mutate(cumulative = cumsum(incremental)) |>
+  ungroup() |>
   filter(origin + age <= 4)
 print(triangle)
-q1_age2 <- triangle |> filter(origin == 1, age == 2) |> pull(cumulative)
-q1_age3 <- triangle |> filter(origin == 1, age == 3) |> pull(cumulative)
-q2_latest <- triangle |> filter(origin == 2, age == 2) |> pull(cumulative)
-stopifnot(abs(q1_age2 - 178626) < 1e-8,
-          abs(q1_age3 - 233790) < 1e-8,
-          abs(q2_latest - 62290) < 1e-8)
+q1_age2 <- triangle |>
+  filter(origin == 1, age == 2) |>
+  pull(cumulative)
+q1_age3 <- triangle |>
+  filter(origin == 1, age == 3) |>
+  pull(cumulative)
+q2_latest <- triangle |>
+  filter(origin == 2, age == 2) |>
+  pull(cumulative)
+stopifnot(
+  abs(q1_age2 - 178626) < 1e-8,
+  abs(q1_age3 - 233790) < 1e-8,
+  abs(q2_latest - 62290) < 1e-8
+)
 factor <- q1_age3 / q1_age2
 q2_ultimate <- q2_latest * factor
-cat("Q2 selected ultimate:", q2_ultimate, "unpaid:", q2_ultimate - q2_latest, "\n")
-stopifnot((triangle |> filter(origin == 3, age == 1) |> pull(cumulative)) == 0,
-          abs(q2_ultimate - 81526.648416244) < 1e-6,
-          abs((q2_ultimate - q2_latest) - 19236.648416244) < 1e-6)
+cat("Q2 selected ultimate:", q2_ultimate, "unpaid:", q2_ultimate - q2_latest,
+    "\n")
+stopifnot(
+  (triangle |> filter(origin == 3, age == 1) |> pull(cumulative)) == 0,
+  abs(q2_ultimate - 81526.648416244) < 1e-6,
+  abs((q2_ultimate - q2_latest) - 19236.648416244) < 1e-6
+)
 ```
 
 
@@ -527,7 +577,8 @@ assert (facility_draw, after_recovery, after_short_recovery) == (200, 300, 50)
 
 ```{.r #policy-catastrophe-r}
 # A stipulated event affects three distinct synthetic policy locations.
-event <- large_policies |> slice_head(n = 3) |>
+event <- large_policies |>
+  slice_head(n = 3) |>
   mutate(location = c("L1", "L2", "L3"), damage = c(500, 1200, 0))
 event_date <- as.Date("2024-04-01")
 stopifnot(all(event$start <= event_date), all(event_date < event$end))
@@ -543,14 +594,18 @@ print(event |> select(policy_id, location, damage, deductible, limit, gross))
 cat("Event gross, ceded and retained:", gross, ceded, retained, "\n")
 
 # Hand calculation: 300 + 900 + 0 = 1200; layer pays 500.
-stopifnot(all(event$gross == c(300, 900, 0)),
-          gross == 1200, ceded == 500, retained == 700)
+stopifnot(
+  all(event$gross == c(300, 900, 0)),
+  gross == 1200, ceded == 500, retained == 700
+)
 
 # A larger P002 damage binds its £20,000 policy limit.
 limited_gross <- 300 + min(25000 - 300, 20000)
 limited_ceded <- min(max(limited_gross - 400, 0), 500)
-stopifnot(limited_gross == 20300, limited_ceded == 500,
-          limited_gross - limited_ceded == 19800)
+stopifnot(
+  limited_gross == 20300, limited_ceded == 500,
+  limited_gross - limited_ceded == 19800
+)
 # Separate dated liquidity scenario for this event; pounds.
 # Gross claims fall due before the treaty recovery is received.
 opening_cash <- 1000
@@ -558,10 +613,14 @@ claim_date_cash <- opening_cash - gross
 facility_draw <- max(-claim_date_cash, 0)
 after_recovery <- claim_date_cash + facility_draw + ceded - facility_draw
 short_recovery <- 250
-after_short_recovery <- claim_date_cash + facility_draw + short_recovery - facility_draw
-cat("Facility draw, cash after full and short recoveries:",
-    facility_draw, after_recovery, after_short_recovery, "\n")
-stopifnot(facility_draw == 200, after_recovery == 300, after_short_recovery == 50)
+after_short_recovery <- claim_date_cash + facility_draw + short_recovery -
+  facility_draw
+cat(
+  "Facility draw, cash after full and short recoveries:",
+  facility_draw, after_recovery, after_short_recovery, "\n"
+)
+stopifnot(facility_draw == 200, after_recovery == 300,
+          after_short_recovery == 50)
 ```
 
 ### A Decision from the Synthetic Book
@@ -640,7 +699,8 @@ library(tibble)
 
 # Premium and claims are for the three-policy example, in pounds.
 # Add the separate event as an explicitly new claim; do not add it twice.
-# Assume £350 reported incurred is selected ultimate with no further development.
+# Assume £350 reported incurred is selected ultimate with no further
+# development.
 # The £300 late claim is an as-at estimate, not a report known at year end.
 ledger <- tibble(
   component = c("original reported", "late-reported allowance", "new event"),
@@ -649,9 +709,11 @@ ledger <- tibble(
   ceded_ultimate = c(0, 0, 500),
   ceded_paid = c(0, 0, 500)
 ) |>
-  mutate(gross_unpaid = gross_ultimate - paid_by_year_end,
-         net_ultimate = gross_ultimate - ceded_ultimate,
-         net_unpaid = gross_unpaid - (ceded_ultimate - ceded_paid))
+  mutate(
+    gross_unpaid = gross_ultimate - paid_by_year_end,
+    net_ultimate = gross_ultimate - ceded_ultimate,
+    net_unpaid = gross_unpaid - (ceded_ultimate - ceded_paid)
+  )
 print(ledger)
 
 # This simple retrospective indication assumes future costs match the
@@ -660,9 +722,11 @@ exposure <- 2 + 182 / 366
 net_cost <- sum(ledger$net_ultimate)
 indicated_rate <- net_cost / exposure / 0.70
 cat("Net cost and indicative rate:", net_cost, indicated_rate, "\n")
-stopifnot(sum(ledger$gross_ultimate) == 1850, net_cost == 1350,
-          sum(ledger$net_unpaid) == 550,
-          abs(indicated_rate - (2470500 / 3199)) < 1e-10)
+stopifnot(
+  sum(ledger$gross_ultimate) == 1850, net_cost == 1350,
+  sum(ledger$net_unpaid) == 550,
+  abs(indicated_rate - (2470500 / 3199)) < 1e-10
+)
 
 # On 1 May pay the event before its 1 July reinsurance recovery.
 # Exclude all other flows and repay the £200 facility on recovery.
@@ -785,13 +849,17 @@ assert blend == 450 and blend - 600 == -150 and blend - 400 == 50
 
 ```{.r #legacy-aggregate-r}
 # Two independent claim indicators and independent severities of 100 or 300.
-outcomes <- expand.grid(n1 = 0:1, n2 = 0:1, s1 = c(100,300), s2 = c(100,300))
+outcomes <- expand.grid(n1 = 0:1, n2 = 0:1, s1 = c(100, 300), s2 = c(100, 300))
 losses <- outcomes$n1 * outcomes$s1 + outcomes$n2 * outcomes$s2
 
 print(list(aggregate_loss_outcomes = sort(losses)))
 
-stopifnot(all(vapply(c(0,100,200,300,400,600), function(x) sum(losses == x), integer(1)) ==
-              c(4,4,1,4,2,1)), mean(losses) == 200, sum(losses > 300) == 3)
+loss_counts <- vapply(
+  c(0, 100, 200, 300, 400, 600),
+  function(x) sum(losses == x), integer(1)
+)
+stopifnot(all(loss_counts == c(4, 4, 1, 4, 2, 1)),
+          mean(losses) == 200, sum(losses > 300) == 3)
 fixed <- expand.grid(n1 = 0:1, n2 = 0:1)
 fixed_losses <- 200 * (fixed$n1 + fixed$n2)
 
@@ -800,16 +868,21 @@ stopifnot(mean(fixed_losses) == 200, sum(fixed_losses > 300) == 1)
 # Seeded simulation estimates the enumerated probability; not model validation.
 set.seed(417)
 trials <- 16000
-sim <- replicate(trials, sum(sample(c(100,300), 2, replace = TRUE) *
-                             sample(0:1, 2, replace = TRUE)) > 300)
+sim <- replicate(
+  trials,
+  sum(sample(c(100, 300), 2, replace = TRUE) *
+        sample(0:1, 2, replace = TRUE)) > 300
+)
 simulated <- mean(sim)
 
 print(list(simulated_exceedance_probability = simulated))
 
 stopifnot(abs(simulated - 3 / 16) < .02)
 
-# Chosen credibility weight: no claim that either hypothetical group truth is known.
-# The stipulated weight combines own and complementary experience; it is not estimated here.
+# Chosen credibility weight: no claim that either hypothetical group truth is
+# known.
+# The stipulated weight combines own and complementary experience; it is not
+# estimated here.
 blend <- .25 * 600 + .75 * 400
 
 print(list(credibility_blend = blend))
@@ -887,23 +960,27 @@ assert isclose(on_level / old_premium, 1.1)
 ```{.r #pricing-reserving-depth-r}
 # Synthetic micro-examples; monetary amounts in pounds unless stated.
 
-# Each small case below isolates a distinct assumption; its results are not one forecast.
+# Each small case below isolates a distinct assumption; its results are not one
+# forecast.
 
 library(dplyr)
 library(tibble)
-start <- as.Date('2024-01-01')
-end <- as.Date('2025-01-01')
-mid <- as.Date('2024-07-01')
+start <- as.Date("2024-01-01")
+end <- as.Date("2025-01-01")
+mid <- as.Date("2024-07-01")
 days <- as.numeric(end - start)
 exposure <- 1 + as.numeric(mid - start) / days
 
 print(list(earned_exposure_policy_years = exposure))
 
-stopifnot(days == 366, as.numeric(mid - start) == 182,
-          abs(exposure - 274 / 183) < 1e-12,
-          abs(300 / exposure - 27450 / 137) < 1e-10, 300 / 2 == 150)
+stopifnot(
+  days == 366, as.numeric(mid - start) == 182,
+  abs(exposure - 274 / 183) < 1e-12,
+  abs(300 / exposure - 27450 / 137) < 1e-10, 300 / 2 == 150
+)
 
-# Equal earned policy-years under explicitly observed rates, not equal calendar time.
+# Equal earned policy-years under explicitly observed rates, not equal calendar
+# time.
 # On-levelling changes premium to a common rate, not earned exposure.
 periods <- tibble(counts = c(500, 500), rates = c(630, 770)) |>
   mutate(earned_premium = counts * rates, on_level_premium = counts * 770)
@@ -914,8 +991,10 @@ on_level <- sum(periods$on_level_premium)
 
 print(list(earned_premium = old_premium, on_level_premium = on_level))
 
-stopifnot(all(counts * rates == c(315000,385000)), old_premium == 700000,
-          on_level == 770000, abs(on_level / old_premium - 1.1) < 1e-10)
+stopifnot(
+  all(counts * rates == c(315000, 385000)), old_premium == 700000,
+  on_level == 770000, abs(on_level / old_premium - 1.1) < 1e-10
+)
 
 ```
 
@@ -938,6 +1017,10 @@ This calculation assumes all expenses vary with premium, no fixed expenses or in
 These standalone programmes independently reproduce the mix, prospective indication and separate paid/incurred comparison. The expected values are hand-derived targets, not fitted estimates; prices are pounds per policy-year and the reserving example uses £000. The comparisons assume non-zero denominators, matching dates and bases, and the stated 24-month tail assumption.
 
 The segment table and separate paid/incurred inputs describe the portfolio and reporting bases. Follow the named segment weights into the comparison of mix and the paid/incurred alternatives; a change in the portfolio mix can change the aggregate even when each segment is unchanged.
+
+```{=latex}
+\ifdim\dimexpr\pagegoal-\pagetotal\relax<10\baselineskip\newpage\fi
+```
 
 **Python:**
 
@@ -1013,17 +1096,22 @@ assert paid_ultimate - paid < case  # investigate, do not automatically select
 ```{.r #operating-depth-r}
 # Mix, pricing and reserving diagnostic; money in £000 unless stated.
 
-# Portfolio mix and reserving method can change the aggregate for different reasons.
+# Portfolio mix and reserving method can change the aggregate for different
+# reasons.
 
 library(dplyr)
 library(tibble)
-segments <- tibble(segment = c("A", "B"), old_weight = c(.8, .2),
-                   new_weight = c(.2, .8), cost = c(100, 300),
-                   rate = c(150, 350))
+segments <- tibble(
+  segment = c("A", "B"), old_weight = c(.8, .2),
+  new_weight = c(.2, .8), cost = c(100, 300),
+  rate = c(150, 350)
+)
 summary <- segments |>
-  summarise(old_cost = sum(old_weight * cost), new_cost = sum(new_weight * cost),
-            old_rate = sum(old_weight * rate), new_rate = sum(new_weight * rate),
-            future_cost = sum(new_weight * cost * 1.05))
+  summarise(
+    old_cost = sum(old_weight * cost), new_cost = sum(new_weight * cost),
+    old_rate = sum(old_weight * rate), new_rate = sum(new_weight * rate),
+    future_cost = sum(new_weight * cost * 1.05)
+  )
 old_weights <- segments$old_weight
 new_weights <- segments$new_weight
 costs <- segments$cost
@@ -1037,41 +1125,58 @@ future_cost <- summary$future_cost
 indication <- future_cost / .75
 change <- indication / new_rate - 1
 
-print(list(old_cost = old_cost, new_cost = new_cost, old_rate = old_rate,
-           new_rate = new_rate, future_cost = future_cost, indication = indication,
-           change = change))
+print(list(
+  old_cost = old_cost, new_cost = new_cost, old_rate = old_rate,
+  new_rate = new_rate, future_cost = future_cost, indication = indication,
+  change = change
+))
 
-stopifnot(all(c(old_cost, new_cost, old_rate, new_rate, future_cost) ==
-              c(140, 260, 190, 310, 273)),
-          indication == 364, abs(change - 54 / 310) < 1e-12,
-          average(new_weights, costs) == 260,
-          average(old_weights, costs) == 140,
-          abs((future_cost / new_rate) / .75 - 1 - change) < 1e-12)
+stopifnot(
+  all(c(old_cost, new_cost, old_rate, new_rate, future_cost) ==
+        c(140, 260, 190, 310, 273)),
+  indication == 364, abs(change - 54 / 310) < 1e-12,
+  average(new_weights, costs) == 260,
+  average(old_weights, costs) == 140,
+  abs((future_cost / new_rate) / .75 - 1 - change) < 1e-12
+)
 
 # Separately, compare paid and incurred development for the same cohort.
-older_paid <- c(40, 80)
-older_incurred <- c(80, 100)
+older <- tibble(
+  age = c(12, 24), paid = c(40, 80),
+  incurred = c(80, 100)
+)
 paid <- 30
 incurred <- 90
 prior <- 100
-# Paid and incurred development can imply different ultimates; neither is automatically selected.
-paid_factor <- older_paid[2] / older_paid[1]
-incurred_factor <- older_incurred[2] / older_incurred[1]
+# Paid and incurred development can imply different ultimates; neither is
+# automatically selected.
+age_12 <- older |> filter(age == 12)
+age_24 <- older |> filter(age == 24)
+paid_factor <- age_24$paid / age_12$paid
+incurred_factor <- age_24$incurred / age_12$incurred
 paid_ultimate <- paid * paid_factor
 incurred_ultimate <- incurred * incurred_factor
 case <- incurred - paid
 bf_ultimate <- incurred + prior * (1 - 1 / incurred_factor)
 revised_ultimate <- incurred * 1.20
 
-print(list(paid_ultimate = paid_ultimate, incurred_ultimate = incurred_ultimate,
-           bf_ultimate = bf_ultimate, revised_ultimate = revised_ultimate))
+print(list(
+  paid_ultimate = paid_ultimate, incurred_ultimate = incurred_ultimate,
+  bf_ultimate = bf_ultimate, revised_ultimate = revised_ultimate
+))
 
-stopifnot(paid_factor == 2, incurred_factor == 1.25,
-          all(c(case, paid_ultimate, incurred_ultimate, bf_ultimate,
-                revised_ultimate) == c(60, 60, 112.5, 110, 108)),
-          all(c(paid_ultimate, incurred_ultimate, bf_ultimate,
-                revised_ultimate) - paid == c(30, 82.5, 80, 78)),
-          paid_ultimate - paid < case) # investigate, do not automatically select
+stopifnot(
+  paid_factor == 2, incurred_factor == 1.25,
+  all(c(
+    case, paid_ultimate, incurred_ultimate, bf_ultimate,
+    revised_ultimate
+  ) == c(60, 60, 112.5, 110, 108)),
+  all(c(
+    paid_ultimate, incurred_ultimate, bf_ultimate,
+    revised_ultimate
+  ) - paid == c(30, 82.5, 80, 78)),
+  paid_ultimate - paid < case
+) # investigate, do not automatically select
 ```
 
 ### Checking Renewal, Claims and Event Terms
@@ -1153,32 +1258,55 @@ assert spatial((.5, .5)) == ([25, 25], 40, 20, 20)
 
 ```
 
+```{=latex}
+\ifdim\dimexpr\pagegoal-\pagetotal\relax<8\baselineskip\newpage\fi
+```
+
 **R:**
 
 ```{.r #teaching-repairs-r}
 # Additional synthetic comparisons; pounds or £000 as labelled.
 
-# The sections are independent illustrative decisions; do not combine their totals.
+# The sections are independent illustrative decisions; do not combine their
+# totals.
 
 # Renewal mix: loss costs in pounds per policy-year.
-costs <- c(100, 300)
-weighted <- function(counts) sum(counts * costs) / sum(counts)
+library(dplyr)
+segments <- tibble(segment = c("low", "high"), cost = c(100, 300))
+renewal_mix <- tibble(
+  scenario = c("old", "old", "new", "new"),
+  segment = c("low", "high", "low", "high"),
+  count = c(80, 20, 20, 80)
+)
 
-print(list(old_mix = weighted(c(80, 20)), new_mix = weighted(c(20, 80))))
+# Match each count to its segment before weighting the loss costs.
+indications <- renewal_mix |>
+  left_join(segments, by = "segment", relationship = "many-to-one") |>
+  group_by(scenario) |>
+  summarise(loss_cost = sum(count * cost) / sum(count), .groups = "drop")
+print(indications)
 
-# Verify the hand-worked loss costs.
-stopifnot(weighted(c(80, 20)) == 140, weighted(c(20, 80)) == 260)
+# Verify the hand-worked loss costs by scenario.
+old_mix <- indications |>
+  filter(scenario == "old") |>
+  pull(loss_cost)
+new_mix <- indications |>
+  filter(scenario == "new") |>
+  pull(loss_cost)
+stopifnot(old_mix == 140, new_mix == 260)
 
 # Independent losses of £0 or £100 per policy.
-distribution <- function(p) c((1-p)^2, 2*p*(1-p), p^2)
+distribution <- function(p) c((1 - p)^2, 2 * p * (1 - p), p^2)
 
 print(list(loss_probabilities = distribution(.5)))
 
 # Verify the probabilities and expected loss.
-stopifnot(all(distribution(.5) == c(.25, .5, .25)),
-          all(distribution(.25) == c(.5625, .375, .0625)),
-          sum(c(0, 100, 200) * distribution(.5)) == 100,
-          sum(c(0, 100, 200) * distribution(.25)) == 50)
+stopifnot(
+  all(distribution(.5) == c(.25, .5, .25)),
+  all(distribution(.25) == c(.5625, .375, .0625)),
+  sum(c(0, 100, 200) * distribution(.5)) == 100,
+  sum(c(0, 100, 200) * distribution(.25)) == 50
+)
 
 # Treaty reinstatement: event losses and recoveries in £000.
 events <- c(250, 250, 250)
@@ -1201,13 +1329,17 @@ print(list(recoveries_with_reinstatement = recoveries(1)))
 
 # Verify the treaty and separate expense/salvage examples.
 
-print(list(unpaid_with_expenses = 200 + 8 + 12,
-           unpaid_after_salvage = 200 + 8 + 12 - 10))
+print(list(
+  unpaid_with_expenses = 200 + 8 + 12,
+  unpaid_after_salvage = 200 + 8 + 12 - 10
+))
 
-stopifnot(all(recoveries(0) == c(150, 0, 0)),
-          all(recoveries(1) == c(150, 150, 0)),
-          sum(recoveries(1)) - 15 == 285,
-          200 + 8 + 12 == 220, 200 + 8 + 12 - 10 == 210)
+stopifnot(
+  all(recoveries(0) == c(150, 0, 0)),
+  all(recoveries(1) == c(150, 150, 0)),
+  sum(recoveries(1)) - 15 == 285,
+  200 + 8 + 12 == 220, 200 + 8 + 12 - 10 == 210
+)
 
 # Two locations: damage and treaty amounts in £000.
 # Compare two locations before applying the treaty to their combined event loss.
@@ -1222,8 +1354,10 @@ spatial <- function(intensities) {
 print(list(location_damage_and_recovery = spatial(c(.5, .1))))
 
 # Verify both event intensity scenarios.
-stopifnot(all(spatial(c(.5, .1)) == c(25, 5, 20, 10, 10)),
-          all(spatial(c(.5, .5)) == c(25, 25, 40, 20, 20)))
+stopifnot(
+  all(spatial(c(.5, .1)) == c(25, 5, 20, 10, 10)),
+  all(spatial(c(.5, .5)) == c(25, 25, 40, 20, 20))
+)
 
 ```
 
@@ -1294,28 +1428,45 @@ library(tibble)
 # Annual claim frequency is 0.2; each gross severity is equally likely.
 workshop <- tibble(gross = c(2000, 12000), probability = c(0.5, 0.5))
 
-for (deductible in c(1000, 3000)) {
-  covered <- workshop |>
-    mutate(insured = pmin(pmax(gross - deductible, 0), 100000))
-  expected_loss <- 0.2 * sum(covered$insured * covered$probability)
-  premium <- (expected_loss + 100) / 0.70
-  cat('Deductible, expected annual loss, premium (£):',
-      deductible, expected_loss, premium, '\n')
+# Compare each deductible against the same severity distribution.
+deductibles <- tibble(deductible = c(1000, 3000))
+covered <- cross_join(deductibles, workshop) |>
+  mutate(insured = pmin(pmax(gross - deductible, 0), 100000))
 
-  # Hand targets distinguish insured loss from the insured property value.
-  if (deductible == 1000) {
-    base_premium <- premium
-    stopifnot(all(covered$insured == c(1000, 11000)), expected_loss == 1200,
-              abs(premium - 13000 / 7) < 1e-10)
-  } else {
-    stopifnot(all(covered$insured == c(0, 9000)), expected_loss == 900,
-              abs(premium - 10000 / 7) < 1e-10)
-  }
-}
+indications <- covered |>
+  group_by(deductible) |>
+  summarise(expected_loss = 0.2 * sum(insured * probability),
+            .groups = "drop") |>
+  mutate(premium = (expected_loss + 100) / 0.70)
+
+print(covered)
+print(indications)
+
+base_premium <- indications |>
+  filter(deductible == 1000) |>
+  pull(premium)
+# Join each labelled scenario to its independent hand target.
+covered_targets <- tibble(
+  deductible = c(1000, 1000, 3000, 3000),
+  gross = c(2000, 12000, 2000, 12000),
+  target = c(1000, 11000, 0, 9000)
+)
+checked <- covered |> left_join(covered_targets, by = c("deductible", "gross"))
+base_loss <- indications |> filter(deductible == 1000) |> pull(expected_loss)
+higher_loss <- indications |> filter(deductible == 3000) |> pull(expected_loss)
+higher_premium <- indications |> filter(deductible == 3000) |> pull(premium)
+stopifnot(
+  !anyNA(checked$target), all(checked$insured == checked$target),
+  base_loss == 1200, higher_loss == 900,
+  abs(base_premium - 13000 / 7) < 1e-10,
+  abs(higher_premium - 10000 / 7) < 1e-10
+)
+
 # Renewal comparison uses a stipulated expiring annual premium of £1,600.
 renewal_change <- (base_premium / 1600 - 1) * 100
 binding_payment <- min(max(150000 - 1000, 0), 100000)
-cat('Renewal percentage change, capped payment:', renewal_change, binding_payment, '\n')
+cat("Renewal percentage change, capped payment:", renewal_change,
+    binding_payment, "\n")
 stopifnot(abs(renewal_change - 225 / 14) < 1e-10, binding_payment == 100000)
 ```
 
@@ -1333,11 +1484,11 @@ The standalone Python and R programmes below use the same stipulated inputs, inc
 
 The equivalent R programme uses dplyr and tidyr with the same hand targets:
 
-The listings begin with the portfolio and treaty assumptions, develop the historical claims, then calculate event recoveries before grouping them by year. The printed annual table includes the empty first year. The subsequent rate calculation shows £600,000 developed ultimate, £315,000 trended ordinary losses and a gross rate of £750 per policy-year; the net rate includes the treaty cost. The checks at the end compare these results with the hand calculation.
-
 ```{=latex}
 \ifdim\dimexpr\pagegoal-\pagetotal\relax<14\baselineskip\newpage\fi
 ```
+
+The listings begin with the portfolio and treaty assumptions, develop the historical claims, then calculate event recoveries before grouping them by year. The printed annual table includes the empty first year. The subsequent rate calculation shows £600,000 developed ultimate, £315,000 trended ordinary losses and a gross rate of £750 per policy-year; the net rate includes the treaty cost. The checks at the end compare these results with the hand calculation.
 
 **Python:**
 
@@ -1436,7 +1587,8 @@ for name, value in zip(["ultimate", "frequency", "severity", "ordinary",
 ```{.r #pricing-r}
 # Synthetic portfolio, pounds and policy-years; not a commercial quote.
 
-# Separate the observed portfolio from treaty and pricing assumptions: the rate depends on both.
+# Separate the observed portfolio from treaty and pricing assumptions: the rate
+# depends on both.
 
 library(dplyr)
 library(tidyr)
@@ -1466,12 +1618,15 @@ stopifnot(exposure > 0, claims > 0, expense + margin >= 0, expense + margin < 1)
 ultimate <- incurred * factor
 frequency <- claims / exposure
 severity <- ultimate / claims
-# Remove the historical catastrophe before adding a future event allowance to avoid double counting.
+# Remove the historical catastrophe before adding a future event allowance to
+# avoid double counting.
 ordinary <- (ultimate - event_ultimate) * (1 + trend)
 
 # Apply the occurrence treaty before grouping by year.
-events <- tibble(year = c(2, 3, 4, 4, 5),
-                 gross = c(100000, 300000, 200000, 200000, 250000)) |>
+events <- tibble(
+  year = c(2, 3, 4, 4, 5),
+  gross = c(100000, 300000, 200000, 200000, 250000)
+) |>
   mutate(ceded = pmin(pmax(gross - retention, 0), limit))
 # Preserve the empty year so the event mean uses all five years.
 annual <- events |>
@@ -1485,15 +1640,19 @@ print(annual)
 
 # Year 1 is empty; year 4 contains two separate occurrences.
 
-stopifnot((annual |> filter(year == 1) |> pull(gross)) == 0,
-          all((events |> filter(year == 4) |> pull(gross)) == c(200000, 200000)))
+stopifnot(
+  (annual |> filter(year == 1) |> pull(gross)) == 0,
+  all((events |> filter(year == 4) |> pull(gross)) == c(200000, 200000))
+)
 annual_gross <- annual$gross
 annual_ceded <- annual$ceded
 annual_net <- annual$net
 
-stopifnot(identical(annual_gross, c(0, 100000, 300000, 400000, 250000)),
-          max(events$gross) == 300000, max(annual_gross) == 400000,
-          max(annual_net) == 200000, max(annual_net) - mean(annual_net) == 90000)
+stopifnot(
+  identical(annual_gross, c(0, 100000, 300000, 400000, 250000)),
+  max(events$gross) == 300000, max(annual_gross) == 400000,
+  max(annual_net) == 200000, max(annual_net) - mean(annual_net) == 90000
+)
 
 # Build rates from ordinary losses, event losses and treaty cost.
 mean_gross <- mean(annual_gross)
@@ -1511,20 +1670,29 @@ cat(sprintf("Gross rate per policy-year: £%.2f\n", gross_rate))
 cat(sprintf("Net rate per policy-year: £%.2f\n", net_rate))
 
 # Hand-derived benchmarks in pounds, policy-years and proportions.
-expected <- c(600000, .1, 6000, 315000, 210000, 100000,
-              750, 5350 / 7, 770000, -2 / 77)
-actual <- c(ultimate, frequency, severity, ordinary, mean_gross, mean_ceded,
-            gross_rate, net_rate, on_level, rate_change)
+expected <- c(
+  600000, .1, 6000, 315000, 210000, 100000,
+  750, 5350 / 7, 770000, -2 / 77
+)
+actual <- c(
+  ultimate, frequency, severity, ordinary, mean_gross, mean_ceded,
+  gross_rate, net_rate, on_level, rate_change
+)
 
 stopifnot(all(abs(actual - expected) <= 1e-8 + 1e-10 * abs(expected)))
 
-stopifnot(abs(frequency * severity - ultimate / exposure) < 1e-8,
-          paid <= incurred, incurred <= ultimate, event_ultimate <= ultimate)
+stopifnot(
+  abs(frequency * severity - ultimate / exposure) < 1e-8,
+  paid <= incurred, incurred <= ultimate, event_ultimate <= ultimate
+)
 recover <- function(x) min(max(x - retention, 0), limit)
 
-stopifnot(recover(50000) == 0, recover(200000) == 100000, recover(300000) == limit)
-names(actual) <- c("ultimate", "frequency", "severity", "ordinary", "cat mean",
-                   "ceded mean", "gross rate", "net rate", "on-level premium", "rate change")
+stopifnot(recover(50000) == 0, recover(200000) == 100000,
+          recover(300000) == limit)
+names(actual) <- c(
+  "ultimate", "frequency", "severity", "ordinary", "cat mean",
+  "ceded mean", "gross rate", "net rate", "on-level premium", "rate change"
+)
 
 print(round(actual, 4))
 ```
@@ -1671,75 +1839,104 @@ assert isclose(change, -2 / 77)
 assert isclose(on_level_premium * (1 + change) / exposure, 750)
 ```
 
+```{=latex}
+\ifdim\dimexpr\pagegoal-\pagetotal\relax<8\baselineskip\newpage\fi
+```
+
 **R:**
 
 ```{.r #experience-r}
 # Synthetic dated ledger and pricing checks; money is in pounds.
 
-# Compare what was known at each valuation before drawing conclusions about the rate.
+# Compare what was known at each valuation before drawing conclusions about the
+# rate.
 
 library(dplyr)
 library(tibble)
 
-start <- as.Date('2024-01-01')
-end <- as.Date('2025-01-01') # end exclusive
+start <- as.Date("2024-01-01")
+end <- as.Date("2025-01-01") # end exclusive
 policies <- tibble(n = 1000, start = start, end = end)
-claims <- tibble(n = c(100, 1), occurrence = as.Date(c('2024-03-01', '2024-12-20')),
-                     report = as.Date(c('2024-03-05', '2025-01-10')),
-                     payment = as.Date(c('2024-06-01', '2025-02-01')),
-                     paid = c(4000, 10000), case = c(1000, 30000))
+claims <- tibble(
+  n = c(100, 1), occurrence = as.Date(c("2024-03-01", "2024-12-20")),
+  report = as.Date(c("2024-03-05", "2025-01-10")),
+  payment = as.Date(c("2024-06-01", "2025-02-01")),
+  paid = c(4000, 10000), case = c(1000, 30000)
+)
 
-stopifnot(all(policies$n > 0), all(policies$start < policies$end),
-          all(claims$n > 0), all(claims$occurrence <= claims$report),
-          all(claims$report <= claims$payment), all(claims$paid >= 0), all(claims$case >= 0))
+stopifnot(
+  all(policies$n > 0), all(policies$start < policies$end),
+  all(claims$n > 0), all(claims$occurrence <= claims$report),
+  all(claims$report <= claims$payment), all(claims$paid >= 0),
+  all(claims$case >= 0)
+)
 # Convert covered days to policy-years before calculating a rate.
-exposure <- sum(policies$n * as.numeric(policies$end - policies$start) / as.numeric(end - start))
+exposure <- sum(
+  policies$n * as.numeric(policies$end - policies$start) /
+    as.numeric(end - start)
+)
 snapshot <- function(valuation) {
-  if (!(valuation %in% as.Date(c('2024-12-31', '2025-02-01'))))
-    stop('only the two stipulated valuation dates are supported')
+  if (!(valuation %in% as.Date(c("2024-12-31", "2025-02-01")))) {
+    stop("only the two stipulated valuation dates are supported")
+  }
   totals <- claims |>
     filter(occurrence >= start, occurrence < end, report <= valuation) |>
-    mutate(paid_to_date = n * if_else(payment <= valuation, paid, 0),
-           case_total = n * case) |>
-    summarise(count = sum(n), paid = sum(paid_to_date),
-              incurred = paid + sum(case_total))
+    mutate(
+      paid_to_date = n * if_else(payment <= valuation, paid, 0),
+      case_total = n * case
+    ) |>
+    summarise(
+      count = sum(n), paid = sum(paid_to_date),
+      incurred = paid + sum(case_total)
+    )
   unlist(totals, use.names = TRUE)
 }
-old <- snapshot(as.Date('2024-12-31'))
-updated <- snapshot(as.Date('2025-02-01'))
+old <- snapshot(as.Date("2024-12-31"))
+updated <- snapshot(as.Date("2025-02-01"))
 
 # Compare information available at the two valuation dates.
 
-print('Valuation snapshots (count, paid and incurred):')
+print("Valuation snapshots (count, paid and incurred):")
 print(list(december = old, february = updated))
 
-stopifnot(inherits(try(snapshot(as.Date('2025-01-15')), silent = TRUE), 'try-error'))
+stopifnot(inherits(
+  try(snapshot(as.Date("2025-01-15")), silent = TRUE), "try-error"
+))
 
-stopifnot(exposure == 1000, all(old == c(100, 400000, 500000)),
-          all(updated == c(101, 410000, 540000)))
+stopifnot(
+  exposure == 1000, all(old == c(100, 400000, 500000)),
+  all(updated == c(101, 410000, 540000))
+)
 
 # Hold the selected factor fixed to isolate the changed snapshot.
 gross_rate <- function(incurred, factor = 1.2) {
   ((incurred * factor - 300000) * 1.05 + 210000) / exposure / .70
 }
 
-print(list(gross_rates = c(old = gross_rate(old['incurred']),
-                           updated = gross_rate(updated['incurred']))))
+print(list(gross_rates = c(
+  old = gross_rate(old["incurred"]),
+  updated = gross_rate(updated["incurred"])
+)))
 
 # Verify the fixed-factor comparison.
-stopifnot(abs(gross_rate(old['incurred']) - 750) < 1e-8,
-          abs(gross_rate(updated['incurred']) - 822) < 1e-8)
+stopifnot(
+  abs(gross_rate(old["incurred"]) - 750) < 1e-8,
+  abs(gross_rate(updated["incurred"]) - 822) < 1e-8
+)
 
 # Hypothetical 1.1 factor gives 594000 ultimate and a 741 rate.
 
-stopifnot(abs(gross_rate(updated['incurred'], 1.1) - 741) < 1e-8)
-# Bring historical premium to current rates before comparing it with the indicated loss ratio.
+stopifnot(abs(gross_rate(updated["incurred"], 1.1) - 741) < 1e-8)
+# Bring historical premium to current rates before comparing it with the
+# indicated loss ratio.
 on_level_premium <- 700000 * 1.10
 loss_ratio <- 525000 / on_level_premium
 change <- loss_ratio / .70 - 1
 
-stopifnot(abs(change - (-2 / 77)) < 1e-10,
-          abs(on_level_premium * (1 + change) / exposure - 750) < 1e-8)
+stopifnot(
+  abs(change - (-2 / 77)) < 1e-10,
+  abs(on_level_premium * (1 + change) / exposure - 750) < 1e-8
+)
 
 ```
 
@@ -1815,8 +2012,10 @@ losses <- 100 * (outcomes$a + outcomes$b)
 mean_loss <- mean(losses)
 variance <- mean((losses - mean_loss)^2)
 
-stopifnot(all(sort(losses) == c(0, 100, 100, 200)), mean_loss == 100, variance == 5000,
-          all(sort((losses - mean_loss)^2) == c(0, 0, 10000, 10000)))
+stopifnot(
+  all(sort(losses) == c(0, 100, 100, 200)), mean_loss == 100, variance == 5000,
+  all(sort((losses - mean_loss)^2) == c(0, 0, 10000, 10000))
+)
 
 # Separate credibility example: blend own and complementary loss costs.
 weight <- .25
@@ -1827,11 +2026,15 @@ complement <- 400
 # Blend own and complementary loss costs using that weight.
 blend <- weight * own + (1 - weight) * complement
 
-stopifnot(blend == 450, blend >= min(own, complement), blend <= max(own, complement),
-          0 * own + 1 * complement == complement, 1 * own + 0 * complement == own)
+stopifnot(
+  blend == 450, blend >= min(own, complement), blend <= max(own, complement),
+  0 * own + 1 * complement == complement, 1 * own + 0 * complement == own
+)
 
-print(list(loss_ratio = loss_ratio, change = change, mean = mean_loss,
-           variance = variance, blend = blend))
+print(list(
+  loss_ratio = loss_ratio, change = change, mean = mean_loss,
+  variance = variance, blend = blend
+))
 
 # Illustrative segment rate: hand targets 857.14, 571.43 and 642.86.
 segment_exposure <- 100
@@ -1844,20 +2047,28 @@ segment_changes <- segment_rates / current_rate - 1
 print(list(segment_rates = segment_rates, changes = segment_changes))
 
 # Verify each segment indication.
-stopifnot(segment_cost == own,
-          all(abs(segment_rates - c(6000/7, 4000/7, 4500/7)) < 1e-10),
-          all(abs(segment_changes - c(1/14, -2/7, -11/56)) < 1e-10))
+stopifnot(
+  segment_cost == own,
+  all(abs(segment_rates - c(6000 / 7, 4000 / 7, 4500 / 7)) < 1e-10),
+  all(abs(segment_changes - c(1 / 14, -2 / 7, -11 / 56)) < 1e-10)
+)
 
 
 # Count/size enumeration, independent severity draws for each count.
-outcomes <- c(0, 100, 300, 200, 400, 400, 600)
-probabilities <- c(8/16, 2/16, 2/16, 1/16, 1/16, 1/16, 1/16)
-
-print(list(aggregate_outcomes = outcomes, probabilities = probabilities))
+aggregate_paths <- tibble(
+  outcome = c(0, 100, 300, 200, 400, 400, 600),
+  probability = c(8 / 16, 2 / 16, 2 / 16, 1 / 16, 1 / 16, 1 / 16, 1 / 16)
+)
+# Keep duplicate outcomes as separate paths; each has its own probability.
+outcomes <- aggregate_paths$outcome
+probabilities <- aggregate_paths$probability
+print(aggregate_paths)
 
 # Verify the stated aggregate distribution.
-stopifnot(sum(probabilities) == 1, sum(outcomes * probabilities) == 150,
-          sum(probabilities[outcomes > 300]) == 3/16)
+stopifnot(
+  sum(probabilities) == 1, sum(outcomes * probabilities) == 150,
+  sum(probabilities[outcomes > 300]) == 3 / 16
+)
 
 ```
 
@@ -1896,8 +2107,10 @@ print('Inflation-only unpaid (£000):', inflation_only_unpaid)
 # Tail selection is hypothetical; values in £000.
 ultimate_tail <- 90 * 1.25 * c(1, 1.1, 1.2)
 
-stopifnot(all(abs(ultimate_tail - c(112.5, 123.75, 135)) < 1e-10),
-          all(abs(ultimate_tail - 30 - c(82.5, 93.75, 105)) < 1e-10))
+stopifnot(
+  all(abs(ultimate_tail - c(112.5, 123.75, 135)) < 1e-10),
+  all(abs(ultimate_tail - 30 - c(82.5, 93.75, 105)) < 1e-10)
+)
 
 print(list(ultimate_tail = ultimate_tail))
 
@@ -1910,9 +2123,12 @@ inflation_only_unpaid <- no_tail_unpaid * 1.05
 print(list(joint_unpaid = joint_unpaid, inflation_only = inflation_only_unpaid))
 
 # Verify the combined sensitivity.
-stopifnot(abs(joint_unpaid - 98.4375) < 1e-10, abs(joint_unpaid + 30 - 128.4375) < 1e-10,
-          abs(inflation_only_unpaid - 86.625) < 1e-10,
-          abs(joint_unpaid - tail_unpaid - 4.6875) < 1e-10)
+stopifnot(
+  abs(joint_unpaid - 98.4375) < 1e-10,
+  abs(joint_unpaid + 30 - 128.4375) < 1e-10,
+  abs(inflation_only_unpaid - 86.625) < 1e-10,
+  abs(joint_unpaid - tail_unpaid - 4.6875) < 1e-10
+)
 ```
 
 
@@ -2013,7 +2229,7 @@ closing_unpaid <- 160
 emergence <- paid + closing_unpaid - opening_unpaid
 expected_emergence <- 10
 adverse_variance <- emergence - expected_emergence
-cat('Emergence and adverse variance (£000):', emergence, adverse_variance, '\n')
+cat("Emergence and adverse variance (£000):", emergence, adverse_variance, "\n")
 stopifnot(emergence == 30, adverse_variance == 20)
 
 # Opening paid is £100k; expected payments and closing unpaid are 60 and 150.
@@ -2022,19 +2238,27 @@ expected_paid <- 60
 expected_closing <- 150
 opening_ultimate <- opening_paid + opening_unpaid
 closing_ultimate <- opening_paid + paid + closing_unpaid
-stopifnot(opening_ultimate == 300, closing_ultimate == 330,
-          expected_paid + expected_closing - opening_unpaid == 10)
+stopifnot(
+  opening_ultimate == 300, closing_ultimate == 330,
+  expected_paid + expected_closing - opening_unpaid == 10
+)
 
 # This is a separate matched cohort and valuation, not the roll-forward above.
 frequency_severity <- 120 * 1.8
 chain_ladder <- 160 * 1.25
 paid_to_date <- 100
-cat('Frequency/severity and chain-ladder ultimate (£000):',
-    frequency_severity, chain_ladder, '\n')
-cat('Corresponding unpaid (£000):',
-    frequency_severity - paid_to_date, chain_ladder - paid_to_date, '\n')
-stopifnot(frequency_severity == 216, chain_ladder == 200,
-          frequency_severity - paid_to_date == 116, chain_ladder - paid_to_date == 100)
+cat(
+  "Frequency/severity and chain-ladder ultimate (£000):",
+  frequency_severity, chain_ladder, "\n"
+)
+cat(
+  "Corresponding unpaid (£000):",
+  frequency_severity - paid_to_date, chain_ladder - paid_to_date, "\n"
+)
+stopifnot(
+  frequency_severity == 216, chain_ladder == 200,
+  frequency_severity - paid_to_date == 116, chain_ladder - paid_to_date == 100
+)
 ```
 
 ### Diagnose Change and Reassess
@@ -2092,6 +2316,10 @@ The equivalent standalone R programme uses the same dates, assumptions and indep
 Start with claim, payment and case-estimate records in £000. Each snapshot selects information available at its valuation date; the development table collects those snapshots by accident year and age. Follow the selected link factors into ultimate, IBNR and unpaid: for 2024 the example produces £600,000 ultimate and £200,000 unpaid. The Bornhuetter–Ferguson comparison uses a separate prior, not a second observation of the same claims.
 
 **Stage 1 — Records.** Run stages in order; the complete standalone scripts contain all stages.
+
+```{=latex}
+\ifdim\dimexpr\pagegoal-\pagetotal\relax<10\baselineskip\newpage\fi
+```
 
 **Python:**
 
@@ -2203,12 +2431,12 @@ library(tidyr)
 # One row per claim type; C1 represents 100 identical reported claims.
 claims <- tribble(
   ~id, ~n, ~occurrence, ~report,
-  "A1", 1,   "2022-03-01", "2022-03-05",
-  "A2", 1,   "2022-05-01", "2022-05-05",
-  "B1", 1,   "2023-03-01", "2023-03-05",
-  "B2", 1,   "2023-05-01", "2023-05-05",
+  "A1", 1, "2022-03-01", "2022-03-05",
+  "A2", 1, "2022-05-01", "2022-05-05",
+  "B1", 1, "2023-03-01", "2023-03-05",
+  "B2", 1, "2023-05-01", "2023-05-05",
   "C1", 100, "2024-03-01", "2024-03-05",
-  "C2", 1,   "2024-12-20", "2025-01-10"
+  "C2", 1, "2024-12-20", "2025-01-10"
 ) |>
   mutate(across(c(occurrence, report), as.Date))
 
@@ -2248,16 +2476,20 @@ estimates <- tribble(
 ) |>
   mutate(date = as.Date(date))
 
-stopifnot(!anyDuplicated(claims$id), all(claims$n > 0), all(claims$occurrence <= claims$report))
+stopifnot(!anyDuplicated(claims$id), all(claims$n > 0),
+          all(claims$occurrence <= claims$report))
 for (history in list(payments, estimates)) {
-  stopifnot(!anyDuplicated(history[c('id','date')]), all(history$amount >= 0),
-            all(history$id %in% claims$id),
-            all(history$date >= claims$report[match(history$id, claims$id)]))
+  stopifnot(
+    !anyDuplicated(history[c("id", "date")]), all(history$amount >= 0),
+    all(history$id %in% claims$id),
+    all(history$date >= claims$report[match(history$id, claims$id)])
+  )
 }
 snapshot <- function(year, valuation) {
-  # Select only claims occurring in this year and reported by the valuation date.
+  # Select only claims occurring in this year and reported by the valuation
+  # date.
   selected <- claims |>
-    filter(as.integer(format(occurrence, '%Y')) == year, report <= valuation)
+    filter(as.integer(format(occurrence, "%Y")) == year, report <= valuation)
   # Accumulate payments made by the valuation, regardless of later payments.
   paid_by_claim <- payments |>
     filter(date <= valuation) |>
@@ -2276,11 +2508,13 @@ snapshot <- function(year, valuation) {
   joined <- selected |>
     left_join(paid_by_claim, by = "id") |>
     left_join(latest_case, by = "id")
-  if (any(is.na(joined$case_amount))) stop('missing case estimate at valuation')
+  if (any(is.na(joined$case_amount))) stop("missing case estimate at valuation")
 
   joined <- joined |> mutate(paid_amount = coalesce(paid_amount, 0))
-  c(count = sum(joined$n), paid = sum(joined$n * joined$paid_amount),
-    case = sum(joined$n * joined$case_amount))
+  c(
+    count = sum(joined$n), paid = sum(joined$n * joined$paid_amount),
+    case = sum(joined$n * joined$case_amount)
+  )
 }
 ```
 
@@ -2343,45 +2577,51 @@ print('Chain-ladder ultimate, IBNR and unpaid (£000):', ultimate, ibnr, unpaid)
 records <- crossing(year = 2022:2024, calendar = 2022:2024) |>
   filter(calendar >= year) |>
   rowwise() |>
-  mutate(age = calendar - year + 1,
-         values = list(snapshot(year, as.Date(sprintf('%d-12-31', calendar)))),
-         paid = unname(values['paid']),
-         incurred = unname(values['paid'] + values['case'])) |>
+  mutate(
+    age = calendar - year + 1,
+    values = list(snapshot(year, as.Date(sprintf("%d-12-31", calendar)))),
+    paid = unname(values["paid"]),
+    incurred = unname(values["paid"] + values["case"])
+  ) |>
   ungroup() |>
   select(year, age, paid, incurred)
 
 # The triangle is the input to the factor selection below.
 
-print('Observed development cells (£000):')
+print("Observed development cells (£000):")
 print(records)
 
-stopifnot(all(records$paid == c(400,500,600,300,400,400)),
-          all(records$incurred == c(500,550,600,400,440,500)),
-          all(snapshot(2024, as.Date('2024-12-31')) == c(100,400,100)),
-          all(snapshot(2024, as.Date('2025-02-01')) == c(101,410,130)),
-          nrow(records[records$year == 2024 & records$age == 2, ]) == 0)
+stopifnot(
+  all(records$paid == c(400, 500, 600, 300, 400, 400)),
+  all(records$incurred == c(500, 550, 600, 400, 440, 500)),
+  all(snapshot(2024, as.Date("2024-12-31")) == c(100, 400, 100)),
+  all(snapshot(2024, as.Date("2025-02-01")) == c(101, 410, 130)),
+  nrow(records[records$year == 2024 & records$age == 2, ]) == 0
+)
 cell <- function(year, age, field, data = records) {
   values <- data |>
     filter(.data$year == .env$year, .data$age == .env$age) |>
     pull(all_of(field))
-  if (length(values) != 1) stop('missing or duplicate cell')
+  if (length(values) != 1) stop("missing or duplicate cell")
 
   values
 }
 link <- function(numerator, denominator) {
-  if (denominator <= 0) stop('development denominator must be positive')
+  if (denominator <= 0) stop("development denominator must be positive")
   numerator / denominator
 }
-f12 <- link(cell(2022, 2, 'incurred') + cell(2023, 2, 'incurred'),
-            cell(2022, 1, 'incurred') + cell(2023, 1, 'incurred'))
-f23 <- link(cell(2022, 3, 'incurred'), cell(2022, 2, 'incurred'))
+f12 <- link(
+  cell(2022, 2, "incurred") + cell(2023, 2, "incurred"),
+  cell(2022, 1, "incurred") + cell(2023, 1, "incurred")
+)
+f23 <- link(cell(2022, 3, "incurred"), cell(2022, 2, "incurred"))
 cdf <- f12 * f23 # tail after age 36 is stipulated to be 1
 
 print(list(age_1_to_2 = f12, age_2_to_3 = f23, cumulative = cdf))
 
 # Unpaid includes both case reserves and IBNR; it is not ultimate.
-paid <- cell(2024, 1, 'paid')
-incurred <- cell(2024, 1, 'incurred')
+paid <- cell(2024, 1, "paid")
+incurred <- cell(2024, 1, "incurred")
 ultimate <- incurred * cdf
 ibnr <- ultimate - incurred
 unpaid <- ultimate - paid
@@ -2390,19 +2630,27 @@ print(list(ultimate = ultimate, ibnr = ibnr, unpaid = unpaid))
 
 # Check the lookup and factor guards after displaying the selected factors.
 
-stopifnot(is.numeric(cell(2022, 1, 'incurred')),
-          inherits(try(cell(2024, 2, 'incurred'), silent = TRUE), 'try-error'))
-duplicated_records <- bind_rows(records, filter(records, year == 2022, age == 1))
+stopifnot(
+  is.numeric(cell(2022, 1, "incurred")),
+  inherits(try(cell(2024, 2, "incurred"), silent = TRUE), "try-error")
+)
+duplicate_cell <- filter(records, year == 2022, age == 1)
+duplicated_records <- bind_rows(records, duplicate_cell)
 
-stopifnot(inherits(try(cell(2022, 1, 'incurred', duplicated_records),
-                       silent = TRUE), 'try-error'))
+duplicate_result <- try(
+  cell(2022, 1, "incurred", duplicated_records), silent = TRUE
+)
+stopifnot(inherits(duplicate_result, "try-error"))
 
-stopifnot(inherits(try(link(1, 0), silent = TRUE), 'try-error'))
+stopifnot(inherits(try(link(1, 0), silent = TRUE), "try-error"))
 
-stopifnot(abs(f12 - 1.1) < 1e-10, abs(f23 - 12 / 11) < 1e-10, abs(cdf - 1.2) < 1e-10)
+stopifnot(abs(f12 - 1.1) < 1e-10, abs(f23 - 12 / 11) < 1e-10,
+          abs(cdf - 1.2) < 1e-10)
 
-stopifnot(abs(ultimate - 600) < 1e-8, abs(ibnr - 100) < 1e-8,
-          abs(unpaid - 200) < 1e-8, abs(unpaid - (incurred - paid + ibnr)) < 1e-8)
+stopifnot(
+  abs(ultimate - 600) < 1e-8, abs(ibnr - 100) < 1e-8,
+  abs(unpaid - 200) < 1e-8, abs(unpaid - (incurred - paid + ibnr)) < 1e-8
+)
 
 ```
 
@@ -2454,8 +2702,11 @@ bf_changed <- changed + prior * (1 - 1 / cdf)
 alternative_cdf <- 1.1 # sensitivity, not a measured correction
 bf_alternative <- changed + prior * (1 - 1 / alternative_cdf)
 
-stopifnot(abs(chain_changed - 660) < 1e-8, abs(bf_changed - 1975 / 3) < 1e-8,
-          abs(bf_alternative - 6700 / 11) < 1e-8, abs(bf_alternative - paid - 2300 / 11) < 1e-8)
+stopifnot(
+  abs(chain_changed - 660) < 1e-8, abs(bf_changed - 1975 / 3) < 1e-8,
+  abs(bf_alternative - 6700 / 11) < 1e-8,
+  abs(bf_alternative - paid - 2300 / 11) < 1e-8
+)
 
 # Separate outstanding expenses and salvage, not included in loss estimate.
 expense <- 20
@@ -2465,9 +2716,11 @@ net_after_salvage <- gross_with_expense - salvage
 
 stopifnot(gross_with_expense == 220, net_after_salvage == 210)
 
-print(list(factors = c(f12, f23), ultimate = ultimate, ibnr = ibnr, unpaid = unpaid,
-           bf = bf, changed = c(chain_changed, bf_changed, bf_alternative),
-           expenses_and_salvage = c(gross_with_expense, net_after_salvage)))
+print(list(
+  factors = c(f12, f23), ultimate = ultimate, ibnr = ibnr, unpaid = unpaid,
+  bf = bf, changed = c(chain_changed, bf_changed, bf_alternative),
+  expenses_and_salvage = c(gross_with_expense, net_after_salvage)
+))
 ```
 
 
@@ -2475,6 +2728,10 @@ print(list(factors = c(f12, f23), ultimate = ultimate, ibnr = ibnr, unpaid = unp
 ### Reporting Delay and Reserve Diagnostics {#executable-checks-for-pricing-and-reserving}
 
 The following stage compares stipulated IBNR components and recalculates reserves after a reporting delay. It follows the earlier exposure and aggregate stages in the complete standalone scripts, and uses the same imports. The illustrative factor and IBNR split remain assumptions; these cases are not a single forecast.
+
+```{=latex}
+\ifdim\dimexpr\pagegoal-\pagetotal\relax<10\baselineskip\newpage\fi
+```
 
 **Python:**
 
@@ -2535,24 +2792,33 @@ print(list(broad_ibnr = pure_ibnr + ibner))
 stopifnot(pure_ibnr + ibner == 100000)
 
 # Counterfactual delay removes 20 identical C1 claims from the snapshot.
-valuation <- as.Date('2024-12-31')
+valuation <- as.Date("2024-12-31")
 
 # (claim count, report date, payment date); £4,000 paid and £1,000 case each.
-original <- tibble(n = 100, report = as.Date('2024-03-05'),
-                       payment = as.Date('2024-06-01'))
-delayed <- tibble(n = c(80, 20), report = as.Date(c('2024-03-05','2025-01-10')),
-                      payment = as.Date(c('2024-06-01','2025-02-01')))
+original <- tibble(
+  n = 100, report = as.Date("2024-03-05"),
+  payment = as.Date("2024-06-01")
+)
+delayed <- tibble(
+  n = c(80, 20), report = as.Date(c("2024-03-05", "2025-01-10")),
+  payment = as.Date(c("2024-06-01", "2025-02-01"))
+)
 dated_snapshot <- function(rows) {
   rows |>
     filter(report <= valuation) |>
-    summarise(paid = sum(n * 4000 * (payment <= valuation)),
-              incurred = paid + sum(n) * 1000)
+    summarise(
+      paid = sum(n * 4000 * (payment <= valuation)),
+      incurred = paid + sum(n) * 1000
+    )
 }
 
-print(list(original = dated_snapshot(original), delayed = dated_snapshot(delayed)))
+print(list(original = dated_snapshot(original),
+           delayed = dated_snapshot(delayed)))
 
-stopifnot(all(unlist(dated_snapshot(original), use.names = FALSE) == c(400000, 500000)),
-          all(unlist(dated_snapshot(delayed), use.names = FALSE) == c(320000, 400000)))
+stopifnot(
+  all(unlist(dated_snapshot(original), use.names = FALSE) == c(400000, 500000)),
+  all(unlist(dated_snapshot(delayed), use.names = FALSE) == c(320000, 400000))
+)
 delayed_totals <- dated_snapshot(delayed)
 paid <- delayed_totals$paid
 incurred <- delayed_totals$incurred
@@ -2564,12 +2830,16 @@ old_bf <- incurred + prior * (1 - 1 / old_cdf)
 new_chain <- incurred * revised_cdf
 new_bf <- incurred + prior * (1 - 1 / revised_cdf)
 
-print(list(old_chain_unpaid = old_chain - paid, old_bf_unpaid = old_bf - paid,
-           new_chain_unpaid = new_chain - paid, new_bf_unpaid = new_bf - paid))
+print(list(
+  old_chain_unpaid = old_chain - paid, old_bf_unpaid = old_bf - paid,
+  new_chain_unpaid = new_chain - paid, new_bf_unpaid = new_bf - paid
+))
 
-stopifnot(abs(old_chain - paid - 160000) < 1e-8, abs(old_bf - paid - 565000 / 3) < 1e-8,
-          abs(new_chain - paid - 280000) < 1e-8, abs(new_bf - paid - 890000 / 3) < 1e-8,
-          abs(new_chain - old_chain - 120000) < 1e-8)
+stopifnot(
+  abs(old_chain - paid - 160000) < 1e-8, abs(old_bf - paid - 565000 / 3) < 1e-8,
+  abs(new_chain - paid - 280000) < 1e-8, abs(new_bf - paid - 890000 / 3) < 1e-8,
+  abs(new_chain - old_chain - 120000) < 1e-8
+)
 ```
 
 ### Reserve Prediction Error and a Bootstrap Diagnostic
@@ -2678,28 +2948,33 @@ library(ChainLadder)
 library(dplyr)
 library(tibble)
 
-# Rows are accident years and columns are ages; missing future cells are not zero.
-triangle <- matrix(c(
-  100, 150, 180, 198,
-  120, 168, 193.2, NA,
-  80, 120, NA, NA,
-  110, NA, NA, NA
-), nrow = 4, byrow = TRUE,
-dimnames = list(2020:2023, c('12', '24', '36', '48')))
+# Rows are accident years and columns are ages; missing future cells are not
+# zero.
+triangle <- matrix(
+  c(
+    100, 150, 180, 198,
+    120, 168, 193.2, NA,
+    80, 120, NA, NA,
+    110, NA, NA, NA
+  ),
+  nrow = 4, byrow = TRUE,
+  dimnames = list(2020:2023, c("12", "24", "36", "48"))
+)
 
 # Use Mack's final-age sigma extrapolation, not a fully observed final variance.
-model <- MackChainLadder(triangle, est.sigma = 'Mack')
+model <- MackChainLadder(triangle, est.sigma = "Mack")
 ultimate <- as.numeric(model$FullTriangle[, 4])
 latest <- c(198, 193.2, 120, 110)
 unpaid <- ultimate - latest
 aggregate_se <- as.numeric(model$Total.Mack.S.E)
 result <- tibble(origin = 2020:2023, latest, ultimate, unpaid)
-cat('Observed cumulative triangle (£000):\n')
+cat("Observed cumulative triangle (£000):\n")
 print(triangle)
-cat('Latest, projected ultimate and unpaid by origin (£000):\n')
+cat("Latest, projected ultimate and unpaid by origin (£000):\n")
 print(result)
-cat('Fitted and extrapolated age sigmas:', model$sigma, '\n')
-cat('Total unpaid and Mack prediction standard error (£000):', sum(unpaid), aggregate_se, '\n')
+cat("Fitted and extrapolated age sigmas:", model$sigma, "\n")
+cat("Total unpaid and Mack prediction standard error (£000):", sum(unpaid),
+    aggregate_se, "\n")
 
 # Add a genuinely observed diagonal and refit the volume-weighted factors.
 new_cells <- tribble(
@@ -2710,32 +2985,45 @@ new_cells <- tribble(
 )
 # Row names identify origin years; columns identify development ages in months.
 updated_triangle <- triangle
-updated_triangle['2021', '48'] <- new_cells$cumulative[1]
-updated_triangle['2022', '36'] <- new_cells$cumulative[2]
-updated_triangle['2023', '24'] <- new_cells$cumulative[3]
+# Matrix coordinates come from each record's origin and age, not row order.
+for (row in seq_len(nrow(new_cells))) {
+  cell <- new_cells[row, ]
+  updated_triangle[as.character(cell$origin), as.character(cell$age_months)] <-
+    cell$cumulative
+}
 selected_factor <- function(first_age, second_age) {
-  pairs <- updated_triangle[!is.na(updated_triangle[, second_age]), , drop = FALSE]
+  observed_pair <- !is.na(updated_triangle[, second_age])
+  pairs <- updated_triangle[observed_pair, , drop = FALSE]
   sum(pairs[, second_age]) / sum(pairs[, first_age])
 }
 updated_factor_12 <- selected_factor(1, 2)
 updated_factor_23 <- selected_factor(2, 3)
 updated_factor_34 <- selected_factor(3, 4)
-updated_ultimate <- c(198, 220, 144 * updated_factor_34,
-                      165 * updated_factor_23 * updated_factor_34)
+updated_ultimate <- c(
+  198, 220, 144 * updated_factor_34,
+  165 * updated_factor_23 * updated_factor_34
+)
 updated_latest <- c(198, 220, 144, 165)
 updated_unpaid <- sum(updated_ultimate - updated_latest)
-cat('New diagonal observations (£000):\n')
+cat("New diagonal observations (£000):\n")
 print(new_cells)
-cat('Updated age factors:', updated_factor_12, updated_factor_23, updated_factor_34, '\n')
-cat('Updated ultimate and unpaid (£000):', sum(updated_ultimate), updated_unpaid, '\n')
-stopifnot(abs(updated_unpaid - 70.51041712549) < 1e-6,
-          abs(sum(updated_ultimate) - 797.51041712549) < 1e-6)
+cat("Updated age factors:", updated_factor_12, updated_factor_23,
+    updated_factor_34, "\n")
+cat("Updated ultimate and unpaid (£000):", sum(updated_ultimate),
+    updated_unpaid, "\n")
+stopifnot(
+  abs(updated_unpaid - 70.51041712549) < 1e-6,
+  abs(sum(updated_ultimate) - 797.51041712549) < 1e-6
+)
 
-# Independent hand targets; the uncertainty result also depends on sigma selection.
-stopifnot(all(abs(ultimate - c(198, 212.52, 154.9132075, 207.3255094)) < 1e-6),
-          abs(sum(unpaid) - 151.55871698) < 1e-6,
-          abs(aggregate_se - 20.9556667) < 1e-5,
-          abs(model$sigma[3] - 0.3301887) < 1e-6)
+# Independent hand targets; the uncertainty result also depends on sigma
+# selection.
+stopifnot(
+  all(abs(ultimate - c(198, 212.52, 154.9132075, 207.3255094)) < 1e-6),
+  abs(sum(unpaid) - 151.55871698) < 1e-6,
+  abs(aggregate_se - 20.9556667) < 1e-5,
+  abs(model$sigma[3] - 0.3301887) < 1e-6
+)
 ```
 
 ### A Guarded Bootstrap on a Different Triangle {#a-guarded-bootstrap-on-a-different-triangle}
@@ -2815,48 +3103,55 @@ suppressPackageStartupMessages(library(ChainLadder))
 library(tibble)
 
 # Separate over-dispersed example; blanks are unobserved, not zero.
-triangle <- matrix(c(
-  100, 150, 180, 198,
-  120, 180, 240, NA,
-  80, 100, NA, NA,
-  110, NA, NA, NA
-), nrow = 4, byrow = TRUE,
-dimnames = list(2020:2023, c('12', '24', '36', '48')))
+triangle <- matrix(
+  c(
+    100, 150, 180, 198,
+    120, 180, 240, NA,
+    80, 100, NA, NA,
+    110, NA, NA, NA
+  ),
+  nrow = 4, byrow = TRUE,
+  dimnames = list(2020:2023, c("12", "24", "36", "48"))
+)
 
 # Reconstruct the package's pre-simulation dispersion from the fitted mean
 # triangle.  This prevents its ODP process from silently zeroing invalid draws.
 estimate_dispersion <- function(triangle) {
   # These internal helper names belong to ChainLadder 0.2.21; verify them
   # when changing package version. They expose the package's fitting steps.
-  ns <- asNamespace('ChainLadder')
+  ns <- asNamespace("ChainLadder")
   # Convert cumulative paid amounts to increments before fitting.
-  inc <- get('getIncremental', ns)(array(triangle, c(4, 4, 1)))
+  inc <- get("getIncremental", ns)(array(triangle, c(4, 4, 1)))
   # Fit volume-weighted links and project each origin's ultimate.
-  factors <- get('getAvDFs', ns)(get('getIndivDFs', ns)(array(triangle, c(4, 4, 1))),
-                                  array(triangle, c(4, 4, 1)))
-  ultimate_factors <- get('getUltDFs', ns)(factors)
-  latest <- get('getDiagonal', ns)(array(triangle, c(4, 4, 1)), 4)
-  ultimates <- get('getUltimates', ns)(latest, ultimate_factors)
+  triangle_array <- array(triangle, c(4, 4, 1))
+  individual <- get("getIndivDFs", ns)(triangle_array)
+  factors <- get("getAvDFs", ns)(individual, triangle_array)
+  ultimate_factors <- get("getUltDFs", ns)(factors)
+  latest <- get("getDiagonal", ns)(array(triangle, c(4, 4, 1)), 4)
+  ultimates <- get("getUltimates", ns)(latest, ultimate_factors)
   # Reconstruct fitted increments and Pearson residuals for dispersion.
-  expected <- get('getIncremental', ns)(get('getExpected', ns)(ultimates, 1 / ultimate_factors))
+  fitted_cumulative <- get("getExpected", ns)(ultimates, 1 / ultimate_factors)
+  expected <- get("getIncremental", ns)(fitted_cumulative)
   observed <- !is.na(inc)
   if (any(!is.finite(inc[observed])) || any(inc[observed] <= 0) ||
-      any(!is.finite(expected[observed])) || any(expected[observed] <= 0)) {
-    stop('invalid observed increments or fitted incremental means')
+        any(!is.finite(expected[observed])) || any(expected[observed] <= 0)) {
+    stop("invalid observed increments or fitted incremental means")
   }
   expected[!observed] <- NA
   residuals <- (inc - expected) / sqrt(abs(expected))
-  if (any(!is.finite(residuals[observed]))) stop('invalid observed residuals')
+  if (any(!is.finite(residuals[observed]))) stop("invalid observed residuals")
   sum(residuals[observed]^2) / (10 - 2 * 4 + 1)
 }
 dispersion <- estimate_dispersion(triangle)
 require_overdispersion <- function(value) {
   if (!is.finite(value) || value <= 1) {
-    stop('negative-binomial ODP process requires finite dispersion > 1')
+    stop("negative-binomial ODP process requires finite dispersion > 1")
   }
 }
 # Confirm the under-dispersed case is rejected before calling the package.
-stopifnot(inherits(try(require_overdispersion(.689), silent = TRUE), 'try-error'))
+stopifnot(inherits(
+  try(require_overdispersion(.689), silent = TRUE), "try-error"
+))
 require_overdispersion(dispersion)
 
 ```
@@ -2945,40 +3240,54 @@ print('Alternate hat adjustment: predictive mean and 95% sample quantile (£000)
 # process draws by zeros. Structural NA cells in pseudo-histories are expected.
 set.seed(42)
 result <- withCallingHandlers(
-  BootChainLadder(triangle, R = 2000, process.distr = 'od.pois', seed = NULL),
+  BootChainLadder(triangle, R = 2000, process.distr = "od.pois", seed = NULL),
   warning = function(w) stop(conditionMessage(w))
 )
 validate_result <- function(result, triangle) {
   observed_mask <- !is.na(triangle)
   observed_simulations <- result$simClaims[rep(observed_mask, 2000)]
-  if (any(!is.finite(observed_simulations)) || any(observed_simulations <= 0) ||
-      any(!is.finite(result$IBNR.Triangles)) || any(result$IBNR.Triangles < 0) ||
+  if (
+    any(!is.finite(observed_simulations)) ||
+      any(observed_simulations <= 0) ||
+      any(!is.finite(result$IBNR.Triangles)) ||
+      any(result$IBNR.Triangles < 0) ||
       any(!is.finite(result$ParamDist.ByOrigin)) ||
       any(result$ParamDist.ByOrigin < 0) ||
-      any(!is.finite(result$IBNR.Totals)) || !any(result$IBNR.Totals > 0)) {
-    stop('invalid pseudo-history or process output')
+      any(!is.finite(result$IBNR.Totals)) ||
+      !any(result$IBNR.Totals > 0)
+  ) {
+    stop("invalid pseudo-history or process output")
   }
 }
 validate_result(result, triangle)
 
 # The first pseudo-history is refitted before process variation is added.
-cat('Observed cumulative triangle (£000):\n')
+cat("Observed cumulative triangle (£000):\n")
 print(triangle)
-cat('Dispersion and simulation count:', dispersion, length(result$IBNR.Totals), '\n')
-cat('First pseudo-history, observed incremental cells (£000):\n')
+cat("Dispersion and simulation count:", dispersion,
+    length(result$IBNR.Totals), "\n")
+cat("First pseudo-history, observed incremental cells (£000):\n")
 print(result$simClaims[, , 1])
-cat('First pseudo-history: parameter-stage unpaid and process total (£000):',
-    sum(result$ParamDist.ByOrigin[, 1, 1]), result$IBNR.Totals[1], '\n')
-cat('First pseudo-history: 2021 age-48 process increment (£000):',
-    result$IBNR.Triangles[2, 4, 1], '\n')
-cat('Parameter-only mean; predictive mean and 95% sample quantile (£000):',
-    mean(apply(result$ParamDist.ByOrigin, 3, sum)), mean(result$IBNR.Totals),
-    unname(quantile(result$IBNR.Totals, .95)), '\n')
+cat(
+  "First pseudo-history: parameter-stage unpaid and process total (£000):",
+  sum(result$ParamDist.ByOrigin[, 1, 1]), result$IBNR.Totals[1], "\n"
+)
+cat(
+  "First pseudo-history: 2021 age-48 process increment (£000):",
+  result$IBNR.Triangles[2, 4, 1], "\n"
+)
+cat(
+  "Parameter-only mean; predictive mean and 95% sample quantile (£000):",
+  mean(apply(result$ParamDist.ByOrigin, 3, sum)), mean(result$IBNR.Totals),
+  unname(quantile(result$IBNR.Totals, .95)), "\n"
+)
 
 # Approximate Monte Carlo rank band for the 95% sample quantile.
 rank_error <- 1.96 * sqrt(.95 * .05 / length(result$IBNR.Totals))
-cat('Approximate Monte Carlo rank band for q95 (£000):',
-    quantile(result$IBNR.Totals, c(.95 - rank_error, .95 + rank_error)), '\n')
+cat(
+  "Approximate Monte Carlo rank band for q95 (£000):",
+  quantile(result$IBNR.Totals, c(.95 - rank_error, .95 + rank_error)), "\n"
+)
 
 ```
 
@@ -3054,18 +3363,24 @@ changed_dispersion <- estimate_dispersion(changed_triangle)
 require_overdispersion(changed_dispersion)
 set.seed(42)
 changed_result <- withCallingHandlers(
-  BootChainLadder(changed_triangle, R = 2000, process.distr = 'od.pois', seed = NULL),
+  BootChainLadder(
+    changed_triangle, R = 2000, process.distr = "od.pois", seed = NULL
+  ),
   warning = function(w) stop(conditionMessage(w))
 )
 validate_result(changed_result, changed_triangle)
-cat('Changed observed cell: dispersion, predictive mean and q95 (£000):',
-    changed_dispersion, mean(changed_result$IBNR.Totals),
-    unname(quantile(changed_result$IBNR.Totals, .95)), '\n')
+cat(
+  "Changed observed cell: dispersion, predictive mean and q95 (£000):",
+  changed_dispersion, mean(changed_result$IBNR.Totals),
+  unname(quantile(changed_result$IBNR.Totals, .95)), "\n"
+)
 
 # Regression checks catch a broken run, not model validity or interval coverage.
-stopifnot(abs(dispersion - 3.571648) < 1e-5,
-          mean(result$IBNR.Totals) > 140, mean(result$IBNR.Totals) < 210,
-          quantile(result$IBNR.Totals, .95) > median(result$IBNR.Totals))
+stopifnot(
+  abs(dispersion - 3.571648) < 1e-5,
+  mean(result$IBNR.Totals) > 140, mean(result$IBNR.Totals) < 210,
+  quantile(result$IBNR.Totals, .95) > median(result$IBNR.Totals)
+)
 ```
 
 
@@ -3160,14 +3475,16 @@ assert sum(events) - sum(capped) == 250 and remaining == 0
 ```{.r #risk-depth-r}
 # Catastrophe, validation and transfer examples; amounts in £000.
 
-# Apply policy terms before treaty terms, and keep recovery timing separate from loss.
+# Apply policy terms before treaty terms, and keep recovery timing separate from
+# loss.
 
 library(dplyr)
 library(tibble)
 library(tidyr)
 layer <- function(loss, retention, limit) pmin(pmax(loss - retention, 0), limit)
-insured <- function(damage, deductible, limit)
+insured <- function(damage, deductible, limit) {
   pmin(pmax(damage - deductible, 0), limit)
+}
 damage <- c(180, 120)
 policy_losses <- insured(damage, 20, 100)
 event <- sum(policy_losses)
@@ -3176,9 +3493,11 @@ ceded <- layer(event, 100, 150)
 print(list(policy_losses = policy_losses, event = event, ceded = ceded))
 
 # Verify the policy and treaty boundaries.
-stopifnot(all(policy_losses == c(100, 100)), event == 200,
-          ceded == 100, event - ceded == 100,
-          insured(20, 20, 100) == 0, insured(200, 20, 100) == 100)
+stopifnot(
+  all(policy_losses == c(100, 100)), event == 200,
+  ceded == 100, event - ceded == 100,
+  insured(20, 20, 100) == 0, insured(200, 20, 100) == 100
+)
 events <- c(200, 200)
 # The shared annual cap makes the sequence of recoveries matter.
 uncapped <- layer(events, 100, 150)
@@ -3192,8 +3511,10 @@ for (i in seq_along(events)) {
 print(list(uncapped_recoveries = uncapped, capped_recoveries = capped))
 
 # Verify the aggregate cap.
-stopifnot(all(uncapped == c(100, 100)), all(capped == c(100, 50)),
-          sum(events) - sum(capped) == 250, remaining == 0)
+stopifnot(
+  all(uncapped == c(100, 100)), all(capped == c(100, 50)),
+  sum(events) - sum(capped) == 250, remaining == 0
+)
 ```
 
 ### Reinstating an Exhausted Layer
@@ -3399,7 +3720,8 @@ assert .230 < centre-half < .232 and .882 < centre+half < .883
 ```{.r #model-risk-r}
 # Synthetic omitted-peril and updated-cohort examples; £000 unless noted.
 
-# Changing the event catalogue changes the distribution even if the treaty stays fixed.
+# Changing the event catalogue changes the distribution even if the treaty stays
+# fixed.
 
 library(dplyr)
 library(tidyr)
@@ -3412,23 +3734,27 @@ summary_years <- function(events) {
   events |>
     mutate(ceded = recovery(loss)) |>
     group_by(year) |>
-    summarise(maximum = max(loss), gross = sum(loss), ceded = sum(ceded),
-              .groups = "drop") |>
+    summarise(
+      maximum = max(loss), gross = sum(loss), ceded = sum(ceded),
+      .groups = "drop"
+    ) |>
     complete(year = 1:5, fill = list(maximum = 0, gross = 0, ceded = 0))
 }
 b <- summary_years(base)
 r <- summary_years(revised)
 
-print('Base annual catalogue (£000):')
+print("Base annual catalogue (£000):")
 print(b)
-print('Revised annual catalogue (£000):')
+print("Revised annual catalogue (£000):")
 print(r)
-print('Year 2 gross and ceded values before and after the omitted peril:')
-print(bind_rows(base = filter(b, year == 2), revised = filter(r, year == 2),
-                .id = 'scenario'))
+print("Year 2 gross and ceded values before and after the omitted peril:")
+print(bind_rows(
+  base = filter(b, year == 2), revised = filter(r, year == 2),
+  .id = "scenario"
+))
 
 # Count each threshold on a named row for each catalogue.
-thresholds <- c(0,100,150,200,250,300,400)
+thresholds <- c(0, 100, 150, 200, 250, 300, 400)
 counts <- function(values, inclusive = FALSE) {
   vapply(thresholds, function(t) {
     sum(if (inclusive) values >= t else values > t)
@@ -3445,35 +3771,42 @@ comparison <- tibble(
   revised_occurrence_inclusive = counts(r$maximum, TRUE),
   revised_aggregate_inclusive = counts(r$gross, TRUE)
 )
-print('Exceedance counts by threshold (£000):')
+print("Exceedance counts by threshold (£000):")
 print(comparison, width = Inf)
 
-stopifnot(all(r$gross == c(0,250,300,400,250)), all(r$ceded == c(0,50,150,200,150)),
-          mean(b$gross) == 210, mean(b$ceded) == 100, mean(r$gross) == 240,
-          mean(r$ceded) == 110, sum(b$gross > 200) == 3, sum(r$gross > 200) == 4,
-          sum(b$maximum > 200) == 2, sum(r$maximum > 200) == 2,
-          abs((315 + mean(r$gross)) / .70 - 5550 / 7) < 1e-8,
-          abs((315 + mean(r$gross-r$ceded) + 110) / .70 - 5550 / 7) < 1e-8)
+stopifnot(
+  all(r$gross == c(0, 250, 300, 400, 250)), all(r$ceded == c(
+    0, 50, 150, 200, 150
+  )),
+  mean(b$gross) == 210, mean(b$ceded) == 100, mean(r$gross) == 240,
+  mean(r$ceded) == 110, sum(b$gross > 200) == 3, sum(r$gross > 200) == 4,
+  sum(b$maximum > 200) == 2, sum(r$maximum > 200) == 2,
+  abs((315 + mean(r$gross)) / .70 - 5550 / 7) < 1e-8,
+  abs((315 + mean(r$gross - r$ceded) + 110) / .70 - 5550 / 7) < 1e-8
+)
 
 
-stopifnot(all(counts(b$maximum) == c(4,3,3,2,1,0,0)),
-          all(counts(b$gross) == c(4,3,3,3,2,1,0)),
-          all(counts(r$maximum) == c(4,4,3,2,1,0,0)),
-          all(counts(r$gross) == c(4,4,4,4,2,1,0)),
-          all(counts(b$maximum, TRUE) == c(5,4,3,3,2,1,0)),
-          all(counts(b$gross, TRUE) == c(5,4,3,3,3,2,1)),
-          all(counts(r$maximum, TRUE) == c(5,4,4,3,2,1,0)),
-          all(counts(r$gross, TRUE) == c(5,4,4,4,4,2,1)))
+stopifnot(
+  all(counts(b$maximum) == c(4, 3, 3, 2, 1, 0, 0)),
+  all(counts(b$gross) == c(4, 3, 3, 3, 2, 1, 0)),
+  all(counts(r$maximum) == c(4, 4, 3, 2, 1, 0, 0)),
+  all(counts(r$gross) == c(4, 4, 4, 4, 2, 1, 0)),
+  all(counts(b$maximum, TRUE) == c(5, 4, 3, 3, 2, 1, 0)),
+  all(counts(b$gross, TRUE) == c(5, 4, 3, 3, 3, 2, 1)),
+  all(counts(r$maximum, TRUE) == c(5, 4, 4, 3, 2, 1, 0)),
+  all(counts(r$gross, TRUE) == c(5, 4, 4, 4, 4, 2, 1))
+)
 
 # Wilson interval for a hypothetical iid Bernoulli sample: k=3, n=5, z=1.96.
 n <- 5
 k <- 3
 z <- 1.96
 p <- k / n
-centre <- (p + z^2 / (2*n)) / (1 + z^2/n)
-half <- z * sqrt(p*(1-p)/n + z^2/(4*n^2)) / (1 + z^2/n)
+centre <- (p + z^2 / (2 * n)) / (1 + z^2 / n)
+half <- z * sqrt(p * (1 - p) / n + z^2 / (4 * n^2)) / (1 + z^2 / n)
 
-stopifnot(centre-half > .230, centre-half < .232, centre+half > .882, centre+half < .883)
+stopifnot(centre - half > .230, centre - half < .232, centre + half > .882,
+          centre + half < .883)
 
 ```
 
@@ -3498,6 +3831,10 @@ The standalone programmes reproduce the table, threshold counts, treaty edge cas
 For the next case using these results, continue to [compound risk, credibility and layer pricing](#compound-risk-credibility-and-layer-pricing); return here to run the event-year calculations.
 
 The event table gives each loss a year; the programme applies the occurrence treaty to each event before grouping gross, ceded and retained amounts by year. The printed annual rows include the empty first year. Compare the fourth-year recovery with applying the layer once to the annual total, then read the exceedance counts and illustrative gross and net quantiles. The five years are an illustrative catalogue, not fitted probabilities.
+
+```{=latex}
+\ifdim\dimexpr\pagegoal-\pagetotal\relax<10\baselineskip\newpage\fi
+```
 
 **Python:**
 
@@ -3612,6 +3949,10 @@ assert (gross_q - sum(base["annual"]["gross"]) / 5,
         net_q - sum(base["annual"]["net"]) / 5) == (90, 40)
 ```
 
+```{=latex}
+\ifdim\dimexpr\pagegoal-\pagetotal\relax<8\baselineskip\newpage\fi
+```
+
 **R:**
 
 ```{.r #catastrophe-r}
@@ -3623,19 +3964,25 @@ library(dplyr)
 library(tidyr)
 library(tibble)
 recovery <- function(loss) {
-  if (any(loss < 0)) stop('loss cannot be negative')
+  if (any(loss < 0)) stop("loss cannot be negative")
   pmin(pmax(loss - 100, 0), 150)
 }
 
 calculate <- function(value) {
-  events <- tibble(year = c(2, 3, 4, 4, 5),
-                   susceptibility = c(.2, .6, .4, .4, .5)) |>
-    mutate(gross = round(value * .5 * susceptibility, 8),
-           ceded = recovery(gross))
+  events <- tibble(
+    year = c(2, 3, 4, 4, 5),
+    susceptibility = c(.2, .6, .4, .4, .5)
+  ) |>
+    mutate(
+      gross = round(value * .5 * susceptibility, 8),
+      ceded = recovery(gross)
+    )
   annual <- events |>
     group_by(year) |>
-    summarise(maximum = max(gross), gross = sum(gross),
-              ceded = sum(ceded), .groups = "drop") |>
+    summarise(
+      maximum = max(gross), gross = sum(gross),
+      ceded = sum(ceded), .groups = "drop"
+    ) |>
     complete(year = 1:5, fill = list(gross = 0, ceded = 0, maximum = 0)) |>
     mutate(net = gross - ceded)
   annual
@@ -3644,7 +3991,7 @@ base <- calculate(1000)
 
 # Inspect the annual outcomes before comparing thresholds.
 
-print('Base annual gross, ceded and net losses (£000):')
+print("Base annual gross, ceded and net losses (£000):")
 print(base)
 
 higher <- calculate(1100)
@@ -3653,66 +4000,98 @@ higher <- calculate(1100)
 # Strict exceedance excludes equality; inclusive counts include it.
 thresholds <- c(0, 100, 110, 200, 220, 250, 275, 300, 330, 400, 440)
 steps <- function(values, inclusive = FALSE) {
-  vapply(thresholds, function(t) sum(if (inclusive) values >= t else values > t), numeric(1))
+  vapply(thresholds, function(t) {
+    sum(if (inclusive) values >= t else values > t)
+  }, numeric(1))
 }
 
-print(list(thresholds = thresholds, base_strict = steps(base$maximum),
-           base_aggregate = steps(base$gross), higher_strict = steps(higher$maximum),
-           higher_aggregate = steps(higher$gross)))
+# Keep each threshold beside its counts so comparisons survive reordering.
+exceedance <- tibble(threshold = thresholds) |>
+  mutate(
+    base_occurrence = steps(base$maximum),
+    base_aggregate = steps(base$gross),
+    higher_occurrence = steps(higher$maximum),
+    higher_aggregate = steps(higher$gross)
+  )
+print(exceedance, n = Inf, width = Inf)
 
 print(higher)
 
-# The fourth ordered value is the nearest-rank 80% quantile for five equally weighted years.
+# The fourth ordered value is the nearest-rank 80% quantile for five equally
+# weighted years.
 gross_q <- sort(base$gross)[4]
 net_q <- sort(base$net)[4]
 
 gross_excess <- gross_q - mean(base$gross)
 net_excess <- net_q - mean(base$net)
-print(list(gross_q = gross_q, net_q = net_q,
-           gross_excess = gross_excess, net_excess = net_excess))
+print(list(
+  gross_q = gross_q, net_q = net_q,
+  gross_excess = gross_excess, net_excess = net_excess
+))
 
-print(list(inclusive_occurrence = steps(base$maximum, TRUE),
-           inclusive_aggregate = steps(base$gross, TRUE),
-           higher_inclusive_occurrence = steps(higher$maximum, TRUE),
-           higher_inclusive_aggregate = steps(higher$gross, TRUE),
-           higher_gross_rate = (315 + mean(higher$gross)) / .70,
-           higher_net_rate = (315 + mean(higher$net) + 110) / .70,
-           gross_rate = (315 + mean(base$gross)) / .70,
-           net_rate = (315 + mean(base$net) + 110) / .70))
+print(list(
+  inclusive_occurrence = steps(base$maximum, TRUE),
+  inclusive_aggregate = steps(base$gross, TRUE),
+  higher_inclusive_occurrence = steps(higher$maximum, TRUE),
+  higher_inclusive_aggregate = steps(higher$gross, TRUE),
+  higher_gross_rate = (315 + mean(higher$gross)) / .70,
+  higher_net_rate = (315 + mean(higher$net) + 110) / .70,
+  gross_rate = (315 + mean(base$gross)) / .70,
+  net_rate = (315 + mean(base$net) + 110) / .70
+))
 
 # Verify annual outcomes, treaty recovery, exceedance and quantile hand values.
-stopifnot(all(base$gross == c(0,100,300,400,250)), all(base$ceded == c(0,0,150,200,150)),
-          all(base$net == c(0,100,150,200,100)), all(base$maximum == c(0,100,300,200,250)),
-          all(recovery(c(50,100,200,250,300)) == c(0,0,100,150,150)))
+stopifnot(
+  all(base$gross == c(0, 100, 300, 400, 250)), all(base$ceded == c(
+    0, 0, 150, 200, 150
+  )),
+  all(base$net == c(0, 100, 150, 200, 100)), all(base$maximum == c(
+    0, 100, 300, 200, 250
+  )),
+  all(recovery(c(50, 100, 200, 250, 300)) == c(0, 0, 100, 150, 150))
+)
 
-stopifnot(recovery(base |> filter(year == 4) |> pull(gross)) == 150,
-          (base |> filter(year == 4) |> pull(ceded)) == 200)
+stopifnot(
+  recovery(base |> filter(year == 4) |> pull(gross)) == 150,
+  (base |> filter(year == 4) |> pull(ceded)) == 200
+)
 
-stopifnot(sum(base$maximum > 200) == 2, sum(base$gross > 200) == 3,
-          sum(base$maximum >= 200) == 3, sum(base$gross >= 200) == 3,
-          sum(base$gross > 0) == 4, sum(base$gross >= 0) == 5)
+stopifnot(
+  sum(base$maximum > 200) == 2, sum(base$gross > 200) == 3,
+  sum(base$maximum >= 200) == 3, sum(base$gross >= 200) == 3,
+  sum(base$gross > 0) == 4, sum(base$gross >= 0) == 5
+)
 
-stopifnot(abs(((315 + mean(base$gross)) / .70) - 750) < 1e-8,
-          abs(((315 + mean(base$net) + 110) / .70) - 5350 / 7) < 1e-8,
-          max(base$net) == 200, max(base$net) - mean(base$net) == 90)
+stopifnot(
+  abs(((315 + mean(base$gross)) / .70) - 750) < 1e-8,
+  abs(((315 + mean(base$net) + 110) / .70) - 5350 / 7) < 1e-8,
+  max(base$net) == 200, max(base$net) - mean(base$net) == 90
+)
 
-stopifnot(all(abs(higher$gross - c(0,110,330,440,275)) < 1e-8),
-          all(abs(higher$ceded - c(0,10,150,240,150)) < 1e-8),
-          abs(((315 + mean(higher$gross)) / .70) - 780) < 1e-8,
-          abs(((315 + mean(higher$net) + 110) / .70) - 780) < 1e-8,
-          abs(max(higher$net) - 200) < 1e-8, abs(max(higher$net) - mean(higher$net) - 79) < 1e-8)
+stopifnot(
+  all(abs(higher$gross - c(0, 110, 330, 440, 275)) < 1e-8),
+  all(abs(higher$ceded - c(0, 10, 150, 240, 150)) < 1e-8),
+  abs(((315 + mean(higher$gross)) / .70) - 780) < 1e-8,
+  abs(((315 + mean(higher$net) + 110) / .70) - 780) < 1e-8,
+  abs(max(higher$net) - 200) < 1e-8,
+  abs(max(higher$net) - mean(higher$net) - 79) < 1e-8
+)
 
-stopifnot(all(steps(base$maximum) == c(4,3,3,2,2,1,1,0,0,0,0)),
-          all(steps(base$gross) == c(4,3,3,3,3,2,2,1,1,0,0)),
-          all(steps(base$maximum, TRUE) == c(5,4,3,3,2,2,1,1,0,0,0)),
-          all(steps(base$gross, TRUE) == c(5,4,3,3,3,3,2,2,1,1,0)),
-          all(steps(higher$maximum) == c(4,4,3,3,2,2,1,1,0,0,0)),
-          all(steps(higher$gross) == c(4,4,3,3,3,3,2,2,1,1,0)),
-          all(steps(higher$maximum, TRUE) == c(5,4,4,3,3,2,2,1,1,0,0)),
-          all(steps(higher$gross, TRUE) == c(5,4,4,3,3,3,3,2,2,1,1)))
+stopifnot(
+  all(steps(base$maximum) == c(4, 3, 3, 2, 2, 1, 1, 0, 0, 0, 0)),
+  all(steps(base$gross) == c(4, 3, 3, 3, 3, 2, 2, 1, 1, 0, 0)),
+  all(steps(base$maximum, TRUE) == c(5, 4, 3, 3, 2, 2, 1, 1, 0, 0, 0)),
+  all(steps(base$gross, TRUE) == c(5, 4, 3, 3, 3, 3, 2, 2, 1, 1, 0)),
+  all(steps(higher$maximum) == c(4, 4, 3, 3, 2, 2, 1, 1, 0, 0, 0)),
+  all(steps(higher$gross) == c(4, 4, 3, 3, 3, 3, 2, 2, 1, 1, 0)),
+  all(steps(higher$maximum, TRUE) == c(5, 4, 4, 3, 3, 2, 2, 1, 1, 0, 0)),
+  all(steps(higher$gross, TRUE) == c(5, 4, 4, 3, 3, 3, 3, 2, 2, 1, 1))
+)
 
-stopifnot(gross_q == 300, net_q == 150,
-          gross_q - mean(base$gross) == 90, net_q - mean(base$net) == 40)
+stopifnot(
+  gross_q == 300, net_q == 150,
+  gross_q - mean(base$gross) == 90, net_q - mean(base$net) == 40
+)
 ```
 
 ## Compound Risk, Credibility and Layer Pricing
@@ -3801,16 +4180,22 @@ events_simulated <- tibble(
 annual <- events_simulated |>
   summarise(loss = sum(loss), .by = year) |>
   tidyr::complete(year = seq_along(counts), fill = list(loss = 0))
-cat('Compound theoretical mean, variance and zero probability:',
-    expected_annual, variance_annual, zero_probability, '\n')
-cat('Simulated mean, variance and zero fraction:',
-    mean(annual$loss), mean((annual$loss - mean(annual$loss))^2),
-    mean(annual$loss == 0), '\n')
+cat(
+  "Compound theoretical mean, variance and zero probability:",
+  expected_annual, variance_annual, zero_probability, "\n"
+)
+cat(
+  "Simulated mean, variance and zero fraction:",
+  mean(annual$loss), mean((annual$loss - mean(annual$loss))^2),
+  mean(annual$loss == 0), "\n"
+)
 
 # More simulated years reduce Monte Carlo error, not model uncertainty.
 for (years in c(1000, 10000, 100000)) {
-  cat(years, 'years: mean', mean(annual$loss[seq_len(years)]),
-      '; mean standard error', sqrt(variance_annual / years), '\n')
+  cat(
+    years, "years: mean", mean(annual$loss[seq_len(years)]),
+    "; mean standard error", sqrt(variance_annual / years), "\n"
+  )
 }
 
 # Increase the high severity and retain the same simulated event years.
@@ -3818,10 +4203,14 @@ higher_annual <- events_simulated |>
   mutate(loss = if_else(loss == 300, 500, 100)) |>
   summarise(loss = sum(loss), .by = year) |>
   tidyr::complete(year = seq_along(counts), fill = list(loss = 0))
-cat('Mean and probability above £600, base:', mean(annual$loss),
-    mean(annual$loss > 600), '\n')
-cat('Mean and probability above £600, higher severity:', mean(higher_annual$loss),
-    mean(higher_annual$loss > 600), '\n')
+cat(
+  "Mean and probability above £600, base:", mean(annual$loss),
+  mean(annual$loss > 600), "\n"
+)
+cat(
+  "Mean and probability above £600, higher severity:", mean(higher_annual$loss),
+  mean(higher_annual$loss > 600), "\n"
+)
 
 
 ```
@@ -3885,36 +4274,46 @@ assert heterogeneous["mse"] == heterogeneous["variance"] + (heterogeneous["mean"
 
 ```
 
+```{=latex}
+\ifdim\dimexpr\pagegoal-\pagetotal\relax<8\baselineskip\newpage\fi
+```
+
 **R:**
 
 ```{.r #credibility-recovery-r}
 # Illustrative exact sampling and recovery timing; money is £000 unless noted.
 
-# A credibility estimate and the timing of a recovery answer different questions.
+# A credibility estimate and the timing of a recovery answer different
+# questions.
 
 library(dplyr)
 library(tibble)
 
-# Loss costs in pounds per policy-year, two equally likely samples per population.
+# Loss costs in pounds per policy-year, two equally likely samples per
+# population.
 comparison <- function(outcomes, truth, complement = 400, weight = .25) {
   blended <- weight * outcomes + (1 - weight) * complement
   centre <- mean(blended)
-  list(blended = blended, mean = centre, variance = mean((blended-centre)^2),
-       mse = mean((blended-truth)^2))
+  list(
+    blended = blended, mean = centre, variance = mean((blended - centre)^2),
+    mse = mean((blended - truth)^2)
+  )
 }
-heterogeneous <- comparison(c(0,1200), 600)
-homogeneous <- comparison(c(0,800), 400)
+heterogeneous <- comparison(c(0, 1200), 600)
+homogeneous <- comparison(c(0, 800), 400)
 
 print(list(heterogeneous = heterogeneous, homogeneous = homogeneous))
 
-stopifnot(all(heterogeneous$blended == c(300,600)), heterogeneous$mean == 450,
-          heterogeneous$variance == 22500, heterogeneous$mse == 45000,
-          all((heterogeneous$blended - 450)^2 == c(22500,22500)),
-          all((heterogeneous$blended - 600)^2 == c(90000,0)),
-          all(homogeneous$blended == c(300,500)), homogeneous$mean == 400,
-          homogeneous$variance == 10000, homogeneous$mse == 10000,
-          mean((c(0,1200)-600)^2) == 360000, mean((c(0,800)-400)^2) == 160000,
-          heterogeneous$mse == heterogeneous$variance + (heterogeneous$mean-600)^2)
+stopifnot(
+  all(heterogeneous$blended == c(300, 600)), heterogeneous$mean == 450,
+  heterogeneous$variance == 22500, heterogeneous$mse == 45000,
+  all((heterogeneous$blended - 450)^2 == c(22500, 22500)),
+  all((heterogeneous$blended - 600)^2 == c(90000, 0)),
+  all(homogeneous$blended == c(300, 500)), homogeneous$mean == 400,
+  homogeneous$variance == 10000, homogeneous$mse == 10000,
+  mean((c(0, 1200) - 600)^2) == 360000, mean((c(0, 800) - 400)^2) == 160000,
+  heterogeneous$mse == heterogeneous$variance + (heterogeneous$mean - 600)^2
+)
 
 
 ```
@@ -3952,6 +4351,10 @@ print('Selected loss cost and gross premium per exposure (£):',
 
 ```
 
+```{=latex}
+\ifdim\dimexpr\pagegoal-\pagetotal\relax<8\baselineskip\newpage\fi
+```
+
 **R:**
 
 ```{.r #syllabus-foundations-credibility-r}
@@ -3961,16 +4364,23 @@ prior_variance <- 100^2
 observation_variance <- 200^2
 observed_mean <- 600
 credibility <- tibble(observations = c(4, 1)) |>
-  mutate(weight = prior_variance / (prior_variance + observation_variance / observations),
-         posterior_mean = weight * observed_mean + (1 - weight) * prior_mean,
-         posterior_variance = (1 - weight) * prior_variance)
+  mutate(
+    weight = prior_variance /
+      (prior_variance + observation_variance / observations),
+    posterior_mean = weight * observed_mean + (1 - weight) * prior_mean,
+    posterior_variance = (1 - weight) * prior_variance
+  )
 print(credibility)
 
 # Use the four-observation posterior in a 70% loss-ratio indication.
-selected_loss_cost <- credibility$posterior_mean[1]
+selected_loss_cost <- credibility |>
+  filter(observations == 4) |>
+  pull(posterior_mean)
 selected_premium <- selected_loss_cost / .70
-cat('Selected loss cost and gross premium per exposure (£):',
-    selected_loss_cost, selected_premium, '\n')
+cat(
+  "Selected loss cost and gross premium per exposure (£):",
+  selected_loss_cost, selected_premium, "\n"
+)
 
 ```
 
@@ -4045,52 +4455,70 @@ assert np.allclose(scenarios['premium'], [100 / .7, 125 / .7])
 **R:**
 
 ```{.r #syllabus-foundations-layer-r}
-# Apply the occurrence layer to each severity before allowing for frequency (£000).
+# Apply the occurrence layer to each severity before allowing for frequency
+# (£000).
 layer_events <- tibble(gross_loss = c(100, 200, 300), probability = 1 / 3) |>
   mutate(layer_recovery = pmin(pmax(gross_loss - 100, 0), 150))
 mean_recovery <- sum(layer_events$probability * layer_events$layer_recovery)
 scenarios <- tibble(annual_frequency = c(1.2, 1.5)) |>
-  mutate(annual_recovery = annual_frequency * mean_recovery,
-         premium = annual_recovery / (1 - .20 - .10))
+  mutate(
+    annual_recovery = annual_frequency * mean_recovery,
+    premium = annual_recovery / (1 - .20 - .10)
+  )
 print(layer_events)
 print(scenarios)
 
 # Compare two separate bases; equal ceded means do not equate the models.
 exposure_gross_mean <- 1.2 * mean(layer_events$gross_loss)
-exposure_ceded_mean <- scenarios$annual_recovery[1]
+exposure_ceded_mean <- scenarios |>
+  filter(annual_frequency == 1.2) |>
+  pull(annual_recovery)
 exposure_retained_mean <- exposure_gross_mean - exposure_ceded_mean
 catalogue_gross_mean <- 210
 catalogue_ceded_mean <- 100
 catalogue_retained_mean <- catalogue_gross_mean - catalogue_ceded_mean
-cat('Exposure-model gross, ceded, retained (£000):',
-    exposure_gross_mean, exposure_ceded_mean, exposure_retained_mean, '\n')
-cat('Historical catalogue gross, ceded, retained (£000):',
-    catalogue_gross_mean, catalogue_ceded_mean, catalogue_retained_mean, '\n')
+cat(
+  "Exposure-model gross, ceded, retained (£000):",
+  exposure_gross_mean, exposure_ceded_mean, exposure_retained_mean, "\n"
+)
+cat(
+  "Historical catalogue gross, ceded, retained (£000):",
+  catalogue_gross_mean, catalogue_ceded_mean, catalogue_retained_mean, "\n"
+)
 
 # Thinning gives independent Poisson(1) counts: k £100 units arise from
 # k - 3j small claims and j large claims, for j = 0,...,floor(k/3).
 probabilities <- vapply(0:24, function(k) {
-  sum(vapply(0:(k %/% 3), function(j) dpois(k - 3 * j, 1) * dpois(j, 1), numeric(1)))
+  sum(vapply(0:(k %/% 3), function(j) dpois(k - 3 * j, 1) * dpois(j, 1),
+             numeric(1)))
 }, numeric(1))
 quantile_95 <- 100 * (which(cumsum(probabilities) >= .95)[1] - 1)
-cat('95% aggregate quantile and excess over mean (£):',
-    quantile_95, quantile_95 - expected_annual, '\n')
+cat(
+  "95% aggregate quantile and excess over mean (£):",
+  quantile_95, quantile_95 - expected_annual, "\n"
+)
+
+posterior_four <- credibility |>
+  filter(observations == 4) |>
+  pull(posterior_variance)
 
 # Check arithmetic and broad simulation tolerances, not model validity.
-stopifnot(expected_annual == 400, variance_annual == 100000,
-          abs(mean(higher_annual$loss) - 600) < 8,
-          selected_loss_cost == 500, abs(selected_premium - 500 / .7) < 1e-10,
-          abs(exposure_retained_mean - 140) < 1e-10,
-          catalogue_retained_mean == 110, quantile_95 == 1000,
-          abs(mean(annual$loss) - expected_annual) < 5,
-          abs(mean((annual$loss - mean(annual$loss))^2) - variance_annual) < 4000,
-          abs(mean(annual$loss == 0) - zero_probability) < .005,
-          all(abs(credibility$weight - c(.5, .2)) < 1e-10),
-          all(abs(credibility$posterior_mean - c(500, 440)) < 1e-10),
-          credibility$posterior_variance[1] == 5000,
-          all(layer_events$layer_recovery == c(0, 100, 150)),
-          all(abs(scenarios$annual_recovery - c(100, 125)) < 1e-10),
-          all(abs(scenarios$premium - c(100 / .7, 125 / .7)) < 1e-10))
+stopifnot(
+  expected_annual == 400, variance_annual == 100000,
+  abs(mean(higher_annual$loss) - 600) < 8,
+  selected_loss_cost == 500, abs(selected_premium - 500 / .7) < 1e-10,
+  abs(exposure_retained_mean - 140) < 1e-10,
+  catalogue_retained_mean == 110, quantile_95 == 1000,
+  abs(mean(annual$loss) - expected_annual) < 5,
+  abs(mean((annual$loss - mean(annual$loss))^2) - variance_annual) < 4000,
+  abs(mean(annual$loss == 0) - zero_probability) < .005,
+  all(abs(credibility$weight - c(.5, .2)) < 1e-10),
+  all(abs(credibility$posterior_mean - c(500, 440)) < 1e-10),
+  posterior_four == 5000,
+  all(layer_events$layer_recovery == c(0, 100, 150)),
+  all(abs(scenarios$annual_recovery - c(100, 125)) < 1e-10),
+  all(abs(scenarios$premium - c(100 / .7, 125 / .7)) < 1e-10)
+)
 ```
 
 ### From a Limited-Loss Curve to a Layer
@@ -4145,19 +4573,31 @@ severity <- c(100, 200, 300)
 mean_severity <- mean(severity)
 attachments <- tibble(limit = c(0, 100, 250, 300)) |>
   rowwise() |>
-  mutate(limited_mean = mean(pmin(severity, limit)),
-         normalized = limited_mean / mean_severity) |>
+  mutate(
+    limited_mean = mean(pmin(severity, limit)),
+    normalized = limited_mean / mean_severity
+  ) |>
   ungroup()
-layer_mean <- mean_severity * (attachments$normalized[3] - attachments$normalized[2])
+upper <- attachments |>
+  filter(limit == 250) |>
+  pull(normalized)
+lower <- attachments |>
+  filter(limit == 100) |>
+  pull(normalized)
+layer_mean <- mean_severity * (upper - lower)
 annual_layer <- 1.2 * layer_mean
 layer_premium <- annual_layer / 0.70
 print(attachments)
-cat('Layer mean per event, annual recovery, premium (£000):',
-    layer_mean, annual_layer, layer_premium, '\n')
-stopifnot(mean_severity == 200,
-          all(abs(attachments$normalized - c(0, .5, 11 / 12, 1)) < 1e-12),
-          abs(layer_mean - 250 / 3) < 1e-10,
-          abs(annual_layer - 100) < 1e-10, abs(layer_premium - 1000 / 7) < 1e-10)
+cat(
+  "Layer mean per event, annual recovery, premium (£000):",
+  layer_mean, annual_layer, layer_premium, "\n"
+)
+stopifnot(
+  mean_severity == 200,
+  all(abs(attachments$normalized - c(0, .5, 11 / 12, 1)) < 1e-12),
+  abs(layer_mean - 250 / 3) < 1e-10,
+  abs(annual_layer - 100) < 1e-10, abs(layer_premium - 1000 / 7) < 1e-10
+)
 ```
 
 ### Comparing Treaty Structures and Inward Reports
@@ -4229,8 +4669,10 @@ assert expected_recovery == 75 and stop_premium == 93.75
 ceded_premium <- 1000 * 0.25
 commission <- ceded_premium * 0.20
 net_reinsurer_premium <- ceded_premium - commission
-cat('Quota premium, commission, reinsurer net (£000):',
-    ceded_premium, commission, net_reinsurer_premium, '\n')
+cat(
+  "Quota premium, commission, reinsurer net (£000):",
+  ceded_premium, commission, net_reinsurer_premium, "\n"
+)
 stopifnot(ceded_premium == 250, commission == 50, net_reinsurer_premium == 200)
 
 # Expected covered losses 140 and fixed reinsurer expenses 20; commission
@@ -4238,10 +4680,14 @@ stopifnot(ceded_premium == 250, commission == 50, net_reinsurer_premium == 200)
 required_gross <- (140 + 20) / (1 - 0.20 - 0.10)
 actual_profit <- ceded_premium - commission - 140 - 20
 target_profit <- ceded_premium * 0.10
-cat('Required gross premium and actual/target profit (£000):',
-    required_gross, actual_profit, target_profit, '\n')
-stopifnot(abs(required_gross - 1600 / 7) < 1e-10,
-          actual_profit == 40, target_profit == 25)
+cat(
+  "Required gross premium and actual/target profit (£000):",
+  required_gross, actual_profit, target_profit, "\n"
+)
+stopifnot(
+  abs(required_gross - 1600 / 7) < 1e-10,
+  actual_profit == 40, target_profit == 25
+)
 
 # Four equally likely annual aggregate losses; stop-loss £200 xs £200.
 years <- tibble(annual_loss = c(0, 100, 300, 600)) |>
@@ -4249,9 +4695,11 @@ years <- tibble(annual_loss = c(0, 100, 300, 600)) |>
 expected_recovery <- mean(years$recovery)
 stop_premium <- expected_recovery / 0.80
 print(years)
-cat('Mean recovery and premium (£000):', expected_recovery, stop_premium, '\n')
-stopifnot(all(years$recovery == c(0, 0, 100, 200)),
-          expected_recovery == 75, stop_premium == 93.75)
+cat("Mean recovery and premium (£000):", expected_recovery, stop_premium, "\n")
+stopifnot(
+  all(years$recovery == c(0, 0, 100, 200)),
+  expected_recovery == 75, stop_premium == 93.75
+)
 ```
 
 ### Reading a Simplified Insurance Result
@@ -4319,39 +4767,53 @@ library(tibble)
 # Three claims belong to the same annual aggregate, each a separate occurrence.
 # The occurrence layer has sufficient reinstatement, at zero added premium.
 events <- tibble(event = c("A", "B", "C"), gross = c(100, 200, 300)) |>
-  mutate(quota_share = gross * 0.25,
-         occurrence_layer = pmin(pmax(gross - 100, 0), 50))
+  mutate(
+    quota_share = gross * 0.25,
+    occurrence_layer = pmin(pmax(gross - 100, 0), 50)
+  )
 annual_gross <- sum(events$gross)
 stop_loss <- min(max(annual_gross - 300, 0), 200)
 print(events)
 cat("Annual aggregate stop-loss recovery:", stop_loss, "\n")
-stopifnot(sum(events$quota_share) == 150, sum(events$occurrence_layer) == 100,
-          stop_loss == 200)
+stopifnot(
+  sum(events$quota_share) == 150, sum(events$occurrence_layer) == 100,
+  stop_loss == 200
+)
 
 # Illustrative annual prices: quota premium less commission, and an
 # occurrence layer using this single year as a stipulated expected recovery.
 quota_net_premium <- 1000 * 0.25 * (1 - 0.20)
 layer_premium <- sum(events$occurrence_layer) / (1 - 0.20)
-cat("Reinsurer quota premium net of ceding commission:", quota_net_premium, "\n")
+cat("Reinsurer quota premium net of ceding commission:", quota_net_premium,
+    "\n")
 cat("Occurrence-layer indication:", layer_premium, "\n")
 stopifnot(quota_net_premium == 200, layer_premium == 125)
 
 # A separate comparable historical quarter supplies 400 / 350.
 # The cedant reports a delayed quarter: the historical final/reported ratio
 # is stipulated rather than estimated from a reliable sample.
-inward <- tibble(quarter = c("Q1", "Q2"), reported = c(100, 200),
-                 selected_factor = c(1, 400 / 350), paid = c(100, 80)) |>
+inward <- tibble(
+  quarter = c("Q1", "Q2"), reported = c(100, 200),
+  selected_factor = c(1, 400 / 350), paid = c(100, 80)
+) |>
   mutate(ultimate = reported * selected_factor, unpaid = ultimate - paid)
 print(inward)
-stopifnot(abs(inward$ultimate[2] - 1600 / 7) < 1e-10,
-          abs(inward$unpaid[2] - 1040 / 7) < 1e-10)
+delayed_quarter <- inward |> filter(quarter == "Q2")
+stopifnot(
+  abs(delayed_quarter$ultimate - 1600 / 7) < 1e-10,
+  abs(delayed_quarter$unpaid - 1040 / 7) < 1e-10
+)
 
 # Compare a loss-and-expense underwriting result with cash on the same book.
 # Assume all premiums and expenses are paid in cash and no other cash flows.
-accounts <- tibble(earned_premium = 1000, incurred_loss = 650,
-                   expenses = 250, claims_paid = 400) |>
-  mutate(underwriting_result = earned_premium - incurred_loss - expenses,
-         cash_change = earned_premium - claims_paid - expenses)
+accounts <- tibble(
+  earned_premium = 1000, incurred_loss = 650,
+  expenses = 250, claims_paid = 400
+) |>
+  mutate(
+    underwriting_result = earned_premium - incurred_loss - expenses,
+    cash_change = earned_premium - claims_paid - expenses
+  )
 print(accounts)
 stopifnot(accounts$underwriting_result == 100, accounts$cash_change == 350)
 ```
@@ -4444,7 +4906,8 @@ assert isclose(bf, 1825 / 3) and isclose(bf - paid, 625 / 3)
 ```{.r #risk-r}
 # Synthetic dated cash and liability comparisons, amounts £000 unless noted.
 
-# A recoverable and available cash serve different purposes in a liquidity decision.
+# A recoverable and available cash serve different purposes in a liquidity
+# decision.
 
 library(dplyr)
 library(tibble)
@@ -4466,11 +4929,15 @@ collected <- 0
 receivable <- recover - collected
 net_unpaid <- gross_unpaid - receivable
 
-print(list(gross_unpaid = gross_unpaid, recoverable = receivable,
-           net_unpaid = net_unpaid))
+print(list(
+  gross_unpaid = gross_unpaid, recoverable = receivable,
+  net_unpaid = net_unpaid
+))
 
-stopifnot(gross_unpaid == 200, recover == 150, receivable == 150, net_unpaid == 50,
-          abs(bf - 1825 / 3) < 1e-8, abs(bf - paid - 625 / 3) < 1e-8)
+stopifnot(
+  gross_unpaid == 200, recover == 150, receivable == 150, net_unpaid == 50,
+  abs(bf - 1825 / 3) < 1e-8, abs(bf - paid - 625 / 3) < 1e-8
+)
 
 ```
 
@@ -4547,46 +5014,63 @@ assert isclose(trigger - shortfall["stressed_surplus"], 165 / 14)
 # Nominal scenario cash, not an accounting or regulatory valuation.
 opening_cash <- 1000
 other_liability <- 300
-# Compare assets and liabilities at the same valuation date before applying stresses.
+# Compare assets and liabilities at the same valuation date before applying
+# stresses.
 opening_surplus <- opening_cash + receivable - gross_unpaid - other_liability
 # For the recovery shortfall, hold future cost and stress fixed.
-cash_scenario <- function(net_rate, future_cost, stress_increment, recovery_cash = 150) {
+cash_scenario <- function(
+  net_rate, future_cost, stress_increment, recovery_cash = 150
+) {
   premium <- net_rate * 1000 / 1000 # 1,000 policy-years, pounds to £000
   expenses <- premium * .25
-  base <- opening_cash - gross_unpaid + recovery_cash + premium - expenses - future_cost
+  base <- opening_cash - gross_unpaid + recovery_cash + premium -
+    expenses - future_cost
   stress <- base - stress_increment
-  tibble(premium = premium, expenses = expenses, base_cash = base,
-         stressed_cash = stress, stressed_surplus = stress - other_liability)
+  tibble(
+    premium = premium, expenses = expenses, base_cash = base,
+    stressed_cash = stress, stressed_surplus = stress - other_liability
+  )
 }
 base <- cash_scenario(5350 / 7, 535, 90)
 
-stopifnot(opening_surplus == 650,
-          all(abs(unlist(base, use.names = FALSE) -
-                  c(5350 / 7, 2675 / 14, 13835 / 14, 12575 / 14,
-                    8375 / 14)) < 1e-8))
+stopifnot(
+  opening_surplus == 650,
+  all(abs(unlist(base, use.names = FALSE) -
+    c(
+      5350 / 7, 2675 / 14, 13835 / 14, 12575 / 14,
+      8375 / 14
+    )) < 1e-8)
+)
 shortfall <- cash_scenario(5350 / 7, 535, 90, 120)
 
-stopifnot(gross_unpaid - 120 == 80,
-          abs(shortfall$stressed_surplus -
-                (base$stressed_surplus - 30)) < 1e-8)
+stopifnot(
+  gross_unpaid - 120 == 80,
+  abs(shortfall$stressed_surplus -
+        (base$stressed_surplus - 30)) < 1e-8
+)
 higher <- cash_scenario(780, 546, 79)
 
-stopifnot(all(abs(unlist(higher, use.names = FALSE) - c(780, 195, 989, 910, 610)) < 1e-8))
-scenarios <- bind_rows(base = base, shortfall = shortfall,
-                       higher = higher, .id = "scenario")
+higher_targets <- c(780, 195, 989, 910, 610)
+stopifnot(all(abs(unlist(higher, use.names = FALSE) - higher_targets) < 1e-8))
+scenarios <- bind_rows(
+  base = base, shortfall = shortfall,
+  higher = higher, .id = "scenario"
+)
 
-print('Cash scenarios (£000):')
+print("Cash scenarios (£000):")
 print(scenarios)
 
 stopifnot(scenarios$stressed_surplus[scenarios$scenario == "shortfall"] <
-          scenarios$stressed_surplus[scenarios$scenario == "base"])
+            scenarios$stressed_surplus[scenarios$scenario == "base"])
 
 # Management trigger is hypothetical and applies to stressed closing surplus.
 trigger <- 580
 
-stopifnot(base$stressed_surplus > trigger, shortfall$stressed_surplus < trigger,
-          abs(base$stressed_surplus - trigger - 255 / 14) < 1e-8,
-          abs(trigger - shortfall$stressed_surplus - 165 / 14) < 1e-8)
+stopifnot(
+  base$stressed_surplus > trigger, shortfall$stressed_surplus < trigger,
+  abs(base$stressed_surplus - trigger - 255 / 14) < 1e-8,
+  abs(trigger - shortfall$stressed_surplus - 165 / 14) < 1e-8
+)
 
 ```
 
@@ -4657,8 +5141,8 @@ print('Trigger gaps (£000):', base["stressed_surplus"] - trigger,
 
 ```{.r #risk-liquidity-r}
 # Separate liquidity vignette, not a component of the preceding cash scenario.
-claim_date <- as.Date('2025-06-01')
-maturity_date <- as.Date('2025-07-01')
+claim_date <- as.Date("2025-06-01")
+maturity_date <- as.Date("2025-07-01")
 liquid_cash <- 20
 claim_due <- 50
 maturing_asset <- 100
@@ -4670,22 +5154,29 @@ sale_principal <- liquidity_gap / sale_fraction
 
 print(list(liquidity_gap = liquidity_gap, sale_principal = sale_principal))
 
-stopifnot(liquidity_gap == 30, abs(sale_principal - 1500 / 49) < 1e-8,
-          abs(sale_principal * sale_fraction - liquidity_gap) < 1e-8,
-          abs(sale_principal - liquidity_gap - 30 / 49) < 1e-8)
+stopifnot(
+  liquidity_gap == 30, abs(sale_principal - 1500 / 49) < 1e-8,
+  abs(sale_principal * sale_fraction - liquidity_gap) < 1e-8,
+  abs(sale_principal - liquidity_gap - 30 / 49) < 1e-8
+)
 
-# Separate time-value and remaining-coverage illustrations, not IFRS 17 measures.
+# Separate time-value and remaining-coverage illustrations, not IFRS 17
+# measures.
 pv <- 100 / 1.05
 future_premium <- 90
 future_cost <- 100
 
 stopifnot(abs(pv - 2000 / 21) < 1e-8, future_cost - future_premium == 10)
 
-print(list(bf = bf, bf_unpaid = bf - paid, opening = opening_surplus,
-           pv = pv, gap = future_cost - future_premium))
+print(list(
+  bf = bf, bf_unpaid = bf - paid, opening = opening_surplus,
+  pv = pv, gap = future_cost - future_premium
+))
 
-print(list(trigger_above = base$stressed_surplus - trigger,
-           trigger_below = trigger - shortfall$stressed_surplus))
+print(list(
+  trigger_above = base$stressed_surplus - trigger,
+  trigger_below = trigger - shortfall$stressed_surplus
+))
 ```
 
 ### Monitor, Explain and Revise
@@ -4774,10 +5265,13 @@ print('simple provision and future asset values:', provision, 105, 103)
 **R:**
 
 ```{.r #model-decision-r}
-# Historical event allocation sensitivity, keeping total ultimate and paid fixed.
+# Historical event allocation sensitivity, keeping total ultimate and paid
+# fixed.
 
-stopifnot(recovery(300) == 150, recovery(240) == 140,
-          200 - recovery(240) == 60, 150 - 140 == 10)
+stopifnot(
+  recovery(300) == 150, recovery(240) == 140,
+  200 - recovery(240) == 60, 150 - 140 == 10
+)
 
 # C2 observation on 1 February: prior £10 paid out of the £1,000 opening cash.
 paid <- 410
@@ -4794,11 +5288,14 @@ opening_cash <- 990
 receivable <- 150
 other <- 300
 stress <- 90
-closing <- opening_cash - unpaid + receivable + rate - expense - cost - stress - other
+closing <- opening_cash - unpaid + receivable + rate - expense - cost -
+  stress - other
 
-stopifnot(abs(ultimate - 594) < 1e-8, abs(unpaid - 184) < 1e-8,
-          abs(ordinary - 308.7) < 1e-8, abs(cost - 528.7) < 1e-8,
-          abs(rate - 5287 / 7) < 1e-8, abs(closing - 84527 / 140) < 1e-8, closing > 580)
+stopifnot(
+  abs(ultimate - 594) < 1e-8, abs(unpaid - 184) < 1e-8,
+  abs(ordinary - 308.7) < 1e-8, abs(cost - 528.7) < 1e-8,
+  abs(rate - 5287 / 7) < 1e-8, abs(closing - 84527 / 140) < 1e-8, closing > 580
+)
 
 # Explicitly simplified remaining-coverage and investment illustrations.
 claims_expenses <- 100
@@ -4809,11 +5306,15 @@ provision <- max(claims_expenses - (unearned_premium - deferred_cost), 0)
 stopifnot(provision == 10, max(80 - (unearned_premium - deferred_cost), 0) == 0)
 asset <- 100
 
-stopifnot(asset * 1.05 == 105, asset * 1.03 == 103,
-          asset * 1.05 - 104 == 1, asset * 1.03 - 104 == -1)
+stopifnot(
+  asset * 1.05 == 105, asset * 1.03 == 103,
+  asset * 1.05 - 104 == 1, asset * 1.03 - 104 == -1
+)
 
-print(list(interval = c(centre-half, centre+half),
-           updated = c(ultimate, unpaid, rate, closing), provision = provision))
+print(list(
+  interval = c(centre - half, centre + half),
+  updated = c(ultimate, unpaid, rate, closing), provision = provision
+))
 ```
 
 ### Recovery Timing Checks {#credibility-and-recovery-timing-checks}
@@ -4872,12 +5373,13 @@ assert positions.loc["delayed", "cash"] == 800
 ```{.r #credibility-cash-r}
 # A separate dated cash vignette: recoverable value is not yet available cash.
 # This is a loss-only illustration, not a financial-reporting measurement.
-valuation <- as.Date('2024-12-31')
-payment_date <- as.Date('2025-06-01')
-horizon <- as.Date('2025-12-31')
-late_receipt <- as.Date('2026-03-01')
+valuation <- as.Date("2024-12-31")
+payment_date <- as.Date("2025-06-01")
+horizon <- as.Date("2025-12-31")
+late_receipt <- as.Date("2026-03-01")
 
-stopifnot(valuation < payment_date, payment_date <= horizon, horizon < late_receipt)
+stopifnot(valuation < payment_date, payment_date <= horizon,
+          horizon < late_receipt)
 opening_cash <- 1000
 gross_unpaid <- 200
 # Track cash separately from receivables so receipt timing remains visible.
@@ -4885,31 +5387,43 @@ position <- function(recoverable, receipt_date, as_of) {
   stopifnot(recoverable >= 0, recoverable <= gross_unpaid, as_of >= valuation)
   paid <- if (as_of >= payment_date) gross_unpaid else 0
   collected <- if (as_of >= receipt_date) recoverable else 0
-  tibble(cash = opening_cash - paid + collected, receivable = recoverable - collected,
-         unpaid = gross_unpaid - paid)
+  tibble(
+    cash = opening_cash - paid + collected,
+    receivable = recoverable - collected,
+    unpaid = gross_unpaid - paid
+  )
 }
 # A receivable is recognised before it is collected as cash.
 opening_base <- position(150, horizon, valuation)
 opening_delayed <- position(140, late_receipt, valuation)
 
-stopifnot(all(unlist(opening_base, use.names = FALSE) == c(1000,150,200)),
-          all(unlist(opening_delayed, use.names = FALSE) == c(1000,140,200)),
-          opening_base$cash + opening_base$receivable - opening_base$unpaid == 950,
-          opening_delayed$cash + opening_delayed$receivable - opening_delayed$unpaid == 940)
+stopifnot(
+  all(unlist(opening_base, use.names = FALSE) == c(1000, 150, 200)),
+  all(unlist(opening_delayed, use.names = FALSE) == c(1000, 140, 200)),
+  opening_base$cash + opening_base$receivable - opening_base$unpaid == 950,
+  opening_delayed$cash + opening_delayed$receivable -
+    opening_delayed$unpaid == 940
+)
 base <- position(150, horizon, horizon)
 delayed <- position(140, late_receipt, horizon)
 settled <- position(140, late_receipt, late_receipt)
 
-print('Cash, receivable and unpaid by recovery scenario (£000):')
-print(bind_rows(base = base, delayed = delayed, settled = settled, .id = 'scenario'))
+print("Cash, receivable and unpaid by recovery scenario (£000):")
+print(bind_rows(
+  base = base, delayed = delayed, settled = settled, .id = "scenario"
+))
 
-stopifnot(all(unlist(base, use.names = FALSE) == c(950,0,0)),
-          all(unlist(delayed, use.names = FALSE) == c(800,140,0)),
-          all(unlist(settled, use.names = FALSE) == c(940,0,0)),
-          sum(unlist(base)) - sum(unlist(delayed)) == 10,
-          delayed$cash + delayed$receivable == settled$cash + settled$receivable)
-positions <- bind_rows(base = base, delayed = delayed,
-                       settled = settled, .id = "scenario")
+stopifnot(
+  all(unlist(base, use.names = FALSE) == c(950, 0, 0)),
+  all(unlist(delayed, use.names = FALSE) == c(800, 140, 0)),
+  all(unlist(settled, use.names = FALSE) == c(940, 0, 0)),
+  sum(unlist(base)) - sum(unlist(delayed)) == 10,
+  delayed$cash + delayed$receivable == settled$cash + settled$receivable
+)
+positions <- bind_rows(
+  base = base, delayed = delayed,
+  settled = settled, .id = "scenario"
+)
 
 stopifnot(positions$cash[positions$scenario == "delayed"] == 800)
 ```
@@ -4973,13 +5487,16 @@ library(tibble)
 first_sd <- 100
 second_sd <- 60
 correlations <- tibble(correlation = c(.25, 1)) |>
-  mutate(aggregate_sd = sqrt(first_sd^2 + second_sd^2 +
-                               2 * correlation * first_sd * second_sd))
+  mutate(
+    aggregate_sd = sqrt(
+      first_sd^2 + second_sd^2 + 2 * correlation * first_sd * second_sd
+    )
+  )
 print(correlations)
 
 # Both risks have a 10% marginal event probability; their joint tails differ.
 tail <- tibble(
-  scenario = c('independent', 'same event'),
+  scenario = c("independent", "same event"),
   both_events = c(.01, .10),
   one_event = c(.18, 0),
   neither_event = c(.81, .90)
@@ -5068,42 +5585,54 @@ opening_cash <- 80
 payment_due <- 200
 net_unpaid <- gross_unpaid - expected_recovery
 cash_cases <- tibble(
-  scenario = c('recovery before payment', 'recovery after payment',
-               'after payment with 20 shortfall'),
+  scenario = c(
+    "recovery before payment", "recovery after payment",
+    "after payment with 20 shortfall"
+  ),
   recovery_before_payment = c(140, 0, 0),
   eventual_recovery = c(140, 140, 120)
 ) |>
-  mutate(cash_after_payment = opening_cash + recovery_before_payment - payment_due,
-         funding_needed = pmax(-cash_after_payment, 0),
-         cash_after_funding = cash_after_payment + funding_needed,
-         recovery_after_payment = eventual_recovery - recovery_before_payment,
-         cash_before_repayment = cash_after_funding + recovery_after_payment,
-         debt_repaid = pmin(cash_before_repayment, funding_needed),
-         remaining_debt = funding_needed - debt_repaid,
-         cash_after_repayment = cash_before_repayment - debt_repaid)
+  mutate(
+    cash_after_payment = opening_cash + recovery_before_payment - payment_due,
+    funding_needed = pmax(-cash_after_payment, 0),
+    cash_after_funding = cash_after_payment + funding_needed,
+    recovery_after_payment = eventual_recovery - recovery_before_payment,
+    cash_before_repayment = cash_after_funding + recovery_after_payment,
+    debt_repaid = pmin(cash_before_repayment, funding_needed),
+    remaining_debt = funding_needed - debt_repaid,
+    cash_after_repayment = cash_before_repayment - debt_repaid
+  )
 print(tibble(gross_unpaid, expected_recovery, net_unpaid))
 
-# Compact stages retain the scenario label without hiding columns at normal width.
+# Compact stages retain the scenario label without hiding columns at normal
+# width.
 payment_stage <- cash_cases |>
-  transmute(scenario, received = recovery_before_payment,
-            balance = cash_after_payment, borrowed = funding_needed)
+  transmute(scenario,
+    received = recovery_before_payment,
+    balance = cash_after_payment, borrowed = funding_needed
+  )
 repayment_stage <- cash_cases |>
-  transmute(scenario, collected = recovery_after_payment, repaid = debt_repaid,
-            debt_left = remaining_debt, cash_left = cash_after_repayment)
-cat('At payment: received, pre-funding balance and borrowed (£000):\n')
+  transmute(scenario,
+    collected = recovery_after_payment, repaid = debt_repaid,
+    debt_left = remaining_debt, cash_left = cash_after_repayment
+  )
+cat("At payment: received, pre-funding balance and borrowed (£000):\n")
 print(as.data.frame(payment_stage), row.names = FALSE)
-cat('After payment: collected, repaid, remaining debt and cash (£000):\n')
+cat("After payment: collected, repaid, remaining debt and cash (£000):\n")
 print(as.data.frame(repayment_stage), row.names = FALSE)
 
 # Independent hand targets; these are not statutory measurements.
-stopifnot(abs(correlations$aggregate_sd[1] - sqrt(16600)) < 1e-10,
-          correlations$aggregate_sd[2] == 160,
-          all(abs(tail$both_events + tail$one_event + tail$neither_event - 1) < 1e-10),
-          net_unpaid == 60,
-          all(cash_cases$funding_needed == c(0, 120, 120)),
-          all(cash_cases$cash_before_repayment == c(20, 140, 120)),
-          all(cash_cases$remaining_debt == c(0, 0, 0)),
-          all(cash_cases$cash_after_repayment == c(20, 20, 0)))
+stopifnot(
+  abs((correlations |> filter(correlation == .25) |> pull(aggregate_sd)) -
+        sqrt(16600)) < 1e-10,
+  (correlations |> filter(correlation == 1) |> pull(aggregate_sd)) == 160,
+  all(abs(tail$both_events + tail$one_event + tail$neither_event - 1) < 1e-10),
+  net_unpaid == 60,
+  all(cash_cases$funding_needed == c(0, 120, 120)),
+  all(cash_cases$cash_before_repayment == c(20, 140, 120)),
+  all(cash_cases$remaining_debt == c(0, 0, 0)),
+  all(cash_cases$cash_after_repayment == c(20, 20, 0))
+)
 ```
 
 A pricing indication concerns future cover and its proposed premium; an insurance-reporting measurement follows the applicable accounting basis; prudential capital addresses a specified solvency framework; and the liquidity schedule asks whether cash is available on particular dates. These are related but cannot be substituted for one another. The [IFRS 17 overview](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-17-insurance-contracts/) describes one reporting standard; actual recognition, discounting and local adoption require the applicable current rules and detailed contract facts. Products also change the analysis: a short-tail property policy, a long-tail liability policy and inward reinsurance have different reporting delays, limits and data; a motor book and a weather-exposed property book may react differently to inflation and climate. Legal, tax, capital and professional requirements depend on the jurisdiction. Before turning a synthetic indication into a decision, establish the applicable product wording, valuation purpose, data and local professional requirements instead of assuming one market's rules apply everywhere.
@@ -5178,7 +5707,8 @@ print('Unpaid excess over decision trigger (£000):', unpaid - trigger)
 ```{.r #transfer-r}
 # A separate synthetic portfolio transfer exercise; amounts in £000.
 
-# Compare unpaid claims with the decision trigger; it is not a capital requirement.
+# Compare unpaid claims with the decision trigger; it is not a capital
+# requirement.
 
 exposure <- 500
 paid <- 200
@@ -5194,14 +5724,19 @@ unpaid <- ultimate - paid
 # Remove the historical event before trending ordinary loss; add a future mean.
 ordinary <- (ultimate - historical_event) * (1 + trend)
 future_loss <- ordinary + future_event_mean
-# The retained premium fraction covers the indicated loss after expense and margin loadings.
+# The retained premium fraction covers the indicated loss after expense and
+# margin loadings.
 rate <- future_loss * 1000 / exposure / (1 - expense - margin)
 
-print(list(ultimate = ultimate, unpaid = unpaid, future_loss = future_loss,
-           gross_rate = rate))
+print(list(
+  ultimate = ultimate, unpaid = unpaid, future_loss = future_loss,
+  gross_rate = rate
+))
 
-stopifnot(ultimate == 375, unpaid == 175, ordinary == 234, future_loss == 334,
-          abs(rate - 6680 / 7) < 1e-8)
+stopifnot(
+  ultimate == 375, unpaid == 175, ordinary == 234, future_loss == 334,
+  abs(rate - 6680 / 7) < 1e-8
+)
 
 # The proposed internal limit is a decision trigger, not a capital requirement.
 trigger <- 160
@@ -5276,7 +5811,8 @@ assert annual.loc[4, 'ceded'] - recover(annual.loc[4, 'total']) == 40
 ```{.r #event-transfer-r}
 # Event-year transfer; losses and recoveries in £000.
 
-# Keep empty years when counting annual exceedances; they are part of the denominator.
+# Keep empty years when counting annual exceedances; they are part of the
+# denominator.
 
 library(dplyr)
 library(tidyr)
@@ -5290,37 +5826,48 @@ events <- tibble(year = c(2, 2, 3, 4, 4), loss = c(80, 70, 120, 100, 100)) |>
 # Group only after applying the layer to each occurrence.
 annual <- events |>
   group_by(year) |>
-  summarise(maximum = max(loss), total = sum(loss), ceded = sum(ceded),
-            .groups = "drop") |>
+  summarise(
+    maximum = max(loss), total = sum(loss), ceded = sum(ceded),
+    .groups = "drop"
+  ) |>
   complete(year = 1:4, fill = list(maximum = 0, total = 0, ceded = 0)) |>
   mutate(net = total - ceded)
-# Compare strict and inclusive thresholds because events exactly at the threshold differ.
+# Compare strict and inclusive thresholds because events exactly at the
+# threshold differ.
 counts <- annual |>
-  summarise(occurrence_strict = sum(maximum > threshold),
-            occurrence_inclusive = sum(maximum >= threshold),
-            aggregate_strict = sum(total > threshold),
-            aggregate_inclusive = sum(total >= threshold))
+  summarise(
+    occurrence_strict = sum(maximum > threshold),
+    occurrence_inclusive = sum(maximum >= threshold),
+    aggregate_strict = sum(total > threshold),
+    aggregate_inclusive = sum(total >= threshold)
+  )
 
-print('Annual event results (£000):')
+print("Annual event results (£000):")
 print(annual)
-print('Occurrence and aggregate counts, strict and inclusive:')
+print("Occurrence and aggregate counts, strict and inclusive:")
 print(counts)
 year_four <- annual |> filter(year == 4)
 
-print(list(per_event_ceded = year_four$ceded,
-           annual_application = recover(year_four$total)))
+print(list(
+  per_event_ceded = year_four$ceded,
+  annual_application = recover(year_four$total)
+))
 
 # Independent hand targets, including the zero year and attachment/exhaustion.
 
-stopifnot(all(annual$maximum == c(0, 80, 120, 100)),
-          all(annual$total == c(0, 150, 120, 200)),
-          all(unlist(counts, use.names = FALSE) == c(1, 2, 3, 3)), nrow(annual) == 4,
-          all(recover(c(0, 50, 80, 100, 110, 120)) == c(0, 0, 30, 50, 60, 60)),
-          all(annual$ceded == c(0, 50, 60, 100)),
-          all(annual$net == c(0, 100, 60, 100)))
+stopifnot(
+  all(annual$maximum == c(0, 80, 120, 100)),
+  all(annual$total == c(0, 150, 120, 200)),
+  all(unlist(counts, use.names = FALSE) == c(1, 2, 3, 3)), nrow(annual) == 4,
+  all(recover(c(0, 50, 80, 100, 110, 120)) == c(0, 0, 30, 50, 60, 60)),
+  all(annual$ceded == c(0, 50, 60, 100)),
+  all(annual$net == c(0, 100, 60, 100))
+)
 
-stopifnot(recover(year_four$total) == 60,
-          year_four$ceded - recover(year_four$total) == 40)
+stopifnot(
+  recover(year_four$total) == 60,
+  year_four$ceded - recover(year_four$total) == 40
+)
 ```
 
 ### An Integrated Exercise for a Different Book
@@ -5396,7 +5943,7 @@ assert resources == 30 and resources / requirement == 1.2
 
 ```{.r #teaching-repairs-continuation-r}
 # Practice: 360-day exposure year; claims in £000.
-exposure <- 360/360 + 180/360
+exposure <- 360 / 360 + 180 / 360
 paid <- 40
 case <- 30
 ultimate <- 100
@@ -5404,7 +5951,8 @@ incurred <- paid + case
 ibnr <- ultimate - incurred
 unpaid <- ultimate - paid
 
-print(list(exposure = exposure, incurred = incurred, ibnr = ibnr, unpaid = unpaid))
+print(list(exposure = exposure, incurred = incurred, ibnr = ibnr,
+           unpaid = unpaid))
 
 # Verify the reserve calculation.
 stopifnot(exposure == 1.5, incurred == 70, ibnr == 30, unpaid == 60)
@@ -5412,25 +5960,30 @@ stopifnot(exposure == 1.5, incurred == 70, ibnr == 30, unpaid == 60)
 prior <- 100
 old_cl <- incurred * 1.25
 new_cl <- incurred * 1.5
-old_bf <- incurred + prior * (1 - 1/1.25)
-new_bf <- incurred + prior * (1 - 1/1.5)
+old_bf <- incurred + prior * (1 - 1 / 1.25)
+new_bf <- incurred + prior * (1 - 1 / 1.5)
 
-stopifnot(old_cl == 87.5, old_bf == 90, new_cl == 105,
-          abs(new_bf - 310/3) < 1e-10,
-          all(c(old_cl, old_bf, new_cl) - paid == c(47.5, 50, 65)),
-          abs(new_bf - paid - 190/3) < 1e-10,
-          600 + 200 == 800, 600 - 300 + 200 == 500)
+stopifnot(
+  old_cl == 87.5, old_bf == 90, new_cl == 105,
+  abs(new_bf - 310 / 3) < 1e-10,
+  all(c(old_cl, old_bf, new_cl) - paid == c(47.5, 50, 65)),
+  abs(new_bf - paid - 190 / 3) < 1e-10,
+  600 + 200 == 800, 600 - 300 + 200 == 500
+)
 
 # Separate financial-purpose illustration, £000.
 present_value <- 100 / 1.05
 resources <- 130 - 100
 requirement <- 25
 
-print(list(present_value = present_value, resources = resources, requirement = requirement))
+print(list(present_value = present_value, resources = resources,
+           requirement = requirement))
 
 # Verify the financial-purpose calculation.
-stopifnot(abs(present_value - 2000/21) < 1e-10,
-          resources == 30, resources/requirement == 1.2)
+stopifnot(
+  abs(present_value - 2000 / 21) < 1e-10,
+  resources == 30, resources / requirement == 1.2
+)
 ```
 
 ### Validation, Liquidity and Transfer Checks {#executable-checks-for-the-expanded-risk-examples}
@@ -5526,8 +6079,10 @@ print('transfer ultimate, unpaid, rate, counts:', ultimate, unpaid, rate, counts
 
 ```{.r #risk-depth-continuation-r}
 # A correct aggregate total can hide offsetting errors in individual periods.
-periods <- tibble(period = 1:3, predicted = c(10, 10, 10),
-                  actual = c(8, 10, 12)) |>
+periods <- tibble(
+  period = 1:3, predicted = c(10, 10, 10),
+  actual = c(8, 10, 12)
+) |>
   mutate(residual = actual - predicted)
 predicted <- periods$predicted
 actual <- periods$actual
@@ -5536,41 +6091,57 @@ residuals <- periods$residual
 print(periods)
 
 # Verify that a perfect total conceals period errors.
-stopifnot(sum(predicted) == 30, sum(actual) == 30,
-          all(residuals == c(-2, 0, 2)), sum(abs(residuals)) == 4)
+stopifnot(
+  sum(predicted) == 30, sum(actual) == 30,
+  all(residuals == c(-2, 0, 2)), sum(abs(residuals)) == 4
+)
 cash <- c(100, 100 - 80, 100 - 80 + 40, 100 - 80 + 40 + 20)
 receivable <- c(60, 60, 20, 0)
 
-print(list(cash = cash, receivable = receivable))
+cash_stages <- tibble(
+  stage = c("opening", "claim paid", "first recovery", "final recovery"),
+  cash = cash,
+  receivable = receivable
+)
+print(cash_stages)
 
 # Verify the liquidity threshold.
-stopifnot(all(cash == c(100, 20, 60, 80)),
-          all(receivable == c(60, 60, 20, 0)), cash[2] < 30, cash[3] >= 30)
+stopifnot(
+  all(cash == c(100, 20, 60, 80)),
+  all(receivable == c(60, 60, 20, 0)), cash[2] < 30, cash[3] >= 30
+)
 
 # Joint stress: asset matures before the delayed recovery.
 uncorrected <- c(100, 20, 20 + 25, 20 + 25 + 40, 20 + 25 + 40 + 20)
-funded <- c(100, 20 + 10, 20 + 10 + 25 - 10,
-            20 + 25 + 40, 20 + 25 + 40 + 20)
+funded <- c(
+  100, 20 + 10, 20 + 10 + 25 - 10,
+  20 + 25 + 40, 20 + 25 + 40 + 20
+)
 
 print(list(uncorrected_cash = uncorrected, funded_cash = funded))
 
 # Verify the funding decision.
-stopifnot(all(uncorrected == c(100, 20, 45, 85, 105)),
-          all(funded == c(100, 30, 45, 85, 105)),
-          uncorrected[2] < 30, min(funded) >= 30)
+stopifnot(
+  all(uncorrected == c(100, 20, 45, 85, 105)),
+  all(funded == c(100, 30, 45, 85, 105)),
+  uncorrected[2] < 30, min(funded) >= 30
+)
 
 # Transfer: historical settlement and recovery, not future events.
 transfer_unfunded <- c(50, 50 - 60, 50 - 60 + 20)
 transfer_funded <- c(50, 50 - 60 + 30, 50 - 60 + 30 + 20)
 transfer_receivable <- c(20, 20, 0)
 
-print(list(unfunded_transfer = transfer_unfunded, funded_transfer = transfer_funded))
+print(list(unfunded_transfer = transfer_unfunded,
+           funded_transfer = transfer_funded))
 
 # Verify the historical recovery timing.
-stopifnot(all(transfer_unfunded == c(50, -10, 10)),
-          all(transfer_funded == c(50, 20, 40)),
-          all(transfer_receivable == c(20, 20, 0)),
-          transfer_funded[2] == 20, transfer_funded[3] - 30 == 10)
+stopifnot(
+  all(transfer_unfunded == c(50, -10, 10)),
+  all(transfer_funded == c(50, 20, 40)),
+  all(transfer_receivable == c(20, 20, 0)),
+  transfer_funded[2] == 20, transfer_funded[3] - 30 == 10
+)
 paid <- 60
 incurred <- 100
 factor <- 1.2
@@ -5587,8 +6158,10 @@ print("Event losses and per-occurrence recoveries (£000):")
 print(events)
 annual <- events |>
   group_by(year) |>
-  summarise(maximum = max(loss), total = sum(loss),
-            recovery = sum(recovery), .groups = "drop") |>
+  summarise(
+    maximum = max(loss), total = sum(loss),
+    recovery = sum(recovery), .groups = "drop"
+  ) |>
   complete(year = 1:3, fill = list(maximum = 0, total = 0, recovery = 0)) |>
   mutate(net = total - recovery)
 
@@ -5600,11 +6173,13 @@ recoveries <- annual$recovery
 net <- annual$net
 counts <- c(sum(maxima > 50), sum(totals > 50))
 
-stopifnot(ultimate == 120, unpaid == 60, ordinary == 84, future_loss == 100,
-          abs(rate - 2000 / 3) < 1e-10, all(maxima == c(0, 40, 100)),
-          all(totals == c(0, 70, 100)), all(counts == c(1, 2)),
-          all(recoveries == c(0, 10, 20)), all(net == c(0, 60, 80)),
-          layer(annual |> filter(year == 2) |> pull(total), 30, 20) == 20)
+stopifnot(
+  ultimate == 120, unpaid == 60, ordinary == 84, future_loss == 100,
+  abs(rate - 2000 / 3) < 1e-10, all(maxima == c(0, 40, 100)),
+  all(totals == c(0, 70, 100)), all(counts == c(1, 2)),
+  all(recoveries == c(0, 10, 20)), all(net == c(0, 60, 80)),
+  layer(annual |> filter(year == 2) |> pull(total), 30, 20) == 20
+)
 
 print(list(ultimate = ultimate, unpaid = unpaid, rate = rate, counts = counts))
 ```
@@ -5616,6 +6191,10 @@ print(list(ultimate = ultimate, unpaid = unpaid, rate = rate, counts = counts))
 - [NAIC, catastrophe models](https://content.naic.org/cipr_topics/topic_catastrophe_models.htm): an overview of model components and their uses and limits; the toy catalogue in this primer is not an implementation of a full model.
 - [PRA, Dynamic General Insurance Stress Test: 2026 results](https://www.bankofengland.co.uk/prudential-regulation/publication/2026/november/dygist-2026): a documented supervisory stress exercise and discussion of reinsurance dependencies. Results reflect the exercise and participants, not a forecast or a parameter set for the synthetic case.
 - [FEMA's 2017 Harvey claims-process notice](https://www.fema.gov/print/pdf/node/314605): a historical primary example of a temporary change to claim advances and reporting procedures, useful when considering development-pattern stability.
+
+```{=latex}
+\ifdim\dimexpr\pagegoal-\pagetotal\relax<16\baselineskip\newpage\fi
+```
 
 - [ASOP 56, *Modeling*](https://www.actuarialstandardsboard.org/asops/modeling-3/): purpose, model testing and validation from a US actuarial practice perspective; use it to frame a model review, not as evidence that the toy model is calibrated.
 - [CAS premium trend](https://www.casact.org/abstract/introduction-premium-trend): why average premium per exposure can move without a rate change; pair with the on-level example when investigating mix.

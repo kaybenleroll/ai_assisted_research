@@ -154,7 +154,7 @@ profile = "python-base"
 id = "teaching-repairs-r"
 language = "r"
 script = "examples/teaching_repairs.R"
-profile = "r"
+profile = "r-graph"
 
 [[examples]]
 id = "figure-case-data-python"
