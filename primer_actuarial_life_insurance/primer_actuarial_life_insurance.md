@@ -2176,6 +2176,7 @@ Both implementations use the same fixed assumptions and check independent hand r
 | 3% | £8,626.09 | £8,626.09 |
 | 2% | £8,710.66 | £9,057.31 |
 
+\PrimerNeedSpace{6\baselineskip}
 
 **Python:**
 
