@@ -11,7 +11,7 @@
 - Depth: derive the central calculations and explain their decisions and limits; rough 18,000–25,000 words, not a cap. Calibration against actual teaching passages remains outstanding.
 - Case contract: `primer_actuarial_life_insurance/case-contract.md`. Synthetic inputs are pedagogical, not market observations.
 
-- Source revision: 00c811b4a2f405bedcbbc5a4370b00674b72ee8f
+- Source revision: 7bbe527ddd37d2130dc97d4cfefb0a0b23930fe4
 - Problem and motivation: Long-term life insurance promises require consistent event, timing and economic assumptions.
 - Intended outcome: Construct and interpret a small policy model and distinguish pricing, accounting and regulatory perspectives.
 - Exclusions: Product-specific advice, complete accounting implementation and professional qualification syllabus.
@@ -19,6 +19,10 @@
 - Teaching-case contract: primer_actuarial_life_insurance/case-contract.md
 - Core-concept depth matrix: Core-concept depth matrix and additional core-concept matrix below.
 - Route classification and teaching spines: Routes and trace below; R1–R6 primary and R7 reference-only.
+
+## Practical expansion authorised on 18 December 2026
+
+The reader wants the gaps in the life-practice comparison addressed, without turning this into an exam guide. Add worked product, experience, valuation, guarantee and asset–liability decisions C21–C26. Compare underwriting and treaty structures through practical cases; explain how tax, reporting and capital bases affect a decision without presenting an exhaustive or static jurisdictional rulebook. Preserve existing source, figures, complete paired standalone Python/R code and their rendered tabs. Use synthetic records and clearly separate stipulated inputs from measured experience; show intermediate calculations, interpretation, limits and unfamiliar transfer. Review data comparisons and scenarios for useful figures with textual alternatives. Audit the additions independently against the reader actions and rebind evidence to the finished source.
 
 ## Reader-facing outline
 
@@ -66,6 +70,12 @@ Each route uses the case stages in the contract; planned evidence is illustrativ
 | R6 | primary | C18 | Regional frameworks | Compare financial reporting and solvency purposes | Different legal frameworks specify different measures | A single number cannot answer every reporting question | Dated jurisdiction comparison | Case mapped to accounting and selected regulatory purposes | Different results may reflect different objectives | Rules and adoption change by jurisdiction | Interpret reports | IFRS page verified as source lead; regulator and jurisdiction claims planned |
 | R6 | primary | C19 | Service margin and losses | Explain unearned profit and loss-making contracts | Service margin and recognition rules affect timing of earnings | Pricing profit is not immediate reported profit | Conceptual mapping | Case cash flows and illustrative margin | Distinguish future service from recognised result | No complete accounting calculation asserted | Interpret financial statements | IFRS 17 primary standard technical verification planned |
 | R7 | reference-only | C20 | Specialist risk-adjustment methods | Locate further authoritative methods | Methods translate uncertainty into an adjustment using additional choices | Different approaches can yield different results | Referenced comparison | Named method references planned | Method choice needs evidence and judgement | Reference only; no applied calculation promised | Further specialist study | IFRS primary text and authoritative implementation guidance planned |
+| R1 | primary | C21 | With-profits and fund mechanics | Calculate unit value, asset share and a simple bonus | Asset allocation and contractual guarantees have distinct bases | Product design controls customer benefits and risk | Synthetic fund and policy tables | Unit price, asset share and maturity comparison | A smoothing decision need not equal unsmoothed assets | Contract terms and discretionary bonuses vary | Assess alterations and guarantees | Verify product terminology and treatment against primary guidance |
+| R1 | primary | C22 | Broader experience monitoring | Compare lapse, expense and investment experience with a baseline | Matching exposures, periods and flows produces meaningful comparisons | Different deviations imply different management actions | Reconciled portfolio table | Synthetic counts, expense and asset-return comparisons | Separate data corrections, assumptions and profitability | Small samples, mix, timing and accounting bases matter | Select assumptions and scenarios | Authoritative experience and data sources plus independently derived targets |
+| R1 | primary | C23 | Mortality construction and credibility | Construct crude rates and combine illustrative experience with a reference | Exposure denominators, smoothing and credibility weights link data to a basis | Sparse and biased data need different responses | Small synthetic mortality table | Age-specific crude and smoothed rates and explicit credibility decision | A weight depends on its criterion and suitable reference | Correlation, bias, tails and projection remain uncalibrated | Price and monitor future business | Authoritative mortality and credibility references; explicit hand checks |
+| R2 | primary | C24 | Profit emergence and value | Reconcile surplus and distinguish in-force value from new business | Timing, reserves and capital costs separate profit measures | A pricing margin is not immediately distributable profit | Cash-flow and value bridge | Synthetic annual surplus, in-force value and new-business value | Explain which cash flows enter each measure | Tax, capital and contractual assumptions alter the result | Evaluate a product decision | Authoritative valuation references and independent arithmetic |
+| R4 | primary | C25 | Stochastic guarantees | Compare expected payoff with payoff at the expected input | Nonlinear guarantees respond asymmetrically to adverse outcomes | A mean-only projection can miss a guarantee cost | Two-scenario payout table | Synthetic fund outcomes and guaranteed floor | Explain the difference and what information remains | Two physical scenarios are not a market-consistent price | Consider capital and hedging | Primary option/guarantee references and independent arithmetic |
+| R5 | primary | C26 | Asset-liability sensitivity | Revalue differently timed assets and liabilities after an interest change | Cash-flow timing creates different sensitivity to the same rate movement | A matched initial value can leave a funding exposure | Maturity and scenario table | Equal initial present values with a parallel rate shift | Diagnose the mismatch and potential response | Yield shape, options, liquidity and credit are not removed | Assess risk and capital | Primary insurance risk guidance and independently computed targets |
 
 ## Figures, examples and verification
 
@@ -154,10 +164,10 @@ R1 hands expected deaths to C10's observed-versus-expected investigation; R2 han
 
 ## First-draft reader checkpoint
 
-- Source revision: 00c811b4a2f405bedcbbc5a4370b00674b72ee8f
+- Source revision: 7bbe527ddd37d2130dc97d4cfefb0a0b23930fe4
 - Source path: primer_actuarial_life_insurance/primer_actuarial_life_insurance.md
-- Source SHA-256: aac08c8d448c6a3054b83f6e2c05ac9e41316bc00e2cb01cd76f2d0db6641952
-- Brief SHA-256: 7a4f938d49a5bc476fe793d473feecf1a2535a7ebca93bfd615cb6e9c11fb2e8
+- Source SHA-256: 040e876a136aaa498e3594ac0119b556c72f08c47ca666d7b6ba947aff0fd9d5
+- Brief SHA-256: 5fc5a6850bea5c79ee32b99553d8ca1b128ba1261cf2dec37d681c702f2280aa
 
 | Category | Status | Evidence or rationale |
 |---|---|---|
@@ -169,7 +179,7 @@ R1 hands expected deaths to C10's observed-versus-expected investigation; R2 han
 
 ## Current source binding
 
-- Source revision: 00c811b4a2f405bedcbbc5a4370b00674b72ee8f
+- Source revision: 7bbe527ddd37d2130dc97d4cfefb0a0b23930fe4
 
 The checkpoint carries forward the bounded observations at 1bd5840 after review of the sole source change: the accounting bridge now specifies a qualifying non-financial assumption change and unchanged discount rates. Its numerical example and other passages are unchanged. Rendered outputs were regenerated but visual, accessibility and language interaction checks have not been repeated at 72f88d6; the category evidence above remains historical. Independent source and release review remain incomplete. The earlier checkpoint concerned source 3acc39fe77a29207b95f6717afdbf56a9d7265f0.
 
@@ -178,3 +188,5 @@ The 7057dfd source revision adds a lapse reserve roll-forward and a treaty eligi
 The 3c56f0e source wraps valuation code and removes forced page breaks; source-level changes were reviewed, but current output review remains outstanding.
 
 At 00c811b two syllabus URLs and two pagination commands change; the full read at 3c56f0e carries forward for unchanged prose. Output reinspection remains pending.
+
+At 26eeb99 the practical expansion adds experience, product and business-decision illustrations. The prior checkpoint observations remain historical; current source and output reviews are recorded in the audit. Independent actuarial and primary-source verification remain incomplete.
