@@ -182,6 +182,79 @@ The plot uses expected counts immediately after each year; it is not the start-o
 **Transfer feedback:** Year-one remaining expected policies are 500 × 0.95 = 475, so year-two expected deaths are 475 × 0.02 = 9.5. This is not a forecast of the actual number.
 
 
+### Testing how the pricing surplus emerges
+
+The £10 allowance is a target built into the price, not profit already earned. A profit test projects the cash flows and timing before deciding whether the price meets a chosen return objective. Use the existing 1,000-policy, ten-year case, with no lapse, 3% annual accumulation, £20 expense at each year start, and the unrounded fixed premium £1,000.873786. For each year, multiply the expected in-force count by the premium less expense, accumulate that start-of-year amount for one year at 3%, then subtract expected end-of-year claims. Treat the resulting surplus as released at that year end. This deliberately simple test sets opening and closing reserves and required capital to zero: this teaching-only cash-flow contribution is not distributable earnings or accounting profit. Setting reserves to zero does not extinguish the continuing obligations.
+
+| Year | Expected in force at start | Base surplus at year end (£) | 1.5% mortality surplus (£) |
+|---:|---:|---:|---:|
+| 1 | 1,000.00 | 10,300 | −489,700 |
+| 2 | 990.00 | 10,197 | −482,355 |
+| 3 | 980.10 | 10,095 | −475,119 |
+| 4 | 970.30 | 9,994 | −467,992 |
+| 5 | 960.60 | 9,894 | −460,973 |
+| 6 | 950.99 | 9,795 | −454,058 |
+| 7 | 941.48 | 9,697 | −447,247 |
+| 8 | 932.07 | 9,600 | −440,538 |
+| 9 | 922.74 | 9,504 | −433,930 |
+| 10 | 913.52 | 9,409 | −427,421 |
+
+The in-force column is the base at 1% mortality; the sensitivity has different in-force counts, calculated in the code. Independently, year one base surplus is 1,000 × £10 × 1.03 = £10,300: the net premium accumulated at 3% covers the £1 million expected claim, leaving the accumulated allowance. Year two is 99% of that, £10,197. At 1.5% mortality, year-one claims are £1.5 million while premium and expense are unchanged, so the surplus is £10,300 − £500,000 = −£489,700. This revised mortality is stipulated for all ten years, not evidence about the portfolio. Discounting each year's contribution at 3% gives £84,216.61 base and −£3,920,644.95 under the sensitivity. The base also checks as £10 × 1,000 × the earlier 8.421661 annuity factor. These are expected values, not realised annual earnings; actual deaths, expenses and investment returns differ.
+
+A fuller profit test introduces acquisition costs, reserves, tax, capital held and released, investment assumptions, reinsurance and alternative scenarios. Their timing affects amounts available to shareholders. For example, initial capital committed and later releases change the projected shareholder cash flows even when policy cash flows are unchanged. A pricing internal rate of return (IRR) solves for the discount rate making those shareholder cash flows' present value zero; it may be absent or non-unique when signs change repeatedly. Value of new business (VNB) can express the present value of projected future distributable profit on a specified basis; discount rate, risk treatment and capital assumptions must accompany it. Return on equity (ROE) relates profit to equity over a period, and depends on the profit and equity definitions. None is calculable as such from this zero-capital test. The [Actuarial Standards Board pricing standard](https://www.actuarialstandardsboard.org/asops/pricing-of-life-insurance-and-annuity-products/) describes these profitability measures and modelling considerations.
+
+Accounting profit follows its reporting basis and timing; regulatory capital follows its applicable prudential rules and stresses. Neither equals this cash contribution by definition. For example, the [IFRS Foundation](https://www.ifrs.org/supporting-implementation/supporting-materials-by-ifrs-standards/ifrs-17/key-terms/) describes the contractual service margin as unearned profit recognised as services are provided. It is not the £10 pricing allowance. The test assumes a flat mortality rate, no lapse or selection, no tax, capital, acquisition cost, reinsurance or stochastic variability, and a single deterministic investment rate; it is not a statutory calculation.
+
+### Reproduce the profit test
+
+**Python:**
+
+```python
+import pandas as pd
+
+premium = 100000 * 0.01 / 1.03 + 30
+for mortality in (0.01, 0.015):
+    years = pd.DataFrame({'year': range(1, 11)})
+    years['in_force'] = 1000 * (1 - mortality) ** (years['year'] - 1)
+    years['start_net'] = years['in_force'] * (premium - 20)
+    years['claims'] = years['in_force'] * mortality * 100000
+    years['year_end_surplus'] = years['start_net'] * 1.03 - years['claims']
+    # Independent benchmarks from the allowance and geometric cash-flow sums.
+    expected_first, expected_pv = ((10300, 84216.6113) if mortality == 0.01
+                                   else (-489700, -3920644.9488))
+    present_value = (years['year_end_surplus'] / 1.03 ** years['year']).sum()
+    assert abs(years['year_end_surplus'].iloc[0] - expected_first) < 0.01
+    assert abs(present_value - expected_pv) < 0.01
+    print(f'\nmortality = {mortality:.1%}')
+    print(years.round(2).to_string(index=False))
+    print('issue-date PV:', round(present_value, 2))
+```
+
+**R:**
+
+```r
+library(dplyr)
+
+premium <- 100000 * 0.01 / 1.03 + 30
+for (mortality in c(0.01, 0.015)) {
+  years <- tibble(year = 1:10) |>
+    mutate(in_force = 1000 * (1 - mortality)^(year - 1),
+           start_net = in_force * (premium - 20),
+           claims = in_force * mortality * 100000,
+           year_end_surplus = start_net * 1.03 - claims)
+  # Independent benchmarks from the allowance and geometric cash-flow sums.
+  expected_first <- if (mortality == 0.01) 10300 else -489700
+  expected_pv <- if (mortality == 0.01) 84216.6113 else -3920644.9488
+  present_value <- sum(years$year_end_surplus / 1.03^years$year)
+  stopifnot(abs(years$year_end_surplus[1] - expected_first) < 0.01,
+            abs(present_value - expected_pv) < 0.01)
+  cat('\nmortality =', mortality, '\n')
+  print(years, n = 10)
+  cat('issue-date PV:', sum(years$year_end_surplus / 1.03^years$year), '\n')
+}
+```
+
+
 ## Investigating experience before changing assumptions
 
 The 1% mortality assumption is an input to the pricing model. In practice an analyst would compare expected outcomes with experience, investigate data quality and assess whether an assumption change is justified. The [IFoA Continuous Mortality Investigation](https://www.actuaries.org.uk/learn-and-develop/continuous-mortality-investigation/cmi-data/uses-data) describes using experience data to compare actual and expected outcomes. The following synthetic first-year investigation uses the same 1,000 starting policies. It is an illustration of the workflow, not evidence about real mortality.
@@ -543,6 +616,78 @@ The standalone pandas and tidyverse files print the complete annual schedule and
 Suppose the policy is still in force at time 5, and a review changes the conditional annual mortality assumption from 1% to 2% for each remaining year. Keep interest, the £1,000.87 contractual premium and £20 expense unchanged. The five-year prospective reserve becomes £4,360.02. This follows by discounting £2,000 expected death claims per opening policy per year, multiplying later years by survival 0.98, and subtracting the net premium less expense on the same survival-weighted schedule. The reserve rises by £4,406.29 relative to -£46.26; it is a sensitivity, not an observed loss. This assumption change has no lapse or selection effects and the constant rates do not describe an actual portfolio.
 
 To compare like bases, include the £10 allowance as a future outgo in the reserve as well as the pricing calculation. The resulting matched-basis reserve at time 5 is zero: under these constant assumptions each year's net premium, £970.873786, equals the discounted expected death benefit per opening policy. The difference from -£46.26 is precisely the present value of five future £10 allowances. This comparison illustrates how a basis choice changes the answer without changing the contractual cash flows.
+
+### Interest sensitivity with the premium fixed
+
+At time four, before the next premium, compare the original 3% valuation interest with 1%. Keep the contractual gross premium £1,000.873786, 1% mortality, £20 expense, no lapses and the same timing and remaining six years. Exclude the £10 pricing allowance from future outgo on both bases. The prospective reserve per surviving policy is −£54.47 at 3% and £52.68 at 1%; at time five the respective values are −£46.26 and £44.34. Under these assumptions the lower rate increases the time-four reserve by £107.15. It changes the valuation basis, not the fixed premium or the benefit.
+
+The year-four roll-forward checks timing: at 1%, (52.6825 + 1,000.873786 − 20) × 1.01 = 1,043.8918, matching £1,000 expected death claims plus 0.99 × £44.3352 for survivors. At 3%, the same identity gives £954.1982 on each side. Values shown are rounded after calculation.
+
+An independent direct check avoids the recursion. With six remaining years, set v = 1/(1+i), a = Σ from k=0 to 5 of (0.99v)^k, and $V_4$ = [1,000v − (1,000.873786 − 20)]a. This yields £52.6825 at 1% and −£54.4677 at 3%. The result reflects discounting both claims and future premiums, with their different timing; a lower rate does not necessarily increase every contract's net liability. This is a deterministic sensitivity, not a prediction of market movements or an IFRS 17 or prudential measurement. Actual valuation depends on cash-flow characteristics, discount-rate requirements and other assumptions; see the [IFRS Foundation overview](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-17-insurance-contracts/).
+
+\clearpage
+
+### Reproduce the sensitivity
+
+**Python:**
+
+```python
+import pandas as pd
+
+premium = 100000 * 0.01 / 1.03 + 30
+for interest in (0.01, 0.03):
+    reserve = 0.0
+    rows = []
+    for year in range(9, 3, -1):
+        next_reserve = reserve
+        reserve = (1000 + 0.99 * next_reserve) / (1 + interest) - premium + 20
+        rows.append({'time': year, 'reserve': reserve, 'next_reserve': next_reserve})
+    table = pd.DataFrame(rows).sort_values('time')
+    # Independent geometric-sum and roll-forward benchmarks.
+    if interest == 0.01:
+        targets = (52.68245718, 44.33515760, 1043.891806)
+    else:
+        targets = (-54.46773820, -46.26441449, 954.198230)
+    actual = (table.iloc[0]['reserve'], table.iloc[0]['next_reserve'],
+              (table.iloc[0]['reserve'] + premium - 20) * (1 + interest))
+    assert all(abs(a - b) < 0.00001 for a, b in zip(actual, targets))
+    print(f'interest {interest:.0%}')
+    print(table.round(4).to_string(index=False))
+    row = table.iloc[0]
+    left = (row['reserve'] + premium - 20) * (1 + interest)
+    right = 1000 + 0.99 * row['next_reserve']
+    print('year-four roll-forward:', round(left, 4), '=', round(right, 4))
+```
+
+**R:**
+
+```r
+library(dplyr)
+
+premium <- 100000 * 0.01 / 1.03 + 30
+for (interest in c(0.01, 0.03)) {
+  reserve <- 0
+  rows <- list()
+  for (year in 9:4) {
+    next_reserve <- reserve
+    reserve <- (1000 + 0.99 * next_reserve) / (1 + interest) - premium + 20
+    rows[[length(rows) + 1]] <- tibble(time = year, reserve = reserve,
+                                      next_reserve = next_reserve)
+  }
+  table <- bind_rows(rows) |> arrange(time)
+  # Independent geometric-sum and roll-forward benchmarks.
+  targets <- if (interest == 0.01) c(52.68245718, 44.33515760, 1043.891806) else
+    c(-54.46773820, -46.26441449, 954.198230)
+  left <- (table$reserve[1] + premium - 20) * (1 + interest)
+  right <- 1000 + 0.99 * table$next_reserve[1]
+  actual <- c(table$reserve[1], table$next_reserve[1], left)
+  stopifnot(all(abs(actual - targets) < 0.00001))
+  cat('\ninterest', interest, '\n')
+  print(table, n = 6)
+  cat('year-four roll-forward:', left, '=', right, '\n')
+}
+```
+
 
 ### Looking backwards on a matched basis
 

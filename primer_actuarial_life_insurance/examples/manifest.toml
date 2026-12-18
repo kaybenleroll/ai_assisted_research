@@ -119,3 +119,27 @@ id = "products-r"
 language = "r"
 script = "examples/products.R"
 profile = "r-graph"
+
+[[examples]]
+id = "interest-python"
+language = "python"
+script = "examples/interest.py"
+profile = "python-data"
+
+[[examples]]
+id = "interest-r"
+language = "r"
+script = "examples/interest.R"
+profile = "r-graph"
+
+[[examples]]
+id = "profit-python"
+language = "python"
+script = "examples/profit.py"
+profile = "python-data"
+
+[[examples]]
+id = "profit-r"
+language = "r"
+script = "examples/profit.R"
+profile = "r-graph"
