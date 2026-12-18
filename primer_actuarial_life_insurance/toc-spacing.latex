@@ -7,3 +7,7 @@
 
 % Use a larger code font for this example-heavy primer.
 \AtBeginDocument{\AtBeginEnvironment{Shaded}{\small}}
+
+% Keep figures at their authored positions instead of interrupting later prose.
+\usepackage{float}
+\floatplacement{figure}{H}
