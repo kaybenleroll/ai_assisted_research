@@ -630,9 +630,11 @@ Under an additional constant-force assumption, convert the smoothed central rate
 
 **Feedback.** The observed rate is 24/800 = 3%; expected lapses are 32, so A/E is 75%. This alone does not justify a future 3% assumption: check cohort mix, completeness, random variation and any change in conditions. The 3% here is a competing probability on an opening cohort, not a central rate or a standalone decrement.
 
-The chart compares the three crude rates with the illustrative smoothed value at age 41. The preceding values provide a text alternative.
+The chart compares the three crude rates with the illustrative smoothed value at age 41.
 
 ![Crude mortality rates at ages 40, 41 and 42 are 0.8%, 1.2% and 1.0%. The smoothed rate at age 41 is 1.0%.](figures/mortality-experience.svg)
+
+\PrimerNeedSpace{6\baselineskip}
 
 **Python:**
 
@@ -2104,7 +2106,7 @@ A sound policy price does not by itself establish that an insurer can pay claims
 
 Suppose a certain £10,000 payment is due in five years. A zero-coupon asset pays £8,884.87 in one year. At a flat annual effective yield of 3%, each has present value approximately £8,626.09. Equal present values do not mean the cash flows match: the asset matures four years early and its proceeds must be reinvested. If all yields fall to 2%, the payment's value rises to £9,057.31 and the asset's to £8,710.66. The liability's increase exceeds the asset's by approximately £346.65. This compares exact discounted values with a parallel yield change, fixed payments and no credit risk; it is not a forecast of reinvestment returns.
 
-The portfolio manager must consider the dates, currency and certainty of payments, the assets available, liquidity and how these interact under stress. A longer asset may reduce rate sensitivity while introducing credit risk or an inconvenient maturity. A policyholder option can change the liability cash flows precisely when rates change, so a static match can fail. The [IAIS Insurance Core Principles](https://www.iais.org/uploads/2025/01/IAIS-ICPs-and-ComFrame-adopted-in-December-2024.pdf) discuss these interactions and recognise that perfect matching is often unavailable.
+The portfolio manager must consider the dates, currency and certainty of payments, the assets available, liquidity and how these interact under stress. A longer asset may reduce rate sensitivity while introducing credit risk or an inconvenient maturity. A policyholder option can change the liability cash flows precisely when rates change, so a static match can fail. The [IAIS Insurance Core Principles](https://www.iais.org/icp-online-tool/) discuss these interactions and recognise that perfect matching is often unavailable.
 
 ### When does profit emerge?
 
