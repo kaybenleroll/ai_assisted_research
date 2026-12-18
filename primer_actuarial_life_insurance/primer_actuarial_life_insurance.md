@@ -658,8 +658,6 @@ The year-four roll-forward checks timing: at 1%, (52.6825 + 1,000.873786 − 20)
 
 An independent direct check avoids the recursion. With six remaining years, set v = 1/(1+i), a = Σ from k=0 to 5 of (0.99v)^k, and $V_4$ = [1,000v − (1,000.873786 − 20)]a. This yields £52.6825 at 1% and −£54.4677 at 3%. The result reflects discounting both claims and future premiums, with their different timing; a lower rate does not necessarily increase every contract's net liability. This is a deterministic sensitivity, not a prediction of market movements or an IFRS 17 or prudential measurement. Actual valuation depends on cash-flow characteristics, discount-rate requirements and other assumptions; see the [IFRS Foundation overview](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-17-insurance-contracts/).
 
-\clearpage
-
 ### Reproduce the sensitivity
 
 **Python:**
@@ -806,7 +804,10 @@ left = (reserves[4] + premium - expense) * (1 + i)
 right = benefit * q + p * reserves[5]
 
 print(table.round(4).to_string(index=False))
-print(f"B={benefit_value:.6f} a={premium_factor:.6f} net={net:.6f} gross={premium:.6f}")
+print(
+    f"B={benefit_value:.6f} a={premium_factor:.6f} "
+    f"net={net:.6f} gross={premium:.6f}"
+)
 print(f"V0={reserves[0]:.6f} V4={reserves[4]:.6f} V5={reserves[5]:.6f}")
 print(f"rollforward={left:.6f}={right:.6f}")
 assert abs(left - right) < 1e-8
@@ -828,7 +829,10 @@ for t in range(4):
                      - benefit * q) / p
 matched_prospective = reserves[4] + 10 * sum((p * v) ** k for k in range(6))
 print(f"stress V5={stress_reserve:.6f}")
-print(f"matched retrospective V4={retrospective:.6f} prospective V4={matched_prospective:.6f}")
+print(
+    f"matched retrospective V4={retrospective:.6f} "
+    f"prospective V4={matched_prospective:.6f}"
+)
 assert abs(stress_reserve - 4360.023989915428) < 1e-8
 assert abs(retrospective - matched_prospective) < 1e-8
 
@@ -884,7 +888,10 @@ left <- (reserves[5] + premium - expense) * (1 + i)
 right <- benefit * q + p * reserves[6]
 
 print(table, n = 10, width = Inf)
-cat(sprintf("B=%.6f a=%.6f net=%.6f gross=%.6f\n", benefit_value, premium_factor, net, premium))
+cat(sprintf(
+  "B=%.6f a=%.6f net=%.6f gross=%.6f\n",
+  benefit_value, premium_factor, net, premium
+))
 cat(sprintf("V0=%.6f V4=%.6f V5=%.6f\n", reserves[1], reserves[5], reserves[6]))
 cat(sprintf("rollforward=%.6f=%.6f\n", left, right))
 stopifnot(abs(left - right) < 1e-8)
@@ -896,17 +903,23 @@ stress_q <- 0.02
 stress_p <- 1 - stress_q
 stress_reserve <- 0
 for (t in 9:5) {
-  stress_reserve <- benefit * stress_q * v + stress_p * stress_reserve * v - premium + expense
+  stress_reserve <- benefit * stress_q * v + stress_p * stress_reserve * v -
+    premium + expense
 }
 
 # Accumulate matched-basis historical cash flows per surviving policy.
 retrospective <- 0
 for (t in 0:3) {
-  retrospective <- ((retrospective + premium - expense - 10) * (1 + i) - benefit * q) / p
+  retrospective <- (
+    (retrospective + premium - expense - 10) * (1 + i) - benefit * q
+  ) / p
 }
 matched_prospective <- reserves[5] + 10 * sum((p * v) ^ (0:5))
 cat(sprintf("stress V5=%.6f\n", stress_reserve))
-cat(sprintf("matched retrospective V4=%.6f prospective V4=%.6f\n", retrospective, matched_prospective))
+cat(sprintf(
+  "matched retrospective V4=%.6f prospective V4=%.6f\n",
+  retrospective, matched_prospective
+))
 stopifnot(abs(stress_reserve - 4360.023989915428) < 1e-8)
 stopifnot(abs(retrospective - matched_prospective) < 1e-8)
 
@@ -1246,8 +1259,6 @@ The [Society of Actuaries publication on financial mathematics](https://www.soa.
 | 1 | 0.990000 | 990.0 | £9,900.00 | 0.970874 | £9,611.65 |
 | 2 | 0.980100 | 980.1 | £9,801.00 | 0.942596 | £9,238.38 |
 
-\clearpage
-
 The contract and timing matter as much as the arithmetic. An advance annuity paying at issue has a certain first payment and a different factor. An annuity continuing for life beyond year ten needs mortality and discount assumptions for later years. Changing only a label while leaving the schedule unchanged would value the wrong promise.
 
 ![Expected income per entrant declines over time; the lower mortality scenario stays above the base.](figures/income.svg)
@@ -1465,8 +1476,6 @@ The same cohort ledger gives a two-year cash-flow ladder on the 40% quota-share 
 
 Year two begins with 990 expected policies: 990 × 1% × £100,000 = £990,000 gross claims, of which 40% is recoverable. The year-two net start inflow is 60% of £990,865 less £19,800 expense, or £574,719. In the actual illustrative £8 million ledger, start inflows join opening assets, the balance earns 3%, and then retained claims are paid; it therefore has a different closing balance from simply adding the two rows without interest.
 
-\clearpage
-
 For a concrete maturity comparison, replace the idealised 3% account with a stipulated alternative asset arrangement for this same cohort. Earmark £10,000 cash from the initial £8 million and two assets, also within that £8 million, that pay £20,000 at the end of year one and £10,000 at the end of year two. The remaining assets are excluded from this sleeve; no sale, borrowing, interest or other cash flow is allowed within it. Apply the cohort net start flows and retained claims in the table to this sleeve, with each asset payment and reinsurance recovery available before the end-of-year claim. These are stipulated maturities, not a decomposition of the earlier interest-earning account.
 
 | Liquidity sleeve | Year 1 | Year 2 |
@@ -1645,8 +1654,6 @@ stopifnot(abs(sleeve$cash_after_claims[2] - 1243.30097087) < 1e-6)
 ### Reproduce the guarantee and cession comparisons
 
 These standalone examples check the geometric-sum and proportional-cession benchmarks above. They also check the sleeve delay amount; the annuity timing gap is a separately stipulated cash-flow comparison.
-
-\clearpage
 
 **Python:**
 

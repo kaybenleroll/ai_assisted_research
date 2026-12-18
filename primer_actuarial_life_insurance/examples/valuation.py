@@ -31,7 +31,10 @@ left = (reserves[4] + premium - expense) * (1 + i)
 right = benefit * q + p * reserves[5]
 
 print(table.round(4).to_string(index=False))
-print(f"B={benefit_value:.6f} a={premium_factor:.6f} net={net:.6f} gross={premium:.6f}")
+print(
+    f"B={benefit_value:.6f} a={premium_factor:.6f} "
+    f"net={net:.6f} gross={premium:.6f}"
+)
 print(f"V0={reserves[0]:.6f} V4={reserves[4]:.6f} V5={reserves[5]:.6f}")
 print(f"rollforward={left:.6f}={right:.6f}")
 assert abs(left - right) < 1e-8
@@ -53,7 +56,10 @@ for t in range(4):
                      - benefit * q) / p
 matched_prospective = reserves[4] + 10 * sum((p * v) ** k for k in range(6))
 print(f"stress V5={stress_reserve:.6f}")
-print(f"matched retrospective V4={retrospective:.6f} prospective V4={matched_prospective:.6f}")
+print(
+    f"matched retrospective V4={retrospective:.6f} "
+    f"prospective V4={matched_prospective:.6f}"
+)
 assert abs(stress_reserve - 4360.023989915428) < 1e-8
 assert abs(retrospective - matched_prospective) < 1e-8
 

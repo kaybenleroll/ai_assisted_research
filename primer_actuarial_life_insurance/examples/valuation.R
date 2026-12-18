@@ -34,7 +34,10 @@ left <- (reserves[5] + premium - expense) * (1 + i)
 right <- benefit * q + p * reserves[6]
 
 print(table, n = 10, width = Inf)
-cat(sprintf("B=%.6f a=%.6f net=%.6f gross=%.6f\n", benefit_value, premium_factor, net, premium))
+cat(sprintf(
+  "B=%.6f a=%.6f net=%.6f gross=%.6f\n",
+  benefit_value, premium_factor, net, premium
+))
 cat(sprintf("V0=%.6f V4=%.6f V5=%.6f\n", reserves[1], reserves[5], reserves[6]))
 cat(sprintf("rollforward=%.6f=%.6f\n", left, right))
 stopifnot(abs(left - right) < 1e-8)
@@ -46,17 +49,23 @@ stress_q <- 0.02
 stress_p <- 1 - stress_q
 stress_reserve <- 0
 for (t in 9:5) {
-  stress_reserve <- benefit * stress_q * v + stress_p * stress_reserve * v - premium + expense
+  stress_reserve <- benefit * stress_q * v + stress_p * stress_reserve * v -
+    premium + expense
 }
 
 # Accumulate matched-basis historical cash flows per surviving policy.
 retrospective <- 0
 for (t in 0:3) {
-  retrospective <- ((retrospective + premium - expense - 10) * (1 + i) - benefit * q) / p
+  retrospective <- (
+    (retrospective + premium - expense - 10) * (1 + i) - benefit * q
+  ) / p
 }
 matched_prospective <- reserves[5] + 10 * sum((p * v) ^ (0:5))
 cat(sprintf("stress V5=%.6f\n", stress_reserve))
-cat(sprintf("matched retrospective V4=%.6f prospective V4=%.6f\n", retrospective, matched_prospective))
+cat(sprintf(
+  "matched retrospective V4=%.6f prospective V4=%.6f\n",
+  retrospective, matched_prospective
+))
 stopifnot(abs(stress_reserve - 4360.023989915428) < 1e-8)
 stopifnot(abs(retrospective - matched_prospective) < 1e-8)
 
