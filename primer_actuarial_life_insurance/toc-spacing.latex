@@ -11,3 +11,8 @@
 % Keep figures at their authored positions instead of interrupting later prose.
 \usepackage{float}
 \floatplacement{figure}{H}
+
+% Keep short tables and their headings together near page boundaries.
+\newcommand{\PrimerNeedSpace}[1]{%
+  \par\ifdim\dimexpr\pagegoal-\pagetotal\relax<#1\newpage\fi%
+}

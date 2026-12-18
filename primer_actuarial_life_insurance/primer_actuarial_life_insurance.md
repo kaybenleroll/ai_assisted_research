@@ -962,7 +962,7 @@ A whole-life death benefit can be paid after year ten; the ten-year term benefit
 
 The schedule does not specify mortality after year ten. The probability of surviving to that point is approximately 0.908922, but this alone cannot determine when the whole-life benefit is paid. With 3% interest and the earliest post-term payment at the end of year eleven, the omitted post-term EPV lies between zero and £65,662.45 per initial policy: £100,000 × survival to year ten × v¹¹ is the upper bound. The lower bound is deliberately conservative; the upper bound assumes every year-ten survivor dies in year eleven. Thus the whole-life benefit EPV lies between the first-ten-year value and that value plus the bound. This is a wide bound, not a calculated whole-life price. It depends on positive interest, a fixed benefit and year-end settlement; negative interest, changing benefits or other payment timing require a different bound.
 
-For actuarial context the [SOA FAM syllabus](https://www.soa.org/4ada2c/globalassets/assets/files/edu/2026/spring/syllabi/2026-02-fam-syllabus.pdf#page=7) identifies present-value, premium and policy-value calculations for long-term coverages. It is a syllabus, not a source for the invented rates or a validation of these outputs. The [SOA discussion of reserves](https://www.soa.org/globalassets/assets/files/pubs/apf0702_03.pdf#page=37) explains the distinction between prospective and retrospective reserves under net-premium assumptions. Further data, underwriting context and professional judgement are needed to select an actual basis.
+For actuarial context the [SOA FAM syllabus](https://www.soa.org/globalassets/assets/files/edu/2026/spring/syllabi/2026-02-fam-syllabus.pdf#page=7) identifies present-value, premium and policy-value calculations for long-term coverages. It is a syllabus, not a source for the invented rates or a validation of these outputs. The [SOA discussion of reserves](https://www.soa.org/globalassets/assets/files/pubs/apf0702_03.pdf#page=37) explains the distinction between prospective and retrospective reserves under net-premium assumptions. Further data, underwriting context and professional judgement are needed to select an actual basis.
 
 ### Reproduce the schedule
 
@@ -1268,6 +1268,8 @@ The figure shows undiscounted expected income, not actual payments to any one pe
 ### A five-year certain guarantee
 
 Now retain the same income and term, but guarantee the first five year-end payments. If the recipient dies during that period, the remaining guaranteed payments through year five go to a named beneficiary. Payments after year five occur only if the original recipient is alive at the payment date; the guarantee does not restart at death. Thus the payment probability in each of years one to five is one; from year six onwards it is the original recipient's survival probability. Death at the year-end payment instant is assumed to occur before payment eligibility is tested. For the guaranteed part that ordering makes no difference; for the life-only part it is part of the convention.
+
+\PrimerNeedSpace{8\baselineskip}
 
 | Year | Life-only probability | Five-year certain probability |
 |---:|---:|---:|
@@ -1655,6 +1657,8 @@ stopifnot(abs(sleeve$cash_after_claims[2] - 1243.30097087) < 1e-6)
 
 These standalone examples check the geometric-sum and proportional-cession benchmarks above. They also check the sleeve delay amount; the annuity timing gap is a separately stipulated cash-flow comparison.
 
+\PrimerNeedSpace{5\baselineskip}
+
 **Python:**
 
 ```python
@@ -1940,4 +1944,4 @@ stopifnot(all(claims$retained == c(600000, 900000)))
 
 ## Further work and sources
 
-The examples use synthetic data and stipulated assumptions; they do not calibrate a mortality or lapse model, establish a commercial price, or implement a complete accounting or prudential calculation. Product terms, guarantees, experience data and asset cash flows require evidence and judgement for the contract and purpose under consideration. Specialist methods and jurisdiction-specific implementation are outside these illustrations. The material needs independent actuarial and source review. The [SOA Fundamentals of Actuarial Mathematics syllabus](https://www.soa.org/4ada2c/globalassets/assets/files/edu/2026/spring/syllabi/2026-02-fam-syllabus.pdf#page=7) identifies relevant life-contingency coverage, not a derivation or validation of this case. The professional curricula cited above identify areas of practice; they do not certify syllabus coverage. The case-specific exposure convention and reserve calculations remain illustrative and require independent actuarial review; the reserve reference supports the matched-basis comparison, not the numerical case. Current standards and local requirements must be checked before applying reporting descriptions.
+The examples use synthetic data and stipulated assumptions; they do not calibrate a mortality or lapse model, establish a commercial price, or implement a complete accounting or prudential calculation. Product terms, guarantees, experience data and asset cash flows require evidence and judgement for the contract and purpose under consideration. Specialist methods and jurisdiction-specific implementation are outside these illustrations. The material needs independent actuarial and source review. The [SOA Fundamentals of Actuarial Mathematics syllabus](https://www.soa.org/globalassets/assets/files/edu/2026/spring/syllabi/2026-02-fam-syllabus.pdf#page=7) identifies relevant life-contingency coverage, not a derivation or validation of this case. The professional curricula cited above identify areas of practice; they do not certify syllabus coverage. The case-specific exposure convention and reserve calculations remain illustrative and require independent actuarial review; the reserve reference supports the matched-basis comparison, not the numerical case. Current standards and local requirements must be checked before applying reporting descriptions.
