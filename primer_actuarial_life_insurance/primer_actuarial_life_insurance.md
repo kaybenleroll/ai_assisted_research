@@ -2146,6 +2146,8 @@ Reporting and solvency measures have distinct purposes. For annual periods begin
 4. If additional resources fall to £60,000, what is the margin over the 95th-percentile unexpected loss? What happens to the extreme loss?
 5. If insurer cash tax rises to £30, what post-tax cash remains and what is its present value at 5%?
 
+\PrimerNeedSpace{5\baselineskip}
+
 **Feedback.**
 
 1. Expected deaths are 0.9 + 1.0 = 1.9; gross expected claims are £190,000 and 60% retained is £114,000. This assumes unchanged membership and treaty terms. A 40% cession does not remove selection risk.
