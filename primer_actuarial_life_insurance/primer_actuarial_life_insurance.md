@@ -876,6 +876,118 @@ stopifnot(abs(tail_bound - 65662.44755145461) < 1e-8)
 
 
 
+## Choosing the promise and the investment basis
+
+The case's term assurance pays on death during ten years and ends without a survival payment. A whole-life assurance instead promises a death benefit whenever death occurs, subject to the particular policy remaining in force and its terms. Its longer tail creates exposure to mortality, expenses and investment conditions beyond the term. The earlier bounded-tail example shows why the first ten years alone cannot establish its value. A customer who needs protection for a finite debt may value a term aligned with that debt; a need expected to last for life raises different questions about the duration and affordability of premiums. Neither label establishes suitability or a guaranteed premium pattern. [MoneyHelper's life-insurance guide](https://www.moneyhelper.org.uk/en/everyday-money/insurance/what-is-life-insurance) describes these product types for UK consumers.
+
+An endowment assurance combines a death benefit during a defined term with a benefit on survival to maturity. It changes the cash-flow question: surviving to maturity now triggers a payment rather than ending the contract without one. A savings goal and the need for death protection can coexist, but the terms may tie the benefit to investment performance or contain guarantees and charges. Read the maturity promise rather than assuming a product name specifies it.
+
+### A benefit comparison on the case basis
+
+For a deliberately simple fixed-benefit comparison, use the existing case's £100,000 death payment at year end, ten-year term, 1% conditional annual mortality and 3% effective interest. Add a £100,000 payment at time ten **only if alive** for the endowment. There are no lapses or expenses in this benefit-only calculation; both contracts have the same death benefit and timing. A death and the maturity payment cannot both occur for one policy under these terms.
+
+The term's expected present value of death benefits is £8,176.37 per entrant. Survival to maturity is $0.99^{10}$ = 0.904382075; the extra maturity benefit therefore has EPV £100,000 × $0.99^{10}$ / $1.03^{10}$ = £67,294.52. Their sum, £75,470.89, is the endowment's benefit EPV. The gap is the survival payment, not a free addition to the term contract. These are expected benefits, **not premiums**: premium timing, expenses, taxes, profit and capital are not included. They are illustrative rather than market quotes.
+
+An independent geometric check writes v = 1/1.03 and values the death benefits as £100,000 × 0.01 × v × [1 − $(0.99v)^{10}$] / [1 − 0.99v]. The maturity term is £100,000 × $(0.99v)^{10}$. Decimal arithmetic gives £8,176.370031 and £67,294.519876 respectively; the examples below sum annual death cash flows and check these identities.
+
+### Unit-linked and with-profits are investment bases
+
+A unit-linked policy allocates premiums to investment units after applicable charges; its unit value depends on the number of units and their price. The policy's terms determine whether additional death cover or a guarantee applies. A fund fall can reduce the unit value, while charges and withdrawals also affect what remains. This contrasts with the fixed maturity benefit stipulated above; a unit-linked endowment need not promise that fixed amount. The [FCA glossary in its life-insurance guidance](https://www.fca.org.uk/publication/finalised-guidance/fg16-8.pdf#page=65) describes unit-linked and with-profits policies; the guidance is UK-specific and historical.
+
+For a separate stipulated unit-linked illustration, suppose a £1,000 single premium incurs a £50 charge before purchase. The remaining £950 buys 475 units at £2 each. If the unit price later falls to £1.80 and the stipulated benefit is exactly the unit value, the ending benefit is 475 × £1.80 = £855. The independent check is (£1,000 − £50) × (£1.80 / £2) = £855. This example assumes no further charges, withdrawals, death benefit or guarantee; actual policies may differ. The loss reflects both the initial charge and the assumed unit-price fall. It is not a forecast.
+
+With-profits policies participate in a fund's distributable surplus under their terms, commonly through declared bonuses. The insurer may use smoothing when setting payouts; smoothing does not make all outcomes or all future bonuses guaranteed. Some contracts guarantee particular benefits or already declared bonuses at specified events, while other amounts can depend on future declarations and terms. A guarantee at maturity is not necessarily a guarantee of the same value on early exit. The [FCA's with-profits handbook](https://handbook.fca.org.uk/handbook/cobs20) discusses payout, smoothing and market-value-reduction rules for relevant UK business; applicable rules and contract wording must be checked for the policy and date.
+
+These categories describe different dimensions: an endowment can be unit-linked or with-profits, and a whole-life policy can have different investment and guarantee terms. Before comparing illustrations, identify what triggers each payment, whose investment outcome changes it, which amounts are guaranteed and when, and what charges apply. A projected value is an outcome under stated assumptions; it is not itself a contractual minimum.
+
+### Surrender or alter the contract
+
+Suppose a customer needs cash before maturity. Obtain the actual surrender quote and date, ask whether cover and guarantees cease, and compare the immediate proceeds with the uncertain future benefits and remaining premium commitments. A surrender value can differ from a reserve or maturity illustration. In some with-profits contracts a market value reduction may apply under the relevant terms and rules; in unit-linked business the value may move with unit prices and charges. A customer who still needs death cover must consider whether replacement cover is available, at what cost and on what terms; health or circumstances may have changed. Reducing cover, making a policy paid-up, or other alterations may be available but their effects depend on the contract. Do not equate the cash quote with the personal value of future cover or assume a policy offers an alteration.
+
+The [IFoA SP2 2027 syllabus](https://actuaries.org.uk/media/v0begfzt/sp2-life-insurance-principles-syllabus-2027.pdf) includes product bases, with-profits, unit pricing and discontinuance as areas of actuarial practice. This short comparison does not calculate a real surrender value or cover the full syllabus. These examples do not give product recommendations, and jurisdictional tax, conduct and contractual rules vary.
+
+### Reproduce the benefit comparison
+
+Both standalone examples use the stipulated inputs and produce the same benefit-only values and separate unit-linked illustration. Figures above are rounded; calculations are not.
+
+**Python:**
+
+```python
+import pandas as pd
+
+# Same synthetic death cover and survival basis as the main case.
+q = 0.01
+p = 1 - q
+v = 1 / 1.03
+benefit = 100000
+years = pd.DataFrame({"year": range(1, 11)})
+years["death_probability"] = p ** (years.year - 1) * q
+years["death_pv"] = benefit * years.death_probability * v ** years.year
+term = years.death_pv.sum()
+survival = p ** 10
+maturity = benefit * survival * v ** 10
+endowment = term + maturity
+print(f"term death EPV={term:.6f}")
+print(f"survival probability={survival:.9f} maturity EPV={maturity:.6f}")
+print(f"endowment benefit EPV={endowment:.6f}")
+# Independent constant-rate geometric sum and maturity identity.
+term_check = benefit * q * v * (1 - (p * v) ** 10) / (1 - p * v)
+assert abs(term - term_check) < 1e-8
+assert abs(endowment - term - benefit * (p * v) ** 10) < 1e-8
+
+# Illustrative unit-linked contract: charge deducted before unit purchase.
+premium = 1000
+charge = 50
+initial_price = 2
+ending_price = 1.8
+units = (premium - charge) / initial_price
+ending_benefit = units * ending_price
+print(f"units={units:.2f} ending benefit={ending_benefit:.2f}")
+assert units == 475
+assert abs(ending_benefit - 855) < 1e-8
+```
+
+**R:**
+
+```r
+library(dplyr)
+
+# Same synthetic death cover and survival basis as the main case.
+q <- 0.01
+p <- 1 - q
+v <- 1 / 1.03
+benefit <- 100000
+years <- tibble(year = 1:10) |>
+  mutate(
+    death_probability = p ^ (year - 1) * q,
+    death_pv = benefit * death_probability * v ^ year
+  )
+term <- sum(years$death_pv)
+survival <- p ^ 10
+maturity <- benefit * survival * v ^ 10
+endowment <- term + maturity
+cat(sprintf("term death EPV=%.6f\n", term))
+cat(sprintf("survival probability=%.9f maturity EPV=%.6f\n", survival, maturity))
+cat(sprintf("endowment benefit EPV=%.6f\n", endowment))
+# Independent constant-rate geometric sum and maturity identity.
+term_check <- benefit * q * v * (1 - (p * v) ^ 10) / (1 - p * v)
+stopifnot(abs(term - term_check) < 1e-8)
+stopifnot(abs(endowment - term - benefit * (p * v) ^ 10) < 1e-8)
+
+# Illustrative unit-linked contract: charge deducted before unit purchase.
+premium <- 1000
+charge <- 50
+initial_price <- 2
+ending_price <- 1.8
+units <- (premium - charge) / initial_price
+ending_benefit <- units * ending_price
+cat(sprintf("units=%.2f ending benefit=%.2f\n", units, ending_benefit))
+stopifnot(units == 475)
+stopifnot(abs(ending_benefit - 855) < 1e-8)
+```
+
+
+
 ## Annuities, guarantees and policyholder choice
 
 A life annuity turns a premium or accumulated fund into income contingent on survival. The insurer must finance payments for people who live longer than expected. This section follows the same synthetic 1,000 entrants aged 40 as the term-insurance case, but examines a separate ten-year income contract: £10,000 is paid at each year end if the recipient is alive at that date. Flat annual mortality is 1%, conditional on survival at the previous year end; interest is 3% effective annually. The annuity ends at year ten even if the person survives. There are no expenses, tax, investment defaults or lapses in this income calculation. These are assumptions for teaching, not population data or product terms.

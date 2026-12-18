@@ -1,0 +1,34 @@
+library(dplyr)
+
+# Same synthetic death cover and survival basis as the main case.
+q <- 0.01
+p <- 1 - q
+v <- 1 / 1.03
+benefit <- 100000
+years <- tibble(year = 1:10) |>
+  mutate(
+    death_probability = p ^ (year - 1) * q,
+    death_pv = benefit * death_probability * v ^ year
+  )
+term <- sum(years$death_pv)
+survival <- p ^ 10
+maturity <- benefit * survival * v ^ 10
+endowment <- term + maturity
+cat(sprintf("term death EPV=%.6f\n", term))
+cat(sprintf("survival probability=%.9f maturity EPV=%.6f\n", survival, maturity))
+cat(sprintf("endowment benefit EPV=%.6f\n", endowment))
+# Independent constant-rate geometric sum and maturity identity.
+term_check <- benefit * q * v * (1 - (p * v) ^ 10) / (1 - p * v)
+stopifnot(abs(term - term_check) < 1e-8)
+stopifnot(abs(endowment - term - benefit * (p * v) ^ 10) < 1e-8)
+
+# Illustrative unit-linked contract: charge deducted before unit purchase.
+premium <- 1000
+charge <- 50
+initial_price <- 2
+ending_price <- 1.8
+units <- (premium - charge) / initial_price
+ending_benefit <- units * ending_price
+cat(sprintf("units=%.2f ending benefit=%.2f\n", units, ending_benefit))
+stopifnot(units == 475)
+stopifnot(abs(ending_benefit - 855) < 1e-8)

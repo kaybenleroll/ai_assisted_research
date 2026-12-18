@@ -107,3 +107,15 @@ id = "synthesis-r"
 language = "r"
 script = "examples/synthesis.R"
 profile = "r-graph"
+
+[[examples]]
+id = "products-python"
+language = "python"
+script = "examples/products.py"
+profile = "python-data"
+
+[[examples]]
+id = "products-r"
+language = "r"
+script = "examples/products.R"
+profile = "r-graph"
