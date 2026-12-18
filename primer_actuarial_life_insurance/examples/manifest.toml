@@ -1,0 +1,61 @@
+schema_version = 1
+
+[[examples]]
+id = "pricing-python"
+language = "python"
+script = "examples/pricing.py"
+profile = "python-data"
+
+[[examples]]
+id = "pricing-r"
+language = "r"
+script = "examples/pricing.R"
+profile = "r-graph"
+
+[[examples]]
+id = "valuation-python"
+language = "python"
+script = "examples/valuation.py"
+profile = "python-data"
+
+[[examples]]
+id = "valuation-r"
+language = "r"
+script = "examples/valuation.R"
+profile = "r-graph"
+
+[[examples]]
+id = "annuity-python"
+language = "python"
+script = "examples/annuity.py"
+profile = "python-data"
+
+[[examples]]
+id = "annuity-r"
+language = "r"
+script = "examples/annuity.R"
+profile = "r-graph"
+
+[[examples]]
+id = "risk-python"
+language = "python"
+script = "examples/risk.py"
+profile = "python-data"
+
+[[examples]]
+id = "risk-r"
+language = "r"
+script = "examples/risk.R"
+profile = "r-graph"
+
+[[examples]]
+id = "experience-python"
+language = "python"
+script = "examples/experience.py"
+profile = "python-data"
+
+[[examples]]
+id = "experience-r"
+language = "r"
+script = "examples/experience.R"
+profile = "r-graph"

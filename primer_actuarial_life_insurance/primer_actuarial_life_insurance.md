@@ -1,0 +1,854 @@
+# An actuarial primer on life insurance
+
+Life insurance promises depend on events and cash flows that can extend across many years. This provisional primer builds a synthetic ten-year contract from conditional mortality and premium pricing through reserves, annuities, risk management and reporting perspectives. It assumes general technical literacy and introduces actuarial notation as needed. Its figures and rates are illustrative; it does not provide a market quotation, regulatory calculation or full accounting implementation. Familiarity with percentages, basic algebra, tables and the idea of a discounted cash flow is useful; the text introduces conditional probability and its application. The examples use Python with pandas and R with dplyr, but the worked arithmetic can be followed without running code. Start with the contract and price, then follow the experience investigation and reserve calculation. The annuity section changes the payment trigger; the funding and reporting sections return to the term contract and distinguish cash, risk and measurement purposes.
+
+## From a life insurance promise to a premium
+
+An insurer receives premiums while a policy is in force and pays a benefit if the insured person dies within a fixed term. How much annual premium funds the promised benefit on a stated set of assumptions? We will construct the answer from a synthetic cohort, then change one assumption to see what the model does. The following sections extend this pricing foundation to reserves, investment, risk and reporting.
+
+### The contract and its records
+
+Consider 1,000 identical policies issued to people aged 40. Each promises £100,000 if the insured person dies within ten years; the benefit is paid at the end of the year of death. A level premium is paid at the beginning of each year provided the policy remains in force. Cover ends on death, lapse or expiry. A lapse means the policy ends without a death benefit; this example pays no surrender benefit. Assume 3% effective annual interest. Ignore tax and reinsurance. The base has no lapse. Later we introduce a 2% annual lapse probability alongside 1% annual mortality. These probabilities are stipulated, constant and conditional on being in force at the start of the year; they are not fitted observations or a real age-40 table.
+
+A policy record needs an identifier, issue date, insured person's age, benefit, premium, term, and event date and type. At each year start, a cohort extract identifies those still covered; events during the year determine who leaves. Use consistent dates and avoid counting a death after termination. An actual dataset would need checks for missing dates, duplicates, changes in cover and exposure time. The 1,000 policies here are an initial count, not a claim that later expected fractional counts represent actual people.
+
+A small event extract illustrates how records become model inputs. Dates are illustrative; all policies start on 1 January 2027 and are observed through 31 December 2027. These three records are an operational example, not the 1,000-policy model's actual outcomes.
+
+| Policy | Event during year | Date | Covered at year end? |
+|---|---|---|---|
+| A | Death | 30 June 2027 | No |
+| B | Lapse | 30 September 2027 | No |
+| C | None recorded | — | Yes, subject to reconciliation |
+
+Under this extract's rules the start-of-year count is three, with one recorded death and one lapse. It would be wrong to infer a reliable 33% mortality probability from one death in three records: the sample is tiny and the other 997 policies are absent. An event date after the observation end is not a year-one event; a missing event is not proof of survival. Check the event source against policy status and reconcile the opening count plus entries, less exits, to the closing count. Duplicate death records must be resolved against their source, not simply counted twice.
+
+Exposure is the time a policy was at risk during the observation period. Under a stipulated day-count convention, the death on 30 June and lapse on 30 September contribute approximately half and three quarters of a year, while C contributes a full year. This differs from counting three start-of-year policies: the appropriate denominator depends on the rate being estimated. A central death rate formed as deaths divided by person-years is not automatically a one-year death probability. The model below takes the conditional probabilities as inputs and does not estimate them from this fragment.
+
+The timeline makes the valuation convention explicit:
+
+```text
+start of year t                 end of year t
+premium and £20 expense  --->  death benefit or lapse, if applicable
+       time t-1                         time t
+```
+
+### Conditional death and survival
+
+The probability of death in year two from issue is not 1%: the person must first remain covered through year one. With no lapses, the probability of surviving year one is 0.99; the probability of death in year two is 0.99 × 0.01 = 0.0099. From 1,000 identical policies the expected year-one deaths are 10, the expected year-two deaths are 9.9, and expected in-force counts at the next two year starts are 990 and 980.1. Expectation is a model average, not a prediction that a fraction of a person dies. Dependence between lives does not change this expected total, but it affects portfolio variability.
+
+A life table organises these relationships. Let $l_0$ = 1,000 and let q be the conditional annual death probability. For the no-lapse model, $l_t$ = $l_{t-1}$(1 − q); expected deaths during year t are $l_{t-1}$q. An actual mortality table varies by age and possibly other characteristics, and a table's population, period, selection and exposure definitions must fit the intended use. The flat assumption illustrates the calculation; it is not evidence that mortality is flat.
+
+### Selection and a table that does not match the portfolio
+
+A mortality table summarises a specified population and period. The people who buy or keep a particular contract may differ from that population. This is selection: the process determining who appears in the insured group can also change the mix of risks. For example, underwriting may select healthier applicants at issue; conversely, people with information about their own health may be more likely to buy cover. Neither effect follows automatically from the presence of insurance: its direction and size depend on the selection process and evidence.
+
+Suppose a reference population contains equal numbers of two groups whose stipulated one-year death probabilities are 0.5% and 1.5%. Its average is 1%. A portfolio instead contains 200 people from the first group and 800 from the second. Its expected deaths are 200 × 0.005 + 800 × 0.015 = 13, or 1.3% of 1,000. Applying the reference 1% directly gives 10 expected deaths, understating this stipulated portfolio expectation by three. The example changes only group proportions; it does not establish why they differ or prove that actual policyholders selected on private information. Age, policy duration, underwriting, calendar period and data quality can also cause a table mismatch. Compare like exposures and investigate those differences before attributing a residual to selection.
+
+### Competing exits
+
+Now suppose that in each year an in-force policy has probability 0.01 of death and 0.02 of lapse, with these events mutually exclusive. The probability of staying in force is 1 − 0.01 − 0.02 = 0.97. After the first year the expected cohort has 10 deaths, 20 lapses and 970 still in force. Year-two expected deaths are 970 × 0.01 = 9.7. These event probabilities are *already competing* probabilities: multiplying 0.01 by 0.98 would add an unassumed ordering. If the inputs instead describe standalone death and lapse processes, a joint timing model is needed to derive competing probabilities. Check that they are non-negative and sum to at most one.
+
+Transfer check: for 500 entrants, conditional death probability 0.02 and competing lapse probability 0.03, calculate the expected year-two deaths before reading the feedback below.
+
+### Discount expected cash flows
+
+At 3% effective interest, £1 in one year has present value v = 1/1.03. A year-t payment has value $v^t$. We weight the benefit in each year by its unconditional probability: start-of-year in-force probability multiplied by that year's conditional death probability. Sum the ten discounted amounts to obtain the expected present value of the benefit. The first premium is paid immediately, the second only if still in force one year later, and so on. The sum of those ten probability-weighted discount factors is the premium annuity factor: the present value of £1 paid at each eligible premium date.
+
+For the base, the benefit expected present value per issued policy is £8,176.37 and the annuity factor is 8.421661. Equating expected premium and benefit present values gives the net annual premium £8,176.37 / 8.421661 = **£970.87**. The cohort values at issue are 1,000 times the per-policy values, before rounding. Equivalence is an expectation on the specified basis; it does not ensure every policy, or even the realised cohort, breaks even.
+
+Suppose a £20 expense and a £10 profit allowance are each incurred or targeted at every premium date while the policy is in force. Their present values are respectively 20 and 10 times the same annuity factor. The gross premium solving expected premiums = benefits + expenses + allowance is therefore net premium + £30 = **£1,000.87**. The £10 is a stipulated cash-flow target, not a return on capital or evidence of adequacy. Acquisition costs, commission, capital costs and tax would require explicit timing and assumptions; simply adding £30 is valid here only because all three annual amounts have identical contingencies and timing.
+
+With the competing 2% lapse, benefit EPV becomes £7,521.45 and the annuity factor 7.747097. Both fall because fewer policies remain covered. Yet the net premium stays £970.87. Here constant mortality and a constant death benefit make each year's benefit EPV exactly 100,000 × 0.01 × v times its corresponding unit premium EPV. The cancellation is a feature of this simplified contract, not a general rule: varying mortality, surrender benefits or payment timing can change the lapse effect on the net premium. Expenses can also change the lapse effect on the gross premium.
+
+For a pricing decision, the annual table separates the mechanics from the choice of assumptions. In year one each issued policy has a 0.01 chance of the £100,000 claim, so the undiscounted expected benefit is £1,000; payment one year later makes its present value £970.87. The first £1 of premium is certain and has present value £1. In year two, both the benefit and premium require the policy to have remained in force through year one; the year-two benefit is additionally contingent on death in year two and is discounted for one more year than the premium. Summing the contributions, rather than discounting a total at an arbitrary average date, preserves these distinctions.
+
+An analyst could compare the gross model premium with a proposed charge, investigate the assumptions driving any difference and decide what further expense, capital and uncertainty analysis is needed. A difference alone does not establish profit: the model has no acquisition expense or cost of capital and its mortality is not calibrated. Similarly, a central estimate provides no quantile of possible aggregate losses. Changing one input at a time is a diagnostic; a decision also needs a coherent range of scenarios and consideration of correlations and model error.
+
+A timing correction also changes the answer. If premiums are instead paid at each year end only by policies still in force after that year's exits, their annuity factor is the advance factor multiplied by 0.99v in the no-lapse base. The net premium becomes £970.873786 / (0.99/1.03) = £1,010.10. This comparison assumes death payments and all other terms stay fixed. It is not a quoted price.
+
+### Reproduce the schedule
+
+The following equivalent examples print per-year expected cohort counts and per-issued-policy present-value contributions, followed by totals. Python requires pandas; R requires dplyr. Values are rounded for display only.
+
+**Python:**
+
+```python
+import pandas as pd
+
+
+def price(q, lapse):
+    # Both inputs describe mutually exclusive exits in the same year.
+    if not (0 <= q <= 1 and 0 <= lapse <= 1 and q + lapse <= 1):
+        raise ValueError("q and lapse must be non-negative and sum to at most one")
+
+    year = pd.Series(range(1, 11))
+    in_force_probability = (1 - q - lapse) ** (year - 1)
+    death_probability = in_force_probability * q
+    lapse_probability = in_force_probability * lapse
+    discount_factor = 1 / 1.03
+
+    # Counts describe the cohort; present values are per issued policy.
+    table = pd.DataFrame(
+        {
+            "year": year,
+            "in_force": 1000 * in_force_probability,
+            "deaths": 1000 * death_probability,
+            "lapses": 1000 * lapse_probability,
+            "benefit_pv": 100000 * death_probability * discount_factor**year,
+            "premium_unit_pv": in_force_probability * discount_factor ** (year - 1),
+        }
+    )
+
+    # Equate the expected present values of benefits and premiums.
+    benefit = table["benefit_pv"].sum()
+    annuity = table["premium_unit_pv"].sum()
+    net_premium = benefit / annuity
+
+    return table, benefit, annuity, net_premium
+
+
+for label, lapse in [("base", 0), ("lapse", 0.02)]:
+    table, benefit, annuity, net = price(q=0.01, lapse=lapse)
+    gross = net + 20 + 10
+
+    print(label)
+    print(table.to_string(index=False, float_format=lambda x: f"{x:.6f}"))
+    print(
+        f"benefit={benefit:.6f} annuity={annuity:.6f} "
+        f"net={net:.6f} gross={gross:.6f}"
+    )
+
+# Independent benchmark for the stated base assumptions.
+assert abs(price(0.01, 0)[3] - 970.873786407767) < 1e-8
+```
+
+**R:**
+
+```r
+library(dplyr)
+
+
+price <- function(q, lapse) {
+  # Both inputs describe mutually exclusive exits in the same year.
+  if (length(q) != 1 || length(lapse) != 1 || is.na(q) || is.na(lapse) ||
+      q < 0 || lapse < 0 || q + lapse > 1) {
+    stop("q and lapse must be non-negative and sum to at most one")
+  }
+
+  discount_factor <- 1 / 1.03
+
+  # Counts describe the cohort; present values are per issued policy.
+  table <- tibble(year = 1:10) |>
+    mutate(
+      in_force_probability = (1 - q - lapse) ^ (year - 1),
+      death_probability = in_force_probability * q,
+      lapse_probability = in_force_probability * lapse,
+      in_force = 1000 * in_force_probability,
+      deaths = 1000 * death_probability,
+      lapses = 1000 * lapse_probability,
+      benefit_pv = 100000 * death_probability * discount_factor ^ year,
+      premium_unit_pv = in_force_probability * discount_factor ^ (year - 1)
+    ) |>
+    select(year, in_force, deaths, lapses, benefit_pv, premium_unit_pv)
+
+  # Equate the expected present values of benefits and premiums.
+  benefit <- sum(table$benefit_pv)
+  annuity <- sum(table$premium_unit_pv)
+  net_premium <- benefit / annuity
+  gross_premium <- net_premium + 20 + 10
+
+  print(table, n = Inf, width = Inf)
+  cat(sprintf(
+    "benefit=%.6f annuity=%.6f net=%.6f gross=%.6f\n",
+    benefit, annuity, net_premium, gross_premium
+  ))
+  invisible(net_premium)
+}
+
+cat("base\n")
+price(q = 0.01, lapse = 0)
+
+cat("lapse\n")
+price(q = 0.01, lapse = 0.02)
+
+# Independent benchmark for the stated base assumptions.
+stopifnot(abs(price(0.01, 0) - 970.873786407767) < 1e-8)
+```
+
+![Expected policies in force fall from 1,000 at issue to about 904 with no lapse and 737 with 2% lapse at year ten.](figures/in-force.svg)
+
+The plot uses expected counts immediately after each year; it is not the start-of-year table shifted without explanation. By the end of year ten the no-lapse count is 1,000 × $0.99^{10}$ approximately 904, versus 1,000 × $0.97^{10}$ approximately 737 with lapse. The difference is not exclusively a count of lapses: some people who lapse would otherwise subsequently die. At expiry all remaining policies end; the plotted year-ten value is immediately before expiry.
+
+**Transfer feedback:** Year-one remaining expected policies are 500 × 0.95 = 475, so year-two expected deaths are 475 × 0.02 = 9.5. This is not a forecast of the actual number.
+
+
+## Investigating experience before changing assumptions
+
+The 1% mortality assumption is an input to the pricing model. In practice an analyst would compare expected outcomes with experience, investigate data quality and assess whether an assumption change is justified. The [IFoA Continuous Mortality Investigation](https://www.actuaries.org.uk/learn-and-develop/continuous-mortality-investigation/cmi-data/uses-data) describes using experience data to compare actual and expected outcomes. The following synthetic first-year investigation uses the same 1,000 starting policies. It is an illustration of the workflow, not evidence about real mortality.
+
+### From dated records to exposure
+
+The synthetic policy table has 1,000 unique identifiers, all issued on 1 January 2027. Fourteen show termination on 30 June 2027, with the remaining 986 in force at the end of the observation year. A separate claim table records a death on 30 June for each of those 14 policies. Twelve are reported on 1 December 2027; the other two are reported on 1 February 2028, after the initial extract cutoff of 31 January. These dates and identifiers are invented. The termination records are assumed to indicate death, and the final claim table is assumed complete: those are fixture assumptions, not facts established by the code.
+
+| Record or convention | Synthetic value |
+|---|---|
+| Observation interval | 1 January 2027 inclusive to 1 January 2028 exclusive |
+| Policy issue | All 1,000 at the interval start |
+| Death termination | 14 on 30 June 2027 |
+| Claim report cutoff | 31 January 2028; two reports arrive 1 February |
+| Exposure convention | Issue inclusive, termination exclusive, actual days divided by 365 |
+
+The [CMI working paper on mortality data](https://www.actuaries.org.uk/system/files/field/document/cmiwp85-v2.pdf#page=26) describes deriving time at risk from dated entries and exits; the particular interval and actual/365 convention here are illustrative. Under that convention each death contributes 180 days and each other policy 365 days. Thus exposure is 986 + 14 × 180 / 365 = **992.904110 person-years**. The first-day starting cohort remains 1,000; these are different denominators for different measures. The code clips coverage to the observation interval, checks non-negative exposure, identifies claims known at the cutoff and compares them with the termination list. An anti-match identifies policy IDs 13 and 14; their later claim reports explain the discrepancy. Matching the complete claims to terminations and comparing event dates is a reconciliation under the stipulated complete-source assumption. In real work investigate unmatched records, duplicates, coverage changes, event dates and source completeness before accepting either file; a termination is not necessarily a death.
+
+### Compare and interpret
+
+The pricing assumption is a one-year conditional death probability for the 1,000 policies at the start, so it expects 1,000 × 0.01 = 10 deaths. Initially the actual-to-expected ratio is 12 / 10 = 120%; after the two late reports it is 14 / 10 = 140%. The corrected observed one-year death proportion is 14 / 1,000 = 1.4%, versus 1.2% from the incomplete extract. The ratio compares count to expectation, not a probability that the assumption is wrong. The change from 120% to 140% is a reporting correction, not new mortality emerging between two periods.
+
+The corrected central death rate is 14 / 992.904110 = **0.014100 per person-year**. It uses time at risk, while 1.4% uses the closed cohort at the start. The [ONS life-table guide](https://www.ons.gov.uk/peoplepopulationandcommunity/healthandsocialcare/healthandlifeexpectancies/methodologies/guidetocalculatingnationallifetables) distinguishes central rates from death probabilities. Do not compare this central rate directly with the assumed one-year death probability without a conversion model; nor substitute the shortened person-year denominator into the 10 expected deaths, which were derived from the annual probability and initial cohort. These conventions are illustrative, not a universal exposure method.
+
+![Expected deaths 10, initial recorded deaths 12, and corrected deaths 14 among 1,000 starting policies.](figures/experience.svg)
+
+A practitioner should retain the 1% model assumption provisionally while investigating source completeness, cohort definition, age and underwriting mix, and experience over additional years and comparable populations. A single corrected count is too small to establish a trend or justify setting the assumption mechanically to 1.4%. One useful sensitivity, used later in the reserve section, changes mortality to 2% while holding the existing premium fixed; it measures a stipulated scenario, not an estimate derived from these 14 deaths. Document the investigation, decision and date, and revisit them as further evidence becomes available. A next step is to assemble several years of comparable, reconciled exposures and deaths, stratify by age and duration, and compare them with a relevant external table. The choice of how much weight to place on the small portfolio versus external experience requires a justified credibility method and evidence about comparability; this case does not fit such a method or produce a revised best estimate. The decision remains provisional until that analysis is done.
+
+The complete examples construct both dated tables, compute exposure and reconcile records. Python requires pandas and R requires dplyr. They check unique identifiers, event matching and dates for this simple fixture; they are not production ingestion or a complete data-quality control system.
+
+**Python:**
+
+```python
+import pandas as pd
+
+
+# A synthetic closed cohort: coverage begins 1 January 2027.
+start = pd.Timestamp("2027-01-01")
+end = pd.Timestamp("2028-01-01")
+cutoff = pd.Timestamp("2028-01-31")
+death_date = pd.Timestamp("2027-06-30")
+
+policies = pd.DataFrame({"policy_id": range(1, 1001)})
+policies["issue_date"] = start
+policies["termination_date"] = pd.NaT
+policies.loc[policies["policy_id"] <= 14, "termination_date"] = death_date
+
+# Claims are reported separately: two arrive after the extract cutoff.
+claims = pd.DataFrame({"policy_id": range(1, 15)})
+claims["death_date"] = death_date
+claims["reported_date"] = pd.Timestamp("2027-12-01")
+claims.loc[claims["policy_id"] >= 13, "reported_date"] = pd.Timestamp("2028-02-01")
+
+assert policies["policy_id"].is_unique
+assert claims["policy_id"].is_unique
+assert claims["policy_id"].isin(policies["policy_id"]).all()
+
+# Count days from issue inclusive to termination exclusive, bounded by the year.
+policies["exposure_end"] = policies["termination_date"].fillna(end).clip(upper=end)
+policies["exposure_start"] = policies["issue_date"].clip(lower=start)
+policies["exposure_days"] = (policies["exposure_end"] - policies["exposure_start"]).dt.days
+assert (policies["exposure_days"] >= 0).all()
+person_years = policies["exposure_days"].sum() / 365
+
+initial_claims = claims.loc[claims["reported_date"] <= cutoff]
+terminations = policies.loc[policies["termination_date"].notna(), ["policy_id", "termination_date"]]
+reconciled = terminations.merge(
+    initial_claims[["policy_id", "death_date"]],
+    on="policy_id",
+    how="left",
+    indicator=True,
+    validate="one_to_one",
+)
+missing = reconciled.loc[reconciled["_merge"] == "left_only", "policy_id"]
+corrected_claims = claims.merge(terminations, on="policy_id", validate="one_to_one")
+assert len(corrected_claims) == len(claims) == len(terminations)
+assert (corrected_claims["death_date"] == corrected_claims["termination_date"]).all()
+assert (corrected_claims["reported_date"] >= corrected_claims["death_date"]).all()
+
+expected = len(policies) * 0.01
+initial = len(initial_claims)
+corrected = len(corrected_claims)
+print(f"person-years={person_years:.6f}; missing IDs={missing.tolist()}")
+print(f"expected={expected:.0f}; initial={initial}; corrected={corrected}")
+print(f"A/E initial={initial / expected:.2%}; corrected={corrected / expected:.2%}")
+print(f"corrected observed one-year death proportion={corrected / len(policies):.4%}")
+print(f"corrected central rate={corrected / person_years:.6f} per person-year")
+
+# Hand benchmarks: 986 full years plus 14 periods of 180 days.
+assert abs(person_years - (986 + 14 * 180 / 365)) < 1e-10
+assert missing.tolist() == [13, 14]
+assert (initial, corrected, expected) == (12, 14, 10)
+assert corrected / expected == 1.4
+assert corrected / len(policies) == 0.014
+```
+
+**R:**
+
+```r
+library(dplyr)
+
+
+# A synthetic closed cohort: coverage begins 1 January 2027.
+start <- as.Date("2027-01-01")
+end <- as.Date("2028-01-01")
+cutoff <- as.Date("2028-01-31")
+death_date <- as.Date("2027-06-30")
+
+policies <- tibble(policy_id = 1:1000) |>
+  mutate(
+    issue_date = start,
+    termination_date = if_else(policy_id <= 14, death_date, as.Date(NA))
+  )
+
+# Claims are reported separately: two arrive after the extract cutoff.
+claims <- tibble(policy_id = 1:14) |>
+  mutate(
+    death_date = death_date,
+    reported_date = if_else(policy_id >= 13, as.Date("2028-02-01"), as.Date("2027-12-01"))
+  )
+
+stopifnot(!anyDuplicated(policies$policy_id))
+stopifnot(!anyDuplicated(claims$policy_id))
+stopifnot(all(claims$policy_id %in% policies$policy_id))
+
+# Count days from issue inclusive to termination exclusive, bounded by the year.
+policies <- policies |>
+  mutate(
+    exposure_start = pmax(issue_date, start),
+    exposure_end = pmin(coalesce(termination_date, end), end),
+    exposure_days = as.numeric(exposure_end - exposure_start)
+  )
+stopifnot(all(policies$exposure_days >= 0))
+person_years <- sum(policies$exposure_days) / 365
+
+initial_claims <- claims |> filter(reported_date <= cutoff)
+terminations <- policies |> filter(!is.na(termination_date))
+missing <- anti_join(terminations, initial_claims, by = "policy_id")
+corrected_claims <- inner_join(claims, terminations, by = "policy_id", relationship = "one-to-one")
+stopifnot(nrow(corrected_claims) == nrow(claims), nrow(claims) == nrow(terminations))
+stopifnot(all(corrected_claims$death_date == corrected_claims$termination_date))
+stopifnot(all(corrected_claims$reported_date >= corrected_claims$death_date))
+
+expected <- nrow(policies) * 0.01
+initial <- nrow(initial_claims)
+corrected <- nrow(corrected_claims)
+cat(sprintf("person-years=%.6f; missing IDs=%s\n", person_years,
+            paste(missing$policy_id, collapse = ", ")))
+cat(sprintf("expected=%.0f; initial=%d; corrected=%d\n", expected, initial, corrected))
+cat(sprintf("A/E initial=%.2f%%; corrected=%.2f%%\n", 100 * initial / expected,
+            100 * corrected / expected))
+cat(sprintf("corrected observed one-year death proportion=%.4f%%\n", 100 * corrected / nrow(policies)))
+cat(sprintf("corrected central rate=%.6f per person-year\n", corrected / person_years))
+
+# Hand benchmarks: 986 full years plus 14 periods of 180 days.
+stopifnot(abs(person_years - (986 + 14 * 180 / 365)) < 1e-10)
+stopifnot(identical(missing$policy_id, 13:14))
+stopifnot(initial == 12, corrected == 14, expected == 10)
+stopifnot(corrected / expected == 1.4)
+stopifnot(corrected / nrow(policies) == 0.014)
+```
+
+## Pricing a promise and tracking its reserve
+
+The section “From a life insurance promise to a premium” priced the ten-year death benefit using the unrounded gross premium £1,000.873786. Now consider an existing policy that remains in force: its contractual premium is fixed, but its remaining cash flows change as time passes. Continue with 1% annual conditional mortality, no lapse and 3% effective annual interest. Write q = 0.01, p = 0.99 and v = 1/1.03.
+
+### What remains after four years?
+
+A reserve measures future cash flows for a policy still in force, conditional on being alive at the valuation date. Let V_t be the prospective value immediately before premium at time t. Set V_10=0 because cover and premium payments have ended. On the original basis, with the gross premium fixed and the £10 profit allowance excluded from future outgo,
+
+    V_t = 100000 q v + p v V_(t+1) - 1000.873786 + 20.
+
+The first term is next year's expected claim discounted; the second is the expected reserve for survivors discounted. Subtract the premium due now and add the expense due now. Working backwards yields V_5 = -£46.26 and V_4 = -£54.47. Negative values arise because the gross premium contains a loading for future profit which is not an outgo in this reserve calculation. They are a legitimate result of this simplified mathematical basis; a reporting framework may impose different rules. They do not mean the insurer can pay negative claims.
+
+Reconcile one year per policy in force at time 4. Start with V_4, collect the gross premium, pay £20 expense and accumulate the balance at 3%. This produces approximately £954.20 at year end. Expected death claims are £1,000 per opening policy; the remaining amount equals p times V_5, approximately -£45.80. Equivalently, (V_4 + premium - 20) × 1.03 = 100000q + pV_5. The negative survivor reserve makes this identity possible. Do not divide by p until the final step, where it converts the total for opening policies to the value per surviving policy.
+
+The reserve is not the price of buying cover at year four: the existing contract already fixes the premium. Changing the valuation mortality or interest basis while retaining that premium changes the projected future flows and reserve. Nor is this reserve automatically an accounting liability or solvency requirement. Data quality, selection, lapses, expenses, guarantees, capital and tax matter in practice; none is calibrated here. The [IFRS 17 standard](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-17-insurance-contracts/) describes its own grouping, fulfilment cash flows and service margin.
+
+### Independent checks
+
+The geometric sum gives a = (1-(pv)^10)/(1-pv), and B = 100000 q v a, so the net premium must be 100000 q v = £970.873786 irrespective of term *only under these flat assumptions and timing*. The gross premium exceeds net plus expense by £10. Therefore, under the stated reserve basis V_t = -10 Σ(k=0 to 9-t)(pv)^k; in particular V_0=-10a and V_10=0. This closed form is separate from the backward recursion and checks every reserve, not just the year-four movement. At q=0 the net premium should be zero. At i=0 the discount factors should all be one. These are diagnostic identities, not evidence that the assumptions reflect a population.
+
+The standalone pandas and tidyverse files print the complete annual schedule and test the closed-form price, initial reserve and roll-forward. Their results should agree, but agreement between them is not by itself independent evidence.
+
+
+### Changing the valuation basis
+
+Suppose the policy is still in force at time 5, and a review changes the conditional annual mortality assumption from 1% to 2% for each remaining year. Keep interest, the £1,000.87 contractual premium and £20 expense unchanged. The five-year prospective reserve becomes £4,360.02. This follows by discounting £2,000 expected death claims per opening policy per year, multiplying later years by survival 0.98, and subtracting the net premium less expense on the same survival-weighted schedule. The reserve rises by £4,406.29 relative to -£46.26; it is a sensitivity, not an observed loss. This assumption change has no lapse or selection effects and the constant rates do not describe an actual portfolio.
+
+To compare like bases, include the £10 allowance as a future outgo in the reserve as well as the pricing calculation. The resulting matched-basis reserve at time 5 is zero: under these constant assumptions each year's net premium, £970.873786, equals the discounted expected death benefit per opening policy. The difference from -£46.26 is precisely the present value of five future £10 allowances. This comparison illustrates how a basis choice changes the answer without changing the contractual cash flows.
+
+### Looking backwards on a matched basis
+
+The retrospective reserve starts at zero and accumulates past premiums less expenses, the £10 allowance, and expected death benefits, divided by the probability of surviving to the next year. Per surviving policy, let R_0 = 0 and R_(t+1) = ((R_t + premium - 20 - 10) × 1.03 - 100000q) / p. Since (premium - 30) × 1.03 = 100000q exactly on this constant basis, every R_t is zero. At time four, R_4 = £0, matching the prospective reserve when the allowance is included as an outgo. Comparing this retrospective result with the original -£54.47 prospective reserve would mix bases; its difference is the present value of six future £10 allowances. This equivalence depends on matching assumptions, timing and initial funding; it is not an identity for arbitrary observed experience. The [SOA discussion of reserves](https://www.soa.org/globalassets/assets/files/pubs/apf0702_03.pdf#page=37) discusses prospective and retrospective equivalence under a net-premium basis; our example makes its timing and funding assumptions explicit. Independent access to the linked document remains unverified.
+
+The stress also has an independent geometric benchmark. Set r = 0.98 / 1.03 and A = (1 - r^5) / (1 - r). Five remaining annual claim values and net premium receipts give V_5 = (2000 / 1.03 - premium + 20) A = £4,360.023990. This is separate from the backwards iteration in both programs.
+
+### Calculation timeline
+
+![Timeline showing V4 before the premium, claims and V5 at time 5, and the end of cover at time 10.](figures/timeline.svg)
+
+```text
+Time 4                    Time 5                         Time 10
+  |                           |                              |
+  | premium and expense       | next premium and expense     | cover ends
+  |---------------------------|                              |
+  V4 before premium           V5 before premium              V10 = 0
+       accumulate at 3%; settle deaths at year end
+```
+
+This timeline is a text figure, so its timing is available without colour or graphics. Each reserve label refers to the instant before the premium at that time; the final boundary has no premium.
+
+### Reproduce the calculation
+
+The examples are standalone alternatives. Both construct the ten-year schedule and calculate the reserves backwards. The year column is the coverage year, so `reserve_before` is V_(year-1), while `reserve_next` is V_year. Outputs are rounded for display only.
+
+**Python:**
+
+```python
+import pandas as pd
+
+# All amounts are per policy, except probabilities and discount factors.
+q = 0.01
+p = 0.99
+i = 0.03
+benefit = 100_000
+expense = 20
+v = 1 / (1 + i)
+
+table = pd.DataFrame({"year": range(1, 11)})
+table["survival_start"] = p ** (table.year - 1)
+table["death_probability"] = table.survival_start * q
+table["discount"] = v ** table.year
+table["benefit_pv"] = benefit * table.death_probability * table.discount
+table["premium_pv"] = table.survival_start * v ** (table.year - 1)
+
+benefit_value = table.benefit_pv.sum()
+premium_factor = table.premium_pv.sum()
+net = benefit_value / premium_factor
+premium = net + 30
+
+# Work backwards from the end of cover. Index t denotes V_t.
+reserves = [0.0] * 11
+for t in range(9, -1, -1):
+    reserves[t] = benefit * q * v + p * reserves[t + 1] * v - premium + expense
+
+table["reserve_before"] = reserves[:10]
+table["reserve_next"] = reserves[1:]
+left = (reserves[4] + premium - expense) * (1 + i)
+right = benefit * q + p * reserves[5]
+
+print(table.round(4).to_string(index=False))
+print(f"B={benefit_value:.6f} a={premium_factor:.6f} net={net:.6f} gross={premium:.6f}")
+print(f"V0={reserves[0]:.6f} V4={reserves[4]:.6f} V5={reserves[5]:.6f}")
+print(f"rollforward={left:.6f}={right:.6f}")
+assert abs(left - right) < 1e-8
+assert abs(net - benefit * q * v) < 1e-8
+assert abs(reserves[0] + 10 * premium_factor) < 1e-8
+
+# Revalue the remaining five years at 2% mortality, keeping the premium.
+stress_q = 0.02
+stress_p = 1 - stress_q
+stress_reserve = 0.0
+for t in range(9, 4, -1):
+    stress_reserve = (benefit * stress_q * v + stress_p * stress_reserve * v
+                      - premium + expense)
+
+# Accumulate matched-basis historical cash flows per surviving policy.
+retrospective = 0.0
+for t in range(4):
+    retrospective = ((retrospective + premium - expense - 10) * (1 + i)
+                     - benefit * q) / p
+matched_prospective = reserves[4] + 10 * sum((p * v) ** k for k in range(6))
+print(f"stress V5={stress_reserve:.6f}")
+print(f"matched retrospective V4={retrospective:.6f} prospective V4={matched_prospective:.6f}")
+assert abs(stress_reserve - 4360.023989915428) < 1e-8
+assert abs(retrospective - matched_prospective) < 1e-8
+```
+
+**R:**
+
+```r
+library(dplyr)
+
+# All amounts are per policy, except probabilities and discount factors.
+q <- 0.01
+p <- 0.99
+i <- 0.03
+benefit <- 100000
+expense <- 20
+v <- 1 / (1 + i)
+
+table <- tibble(year = 1:10) |>
+  mutate(
+    survival_start = p ^ (year - 1),
+    death_probability = survival_start * q,
+    discount = v ^ year,
+    benefit_pv = benefit * death_probability * discount,
+    premium_pv = survival_start * v ^ (year - 1)
+  )
+
+benefit_value <- sum(table$benefit_pv)
+premium_factor <- sum(table$premium_pv)
+net <- benefit_value / premium_factor
+premium <- net + 30
+
+# R index t + 1 holds V_t; work backwards from the end of cover.
+reserves <- numeric(11)
+for (t in 9:0) {
+  reserves[t + 1] <- benefit * q * v + p * reserves[t + 2] * v - premium + expense
+}
+
+table <- table |>
+  mutate(reserve_before = reserves[1:10], reserve_next = reserves[2:11])
+left <- (reserves[5] + premium - expense) * (1 + i)
+right <- benefit * q + p * reserves[6]
+
+print(table, n = 10, width = Inf)
+cat(sprintf("B=%.6f a=%.6f net=%.6f gross=%.6f\n", benefit_value, premium_factor, net, premium))
+cat(sprintf("V0=%.6f V4=%.6f V5=%.6f\n", reserves[1], reserves[5], reserves[6]))
+cat(sprintf("rollforward=%.6f=%.6f\n", left, right))
+stopifnot(abs(left - right) < 1e-8)
+stopifnot(abs(net - benefit * q * v) < 1e-8)
+stopifnot(abs(reserves[1] + 10 * premium_factor) < 1e-8)
+
+# Revalue the remaining five years at 2% mortality, keeping the premium.
+stress_q <- 0.02
+stress_p <- 1 - stress_q
+stress_reserve <- 0
+for (t in 9:5) {
+  stress_reserve <- benefit * stress_q * v + stress_p * stress_reserve * v - premium + expense
+}
+
+# Accumulate matched-basis historical cash flows per surviving policy.
+retrospective <- 0
+for (t in 0:3) {
+  retrospective <- ((retrospective + premium - expense - 10) * (1 + i) - benefit * q) / p
+}
+matched_prospective <- reserves[5] + 10 * sum((p * v) ^ (0:5))
+cat(sprintf("stress V5=%.6f\n", stress_reserve))
+cat(sprintf("matched retrospective V4=%.6f prospective V4=%.6f\n", retrospective, matched_prospective))
+stopifnot(abs(stress_reserve - 4360.023989915428) < 1e-8)
+stopifnot(abs(retrospective - matched_prospective) < 1e-8)
+```
+
+## Annuities, guarantees and policyholder choice
+
+A life annuity turns a premium or accumulated fund into income contingent on survival. The insurer must finance payments for people who live longer than expected. This section follows the same synthetic 1,000 entrants aged 40 as the term-insurance case, but examines a separate ten-year income contract: £10,000 is paid at each year end if the recipient is alive at that date. Flat annual mortality is 1%, conditional on survival at the previous year end; interest is 3% effective annually. The annuity ends at year ten even if the person survives. There are no expenses, tax, investment defaults or lapses in this income calculation. These are assumptions for teaching, not population data or product terms.
+
+### From survival to income
+
+At issue, survival probability is one. Under the stipulated constant year-to-year conditional rate, survival to the end of year one is 0.99 and survival to the end of year two is 0.99 × 0.99 = 0.9801. The multiplication uses conditional probabilities; it does not require independence between different people's deaths. In year two the £10,000 payment is made only on that survival event, so its expected amount per entrant is £9,801. For 1,000 identical entrants the expected number receiving it is 980.1, and the expected aggregate payment is £9.801 million. Fractional expected people are averages, not actual individuals.
+
+At 3% effective interest, £1 in one year has present value $v=1/1.03$; a payment at year end t is discounted by $v^t$. Each expected income payment must be discounted at its own date. For example, the year-two contribution is £10,000 × 0.9801 / $1.03^2$ = £9,238.38. The ten-year life-only expected present value per entrant is
+
+$$10,000\sum_{t=1}^{10}(0.99/1.03)^t = £80,946.06.$$
+
+The [Society of Actuaries publication on financial mathematics](https://www.soa.org/globalassets/assets/files/static-pages/research/arch/2005/arch05v39n2_3.pdf#page=15) derives an annual life-annuity identity with payments at year ends and explains its finite-term extension. The timing matches this example; its inputs and computed values are synthetic. At issue the expected present value for 1,000 identical entrants is £80.946 million. The total is an expectation even if lives are dependent; a risk assessment must separately consider dependence and uncertainty. This number is a modelled benefit value, not automatically a commercial premium or accounting liability.
+
+| End of year | Survival probability | Expected recipients per 1,000 | Expected payment per entrant | Discount factor | Present value per entrant |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 0.990000 | 990.0 | £9,900.00 | 0.970874 | £9,611.65 |
+| 2 | 0.980100 | 980.1 | £9,801.00 | 0.942596 | £9,238.38 |
+
+The contract and timing matter as much as the arithmetic. An advance annuity paying at issue has a certain first payment and a different factor. An annuity continuing for life beyond year ten needs mortality and discount assumptions for later years. Changing only a label while leaving the schedule unchanged would value the wrong promise.
+
+![Expected income per entrant declines over time; the lower mortality scenario stays above the base.](figures/income.svg)
+
+The figure shows undiscounted expected income, not actual payments to any one person. With 0.5% mortality more recipients remain at every year end than with 1% mortality.
+
+### A five-year certain guarantee
+
+Now retain the same income and term, but guarantee the first five year-end payments. If the recipient dies during that period, the remaining guaranteed payments through year five go to a named beneficiary. Payments after year five occur only if the original recipient is alive at the payment date; the guarantee does not restart at death. Thus the payment probability in each of years one to five is one; from year six onwards it is the original recipient's survival probability. Death at the year-end payment instant is assumed to occur before payment eligibility is tested. For the guaranteed part that ordering makes no difference; for the life-only part it is part of the convention.
+
+| Year | Life-only probability | Five-year certain probability |
+|---:|---:|---:|
+| 1 | 0.99 | 1.00 |
+| 2 | 0.9801 | 1.00 |
+| 6 | 0.941480 | 0.941480 |
+
+In years one and two the beneficiary receives the payment if the recipient has already died. In year six the guarantee has ended, so the original recipient must be alive.
+
+The guaranteed value is £82,275.40, an increase of £1,329.33 before rounding. Derive the difference by summing £10,000 × (1 − survival probability) × discount factor for years one to five. This identifies the additional payments: they arise only after death and only inside the certain period. A common error is to value the same life-only payments and add a full five-year annuity; that double counts payments to survivors. Another is to replace survival by one for all ten years, extending the guarantee beyond its stated duration.
+
+A guarantee cannot reduce this model's payment at any date, so its expected present value must be at least that of life-only income when discounted at positive factors. It can be equal, for example if mortality is zero during the certain period. This is a useful check on any implementation, not a guarantee of actual insurer profit.
+
+### Longevity and decision consequences
+
+Reduce the annual death probability to 0.5%, keeping the other assumptions fixed. The life-only annuity value rises to £83,092.38, an increase of £2,146.31: more people remain eligible for later payments. Under the same independent change, the separate £100,000 ten-year term death benefit from the pricing case falls from £8,176.37 to £4,175.50. These outcomes use opposite triggers: living to a payment date versus dying during a covered year. The comparison is a deterministic stress, not a probability distribution of outcomes or an estimate of the cost of hedging longevity.
+
+A decision-maker could use the changed payment schedule to compare liabilities with assets expected at corresponding dates. A higher present value alone does not establish a liquidity shortfall: actual payment timing, asset cash flows, variability, capital and contractual expenses also matter. Mortality uncertainty affects the whole cohort and may be correlated across people; diversification of individual outcomes does not eliminate a shared assumption error. Age, selection, improvements over time and the underlying population require evidence before any practical use.
+
+### A different guarantee: surrender choice
+
+A five-year certain period is automatic; it does not ask the recipient to choose. To see behavioural optionality, consider a separate hypothetical policy at a decision date. Its holder can surrender for £500 immediately or continue. Suppose the holder values continuation personally at £600 on that date: under the stipulated rule of choosing the higher personal value, they continue. If circumstances change that value to £400, they surrender for £500. The personal continuation value is an input to a simplified decision, not necessarily the insurer's expected liability or an observable market price.
+
+Suppose 1,000 policies face this choice and, in one stipulated scenario, 20% surrender. Immediate insurer outgo is 200 × £500 = £100,000 and 800 policies remain for subsequent cash flows. At 60% exercise the immediate outgo is £300,000 and 400 remain. Those calculations describe scenario cash flows only: without specifying and valuing the remaining contracts, we cannot compare total insurer cost. A rational choice under the assumed personal values is not proof of actual behaviour. Liquidity needs, health, information, charges and selection can affect exercise, and market conditions may change both the attractiveness of the option and the insurer's exposure. Valuing the option requires a model of future states and exercise, not merely the maximum of two arbitrary point estimates.
+
+### Try the transfer
+
+Before looking at the feedback after the examples, calculate the value of the same income with three years certain. Is it between life-only and five years certain? In the separate surrender example, what immediate outgo and continuing count result if 35% of 1,000 policies exercise? Explain why that outgo alone does not establish the option's total cost.
+
+### Reproduce the annual schedules
+
+Both complete examples use the same assumptions and output a table for each scenario. Python requires pandas; R requires dplyr. Values are rounded only for display. The certain-period input is a number of whole years between zero and ten; the supplied examples use integers.
+
+**Python:**
+
+```python
+import pandas as pd
+
+
+def value_annuity(q, certain_years):
+    if not 0 <= q <= 1 or certain_years not in range(11):
+        raise ValueError("q and certain years outside supported range")
+
+    year = pd.Series(range(1, 11))
+    survival = (1 - q) ** year
+    discount = (1 / 1.03) ** year
+    payment_probability = survival.where(year > certain_years, 1.0)
+
+    # The certain-period payment continues to a beneficiary after death.
+    table = pd.DataFrame(
+        {
+            "year": year,
+            "survival": survival,
+            "payment_probability": payment_probability,
+            "discount": discount,
+            "payment_pv": 10000 * payment_probability * discount,
+        }
+    )
+
+    return table, table["payment_pv"].sum()
+
+
+for label, q, certain in [
+    ("life only", 0.01, 0),
+    ("five years certain", 0.01, 5),
+    ("lower mortality", 0.005, 0),
+    ("three years certain", 0.01, 3),
+]:
+    schedule, value = value_annuity(q, certain)
+    print(label)
+    print(schedule.to_string(index=False, float_format=lambda x: f"{x:.6f}"))
+    print(f"expected present value={value:.2f}")
+
+# Geometric-series benchmark for the five-year certain contract.
+assert abs(value_annuity(0.01, 5)[1] - 82275.39697905781) < 1e-8
+```
+
+**R:**
+
+```r
+library(dplyr)
+
+
+value_annuity <- function(q, certain_years) {
+  if (length(q) != 1 || length(certain_years) != 1 ||
+      is.na(q) || is.na(certain_years) || q < 0 || q > 1 ||
+      certain_years < 0 || certain_years > 10 || certain_years != floor(certain_years)) {
+    stop("q and certain years outside supported range")
+  }
+
+  # The certain-period payment continues to a beneficiary after death.
+  table <- tibble(year = 1:10) |>
+    mutate(
+      survival = (1 - q) ^ year,
+      discount = (1 / 1.03) ^ year,
+      payment_probability = if_else(year <= certain_years, 1, survival),
+      payment_pv = 10000 * payment_probability * discount
+    ) |>
+    select(year, survival, payment_probability, discount, payment_pv)
+
+  print(table, n = Inf, width = Inf)
+  cat(sprintf("expected present value=%.2f\n", sum(table$payment_pv)))
+  invisible(sum(table$payment_pv))
+}
+
+cat("life only\n")
+value_annuity(q = 0.01, certain_years = 0)
+
+cat("five years certain\n")
+value_annuity(q = 0.01, certain_years = 5)
+
+cat("lower mortality\n")
+value_annuity(q = 0.005, certain_years = 0)
+
+cat("three years certain\n")
+value_annuity(q = 0.01, certain_years = 3)
+
+# Geometric-series benchmark for the five-year certain contract.
+stopifnot(abs(value_annuity(0.01, 5) - 82275.39697905781) < 1e-8)
+```
+
+**Transfer feedback:** Three years certain has value £81,502.53, between £80,946.06 and £82,275.40. It adds only the first three years of post-death payments, a subset of the five-year guarantee. If 35% exercise, 350 payments of £500 total £175,000 and 650 policies continue. The future liability on those continuing policies is not specified; the immediate outgo is therefore not the total option cost.
+
+## Financing and managing the promise
+
+An insurer can price a policy so expected discounted premiums meet expected outgo and still lack cash when claims fall due. Pricing and funding answer different questions: the first values expected flows on an assumed basis; the second asks what assets are available when payments occur. A solvent balance sheet can also face a liquidity shortage if its assets cannot be sold quickly at their assumed values.
+
+Use the existing synthetic cohort: 1,000 policies, each with a £100,000 death benefit, 1% annual mortality, 3% interest, and no lapse. Gross annual premium is £1,000.873786 per policy and insurer expense is £20 per in-force policy. Premium and expense occur at year start, death claims at year end. Premium is shown rounded below but calculations retain full precision. Start with £8 million invested in an idealised account earning 3% each year; this is a teaching device, not a realistic asset portfolio or market quotation.
+
+### Sharing the death claim
+
+A quota-share treaty cedes 40% of every premium and pays the insurer 40% of every death claim. The insurer keeps all operating expenses; there is no commission. This is a deliberately simplified treaty. The policyholder's full claim remains the insurer's obligation: recovery is a separate receivable from the reinsurer. For 10 expected deaths in year one, gross claims are £1 million; promised recovery is £400,000 and the retained claim is £600,000. Premium ceded is 40% of £1,000,873.79, or £400,349.51. Expenses remain £20,000.
+
+![Year-one expected premium, cession, expense, claim and reinsurance recovery timings.](figures/flows.svg)
+
+| Year-one movement | Expected amount (£) |
+|---|---:|
+| Opening assets | 8,000,000.00 |
+| Gross premium received | 1,000,873.79 |
+| Ceded premium paid | -400,349.51 |
+| Expenses paid | -20,000.00 |
+| Interest at 3% on balance after start flows | 257,415.73 |
+| Gross death claims | -1,000,000.00 |
+| Reinsurance recovery | 400,000.00 |
+| Closing assets | 8,237,940.00 |
+
+Independently, combine the start flows before applying interest: (8,000,000 + 0.6 × 1,000,873.7864 − 20,000) × 1.03 − 1,000,000 + 400,000 = £8,237,940. The ledger in both examples extends this recurrence for ten years. Each year's expected deaths reduce the next year's policies by 1%; actual claims and investment returns will vary. This is a cash ledger, not the insurer's profit or a valuation of its outstanding obligations.
+
+Suppose 20% of the promised year-one recovery fails: the shortfall is 0.2 × £400,000 = £80,000. Claims remain £1 million, actual recovery falls to £320,000 and retained claim cost rises to £680,000. If the shortfall is immediate and no other flows change, year-end assets fall to £8,157,940. The stress illustrates counterparty exposure, not a forecast of default. In practice treaty wording, timing, collateral, other recoveries and the reinsurer's financial condition matter.
+
+### Risk beyond the expected ledger
+
+The same term cohort also supplies a simple liability-side cash-flow ladder. At the end of year one, 1,000 starting policies at 1% mortality produce £1 million of expected gross death claims. With no lapses, 990 remain at the start of year two; at the same mortality assumption the expected year-two claim is 990 × 0.01 × £100,000 = £990,000. These are expected gross claims, not reserves and not guaranteed cash needs. Suppose a separate hypothetical set of earmarked assets pays £1 million at the first year end and £900,000 at the second, with no other cash flows or financing. Its expected claim coverage is £0 in excess in year one and a £90,000 shortfall in year two. This comparison excludes premiums, expenses and reinsurance; it is a deliberately partial ladder, not the £8 million asset ledger above. The difference identifies a timing question to investigate, not an actual insurer liquidity position.
+
+A single 3% account hides maturity and market risk. Consider a claim due in ten years funded by assets paying cash in twenty: equal present values today do not ensure cash is available at the claim date. Selling early can realise a loss. A cash-flow ladder compares expected outflows with asset payments in each period; test adverse mortality, rate changes and correlated market or counterparty shocks as well as the expected path. Matching expected cash flows reduces some timing exposure but cannot eliminate uncertainty in when people die or in actual asset proceeds.
+
+To see the timing problem numerically, consider a **separate** three-year example, not another component of the £8 million cohort ledger. At time zero hold £100,000 cash and three bonds: two pay £200,000 at the ends of years one and two, and one pays £1.2 million at the end of year three. They pay no other cash flows. Expected claims are £500,000 at the end of each year. Suppose the bond proceeds and claims occur together; no interest on cash, borrowing, early sale, or other cash flow is assumed.
+
+| Year end | Bond proceeds | Claims | Net flow | Cash after flow (£) |
+|---|---:|---:|---:|---:|
+| 1 | £200,000 | £500,000 | -£300,000 | -£200,000 |
+| 2 | £200,000 | £500,000 | -£300,000 | -£500,000 |
+| 3 | £1,200,000 | £500,000 | £700,000 | £200,000 |
+
+The independent running-sum check is £100,000 + £200,000 − £500,000 = −£200,000 after year one, then −£500,000 after year two. A negative figure is a **funding requirement**, not a negative bank balance that can be spent. At least £500,000 of interim financing is needed by year two under these assumptions; the late maturity restores £200,000 surplus at year three before financing costs. The total £1.6 million bond proceeds plus initial cash exceed £1.5 million claims, yet the timing still creates a gap. A sale, borrowing facility or different maturities can fill it; each brings its own costs and risks. This example does not model market values or establish that a sale is available.
+
+Capital is a buffer against adverse outcomes, distinct from expected outgo. If an illustrative stress loss is £1.2 million and resources available to absorb it are £1 million, the gap is £200,000; adding £300,000 resources makes the margin £100,000. These stipulated amounts do not arise from this ledger and are not a regulatory capital calculation. A regulator's solvency requirement uses its own specified scope, valuation and risk rules. Financial reporting also has its own measurement purposes: IFRS 17 describes risk-adjusted fulfilment cash flows and a contractual service margin for groups of contracts. Neither a pricing premium nor this asset balance alone is an IFRS 17 liability or regulatory capital measure.
+
+For professional context, the [SOA ILA 101 syllabus](https://www.soa.org/globalassets/assets/files/edu/2026/ila-101/2026-2027-ila-101-syllabus.pdf) includes asset-liability management and reinsurance, and the [IFoA life insurance curriculum](https://actuaries.org.uk/qualify/curriculum/life-insurance/) includes life insurer risk management. The [IFRS Foundation overview](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-17-insurance-contracts/) describes the accounting framework. For prudential context, the [PRA life stress-test report](https://www.bankofengland.co.uk/prudential-regulation/publication/2025/november/list-2025-results-report) and [NAIC risk-based capital overview](https://content.naic.org/insurance-topics/risk-based-capital) describe UK and US approaches respectively; their rules are jurisdiction-specific and this illustration implements neither.
+
+### Reproduce the ledger
+
+Both examples are standalone and produce the same expected ledger. Each tests the independent year-one balance and recovery shortfall above. Rounding is for display.
+
+**Python:**
+
+```python
+import pandas as pd
+
+# Expected cohort flows; all amounts are pounds.
+policies = 1000.0
+assets = 8_000_000.0
+premium = 100_000 * 0.01 / 1.03 + 30
+rows = []
+for year in range(1, 11):
+    gross_premium = policies * premium
+    expense = policies * 20
+    ceded_premium = 0.4 * gross_premium
+    claims = policies * 0.01 * 100_000
+    recovery = 0.4 * claims
+    opening = assets
+    assets = (opening + gross_premium - expense - ceded_premium) * 1.03 - claims + recovery
+    rows.append((year, policies, opening, gross_premium, expense, ceded_premium, claims, recovery, assets))
+    policies *= 0.99
+
+ledger = pd.DataFrame(rows, columns=["year", "policies", "opening", "premium", "expense", "ceded_premium", "claims", "recovery", "closing"])
+print(ledger.round(2).to_string(index=False))
+shortfall = ledger.loc[0, "recovery"] * 0.2
+print(f"Year-one recovery shortfall: {shortfall:.2f}")
+print(f"Stressed year-one closing assets: {ledger.loc[0, 'closing'] - shortfall:.2f}")
+assert abs(shortfall - 80_000) < 1e-8
+assert abs(ledger.loc[0, "closing"] - 8_237_940) < 1e-8
+
+# Separate liquidity illustration: assets and claims are due at year end.
+ladder = pd.DataFrame({
+    "year": [1, 2, 3],
+    "asset_cash": [200_000, 200_000, 1_200_000],
+    "claim_cash": [500_000, 500_000, 500_000],
+})
+ladder["net_cash"] = ladder.asset_cash - ladder.claim_cash
+ladder["liquidity"] = 100_000 + ladder.net_cash.cumsum()
+print(ladder.to_string(index=False))
+assert ladder.loc[1, "liquidity"] == -500_000
+assert ladder.loc[2, "liquidity"] == 200_000
+```
+
+**R:**
+
+```r
+library(dplyr)
+
+# Expected cohort flows; all amounts are pounds.
+policies <- 1000
+assets <- 8000000
+premium <- 100000 * 0.01 / 1.03 + 30
+rows <- vector("list", 10)
+for (year in 1:10) {
+  gross_premium <- policies * premium
+  expense <- policies * 20
+  ceded_premium <- 0.4 * gross_premium
+  claims <- policies * 0.01 * 100000
+  recovery <- 0.4 * claims
+  opening <- assets
+  assets <- (opening + gross_premium - expense - ceded_premium) * 1.03 - claims + recovery
+  rows[[year]] <- tibble(year, policies, opening, premium = gross_premium,
+                         expense, ceded_premium, claims, recovery, closing = assets)
+  policies <- policies * 0.99
+}
+ledger <- bind_rows(rows)
+print(ledger, n = 10, width = Inf)
+shortfall <- ledger$recovery[1] * 0.2
+cat(sprintf("Year-one recovery shortfall: %.2f\n", shortfall))
+cat(sprintf("Stressed year-one closing assets: %.2f\n", ledger$closing[1] - shortfall))
+stopifnot(abs(shortfall - 80000) < 1e-8)
+stopifnot(abs(ledger$closing[1] - 8237940) < 1e-8)
+
+# Separate liquidity illustration: assets and claims are due at year end.
+ladder <- tibble(
+  year = 1:3,
+  asset_cash = c(200000, 200000, 1200000),
+  claim_cash = c(500000, 500000, 500000)
+) |>
+  mutate(net_cash = asset_cash - claim_cash,
+         liquidity = 100000 + cumsum(net_cash))
+print(ladder, n = 3)
+stopifnot(ladder$liquidity[2] == -500000)
+stopifnot(ladder$liquidity[3] == 200000)
+```
+
+
+## Reporting the same promise for different purposes
+
+The synthetic ten-year policy promises £100,000 on death, receives annual premiums while in force, and incurs expenses. Its pricing model values those cash flows using stipulated mortality and interest assumptions. A financial statement and a prudential assessment also draw on information about the promise, but answer different questions and apply different bases. The case does not contain enough information to calculate either an IFRS 17 liability or regulatory capital.
+
+![The case cash flows feed three distinct questions: pricing, financial reporting and prudential assessment.](figures/perspectives.svg)
+
+| Perspective | Decision or question | What the case contributes | What is missing |
+|---|---|---|---|
+| Pricing | What terms are viable on the chosen pricing basis? | Expected claims, premium timing, expenses and the stated profit allowance | Market, distribution, capital, tax and commercial inputs |
+| IFRS 17 financial reporting | How are groups of insurance contracts measured and results reported over service? | A starting projection of future premiums, benefits and relevant expenses | Grouping, contract boundaries, current assumptions, discounting, risk adjustment, service pattern and other required judgements |
+| Prudential | How resilient is the insurer and what does the applicable regulator require? | Mortality exposure and a reinsurance counterparty scenario | Eligible resources, prescribed valuation, risk measures and jurisdiction-specific rules |
+
+### Mapping the cash flows to IFRS 17
+
+The [IFRS Foundation's overview](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-17-insurance-contracts/) states that IFRS 17 measures groups using risk-adjusted present values of future cash flows, called fulfilment cash flows, and a contractual service margin representing unearned profit. In the case, expected future death benefits and relevant expenses are potential outflows; future premiums are potential inflows. Discounting reflects their timing. Actual inclusion and measurement depend on the standard's requirements, including contract boundaries and grouping: the case's ten-year pricing spreadsheet is not itself an IFRS 17 calculation.
+
+The [risk adjustment for non-financial risk](https://www.ifrs.org/supporting-implementation/supporting-materials-by-ifrs-standards/ifrs-17/key-terms/) reflects compensation the entity requires for bearing uncertainty in the amount and timing of cash flows arising from non-financial risk. The case's mortality uncertainty is an example of a risk to consider, but neither a mortality rate nor the £10 pricing allowance determines a risk adjustment. For reference, the [UK government IFRS 17 application guidance](https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/1170057/IFRS_17_Insurance_Contracts_Application_Guidance.pdf#page=22) lists confidence-level, tail value-at-risk and cost-of-capital techniques as possible methods; it also states that the standard does not prescribe one. A confidence-level technique uses a percentile of a modelled outcome distribution; a cost-of-capital approach uses an assumed cost of holding capital against risk over time. Choosing and calibrating either requires a model and judgement about the entity's risk; this primer does not fit or calculate an adjustment. The guidance is a reference for these methods, not a substitute for the applicable standard. A group can have unearned profit represented by the contractual service margin (CSM), recognised as insurance contract services are provided. The £10 annual pricing allowance is not the CSM: it is merely a stipulated pricing target per in-force policy. IFRS 17 requires an immediate loss when a group is or becomes loss-making. These are conceptual descriptions, not instructions for a complete measurement or subsequent movement analysis.
+
+### A worked mapping at the end of year five
+
+Take the surviving policies in the synthetic cohort at the end of year five. In the pricing model, the remaining inputs are the stipulated £100,000 death benefit, premiums due at the start of years six to ten, £20 annual expense, mortality assumptions and discount rate. To construct an accounting estimate, first identify the appropriate IFRS 17 group and contract boundary; do not assume the surviving model cohort is automatically that group. Then project eligible premium inflows and claims and expenses using current estimates for that group, reflect timing and financial assumptions, and separately assess the non-financial risk adjustment. These make the fulfilment cash flows. Separately determine any CSM for future service under the applicable measurement rules. The pricing reserve and £10 allowance provide comparison points, not the accounting answer. The illustrative 3% pricing rate is not automatically an appropriate IFRS discount rate.
+
+Now suppose the investigation supports higher expected mortality for the remaining coverage, holding other case inputs fixed for this thought experiment. More expected death claims increase the estimated future claim outflows; changes in the number of survivors can also affect future premium and expense projections. Assess the net change and any change in the risk adjustment instead of inferring the total from claims alone. For a profitable group of contracts **without direct participation features**, an adverse change in fulfilment cash flows that relates to future service generally reduces the CSM, subject to the standard's conditions and measurement requirements. If the adverse change exceeds the available CSM, the excess is recognised as a loss. Thus a higher expected claim cost need not all become an immediate loss, but an exhausted margin cannot absorb unlimited deterioration. The [IFRS Foundation's accounting-model overview](https://www.ifrs.org/content/dam/ifrs/project/insurance-contracts/ifrs-standard/ifrs-17-accounting-model-a3-jan-2018.pdf) and [standard paragraphs 44 and B96–B97](https://www.ifrs.org/content/dam/ifrs/project/amendments-to-ifrs-17/ifrs-17-incorporating-the-june-2020-amendments.pdf) distinguish future-service changes from other changes. The linked standard incorporates amendments as at July 2020; check the current issued text and local adoption for practice.
+
+Contrast an unexpected claim for a death already incurred: it concerns past service and is not simply the same future-service CSM adjustment. A change in discount rates or financial risk also has different treatment under the general model. The exact reporting result depends on classification, grouping, existing CSM and other facts not provided here. Similarly, a reinsurer recovery failure cannot simply be deducted from the CSM to obtain an IFRS result. The brief's expected cash-flow and stress examples show why inputs matter; they do not supply the required accounting judgements.
+
+### Prudential context and regional boundaries
+
+In the UK, the [PRA's 2025 life stress-test report](https://www.bankofengland.co.uk/prudential-regulation/publication/2025/november/list-2025-results-report), published 17 November 2025, describes the exercise under Solvency UK and distinguishes it from setting capital requirements or buffers. It examined severe market stresses and also explored funded reinsurance risks. A firm's own capital planning and stress tests remain important; the case's stipulated loss and resources are only an illustration, not a Solvency UK calculation.
+
+In the US, the [NAIC risk-based capital overview](https://content.naic.org/insurance-topics/risk-based-capital), updated 30 June 2026, describes risk-based capital as a regulatory minimum related to insurer size and risk and as a tool for identifying potentially weakly capitalised insurers. It is not a stand-alone measure of solvency. State law and applicable reporting requirements matter; this high-level comparison does not calculate US statutory reserves or capital and does not assume IFRS 17 is the US statutory reporting basis.
+
+For the case, an actuary might use the pricing model to compare a proposed premium, the reporting model to explain movements in the financial statements, and a prudential model to assess resilience to mortality, market or counterparty stresses. A different answer from each is not automatically an error: first check each measure's purpose, unit of account, assumptions, timing and rules. Conversely, these differences do not excuse unexplained mismatches; reconcile shared underlying data and document the basis changes. Sources accessed 18 December 2026; verify current local requirements and the applicable standard before use in practice. No jurisdiction-specific legal or accounting advice is implied.
+
+## Further work and sources
+
+This provisional source does not yet establish a complete teaching route for experience monitoring, data-driven assumption setting, detailed products, guarantees, asset-liability management or regulatory reporting. Its assumptions are stipulated rather than estimated, and the illustrations need independent actuarial and source review. The [SOA Fundamentals of Actuarial Mathematics syllabus](https://www.soa.org/4ada2c/globalassets/assets/files/edu/2026/spring/syllabi/2026-02-fam-syllabus.pdf#page=7) identifies relevant life-contingency coverage, not a derivation or validation of this case. The professional curricula cited above identify areas of practice; they do not certify syllabus coverage. The case-specific exposure convention and reserve calculations remain illustrative and require independent actuarial review; the linked reserve reference needs an independent access check. Current standards and local requirements must be checked before applying reporting descriptions.
