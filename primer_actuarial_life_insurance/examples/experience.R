@@ -59,3 +59,11 @@ stopifnot(identical(missing$policy_id, 13:14))
 stopifnot(initial == 12, corrected == 14, expected == 10)
 stopifnot(corrected / expected == 1.4)
 stopifnot(corrected / nrow(policies) == 0.014)
+
+# An illustrative weight, not a calibrated credibility model.
+table_probability <- 0.01
+observed_proportion <- corrected / nrow(policies)
+weight <- 0.5
+illustrative_assumption <- weight * observed_proportion + (1 - weight) * table_probability
+cat(sprintf("illustrative weighted assumption=%.2f%%\n", 100 * illustrative_assumption))
+stopifnot(abs(illustrative_assumption - 0.012) < 1e-12)

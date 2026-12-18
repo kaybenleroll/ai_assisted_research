@@ -35,3 +35,19 @@ ladder["liquidity"] = 100_000 + ladder.net_cash.cumsum()
 print(ladder.to_string(index=False))
 assert ladder.loc[1, "liquidity"] == -500_000
 assert ladder.loc[2, "liquidity"] == 200_000
+
+# Alternative liquidity sleeve for the same cohort, with no interest or sales.
+sleeve = pd.DataFrame(
+    {
+        "year": [1, 2],
+        "opening_policies": [1000, 990],
+        "asset_maturity": [20000, 10000],
+    }
+)
+sleeve["net_start"] = sleeve["opening_policies"] * (0.6 * premium - 20)
+sleeve["retained_claims"] = sleeve["opening_policies"] * 0.01 * 100000 * 0.6
+sleeve["net_flow"] = sleeve["net_start"] + sleeve["asset_maturity"] - sleeve["retained_claims"]
+sleeve["cash_after_claims"] = 10000 + sleeve["net_flow"].cumsum()
+print(sleeve.to_string(index=False))
+assert abs(sleeve.loc[0, "cash_after_claims"] - 10524.27184466) < 1e-6
+assert abs(sleeve.loc[1, "cash_after_claims"] - 1243.30097087) < 1e-6

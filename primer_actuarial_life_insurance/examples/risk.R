@@ -36,3 +36,19 @@ ladder <- tibble(
 print(ladder, n = 3)
 stopifnot(ladder$liquidity[2] == -500000)
 stopifnot(ladder$liquidity[3] == 200000)
+
+# Alternative liquidity sleeve for the same cohort, with no interest or sales.
+sleeve <- tibble(
+  year = 1:2,
+  opening_policies = c(1000, 990),
+  asset_maturity = c(20000, 10000)
+) |>
+  mutate(
+    net_start = opening_policies * (0.6 * premium - 20),
+    retained_claims = opening_policies * 0.01 * 100000 * 0.6,
+    net_flow = net_start + asset_maturity - retained_claims,
+    cash_after_claims = 10000 + cumsum(net_flow)
+  )
+print(sleeve, n = Inf)
+stopifnot(abs(sleeve$cash_after_claims[1] - 10524.27184466) < 1e-6)
+stopifnot(abs(sleeve$cash_after_claims[2] - 1243.30097087) < 1e-6)

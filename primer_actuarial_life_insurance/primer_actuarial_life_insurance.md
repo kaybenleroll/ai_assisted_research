@@ -208,7 +208,7 @@ The corrected central death rate is 14 / 992.904110 = **0.014100 per person-year
 
 ![Expected deaths 10, initial recorded deaths 12, and corrected deaths 14 among 1,000 starting policies.](figures/experience.svg)
 
-A practitioner should retain the 1% model assumption provisionally while investigating source completeness, cohort definition, age and underwriting mix, and experience over additional years and comparable populations. A single corrected count is too small to establish a trend or justify setting the assumption mechanically to 1.4%. One useful sensitivity, used later in the reserve section, changes mortality to 2% while holding the existing premium fixed; it measures a stipulated scenario, not an estimate derived from these 14 deaths. Document the investigation, decision and date, and revisit them as further evidence becomes available. A next step is to assemble several years of comparable, reconciled exposures and deaths, stratify by age and duration, and compare them with a relevant external table. The choice of how much weight to place on the small portfolio versus external experience requires a justified credibility method and evidence about comparability; this case does not fit such a method or produce a revised best estimate. The decision remains provisional until that analysis is done.
+A practitioner should retain the 1% model assumption provisionally while investigating source completeness, cohort definition, age and underwriting mix, and experience over additional years and comparable populations. A single corrected count is too small to establish a trend or justify setting the assumption mechanically to 1.4%. One useful sensitivity, used later in the reserve section, changes mortality to 2% while holding the existing premium fixed; it measures a stipulated scenario, not an estimate derived from these 14 deaths. Document the investigation, decision and date, and revisit them as further evidence becomes available. A next step is to assemble several years of comparable, reconciled exposures and deaths, stratify by age and duration, and compare them with a relevant external table. The choice of how much weight to place on the small portfolio versus external experience requires a justified credibility method and evidence about comparability; this case does not fit such a method or produce a revised best estimate. To see the choice of weight, suppose a comparison table supplies 1% and assign the observed 1.4% and table each weight 0.5. The illustrative blend is 0.5 × 1.4% + 0.5 × 1% = **1.2%**; a weight of zero gives 1%, while a weight of one gives 1.4%. This shows sensitivity to the weight, not a fitted credibility model or a recommendation to adopt 1.2%. The single small cohort, possible non-comparability and uncertainty about late reporting remain material. The decision remains provisional until the broader analysis is done.
 
 The complete examples construct both dated tables, compute exposure and reconcile records. Python requires pandas and R requires dplyr. They check unique identifiers, event matching and dates for this simple fixture; they are not production ingestion or a complete data-quality control system.
 
@@ -276,6 +276,14 @@ assert missing.tolist() == [13, 14]
 assert (initial, corrected, expected) == (12, 14, 10)
 assert corrected / expected == 1.4
 assert corrected / len(policies) == 0.014
+
+# An illustrative weight, not a calibrated credibility model.
+table_probability = 0.01
+observed_proportion = corrected / len(policies)
+weight = 0.5
+illustrative_assumption = weight * observed_proportion + (1 - weight) * table_probability
+print(f"illustrative weighted assumption={illustrative_assumption:.2%}")
+assert abs(illustrative_assumption - 0.012) < 1e-12
 ```
 
 **R:**
@@ -342,6 +350,14 @@ stopifnot(identical(missing$policy_id, 13:14))
 stopifnot(initial == 12, corrected == 14, expected == 10)
 stopifnot(corrected / expected == 1.4)
 stopifnot(corrected / nrow(policies) == 0.014)
+
+# An illustrative weight, not a calibrated credibility model.
+table_probability <- 0.01
+observed_proportion <- corrected / nrow(policies)
+weight <- 0.5
+illustrative_assumption <- weight * observed_proportion + (1 - weight) * table_probability
+cat(sprintf("illustrative weighted assumption=%.2f%%\n", 100 * illustrative_assumption))
+stopifnot(abs(illustrative_assumption - 0.012) < 1e-12)
 ```
 
 ## Pricing a promise and tracking its reserve
@@ -375,7 +391,7 @@ To compare like bases, include the £10 allowance as a future outgo in the reser
 
 ### Looking backwards on a matched basis
 
-The retrospective reserve starts at zero and accumulates past premiums less expenses, the £10 allowance, and expected death benefits, divided by the probability of surviving to the next year. Per surviving policy, let R_0 = 0 and R_(t+1) = ((R_t + premium - 20 - 10) × 1.03 - 100000q) / p. Since (premium - 30) × 1.03 = 100000q exactly on this constant basis, every R_t is zero. At time four, R_4 = £0, matching the prospective reserve when the allowance is included as an outgo. Comparing this retrospective result with the original -£54.47 prospective reserve would mix bases; its difference is the present value of six future £10 allowances. This equivalence depends on matching assumptions, timing and initial funding; it is not an identity for arbitrary observed experience. The [SOA discussion of reserves](https://www.soa.org/globalassets/assets/files/pubs/apf0702_03.pdf#page=37) discusses prospective and retrospective equivalence under a net-premium basis; our example makes its timing and funding assumptions explicit. Independent access to the linked document remains unverified.
+The retrospective reserve starts at zero and accumulates past premiums less expenses, the £10 allowance, and expected death benefits, divided by the probability of surviving to the next year. Per surviving policy, let R_0 = 0 and R_(t+1) = ((R_t + premium - 20 - 10) × 1.03 - 100000q) / p. Since (premium - 30) × 1.03 = 100000q exactly on this constant basis, every R_t is zero. At time four, R_4 = £0, matching the prospective reserve when the allowance is included as an outgo. Comparing this retrospective result with the original -£54.47 prospective reserve would mix bases; its difference is the present value of six future £10 allowances. This equivalence depends on matching assumptions, timing and initial funding; it is not an identity for arbitrary observed experience. The [SOA discussion of reserves](https://www.soa.org/globalassets/assets/files/pubs/apf0702_03.pdf#page=37) discusses prospective and retrospective equivalence under a net-premium basis; our example makes its timing and funding assumptions explicit.
 
 The stress also has an independent geometric benchmark. Set r = 0.98 / 1.03 and A = (1 - r^5) / (1 - r). Five remaining annual claim values and net premium receipts give V_5 = (2000 / 1.03 - premium + 20) A = £4,360.023990. This is separate from the backwards iteration in both programs.
 
@@ -546,6 +562,8 @@ The [Society of Actuaries publication on financial mathematics](https://www.soa.
 | 1 | 0.990000 | 990.0 | £9,900.00 | 0.970874 | £9,611.65 |
 | 2 | 0.980100 | 980.1 | £9,801.00 | 0.942596 | £9,238.38 |
 
+\clearpage
+
 The contract and timing matter as much as the arithmetic. An advance annuity paying at issue has a certain first payment and a different factor. An annuity continuing for life beyond year ten needs mortality and discount assumptions for later years. Changing only a label while leaving the schedule unchanged would value the wrong promise.
 
 ![Expected income per entrant declines over time; the lower mortality scenario stays above the base.](figures/income.svg)
@@ -707,7 +725,31 @@ Suppose 20% of the promised year-one recovery fails: the shortfall is 0.2 × £4
 
 ### Risk beyond the expected ledger
 
-The same term cohort also supplies a simple liability-side cash-flow ladder. At the end of year one, 1,000 starting policies at 1% mortality produce £1 million of expected gross death claims. With no lapses, 990 remain at the start of year two; at the same mortality assumption the expected year-two claim is 990 × 0.01 × £100,000 = £990,000. These are expected gross claims, not reserves and not guaranteed cash needs. Suppose a separate hypothetical set of earmarked assets pays £1 million at the first year end and £900,000 at the second, with no other cash flows or financing. Its expected claim coverage is £0 in excess in year one and a £90,000 shortfall in year two. This comparison excludes premiums, expenses and reinsurance; it is a deliberately partial ladder, not the £8 million asset ledger above. The difference identifies a timing question to investigate, not an actual insurer liquidity position.
+The same cohort ledger gives a two-year cash-flow ladder on the 40% quota-share basis. Premium and expense occur at each year start, and claims and recovery at year end. These expected flows are not a reserve or a guarantee of liquidity. Amounts below are pounds, rounded to the nearest pound; the examples use unrounded premium.
+
+| Cohort flow | Year 1 | Year 2 |
+|---|---:|---:|
+| Policies at year start | 1,000 | 990 |
+| Gross premium received at start | 1,000,874 | 990,865 |
+| Premium ceded at start | -400,350 | -396,346 |
+| Expense at start | -20,000 | -19,800 |
+| Net start inflow | 580,524 | 574,719 |
+| Gross claims at end | -1,000,000 | -990,000 |
+| Reinsurance recovery at end | 400,000 | 396,000 |
+| Retained claims at end | -600,000 | -594,000 |
+| Start and end flows combined, before interest | -19,476 | -19,281 |
+
+Year two begins with 990 expected policies: 990 × 1% × £100,000 = £990,000 gross claims, of which 40% is recoverable. The year-two net start inflow is 60% of £990,865 less £19,800 expense, or £574,719. In the actual illustrative £8 million ledger, start inflows join opening assets, the balance earns 3%, and then retained claims are paid; it therefore has a different closing balance from simply adding the two rows without interest. For a concrete maturity comparison, replace the idealised 3% account with a stipulated alternative asset arrangement for this same cohort. Earmark £10,000 cash from the initial £8 million and two assets, also within that £8 million, that pay £20,000 at the end of year one and £10,000 at the end of year two. The remaining assets are excluded from this sleeve; no sale, borrowing, interest or other cash flow is allowed within it. Apply the cohort net start flows and retained claims in the table to this sleeve, with each asset payment and reinsurance recovery available before the end-of-year claim. These are stipulated maturities, not a decomposition of the earlier interest-earning account.
+
+| Liquidity sleeve | Year 1 | Year 2 |
+|---|---:|---:|
+| Opening cash | £10,000 | £10,524 |
+| Net start inflow | £580,524 | £574,719 |
+| Asset maturity at year end | £20,000 | £10,000 |
+| Retained claims at year end | -£600,000 | -£594,000 |
+| Cash after claims | £10,524 | £1,243 |
+
+Using unrounded flows, year one closes at £10,524.27 and year two at £1,243.30. The cushion is positive on this expected path but small relative to claims. A delayed £400,000 year-one reinsurance recovery, for example, would require £389,475.73 of interim cash at that claim date under these stipulated flows. The insurer would need to consider liquid assets, sale costs, borrowing and recovery timing; actual claims and asset receipts may differ from expectations. This is a timing comparison, not a solvency or capital calculation, and the alternative sleeve does not reproduce the original 3% ledger's asset balance. The separate three-year ladder below illustrates how different maturities can create a funding gap; it is not another projection of this cohort.
 
 A single 3% account hides maturity and market risk. Consider a claim due in ten years funded by assets paying cash in twenty: equal present values today do not ensure cash is available at the claim date. Selling early can realise a loss. A cash-flow ladder compares expected outflows with asset payments in each period; test adverse mortality, rate changes and correlated market or counterparty shocks as well as the expected path. Matching expected cash flows reduces some timing exposure but cannot eliminate uncertainty in when people die or in actual asset proceeds.
 
@@ -769,6 +811,22 @@ ladder["liquidity"] = 100_000 + ladder.net_cash.cumsum()
 print(ladder.to_string(index=False))
 assert ladder.loc[1, "liquidity"] == -500_000
 assert ladder.loc[2, "liquidity"] == 200_000
+
+# Alternative liquidity sleeve for the same cohort, with no interest or sales.
+sleeve = pd.DataFrame(
+    {
+        "year": [1, 2],
+        "opening_policies": [1000, 990],
+        "asset_maturity": [20000, 10000],
+    }
+)
+sleeve["net_start"] = sleeve["opening_policies"] * (0.6 * premium - 20)
+sleeve["retained_claims"] = sleeve["opening_policies"] * 0.01 * 100000 * 0.6
+sleeve["net_flow"] = sleeve["net_start"] + sleeve["asset_maturity"] - sleeve["retained_claims"]
+sleeve["cash_after_claims"] = 10000 + sleeve["net_flow"].cumsum()
+print(sleeve.to_string(index=False))
+assert abs(sleeve.loc[0, "cash_after_claims"] - 10524.27184466) < 1e-6
+assert abs(sleeve.loc[1, "cash_after_claims"] - 1243.30097087) < 1e-6
 ```
 
 **R:**
@@ -812,6 +870,22 @@ ladder <- tibble(
 print(ladder, n = 3)
 stopifnot(ladder$liquidity[2] == -500000)
 stopifnot(ladder$liquidity[3] == 200000)
+
+# Alternative liquidity sleeve for the same cohort, with no interest or sales.
+sleeve <- tibble(
+  year = 1:2,
+  opening_policies = c(1000, 990),
+  asset_maturity = c(20000, 10000)
+) |>
+  mutate(
+    net_start = opening_policies * (0.6 * premium - 20),
+    retained_claims = opening_policies * 0.01 * 100000 * 0.6,
+    net_flow = net_start + asset_maturity - retained_claims,
+    cash_after_claims = 10000 + cumsum(net_flow)
+  )
+print(sleeve, n = Inf)
+stopifnot(abs(sleeve$cash_after_claims[1] - 10524.27184466) < 1e-6)
+stopifnot(abs(sleeve$cash_after_claims[2] - 1243.30097087) < 1e-6)
 ```
 
 
@@ -831,7 +905,7 @@ The synthetic ten-year policy promises £100,000 on death, receives annual premi
 
 The [IFRS Foundation's overview](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-17-insurance-contracts/) states that IFRS 17 measures groups using risk-adjusted present values of future cash flows, called fulfilment cash flows, and a contractual service margin representing unearned profit. In the case, expected future death benefits and relevant expenses are potential outflows; future premiums are potential inflows. Discounting reflects their timing. Actual inclusion and measurement depend on the standard's requirements, including contract boundaries and grouping: the case's ten-year pricing spreadsheet is not itself an IFRS 17 calculation.
 
-The [risk adjustment for non-financial risk](https://www.ifrs.org/supporting-implementation/supporting-materials-by-ifrs-standards/ifrs-17/key-terms/) reflects compensation the entity requires for bearing uncertainty in the amount and timing of cash flows arising from non-financial risk. The case's mortality uncertainty is an example of a risk to consider, but neither a mortality rate nor the £10 pricing allowance determines a risk adjustment. For reference, the [UK government IFRS 17 application guidance](https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/1170057/IFRS_17_Insurance_Contracts_Application_Guidance.pdf#page=22) lists confidence-level, tail value-at-risk and cost-of-capital techniques as possible methods; it also states that the standard does not prescribe one. A confidence-level technique uses a percentile of a modelled outcome distribution; a cost-of-capital approach uses an assumed cost of holding capital against risk over time. Choosing and calibrating either requires a model and judgement about the entity's risk; this primer does not fit or calculate an adjustment. The guidance is a reference for these methods, not a substitute for the applicable standard. A group can have unearned profit represented by the contractual service margin (CSM), recognised as insurance contract services are provided. The £10 annual pricing allowance is not the CSM: it is merely a stipulated pricing target per in-force policy. IFRS 17 requires an immediate loss when a group is or becomes loss-making. These are conceptual descriptions, not instructions for a complete measurement or subsequent movement analysis.
+The [risk adjustment for non-financial risk](https://www.ifrs.org/supporting-implementation/supporting-materials-by-ifrs-standards/ifrs-17/key-terms/) reflects compensation the entity requires for bearing uncertainty in the amount and timing of cash flows arising from non-financial risk. The case's mortality uncertainty is an example of a risk to consider, but neither a mortality rate nor the £10 pricing allowance determines a risk adjustment. For reference, the [UK government IFRS 17 application guidance](https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/1170057/IFRS_17_Insurance_Contracts_Application_Guidance.pdf#page=22) lists confidence-level, tail value-at-risk and cost-of-capital techniques as possible methods; it also states that the standard does not prescribe one.  Choosing and calibrating either requires a model and judgement about the entity's risk; this primer does not fit or calculate an adjustment. The guidance names these methods without explaining them in detail; it is not a substitute for the applicable standard. A group can have unearned profit represented by the contractual service margin (CSM), recognised as insurance contract services are provided. The £10 annual pricing allowance is not the CSM: it is merely a stipulated pricing target per in-force policy. IFRS 17 requires an immediate loss when a group is or becomes loss-making. These are conceptual descriptions, not instructions for a complete measurement or subsequent movement analysis.
 
 ### A worked mapping at the end of year five
 
@@ -851,4 +925,4 @@ For the case, an actuary might use the pricing model to compare a proposed premi
 
 ## Further work and sources
 
-This provisional source does not yet establish a complete teaching route for experience monitoring, data-driven assumption setting, detailed products, guarantees, asset-liability management or regulatory reporting. Its assumptions are stipulated rather than estimated, and the illustrations need independent actuarial and source review. The [SOA Fundamentals of Actuarial Mathematics syllabus](https://www.soa.org/4ada2c/globalassets/assets/files/edu/2026/spring/syllabi/2026-02-fam-syllabus.pdf#page=7) identifies relevant life-contingency coverage, not a derivation or validation of this case. The professional curricula cited above identify areas of practice; they do not certify syllabus coverage. The case-specific exposure convention and reserve calculations remain illustrative and require independent actuarial review; the linked reserve reference needs an independent access check. Current standards and local requirements must be checked before applying reporting descriptions.
+This provisional source does not yet establish a complete teaching route for experience monitoring, data-driven assumption setting, detailed products, guarantees, asset-liability management or regulatory reporting. Its assumptions are stipulated rather than estimated, and the illustrations need independent actuarial and source review. The [SOA Fundamentals of Actuarial Mathematics syllabus](https://www.soa.org/4ada2c/globalassets/assets/files/edu/2026/spring/syllabi/2026-02-fam-syllabus.pdf#page=7) identifies relevant life-contingency coverage, not a derivation or validation of this case. The professional curricula cited above identify areas of practice; they do not certify syllabus coverage. The case-specific exposure convention and reserve calculations remain illustrative and require independent actuarial review; the reserve reference supports the matched-basis comparison, not the numerical case. Current standards and local requirements must be checked before applying reporting descriptions.

@@ -59,3 +59,11 @@ assert missing.tolist() == [13, 14]
 assert (initial, corrected, expected) == (12, 14, 10)
 assert corrected / expected == 1.4
 assert corrected / len(policies) == 0.014
+
+# An illustrative weight, not a calibrated credibility model.
+table_probability = 0.01
+observed_proportion = corrected / len(policies)
+weight = 0.5
+illustrative_assumption = weight * observed_proportion + (1 - weight) * table_probability
+print(f"illustrative weighted assumption={illustrative_assumption:.2%}")
+assert abs(illustrative_assumption - 0.012) < 1e-12
