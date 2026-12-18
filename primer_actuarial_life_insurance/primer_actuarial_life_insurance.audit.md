@@ -79,11 +79,11 @@ Rows reflect the bounded concept challenges recorded below. The initial concept 
 
 ## Release readiness checklist
 
-- Content gate: **pass** — whole-reader and primary route review at 1bd5840 is recorded below; source and release checks remain separate.
+- Content gate: **pass** — whole-reader and primary route review, including the full current source read at 3c56f0e and the subsequent bounded revision, is recorded below; source verification and release checks remain separate.
 - Structural gate: **pass** — current source read and HTML contents inspection are recorded below; PDF visual review remains separate.
-- Release readiness: **not-ready** — release evidence remains incomplete, including independent actuarial and source review, full PDF and screen-reader inspection, and final release checks; sampled execution, links and visual evidence is recorded below.
+- Release readiness: **not-ready** — independent actuarial and source review remains bounded, screen-reader and physical-print inspection are unperformed, the PDF is untagged, and final release checks remain. PDF inspection, execution and link evidence is recorded below.
 
-The revised closing caveat was reviewed as described in the revision review below. The primary challenges and source/HTML outline review are recorded below; independent actuarial and source review and outstanding release and accessibility checks remain. The previous checkpoint at brief lines 150–160 concerns an earlier revision and is not fresh audit evidence. This reviewer did not execute examples or inspect outputs; the supplied execution and render evidence and this reviewer’s targeted external source checks are recorded below. The repository audit recipe has not yet been run; a mechanical pass would not establish teaching correctness.
+The revised closing caveat was reviewed as described in the revision review below. The primary challenges and source/HTML outline review are recorded below; independent actuarial and source review and outstanding release and accessibility checks remain. The previous checkpoint at brief lines 150–160 concerns an earlier revision and is not fresh audit evidence. This reviewer did not execute examples or inspect outputs; the supplied execution and render evidence and this reviewer’s targeted external source checks are recorded below. At that earlier review stage the repository audit recipe had not been run; the later run is recorded below. Its mechanical pass does not establish teaching correctness.
 
 ## Revision review
 
