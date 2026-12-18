@@ -70,11 +70,18 @@ readme-check:
   {{OCI}} run --rm {{PYTHON_OCI_FLAGS}} -v "{{justfile_directory()}}:/repo{{MOUNT_SUFFIX}}" -w /repo {{PYTHON_IMAGE}} python3 -I maintenance/scripts/update_readme_recent.py --check
 
 # Check committed metadata, renderer variants, Mermaid, freshness, and README generation
-check: check-git-history-tests check-agent-contract check-agent-loop-example check-render-qa check-mathml-fallback check-primer-evidence-tests check-primer-audit-tests check-primer-evidence-changed check-meta check-variants check-mermaid check-fresh check-readme
+check: check-git-history-tests check-agent-contract check-agent-loop-example check-render-qa check-mathml-fallback check-primer-draft-check-tests check-primer-evidence-tests check-primer-audit-tests check-primer-evidence-changed check-meta check-variants check-mermaid check-fresh check-readme
 
 # Validate a tracked brief and its revision-bound audit.  This is structural only.
 check-primer-evidence brief audit:
   python3 -I maintenance/scripts/check/primer_evidence.py "{{brief}}" "{{audit}}"
+
+# Check a first-draft checkpoint record against the reviewed source revision.
+primer-draft-check brief revision source:
+  python3 -I maintenance/scripts/check/primer_draft_check.py "{{brief}}" --source-revision "{{revision}}" --source "{{source}}"
+
+check-primer-draft-check-tests:
+  python3 -I -m unittest discover -s maintenance/tests -p 'test_primer_draft_check.py'
 
 # Run the repeatable checks for one primer; optionally override its complete build recipe.
 primer-audit project $build_recipe="":
@@ -88,6 +95,9 @@ primer-audit project $build_recipe="":
   source_name="$(sed -n 's/^SOURCE_MD[[:space:]]*:=[[:space:]]*"\([^"]*\)"/\1/p' "$root/{{project}}/Justfile")"
   source_rel="{{project}}/$source_name"
   source="$root/$source_rel"
+  audit_revision="$(sed -n 's/^- Source revision: //p' "$audit" | head -n 1)"
+  audit_revision="${audit_revision//\`/}"
+  python3 -I maintenance/scripts/check/primer_draft_check.py "$brief" --source "$source" --source-revision "$audit_revision" --audit-legacy-registry "$root/maintenance/docs/primer-draft-check-legacy.json"
   python3 -I maintenance/scripts/check/primer_evidence.py "$brief" "$audit"
   python3 -I maintenance/scripts/check/primer_audit.py --repo-root "$root" --project "{{project}}"
   if [[ -f "$root/{{project}}/examples/manifest.toml" ]]; then
@@ -127,11 +137,26 @@ check-primer-evidence-changed:
   set -euo pipefail
   root="{{justfile_directory()}}"
   base="${BASE_REF:-origin/main}"
+  merge_base="$(git -C "$root" merge-base "$base" HEAD)"
   paths="$(mktemp)"
   trap 'rm -f "$paths"' EXIT
-  git -C "$root" diff --name-only -z --diff-filter=ACDMRT "$base...HEAD" -- 'primer_*/*' > "$paths"
-  git -C "$root" diff --name-only -z --diff-filter=ACDMRT HEAD -- 'primer_*/*' >> "$paths"
+  git -C "$root" diff --no-renames --name-only -z --diff-filter=ACDMRT "$base...HEAD" -- 'primer_*/*' > "$paths"
+  git -C "$root" diff --cached --no-renames --name-only -z --diff-filter=ACDMRT HEAD -- 'primer_*/*' >> "$paths"
+  git -C "$root" diff --no-renames --name-only -z --diff-filter=ACDMRT -- 'primer_*/*' >> "$paths"
+  while IFS= read -r -d '' staged_path; do
+    if ! git -C "$root" diff --quiet -- "$staged_path"; then
+      printf 'Staged primer path differs from working tree: %s\n' "$staged_path" >&2
+      exit 1
+    fi
+  done < <(git -C "$root" diff --cached --no-renames --name-only -z --diff-filter=ACDMRT HEAD -- 'primer_*/*')
   git -C "$root" ls-files --others --exclude-standard -z -- 'primer_*/*' >> "$paths"
+  evidence_in_index() {
+    local path="$1"
+    [[ -f "$root/$path" ]] && git -C "$root" cat-file -e ":$path" 2>/dev/null && \
+      git -C "$root" diff --quiet -- "$path" && \
+      { git -C "$root" cat-file -e "HEAD:$path" 2>/dev/null || \
+        git -C "$root" diff --cached --name-only --diff-filter=A HEAD -- "$path" | grep -Fxq -- "$path"; }
+  }
   declare -A projects=()
   while IFS= read -r -d '' path; do
     project="${path%%/*}"
@@ -140,9 +165,68 @@ check-primer-evidence-changed:
   for project in "${!projects[@]}"; do
     brief="$project/$project.brief.md"
     audit="$project/$project.audit.md"
+    case_contract="$project/$project.case.md"
+    [[ -e "$root/$project/case-contract.md" ]] && case_contract="$project/case-contract.md"
+    # A new project may contain only its planning documents before
+    # drafting starts. Inspect the filesystem and index, including ignored files.
+    planning_only=1
+    while IFS= read -r -d '' item; do
+      [[ "$item" == "$brief" || "$item" == "$case_contract" ]] || planning_only=0
+    done < <(git -C "$root" ls-files -z -- "$project/"; find "$root/$project" -mindepth 1 -print0 2>/dev/null | while IFS= read -r -d '' item; do printf '%s\0' "${item#"$root/"}"; done)
+    while IFS= read -r -d '' item; do
+      [[ "$item" != "$project/"* || "$item" == "$brief" || "$item" == "$case_contract" ]] || planning_only=0
+    done < "$paths"
+    while IFS= read -r -d '' item; do
+      [[ "$item" == "$brief" || "$item" == "$case_contract" ]] || planning_only=0
+    done < <(git -C "$root" ls-tree -r --name-only -z "$merge_base" -- "$project/")
+    if [[ "$planning_only" == 1 && -f "$root/$brief" && ! -L "$root/$brief" && -f "$root/$case_contract" && ! -L "$root/$case_contract" ]]; then
+      if ! git -C "$root" ls-files --error-unmatch -- "$brief" >/dev/null 2>&1 && \
+         ! git -C "$root" ls-files --error-unmatch -- "$case_contract" >/dev/null 2>&1 && \
+         ! git -C "$root" cat-file -e "HEAD:$brief" 2>/dev/null && \
+         ! git -C "$root" cat-file -e "HEAD:$case_contract" 2>/dev/null; then
+        continue
+      fi
+      if evidence_in_index "$brief" && evidence_in_index "$case_contract"; then
+        continue
+      fi
+    fi
+    if ! git -C "$root" cat-file -e "$merge_base:$project" 2>/dev/null && \
+       { ! evidence_in_index "$brief" || ! evidence_in_index "$audit"; }; then
+      printf 'New primer %s requires both tracked brief and audit\n' "$project" >&2
+      exit 1
+    fi
+    if git -C "$root" cat-file -e "$merge_base:$project" 2>/dev/null && \
+       [[ ! -e "$root/$brief" && ! -e "$root/$audit" ]] && \
+       ! git -C "$root" cat-file -e "$merge_base:$brief" 2>/dev/null && \
+       ! git -C "$root" cat-file -e "$merge_base:$audit" 2>/dev/null; then
+      old_source="$(git -C "$root" show "$merge_base:$project/Justfile" | sed -n 's/^SOURCE_MD[[:space:]]*:=[[:space:]]*"\([^"]*\)"/\1/p')"
+      new_source="$(sed -n 's/^SOURCE_MD[[:space:]]*:=[[:space:]]*"\([^"]*\)"/\1/p' "$root/$project/Justfile")"
+      changed_asset=0
+      while IFS= read -r -d '' changed_path; do
+        [[ "$changed_path" == "$project/"* ]] || continue
+        if python3 -I "$root/maintenance/scripts/check/primer_minor_waiver.py" --classify "$changed_path" "$project/$new_source"; then
+          changed_asset=1
+        fi
+      done < "$paths"
+      if [[ "$changed_asset" == 1 || -z "$old_source" || "$old_source" != "$new_source" || ! -f "$root/$project/$new_source" ]] || \
+         ! git -C "$root" show "$merge_base:$project/$old_source" | cmp -s - "$root/$project/$new_source"; then
+        if [[ "$old_source" != "$new_source" ]] || ! python3 -I "$root/maintenance/scripts/check/primer_minor_waiver.py" "$root" "$merge_base" "$project/$new_source" "$paths"; then
+          printf 'Changed legacy primer source %s requires brief and audit or an exact minor-change waiver\n' "$project" >&2
+          exit 1
+        fi
+      fi
+    fi
     if [[ -e "$root/$brief" || -e "$root/$audit" ]] || \
-       git -C "$root" cat-file -e "$base:$brief" 2>/dev/null || \
-       git -C "$root" cat-file -e "$base:$audit" 2>/dev/null; then
+       git -C "$root" cat-file -e "$merge_base:$brief" 2>/dev/null || \
+       git -C "$root" cat-file -e "$merge_base:$audit" 2>/dev/null; then
+      if ! evidence_in_index "$brief" || ! evidence_in_index "$audit"; then
+        printf 'Primer %s requires brief and audit matching the index\n' "$project" >&2
+        exit 1
+      fi
+      source_name="$(sed -n 's/^SOURCE_MD[[:space:]]*:=[[:space:]]*"\([^"]*\)"/\1/p' "$root/$project/Justfile")"
+      audit_revision="$(sed -n 's/^- Source revision: //p' "$root/$audit" | head -n 1)"
+      audit_revision="${audit_revision//\`/}"
+      python3 -I "$root/maintenance/scripts/check/primer_draft_check.py" "$root/$brief" --source "$root/$project/$source_name" --source-revision "$audit_revision" --audit-legacy-registry "$root/maintenance/docs/primer-draft-check-legacy.json"
       python3 -I "$root/maintenance/scripts/check/primer_evidence.py" "$root/$brief" "$root/$audit"
       python3 -I "$root/maintenance/scripts/check/primer_audit.py" --repo-root "$root" --project "$project"
     fi
