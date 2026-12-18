@@ -478,3 +478,13 @@ The full source-read coverage is joint, not a single-reader claim: /root/blind_d
 - Content gate: **pass** — changed paths and current role locators inspected, with independent source and runtime evidence separately attributed.
 - Structural gate: **pass** — joint full-source review and current HTML contents reviewed.
 - Release readiness: **not-ready** — combined recipe and owner review remain outstanding.
+
+## Final R-style combined checks at bc8b387
+
+The coordinator reports `just primer-audit primer_actuarial_life_insurance` exited 0 at bc8b387 with source binding 6366f3b; its log is `/tmp/life-r-style-full-audit.log`. It records all 38 examples passing, pinned build and automated render QA, 34 freshness pairs, and zero Markdown and offline-link findings. This supersedes the earlier pending-recipe notes for this revision.
+
+The rebuilt PDF's extracted text exactly matched the inspected committed PDF, which the coordinator restored afterwards. That comparison is not a new visual inspection; the separately recorded 110-page PDF and 19-group HTML review retains its stated scope. The pinned-runtime lintr 3.4.0 check found zero issues across all 19 R scripts with `object_usage_linter` disabled for tidy-evaluation false positives. Earlier default lint reported 58 findings including those false positives; default lint is not claimed clean.
+
+- Content gate: **pass** — current source and role review as recorded above.
+- Structural gate: **pass** — current source and HTML contents review as recorded above.
+- Release readiness: **not-ready** — owner manual review remains outstanding before a PR, as requested.
