@@ -3,28 +3,33 @@ library(ChainLadder)
 library(dplyr)
 library(tibble)
 
-# Rows are accident years and columns are ages; missing future cells are not zero.
-triangle <- matrix(c(
-  100, 150, 180, 198,
-  120, 168, 193.2, NA,
-  80, 120, NA, NA,
-  110, NA, NA, NA
-), nrow = 4, byrow = TRUE,
-dimnames = list(2020:2023, c('12', '24', '36', '48')))
+# Rows are accident years and columns are ages; missing future cells are not
+# zero.
+triangle <- matrix(
+  c(
+    100, 150, 180, 198,
+    120, 168, 193.2, NA,
+    80, 120, NA, NA,
+    110, NA, NA, NA
+  ),
+  nrow = 4, byrow = TRUE,
+  dimnames = list(2020:2023, c("12", "24", "36", "48"))
+)
 
 # Use Mack's final-age sigma extrapolation, not a fully observed final variance.
-model <- MackChainLadder(triangle, est.sigma = 'Mack')
+model <- MackChainLadder(triangle, est.sigma = "Mack")
 ultimate <- as.numeric(model$FullTriangle[, 4])
 latest <- c(198, 193.2, 120, 110)
 unpaid <- ultimate - latest
 aggregate_se <- as.numeric(model$Total.Mack.S.E)
 result <- tibble(origin = 2020:2023, latest, ultimate, unpaid)
-cat('Observed cumulative triangle (£000):\n')
+cat("Observed cumulative triangle (£000):\n")
 print(triangle)
-cat('Latest, projected ultimate and unpaid by origin (£000):\n')
+cat("Latest, projected ultimate and unpaid by origin (£000):\n")
 print(result)
-cat('Fitted and extrapolated age sigmas:', model$sigma, '\n')
-cat('Total unpaid and Mack prediction standard error (£000):', sum(unpaid), aggregate_se, '\n')
+cat("Fitted and extrapolated age sigmas:", model$sigma, "\n")
+cat("Total unpaid and Mack prediction standard error (£000):", sum(unpaid),
+    aggregate_se, "\n")
 
 # Add a genuinely observed diagonal and refit the volume-weighted factors.
 new_cells <- tribble(
@@ -35,29 +40,42 @@ new_cells <- tribble(
 )
 # Row names identify origin years; columns identify development ages in months.
 updated_triangle <- triangle
-updated_triangle['2021', '48'] <- new_cells$cumulative[1]
-updated_triangle['2022', '36'] <- new_cells$cumulative[2]
-updated_triangle['2023', '24'] <- new_cells$cumulative[3]
+# Matrix coordinates come from each record's origin and age, not row order.
+for (row in seq_len(nrow(new_cells))) {
+  cell <- new_cells[row, ]
+  updated_triangle[as.character(cell$origin), as.character(cell$age_months)] <-
+    cell$cumulative
+}
 selected_factor <- function(first_age, second_age) {
-  pairs <- updated_triangle[!is.na(updated_triangle[, second_age]), , drop = FALSE]
+  observed_pair <- !is.na(updated_triangle[, second_age])
+  pairs <- updated_triangle[observed_pair, , drop = FALSE]
   sum(pairs[, second_age]) / sum(pairs[, first_age])
 }
 updated_factor_12 <- selected_factor(1, 2)
 updated_factor_23 <- selected_factor(2, 3)
 updated_factor_34 <- selected_factor(3, 4)
-updated_ultimate <- c(198, 220, 144 * updated_factor_34,
-                      165 * updated_factor_23 * updated_factor_34)
+updated_ultimate <- c(
+  198, 220, 144 * updated_factor_34,
+  165 * updated_factor_23 * updated_factor_34
+)
 updated_latest <- c(198, 220, 144, 165)
 updated_unpaid <- sum(updated_ultimate - updated_latest)
-cat('New diagonal observations (£000):\n')
+cat("New diagonal observations (£000):\n")
 print(new_cells)
-cat('Updated age factors:', updated_factor_12, updated_factor_23, updated_factor_34, '\n')
-cat('Updated ultimate and unpaid (£000):', sum(updated_ultimate), updated_unpaid, '\n')
-stopifnot(abs(updated_unpaid - 70.51041712549) < 1e-6,
-          abs(sum(updated_ultimate) - 797.51041712549) < 1e-6)
+cat("Updated age factors:", updated_factor_12, updated_factor_23,
+    updated_factor_34, "\n")
+cat("Updated ultimate and unpaid (£000):", sum(updated_ultimate),
+    updated_unpaid, "\n")
+stopifnot(
+  abs(updated_unpaid - 70.51041712549) < 1e-6,
+  abs(sum(updated_ultimate) - 797.51041712549) < 1e-6
+)
 
-# Independent hand targets; the uncertainty result also depends on sigma selection.
-stopifnot(all(abs(ultimate - c(198, 212.52, 154.9132075, 207.3255094)) < 1e-6),
-          abs(sum(unpaid) - 151.55871698) < 1e-6,
-          abs(aggregate_se - 20.9556667) < 1e-5,
-          abs(model$sigma[3] - 0.3301887) < 1e-6)
+# Independent hand targets; the uncertainty result also depends on sigma
+# selection.
+stopifnot(
+  all(abs(ultimate - c(198, 212.52, 154.9132075, 207.3255094)) < 1e-6),
+  abs(sum(unpaid) - 151.55871698) < 1e-6,
+  abs(aggregate_se - 20.9556667) < 1e-5,
+  abs(model$sigma[3] - 0.3301887) < 1e-6
+)

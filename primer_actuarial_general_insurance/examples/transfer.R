@@ -1,6 +1,7 @@
 # A separate synthetic portfolio transfer exercise; amounts in £000.
 
-# Compare unpaid claims with the decision trigger; it is not a capital requirement.
+# Compare unpaid claims with the decision trigger; it is not a capital
+# requirement.
 
 exposure <- 500
 paid <- 200
@@ -16,14 +17,19 @@ unpaid <- ultimate - paid
 # Remove the historical event before trending ordinary loss; add a future mean.
 ordinary <- (ultimate - historical_event) * (1 + trend)
 future_loss <- ordinary + future_event_mean
-# The retained premium fraction covers the indicated loss after expense and margin loadings.
+# The retained premium fraction covers the indicated loss after expense and
+# margin loadings.
 rate <- future_loss * 1000 / exposure / (1 - expense - margin)
 
-print(list(ultimate = ultimate, unpaid = unpaid, future_loss = future_loss,
-           gross_rate = rate))
+print(list(
+  ultimate = ultimate, unpaid = unpaid, future_loss = future_loss,
+  gross_rate = rate
+))
 
-stopifnot(ultimate == 375, unpaid == 175, ordinary == 234, future_loss == 334,
-          abs(rate - 6680 / 7) < 1e-8)
+stopifnot(
+  ultimate == 375, unpaid == 175, ordinary == 234, future_loss == 334,
+  abs(rate - 6680 / 7) < 1e-8
+)
 
 # The proposed internal limit is a decision trigger, not a capital requirement.
 trigger <- 160
