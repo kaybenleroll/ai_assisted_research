@@ -143,3 +143,18 @@ Use the UK and US as a comparison of prudential context, not a complete legal su
 R4's certain annuity illustrates a guarantee, not an exercise choice. Add a separate illustrative surrender option at year five: the policyholder can take £500 immediately or retain a contract with a stated £600 personal continuation value, so the stipulated decision is to continue. If circumstances change the continuation value to £400, exercise yields £500; compare the insurer cash-flow consequences and rerun the case with a stipulated exercise proportion. Values are hypothetical decision inputs, not actuarial market valuations. Explain that heterogeneous preferences, selection and future behaviour make a fixed exercise rule a limitation. The guaranteed-annuity extension remains separate from this option example.
 
 R1 hands expected deaths to C10's observed-versus-expected investigation; R2 hands its benefit and premium present values to C12's loaded premium and then R3; R5 hands its retained ledger to C15's stipulated cohort loss stress. These are planned transitions, not observed calculations. The separate teaching slice, supporting local trial evidence rather than a durable source, was independently reviewed and revised, its Python and R examples run, and a bounded render performed; sample Chromium checks passed for R selection, ArrowLeft return, and both blocks with JavaScript off; other keys, screen reader, full print and HTML visual checks remain untested. These results apply only to the sample, not the future primer.
+
+## First-draft reader checkpoint
+
+- Source revision: 3acc39fe77a29207b95f6717afdbf56a9d7265f0
+- Source path: primer_actuarial_life_insurance/primer_actuarial_life_insurance.md
+- Source SHA-256: 6c6325acde945b2f444d0af83b662de988957ec64a328d81402b6e7cdcc20080
+- Brief SHA-256: 3a841b90580e744d4f600be4a7f5301e1cbfa2318125cb44aa55f8fcd57327b5
+
+| Category | Status | Evidence or rationale |
+|---|---|---|
+| coverage-depth | gap | Independent review identified remaining full-route verification and source checks; no complete reader audit. |
+| practical-data | checked | Dated synthetic policies and claims, exposure, late-report reconciliation and A/E are shown; independent review inspected arithmetic and limits. |
+| languages | not-checked | Ten Python and R examples run in containers; complete rendered interaction and accessibility checks are outstanding. |
+| figures | not-checked | Figures are present and some package PDF pages were inspected; the integrated outputs have not received complete visual QA. |
+| issues | gap | Planning, integration, teaching packages and final review remain open; the source is provisional. |
