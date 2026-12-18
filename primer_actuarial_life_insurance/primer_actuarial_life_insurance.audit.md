@@ -446,3 +446,13 @@ The current HTML contents were parsed and read in order: pricing includes acquis
 - Content gate: **pass** — team reader review, current semantic roles and bounded challenges recorded; professional sign-off not asserted.
 - Structural gate: **pass** — joint full source read and current HTML contents reviewed.
 - Release readiness: **not-ready** — combined recipe and owner review remain outstanding.
+
+## Final expanded combined checks at 11102af
+
+The coordinator reports `just primer-audit primer_actuarial_life_insurance` passed at HEAD 11102af with source binding e6b74ec; the log is `/tmp/life-full-expanded-audit.log`. It records 38 passing examples, pinned build and automated render QA, freshness across 34 source/output pairs, and zero enforced or advisory Markdown and offline-link findings. These current checks supersede earlier pending-recipe notes.
+
+The coordinator reports that extracted text from the rebuilt PDF exactly matched the visually reviewed committed PDF and restored that exact committed PDF afterwards. Text equality is not a new visual inspection. The separate prior render review covered the 110-page PDF, 19 language groups and corrected chart; it noted a short R fragment on page 66. Screen-reader testing and physical printing were not performed; the PDF is untagged. These are evidence limits, not a claim that professional sign-off is a required gate.
+
+- Content gate: **pass** — bounded teaching and current role reviews as recorded above.
+- Structural gate: **pass** — current source and contents review as recorded above.
+- Release readiness: **not-ready** — owner manual review is outstanding before any PR, as requested.
