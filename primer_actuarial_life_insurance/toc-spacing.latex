@@ -4,3 +4,6 @@
 \renewcommand*\l@subsection{\@dottedtocline{2}{4.5em}{3.5em}}
 \renewcommand*\l@subsubsection{\@dottedtocline{3}{8.0em}{4.0em}}
 \makeatother
+
+% Use a larger code font for this example-heavy primer.
+\AtBeginDocument{\AtBeginEnvironment{Shaded}{\small}}

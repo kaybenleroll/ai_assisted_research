@@ -6,10 +6,15 @@ experience <- tibble(
   exposure = c(500, 500),
   reference_rate = c(0.01, 0.02),
   observed_deaths = c(10, 10)
-) |>
+)
+
+# Apply each duration-specific reference rate to its exposed policies.
+experience <- experience |>
   mutate(expected_deaths = exposure * reference_rate)
 
+# Fit one aggregate multiplier, then inspect the residual by duration.
 multiplier <- sum(experience$observed_deaths) / sum(experience$expected_deaths)
+
 experience <- experience |>
   mutate(
     flat_adjusted_expected = expected_deaths * multiplier,

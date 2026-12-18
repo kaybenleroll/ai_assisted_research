@@ -158,26 +158,27 @@ price <- function(q, lapse) {
   annuity <- sum(table$premium_unit_pv)
   net_premium <- benefit / annuity
   gross_premium <- net_premium + 20 + 10
+  list(table = table, benefit = benefit, annuity = annuity,
+       net_premium = net_premium, gross_premium = gross_premium)
+}
 
-  print(table, n = Inf, width = Inf)
+show_price <- function(result) {
+  print(result$table, n = Inf, width = Inf)
   cat(sprintf(
     "benefit=%.6f annuity=%.6f net=%.6f gross=%.6f\n",
-    benefit, annuity, net_premium, gross_premium
+    result$benefit, result$annuity, result$net_premium, result$gross_premium
   ))
-  invisible(net_premium)
 }
 
 cat("base\n")
-price(q = 0.01, lapse = 0)
+show_price(price(q = 0.01, lapse = 0))
 
 cat("lapse\n")
-price(q = 0.01, lapse = 0.02)
+show_price(price(q = 0.01, lapse = 0.02))
 
 # Independent benchmark for the stated base assumptions.
-stopifnot(abs(price(0.01, 0) - 970.873786407767) < 1e-8)
+stopifnot(abs(price(0.01, 0)$net_premium - 970.873786407767) < 1e-8)
 ```
-
-\clearpage
 
 ![Expected policies in force fall from 1,000 at issue to about 904 with no lapse and 737 with 2% lapse at year ten.](figures/in-force.svg)
 
@@ -216,19 +217,23 @@ Accounting profit follows its reporting basis and timing; regulatory capital fol
 ```python
 import pandas as pd
 
+# Premium is fixed at issue; compare two subsequent mortality assumptions.
 premium = 100000 * 0.01 / 1.03 + 30
 for mortality in (0.01, 0.015):
+    # Start-of-year net premiums earn interest before year-end claims.
     years = pd.DataFrame({'year': range(1, 11)})
     years['in_force'] = 1000 * (1 - mortality) ** (years['year'] - 1)
     years['start_net'] = years['in_force'] * (premium - 20)
     years['claims'] = years['in_force'] * mortality * 100000
     years['year_end_surplus'] = years['start_net'] * 1.03 - years['claims']
+
     # Independent benchmarks from the allowance and geometric cash-flow sums.
     expected_first, expected_pv = ((10300, 84216.6113) if mortality == 0.01
                                    else (-489700, -3920644.9488))
     present_value = (years['year_end_surplus'] / 1.03 ** years['year']).sum()
     assert abs(years['year_end_surplus'].iloc[0] - expected_first) < 0.01
     assert abs(present_value - expected_pv) < 0.01
+
     print(f'\nmortality = {mortality:.1%}')
     print(years.round(2).to_string(index=False))
     print('issue-date PV:', round(present_value, 2))
@@ -239,19 +244,23 @@ for mortality in (0.01, 0.015):
 ```r
 library(dplyr)
 
+# Premium is fixed at issue; compare two subsequent mortality assumptions.
 premium <- 100000 * 0.01 / 1.03 + 30
 for (mortality in c(0.01, 0.015)) {
+  # Start-of-year net premiums earn interest before year-end claims.
   years <- tibble(year = 1:10) |>
     mutate(in_force = 1000 * (1 - mortality)^(year - 1),
            start_net = in_force * (premium - 20),
            claims = in_force * mortality * 100000,
            year_end_surplus = start_net * 1.03 - claims)
+
   # Independent benchmarks from the allowance and geometric cash-flow sums.
   expected_first <- if (mortality == 0.01) 10300 else -489700
   expected_pv <- if (mortality == 0.01) 84216.6113 else -3920644.9488
   present_value <- sum(years$year_end_surplus / 1.03^years$year)
   stopifnot(abs(years$year_end_surplus[1] - expected_first) < 0.01,
             abs(present_value - expected_pv) < 0.01)
+
   cat('\nmortality =', mortality, '\n')
   print(years, n = 10)
   cat('issue-date PV:', sum(years$year_end_surplus / 1.03^years$year), '\n')
@@ -510,8 +519,6 @@ This is not evidence that the underlying rates are equal: ten events in each row
 
 Independent arithmetic: 500 × 1% = 5, 500 × 2% = 10, and multiplying each by 4/3 gives 20/3 and 40/3, which sum to 20. The following standalone examples reproduce the arithmetic.
 
-\clearpage
-
 **Python:**
 
 ```python
@@ -526,13 +533,18 @@ experience = pd.DataFrame(
         "observed_deaths": [10, 10],
     }
 )
+
+# Apply each duration-specific reference rate to its exposed policies.
 experience["expected_deaths"] = (
     experience["exposure"] * experience["reference_rate"]
 )
+
+# Fit one aggregate multiplier, then inspect the residual by duration.
 multiplier = (
     experience["observed_deaths"].sum()
     / experience["expected_deaths"].sum()
 )
+
 experience["flat_adjusted_expected"] = (
     experience["expected_deaths"] * multiplier
 )
@@ -560,10 +572,15 @@ experience <- tibble(
   exposure = c(500, 500),
   reference_rate = c(0.01, 0.02),
   observed_deaths = c(10, 10)
-) |>
+)
+
+# Apply each duration-specific reference rate to its exposed policies.
+experience <- experience |>
   mutate(expected_deaths = exposure * reference_rate)
 
+# Fit one aggregate multiplier, then inspect the residual by duration.
 multiplier <- sum(experience$observed_deaths) / sum(experience$expected_deaths)
+
 experience <- experience |>
   mutate(
     flat_adjusted_expected = expected_deaths * multiplier,
@@ -608,6 +625,10 @@ Reconcile one year per policy in force at time 4. Start with V_4, collect the gr
 
 The reserve is not the price of buying cover at year four: the existing contract already fixes the premium. Changing the valuation mortality or interest basis while retaining that premium changes the projected future flows and reserve. Nor is this reserve automatically an accounting liability or solvency requirement. Data quality, selection, lapses, expenses, guarantees, capital and tax matter in practice; none is calibrated here. The [IFRS 17 standard](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-17-insurance-contracts/) describes its own grouping, fulfilment cash flows and service margin.
 
+For a lapse roll-forward, instead stipulate competing annual probabilities of 1% death and 2% lapse, a zero surrender payment, and 97% remaining in force. Keep the same premium, expense, interest and reserve basis. The six-year and five-year values immediately before premium are respectively $V_4=-£51.911839$ and $V_5=-£44.504323$. Per policy in force at time four, the accumulated opening balance is $(V_4+1,000.873786-20)\times1.03=£956.830806$. At year end this equals the £1,000 expected death claim plus $0.97V_5=-£43.169194$ for continuing policies; the lapse contribution is $0.02\times£0=£0$. The lapse probability reduces the number carrying the next reserve; it does not create an additional cash payment under these terms. The figures follow independently from $V_t=-10\sum_{k=0}^{9-t}(0.97/1.03)^k$, because the fixed net premium still equals the discounted one-year expected death claim on this flat basis.
+
+The effect is not always a positive release: here the next reserve is negative, so removing a continuing policy also removes a negative value. A positive surrender payment, different mortality or expense assumptions, or a different reserve basis would change the calculation. The equation uses probabilities conditional on being in force at the start and assumes the stipulated competing events; it is not a general rule for separately estimated decrement rates.
+
 ### Try a roll-forward diagnosis
 
 A colleague checks a policy still in force at time 4 on the same gross-premium reserve basis. They use $V_4=-54.467738$, $V_5=-46.264414$, 3% interest, £20 start-of-year expense and 1% death probability, but write $(V_4-20)\times1.03=1000+0.99V_5$. The two sides do not agree. Before reading the feedback below, calculate the discrepancy, identify the omitted cash flow and repair the equation. Why does simply changing $V_5$ to force equality answer the wrong question?
@@ -646,15 +667,26 @@ An independent direct check avoids the recursion. With six remaining years, set 
 ```python
 import pandas as pd
 
+# Keep the issue premium fixed while changing the valuation interest rate.
 premium = 100000 * 0.01 / 1.03 + 30
 for interest in (0.01, 0.03):
     reserve = 0.0
     rows = []
     for year in range(9, 3, -1):
         next_reserve = reserve
-        reserve = (1000 + 0.99 * next_reserve) / (1 + interest) - premium + 20
-        rows.append({'time': year, 'reserve': reserve, 'next_reserve': next_reserve})
+        # Discount expected year-end claims and the survivors' next reserve.
+        expected_claims = 1000
+        continuation = 0.99 * next_reserve
+        future_outgo = (expected_claims + continuation) / (1 + interest)
+
+        # Premium and expense occur at the start of the year.
+        reserve = future_outgo - premium + 20
+        rows.append(
+            {"time": year, "reserve": reserve, "next_reserve": next_reserve}
+        )
+
     table = pd.DataFrame(rows).sort_values('time')
+
     # Independent geometric-sum and roll-forward benchmarks.
     if interest == 0.01:
         targets = (52.68245718, 44.33515760, 1043.891806)
@@ -663,6 +695,7 @@ for interest in (0.01, 0.03):
     actual = (table.iloc[0]['reserve'], table.iloc[0]['next_reserve'],
               (table.iloc[0]['reserve'] + premium - 20) * (1 + interest))
     assert all(abs(a - b) < 0.00001 for a, b in zip(actual, targets))
+
     print(f'interest {interest:.0%}')
     print(table.round(4).to_string(index=False))
     row = table.iloc[0]
@@ -676,17 +709,27 @@ for interest in (0.01, 0.03):
 ```r
 library(dplyr)
 
+# Keep the issue premium fixed while changing the valuation interest rate.
 premium <- 100000 * 0.01 / 1.03 + 30
 for (interest in c(0.01, 0.03)) {
   reserve <- 0
   rows <- list()
   for (year in 9:4) {
     next_reserve <- reserve
-    reserve <- (1000 + 0.99 * next_reserve) / (1 + interest) - premium + 20
-    rows[[length(rows) + 1]] <- tibble(time = year, reserve = reserve,
-                                      next_reserve = next_reserve)
+    # Discount expected year-end claims and the survivors' next reserve.
+    expected_claims <- 1000
+    continuation <- 0.99 * next_reserve
+    future_outgo <- (expected_claims + continuation) / (1 + interest)
+
+    # Premium and expense occur at the start of the year.
+    reserve <- future_outgo - premium + 20
+    rows[[length(rows) + 1]] <- tibble(
+      time = year, reserve = reserve, next_reserve = next_reserve
+    )
   }
+
   table <- bind_rows(rows) |> arrange(time)
+
   # Independent geometric-sum and roll-forward benchmarks.
   targets <- if (interest == 0.01) c(52.68245718, 44.33515760, 1043.891806) else
     c(-54.46773820, -46.26441449, 954.198230)
@@ -694,6 +737,7 @@ for (interest in c(0.01, 0.03)) {
   right <- 1000 + 0.99 * table$next_reserve[1]
   actual <- c(table$reserve[1], table$next_reserve[1], left)
   stopifnot(all(abs(actual - targets) < 0.00001))
+
   cat('\ninterest', interest, '\n')
   print(table, n = 6)
   cat('year-four roll-forward:', left, '=', right, '\n')
@@ -740,14 +784,14 @@ expense = 20
 v = 1 / (1 + i)
 
 table = pd.DataFrame({"year": range(1, 11)})
-table["survival_start"] = p ** (table.year - 1)
-table["death_probability"] = table.survival_start * q
-table["discount"] = v ** table.year
-table["benefit_pv"] = benefit * table.death_probability * table.discount
-table["premium_pv"] = table.survival_start * v ** (table.year - 1)
+table["survival_start"] = p ** (table["year"] - 1)
+table["death_probability"] = table["survival_start"] * q
+table["discount"] = v ** table["year"]
+table["benefit_pv"] = benefit * table["death_probability"] * table["discount"]
+table["premium_pv"] = table["survival_start"] * v ** (table["year"] - 1)
 
-benefit_value = table.benefit_pv.sum()
-premium_factor = table.premium_pv.sum()
+benefit_value = table["benefit_pv"].sum()
+premium_factor = table["premium_pv"].sum()
 net = benefit_value / premium_factor
 premium = net + 30
 
@@ -939,11 +983,11 @@ schedule = pd.DataFrame(
         "premium_discount", "claim_discount",
     ],
 )
-schedule["benefit_pv"] = benefit * schedule.death * schedule.claim_discount
-schedule["premium_factor"] = schedule.survival * schedule.premium_discount
+schedule["benefit_pv"] = benefit * schedule["death"] * schedule["claim_discount"]
+schedule["premium_factor"] = schedule["survival"] * schedule["premium_discount"]
 
-benefit_value = schedule.benefit_pv.sum()
-annuity_factor = schedule.premium_factor.sum()
+benefit_value = schedule["benefit_pv"].sum()
+annuity_factor = schedule["premium_factor"].sum()
 net = benefit_value / annuity_factor
 premium = net + 30
 
@@ -1101,16 +1145,20 @@ q = 0.01
 p = 1 - q
 v = 1 / 1.03
 benefit = 100000
+
+# Discount death benefits by year; endowment also pays on survival to year ten.
 years = pd.DataFrame({"year": range(1, 11)})
-years["death_probability"] = p ** (years.year - 1) * q
-years["death_pv"] = benefit * years.death_probability * v ** years.year
-term = years.death_pv.sum()
+years["death_probability"] = p ** (years["year"] - 1) * q
+years["death_pv"] = benefit * years["death_probability"] * v ** years["year"]
+term = years["death_pv"].sum()
 survival = p ** 10
 maturity = benefit * survival * v ** 10
 endowment = term + maturity
+
 print(f"term death EPV={term:.6f}")
 print(f"survival probability={survival:.9f} maturity EPV={maturity:.6f}")
 print(f"endowment benefit EPV={endowment:.6f}")
+
 # Independent constant-rate geometric sum and maturity identity.
 term_check = benefit * q * v * (1 - (p * v) ** 10) / (1 - p * v)
 assert abs(term - term_check) < 1e-8
@@ -1121,9 +1169,12 @@ premium = 1000
 charge = 50
 initial_price = 2
 ending_price = 1.8
+
 units = (premium - charge) / initial_price
 ending_benefit = units * ending_price
+
 print(f"units={units:.2f} ending benefit={ending_benefit:.2f}")
+
 assert units == 475
 assert abs(ending_benefit - 855) < 1e-8
 ```
@@ -1138,6 +1189,8 @@ q <- 0.01
 p <- 1 - q
 v <- 1 / 1.03
 benefit <- 100000
+
+# Discount death benefits by year; endowment also pays on survival to year ten.
 years <- tibble(year = 1:10) |>
   mutate(
     death_probability = p ^ (year - 1) * q,
@@ -1147,9 +1200,11 @@ term <- sum(years$death_pv)
 survival <- p ^ 10
 maturity <- benefit * survival * v ^ 10
 endowment <- term + maturity
+
 cat(sprintf("term death EPV=%.6f\n", term))
 cat(sprintf("survival probability=%.9f maturity EPV=%.6f\n", survival, maturity))
 cat(sprintf("endowment benefit EPV=%.6f\n", endowment))
+
 # Independent constant-rate geometric sum and maturity identity.
 term_check <- benefit * q * v * (1 - (p * v) ^ 10) / (1 - p * v)
 stopifnot(abs(term - term_check) < 1e-8)
@@ -1160,9 +1215,12 @@ premium <- 1000
 charge <- 50
 initial_price <- 2
 ending_price <- 1.8
+
 units <- (premium - charge) / initial_price
 ending_benefit <- units * ending_price
+
 cat(sprintf("units=%.2f ending benefit=%.2f\n", units, ending_benefit))
+
 stopifnot(units == 475)
 stopifnot(abs(ending_benefit - 855) < 1e-8)
 ```
@@ -1309,25 +1367,28 @@ value_annuity <- function(q, certain_years) {
     ) |>
     select(year, survival, payment_probability, discount, payment_pv)
 
-  print(table, n = Inf, width = Inf)
-  cat(sprintf("expected present value=%.2f\n", sum(table$payment_pv)))
-  invisible(sum(table$payment_pv))
+  list(table = table, value = sum(table$payment_pv))
+}
+
+show_annuity <- function(result) {
+  print(result$table, n = Inf, width = Inf)
+  cat(sprintf("expected present value=%.2f\n", result$value))
 }
 
 cat("life only\n")
-value_annuity(q = 0.01, certain_years = 0)
+show_annuity(value_annuity(q = 0.01, certain_years = 0))
 
 cat("five years certain\n")
-value_annuity(q = 0.01, certain_years = 5)
+show_annuity(value_annuity(q = 0.01, certain_years = 5))
 
 cat("lower mortality\n")
-value_annuity(q = 0.005, certain_years = 0)
+show_annuity(value_annuity(q = 0.005, certain_years = 0))
 
 cat("three years certain\n")
-value_annuity(q = 0.01, certain_years = 3)
+show_annuity(value_annuity(q = 0.01, certain_years = 3))
 
 # Geometric-series benchmark for the five-year certain contract.
-stopifnot(abs(value_annuity(0.01, 5) - 82275.39697905781) < 1e-8)
+stopifnot(abs(value_annuity(0.01, 5)$value - 82275.39697905781) < 1e-8)
 ```
 
 **Transfer feedback:** Three years certain has value £81,502.53, between £80,946.06 and £82,275.40. It adds only the first three years of post-death payments, a subset of the five-year guarantee. If 35% exercise, 350 payments of £500 total £175,000 and 650 policies continue. The future liability on those continuing policies is not specified; the immediate outgo is therefore not the total option cost.
@@ -1341,6 +1402,8 @@ Use the existing synthetic cohort: 1,000 policies, each with a £100,000 death b
 ### Sharing the death claim
 
 A quota-share treaty cedes 40% of every premium and pays the insurer 40% of every death claim. The insurer keeps all operating expenses; there is no commission. This is a deliberately simplified treaty. The policyholder's full claim remains the insurer's obligation: recovery is a separate receivable from the reinsurer. For 10 expected deaths in year one, gross claims are £1 million; promised recovery is £400,000 and the retained claim is £600,000. Premium ceded is 40% of £1,000,873.79, or £400,349.51. Expenses remain £20,000.
+
+Coverage mismatch is a separate risk from counterparty failure. For example, suppose a different treaty pays 40% only on eligible claims, and one £100,000 claim is excluded by its terms. On ten actual claims of £100,000 each, the insurer pays £1 million but the treaty promises 40% of £900,000, or £360,000; the insurer retains £640,000. A fully performing reinsurer pays that £360,000: the £40,000 difference from the original treaty's recovery arises from coverage, not default. Actual eligibility depends on the policy and treaty wording; this comparison does not change the original ledger below.
 
 ![Year-one expected premium, cession, expense, claim and reinsurance recovery timings.](figures/flows.svg)
 
@@ -1641,7 +1704,12 @@ assert shares.loc[3, "retained_claim"] == 0
 # Compare permanent failure with a payment delay in the liquidity sleeve.
 recovery = shares.loc[1, "ceded_claim"]
 failed = 0.2 * recovery
-buffer = 10000 + premium * 0.6 - 20000 + 20000 - 600000
+opening_cash = 10000
+retained_premium = premium * 0.6
+expenses = 20000
+asset_maturity = 20000
+retained_claims = 600000
+buffer = opening_cash + retained_premium - expenses + asset_maturity - retained_claims
 delay_gap = recovery - buffer
 print(f"Failed recovery={failed:.2f}; delay funding gap={delay_gap:.2f}")
 assert failed == 80000
@@ -1705,7 +1773,12 @@ stopifnot(shares$retained_claim[4] == 0)
 # Compare permanent failure with a payment delay in the liquidity sleeve.
 recovery <- shares$ceded_claim[2]
 failed <- 0.2 * recovery
-buffer <- 10000 + premium * 0.6 - 20000 + 20000 - 600000
+opening_cash <- 10000
+retained_premium <- premium * 0.6
+expenses <- 20000
+asset_maturity <- 20000
+retained_claims <- 600000
+buffer <- opening_cash + retained_premium - expenses + asset_maturity - retained_claims
 delay_gap <- recovery - buffer
 cat(sprintf("Failed recovery=%.2f; delay funding gap=%.2f\n", failed, delay_gap))
 stopifnot(failed == 80000)
@@ -1746,7 +1819,7 @@ Take the surviving policies in the synthetic cohort at the end of year five. In 
 
 Now suppose the investigation supports higher expected mortality for the remaining coverage, holding other case inputs fixed for this thought experiment. More expected death claims increase the estimated future claim outflows; changes in the number of survivors can also affect future premium and expense projections. Assess the net change and any change in the risk adjustment instead of inferring the total from claims alone. For a profitable group of contracts **without direct participation features**, an adverse change in fulfilment cash flows that relates to future service generally reduces the CSM, subject to the standard's conditions and measurement requirements. If the adverse change exceeds the available CSM, the excess is recognised as a loss. Thus a higher expected claim cost need not all become an immediate loss, but an exhausted margin cannot absorb unlimited deterioration. The [IFRS Foundation's accounting-model overview](https://www.ifrs.org/content/dam/ifrs/project/insurance-contracts/ifrs-standard/ifrs-17-accounting-model-a3-jan-2018.pdf) and [standard paragraphs 44 and B96–B97](https://www.ifrs.org/content/dam/ifrs/project/amendments-to-ifrs-17/ifrs-17-incorporating-the-june-2020-amendments.pdf) distinguish future-service changes from other changes. The linked standard incorporates amendments as at July 2020; check the current issued text and local adoption for practice.
 
-Contrast an unexpected claim for a death already incurred: it concerns past service and is not simply the same future-service CSM adjustment. A change in discount rates or financial risk also has different treatment under the general model. The exact reporting result depends on classification, grouping, existing CSM and other facts not provided here. Similarly, a reinsurer recovery failure cannot simply be deducted from the CSM to obtain an IFRS result. The brief's expected cash-flow and stress examples show why inputs matter; they do not supply the required accounting judgements.
+Contrast an unexpected claim for a death already incurred: it concerns past service and is not simply the same future-service CSM adjustment. A change in discount rates or financial risk also has different treatment under the general model. The exact reporting result depends on classification, grouping, existing CSM and other facts not provided here. Similarly, a reinsurer recovery failure cannot simply be deducted from the CSM to obtain an IFRS result. The preceding expected cash-flow and stress examples show why inputs matter; they do not supply the required accounting judgements.
 
 ### Prudential context and regional boundaries
 

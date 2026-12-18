@@ -9,14 +9,14 @@ expense = 20
 v = 1 / (1 + i)
 
 table = pd.DataFrame({"year": range(1, 11)})
-table["survival_start"] = p ** (table.year - 1)
-table["death_probability"] = table.survival_start * q
-table["discount"] = v ** table.year
-table["benefit_pv"] = benefit * table.death_probability * table.discount
-table["premium_pv"] = table.survival_start * v ** (table.year - 1)
+table["survival_start"] = p ** (table["year"] - 1)
+table["death_probability"] = table["survival_start"] * q
+table["discount"] = v ** table["year"]
+table["benefit_pv"] = benefit * table["death_probability"] * table["discount"]
+table["premium_pv"] = table["survival_start"] * v ** (table["year"] - 1)
 
-benefit_value = table.benefit_pv.sum()
-premium_factor = table.premium_pv.sum()
+benefit_value = table["benefit_pv"].sum()
+premium_factor = table["premium_pv"].sum()
 net = benefit_value / premium_factor
 premium = net + 30
 

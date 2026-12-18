@@ -29,20 +29,23 @@ price <- function(q, lapse) {
   annuity <- sum(table$premium_unit_pv)
   net_premium <- benefit / annuity
   gross_premium <- net_premium + 20 + 10
+  list(table = table, benefit = benefit, annuity = annuity,
+       net_premium = net_premium, gross_premium = gross_premium)
+}
 
-  print(table, n = Inf, width = Inf)
+show_price <- function(result) {
+  print(result$table, n = Inf, width = Inf)
   cat(sprintf(
     "benefit=%.6f annuity=%.6f net=%.6f gross=%.6f\n",
-    benefit, annuity, net_premium, gross_premium
+    result$benefit, result$annuity, result$net_premium, result$gross_premium
   ))
-  invisible(net_premium)
 }
 
 cat("base\n")
-price(q = 0.01, lapse = 0)
+show_price(price(q = 0.01, lapse = 0))
 
 cat("lapse\n")
-price(q = 0.01, lapse = 0.02)
+show_price(price(q = 0.01, lapse = 0.02))
 
 # Independent benchmark for the stated base assumptions.
-stopifnot(abs(price(0.01, 0) - 970.873786407767) < 1e-8)
+stopifnot(abs(price(0.01, 0)$net_premium - 970.873786407767) < 1e-8)

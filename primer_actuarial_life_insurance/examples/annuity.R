@@ -18,22 +18,25 @@ value_annuity <- function(q, certain_years) {
     ) |>
     select(year, survival, payment_probability, discount, payment_pv)
 
-  print(table, n = Inf, width = Inf)
-  cat(sprintf("expected present value=%.2f\n", sum(table$payment_pv)))
-  invisible(sum(table$payment_pv))
+  list(table = table, value = sum(table$payment_pv))
+}
+
+show_annuity <- function(result) {
+  print(result$table, n = Inf, width = Inf)
+  cat(sprintf("expected present value=%.2f\n", result$value))
 }
 
 cat("life only\n")
-value_annuity(q = 0.01, certain_years = 0)
+show_annuity(value_annuity(q = 0.01, certain_years = 0))
 
 cat("five years certain\n")
-value_annuity(q = 0.01, certain_years = 5)
+show_annuity(value_annuity(q = 0.01, certain_years = 5))
 
 cat("lower mortality\n")
-value_annuity(q = 0.005, certain_years = 0)
+show_annuity(value_annuity(q = 0.005, certain_years = 0))
 
 cat("three years certain\n")
-value_annuity(q = 0.01, certain_years = 3)
+show_annuity(value_annuity(q = 0.01, certain_years = 3))
 
 # Geometric-series benchmark for the five-year certain contract.
-stopifnot(abs(value_annuity(0.01, 5) - 82275.39697905781) < 1e-8)
+stopifnot(abs(value_annuity(0.01, 5)$value - 82275.39697905781) < 1e-8)

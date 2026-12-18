@@ -9,13 +9,18 @@ experience = pd.DataFrame(
         "observed_deaths": [10, 10],
     }
 )
+
+# Apply each duration-specific reference rate to its exposed policies.
 experience["expected_deaths"] = (
     experience["exposure"] * experience["reference_rate"]
 )
+
+# Fit one aggregate multiplier, then inspect the residual by duration.
 multiplier = (
     experience["observed_deaths"].sum()
     / experience["expected_deaths"].sum()
 )
+
 experience["flat_adjusted_expected"] = (
     experience["expected_deaths"] * multiplier
 )

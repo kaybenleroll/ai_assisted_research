@@ -1107,23 +1107,26 @@ display only.</p>
 <span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>  annuity <span class="ot">&lt;-</span> <span class="fu">sum</span>(table<span class="sc">$</span>premium_unit_pv)</span>
 <span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>  net_premium <span class="ot">&lt;-</span> benefit <span class="sc">/</span> annuity</span>
 <span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>  gross_premium <span class="ot">&lt;-</span> net_premium <span class="sc">+</span> <span class="dv">20</span> <span class="sc">+</span> <span class="dv">10</span></span>
-<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(table, <span class="at">n =</span> <span class="cn">Inf</span>, <span class="at">width =</span> <span class="cn">Inf</span>)</span>
-<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="fu">sprintf</span>(</span>
-<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;benefit=%.6f annuity=%.6f net=%.6f gross=%.6f</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
-<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>    benefit, annuity, net_premium, gross_premium</span>
-<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>  ))</span>
-<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">invisible</span>(net_premium)</span>
-<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;base</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
-<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a><span class="fu">price</span>(<span class="at">q =</span> <span class="fl">0.01</span>, <span class="at">lapse =</span> <span class="dv">0</span>)</span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">table =</span> table, <span class="at">benefit =</span> benefit, <span class="at">annuity =</span> annuity,</span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>       <span class="at">net_premium =</span> net_premium, <span class="at">gross_premium =</span> gross_premium)</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>show_price <span class="ot">&lt;-</span> <span class="cf">function</span>(result) {</span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(result<span class="sc">$</span>table, <span class="at">n =</span> <span class="cn">Inf</span>, <span class="at">width =</span> <span class="cn">Inf</span>)</span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="fu">sprintf</span>(</span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;benefit=%.6f annuity=%.6f net=%.6f gross=%.6f</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a>    result<span class="sc">$</span>benefit, result<span class="sc">$</span>annuity, result<span class="sc">$</span>net_premium, result<span class="sc">$</span>gross_premium</span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a>  ))</span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a>}</span>
 <span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;lapse</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
-<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a><span class="fu">price</span>(<span class="at">q =</span> <span class="fl">0.01</span>, <span class="at">lapse =</span> <span class="fl">0.02</span>)</span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;base</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a><span class="fu">show_price</span>(<span class="fu">price</span>(<span class="at">q =</span> <span class="fl">0.01</span>, <span class="at">lapse =</span> <span class="dv">0</span>))</span>
 <span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a><span class="co"># Independent benchmark for the stated base assumptions.</span></span>
-<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(<span class="fu">price</span>(<span class="fl">0.01</span>, <span class="dv">0</span>) <span class="sc">-</span> <span class="fl">970.873786407767</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>)</span></code></pre></div>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;lapse</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a><span class="fu">show_price</span>(<span class="fu">price</span>(<span class="at">q =</span> <span class="fl">0.01</span>, <span class="at">lapse =</span> <span class="fl">0.02</span>))</span>
+<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-50"><a href="#cb3-50" aria-hidden="true" tabindex="-1"></a><span class="co"># Independent benchmark for the stated base assumptions.</span></span>
+<span id="cb3-51"><a href="#cb3-51" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(<span class="fu">price</span>(<span class="fl">0.01</span>, <span class="dv">0</span>)<span class="sc">$</span>net_premium <span class="sc">-</span> <span class="fl">970.873786407767</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>)</span></code></pre></div>
 <figure>
 <img role="img" aria-label="Expected policies in force fall from 1,000 at issue to about 904 with no lapse and 737 with 2% lapse at year ten." src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1NDAiIGhlaWdodD0iMzIwIiB2aWV3Qm94PSIwIDAgNTQwIDMyMCI+PHJlY3Qgd2lkdGg9IjU0MCIgaGVpZ2h0PSIzMjAiIGZpbGw9IndoaXRlIi8+PGcgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiMyMjIiPjx0ZXh0IHg9IjcwIiB5PSIyNSI+RXhwZWN0ZWQgcG9saWNpZXMgaW4gZm9yY2U8L3RleHQ+PHBhdGggZD0iTTcwIDQ1IFYyNjAgSDQ3MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJibGFjayIvPjx0ZXh0IHg9IjI4IiB5PSI4NCI+MTAwMDwvdGV4dD48dGV4dCB4PSIzNCIgeT0iMjY0Ij4wPC90ZXh0Pjx0ZXh0IHg9IjY3IiB5PSIyODAiPjA8L3RleHQ+PHRleHQgeD0iNDYxIiB5PSIyODAiPjEwPC90ZXh0Pjx0ZXh0IHg9IjE5MCIgeT0iMzA1Ij5ZZWFycyBzaW5jZSBpc3N1ZTwvdGV4dD48dGV4dCB4PSIyODUiIHk9IjUwIiBmaWxsPSIjMjQ1YzkxIj5ObyBsYXBzZSAoc29saWQpPC90ZXh0Pjx0ZXh0IHg9IjI4NSIgeT0iNzAiIGZpbGw9IiNhMzRkMWYiPjIlIGxhcHNlIChkYXNoZWQpPC90ZXh0Pjxwb2x5bGluZSBwb2ludHM9IjcwLjAsODAuMCAxMTAuMCw4MS44IDE1MC4wLDgzLjYgMTkwLjAsODUuMyAyMzAuMCw4Ny4xIDI3MC4wLDg4LjggMzEwLjAsOTAuNSAzNTAuMCw5Mi4yIDM5MC4wLDkzLjkgNDMwLjAsOTUuNiA0NzAuMCw5Ny4yIiBmaWxsPSJub25lIiBzdHJva2U9IiMyNDVjOTEiIHN0cm9rZS13aWR0aD0iMyIvPjxwb2x5bGluZSBwb2ludHM9IjcwLjAsODAuMCAxMTAuMCw4NS40IDE1MC4wLDkwLjYgMTkwLjAsOTUuNyAyMzAuMCwxMDAuNiAyNzAuMCwxMDUuNCAzMTAuMCwxMTAuMSAzNTAuMCwxMTQuNiAzOTAuMCwxMTguOSA0MzAuMCwxMjMuMiA0NzAuMCwxMjcuMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYTM0ZDFmIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1kYXNoYXJyYXk9IjggNSIvPjwvZz48L3N2Zz4=" alt="Expected policies in force fall from 1,000 at issue to about 904 with no lapse and 737 with 2% lapse at year ten." />
 <figcaption aria-hidden="true">Expected policies in force fall from
@@ -1278,42 +1281,50 @@ statutory calculation.</p>
 <p><strong>Python:</strong></p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>premium <span class="op">=</span> <span class="dv">100000</span> <span class="op">*</span> <span class="fl">0.01</span> <span class="op">/</span> <span class="fl">1.03</span> <span class="op">+</span> <span class="dv">30</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> mortality <span class="kw">in</span> (<span class="fl">0.01</span>, <span class="fl">0.015</span>):</span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    years <span class="op">=</span> pd.DataFrame({<span class="st">&#39;year&#39;</span>: <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">11</span>)})</span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    years[<span class="st">&#39;in_force&#39;</span>] <span class="op">=</span> <span class="dv">1000</span> <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> mortality) <span class="op">**</span> (years[<span class="st">&#39;year&#39;</span>] <span class="op">-</span> <span class="dv">1</span>)</span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    years[<span class="st">&#39;start_net&#39;</span>] <span class="op">=</span> years[<span class="st">&#39;in_force&#39;</span>] <span class="op">*</span> (premium <span class="op">-</span> <span class="dv">20</span>)</span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    years[<span class="st">&#39;claims&#39;</span>] <span class="op">=</span> years[<span class="st">&#39;in_force&#39;</span>] <span class="op">*</span> mortality <span class="op">*</span> <span class="dv">100000</span></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    years[<span class="st">&#39;year_end_surplus&#39;</span>] <span class="op">=</span> years[<span class="st">&#39;start_net&#39;</span>] <span class="op">*</span> <span class="fl">1.03</span> <span class="op">-</span> years[<span class="st">&#39;claims&#39;</span>]</span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Independent benchmarks from the allowance and geometric cash-flow sums.</span></span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    expected_first, expected_pv <span class="op">=</span> ((<span class="dv">10300</span>, <span class="fl">84216.6113</span>) <span class="cf">if</span> mortality <span class="op">==</span> <span class="fl">0.01</span></span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>                                   <span class="cf">else</span> (<span class="op">-</span><span class="dv">489700</span>, <span class="op">-</span><span class="fl">3920644.9488</span>))</span>
-<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    present_value <span class="op">=</span> (years[<span class="st">&#39;year_end_surplus&#39;</span>] <span class="op">/</span> <span class="fl">1.03</span> <span class="op">**</span> years[<span class="st">&#39;year&#39;</span>]).<span class="bu">sum</span>()</span>
-<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="bu">abs</span>(years[<span class="st">&#39;year_end_surplus&#39;</span>].iloc[<span class="dv">0</span>] <span class="op">-</span> expected_first) <span class="op">&lt;</span> <span class="fl">0.01</span></span>
-<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="bu">abs</span>(present_value <span class="op">-</span> expected_pv) <span class="op">&lt;</span> <span class="fl">0.01</span></span>
-<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&#39;</span><span class="ch">\n</span><span class="ss">mortality = </span><span class="sc">{</span>mortality<span class="sc">:.1%}</span><span class="ss">&#39;</span>)</span>
-<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(years.<span class="bu">round</span>(<span class="dv">2</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span>
-<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">&#39;issue-date PV:&#39;</span>, <span class="bu">round</span>(present_value, <span class="dv">2</span>))</span></code></pre></div>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Premium is fixed at issue; compare two subsequent mortality assumptions.</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>premium <span class="op">=</span> <span class="dv">100000</span> <span class="op">*</span> <span class="fl">0.01</span> <span class="op">/</span> <span class="fl">1.03</span> <span class="op">+</span> <span class="dv">30</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> mortality <span class="kw">in</span> (<span class="fl">0.01</span>, <span class="fl">0.015</span>):</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Start-of-year net premiums earn interest before year-end claims.</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    years <span class="op">=</span> pd.DataFrame({<span class="st">&#39;year&#39;</span>: <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">11</span>)})</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    years[<span class="st">&#39;in_force&#39;</span>] <span class="op">=</span> <span class="dv">1000</span> <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> mortality) <span class="op">**</span> (years[<span class="st">&#39;year&#39;</span>] <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    years[<span class="st">&#39;start_net&#39;</span>] <span class="op">=</span> years[<span class="st">&#39;in_force&#39;</span>] <span class="op">*</span> (premium <span class="op">-</span> <span class="dv">20</span>)</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    years[<span class="st">&#39;claims&#39;</span>] <span class="op">=</span> years[<span class="st">&#39;in_force&#39;</span>] <span class="op">*</span> mortality <span class="op">*</span> <span class="dv">100000</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    years[<span class="st">&#39;year_end_surplus&#39;</span>] <span class="op">=</span> years[<span class="st">&#39;start_net&#39;</span>] <span class="op">*</span> <span class="fl">1.03</span> <span class="op">-</span> years[<span class="st">&#39;claims&#39;</span>]</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Independent benchmarks from the allowance and geometric cash-flow sums.</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    expected_first, expected_pv <span class="op">=</span> ((<span class="dv">10300</span>, <span class="fl">84216.6113</span>) <span class="cf">if</span> mortality <span class="op">==</span> <span class="fl">0.01</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>                                   <span class="cf">else</span> (<span class="op">-</span><span class="dv">489700</span>, <span class="op">-</span><span class="fl">3920644.9488</span>))</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    present_value <span class="op">=</span> (years[<span class="st">&#39;year_end_surplus&#39;</span>] <span class="op">/</span> <span class="fl">1.03</span> <span class="op">**</span> years[<span class="st">&#39;year&#39;</span>]).<span class="bu">sum</span>()</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="bu">abs</span>(years[<span class="st">&#39;year_end_surplus&#39;</span>].iloc[<span class="dv">0</span>] <span class="op">-</span> expected_first) <span class="op">&lt;</span> <span class="fl">0.01</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="bu">abs</span>(present_value <span class="op">-</span> expected_pv) <span class="op">&lt;</span> <span class="fl">0.01</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&#39;</span><span class="ch">\n</span><span class="ss">mortality = </span><span class="sc">{</span>mortality<span class="sc">:.1%}</span><span class="ss">&#39;</span>)</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(years.<span class="bu">round</span>(<span class="dv">2</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">&#39;issue-date PV:&#39;</span>, <span class="bu">round</span>(present_value, <span class="dv">2</span>))</span></code></pre></div>
 <p><strong>R:</strong></p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>premium <span class="ot">&lt;-</span> <span class="dv">100000</span> <span class="sc">*</span> <span class="fl">0.01</span> <span class="sc">/</span> <span class="fl">1.03</span> <span class="sc">+</span> <span class="dv">30</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (mortality <span class="cf">in</span> <span class="fu">c</span>(<span class="fl">0.01</span>, <span class="fl">0.015</span>)) {</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  years <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">year =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>) <span class="sc">|&gt;</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">in_force =</span> <span class="dv">1000</span> <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> mortality)<span class="sc">^</span>(year <span class="sc">-</span> <span class="dv">1</span>),</span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>           <span class="at">start_net =</span> in_force <span class="sc">*</span> (premium <span class="sc">-</span> <span class="dv">20</span>),</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>           <span class="at">claims =</span> in_force <span class="sc">*</span> mortality <span class="sc">*</span> <span class="dv">100000</span>,</span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>           <span class="at">year_end_surplus =</span> start_net <span class="sc">*</span> <span class="fl">1.03</span> <span class="sc">-</span> claims)</span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Independent benchmarks from the allowance and geometric cash-flow sums.</span></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  expected_first <span class="ot">&lt;-</span> <span class="cf">if</span> (mortality <span class="sc">==</span> <span class="fl">0.01</span>) <span class="dv">10300</span> <span class="cf">else</span> <span class="sc">-</span><span class="dv">489700</span></span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  expected_pv <span class="ot">&lt;-</span> <span class="cf">if</span> (mortality <span class="sc">==</span> <span class="fl">0.01</span>) <span class="fl">84216.6113</span> <span class="cf">else</span> <span class="sc">-</span><span class="fl">3920644.9488</span></span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  present_value <span class="ot">&lt;-</span> <span class="fu">sum</span>(years<span class="sc">$</span>year_end_surplus <span class="sc">/</span> <span class="fl">1.03</span><span class="sc">^</span>years<span class="sc">$</span>year)</span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="fu">abs</span>(years<span class="sc">$</span>year_end_surplus[<span class="dv">1</span>] <span class="sc">-</span> expected_first) <span class="sc">&lt;</span> <span class="fl">0.01</span>,</span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>            <span class="fu">abs</span>(present_value <span class="sc">-</span> expected_pv) <span class="sc">&lt;</span> <span class="fl">0.01</span>)</span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&#39;</span><span class="sc">\n</span><span class="st">mortality =&#39;</span>, mortality, <span class="st">&#39;</span><span class="sc">\n</span><span class="st">&#39;</span>)</span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(years, <span class="at">n =</span> <span class="dv">10</span>)</span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&#39;issue-date PV:&#39;</span>, <span class="fu">sum</span>(years<span class="sc">$</span>year_end_surplus <span class="sc">/</span> <span class="fl">1.03</span><span class="sc">^</span>years<span class="sc">$</span>year), <span class="st">&#39;</span><span class="sc">\n</span><span class="st">&#39;</span>)</span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Premium is fixed at issue; compare two subsequent mortality assumptions.</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>premium <span class="ot">&lt;-</span> <span class="dv">100000</span> <span class="sc">*</span> <span class="fl">0.01</span> <span class="sc">/</span> <span class="fl">1.03</span> <span class="sc">+</span> <span class="dv">30</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (mortality <span class="cf">in</span> <span class="fu">c</span>(<span class="fl">0.01</span>, <span class="fl">0.015</span>)) {</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Start-of-year net premiums earn interest before year-end claims.</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  years <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">year =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>) <span class="sc">|&gt;</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">in_force =</span> <span class="dv">1000</span> <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> mortality)<span class="sc">^</span>(year <span class="sc">-</span> <span class="dv">1</span>),</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>           <span class="at">start_net =</span> in_force <span class="sc">*</span> (premium <span class="sc">-</span> <span class="dv">20</span>),</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>           <span class="at">claims =</span> in_force <span class="sc">*</span> mortality <span class="sc">*</span> <span class="dv">100000</span>,</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>           <span class="at">year_end_surplus =</span> start_net <span class="sc">*</span> <span class="fl">1.03</span> <span class="sc">-</span> claims)</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Independent benchmarks from the allowance and geometric cash-flow sums.</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>  expected_first <span class="ot">&lt;-</span> <span class="cf">if</span> (mortality <span class="sc">==</span> <span class="fl">0.01</span>) <span class="dv">10300</span> <span class="cf">else</span> <span class="sc">-</span><span class="dv">489700</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>  expected_pv <span class="ot">&lt;-</span> <span class="cf">if</span> (mortality <span class="sc">==</span> <span class="fl">0.01</span>) <span class="fl">84216.6113</span> <span class="cf">else</span> <span class="sc">-</span><span class="fl">3920644.9488</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>  present_value <span class="ot">&lt;-</span> <span class="fu">sum</span>(years<span class="sc">$</span>year_end_surplus <span class="sc">/</span> <span class="fl">1.03</span><span class="sc">^</span>years<span class="sc">$</span>year)</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="fu">abs</span>(years<span class="sc">$</span>year_end_surplus[<span class="dv">1</span>] <span class="sc">-</span> expected_first) <span class="sc">&lt;</span> <span class="fl">0.01</span>,</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>            <span class="fu">abs</span>(present_value <span class="sc">-</span> expected_pv) <span class="sc">&lt;</span> <span class="fl">0.01</span>)</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&#39;</span><span class="sc">\n</span><span class="st">mortality =&#39;</span>, mortality, <span class="st">&#39;</span><span class="sc">\n</span><span class="st">&#39;</span>)</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(years, <span class="at">n =</span> <span class="dv">10</span>)</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&#39;issue-date PV:&#39;</span>, <span class="fu">sum</span>(years<span class="sc">$</span>year_end_surplus <span class="sc">/</span> <span class="fl">1.03</span><span class="sc">^</span>years<span class="sc">$</span>year), <span class="st">&#39;</span><span class="sc">\n</span><span class="st">&#39;</span>)</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
 <h1 data-number="2" role="heading" aria-level="2" id="investigating-experience-before-changing-assumptions"><span class="header-section-number">2</span> Investigating experience before
 changing assumptions</h1>
 <p>The 1% mortality assumption is an input to the pricing model. In
@@ -1774,27 +1785,32 @@ standalone examples reproduce the arithmetic.</p>
 <span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;observed_deaths&quot;</span>: [<span class="dv">10</span>, <span class="dv">10</span>],</span>
 <span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    }</span>
 <span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>experience[<span class="st">&quot;expected_deaths&quot;</span>] <span class="op">=</span> (</span>
-<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    experience[<span class="st">&quot;exposure&quot;</span>] <span class="op">*</span> experience[<span class="st">&quot;reference_rate&quot;</span>]</span>
-<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>multiplier <span class="op">=</span> (</span>
-<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>    experience[<span class="st">&quot;observed_deaths&quot;</span>].<span class="bu">sum</span>()</span>
-<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>    <span class="op">/</span> experience[<span class="st">&quot;expected_deaths&quot;</span>].<span class="bu">sum</span>()</span>
-<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>experience[<span class="st">&quot;flat_adjusted_expected&quot;</span>] <span class="op">=</span> (</span>
-<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>    experience[<span class="st">&quot;expected_deaths&quot;</span>] <span class="op">*</span> multiplier</span>
-<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>experience[<span class="st">&quot;observed_minus_adjusted&quot;</span>] <span class="op">=</span> (</span>
-<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>    experience[<span class="st">&quot;observed_deaths&quot;</span>] <span class="op">-</span> experience[<span class="st">&quot;flat_adjusted_expected&quot;</span>]</span>
-<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(experience.to_string(index<span class="op">=</span><span class="va">False</span>))</span>
-<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Aggregate multiplier: </span><span class="sc">{</span>multiplier<span class="sc">:.6f}</span><span class="ss">&quot;</span>)</span>
-<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a><span class="co"># Independent hand benchmarks: 20/15, 10 - 20/3, and 10 - 40/3.</span></span>
-<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">abs</span>(multiplier <span class="op">-</span> <span class="dv">4</span> <span class="op">/</span> <span class="dv">3</span>) <span class="op">&lt;</span> <span class="fl">1e-12</span></span>
-<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">abs</span>(experience.loc[<span class="dv">0</span>, <span class="st">&quot;observed_minus_adjusted&quot;</span>] <span class="op">-</span> <span class="dv">10</span> <span class="op">/</span> <span class="dv">3</span>) <span class="op">&lt;</span> <span class="fl">1e-12</span></span>
-<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">abs</span>(experience.loc[<span class="dv">1</span>, <span class="st">&quot;observed_minus_adjusted&quot;</span>] <span class="op">+</span> <span class="dv">10</span> <span class="op">/</span> <span class="dv">3</span>) <span class="op">&lt;</span> <span class="fl">1e-12</span></span></code></pre></div>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Apply each duration-specific reference rate to its exposed policies.</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>experience[<span class="st">&quot;expected_deaths&quot;</span>] <span class="op">=</span> (</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>    experience[<span class="st">&quot;exposure&quot;</span>] <span class="op">*</span> experience[<span class="st">&quot;reference_rate&quot;</span>]</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a><span class="co"># Fit one aggregate multiplier, then inspect the residual by duration.</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>multiplier <span class="op">=</span> (</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>    experience[<span class="st">&quot;observed_deaths&quot;</span>].<span class="bu">sum</span>()</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>    <span class="op">/</span> experience[<span class="st">&quot;expected_deaths&quot;</span>].<span class="bu">sum</span>()</span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>experience[<span class="st">&quot;flat_adjusted_expected&quot;</span>] <span class="op">=</span> (</span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>    experience[<span class="st">&quot;expected_deaths&quot;</span>] <span class="op">*</span> multiplier</span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>experience[<span class="st">&quot;observed_minus_adjusted&quot;</span>] <span class="op">=</span> (</span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>    experience[<span class="st">&quot;observed_deaths&quot;</span>] <span class="op">-</span> experience[<span class="st">&quot;flat_adjusted_expected&quot;</span>]</span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(experience.to_string(index<span class="op">=</span><span class="va">False</span>))</span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Aggregate multiplier: </span><span class="sc">{</span>multiplier<span class="sc">:.6f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a><span class="co"># Independent hand benchmarks: 20/15, 10 - 20/3, and 10 - 40/3.</span></span>
+<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">abs</span>(multiplier <span class="op">-</span> <span class="dv">4</span> <span class="op">/</span> <span class="dv">3</span>) <span class="op">&lt;</span> <span class="fl">1e-12</span></span>
+<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">abs</span>(experience.loc[<span class="dv">0</span>, <span class="st">&quot;observed_minus_adjusted&quot;</span>] <span class="op">-</span> <span class="dv">10</span> <span class="op">/</span> <span class="dv">3</span>) <span class="op">&lt;</span> <span class="fl">1e-12</span></span>
+<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">abs</span>(experience.loc[<span class="dv">1</span>, <span class="st">&quot;observed_minus_adjusted&quot;</span>] <span class="op">+</span> <span class="dv">10</span> <span class="op">/</span> <span class="dv">3</span>) <span class="op">&lt;</span> <span class="fl">1e-12</span></span></code></pre></div>
 <p><strong>R:</strong></p>
 <div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -1804,23 +1820,28 @@ standalone examples reproduce the arithmetic.</p>
 <span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">exposure =</span> <span class="fu">c</span>(<span class="dv">500</span>, <span class="dv">500</span>),</span>
 <span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">reference_rate =</span> <span class="fu">c</span>(<span class="fl">0.01</span>, <span class="fl">0.02</span>),</span>
 <span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">observed_deaths =</span> <span class="fu">c</span>(<span class="dv">10</span>, <span class="dv">10</span>)</span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
-<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">expected_deaths =</span> exposure <span class="sc">*</span> reference_rate)</span>
-<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>multiplier <span class="ot">&lt;-</span> <span class="fu">sum</span>(experience<span class="sc">$</span>observed_deaths) <span class="sc">/</span> <span class="fu">sum</span>(experience<span class="sc">$</span>expected_deaths)</span>
-<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>experience <span class="ot">&lt;-</span> experience <span class="sc">|&gt;</span></span>
-<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">flat_adjusted_expected =</span> expected_deaths <span class="sc">*</span> multiplier,</span>
-<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">observed_minus_adjusted =</span> observed_deaths <span class="sc">-</span> flat_adjusted_expected</span>
-<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(experience, <span class="at">n =</span> <span class="dv">2</span>)</span>
-<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Aggregate multiplier: %.6f</span><span class="sc">\n</span><span class="st">&quot;</span>, multiplier))</span>
-<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a><span class="co"># Independent hand benchmarks: 20/15, 10 - 20/3, and 10 - 40/3.</span></span>
-<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(multiplier <span class="sc">-</span> <span class="dv">4</span> <span class="sc">/</span> <span class="dv">3</span>) <span class="sc">&lt;</span> <span class="fl">1e-12</span>)</span>
-<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(experience<span class="sc">$</span>observed_minus_adjusted[<span class="dv">1</span>] <span class="sc">-</span> <span class="dv">10</span> <span class="sc">/</span> <span class="dv">3</span>) <span class="sc">&lt;</span> <span class="fl">1e-12</span>)</span>
-<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(experience<span class="sc">$</span>observed_minus_adjusted[<span class="dv">2</span>] <span class="sc">+</span> <span class="dv">10</span> <span class="sc">/</span> <span class="dv">3</span>) <span class="sc">&lt;</span> <span class="fl">1e-12</span>)</span></code></pre></div>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Apply each duration-specific reference rate to its exposed policies.</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>experience <span class="ot">&lt;-</span> experience <span class="sc">|&gt;</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">expected_deaths =</span> exposure <span class="sc">*</span> reference_rate)</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Fit one aggregate multiplier, then inspect the residual by duration.</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>multiplier <span class="ot">&lt;-</span> <span class="fu">sum</span>(experience<span class="sc">$</span>observed_deaths) <span class="sc">/</span> <span class="fu">sum</span>(experience<span class="sc">$</span>expected_deaths)</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>experience <span class="ot">&lt;-</span> experience <span class="sc">|&gt;</span></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">flat_adjusted_expected =</span> expected_deaths <span class="sc">*</span> multiplier,</span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">observed_minus_adjusted =</span> observed_deaths <span class="sc">-</span> flat_adjusted_expected</span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(experience, <span class="at">n =</span> <span class="dv">2</span>)</span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Aggregate multiplier: %.6f</span><span class="sc">\n</span><span class="st">&quot;</span>, multiplier))</span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a><span class="co"># Independent hand benchmarks: 20/15, 10 - 20/3, and 10 - 40/3.</span></span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(multiplier <span class="sc">-</span> <span class="dv">4</span> <span class="sc">/</span> <span class="dv">3</span>) <span class="sc">&lt;</span> <span class="fl">1e-12</span>)</span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(experience<span class="sc">$</span>observed_minus_adjusted[<span class="dv">1</span>] <span class="sc">-</span> <span class="dv">10</span> <span class="sc">/</span> <span class="dv">3</span>) <span class="sc">&lt;</span> <span class="fl">1e-12</span>)</span>
+<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(experience<span class="sc">$</span>observed_minus_adjusted[<span class="dv">2</span>] <span class="sc">+</span> <span class="dv">10</span> <span class="sc">/</span> <span class="dv">3</span>) <span class="sc">&lt;</span> <span class="fl">1e-12</span>)</span></code></pre></div>
 <h2 data-number="3.3" role="heading" aria-level="3" id="a-lapse-competes-with-a-death-claim"><span class="header-section-number">3.3</span> A lapse competes with a death
 claim</h2>
 <p>As in the pricing case, death and lapse are mutually exclusive events
@@ -1907,6 +1928,33 @@ lapses, expenses, guarantees, capital and tax matter in practice; none
 is calibrated here. The <a href="https://www.ifrs.org/issued-standards/list-of-standards/ifrs-17-insurance-contracts/">IFRS
 17 standard</a> describes its own grouping, fulfilment cash flows and
 service margin.</p>
+<p>For a lapse roll-forward, instead stipulate competing annual
+probabilities of 1% death and 2% lapse, a zero surrender payment, and
+97% remaining in force. Keep the same premium, expense, interest and
+reserve basis. The six-year and five-year values immediately before
+premium are respectively
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mn>4</mn></msub><mo>=</mo><mi>−</mi><mi>£</mi><mn>51.911839</mn></mrow><annotation encoding="application/x-tex">V_4=-£51.911839</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mn>5</mn></msub><mo>=</mo><mi>−</mi><mi>£</mi><mn>44.504323</mn></mrow><annotation encoding="application/x-tex">V_5=-£44.504323</annotation></semantics></math>.
+Per policy in force at time four, the accumulated opening balance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>V</mi><mn>4</mn></msub><mo>+</mo><mn>1</mn><mo>,</mo><mn>000.873786</mn><mo>−</mo><mn>20</mn><mo stretchy="false" form="postfix">)</mo><mo>×</mo><mn>1.03</mn><mo>=</mo><mi>£</mi><mn>956.830806</mn></mrow><annotation encoding="application/x-tex">(V_4+1,000.873786-20)\times1.03=£956.830806</annotation></semantics></math>.
+At year end this equals the £1,000 expected death claim plus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.97</mn><msub><mi>V</mi><mn>5</mn></msub><mo>=</mo><mi>−</mi><mi>£</mi><mn>43.169194</mn></mrow><annotation encoding="application/x-tex">0.97V_5=-£43.169194</annotation></semantics></math>
+for continuing policies; the lapse contribution is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.02</mn><mo>×</mo><mi>£</mi><mn>0</mn><mo>=</mo><mi>£</mi><mn>0</mn></mrow><annotation encoding="application/x-tex">0.02\times£0=£0</annotation></semantics></math>.
+The lapse probability reduces the number carrying the next reserve; it
+does not create an additional cash payment under these terms. The
+figures follow independently from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>t</mi></msub><mo>=</mo><mi>−</mi><mn>10</mn><msubsup><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><mrow><mn>9</mn><mo>−</mo><mi>t</mi></mrow></msubsup><mo stretchy="false" form="prefix">(</mo><mn>0.97</mn><mi>/</mi><mn>1.03</mn><msup><mo stretchy="false" form="postfix">)</mo><mi>k</mi></msup></mrow><annotation encoding="application/x-tex">V_t=-10\sum_{k=0}^{9-t}(0.97/1.03)^k</annotation></semantics></math>,
+because the fixed net premium still equals the discounted one-year
+expected death claim on this flat basis.</p>
+<p>The effect is not always a positive release: here the next reserve is
+negative, so removing a continuing policy also removes a negative value.
+A positive surrender payment, different mortality or expense
+assumptions, or a different reserve basis would change the calculation.
+The equation uses probabilities conditional on being in force at the
+start and assumes the stipulated competing events; it is not a general
+rule for separately estimated decrement rates.</p>
 <h2 data-number="4.2" role="heading" aria-level="3" id="try-a-roll-forward-diagnosis"><span class="header-section-number">4.2</span> Try a roll-forward
 diagnosis</h2>
 <p>A colleague checks a policy still in force at time 4 on the same
@@ -2002,54 +2050,77 @@ Foundation overview</a>.</p>
 <p><strong>Python:</strong></p>
 <div class="sourceCode" id="cb11"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>premium <span class="op">=</span> <span class="dv">100000</span> <span class="op">*</span> <span class="fl">0.01</span> <span class="op">/</span> <span class="fl">1.03</span> <span class="op">+</span> <span class="dv">30</span></span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> interest <span class="kw">in</span> (<span class="fl">0.01</span>, <span class="fl">0.03</span>):</span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    reserve <span class="op">=</span> <span class="fl">0.0</span></span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    rows <span class="op">=</span> []</span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> year <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">9</span>, <span class="dv">3</span>, <span class="op">-</span><span class="dv">1</span>):</span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>        next_reserve <span class="op">=</span> reserve</span>
-<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>        reserve <span class="op">=</span> (<span class="dv">1000</span> <span class="op">+</span> <span class="fl">0.99</span> <span class="op">*</span> next_reserve) <span class="op">/</span> (<span class="dv">1</span> <span class="op">+</span> interest) <span class="op">-</span> premium <span class="op">+</span> <span class="dv">20</span></span>
-<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>        rows.append({<span class="st">&#39;time&#39;</span>: year, <span class="st">&#39;reserve&#39;</span>: reserve, <span class="st">&#39;next_reserve&#39;</span>: next_reserve})</span>
-<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    table <span class="op">=</span> pd.DataFrame(rows).sort_values(<span class="st">&#39;time&#39;</span>)</span>
-<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Independent geometric-sum and roll-forward benchmarks.</span></span>
-<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> interest <span class="op">==</span> <span class="fl">0.01</span>:</span>
-<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>        targets <span class="op">=</span> (<span class="fl">52.68245718</span>, <span class="fl">44.33515760</span>, <span class="fl">1043.891806</span>)</span>
-<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span>:</span>
-<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>        targets <span class="op">=</span> (<span class="op">-</span><span class="fl">54.46773820</span>, <span class="op">-</span><span class="fl">46.26441449</span>, <span class="fl">954.198230</span>)</span>
-<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>    actual <span class="op">=</span> (table.iloc[<span class="dv">0</span>][<span class="st">&#39;reserve&#39;</span>], table.iloc[<span class="dv">0</span>][<span class="st">&#39;next_reserve&#39;</span>],</span>
-<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>              (table.iloc[<span class="dv">0</span>][<span class="st">&#39;reserve&#39;</span>] <span class="op">+</span> premium <span class="op">-</span> <span class="dv">20</span>) <span class="op">*</span> (<span class="dv">1</span> <span class="op">+</span> interest))</span>
-<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="bu">all</span>(<span class="bu">abs</span>(a <span class="op">-</span> b) <span class="op">&lt;</span> <span class="fl">0.00001</span> <span class="cf">for</span> a, b <span class="kw">in</span> <span class="bu">zip</span>(actual, targets))</span>
-<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&#39;interest </span><span class="sc">{</span>interest<span class="sc">:.0%}</span><span class="ss">&#39;</span>)</span>
-<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(table.<span class="bu">round</span>(<span class="dv">4</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span>
-<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>    row <span class="op">=</span> table.iloc[<span class="dv">0</span>]</span>
-<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>    left <span class="op">=</span> (row[<span class="st">&#39;reserve&#39;</span>] <span class="op">+</span> premium <span class="op">-</span> <span class="dv">20</span>) <span class="op">*</span> (<span class="dv">1</span> <span class="op">+</span> interest)</span>
-<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>    right <span class="op">=</span> <span class="dv">1000</span> <span class="op">+</span> <span class="fl">0.99</span> <span class="op">*</span> row[<span class="st">&#39;next_reserve&#39;</span>]</span>
-<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">&#39;year-four roll-forward:&#39;</span>, <span class="bu">round</span>(left, <span class="dv">4</span>), <span class="st">&#39;=&#39;</span>, <span class="bu">round</span>(right, <span class="dv">4</span>))</span></code></pre></div>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Keep the issue premium fixed while changing the valuation interest rate.</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>premium <span class="op">=</span> <span class="dv">100000</span> <span class="op">*</span> <span class="fl">0.01</span> <span class="op">/</span> <span class="fl">1.03</span> <span class="op">+</span> <span class="dv">30</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> interest <span class="kw">in</span> (<span class="fl">0.01</span>, <span class="fl">0.03</span>):</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    reserve <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    rows <span class="op">=</span> []</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> year <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">9</span>, <span class="dv">3</span>, <span class="op">-</span><span class="dv">1</span>):</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>        next_reserve <span class="op">=</span> reserve</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Discount expected year-end claims and the survivors&#39; next reserve.</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>        expected_claims <span class="op">=</span> <span class="dv">1000</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>        continuation <span class="op">=</span> <span class="fl">0.99</span> <span class="op">*</span> next_reserve</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>        future_outgo <span class="op">=</span> (expected_claims <span class="op">+</span> continuation) <span class="op">/</span> (<span class="dv">1</span> <span class="op">+</span> interest)</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Premium and expense occur at the start of the year.</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>        reserve <span class="op">=</span> future_outgo <span class="op">-</span> premium <span class="op">+</span> <span class="dv">20</span></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>        rows.append(</span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>            {<span class="st">&quot;time&quot;</span>: year, <span class="st">&quot;reserve&quot;</span>: reserve, <span class="st">&quot;next_reserve&quot;</span>: next_reserve}</span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>    table <span class="op">=</span> pd.DataFrame(rows).sort_values(<span class="st">&#39;time&#39;</span>)</span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Independent geometric-sum and roll-forward benchmarks.</span></span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> interest <span class="op">==</span> <span class="fl">0.01</span>:</span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a>        targets <span class="op">=</span> (<span class="fl">52.68245718</span>, <span class="fl">44.33515760</span>, <span class="fl">1043.891806</span>)</span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span>:</span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>        targets <span class="op">=</span> (<span class="op">-</span><span class="fl">54.46773820</span>, <span class="op">-</span><span class="fl">46.26441449</span>, <span class="fl">954.198230</span>)</span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>    actual <span class="op">=</span> (table.iloc[<span class="dv">0</span>][<span class="st">&#39;reserve&#39;</span>], table.iloc[<span class="dv">0</span>][<span class="st">&#39;next_reserve&#39;</span>],</span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>              (table.iloc[<span class="dv">0</span>][<span class="st">&#39;reserve&#39;</span>] <span class="op">+</span> premium <span class="op">-</span> <span class="dv">20</span>) <span class="op">*</span> (<span class="dv">1</span> <span class="op">+</span> interest))</span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="bu">all</span>(<span class="bu">abs</span>(a <span class="op">-</span> b) <span class="op">&lt;</span> <span class="fl">0.00001</span> <span class="cf">for</span> a, b <span class="kw">in</span> <span class="bu">zip</span>(actual, targets))</span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&#39;interest </span><span class="sc">{</span>interest<span class="sc">:.0%}</span><span class="ss">&#39;</span>)</span>
+<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(table.<span class="bu">round</span>(<span class="dv">4</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span>
+<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a>    row <span class="op">=</span> table.iloc[<span class="dv">0</span>]</span>
+<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a>    left <span class="op">=</span> (row[<span class="st">&#39;reserve&#39;</span>] <span class="op">+</span> premium <span class="op">-</span> <span class="dv">20</span>) <span class="op">*</span> (<span class="dv">1</span> <span class="op">+</span> interest)</span>
+<span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1"></a>    right <span class="op">=</span> <span class="dv">1000</span> <span class="op">+</span> <span class="fl">0.99</span> <span class="op">*</span> row[<span class="st">&#39;next_reserve&#39;</span>]</span>
+<span id="cb11-37"><a href="#cb11-37" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">&#39;year-four roll-forward:&#39;</span>, <span class="bu">round</span>(left, <span class="dv">4</span>), <span class="st">&#39;=&#39;</span>, <span class="bu">round</span>(right, <span class="dv">4</span>))</span></code></pre></div>
 <p><strong>R:</strong></p>
 <div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>premium <span class="ot">&lt;-</span> <span class="dv">100000</span> <span class="sc">*</span> <span class="fl">0.01</span> <span class="sc">/</span> <span class="fl">1.03</span> <span class="sc">+</span> <span class="dv">30</span></span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (interest <span class="cf">in</span> <span class="fu">c</span>(<span class="fl">0.01</span>, <span class="fl">0.03</span>)) {</span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  reserve <span class="ot">&lt;-</span> <span class="dv">0</span></span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  rows <span class="ot">&lt;-</span> <span class="fu">list</span>()</span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (year <span class="cf">in</span> <span class="dv">9</span><span class="sc">:</span><span class="dv">4</span>) {</span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>    next_reserve <span class="ot">&lt;-</span> reserve</span>
-<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>    reserve <span class="ot">&lt;-</span> (<span class="dv">1000</span> <span class="sc">+</span> <span class="fl">0.99</span> <span class="sc">*</span> next_reserve) <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">+</span> interest) <span class="sc">-</span> premium <span class="sc">+</span> <span class="dv">20</span></span>
-<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>    rows[[<span class="fu">length</span>(rows) <span class="sc">+</span> <span class="dv">1</span>]] <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">time =</span> year, <span class="at">reserve =</span> reserve,</span>
-<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>                                      <span class="at">next_reserve =</span> next_reserve)</span>
-<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>  table <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(rows) <span class="sc">|&gt;</span> <span class="fu">arrange</span>(time)</span>
-<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Independent geometric-sum and roll-forward benchmarks.</span></span>
-<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>  targets <span class="ot">&lt;-</span> <span class="cf">if</span> (interest <span class="sc">==</span> <span class="fl">0.01</span>) <span class="fu">c</span>(<span class="fl">52.68245718</span>, <span class="fl">44.33515760</span>, <span class="fl">1043.891806</span>) <span class="cf">else</span></span>
-<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">c</span>(<span class="sc">-</span><span class="fl">54.46773820</span>, <span class="sc">-</span><span class="fl">46.26441449</span>, <span class="fl">954.198230</span>)</span>
-<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>  left <span class="ot">&lt;-</span> (table<span class="sc">$</span>reserve[<span class="dv">1</span>] <span class="sc">+</span> premium <span class="sc">-</span> <span class="dv">20</span>) <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">+</span> interest)</span>
-<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>  right <span class="ot">&lt;-</span> <span class="dv">1000</span> <span class="sc">+</span> <span class="fl">0.99</span> <span class="sc">*</span> table<span class="sc">$</span>next_reserve[<span class="dv">1</span>]</span>
-<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>  actual <span class="ot">&lt;-</span> <span class="fu">c</span>(table<span class="sc">$</span>reserve[<span class="dv">1</span>], table<span class="sc">$</span>next_reserve[<span class="dv">1</span>], left)</span>
-<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">abs</span>(actual <span class="sc">-</span> targets) <span class="sc">&lt;</span> <span class="fl">0.00001</span>))</span>
-<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&#39;</span><span class="sc">\n</span><span class="st">interest&#39;</span>, interest, <span class="st">&#39;</span><span class="sc">\n</span><span class="st">&#39;</span>)</span>
-<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(table, <span class="at">n =</span> <span class="dv">6</span>)</span>
-<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&#39;year-four roll-forward:&#39;</span>, left, <span class="st">&#39;=&#39;</span>, right, <span class="st">&#39;</span><span class="sc">\n</span><span class="st">&#39;</span>)</span>
-<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Keep the issue premium fixed while changing the valuation interest rate.</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>premium <span class="ot">&lt;-</span> <span class="dv">100000</span> <span class="sc">*</span> <span class="fl">0.01</span> <span class="sc">/</span> <span class="fl">1.03</span> <span class="sc">+</span> <span class="dv">30</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (interest <span class="cf">in</span> <span class="fu">c</span>(<span class="fl">0.01</span>, <span class="fl">0.03</span>)) {</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  reserve <span class="ot">&lt;-</span> <span class="dv">0</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>  rows <span class="ot">&lt;-</span> <span class="fu">list</span>()</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (year <span class="cf">in</span> <span class="dv">9</span><span class="sc">:</span><span class="dv">4</span>) {</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>    next_reserve <span class="ot">&lt;-</span> reserve</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Discount expected year-end claims and the survivors&#39; next reserve.</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>    expected_claims <span class="ot">&lt;-</span> <span class="dv">1000</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>    continuation <span class="ot">&lt;-</span> <span class="fl">0.99</span> <span class="sc">*</span> next_reserve</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>    future_outgo <span class="ot">&lt;-</span> (expected_claims <span class="sc">+</span> continuation) <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">+</span> interest)</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Premium and expense occur at the start of the year.</span></span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>    reserve <span class="ot">&lt;-</span> future_outgo <span class="sc">-</span> premium <span class="sc">+</span> <span class="dv">20</span></span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>    rows[[<span class="fu">length</span>(rows) <span class="sc">+</span> <span class="dv">1</span>]] <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>      <span class="at">time =</span> year, <span class="at">reserve =</span> reserve, <span class="at">next_reserve =</span> next_reserve</span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>  table <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(rows) <span class="sc">|&gt;</span> <span class="fu">arrange</span>(time)</span>
+<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Independent geometric-sum and roll-forward benchmarks.</span></span>
+<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a>  targets <span class="ot">&lt;-</span> <span class="cf">if</span> (interest <span class="sc">==</span> <span class="fl">0.01</span>) <span class="fu">c</span>(<span class="fl">52.68245718</span>, <span class="fl">44.33515760</span>, <span class="fl">1043.891806</span>) <span class="cf">else</span></span>
+<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a>    <span class="fu">c</span>(<span class="sc">-</span><span class="fl">54.46773820</span>, <span class="sc">-</span><span class="fl">46.26441449</span>, <span class="fl">954.198230</span>)</span>
+<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a>  left <span class="ot">&lt;-</span> (table<span class="sc">$</span>reserve[<span class="dv">1</span>] <span class="sc">+</span> premium <span class="sc">-</span> <span class="dv">20</span>) <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">+</span> interest)</span>
+<span id="cb12-28"><a href="#cb12-28" aria-hidden="true" tabindex="-1"></a>  right <span class="ot">&lt;-</span> <span class="dv">1000</span> <span class="sc">+</span> <span class="fl">0.99</span> <span class="sc">*</span> table<span class="sc">$</span>next_reserve[<span class="dv">1</span>]</span>
+<span id="cb12-29"><a href="#cb12-29" aria-hidden="true" tabindex="-1"></a>  actual <span class="ot">&lt;-</span> <span class="fu">c</span>(table<span class="sc">$</span>reserve[<span class="dv">1</span>], table<span class="sc">$</span>next_reserve[<span class="dv">1</span>], left)</span>
+<span id="cb12-30"><a href="#cb12-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">abs</span>(actual <span class="sc">-</span> targets) <span class="sc">&lt;</span> <span class="fl">0.00001</span>))</span>
+<span id="cb12-31"><a href="#cb12-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-32"><a href="#cb12-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&#39;</span><span class="sc">\n</span><span class="st">interest&#39;</span>, interest, <span class="st">&#39;</span><span class="sc">\n</span><span class="st">&#39;</span>)</span>
+<span id="cb12-33"><a href="#cb12-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(table, <span class="at">n =</span> <span class="dv">6</span>)</span>
+<span id="cb12-34"><a href="#cb12-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&#39;year-four roll-forward:&#39;</span>, left, <span class="st">&#39;=&#39;</span>, right, <span class="st">&#39;</span><span class="sc">\n</span><span class="st">&#39;</span>)</span>
+<span id="cb12-35"><a href="#cb12-35" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
 <h2 data-number="4.8" role="heading" aria-level="3" id="looking-backwards-on-a-matched-basis"><span class="header-section-number">4.8</span> Looking backwards on a matched
 basis</h2>
 <p>The retrospective reserve starts at zero and accumulates past
@@ -2106,14 +2177,14 @@ only.</p>
 <span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>v <span class="op">=</span> <span class="dv">1</span> <span class="op">/</span> (<span class="dv">1</span> <span class="op">+</span> i)</span>
 <span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>table <span class="op">=</span> pd.DataFrame({<span class="st">&quot;year&quot;</span>: <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">11</span>)})</span>
-<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>table[<span class="st">&quot;survival_start&quot;</span>] <span class="op">=</span> p <span class="op">**</span> (table.year <span class="op">-</span> <span class="dv">1</span>)</span>
-<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>table[<span class="st">&quot;death_probability&quot;</span>] <span class="op">=</span> table.survival_start <span class="op">*</span> q</span>
-<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>table[<span class="st">&quot;discount&quot;</span>] <span class="op">=</span> v <span class="op">**</span> table.year</span>
-<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>table[<span class="st">&quot;benefit_pv&quot;</span>] <span class="op">=</span> benefit <span class="op">*</span> table.death_probability <span class="op">*</span> table.discount</span>
-<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>table[<span class="st">&quot;premium_pv&quot;</span>] <span class="op">=</span> table.survival_start <span class="op">*</span> v <span class="op">**</span> (table.year <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>table[<span class="st">&quot;survival_start&quot;</span>] <span class="op">=</span> p <span class="op">**</span> (table[<span class="st">&quot;year&quot;</span>] <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>table[<span class="st">&quot;death_probability&quot;</span>] <span class="op">=</span> table[<span class="st">&quot;survival_start&quot;</span>] <span class="op">*</span> q</span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>table[<span class="st">&quot;discount&quot;</span>] <span class="op">=</span> v <span class="op">**</span> table[<span class="st">&quot;year&quot;</span>]</span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>table[<span class="st">&quot;benefit_pv&quot;</span>] <span class="op">=</span> benefit <span class="op">*</span> table[<span class="st">&quot;death_probability&quot;</span>] <span class="op">*</span> table[<span class="st">&quot;discount&quot;</span>]</span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>table[<span class="st">&quot;premium_pv&quot;</span>] <span class="op">=</span> table[<span class="st">&quot;survival_start&quot;</span>] <span class="op">*</span> v <span class="op">**</span> (table[<span class="st">&quot;year&quot;</span>] <span class="op">-</span> <span class="dv">1</span>)</span>
 <span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>benefit_value <span class="op">=</span> table.benefit_pv.<span class="bu">sum</span>()</span>
-<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a>premium_factor <span class="op">=</span> table.premium_pv.<span class="bu">sum</span>()</span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>benefit_value <span class="op">=</span> table[<span class="st">&quot;benefit_pv&quot;</span>].<span class="bu">sum</span>()</span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a>premium_factor <span class="op">=</span> table[<span class="st">&quot;premium_pv&quot;</span>].<span class="bu">sum</span>()</span>
 <span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a>net <span class="op">=</span> benefit_value <span class="op">/</span> premium_factor</span>
 <span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a>premium <span class="op">=</span> net <span class="op">+</span> <span class="dv">30</span></span>
 <span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a></span>
@@ -2399,11 +2470,11 @@ precision.</p>
 <span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;premium_discount&quot;</span>, <span class="st">&quot;claim_discount&quot;</span>,</span>
 <span id="cb16-24"><a href="#cb16-24" aria-hidden="true" tabindex="-1"></a>    ],</span>
 <span id="cb16-25"><a href="#cb16-25" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb16-26"><a href="#cb16-26" aria-hidden="true" tabindex="-1"></a>schedule[<span class="st">&quot;benefit_pv&quot;</span>] <span class="op">=</span> benefit <span class="op">*</span> schedule.death <span class="op">*</span> schedule.claim_discount</span>
-<span id="cb16-27"><a href="#cb16-27" aria-hidden="true" tabindex="-1"></a>schedule[<span class="st">&quot;premium_factor&quot;</span>] <span class="op">=</span> schedule.survival <span class="op">*</span> schedule.premium_discount</span>
+<span id="cb16-26"><a href="#cb16-26" aria-hidden="true" tabindex="-1"></a>schedule[<span class="st">&quot;benefit_pv&quot;</span>] <span class="op">=</span> benefit <span class="op">*</span> schedule[<span class="st">&quot;death&quot;</span>] <span class="op">*</span> schedule[<span class="st">&quot;claim_discount&quot;</span>]</span>
+<span id="cb16-27"><a href="#cb16-27" aria-hidden="true" tabindex="-1"></a>schedule[<span class="st">&quot;premium_factor&quot;</span>] <span class="op">=</span> schedule[<span class="st">&quot;survival&quot;</span>] <span class="op">*</span> schedule[<span class="st">&quot;premium_discount&quot;</span>]</span>
 <span id="cb16-28"><a href="#cb16-28" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-29"><a href="#cb16-29" aria-hidden="true" tabindex="-1"></a>benefit_value <span class="op">=</span> schedule.benefit_pv.<span class="bu">sum</span>()</span>
-<span id="cb16-30"><a href="#cb16-30" aria-hidden="true" tabindex="-1"></a>annuity_factor <span class="op">=</span> schedule.premium_factor.<span class="bu">sum</span>()</span>
+<span id="cb16-29"><a href="#cb16-29" aria-hidden="true" tabindex="-1"></a>benefit_value <span class="op">=</span> schedule[<span class="st">&quot;benefit_pv&quot;</span>].<span class="bu">sum</span>()</span>
+<span id="cb16-30"><a href="#cb16-30" aria-hidden="true" tabindex="-1"></a>annuity_factor <span class="op">=</span> schedule[<span class="st">&quot;premium_factor&quot;</span>].<span class="bu">sum</span>()</span>
 <span id="cb16-31"><a href="#cb16-31" aria-hidden="true" tabindex="-1"></a>net <span class="op">=</span> benefit_value <span class="op">/</span> annuity_factor</span>
 <span id="cb16-32"><a href="#cb16-32" aria-hidden="true" tabindex="-1"></a>premium <span class="op">=</span> net <span class="op">+</span> <span class="dv">30</span></span>
 <span id="cb16-33"><a href="#cb16-33" aria-hidden="true" tabindex="-1"></a></span>
@@ -2632,31 +2703,38 @@ above are rounded; calculations are not.</p>
 <span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>p <span class="op">=</span> <span class="dv">1</span> <span class="op">-</span> q</span>
 <span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>v <span class="op">=</span> <span class="dv">1</span> <span class="op">/</span> <span class="fl">1.03</span></span>
 <span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>benefit <span class="op">=</span> <span class="dv">100000</span></span>
-<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>years <span class="op">=</span> pd.DataFrame({<span class="st">&quot;year&quot;</span>: <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">11</span>)})</span>
-<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>years[<span class="st">&quot;death_probability&quot;</span>] <span class="op">=</span> p <span class="op">**</span> (years.year <span class="op">-</span> <span class="dv">1</span>) <span class="op">*</span> q</span>
-<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>years[<span class="st">&quot;death_pv&quot;</span>] <span class="op">=</span> benefit <span class="op">*</span> years.death_probability <span class="op">*</span> v <span class="op">**</span> years.year</span>
-<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>term <span class="op">=</span> years.death_pv.<span class="bu">sum</span>()</span>
-<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>survival <span class="op">=</span> p <span class="op">**</span> <span class="dv">10</span></span>
-<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>maturity <span class="op">=</span> benefit <span class="op">*</span> survival <span class="op">*</span> v <span class="op">**</span> <span class="dv">10</span></span>
-<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>endowment <span class="op">=</span> term <span class="op">+</span> maturity</span>
-<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;term death EPV=</span><span class="sc">{</span>term<span class="sc">:.6f}</span><span class="ss">&quot;</span>)</span>
-<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;survival probability=</span><span class="sc">{</span>survival<span class="sc">:.9f}</span><span class="ss"> maturity EPV=</span><span class="sc">{</span>maturity<span class="sc">:.6f}</span><span class="ss">&quot;</span>)</span>
-<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;endowment benefit EPV=</span><span class="sc">{</span>endowment<span class="sc">:.6f}</span><span class="ss">&quot;</span>)</span>
-<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a><span class="co"># Independent constant-rate geometric sum and maturity identity.</span></span>
-<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a>term_check <span class="op">=</span> benefit <span class="op">*</span> q <span class="op">*</span> v <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> (p <span class="op">*</span> v) <span class="op">**</span> <span class="dv">10</span>) <span class="op">/</span> (<span class="dv">1</span> <span class="op">-</span> p <span class="op">*</span> v)</span>
-<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">abs</span>(term <span class="op">-</span> term_check) <span class="op">&lt;</span> <span class="fl">1e-8</span></span>
-<span id="cb18-21"><a href="#cb18-21" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">abs</span>(endowment <span class="op">-</span> term <span class="op">-</span> benefit <span class="op">*</span> (p <span class="op">*</span> v) <span class="op">**</span> <span class="dv">10</span>) <span class="op">&lt;</span> <span class="fl">1e-8</span></span>
-<span id="cb18-22"><a href="#cb18-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-23"><a href="#cb18-23" aria-hidden="true" tabindex="-1"></a><span class="co"># Illustrative unit-linked contract: charge deducted before unit purchase.</span></span>
-<span id="cb18-24"><a href="#cb18-24" aria-hidden="true" tabindex="-1"></a>premium <span class="op">=</span> <span class="dv">1000</span></span>
-<span id="cb18-25"><a href="#cb18-25" aria-hidden="true" tabindex="-1"></a>charge <span class="op">=</span> <span class="dv">50</span></span>
-<span id="cb18-26"><a href="#cb18-26" aria-hidden="true" tabindex="-1"></a>initial_price <span class="op">=</span> <span class="dv">2</span></span>
-<span id="cb18-27"><a href="#cb18-27" aria-hidden="true" tabindex="-1"></a>ending_price <span class="op">=</span> <span class="fl">1.8</span></span>
-<span id="cb18-28"><a href="#cb18-28" aria-hidden="true" tabindex="-1"></a>units <span class="op">=</span> (premium <span class="op">-</span> charge) <span class="op">/</span> initial_price</span>
-<span id="cb18-29"><a href="#cb18-29" aria-hidden="true" tabindex="-1"></a>ending_benefit <span class="op">=</span> units <span class="op">*</span> ending_price</span>
-<span id="cb18-30"><a href="#cb18-30" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;units=</span><span class="sc">{</span>units<span class="sc">:.2f}</span><span class="ss"> ending benefit=</span><span class="sc">{</span>ending_benefit<span class="sc">:.2f}</span><span class="ss">&quot;</span>)</span>
-<span id="cb18-31"><a href="#cb18-31" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> units <span class="op">==</span> <span class="dv">475</span></span>
-<span id="cb18-32"><a href="#cb18-32" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">abs</span>(ending_benefit <span class="op">-</span> <span class="dv">855</span>) <span class="op">&lt;</span> <span class="fl">1e-8</span></span></code></pre></div>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Discount death benefits by year; endowment also pays on survival to year ten.</span></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>years <span class="op">=</span> pd.DataFrame({<span class="st">&quot;year&quot;</span>: <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">11</span>)})</span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>years[<span class="st">&quot;death_probability&quot;</span>] <span class="op">=</span> p <span class="op">**</span> (years[<span class="st">&quot;year&quot;</span>] <span class="op">-</span> <span class="dv">1</span>) <span class="op">*</span> q</span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>years[<span class="st">&quot;death_pv&quot;</span>] <span class="op">=</span> benefit <span class="op">*</span> years[<span class="st">&quot;death_probability&quot;</span>] <span class="op">*</span> v <span class="op">**</span> years[<span class="st">&quot;year&quot;</span>]</span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>term <span class="op">=</span> years[<span class="st">&quot;death_pv&quot;</span>].<span class="bu">sum</span>()</span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>survival <span class="op">=</span> p <span class="op">**</span> <span class="dv">10</span></span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a>maturity <span class="op">=</span> benefit <span class="op">*</span> survival <span class="op">*</span> v <span class="op">**</span> <span class="dv">10</span></span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a>endowment <span class="op">=</span> term <span class="op">+</span> maturity</span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;term death EPV=</span><span class="sc">{</span>term<span class="sc">:.6f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;survival probability=</span><span class="sc">{</span>survival<span class="sc">:.9f}</span><span class="ss"> maturity EPV=</span><span class="sc">{</span>maturity<span class="sc">:.6f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;endowment benefit EPV=</span><span class="sc">{</span>endowment<span class="sc">:.6f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb18-21"><a href="#cb18-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-22"><a href="#cb18-22" aria-hidden="true" tabindex="-1"></a><span class="co"># Independent constant-rate geometric sum and maturity identity.</span></span>
+<span id="cb18-23"><a href="#cb18-23" aria-hidden="true" tabindex="-1"></a>term_check <span class="op">=</span> benefit <span class="op">*</span> q <span class="op">*</span> v <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> (p <span class="op">*</span> v) <span class="op">**</span> <span class="dv">10</span>) <span class="op">/</span> (<span class="dv">1</span> <span class="op">-</span> p <span class="op">*</span> v)</span>
+<span id="cb18-24"><a href="#cb18-24" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">abs</span>(term <span class="op">-</span> term_check) <span class="op">&lt;</span> <span class="fl">1e-8</span></span>
+<span id="cb18-25"><a href="#cb18-25" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">abs</span>(endowment <span class="op">-</span> term <span class="op">-</span> benefit <span class="op">*</span> (p <span class="op">*</span> v) <span class="op">**</span> <span class="dv">10</span>) <span class="op">&lt;</span> <span class="fl">1e-8</span></span>
+<span id="cb18-26"><a href="#cb18-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-27"><a href="#cb18-27" aria-hidden="true" tabindex="-1"></a><span class="co"># Illustrative unit-linked contract: charge deducted before unit purchase.</span></span>
+<span id="cb18-28"><a href="#cb18-28" aria-hidden="true" tabindex="-1"></a>premium <span class="op">=</span> <span class="dv">1000</span></span>
+<span id="cb18-29"><a href="#cb18-29" aria-hidden="true" tabindex="-1"></a>charge <span class="op">=</span> <span class="dv">50</span></span>
+<span id="cb18-30"><a href="#cb18-30" aria-hidden="true" tabindex="-1"></a>initial_price <span class="op">=</span> <span class="dv">2</span></span>
+<span id="cb18-31"><a href="#cb18-31" aria-hidden="true" tabindex="-1"></a>ending_price <span class="op">=</span> <span class="fl">1.8</span></span>
+<span id="cb18-32"><a href="#cb18-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-33"><a href="#cb18-33" aria-hidden="true" tabindex="-1"></a>units <span class="op">=</span> (premium <span class="op">-</span> charge) <span class="op">/</span> initial_price</span>
+<span id="cb18-34"><a href="#cb18-34" aria-hidden="true" tabindex="-1"></a>ending_benefit <span class="op">=</span> units <span class="op">*</span> ending_price</span>
+<span id="cb18-35"><a href="#cb18-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-36"><a href="#cb18-36" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;units=</span><span class="sc">{</span>units<span class="sc">:.2f}</span><span class="ss"> ending benefit=</span><span class="sc">{</span>ending_benefit<span class="sc">:.2f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb18-37"><a href="#cb18-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-38"><a href="#cb18-38" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> units <span class="op">==</span> <span class="dv">475</span></span>
+<span id="cb18-39"><a href="#cb18-39" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">abs</span>(ending_benefit <span class="op">-</span> <span class="dv">855</span>) <span class="op">&lt;</span> <span class="fl">1e-8</span></span></code></pre></div>
 <p><strong>R:</strong></p>
 <div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -2665,33 +2743,40 @@ above are rounded; calculations are not.</p>
 <span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">-</span> q</span>
 <span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>v <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">/</span> <span class="fl">1.03</span></span>
 <span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>benefit <span class="ot">&lt;-</span> <span class="dv">100000</span></span>
-<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>years <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">year =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>) <span class="sc">|&gt;</span></span>
-<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">death_probability =</span> p <span class="sc">^</span> (year <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> q,</span>
-<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">death_pv =</span> benefit <span class="sc">*</span> death_probability <span class="sc">*</span> v <span class="sc">^</span> year</span>
-<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>term <span class="ot">&lt;-</span> <span class="fu">sum</span>(years<span class="sc">$</span>death_pv)</span>
-<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>survival <span class="ot">&lt;-</span> p <span class="sc">^</span> <span class="dv">10</span></span>
-<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a>maturity <span class="ot">&lt;-</span> benefit <span class="sc">*</span> survival <span class="sc">*</span> v <span class="sc">^</span> <span class="dv">10</span></span>
-<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a>endowment <span class="ot">&lt;-</span> term <span class="sc">+</span> maturity</span>
-<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;term death EPV=%.6f</span><span class="sc">\n</span><span class="st">&quot;</span>, term))</span>
-<span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;survival probability=%.9f maturity EPV=%.6f</span><span class="sc">\n</span><span class="st">&quot;</span>, survival, maturity))</span>
-<span id="cb19-19"><a href="#cb19-19" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;endowment benefit EPV=%.6f</span><span class="sc">\n</span><span class="st">&quot;</span>, endowment))</span>
-<span id="cb19-20"><a href="#cb19-20" aria-hidden="true" tabindex="-1"></a><span class="co"># Independent constant-rate geometric sum and maturity identity.</span></span>
-<span id="cb19-21"><a href="#cb19-21" aria-hidden="true" tabindex="-1"></a>term_check <span class="ot">&lt;-</span> benefit <span class="sc">*</span> q <span class="sc">*</span> v <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> (p <span class="sc">*</span> v) <span class="sc">^</span> <span class="dv">10</span>) <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">-</span> p <span class="sc">*</span> v)</span>
-<span id="cb19-22"><a href="#cb19-22" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(term <span class="sc">-</span> term_check) <span class="sc">&lt;</span> <span class="fl">1e-8</span>)</span>
-<span id="cb19-23"><a href="#cb19-23" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(endowment <span class="sc">-</span> term <span class="sc">-</span> benefit <span class="sc">*</span> (p <span class="sc">*</span> v) <span class="sc">^</span> <span class="dv">10</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>)</span>
-<span id="cb19-24"><a href="#cb19-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-25"><a href="#cb19-25" aria-hidden="true" tabindex="-1"></a><span class="co"># Illustrative unit-linked contract: charge deducted before unit purchase.</span></span>
-<span id="cb19-26"><a href="#cb19-26" aria-hidden="true" tabindex="-1"></a>premium <span class="ot">&lt;-</span> <span class="dv">1000</span></span>
-<span id="cb19-27"><a href="#cb19-27" aria-hidden="true" tabindex="-1"></a>charge <span class="ot">&lt;-</span> <span class="dv">50</span></span>
-<span id="cb19-28"><a href="#cb19-28" aria-hidden="true" tabindex="-1"></a>initial_price <span class="ot">&lt;-</span> <span class="dv">2</span></span>
-<span id="cb19-29"><a href="#cb19-29" aria-hidden="true" tabindex="-1"></a>ending_price <span class="ot">&lt;-</span> <span class="fl">1.8</span></span>
-<span id="cb19-30"><a href="#cb19-30" aria-hidden="true" tabindex="-1"></a>units <span class="ot">&lt;-</span> (premium <span class="sc">-</span> charge) <span class="sc">/</span> initial_price</span>
-<span id="cb19-31"><a href="#cb19-31" aria-hidden="true" tabindex="-1"></a>ending_benefit <span class="ot">&lt;-</span> units <span class="sc">*</span> ending_price</span>
-<span id="cb19-32"><a href="#cb19-32" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;units=%.2f ending benefit=%.2f</span><span class="sc">\n</span><span class="st">&quot;</span>, units, ending_benefit))</span>
-<span id="cb19-33"><a href="#cb19-33" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(units <span class="sc">==</span> <span class="dv">475</span>)</span>
-<span id="cb19-34"><a href="#cb19-34" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(ending_benefit <span class="sc">-</span> <span class="dv">855</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>)</span></code></pre></div>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Discount death benefits by year; endowment also pays on survival to year ten.</span></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>years <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">year =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>) <span class="sc">|&gt;</span></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">death_probability =</span> p <span class="sc">^</span> (year <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> q,</span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">death_pv =</span> benefit <span class="sc">*</span> death_probability <span class="sc">*</span> v <span class="sc">^</span> year</span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a>term <span class="ot">&lt;-</span> <span class="fu">sum</span>(years<span class="sc">$</span>death_pv)</span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a>survival <span class="ot">&lt;-</span> p <span class="sc">^</span> <span class="dv">10</span></span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a>maturity <span class="ot">&lt;-</span> benefit <span class="sc">*</span> survival <span class="sc">*</span> v <span class="sc">^</span> <span class="dv">10</span></span>
+<span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a>endowment <span class="ot">&lt;-</span> term <span class="sc">+</span> maturity</span>
+<span id="cb19-19"><a href="#cb19-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-20"><a href="#cb19-20" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;term death EPV=%.6f</span><span class="sc">\n</span><span class="st">&quot;</span>, term))</span>
+<span id="cb19-21"><a href="#cb19-21" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;survival probability=%.9f maturity EPV=%.6f</span><span class="sc">\n</span><span class="st">&quot;</span>, survival, maturity))</span>
+<span id="cb19-22"><a href="#cb19-22" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;endowment benefit EPV=%.6f</span><span class="sc">\n</span><span class="st">&quot;</span>, endowment))</span>
+<span id="cb19-23"><a href="#cb19-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-24"><a href="#cb19-24" aria-hidden="true" tabindex="-1"></a><span class="co"># Independent constant-rate geometric sum and maturity identity.</span></span>
+<span id="cb19-25"><a href="#cb19-25" aria-hidden="true" tabindex="-1"></a>term_check <span class="ot">&lt;-</span> benefit <span class="sc">*</span> q <span class="sc">*</span> v <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> (p <span class="sc">*</span> v) <span class="sc">^</span> <span class="dv">10</span>) <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">-</span> p <span class="sc">*</span> v)</span>
+<span id="cb19-26"><a href="#cb19-26" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(term <span class="sc">-</span> term_check) <span class="sc">&lt;</span> <span class="fl">1e-8</span>)</span>
+<span id="cb19-27"><a href="#cb19-27" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(endowment <span class="sc">-</span> term <span class="sc">-</span> benefit <span class="sc">*</span> (p <span class="sc">*</span> v) <span class="sc">^</span> <span class="dv">10</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>)</span>
+<span id="cb19-28"><a href="#cb19-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-29"><a href="#cb19-29" aria-hidden="true" tabindex="-1"></a><span class="co"># Illustrative unit-linked contract: charge deducted before unit purchase.</span></span>
+<span id="cb19-30"><a href="#cb19-30" aria-hidden="true" tabindex="-1"></a>premium <span class="ot">&lt;-</span> <span class="dv">1000</span></span>
+<span id="cb19-31"><a href="#cb19-31" aria-hidden="true" tabindex="-1"></a>charge <span class="ot">&lt;-</span> <span class="dv">50</span></span>
+<span id="cb19-32"><a href="#cb19-32" aria-hidden="true" tabindex="-1"></a>initial_price <span class="ot">&lt;-</span> <span class="dv">2</span></span>
+<span id="cb19-33"><a href="#cb19-33" aria-hidden="true" tabindex="-1"></a>ending_price <span class="ot">&lt;-</span> <span class="fl">1.8</span></span>
+<span id="cb19-34"><a href="#cb19-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-35"><a href="#cb19-35" aria-hidden="true" tabindex="-1"></a>units <span class="ot">&lt;-</span> (premium <span class="sc">-</span> charge) <span class="sc">/</span> initial_price</span>
+<span id="cb19-36"><a href="#cb19-36" aria-hidden="true" tabindex="-1"></a>ending_benefit <span class="ot">&lt;-</span> units <span class="sc">*</span> ending_price</span>
+<span id="cb19-37"><a href="#cb19-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-38"><a href="#cb19-38" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;units=%.2f ending benefit=%.2f</span><span class="sc">\n</span><span class="st">&quot;</span>, units, ending_benefit))</span>
+<span id="cb19-39"><a href="#cb19-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-40"><a href="#cb19-40" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(units <span class="sc">==</span> <span class="dv">475</span>)</span>
+<span id="cb19-41"><a href="#cb19-41" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(ending_benefit <span class="sc">-</span> <span class="dv">855</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>)</span></code></pre></div>
 <h1 data-number="7" role="heading" aria-level="2" id="annuities-guarantees-and-policyholder-choice"><span class="header-section-number">7</span> Annuities, guarantees and
 policyholder choice</h1>
 <p>A life annuity turns a premium or accumulated fund into income
@@ -3005,25 +3090,28 @@ years between zero and ten; the supplied examples use integers.</p>
 <span id="cb21-18"><a href="#cb21-18" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">|&gt;</span></span>
 <span id="cb21-19"><a href="#cb21-19" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(year, survival, payment_probability, discount, payment_pv)</span>
 <span id="cb21-20"><a href="#cb21-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb21-21"><a href="#cb21-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(table, <span class="at">n =</span> <span class="cn">Inf</span>, <span class="at">width =</span> <span class="cn">Inf</span>)</span>
-<span id="cb21-22"><a href="#cb21-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;expected present value=%.2f</span><span class="sc">\n</span><span class="st">&quot;</span>, <span class="fu">sum</span>(table<span class="sc">$</span>payment_pv)))</span>
-<span id="cb21-23"><a href="#cb21-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">invisible</span>(<span class="fu">sum</span>(table<span class="sc">$</span>payment_pv))</span>
-<span id="cb21-24"><a href="#cb21-24" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb21-25"><a href="#cb21-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb21-26"><a href="#cb21-26" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;life only</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
-<span id="cb21-27"><a href="#cb21-27" aria-hidden="true" tabindex="-1"></a><span class="fu">value_annuity</span>(<span class="at">q =</span> <span class="fl">0.01</span>, <span class="at">certain_years =</span> <span class="dv">0</span>)</span>
+<span id="cb21-21"><a href="#cb21-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">table =</span> table, <span class="at">value =</span> <span class="fu">sum</span>(table<span class="sc">$</span>payment_pv))</span>
+<span id="cb21-22"><a href="#cb21-22" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb21-23"><a href="#cb21-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-24"><a href="#cb21-24" aria-hidden="true" tabindex="-1"></a>show_annuity <span class="ot">&lt;-</span> <span class="cf">function</span>(result) {</span>
+<span id="cb21-25"><a href="#cb21-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(result<span class="sc">$</span>table, <span class="at">n =</span> <span class="cn">Inf</span>, <span class="at">width =</span> <span class="cn">Inf</span>)</span>
+<span id="cb21-26"><a href="#cb21-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;expected present value=%.2f</span><span class="sc">\n</span><span class="st">&quot;</span>, result<span class="sc">$</span>value))</span>
+<span id="cb21-27"><a href="#cb21-27" aria-hidden="true" tabindex="-1"></a>}</span>
 <span id="cb21-28"><a href="#cb21-28" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb21-29"><a href="#cb21-29" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;five years certain</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
-<span id="cb21-30"><a href="#cb21-30" aria-hidden="true" tabindex="-1"></a><span class="fu">value_annuity</span>(<span class="at">q =</span> <span class="fl">0.01</span>, <span class="at">certain_years =</span> <span class="dv">5</span>)</span>
+<span id="cb21-29"><a href="#cb21-29" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;life only</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb21-30"><a href="#cb21-30" aria-hidden="true" tabindex="-1"></a><span class="fu">show_annuity</span>(<span class="fu">value_annuity</span>(<span class="at">q =</span> <span class="fl">0.01</span>, <span class="at">certain_years =</span> <span class="dv">0</span>))</span>
 <span id="cb21-31"><a href="#cb21-31" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb21-32"><a href="#cb21-32" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;lower mortality</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
-<span id="cb21-33"><a href="#cb21-33" aria-hidden="true" tabindex="-1"></a><span class="fu">value_annuity</span>(<span class="at">q =</span> <span class="fl">0.005</span>, <span class="at">certain_years =</span> <span class="dv">0</span>)</span>
+<span id="cb21-32"><a href="#cb21-32" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;five years certain</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb21-33"><a href="#cb21-33" aria-hidden="true" tabindex="-1"></a><span class="fu">show_annuity</span>(<span class="fu">value_annuity</span>(<span class="at">q =</span> <span class="fl">0.01</span>, <span class="at">certain_years =</span> <span class="dv">5</span>))</span>
 <span id="cb21-34"><a href="#cb21-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb21-35"><a href="#cb21-35" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;three years certain</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
-<span id="cb21-36"><a href="#cb21-36" aria-hidden="true" tabindex="-1"></a><span class="fu">value_annuity</span>(<span class="at">q =</span> <span class="fl">0.01</span>, <span class="at">certain_years =</span> <span class="dv">3</span>)</span>
+<span id="cb21-35"><a href="#cb21-35" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;lower mortality</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb21-36"><a href="#cb21-36" aria-hidden="true" tabindex="-1"></a><span class="fu">show_annuity</span>(<span class="fu">value_annuity</span>(<span class="at">q =</span> <span class="fl">0.005</span>, <span class="at">certain_years =</span> <span class="dv">0</span>))</span>
 <span id="cb21-37"><a href="#cb21-37" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb21-38"><a href="#cb21-38" aria-hidden="true" tabindex="-1"></a><span class="co"># Geometric-series benchmark for the five-year certain contract.</span></span>
-<span id="cb21-39"><a href="#cb21-39" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(<span class="fu">value_annuity</span>(<span class="fl">0.01</span>, <span class="dv">5</span>) <span class="sc">-</span> <span class="fl">82275.39697905781</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>)</span></code></pre></div>
+<span id="cb21-38"><a href="#cb21-38" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;three years certain</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb21-39"><a href="#cb21-39" aria-hidden="true" tabindex="-1"></a><span class="fu">show_annuity</span>(<span class="fu">value_annuity</span>(<span class="at">q =</span> <span class="fl">0.01</span>, <span class="at">certain_years =</span> <span class="dv">3</span>))</span>
+<span id="cb21-40"><a href="#cb21-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-41"><a href="#cb21-41" aria-hidden="true" tabindex="-1"></a><span class="co"># Geometric-series benchmark for the five-year certain contract.</span></span>
+<span id="cb21-42"><a href="#cb21-42" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(<span class="fu">value_annuity</span>(<span class="fl">0.01</span>, <span class="dv">5</span>)<span class="sc">$</span>value <span class="sc">-</span> <span class="fl">82275.39697905781</span>) <span class="sc">&lt;</span> <span class="fl">1e-8</span>)</span></code></pre></div>
 <p><strong>Transfer feedback:</strong> Three years certain has value
 £81,502.53, between £80,946.06 and £82,275.40. It adds only the first
 three years of post-death payments, a subset of the five-year guarantee.
@@ -3057,6 +3145,15 @@ a separate receivable from the reinsurer. For 10 expected deaths in year
 one, gross claims are £1 million; promised recovery is £400,000 and the
 retained claim is £600,000. Premium ceded is 40% of £1,000,873.79, or
 £400,349.51. Expenses remain £20,000.</p>
+<p>Coverage mismatch is a separate risk from counterparty failure. For
+example, suppose a different treaty pays 40% only on eligible claims,
+and one £100,000 claim is excluded by its terms. On ten actual claims of
+£100,000 each, the insurer pays £1 million but the treaty promises 40%
+of £900,000, or £360,000; the insurer retains £640,000. A fully
+performing reinsurer pays that £360,000: the £40,000 difference from the
+original treaty’s recovery arises from coverage, not default. Actual
+eligibility depends on the policy and treaty wording; this comparison
+does not change the original ledger below.</p>
 <figure>
 <img role="img" aria-label="Year-one expected premium, cession, expense, claim and reinsurance recovery timings." src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5MDAiIGhlaWdodD0iMTcwIiB2aWV3Qm94PSIwIDAgOTAwIDE3MCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsbGVkYnk9InRpdGxlIGRlc2MiPjx0aXRsZSBpZD0idGl0bGUiPlllYXItb25lIGV4cGVjdGVkIGNhc2ggZmxvd3M8L3RpdGxlPjxkZXNjIGlkPSJkZXNjIj5UaGUgaW5zdXJlciBjb2xsZWN0cyBncm9zcyBwcmVtaXVtIG9mIDEsMDAwLDg3NCBwb3VuZHMsIGNlZGVzIDQwMCwzNTAsIHBheXMgMjAsMDAwIGV4cGVuc2VzIGF0IHRoZSBzdGFydDsgYWZ0ZXIgaW50ZXJlc3QgaXQgcGF5cyAxLDAwMCwwMDAgY2xhaW1zIGFuZCByZWNlaXZlcyA0MDAsMDAwIHJlY292ZXJ5IGF0IHllYXIgZW5kLjwvZGVzYz48cmVjdCB3aWR0aD0iOTAwIiBoZWlnaHQ9IjE3MCIgZmlsbD0id2hpdGUiLz48cGF0aCBkPSJNNDUgNzUgSDg1NSBNMTAwIDU1IFY5NSBNODAwIDU1IFY5NSIgc3Ryb2tlPSIjMTgzNjUwIiBzdHJva2Utd2lkdGg9IjMiLz48ZyBmaWxsPSIjMTgzNjUwIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOCI+PHRleHQgeD0iNDUiIHk9IjM1Ij5TdGFydCBvZiB5ZWFyPC90ZXh0Pjx0ZXh0IHg9IjY3MCIgeT0iMzUiPkVuZCBvZiB5ZWFyPC90ZXh0Pjx0ZXh0IHg9IjQwIiB5PSIxMjAiPlByZW1pdW0gK8KjMSwwMDAsODc0PC90ZXh0Pjx0ZXh0IHg9IjQwIiB5PSIxNDgiPkNlc3Npb24gLcKjNDAwLDM1MDsgZXhwZW5zZSAtwqMyMCwwMDA8L3RleHQ+PHRleHQgeD0iNTQwIiB5PSIxMjAiPkNsYWltcyAtwqMxLDAwMCwwMDA8L3RleHQ+PHRleHQgeD0iNTQwIiB5PSIxNDgiPlJlY292ZXJ5ICvCozQwMCwwMDA8L3RleHQ+PC9nPjwvc3ZnPgo=" alt="Year-one expected premium, cession, expense, claim and reinsurance recovery timings." />
 <figcaption aria-hidden="true">Year-one expected premium, cession,
@@ -3617,22 +3714,27 @@ comparison.</p>
 <span id="cb24-51"><a href="#cb24-51" aria-hidden="true" tabindex="-1"></a><span class="co"># Compare permanent failure with a payment delay in the liquidity sleeve.</span></span>
 <span id="cb24-52"><a href="#cb24-52" aria-hidden="true" tabindex="-1"></a>recovery <span class="op">=</span> shares.loc[<span class="dv">1</span>, <span class="st">&quot;ceded_claim&quot;</span>]</span>
 <span id="cb24-53"><a href="#cb24-53" aria-hidden="true" tabindex="-1"></a>failed <span class="op">=</span> <span class="fl">0.2</span> <span class="op">*</span> recovery</span>
-<span id="cb24-54"><a href="#cb24-54" aria-hidden="true" tabindex="-1"></a><span class="bu">buffer</span> <span class="op">=</span> <span class="dv">10000</span> <span class="op">+</span> premium <span class="op">*</span> <span class="fl">0.6</span> <span class="op">-</span> <span class="dv">20000</span> <span class="op">+</span> <span class="dv">20000</span> <span class="op">-</span> <span class="dv">600000</span></span>
-<span id="cb24-55"><a href="#cb24-55" aria-hidden="true" tabindex="-1"></a>delay_gap <span class="op">=</span> recovery <span class="op">-</span> <span class="bu">buffer</span></span>
-<span id="cb24-56"><a href="#cb24-56" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Failed recovery=</span><span class="sc">{</span>failed<span class="sc">:.2f}</span><span class="ss">; delay funding gap=</span><span class="sc">{</span>delay_gap<span class="sc">:.2f}</span><span class="ss">&quot;</span>)</span>
-<span id="cb24-57"><a href="#cb24-57" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> failed <span class="op">==</span> <span class="dv">80000</span></span>
-<span id="cb24-58"><a href="#cb24-58" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">abs</span>(delay_gap <span class="op">-</span> <span class="fl">389475.728155</span>) <span class="op">&lt;</span> <span class="fl">1e-6</span></span>
-<span id="cb24-59"><a href="#cb24-59" aria-hidden="true" tabindex="-1"></a><span class="co"># First-year certain income and the stipulated year-two asset maturity.</span></span>
-<span id="cb24-60"><a href="#cb24-60" aria-hidden="true" tabindex="-1"></a>annuity_cash <span class="op">=</span> pd.DataFrame(</span>
-<span id="cb24-61"><a href="#cb24-61" aria-hidden="true" tabindex="-1"></a>    {<span class="st">&quot;year&quot;</span>: [<span class="dv">1</span>, <span class="dv">2</span>], <span class="st">&quot;payment&quot;</span>: [<span class="dv">10000</span>, <span class="dv">10000</span>],</span>
-<span id="cb24-62"><a href="#cb24-62" aria-hidden="true" tabindex="-1"></a>     <span class="st">&quot;asset_receipt&quot;</span>: [<span class="dv">0</span>, <span class="dv">10000</span>]}</span>
-<span id="cb24-63"><a href="#cb24-63" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb24-64"><a href="#cb24-64" aria-hidden="true" tabindex="-1"></a>annuity_cash[<span class="st">&quot;net_cash&quot;</span>] <span class="op">=</span> (</span>
-<span id="cb24-65"><a href="#cb24-65" aria-hidden="true" tabindex="-1"></a>    annuity_cash[<span class="st">&quot;asset_receipt&quot;</span>] <span class="op">-</span> annuity_cash[<span class="st">&quot;payment&quot;</span>]</span>
-<span id="cb24-66"><a href="#cb24-66" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb24-67"><a href="#cb24-67" aria-hidden="true" tabindex="-1"></a>first_year_gap <span class="op">=</span> <span class="op">-</span>annuity_cash.loc[<span class="dv">0</span>, <span class="st">&quot;net_cash&quot;</span>]</span>
-<span id="cb24-68"><a href="#cb24-68" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Annuity first-year funding gap=</span><span class="sc">{</span>first_year_gap<span class="sc">:.2f}</span><span class="ss">&quot;</span>)</span>
-<span id="cb24-69"><a href="#cb24-69" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> first_year_gap <span class="op">==</span> <span class="dv">10000</span></span></code></pre></div>
+<span id="cb24-54"><a href="#cb24-54" aria-hidden="true" tabindex="-1"></a>opening_cash <span class="op">=</span> <span class="dv">10000</span></span>
+<span id="cb24-55"><a href="#cb24-55" aria-hidden="true" tabindex="-1"></a>retained_premium <span class="op">=</span> premium <span class="op">*</span> <span class="fl">0.6</span></span>
+<span id="cb24-56"><a href="#cb24-56" aria-hidden="true" tabindex="-1"></a>expenses <span class="op">=</span> <span class="dv">20000</span></span>
+<span id="cb24-57"><a href="#cb24-57" aria-hidden="true" tabindex="-1"></a>asset_maturity <span class="op">=</span> <span class="dv">20000</span></span>
+<span id="cb24-58"><a href="#cb24-58" aria-hidden="true" tabindex="-1"></a>retained_claims <span class="op">=</span> <span class="dv">600000</span></span>
+<span id="cb24-59"><a href="#cb24-59" aria-hidden="true" tabindex="-1"></a><span class="bu">buffer</span> <span class="op">=</span> opening_cash <span class="op">+</span> retained_premium <span class="op">-</span> expenses <span class="op">+</span> asset_maturity <span class="op">-</span> retained_claims</span>
+<span id="cb24-60"><a href="#cb24-60" aria-hidden="true" tabindex="-1"></a>delay_gap <span class="op">=</span> recovery <span class="op">-</span> <span class="bu">buffer</span></span>
+<span id="cb24-61"><a href="#cb24-61" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Failed recovery=</span><span class="sc">{</span>failed<span class="sc">:.2f}</span><span class="ss">; delay funding gap=</span><span class="sc">{</span>delay_gap<span class="sc">:.2f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb24-62"><a href="#cb24-62" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> failed <span class="op">==</span> <span class="dv">80000</span></span>
+<span id="cb24-63"><a href="#cb24-63" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">abs</span>(delay_gap <span class="op">-</span> <span class="fl">389475.728155</span>) <span class="op">&lt;</span> <span class="fl">1e-6</span></span>
+<span id="cb24-64"><a href="#cb24-64" aria-hidden="true" tabindex="-1"></a><span class="co"># First-year certain income and the stipulated year-two asset maturity.</span></span>
+<span id="cb24-65"><a href="#cb24-65" aria-hidden="true" tabindex="-1"></a>annuity_cash <span class="op">=</span> pd.DataFrame(</span>
+<span id="cb24-66"><a href="#cb24-66" aria-hidden="true" tabindex="-1"></a>    {<span class="st">&quot;year&quot;</span>: [<span class="dv">1</span>, <span class="dv">2</span>], <span class="st">&quot;payment&quot;</span>: [<span class="dv">10000</span>, <span class="dv">10000</span>],</span>
+<span id="cb24-67"><a href="#cb24-67" aria-hidden="true" tabindex="-1"></a>     <span class="st">&quot;asset_receipt&quot;</span>: [<span class="dv">0</span>, <span class="dv">10000</span>]}</span>
+<span id="cb24-68"><a href="#cb24-68" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb24-69"><a href="#cb24-69" aria-hidden="true" tabindex="-1"></a>annuity_cash[<span class="st">&quot;net_cash&quot;</span>] <span class="op">=</span> (</span>
+<span id="cb24-70"><a href="#cb24-70" aria-hidden="true" tabindex="-1"></a>    annuity_cash[<span class="st">&quot;asset_receipt&quot;</span>] <span class="op">-</span> annuity_cash[<span class="st">&quot;payment&quot;</span>]</span>
+<span id="cb24-71"><a href="#cb24-71" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb24-72"><a href="#cb24-72" aria-hidden="true" tabindex="-1"></a>first_year_gap <span class="op">=</span> <span class="op">-</span>annuity_cash.loc[<span class="dv">0</span>, <span class="st">&quot;net_cash&quot;</span>]</span>
+<span id="cb24-73"><a href="#cb24-73" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Annuity first-year funding gap=</span><span class="sc">{</span>first_year_gap<span class="sc">:.2f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb24-74"><a href="#cb24-74" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> first_year_gap <span class="op">==</span> <span class="dv">10000</span></span></code></pre></div>
 <p><strong>R:</strong></p>
 <div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
 <span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -3677,21 +3779,26 @@ comparison.</p>
 <span id="cb25-41"><a href="#cb25-41" aria-hidden="true" tabindex="-1"></a><span class="co"># Compare permanent failure with a payment delay in the liquidity sleeve.</span></span>
 <span id="cb25-42"><a href="#cb25-42" aria-hidden="true" tabindex="-1"></a>recovery <span class="ot">&lt;-</span> shares<span class="sc">$</span>ceded_claim[<span class="dv">2</span>]</span>
 <span id="cb25-43"><a href="#cb25-43" aria-hidden="true" tabindex="-1"></a>failed <span class="ot">&lt;-</span> <span class="fl">0.2</span> <span class="sc">*</span> recovery</span>
-<span id="cb25-44"><a href="#cb25-44" aria-hidden="true" tabindex="-1"></a>buffer <span class="ot">&lt;-</span> <span class="dv">10000</span> <span class="sc">+</span> premium <span class="sc">*</span> <span class="fl">0.6</span> <span class="sc">-</span> <span class="dv">20000</span> <span class="sc">+</span> <span class="dv">20000</span> <span class="sc">-</span> <span class="dv">600000</span></span>
-<span id="cb25-45"><a href="#cb25-45" aria-hidden="true" tabindex="-1"></a>delay_gap <span class="ot">&lt;-</span> recovery <span class="sc">-</span> buffer</span>
-<span id="cb25-46"><a href="#cb25-46" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Failed recovery=%.2f; delay funding gap=%.2f</span><span class="sc">\n</span><span class="st">&quot;</span>, failed, delay_gap))</span>
-<span id="cb25-47"><a href="#cb25-47" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(failed <span class="sc">==</span> <span class="dv">80000</span>)</span>
-<span id="cb25-48"><a href="#cb25-48" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(delay_gap <span class="sc">-</span> <span class="fl">389475.728155</span>) <span class="sc">&lt;</span> <span class="fl">1e-6</span>)</span>
-<span id="cb25-49"><a href="#cb25-49" aria-hidden="true" tabindex="-1"></a><span class="co"># First-year certain income and the stipulated year-two asset maturity.</span></span>
-<span id="cb25-50"><a href="#cb25-50" aria-hidden="true" tabindex="-1"></a>annuity_cash <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
-<span id="cb25-51"><a href="#cb25-51" aria-hidden="true" tabindex="-1"></a>  <span class="at">year =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>),</span>
-<span id="cb25-52"><a href="#cb25-52" aria-hidden="true" tabindex="-1"></a>  <span class="at">payment =</span> <span class="fu">c</span>(<span class="dv">10000</span>, <span class="dv">10000</span>),</span>
-<span id="cb25-53"><a href="#cb25-53" aria-hidden="true" tabindex="-1"></a>  <span class="at">asset_receipt =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">10000</span>)</span>
-<span id="cb25-54"><a href="#cb25-54" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
-<span id="cb25-55"><a href="#cb25-55" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">net_cash =</span> asset_receipt <span class="sc">-</span> payment)</span>
-<span id="cb25-56"><a href="#cb25-56" aria-hidden="true" tabindex="-1"></a>first_year_gap <span class="ot">&lt;-</span> <span class="sc">-</span>annuity_cash<span class="sc">$</span>net_cash[<span class="dv">1</span>]</span>
-<span id="cb25-57"><a href="#cb25-57" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Annuity first-year funding gap=%.2f</span><span class="sc">\n</span><span class="st">&quot;</span>, first_year_gap))</span>
-<span id="cb25-58"><a href="#cb25-58" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(first_year_gap <span class="sc">==</span> <span class="dv">10000</span>)</span></code></pre></div>
+<span id="cb25-44"><a href="#cb25-44" aria-hidden="true" tabindex="-1"></a>opening_cash <span class="ot">&lt;-</span> <span class="dv">10000</span></span>
+<span id="cb25-45"><a href="#cb25-45" aria-hidden="true" tabindex="-1"></a>retained_premium <span class="ot">&lt;-</span> premium <span class="sc">*</span> <span class="fl">0.6</span></span>
+<span id="cb25-46"><a href="#cb25-46" aria-hidden="true" tabindex="-1"></a>expenses <span class="ot">&lt;-</span> <span class="dv">20000</span></span>
+<span id="cb25-47"><a href="#cb25-47" aria-hidden="true" tabindex="-1"></a>asset_maturity <span class="ot">&lt;-</span> <span class="dv">20000</span></span>
+<span id="cb25-48"><a href="#cb25-48" aria-hidden="true" tabindex="-1"></a>retained_claims <span class="ot">&lt;-</span> <span class="dv">600000</span></span>
+<span id="cb25-49"><a href="#cb25-49" aria-hidden="true" tabindex="-1"></a>buffer <span class="ot">&lt;-</span> opening_cash <span class="sc">+</span> retained_premium <span class="sc">-</span> expenses <span class="sc">+</span> asset_maturity <span class="sc">-</span> retained_claims</span>
+<span id="cb25-50"><a href="#cb25-50" aria-hidden="true" tabindex="-1"></a>delay_gap <span class="ot">&lt;-</span> recovery <span class="sc">-</span> buffer</span>
+<span id="cb25-51"><a href="#cb25-51" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Failed recovery=%.2f; delay funding gap=%.2f</span><span class="sc">\n</span><span class="st">&quot;</span>, failed, delay_gap))</span>
+<span id="cb25-52"><a href="#cb25-52" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(failed <span class="sc">==</span> <span class="dv">80000</span>)</span>
+<span id="cb25-53"><a href="#cb25-53" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(delay_gap <span class="sc">-</span> <span class="fl">389475.728155</span>) <span class="sc">&lt;</span> <span class="fl">1e-6</span>)</span>
+<span id="cb25-54"><a href="#cb25-54" aria-hidden="true" tabindex="-1"></a><span class="co"># First-year certain income and the stipulated year-two asset maturity.</span></span>
+<span id="cb25-55"><a href="#cb25-55" aria-hidden="true" tabindex="-1"></a>annuity_cash <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb25-56"><a href="#cb25-56" aria-hidden="true" tabindex="-1"></a>  <span class="at">year =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>),</span>
+<span id="cb25-57"><a href="#cb25-57" aria-hidden="true" tabindex="-1"></a>  <span class="at">payment =</span> <span class="fu">c</span>(<span class="dv">10000</span>, <span class="dv">10000</span>),</span>
+<span id="cb25-58"><a href="#cb25-58" aria-hidden="true" tabindex="-1"></a>  <span class="at">asset_receipt =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">10000</span>)</span>
+<span id="cb25-59"><a href="#cb25-59" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb25-60"><a href="#cb25-60" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">net_cash =</span> asset_receipt <span class="sc">-</span> payment)</span>
+<span id="cb25-61"><a href="#cb25-61" aria-hidden="true" tabindex="-1"></a>first_year_gap <span class="ot">&lt;-</span> <span class="sc">-</span>annuity_cash<span class="sc">$</span>net_cash[<span class="dv">1</span>]</span>
+<span id="cb25-62"><a href="#cb25-62" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Annuity first-year funding gap=%.2f</span><span class="sc">\n</span><span class="st">&quot;</span>, first_year_gap))</span>
+<span id="cb25-63"><a href="#cb25-63" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(first_year_gap <span class="sc">==</span> <span class="dv">10000</span>)</span></code></pre></div>
 <h1 data-number="9" role="heading" aria-level="2" id="reporting-the-same-promise-for-different-purposes"><span class="header-section-number">9</span> Reporting the same promise for
 different purposes</h1>
 <p>The synthetic ten-year policy promises £100,000 on death, receives
@@ -3820,7 +3927,7 @@ adjustment. A change in discount rates or financial risk also has
 different treatment under the general model. The exact reporting result
 depends on classification, grouping, existing CSM and other facts not
 provided here. Similarly, a reinsurer recovery failure cannot simply be
-deducted from the CSM to obtain an IFRS result. The brief’s expected
+deducted from the CSM to obtain an IFRS result. The preceding expected
 cash-flow and stress examples show why inputs matter; they do not supply
 the required accounting judgements.</p>
 <h2 data-number="9.3" role="heading" aria-level="3" id="prudential-context-and-regional-boundaries"><span class="header-section-number">9.3</span> Prudential context and regional

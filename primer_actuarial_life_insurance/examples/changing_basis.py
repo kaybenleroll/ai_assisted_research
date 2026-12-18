@@ -23,11 +23,11 @@ schedule = pd.DataFrame(
         "premium_discount", "claim_discount",
     ],
 )
-schedule["benefit_pv"] = benefit * schedule.death * schedule.claim_discount
-schedule["premium_factor"] = schedule.survival * schedule.premium_discount
+schedule["benefit_pv"] = benefit * schedule["death"] * schedule["claim_discount"]
+schedule["premium_factor"] = schedule["survival"] * schedule["premium_discount"]
 
-benefit_value = schedule.benefit_pv.sum()
-annuity_factor = schedule.premium_factor.sum()
+benefit_value = schedule["benefit_pv"].sum()
+annuity_factor = schedule["premium_factor"].sum()
 net = benefit_value / annuity_factor
 premium = net + 30
 
