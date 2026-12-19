@@ -2,11 +2,11 @@
 
 Repository main `efcb93eadf1e6605f81a61402503712690f70c05`. #1020, #1022, #1023, #1024 open at inspection. The two retained evidence worktrees and the 18 December handover remain the baseline.
 
-## Actual PR enforcement
+## PR enforcement at the initial inspection
 
 The coordinator ran read-only GitHub REST queries on 19 December and retained the selected responses in the fixture directory: `GET /repos/kaybenleroll/ai_assisted_research/branches/main/protection` returned `required_status_checks: null`, `enforce_admins.enabled: false`, `required_approving_review_count: 0`; `/rulesets` returned zero repository rulesets. `/branches/main` returned protection enabled but status-check enforcement `off` and empty checks/contexts. The effective `/rules/branches/main` endpoint also returned an empty list. These results establish that the visible applicable branch protection and rules did not require a passing status check at inspection; they do not prove that no external organisational process exists. No settings were changed.
 
-`.github/workflows/checks.yml` runs `checks` and `pr-body` on all listed pull-request events, and the `checks` job invokes `just check`, including the changed-primer checkpoint machinery where eligible. The workflow's existence and green results are not branch-protection enforcement. `.github/workflows/examples.yml` has pull-request path filters; requiring its `examples` check globally without an always-reporting design could leave PRs where it never runs waiting for a status. GitHub reports administrators are not covered by the branch-protection rule. First presentation in chat or local serving is outside this PR boundary, and evidence checks cannot determine reviewer competence or truthfulness.
+At the initial inspection, `.github/workflows/checks.yml` ran `checks` and `pr-body` on all listed pull-request events, and the `checks` job invoked `just check`, including the changed-primer checkpoint machinery where eligible. The workflow's existence and green results are not branch-protection enforcement. `.github/workflows/examples.yml` had pull-request path filters; requiring its `examples` check globally without an always-reporting design could leave PRs where it never runs waiting for a status. GitHub reported administrators were not covered by the branch-protection rule. After that inspection, PR #1034 removed the examples workflow path filters, and branch protection was updated to require `checks`, `pr-body` and `examples`, including for administrators. First presentation in chat or local serving is outside this PR boundary, and evidence checks cannot determine reviewer competence or truthfulness.
 
 ## External documentation
 
