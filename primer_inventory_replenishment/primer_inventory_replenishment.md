@@ -48,6 +48,10 @@ A separate standard-library implementation of these conventions calculated £375
 
 ![End-of-day stock under each policy on the same held-out synthetic demand path. Values below zero are backorders.](examples/inventory_comparison.png)
 
+```{=latex}
+\clearpage
+```
+
 **Python:**
 
 ```python
