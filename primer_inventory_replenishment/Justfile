@@ -1,7 +1,7 @@
 SOURCE_MD   := "primer_inventory_replenishment.md"
 PROJECT_DIR := "primer_inventory_replenishment"
 TITLE       := "Inventory Replenishment"
-AUTHOR      := "Your Name"
+AUTHOR      := "Process validation trial"
 DATE        := "19 December 2026"
 HTML_EXTRA  := "--number-sections --shift-heading-level-by=-1"
 PDF_EXTRA   := "-V mainfont='DejaVu Serif' -V sansfont='DejaVu Sans' -V monofont='DejaVu Sans Mono' --number-sections --shift-heading-level-by=-1"
