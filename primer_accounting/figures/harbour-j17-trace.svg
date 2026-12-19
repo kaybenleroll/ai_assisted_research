@@ -8,7 +8,7 @@
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
     <dc:title>Harbour J17 from source evidence to statement effects</dc:title>
-    <dc:description>Invoice J17 and signed dispatch D-J17 support two balanced journal pairs: debit gross receivables and credit revenue £21,000; debit cost of sales and credit inventory £14,000. These postings move four ledger accounts and increase net assets and gross profit by £7,000. The diagram shows only the individual delivery; cash is unchanged.</dc:description>
+    <dc:description>Invoice J17 and signed delivery D-J17 support two balanced journal pairs: debit gross receivables and credit revenue £21,000; debit cost of sales and credit inventory £14,000. These postings move four ledger accounts and increase net assets and gross profit by £7,000. The diagram shows only the individual delivery; cash is unchanged.</dc:description>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -114,7 +114,7 @@ L 292.19976 319.599648
     <text style="font-size: 10.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif" transform="translate(34.559977 81.879471)">70 pumps × £300 = £21,000</text>
    </g>
    <g id="text_4">
-    <text style="font-size: 10.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif" transform="translate(305.309749 69.687616)">Signed dispatch D-J17</text>
+    <text style="font-size: 10.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif" transform="translate(305.309749 69.687616)">Signed delivery D-J17</text>
     <text style="font-size: 10.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif" transform="translate(305.309749 81.879471)">70 pumps × £200 = £14,000 cost</text>
    </g>
    <g id="text_5">

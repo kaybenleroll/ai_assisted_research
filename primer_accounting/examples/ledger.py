@@ -120,18 +120,53 @@ def bank_reconciliation(journal, bank, close_date):
     ], axis=1).fillna(0).astype(int).assign(difference=lambda t: t["book"] - t["statement"])
 
 
+def validate_accrual_settlements(events, closes):
+    # The close register is the evidence for these two accrued obligations.
+    # The payee and payment type are fixed by the case's bill conventions.
+    bills = pd.concat([
+        closes[["utility_bill_id", "close_date", "utility_incurred"]].rename(
+            columns={"utility_bill_id": "bill", "utility_incurred": "billed"}
+        ).assign(expected_type="utility_payment", expected_party="Utility provider"),
+        closes[["interest_statement_id", "close_date", "interest_incurred"]].rename(
+            columns={"interest_statement_id": "bill", "interest_incurred": "billed"}
+        ).assign(expected_type="interest_payment", expected_party="Bank"),
+    ], ignore_index=True)
+    assert bills["bill"].notna().all() and bills["bill"].is_unique
+    assert not bills["bill"].isin(events["source_id"]).any()
+    assert (bills["billed"] >= 0).all()
+    payments = events.loc[events["event_type"].isin(["utility_payment", "interest_payment"])]
+    matched = payments.merge(bills, left_on="settles", right_on="bill", how="left",
+                             validate="many_to_one")
+    assert matched["bill"].notna().all()
+    assert (matched["event_type"] == matched["expected_type"]).all()
+    assert (matched["party"] == matched["expected_party"]).all()
+    assert (matched["posting_date"] > matched["close_date"]).all()
+    assert (matched["amount"] > 0).all()
+    # Several part-payments may settle one bill, but cannot exceed it.
+    paid = matched.groupby("bill")["amount"].sum()
+    assert (paid <= bills.set_index("bill").loc[paid.index, "billed"]).all()
+
+
 def close_case(data, reconcile=True):
     events, warehouse = data["events"], data["warehouse"]
+    validate_accrual_settlements(events, data["closes"])
     ordinary = ordinary_journal(events, warehouse)
     journal = ordinary.head(0).copy()
     results = {}
     previous_close = pd.Timestamp("2025-12-31")
 
-    # Record the schedule induced by the two invoices. Both are straight,
-    # monthly allocations; the ready-for-use and service dates coincide.
-    allocations = events.loc[events["event_type"].isin(["equipment", "storage"])]
-    monthly = (allocations.set_index("event_type")["amount"] /
-               allocations.set_index("event_type")["terms_months"]).astype(int)
+    # In this case acquisition/availability and payment/service start coincide
+    # on the first of a month. Allocate only months within the recorded term.
+    allocations = events.loc[events["event_type"].isin(["equipment", "storage"])].copy()
+    assert (allocations["event_date"].dt.day == 1).all()
+    assert (allocations["terms_months"] > 0).all()
+    assert (allocations["terms_months"] % 1 == 0).all()
+    assert (allocations["amount"] % allocations["terms_months"] == 0).all()
+    allocations["monthly"] = allocations["amount"] / allocations["terms_months"]
+    allocations = allocations.merge(pd.DataFrame([
+        ("storage", "monthly_service", "Storage", "Prepayments"),
+        ("equipment", "depreciation", "Depreciation", "Accumulated depreciation"),
+    ], columns=["event_type", "posting", "debit", "credit"]), on="event_type")
     previous_count = 0
 
     for close in data["closes"].sort_values("close_date").itertuples(index=False):
@@ -152,11 +187,17 @@ def close_case(data, reconcile=True):
         adjustments = pd.DataFrame([
             (close.utility_bill_id, "accrual", "Utilities", "Utilities due", close.utility_incurred),
             (close.interest_statement_id, "accrual", "Interest", "Interest due", close.interest_incurred),
-            ("W01", "monthly_service", "Storage", "Prepayments", monthly.loc["storage"]),
-            ("E01", "depreciation", "Depreciation", "Accumulated depreciation", monthly.loc["equipment"]),
             (close.count_id, "shortage", "Shortage", "Inventory", shortage),
             (close.allowance_id, "allowance", "Credit loss", "Loss allowance", loss_change),
         ], columns=["source_id", "posting", "debit", "credit", "amount"])
+        # Select this month's service units using the source dates, not the
+        # existence of an invoice somewhere in the full-year register.
+        elapsed = (12 * (date.year - allocations["event_date"].dt.year)
+                   + date.month - allocations["event_date"].dt.month)
+        monthly = allocations.loc[elapsed.ge(0) & elapsed.lt(allocations["terms_months"]),
+                                  ["source_id", "posting", "debit", "credit", "monthly"]]
+        monthly = monthly.rename(columns={"monthly": "amount"})
+        adjustments = pd.concat([adjustments, monthly], ignore_index=True)
         adjustments = pairs_to_lines(adjustments.assign(posting_date=date, cash_flow=""))
         journal = pd.concat([journal, adjustments], ignore_index=True)
         adjusted = trial_balance(journal)
@@ -283,6 +324,72 @@ def error_exercises(data, results):
           changed["2026-02"]["adjusted"].loc[["Bank", "Gross receivables"]].to_string())
 
 
+
+def changed_input_checks(data):
+    # Purchase equipment in February, and move its independent bank evidence.
+    # January keeps the £12,000 and has no asset or depreciation. February
+    # ends with one £200 charge, a net equipment balance of £11,800.
+    moved = {**data, "events": data["events"].copy(), "bank": data["bank"].copy()}
+    moved["events"].loc[moved["events"]["source_id"] == "E01",
+                        ["event_date", "posting_date"]] = pd.Timestamp("2026-02-01")
+    moved["bank"].loc[moved["bank"]["source_id"] == "E01", "cleared_date"] = "2026-02-01"
+    result = close_case(moved)
+    january = result["2026-01"]["adjusted"]["balance"]
+    february = result["2026-02"]["adjusted"]["balance"]
+    assert january[["Equipment", "Depreciation", "Accumulated depreciation"]].eq(0).all()
+    assert january["Bank"] == 52000
+    assert february["Equipment"] == 12000 and february["Depreciation"] == 200
+    assert february["Accumulated depreciation"] == -200 and february["Bank"] == 23200
+    assert result["2026-02"]["closed"].loc["Retained earnings", "balance"] == -11000
+
+    # One month of £6,000 storage ends in January. No further release is due.
+    short = data["events"].copy()
+    short.loc[short["source_id"] == "W01", "terms_months"] = 1
+    result = close_case(dict(data, events=short))
+    assert result["2026-01"]["adjusted"].loc["Storage", "balance"] == 6000
+    assert result["2026-02"]["adjusted"].loc["Storage", "balance"] == 0
+    assert result["2026-02"]["adjusted"].loc["Prepayments", "balance"] == 0
+
+    # Reject nonexistent, wrong-type, premature and excessive settlements.
+    # Disable outside confirmations to exercise the reference check itself.
+    for source, field, value in [
+        ("UPF", "settles", "UNKNOWN"), ("IPF", "settles", "UNKNOWN"),
+        ("UPF", "settles", "I-JAN"), ("IPF", "settles", "U-JAN"),
+        ("UPF", "settles", "U-FEB"), ("IPF", "settles", "I-FEB"),
+        ("UPF", "party", "Bank"), ("IPF", "party", "Utility provider"),
+        ("UPF", "amount", 601), ("IPF", "amount", 101),
+    ]:
+        bad = data["events"].copy()
+        bad.loc[bad["source_id"] == source, field] = value
+        try:
+            close_case(dict(data, events=bad), reconcile=False)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError(f"Accepted invalid settlement: {source}, {field}, {value}")
+
+    # Even individually plausible parts must not overpay in aggregate.
+    extra = data["events"].loc[data["events"]["source_id"] == "UPF"].assign(
+        source_id="UPF-EXTRA", amount=1,
+    )
+    excessive = pd.concat([data["events"], extra], ignore_index=True)
+    try:
+        close_case(dict(data, events=excessive), reconcile=False)
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError("Aggregate bill overpayment was accepted")
+
+    # A legitimate £250 part-payment against £600 leaves £350 of the January
+    # bill plus £700 February accrual outstanding. Update the bank likewise.
+    partial = {**data, "events": data["events"].copy(), "bank": data["bank"].copy()}
+    partial["events"].loc[partial["events"]["source_id"] == "UPF", "amount"] = 250
+    partial["bank"].loc[partial["bank"]["source_id"] == "UPF", "amount"] = -250
+    february = close_case(partial)["2026-02"]["adjusted"]["balance"]
+    assert february["Utilities due"] == -1050 and february["Bank"] == 23550
+    print("Changed acquisition, expired service, and settlement references: passed")
+
+
 if __name__ == "__main__":
     data = inputs()
     results = close_case(data)
@@ -304,3 +411,4 @@ if __name__ == "__main__":
     assert results["2026-02"]["adjusted"]["debit"].sum() == 117300
     assert results["2026-02"]["closed"].loc["Retained earnings", "balance"] == -10800
     error_exercises(data, results)
+    changed_input_checks(data)

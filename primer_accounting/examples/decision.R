@@ -42,7 +42,7 @@ budget_comparison <- function(summary, events) {
   list(comparison = comparison, variance = variance)
 }
 
-order_scenarios <- function(opening_bank, overdue) {
+order_scenarios <- function(opening_bank, overdue, freight_increase = 800) {
   commitments <- read_table("march_commitments", "date")
   offer_dates <- c("purchase_date", "delivery_date", "receipt_date", "expenses_date")
   offers <- read_table("offers", offer_dates)
@@ -60,7 +60,7 @@ order_scenarios <- function(opening_bank, overdue) {
     ~scenario, ~collection, ~extra_a_freight, ~delayed,
     "Unpaid J17", 0, 0, FALSE,
     "J17 collected", overdue, 0, FALSE,
-    "J17 collected; A freight rises", overdue, 800, FALSE,
+    "J17 collected; A freight rises", overdue, freight_increase, FALSE,
     "Own receipts delayed", 0, 0, TRUE
   )
   options <- cross_join(scenarios, offers) |>
@@ -106,7 +106,7 @@ order_scenarios <- function(opening_bank, overdue) {
     )
   winners <- comparison |>
     filter(feasible) |>
-    slice_max(contribution, by = scenario, n = 1, with_ties = FALSE) |>
+    slice_max(contribution, by = scenario, n = 1, with_ties = TRUE) |>
     select(scenario, offer)
   list(comparison = comparison, calendars = calendars, winners = winners)
 }
@@ -152,6 +152,15 @@ if (sys.nframe() == 0L) {
   stopifnot(filter(orders$comparison, scenario == "Unpaid J17", offer == "A")$cash_after_purchase == -2100)
   stopifnot(filter(orders$comparison, scenario == "J17 collected", offer == "A")$cash_after_purchase == 7900)
   stopifnot(filter(orders$comparison, scenario == "Own receipts delayed", offer == "B")$cash_at_17_march == 1700)
+
+  # At £1,000 freight, both feasible offers contribute £3,600.
+  tie <- order_scenarios(23200, 10000, freight_increase = 600)
+  tied <- tie$comparison |>
+    filter(scenario == "J17 collected; A freight rises", offer %in% c("A", "B"))
+  tied_winners <- tie$winners |> filter(scenario == "J17 collected; A freight rises")
+  stopifnot(nrow(tied) == 2, all(tied$contribution == 3600), all(tied$feasible),
+            nrow(tied_winners) == 2, setequal(tied_winners$offer, c("A", "B")))
+  cat("£1,000 freight: A and B tie on contribution and both are feasible\n")
 
   # Collection on 5 March cannot fund the payment due on 4 March.
   collected_decline <- filter(

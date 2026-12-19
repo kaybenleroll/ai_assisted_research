@@ -1,22 +1,40 @@
 import pandas as pd
 
-contracts = pd.read_csv("examples/service_contracts.csv", parse_dates=["start_date"])
+contracts = pd.read_csv("examples/service_contracts.csv",
+                        parse_dates=["receipt_date", "start_date"])
 beacon = contracts.set_index("company", verify_integrity=True).loc["Beacon"]
-
-# Pay once, earn revenue month by month as access is provided.
-# Each row represents a whole service month, with service owed at its end.
+receipt_month = beacon["receipt_date"].to_period("M").to_timestamp()
 service_months = pd.date_range(
     beacon["start_date"], periods=int(beacon["months"]), freq="MS",
-).to_period("M")
-schedule = pd.DataFrame({
-    "service_month": service_months,
-    "revenue_earned_in_month": beacon["amount"] // beacon["months"],
-})
-schedule["service_owed_at_month_end"] = (
-    beacon["amount"] - schedule["revenue_earned_in_month"].cumsum()
+)
+months = pd.date_range(
+    min(receipt_month, service_months.min()), service_months.max(), freq="MS",
 )
 
+# Split the price in pence; the earliest service months receive any spare pennies.
+price = round(beacon["amount"] * 100)
+base, spare = divmod(price, len(service_months))
+earned = pd.Series(base, index=service_months)
+earned.iloc[:spare] += 1
+schedule = pd.DataFrame(index=months.rename("month"))
+schedule["cash_receipt"] = (months == receipt_month) * price
+schedule["revenue"] = earned.reindex(months, fill_value=0)
+schedule["remaining_service"] = (schedule["cash_receipt"] - schedule["revenue"]).cumsum()
+assert len(schedule) == len(months)
+assert schedule["cash_receipt"].sum() == schedule["revenue"].sum() == price
+assert schedule["remaining_service"].iloc[-1] == 0
+
+# Check the worked January-start cases in pence, without fixing other inputs.
+if beacon["start_date"] == pd.Timestamp("2026-01-01") and beacon["months"] == 12:
+    february = schedule.loc["2026-02-01", "remaining_service"]
+    if price == 120000 and beacon["receipt_date"] == pd.Timestamp("2026-01-01"):
+        assert len(schedule) == 12 and february == 100000
+    if price == 120601 and beacon["receipt_date"] == pd.Timestamp("2025-12-31"):
+        assert len(schedule) == 13 and schedule["cash_receipt"].iloc[0] == 120601
+        assert schedule["revenue"].tolist() == [0, 10051] + [10050] * 11
+        assert february == 100500
+
+# The receipt belongs to its calendar month; the liability is a closing balance.
+schedule = schedule / 100
 print("Beacon subscription schedule (£)")
-print(schedule.to_string(index=False))
-february = schedule.loc[schedule["service_month"] == pd.Period("2026-02", freq="M")]
-assert len(february) == 1 and february["service_owed_at_month_end"].sum() == 1000
+print(schedule.to_string(float_format="{:.2f}".format))
