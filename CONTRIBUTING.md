@@ -48,6 +48,7 @@ Run the command from the named directory (`cd <directory> && just <recipe>`). Th
 
 | Directory | Main HTML | Main PDF | Full or Additional Output |
 |---|---|---|---|
+| `primer_accounting` | `html` | `pdf` | `all` |
 | `primer_building_ai_agents` | `html` | `pdf` | `all-retained` adds `quick-html` for the companion reference; `docs` runs only `quick-html` |
 | `primer_claude_code_alternative` | `html` | `pdf` | `all` |
 | `primer_codex_for_claude_code_users` | `html` | `pdf` | `all` |

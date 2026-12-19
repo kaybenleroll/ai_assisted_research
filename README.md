@@ -15,11 +15,11 @@ These are the five most recently reviewed primary documents across the catalogue
 
 | Document | Category | Last reviewed |
 |----------|----------|---------------|
+| [Accounting](primer_accounting/primer_accounting.html) · [PDF](primer_accounting/primer_accounting.pdf) | Quantitative Foundations | 2026-12-19 |
 | [An Actuarial Primer on Life Insurance](primer_actuarial_life_insurance/primer_actuarial_life_insurance.html) · [PDF](primer_actuarial_life_insurance/primer_actuarial_life_insurance.pdf) | Quantitative Foundations | 2026-12-18 |
 | [General Insurance Actuarial Practice](primer_actuarial_general_insurance/primer_actuarial_general_insurance.html) · [PDF](primer_actuarial_general_insurance/primer_actuarial_general_insurance.pdf) | Quantitative Foundations | 2026-12-16 |
 | [Building Autonomous AI Agents](primer_building_ai_agents/primer_ai_agents_comprehensive.html) · [PDF](primer_building_ai_agents/primer_ai_agents_comprehensive.pdf) | AI Agents and Coding Tools | 2026-12-11 |
 | [Claude Code Alternatives](primer_claude_code_alternative/primer-claude-code-alternatives.html) · [PDF](primer_claude_code_alternative/primer-claude-code-alternatives.pdf) | AI Agents and Coding Tools | 2026-12-11 |
-| [Deep Learning and Generative AI](primer_deep_learning/primer_deep_learning.html) · [PDF](primer_deep_learning/primer_deep_learning.pdf) | Quantitative Foundations | 2026-12-11 |
 
 <!-- END RECENTLY UPDATED -->
 
@@ -62,6 +62,7 @@ These are the five most recently reviewed primary documents across the catalogue
 | [Fluid Mechanics](primer_fluid_mechanics/primer_fluid_mechanics.html) · [PDF](primer_fluid_mechanics/primer_fluid_mechanics.pdf) | 2026-10-24 | Continuum models, conservation laws, viscous and compressible flow, introductory CFD, and verified computational examples |
 | [Spectral Graph Theory: Connectivity, Diffusion, and Computation](primer_spectral_graph_theory/primer_spectral_graph_theory.html) · [PDF](primer_spectral_graph_theory/primer_spectral_graph_theory.pdf) | 2026-12-11 | Spectral graph theory, connectivity, diffusion, and computation |
 | [Information Theory](primer_information_theory/primer_information_theory.html) · [PDF](primer_information_theory/primer_information_theory.pdf) | 2026-10-14 | Surprise, entropy, compression, mutual information, noisy channels, capacity, error correction, and rate–distortion |
+| [Accounting](primer_accounting/primer_accounting.html) · [PDF](primer_accounting/primer_accounting.pdf) | 2026-12-19 | Financial statements, double entry, management decisions, reporting frameworks and company accounts through worked cases |
 | [General Insurance Actuarial Practice](primer_actuarial_general_insurance/primer_actuarial_general_insurance.html) · [PDF](primer_actuarial_general_insurance/primer_actuarial_general_insurance.pdf) | 2026-12-16 | Insurance pricing, unpaid claims, catastrophe risk, reinsurance and portfolio decisions through a synthetic case |
 | [An Actuarial Primer on Life Insurance](primer_actuarial_life_insurance/primer_actuarial_life_insurance.html) · [PDF](primer_actuarial_life_insurance/primer_actuarial_life_insurance.pdf) | 2026-12-18 | Life insurance products, pricing, valuation, experience and risk through practical actuarial cases |
 | [Generalised Linear Models: How the Pieces Fit Together](primer_glm/primer_glm.html) · [PDF](primer_glm/primer_glm.pdf) | 2026-11-22 | GLM logic, inference, ecological models, and model extensions |
