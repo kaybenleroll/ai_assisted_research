@@ -4,6 +4,8 @@
 
 Life insurance promises depend on events and cash flows that can extend across many years. This primer builds a synthetic ten-year contract from conditional mortality and premium pricing through reserves, annuities, risk management and reporting perspectives. It assumes general technical literacy and introduces actuarial notation as needed. Its figures and rates are illustrative; it does not provide a market quotation, regulatory calculation or full accounting implementation. Familiarity with percentages, basic algebra and tables is useful; the text introduces conditional probability, discounting and their application. The examples use Python with pandas and R with dplyr, but the worked arithmetic can be followed without running code. Start with the contract and price, then follow the experience investigation, assumption-setting discussion and reserve calculation. The annuity section changes the payment trigger; the funding and reporting sections return to the term contract and distinguish cash, risk and measurement purposes.
 
+*Verified against primary sources for sections 10–11; unverified claims are flagged inline.*
+
 ## From a life insurance promise to a premium
 
 An insurer receives premiums while a policy is in force and pays a benefit if the insured person dies within a fixed term. How much annual premium funds the promised benefit on a stated set of assumptions? We will construct the answer from a synthetic cohort, then change one assumption to see what the model does. The following sections extend this pricing foundation to reserves, investment, risk and reporting.
