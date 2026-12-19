@@ -26,7 +26,6 @@ LEGACY_BASELINE = {'primer_actuarial_general_insurance/primer_actuarial_general_
 # Exact previously reviewed v1 pairs; unlike LEGACY_BASELINE these still run v1 validation.
 V1_BASELINE = {
     "primer_actuarial_general_insurance/primer_actuarial_general_insurance.brief.md": ("58a037c47fd6d9a5c531470140c685d9446d41653ebd4508b7f7b1f170eea22a", "ca0846a9fbf92bd48d2e1e52cc6f01f67d20315a86228bb80ca57750861b183e"),
-    "primer_actuarial_life_insurance/primer_actuarial_life_insurance.brief.md": ("801056343adc111efb2e6c530d19894a4dc3ba0a682ec4bd0739e4d43899ce1e", "5283255043ef7d515557c7ca41fdc32c68a9478e077ddc3b5205d90b9a681c20"),
 }
 SUBCHECKS = {
     "coverage-depth": ("coverage", "reader-depth"),
