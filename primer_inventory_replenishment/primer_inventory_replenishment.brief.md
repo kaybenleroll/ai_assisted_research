@@ -49,3 +49,13 @@ Use standalone pandas Python and tidyverse R scripts and decision-useful plots. 
 | languages | not-checked | HTML tab interaction and visual layout not yet inspected. |
 | figures | not-checked | Plots generated; render presentation not yet visually inspected. |
 | issues | gap | Issue progress recorded; full validation remains outstanding. |
+
+## Revision after independent review
+
+Source `fa60cef` incorporates expanded demand-censoring discussion, a stock
+ledger, order-quantity rationale, fill-rate and stress examples, and wrapped
+code. The checkpoint above remains historical evidence for `53b15bb`, not a
+current readiness assertion. Independent reassessment, a refreshed
+revision-bound checkpoint, visual PDF inspection and HTML tab interaction
+remain outstanding. Python and R examples were run in available containers;
+the R container was not the pinned graph runtime.
