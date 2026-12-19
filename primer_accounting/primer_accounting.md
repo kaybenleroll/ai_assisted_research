@@ -316,7 +316,7 @@ A **journal** keeps the entries for each event together, with the amount, date, 
 
 What does £35,000 measure? It is the total posted on each side of the journal. Harbour has neither sold £35,000 of goods nor received £35,000 of value from the customer. The first pair records the £21,000 exchange price, the second the £14,000 carrying cost released. Their difference measures gross profit. Adding the postings serves only to check the recording process.
 
-![Invoice J17 and signed dispatch D-J17 lead to receivables and revenue postings of £21,000 and cost of sales and inventory postings of £14,000. The individual delivery raises net assets and gross profit by £7,000; cash is unchanged.](figures/harbour-j17-trace.svg)
+![Invoice J17 and signed delivery D-J17 lead to receivables and revenue postings of £21,000 and cost of sales and inventory postings of £14,000. The individual delivery raises net assets and gross profit by £7,000; cash is unchanged.](figures/harbour-j17-trace.svg)
 
 The table above gives both entries in full; the diagram follows their effects into individual accounts and the reports. It shows this delivery alone, not Harbour's complete totals.
 
@@ -498,6 +498,8 @@ Equipment also supplies service across periods, but the **asset register** track
 
 **Depreciation** allocates the depreciable amount of that asset over its useful life. Begin with cost of £12,000. Harbour expects no proceeds net of disposal costs at the end of use, so its **residual value** is zero. It expects equal service over 60 months. The **straight-line method** spreads £12,000 evenly across those months, giving £200 each month. The item was ready on 1 January, so a full month's charge belongs in January. The available-for-use date matters under [IAS 16, paragraphs 50–55](https://www.ifrs.org/issued-standards/list-of-standards/ias-16-property-plant-and-equipment/). An invoice dated a month before installation would require a different start date.
 
+The executable ledger uses `event_date` on E01 and W01 as the available-for-use and storage service start dates, respectively. These coincide with acquisition or payment in this case. It assumes whole months beginning on the first day and whole-pound monthly allocations. For a changed case, move the equipment acquisition, availability, and payment to 1 February. January then has £52,000 in the bank and no equipment or depreciation. February ends with £12,000 equipment cost, £200 accumulated depreciation, and £11,800 carrying amount. Storage follows its own dated term. If the acquisition and availability dates differ, a separate availability date and an appropriate partial-month convention are needed.
+
 Debit Depreciation £200 and credit Accumulated depreciation £200. The latter is the separate deduction alongside Equipment. The **carrying amount**, the amount left in the balance sheet after deductions, is now £12,000 less £200, or £11,800. The equipment invoice stays at £12,000 in the register. A reader can see both the original outlay and how much has been charged to date.
 
 Suppose a dealer offers £12,100 for the equipment at the end of January. Can Harbour erase January's depreciation? No. Under our cost method we allocate the cost over the periods expected to benefit. The offer addresses a different question about current sale proceeds. Conversely, if the machine breaks down, a simple £200 allocation may leave too high an amount on the books and Harbour must investigate recoverability. Paying for the equipment, consuming a month's service, and revising its value each require their own evidence.
@@ -509,6 +511,8 @@ On 2 February the matching bill is paid. Predict the effect now. A debit to Util
 Interest behaves similarly. L01 requires £100 each month on an unchanged £20,000 loan, payable the following month. Divide £100 by £20,000 to get 0.005. Multiply by 100 to express that fraction as 0.5%, the monthly rate on the outstanding sum in this example. The contract specifies equal monthly charges regardless of the number of days in the month. We assume no fees or discounts and no repayment of principal before maturity.
 
 Confirm the £100 on statement I-JAN. Debit Interest £100 and credit Interest due £100. The loan account remains £20,000. A review of only the loan principal would miss the £100 already owed for using the money. A review of only the cash payments would show no interest cost in the first month of borrowing. Keep the principal, interest expense, and amount awaiting settlement in separate accounts so you can explain each.
+
+The full ledger programs link UPF and IPF to the original accrual records in `examples/close_inputs.csv`. A settlement must name an existing bill of the appropriate kind and payee, after the close at which it was accrued. Total part-payments must fit the amount billed. For example, a £250 payment against U-JAN leaves £350 of the opening bill outstanding. Add February's £700 to obtain £1,050 Utilities due. A payment referring to U-FEB on 2 February fails the date check, even if the total of all journal debits and credits agrees.
 
 Finally, North Works owes £16,000 on an invoice that is still within terms. Is the expected loss necessarily zero? A customer can become insolvent before the due date. Credit risk begins before a missed payment. In this case the credit review ALLOW-JAN stipulates a closing loss allowance of £200. North Works is the only customer with a balance due and the opening allowance is zero. Debit Credit loss £200 and credit Loss allowance £200. The control account still reports £16,000. Deduct the allowance to report £15,800 in the balance sheet.
 
@@ -1448,7 +1452,7 @@ A fails on 6 March. The later figures in that column are projections conditional
 
 What would change your answer? If the full £10,000 J17 clears before committing on 5 March, add it to each balance. A now leaves £7,900 immediately after purchase. On 17 March it leaves £20,100 against £19,500 for B. Choose **A after timely collection**, provided the other assumptions hold. The collection increases the funds available to both choices. It creates none of A's £600 advantage. A partial collection can be enough. With £2,100 cleared before acceptance, £5,900 plus £2,100 pays exactly £8,000 on 6 March. That leaves no margin for an unexpected payment. The planned receipt on 16 March must reach the bank before the £600 of power and freight falls due on 17 March. If you also require the order to survive a delay beyond 17 March, the minimum additional collection at the quoted freight rises to £2,700.
 
-Change only the carrier quote for A from £400 to £1,200 after J17 clears. The extra £800 cuts A's contribution to £3,400. B wins by £200. To find the switching price for freight, take A's £12,800 proceeds, deduct £8,000 stock and £200 power, then reserve £3,600 to match B. That leaves £1,000 for freight. At exactly £1,000 the contributions tie. You can now give the buyer a negotiation limit with a reason for it.
+Change only the carrier quote for A from £400 to £1,200 after J17 clears. The extra £800 cuts A's contribution to £3,400. B wins by £200. To find the switching price for freight, take A's £12,800 proceeds, deduct £8,000 stock and £200 power, then reserve £3,600 to match B. That leaves £1,000 for freight. At exactly £1,000 the contributions tie at £3,600. With the full J17 collection, both options are feasible and each leaves £19,500 on 17 March. The full decision programs return both A and B at this point. Contribution and the stipulated funding and capacity limits leave the choice open. B needs less stock funding and fewer crew hours, so choose it if preserving those resources matters to Harbour. You can now give the buyer a negotiation limit with a reason for it.
 
 Stress timing separately. With J17 still unpaid, B's customer misses 16 March. The £1,900 left after buying stock must cover £200 on 17 March, leaving £1,700. This case survives to that date. Check the next payroll, supplier dates, and actual receipt before extending the conclusion. If A's customer paid late after timely J17 collection, £7,900 less £600 would leave £7,300 on 17 March. Mixing an assumed receipt from one case with the cost of another produces an imaginary cushion.
 
@@ -1581,7 +1585,11 @@ The following schedule uses pounds. The first row is just after collection, befo
 
 Choose any row and add revenue to the remaining obligation. You recover the price. Subtract hosting costs from revenue and add the £5,000 owner contribution. You recover equity. At 28 February this gives £5,140, which together with £1,000 still owed explains £6,140 in the bank. In February alone Beacon earned £100 and spent £30 on hosting. Its £70 monthly profit raised equity from £5,070 to £5,140, taking cumulative profit to £140. Meanwhile the bank fell £30. The £100 difference between February profit and the bank movement equals the reduction in the liability as another month of access passed.
 
-Both programs build the full twelve-month access schedule from `examples/service_contracts.csv`. Run `Rscript examples/listing_service.R` or `python examples/listing_service.py` from the primer directory. The February row should leave £1,000 of service owed, as the table above shows.
+Both programs build the monthly cash receipt, service revenue, and closing liability schedule from `examples/service_contracts.csv`. Run `Rscript examples/listing_service.R` or `python examples/listing_service.py` from the primer directory. The February row should leave £1,000 of service owed, as the table above shows.
+
+Try receiving the fee on 31 December 2025 instead, with access still available from 1 January 2026. Take the £5,000 opening cash and equity immediately before December's receipt, with no other opening balances. Hosting is committed from January, so December has no hosting or revenue. At 31 December cash is £6,200 and the contract liability is £1,200. Use those balances at 1 January and release £100 as January service takes place. The receipt belongs to the previous reporting year, while the revenue remains in 2026.
+
+The programs take amounts stated to the nearest penny, then allocate money in integer pence before reporting pounds. Divide 120,600 pence (£1,206) by twelve to obtain 10,050 pence per service month, or £100.50. If the fee is £1,206.01, there is one spare penny. Assign it to the earliest service month, giving £100.51 in January and £100.50 in each of the other eleven months. The twelve amounts sum to £1,206.01 and the December 2026 liability is exactly zero. The full `contracts` scripts exercise both changed amounts and the earlier receipt date. The extra penny affects the monthly accounting release without changing the contractual pattern of equal service units.
 
 \Needspace{8\baselineskip}
 
@@ -1590,25 +1598,36 @@ Both programs build the full twelve-month access schedule from `examples/service
 ```r
 library(dplyr)
 
-contracts <- read.csv("examples/service_contracts.csv")
+contracts <- read.csv("examples/service_contracts.csv") |>
+  mutate(across(c(receipt_date, start_date), as.Date))
 beacon <- contracts |> filter(company == "Beacon")
 stopifnot(nrow(beacon) == 1)
+receipt_month <- as.Date(format(beacon$receipt_date, "%Y-%m-01"))
+service_months <- seq.Date(beacon$start_date, by = "month",
+                           length.out = beacon$months)
+months <- seq.Date(min(receipt_month, min(service_months)),
+                   max(service_months), by = "month")
 
-# Pay once, earn revenue month by month as access is provided.
-# Each row represents a whole service month, with service owed at its end.
-schedule <- tibble(
-  service_month = format(
-    seq.Date(as.Date(beacon$start_date), by = "month", length.out = beacon$months),
-    "%Y-%m"
-  ),
-  revenue_earned_in_month = beacon$amount / beacon$months
-) |>
-  mutate(service_owed_at_month_end = beacon$amount - cumsum(revenue_earned_in_month))
+# Split the price in pence; the earliest service months receive any spare pennies.
+price <- round(beacon$amount * 100)
+service <- tibble(
+  month = service_months,
+  revenue = price %/% beacon$months +
+    (seq_along(service_months) <= price %% beacon$months)
+)
+schedule <- tibble(month = months) |>
+  left_join(service, by = "month") |>
+  mutate(cash_receipt = if_else(month == receipt_month, price, 0),
+         revenue = coalesce(revenue, 0),
+         remaining_service = cumsum(cash_receipt - revenue))
+stopifnot(sum(schedule$revenue) == price, last(schedule$remaining_service) == 0)
 
+# The receipt belongs to its calendar month; the liability is a closing balance.
+schedule <- schedule |> mutate(across(-month, ~ .x / 100))
 cat("Beacon subscription schedule (£)\n")
-print(schedule, n = Inf)
-february <- filter(schedule, service_month == "2026-02")
-stopifnot(nrow(february) == 1, february$service_owed_at_month_end == 1000)
+print(select(schedule, month, cash_receipt, revenue, remaining_service), n = Inf)
+february <- filter(schedule, month == as.Date("2026-02-01"))
+stopifnot(nrow(february) == 1, february$remaining_service == 1000)
 ```
 
 **Python:**
@@ -1616,26 +1635,33 @@ stopifnot(nrow(february) == 1, february$service_owed_at_month_end == 1000)
 ```python
 import pandas as pd
 
-contracts = pd.read_csv("examples/service_contracts.csv", parse_dates=["start_date"])
+contracts = pd.read_csv("examples/service_contracts.csv",
+                        parse_dates=["receipt_date", "start_date"])
 beacon = contracts.set_index("company", verify_integrity=True).loc["Beacon"]
-
-# Pay once, earn revenue month by month as access is provided.
-# Each row represents a whole service month, with service owed at its end.
+receipt_month = beacon["receipt_date"].to_period("M").to_timestamp()
 service_months = pd.date_range(
     beacon["start_date"], periods=int(beacon["months"]), freq="MS",
-).to_period("M")
-schedule = pd.DataFrame({
-    "service_month": service_months,
-    "revenue_earned_in_month": beacon["amount"] // beacon["months"],
-})
-schedule["service_owed_at_month_end"] = (
-    beacon["amount"] - schedule["revenue_earned_in_month"].cumsum()
+)
+months = pd.date_range(
+    min(receipt_month, service_months.min()), service_months.max(), freq="MS",
 )
 
+# Split the price in pence; the earliest service months receive any spare pennies.
+price = round(beacon["amount"] * 100)
+base, spare = divmod(price, len(service_months))
+earned = pd.Series(base, index=service_months)
+earned.iloc[:spare] += 1
+schedule = pd.DataFrame(index=months.rename("month"))
+schedule["cash_receipt"] = (months == receipt_month) * price
+schedule["revenue"] = earned.reindex(months, fill_value=0)
+schedule["remaining_service"] = (schedule["cash_receipt"] - schedule["revenue"]).cumsum()
+assert schedule["revenue"].sum() == price and schedule["remaining_service"].iloc[-1] == 0
+
+# The receipt belongs to its calendar month; the liability is a closing balance.
+schedule = schedule / 100
 print("Beacon subscription schedule (£)")
-print(schedule.to_string(index=False))
-february = schedule.loc[schedule["service_month"] == pd.Period("2026-02", freq="M")]
-assert len(february) == 1 and february["service_owed_at_month_end"].sum() == 1000
+print(schedule.to_string())
+assert schedule.loc["2026-02-01", "remaining_service"] == 1000
 ```
 
 
@@ -1687,13 +1713,13 @@ Leave the January fire out of both sides of that comparison. It has already happ
 
 ### Claims Already Incurred
 
-At 31 January the loss adjuster expects Quay to pay £900 for property damage and £300 for interruption. These are total expected payments including any amount already paid. Start by recognising £1,200 of claims expense and crediting the incurred claims liability. Quay pays £400 towards property in January. Debit the liability and credit bank £400. The closing unpaid estimate is £800, comprising £500 property and £300 interruption.
+A fire occurs on 12 January 2026 and the policyholder notifies Quay on 20 January, eight days later. The event has incurred a claim under existing coverage before notification. On 20 January the loss adjuster records expected payments of £900 for property damage and £300 for interruption, which remain the estimates at 31 January. These are total expected payments including any amount already paid. Start by recognising £1,200 of claims expense and crediting the incurred claims liability. Quay pays £400 towards property on 25 January. Debit the liability and credit bank £400. The closing unpaid estimate is £800, comprising £500 property and £300 interruption.
 
 January's service earned £1,000 while the loss cost £1,200. The £200 loss reduces equity to £4,800. Cash is £16,600. Check the other side of the balance sheet by adding £11,000 remaining coverage, £800 unpaid claims, and £4,800 equity. An insurer can hold most of a large premium receipt in cash and already have made a loss.
 
-In February Quay pays another £300 for the damaged property. The repair estimate remains £900 in total, so only £200 of that estimate is unpaid. The shop will be closed longer than expected. The adjuster increases the total interruption estimate from £300 to £500. Only £200 is new expense. Posting the whole revised £500 as an extra charge would count the old estimate twice.
+On 10 February Quay pays another £300 for the damaged property. The repair estimate remains £900 in total, so only £200 of that estimate is unpaid. The shop will be closed longer than expected. On 20 February the adjuster increases the total interruption estimate from £300 to £500. Only £200 is new expense. Posting the whole revised £500 as an extra charge would count the old estimate twice.
 
-Then the claims team estimates £500 for separate liability events already incurred but still unreported at the February close. This is an example of **incurred but not reported** claims, often abbreviated to IBNR. No individual claimant has yet been identified in that estimate. The observation behind it is that the event can occur before anyone tells the insurer. Quay must consider incidents within the elapsed coverage even if the notification register is silent.
+Then the claims team estimates £500 for separate liability events already incurred but still unreported at the February close. This is an example of **incurred but not reported** claims, often abbreviated to IBNR. No individual claimant has yet been identified in that estimate. The event register therefore leaves individual occurrence and notification dates blank for this collective estimate. Consider a separate illustrative incident on 27 February that is first reported on 10 March. Eleven days elapse between occurrence and notification. At the February close the incident falls within elapsed coverage even though the notification is absent. The reporting lag, measured from occurrence to notification, explains why consideration of unreported claims belongs in the close. Quay must consider incidents within the elapsed coverage even if the notification register is silent.
 
 Use the following movement schedule to keep cash settlement and new information apart. Reductions for payments appear as positive amounts in the column headed "Paid", which you subtract. All amounts are pounds.
 
@@ -1763,7 +1789,7 @@ How would you challenge £500? Ask for incident dates, first notification dates,
 
 If claims reporting has accelerated, using an old delay pattern could count losses already in the named files. If exposure shifted to premises with more visitors, the rates could be too low. Match the event period, coverage terms, claim sizes, and reporting delay. When a named notification arrives, check how much of the previous collective estimate it replaces before adding it. A reported £450 claim replacing £400 of an existing estimate adds £50 to expected cost if the rest of the estimate stands. Adding £450 without releasing the £400 would manufacture deterioration.
 
-Test payment timing separately from service length. A property claim incurred in January and expected to be paid by June of the same year can meet the one-year timing condition for the discounting relief in IFRS 17, paragraph 59(b). A liability claim incurred on the same day and expected to settle three years later fails that condition, even on a policy covering only twelve months. Measure the interval from when the claim is incurred. Counting from notification or the policy expiry can give the wrong answer.
+Test payment timing separately from service length. [IFRS 17, paragraph 59(b)](https://www.ifrs.org/content/dam/ifrs/project/amendments-to-ifrs-17/ifrs-17-incorporating-the-june-2020-amendments.pdf#page=20) permits an insurer to omit the effects of discounting and financial risk on incurred-claim cash flows if it expects them to settle within a year of occurrence. Quay's annual coverage period meets the stipulated coverage-length route for the premium allocation approach. That tells us nothing about the time taken to settle each claim. Consider expected payment of the remaining property amount on 30 June 2026. It lies within one year of the 12 January fire. In the separate run-off scenario in `examples/claims_runoff.csv`, Quay pays £400 on 15 January 2027 for interruption from that fire, one year and three days after occurrence, although less than one year after notification. If that timing were expected, the one-year settlement relief condition would fail for those cash flows. A liability claim expected to settle three years after occurrence fails the same condition. The expected payment timing governs the assessment. Actual dates illustrate the distinction and subsequent payment evidence can change an estimate. Quay's simple undiscounted arithmetic deliberately omits those effects, including for the run-off scenario.
 
 For scale, £500 due in three years discounted at an illustrative 5% each year has a present value of about £432, obtained by dividing by 1.05 three times. That calculation alone omits uncertainty in the amount, payment timing, the appropriate rate, and the risk adjustment. It belongs outside Quay's undiscounted schedule. A reader comparing published liabilities needs the assumptions and movement disclosures, including changes in estimates and finance effects.
 

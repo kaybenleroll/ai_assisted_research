@@ -127,20 +127,53 @@ bank_reconciliation <- function(journal, bank, close_date) {
            difference = book - statement)
 }
 
+validate_accrual_settlements <- function(events, closes) {
+  # The close register identifies each accrued bill and its expected payee.
+  bills <- bind_rows(
+    closes |> transmute(bill = utility_bill_id, close_date, billed = utility_incurred,
+                        expected_type = "utility_payment", expected_party = "Utility provider"),
+    closes |> transmute(bill = interest_statement_id, close_date, billed = interest_incurred,
+                        expected_type = "interest_payment", expected_party = "Bank")
+  )
+  stopifnot(!anyNA(bills$bill), !anyDuplicated(bills$bill),
+            !any(bills$bill %in% events$source_id), all(bills$billed >= 0))
+  matched <- events |>
+    filter(event_type %in% c("utility_payment", "interest_payment")) |>
+    left_join(bills, by = join_by(settles == bill), relationship = "many-to-one")
+  stopifnot(all(matched$event_type == matched$expected_type),
+            all(matched$party == matched$expected_party),
+            all(matched$posting_date > matched$close_date),
+            all(matched$amount > 0))
+  # Match all part-payments to the individual bill, rather than the control total.
+  paid <- matched |> summarise(paid = sum(amount), .by = c(settles, billed))
+  stopifnot(all(paid$paid <= paid$billed))
+}
+
 close_case <- function(data, reconcile = TRUE) {
   events <- data$events
   warehouse <- data$warehouse
+  validate_accrual_settlements(events, data$closes)
   ordinary <- ordinary_journal(events, warehouse)
   journal <- ordinary |> filter(FALSE)
   results <- list()
   previous_close <- as.Date("2025-12-31")
   previous_count <- 0
 
+  # Acquisition/availability and payment/service start coincide on the first
+  # of a month. Allocate only months within the recorded service or asset life.
   allocations <- events |>
     filter(event_type %in% c("equipment", "storage")) |>
     mutate(monthly = amount / terms_months)
-  storage <- allocations |> filter(event_type == "storage") |> pull(monthly)
-  depreciation <- allocations |> filter(event_type == "equipment") |> pull(monthly)
+  stopifnot(all(format(allocations$event_date, "%d") == "01"),
+            all(allocations$terms_months > 0),
+            all(allocations$terms_months %% 1 == 0),
+            all(allocations$monthly %% 1 == 0))
+  allocations <- allocations |>
+    inner_join(tribble(
+      ~event_type, ~posting, ~debit, ~credit,
+      "storage", "monthly_service", "Storage", "Prepayments",
+      "equipment", "depreciation", "Depreciation", "Accumulated depreciation"
+    ), by = "event_type", relationship = "many-to-one")
 
   # Iterate chronologically because February starts from January's closed books.
   for (date_text in as.character(sort(data$closes$close_date))) {
@@ -159,17 +192,22 @@ close_case <- function(data, reconcile = TRUE) {
     loss_change <- close$closing_allowance + balance_of(unadjusted, "Loss allowance")
     adjustments <- tibble(
       source_id = c(close$utility_bill_id, close$interest_statement_id,
-                    "W01", "E01", close$count_id, close$allowance_id),
-      posting = c("accrual", "accrual", "monthly_service", "depreciation",
-                  "shortage", "allowance"),
-      debit = c("Utilities", "Interest", "Storage", "Depreciation", "Shortage", "Credit loss"),
-      credit = c("Utilities due", "Interest due", "Prepayments", "Accumulated depreciation",
-                 "Inventory", "Loss allowance"),
-      amount = c(close$utility_incurred, close$interest_incurred,
-                 storage, depreciation, shortage, loss_change),
-      posting_date = date,
-      cash_flow = ""
-    ) |> pairs_to_lines()
+                    close$count_id, close$allowance_id),
+      posting = c("accrual", "accrual", "shortage", "allowance"),
+      debit = c("Utilities", "Interest", "Shortage", "Credit loss"),
+      credit = c("Utilities due", "Interest due", "Inventory", "Loss allowance"),
+      amount = c(close$utility_incurred, close$interest_incurred, shortage, loss_change)
+    )
+    # Count months from the actual source date, including only active terms.
+    monthly <- allocations |>
+      mutate(elapsed = 12 * (as.integer(format(date, "%Y")) -
+                              as.integer(format(event_date, "%Y"))) +
+               as.integer(format(date, "%m")) - as.integer(format(event_date, "%m"))) |>
+      filter(elapsed >= 0, elapsed < terms_months) |>
+      transmute(source_id, posting, debit, credit, amount = monthly)
+    adjustments <- bind_rows(adjustments, monthly) |>
+      mutate(posting_date = date, cash_flow = "") |>
+      pairs_to_lines()
     journal <- bind_rows(journal, adjustments)
     adjusted <- trial_balance(journal)
 
@@ -296,6 +334,67 @@ error_exercises <- function(data, results) {
   print(filter(changed[["2026-02"]]$adjusted, account %in% c("Bank", "Gross receivables")))
 }
 
+changed_input_checks <- function(data) {
+  # The February asset purchase leaves no equipment or depreciation in January.
+  moved <- data
+  moved$events <- data$events |>
+    mutate(across(c(event_date, posting_date),
+                  ~ if_else(source_id == "E01", as.Date("2026-02-01"), .x)))
+  moved$bank <- data$bank |>
+    mutate(cleared_date = if_else(source_id == "E01", as.Date("2026-02-01"), cleared_date))
+  result <- close_case(moved)
+  january <- result[["2026-01"]]$adjusted
+  february <- result[["2026-02"]]$adjusted
+  stopifnot(all(filter(january, account %in% c("Equipment", "Depreciation",
+                                              "Accumulated depreciation"))$balance == 0),
+            balance_of(january, "Bank") == 52000,
+            balance_of(february, "Equipment") == 12000,
+            balance_of(february, "Depreciation") == 200,
+            balance_of(february, "Accumulated depreciation") == -200,
+            balance_of(february, "Bank") == 23200,
+            balance_of(result[["2026-02"]]$closed, "Retained earnings") == -11000)
+
+  # Service is consumed in January if its term is shortened to one month.
+  short <- data
+  short$events <- data$events |> mutate(terms_months = if_else(source_id == "W01", 1, terms_months))
+  result <- close_case(short)
+  stopifnot(balance_of(result[["2026-01"]]$adjusted, "Storage") == 6000,
+            balance_of(result[["2026-02"]]$adjusted, "Storage") == 0,
+            balance_of(result[["2026-02"]]$adjusted, "Prepayments") == 0)
+
+  # Reject unknown, wrong-type and future bills for both settlement types.
+  for (payment in c("UPF", "IPF")) {
+    wrong_bills <- if (payment == "UPF") c("UNKNOWN", "I-JAN", "U-FEB") else
+      c("UNKNOWN", "U-JAN", "I-FEB")
+    for (bill in wrong_bills) {
+      bad <- data
+      bad$events <- data$events |> mutate(settles = if_else(source_id == payment, bill, settles))
+      stopifnot(inherits(try(close_case(bad, reconcile = FALSE), silent = TRUE), "try-error"))
+    }
+    bad <- data
+    bad$events <- data$events |> mutate(party = if_else(source_id == payment, "Other", party))
+    stopifnot(inherits(try(close_case(bad, reconcile = FALSE), silent = TRUE), "try-error"))
+    bad$events <- data$events |> mutate(amount = if_else(source_id == payment, amount + 1, amount))
+    stopifnot(inherits(try(close_case(bad, reconcile = FALSE), silent = TRUE), "try-error"))
+  }
+
+  # Several individually plausible payments can still overpay in total.
+  excessive <- data
+  extra <- data$events |> filter(source_id == "UPF") |>
+    mutate(source_id = "UPF-EXTRA", amount = 1)
+  excessive$events <- bind_rows(data$events, extra)
+  stopifnot(inherits(try(close_case(excessive, reconcile = FALSE), silent = TRUE), "try-error"))
+
+  # A valid part-payment keeps the unpaid January portion alongside February's bill.
+  partial <- data
+  partial$events <- data$events |> mutate(amount = if_else(source_id == "UPF", 250, amount))
+  partial$bank <- data$bank |> mutate(amount = if_else(source_id == "UPF", -250, amount))
+  february <- close_case(partial)[["2026-02"]]$adjusted
+  stopifnot(balance_of(february, "Utilities due") == -1050, balance_of(february, "Bank") == 23550)
+  cat("Changed acquisition, expired service, and settlement references: passed\n")
+}
+
+
 if (sys.nframe() == 0L) {
   data <- inputs()
   results <- close_case(data)
@@ -324,4 +423,5 @@ if (sys.nframe() == 0L) {
             sum(results[["2026-02"]]$adjusted$debit) == 117300,
             balance_of(results[["2026-02"]]$closed, "Retained earnings") == -10800)
   error_exercises(data, results)
+  changed_input_checks(data)
 }
