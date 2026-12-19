@@ -3,19 +3,6 @@ name: Opt-in executable examples
 on:
   pull_request:
     types: [opened, edited, synchronize, reopened]
-    paths:
-      - ".github/workflows/examples.yml"
-      - "Justfile"
-      - "maintenance/build/common.just"
-      - "maintenance/build/examples.just"
-      - "maintenance/build/examples/**"
-      - "maintenance/build/runtime/**"
-      - "primer_*/examples/**"
-      - "primer_knowledge_graph/runtime/**"
-      - "maintenance/docs/executable-examples.md"
-      - "maintenance/docs/executable-example-migration.md"
-      - "maintenance/docs/executable-example-audit.md"
-      - "CONTRIBUTING.md"
   workflow_dispatch:
 
 permissions:
