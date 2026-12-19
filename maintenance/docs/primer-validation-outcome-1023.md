@@ -15,13 +15,21 @@ initial and corrected trial candidates and the full-size controlled reviews.
    repository and guidance revision `0de007c`. The author explicitly read
    `primer-plan`; separate native discovery and activation were not observed
    and are unknown. The coordinator authorised real issue updates and local
-   trial work, with no publication and no nested delegation. The complete
-   effective permission configuration was not retained and is unknown.
+   trial work, with no publication and no nested delegation. The session environment recorded workspace-write with the repository root
+   and `/tmp` writable, `.git`, `.agents`, `.codex` and `.aws` read-only,
+   restricted network access and auto-review of escalations. Per-dispatch
+   effective settings were not observed and remain unknown.
 2. **Workflow observations.** The issue and branch record planning, a brief,
    synthetic data, runnable Python and R, figures, a draft checkpoint and
    issue updates. The coordinator delegated examples and integrated the
    result; this is not evidence that the author autonomously delegated.
-   Both language examples produced matching scenario results. HTML tab
+   The conversation records the exact delegated brief as:
+
+   > New bounded #1037 experiment subtask requested by author: own only /tmp/ai-research-1037/primer_inventory_replenishment/examples/; create realistic synthetic inventory dataset and matched, readable pandas Python and tidyverse R analysis with decision plots. Coordinate assumptions via author; deliver executable standalone examples with matching formulas and outputs, test both languages where available. You are not alone, do not modify others' files or commit their work. Report files, commands, limitations. No nested agents.
+
+   Issue #1037 and branch `test/1037-inventory-process` record integration
+   and subsequent rechecks; both language examples produced matching scenario
+   results. HTML tab
    interaction, keyboard handling and no-JavaScript behaviour could not be
    observed because the browser runtime reported no browser. The checkpoint
    retains unchecked presentation and acceptance items.
@@ -30,7 +38,10 @@ initial and corrected trial candidates and the full-size controlled reviews.
    had all 12 referenced source figures; the defective control lacked
    `figures/alm-repricing.svg`. The baseline is clean for this seeded asset
    defect only, not certified free of all defects. The defective-control
-   reviewer found the missing asset after directed continuation. Reviewers
+   reviewer initially missed it in a partial review and found it after directed
+   continuation. A reader opening the Markdown with relative assets cannot
+   see the chart; its adjacent table retains the values. A fresh render failure
+   was not established. Reviewers
    shared a filesystem; assigned paths were a procedural boundary, not
    technically enforced blinding. Other findings require independent
    adjudication before labelling them false positives.
@@ -60,9 +71,9 @@ initial and corrected trial candidates and the full-size controlled reviews.
    normal use remain unresolved in #1020. No reliability rate or model
    superiority follows from this experiment.
 
-The scoped feedback and repeat criterion is satisfied; overall acceptance is
-not established while the remaining acceptance items are unresolved. Native
-activation, discovery, the complete effective permission configuration, HTML
+The validation exercise satisfies #1023 with the documented observation
+limits; it does not establish publication readiness or reliable normal use. Native
+activation, discovery, per-dispatch effective permission settings, HTML
 interaction and actual execution identity remain unknown. The final checkpoint
 and publication readiness remain incomplete. The supported PR boundary can
 check recorded evidence, but cannot prove a reviewer's claimed work or
