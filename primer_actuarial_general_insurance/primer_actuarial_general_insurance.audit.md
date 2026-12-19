@@ -1,19 +1,357 @@
 # Primer audit: General Insurance Actuarial Practice
 
-- Issue and milestone: #1006; milestone 2
-- Audit revision: general-insurance-reader-depth-re-audit
+- Issue and milestone: #1049, milestone 2
+- Audit revision: general-insurance-independent-review-1049-v2
 - Audit schema: 2
-- Source revision: 8f3d5b618a2fa57e31f5adb9df5bd873c3a34743
+- Source revision: 4f14c9b439bdd352fde8b9fac399d79bfa5265ba
 - Readiness decision: not-ready
 - Tracked path: primer_actuarial_general_insurance/primer_actuarial_general_insurance.audit.md
-- Starting branch: docs/1015-general-insurance-cat-risk
-- Reviewer(s): Codex independent reviewer
-- Date: 2026-12-17
-- Reviewed revision: 8f3d5b618a2fa57e31f5adb9df5bd873c3a34743
-- Brief reviewed: primer_actuarial_general_insurance/primer_actuarial_general_insurance.brief.md, general-insurance-plan-v1, working-tree SHA-256 58a037c47fd6d9a5c531470140c685d9446d41653ebd4508b7f7b1f170eea22a
-- Core-concept depth matrix: primer_actuarial_general_insurance/primer_actuarial_general_insurance.brief.md, general-insurance-plan-v1
+- Starting branch: fix/1049-general-review
+- Reviewer(s): Codex independent reviewer, audit_general_1049
+- Date: 2026-12-19
+- Reviewed revision: 4f14c9b439bdd352fde8b9fac399d79bfa5265ba
+- Brief reviewed: primer_actuarial_general_insurance/primer_actuarial_general_insurance.brief.md, general-insurance-review-1049-v2, SHA-256 0354a84919ba7ba6f5b486b3d3da475128bec0a6d1767043878d6a76ece77bea
+- Core-concept depth matrix: primer_actuarial_general_insurance/primer_actuarial_general_insurance.brief.md, general-insurance-review-1049-v2
 - Teaching-case contract: maintenance/docs/plans/general-insurance.case.md
-- Review boundary: see current re-audit below. Earlier narrative and gates record historical revisions; they are not current approvals.
+- Review boundary: whole source and reader journey, all mapped language pairs, independent selected recalculations, source checks and sampled rendering. The historical record below preserves older decisions only at their stated revisions.
+
+## Independent review of #1049
+
+I used the issue at the `739f4f4` baseline, the brief's reader promise,
+planned outline, matrix, worked trace and expansion decisions, and the case
+contract to identify the tasks before reading. The challenge for each
+concept appears in the matrix below. The ten primary routes include the
+choice of denominator, valuation cut-off, joint event definition, estimation
+method, validation and action under changed evidence. The two reference routes
+test recognition of specialist and jurisdictional limits. No alternative
+route is specified. The historical checkpoint narratives document prior
+decisions. I did not repeat every historical planning review.
+
+The owner is a technically literate reader seeking practical decisions.
+Elementary algebra and tables are reasonable working assumptions. Nothing
+in the request justifies requiring actuarial training, calculus or access to
+a proprietary claims system. Lines 5–13 set out the questions, fresh sessions,
+staged execution and dependency boundary. Probability and expectation are
+introduced at 882–890, spread at 1865–1867, the second moment at 4396–4401
+and precision at 4536–4549. Local definitions work better here than the
+early plan for a notation catalogue. The principal cost for a new reader is
+finding a continuation after long listings. Stage links and local tables
+allow a prose-first reading while retaining runnable examples.
+
+### Revisions and checkpoint
+
+I read the complete source at `128791ca2197e664d772c014d65a15f0b2a905e8`
+in 23 individually received contiguous numbered batches. I checked sequence
+and completeness, then blocked that review on mixed currency scales,
+a missing reduced-receipt comparison, a draw exceeding the available facility,
+misdescribed output and misleading stage directions. The new review compared
+that version with `4f14c9b` using the complete Markdown diff, a byte comparison
+of unchanged lines and renewed inspection of dependent passages, scripts
+and outputs. Of 6,696 final lines, 6,552 are identical to lines already read.
+I inspected all 144 added or replaced lines, including the surrounding
+steps. Coverage below maps the original batch ends to the current source
+and includes those changes. It does not claim two independent full readings.
+
+Since `739f4f4`, the changed artefacts are the Markdown, HTML, PDF, Justfile,
+code-spacing.latex, both languages for capital_liquidity, catastrophe,
+model_risk, operating_depth, policy_records, practical_expansion,
+pricing_reserving_depth, reserving, risk, stochastic_reserving and
+syllabus_foundations, plus Python for credibility_recovery, event_transfer,
+experience, pricing and reinsurance_accounts. This review replaces all
+32 concept mappings and the earlier transition table. The first-draft
+checkpoint and this audit are the two additional evidence files.
+
+Between `128791c` and `4f14c9b` the source, both outputs and five script
+pairs changed. I verified the following corrections against the first
+checkpoint and the final author handoff, including the actual outputs.
+
+- GI-C01–08, C10–12 and C20–21. Stage directions at 448, 622, 1114 and
+  1304 now agree with the session order. The operating_depth pair at
+  1129–1299 distinguishes pounds per policy-year from thousands of pounds.
+  The workshop introduction at 1512 and 1549 now belongs to the mapped
+  practical_expansion stage. The curve at 4922–4923 selects limits by value.
+- GI-C25, C28 and C29. At 4390–4409 and 4427–4486 the syllabus_foundations
+  pair separates count and severity variance. Lines 4662–4663 and 4743–4744
+  select sample size and frequency explicitly. The practical_expansion
+  comments at 5023 and 5061 give full sterling amounts for annual cover.
+- GI-C13–18, C22–24 and C31. The model_risk pair at 5603–5745 and decision
+  at 5333–5341 distinguish full and reduced collection at one valuation,
+  label the prior payment and show both rates. The dependency links at
+  5603 and 5749 lead back to the inputs. The event-year exercise at 6253
+  distinguishes individual records from the grouped display.
+- GI-C30–31. The capital_liquidity pair at 5963–5969 and 6057–6069 caps
+  actual draw. Lines 6019–6030, 6111–6120 and 6144 expose the cash before
+  repayment as well as closing cash and debt. At 6398 and 6486 the
+  continuation refers back to the script that establishes its inputs.
+  The remaining routes retain their boundaries. I checked their final
+  locators separately against the source rather than inheriting an old pass.
+
+## Outline and hierarchy review
+
+- Source read coverage: 1-195, 196-634, 635-863, 864-1032, 1033-1442, 1443-1823, 1824-1924, 1925-2310, 2311-2447, 2448-2881, 2882-3176, 3177-3510, 3511-3799, 3800-4080, 4081-4414, 4415-4759, 4760-5091, 5092-5314, 5315-5484, 5485-5868, 5869-6141, 6142-6393, 6394-6696
+- Rendered contents: **checked** at `4f14c9b` against the HTML navigation tree and PDF contents on pages 1–3, including nested headings 3.13.1–4 and 4.4.1.
+
+The following combines the boundary review with reader-scale dispositions.
+The line numbers refer to the current Markdown. Each row gives the task,
+application, failure case and effect of keeping the boundary.
+
+| Actual section and hierarchy at reviewed revision | Purpose and parent/child relationship | Adjacent sibling boundary and rationale | Finding and disposition |
+|---|---|---|---|
+| 1 Orientation and Status, 3–15 | Separate pricing, historical obligations and capital at 9. Try the December/January trigger at 13. | Moving 13 to 19–27 would defer the contract condition until after the first denominator. | Retain a short opening. The wording qualification and reading directions explain what a reader can decide. |
+| 2 Policies, Exposure and the Claims Record, 17–869, six children | Contract, extract and location terms precede the meeting and matched reconciliation. Compare 58 and 64–84 with 723–744 before using a common policy ID as permission to combine scenarios. | The operational path at 856–868 ends with a dated cohort. At 872–876 that cohort becomes a rate base. Folding these together would hide the point where observation gives way to projection. | Retain. A separate added event and separate cash need are identified before the shift to 1,000 policies at 836–842. |
+| 3 From Experience to a Future Indication, 870–2275, thirteen children | Move from aggregate distributions at 892–904 to loads at 999–1009, re-rating and mix, workshop terms and selection. The four children under 1826 separate price reconciliation, segmentation, failure and pooling. | 1861 revises a prospective price while 2278–2282 uses past payments to measure unpaid. Moving all code to an appendix would separate the checks from the selections. | Retain. The two finite count laws can now be distinguished by their mass at zero. The same rate level does not correct a shifted mix at 1110–1114. |
+| 4 Estimating Unpaid Claims, 2276–3655, nine children | Follow the delayed claim to triangles and roll-forward, diagnose change, check expenses and proceed to error and bootstrap. The single nested tail selection at 2414–2428 isolates a judgement further developed at 2434–2444. | Merging 3295–3303 into 3063–3093 risks carrying a failed dispersion to the replacement triangle. At 3658–3664 the input changes from development history to event exposure. | Retain. At 2324 a fall in unpaid still gives 30 emergence, 20 adverse to plan. At 2438 a lower paid estimate implies a release and requires investigation. |
+| 5 Catastrophe Events and Risk Transfer, 3656–4387, ten children | Apply the layer, test capacity, reinstatement and spatial terms, then count annual outcomes. Climate and omitted perils distinguish changed assumptions from arithmetic error at 3851–3861. | 4091–4095 carries a changed catalogue to price and stress. 4390–4394 starts an independent annual loss law. Combining them would invite a false common data basis. | Retain. The short reinstatement and spatial cases test different failure modes, exhaustion and concentration. The finite catalogue does not establish a return period. |
+| 6 Compound Risk, Credibility and Layer Pricing, 4388–5191, eight children | Move from a random total through weighting and sampling to exposure, history, alternative contracts and the accounting bridge. At 4710–4714 different denominators invalidate a tempting layer calculation. | Splitting the curve at 4896 away from the direct layer would lose a cross-check. The cash versus underwriting result at 5076 prepares the purpose comparison at 5194–5200. | Retain. The separate sampling script at 4555 and ordered stages at 4390 and 4724 make it possible to continue without conflating models. |
+| 7 From Estimates to Financial Decisions, 5192–6147, nine children | Compare measures and buffers, then recovery, stress, timing and control. The exercises at 5585–5587 check the cash bridge before longer sensitivities and validation. | Moving all exercises to section 8 would delay feedback on double counting. The facility at 6144 closes a worked schedule, while 6150–6156 asks for an independent decision. | Retain. The distinction between contingent recovery and spendable cash survives the C2 correction. One successful holdout at 5944 cannot validate the model. |
+| 8 Putting the Analysis Together, 6148–6681, six children | The price and event tasks precede a combined book and diagnostic exercises. The two closing stages supply checks using their named earlier imports. | 6388–6394 demands a correction and a reason. 6684–6696 directs further investigation. Combining them would mix worked feedback with referral. | Retain. New exposures, terms and dates provide genuine transfer, including a failed factor and a funding delay. |
+| 9 Further Reading, 6682–6696 | Choose a method, reporting or supervisory source for the question. Contrast the stress at 6687 with the historical handling change at 6688. | This brief final destination lets a reader return after the decision at 6376–6380 without requiring outside reading to solve it. | Retain. Its annotations establish why a source may help and where specialist judgement starts. |
+
+## Route transition evidence
+
+All transitions below refer to `4f14c9b`. Monetary case amounts are in £000
+unless the row uses an explicit pound amount or calls out another unit.
+Execution refers to arithmetic, with the interpretation examined in prose.
+The sessions are independent between scripts. Later stages depend on
+in-memory tables and imports from the same script. There is no persisted
+claims database or external feed.
+
+| route_id | concept_id(s) | transition (from to) | linked input and reader operation | intermediate reasoning or decision | result | interpretation | material limitation | execution status | gap and reader consequence |
+|---|---|---|---|---|---|---|---|---|---|
+| GI-PRICING | GI-C02, GI-C03 | Terms to earned book | 19–21, 60–64 clip at year end | Earn the term premium on its own duration | 66 written 101,790 and earned 101,074.04 in pounds | Reconcile 26 crossings before grouping at 68 | Uniform risk, fixed terms | executed | End dates excluded |
+| GI-PRICING | GI-C04, GI-C05 | Records to cost | 58–62 keep no-claim policies | 876, 890 divide count and cost on compatible bases | 62 about £1,411 loss cost per unit for first group | 68 similarity is constructed | Immature case amounts | executed | Separate book from 838 |
+| GI-PRICING | GI-C06, GI-C07, GI-C20 | Cohort to indication | 838–842 and 1828–1843 develop 500 to 600 | 999–1005 remove 300, trend and add 210 | 1847 gross £750, 1005 net £764.29 | 1013–1015 compare 770 on level | Stated exposure and treaty price | executed | Net uses expected ceded and treaty cost |
+| GI-PRICING | GI-C01, GI-C07, GI-C08 | Terms to renewal | 1486–1500 apply each deductible then cap | 1498 load expected payment and fixed expense | 1498 £1,857.14 initial indication | 1601–1605 test selection before attributing change | No fitted behavioural response | executed | Segment comparison at 1853–1857 |
+| GI-PRICING | GI-C03, GI-C06 | Late report to revision | 1830–1843 add 40 to incurred | 1861 test factors at new age | £822 fixed or £741 reselected | 5333–5339 use updated net price in cash decision | Trend interval stipulated | executed | Later development falls 46 |
+| GI-RESERVING | GI-C09, GI-C10 | Ledger to maturity | 2292–2306 match observations at both ages | 2668–2866 check paid, case and links | 2304 first link 1.10, cumulative 1.20 | 2280–2282 unpaid 200 includes case 100 | 2314 selected final tail | executed | Missing cells excluded |
+| GI-RESERVING | GI-C11, GI-C12 | Method to challenge | 2318–2320 use independent prior | 2410–2412 compare slow reporting to old pattern | 160 versus 280 chain unpaid | 2442 investigate delays before release | Slow pattern stipulated | executed | Separate from 2324 movement |
+| GI-RESERVING | GI-C10, GI-C12 | Observed payments to validation | 72–80 project Q2 at September | 448–616 inspect final histories after projection | 82 £62,290 settled, no later cash | 84 question the £19,237 estimate | Reopening excluded by construction | executed | No hidden future rows |
+| GI-RESERVING | GI-C11, GI-C21 | Settlement to competing estimates | 2434–2436 settle case 20 after age 24 | 2438 compare paid and incurred tails | 45 versus 82.5 unpaid | 2440–2444 isolate timing and basis | 2448–2450 add expenses only if excluded | executed | Alternative to the main triangle |
+| GI-CAT | GI-C13, GI-C15 | Event to retained loss | 3660–3664 inspect loss and membership | 3676–3682 apply retention per event | Two recoveries of 100 in year four | 3690 test annual capacity | 3790–3794 reinstatement terms separate | executed | Spatial assumptions at 3798–3800 |
+| GI-CAT | GI-C14, GI-C15 | Retained view to stress | 3804–3812 count years retaining zero | 3859–3861 add missing peril | Aggregate above 200 goes from three to four | 4091–4095 separately carry changed values to price | 3891 finite catalogue | executed | No fitted return periods |
+| GI-CAT | GI-C24 | Historical loss to recovery | 1832–1843 assign 50 event claims | 5227–5233 hold total fixed, change attribution | Recovery 150 falls to 140 | 5235 cash depends on collection date | 5231 treaty and counterparty evidence | executed | Separate historical valuation |
+| GI-RISK | GI-C16, GI-C18 | Price to frozen surplus | 5323–5325 freeze December | 5327 stress only excess 90 over mean | 5329 surplus 598.21 or 568.21 | Compare with 580 trigger | 5194–5198 purpose-specific measures | executed | Ignores intermediate timing |
+| GI-RISK | GI-C17, GI-C18 | New report to decision | 5333 subtract payment from opening cash | 5335 recompute future price and expense | 5337 surplus 573.764 under reduced receipts | 5339 and 5573–5581 pause and investigate | Full collection is a separate comparison | executed | Action remains hypothetical |
+| GI-RISK | GI-C22, GI-C23 | Time to liquidity | 5461–5469 separate present value from remaining cover | 5471–5475 compare maturity to claim date | 30 gap before July maturity | 5483–5485 test facility in separate dated case | Funding access and sale prices assumed | illustrative | No regulatory valuation |
+| GI-AGGREGATE | GI-C25 | Distribution to tail | 4394–4399 combine count and severity variance | 4401–4409 compare exact total probabilities to mean | Mean £400, 95th percentile £1,000 | 6142 use excess only on matching basis | 4403 simulation error and model risk | executed | Seeded draws differ by language |
+| GI-STOCHASTIC | GI-C26 | Links to prediction error | 3065–3078 fit observed pairs | 3080–3087 separate two variances | One-step SE 7.357, portfolio 20.956 | Shared factors introduce covariance | 3089 last variance extrapolated | executed | Use original diagonal |
+| GI-STOCHASTIC | GI-C27 | Failed dispersion to simulation | 3091–3093 reject invalid model | 3295–3303 change triangle, resample, refit, simulate | 3427–3560 predictive draws and summaries | 3562–3654 change one cell and reassess | 3299 different adjustments | executed | No distribution calibration |
+| GI-CREDIBILITY | GI-C28 | Prior to indication | 4536–4545 combine precisions | 4547–4551 compare four observations with one | £500 versus £440 | 4661–4667 load selected cost at 70% | 4551 incompatible populations | executed | Normal support includes negative costs |
+| GI-REINS-PRICE | GI-C29 | Loss to premium | 4706–4714 separate frequency and history | 4896 difference of limited expectations | 4898 annual recovery 100, premium about 142.857 | Compare with 75 historical burning cost | 4714 scale and coverage | executed | Conditional excess has another denominator |
+| GI-REINS-PRICE | GI-C29 | Contract to alternative charge | 4974–4985 distinguish shares and delayed reports | 4989–4991 subtract commission or cap annual excess | 200 after commission versus 93.75 stop-loss premium | Compare pricing bases before quoting | Separate contracts and loads | executed | No direct market comparison |
+| GI-CAPITAL-MODEL | GI-C30 | Dependence to funding | 5867–5875 compare spread and joint tails | 5942 stress payment by change in spread | 5963–5969 required 151.159, draw 140 | 6144 identify residual funding need | Stress is conditional | executed | No quantile claim |
+| GI-CAPITAL-MODEL | GI-C30 | Period errors to holdout | 5944 compare actual and predicted totals | 5972–5983 freeze two forecasts | Absolute errors 15 and 5 | 5944 revised forecast closer once | One later observation | executed | No fitting to fourth outcome |
+| GI-RECOVERABLE-ALM | GI-C31 | Unpaid to repayment | 5940–5946 split gross, ceded and available cash | 6013–6030 compare order of collection and payment | 6140 borrow 120 until receipt | 6144 inspect debt and cash separately | 6140 later asset unavailable at claim date | executed | Frozen example, distinct from February update |
+
+## Adversarial depth gate
+
+I checked the four roles of each cited passage against its final wording,
+including the conditional assumptions and the direction of each comparison.
+The challenges use the brief's stable IDs. The reader can resolve each from
+the stated operation or identify what further evidence is needed. The Git
+check tests reachability separately.
+
+| route_id | route tier | concept_id | explanation locator | example/action locator | interpretation locator | limitation locator | evidence revision | reviewer | status | finding | scope decision |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| GI-PRICING | primary | GI-C01 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:5 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:27 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:13 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:25 | 4f14c9b439bdd352fde8b9fac399d79bfa5265ba | audit_general_1049 | verified | A December injury reported after expiry prompts a trigger, notice and retroactive-date check before accepting liability. | Retain the worked decision |
+| GI-PRICING | primary | GI-C02 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:19 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:64 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:66 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:66 | 4f14c9b439bdd352fde8b9fac399d79bfa5265ba | audit_general_1049 | verified | For a cancelled P154 recompute both the effective term and premium. The calendar-year fraction alone would leave unearned premium at expiry. | Retain the worked decision |
+| GI-PRICING | primary | GI-C03 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:58 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1830 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:858 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1830 | 4f14c9b439bdd352fde8b9fac399d79bfa5265ba | audit_general_1049 | verified | A January report leaves the December accident cohort intact. Preserve the earlier snapshot and include C2 only in the later reported extract. | Retain the worked decision |
+| GI-PRICING | primary | GI-C04 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:876 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:62 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:68 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:876 | 4f14c9b439bdd352fde8b9fac399d79bfa5265ba | audit_general_1049 | verified | A zero-claim policy adds exposure. Removing it inflates frequency while leaving conditional severity unchanged. | Retain the worked decision |
+| GI-PRICING | primary | GI-C05 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:890 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:892 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:902 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:898 | 4f14c9b439bdd352fde8b9fac399d79bfa5265ba | audit_general_1049 | verified | Changing zero mass gives £200 versus £150 despite the same 3/16 upper probability. Common losses require a joint model. | Retain the worked decision |
+| GI-PRICING | primary | GI-C06 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:999 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1861 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1843 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1861 | 4f14c9b439bdd352fde8b9fac399d79bfa5265ba | audit_general_1049 | verified | If the later-age factor stays at 1.20 the rate is £822. The £741 alternative needs evidence of maturity before trending. | Retain the worked decision |
+| GI-PRICING | primary | GI-C07 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1003 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1847 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1009 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1849 | 4f14c9b439bdd352fde8b9fac399d79bfa5265ba | audit_general_1049 | verified | A higher deductible changes workshop loss cost at 1498–1500. A premium comparison requires the same mix and loading. | Retain the worked decision |
+| GI-PRICING | primary | GI-C08 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1855 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1877 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1879 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1603 | 4f14c9b439bdd352fde8b9fac399d79bfa5265ba | audit_general_1049 | verified | A safer-looking mix need not imply better underwriting. A mismatched complement may lower variance while adding bias. | Retain the worked decision |
+| GI-RESERVING | primary | GI-C09 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2280 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2282 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2408 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2288 | 4f14c9b439bdd352fde8b9fac399d79bfa5265ba | audit_general_1049 | verified | A zero pure-IBNR assumption fails for C2. Known-claim development cannot be identified separately from the aggregate alone. | Retain the worked decision |
+| GI-RESERVING | primary | GI-C10 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2292 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2304 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2306 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2314 | 4f14c9b439bdd352fde8b9fac399d79bfa5265ba | audit_general_1049 | verified | Excluding unmatched ages protects the first link. A fabricated zero for an unobserved payment would misstate maturity. | Retain the worked decision |
+| GI-RESERVING | primary | GI-C11 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2318 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2326 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2320 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2444 | 4f14c9b439bdd352fde8b9fac399d79bfa5265ba | audit_general_1049 | verified | The separate £216,000 frequency estimate exceeds the £200,000 development estimate. Reconcile severity and case adequacy before selecting. | Retain the worked decision |
+| GI-RESERVING | primary | GI-C12 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2416 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2410 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2412 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2442 | 4f14c9b439bdd352fde8b9fac399d79bfa5265ba | audit_general_1049 | verified | Delay twenty reports and old-pattern unpaid falls to 160. Investigate before releasing the 120 difference from slower emergence. | Retain the worked decision |
+| GI-CAT | primary | GI-C13 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3658 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3798 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3800 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3851 | 4f14c9b439bdd352fde8b9fac399d79bfa5265ba | audit_general_1049 | verified | Concentrating both risks in the same footprint changes damage and limit response without changing total insured value. | Retain the worked decision |
+| GI-CAT | primary | GI-C14 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3804 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3859 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3861 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3891 | 4f14c9b439bdd352fde8b9fac399d79bfa5265ba | audit_general_1049 | verified | An extra 150 in year two changes the strict aggregate count to four. A stipulated catalogue cannot support a sampling interval. | Retain the worked decision |
+| GI-CAT | primary | GI-C15 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3676 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3792 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3682 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3794 | 4f14c9b439bdd352fde8b9fac399d79bfa5265ba | audit_general_1049 | verified | One full reinstatement pays two exhausted layers, then zero. Mistaking an annual total for one event changes recoveries. | Retain the worked decision |
+| GI-RISK | primary | GI-C16 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:5194 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:5465 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:5463 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:5198 | 4f14c9b439bdd352fde8b9fac399d79bfa5265ba | audit_general_1049 | verified | The 1.2 management ratio supplies neither regulatory eligible resources nor an accounting measure. Request the applicable framework. | Retain the worked decision |
+| GI-RISK | primary | GI-C17 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:5571 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:5337 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:5339 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:5573 | 4f14c9b439bdd352fde8b9fac399d79bfa5265ba | audit_general_1049 | verified | A new claim calls for renewed checks even if surplus clears the trigger. Reduced collection also changes the numerical decision. | Retain the worked decision |
+| GI-RISK | primary | GI-C18 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:5211 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:5215 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:5219 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:5223 | 4f14c9b439bdd352fde8b9fac399d79bfa5265ba | audit_general_1049 | verified | Even a buffer of 40 beyond the mean leaves 50 exposed to the worst stipulated retained year. | Retain the worked decision |
+| GI-REF | reference-only | GI-C19 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3658 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4083 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4087 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:6686 | 4f14c9b439bdd352fde8b9fac399d79bfa5265ba | audit_general_1049 | verified | For a new flood territory seek hazard, vulnerability and validation evidence before extending a worked portfolio comparison. | Retain recognition and referral |
+| GI-PRICING | primary | GI-C20 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1013 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1015 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1110 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:1849 | 4f14c9b439bdd352fde8b9fac399d79bfa5265ba | audit_general_1049 | verified | Rerating the original exposure cannot repair changed mix. Replace the exceptional historical event before pricing at 999–1001. | Retain the worked decision |
+| GI-RESERVING | primary | GI-C21 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2450 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2448 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2448 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:2450 | 4f14c9b439bdd352fde8b9fac399d79bfa5265ba | audit_general_1049 | verified | An adjuster invoice already in case amounts must be excluded from a second loading. Salvage also needs a collectability check. | Retain the worked decision |
+| GI-RISK | primary | GI-C22 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:5461 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:5469 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:5467 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:5465 | 4f14c9b439bdd352fde8b9fac399d79bfa5265ba | audit_general_1049 | verified | If expected costs fall to 80 there is no simple excess. Check deductions and service period before recognising any provision. | Retain the worked decision |
+| GI-RISK | primary | GI-C23 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:5473 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:5475 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:5483 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:5485 | 4f14c9b439bdd352fde8b9fac399d79bfa5265ba | audit_general_1049 | verified | A July maturity cannot support the June floor. An earlier facility helps only if authorised and available when needed. | Retain the worked decision |
+| GI-CAT | primary | GI-C24 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:5231 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:5233 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:5229 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:5235 | 4f14c9b439bdd352fde8b9fac399d79bfa5265ba | audit_general_1049 | verified | An estimated recovery can exceed unpaid event claims where earlier gross payments remain unreimbursed. Delay changes available cash. | Retain the worked decision |
+| GI-AGGREGATE | primary | GI-C25 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4396 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4399 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4405 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4403 | 4f14c9b439bdd352fde8b9fac399d79bfa5265ba | audit_general_1049 | verified | Fixing count at two removes 80,000 of variance. The same £400 mean does not justify retaining the Poisson tail. | Retain the worked decision |
+| GI-STOCHASTIC | primary | GI-C26 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3078 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3085 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3087 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3089 | 4f14c9b439bdd352fde8b9fac399d79bfa5265ba | audit_general_1049 | verified | Doubling comparable history at fixed scale halves estimation variance. Future process variation survives, and later shared factors matter. | Retain the worked decision |
+| GI-STOCHASTIC | primary | GI-C27 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3091 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3297 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3299 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:3301 | 4f14c9b439bdd352fde8b9fac399d79bfa5265ba | audit_general_1049 | verified | Underdispersion invalidates this simulation choice. The second triangle demonstrates residual refitting without curing that problem. | Retain the worked decision |
+| GI-CREDIBILITY | primary | GI-C28 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4538 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4547 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4549 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4551 | 4f14c9b439bdd352fde8b9fac399d79bfa5265ba | audit_general_1049 | verified | At two independent observations Z is one third. Common shocks invalidate the assumed variance reduction. | Retain the worked decision |
+| GI-REINS-PRICE | primary | GI-C29 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4710 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4712 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4714 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:4898 | 4f14c9b439bdd352fde8b9fac399d79bfa5265ba | audit_general_1049 | verified | Excluding the empty past year creates false agreement at 100. Conditional excesses cannot be subtracted as if their denominators matched. | Retain the worked decision |
+| GI-CAPITAL-MODEL | primary | GI-C30 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:5867 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:5942 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:5944 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:5875 | 4f14c9b439bdd352fde8b9fac399d79bfa5265ba | audit_general_1049 | verified | Matching total predictions conceals period errors. Test the changed forecast once on fresh experience and monitor subsequent periods. | Retain the worked decision |
+| GI-RECOVERABLE-ALM | primary | GI-C31 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:5940 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:5946 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:6144 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:6140 | 4f14c9b439bdd352fde8b9fac399d79bfa5265ba | audit_general_1049 | verified | A late receipt of 90 leaves debt of 30. A later asset maturity cannot erase an earlier funding need. | Retain the worked decision |
+| GI-ENVIRONMENT | reference-only | GI-C32 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:6136 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:6138 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:5198 | primer_actuarial_general_insurance/primer_actuarial_general_insurance.md:6685 | 4f14c9b439bdd352fde8b9fac399d79bfa5265ba | audit_general_1049 | verified | Moving an example between jurisdictions requires entity, date, standard and local filing checks before interpreting any ratio. | Retain recognition and referral |
+
+## Release readiness checklist
+
+- Content gate: **pass** for the scoped teaching and calculations at `4f14c9b`.
+- Structural gate: **pass** for the source and rendered contents at that revision.
+- Release readiness: **not-ready** until the obsolete checkpoint exception is removed and the release owner verifies the final integration head.
+
+### Technical verification, execution and limitations
+
+I reconstructed the 100 individual C1 records, split them by the stipulated
+identifier, then added C2 by report date. At 1828–1843 both groups start at
+200 paid and 50 case. The February ordinary column is 210 paid, 80 case
+and 4 more development, giving 294 ultimate and 84 unpaid. Holding the
+event at 300 leaves another 100 unpaid. Its 150 recovery includes earlier
+settlements (5229). Subtracting the February payment from both historical
+unpaid and opening cash preserves a common date. I calculated 603.764
+stressed surplus from 990 opening less 184 unpaid, plus 150 receipts and
+75% of 755.286 premium, less 528.7 future cost, 90 incremental stress
+and 300 other liabilities. A 120 receipt leaves 573.764. An illustrative
+240 event allocation instead of 300 at December leaves only 40 event
+unpaid and permits a 10 release against event case. Repricing at that
+allocation gives £840 gross and £854.29 net per unit if other inputs hold.
+
+I separately rebuilt the 300 term schedules with exact fractions, generated
+claim dates and payments, and filtered by occurrence quarter. P154 earns
+£233.59. The 26 crossings leave £715.96 deferred. The Q1 link uses
+233,790/178,626. For the 50 Q2 occurrences the final report is 31 May and
+last payment 29 August. Paid is already £62,290 in September. The selected
+£81,526.65 ultimate therefore overstates unpaid by £19,236.65. This endpoint
+challenge differs from the later unseen fourth observation at 5944.
+
+For Mack I calculated the process and estimated-factor variance contributions
+at each age from the observed volumes and projected starts. Carrying each
+earlier variance through the square of the next link and using the combined
+projected volume for shared factor error gave 20.955667 aggregate standard
+error. The first step alone gives √(39.6 + 14.52) = 7.35663. The final
+variance extrapolation remains a model choice. I did not independently
+implement the bootstrap or certify simulated tail coverage.
+
+I ran the following separate from the author's hand checks. The disposable
+checks and logs are under `.scratch/audit1049-*`. They document this review
+and are not published dependencies.
+
+- `python3 .scratch/audit1049-hand.py` implements the independent ledger,
+  premium, settlement and prediction-error checks above. The review of
+  reserve emergence at 2324–2326 and treaty pricing at 4974–4991 checked
+  their distinct cohorts and loads. Deducting a commission does not turn a
+  premium into profit.
+- `python3 .scratch/audit1049-extract.py` reassembled the 90 reader listings
+  in source order. All 42 programmes matched after removing blank lines and
+  sync markers. The repository's stricter region comparison
+  `python3 primer_actuarial_general_insurance/examples/sync_check.py`
+  and eight `test_sync_check.py` unit tests passed separately. The sequence
+  at 902–904, 1019 and 2946 keeps imports available. I inspected the pandas
+  selections, sorted dates and labels alongside R filters, grouped summaries,
+  named columns and checks. The script runs are short synthetic experiments,
+  with package-specific randomness and tolerances.
+- `python3 .scratch/audit1049-probes.py` then `bash .scratch/audit1049-run.sh`
+  ran altered listing inputs in network-isolated primers-python-data:2.3.3
+  and primers-r-graph-runtime:4.5.3. Both agreed. Delaying Q2 settlements
+  by 60 days gave £42,274 paid by September, £20,016 later cash and
+  £6,960.77 underestimation. A 1.15 February factor gave 111 ordinary
+  unpaid, £781.50 gross, £795.79 net and 578.789 full-collection surplus.
+  A 0.93 factor failed the negative unpaid guard. Older incurred of 96
+  gave a paid projection of 72. Changing the historical 200 loss to 240
+  raised burning cost to 85. A 115 facility would leave 36.159 unfunded.
+  Collection of 90 after borrowing 120 left 30 debt.
+- Independent transfer check at 6154–6156 gives 375 ultimate, 175 unpaid
+  and £954.29 per unit. At 6247–6253 the fourth year's two recoveries
+  total 100, versus an incorrect 60 on the annual sum. At 6370–6380
+  the new book yields £666.67 gross per unit, one strict occurrence
+  exceedance versus two aggregate years and a June deficit of 10 before the floor. Restoring the floor takes 30.
+  Repaying all 30 on receipt would breach it again. At
+  6384–6394 the case balance explains omitted unpaid, slower reporting
+  changes both methods and removing the historical event repairs double
+  counting. These exercises give distinct diagnostics before the answer,
+  with enough working to locate a missed case or duplicated allowance.
+
+### Sources and presentation
+
+R6 applies. Source line 15 has the required undated verification note for
+sections 1–9 after the orientation. I reconciled its scope with the direct
+checks recorded at lines 279–293 of
+`maintenance/docs/plans/general-insurance.sources.md`, the earlier dated
+source review and current claims. The current note covers the stated
+time-sensitive and jurisdictional claims within the recorded scope.
+The CAS article access qualification at 1015 and FEMA indexed-text
+qualification at 3893 remain inline. The historical examples do not assert
+that those procedures are current.
+
+For #1049 I checked the CAS IBNR abstract against 2408, Mack's assumptions
+against 3078, the CAS limits-drift discussion, the conditional excess
+definition in *Non-Life Mathematics* and Clark's pricing note against
+4710–4714 and 4898. I revisited the IAIS climate sources at 3851–3853,
+IFRS key terms and the Bank, APRA and NAIC capital descriptions at
+5196–5198, HMRC GIM2130 at 5469, PRA DyGIST timing and executability at
+5487, IFoA SP7 objective 5.6 at 5940 and the PRA supervisory statement at
+6138. The EIOPA news link at 5875 did not open directly in this check.
+The [official January 2024 study](https://www.eiopa.europa.eu/publications/comparative-study-diversification-internal-models_en)
+supports the limited comparison of aggregation choices. For unchanged
+source claims outside this sample I relied on the earlier documented checks,
+including the indexed FEMA notice. I did not re-open every linked document,
+verify statutory adoption, or test real underwriting, treaty or market data.
+
+`python3 -I maintenance/scripts/check/primer_outline_compare.py` with the
+current Markdown and HTML reported offset −1 and no H2/H3 candidate
+differences or ambiguous conversions. I also inspected the nested contents,
+the opening, all 14 figure pages in overview and selected paired listings.
+The 196-page PDF is untagged. Figure pages are listed in the checkpoint.
+The final sampled pages included 1, 6, 8, 40–41, 52, 129–130, 146–147, 157–158,
+169–173, 176–182 and 185. I saw no clipping or collisions in those
+samples. The timeline, retained-loss comparison and control diagram have
+textual counterparts. The source and output digests at this commit are
+Markdown `957b2c013e06ee57c7d0e9bfac307aa3d2945c5e672837a29e0382c225dc9ffc`,
+HTML `9b4d5bf084474e879fb45b5a8a8e4b296f6ee34253bf17fde828dc1da2fbfc39`
+and PDF `05bd3acf0f9efa220eaff16cbd0954b5d7a5af5caa19a3910d51e6190acc916e`.
+
+In `localhost/primers-browser-qa:1.61.1` I ran the scoped Playwright
+`audit1049-tabs.cjs` check with Chromium 149.0.7827.55. All 45 consecutive
+Python/R pairs mapped to the intended panels with matching labels,
+ARIA references and preserved fragment IDs. All 90 clicks exposed the
+intended code. With scripting off the labels and listing text remained
+visible. I tested ArrowRight, switching back and following an inactive R
+fragment on the first pair. I did not run a screen reader, compare other
+engines or inspect all pages visually. These samples do not certify
+accessibility conformance.
+
+### Repeatable checks
+
+I ran `just primer-draft-check` with the brief, exact source revision and
+Markdown, `just check-primer-evidence` with the same brief and audit and
+`python3 -I maintenance/scripts/check/primer_audit.py --repo-root . --project primer_actuarial_general_insurance`.
+All three passed. I rechecked the evidence after recording the results.
+
+I ran `just primer-audit primer_actuarial_general_insurance` against
+an isolated checkout of `4f14c9b` with the working brief and audit copied
+in, to leave the committed HTML and PDF untouched. The initial attempt
+passed the evidence checks, examples, build and render QA before the
+freshness reader failed to resolve the clone's shared Git objects. I
+populated its local object store. Freshness then passed for 35 source/output
+pairs, and both scoped lint steps passed. The standalone Markdown check
+reported 27 advisory MD051 warnings. All 46 source fragment references
+resolved to unique targets in the HTML. Offline HTML link checking
+reported no issues. The full combined recipe then passed on retry,
+including all 46 manifest entries, the pinned build and render QA. The
+final evidence edits only corrected punctuation in the brief, clarified
+the June floor and recorded the results.
+
+The first rebuild reproduced the HTML byte for byte. The PDF bytes
+differed. Its full layout-preserving text extraction and all 196 pages
+rasterised in greyscale at 45 dpi matched the committed PDF. Visual checks
+included the render candidates on pages 1, 6, 8 and 52. This comparison
+does not establish byte-for-byte PDF reproducibility.
+
+The separate `just check-primer-draft-check-tests` run at `4f14c9b` passed
+eight of nine tests. `test_v1_baselines_are_exact_and_still_validated`
+failed at line 239 because the migrated general insurance pair no longer
+matches its schema-1 exception. The maintenance owner must retire that
+obsolete entry and rerun the tests before release. This is separate from
+the passing schema-2 checkpoint validation. No infrastructure changes,
+PR-head checks or publication actions are included in this content review.
+
+## Historical record through 8f3d5b6
+
+The following sections predate #1049. Their references to current review,
+prior gaps and release decisions apply only at the revisions recorded there.
+The earlier evidence header and tables are available at `739f4f4`.
 
 ## Historical independent review: `f432e89`
 
@@ -113,9 +451,9 @@ The primary cases connect exposure and dated claims to pricing (source 13–55 a
 
 **Resolved prior practice gap:** the initial `dd33852` audit identified missing unfamiliar event-year practice. Source 1448–1500 now supplies a four-year catalogue, strict and inclusive occurrence and aggregate counts, per-event treaty recoveries and worked feedback for the annual-layer error. Independent hand calculation agrees with the displayed counts and annual recoveries. Earlier variance and transfer timing observations were addressed at 171–183 and 1401–1403. This review does not certify external source claims or code execution.
 
-## Outline and hierarchy review
+## Historical record of outline and hierarchy review
 
-- Source read coverage: 1-3100, 3101-6201
+- Historical source read coverage: 1-3100, 3101-6201
 
 Coverage was read in separately received non-truncated batches at `01a373f5db924aca9bee260296d0bc9b06ae3134`; `b69fa2a` changes only line 15, which was independently re-read. Previous complete reads at `c10baa3` and `b125cc6` remain historical evidence.
 - Rendered contents: **checked**; parsed `primer_general_insurance/primer_general_insurance.html` TOC at 411d6d8. The advisory source-to-HTML comparator found no H2/H3 candidate differences; this is not visual or accessibility QA.
@@ -137,7 +475,7 @@ The source moves from orientation and exposure (3–33) to frequency and price (
 
 The reader-scale dispositions below provide the route-specific depth rationale. The review retains all coverage and existing heading targets; no structural relocation or scope reduction is proposed. The PDF samples show selected layout, not complete accessibility or every page.
 
-## Route transition evidence
+## Historical record of route transition evidence
 
 Reader-transition locators below refer to `218a9e0`. Reviews and unfamiliar challenges are attributed in later sections. The status `illustrative` records a reader walkthrough; execution and source assurance remain separate.
 
@@ -158,7 +496,7 @@ Reader-transition locators below refer to `218a9e0`. Reviews and unfamiliar chal
 | GI-CAPITAL-MODEL | GI-C30 | risk components to sensitivity | 4611–4619: risks and dependence | aggregate variance and validation | spread and conditional funding stress | standard deviation is not a quantile | dependence and model assumptions | illustrative | Bounded reader trace reviewed; execution and source assurance separate. |
 | GI-RECOVERABLE-ALM | GI-C31 | unpaid to cash decision | 4681–4687: unpaid and recoverable | reconcile and schedule cash | borrowing and repayment | distinguish value from cash | timing and collection assumed | illustrative | Bounded reader trace reviewed; execution and source assurance separate. |
 
-## Adversarial depth gate
+## Historical record of adversarial depth gate
 
 The concept locators below are remapped by exact unchanged-line matches to source passages at `8f3d5b6` from the semantic review at `218a9e0` using the bounded reader reviews recorded later in this audit; this is a mechanical remapping, not a new independent semantic check. Reference-only rows are assessed only to their stated boundaries. The prior matrix remains historical evidence at the end of this audit. Code, rendering and overall readiness are separate.
 
@@ -243,7 +581,7 @@ For semantic locator sampling, the reviewer inspected source 13–21 for the exp
 
 The earlier evidence-checker attempts above used historical planning paths and checker versions. The brief and audit were subsequently moved to their conventional primer paths; those failures remain historical evidence.
 
-## Release readiness checklist
+## Historical record of release readiness checklist
 
 - Content gate: **pass** — bounded primary teaching independently reviewed.
 - Structural gate: **pass** — current source and rendered contents independently reviewed within stated scope.
