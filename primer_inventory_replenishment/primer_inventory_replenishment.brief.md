@@ -61,9 +61,9 @@ the R container was not the pinned graph runtime.
 
 ## First-draft reader checkpoint
 
-- Source revision: fa60cef
+- Source revision: 577a298
 - Source path: primer_inventory_replenishment/primer_inventory_replenishment.md
-- Source SHA-256: 6fee3f83ad7e29f15b6eb8f06e1aa9e97b4957f3a30652058b31718050356177
+- Source SHA-256: 0713f5f4c41ace5da39be2c5cdb4ed18ffb398b723dac067c924e3d317631042
 - Brief SHA-256: 63be852f127c894076edbe7417d975a53b7f603566cb200aea09f0e864a2f6c0
 - Checkpoint schema: 2
 - Subcheck coverage: not-checked | Trial issue records evidence and outstanding review.
