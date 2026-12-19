@@ -66,8 +66,8 @@ the R container was not the pinned graph runtime.
 - Source SHA-256: 2841396ee70de20b6332787de00920c6532a3ab5a74fb7ef9de7bddc33b4f549
 - Brief SHA-256: 63be852f127c894076edbe7417d975a53b7f603566cb200aea09f0e864a2f6c0
 - Checkpoint schema: 2
-- Subcheck coverage: not-checked | Trial issue records evidence and outstanding review.
-- Subcheck reader-depth: not-checked | Trial issue records evidence and outstanding review.
+- Subcheck coverage: checked | Independent trial audit reviews C1–C4 at de5ecdc.
+- Subcheck reader-depth: checked | Independent trial audit records challenges and limits for C1–C4.
 - Subcheck data: checked | Trial issue records evidence and outstanding review.
 - Subcheck calculations: checked | Trial issue records evidence and outstanding review.
 - Subcheck code: checked | Trial issue records evidence and outstanding review.
@@ -80,7 +80,7 @@ the R container was not the pinned graph runtime.
 
 | Category | Status | Evidence or rationale |
 |---|---|---|
-| coverage-depth | not-checked | Independent reassessment is underway. |
+| coverage-depth | checked | Independent trial audit records bounded content and structure pass at de5ecdc. |
 | practical-data | checked | Both scripts ran on the synthetic fixture with matching scenario results. |
 | languages | not-checked | Rendered tab interaction has not been inspected. |
 | figures | not-checked | Visual PDF inspection remains outstanding. |
