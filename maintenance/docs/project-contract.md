@@ -99,6 +99,14 @@ native adapter only when a harness-specific entry point materially helps. Do
 not infer that a file loaded by one harness is loaded by another, or that
 similar names imply equivalent semantics.
 
+Select agent capability and reasoning effort for the work, within the user's
+choices and the active harness's rules. Demanding sustained writing, research,
+implementation or review can justify a more capable model from the outset; a
+weaker model need not fail first. Use efficient routes for bounded mechanical
+work where appropriate. Model choice does not establish correctness, independent
+review, actual execution identity, cost or additional permissions. Record
+requested and observed settings separately when the work calls for evidence.
+
 ## Issues and Pull Requests
 
 Work issue-first, with one coherent milestone per PR. A milestone may span

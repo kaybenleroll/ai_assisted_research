@@ -46,6 +46,12 @@ Resolve the available model ID at dispatch under the active harness's rules;
 record actual model and effort separately when observable, or mark them unknown.
 Reconsider the recommendation if the task or available models change. This is
 planning guidance, not evidence that a specific model is better or cheaper.
+Choose the capability needed at the outset: substantial teaching design,
+long-form synthesis, difficult worked cases and independent content review may
+justify a more capable model without first trying a weaker one. Mechanical
+checks and routine changes may need less. Follow the user's choices and the
+active harness's model-selection rules; do not treat a model choice as proof of
+quality, independent review, execution identity, cost or permission to publish.
 At integration, compare their work and returned evidence with those requirements
 and identify unresolved findings. Record the review outcome and checked revision;
 a delegate's completion report or a passing build is not that review.

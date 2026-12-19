@@ -172,7 +172,10 @@ IDs; this mechanical check does not judge the case's explanatory quality.
 
 If delegation is useful, split bounded, disjoint questions by ownership. Give
 each worker a concrete question, scope, stop condition, and requested evidence;
-record the recommended capability and reasoning effort, why they fit and when
+consider the capability needed from the outset for teaching design, substantial
+authoring and independent content review, subject to user choices and harness
+rules. A stronger model need not follow a failed weaker attempt. Record the
+recommended capability and reasoning effort, why they fit and when
 to escalate. Resolve model IDs from the active harness at dispatch rather than
 freezing them in this skill. Record the actual model and effort separately where
 observable; do not infer them from a recommendation. Do not ask workers to
