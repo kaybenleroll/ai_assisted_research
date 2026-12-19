@@ -1,7 +1,7 @@
 # Primer brief: actuarial life insurance
 
 - Issue and milestone: #1050, life insurance corrections. Original planning trial #1001.
-- Brief revision: life-review-1050-2, retaining the teaching scope of life-plan-1 at 739f4f4.
+- Brief revision: life-review-1050-3, retaining the teaching scope of life-plan-1 at 739f4f4.
 - Tracked path: `primer_actuarial_life_insurance/primer_actuarial_life_insurance.brief.md`.
 - Reader: repository owner; general technical literacy, no assumed actuarial training.
 - Prerequisites: general technical literacy; introduce the algebra, elementary probability, discounted cash flow, survival notation and conditional expectation needed for the examples inline. Python and R familiarity helps reproduce examples, but neither is needed to follow calculations.
@@ -11,7 +11,7 @@
 - Depth: derive the central calculations and explain their decisions and limits; rough 18,000–25,000 words, not a cap. Calibration against actual teaching passages remains outstanding.
 - Case contract: `primer_actuarial_life_insurance/case-contract.md`. Synthetic inputs are pedagogical, not market observations.
 
-- Source revision: 675a810687d39022030e1f7e05257b4b808064bc
+- Source revision: 7de4dfbbeb63d680a25c05beec235b673ddba7cf
 - Problem and motivation: Long-term life insurance promises require consistent event, timing and economic assumptions.
 - Intended outcome: Construct and interpret a small policy model and distinguish pricing, accounting and regulatory perspectives.
 - Exclusions: Product-specific advice, complete accounting implementation and professional qualification syllabus.
@@ -185,25 +185,25 @@ R1 hands expected deaths to C10's observed-versus-expected investigation; R2 han
 ## First-draft reader checkpoint
 
 - Checkpoint schema: 2
-- Subcheck coverage: checked | Compared #1050, both practical expansions, case contract and C1–C31 with lines 1–3360. SP2 product and alteration comparisons at 1490–1500 and non-unit reserve at 1874–1876 address the targeted boundary.
-- Subcheck reader-depth: checked | 793–805 derive the normal threshold and force conversion. 1950–1972 construct the hedge and challenge both positions. 3254 frames three different decision horizons.
-- Subcheck data: checked | Checked synthetic records and exposure at 17–27 and 445–465, capital path at 289–309, linked account at 1742–1752 and management terms at 3048–3068.
+- Subcheck coverage: checked | Compared #1050, both practical expansions, case contract and C1–C31 with lines 1–3362. SP2 product and alteration comparisons at 1492–1502 and non-unit reserve at 1876–1878 address the targeted boundary. The note at 7 now identifies the verified reporting sections.
+- Subcheck reader-depth: checked | 795–807 derive the normal threshold and force conversion. 1952–1974 construct the hedge and challenge both positions. 3256 frames three different decision horizons.
+- Subcheck data: checked | Checked synthetic records and exposure at 19–29 and 447–467, capital path at 291–311, linked account at 1744–1754 and management terms at 3050–3070.
 - Subcheck calculations: checked | Recomputed stressed V5 £4,360.02, duplicated-charge errors £560 and £550, non-unit £5.49 and £96 hedge £4.0816. Changed treaty price, capital, survival, exit mix and tolerance in both runtimes.
-- Subcheck code: checked | Read both languages independently. Checked named years and carry-forward balances at 315–437 and 3074–3216, policy state at 1754–1872 and named paths at 1978–2104. Fixed-case checks remain distinct from the calculations.
+- Subcheck code: checked | Read both languages independently. Checked named years and carry-forward balances at 317–439 and 3076–3218, policy state at 1756–1874 and named paths at 1980–2106. Fixed-case checks remain distinct from the calculations.
 - Subcheck standalone: checked | Matched all 42 labelled listings byte for byte with unique manifest scripts. Pinned Python and R changed-input runs passed. See audit for complete manifest execution.
 - Subcheck language-presentation: checked | Chromium checked 21 labelled pairs, 42 exact listings, both fragment directions, representative arrow focus, print media and no JavaScript. PDF pages 63–74 show the separated cases.
 - Subcheck figure-coverage: checked | Compared all twelve figures with case values and surrounding text. The exact depletion threshold and hedge positions benefit from worked numbers alongside the tree.
 - Subcheck figure-presentation: checked | Inspected twelve browser captures and PDF pages 11, 16, 22, 35, 44, 59, 69, 76, 82, 99, 105 and 109. Text, line patterns and labels carry the comparisons.
 - Subcheck issue-progress: checked | Compared #1050 findings at 739f4f4 with the correction commit. Its source, scripts, manifest and outputs are committed. This evidence revision and release checks follow separately.
 - Subcheck acceptance-criteria: checked | Tested exact payment, missed premium, shortfalls, no reinstatement, altered transactions and floor, and checked citations, grouping and adjacent topics. Final-head release checks belong to integration.
-- Source revision: 675a810687d39022030e1f7e05257b4b808064bc
+- Source revision: 7de4dfbbeb63d680a25c05beec235b673ddba7cf
 - Source path: primer_actuarial_life_insurance/primer_actuarial_life_insurance.md
-- Source SHA-256: 0927d6cf4d0bf327e09ed4f93ac80df8c238348d4e0d6e65e88cac933dfe017c
-- Brief SHA-256: 9060039a3004a05e6430ee7e8885380774fbb417a57bd6c15b51adda48d74ae6
+- Source SHA-256: 055c947d3e1e86e60c70052150d95a963975c5aaf4ec6aeff35df2966249aad6
+- Brief SHA-256: 30feab8fae17641ee2e18a3aa3e6cd91332a937eed5ff1efdc7f72a4a920a31a
 
 | Category | Status | Evidence or rationale |
 |---|---|---|
-| coverage-depth | checked | Full read, boundary review and independent transfer by stable ID in life-audit-1050-2. |
+| coverage-depth | checked | Full read, boundary review and independent transfer by stable ID in life-audit-1050-3. |
 | practical-data | checked | Followed individual records, separate cohorts and the financed portfolio. Assumptions are synthetic. |
 | languages | checked | Both implementations, altered inputs and browser presentation checked as above. |
 | figures | checked | All plots and timelines reviewed in both formats. No screen-reader or physical print test. |
@@ -211,20 +211,20 @@ R1 hands expected deaths to C10's observed-versus-expected investigation; R2 han
 
 ## Post-draft teaching-depth checkpoint
 
-- Draft source revision: 675a810687d39022030e1f7e05257b4b808064bc
-- Brief revision reviewed: life-review-1050-2
+- Draft source revision: 7de4dfbbeb63d680a25c05beec235b673ddba7cf
+- Brief revision reviewed: life-review-1050-3
 
-The independent review of the revised examples and their dependencies found no need to narrow the teaching promises. Line numbers refer to the above source. The tracked audit records unfamiliar problems, limits and tests.
+The independent review of the revised examples and their dependencies found no need to narrow the teaching promises. Line numbers refer to the above source. The tracked audit records unfamiliar problems, limits and tests. The only source change since 675a810 is the verification note and its paragraph break at 7–8. The earlier whole-source read, example runs, language interactions and figure samples remain evidence for the unchanged passages. The reviewer compared every line and the complete HTML diff, revisited the cited sections and inspected the changed PDF pages 4–6 at 7de4dfb.
 
 | Route | Case and source evidence | Decision |
 |---|---|---|
-| R1 | 13–51 and 445–465 take dated coverage through competing exits and corrected claims to an investigation. 785–805 separate sampling error from a poor reference. 1482–1498 and 1608–1618 separate investment terms from exit rights. 1742–1752 and 1874–1876 show why an empty account can still leave cover and non-unit costs. | Retain. The shortfall rule closes the missing branch. |
-| R2 | 57–69 value differently timed payments. 192–211 test a fixed price. 289–313 include initial outlay, balance changes and a delayed return of capital. | Retain. Releasing the same total later reduces discounted value. |
-| R3 | 967–981 reconcile per-survivor amounts, then 996–1010 and 1101–1103 isolate errors and changes in basis. 1311–1319 distinguish repricing from a revised reserve. | Retain. The fixed receipt after expense includes the allowance. |
-| R4 | 1880–1884 compare selection, 1944–1974 construct and reprice a hedge without exits, and 2108–2110 value escalating income. 2160–2217 and 2319 distinguish certain payments from exercise. | Retain. Exit assumptions cannot be imported into the tradable two-state case. |
-| R5 | 2325–2348 and 2393–2403 separate a failed recovery from a payment delay. 2740–2778 compare repricing, risk transfer, capital and tax. 3048–3070 reconcile the R2 portfolio to a stressed funding decision. | Retain. A year-end target cannot settle an earlier claim. |
-| R6 | 3220–3250 map eligible flows to different measurement purposes. 3254–3279 separate cash and future-service deterioration. | Retain the conceptual boundary. No jurisdictional implementation or R7 specialist fit. |
+| R1 | 15–53 and 447–467 take dated coverage through competing exits and corrected claims to an investigation. 787–807 separate sampling error from a poor reference. 1484–1500 and 1610–1620 separate investment terms from exit rights. 1744–1754 and 1876–1878 show why an empty account can still leave cover and non-unit costs. | Retain. The shortfall rule closes the missing branch. |
+| R2 | 59–71 value differently timed payments. 194–213 test a fixed price. 291–315 include initial outlay, balance changes and a delayed return of capital. | Retain. Releasing the same total later reduces discounted value. |
+| R3 | 969–983 reconcile per-survivor amounts, then 998–1012 and 1103–1105 isolate errors and changes in basis. 1313–1321 distinguish repricing from a revised reserve. | Retain. The fixed receipt after expense includes the allowance. |
+| R4 | 1882–1886 compare selection, 1946–1976 construct and reprice a hedge without exits, and 2110–2112 value escalating income. 2162–2219 and 2321 distinguish certain payments from exercise. | Retain. Exit assumptions cannot be imported into the tradable two-state case. |
+| R5 | 2327–2350 and 2395–2405 separate a failed recovery from a payment delay. 2742–2780 compare repricing, risk transfer, capital and tax. 3050–3072 reconcile the R2 portfolio to a stressed funding decision. | Retain. A year-end target cannot settle an earlier claim. |
+| R6 | 3222–3252 map eligible flows to different measurement purposes. 3256–3281 separate cash and future-service deterioration. | Retain the conceptual boundary. No jurisdictional implementation or R7 specialist fit. |
 
 ## Historical checkpoints
 
-The earlier brief at 739f4f4 (SHA-256 801056343adc111efb2e6c530d19894a4dc3ba0a682ec4bd0739e4d43899ce1e) preserves the full pre-correction checkpoint and superseded observations. Its source binding was 6366f3b. The earlier 1bd5840 observations covered 24 executions, 12 language groups and six figures. They supply no evidence for the expanded set. The author's #1050 implementation report is separate from the independent checks below and in the audit.
+The earlier brief at 739f4f4 (SHA-256 801056343adc111efb2e6c530d19894a4dc3ba0a682ec4bd0739e4d43899ce1e) preserves the full pre-correction checkpoint and superseded observations. Its source binding was 6366f3b. The earlier 1bd5840 observations covered 24 executions, 12 language groups and six figures. They supply no evidence for the expanded set. The author's #1050 implementation report is separate from the independent checks recorded in the audit. The preceding schema 2 checkpoint is preserved at 7f49ea0, bound to source 675a810.
