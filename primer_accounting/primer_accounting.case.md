@@ -1,6 +1,6 @@
 # Teaching-Case Contract for Accounting
 
-- Issue and milestone: #1043, planning only. Companion to [the accounting brief](primer_accounting.brief.md), revision accounting-plan-1 at planning base `c4f74c051fdf02f51f2f807bbab0acfa3c14bfe6`.
+- Issue and milestone: #1043, planning only. Companion to [the accounting brief](primer_accounting.brief.md), revision accounting-plan-2 at planning base `c4f74c051fdf02f51f2f807bbab0acfa3c14bfe6`.
 - Reader capability: Take a number from a report back to its source, explain how it got there, correct a plausible mistake, and use the revised position to make a decision.
 - Case purpose: A distributor can sell more, earn more, and run short of money. Following the same invoices, goods, and payments makes it possible to distinguish a genuine timing problem from a bad set of books.
 - Case boundary: Harbour Supply is a fictional single company selling one type of pump. Two management closes, 31 January and 28 February 2026, begin from zero on 1 January. Use pounds in the records and thousands of pounds in the summary tables unless marked otherwise. Keep all other companies and sensitivity calculations outside Harbour's books.
@@ -126,19 +126,35 @@ Test a downside before accepting A. If its carrier revises freight from £400 to
 
 The comparative companies are synthetic and use pounds. Give each a first encounter beside Harbour's sale, a separate close, and a joint decision after both comparative closes. Use an opening cash and equity contribution of £5,000 in each company for a simple balance check. Exclude taxes, interest, and other flows. The comparison concerns service, timing, and uncertainty. The businesses have different sizes.
 
-**Beacon Software.** Receive £1,200 on 1 January for twelve equal monthly units of hosted access beginning immediately. There is one service promise and no separate licence, set-up service, refund, or renewal obligation. Record cash against an obligation to provide service, then release £100 monthly to revenue. Pay hosting costs of £30 each month. At 28 February cash is £6,140, the contract liability is £1,000, and equity is £5,140. Give the reader an alternative activation record dated 1 February for a full twelve months, leaving the January hosting cost unchanged. Only £100 has been earned by 28 February, so the obligation rises to £1,100 and equity falls to £5,040. A monthly recurring revenue measure can describe the active run rate even though annual cash has arrived. Test what a cancelled renewal changes about the next forecast and the service still owed.
+**Beacon Software.** Receive £1,200 on 1 January for twelve equal monthly units of hosted access beginning immediately. Beacon earns the fee by keeping the service available, even on days when the customer never logs in. There is one service promise and no separate licence, set-up service, refund, or renewal obligation. Assume no significant financing component in either scenario. The delayed start takes the last month of service beyond a year from payment, so do not assume that the one-year practical expedient applies. Record cash against an obligation to provide service, then release £100 monthly to revenue. Pay hosting costs of £30 each month. At 28 February cash is £6,140, the contract liability is £1,000, and equity is £5,140. In a separate scenario, revised terms and the activation record show that access first became available on 1 February for a full twelve months. Leave January's hosting cost unchanged. Only £100 has been earned by 28 February, so the obligation rises to £1,100 and equity falls to £5,040. A monthly recurring revenue measure can describe the active run rate even though annual cash has arrived. Test what a cancelled renewal changes about the next forecast and the service still owed.
 
 **Quay Commercial.** A synthetic group of annual commercial combined policies covers property damage, business interruption, and liability. Receive £12,000 on 1 January. Assume eligibility for a simplified premium allocation approach, even service through December, no investment component, acquisition cash flows, or onerous loss, and ignore discounting and risk adjustment in the arithmetic. Test eligibility using the coverage period of each contract in the group. Separately test the timing of expected claim payments from the date claims are incurred for any discounting relief. One year of cover does not establish that liability claims settle within a year. Omitting the risk adjustment is a teaching simplification, not a consequence of eligibility. Under this teaching convention release £1,000 each month from the remaining coverage liability. A January fire generates expected property payments of £900 and interruption payments of £300. Pay £400 for property in January. In February pay £300 more for property and revise total expected fire payments upwards by £200 for interruption. Add a separate £500 estimate for liability events already incurred but unreported by February close. Nothing in that estimate identifies a known claimant.
 
 At 31 January the unpaid estimate is £800. At 28 February it is £800 + £200 + £500 − £300 = £1,200. With no other flows, February closing cash of £16,300 equals £10,000 remaining coverage, £1,200 incurred claims, and £5,100 equity. Two months of service yield £2,000 revenue against £1,900 incurred claims. Omitting the £500 estimate inflates cumulative profit from £100 to £600. Ask for the event history, reporting lags, and uncertainty before accepting the estimate. Add a separate reinsurance illustration with a delayed recovery and retain the gross claim. Do not imply that these stripped-down movements measure a complete IFRS 17 liability, profitability after expenses, or regulatory capital.
 
-### Which February Results Must Change?
+## Which February Results Must Change?
 
-After all three closes, ask the reader to sign off or return each set of February management accounts when a new £600 record emerges. These are isolated changes to the base cases, discovered before approval. Keep the existing Harbour allowance fixed for this exercise and assume no tax, additional costs, or losses on the new Beacon invoice.
+Give this decision its own place on the main route after the two business comparisons. Readers who skipped either comparison can start here. All three businesses have prepared their February management accounts. For each business a new record for £600 arrives before approval. Which accounts can you sign off, and which must you send back? Work out what changes in the bank, what remains owed and how much profit the company earned in February alone.
 
-- Harbour's bank confirms another £600 collected on J17 on 28 February. Debit cash and credit receivables. Cash rises to £23,800 and gross receivables fall to £41,400. Profit remains £7,900. The shortfall on A narrows to £1,500 if the remaining debt stays unpaid.
-- Beacon completed a separately ordered, fixed-price training workshop for another customer on 28 February. Its £600 invoice falls due in March. Debit receivables and credit service revenue. February profit rises from £70 to £670 with no new cash. The subscription liability remains £1,000.
-- Quay's loss adjuster supplies evidence of a further £600 of January fire damage beyond the estimate already included at February close. Record the revised estimate in February under the stipulated management convention. Debit claims expense and credit incurred claims. Unpaid claims rise to £1,800. The two-month £100 surplus becomes a £500 loss, with cash unchanged.
+Use these figures before any correction. The bank and amounts owed are balances at 28 February. The last column covers one month.
+
+| Business | Bank | What remains owed | February profit |
+|---|---:|---|---:|
+| Harbour | £23,200 | Customers owe £42,000 before expected losses, including £10,000 for pumps delivered in January on J17 | £7,900 |
+| Beacon | £6,140 | Customers paid in advance for hosted software. Ten months of access worth £1,000 remain to be provided | £100 earned less £30 hosting = £70 |
+| Quay | £16,300 | £10,000 of future insurance cover and £1,200 of estimated unpaid claims remain. Record changes in expected claims as an expense in the month of revision | £1,000 earned for cover less £200 extra fire costs and £500 for unreported claims = £300 |
+
+Present the new evidence before the worked answers. Each record changes only its own company's figures. Keep Harbour's existing allowance for expected losses fixed. Assume no tax, additional costs or losses on the new Beacon invoice.
+
+- Harbour's bank confirms another £600 collected on J17 on 28 February.
+- Beacon completed a separately ordered, fixed-price training workshop for another customer on 28 February. Its £600 invoice falls due in March.
+- Quay's loss adjuster supplies evidence of a further £600 of January fire damage beyond the estimate already included at February close. No further payment has been made.
+
+**Worked decisions.** Harbour has collected part of an existing debt. Debit cash and credit receivables. Cash rises to £23,800 and gross receivables fall to £41,400. February profit remains £7,900. The shortfall on A narrows to £1,500 if the remaining debt stays unpaid.
+
+Beacon has earned a fee by completing the workshop. Debit receivables and credit service revenue. February profit rises from £70 to £670 with no new cash. The obligation to provide £1,000 of hosted access remains.
+
+Quay expects to pay more for a loss that has already occurred. Debit claims expense and credit the liability for incurred claims. Unpaid claims rise to £1,800. February's £300 profit becomes a £300 loss, with cash unchanged.
 
 Return all three sets for correction. Only Beacon earned additional revenue. Require the revised bank tie, workshop completion record, and adjuster's estimate respectively before approval. Ask which conclusions would change if the evidence described March events instead.
 
@@ -157,9 +173,9 @@ This separate illustration tests the proposed pace for a first encounter with Ha
 
 ### Where Did the Money From the Sale Go?
 
-On 15 January a customer signs for 70 pumps. Harbour bought the pumps on credit for £200 each and charges the customer £300 each. The customer has until 14 February to pay. For now, set the other sales aside. What has Harbour gained by the time the lorry drives away?
+On 15 January a customer signs for 70 pumps. Harbour bought the pumps for £200 each and agreed to pay its supplier later. Harbour charges the customer £300 each. The bill, invoice J17, gives the customer until 14 February to pay. For now, set the other sales aside. What has Harbour gained by the time the lorry drives away?
 
-Start in the warehouse. Seventy pumps have gone, so Harbour no longer has goods that cost it £14,000. In exchange it has a right to collect £21,000. That right has a name in the balance sheet, **trade receivables**. The customer owes the money for goods already delivered. If you ask the bank what happened on the day of delivery, the answer is nothing.
+Start in the warehouse. Seventy pumps have gone, so Harbour no longer has goods that cost it £14,000. In exchange it has a right to collect £21,000. The balance sheet groups amounts owed by customers for goods or services already supplied under **trade receivables**. The delivery leaves Harbour's own debt to its supplier unchanged. No money changes hands on delivery.
 
 Here is the effect of this sale alone, before any allowance for the risk of losing money on the debt. Read each line as a change from the moment before the delivery.
 
@@ -174,7 +190,9 @@ The £7,000 is the **gross profit** on this order. The income statement tells th
 
 On 29 January the customer pays £5,000. The bank balance rises by £5,000. What should happen to the amount owed? It falls to £16,000. You can check the customer's account by asking what would settle the invoice in full. Harbour could collect £16,000 more. Asking for another £21,000 would ignore the payment.
 
-This gives you a way to spot a surprisingly plausible mistake. Suppose the bookkeeper treats the £5,000 as another sale. The bank balance is right. Even the books can still balance. But the customer appears to owe the full £21,000, and the income statement now claims £26,000 of revenue from a single delivery. The customer's remittance identifies the invoice. Keep the cash entry, remove the extra revenue, and reduce the debt by £5,000. The gross profit returns to £7,000.
+Suppose the bookkeeper treats the £5,000 as another sale. The bank balance is right, but the customer still appears to owe £21,000. The income statement now shows £26,000 of revenue from a single delivery. Only £14,000 of pumps left the warehouse, so gross profit looks like £12,000. Can you see why the mistake is hard to spot? Harbour appears to have gained £12,000. Add the £5,000 in the bank to the £21,000 still shown as owed and subtract the £14,000 of pumps. The result agrees with the mistaken gross profit. Both measures overstate the gain by £5,000.
+
+Check the customer's payment reference. It says J17. Keep the cash entry, remove the extra revenue and reduce the amount still owed by £5,000. The customer now owes £16,000 and gross profit returns to £7,000.
 
 Try following the same invoice into February. On 20 February another £6,000 arrives. How much revenue does this payment create in February? How much is still due under the original terms?
 
