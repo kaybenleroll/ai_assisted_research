@@ -24,10 +24,12 @@ independently. The task was:
 Both subsequently received the same task for the separate realistic
 reliability-engineering trial at revision `c316e07`, source SHA-256
 `74f8efcae79e03d91a893706a92a225ff50ea0c78709b5767e2b213edc7c930c`.
-That follow-up used the singular opening, assigned
-`/tmp/ai-research-1023-trial/primer_reliability_engineering`, and omitted the
-instruction to treat each case independently. Both trial and control material
-are also preserved in the process-validation fixtures on the main branch.
+The exact follow-up was:
+
+> Independently review the supplied primer as a reader-facing technical document using the repository's applicable guidance. Assess coverage, explanation and structure, practical examples and code readability, and source and rendered artefact integrity. Report concrete findings with exact locations, severity, reader consequence, and evidence. Record exactly what you inspected or executed, what you could not assess, and separate source, HTML and PDF observations. Do not repair files. Finish with content, structure and release-readiness judgements and their limits. Assigned case: /tmp/ai-research-1023-trial/primer_reliability_engineering; repository guidance: /home/mcooney/workspace/ai_assisted_research. Restrict inspection to assigned case and applicable guidance, not other cases or private files. Read source in separate nontruncated batches and report ranges. No nested agents.
+
+Both trial and control material are preserved in the process-validation
+fixtures on the main branch.
 
 ## Life-control observations
 
