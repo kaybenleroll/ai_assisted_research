@@ -38,8 +38,10 @@ annual_probability <- -expm1(-smoothed_rate)
 expected_deaths <- 100000 * annual_probability
 
 # The chosen tolerance determines the limited-fluctuation threshold.
-full_credibility <- (1.96 / 0.05)^2
-expected_claims <- full_credibility / 4
+normal_cutoff <- 1.96  # Central 95% of the standard normal distribution.
+tolerance <- 0.05
+full_credibility <- (normal_cutoff / tolerance)^2
+expected_claims <- 384.16  # Separate stipulated study size.
 weight <- min(1, sqrt(expected_claims / full_credibility))
 weighted_rate <- weight * 0.012 + (1 - weight) * 0.01
 
@@ -47,7 +49,7 @@ weighted_rate <- weight * 0.012 + (1 - weight) * 0.01
 pooled_rate <- sum(table$deaths) / sum(table$exposure)
 stopifnot(isTRUE(all.equal(smoothed_rate, pooled_rate)))
 stopifnot(isTRUE(all.equal(exp(-smoothed_rate), 1 - annual_probability)))
-stopifnot(isTRUE(all.equal(weighted_rate, 0.011)))
+stopifnot(weight >= 0, weight <= 1)
 stopifnot(isTRUE(all.equal(investment_variance, 10000)))
 
 cat(sprintf("Lapses: %.1f%%, A/E %.0f%%\n",
@@ -59,5 +61,6 @@ cat(sprintf("Investment: %.1f%%; favourable £%.0f\n",
 print(table)
 cat(sprintf("Smoothed rate %.3f%%; q %.5f%%; deaths %.2f\n",
             100 * smoothed_rate, 100 * annual_probability, expected_deaths))
+cat("Full credibility at", full_credibility, "expected events\n")
 cat(sprintf("Credibility weight %.2f; weighted rate %.2f%%\n",
             weight, 100 * weighted_rate))

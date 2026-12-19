@@ -30,6 +30,8 @@ charge = 50
 initial_price = 2
 ending_price = 1.8
 
+if not (0 <= charge <= premium and initial_price > 0 and ending_price >= 0):
+    raise ValueError("Check entry charge, premium and prices before purchase")
 units = (premium - charge) / initial_price
 ending_benefit = units * ending_price
 

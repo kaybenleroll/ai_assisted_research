@@ -13,9 +13,15 @@ purchase_price <- fund |> filter(stage == "purchase") |> pull(unit_price)
 later_price <- fund |> filter(stage == "later") |> pull(unit_price)
 
 # Entry and policy charges are separate from the fund expenses above.
-purchase_units <- (1000 - 50) / purchase_price
+premium <- 1000
+entry_charge <- 50
+policy_charge <- 18
+stopifnot(entry_charge >= 0, entry_charge <= premium,
+          purchase_price > 0, later_price > 0)
+purchase_units <- (premium - entry_charge) / purchase_price
 later_value <- purchase_units * later_price
-remaining_units <- purchase_units - 18 / later_price
+stopifnot(policy_charge >= 0, policy_charge <= later_value)
+remaining_units <- max(0, purchase_units - policy_charge / later_price)
 net_policy_value <- remaining_units * later_price
 
 # Roll forward this illustrative asset share, not an individual account.
