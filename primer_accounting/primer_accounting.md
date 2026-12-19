@@ -318,7 +318,7 @@ What does £35,000 measure? It is the total posted on each side of the journal. 
 
 ![Invoice J17 and signed dispatch D-J17 lead to receivables and revenue postings of £21,000 and cost of sales and inventory postings of £14,000. The individual delivery raises net assets and gross profit by £7,000; cash is unchanged.](figures/harbour-j17-trace.svg)
 
-The table above gives both entries in full; the diagram follows their effects into individual accounts and the reports. It shows this delivery alone, not Harbour’s complete totals.
+The table above gives both entries in full; the diagram follows their effects into individual accounts and the reports. It shows this delivery alone, not Harbour's complete totals.
 
 **Double entry** requires the total debits and credits of an entry to agree. There can be several lines on either side. For example, on a separate £3,000 sale for which a customer pays £1,000 at delivery and owes £2,000, debit Bank £1,000 and Gross receivables £2,000, then credit Revenue £3,000. Record the related cost separately. Splitting the proceeds does not split a completed delivery into two periods of revenue.
 
@@ -1710,9 +1710,9 @@ A second check starts with the events. The property will cost £900 in total, in
 
 ![Beacon and Quay cash and obligations at the January and February closes. Quay includes an incurred-claims balance; the panels use independent vertical scales.](figures/contracts-timing.svg)
 
-The case tables give each amount exactly; the separate scales prevent Beacon’s smaller case from becoming unreadable.
+The case tables and surrounding text give the amounts exactly; the separate scales prevent Beacon's smaller case from becoming unreadable.
 
-The next programs reconcile Quay’s simplified claims schedule from the case records. Run `Rscript examples/listing_contracts.R` or `python examples/listing_contracts.py` from the primer directory, with `examples/claims.csv`. The February balance is £1,200. The full scripts also follow payments and revisions after cover ends; neither program is a complete IFRS 17 measurement model.
+The next programs reconcile Quay's simplified claims schedule from the case records. Run `Rscript examples/listing_contracts.R` or `python examples/listing_contracts.py` from the primer directory, with `examples/claims.csv`. The February balance is £1,200. The full scripts also follow payments and revisions after cover ends; neither program is a complete IFRS 17 measurement model.
 
 \Needspace{8\baselineskip}
 
