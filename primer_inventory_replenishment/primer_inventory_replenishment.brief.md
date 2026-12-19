@@ -22,3 +22,30 @@ Start with the operational decision and records, then explain inventory position
 ## Evidence plan
 
 Use standalone pandas Python and tidyverse R scripts and decision-useful plots. Pair equivalent language snippets in HTML tabs; retain both in PDF. Run both scripts and compare outputs where runtimes are available; record actual checks and exceptions. Check generated HTML and PDF, figures, source claims, code readability, and the reader checkpoint. A separate independent reviewer assesses depth and completeness. Planning is authorised for this bounded trial; native skill activation cannot be observed, though the skill was read explicitly.
+
+## First-draft reader checkpoint
+
+- Source revision: 53b15bb
+- Source path: primer_inventory_replenishment/primer_inventory_replenishment.md
+- Source SHA-256: 04dc0ac061e378a6a78181c759fd248f665d3f38b3cd8884cf1f7df909944d4c
+- Brief SHA-256: 6fe8c2356a302e3a6d3b329291b1e20c535aa64f81c220b021dfe2b3a10e9401
+- Checkpoint schema: 2
+- Subcheck coverage: not-checked | Trial evidence and outstanding independent checks recorded below.
+- Subcheck reader-depth: not-checked | Trial evidence and outstanding independent checks recorded below.
+- Subcheck data: checked | Trial evidence and outstanding independent checks recorded below.
+- Subcheck calculations: checked | Trial evidence and outstanding independent checks recorded below.
+- Subcheck code: checked | Trial evidence and outstanding independent checks recorded below.
+- Subcheck standalone: checked | Trial evidence and outstanding independent checks recorded below.
+- Subcheck language-presentation: not-checked | Trial evidence and outstanding independent checks recorded below.
+- Subcheck figure-coverage: checked | Trial evidence and outstanding independent checks recorded below.
+- Subcheck figure-presentation: not-checked | Trial evidence and outstanding independent checks recorded below.
+- Subcheck issue-progress: checked | Trial evidence and outstanding independent checks recorded below.
+- Subcheck acceptance-criteria: gap | Trial evidence and outstanding independent checks recorded below.
+
+| Category | Status | Evidence or rationale |
+|---|---|---|
+| coverage-depth | not-checked | Independent full content review remains outstanding. |
+| practical-data | checked | Both scripts ran on the same synthetic fixture; results matched. |
+| languages | not-checked | HTML tab interaction and visual layout not yet inspected. |
+| figures | not-checked | Plots generated; render presentation not yet visually inspected. |
+| issues | gap | Issue progress recorded; full validation remains outstanding. |
