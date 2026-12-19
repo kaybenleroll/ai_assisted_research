@@ -1,8 +1,8 @@
 # Primer Brief for Accounting
 
 - Issue and milestone: [#1044](https://github.com/kaybenleroll/ai_assisted_research/issues/1044), first draft. [#1043](https://github.com/kaybenleroll/ai_assisted_research/issues/1043) covers the plan and [#1045](https://github.com/kaybenleroll/ai_assisted_research/issues/1045) covers the independent audit.
-- Brief revision: accounting-draft-1
-- Source revision: dd3e50c
+- Brief revision: accounting-draft-2
+- Source revision: b7e46d4
 - Tracked path: `primer_accounting/primer_accounting.brief.md`. The outline, source map, case trace, matrix, and review plan retain the decisions and research questions of `accounting-plan-2` at `b90dce1`, originally based on `c4f74c051fdf02f51f2f807bbab0acfa3c14bfe6`. The two checkpoints below record the implementation evidence as of 19 December 2026.
 - Reader: The project owner wants to make sense of company accounts from a standing start. Assume general technical literacy and no accounting knowledge.
 - Prerequisites: Reading a table and adding, subtracting, multiplying, and dividing money suffice for the opening problem. Teach percentages, signs, discounting, and estimation when needed. No business law, finance, actuarial work, spreadsheet, or programming experience is required. The request for code supports an optional way to reproduce the work.
@@ -253,7 +253,9 @@ The coordinator requested `gpt-6.3-astra` at high effort for the planning writer
 
 ## First-draft reader checkpoint
 
-On 19 December 2026 the checkpoint reviewer compared the issues, the planned outline, matrix, and case contract with the draft. The review covered the complete heading sequence, the passages identified below on each route, the data and code, and selected rendered pages. Line numbers refer to `primer_accounting.md` at `dd3e50cd306a6d810ec77f238f2928165f42c52b`. This was a targeted check. The independent review of every passage, reader action, and supporting claim belongs to #1045.
+On 19 December 2026 the checkpoint reviewer compared the issues, the planned outline, matrix, and case contract with the draft. The review covered the complete heading sequence, the passages identified below on each route, the data and code, and selected rendered pages. Line numbers refer to `primer_accounting.md` at `b7e46d4e703512a6bb898c7c9956de1728fb0a18`. This was a targeted check. The independent review of every passage, reader action, and supporting claim belongs to #1045.
+
+**Revision history.** Commit `6f53449` preserves the first checkpoint, `accounting-draft-1`, for source `dd3e50c` (SHA-256 `be9d01a6c6facb5ccaeb1e6e03fbef2953bbea5749aaaa8f75e0a20f4773a797`). The reviewer compared the revised source and HTML against that snapshot and inspected the changed PDF page. Three apostrophes changed at lines 321, 1713, and 1715. Line 1713 now directs readers to both the tables and the surrounding text for the exact balances in Figure 6. The line numbers, calculations, teaching sequence, listings, data files, and figures are unchanged. The earlier findings on those items therefore carry forward.
 
 - Checkpoint schema: 2
 - Subcheck coverage: checked | All 14 planned H2 questions or destinations appear. Against the financial and management accounting topics in the source map, trace the two closes at 230–1134, judgements and diagnosis at 1136–1335, and costs, planning, and action at 1337–1553. The comparisons and report follow at 1555–2136. Specialist filing, process costing, and full insurance valuation remain outside scope. The comparison used the mapped topics without rechecking the syllabus editions.
@@ -264,13 +266,13 @@ On 19 December 2026 the checkpoint reviewer compared the issues, the planned out
 - Subcheck standalone: checked | Compared all ten fenced bodies byte for byte with the corresponding `examples/listing_*.R` and `.py` files at 796–850, 1082–1123, 1467–1520, 1590–1639, and 1721–1757. All matched. Run from the primer directory with the supplied data and modules. The ledger listing checks the total, while the full ledger also tests payer and date (746). The decision listing screens the purchase, while the full scripts test the entire calendar, including declining both offers. See the recorded executions below.
 - Subcheck language-presentation: checked | All ten labelled HTML code bodies match the source after trimming outer whitespace. Reviewed the recorded Chromium checks for groups cb1–cb10 and inspected PDF pages 54, 67, 94, 99–100, and 107. Both languages remain legible. Beacon's Python schedule continues across the page turn with indentation intact.
 - Subcheck figure-coverage: checked | Traced `examples/figures.py` lines 274–314 to the journal, open invoices, cash reconciliation, budget, order calendar, and service and claims schedules. Compared the six HTML alternatives and adjacent explanations with 305–321, 730–744, 1052–1073, 1399–1409, 1435–1459, and 1698–1715. The final panels compare two closing dates. The text supplies the event order. Tables preserve exact consolidation adjustments and both definitions of cash at 1941–1954 and 2060–2074.
-- Subcheck figure-presentation: checked | Inspected the final PDF rasters on pages 26, 50, 66, 89, 93, and 106. The posting references, due dates, signed movements, March shortfall, and independent scales are legible. Shape, line style, hatching, or direct labels distinguish the amounts. The review found no clipping in these figures.
+- Subcheck figure-presentation: checked | Inspected the original PDF rasters on pages 26, 50, 66, 89, 93, and 106 and reopened the revised page 106. The posting references, due dates, signed movements, March shortfall, and independent scales are legible. Shape, line style, hatching, or direct labels distinguish the amounts. The review found no clipping in these figures.
 - Subcheck issue-progress: checked | Read the open issues on 19 December 2026. #1043 records the challenged plan and authorisation to proceed. #1044 records registration at `3faaadd`, the integrated draft at `dd3e50c`, and corrections after independent reviews. #1045 tracks the separate audit. None of these entries records a release.
 - Subcheck acceptance-criteria: checked | For #1044, the source, records, six figures, and paired examples address the first criterion. The two closes, independent calculations, judgement exercises, and Bunzl investigation address the second. The pinned outputs and this linked checkpoint address the third. The fourth remains open pending independent review under #1045 and the owner's release decision.
-- Source revision: dd3e50c
+- Source revision: b7e46d4
 - Source path: primer_accounting/primer_accounting.md
-- Source SHA-256: be9d01a6c6facb5ccaeb1e6e03fbef2953bbea5749aaaa8f75e0a20f4773a797
-- Brief SHA-256: a55c4b8ad6a9086e6343aedbe99f5b747f35c8abbb29de6c7ae7fe6ce9b58692
+- Source SHA-256: 3f87019dd491b00250931510af184f78c229ca8f8a2fd0d011cdce51dd5e8b9d
+- Brief SHA-256: f06b10536a878d2a382dddeb5791362e217d3f2565ff6525d06db0bbdb75cb77
 
 The following findings distinguish direct inspection from results supplied by the example and render reviewers.
 
@@ -279,19 +281,19 @@ The following findings distinguish direct inspection from results supplied by th
 | coverage-depth | checked | The main case carries the reader from an unexplained cash fall to a decision. A rough count of 40,400 whitespace-separated words excluding fenced code, headings, tables, figure lines, and code labels falls below the planning estimate. The transfer tests below determine the result. The source note at line 15 limits prior primary-source verification to selected standards, jurisdictions, and report figures. |
 | practical-data | checked | The independent source-document check and the checkpoint recalculation agree on both closes. A £6,000 error that leaves the trial balance equal still reverses the apparent funding decision (748–768). Claims and collection losses remain illustrative estimates. |
 | languages | checked | The execution logs record 19 passes for `just examples accounting` in the pinned profiles, then 11 affected entries after corrections and a further `figures-python` pass after SVG normalisation. The targeted run covered both decision and contract modules, their listing pairs, both service listings, and the figure generator. The reviewer compared the files with the examples checkout and inspected the logs without repeating those runs. |
-| figures | checked | The render report records all six embedded SVGs matching their source files, unchanged figure pixels after normalisation, and 17 sampled PDF pages identical to the earlier reviewed render. The reviewer reopened the six figure pages and six code pages named above. Other pages were outside this visual sample. |
+| figures | checked | The updated render report records all six embedded SVGs matching their source files. Twenty sampled pages matched the earlier inspected rasters pixel for pixel. Differences on a further page, 106, were confined to the two lines below Figure 6. The render reviewer reopened pages 26, 106, and 107 and found no layout defect. |
 | issues | checked | Independent content, numerical, code, coverage, and render review remains with #1045. This checkpoint makes no whole-document or release decision. |
 
 **Execution evidence.** The example logs were `final-examples.log` in the render bundle, `1044-example-integration-audit.log`, and `1044-example-svg-clean.log`. Corrections tested in the scripts include excluding February sales from another year, detecting a deficit on 4 March before a 5 March collection even when declining, and carrying unpaid claims beyond expiry without earning further premium.
 
-**Render evidence.** The local bundle at `.scratch/render-qa/primer_accounting/` records the pinned Pandoc 3.11 build and `just render-qa primer_accounting` in `report.md`. The pre-commit report names a dirty checkout at `b90dce1`. Its final source, HTML, and PDF hashes match the files inspected at `dd3e50c`. The HTML SHA-256 is `4007958f40844360d1c909948b63504abbdafe6f19a3621dd65f9e1259eaeb57` and the PDF SHA-256 is `baf609e58740e011219f1f73f15aef12c5982ee313c189826b8d56f383ddc520`.
+**Render evidence.** The local bundle at `.scratch/render-qa/primer_accounting/` records the pinned Pandoc 3.11 build and `just render-qa primer_accounting` in `report.md`. The render reviewer ran `just accounting-all`, render QA, and the offline HTML link check on the revised files before commit, with `6f53449` as the base. All passed. The report confirms all 59 contents entries against their PDF destinations and all ten complete listings. Its source, HTML, and PDF hashes match the files inspected at `b7e46d4`. The HTML SHA-256 is `53926980a15a004141bb425eef790e6b8a45fc0654a6b712d923a8f641a553c7` and the PDF SHA-256 is `285548941af40993c9fe4e624b1adb094f0e365af303cf3488c0c5b9fb6358a0`.
 
-The earlier `spacing-tabs.log` and `tab-qa.cjs` record selection, left-arrow focus, a fragment into each inactive panel, all ten labelled listings without JavaScript, and print visibility. The browser checks preceded the SVG-only rebuild. The reviewer did not repeat them. The 138-page PDF is untagged. Screen-reader and comprehensive accessibility-tree checks remain unperformed.
+The earlier `spacing-tabs.log` and `tab-qa.cjs` record selection, left-arrow focus, a fragment into each inactive panel, all ten labelled listings without JavaScript, and print visibility. The browser checks preceded the SVG normalisation and copy edits. The latest HTML diff changes only the explanation below Figure 6. The browser and example runs were not repeated for the copy edits. The 138-page PDF is untagged. Screen-reader and comprehensive accessibility-tree checks remain unperformed.
 
 ## Post-draft teaching-depth checkpoint
 
-- Draft source revision: dd3e50c
-- Brief revision reviewed: accounting-draft-1
+- Draft source revision: b7e46d4
+- Brief revision reviewed: accounting-draft-2
 
 The following checks follow the planned hand-offs in `primer_accounting.md`. The examples reproduce the arithmetic of the executable stages. The evidence for authority, recognition, interpretation, and approval comes from the worked prose. No required transition was missing in the passages inspected. Retain all route and concept IDs for independent challenge.
 
