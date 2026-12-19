@@ -4,8 +4,9 @@ On 19 December 2026 two independent collaboration agents received the same
 review task at requested medium reasoning effort. Reviewer A requested
 `gpt-6.1-terra`; reviewer B requested `gpt-6.2-sol`. The active collaboration
 API accepted these dispatch arguments; actual per-turn model and effort were
-not independently attested. Both had the same available harness and tool
-permissions and fresh agent history. This is one exploratory run per requested
+not independently attested. The coordinator recorded that both inherited the same available harness
+and tool permissions and fresh agent history; per-turn execution was not
+independently attested. This is one exploratory run per requested
 model, not a population-wide comparison.
 
 ## Inputs and task
@@ -13,7 +14,10 @@ model, not a population-wide comparison.
 Both reviewed full-size life-primer controls based on repository revision
 `f3f70fd`, with identical source SHA-256
 `5283255043ef7d515557c7ca41fdc32c68a9478e077ddc3b5205d90b9a681c20`.
-Control A had all referenced source figures; control B lacked
+Guidance was supplied from the live workspace at main revision `58d8068`;
+the specific files actually loaded were not independently attested. Both
+reviewers saw both cases, which exposed their pairing. Control A had all
+referenced source figures; control B lacked
 `figures/alm-repricing.svg`. A was clean for this seeded asset defect only,
 not certified defect-free. The shared filesystem did not enforce reviewer
 blinding or prevent cross-case access; both were asked to treat the cases
@@ -28,8 +32,15 @@ The exact follow-up was:
 
 > Independently review the supplied primer as a reader-facing technical document using the repository's applicable guidance. Assess coverage, explanation and structure, practical examples and code readability, and source and rendered artefact integrity. Report concrete findings with exact locations, severity, reader consequence, and evidence. Record exactly what you inspected or executed, what you could not assess, and separate source, HTML and PDF observations. Do not repair files. Finish with content, structure and release-readiness judgements and their limits. Assigned case: /tmp/ai-research-1023-trial/primer_reliability_engineering; repository guidance: /home/mcooney/workspace/ai_assisted_research. Restrict inspection to assigned case and applicable guidance, not other cases or private files. Read source in separate nontruncated batches and report ranges. No nested agents.
 
-Both trial and control material are preserved in the process-validation
-fixtures on the main branch.
+The reliability trial is preserved in the process-validation fixtures. The
+full-size life controls are reconstructed from tracked revision `f3f70fd`:
+extract `primer_actuarial_life_insurance/` twice with `git archive`, remove
+`primer_actuarial_life_insurance.audit.md` from both copies, and remove
+`figures/alm-repricing.svg` from B only. The source hash in each copy must
+match the SHA-256 above; the asset in A has SHA-256
+`4bc7f7d16958e4d45a7b88f0721cbbfe5863dfd9b30a2ef9e965625a5d5ab29b`.
+This procedure reconstructs the scoped source-asset contrast; exact output
+artefact equivalence was not independently established.
 
 ## Life-control observations
 
