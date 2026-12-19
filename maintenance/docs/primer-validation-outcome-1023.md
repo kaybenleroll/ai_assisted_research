@@ -11,9 +11,12 @@ initial and corrected trial candidates and the full-size controlled reviews.
 1. **Fresh authoring task and activation.** Issue #1037 records the request,
    scope and actual progress of the isolated inventory replenishment trial.
    Branch `test/1037-inventory-process` preserves the final experiment at
-   `80cf023`; its source revision is `296abbd`. The author explicitly read
-   `primer-plan`. Native skill selection or activation was not observable and
-   is unknown. The experiment is not a published primer.
+   `80cf023`; its source revision is `296abbd`. The trial began from
+   repository and guidance revision `0de007c`. The author explicitly read
+   `primer-plan`; separate native discovery and activation were not observed
+   and are unknown. The coordinator authorised real issue updates and local
+   trial work, with no publication and no nested delegation. The complete
+   effective permission configuration was not retained and is unknown.
 2. **Workflow observations.** The issue and branch record planning, a brief,
    synthetic data, runnable Python and R, figures, a draft checkpoint and
    issue updates. The coordinator delegated examples and integrated the
@@ -45,12 +48,16 @@ initial and corrected trial candidates and the full-size controlled reviews.
    calculations, and corrected the render. A later independent review found a
    lead-time allocation defect in R, corrected and rechecked with an eight-day
    scenario in both languages. These were interventions, not an unassisted
-   first-draft success. The limitations and decisions are linked to #1020,
-   #1023 and #1037. This experiment supplies no reliability rate or evidence
-   of model superiority.
+   first-draft success. These changes corrected the trial content; they did
+   not change the process. The deterministic full-source coverage guard
+   already existed, and no supported interception of chat handoff was found.
+   The affected unassisted authoring and review behaviour was not repeated
+   after a process change. This acceptance item remains incomplete. The
+   limitations and decisions are linked to #1020, #1023 and #1037. This
+   experiment supplies no reliability rate or evidence of model superiority.
 
-The observations satisfy the exercise and reporting scope to the extent the
-active harness made the requested actions observable. Native activation,
+The validation remains incomplete: the affected unassisted behaviour has not
+been repeated following a process change. Native activation,
 HTML interaction and actual execution identity remain unknown; the final
 checkpoint and publication readiness remain incomplete. The supported PR
 boundary can check recorded evidence, but cannot prove a reviewer's claimed
