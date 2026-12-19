@@ -42,6 +42,10 @@ editing.
 
 ## Subagent-first orchestration
 
+- Choose model capability for the task: demanding sustained work may justify a
+  stronger model from the outset, subject to user choices and harness rules.
+  Verify its work independently where appropriate; model choice is not proof of
+  quality or permission to expand scope.
 - The safety default is at most three running subagents at once and six open
   subagent threads at once, including completed threads not yet closed. These
   are repository defaults, not claims about provider ceilings. Honour stricter
