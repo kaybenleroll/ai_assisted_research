@@ -43,23 +43,28 @@ initial and corrected trial candidates and the full-size controlled reviews.
    Scoped Markdown lint and offline HTML link checks passed. The PDF is
    untagged; browser interaction and complete accessibility review remain
    unverified. A mechanical pass does not establish teaching quality.
-5. **Feedback and repeat.** The first candidate failed its checkpoint and
-   independent review. Directed revisions added a ledger, service and stress
-   calculations, and corrected the render. A later independent review found a
-   lead-time allocation defect in R, corrected and rechecked with an eight-day
-   scenario in both languages. These were interventions, not an unassisted
-   first-draft success. These changes corrected the trial content; they did
-   not change the process. The deterministic full-source coverage guard
-   already existed, and no supported interception of chat handoff was found.
-   The affected unassisted authoring and review behaviour was not repeated
-   after a process change. This acceptance item remains incomplete. The
-   limitations and decisions are linked to #1020, #1023 and #1037. This
-   experiment supplies no reliability rate or evidence of model superiority.
+5. **Feedback and repeat.** The reliability trial's schema-1 checkpoint
+   passed despite a figure category marked checked whose evidence said the
+   diagram render was uninspected. Commit `efa3c1c` added schema-2 subchecks.
+   An honest in-memory representation of that trial marked figure presentation
+   `not-checked` and the validator rejected it, along with seven other gaps or
+   unchecked subchecks. The fresh inventory checkpoint `e401e661` exercised
+   schema 2 and failed on its recorded incomplete checks before PR #1036 was
+   squash merged as `257887a`. This satisfies the scoped feedback and repeat
+   criterion for the structured status gate. It does not show the checker can
+   detect a falsely checked status or a contradiction in free text.
 
-The validation remains incomplete: the affected unassisted behaviour has not
-been repeated following a process change. Native activation,
-HTML interaction and actual execution identity remain unknown; the final
-checkpoint and publication readiness remain incomplete. The supported PR
-boundary can check recorded evidence, but cannot prove a reviewer's claimed
-work or intercept an early chat handoff. The separate #1020 integration
-question of reliable normal use is not resolved by these results.
+   The inventory candidate also needed directed content revisions and an
+   independently identified R allocation correction. These interventions do
+   not establish an unassisted first-draft success. Early stopping and reliable
+   normal use remain unresolved in #1020. No reliability rate or model
+   superiority follows from this experiment.
+
+The scoped feedback and repeat criterion is satisfied; overall acceptance is
+not established while the remaining acceptance items are unresolved. Native
+activation, discovery, the complete effective permission configuration, HTML
+interaction and actual execution identity remain unknown. The final checkpoint
+and publication readiness remain incomplete. The supported PR boundary can
+check recorded evidence, but cannot prove a reviewer's claimed work or
+intercept an early chat handoff. The separate #1020 integration question of
+reliable normal use is not resolved by these results.
