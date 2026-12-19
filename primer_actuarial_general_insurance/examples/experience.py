@@ -69,7 +69,8 @@ assert exposure == 1000 and old == {'count': 100, 'paid': 400000, 'incurred': 50
 assert updated == {'count': 101, 'paid': 410000, 'incurred': 540000}
 
 # Verify the fixed-factor comparison.
-assert isclose(gross_rate(old['incurred']), 750) and isclose(gross_rate(updated['incurred']), 822)
+assert isclose(gross_rate(old['incurred']), 750)
+assert isclose(gross_rate(updated['incurred']), 822)
 # Hypothetical later-age selection: 540000 * 1.1 = 594000;
 # (294000 * 1.05 + 210000) / (1000 * .70) = 741.
 assert isclose(gross_rate(updated['incurred'], 1.1), 741)
@@ -144,7 +145,9 @@ assert sum(probability for x, probability in aggregate_prob.items() if x > 300) 
 ultimate_tail = [90 * 1.25 * factor for factor in (1, 1.1, 1.2)]
 
 assert all(abs(a - b) < 1e-10 for a, b in zip(ultimate_tail, (112.5, 123.75, 135)))
-assert all(abs(a - b) < 1e-10 for a, b in zip((x - 30 for x in ultimate_tail), (82.5, 93.75, 105)))
+assert all(
+    abs(a - b) < 1e-10 for a, b in zip((x - 30 for x in ultimate_tail), (82.5, 93.75, 105))
+)
 
 print('Tail ultimates (£000):', ultimate_tail)
 

@@ -88,22 +88,25 @@ assert recovery(300) == 150 and recovery(240) == 140
 assert 200 - recovery(240) == 60 and (150 - 140) == 10
 
 # C2 observation on 1 February: prior £10 paid out of the £1,000 opening cash.
-paid = 410
-incurred = 540
+paid = 400 + 10
+incurred = paid + 100 + 30
 factor = 1.1
 event_ultimate = 300
 ultimate = incurred * factor
 unpaid = ultimate - paid
 ordinary = (ultimate - event_ultimate) * 1.05
-cost = ordinary + 110 + 110  # retained catastrophe mean and treaty premium
+# Reuse the prospective catalogue, separate from the historical event.
+gross_cost = ordinary + base_annual.gross.mean()
+cost = gross_cost - base_annual.ceded.mean() + 110  # include treaty premium
 rate = cost / .70  # 1,000 policy-years, £000 and pounds per policy-year
 expense = rate * .25
-opening_cash = 990
-receivable = 150
+opening_cash = 1000 - 10
+receivable = recovery(event_ultimate)
 other = 300
-stress = 90
+stress = 200 - 110
 closing = opening_cash - unpaid + receivable + rate - expense - cost - stress - other
 
+assert isclose(unpaid - receivable, 34) and isclose(gross_cost / .70, 741)
 assert isclose(ultimate, 594) and isclose(unpaid, 184) and isclose(ordinary, 308.7)
 assert isclose(cost, 528.7) and isclose(rate, 5287 / 7)
 assert isclose(closing, 84527 / 140) and closing > 580

@@ -34,6 +34,28 @@ expected_recovery = 140.0
 opening_cash = 80.0
 payment_due = 200.0
 net_unpaid = gross_unpaid - expected_recovery
+# The stress adds the change in spread to the claim due before collection.
+baseline_sd = correlations.set_index("correlation").loc[.25, "aggregate_sd"]
+funding = correlations.copy()
+funding["payment"] = payment_due + (funding.aggregate_sd - baseline_sd)
+funding["draw"] = (funding.payment - opening_cash).clip(lower=0)
+funding["unfunded"] = (funding.draw - 140).clip(lower=0)
+print("Funding against a 140 facility (£000):")
+print(funding.to_string(index=False))
+assert funding.draw.round(3).tolist() == [120, 151.159]
+assert funding.unfunded.round(3).tolist() == [0, 11.159]
+
+# Freeze the revised forecast before revealing the fourth period.
+validation = pd.DataFrame({"forecast": [100] * 3, "actual": [80, 90, 130]})
+validation["error"] = validation.actual - validation.forecast
+forecasts = pd.Series({"original": 100, "revised": 120})
+absolute_error = (115 - forecasts).abs()
+print("Period errors and subsequent absolute errors (£000):")
+print(validation.to_string(index=False))
+print(absolute_error)
+assert validation.error.tolist() == [-20, -10, 30] and validation.error.sum() == 0
+assert absolute_error.to_dict() == {"original": 15, "revised": 5}
+
 cash_cases = pd.DataFrame({
     'scenario': ['recovery before payment', 'recovery after payment',
                  'after payment with 20 shortfall'],
@@ -46,16 +68,22 @@ cash_cases['cash_after_payment'] = (
 cash_cases['funding_needed'] = (-cash_cases['cash_after_payment']).clip(lower=0)
 # Borrow the shortfall at payment, then collect any later recovery.
 # Repay the borrowing on collection, with no financing costs in this example.
-cash_cases['cash_after_funding'] = cash_cases['cash_after_payment'] + cash_cases['funding_needed']
+cash_cases['cash_after_funding'] = (
+    cash_cases['cash_after_payment'] + cash_cases['funding_needed']
+)
 cash_cases['recovery_after_payment'] = (
     cash_cases['eventual_recovery'] - cash_cases['recovery_before_payment']
 )
 cash_cases['cash_before_repayment'] = (
     cash_cases['cash_after_funding'] + cash_cases['recovery_after_payment']
 )
-cash_cases['debt_repaid'] = cash_cases[['cash_before_repayment', 'funding_needed']].min(axis=1)
+cash_cases['debt_repaid'] = (
+    cash_cases[['cash_before_repayment', 'funding_needed']].min(axis=1)
+)
 cash_cases['remaining_debt'] = cash_cases['funding_needed'] - cash_cases['debt_repaid']
-cash_cases['cash_after_repayment'] = cash_cases['cash_before_repayment'] - cash_cases['debt_repaid']
+cash_cases['cash_after_repayment'] = (
+    cash_cases['cash_before_repayment'] - cash_cases['debt_repaid']
+)
 print('Gross, recoverable and net unpaid (£000):',
       gross_unpaid, expected_recovery, net_unpaid)
 # Show the same scenarios in compact stages that fit a normal terminal.

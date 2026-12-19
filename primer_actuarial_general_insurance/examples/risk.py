@@ -17,7 +17,9 @@ ultimate = 600
 prior = 650
 cdf = 1.2
 bf = incurred + prior * (1 - 1 / cdf)
-event_paid, event_case, event_ultimate = 100, 100, 300
+# The first 50 C1 records share the event. Each has 4 paid and 1 in case.
+event_paid, event_case, event_ultimate = 50 * 4, 50 * 1, 300
+assert event_ultimate - event_paid - event_case == 50
 
 assert event_paid + event_case <= event_ultimate <= ultimate
 recover = min(max(event_ultimate - 100, 0), 150)
@@ -62,14 +64,17 @@ assert isclose(shortfall["stressed_surplus"], base["stressed_surplus"] - 30)
 # Higher insured-value event catalogue: expected cost £546k; stress increment £79k.
 higher = cash_scenario(780, 546, 79)
 
-assert all(isclose(a, b, abs_tol=1e-8) for a, b in zip(higher.values(), [780,195,989,910,610]))
+assert all(
+    isclose(a, b, abs_tol=1e-8) for a, b in zip(higher.values(), [780,195,989,910,610])
+)
 scenarios = pd.DataFrame.from_dict({"base": base, "shortfall": shortfall,
                                     "higher": higher}, orient="index")
 
 print('Cash scenarios (£000):')
 print(scenarios)
 
-assert scenarios.loc["shortfall", "stressed_surplus"] < scenarios.loc["base", "stressed_surplus"]
+surpluses = scenarios["stressed_surplus"]
+assert surpluses["shortfall"] < surpluses["base"]
 # Management trigger is hypothetical and applies to stressed closing surplus.
 trigger = 580
 
@@ -101,7 +106,8 @@ assert isclose(pv, 2000 / 21) and future_cost - future_premium == 10
 
 print('BF ultimate and unpaid:', bf, bf - paid)
 print('Opening surplus (£000):', opening_surplus)
-print('one-year present value and simple coverage shortfall:', pv, future_cost - future_premium)
+print('one-year present value and simple coverage shortfall:',
+      pv, future_cost - future_premium)
 print('Trigger gaps (£000):', base["stressed_surplus"] - trigger,
       trigger - shortfall["stressed_surplus"])
 # sync:end risk-liquidity

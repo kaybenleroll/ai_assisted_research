@@ -12,9 +12,11 @@ ultimate <- 600
 prior <- 650
 cdf <- 1.2
 bf <- incurred + prior * (1 - 1 / cdf)
-event_paid <- 100
-event_case <- 100
+# The first 50 C1 records share the event. Each has 4 paid and 1 in case.
+event_paid <- 50 * 4
+event_case <- 50 * 1
 event_ultimate <- 300
+stopifnot(event_ultimate - event_paid - event_case == 50)
 
 stopifnot(event_paid + event_case <= event_ultimate, event_ultimate <= ultimate)
 recover <- min(max(event_ultimate - 100, 0), 150)

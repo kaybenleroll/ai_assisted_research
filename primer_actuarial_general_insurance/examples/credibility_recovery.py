@@ -57,7 +57,9 @@ opening_delayed = position(140, late_receipt, valuation)
 assert tuple(opening_base.values()) == (1000, 150, 200)
 assert tuple(opening_delayed.values()) == (1000, 140, 200)
 assert opening_base["cash"] + opening_base["receivable"] - opening_base["unpaid"] == 950
-assert opening_delayed["cash"] + opening_delayed["receivable"] - opening_delayed["unpaid"] == 940
+assert (
+    opening_delayed["cash"] + opening_delayed["receivable"] - opening_delayed["unpaid"] == 940
+)
 base = position(150, horizon, horizon)
 delayed = position(140, late_receipt, horizon)
 settled = position(140, late_receipt, late_receipt)
@@ -69,7 +71,10 @@ print(pd.DataFrame.from_dict(
 assert tuple(base.values()) == (950, 0, 0) and tuple(delayed.values()) == (800, 140, 0)
 assert tuple(settled.values()) == (940, 0, 0)
 assert sum(base.values()) - sum(delayed.values()) == 10
-assert isclose(delayed["cash"] + delayed["receivable"], settled["cash"] + settled["receivable"])
+assert isclose(
+    delayed["cash"] + delayed["receivable"],
+    settled["cash"] + settled["receivable"]
+)
 positions = pd.DataFrame.from_dict({"base": base, "delayed": delayed,
                                     "settled": settled}, orient="index")
 

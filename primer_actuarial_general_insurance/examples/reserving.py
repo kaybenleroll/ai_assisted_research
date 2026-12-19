@@ -67,7 +67,7 @@ except ValueError:
 else:
     raise AssertionError('history with unknown claim accepted')
 
-def snapshot(year, valuation):
+def claim_rows(year, valuation):
     valuation = pd.Timestamp(valuation)
     # Select only claims occurring in this year and reported by the valuation date.
     selected = claims.loc[(claims["occurrence"].dt.year == year) &
@@ -87,6 +87,11 @@ def snapshot(year, valuation):
     if joined["case"].isna().any():
         raise ValueError('missing case estimate at valuation')
     joined["paid"] = joined["paid"].fillna(0)
+    return joined
+
+
+def snapshot(year, valuation):
+    joined = claim_rows(year, valuation)
     return {"count": joined["n"].sum(),
             "paid": (joined["n"] * joined["paid"]).sum(),
             "case": (joined["n"] * joined["case"]).sum()}
@@ -121,8 +126,8 @@ except ValueError:
     pass
 else:
     raise AssertionError('zero development denominator accepted')
-f12 = link(development.loc[(2022, 2), "incurred"] + development.loc[(2023, 2), "incurred"],
-           development.loc[(2022, 1), "incurred"] + development.loc[(2023, 1), "incurred"])
+matched = development["incurred"].unstack("age").dropna(subset=[1, 2])
+f12 = link(matched[2].sum(), matched[1].sum())
 f23 = link(development.loc[(2022, 3), "incurred"], development.loc[(2022, 2), "incurred"])
 cdf = f12 * f23  # tail after age 36 is stipulated to be 1
 
@@ -139,6 +144,36 @@ assert isclose(unpaid, (incurred - paid) + ibnr)
 print('Selected factors:', f12, f23)
 print('Chain-ladder ultimate, IBNR and unpaid (£000):', ultimate, ibnr, unpaid)
 
+# Expand reported records before assigning the first 50 C1 claims to one event.
+def allocation(day, factor):
+    rows = claim_rows(2024, day)
+    details = rows.loc[rows.index.repeat(rows.n)].copy()
+    details["serial"] = details.groupby("id").cumcount() + 1
+    event = (details.id == "C1") & (details.serial <= 50)
+    details["group"] = event.map({True: "event", False: "ordinary"})
+    amounts = details.groupby("group")[["paid", "case"]].sum()
+
+    # Hold the selected event ultimate fixed and allocate the residual.
+    total = (amounts.paid + amounts.case).sum() * factor
+    amounts.loc["event", "ultimate"] = 300
+    amounts.loc["ordinary", "ultimate"] = total - 300
+    amounts["unpaid"] = amounts.ultimate - amounts.paid
+    amounts["development"] = amounts.unpaid - amounts.case
+    assert (amounts.unpaid >= 0).all()
+    print(day, "gross allocation (£000):")
+    print(amounts)
+    return amounts
+
+
+december = allocation("2024-12-31", cdf)
+february = allocation("2025-02-01", 1.10)
+for split in (december, february):
+    assert split.loc["event", ["paid", "case"]].tolist() == [200, 50]
+    assert split.loc["event", "unpaid"] == 100
+assert isclose(december.unpaid.sum(), unpaid)
+assert isclose(february.loc["ordinary", "unpaid"], 84)
+assert isclose(february.loc["ordinary", "development"], 4)
+assert isclose(february.unpaid.sum(), 184)
 # sync:end reserving-triangle
 # sync:begin reserving-diagnostics
 # Prior: 1,000 policy-years at 0.65 (£000) per policy-year.
@@ -163,7 +198,8 @@ net_after_salvage = gross_with_expense - salvage
 
 assert gross_with_expense == 220 and net_after_salvage == 210
 
-print('factors, chain ultimate, IBNR, unpaid, BF ultimate:', f12, f23, ultimate, ibnr, unpaid, bf)
+print('factors, chain ultimate, IBNR, unpaid, BF ultimate:',
+      f12, f23, ultimate, ibnr, unpaid, bf)
 print('changed chain/BF, alternative BF:', chain_changed, bf_changed, bf_alternative)
 print('gross with expenses, net of salvage:', gross_with_expense, net_after_salvage)
 # sync:end reserving-diagnostics

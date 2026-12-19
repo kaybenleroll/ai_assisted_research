@@ -37,7 +37,9 @@ assert abs(inward.loc[1, "unpaid"] - 1040 / 7) < 1e-10
 # Assume all premiums and expenses are paid in cash and no other cash flows.
 accounts = pd.DataFrame({"earned_premium": [1000.0], "incurred_loss": [650.0],
                          "expenses": [250.0], "claims_paid": [400.0]})
-accounts["underwriting_result"] = accounts.earned_premium - accounts.incurred_loss - accounts.expenses
+accounts["underwriting_result"] = (
+    accounts.earned_premium - accounts.incurred_loss - accounts.expenses
+)
 accounts["cash_change"] = accounts.earned_premium - accounts.claims_paid - accounts.expenses
 print("Simplified financial comparison:\n", accounts.to_string(index=False))
 assert accounts.loc[0, "underwriting_result"] == 100

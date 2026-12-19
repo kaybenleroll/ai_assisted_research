@@ -1,41 +1,7 @@
-# sync:begin legacy-exposure
-"""Synthetic micro-examples; monetary amounts in pounds unless stated."""
-# Each small case below isolates a distinct assumption; its results are not one forecast.
-
-from datetime import date
+# sync:begin legacy-aggregate
 from itertools import product
 from random import Random
-from math import isclose
 
-import pandas as pd
-
-D = date.fromisoformat
-# One full and one half-year contract: intervals are start-inclusive, end-exclusive.
-year_start, year_end = D('2024-01-01'), D('2025-01-01')
-intervals = [(year_start, year_end), (year_start, D('2024-07-01'))]
-days = (year_end - year_start).days
-exposure = sum((b - a).days / days for a, b in intervals)
-
-print('Earned exposure (policy-years):', exposure)
-
-assert days == 366 and (intervals[1][1] - year_start).days == 182
-assert isclose(exposure, 274 / 183, abs_tol=1e-12)
-assert isclose(300 / exposure, 27450 / 137, abs_tol=1e-10) and 300 / 2 == 150
-# Equal earned policy-years under explicitly observed rates, not equal calendar time.
-# On-levelling changes premium to a common rate, not earned exposure.
-periods = pd.DataFrame({"exposure": [500, 500], "rate": [630, 770]})
-periods["earned_premium"] = periods["exposure"] * periods["rate"]
-periods["on_level_premium"] = periods["exposure"] * 770
-old_premium = periods["earned_premium"].sum()
-on_level = periods["on_level_premium"].sum()
-
-print('Earned and on-level premium (£):', old_premium, on_level)
-
-assert periods["earned_premium"].tolist() == [315000, 385000]
-assert old_premium == 700000 and on_level == 770000
-assert isclose(on_level / old_premium, 1.1)
-# sync:end legacy-exposure
-# sync:begin legacy-aggregate
 # Two independent claim indicators and independent severities of 100 or 300.
 losses = []
 for occurrence in product((0, 1), repeat=2):
@@ -43,6 +9,7 @@ for occurrence in product((0, 1), repeat=2):
         losses.append(sum(n * x for n, x in zip(occurrence, severity)))
 
 print('Aggregate loss outcomes (£):', sorted(losses))
+print('Mean loss (£):', sum(losses) / len(losses))
 
 assert [losses.count(x) for x in (0, 100, 200, 300, 400, 600)] == [4,4,1,4,2,1]
 assert sum(losses) / len(losses) == 200 and sum(x > 300 for x in losses) == 3
@@ -73,6 +40,43 @@ print('Credibility blended loss cost (£):', blend)
 
 assert blend == 450 and blend - 600 == -150 and blend - 400 == 50
 # sync:end legacy-aggregate
+
+# sync:begin legacy-exposure
+"""Synthetic micro-examples; monetary amounts in pounds unless stated."""
+# Each small case below isolates a distinct assumption; its results are not one forecast.
+
+from datetime import date
+from math import isclose
+
+import pandas as pd
+
+D = date.fromisoformat
+# One full and one half-year contract: intervals are start-inclusive, end-exclusive.
+year_start, year_end = D('2024-01-01'), D('2025-01-01')
+intervals = [(year_start, year_end), (year_start, D('2024-07-01'))]
+days = (year_end - year_start).days
+exposure = sum((b - a).days / days for a, b in intervals)
+
+print('Earned exposure (policy-years):', exposure)
+
+assert days == 366 and (intervals[1][1] - year_start).days == 182
+assert isclose(exposure, 274 / 183, abs_tol=1e-12)
+assert isclose(300 / exposure, 27450 / 137, abs_tol=1e-10) and 300 / 2 == 150
+# Equal earned policy-years under explicitly observed rates, not equal calendar time.
+# On-levelling changes premium to a common rate, not earned exposure.
+periods = pd.DataFrame({"exposure": [500, 500], "rate": [630, 770]})
+periods["earned_premium"] = periods["exposure"] * periods["rate"]
+periods["on_level_premium"] = periods["exposure"] * 770
+old_premium = periods["earned_premium"].sum()
+on_level = periods["on_level_premium"].sum()
+
+print('Earned and on-level premium (£):', old_premium, on_level)
+
+assert periods["earned_premium"].tolist() == [315000, 385000]
+assert old_premium == 700000 and on_level == 770000
+assert isclose(on_level / old_premium, 1.1)
+# sync:end legacy-exposure
+
 # sync:begin legacy-reserve
 # 2024 total broad IBNR: stipulated components, not inferred from triangle.
 pure_ibnr, ibner = 0, 100000

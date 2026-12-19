@@ -122,8 +122,25 @@ end_of_year <- as.Date("2025-01-01")
 large_policies <- large_policies |>
   mutate(
     earned_days = as.numeric(pmin(end, end_of_year) - start),
-    exposure_2024 = earned_days / 366
+    exposure_2024 = earned_days / 366,
+    # Premium is for the full term, including any days in 2025.
+    earned = premium * earned_days / duration,
+    deferred = premium - earned
   )
+premium_totals <- large_policies |>
+  summarise(written = sum(premium), earned = sum(earned), deferred = sum(deferred))
+print(as.list(premium_totals))
+crossing_policy <- large_policies |> filter(policy_id == "P154")
+stopifnot(
+  nrow(crossing_policy) == 1, crossing_policy$earned_days == 332,
+  crossing_policy$duration == 334, round(crossing_policy$earned, 2) == 233.59,
+  round(crossing_policy$deferred, 2) == 1.41,
+  sum(large_policies$end > end_of_year) == 26,
+  premium_totals$written == 101790,
+  round(premium_totals$earned, 2) == 101074.04,
+  round(premium_totals$deferred, 2) == 715.96
+)
+
 observed <- large_claims |> filter(reported < end_of_year)
 experience <- large_policies |>
   group_by(deductible) |>
@@ -220,6 +237,31 @@ stopifnot(
   (triangle |> filter(origin == 3, age == 1) |> pull(cumulative)) == 0,
   abs(q2_ultimate - 81526.648416244) < 1e-6,
   abs((q2_ultimate - q2_latest) - 19236.648416244) < 1e-6
+)
+
+# Freeze the projection before checking the complete Q2 settlement histories.
+q2 <- ledger |>
+  filter(occurred >= as.Date("2024-04-01"), occurred < as.Date("2024-07-01"))
+final <- q2 |>
+  arrange(date) |>
+  summarise(reported = first(date), settled = last(date),
+            paid = sum(payment), case = last(case),
+            .by = claim_id)
+later_paid <- q2 |>
+  filter(date > as.Date("2024-09-30")) |>
+  summarise(amount = sum(payment)) |>
+  pull(amount)
+overestimate <- q2_ultimate - q2_latest - later_paid
+print(list(
+  claims = nrow(final), last_settlement = max(final$settled),
+  paid = sum(final$paid), later_paid = later_paid, overestimate = overestimate
+))
+stopifnot(
+  max(q2$occurred) == as.Date("2024-04-29"),
+  max(final$reported) == as.Date("2024-05-31"),
+  nrow(final) == 50, max(final$settled) == as.Date("2024-08-29"),
+  all(final$case == 0), sum(final$paid) == 62290,
+  later_paid == 0, round(overestimate) == 19237
 )
 # sync:end policy-reserving
 

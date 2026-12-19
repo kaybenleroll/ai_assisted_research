@@ -93,8 +93,28 @@ catalogue_ceded_mean = 100.0
 catalogue_retained_mean = catalogue_gross_mean - catalogue_ceded_mean
 print('Exposure-model gross, ceded, retained (£000):',
       exposure_gross_mean, exposure_ceded_mean, exposure_retained_mean)
-print('Historical catalogue gross, ceded, retained (£000):',
+print('Prospective catalogue gross, ceded, retained (£000):',
       catalogue_gross_mean, catalogue_ceded_mean, catalogue_retained_mean)
+
+# Separate historical annual losses, developed and on today's basis.
+# Each year has equal exposure and at most one occurrence. Year 1 is empty.
+history = pd.DataFrame({"year": [1, 2, 3, 4], "gross": [0, 150, 200, 300]})
+history["ceded"] = (history.gross - 100).clip(lower=0, upper=150)
+burning_cost = history.ceded.mean()
+print("Historical annual burning cost and loaded premium (£000):",
+      burning_cost, burning_cost / .70)
+assert history.ceded.tolist() == [0, 50, 100, 150] and burning_cost == 75
+assert np.isclose(burning_cost / .70, 750 / 7)
+
+# Average over every event for pricing, or only exceedances for mean excess.
+for attachment, target in [(100, 150), (250, 50)]:
+    excess = (events.gross_loss - attachment).clip(lower=0)
+    above = excess > 0
+    conditional = excess[above].mean()
+    print("Attachment, expected excess and conditional mean excess (£000):",
+          attachment, excess.mean(), conditional)
+    assert conditional == target
+    assert np.isclose(excess.mean(), above.mean() * conditional)
 
 # Thinning gives independent Poisson(1) counts: k £100 units arise from
 # k - 3j small claims and j large claims, for j = 0,...,floor(k/3).

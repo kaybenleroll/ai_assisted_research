@@ -100,24 +100,27 @@ stopifnot(
 )
 
 # C2 observation on 1 February: prior £10 paid out of the £1,000 opening cash.
-paid <- 410
-incurred <- 540
+paid <- 400 + 10
+incurred <- paid + 100 + 30
 factor <- 1.1
 event_ultimate <- 300
 ultimate <- incurred * factor
 unpaid <- ultimate - paid
 ordinary <- (ultimate - event_ultimate) * 1.05
-cost <- ordinary + 110 + 110 # retained catastrophe mean and treaty premium
+# Reuse the prospective catalogue, separate from the historical event.
+gross_cost <- ordinary + mean(b$gross)
+cost <- gross_cost - mean(b$ceded) + 110 # include treaty premium
 rate <- cost / .70 # 1,000 policy-years, £000 and pounds per policy-year
 expense <- rate * .25
-opening_cash <- 990
-receivable <- 150
+opening_cash <- 1000 - 10
+receivable <- recovery(event_ultimate)
 other <- 300
-stress <- 90
+stress <- 200 - 110
 closing <- opening_cash - unpaid + receivable + rate - expense - cost -
   stress - other
 
 stopifnot(
+  abs(unpaid - receivable - 34) < 1e-8, abs(gross_cost / .70 - 741) < 1e-8,
   abs(ultimate - 594) < 1e-8, abs(unpaid - 184) < 1e-8,
   abs(ordinary - 308.7) < 1e-8, abs(cost - 528.7) < 1e-8,
   abs(rate - 5287 / 7) < 1e-8, abs(closing - 84527 / 140) < 1e-8, closing > 580

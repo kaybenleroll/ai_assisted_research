@@ -177,3 +177,12 @@ Source `01a373f5db924aca9bee260296d0bc9b06ae3134` changes only the verification 
 ## Source-Assurance Handoff: `b69fa2a`
 
 Source `b69fa2a73b61fcdf14d9340109d2c1a26976c885` changes only the R6 note at line 15 from `01a373f`; no case numbers, explanations or locators changed. An independent reviewer reports a full-source time-sensitive/jurisdictional sweep at `01a373f` with no concrete unflagged claim; the source map records ranges, access distinctions and limits. This rebind does not repeat that sweep or establish numerical correctness, statutory adoption, legal applicability or actuarial sign-off. Earlier partial blind tests and the withdrawn content pass remain historical.
+
+## Superseding Case Assumptions for Issue #1049
+
+The original planning trace and probes above are historical. The following assumptions supersede the incompatible event allocation and paid tail. The 300-policy ledger, the 1,000-policy portfolio, and the other diagnostic cohorts remain separate synthetic cases.
+
+- **GI-PRICING and GI-RESERVING.** Allocate C1 records 1–50 to one occurrence. At £4,000 paid and £1,000 case each they account for £200,000 paid and £50,000 case. The other 50 have the same amounts. December development of £50,000 per group gives £300,000 ultimate each. In February the ordinary group includes C2, giving £210,000 paid and £80,000 case. Select £594,000 overall and still £300,000 for the event. Ordinary development is then £4,000 and ordinary unpaid is £84,000.
+- **GI-RISK and GI-CAT.** No collections to date leaves the whole £150,000 recovery receivable. It covers some past cash outflow as well as future settlement. December and February portfolio net unpaid are £50,000 and £34,000. The event ultimate and the prospective catalogue are unchanged, so the recalculated gross and net indications and closing stress results retain their values.
+- **GI-RESERVING.** In the separate two-age diagnostic, settlement of the outstanding 20 after age 24 requires a paid tail of 1.25, with no change in incurred. Project current paid of 30 to 60 at age 24, then to 75 ultimate. This gives 45 unpaid and broad IBNR of −15. In the 300-policy example freeze the September projection before examining the absence of further Q2 settlement.
+- **GI-REINS-PRICE.** Only a separate synthetic four-year history supplies the burning cost. Keep the two prospective distributions distinct and use unconditional expected layer payments for pricing.
