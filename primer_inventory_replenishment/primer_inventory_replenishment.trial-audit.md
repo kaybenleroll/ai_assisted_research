@@ -18,3 +18,22 @@ Read complete source 1–90, 91–170, 171–247 in separate untruncated batches
 Outline boundaries: retain records→policy (9–21) because position feeds the trigger; retain policy→simulation (23–35) because the policy requires outcome evaluation; retain simulation→case (35–47) to move from conventions to reproducible data, although consolidating them could bring trace and abstraction closer; retain case→diagnosis (43–47,224–228) as a reflection on why case inputs can mislead, though earlier placement could reduce backtracking; retain diagnosis→stress (226–234) as a change from input reliability to consequence testing; retain stress→practice (234–242) as shift to operational monitoring; retain practice→further reading (240–247) as navigation to sources. Sections have distinct jobs, with no substantive structural blocker identified. A worked-data table would make the case more accessible but the provided CSV and trace support its bounded promise.
 
 The complete Python and R source fences match their standalone scripts byte-for-byte after whitespace trimming. The generated five-scenario plot was visually inspected in PDF page 6 at this revision; initial full-source reading and complete boundary review do not replace HTML/browser accessibility or full visual QA. No tracked audit matrix has been written; this scratch record is evidence for the coordinator, not a release artefact. Content pass for the bounded trial and structure pass based on reviewed evidence; release not-ready because HTML tab interaction/keyboard/no-JavaScript and complete current render QA remain unverified, the tracked checkpoint remains explicitly incomplete, and the trial is not authorised for publication. Reference pages were opened in prior review; no exhaustive claims/source reproduction. No general reliability inference.
+
+## Independent render checks at 19adbaa
+
+An independent reviewer ran `maintenance/scripts/render_qa.py
+primer_inventory_replenishment` in an isolated `git archive` snapshot of
+`19adbaa`: exit 0. The archive was extracted into a separate repository, so the
+report's Git revision `e4c1b87` and untracked-tree listing describe the
+container repository, not the snapshot's source provenance. The reviewer
+inspected all 11 PDF pages rasterised at 85 dpi and found no obvious clipping;
+this is a visual sampling at that resolution, not an accessibility audit. The
+report records Pandoc 3.11, Poppler 25.12.0 and image
+`localhost/primers-pandoc@sha256:239428f1d61de725be479c72ada0bbe146a313791ee2d68333114b6c623ad771`.
+HTML code-tab interaction, keyboard and no-JavaScript behaviour remain
+unverified. PDF tagging and reading order were not assessed.
+
+The coordinator ran `just lint-md` on the trial source, brief, case and this
+audit: exit 0 with zero reported issues, at the pre-update audit revision.
+`just lint-links primer_inventory_replenishment/primer_inventory_replenishment.html`
+passed offline with zero reported issues; this does not check remote links.
