@@ -9,8 +9,8 @@ completes a first draft or review without intervention.
 
 The retrospective and process improvements were integrated through
 [PR #1032](https://github.com/kaybenleroll/ai_assisted_research/pull/1032).
-Issue #1021 delivered the revision-bound draft gate: the checker compares the
-source and checkpoint hashes with the declared Git revision and current bytes.
+Issue #1021 delivered the revision-bound draft gate: the checker binds the current source to its recorded hash and declared Git
+revision, and verifies the recorded hash of the current substantive brief.
 Audit schema 2 checks recorded source-read ranges and blocks a structural pass
 when they are incomplete. These are checks on records, not proof that a person
 or agent performed or understood the review.
