@@ -483,3 +483,14 @@ partial clone that lazily fetches it does not establish durable reachability.
 Record the destination commit and actual verification result. A post-merge
 reconciliation is outstanding work until its independent review and required
 CI pass; do not describe the first merge as a fully reconciled release.
+
+### Versioned first-draft subchecks
+
+New and changed checkpoints use schema 2 and record every subcheck in the brief
+template as checked or not-applicable, with evidence or a reason. Missing, gap
+and not-checked subchecks block the checkpoint even if a category says checked.
+The fixed previously reviewed v1 brief and source pairs still receive v1
+validation; changes require schema 2. This checks recorded states and evidence,
+not the truth or adequacy of the review, and cannot intercept a chat handoff.
+For example, `checked | Diagram render remains uninspected` is not detected:
+the human reviewer must classify uninspected work as `not-checked`.

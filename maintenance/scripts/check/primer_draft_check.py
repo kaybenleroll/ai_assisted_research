@@ -23,15 +23,33 @@ LEGACY_BASELINE = {'primer_actuarial_general_insurance/primer_actuarial_general_
  'primer_pi_coding_agent/primer_pi_coding_agent.brief.md': {'brief_sha256': 'b4405dd232603babccc3b72da222965f53bd614e80bbb57dbd38acbf34eb6958',
                                                             'source_sha256': '15cc80adc4515869b6bec5f2d2700919f7adac28dca0ce76285c2a85d9e49688'}}
 
+# Exact previously reviewed v1 pairs; unlike LEGACY_BASELINE these still run v1 validation.
+V1_BASELINE = {
+    "primer_actuarial_general_insurance/primer_actuarial_general_insurance.brief.md": ("58a037c47fd6d9a5c531470140c685d9446d41653ebd4508b7f7b1f170eea22a", "ca0846a9fbf92bd48d2e1e52cc6f01f67d20315a86228bb80ca57750861b183e"),
+    "primer_actuarial_life_insurance/primer_actuarial_life_insurance.brief.md": ("801056343adc111efb2e6c530d19894a4dc3ba0a682ec4bd0739e4d43899ce1e", "5283255043ef7d515557c7ca41fdc32c68a9478e077ddc3b5205d90b9a681c20"),
+}
+SUBCHECKS = {
+    "coverage-depth": ("coverage", "reader-depth"),
+    "practical-data": ("data", "calculations"),
+    "languages": ("code", "standalone", "language-presentation"),
+    "figures": ("figure-coverage", "figure-presentation"),
+    "issues": ("issue-progress", "acceptance-criteria"),
+}
+
 CATEGORIES = {"coverage-depth", "practical-data", "languages", "figures", "issues"}
 PLACEHOLDER = re.compile(r"^(?:[-–—]|n/?a|none|tbd|todo|pending|<.*>)$", re.I)
+
+
+def approved_v1(path: str, brief_bytes: bytes, source_bytes: bytes) -> bool:
+    return V1_BASELINE.get(path) == (hashlib.sha256(brief_bytes).hexdigest(),
+                                     hashlib.sha256(source_bytes).hexdigest())
 
 
 def meaningful(value: str) -> bool:
     return bool(value) and not PLACEHOLDER.fullmatch(value)
 
 
-def validate(text: str, expected_revision: str | None = None, source_bytes: bytes | None = None) -> list[str]:
+def validate(text: str, expected_revision: str | None = None, source_bytes: bytes | None = None, allow_v1: bool = False) -> list[str]:
     errors = []
     headings = re.findall(r"^## First-draft reader checkpoint[ \t]*$", text, re.M)
     if len(headings) != 1:
@@ -56,6 +74,32 @@ def validate(text: str, expected_revision: str | None = None, source_bytes: byte
         errors.append("expected one Source SHA-256")
     elif source_bytes is not None and hashlib.sha256(source_bytes).hexdigest() != hashes[0]:
         errors.append("Source SHA-256 does not match actual source bytes")
+    versions = re.findall(r"^- Checkpoint schema:[ \t]*(.*?)[ \t]*$", section, re.M)
+    if versions != ["2"]:
+        if not (allow_v1 and not versions):
+            errors.append("checkpoint schema 2 required")
+    else:
+        subchecks = {}
+        subcheck_lines = re.findall(r"^[ \t]*(?:[-*+]|\d+[.)])[ \t]+Subcheck\b[^\n]*$", section, re.M | re.I)
+        parsed = re.findall(r"^- Subcheck ([a-z-]+):[ \t]*([^|\n]*)\|([^\n]*)$", section, re.M)
+        if len(parsed) != len(subcheck_lines):
+            errors.append("malformed subcheck record")
+        for name, status, evidence in parsed:
+            if name in subchecks:
+                errors.append(f"duplicate subcheck: {name}")
+            subchecks[name] = (status.strip(), evidence.strip())
+        expected = {name for names in SUBCHECKS.values() for name in names}
+        for name in sorted(expected | subchecks.keys()):
+            if name not in expected:
+                errors.append(f"unknown subcheck: {name}")
+            elif name not in subchecks:
+                errors.append(f"missing subcheck: {name}")
+            else:
+                status, evidence = subchecks[name]
+                if status not in {"checked", "not-applicable"}:
+                    errors.append(f"{name}: status must be checked or not-applicable")
+                if not meaningful(evidence):
+                    errors.append(f"{name}: evidence or rationale required")
     lines = [line.strip() for line in section.splitlines() if line.strip().startswith("|")]
     if len(lines) < 2 or [x.strip().lower() for x in lines[0].strip('|').split('|')] != ['category', 'status', 'evidence or rationale']:
         return errors + ["expected checkpoint table: category | status | evidence or rationale"]
@@ -75,6 +119,9 @@ def validate(text: str, expected_revision: str | None = None, source_bytes: byte
         seen.add(category)
         if status not in {"checked", "not-applicable"}:
             errors.append(f"{category}: status must be checked or not-applicable")
+        if versions == ["2"] and status == "not-applicable" and category in SUBCHECKS:
+            if any(subchecks.get(name, (None,))[0] == "checked" for name in SUBCHECKS[category]):
+                errors.append(f"{category}: not-applicable conflicts with checked subcheck")
         if not meaningful(evidence):
             errors.append(f"{category}: evidence or rationale required")
     for category in sorted(CATEGORIES - seen):
@@ -121,7 +168,8 @@ def main() -> int:
         if kind != "commit":
             raise ValueError("source revision must identify a commit")
         committed = subprocess.check_output(["git", "-C", str(root), "show", f"{args.source_revision}:{relative}"], stderr=subprocess.PIPE)
-        errors = validate(text, args.source_revision, data)
+        allow_v1 = approved_v1(brief.relative_to(root).as_posix(), brief.read_bytes(), data)
+        errors = validate(text, args.source_revision, data, allow_v1=allow_v1)
         if data != committed:
             errors.append("source bytes differ from declared commit")
     except (ValueError, subprocess.CalledProcessError) as exc:

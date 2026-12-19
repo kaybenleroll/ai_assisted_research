@@ -106,6 +106,18 @@ when inspected, or `not-applicable` with a reason; retain `gap` or
 <source-revision> <source-path>` before calling the checkpoint complete. This checks the
 record, not the quality or truth of the review.
 
+- Checkpoint schema: 2
+- Subcheck coverage: not-checked | <coverage evidence>
+- Subcheck reader-depth: not-checked | <teaching depth evidence>
+- Subcheck data: not-checked | <practical data evidence>
+- Subcheck calculations: not-checked | <calculation evidence>
+- Subcheck code: not-checked | <language readability evidence>
+- Subcheck standalone: not-checked | <standalone correspondence and execution>
+- Subcheck language-presentation: not-checked | <rendered language groups>
+- Subcheck figure-coverage: not-checked | <visualisation coverage>
+- Subcheck figure-presentation: not-checked | <rendered figure inspection>
+- Subcheck issue-progress: not-checked | <issue progress>
+- Subcheck acceptance-criteria: not-checked | <acceptance reconciliation>
 - Source revision: <exact source commit>
 - Source path: <repository-relative primer source path>
 - Source SHA-256: <SHA-256 of inspected source bytes>
