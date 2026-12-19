@@ -1589,7 +1589,7 @@ Both programs build the monthly cash receipt, service revenue, and closing liabi
 
 Try receiving the fee on 31 December 2025 instead, with access still available from 1 January 2026. Take the £5,000 opening cash and equity immediately before December's receipt, with no other opening balances. Hosting is committed from January, so December has no hosting or revenue. At 31 December cash is £6,200 and the contract liability is £1,200. Use those balances at 1 January and release £100 as January service takes place. The receipt belongs to the previous reporting year, while the revenue remains in 2026.
 
-The programs take amounts stated to the nearest penny, then allocate money in integer pence before reporting pounds. Divide 120,600 pence (£1,206) by twelve to obtain 10,050 pence per service month, or £100.50. If the fee is £1,206.01, there is one spare penny. Assign it to the earliest service month, giving £100.51 in January and £100.50 in each of the other eleven months. The twelve amounts sum to £1,206.01 and the December 2026 liability is exactly zero. The full `contracts` scripts exercise both changed amounts and the earlier receipt date. The extra penny affects the monthly accounting release without changing the contractual pattern of equal service units.
+The programs take amounts stated to the nearest penny, then allocate money in integer pence before reporting pounds. Divide 120,600 pence (£1,206) by twelve to obtain 10,050 pence per service month, or £100.50. If the fee is £1,206.01, there is one spare penny. Assign it to the earliest service month, giving £100.51 in January and £100.50 in each of the other eleven months. The twelve amounts sum to £1,206.01 and the December 2026 liability is exactly zero. Try the combined change in a copy of `examples/service_contracts.csv`, setting `receipt_date` to `2025-12-31` and `amount` to `1206.01` for Beacon. Copy the `examples` directory and run either listing from its parent directory as before. The schedule now has thirteen rows, including the advance receipt, and £1,005 of service owed at the end of February. Both listings check these amounts for the worked case, and the full `contracts` scripts exercise both changed fees and the earlier receipt date. The extra penny affects the monthly accounting release without changing the contractual pattern of equal service units.
 
 \Needspace{8\baselineskip}
 
@@ -1616,18 +1616,32 @@ service <- tibble(
     (seq_along(service_months) <= price %% beacon$months)
 )
 schedule <- tibble(month = months) |>
-  left_join(service, by = "month") |>
+  left_join(service, by = "month", relationship = "one-to-one") |>
   mutate(cash_receipt = if_else(month == receipt_month, price, 0),
          revenue = coalesce(revenue, 0),
          remaining_service = cumsum(cash_receipt - revenue))
-stopifnot(sum(schedule$revenue) == price, last(schedule$remaining_service) == 0)
+stopifnot(nrow(schedule) == length(months),
+          sum(schedule$cash_receipt) == price, sum(schedule$revenue) == price,
+          last(schedule$remaining_service) == 0)
+
+# Check the worked January-start cases in pence, without fixing other inputs.
+if (beacon$start_date == as.Date("2026-01-01") && beacon$months == 12) {
+  february <- filter(schedule, month == as.Date("2026-02-01"))
+  stopifnot(nrow(february) == 1)
+  if (price == 120000 && beacon$receipt_date == as.Date("2026-01-01")) {
+    stopifnot(nrow(schedule) == 12, february$remaining_service == 100000)
+  }
+  if (price == 120601 && beacon$receipt_date == as.Date("2025-12-31")) {
+    stopifnot(nrow(schedule) == 13, first(schedule$cash_receipt) == 120601,
+              all(schedule$revenue == c(0, 10051, rep(10050, 11))),
+              february$remaining_service == 100500)
+  }
+}
 
 # The receipt belongs to its calendar month; the liability is a closing balance.
 schedule <- schedule |> mutate(across(-month, ~ .x / 100))
 cat("Beacon subscription schedule (£)\n")
-print(select(schedule, month, cash_receipt, revenue, remaining_service), n = Inf)
-february <- filter(schedule, month == as.Date("2026-02-01"))
-stopifnot(nrow(february) == 1, february$remaining_service == 1000)
+print(mutate(schedule, across(-month, ~ sprintf("%.2f", .x))), n = Inf)
 ```
 
 **Python:**
@@ -1655,13 +1669,24 @@ schedule = pd.DataFrame(index=months.rename("month"))
 schedule["cash_receipt"] = (months == receipt_month) * price
 schedule["revenue"] = earned.reindex(months, fill_value=0)
 schedule["remaining_service"] = (schedule["cash_receipt"] - schedule["revenue"]).cumsum()
-assert schedule["revenue"].sum() == price and schedule["remaining_service"].iloc[-1] == 0
+assert len(schedule) == len(months)
+assert schedule["cash_receipt"].sum() == schedule["revenue"].sum() == price
+assert schedule["remaining_service"].iloc[-1] == 0
+
+# Check the worked January-start cases in pence, without fixing other inputs.
+if beacon["start_date"] == pd.Timestamp("2026-01-01") and beacon["months"] == 12:
+    february = schedule.loc["2026-02-01", "remaining_service"]
+    if price == 120000 and beacon["receipt_date"] == pd.Timestamp("2026-01-01"):
+        assert len(schedule) == 12 and february == 100000
+    if price == 120601 and beacon["receipt_date"] == pd.Timestamp("2025-12-31"):
+        assert len(schedule) == 13 and schedule["cash_receipt"].iloc[0] == 120601
+        assert schedule["revenue"].tolist() == [0, 10051] + [10050] * 11
+        assert february == 100500
 
 # The receipt belongs to its calendar month; the liability is a closing balance.
 schedule = schedule / 100
 print("Beacon subscription schedule (£)")
-print(schedule.to_string())
-assert schedule.loc["2026-02-01", "remaining_service"] == 1000
+print(schedule.to_string(float_format="{:.2f}".format))
 ```
 
 
