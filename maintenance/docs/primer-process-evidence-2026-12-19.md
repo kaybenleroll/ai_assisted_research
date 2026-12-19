@@ -43,3 +43,48 @@ After the coordinator explicitly supplied those findings, a second prompted repa
 The coordinator reports that independent review of the frozen second repair inspected the brief and source against earlier findings. It verified the baseline, unsupported-bound and cumulative-hazard corrections, the derived ideal cold-standby formula and Further reading moved to the end. Remaining issues include an early practice section before substantial later teaching and another exercise set, no numerical model of the actual non-ideal standby system, unrendered figure, uncomputed multi-failure interval and historical checkpoint statements not marked as such. The reviewer sampled the ideal formula but did not execute code or verify sources.
 
 The coordinator separately extracted the two embedded listings and ran them with network disabled in `localhost/primers-python-data:2.3.3` and `localhost/primers-r-graph-runtime:4.5.3`. Both exited 0 and printed `single=0.9048, ideal standby=0.9953, parallel=0.9909`. This is a new independent execution after the author's R-unavailable report, not evidence that the author used the R runtime or that language parity alone validates the model.
+
+## Revision-bound realistic trial and gate finding
+
+A separate trial was scaffolded in an isolated worktree on branch
+`test/1023-primer-workflow`, starting at `efcb93e`. The worker manually read
+`primer-plan`; native activation was not observed. It first stopped after
+scaffolding and required three coordinator instructions to continue. It produced
+source `c37f2d9` and a brief/PDF checkpoint `c316e07`; the source bytes are
+unchanged between those commits. The coordinator reports that the first-draft
+checker passed mechanically, despite a category marked `checked` whose evidence
+said that the diagram render was uninspected, and a working brief that still
+recorded an incomplete case. The checker validates its record and hash bindings,
+not the semantics or truth of the review. The [archived trial outputs](../tests/fixtures/primer_process_validation_1023/revision-bound-trial.tar.gz) preserve the reviewed bytes. Trial status and exact commands are retained locally in the worktree's `.scratch/1023-trial/status.md`.
+
+An independent reviewer reports inspecting all 121 source lines in contiguous,
+untruncated ranges 1–60 and 61–121, the complete 65-line brief and 28-line case,
+and sampled HTML structure and PDF metadata. The reviewer found a substantive
+gap between the promised case and the actual data-to-decision route, duplicated
+and fragmented decision sections, and no reproducible Python/R examples or
+graphical figures despite the established reader expectations. The brief did
+not justify waiving those expectations. The reviewer did not execute examples,
+inspect rendered pages visually, perform browser interaction or verify cited
+sources. Within that scope the reported content and structure gates fail and
+release remains not-ready; no professional sign-off was requested.
+
+The schema-2 subchecks introduced alongside this record make explicitly marked
+`gap` or `not-checked` obligations block the checkpoint even when a category is
+marked `checked`. The representative test encodes the uninspected figure as a
+structured gap; it is not a replay of the original free-text contradiction.
+Neither schema can determine whether a claimed `checked` status is true or infer
+all gaps from prose. This was an isolated, coordinator-directed trial without
+live GitHub issue updates or nested delegation; it does not establish an
+unprompted full-process pass or a reliability rate.
+
+### Honest schema 2 trial representation
+
+The archived trial brief was passed to `primer_draft_check.validate` with schema 2
+subchecks added in memory. The independent review's coverage, depth, code,
+standalone code, language presentation, figure coverage and acceptance gaps
+were marked `gap`; the uninspected figure presentation was marked
+`not-checked`. Data and calculations were marked `checked`, and issue progress
+was marked `not-applicable` because issue updates were prohibited in the trial.
+The validator rejected all eight gap or not-checked subchecks. This exercises
+the structured status gate against the trial; it does not show that the gate
+can discover gaps in prose or verify that the recorded statuses are truthful.

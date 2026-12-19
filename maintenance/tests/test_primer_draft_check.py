@@ -23,10 +23,16 @@ BASE = '''## First-draft reader checkpoint
 | --- | --- | --- |
 | coverage-depth | checked | Source sections 1–3 reviewed |
 | practical-data | checked | Synthetic records at section 2 |
-| languages | not-applicable | This primer contains no code |
+| languages | checked | Python and R examples inspected |
 | figures | checked | Figure 1 inspected in HTML |
 | issues | checked | Issue 42 acceptance criteria reconciled |
 '''
+
+SUBCHECK_RECORDS = "- Checkpoint schema: 2\n" + "".join(
+    f"- Subcheck {name}: checked | Reviewed relevant material\n"
+    for names in module.SUBCHECKS.values() for name in names
+)
+BASE = BASE.replace("- Source revision:", SUBCHECK_RECORDS + "- Source revision:")
 
 
 class CheckpointTests(unittest.TestCase):
@@ -224,6 +230,45 @@ class CheckpointTests(unittest.TestCase):
         self.assertTrue(module.validate(BASE, 'abcdef123', b'dirty source'))
         self.assertTrue(module.validate(BASE.replace('- Source SHA-256:', '- Missing SHA-256:'), 'abcdef123', b'source'))
 
+    def test_v1_baselines_are_exact_and_still_validated(self):
+        root = PATH.parents[3]
+        for path in module.V1_BASELINE:
+            brief = (root / path).read_bytes()
+            source_path = path.removesuffix('.brief.md') + '.md'
+            source = (root / source_path).read_bytes()
+            self.assertTrue(module.approved_v1(path, brief, source))
+            self.assertFalse(module.approved_v1(path, brief + b' ', source))
+            self.assertFalse(module.approved_v1(path, brief, source + b' '))
+            self.assertFalse(module.approved_v1('other/' + path, brief, source))
+            self.assertEqual(module.validate(brief.decode(), source_bytes=source, allow_v1=True), [])
+            self.assertTrue(module.validate(brief.decode(), source_bytes=source))
+            self.assertTrue(module.validate(brief.decode().replace('| figures | checked |', '| figures | gap |'), source_bytes=source, allow_v1=True))
+
+    def test_subchecks_fail_closed(self):
+        self.assertEqual(module.validate(BASE, 'abcdef123', b'source'), [])
+        for name in (name for names in module.SUBCHECKS.values() for name in names):
+            row = f"- Subcheck {name}: checked | Reviewed relevant material\n"
+            self.assertTrue(module.validate(BASE.replace(row, '')))
+            for status in ('gap', 'not-checked'):
+                self.assertTrue(module.validate(BASE.replace(row, row.replace('checked |', status + ' |'))))
+            self.assertTrue(module.validate(BASE.replace(row, row.replace('Reviewed relevant material', 'TBD'))))
+        row = '- Subcheck figure-presentation: checked | Reviewed relevant material\n'
+        self.assertEqual(module.validate(BASE.replace(row, '- Subcheck figure-presentation: not-applicable | No figures are present\n'), 'abcdef123', b'source'), [])
+        self.assertTrue(module.validate(BASE.replace(row, '- Subcheck figure-presentation: not-applicable | TBD\n')))
+        self.assertTrue(module.validate(BASE + row))
+        self.assertTrue(module.validate(BASE.replace('| figures | checked |', '| figures | not-applicable |')))
+        self.assertTrue(module.validate(BASE + '- Subcheck figure-presentation: gap\n'))
+        self.assertTrue(module.validate(BASE + '- Subcheck figure-presentation checked | malformed\n'))
+        for bad in ('  - Subcheck figure-presentation: gap | uninspected',
+                    '* Subcheck figure-presentation: gap | uninspected',
+                    '1. Subcheck figure-presentation: gap | uninspected',
+                    '- subcheck figure-presentation: gap | uninspected'):
+            self.assertTrue(module.validate(BASE + bad + '\n'))
+        # Free-form prose is not semantically interpreted by this structural checker.
+        self.assertEqual(module.validate(BASE.replace('figure-presentation: checked | Reviewed relevant material', 'figure-presentation: checked | Diagram render remains uninspected'), 'abcdef123', b'source'), [])
+        self.assertTrue(module.validate(BASE + '- Subcheck figures: checked | reviewed\n'))
+        self.assertTrue(module.validate(BASE.replace('- Checkpoint schema: 2\n', '')))
+
     def test_missing_and_duplicate(self):
         row = '| issues | checked | Issue 42 acceptance criteria reconciled |\n'
         self.assertTrue(module.validate(BASE.replace(row, '')))
@@ -233,7 +278,7 @@ class CheckpointTests(unittest.TestCase):
         for status in ('gap', 'not-checked', ''):
             self.assertTrue(module.validate(BASE.replace('coverage-depth | checked', 'coverage-depth | ' + status)))
         for value in ('', 'TBD', '<evidence>', 'none'):
-            self.assertTrue(module.validate(BASE.replace('This primer contains no code', value)))
+            self.assertTrue(module.validate(BASE.replace('Python and R examples inspected', value)))
 
     def test_malformed_and_revision(self):
         self.assertTrue(module.validate(BASE.replace('| issues | checked |', '| issues |')))
@@ -267,6 +312,15 @@ class CheckpointTests(unittest.TestCase):
             def run():
                 return subprocess.run(['python3', '-I', str(PATH), str(brief), '--source-revision', revision, '--source', str(source)], capture_output=True)
             self.assertEqual(run().returncode, 0)
+            # Representative honest classification: category pass cannot mask a structured incomplete figure check.
+            for incomplete in ('gap', 'not-checked'):
+                incomplete_content = content.replace(
+                    '- Subcheck figure-presentation: checked |',
+                    '- Subcheck figure-presentation: ' + incomplete + ' |')
+                brief.write_text(incomplete_content)
+                self.assertNotEqual(run().returncode, 0)
+            brief.write_text(content)
+
             brief.write_text(content.replace(revision, tree))
             tree_result = subprocess.run(['python3', '-I', str(PATH), str(brief), '--source-revision', tree, '--source', str(source)], capture_output=True)
             self.assertNotEqual(tree_result.returncode, 0)
