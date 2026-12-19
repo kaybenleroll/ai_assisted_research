@@ -19,7 +19,7 @@ order_quantity <- ceiling(mean_demand * 7)
 simulate <- function(label, threshold, quantity, days = 4, spike = FALSE) {
   # Receive orders, fulfil demand, then order using stock position.
   stock <- 140
-  arrivals <- numeric(max(test$day) + 6)
+  arrivals <- numeric(max(test$day) + days)
   rows <- vector("list", nrow(test))
 
   for (i in seq_len(nrow(test))) {
@@ -53,7 +53,8 @@ results <- bind_rows(
   simulate("Baseline", 80, 100),
   simulate("Candidate", reorder_point, order_quantity),
   simulate("Demand spike", reorder_point, order_quantity, spike = TRUE),
-  simulate("Six-day lead", reorder_point, order_quantity, days = 6)
+  simulate("Six-day lead", reorder_point, order_quantity, days = 6),
+  simulate("Eight-day lead", reorder_point, order_quantity, days = 8)
 )
 summary <- results |>
   group_by(policy) |>

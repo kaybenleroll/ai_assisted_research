@@ -28,7 +28,7 @@ The first term is expected demand while waiting; the second is safety stock. The
 
 This formula is fragile if demand is seasonal, autocorrelated or intermittent, or if lead time varies. If an unusually busy day makes another busy day more likely, multiplying daily variance by $L$ understates uncertainty. Where lead times are uncertain, demand over the random lead time must be modelled as a combined distribution. Empirical lead-time demand, a forecast-error model or resampling can be preferable. A target should be chosen from customer consequences and cost, not by accepting a default $z$ without checking its meaning.
 
-The economic order quantity offers a starting point for $Q$. Let $D$ be annual demand, $K$ cost per order and $h$ annual holding cost per unit. Under stable demand, instantaneous replenishment and constant costs, annual ordering plus cycle-stock holding cost is approximately $DK/Q+hQ/2$. Differentiating gives $Q=\sqrt{2DK/h}$. For $D=3,650$, $K=50$ and $h=5$, this gives about 270 units. A supplier pack size may require rounding; a minimum order, discount, shelf-life limit or storage constraint can make the unconstrained optimum infeasible. EOQ does not price shortages in that formula. Use it to expose the trade-off, then evaluate feasible choices under the actual operating assumptions.
+The economic order quantity offers a starting point for $Q$. Let $D$ be annual demand, $K$ cost per order and $h$ annual holding cost per unit. Under stable demand, instantaneous replenishment and constant costs, annual ordering plus cycle-stock holding cost is approximately $DK/Q+hQ/2$. Balancing these two terms gives $Q=\sqrt{2DK/h}$: small orders cost more to process and large orders cost more to hold. For $D=3,650$, $K=50$ and $h=5$, this gives about 270 units. A supplier pack size may require rounding; a minimum order, discount, shelf-life limit or storage constraint can make the unconstrained optimum infeasible. For a concrete comparison with these same inputs, an order of 141 units costs about £1,294 in annual ordering and £353 in cycle-stock holding, or £1,647 combined; an order of 270 costs about £676 and £675, or £1,351 combined. This calculation ignores safety stock and shortages, so it explains the trade-off rather than establishing total business cost. EOQ does not price shortages in that formula. Use it to expose the trade-off, then evaluate feasible choices under the actual operating assumptions.
 
 ## Simulate the policy
 
@@ -44,7 +44,7 @@ The supplied `examples/daily_demand.csv` contains day and requested-demand colum
 
 The estimate is 20.04 units per day with sample standard deviation 5.54. With a fixed four-day lead time the candidate uses a reorder point of 99 and quantity 141; the comparison policy uses 80 and 100. The quantity 141 rounds up seven days of estimated demand: it is an illustrative purchasing convention, not the EOQ derived earlier. Compare this convention with cost-based and supplier-feasible quantities before making a decision. Both start with 140 units and no orders in transit. The example uses a £20 order charge, £0.05 per unit per day on positive stock and £1 per unit per day of backlog. These amounts are illustrative, not cost estimates.
 
-A separate standard-library implementation of these conventions calculated £375.45 and one backlog day for the comparison policy, versus £406.95 and no backlog days for the candidate. The candidate trades higher total cost for avoiding a backlog on this particular path; neither observation establishes an optimum or general service level. The scripts below implement the analysis and create a stock trajectory plot. Both scripts produced matching values in the available Python and R containers. Baseline immediate fill was 1,100 of 1,107 requested units (99.37%); the candidate filled all 1,107 immediately. Adding 40 units of demand on day 80 gave the candidate a cost of £418.50 and full immediate fill; extending actual lead time from four to six days without changing its policy raised cost to £431.10 and reduced immediate fill to 1,020 of 1,107 units (92.14%), with seven backlog days. These are single-path scenarios, not probability estimates. The R run used an existing tidyverse image rather than the pinned graph runtime; the example remains a synthetic demonstration.
+A separate standard-library implementation of these conventions calculated £375.45 and one backlog day for the comparison policy, versus £406.95 and no backlog days for the candidate. The candidate trades higher total cost for avoiding a backlog on this particular path; neither observation establishes an optimum or general service level. The scripts below implement the analysis and create a stock trajectory plot. Both scripts produced matching values in the available Python and R containers. Baseline immediate fill was 1,100 of 1,107 requested units (99.37%); the candidate filled all 1,107 immediately. Adding 40 units of demand on day 80 gave the candidate a cost of £418.50 and full immediate fill; extending actual lead time from four to six days without changing its policy raised cost to £431.10 and reduced immediate fill to 1,020 of 1,107 units (92.14%), with seven backlog days. With an eight-day actual lead time, the same policy costs £929.85 and immediately fills 740 of 1,107 units, with 21 backlog days. These are single-path scenarios, not probability estimates. The R run used an existing tidyverse image rather than the pinned graph runtime; the example remains a synthetic demonstration.
 
 ![End-of-day stock under each policy on the same held-out synthetic demand path. Values below zero are backorders.](examples/inventory_comparison.png)
 
@@ -114,6 +114,7 @@ results = pd.concat([
     simulate("Candidate", reorder_point, order_quantity),
     simulate("Demand spike", reorder_point, order_quantity, spike=True),
     simulate("Six-day lead", reorder_point, order_quantity, days=6),
+    simulate("Eight-day lead", reorder_point, order_quantity, days=8),
 ], ignore_index=True)
 
 summary = results.groupby("policy").agg(
@@ -165,7 +166,7 @@ order_quantity <- ceiling(mean_demand * 7)
 simulate <- function(label, threshold, quantity, days = 4, spike = FALSE) {
   # Receive orders, fulfil demand, then order using stock position.
   stock <- 140
-  arrivals <- numeric(max(test$day) + 6)
+  arrivals <- numeric(max(test$day) + days)
   rows <- vector("list", nrow(test))
 
   for (i in seq_len(nrow(test))) {
@@ -199,7 +200,8 @@ results <- bind_rows(
   simulate("Baseline", 80, 100),
   simulate("Candidate", reorder_point, order_quantity),
   simulate("Demand spike", reorder_point, order_quantity, spike = TRUE),
-  simulate("Six-day lead", reorder_point, order_quantity, days = 6)
+  simulate("Six-day lead", reorder_point, order_quantity, days = 6),
+  simulate("Eight-day lead", reorder_point, order_quantity, days = 8)
 )
 summary <- results |>
   group_by(policy) |>

@@ -57,6 +57,7 @@ results = pd.concat([
     simulate("Candidate", reorder_point, order_quantity),
     simulate("Demand spike", reorder_point, order_quantity, spike=True),
     simulate("Six-day lead", reorder_point, order_quantity, days=6),
+    simulate("Eight-day lead", reorder_point, order_quantity, days=8),
 ], ignore_index=True)
 
 summary = results.groupby("policy").agg(
