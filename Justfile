@@ -31,7 +31,11 @@ readme-check:
   {{OCI}} run --rm {{PYTHON_OCI_FLAGS}} -v "{{justfile_directory()}}:/repo{{MOUNT_SUFFIX}}" -w /repo {{PYTHON_IMAGE}} python3 -I maintenance/scripts/update_readme_recent.py --check
 
 # Check committed metadata, renderer variants, Mermaid, freshness, and README generation
-check: check-new-primer-tests check-git-history-tests check-agent-contract check-agent-loop-example check-render-qa check-mathml-fallback check-primer-draft-check-tests check-primer-evidence-tests check-primer-audit-tests check-primer-evidence-changed check-meta check-variants check-mermaid check-fresh check-readme
+check: check-codex-routing-hook-tests check-new-primer-tests check-git-history-tests check-agent-contract check-agent-loop-example check-render-qa check-mathml-fallback check-primer-draft-check-tests check-primer-evidence-tests check-primer-audit-tests check-primer-evidence-changed check-meta check-variants check-mermaid check-fresh check-readme
+
+# Test the optional Codex CLI routing hook.
+check-codex-routing-hook-tests:
+  python3 -I -m unittest discover -s maintenance/tests -p test_codex_routing_hook.py
 
 # Exercise fresh and planning-first scaffolding and failure recovery.
 check-new-primer-tests:
