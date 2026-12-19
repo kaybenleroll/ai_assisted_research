@@ -23,7 +23,7 @@ Start with the operational decision and records, then explain inventory position
 
 Use standalone pandas Python and tidyverse R scripts and decision-useful plots. Pair equivalent language snippets in HTML tabs; retain both in PDF. Run both scripts and compare outputs where runtimes are available; record actual checks and exceptions. Check generated HTML and PDF, figures, source claims, code readability, and the reader checkpoint. A separate independent reviewer assesses depth and completeness. Planning is authorised for this bounded trial; native skill activation cannot be observed, though the skill was read explicitly.
 
-## First-draft reader checkpoint
+## Historical first-draft reader checkpoint
 
 - Source revision: 53b15bb
 - Source path: primer_inventory_replenishment/primer_inventory_replenishment.md
@@ -55,7 +55,33 @@ Use standalone pandas Python and tidyverse R scripts and decision-useful plots. 
 Source `fa60cef` incorporates expanded demand-censoring discussion, a stock
 ledger, order-quantity rationale, fill-rate and stress examples, and wrapped
 code. The checkpoint above remains historical evidence for `53b15bb`, not a
-current readiness assertion. Independent reassessment, a refreshed
-revision-bound checkpoint, visual PDF inspection and HTML tab interaction
+current readiness assertion. Independent reassessment, visual PDF inspection and HTML tab interaction
 remain outstanding. Python and R examples were run in available containers;
 the R container was not the pinned graph runtime.
+
+## First-draft reader checkpoint
+
+- Source revision: fa60cef
+- Source path: primer_inventory_replenishment/primer_inventory_replenishment.md
+- Source SHA-256: 6fee3f83ad7e29f15b6eb8f06e1aa9e97b4957f3a30652058b31718050356177
+- Brief SHA-256: 63be852f127c894076edbe7417d975a53b7f603566cb200aea09f0e864a2f6c0
+- Checkpoint schema: 2
+- Subcheck coverage: not-checked | Trial issue records evidence and outstanding review.
+- Subcheck reader-depth: not-checked | Trial issue records evidence and outstanding review.
+- Subcheck data: checked | Trial issue records evidence and outstanding review.
+- Subcheck calculations: checked | Trial issue records evidence and outstanding review.
+- Subcheck code: checked | Trial issue records evidence and outstanding review.
+- Subcheck standalone: checked | Trial issue records evidence and outstanding review.
+- Subcheck language-presentation: not-checked | Trial issue records evidence and outstanding review.
+- Subcheck figure-coverage: checked | Trial issue records evidence and outstanding review.
+- Subcheck figure-presentation: not-checked | Trial issue records evidence and outstanding review.
+- Subcheck issue-progress: checked | Trial issue records evidence and outstanding review.
+- Subcheck acceptance-criteria: gap | Trial issue records evidence and outstanding review.
+
+| Category | Status | Evidence or rationale |
+|---|---|---|
+| coverage-depth | not-checked | Independent reassessment is underway. |
+| practical-data | checked | Both scripts ran on the synthetic fixture with matching scenario results. |
+| languages | not-checked | Rendered tab interaction has not been inspected. |
+| figures | not-checked | Visual PDF inspection remains outstanding. |
+| issues | gap | Issue progress recorded; acceptance remains incomplete. |
