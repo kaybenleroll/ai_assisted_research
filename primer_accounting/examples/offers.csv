@@ -1,0 +1,3 @@
+offer,units,price,crew_hours,unit_cost,unit_power,freight,purchase_date,delivery_date,receipt_date,expenses_date
+A,40,320,8,200,5,400,2026-03-06,2026-03-09,2026-03-16,2026-03-17
+B,20,390,5,200,5,100,2026-03-06,2026-03-09,2026-03-16,2026-03-17

@@ -1,0 +1,115 @@
+schema_version = 1
+
+[[examples]]
+id = "ledger-r"
+language = "r"
+script = "examples/ledger.R"
+profile = "r-graph"
+
+[[examples]]
+id = "ledger-python"
+language = "python"
+script = "examples/ledger.py"
+profile = "python-data"
+
+[[examples]]
+id = "bridge-r"
+language = "r"
+script = "examples/bridge.R"
+profile = "r-graph"
+
+[[examples]]
+id = "bridge-python"
+language = "python"
+script = "examples/bridge.py"
+profile = "python-data"
+
+[[examples]]
+id = "decision-r"
+language = "r"
+script = "examples/decision.R"
+profile = "r-graph"
+
+[[examples]]
+id = "decision-python"
+language = "python"
+script = "examples/decision.py"
+profile = "python-data"
+
+[[examples]]
+id = "contracts-r"
+language = "r"
+script = "examples/contracts.R"
+profile = "r-graph"
+
+[[examples]]
+id = "contracts-python"
+language = "python"
+script = "examples/contracts.py"
+profile = "python-data"
+
+[[examples]]
+id = "listing-ledger-r"
+language = "r"
+script = "examples/listing_ledger.R"
+profile = "r-graph"
+
+[[examples]]
+id = "listing-ledger-python"
+language = "python"
+script = "examples/listing_ledger.py"
+profile = "python-data"
+
+[[examples]]
+id = "listing-bridge-r"
+language = "r"
+script = "examples/listing_bridge.R"
+profile = "r-graph"
+
+[[examples]]
+id = "listing-bridge-python"
+language = "python"
+script = "examples/listing_bridge.py"
+profile = "python-data"
+
+[[examples]]
+id = "listing-decision-r"
+language = "r"
+script = "examples/listing_decision.R"
+profile = "r-graph"
+
+[[examples]]
+id = "listing-decision-python"
+language = "python"
+script = "examples/listing_decision.py"
+profile = "python-data"
+
+[[examples]]
+id = "listing-contracts-r"
+language = "r"
+script = "examples/listing_contracts.R"
+profile = "r-graph"
+
+[[examples]]
+id = "listing-contracts-python"
+language = "python"
+script = "examples/listing_contracts.py"
+profile = "python-data"
+
+[[examples]]
+id = "figures-python"
+language = "python"
+script = "examples/figures.py"
+profile = "python-data"
+
+[[examples]]
+id = "listing-service-r"
+language = "r"
+script = "examples/listing_service.R"
+profile = "r-graph"
+
+[[examples]]
+id = "listing-service-python"
+language = "python"
+script = "examples/listing_service.py"
+profile = "python-data"

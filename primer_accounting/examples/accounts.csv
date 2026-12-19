@@ -1,0 +1,24 @@
+account,class
+Bank,asset
+Gross receivables,asset
+Loss allowance,asset
+Inventory,asset
+Prepayments,asset
+Equipment,asset
+Accumulated depreciation,asset
+Trade payables,liability
+Utilities due,liability
+Interest due,liability
+Loan,liability
+Share capital,equity
+Retained earnings,equity
+Revenue,income
+Cost of sales,expense
+Shortage,expense
+Wages,expense
+Storage,expense
+Utilities,expense
+Depreciation,expense
+Credit loss,expense
+Interest,expense
+Suspense,control

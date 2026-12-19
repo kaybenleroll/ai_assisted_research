@@ -1,9 +1,9 @@
 # Primer Brief for Accounting
 
-- Issue and milestone: [#1043](https://github.com/kaybenleroll/ai_assisted_research/issues/1043), accounting plan and teaching cases only.
-- Brief revision: accounting-plan-2
-- Source revision: c4f74c051fdf02f51f2f807bbab0acfa3c14bfe6
-- Tracked path: `primer_accounting/primer_accounting.brief.md`. This is the planning base as of 19 December 2026. Bind the later brief and `primer_accounting/primer_accounting.audit.md` to the actual draft commit before review.
+- Issue and milestone: [#1044](https://github.com/kaybenleroll/ai_assisted_research/issues/1044), first draft. [#1043](https://github.com/kaybenleroll/ai_assisted_research/issues/1043) covers the plan and [#1045](https://github.com/kaybenleroll/ai_assisted_research/issues/1045) covers the independent audit.
+- Brief revision: accounting-draft-2
+- Source revision: b7e46d4
+- Tracked path: `primer_accounting/primer_accounting.brief.md`. The outline, source map, case trace, matrix, and review plan retain the decisions and research questions of `accounting-plan-2` at `b90dce1`, originally based on `c4f74c051fdf02f51f2f807bbab0acfa3c14bfe6`. The two checkpoints below record the implementation evidence as of 19 December 2026.
 - Reader: The project owner wants to make sense of company accounts from a standing start. Assume general technical literacy and no accounting knowledge.
 - Prerequisites: Reading a table and adding, subtracting, multiplying, and dividing money suffice for the opening problem. Teach percentages, signs, discounting, and estimation when needed. No business law, finance, actuarial work, spreadsheet, or programming experience is required. The request for code supports an optional way to reproduce the work.
 - Problem and motivation: Harbour Supply earned £7,900 in February while its bank balance fell by £16,800. Can it afford its next delivery? Different readers need to know what happened, what remains owed, how reliable the amounts are, and what to do next.
@@ -21,7 +21,7 @@
 - Languages and executable examples: Pair standalone tidyverse R and pandas Python for repeated tabular operations. All arguments remain accessible by hand.
 - Evidence plan: Compare the [source map](#source-map-and-coverage-challenge) with practical reader tasks. Check complete records, arithmetic, standards dates, and actual rendered artefacts independently.
 - Approximate depth: Sustained worked exposition at the level described [after the outline](#depth-calibration). Coverage determines length.
-- Open decisions: No unresolved prerequisite or scope choice in this proposal. The editorial assessment below records the starting level for the teaching slice. Exact source paragraph locators, report extracts, and rendered designs require verification during implementation. No authority to draft or publish follows from this plan.
+- Open decisions: No unresolved prerequisite or scope choice. The teaching slice informed the draft. The independent audit must still judge the full source, supporting references, and published outputs. Publication and merge require separate authorisation.
 
 ## Routes and Their Teaching Purposes
 
@@ -96,7 +96,7 @@ For secondary topics, retrieve the relevant IFRS text at the reporting date, inc
 
 ## Worked-Case Trace
 
-Each row names the result the next stage consumes. Routes share Harbour's evidence until a distinct business or report is named. Executable rows identify planned manifest pairs by stem, with `-r` and `-python` suffixes. No stage has yet run in those future scripts. Illustrative stages require actual worked reasoning in the primer.
+Each row names the result the next stage consumes. Routes share Harbour's evidence until a distinct business or report is named. Executable rows identify planned manifest pairs by stem, with `-r` and `-python` suffixes. The first-draft checkpoint records the runs against this plan. Illustrative stages require actual worked reasoning in the primer.
 
 | route_id | stage | case input or prior result | decision, operation, or observed result | output handed onwards | stage mode | planned evidence or check |
 |---|---|---|---|---|---|---|
@@ -253,47 +253,57 @@ The coordinator requested `gpt-6.3-astra` at high effort for the planning writer
 
 ## First-draft reader checkpoint
 
-There is no draft in #1043. The source revision below identifies only the planning base. Supply the actual source revision and hashes when the draft exists.
+On 19 December 2026 the checkpoint reviewer compared the issues, the planned outline, matrix, and case contract with the draft. The review covered the complete heading sequence, the passages identified below on each route, the data and code, and selected rendered pages. Line numbers refer to `primer_accounting.md` at `b7e46d4e703512a6bb898c7c9956de1728fb0a18`. This was a targeted check. The independent review of every passage, reader action, and supporting claim belongs to #1045.
+
+**Revision history.** Commit `6f53449` preserves the first checkpoint, `accounting-draft-1`, for source `dd3e50c` (SHA-256 `be9d01a6c6facb5ccaeb1e6e03fbef2953bbea5749aaaa8f75e0a20f4773a797`). The reviewer compared the revised source and HTML against that snapshot and inspected the changed PDF page. Three apostrophes changed at lines 321, 1713, and 1715. Line 1713 now directs readers to both the tables and the surrounding text for the exact balances in Figure 6. The line numbers, calculations, teaching sequence, listings, data files, and figures are unchanged. The earlier findings on those items therefore carry forward.
 
 - Checkpoint schema: 2
-- Subcheck coverage: not-checked | No draft yet
-- Subcheck reader-depth: not-checked | The illustrative slice cannot establish whole-draft depth
-- Subcheck data: not-checked | Source fixtures are planned
-- Subcheck calculations: not-checked | Planning arithmetic does not check the later draft
-- Subcheck code: not-checked | No listings yet
-- Subcheck standalone: not-checked | No scripts yet
-- Subcheck language-presentation: not-checked | No rendered tabs yet
-- Subcheck figure-coverage: not-checked | Designs only
-- Subcheck figure-presentation: not-checked | No rendered figures yet
-- Subcheck issue-progress: not-checked | Implementation has a separate scope
-- Subcheck acceptance-criteria: not-checked | No draft to assess
-- Source revision: c4f74c051fdf02f51f2f807bbab0acfa3c14bfe6
+- Subcheck coverage: checked | All 14 planned H2 questions or destinations appear. Against the financial and management accounting topics in the source map, trace the two closes at 230–1134, judgements and diagnosis at 1136–1335, and costs, planning, and action at 1337–1553. The comparisons and report follow at 1555–2136. Specialist filing, process costing, and full insurance valuation remain outside scope. The comparison used the mapped topics without rechecking the syllabus editions.
+- Subcheck reader-depth: checked | Lines 19–25 explain dates and units before the first balance sheet. Lines 281–287 derive posting signs. The short decision at 1126–1134 works backwards from the funding gap to the invoices. Lines 1818–1844 supply the starting balances even for readers who skipped the alternatives, ask for a decision before giving the corrections, then change the dates. See the six route findings below.
+- Subcheck data: checked | Matched the synthetic records in `examples/events.csv` to `warehouse.csv`, `bank.csv`, `open_items_evidence.csv`, and `close_inputs.csv`. D-J17 supports the issue of 70 units, B006 and B012 the two collections. Compared `budget.csv`, `march_commitments.csv`, and `offers.csv` with 1378–1455, and `service_contracts.csv` and `claims.csv` with 1561–1582 and 1682–1709. The 2027 payments in `claims_runoff.csv` form a separate scenario. Published group data start at 1976.
+- Subcheck calculations: checked | A separate calculation from the CSV records, without importing the example modules, reproduced adjusted debits of £101,100 and £117,300 (557, 900), assets of £79,600 and £85,600, profits of £2,900 and £7,900, and operating cash of −£8,000 and −£16,700. The bank records sum to £40,000 then £23,200. Recalculated the £2,100 shortfall, investment values (£247.93 and −£49.59), Beacon's delayed equity, Quay's unpaid claims, and both conversion percentages from the draft. This checks arithmetic on the stated inputs. Report transcription and the evidence for estimates require separate judgement.
+- Subcheck code: checked | Read all five listing pairs and both implementations of `ledger`, `bridge`, `decision`, and `contracts`. R groups receipts before a dplyr left join, uses lagged balances for cash and widens claim amounts by kind. Python uses a validated pandas merge, shifted balances, and a monthly pivot. In both, spacing and comments separate input, calculation, and named outputs in pounds. The monthly loop carries the actual closed balances forward. Tests distinguish a moved receipt from a bank timing item and reject an unknown invoice. The short listings assume the stated inputs, including evenly divisible monthly fees.
+- Subcheck standalone: checked | Compared all ten fenced bodies byte for byte with the corresponding `examples/listing_*.R` and `.py` files at 796–850, 1082–1123, 1467–1520, 1590–1639, and 1721–1757. All matched. Run from the primer directory with the supplied data and modules. The ledger listing checks the total, while the full ledger also tests payer and date (746). The decision listing screens the purchase, while the full scripts test the entire calendar, including declining both offers. See the recorded executions below.
+- Subcheck language-presentation: checked | All ten labelled HTML code bodies match the source after trimming outer whitespace. Reviewed the recorded Chromium checks for groups cb1–cb10 and inspected PDF pages 54, 67, 94, 99–100, and 107. Both languages remain legible. Beacon's Python schedule continues across the page turn with indentation intact.
+- Subcheck figure-coverage: checked | Traced `examples/figures.py` lines 274–314 to the journal, open invoices, cash reconciliation, budget, order calendar, and service and claims schedules. Compared the six HTML alternatives and adjacent explanations with 305–321, 730–744, 1052–1073, 1399–1409, 1435–1459, and 1698–1715. The final panels compare two closing dates. The text supplies the event order. Tables preserve exact consolidation adjustments and both definitions of cash at 1941–1954 and 2060–2074.
+- Subcheck figure-presentation: checked | Inspected the original PDF rasters on pages 26, 50, 66, 89, 93, and 106 and reopened the revised page 106. The posting references, due dates, signed movements, March shortfall, and independent scales are legible. Shape, line style, hatching, or direct labels distinguish the amounts. The review found no clipping in these figures.
+- Subcheck issue-progress: checked | Read the open issues on 19 December 2026. #1043 records the challenged plan and authorisation to proceed. #1044 records registration at `3faaadd`, the integrated draft at `dd3e50c`, and corrections after independent reviews. #1045 tracks the separate audit. None of these entries records a release.
+- Subcheck acceptance-criteria: checked | For #1044, the source, records, six figures, and paired examples address the first criterion. The two closes, independent calculations, judgement exercises, and Bunzl investigation address the second. The pinned outputs and this linked checkpoint address the third. The fourth remains open pending independent review under #1045 and the owner's release decision.
+- Source revision: b7e46d4
 - Source path: primer_accounting/primer_accounting.md
-- Source SHA-256: unavailable before drafting
-- Brief SHA-256: calculate at the draft checkpoint
+- Source SHA-256: 3f87019dd491b00250931510af184f78c229ca8f8a2fd0d011cdce51dd5e8b9d
+- Brief SHA-256: f06b10536a878d2a382dddeb5791362e217d3f2565ff6525d06db0bbdb75cb77
 
-The following records remain open until the corresponding artefacts exist.
+The following findings distinguish direct inspection from results supplied by the example and render reviewers.
 
 | Category | Status | Evidence or rationale |
 |---|---|---|
-| coverage-depth | not-checked | Planning only |
-| practical-data | not-checked | Records specified only |
-| languages | not-checked | Script and presentation checks await implementation |
-| figures | not-checked | No render |
-| issues | not-checked | No implementation milestone assessed |
+| coverage-depth | checked | The main case carries the reader from an unexplained cash fall to a decision. A rough count of 40,400 whitespace-separated words excluding fenced code, headings, tables, figure lines, and code labels falls below the planning estimate. The transfer tests below determine the result. The source note at line 15 limits prior primary-source verification to selected standards, jurisdictions, and report figures. |
+| practical-data | checked | The independent source-document check and the checkpoint recalculation agree on both closes. A £6,000 error that leaves the trial balance equal still reverses the apparent funding decision (748–768). Claims and collection losses remain illustrative estimates. |
+| languages | checked | The execution logs record 19 passes for `just examples accounting` in the pinned profiles, then 11 affected entries after corrections and a further `figures-python` pass after SVG normalisation. The targeted run covered both decision and contract modules, their listing pairs, both service listings, and the figure generator. The reviewer compared the files with the examples checkout and inspected the logs without repeating those runs. |
+| figures | checked | The updated render report records all six embedded SVGs matching their source files. Twenty sampled pages matched the earlier inspected rasters pixel for pixel. Differences on a further page, 106, were confined to the two lines below Figure 6. The render reviewer reopened pages 26, 106, and 107 and found no layout defect. |
+| issues | checked | Independent content, numerical, code, coverage, and render review remains with #1045. This checkpoint makes no whole-document or release decision. |
+
+**Execution evidence.** The example logs were `final-examples.log` in the render bundle, `1044-example-integration-audit.log`, and `1044-example-svg-clean.log`. Corrections tested in the scripts include excluding February sales from another year, detecting a deficit on 4 March before a 5 March collection even when declining, and carrying unpaid claims beyond expiry without earning further premium.
+
+**Render evidence.** The local bundle at `.scratch/render-qa/primer_accounting/` records the pinned Pandoc 3.11 build and `just render-qa primer_accounting` in `report.md`. The render reviewer ran `just accounting-all`, render QA, and the offline HTML link check on the revised files before commit, with `6f53449` as the base. All passed. The report confirms all 59 contents entries against their PDF destinations and all ten complete listings. Its source, HTML, and PDF hashes match the files inspected at `b7e46d4`. The HTML SHA-256 is `53926980a15a004141bb425eef790e6b8a45fc0654a6b712d923a8f641a553c7` and the PDF SHA-256 is `285548941af40993c9fe4e624b1adb094f0e365af303cf3488c0c5b9fb6358a0`.
+
+The earlier `spacing-tabs.log` and `tab-qa.cjs` record selection, left-arrow focus, a fragment into each inactive panel, all ten labelled listings without JavaScript, and print visibility. The browser checks preceded the SVG normalisation and copy edits. The latest HTML diff changes only the explanation below Figure 6. The browser and example runs were not repeated for the copy edits. The 138-page PDF is untagged. Screen-reader and comprehensive accessibility-tree checks remain unperformed.
 
 ## Post-draft teaching-depth checkpoint
 
-- Draft source revision: No draft at this planning milestone.
-- Brief revision reviewed: accounting-plan-2 is the proposed baseline.
+- Draft source revision: b7e46d4
+- Brief revision reviewed: accounting-draft-2
 
-Record passage locators, findings, and scope decisions for every required transition before audit handoff.
+The following checks follow the planned hand-offs in `primer_accounting.md`. The examples reproduce the arithmetic of the executable stages. The evidence for authority, recognition, interpretation, and approval comes from the worked prose. No required transition was missing in the passages inspected. Retain all route and concept IDs for independent challenge.
 
 | route_id | brief trace or teaching device | draft locators and transition findings | decision and rationale | scope reduction and effect on reader promise |
 |---|---|---|---|---|
-| books | Two closes and error correction | not-checked | Await source | None |
-| decisions | Flexible budget and order | not-checked | Await source | None |
-| basis | Group and policy comparison | not-checked | Await source | None |
-| service | Access schedule | not-checked | Await source | None |
-| insurance | Service and claims schedules | not-checked | Await source | None |
-| report | Published report investigation | not-checked | Await source | None |
+| books | Two closes and error correction | 23–51 and 95–107 establish dates, units, and the cash question. At 236–240 and 265–317, the reader matches evidence and records J17 as £21,000 revenue and £14,000 cost. At 402–419 only a posted suspense credit needs clearing. The bank and supplier ties, adjustments, and close at 427–483, 517–561, and 579–600 carry £2,900 into February equity (608–631). At 722–768 the count needs a cut-off check and the duplicate R20 needs reversal. At 772–785 only £600 more loss is required. Lines 919–941, 990–996, 1014–1027, and 1052–1068 distinguish equity, profit, and both cash methods. Adding back the shortage and loss again would overstate cash by £1,000. | Retain. At 1128–1132 the reader can trace the shortfall back to the corrected bank and two due dates. Judgements at 1144–1176, 1184–1215, and 1223–1237 can change carrying amounts. At 1291–1313 better ratios still leave J17 overdue. | None. The estimates need evidence beyond the examples. |
+| decisions | Flexible budget, order, and joint approval | Lines 1345–1355 and 1370–1374 separate contribution, allocation, and avoidable cost. At 1378–1409 flexing volume adds £2,100, price adds £1,200, and costs remove £900. At 1419–1455 one shift and £5,900 make B feasible. Timely collection allows A, whose advantage vanishes at £1,000 freight. At 1523–1529 delaying savings reverses the investment result. At 1545–1551 dispatch evidence challenges a bonus based on early billing. | Retain. At 1818–1844 three fresh £600 records require three corrections. February profit stays £7,900, rises to £670, or becomes a £300 loss. Moving a record to March requires distinguishing a new event from new evidence about an earlier one. | None. The recommendation expires when the cash or freight assumptions change. |
+| basis | Authority, policy, and group worksheet | Lines 1852–1864 distinguish adoption from the reporting period. At 1884–1897 only the distributor with the alternative election moves £100. At 1901–1917 applying group FIFO raises stock by £40, or zero with identical costs. Lines 1919–1923 hold vehicle payments fixed while expense timing changes. At 1927–1937 control defines the boundary. Removing the £600 internal invoice and £100 unrealised profit at 1941–1956 leaves £150 margin and £200 stock. | Retain. Reselling both units leaves £300 margin. At 1958–1960 changed rights affect consolidation. At 1964–1974 a £40 payable loss differs from a £420 translation movement in other comprehensive income. | None. The policy test precedes the worksheet so the reader can align costs before eliminating internal profit. |
+| service | Beacon access and renewal | Lines 1561–1582 turn £1,200 into twelve months of availability and £100 monthly releases. Against £6,140 cash, £1,000 remains owed. At 1642–1646 a separate support promise changes allocation. At 1650–1654 a February start reverses only January revenue and extends service into 2027. Equity falls to £5,040 and service owed rises to £1,100. | Retain. A first login alone proves too little. At 1656–1660 cancelling renewal changes the forecast while current obligations survive. An unchanged monthly rate can hide churn. | None. Even transfer is a case assumption. |
+| insurance | Quay cover, claims, and recovery | Lines 1670–1686 allocate even cover and separate future losses. At 1690–1709 £800 unpaid plus £700 new estimates less £300 paid gives £1,200 alongside £10,000 cover outstanding. Omitting £500 creates £600 apparent cumulative profit (1760). Restoring it leaves £100. Lines 1762–1768 test delay and discounting separately. At 1772–1780 the £600 gross payment precedes a £300 recovery. A 95% gross loss ratio omits expenses. | Retain. The reader can challenge an unreported estimate without inventing a claimant. The separate Irish illustration (1785–1814) reconciles accounting equity to eligible funds and stresses coverage from 125% to 93.75%. | None. The capital requirements are supplied. The reader interprets them without constructing a regulatory return. |
+| report | Bunzl investigation | Lines 1984–2011 distinguish group and parent policies and limit reliance on the opinion. At 2015–2040 reversing the exclusions gives £910.3m adjusted operating profit. Region totals need corporate cost and earnings per share need attribution to owners. Lines 2056–2080 separate statutory and company cash measures. Replacing lease depreciation with payments corrects 91.68% to 95.34%, against 93.02% in 2024 despite a £44.9m fall in company operating cash flow. | Retain. At 2084–2124 inventory explains the improved cash comparison. The £0.7m residual remains unassigned. UK and Ireland margin fell despite higher profit. At 2126–2136 the credit memo requests evidence from the contracting company before raising the limit. | None. Public notes cannot supply customer-level payment histories. |
+
+The reference-only `lookup` route at 2144–2150 and 2167–2173 directs readers to the relevant edition and filing register, and explains why similar labels can lead to different balances. Its scope remains specialist referral and navigation.

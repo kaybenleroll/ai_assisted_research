@@ -1,0 +1,15 @@
+event_type,posting,debit,credit,basis,cash_flow
+capital,subscription,Bank,Share capital,amount,Financing
+loan,drawdown,Bank,Loan,amount,Financing
+equipment,acquisition,Equipment,Bank,amount,Investing
+storage,advance,Prepayments,Bank,amount,Operating
+purchase,goods_receipt,Inventory,Trade payables,amount,
+credit_sale,invoice,Gross receivables,Revenue,amount,
+credit_sale,dispatch,Cost of sales,Inventory,stock_cost,
+cash_sale,till,Bank,Revenue,amount,Operating
+cash_sale,dispatch,Cost of sales,Inventory,stock_cost,
+receipt,collection,Bank,Gross receivables,amount,Operating
+supplier_payment,settlement,Trade payables,Bank,amount,Operating
+wages,payroll,Wages,Bank,amount,Operating
+utility_payment,settlement,Utilities due,Bank,amount,Operating
+interest_payment,settlement,Interest due,Bank,amount,Financing

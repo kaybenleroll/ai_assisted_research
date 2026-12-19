@@ -1,0 +1,7 @@
+close_date,party,invoice,kind,confirmed_amount
+2026-01-31,North Works,J17,customer,16000
+2026-01-31,Pump supplier,P01,supplier,16000
+2026-02-28,North Works,J17,customer,10000
+2026-02-28,East Works,F24,customer,32000
+2026-02-28,Pump supplier,P01,supplier,0
+2026-02-28,Pump supplier,P02,supplier,14000
