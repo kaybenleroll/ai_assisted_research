@@ -21,3 +21,12 @@ Both initially stopped with partial reviews and were explicitly continued. The b
 ## Remaining boundaries
 
 The trial and controls add realistic evidence and show that directed continuation and correction were needed. They do not prove native skill activation, fully blind isolation, independent execution identity, complete normal-use behaviour, or superiority of any model. No comparative cost data were established. #1023 and #1020 remain subject to their live acceptance criteria, including complete independent assessment and appropriate follow-up of observed failures; #1024's matched model comparison is a separate question. Do not infer completion from this record or a mechanical checkpoint result.
+
+## Frozen trial artefacts
+
+The following archives were produced with `git archive <revision> primer_inventory_replenishment | gzip -n` from the isolated #1037 branch. Each contains the tracked source, brief, case, examples, synthetic data, figure outputs, HTML, PDF and Justfile at that revision; ignored caches and transient logs are excluded. Contents were listed after creation. They preserve experiment artefacts for review, not for publication.
+
+| Archive under `maintenance/tests/fixtures/primer_process_validation_1023/` | Git revision | SHA-256 |
+|---|---|---|
+| `inventory-initial-e401e661.tar.gz` | `e401e661` | `695ce11d6bd6c788b4c2e30e468e09efc3ca2d11fac1ee3938de444cbc675d7a` |
+| `inventory-corrected-0dd2d21.tar.gz` | `0dd2d21` | `5b67834cb4b9267269e570308e452c40324978693d6dab0503d6d07fb1af1a5e` |
