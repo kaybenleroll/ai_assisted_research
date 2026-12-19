@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="584.39952pt" height="440.39952pt" viewBox="0 0 584.39952 440.39952" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <title>Harbour J17 from source evidence to statement effects</title>
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:title>Harbour J17 from source evidence to statement effects</dc:title>
+    <dc:description>Invoice J17 and signed dispatch D-J17 support two balanced journal pairs: debit gross receivables and credit revenue £21,000; debit cost of sales and credit inventory £14,000. These postings move four ledger accounts and increase net assets and gross profit by £7,000. The diagram shows only the individual delivery; cash is unchanged.</dc:description>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.6, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 440.39952
+L 584.39952 440.39952
+L 584.39952 0
+L 0 0
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 24.299986 103.444336
+L 560.099534 103.444336
+Q 565.22953 103.444336 565.22953 99.89434
+L 565.22953 36.7833
+Q 565.22953 33.233304 560.099534 33.233304
+L 24.299986 33.233304
+Q 19.16999 33.233304 19.16999 36.7833
+L 19.16999 99.89434
+Q 19.16999 103.444336 24.299986 103.444336
+z
+" clip-path="url(#p5421302c57)" style="fill: #f3f6f8; stroke: #254e75; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 24.299986 190.222016
+L 560.099534 190.222016
+Q 565.22953 190.222016 565.22953 186.67202
+L 565.22953 117.64432
+Q 565.22953 114.094324 560.099534 114.094324
+L 24.299986 114.094324
+Q 19.16999 114.094324 19.16999 117.64432
+L 19.16999 186.67202
+Q 19.16999 190.222016 24.299986 190.222016
+z
+" clip-path="url(#p5421302c57)" style="fill: #f3f6f8; stroke: #254e75; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 24.299986 282.916356
+L 560.099534 282.916356
+Q 565.22953 282.916356 565.22953 279.36636
+L 565.22953 204.422
+Q 565.22953 200.872004 560.099534 200.872004
+L 24.299986 200.872004
+Q 19.16999 200.872004 19.16999 204.422
+L 19.16999 279.36636
+Q 19.16999 282.916356 24.299986 282.916356
+z
+" clip-path="url(#p5421302c57)" style="fill: #f3f6f8; stroke: #254e75; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 24.299986 395.332896
+L 560.099534 395.332896
+Q 565.22953 395.332896 565.22953 391.7829
+L 565.22953 299.08856
+Q 565.22953 295.538564 560.099534 295.538564
+L 24.299986 295.538564
+Q 19.16999 295.538564 19.16999 299.08856
+L 19.16999 391.7829
+Q 19.16999 395.332896 24.299986 395.332896
+z
+" clip-path="url(#p5421302c57)" style="fill: #f3f6f8; stroke: #254e75; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 292.19976 97.133232
+L 292.19976 57.294388
+" clip-path="url(#p5421302c57)" style="fill: none; stroke: #aab5c0; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 292.19976 183.910912
+L 292.19976 138.155408
+" clip-path="url(#p5421302c57)" style="fill: none; stroke: #aab5c0; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 292.19976 276.605252
+L 292.19976 224.933088
+" clip-path="url(#p5421302c57)" style="fill: none; stroke: #aab5c0; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_4">
+    <path d="M 292.19976 389.021792
+L 292.19976 319.599648
+" clip-path="url(#p5421302c57)" style="fill: none; stroke: #aab5c0; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 14px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="21.449988" y="27.698912" transform="rotate(-0 21.449988 27.698912)">One Harbour delivery on 15 January 2026</text>
+   </g>
+   <g id="text_2">
+    <text style="font-weight: 700; font-size: 11.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="34.559977" y="49.465943" transform="rotate(-0 34.559977 49.465943)">Source documents</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 10.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif" transform="translate(34.559977 69.687616)">Invoice J17 · North Works</text>
+    <text style="font-size: 10.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif" transform="translate(34.559977 81.879471)">70 pumps × £300 = £21,000</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 10.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif" transform="translate(305.309749 69.687616)">Signed dispatch D-J17</text>
+    <text style="font-size: 10.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif" transform="translate(305.309749 81.879471)">70 pumps × £200 = £14,000 cost</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 11.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="34.559977" y="130.326963" transform="rotate(-0 34.559977 130.326963)">Journal — two balanced pairs</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 10.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif" transform="translate(34.559977 150.548636)">J17 / invoice</text>
+    <text style="font-size: 10.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif" transform="translate(34.559977 162.740491)">DR Gross receivables £21,000</text>
+    <text style="font-size: 10.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif" transform="translate(34.559977 174.932346)">CR Revenue £21,000</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 10.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif" transform="translate(305.309749 150.548636)">J17 / dispatch</text>
+    <text style="font-size: 10.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif" transform="translate(305.309749 162.740491)">DR Cost of sales £14,000</text>
+    <text style="font-size: 10.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif" transform="translate(305.309749 174.932346)">CR Inventory £14,000</text>
+   </g>
+   <g id="text_8">
+    <text style="font-weight: 700; font-size: 11.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="34.559977" y="217.104643" transform="rotate(-0 34.559977 217.104643)">General ledger — movements in four accounts</text>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 10.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif" transform="translate(34.559977 237.326316)">Gross receivables  DR £21,000</text>
+    <text style="font-size: 10.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif" transform="translate(34.559977 249.518171)">Ref J17 / invoice</text>
+    <text style="font-size: 10.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif" transform="translate(34.559977 261.710026)">Inventory  CR £14,000 · J17 / dispatch</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 10.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif" transform="translate(305.309749 237.326316)">Revenue  CR £21,000</text>
+    <text style="font-size: 10.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif" transform="translate(305.309749 249.518171)">Ref J17 / invoice</text>
+    <text style="font-size: 10.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif" transform="translate(305.309749 261.710026)">Cost of sales  DR £14,000 · J17 / dispatch</text>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 700; font-size: 11.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="34.559977" y="311.771203" transform="rotate(-0 34.559977 311.771203)">Statement effects — amounts attributable to J17 only</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 10.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif" transform="translate(34.559977 331.992876)">Financial position</text>
+    <text style="font-size: 10.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif" transform="translate(34.559977 344.184731)">Receivables +£21,000</text>
+    <text style="font-size: 10.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif" transform="translate(34.559977 356.376586)">Inventory −£14,000</text>
+    <text style="font-size: 10.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif" transform="translate(34.559977 368.568441)">Net assets +£7,000</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 10.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif" transform="translate(305.309749 331.992876)">Profit or loss</text>
+    <text style="font-size: 10.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif" transform="translate(305.309749 344.184731)">Revenue +£21,000</text>
+    <text style="font-size: 10.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif" transform="translate(305.309749 356.376586)">Cost of sales +£14,000</text>
+    <text style="font-size: 10.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif" transform="translate(305.309749 368.568441)">Gross profit +£7,000</text>
+   </g>
+   <g id="patch_6">
+    <path d="M 292.19976 105.443809
+Q 292.19976 108.770118 292.19976 110.642983
+" style="fill: none; stroke: #254e75; stroke-width: 1.3; stroke-linecap: round"/>
+    <path d="M 294.39976 106.242983
+L 292.19976 110.642983
+L 289.99976 106.242983
+z
+" style="fill: #254e75; stroke: #254e75; stroke-width: 1.3; stroke-linecap: round"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 292.19976 192.221489
+Q 292.19976 195.547798 292.19976 197.420663
+" style="fill: none; stroke: #254e75; stroke-width: 1.3; stroke-linecap: round"/>
+    <path d="M 294.39976 193.020663
+L 292.19976 197.420663
+L 289.99976 193.020663
+z
+" style="fill: #254e75; stroke: #254e75; stroke-width: 1.3; stroke-linecap: round"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 292.19976 284.91631
+Q 292.19976 289.227711 292.19976 292.085667
+" style="fill: none; stroke: #254e75; stroke-width: 1.3; stroke-linecap: round"/>
+    <path d="M 294.39976 287.685667
+L 292.19976 292.085667
+L 289.99976 287.685667
+z
+" style="fill: #254e75; stroke: #254e75; stroke-width: 1.3; stroke-linecap: round"/>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="21.449988" y="418.208915" transform="rotate(-0 21.449988 418.208915)">Cash unchanged at delivery. Later receipts and other transactions are separate.</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p5421302c57">
+   <rect x="7.2" y="7.2" width="569.99952" height="425.99952"/>
+  </clipPath>
+ </defs>
+</svg>

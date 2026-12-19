@@ -1,0 +1,4 @@
+record_id,record_date,event_id,coverage,kind,amount
+LATE-PAY1,2027-01-31,FIRE,Interruption,payment,400
+LATE-REVISION,2027-03-15,FIRE,Interruption,estimate_change,200
+LATE-PAY2,2027-03-30,FIRE,Interruption,payment,300

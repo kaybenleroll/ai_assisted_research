@@ -45,6 +45,7 @@ Thumbs.db
 
 # Data / model artifacts (large files)
 *.csv
+!primer_accounting/examples/*.csv
 *.parquet
 *.pkl
 *.pickle

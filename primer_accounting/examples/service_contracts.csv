@@ -1,0 +1,3 @@
+company,contract_id,opening_equity,receipt_date,amount,start_date,months,monthly_hosting
+Beacon,ACCESS01,5000,2026-01-01,1200,2026-01-01,12,30
+Quay,COVER01,5000,2026-01-01,12000,2026-01-01,12,0

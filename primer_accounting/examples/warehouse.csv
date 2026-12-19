@@ -1,0 +1,7 @@
+warehouse_id,date,source_id,party,units,unit_cost
+GR-J01,2026-01-05,P01,Pump supplier,120,200
+D-J17,2026-01-15,J17,North Works,-70,200
+D-T22,2026-01-22,T22,Till customers,-10,200
+GR-F01,2026-02-05,P02,Pump supplier,120,200
+D-T17,2026-02-17,T17,Till customers,-20,200
+D-F24,2026-02-24,F24,East Works,-100,200

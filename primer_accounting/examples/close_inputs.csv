@@ -1,0 +1,3 @@
+close_date,utility_bill_id,utility_incurred,interest_statement_id,interest_incurred,count_id,physical_units,allowance_id,closing_allowance
+2026-01-31,U-JAN,600,I-JAN,100,COUNT-JAN,40,ALLOW-JAN,200
+2026-02-28,U-FEB,700,I-FEB,100,COUNT-FEB,38,ALLOW-FEB,800

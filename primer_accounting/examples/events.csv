@@ -1,0 +1,20 @@
+source_id,event_date,posting_date,event_type,party,document,settles,units,unit_price,amount,terms_months,due_date
+S01,2026-01-01,2026-01-01,capital,Shareholders,Subscription,,,,40000,,
+L01,2026-01-01,2026-01-01,loan,Bank,Loan agreement,,,,20000,,2028-12-31
+E01,2026-01-01,2026-01-01,equipment,Equipment supplier,Invoice and ready-for-use record,,,,12000,60,
+W01,2026-01-01,2026-01-01,storage,Warehouse operator,Prepaid service invoice,,,,6000,3,
+P01,2026-01-05,2026-01-05,purchase,Pump supplier,PO-J01 GR-J01 invoice P01,,120,200,24000,,
+J17,2026-01-15,2026-01-15,credit_sale,North Works,Invoice J17 signed D-J17,,70,300,21000,,2026-02-14
+T22,2026-01-22,2026-01-22,cash_sale,Till customers,Till T22 signed D-T22,,10,300,3000,,
+R29,2026-01-29,2026-01-29,receipt,North Works,Remittance R29,J17,,,5000,,
+SPJ,2026-01-30,2026-01-30,supplier_payment,Pump supplier,Payment SPJ,P01,,,8000,,
+PAYJ,2026-01-30,2026-01-30,wages,Employees,Payroll PAYJ,,,,2000,,
+UPF,2026-02-02,2026-02-02,utility_payment,Utility provider,Bill U-JAN,U-JAN,,,600,,
+IPF,2026-02-02,2026-02-02,interest_payment,Bank,Interest statement I-JAN,I-JAN,,,100,,
+P02,2026-02-05,2026-02-05,purchase,Pump supplier,PO-F01 GR-F01 invoice P02,,120,200,24000,,
+T17,2026-02-17,2026-02-17,cash_sale,Till customers,Till T17 signed D-T17,,20,320,6400,,
+R20,2026-02-20,2026-02-20,receipt,North Works,Remittance R20,J17,,,6000,,
+F24,2026-02-24,2026-02-24,credit_sale,East Works,Invoice F24 signed D-F24,,100,320,32000,,2026-03-26
+SPF1,2026-02-26,2026-02-26,supplier_payment,Pump supplier,Payment SPF1,P01,,,16000,,
+SPF2,2026-02-26,2026-02-26,supplier_payment,Pump supplier,Payment SPF2,P02,,,10000,,
+PAYF,2026-02-27,2026-02-27,wages,Employees,Payroll PAYF,,,,2500,,
