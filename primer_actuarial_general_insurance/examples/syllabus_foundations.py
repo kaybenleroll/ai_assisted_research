@@ -10,7 +10,13 @@ import pandas as pd
 frequency = 2.0
 severity = np.array([100.0, 300.0])
 expected_annual = frequency * severity.mean()
-variance_annual = frequency * np.mean(severity ** 2)
+second_moment = np.mean(severity ** 2)
+variance_annual = frequency * second_moment
+# The Poisson count has variance equal to its mean.
+size_component = frequency * np.mean((severity - severity.mean()) ** 2)
+count_component = frequency * severity.mean() ** 2
+assert (second_moment, size_component, count_component) == (50_000, 20_000, 80_000)
+assert size_component + count_component == variance_annual
 zero_probability = math.exp(-frequency)
 
 # Simulate event counts then severities within each annual count.
@@ -64,7 +70,8 @@ print('Credibility and normal posterior:')
 print(sample_sizes.to_string(index=False))
 
 # Use the four-observation posterior loss cost in a 70% loss-ratio indication.
-selected_loss_cost = sample_sizes.loc[0, 'posterior_mean']
+by_size = sample_sizes.set_index("observations")
+selected_loss_cost = by_size.loc[4, "posterior_mean"]
 selected_premium = selected_loss_cost / .70
 print('Selected loss cost and gross premium per exposure (£):',
       selected_loss_cost, selected_premium)
@@ -86,7 +93,8 @@ print(scenarios.to_string(index=False))
 
 # Compare separate gross and ceded bases; equal ceded means do not equate models.
 exposure_gross_mean = 1.2 * events['gross_loss'].mean()
-exposure_ceded_mean = scenarios.loc[0, 'annual_recovery']
+by_frequency = scenarios.set_index("annual_frequency")
+exposure_ceded_mean = by_frequency.loc[1.2, "annual_recovery"]
 exposure_retained_mean = exposure_gross_mean - exposure_ceded_mean
 catalogue_gross_mean = 210.0
 catalogue_ceded_mean = 100.0
@@ -137,7 +145,7 @@ assert catalogue_retained_mean == 110
 assert quantile_95 == 1000
 assert np.allclose(sample_sizes['weight'], [.5, .2])
 assert np.allclose(sample_sizes['posterior_mean'], [500, 440])
-assert np.isclose(sample_sizes.loc[0, 'posterior_variance'], 5000)
+assert np.isclose(by_size.loc[4, "posterior_variance"], 5000)
 assert np.allclose(events['layer_recovery'], [0, 100, 150])
 assert np.allclose(scenarios['annual_recovery'], [100, 125])
 assert np.allclose(scenarios['premium'], [100 / .7, 125 / .7])

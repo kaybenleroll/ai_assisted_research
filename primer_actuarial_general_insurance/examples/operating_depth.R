@@ -1,4 +1,4 @@
-# Mix, pricing and reserving diagnostic; money in £000 unless stated.
+# Mix costs and rates in £ per earned policy-year. Reserves in £000.
 
 # Portfolio mix and reserving method can change the aggregate for different
 # reasons.
@@ -29,6 +29,7 @@ future_cost <- summary$future_cost
 indication <- future_cost / .75
 change <- indication / new_rate - 1
 
+print("Mix costs and rates (£ per earned policy-year), proportional change:")
 print(list(
   old_cost = old_cost, new_cost = new_cost, old_rate = old_rate,
   new_rate = new_rate, future_cost = future_cost, indication = indication,

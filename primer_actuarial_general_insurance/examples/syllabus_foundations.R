@@ -7,7 +7,15 @@ library(tibble)
 frequency <- 2
 severity <- c(100, 300)
 expected_annual <- frequency * mean(severity)
-variance_annual <- frequency * mean(severity^2)
+second_moment <- mean(severity^2)
+variance_annual <- frequency * second_moment
+# The Poisson count has variance equal to its mean.
+size_component <- frequency * mean((severity - mean(severity))^2)
+count_component <- frequency * mean(severity)^2
+stopifnot(
+  second_moment == 50000, size_component == 20000, count_component == 80000,
+  size_component + count_component == variance_annual
+)
 zero_probability <- exp(-frequency)
 
 # Retain empty years when grouping simulated event losses.

@@ -1,4 +1,4 @@
-"""Mix, pricing and reserving diagnostic; money in £000 unless stated."""
+"""Mix costs and rates in £ per earned policy-year. Reserves in £000."""
 # Portfolio mix and reserving method can change the aggregate for different reasons.
 
 from math import isclose
@@ -21,7 +21,8 @@ future_cost = new_cost * 1.05
 indication = future_cost / .75
 change = indication / new_rate - 1
 
-print('Mix costs and rates:', old_cost, new_cost, old_rate, new_rate)
+print('Mix costs and rates (£ per earned policy-year):',
+      old_cost, new_cost, old_rate, new_rate)
 print('Future cost, indicated rate and change:', future_cost, indication, change)
 
 assert (old_cost, new_cost, old_rate, new_rate, future_cost) == (140, 260, 190, 310, 273)

@@ -87,7 +87,7 @@ assert .230 < centre-half < .232 and .882 < centre+half < .883
 assert recovery(300) == 150 and recovery(240) == 140
 assert 200 - recovery(240) == 60 and (150 - 140) == 10
 
-# C2 observation on 1 February: prior £10 paid out of the £1,000 opening cash.
+# On 1 February the £10,000 C2 payment reduces the £1 million opening cash.
 paid = 400 + 10
 incurred = paid + 100 + 30
 factor = 1.1
@@ -98,18 +98,36 @@ ordinary = (ultimate - event_ultimate) * 1.05
 # Reuse the prospective catalogue, separate from the historical event.
 gross_cost = ordinary + base_annual.gross.mean()
 cost = gross_cost - base_annual.ceded.mean() + 110  # include treaty premium
-rate = cost / .70  # 1,000 policy-years, £000 and pounds per policy-year
+# For 1,000 policy-years, £000 of premium equals £ per policy-year numerically.
+gross_rate = gross_cost / .70
+rate = cost / .70
 expense = rate * .25
 opening_cash = 1000 - 10
 receivable = recovery(event_ultimate)
 other = 300
 stress = 200 - 110
-closing = opening_cash - unpaid + receivable + rate - expense - cost - stress - other
+# Compare full and reduced receipts on the same updated valuation basis.
+trigger = 580
+receipts = pd.Series({"full": receivable, "reduced": 120})
+february = pd.DataFrame({"receipts": receipts})
+february["net_unpaid"] = unpaid - receipts
+february["surplus"] = (
+    opening_cash - february.net_unpaid + rate - expense - cost - stress - other
+)
+february["trigger_gap"] = (trigger - february.surplus).clip(lower=0)
+print("February gross ultimate and gross unpaid (£000):", ultimate, unpaid)
+print(f"Gross and net rates (£ per policy-year): {gross_rate:.2f} {rate:.2f}")
+print("February receipts, net unpaid, stressed surplus and trigger gap (£000):")
+print(february.round(3).to_string())
 
-assert isclose(unpaid - receivable, 34) and isclose(gross_cost / .70, 741)
+assert isclose(february.loc["full", "net_unpaid"], 34) and isclose(gross_rate, 741)
+assert isclose(february.loc["reduced", "net_unpaid"], 64)
 assert isclose(ultimate, 594) and isclose(unpaid, 184) and isclose(ordinary, 308.7)
 assert isclose(cost, 528.7) and isclose(rate, 5287 / 7)
-assert isclose(closing, 84527 / 140) and closing > 580
+assert isclose(february.loc["full", "surplus"], 84527 / 140)
+assert isclose(february.loc["reduced", "surplus"], 80327 / 140)
+assert february.loc["full", "trigger_gap"] == 0
+assert isclose(february.loc["reduced", "trigger_gap"], 873 / 140)
 
 # Explicitly simplified remaining-coverage and investment illustrations.
 claims_expenses, unearned_premium, deferred_cost = 100, 90, 0
@@ -122,6 +140,5 @@ assert asset * 1.05 == 105 and asset * 1.03 == 103
 assert asset * 1.05 - 104 == 1 and asset * 1.03 - 104 == -1
 
 print('hypothetical Wilson interval:', centre-half, centre+half)
-print('updated ultimate, unpaid, rate, stressed surplus:', ultimate, unpaid, rate, closing)
 print('simple provision and future asset values:', provision, 105, 103)
 # sync:end model-decision

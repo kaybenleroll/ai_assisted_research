@@ -99,7 +99,7 @@ stopifnot(
   200 - recovery(240) == 60, 150 - 140 == 10
 )
 
-# C2 observation on 1 February: prior £10 paid out of the £1,000 opening cash.
+# On 1 February the £10,000 C2 payment reduces the £1 million opening cash.
 paid <- 400 + 10
 incurred <- paid + 100 + 30
 factor <- 1.1
@@ -110,20 +110,41 @@ ordinary <- (ultimate - event_ultimate) * 1.05
 # Reuse the prospective catalogue, separate from the historical event.
 gross_cost <- ordinary + mean(b$gross)
 cost <- gross_cost - mean(b$ceded) + 110 # include treaty premium
-rate <- cost / .70 # 1,000 policy-years, £000 and pounds per policy-year
+# Over 1,000 policy-years, £000 of premium equals £ per policy-year numerically.
+gross_rate <- gross_cost / .70
+rate <- cost / .70
 expense <- rate * .25
 opening_cash <- 1000 - 10
 receivable <- recovery(event_ultimate)
 other <- 300
 stress <- 200 - 110
-closing <- opening_cash - unpaid + receivable + rate - expense - cost -
-  stress - other
+# Compare full and reduced receipts on the same updated valuation basis.
+trigger <- 580
+february <- tibble(
+  scenario = c("full", "reduced"), receipts = c(receivable, 120)
+) |>
+  mutate(
+    net_unpaid = unpaid - receipts,
+    surplus = opening_cash - net_unpaid + rate - expense - cost - stress - other,
+    trigger_gap = pmax(trigger - surplus, 0)
+  )
+cat("February gross ultimate and gross unpaid (£000):", ultimate, unpaid, "\n")
+cat("Gross and net rates (£ per policy-year):",
+    round(gross_rate, 2), round(rate, 2), "\n")
+cat("February receipts, net unpaid, stressed surplus and trigger gap (£000):\n")
+february |>
+  mutate(across(where(is.numeric), ~ round(.x, 3))) |>
+  as.data.frame() |>
+  print(row.names = FALSE)
 
 stopifnot(
-  abs(unpaid - receivable - 34) < 1e-8, abs(gross_cost / .70 - 741) < 1e-8,
+  all(abs(february$net_unpaid - c(34, 64)) < 1e-8),
+  abs(gross_rate - 741) < 1e-8,
   abs(ultimate - 594) < 1e-8, abs(unpaid - 184) < 1e-8,
   abs(ordinary - 308.7) < 1e-8, abs(cost - 528.7) < 1e-8,
-  abs(rate - 5287 / 7) < 1e-8, abs(closing - 84527 / 140) < 1e-8, closing > 580
+  abs(rate - 5287 / 7) < 1e-8,
+  all(abs(february$surplus - c(84527, 80327) / 140) < 1e-8),
+  all(abs(february$trigger_gap - c(0, 873 / 140)) < 1e-8)
 )
 
 # Explicitly simplified remaining-coverage and investment illustrations.
@@ -142,6 +163,6 @@ stopifnot(
 
 print(list(
   interval = c(centre - half, centre + half),
-  updated = c(ultimate, unpaid, rate, closing), provision = provision
+  provision = provision, future_asset_values = c(105, 103)
 ))
 # sync:end model-decision

@@ -38,11 +38,13 @@ net_unpaid = gross_unpaid - expected_recovery
 baseline_sd = correlations.set_index("correlation").loc[.25, "aggregate_sd"]
 funding = correlations.copy()
 funding["payment"] = payment_due + (funding.aggregate_sd - baseline_sd)
-funding["draw"] = (funding.payment - opening_cash).clip(lower=0)
-funding["unfunded"] = (funding.draw - 140).clip(lower=0)
-print("Funding against a 140 facility (£000):")
-print(funding.to_string(index=False))
-assert funding.draw.round(3).tolist() == [120, 151.159]
+funding["required"] = (funding.payment - opening_cash).clip(lower=0)
+funding["draw"] = funding.required.clip(upper=140)
+funding["unfunded"] = funding.required - funding.draw
+print("Required funding, draw on a 140 facility and unfunded gap (£000):")
+print(funding.round(3).to_string(index=False))
+assert funding.required.round(3).tolist() == [120, 151.159]
+assert funding.draw.tolist() == [120, 140]
 assert funding.unfunded.round(3).tolist() == [0, 11.159]
 
 # Freeze the revised forecast before revealing the fourth period.
@@ -92,19 +94,22 @@ payment_stage = cash_cases[['scenario', 'recovery_before_payment',
     'recovery_before_payment': 'received', 'cash_after_payment': 'balance',
     'funding_needed': 'borrowed',
 })
-repayment_stage = cash_cases[['scenario', 'recovery_after_payment', 'debt_repaid',
-                              'remaining_debt', 'cash_after_repayment']].rename(columns={
-    'recovery_after_payment': 'collected', 'debt_repaid': 'repaid',
+repayment_stage = cash_cases[[
+    'scenario', 'recovery_after_payment', 'cash_before_repayment',
+    'debt_repaid', 'remaining_debt', 'cash_after_repayment',
+]].rename(columns={
+    'recovery_after_payment': 'collected', 'cash_before_repayment': 'before',
+    'debt_repaid': 'repaid',
     'remaining_debt': 'debt_left', 'cash_after_repayment': 'cash_left',
 })
 print('At payment: received, pre-funding balance and borrowed (£000):')
 print(payment_stage.to_string(index=False))
-print('After payment: collected, repaid, remaining debt and cash (£000):')
+print('Later receipts, pre-repayment cash, repayment, debt and cash left (£000):')
 print(repayment_stage.to_string(index=False))
 
 # Independent hand targets; the illustrations are not statutory measurements.
-assert math.isclose(correlations.loc[0, 'aggregate_sd'], math.sqrt(16600))
-assert correlations.loc[1, 'aggregate_sd'] == 160
+assert math.isclose(baseline_sd, math.sqrt(16600))
+assert correlations.set_index("correlation").loc[1, "aggregate_sd"] == 160
 assert all(abs(tail[['both_events', 'one_event', 'neither_event']].sum(axis=1) - 1) < 1e-12)
 assert net_unpaid == 60
 assert cash_cases['funding_needed'].tolist() == [0, 120, 120]
