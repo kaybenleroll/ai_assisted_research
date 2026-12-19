@@ -1,7 +1,7 @@
 # Primer Audit for Accounting
 
 - Issue and milestone: #1045, independent review of #1044 against the #1043 plan
-- Audit revision: accounting-audit-2
+- Audit revision: accounting-audit-3
 - Audit schema: 2
 - Source revision: b7e46d4
 - Tracked path: primer_accounting/primer_accounting.audit.md
@@ -260,9 +260,9 @@ The initial review was accounting-audit-1 on dd3e50c. This second review covers 
 
 | Previous and current revisions | Changed artefacts and exact passages | Affected route/concept rows, transitions, claims, examples and outputs | Review scope, reviewer, method and result | Remaining gaps and readiness consequence |
 |---|---|---|---|---|
-| accounting-plan-2 at dd3e50c to accounting-draft-1 at 6f53449 | Brief metadata, 24, 99 and 254–307 including both checkpoint records | Every route retained, no concept, source, executable, data or render change | Codex compared the brief diff with the plan, checked adjacent route definitions, the teaching case and the six transition summaries against the current read and rerun. Source and checkpoint hashes agree. | No teaching reduction. Integrated publication checks still belong to #1045. |
+| accounting-plan-2 at dd3e50c to accounting-draft-1 at 6f53449 | Brief metadata, 24, 99 and 254–307 including both checkpoint records | Every route retained, no concept, source, executable, data or render change | Codex compared the brief diff with the plan, checked adjacent route definitions, the teaching case and the six transition summaries against the current read and rerun. Source and checkpoint hashes agree. | No teaching reduction. See the later integrated checks below. |
 | dd3e50c to b7e46d4, source and outputs | Source 321, 1713 and 1715. HTML 7011–7013. PDF p. 106. | books double_entry and general_ledger, service promise, insurance coverage, incurred and measurement. Follow delivery to balances, receipt to remaining service and premium to unpaid claims. | Codex rechecked the J17 posting and chart, both dated schedules, Quay's expense, chart text, adjacent code instructions and limit. The only rendered text change directs the reader to the extra evidence. | No teaching, layout or accessibility regression identified within scope. |
-| accounting-draft-1 at 6f53449 to accounting-draft-2 at deed701 | Brief 4–5, 256–258, 269, 272–275, 284, 289–291 and 295–296 | Checkpoint history, hashes, figure and browser evidence. All reader actions, IDs and data unchanged. | Codex inspected the complete brief diff and reconciled its claims with the bound files, new render report and direct PDF comparison. The checkpoint checker accepted the revised record. | No scope change. Check the combined release tree after integration. |
+| accounting-draft-1 at 6f53449 to accounting-draft-2 at deed701 | Brief 4–5, 256–258, 269, 272–275, 284, 289–291 and 295–296 | Checkpoint history, hashes, figure and browser evidence. All reader actions, IDs and data unchanged. | Codex inspected the complete brief diff and reconciled its claims with the bound files, new render report and direct PDF comparison. The checkpoint checker accepted the revised record. | No scope change. The records were checked together at daa38ab. |
 
 **Review of the affected reasoning.** At 303–344 the sale still creates £21,000 revenue, releases £14,000 cost and leaves £7,000 gross profit. The £35,000 posting total has no separate commercial interpretation. The caption at 321 limits the diagram to that delivery. The subsequent receipt reduces the debtor. The edit changes only the source apostrophe. At 1575–1582 Beacon's schedule takes cash from £6,170 to £6,140 and service owed from £1,100 to £1,000. At 1682, 1690–1692 and 1707–1709 Quay's prose supplies £16,600 then £16,300 bank and £11,000 then £10,000 cover outstanding. The claims table and explanation give £800 plus £700 less £300, leaving £1,200. The new 1713 correctly directs readers to both sources of exact values. The £1,200 check and the warning about incomplete measurement at 1715 remain consistent with the listings and the omitted-claim challenge at 1760. The comparison can still be followed without estimating any value from the plot.
 
@@ -271,7 +271,7 @@ The initial review was accounting-audit-1 on dd3e50c. This second review covers 
 | Evidence and affected rows | Retained or newly reviewed/executed | Revision, method, result and reason for retention | Limits or outstanding checks |
 |---|---|---|---|
 | All seven routes, hierarchy and exact locators | Retained with new semantic checks | Whole read, changed-input challenges and published contents at dd3e50c. Compared every source line, all four roles per concept and the hierarchy at b7e46d4. | Revisit dependent rows and boundaries after any changes. |
-| books, decisions, service and insurance code and figures | Retained execution | dd3e50c, all 19 manifest entries passed. Ten printed snippets match the executable bodies. Git confirms unchanged scripts, listings, data, assets and inputs at b7e46d4. | No second execution for prose-only changes. Paper variants and actual authorisations remain illustrative. |
+| books, decisions, service and insurance code and figures | Retained execution | dd3e50c, all 19 manifest entries passed. Ten printed snippets match the executable bodies. Git confirms unchanged scripts, listings, data, assets and inputs at b7e46d4. | The coordinator subsequently reran all 19 at daa38ab. Paper variants and actual authorisations remain illustrative. |
 | report and insurance | Retained original source checks | dd3e50c, original report extracts and Irish and EU sources, selected arithmetic above. No cited rule, public value or link changed. | No new external research. Sampling excludes full valuation and independent assurance. |
 | Browser interaction | Retained | Earlier checks before SVG normalisation. The only subsequent HTML prose change is at 7011–7013. No change to tabs, anchors, headings, scripts or listings in this revision. | No independent browser rerun. |
 | Rendered outputs | New comparison with earlier sample | b7e46d4, independently verified output hashes, metadata, unchanged contents and full extracted page differences. Reopened revised p. 106. The render review records 20 other sample pages pixel-identical to earlier outputs. | Retain direct original sample at dd3e50c for unchanged pages. Other page layouts not assessed directly. |
@@ -300,7 +300,7 @@ The user asked for depth and abundant examples. The lower word count than envisa
 
 | Open item and concrete risk or reader consequence | Existing evidence and remaining decision | Evidence needed and decision owner | Blocking gate or advisory limitation |
 |---|---|---|---|
-| Audit and checkpoint still in separate worktrees at review time | Same source, independently checked records, combined release state outstanding | Coordinator to integrate, validate the final tracked files, verify output freshness and required branch checks, and preserve the source revision in history. | Release only |
+| Release of an unchecked or unauthorised revision | Integrated local checks passed at daa38ab. This evidence update follows that run. | Coordinator to verify the PR, required CI for the final revision and release authorisation, preserving the reviewed source history. | Release only |
 | Screen-reader navigation and PDF reading order | Structural and keyboard evidence only. Print companion untagged. | No assistive-technology claim. A conformance claim would need manual testing with named tools. | Advisory |
 | Standards and public data may change | Selected primary checks support the examples. No complete amendment or filing review. | Check local adoption, issuer and period for any real application. | Advisory |
 
@@ -308,17 +308,17 @@ The user asked for depth and abundant examples. The lower word count than envisa
 
 | Gate | Decision | Required evidence or limitation |
 |---|---|---|
-| Brief and audit binding | pass | accounting-draft-2 at deed701 and accounting-audit-2 both refer to b7e46d4. |
+| Brief and audit binding | pass | accounting-draft-2 at deed701 and accounting-audit-3 both refer to b7e46d4. The integrated run used accounting-audit-2 at daa38ab. |
 | Route/concept gate | pass | All 41 stable pairs reviewed. No blocking primary or alternative finding. |
 | Structure | pass | Full source and rendered contents, every top-level boundary and hierarchy reviewed. |
 | Locator validity | pass | Git-backed source comparison and exact locator checks at the bound revision. |
 | Examples | pass | 19 manifest entries executed in the pinned profiles, with listing and input checks. |
-| Rendered outputs | pass for inspected files | Matching committed HTML and PDF, retained build evidence and direct sample. Recheck final integrated state. |
+| Rendered outputs | pass for inspected files | Integrated build and freshness checks passed. The coordinator restored the visually inspected PDF after the timestamp change. The committed output hashes match. |
 | Accessibility | bounded | Heading order, alternatives, table headers, paired code and visual checks. Untagged PDF. No screen-reader trial. |
 | Sources | bounded | Selected standards, regulatory provisions and original report evidence. |
-| Links | bounded | Offline links passed in prior build and internal fragments resolved independently. Direct Bunzl fetch unavailable through the web reader. |
-| Revision review | pass | Checkpoint changes reconciled above, no change to the teaching source. |
-| Handoff | open | #1045 coordinator to verify final integrated records and publication checks. |
+| Links | bounded | Offline links passed again at daa38ab and internal fragments resolved independently. Direct Bunzl fetch unavailable through the web reader. |
+| Revision review | pass | Copy edits and checkpoint reconciled above. Only audit evidence changed after integration. |
+| Handoff | open | #1045 local checks passed. PR, required CI on the current revision and release authorisation remain open. |
 
 - Content gate: **pass**
 - Structural gate: **pass**
@@ -338,17 +338,28 @@ The user asked for depth and abundant examples. The lower word count than envisa
 
 ### Reproducibility and Prior Render Work
 
-At dd3e50c, `just check-primer-evidence`, the Git-backed `primer_audit.py` check and Markdown lint passed. At b7e46d4 the independent review checks the updated draft and evidence across the two worktrees, including the checker functions for revision, case, exact locators, checklist and coverage. The complete integrated invocation remains with the release coordinator. The source SHA-256 is `3f87019dd491b00250931510af184f78c229ca8f8a2fd0d011cdce51dd5e8b9d`. The checkpoint's brief digest is `f06b10536a878d2a382dddeb5791362e217d3f2565ff6525d06db0bbdb75cb77`. HTML SHA-256 is `53926980a15a004141bb425eef790e6b8a45fc0654a6b712d923a8f641a553c7` and PDF SHA-256 is `285548941af40993c9fe4e624b1adb094f0e365af303cf3488c0c5b9fb6358a0`.
+At dd3e50c, `just check-primer-evidence`, the Git-backed `primer_audit.py` check and Markdown lint passed. Against b7e46d4 I checked the updated draft and evidence across the two worktrees, including the checker functions for revision, case, exact locators, checklist and coverage. The coordinator ran the complete integrated check at daa38ab. The source SHA-256 is `3f87019dd491b00250931510af184f78c229ca8f8a2fd0d011cdce51dd5e8b9d`. The checkpoint's brief digest is `f06b10536a878d2a382dddeb5791362e217d3f2565ff6525d06db0bbdb75cb77`. HTML SHA-256 is `53926980a15a004141bb425eef790e6b8a45fc0654a6b712d923a8f641a553c7` and PDF SHA-256 is `285548941af40993c9fe4e624b1adb094f0e365af303cf3488c0c5b9fb6358a0`.
 
 The #1044 bundle under `.scratch/render-qa/primer_accounting/` in the producing checkout records the following earlier work. I read the report and used those rasters. I did not rerun this build or the browser tests.
 
-- `report.md` records `just accounting-all`, `just render-qa primer_accounting`, `just lint-links primer_accounting/primer_accounting.html` with zero findings and `git diff --check`. The pinned Pandoc 3.11 image ID was `61d7d31cd74fba20b6ac708c108fa8879f3a7106b9f0226f30debe2be130771a`. Six embedded SVGs matched the final files. The copy-edit render reviewer checked all 59 contents destinations, ten listings and 20 unchanged sample rasters. On p. 106 the changed pixels were confined to the revised two lines beneath Figure 6.
+- The copy-edit version of `report.md`, inspected before the integrated run replaced it, recorded `just accounting-all`, `just render-qa primer_accounting`, `just lint-links primer_accounting/primer_accounting.html` with zero findings and `git diff --check`. The pinned Pandoc 3.11 image ID was `61d7d31cd74fba20b6ac708c108fa8879f3a7106b9f0226f30debe2be130771a`. Six embedded SVGs matched the final files. The copy-edit render reviewer checked all 59 contents destinations, ten listings and 20 unchanged sample rasters. On p. 106 the changed pixels were confined to the revised two lines beneath Figure 6.
 - `pre-svg-normalisation-report.md`, `spacing-tabs.log` and `tab-qa.cjs` record Chromium 149.0.7827.55 and Playwright 1.61.1 checks before the SVG-only rebuild. These covered the skip link, landmarks, first contents controls and links, selection and left-arrow focus for the five pairs, a fragment into each inactive panel, all ten labelled listings with scripts disabled and print visibility. Prior code inspection covered pp. 54, 67, 94, 99–100 and 107, including a continued Python block. No claim is made for every keyboard route or assistive technology.
+
+### Integrated Local Checks
+
+The coordinator ran the following checks on `docs/1044-accounting-primer` at `daa38ab25adbb93bc7f5432362b476f9090552ff`, which added accounting-audit-2 to deed701. I reviewed the results in `.scratch/accounting-integrated-validation/` and the regenerated render report. I did not repeat the full build or repository test suite. This audit revision adds the results without changing the source, checkpoint, examples, figures or published files.
+
+- `just primer-audit primer_accounting` passed. The coordinator's `primer-audit.log` records the draft checkpoint, brief and audit evidence, Git-backed revision and locator checks, all 19 examples, render QA, freshness for 35 source and output pairs, scoped Markdown lint and offline HTML links. Both linters reported zero findings.
+- `just check` passed with one skipped test in `test_render_qa.py` as recorded in `check.log`. The integrated render QA itself ran. `just readme-check` reported the README up to date in `readme-check.log`. The coordinator reported a clean `git diff --check`.
+- The integrated `.scratch/render-qa/primer_accounting/report.md` records the rebuilt PDF as modified and confirms the HTML structure checks. Its automated table leaves the visual assessment open. I inspected the four new raster candidates directly. The title and contents hierarchy on p. 1, paired £21,000 and £14,000 postings on p. 26, both £117,300 totals on p. 56 and the two labelled decision listings on p. 94 were legible and unclipped. These samples do not test PDF tagging or screen-reader behaviour.
+- I compared `committed.txt` and `rebuilt.txt` byte for byte. Both text extractions have SHA-256 `a83a3dd84e8c9b0573cfc879710920ea656df1682974be94e7cb0c4d8f080694`. The saved `pdfinfo` outputs differed only in creation time, 18:56:54 versus 19:02:14 GMT on 19 December 2026. This comparison does not establish binary identity. The coordinator restored the inspected committed PDF. I verified the clean integrated checkout and matching source, HTML and PDF hashes recorded above.
+
+The evidence update retains the content and structure decisions. The integrated checks establish local results at daa38ab. Publication still requires a PR, current required CI results and release authorisation.
 
 ## Pilot learning
 
 - False positives: The lower word count and the short unbroken joint exercise could suggest missing depth. The altered inputs, recovery steps and separate February answers establish their teaching function. Apparent disagreement with the published 95% conversion exposes a denominator error.
 - Missed issues: The earlier review caught timing, disclosure and period-label issues before this audit. No additional substantive gap found at the audited revision.
 - Procedure changes proposed: None.
-- Remaining work: Integrate this record with the checkpoint, verify the final branch and required release checks under #1045. Revisit affected evidence after any change to source, brief, examples or outputs.
+- Remaining work: Verify the PR, required CI on the final revision and release authorisation under #1045. Revisit affected evidence after any change to source, brief, examples or outputs.
 - Readiness decision: not-ready
