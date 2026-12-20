@@ -379,3 +379,14 @@ Follow-up render: `just all` and `just render-qa primer_pi_coding_agent` passed 
 The committed PDF was visually sampled at pages 1, 14, 29–31 and 36–39: contents, RPC code, safety-to-case boundary, case acceptance, comparison table and Reference. The comparison table continues onto its own page after its introductory sentence; no clipping or interruption was observed in those samples. The PDF is untagged. All HTML IDs from the parent are retained with no duplicates; the advisory outline comparison found no H2/H3 candidate differences. These observations are sampled, not a full visual review.
 
 The move uses unchanged navigation components. Interactive browser, keyboard, no-JavaScript and screen-reader tests were not rerun; the publication policy treats them as advisory for this outline change. Pi/provider operation, the complete Rocker project, third-party package security and current volatile product documentation were not rechecked. Their historical evidence and limitations above remain unchanged.
+
+## Publication Date Reconciliation (#1058), 20 December 2026
+
+The published review date is now 7 December 2026, supported by the #926 complete current-source reader review recorded above. The date was corrected in the Justfile; the reviewed Markdown source, brief and source revision remain unchanged. The earlier review, source and output evidence above retains its original scope and revision.
+
+The pinned Pandoc 3.11 image (`sha256:239428f1d61de725be479c72ada0bbe146a313791ee2d68333114b6c623ad771`) rebuilt the publication via `just all` and `just render-qa primer_pi_coding_agent` passed. Relative to the pre-update tree (`1b4bd032`), the HTML differs only in the date and the PDF's `pdftotext -layout` differs only in the opening date. Visual inspection of PDF physical pages 1, 19, 22 and 41 found legible content. At 80 dpi, raster comparison with the prior PDF found identical sampled non-opening pages and a difference confined to the date on page 1. Scoped offline links passed. The published output hashes are
+
+- HTML SHA-256 `bf95bc781cb9f581efa4bcaef79a989b6888a50cf27771be3c7a200153bae3b0`
+- PDF SHA-256 `401b59cc6fa03c71b973d46da52d7bf894ffe821c347b9d310398ce94ff322e6`
+
+This scoped publication check leaves the substantive review judgements at their earlier recorded revisions. Interactive accessibility and example execution were not repeated; the PDF remains untagged.

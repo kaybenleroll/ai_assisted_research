@@ -113,3 +113,14 @@ The revised passages, their dependent route transitions, and published-output ch
 - Release readiness: **ready**
 
 The content, structural and scoped release checks pass with the limitations above; no interactive accessibility or production push was performed.
+
+## Publication Date Reconciliation (#1058), 20 December 2026
+
+The published review date is now 5 December 2026, supported by the dated #742 revision review, preceding the #823 layout change. The date was corrected in the Justfile; the reviewed Markdown source, brief and source revision remain unchanged. The earlier review, source and output evidence above retains its original scope and revision.
+
+The pinned Pandoc 3.11 image (`sha256:239428f1d61de725be479c72ada0bbe146a313791ee2d68333114b6c623ad771`) rebuilt the publication via `just all` and `just render-qa primer_linux_git_workflows` passed. Relative to the pre-update tree (`1b4bd032`), the HTML differs only in the date and the PDF's `pdftotext -layout` differs only in the opening date. Visual inspection of PDF physical pages 1, 13 and 18 found legible content. At 80 dpi, raster comparison with the prior PDF found identical sampled non-opening pages and a difference confined to the date on page 1. Scoped offline links passed. The published output hashes are
+
+- HTML SHA-256 `1f8670a9b4a2315be0b59f3b79861f7d2b5fd1ac3f9b7fccdb80fd478db3702d`
+- PDF SHA-256 `060156943abc627b992b874b98fc6b08c53be09ff0333527342a3bf42e0ce74e`
+
+This scoped publication check leaves the substantive review judgements at their earlier recorded revisions. Interactive accessibility and example execution were not repeated; the PDF remains untagged.
