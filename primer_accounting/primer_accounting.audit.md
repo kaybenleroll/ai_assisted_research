@@ -1,7 +1,7 @@
 # Primer Audit for Accounting
 
 - Issue and milestone: #1055, reader journey for a reader with no accounting background, preservation of substantive teaching, and independent review
-- Audit revision: accounting-audit-7
+- Audit revision: accounting-audit-8
 - Audit schema: 2
 - Source revision: 70f6553
 - Tracked path: primer_accounting/primer_accounting.audit.md
@@ -13,6 +13,8 @@
 - Review boundary: independent complete preceding-source read and all intervening changed intervals, separate hierarchy and section 11 arithmetic review, current teaching locator meanings, retained case and executable evidence and current rendered samples. Earlier reader and structural reviews remain revision-bound. No professional assurance.
 - Teaching-case contract: primer_accounting/primer_accounting.case.md, unchanged from 1cdfdf8
 - Core-concept depth matrix: primer_accounting/primer_accounting.brief.md, accounting-draft-6, section Core-concept depth matrix
+
+The substantive review and release checkpoint below record #1055 at `e26ffef`; audit revision 8 appends the #1057 output metadata correction.
 
 ## Whole-document review
 
@@ -327,9 +329,15 @@ The revised main route goes directly from Harbour's next order to the joint appr
 - Limits: no screen-reader test, exhaustive accessibility-tree inspection, every-link activation, live link crawl, full external authority refresh or whole-PDF visual assurance. No professional assurance or application to actual clients.
 - Stopping rule: explicit hierarchy requirement met, all prior teaching routes retained, new exercise independently reviewed and no outstanding content or structural issue identified, current local evidence checks recorded. Integration and release decision remain open.
 
-### Current Local Checks
+### Local checks at the #1055 review checkpoint
 
 The final reviewed source SHA-256 is `bfc08c0ccb7015220061f4f02ad3bbe111a21ee1f78698236cfdb68fa0f12fdf`. The HTML SHA-256 is `a4cc355232d9a7520fbf6c8bbe474f3df8f7372946549d32efef28c5b1ea9328` and the PDF SHA-256 is `1eba3c9261ecaccb73e3fcb7dc072da57d72471fcccafb65522f6c5672eec792`. All three are committed at 70f6553. Editor's full render and browser evidence, file digests and page observations are recorded in `.scratch/1055-structure/visual-review.md` and supporting logs. The logs identify the pre-commit working tree; the current hashes bind the output to the committed revision. The earlier check records at 3dd9893 and 02e1424 for sources c19a96d and 005a521 retain their own output hashes and execution provenance. The evidence editor ran `just primer-draft-check primer_accounting/primer_accounting.brief.md 70f6553 primer_accounting/primer_accounting.md`, `just check-primer-evidence primer_accounting/primer_accounting.brief.md primer_accounting/primer_accounting.audit.md`, and `python3 -I maintenance/scripts/check/primer_audit.py --repo-root . --project primer_accounting`; all passed. `just lint-md primer_accounting/primer_accounting.brief.md primer_accounting/primer_accounting.audit.md` and `git diff --check` passed. The integrated recipe `just primer-audit primer_accounting` was not rerun by the evidence editor because it rebuilds already reviewed, committed outputs. Current render and offline HTML link checks, earlier manifest evidence for unchanged executable inputs, and the final record checks are documented above.
+
+### Last-reviewed date correction (#1057)
+
+On 20 December 2026 the date-only correction aligned the Justfile, generated README and published outputs with the substantive #1055 review on that date. The original audit `accounting-audit-7` at `e26ffef` records the review checkpoint above. The brief remains `accounting-draft-6`, and the reviewed source remains `70f6553` with the same SHA-256. No reader-facing teaching material, case, examples, figures or review locators changed. The new HTML SHA-256 is `8454da69ff93c23c1240a65dbce6847705535bc86d0b007527c7e6eea7a6d048`; the new PDF SHA-256 is `f621352741c7f287a2243b7661f9dd0922b0095d424c37a39e304f28610629c9`.
+
+The metadata editor ran `just --justfile primer_accounting/Justfile all`, `just readme` and `just render-qa primer_accounting` using the pinned Pandoc image (`sha256:239428f1d61de725be479c72ada0bbe146a313791ee2d68333114b6c623ad771`; Pandoc 3.11). The HTML diff contains only the navigation bar date. The PDF retains 158 pages; a complete `pdftotext -layout` comparison against the PDF at `1b4bd03` differed only in the opening date, and `pdftotext -bbox-layout` differed only in that date's word positions and the PDF creation timestamp. The visual sample passed on pp. 1 (corrected date and contents), 28 (figure), 60 (table) and 108 (code). The HTML structure checks passed with 77 headings and six images. The PDF remains untagged. No new example execution, content review or interactive accessibility trial was performed for this metadata-only change. Earlier review and execution evidence remain bound to their original revisions.
 
 ## Pilot learning
 
