@@ -8,13 +8,14 @@ The bank appears to have almost three times the money needed. But who else expec
 
 You need only the four basic arithmetic operations and the ability to read a table. Start with the short extracts below from Harbour's **management accounts**, reports prepared for the people running the business. These illustrative accounts put sales and costs in the months in which Harbour earned them or used the resources, even when payment fell in another month. We'll build the reports from individual records, make mistakes that leave the arithmetic intact, and see what evidence exposes them. The optional R and Python examples let you repeat the longer calculations. You can follow the argument entirely by hand.
 
-On a first reading, work through the two monthly **closes** in order. A close is the process of checking the records and completing the accounts for a period. If you're returning to a particular question, pick up the investigation where you need it.
+On a first reading, work through the two monthly **closes** in order. A close is the process of checking the records and completing the accounts for a period. Follow Harbour through the order decision, then take the same questions to other businesses.
 
-- **Can you trust a number?** Trace a sale from the [documents](#from-documents-to-the-general-ledger) through the [January adjustments](#closing-january), then [compare the finished statements](#connecting-profit-equity-and-cash).
+- **Can you trust a number?** Read the [statements](#reading-a-set-of-accounts), decide [when a sale counts](#when-an-event-belongs-in-the-accounts), and trace it from the [documents](#from-documents-to-the-general-ledger) through the [January close](#closing-january). Then [reopen the books](#reopening-the-books-and-explaining-february) and [compare the finished statements](#connecting-profit-equity-and-cash).
 - **Can Harbour afford the order?** Examine the [judgements behind the figures](#judgements-behind-the-headline-figures), [diagnose the business](#diagnosing-the-business), and [test the proposed orders](#management-accounts-and-the-next-order) against the dates money must change hands.
-- **What if customers pay first?** After January's close you can follow [hosted software](#when-customers-pay-before-delivery) or [insurance cover](#selling-insurance-cover) separately. The [joint February decision](#which-february-results-must-change) recaps both.
+- **Which accounts would you approve?** Go straight from the order decision to the [February review of three companies](#which-february-results-must-change). For a closer look at customers who pay in advance, try [hosted software](#when-customers-pay-before-delivery), [insurance](#selling-insurance-cover), or both before the review. Each example can also be read separately after January's close.
+- **What can you check in a published report?** Establish [whose accounts you have and which rules apply](#which-rules-and-whose-accounts). Then investigate a [distribution group's annual report](#reading-a-published-annual-report) and decide whether to offer more credit when the underlying invoices are beyond your reach.
 
-The final [annual report investigation](#reading-a-published-annual-report) moves from a single company's books to a published group's figures, where the underlying invoices are beyond your reach. Use the [glossary and sources](#further-reading-and-glossary) for reference.
+Use the [glossary and sources](#further-reading-and-glossary) for reference.
 
 Harbour Supply, Beacon Software, and Quay Commercial are fictional. Their abbreviated accounts isolate problems that also arise in practice. They omit requirements necessary for statutory reporting. The aim is to read, construct, and challenge an explanation of company performance. Preparing tax returns, determining legal obligations, valuing a company, and certifying compliance with a reporting framework require further work.
 
@@ -892,6 +893,10 @@ The temporary accounts suggest a profit of £11,900. The carried-forward £2,900
 
 ### Two Missing Pumps and an Overdue Invoice
 
+The trial balance says Harbour has £8,000 of pumps and customers owe £42,000. The warehouse team can challenge the first amount with a count. For the second, even agreement with every customer leaves a question open. How much will Harbour collect?
+
+#### Checking the Stock Count
+
 The stock record gives you a prediction to test. Prepare a **stock card**, a running quantity and cost record for one product. The common £200 cost makes every quantity independently convertible to pounds. In the table, positive movements are goods received and negative movements are goods that have left or are found missing.
 
 | Warehouse record | Movement in pumps | Pumps left | Cost left £ |
@@ -919,6 +924,8 @@ The remaining 38 are saleable for more than £200 each after costs of sale. Keep
 Cross-check the cost. The opening pumps cost £8,000 and purchases added £24,000, giving £32,000 available. Subtract closing stock of £7,600. Of the £24,400 that has left the asset, £24,000 belongs to the 120 pumps sold and £400 to the shortage.
 
 Calling all £24,400 the cost of the 120 pumps delivered would imply a unit cost above £200 and conceal the physical discrepancy. The company can disclose both parts even when it chooses to combine them in a reported subtotal.
+
+#### Matching Receipts to Invoices
 
 Now turn to North Works. An **ageing** groups outstanding debts by time since their due dates. Some reports use time since invoice instead. Check the heading. A 40-day-old invoice on 60-day terms is still current. For these accounts, count the days after the agreed due date, using zero while the debt is within terms.
 
@@ -976,6 +983,8 @@ Try a third situation. This time move the actual R20 receipt and its bank eviden
 Reverse the original £6,000 February collection in the comparison. Bank is £17,200 and gross receivables are £48,000, including £16,000 still due from North Works. The revised bank and revised books agree. You would need a new dated confirmation of the customer's balance in that scenario.
 
 February sales still stand at £38,400. With the allowance fixed, February profit also stands. In a real review the changed payment history would prompt another look at credit risk. Distinguish this changed history from correcting an extra entry for cash that did arrive in February.
+
+#### Estimating Losses on Customer Debts
 
 Return to the actual case. How much of £42,000 should Harbour expect to collect? The ageing gives grounds to investigate J17, but no certain answer. A slow administrative process, a dispute about goods, and financial difficulty have different implications for the amount and timing of collection. Ask the credit manager to inspect correspondence, subsequent receipts, any repayment plan, and evidence about both customers' capacity to pay. A large invoice within terms can still carry risk.
 
@@ -1462,7 +1471,7 @@ What if Harbour pays its own staff to develop software? Time sheets establish ex
 
 If the team spends £8,000 investigating possibilities and then £5,000 on qualifying development after it can demonstrate all those conditions, only the latter £5,000 enters the asset here. Later success cannot recover previously expensed research into the balance sheet. A label such as "innovation spend" tells you very little about the evidence available at each date.
 
-### Borrowing, Leasing, and Tax
+### Borrowing and Leasing {#borrowing-leasing-and-tax}
 
 Harbour's lender advanced £20,000. The principal falls due in December 2028. At £100 interest a month it costs Harbour £5 each month for every £1,000 borrowed. The February bank payment clears January's interest, February's own £100 remains payable, and the lender still has a £20,000 claim for principal. A bank feed labelled "loan repayment" cannot tell you how to split the entry.
 
@@ -1495,7 +1504,9 @@ Depreciate the asset by about £4,772.73 in the first year and the remaining £4
 
 Paying in advance, extending the term, or adding a service component could change the schedule. Short-term and low-value exemptions need separate assessment. See IFRS 16, paragraphs 18–38. Keep this schedule for the comparison with US reporting.
 
-Now work through a sale in which the money includes someone else's tax. For this isolated example assume a business registered for **value added tax** (VAT), a stipulated 20% rate on both transactions, valid invoices, full input recovery, and both transactions in the same tax period. Ignore payment-based tax schemes. The example uses the mechanism described in [HM Revenue & Customs' VAT Notice 700, section 4](https://www.gov.uk/guidance/vat-guide-notice-700). It makes no claim about the rate due on any particular supply.
+### VAT and Income Tax
+
+How much of a customer's payment belongs to Harbour? Start with a sale in which the money includes someone else's tax. For this isolated example assume a business registered for **value added tax** (VAT), a stipulated 20% rate on both transactions, valid invoices, full input recovery, and both transactions in the same tax period. Ignore payment-based tax schemes. The example uses the mechanism described in [HM Revenue & Customs' VAT Notice 700, section 4](https://www.gov.uk/guidance/vat-guide-notice-700). It makes no claim about the rate due on any particular supply.
 
 The supplier charges £200 plus £40 VAT. Harbour charges the customer £300 plus £60 VAT. Follow the invoices before settling either one.
 
@@ -1787,7 +1798,7 @@ At the old rate the five extra hours cost £80. Applying the £1 rate increase t
 
 Return to Harbour's £100 excess wages. Request hours, rates, overtime authorisation, and shift coverage before attributing it. Ask whether a changed customer mix altered credit risk, whether the overdue debtor disputed delivery, and whether the shortage relates to dispatch or handling. A favourable price difference could be connected to an adverse loss estimate if high-risk customers accepted higher prices in exchange for credit. Test that link customer by customer. The totals alone cannot establish it.
 
-### Cash, Capacity, and Investment
+### Cash and Capacity for the Next Order {#cash-capacity-and-investment}
 
 Now decide what to promise on 5 March. Ignore the hypothetical covenant and specialist variations. The corrected bank at 28 February is £23,200. On 2 March pay suppliers £14,000 and the outstanding £700 utilities and £100 interest. That leaves £8,400. On 4 March pay committed payroll of £2,500. Harbour has £5,900 to spend.
 
@@ -1855,7 +1866,9 @@ The dates also help expose a bookkeeping error. If the duplicate £6,000 bank re
 
 Use the contribution panel to see why the sales manager prefers A. Then follow the bank balance through 6 March, before either customer pays. The dated calendar gives the amounts at each step.
 
-**Optional calculation.** The following programs apply the 6 March funding and crew-capacity tests to the source records. With J17 unpaid, A lacks purchase funds and B passes. Run `Rscript examples/listing_decision.R` or `python examples/listing_decision.py` from the `primer_accounting` directory with the accompanying CSV files and ledger and bridge modules. The full `decision` scripts also check later payments and the option of declining both orders.
+**Optional calculation.** The following programs apply the 6 March funding and crew-capacity tests to the source records. With J17 unpaid, A lacks purchase funds and B passes. If you're working by hand, continue with [the proposed machine investment](#investing-in-a-handling-machine).
+
+Run `Rscript examples/listing_decision.R` or `python examples/listing_decision.py` from the `primer_accounting` directory with the accompanying CSV files and ledger and bridge modules. The full `decision` scripts also check later payments and the option of declining both orders.
 
 \Needspace{8\baselineskip}
 
@@ -1917,7 +1930,9 @@ assert screened["offer"].tolist() == ["B"]
 ```
 
 
-A longer commitment requires one more step. Suppose after this decision Harbour considers a separate £6,000 handling machine. Compare buying today with continuing the existing process. Assume incremental cash savings net of maintenance of £3,600 at the end of each of the next two years, no residual value, no tax, and a required annual return of 10% reflecting the assumed risk and alternative use of funds.
+### Investing in a Handling Machine
+
+For either order, Harbour expects to collect the proceeds within days. What changes if the cash takes years to come back? Suppose after this decision Harbour considers a separate £6,000 handling machine. Compare buying today with continuing the existing process. Assume incremental cash savings net of maintenance of £3,600 at the end of each of the next two years, no residual value, no tax, and a required annual return of 10% reflecting the assumed risk and alternative use of funds.
 
 Use cash saved by avoiding payments. Do not count an allocated wage saving if the same staff stay on the payroll at the same cost.
 
@@ -1959,9 +1974,11 @@ For 5 March the decision note can now be short.
 
 The conditions tell the next decision-maker when the recommendation expires.
 
-The next two businesses each collect money before they finish earning it. You can read either independently, or continue to [Which February Results Must Change?](#which-february-results-must-change) for the comparison. Keep Harbour's delivery evidence in mind. In a business selling access or protection, the evidence that service has been provided looks quite different.
+Keep the £2,100 shortfall beside you for the [February approval decision](#which-february-results-must-change). You'll get a fresh bank record for J17 and have to decide whether it changes the recommendation. That exercise supplies the figures for two other businesses as well.
 
-## When Customers Pay Before Delivery
+To see how those businesses built their accounts, follow [Beacon's hosted software](#when-customers-pay-before-delivery), [Quay's insurance cover](#selling-insurance-cover), or both before you review the three companies together. Both collect money before they finish earning it. What takes the place of Harbour's signed delivery when the customer buys access or protection?
+
+## Selling Hosted Software in Advance {#when-customers-pay-before-delivery}
 
 Beacon Software's customer pays £1,200 on 1 January for twelve months of hosted software. At the end of February the bank can confirm the whole receipt, the sales team can point to a signed annual contract, and the customer still expects ten months of access. Which amount belongs in the income statement? Try answering by asking what the customer could still demand if Beacon shut the service down tomorrow.
 
@@ -2012,6 +2029,8 @@ Now vary the price. The programs accept amounts to the nearest penny, allocate t
 Try both changes together. Copy the `examples` directory and edit Beacon's row in the copy of `examples/service_contracts.csv`. Set `receipt_date` to `2025-12-31` and `amount` to `1206.01`. Leave the January start date alone. Run either listing from the copied directory's parent as before.
 
 Look for thirteen rows, including the advance receipt. Subtract January's £100.51 and February's £100.50 from £1,206.01. The £1,005 left at the end of February pays for ten months at £100.50. Both listings check these amounts for the worked case, and the full `contracts` scripts exercise both changed fees and the earlier receipt date. The extra penny affects the monthly accounting release without changing the contractual pattern of equal service units.
+
+If you're working by hand, return to the £1,200 contract and [check how much revenue Beacon recorded](#checking-the-revenue-entry-and-the-service-promises).
 
 \Needspace{8\baselineskip}
 
@@ -2112,6 +2131,8 @@ print(schedule.to_string(float_format="{:.2f}".format))
 ```
 
 
+### Checking the Revenue Entry and the Service Promises
+
 Return to the original £1,200 received on 1 January for access beginning that day. Suppose Beacon credited the whole receipt to revenue and made no monthly releases. Hosting still costs £30 each month. The first two months would show £1,140 profit in total. With both periods still open, how would you correct each month?
 
 1. **31 January.** Beacon has earned £100. Debit revenue £1,100 and credit the contract liability £1,100 to put the eleven unearned months back into the obligation.
@@ -2149,7 +2170,9 @@ To see why a stable headline can conceal losses of customers, try a separate por
 
 The surviving original customers provide only £800. Ask for the opening customer list, exits, price changes, additions, and the dates used. A forecast that assumes no need to replace lost customers would overstate future receipts if new sales slowed.
 
-Beacon's schedule answers a specific question. How much promised service remains for money already paid? For an insurer a second question survives even when the last day of service has passed. What will it still have to pay for events that happened during the cover?
+Beacon's schedule answers a specific question. How much promised service remains for money already paid? Take the original £1,000 obligation into the [February review](#which-february-results-must-change) to see what happens when Beacon sells a second kind of service.
+
+If you continue with [insurance](#selling-insurance-cover), a second question survives even when the last day of service has passed. What will the insurer still have to pay for events that happened during the cover?
 
 ## Selling Insurance Cover
 
@@ -2224,7 +2247,9 @@ Since £2,000 of service has been earned, the simplified result is £100. Januar
 
 Compare the obligations within each panel. Both companies still owe service. Quay also expects to pay £1,200 for events that have already happened. The panels use different scales, so use the case tables for exact amounts.
 
-**Optional calculation.** The next programs reconcile Quay's simplified claims schedule from the case records. Run `Rscript examples/listing_contracts.R` or `python examples/listing_contracts.py` from the primer directory, with `examples/claims.csv`. The February balance is £1,200. The full scripts also follow payments and revisions after cover ends. Neither program is a complete IFRS 17 measurement model.
+**Optional calculation.** The next programs reconcile Quay's simplified claims schedule from the case records. If you're working by hand, take the £1,200 February balance into the [review of the claims estimate](#testing-the-claims-estimate-and-payment-dates).
+
+Run `Rscript examples/listing_contracts.R` or `python examples/listing_contracts.py` from the primer directory, with `examples/claims.csv`. The February balance should be £1,200. The full scripts also follow payments and revisions after cover ends. Neither program is a complete IFRS 17 measurement model.
 
 \Needspace{8\baselineskip}
 
@@ -2269,7 +2294,9 @@ assert monthly.loc[pd.Period("2026-02"), "incurred_claims"] == 1200
 ```
 
 
-Suppose the bookkeeper relies entirely on named claim files. Remove the £500 estimate and the closing liability becomes £700. The two-month result leaps to £600. Cash still agrees with the bank. The balance sheet still balances because overstated equity exactly replaces the missing liability. No bank reconciliation can supply the omitted estimate.
+### Testing the Claims Estimate and Payment Dates
+
+Of the £1,200 still to pay, £500 relates to claims nobody has yet reported. Suppose the bookkeeper relies entirely on named claim files. Remove the £500 estimate and the closing liability becomes £700. The two-month result leaps to £600. Cash still agrees with the bank. The balance sheet still balances because overstated equity exactly replaces the missing liability. No bank reconciliation can supply the omitted estimate.
 
 How would you challenge £500? Ask for incident dates, first notification dates, subsequent estimates, payments, policy exposure, and changes in reporting practice. Compare earlier groups at the same stage of development with what eventually emerged.
 
@@ -2355,41 +2382,71 @@ Eligible funds fall to €15 million and SCR coverage to 93.75%. The insurer now
 
 In practice the same evidence could change the capital requirement itself. Ask for the revised valuation, risk calculation, and management response before accepting the old ratio. Even a ratio above 100% cannot tell you whether Quay has cash ready for a payment before a reinsurance recovery arrives.
 
+Set aside the capital example in millions of euros and the separate reinsurance agreement. For the [February review](#which-february-results-must-change), return to Quay's management accounts in pounds. The two balances to bring with you are £10,000 for cover still to provide and £1,200 for claims still to pay.
+
 ## Which February Results Must Change?
 
 Three companies have sent you their February management accounts for approval. Each has left out a record for £600. One manager asks whether you can sign off the figures now and put the missing entry through in March. What would a reader of the February accounts get wrong if you agreed?
 
-You can start here even if you skipped the software or insurance example. Use the original figures below for each independent business. Bank and outstanding amounts are balances at 28 February. Profit covers February alone. All amounts are in pounds.
+You can start here even if you skipped the software or insurance example. January is closed and February is still open for review. Before you decide what to do with a new record, ask who owes whom. In one company the customer still has to pay. In the other two the customer has already paid and can still demand something in return.
+
+### Reconstructing the Three Starting Positions
+
+Use the original figures below for each independent business. Bank and outstanding amounts are balances at 28 February. Profit covers February alone. All amounts are in pounds.
 
 | Business | Bank | Outstanding at the close | February profit |
-|---|---:|---|---:|
+|:----------|---------:|:-----------------------------------|-----------------:|
 | Harbour | 23,200 | Customers owe 42,000 before losses, including 10,000 on January invoice J17 | 7,900 |
 | Beacon | 6,140 | Ten months of hosted access worth 1,000 still to provide | 70 |
 | Quay | 16,300 | Future cover 10,000 and estimated unpaid claims 1,200 | 300 |
 
-Before opening the missing records, check what each company has already recognised.
+Cover the third column. Can you recover the amounts outstanding from the records below? For each one, name the party who must do something next.
 
-- **Harbour** earned the sale on J17 when it delivered the pumps on credit in January. Its £800 allowance for expected credit losses reduces the £42,000 due from all customers to £41,200 in the balance sheet. Hold the allowance fixed throughout this exercise.
-- **Beacon** received £1,200 in advance for twelve months of hosted software. It earned £100 for February access and spent £30 on hosting, leaving £70 profit. Ten months of the original service remain. Assume no tax, additional costs, or losses on any new workshop invoice.
-- **Quay** earned £1,000 for January cover and estimated £1,200 of claims from a fire. January therefore closed with a £200 loss. In February Quay earned another £1,000 for cover. It charged £200 extra for business interruption from the January fire and £500 for separate liability events already incurred but still unreported. That leaves £300 profit for February. Quay charges changes in expected claim costs to the month in which it revises the estimate.
+**Harbour supplied goods on credit.** North Works bought pumps for £21,000 on invoice J17 in January. Harbour earned the sale on delivery and collected £5,000 in January and £6,000 in February. East Works bought £32,000 of pumps on invoice F24 in February and has paid nothing yet.
 
-January is closed. February is still open for review. Read these three records before deciding which packs to return. For each one, write down the change in bank, the change in what is owed, and the revised monthly profit. Identify one piece of evidence you would require for approval.
+North Works still owes £10,000. Add the £32,000 due from East Works and you recover £42,000. Harbour's allowance of £800 for expected credit losses brings the balance sheet figure down to £41,200. The customers still owe the full invoice balances. Hold that allowance fixed throughout the exercise.
+
+**Beacon collected before supplying access.** Its owners put in £5,000. On 1 January a customer paid £1,200 for twelve equal months of hosted software starting that day. Beacon kept the service available and paid £30 for hosting in each of January and February.
+
+Two months at £100 each have used up £200 of the advance. Beacon must still provide ten months of access worth £1,000. Its bank holds the original £5,000 plus the £1,200 receipt less £60 paid for hosting, giving £6,140. February alone earned £100 and cost £30, leaving £70 profit.
+
+**Quay owes both protection and payments.** The insurer started with £5,000 from its owners and collected £12,000 on 1 January for twelve months of even cover. By the end of February it had earned £2,000, leaving £10,000 for the next ten months. A fire on 12 January left it with a second obligation. Follow the claim separately from the cover.
+
+1. In January Quay expected to pay £900 for property damage and £300 for interruption of the policyholder's business. It paid £400 towards the damage. Of the £1,200 estimated cost, £800 remained unpaid. Against £1,000 of January revenue the full cost gave a **£200 loss**.
+2. In February Quay paid a further £300 towards the damage. That left £200 unpaid for property. The adjuster raised the total interruption estimate from £300 to £500. None of that £500 had been paid.
+3. Quay also allowed £500 for separate liability events already incurred but still unreported. Add £200 for property, £500 for interruption and £500 for those other claims. The amount still to pay is £1,200.
+
+The January cost and the February closing liability happen to be identical. What would go wrong if you treated £1,200 as February's expense? Quay charges changes in expected claim costs to the month in which it revises the estimate. Only the £200 increase for interruption and the £500 for other events are new costs this month. Deduct £700 from £1,000 for February cover and you recover the £300 profit. Charging £1,200 would turn that into a £200 loss.
+
+The bank gives a separate check. From £17,000 after the premium arrived, deduct the two payments of £400 and £300. Subtract the £10,000 and £1,200 liabilities from the £16,300 left in the bank. The £5,100 balance agrees with the owners' original £5,000 plus £100 earned over the two months. Keep these simplified management figures throughout.
+
+### Posting and Checking the Missing Entries
+
+Read these three records before deciding which packs to return. For each one, write down the change in bank, the change in what is owed, and the revised monthly profit. Identify one piece of evidence you would require for approval.
 
 - The bank confirms a further £600 collected by Harbour on J17 on 28 February.
-- Beacon completed a separately ordered, fixed-price training workshop for another customer on 28 February. The £600 invoice falls due in March.
+- Beacon completed a separately ordered, fixed-price training workshop for another customer on 28 February. The £600 invoice falls due in March. Assume no tax, additional costs, or credit losses on the workshop.
 - On 28 February Quay's loss adjuster finds another £600 of damage from the January fire beyond everything already allowed for. Quay revises its estimate that day. No payment has been made against it.
 
 **Harbour collected an existing debt.** Follow the remittance back to January's signed delivery. That is when the sale was earned. Debit bank £600 and credit the J17 receivable £600. The customer now owes £9,400 and gross customer debts total £41,400. With the allowance fixed, net receivables are £40,600. Bank rises to £23,800 and profit remains £7,900.
+
+Add bank and net receivables before and after the entry. Both sums give £64,400. Harbour can spend £600 more today even though the total is unchanged. To check that you have credited the right customer, get North Works to confirm the £9,400 balance. The £64,400 total would also agree if you had credited East Works by mistake.
 
 Return the pack for a new bank reconciliation and comparison with the customer ledger. For [offer A](#cash-capacity-and-investment), Harbour had £5,900 available after commitments against an £8,000 stock purchase. The extra £600 takes available funds to £6,500 and reduces the shortfall from £2,100 to £1,500 if the rest stays unpaid. That still leaves A beyond reach.
 
 **Beacon earned a new fee.** Ask for the signed workshop order and completion record. The separate customer has received the whole service and only time remains before payment falls due. Debit receivables £600 and credit service revenue £600. February profit rises to £670. Bank stays at £6,140, and the £1,000 liability for hosted access remains. Applying the workshop invoice to that liability would erase six months of service owed to somebody else.
 
+Check the result through equity. At 31 January Beacon held £6,170 in cash and owed £1,100 of service, leaving £5,070 for its owners. At 28 February add the new £600 receivable to £6,140 cash and deduct the £1,000 obligation. The owners now have £5,740. With no further contributions or withdrawals, the increase confirms the £670 profit.
+
 **Quay expects a larger payment.** Match the adjuster's revised estimate to the previous fire file. Check that the further £600 excludes the £200 increase already recorded. Debit claims expense £600 and credit the liability for incurred claims £600. Unpaid claims become £1,800. The £10,000 of future cover remains unchanged because the damage arose during cover already provided.
 
 Check the result from the month's activity. Quay earned £1,000 and now has £200 plus £500 plus £600 of claims expense. February's £300 profit becomes a £300 loss. Bank stays at £16,300. Add the £200 January loss and you get a £500 loss over two months. If you put the £500 loss in February's column and then add the two monthly results, you will count January's loss twice.
 
+Can you recover the month's claims expense without adding up the individual revisions? Start with £1,800 still to pay. Add back £300 paid in February to recover £2,100 of obligations that Quay had to meet or carry forward. Of that amount, £800 was already outstanding in January. The difference of £1,300 is February's charge.
+
 Return **all three packs**. Only Beacon earned additional revenue. Only Harbour received cash. Only Quay has to provide for a larger expected payment. Agreement of debits and credits in the original packs could never show that a record had been left out.
+
+### Late Evidence or a March Event?
 
 **Suppose only the paperwork arrives late.** Start again with the original packs. The bank confirmation, workshop completion record, and adjuster's letter all reach you on 1 March, before approval. Each confirms exactly the same facts and dates as before. Which packs, if any, can you now approve unchanged?
 
@@ -2405,9 +2462,38 @@ On these revised facts you can approve the original February amounts for all thr
 
 This exercise concerns management accounts awaiting approval. A March investigation can also supply fresh evidence about a condition that already existed in February, even if nobody had identified it by month end. For published accounts, revisit [events after the close](#obligations-and-events-after-the-close) to decide whether to adjust an amount or disclose a later event under the applicable rules.
 
+### Which Figures Can You Sign Off?
+
+Try a final review without assuming all three answers will be the same. Return to the [original February balances](#reconstructing-the-three-starting-positions). On 1 March, before approval, you receive the following records in place of the previous ones.
+
+- The bank confirmation and North Works' remittance advice show that Harbour first received and controlled the extra £600 against J17 on 1 March. The payment cleared that day. No further payment has arrived.
+- Beacon's customer signs a confirmation on 1 March that the £600 workshop was completed on 28 February. The order makes the fee unconditional on completion. The signature simply confirms the date. The fee remains unpaid.
+- Quay's adjuster sends an extract from a revision made on 28 February. It reads "January fire, business interruption, revised 28 February, £600". The column heading is missing. All the other estimates and payments are unchanged.
+
+For each business choose whether to approve the February figures as they stand, return them for a specific correction, or hold approval while you ask a question. Give the figure that supports your choice. For Quay, specify exactly what you need from the adjuster and calculate the consequences of each possible answer.
+
+**Approve Harbour's February figures.** The extra £600 arrived on 1 March, so leave £23,200 in the bank and £10,000 outstanding on J17 at the February close. Check the March entry against the bank and remittance. Would you still include that money when deciding on 5 March whether to take order A?
+
+Yes. The receipt cleared before the decision. If the rest of J17 remains unpaid, the £6,500 available after commitments still falls £1,500 short. A receipt on 28 February and one on 1 March give different February balance sheets but exactly the same spending power on 5 March.
+
+**Return Beacon's figures.** The customer signed in March, but Beacon completed the work and acquired the right to £600 in February. Ask for the receivable and revenue entry, confirm £670 profit, and check that the workshop is marked as already earned when the money comes in. Recording revenue again on collection would turn one workshop into £1,200 of sales.
+
+**Hold Quay's approval.** Ask for the complete schedule showing the previous total, the change and the revised total for business interruption. The £500 already recorded for interruption is the amount to compare with the new figure. Leave the separate £500 for unreported liability events alone.
+
+- If £600 is the **new total**, only £100 is extra. Debit claims expense and credit incurred claims by £100. Unpaid claims rise to £1,300 and February profit falls to £200.
+- If £600 is the **increase**, the revised interruption estimate is £1,100. Debit claims expense and credit incurred claims by £600. Unpaid claims reach £1,800 and February shows a £300 loss.
+
+Both entries balance. Both leave the same £16,300 in the bank. Choosing the wrong column changes the month's result by £500 and can even reverse the sign. Once the adjuster confirms the meaning, check the revised schedule against the entry before approving the pack.
+
+Here you could settle each question by tracing a record to an event, a date and an amount already in the books. What if two accountants agree about all three and still report different costs for the same pump? Before asking for a correction, establish [which rules they used and whose accounts you are reading](#which-rules-and-whose-accounts).
+
 ## Which Rules and Whose Accounts?
 
-A retailer reports £240 as the cost of a pump sold. Its parent uses £200 for the same sale in the group accounts. Both finance teams can show you the supplier invoices. Before asking either team to correct an error, establish whose accounts you are holding, which rules apply, and which of the permitted accounting policies each team used. Then check whether the buyer was outside the group at all.
+A retailer reports £240 as the cost of a pump sold. The company that controls the retailer reports £200 for the same sale in its group accounts. Both finance teams can show you the supplier invoices.
+
+The controlling company is the **parent** and the retailer is its **subsidiary**. Together with any other businesses the parent controls, they form a **group**. A set of group accounts presents them as one business. A purchase from the retailer's point of view could therefore be a transfer inside the group.
+
+Before asking either team to correct an error, establish whose accounts you are holding, which rules apply, and which of the permitted accounting policies each team used. Then check whether the buyer was outside the group at all.
 
 ### From Standards to a Company's Policies
 
@@ -2510,11 +2596,11 @@ Check the exemptions, rate choice, and transition before assuming identical figu
 
 Both calculations in this simple case give first-year depreciation and interest of about £5,727 in total. Previously, a qualifying operating lease under the earlier FRS 102 treatment could have shown a level £5,500 rent charge. Compare the transition note and the comparative basis. A rise in reported debt accompanied by lower rent and higher depreciation could reflect adoption with no new vehicle.
 
-Revised Section 23 also brings a contract and performance obligation approach to revenue. For Beacon's uncomplicated single promise the service pattern still points to £100 per month. If a separate promise was previously overlooked, revisit the allocation. The [FRC's June 2026 explanation](https://www.frc.org.uk/docs/9461/html/) identifies changes readers should investigate.
-
 US Topic 842 retains a lessee distinction between operating and finance leases. Suppose the vehicle has ten years of economic life, a fair value of £40,000, no transfer or purchase option, and alternative uses for the supplier. Assume the facts support US operating lease classification. The lessee still recognises a right-of-use asset and liability here. A single level lease expense gives £5,500 each year. In year one, after £954.55 of liability accretion, the operating lease asset falls by £4,545.45 to produce that single charge.
 
 A US finance lease instead generally separates amortisation and interest. The [FASB review of Topic 842](https://storage.fasb.org/PIR%20Report_Leases.pdf#page=30) compares the models. The same signed cash payments can therefore coexist with different first-year expenses even where the opening liabilities agree.
+
+For a final comparison, return to revenue. Revised Section 23 of FRS 102 asks what performance obligations a contract with a customer creates. For Beacon's uncomplicated single promise the service pattern still points to £100 per month. If a separate promise was previously overlooked, revisit the allocation. The [FRC's June 2026 explanation](https://www.frc.org.uk/docs/9461/html/) identifies changes readers should investigate.
 
 ### Consolidating a Parent and Its Subsidiary {#from-a-parent-to-a-group}
 
@@ -2594,6 +2680,8 @@ Try reading a growth claim with the same discipline. Sales of €10,000 in each 
 
 For a published constant-currency measure check the rate convention, acquisitions, disposals, and periods included. Hedging arrangements and highly inflationary economies need separate analysis. A report that provides a translation effect on group revenue has not necessarily supplied the translation effect on every balance sheet line.
 
+Take those checks into [Bunzl's annual report](#reading-a-published-annual-report). This time you can see both the parent's accounts and the group's. Which set would you use to decide how much credit to offer a particular customer?
+
 ## Reading a Published Annual Report
 
 Bunzl plc, a distribution group, reports cash conversion of 95% for 2025 against 93% for 2024. You are reviewing an application for more supplier credit. Has the business generated more operating cash? Has it collected more promptly from customers? Decide what evidence would justify extending the credit limit. The answers require different parts of the report.
@@ -2645,6 +2733,10 @@ For the applicable period see the [FRC's description of audit responsibilities](
 
 ### Operating Profit, Earnings per Share, and Cash Conversion {#testing-managements-explanation}
 
+Bunzl's cash conversion percentage compares cash with profit. Before you judge the percentage, find out which costs the company has taken out of each figure. Start with operating profit and follow it in two directions. How much belongs to ordinary shareholders after financing and tax? How much cash did the business generate?
+
+#### Reconciling the Operating Margins
+
 Start with profit. On [page 136](https://www.bunzl.com/media/5msdlthc/bunzl-annual-report-2025.pdf#page=138) 2025 group revenue is £11,845.4 million and operating profit is £735.3 million. Divide the second by the first. The margin is 6.21%. Yet the group total on page 150 shows an operating margin of 7.7%. Before assuming a transcription error, check what the numerator means.
 
 [Note 3, pages 147–149](https://www.bunzl.com/media/5msdlthc/bunzl-annual-report-2025.pdf#page=149), defines the company's **alternative performance measures** (APMs) and reconciles the profit figures. Bunzl uses adjusted operating profit for its named margin. The reconciliation on page 149 works from adjusted to statutory figures. To start at statutory profit, reverse the adjustments. Removing an expense increases adjusted profit. Removing a credit reduces it.
@@ -2671,6 +2763,12 @@ A comparison that adds profitable areas and omits the corporate column overstate
 North America's adjusted operating profit fell from £515.6 million to £440.5 million. That £75.1 million decline exceeds the £65.8 million group decline. It follows that the other areas and corporate costs together offset £9.3 million.
 
 Check the region's sales too. £440.5 million on £6,276.7 million gives 7.02% against £515.6 million on £6,568.1 million, or 7.85%. Both sterling sales and adjusted margin declined. To separate local pricing, volume, acquired businesses, and exchange rates, seek a like-for-like analysis before assigning a cause.
+
+Now try the same test where profit increased. UK & Ireland adjusted operating profit rose from £135.1 million to £153.1 million. Did margin improve? Try the calculation with 2024 revenue of £1,625.8 million and 2025 revenue of £1,883.6 million before consulting the printed margins.
+
+The ratio fell from 8.31% to 8.13%. The area produced £18.0 million more adjusted profit on £257.8 million more sales. That additional profit was insufficient to sustain the earlier percentage. Acquired business, changes in mix, and local performance merit investigation. The segment totals alone cannot identify how much cash those customers supplied.
+
+#### Shareholders' Earnings and Changes in Equity
 
 Can you trace operating profit to what belongs to ordinary shareholders?
 
@@ -2701,6 +2799,8 @@ Check the £151.5 million equity reduction for shares bought for cancellation ag
 - **Cash.** Start again with £201.5 million. Add £3.3 million paid in 2025 to settle outstanding payments from the 2024 programme. That gives £204.8 million.
 
 The £53.3 million difference includes two distinct timing effects. Charging the full cash payment against 2025 equity would count earlier commitments again. Keep the £53.3 million in view when you reach the working capital calculation.
+
+#### From Operating Profit to Cash Conversion
 
 Return now to the supplier's question. On [page 140](https://www.bunzl.com/media/5msdlthc/bunzl-annual-report-2025.pdf#page=142) the left-hand operating reconciliation and the right-hand APM table share a starting amount for the two cash calculations. First get to that point. [Note 30, page 177](https://www.bunzl.com/media/5msdlthc/bunzl-annual-report-2025.pdf#page=179), supplies the supporting movements.
 
@@ -2746,6 +2846,10 @@ This gives £945.5 million. Divide £879.5 million by that amount to get 93.02%.
 
 ### What Would Change Your Conclusion?
 
+You can now reproduce the 95% figure. Before increasing a credit limit, you still need to know why the cash position changed and whether the business that will owe you money can pay on time. Start by testing the strongest claim made for the improvement.
+
+#### Are Customers Paying More Promptly?
+
 A sales director argues that 95% conversion proves faster customer collections. Find a more direct test. [Notes 14–16 on pages 161–162](https://www.bunzl.com/media/5msdlthc/bunzl-annual-report-2025.pdf#page=163) let you separate stock, trade debts, and other receivables. [Note 2 on pages 142–145](https://www.bunzl.com/media/5msdlthc/bunzl-annual-report-2025.pdf#page=144) explains delivery, inventory cost, and credit loss policies. Check scope before calculating changes. Supplier rebates accrued but outstanding, for instance, can appear in other receivables. They tell you little about how quickly customers pay.
 
 Begin with stock. Bunzl uses FIFO, including relevant inbound costs and taking account of supplier volume rebates, with a net realisable value test. Reported goods for resale fell from £1,760.9 million to £1,682.6 million, a reduction of £78.3 million. Note 15 separately identifies £10.0 million written off directly during 2025 and year-end inventory provisions of £145.3 million. A reduction in book value can reflect quantities, cost, damage, or changing estimates. Do not treat every pound of falling inventory as a pound received at the bank.
@@ -2769,7 +2873,9 @@ So an initial suspicion that all the extra debt arose from late payment fails. E
 
 Rebuild the provision too. From £39.6 million add £1.8 million on acquisitions and £5.9 million charged, deduct £3.4 million released and £1.5 million utilised, and add £0.7 million translation. You reach £43.1 million. Note 16 includes credit notes to be issued as well as expected credit losses. Treating the £3.5 million increase as the year's bad-debt expense would miss both that scope difference and the other movements.
 
-Can we recover operating cash by subtracting consecutive balance sheets?
+#### Working Capital in the Balance Sheet and Cash Flows
+
+Can we recover the cash absorbed by working capital from two consecutive balance sheets?
 
 Note 14 starts with inventories and trade and other receivables, deducts current trade and other payables, and adjusts for non-trading items. For 2025 that gives 1,682.6 + 1,729.4 − 2,108.4 − 15.5 = 1,288.1 in £m. For 2024 the non-trading adjustment adds £21.3 million, giving £1,210.2 million. The £77.9 million increase looks like an outflow of that amount. Compare the actual cash calculation in Note 30.
 
@@ -2794,9 +2900,7 @@ Compare the cash movements year by year. The inventory effect improved £142.7 m
 
 The receivables cash movement includes more than customer debts and depends on sales as well as collections. To test collection speed directly, request credit sales, invoice dates, terms, cash applied, and subsequent receipts for comparable businesses in local currency.
 
-Try one final challenge using a different part of Note 4. UK & Ireland adjusted operating profit rose from £135.1 million to £153.1 million. Did margin improve? Try the calculation with 2024 revenue of £1,625.8 million and 2025 revenue of £1,883.6 million before consulting the printed margins.
-
-The ratio fell from 8.31% to 8.13%. The area produced £18.0 million more adjusted profit on £257.8 million more sales. That additional profit was insufficient to sustain the earlier percentage. Acquired business, changes in mix, and local performance merit investigation. The segment totals alone cannot identify how much cash those customers supplied.
+#### Payment Capacity and the Credit Decision
 
 Finish with payment capacity. On page 137 cash and equivalents are £540.1 million and bank overdrafts £212.6 million. Subtract the overdrafts and the £327.5 million difference agrees with the cash flow statement.
 
@@ -2809,6 +2913,8 @@ Can you recover £327.5 million from the year's cash flows? Start with opening n
 These are undiscounted contractual flows. The lease figure includes interest and need not equal the £187.0 million current lease liability. See [IFRS 7, paragraph 39](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-7-financial-instruments-disclosures/) for the purpose of maturity and liquidity disclosures. An annual bucket still cannot show the lowest daily cash balance or the legal entity that can draw each facility.
 
 The group reports covenant net debt of 1.8 times earnings before interest, tax, depreciation, and amortisation (EBITDA) against a maximum of 3.5 times under the stated covenant basis, with compliance reported for the year. The adjusted net debt ratio including leases on page 32 is 2.2 times. Check exchange rates, lease treatment, adjustments, and the historical accounting basis specified in Note 18 before using one for the other. The difference between a reported ratio and its limit cannot simply be converted into cash available to a particular subsidiary.
+
+Draft your own note to the credit manager before reading on. Would you raise the limit, leave it unchanged, or reduce it? Cite the figures that support your decision and name the evidence that would change your mind.
 
 A defensible credit decision memo could read as follows.
 
