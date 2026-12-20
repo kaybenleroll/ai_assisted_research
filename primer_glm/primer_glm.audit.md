@@ -1,7 +1,7 @@
 # Primer audit: Generalised linear models and their extensions
 
 - Issue and milestone: #468 primer; #467 planning.
-- Audit revision: glm-content-audit-v16
+- Audit revision: glm-content-audit-v17
 - Audit schema: 2
 - Source revision: 2a7a50cbe9423d1a8ffd87a23f526d920c126d56
 - Source SHA-256: aeba704cd8640192ffeadcf1c47513f2bbf9025d2044aa9ab2885cc69e27df0c
@@ -99,7 +99,7 @@ At `2427632`, an independent structural reviewer read source lines 1–1440 and 
 | Worked examples and interpretations | Independent preceding prose reading and span-only delta inspection; narrower execution as stated | primer_glm/primer_glm.md:1076 | verified | Combined diagnostic and repair now explicitly followed | retain stated boundary |
 | Applications, limitations, and failure modes | Independent preceding prose reading and span-only delta inspection; narrower execution as stated | primer_glm/primer_glm.md:580 | verified | Gamma undercoverage and NB tail mismatch retained | retain stated boundary |
 | Figures, tables, equations, and accessibility | Independent preceding prose reading and span-only delta inspection; narrower execution as stated | primer_glm/primer_glm.md:951 | not-checked | Nine figures inventoried; sampled visual checks passed; assistive-technology accessibility remains unverified | retain stated boundary |
-| HTML, PDF, metadata, and committed outputs | Automated render QA at `a0af898`; independent browser and PDF sample at source/output `2a7a50c` | primer_glm/primer_glm.md:3 | verified | Current committed outputs are unchanged from `2a7a50c`; automated checks and sampled review are recorded under issue #663. This is not a full visual or assistive-technology review | retain sampled boundary |
+| HTML, PDF, metadata, and committed outputs | Automated render QA at `a0af898`; independent browser and PDF sample at source/output `2a7a50c`; #1058 date correction render QA and sampled comparison | primer_glm/primer_glm.md:3 | verified | Issue #663 records the historical automated checks and sampled review. Issue #1058 records the date-only output changes and new sampled checks below. Full visual and assistive-technology review remain unperformed | retain sampled boundary |
 | Residual uncertainty and follow-up questions | Independent preceding prose reading and span-only delta inspection; narrower execution as stated | primer_glm/primer_glm.md:1389 | verified | Parameter uncertainty, detection and observational limits remain | retain stated boundary |
 
 ## Teaching-case trace
@@ -329,11 +329,37 @@ The only subsequent change before `cb28b13` corrected the attribution of the not
 
 The source, all three committed HTML variants and PDF at `544b013` are
 unchanged from `2a7a50c`; the #663 output checks and independent sample above
-therefore apply to the current committed artefacts within their stated scope.
+therefore applied to the committed artefacts at that checkpoint within their stated scope.
 The full audit ran at `a0af898`, not at this revision. The rebuilt PDF was
 not byte-identical and the inspected committed PDF was retained. This
 reconciliation does not repeat example execution, source freshness, full visual
 inspection or assistive-technology testing. The PDF remains untagged.
+
+## Publication Date Reconciliation, 20 December 2026
+
+Issue #1058 corrects the publication date from 22 November 2026 to 29 November 2026,
+reflecting the substantive review recorded in #664. The bound source and
+brief, including all route, concept and locator evidence, retain their recorded
+revisions and review scope. The previous published outputs at `2a7a50c`
+provide the comparison baseline.
+
+The pinned `just full` and `just render-qa primer_glm` passed. Each HTML
+output matches its previously committed counterpart byte for byte after
+substituting the publication date in the navbar. The 106-page PDF has the
+same page count and extracted text per page after substituting its title-page
+date and normalising whitespace. Raster samples of pages 1, 11, 55 and 74
+were visually inspected. A separate 120 dpi raster comparison found identical
+samples for the non-opening pages and a change confined to the date line on
+page 1. The PDF remains untagged. Example execution, renewed technical and
+source review, browser interactions and assistive-technology testing were
+outside this date correction; earlier checks retain their original scope.
+
+The regenerated files have these SHA-256 values.
+
+- `primer_glm.html`: `4b6e8318defa9b7f4f185cab7db156094bb716a4f57e055488f3112c09d43316`
+- `primer_glm.mathjax.html`: `bd77af9fb444fd150ea2f4c2ca7f56e49909d100f09520cc4ffef256684bc6a8`
+- `primer_glm.mathml.html`: `7f3502af0262567769f45121907b13688ecb6ca6f166f5388606790e446014fe`
+- `primer_glm.pdf`: `b69a2e8f3688193afc27434a285d689c8bebd4558b3e79e239c674ee2ee0e0ae`
 
 ## Release readiness checklist
 
