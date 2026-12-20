@@ -7,7 +7,15 @@ library(tibble)
 frequency <- 2
 severity <- c(100, 300)
 expected_annual <- frequency * mean(severity)
-variance_annual <- frequency * mean(severity^2)
+second_moment <- mean(severity^2)
+variance_annual <- frequency * second_moment
+# The Poisson count has variance equal to its mean.
+size_component <- frequency * mean((severity - mean(severity))^2)
+count_component <- frequency * mean(severity)^2
+stopifnot(
+  second_moment == 50000, size_component == 20000, count_component == 80000,
+  size_component + count_component == variance_annual
+)
 zero_probability <- exp(-frequency)
 
 # Retain empty years when grouping simulated event losses.
@@ -108,8 +116,32 @@ cat(
   exposure_gross_mean, exposure_ceded_mean, exposure_retained_mean, "\n"
 )
 cat(
-  "Historical catalogue gross, ceded, retained (£000):",
+  "Prospective catalogue gross, ceded, retained (£000):",
   catalogue_gross_mean, catalogue_ceded_mean, catalogue_retained_mean, "\n"
+)
+
+# Separate historical annual losses, developed and on today's basis.
+# Each year has equal exposure and at most one occurrence. Year 1 is empty.
+history <- tibble(year = 1:4, gross = c(0, 150, 200, 300)) |>
+  mutate(ceded = pmin(pmax(gross - 100, 0), 150))
+burning_cost <- mean(history$ceded)
+print(list(annual_burning_cost = burning_cost, premium = burning_cost / .70))
+stopifnot(
+  all(history$ceded == c(0, 50, 100, 150)), burning_cost == 75,
+  abs(burning_cost / .70 - 750 / 7) < 1e-8
+)
+
+# Average over every event for pricing, or only exceedances for mean excess.
+excess <- tidyr::crossing(attachment = c(100, 250), loss = layer_events$gross_loss) |>
+  mutate(amount = pmax(loss - attachment, 0)) |>
+  summarise(
+    expected = mean(amount), probability = mean(amount > 0),
+    conditional = mean(amount[amount > 0]), .by = attachment
+  )
+print(excess)
+stopifnot(
+  all(excess$conditional == c(150, 50)),
+  all(abs(excess$expected - excess$probability * excess$conditional) < 1e-8)
 )
 
 # Thinning gives independent Poisson(1) counts: k £100 units arise from

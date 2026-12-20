@@ -8,7 +8,7 @@ This primer develops exposure, pricing, unpaid claims, catastrophe and reinsuran
 
 Pricing asks what premium is appropriate for future coverage. Reserving instead estimates obligations from past coverage, while capital concerns resources against adverse outcomes under a specified framework. All three use claims information, but they answer different questions and their numbers cannot be substituted for one another. We start with the terms of a policy and a common unit of risk, then move from observed claims to an explicitly conditional future price.
 
-The reader needs elementary algebra and comfort with tables, but no actuarial training or calculus. The tabular Python examples use pandas; their R counterparts use dplyr, tidyr and tibble as needed. Install these packages to run the complete standalone scripts locally, or use the pinned example runtimes described in the repository. No input files or network access are required once the dependencies are installed. Read the policy, exposure and claim-record sections first; they define the common units and dates. The pricing and unpaid-claims sections then answer different questions using that record. The catastrophe section follows events through policy and reinsurance terms, and the financial-decision section brings the separate results into reporting and liquidity discussions. Readers seeking a particular decision can use the contents and local recaps; complete Python and R checks can be read after the associated reasoning. Further Reading identifies sources and the questions they help answer.
+The reader needs elementary algebra and comfort with tables, but no actuarial training or calculus. The Python examples use pandas and NumPy, and the R examples use dplyr, tidyr, and tibble. The stochastic reserving examples also use Python's chainladder or R's ChainLadder. The repository provides pinned runtimes for these dependencies. Choose one language and run each standalone script in a fresh session. Where a script appears in stages, keep its session open between stages and follow its links. Other scripts reuse names for different examples. No input files or network access are required once the dependencies are installed. Read the policy, exposure and claim-record sections first; they define the common units and dates. The pricing and unpaid-claims sections then answer different questions using that record. The catastrophe section follows events through policy and reinsurance terms, and the financial-decision section brings the separate results into reporting and liquidity discussions. Readers seeking a particular decision can use the contents and local recaps; complete Python and R checks can be read after the associated reasoning. Further Reading identifies sources and the questions they help answer.
 
 An occurrence-triggered liability policy generally responds to a covered occurrence during its period even when the claim is reported later, subject to its wording. A claims-made policy generally requires a claim to be made during the policy period, and its retroactive date, notice conditions and any extended reporting period can restrict or extend the result. For example, an event in December and a first claim in January straddle two calendar years: an occurrence policy covering December may respond, while a claims-made policy expiring in December may not respond to the January claim unless its terms provide otherwise. These are simplified alternatives, not a coverage opinion; the event, claim, notice and definitions must all satisfy the actual contract. The [NAIC's medical malpractice insurance overview](https://content.naic.org/insurance-topics/medical-malpractice-insurance) describes these two broad policy types. Different triggers also change the appropriate cohort and data needed for pricing or reserving.
 
@@ -57,13 +57,19 @@ The first rows are shown here before the code. Dates use the ISO year-month-day 
 
 The claims table links each event to its policy. The movements table records incremental payments and replacement case estimates. At 31 December C2 is not yet known: C1 has £100 paid and £150 outstanding, and C3 has £100 outstanding, giving £350 incurred. At 1 February the late report adds £300, giving £650. The earlier snapshot must not include that later information. Dividing the two reported claims by 2 + 182/366 earned policy-years gives an observed frequency of about 0.801 claims per policy-year; £350 divided by two gives observed incurred severity of £175. These are immature observed amounts, not ultimate losses or a future price. The policy with no claims remains in the exposure denominator.
 
-The complete examples print the records and check their links and dates. They use a uniform earning convention and exclude the coverage end date. A cancellation, seasonal risk, endorsements or inconsistent reporting would need further treatment. The scripts also generate the same 300-policy synthetic book in each language using deterministic arithmetic rules. Policy dates, limits, deductibles and premiums vary; each policy has zero, one or two claims, with varying report delays and case estimates. For example, policy P001 starts on 2 January, has 181 days of cover, a £200 deductible and one generated claim; its claim occurs on 1 February and is reported on 13 February with an initial £735 estimate. The generator assigns counts and terms using modular arithmetic, which deliberately balances the deductible groups; their similar frequencies are built into the fixture, not evidence about customer behaviour. These deliberately simple relationships are not calibrated and must not be interpreted as realistic statistical dependence. For the larger book, the examples compare reported-claim frequency by deductible in calendar 2024. They clip each policy at 1 January 2025 before dividing covered days by 366; later coverage belongs to a different period. A difference in observed frequency is a prompt to investigate mix and reporting, not evidence that the deductible caused it. For a deliberately simplified indication, the examples divide each group’s initial reported case estimates by its reported claims for severity, and by earned exposure for pure premium. Dividing pure premium by 0.70 adds a stipulated 30% expense and margin share of premium. For the £100 deductible group, £74,440 over 19,314/366 policy-years gives approximately £1,411 per policy-year, or £2,015 after that loading. This is a diagnostic calculation, not an actual quote: reported cases are immature, and no development, trend or unreported claims are included. This small case is independent of the aggregate case that follows.
+The complete examples print the records and check their links and dates. They use a uniform earning convention and exclude the coverage end date. A cancellation, seasonal risk, endorsements or inconsistent reporting would need further treatment. The scripts also generate the same 300-policy synthetic book in each language using deterministic arithmetic rules. Policy dates, limits, deductibles and premiums vary; each policy has zero, one or two claims, with varying report delays and case estimates. For example, policy P001 starts on 2 January, has 181 days of cover, a £200 deductible and one generated claim; its claim occurs on 1 February and is reported on 13 February with an initial £735 estimate. The generator assigns counts and terms using modular arithmetic, which deliberately balances the deductible groups; their similar frequencies are built into the fixture, not evidence about customer behaviour. These deliberately simple relationships are not calibrated and must not be interpreted as realistic statistical dependence.
+
+For the larger book, the examples compare reported-claim frequency by deductible in calendar 2024. They clip each policy at 1 January 2025 before dividing covered days by 366; later coverage belongs to a different period. A difference in observed frequency is a prompt to investigate mix and reporting, not evidence that the deductible caused it. For a deliberately simplified indication, the examples divide each group’s initial reported case estimates by its reported claims for severity, and by earned exposure for pure premium. Dividing pure premium by 0.70 adds a stipulated 30% expense and margin share of premium. For the £100 deductible group, £74,440 over 19,314/366 policy-years gives approximately £1,411 per policy-year, or £2,015 after that loading. This is a diagnostic calculation, not an actual quote: reported cases are immature, and no development, trend or unreported claims are included. This small case is independent of the aggregate case that follows.
+
+To reconcile premium, treat the premium field as the full term amount written at inception. Earn it uniformly over the actual term. For example, P154 runs from 4 February 2024 up to 3 January 2025, excluding the end date. Of 334 covered days, 332 fall in 2024. The exposure is 332/366 policy-years, but the earned premium is £235 × 332/334 = £233.59 to the nearest penny. The remaining £1.41 belongs to 2025. Using 366 as the premium denominator would leave part of the £235 unearned even after expiry.
+
+Across the book, 26 policies extend into 2025. Sum the unrounded amounts before rounding to pennies. Of £101,790 written, £101,074.04 is earned in 2024 and £715.96 remains unearned at year end. This calculation assumes no endorsements, cancellations, or return premiums. A mid-term change would require matching each premium adjustment to the cover it buys.
 
 Each deductible group has 75 policies and 75 reported claims. Earned exposure differs slightly, from about 52.12 to 52.77 policy-years, giving observed frequencies of about 1.42–1.44. The similarity here follows the constructed inputs; it is not a finding about actual policyholders. The figure uses the same calculated table as the Python example.
 
 ![Bar chart of reported claims per earned policy-year for four synthetic deductible groups, all close to 1.4.](figures/policy_frequency.png){width=80%}
 
-The same synthetic claims can also be followed into reserving. The scripts add an initial case estimate at report, a 40% payment 30 days later with a revised remaining estimate, and a final 60% payment 90 days after report. For a 30 September valuation, only movements recorded by that date enter the paid development triangle; later transactions are withheld. Accident-quarter rows and development-quarter columns show cumulative paid amounts. The examples select the first quarter's age-two to age-three factor to project the second quarter's age-two paid amount, then subtract that paid amount to obtain a simplified unpaid estimate. The observed cumulative amounts (pounds) are:
+The same synthetic claims can also be followed into reserving. The scripts add an initial case estimate at report, a 40% payment 30 days later with a revised remaining estimate, and a final 60% payment 90 days after report. For a 30 September valuation, use only payments through that date to build the paid development triangle. Withhold the complete settlement histories from the projection. Accident-quarter rows and development-quarter columns show cumulative paid amounts. The examples select the first quarter's age-two to age-three factor to project the second quarter's age-two paid amount, then subtract that paid amount to obtain a simplified unpaid estimate. The observed cumulative amounts (pounds) are:
 
 | Accident quarter | Age 1 | Age 2 | Age 3 |
 |---|---:|---:|---:|
@@ -71,7 +77,11 @@ The same synthetic claims can also be followed into reserving. The scripts add a
 | Q2 | 24,916 | 62,290 | Not yet observed |
 | Q3 | 0 | Not yet observed | Not yet observed |
 
-The zero for Q3 is observed in this synthetic ledger: the generator stipulates that the entire book has no Q3 occurrences. In an actual valuation, unreported Q3 claims may still exist. Later development cells are unobserved, not zero. The selected factor is 233,790 / 178,626, about 1.309. Applied to £62,290, it gives an ultimate of about £81,527 and unpaid of about £19,237. One observed link cannot establish a stable pattern: the generated settlement rules are artificial, the factor may not persist and unreported claims and expenses need separate consideration. The later settlement records let a reader inspect the synthetic outcome; they are not inputs known at the valuation. The later [pricing](#from-experience-to-a-future-indication) and [reserving](#estimating-unpaid-claims) sections develop these decisions further using a separate aggregate case.
+The zero for Q3 is observed in this synthetic ledger: the generator stipulates that the entire book has no Q3 occurrences. In an actual valuation, unreported Q3 claims may still exist. Later development cells are unobserved, not zero. The selected factor is 233,790 / 178,626, about 1.309. Applied to £62,290, it gives an ultimate of about £81,527 and unpaid of about £19,237. One observed link cannot establish a stable pattern: the generated settlement rules are artificial, the factor may not persist and unreported claims and expenses need separate consideration. Freeze that projection before opening the full histories.
+
+Now audit the result. Select claims by occurrence from 1 April to 30 June, then sum all payments and inspect the last movement on each claim. All 50 Q2 claims occurred by 29 April. The last report was on 31 May, so the final 90-day settlement fell on 29 August. Every closing case estimate is zero. Full payments total £62,290, with no Q2 payments after 30 September. The realised age-three cumulative amount is therefore £62,290, a factor of 1.00. The estimate overstates unpaid by about £19,237.
+
+The holdout here is the eventual outcome, including the absence of further payments. No payment rows were hidden after September. At valuation you could already see the closed claims and question whether Q1's later emergence applied to this unusually early cluster of Q2 occurrences. You could not establish the absence of future late reports or reopenings from the paid triangle alone. In this synthetic book the generator excludes them. Test a revised selection on another cohort before relying on it. The later [pricing](#from-experience-to-a-future-indication) and [reserving](#estimating-unpaid-claims) sections develop these decisions further using a separate aggregate case.
 
 
 
@@ -117,7 +127,8 @@ reports_follow_occurrence = (linked.reported >= linked.occurred).all()
 assert reports_follow_occurrence
 movements_have_claims = movements.claim_id.isin(claims.claim_id).all()
 assert movements_have_claims
-assert (movements.date >= movements.claim_id.map(claims.set_index("claim_id").reported)).all()
+report_dates = movements.claim_id.map(claims.set_index("claim_id").reported)
+assert (movements.date >= report_dates).all()
 
 policies["exposure"] = (policies.end - policies.start).dt.days / 366
 print("Policies and earned exposure:\n", policies.to_string(index=False))
@@ -239,12 +250,16 @@ large_policies = pd.DataFrame({
     "deductible": 100 + (ids % 4) * 100,
     "limit": 10000 + (ids % 5) * 5000,
 })
-large_policies["end"] = large_policies.start + pd.to_timedelta(large_policies.duration, unit="D")
+large_policies["end"] = (
+    large_policies.start + pd.to_timedelta(large_policies.duration, unit="D")
+)
 
 # Some policies have no claims, some one, and some two.
 large_claims = large_policies.loc[large_policies.index.repeat(ids % 3)].copy()
 large_claims["claim_number"] = large_claims.groupby("policy_id").cumcount() + 1
-large_claims["claim_id"] = large_claims.policy_id + "-C" + large_claims.claim_number.astype(str)
+large_claims["claim_id"] = (
+    large_claims.policy_id + "-C" + large_claims.claim_number.astype(str)
+)
 large_claims["occurred"] = large_claims.start + pd.to_timedelta(
     30 * large_claims.claim_number, unit="D"
 )
@@ -324,6 +339,20 @@ large_policies["earned_days"] = (
     large_policies.end.clip(upper=end_of_year) - large_policies.start
 ).dt.days
 large_policies["exposure_2024"] = large_policies.earned_days / 366
+# Allocate each term premium over its own duration, including days in 2025.
+large_policies["earned"] = (
+    large_policies.premium * large_policies.earned_days / large_policies.duration
+)
+large_policies["deferred"] = large_policies.premium - large_policies.earned
+premium_totals = large_policies[["premium", "earned", "deferred"]].sum()
+print("Written, earned in 2024 and deferred to 2025 (£):")
+print(premium_totals.round(2))
+crossing = large_policies.set_index("policy_id").loc["P154"]
+assert crossing.earned_days == 332 and crossing.duration == 334
+assert round(crossing.earned, 2) == 233.59 and round(crossing.deferred, 2) == 1.41
+assert (large_policies.end > end_of_year).sum() == 26
+assert premium_totals.round(2).tolist() == [101790, 101074.04, 715.96]
+
 observed = large_claims.loc[large_claims.reported < end_of_year]
 experience = large_policies.groupby("deductible", as_index=False).agg(
     policies=("policy_id", "size"), exposure=("exposure_2024", "sum")
@@ -360,8 +389,25 @@ end_of_year <- as.Date("2025-01-01")
 large_policies <- large_policies |>
   mutate(
     earned_days = as.numeric(pmin(end, end_of_year) - start),
-    exposure_2024 = earned_days / 366
+    exposure_2024 = earned_days / 366,
+    # Premium is for the full term, including any days in 2025.
+    earned = premium * earned_days / duration,
+    deferred = premium - earned
   )
+premium_totals <- large_policies |>
+  summarise(written = sum(premium), earned = sum(earned), deferred = sum(deferred))
+print(as.list(premium_totals))
+crossing_policy <- large_policies |> filter(policy_id == "P154")
+stopifnot(
+  nrow(crossing_policy) == 1, crossing_policy$earned_days == 332,
+  crossing_policy$duration == 334, round(crossing_policy$earned, 2) == 233.59,
+  round(crossing_policy$deferred, 2) == 1.41,
+  sum(large_policies$end > end_of_year) == 26,
+  premium_totals$written == 101790,
+  round(premium_totals$earned, 2) == 101074.04,
+  round(premium_totals$deferred, 2) == 715.96
+)
+
 observed <- large_claims |> filter(reported < end_of_year)
 experience <- large_policies |>
   group_by(deductible) |>
@@ -399,7 +445,11 @@ print(experience)
 
 ```
 
-Finally, construct dated payments and an as-at development triangle; compare paid claims with the projected unpaid amount.
+In this fourth stage, construct dated payments and a development triangle at 30 September. Freeze the unpaid estimate before checking the settlement histories. The fifth stage considers a separate shared event.
+
+```{=latex}
+\ifdim\dimexpr\pagegoal-\pagetotal\relax<8\baselineskip\newpage\fi
+```
 
 **Python:**
 
@@ -455,6 +505,22 @@ print("Q2 selected ultimate:", q2_ultimate, "unpaid:", q2_ultimate - q2_latest)
 assert triangle.loc[3, 1] == 0
 assert abs(q2_ultimate - 81526.648416244) < 1e-6
 assert abs((q2_ultimate - q2_latest) - 19236.648416244) < 1e-6
+
+# Freeze the projection before checking the complete Q2 settlement histories.
+q2 = ledger.loc[ledger.occurred.dt.quarter == 2]
+final = q2.sort_values("date").groupby("claim_id").agg(
+    settled=("date", "last"), paid=("payment", "sum"), case=("case", "last")
+)
+later_paid = q2.loc[q2.date > valuation, "payment"].sum()
+overestimate = q2_ultimate - q2_latest - later_paid
+print("Q2 claims, last settlement and paid (£):",
+      len(final), final.settled.max().date(), final.paid.sum())
+print("Later cash and unpaid overestimate (£):", later_paid, overestimate)
+assert q2.occurred.max() == pd.Timestamp("2024-04-29")
+assert q2.groupby("claim_id").date.min().max() == pd.Timestamp("2024-05-31")
+assert len(final) == 50 and final.settled.max() == pd.Timestamp("2024-08-29")
+assert (final.case == 0).all() and final.paid.sum() == 62290
+assert later_paid == 0 and round(overestimate) == 19237
 ```
 
 **R:**
@@ -520,6 +586,31 @@ stopifnot(
   abs(q2_ultimate - 81526.648416244) < 1e-6,
   abs((q2_ultimate - q2_latest) - 19236.648416244) < 1e-6
 )
+
+# Freeze the projection before checking the complete Q2 settlement histories.
+q2 <- ledger |>
+  filter(occurred >= as.Date("2024-04-01"), occurred < as.Date("2024-07-01"))
+final <- q2 |>
+  arrange(date) |>
+  summarise(reported = first(date), settled = last(date),
+            paid = sum(payment), case = last(case),
+            .by = claim_id)
+later_paid <- q2 |>
+  filter(date > as.Date("2024-09-30")) |>
+  summarise(amount = sum(payment)) |>
+  pull(amount)
+overestimate <- q2_ultimate - q2_latest - later_paid
+print(list(
+  claims = nrow(final), last_settlement = max(final$settled),
+  paid = sum(final$paid), later_paid = later_paid, overestimate = overestimate
+))
+stopifnot(
+  max(q2$occurred) == as.Date("2024-04-29"),
+  max(final$reported) == as.Date("2024-05-31"),
+  nrow(final) == 50, max(final$settled) == as.Date("2024-08-29"),
+  all(final$case == 0), sum(final$paid) == 62290,
+  later_paid == 0, round(overestimate) == 19237
+)
 ```
 
 
@@ -528,7 +619,7 @@ stopifnot(
 
 The larger synthetic book supplies policy terms for a simple event. Suppose one event on 1 April 2024 damages three distinct locations, with stipulated damage of £500, £1,200 and zero. The locations are invented mappings to the first three policies; the event date lies within all three end-exclusive coverage periods. This is a separate hypothetical event, absent from the earlier claims ledger and pricing and reserving results, so do not add it to those results without updating their inputs. The first three policies have deductibles of £200, £300 and £400; their limits exceed these losses. Applying each deductible first produces covered losses of £300, £900 and zero. The insurer's total event loss is £1,200. A single occurrence treaty covering £500 above £400 pays £500, leaving £700 with the insurer; assume its period covers 1 January 2024 to 1 January 2025, end-exclusive. If P002 instead suffers £25,000 damage, its £20,000 policy limit binds after the £300 deductible. P001 and P003 are unchanged, so gross event loss is £20,300, the treaty still pays £500, and retained loss is £19,800. Apply the treaty to the whole occurrence, not separately to each policy. This is an invented scenario, not a calibrated catastrophe model; actual contracts may apply different terms or event definitions.
 
-This stage uses the larger policy table created above and is part of each complete standalone script.
+This fifth and final stage uses the [larger policy table](#policy-portfolio-python) created earlier in each script.
 
 **Python:**
 
@@ -571,6 +662,10 @@ after_short_recovery = claim_date_cash + facility_draw + short_recovery - facili
 print("Facility draw, cash after full and short recoveries:",
       facility_draw, after_recovery, after_short_recovery)
 assert (facility_draw, after_recovery, after_short_recovery) == (200, 300, 50)
+```
+
+```{=latex}
+\ifdim\dimexpr\pagegoal-\pagetotal\relax<8\baselineskip\newpage\fi
 ```
 
 **R:**
@@ -636,7 +731,7 @@ The following bridge makes the case's boundaries explicit. All rows use the gene
 
 A fully reconciled end-to-end financial forecast would require a single valuation date, a ledger containing that event, developed costs, future coverage assumptions and all relevant cash flows. Those inputs are not supplied here. The following decision is deliberately limited to funding the stipulated event, while the other results identify what must be investigated for pricing and reserve selection.
 
-Imagine a pricing and risk meeting after the experience analysis. The team can use the deductible-group indications as a starting point for investigation, but should not quote them as final rates: their reported case estimates are immature and omit development, trend and other pricing adjustments. The September paid triangle is an earlier valuation snapshot, so its selected Q2 unpaid estimate is evidence about past occurrences at that date, not a component to add to the later full-year observed pricing costs. Reconcile the valuation date, claim definition and gross/net basis before using reserve development to improve the indication.
+Imagine a pricing and risk meeting after the experience analysis. The team can use the deductible-group indications as a starting point for investigation, but should not quote them as final rates: their reported case estimates are immature and omit development, trend and other pricing adjustments. The September paid triangle is an earlier valuation snapshot, so its Q2 estimate concerns past occurrences. The outcome check exposed a £19,237 overestimate. Investigate the timing of settlements before reusing that factor and keep this reserve estimate out of full-year pricing costs. Reconcile the valuation date, claim definition and gross/net basis before using reserve development to improve the indication.
 
 The event calculation is a separate hypothetical stress, not an actual claim in that ledger. Its £700 retained loss illustrates what remains after the stipulated treaty; it should not be added to historical claims or treated as an expected annual loss. Management could compare revised pricing and the treaty with a credible event distribution, verify the treaty wording and counterparty, and ask treasury to model when gross claims fall due and when recovery is collected. The preceding event calculation supplies neither a calibrated event probability nor a recovery date, so it cannot by itself establish a premium, required capital or funding amount. The next decision is to obtain those inputs and reconcile the records before approving rates or relying on a liquidity plan. For one concrete funding decision, suppose the insurer holds £1,000 cash immediately before paying this event's £1,200 gross claims on 1 May 2024. The £500 treaty recovery arrives on 1 July; assume no other flows, charges or minimum balance. A committed £200 facility avoids negative cash on 1 May. After receiving £500 and repaying that facility, cash is £300. If only £250 is collected, cash after repayment falls to £50. The decision is to confirm at least £200 of available funding and investigate recovery timing and collectability before payment; if the facility is unavailable, the stipulated plan fails. This cash illustration uses the same event loss and treaty but is a separate assumed cash position, not the historical pricing or reserve balance.
 
@@ -774,6 +869,8 @@ The timeline shows why C2 belongs to the accident cohort but is absent from the 
 
 ## From Experience to a Future Indication
 
+The ledger gives a cost for a past cohort. To turn that into a price, first separate how often claims arise from how much each costs. Then ask which parts of that experience should recur, what future cover will cost, and how much premium remains after expenses and margin.
+
 ### Frequency, Severity and the Cost of Claims
 
 For the same cohort and claim definition, frequency is claim count divided by earned exposure, and average severity is the corresponding loss divided by that count. With 100 claims and 1,000 policy-years, the observed reported frequency is 0.1 claims per policy-year. If, solely for this illustration, the selected ultimate loss is allocated to those same 100 claims, its average is £6,000 per claim. Multiplying frequency by severity gives £600 per policy-year, the same result as ultimate divided by exposure. This identity reconciles totals; it does not show that the observed count is ultimate. If unreported future claims are expected, their count must also be developed before interpreting frequency and severity as ultimate estimates. Payments and claims counts must use compatible coverage, period and gross or net definitions.
@@ -792,7 +889,7 @@ A practical count model asks how many covered claims arise in a stated exposure 
 
 When expected severity is the same for each claim conditional on the count, expected aggregate loss equals expected count times expected severity. That condition matters: if a storm produces many claims and each is unusually expensive because repair capacity is scarce, the count and claim sizes can move together. Drawing independent counts and sizes would suppress that mechanism and may understate the upper tail. Conversely, dependence can have different effects in other portfolios; it is not a universal direction of error. Compare an independent model with a justified common-event scenario, retaining the zero-claim outcomes and policy terms. The difference is model sensitivity, not a probability calibrated by the comparison. Individual losses, number of claims, exposure denominators and event links must be checked before interpreting historical data as evidence for either model.
 
-For a worked count-and-size model, suppose an annual count is zero with probability 1/2, one with probability 1/4 and two with probability 1/4. Each claim independently costs either £100 or £300 with equal probability, independently of the count. Expected count is 0.75 and expected severity is £200, so expected aggregate is £150. The aggregate outcomes £0, £100, £200, £300, £400 and £600 have probabilities 8/16, 2/16, 1/16, 2/16, 2/16 and 1/16 respectively. Thus the probability of exceeding £300 is 3/16: it arises only when two claims include at least one £300 claim. This finite model permits repeat claims but still excludes larger counts and severities; it is a transparent teaching distribution, not a fitted model. The complete [Python and R checks](#experience-python) verify the outcomes; Python enumerates them, while R checks the stated outcome and probability table. A common-event dependence assumption would require a different joint distribution; the independence calculation cannot validate it.
+For a worked count-and-size model, suppose an annual count is zero with probability 1/2, one with probability 1/4 and two with probability 1/4. Each claim independently costs either £100 or £300 with equal probability, independently of the count. Expected count is 0.75 and expected severity is £200, so expected aggregate is £150. The aggregate outcomes £0, £100, £200, £300, £400 and £600 have probabilities 8/16, 2/16, 1/16, 2/16, 2/16 and 1/16 respectively. Thus the probability of exceeding £300 is 3/16: it arises only when two claims include at least one £300 claim. This finite model permits repeat claims but still excludes larger counts and severities; it is a transparent teaching distribution, not a fitted model. The complete [probability checks in the dated experience scripts](#experience-probability-python) verify the outcomes; Python enumerates them, while R checks the stated outcome and probability table. A common-event dependence assumption would require a different joint distribution; the independence calculation cannot validate it.
 
 ![Probability of annual aggregate losses 0, 100, 200, 300, 400 and 600 pounds: respective probabilities are 8, 2, 1, 2, 2 and 1 sixteenths. The last two bars exceed 300 pounds and sum to 3/16.](figures/aggregate_distribution.png){width=100%}
 
@@ -802,11 +899,16 @@ The expected aggregate informs the cost provision in a price, while a high aggre
 
 ### Checking Aggregate Outcomes and Credibility
 
-This second script stage enumerates count-and-severity outcomes, compares a seeded simulation and applies a stipulated credibility weight. Run the preceding exposure stage first or use the complete standalone script. Enumeration and hand targets, not cross-language random-stream agreement, provide the checks.
+Change just the count model. Each of two policies can now have one claim independently with probability one-half. The count probabilities for zero, one, and two are 1/4, 1/2, and 1/4, so the mean count rises from 0.75 to one. With the same equally likely £100 and £300 severities, expected loss rises from £150 to £200. The chance of exceeding £300 stays at 3/16 because both models put probability 1/4 on two claims and three of the four possible severity pairs then exceed £300. Check the mass at zero as well as the tail when reproducing a model.
+
+The first stage of the `pricing_reserving_depth` scripts enumerates these two independent indicators and compares the calculation with a seeded simulation. Fixing severity at £200 instead preserves the mean but raises the exceedance probability to 1/4. The final calculation blends a group's £600 loss cost with a £400 comparison cost, giving the group a stipulated quarter weight. The resulting £450 illustrates [credibility weighting](#uncertainty-and-pooling). You can run this stage on its own. The [exposure stage](#pricing-reserving-depth-python) follows later.
 
 **Python:**
 
 ```{.python #legacy-aggregate-python}
+from itertools import product
+from random import Random
+
 # Two independent claim indicators and independent severities of 100 or 300.
 losses = []
 for occurrence in product((0, 1), repeat=2):
@@ -814,6 +916,7 @@ for occurrence in product((0, 1), repeat=2):
         losses.append(sum(n * x for n, x in zip(occurrence, severity)))
 
 print('Aggregate loss outcomes (£):', sorted(losses))
+print('Mean loss (£):', sum(losses) / len(losses))
 
 assert [losses.count(x) for x in (0, 100, 200, 300, 400, 600)] == [4,4,1,4,2,1]
 assert sum(losses) / len(losses) == 200 and sum(x > 300 for x in losses) == 3
@@ -852,7 +955,7 @@ assert blend == 450 and blend - 600 == -150 and blend - 400 == 50
 outcomes <- expand.grid(n1 = 0:1, n2 = 0:1, s1 = c(100, 300), s2 = c(100, 300))
 losses <- outcomes$n1 * outcomes$s1 + outcomes$n2 * outcomes$s2
 
-print(list(aggregate_loss_outcomes = sort(losses)))
+print(list(aggregate_loss_outcomes = sort(losses), mean_loss = mean(losses)))
 
 loss_counts <- vapply(
   c(0, 100, 200, 300, 400, 600),
@@ -893,7 +996,7 @@ stopifnot(blend == 450, blend - 600 == -150, blend - 400 == 50)
 
 ### Preparing Experience for a Future Indication
 
-The historical £600 per policy-year contains a stipulated £300,000 catastrophe occurrence within the £600,000 ultimate; it is not an additional loss. The historical event and future events belong to different periods. The error arises if its historical component is retained in the future loss estimate while a separate future catastrophe allowance is also included. The illustration removes it, trends the remaining £300,000 ordinary ultimate by 5% over a stipulated one-year interval between the average cost dates underlying the historical ultimate and future losses, and obtains £315,000. The selected ultimate must not already include this same future inflation; otherwise the trend would count it twice. This trend is a chosen teaching input, not a forecast supported by the data. A real projection would examine separate frequency and severity movements, timing and changes in exposure mix.
+The historical £600 per policy-year contains a stipulated £300,000 catastrophe occurrence within the £600,000 ultimate, allocated to 50 claims in the [dated reconciliation](#from-dated-records-to-a-price-check); it is not an additional loss. The historical event and future events belong to different periods. The error arises if its historical component is retained in the future loss estimate while a separate future catastrophe allowance is also included. The illustration removes it, trends the remaining £300,000 ordinary ultimate by 5% over a stipulated one-year interval between the average cost dates underlying the historical ultimate and future losses, and obtains £315,000. The selected ultimate must not already include this same future inflation; otherwise the trend would count it twice. This trend is a chosen teaching input, not a forecast supported by the data. A real projection would examine separate frequency and severity movements, timing and changes in exposure mix.
 
 To illustrate a replacement rather than a model, take five stipulated annual event sets in the code below, including a year with no event. Their gross annual mean is £210,000. They are a toy catalogue, not enough evidence for the tail or a calibrated catastrophe model. Adding that mean to the trended ordinary amount gives £525,000 expected gross loss for the 1,000 future policy-years. We assume the exposure basis and mix remain comparable. In practice, analyse both ordinary and catastrophe risk, avoid overlap, and account for uncertainty and policy conditions.
 
@@ -913,7 +1016,7 @@ Suppose historical earned premium was £700,000 and an on-levelling factor of 1.
 
 ### Reproducing Earned Exposure and On-Level Premium
 
-The first stage of the complete standalone scripts calculates partial-year exposure and re-rates premium to a common level. Later stages use the same imports and run in order; their examples are separate illustrations.
+This second stage of `pricing_reserving_depth` calculates partial-year exposure and re-rates premium to a common level. It includes its own imports. Keep these for the [reporting delay stage](#legacy-reserve-python).
 
 **Python:**
 
@@ -922,8 +1025,6 @@ The first stage of the complete standalone scripts calculates partial-year expos
 # Each small case below isolates a distinct assumption; its results are not one forecast.
 
 from datetime import date
-from itertools import product
-from random import Random
 from math import isclose
 
 import pandas as pd
@@ -1010,11 +1111,11 @@ Now suppose the current segment rates are £150 and £350, unchanged throughout.
 
 Suppose the average cost dates are exactly one year apart and a 5% cost trend applies once to each segment, with no inflation already in the historical costs. Future segment costs are £105 and £315; on the prospective mix they average £273. If 20% of premium funds variable expenses and 5% is the target margin, 75% remains for loss. The gross indicated rate is £273 / 0.75 = £364 per policy-year. Current rates applied to that same prospective mix produce £310, so the indicated change is £364 / £310 − 1, approximately 17.42%. The equivalent loss-ratio calculation divides £273 / £310 by the permissible 0.75 and subtracts one. A misleading comparison of £364 with the old-mix £190 would combine a mix change with the rate indication.
 
-This calculation assumes all expenses vary with premium, no fixed expenses or investment income, a stable segment definition and a prospective mix known in advance. Rate adequacy by segment need not follow from the aggregate result. Changing rates can itself alter who buys or renews: monitor the actual mix, retention and claims after implementation. Trend, competitive response and lawful use of classification require evidence and local judgement; this illustrative rate is not a filing or recommendation. The [complete paired checks](#checks-for-mix-and-development-comparisons) appear after the reserving comparison below.
+This calculation assumes all expenses vary with premium, no fixed expenses or investment income, a stable segment definition and a prospective mix known in advance. Rate adequacy by segment need not follow from the aggregate result. Changing rates can itself alter who buys or renews: monitor the actual mix, retention and claims after implementation. Trend, competitive response and lawful use of classification require evidence and local judgement; this illustrative rate is not a filing or recommendation. The [paired checks](#checks-for-mix-and-development-comparisons) follow immediately. Their second half previews the [paid and incurred comparison](#when-paid-and-incurred-tell-different-stories) in the reserving section.
 
 ### Comparing Portfolio Mix and Development Methods {#checks-for-mix-and-development-comparisons}
 
-These standalone programmes independently reproduce the mix, prospective indication and separate paid/incurred comparison. The expected values are hand-derived targets, not fitted estimates; prices are pounds per policy-year and the reserving example uses £000. The comparisons assume non-zero denominators, matching dates and bases, and the stated 24-month tail assumption.
+These standalone programmes independently reproduce the mix, prospective indication and separate paid/incurred comparison. The expected values are hand-derived targets, not fitted estimates; prices are pounds per policy-year and the reserving example uses £000. The comparisons assume non-zero denominators, matching dates and bases, and a paid tail of 1.25 and an incurred tail of one after 24 months. The [development comparison](#when-paid-and-incurred-tell-different-stories) explains why they differ.
 
 The segment table and separate paid/incurred inputs describe the portfolio and reporting bases. Follow the named segment weights into the comparison of mix and the paid/incurred alternatives; a change in the portfolio mix can change the aggregate even when each segment is unchanged.
 
@@ -1025,7 +1126,7 @@ The segment table and separate paid/incurred inputs describe the portfolio and r
 **Python:**
 
 ```{.python #operating-depth-python}
-"""Mix, pricing and reserving diagnostic; money in £000 unless stated."""
+"""Mix costs and rates in £ per earned policy-year. Reserves in £000."""
 # Portfolio mix and reserving method can change the aggregate for different reasons.
 
 from math import isclose
@@ -1048,7 +1149,8 @@ future_cost = new_cost * 1.05
 indication = future_cost / .75
 change = indication / new_rate - 1
 
-print('Mix costs and rates:', old_cost, new_cost, old_rate, new_rate)
+print('Mix costs and rates (£ per earned policy-year):',
+      old_cost, new_cost, old_rate, new_rate)
 print('Future cost, indicated rate and change:', future_cost, indication, change)
 
 assert (old_cost, new_cost, old_rate, new_rate, future_cost) == (140, 260, 190, 310, 273)
@@ -1065,10 +1167,18 @@ older_incurred = (80, 100)
 paid = 30
 incurred = 90
 prior = 100
-# Paid and incurred development can imply different ultimates; neither is automatically selected.
+# Compare the projections before selecting an ultimate.
 paid_factor = older_paid[1] / older_paid[0]
 incurred_factor = older_incurred[1] / older_incurred[0]
-paid_ultimate = paid * paid_factor
+# At 24 months, the older case balance of 20 is assumed paid in full later.
+paid_tail = older_incurred[1] / older_paid[1]
+paid_at_24 = paid * paid_factor
+paid_ultimate = paid_at_24 * paid_tail
+print("Paid at 24 months (£000), paid tail:", paid_at_24, paid_tail)
+assert paid_at_24 == 60 and paid_tail == 1.25
+assert older_incurred[1] - older_paid[1] == 20
+assert paid_ultimate - incurred == -15
+
 incurred_ultimate = incurred * incurred_factor
 case = incurred - paid
 bf_ultimate = incurred + prior * (1 - 1 / incurred_factor)
@@ -1081,9 +1191,9 @@ print('Revised ultimate (£000):', revised_ultimate)
 
 assert (paid_factor, incurred_factor) == (2, 1.25)
 assert (case, paid_ultimate, incurred_ultimate, bf_ultimate,
-        revised_ultimate) == (60, 60, 112.5, 110, 108)
+        revised_ultimate) == (60, 75, 112.5, 110, 108)
 assert (paid_ultimate - paid, incurred_ultimate - paid,
-        bf_ultimate - paid, revised_ultimate - paid) == (30, 82.5, 80, 78)
+        bf_ultimate - paid, revised_ultimate - paid) == (45, 82.5, 80, 78)
 assert paid_ultimate - paid < case  # investigate, do not automatically select
 ```
 
@@ -1094,7 +1204,7 @@ assert paid_ultimate - paid < case  # investigate, do not automatically select
 **R:**
 
 ```{.r #operating-depth-r}
-# Mix, pricing and reserving diagnostic; money in £000 unless stated.
+# Mix costs and rates in £ per earned policy-year. Reserves in £000.
 
 # Portfolio mix and reserving method can change the aggregate for different
 # reasons.
@@ -1125,6 +1235,7 @@ future_cost <- summary$future_cost
 indication <- future_cost / .75
 change <- indication / new_rate - 1
 
+print("Mix costs and rates (£ per earned policy-year), proportional change:")
 print(list(
   old_cost = old_cost, new_cost = new_cost, old_rate = old_rate,
   new_rate = new_rate, future_cost = future_cost, indication = indication,
@@ -1154,7 +1265,16 @@ age_12 <- older |> filter(age == 12)
 age_24 <- older |> filter(age == 24)
 paid_factor <- age_24$paid / age_12$paid
 incurred_factor <- age_24$incurred / age_12$incurred
-paid_ultimate <- paid * paid_factor
+# Assume the older cohort pays its outstanding 20 after age 24.
+paid_tail <- age_24$incurred / age_24$paid
+paid_at_24 <- paid * paid_factor
+paid_ultimate <- paid_at_24 * paid_tail
+print(list(paid_at_24 = paid_at_24, paid_tail = paid_tail))
+stopifnot(
+  paid_at_24 == 60, paid_tail == 1.25, age_24$incurred - age_24$paid == 20,
+  paid_ultimate - incurred == -15
+)
+
 incurred_ultimate <- incurred * incurred_factor
 case <- incurred - paid
 bf_ultimate <- incurred + prior * (1 - 1 / incurred_factor)
@@ -1170,18 +1290,18 @@ stopifnot(
   all(c(
     case, paid_ultimate, incurred_ultimate, bf_ultimate,
     revised_ultimate
-  ) == c(60, 60, 112.5, 110, 108)),
+  ) == c(60, 75, 112.5, 110, 108)),
   all(c(
     paid_ultimate, incurred_ultimate, bf_ultimate,
     revised_ultimate
-  ) - paid == c(30, 82.5, 80, 78)),
+  ) - paid == c(45, 82.5, 80, 78)),
   paid_ultimate - paid < case
 ) # investigate, do not automatically select
 ```
 
 ### Checking Renewal, Claims and Event Terms
 
-This first stage checks several distinct earlier cases: renewal mix, simple claim probabilities, treaty reinstatement and policy-location terms. These are separate examples, not quantities to add. The later standalone-script continuation covers practice and financial purpose.
+Start the `teaching_repairs` scripts with the renewal mix and simple claim probabilities just covered. The remaining checks preview [treaty reinstatement](#reinstating-an-exhausted-layer), [claims expenses and salvage](#expenses-recoveries-and-boundaries) and [losses across locations](#a-spatial-sensitivity-before-financial-terms). Keep these examples separate. The [second stage](#checks-for-the-additional-teaching-cases) covers practice and financial purpose.
 
 **Python:**
 
@@ -1389,6 +1509,7 @@ The stages below are parts of complete standalone scripts; run them in order so 
 **Python:**
 
 ```{.python #practical-workshop-python}
+"""Four separate synthetic actuarial decisions; amounts as labelled."""
 import pandas as pd
 
 # A £500,000 workshop has a £100,000 payment limit after deductible.
@@ -1418,9 +1539,14 @@ assert abs(renewal_change - 225 / 14) < 1e-10
 assert binding_payment == 100000
 ```
 
+```{=latex}
+\ifdim\dimexpr\pagegoal-\pagetotal\relax<8\baselineskip\newpage\fi
+```
+
 **R:**
 
 ```{.r #practical-workshop-r}
+# Four separate synthetic actuarial decisions; amounts as labelled.
 library(dplyr)
 library(tibble)
 
@@ -1482,8 +1608,6 @@ The **underwriting cycle** is a broader pattern in which market pricing, capacit
 
 The standalone Python and R programmes below use the same stipulated inputs, including the two-event fourth year. They check hand-derived benchmarks and the frequency–severity identity independently of agreement between languages. Values are pounds unless described as rates or proportions; rates are per policy-year. Assertions allow absolute tolerance 0.00000001 and relative tolerance 0.0000000001. The checks include treaty attachment and exhaustion. They test arithmetic, not the adequacy of the assumptions. The examples require no input files or network. To continue the narrative first, go to [the dated-record price check](#from-dated-records-to-a-price-check); return here for the complete code.
 
-The equivalent R programme uses dplyr and tidyr with the same hand targets:
-
 ```{=latex}
 \ifdim\dimexpr\pagegoal-\pagetotal\relax<14\baselineskip\newpage\fi
 ```
@@ -1494,7 +1618,7 @@ The listings begin with the portfolio and treaty assumptions, develop the histor
 
 ```{.python #pricing-python}
 """Synthetic portfolio, pounds and policy-years; not a commercial quote."""
-# Separate the observed portfolio from treaty and pricing assumptions: the rate depends on both.
+# Keep the observed portfolio separate from the treaty and pricing assumptions.
 
 from math import isclose
 
@@ -1524,7 +1648,7 @@ assert exposure > 0 and claims > 0 and 0 <= expense + margin < 1
 ultimate = incurred * factor
 frequency = claims / exposure
 severity = ultimate / claims
-# Remove the historical catastrophe before adding a future event allowance to avoid double counting.
+# Replace the historical event with the prospective allowance to avoid double counting.
 ordinary = (ultimate - event_ultimate) * (1 + trend)
 
 # Apply the occurrence treaty to each event before grouping by year.
@@ -1703,7 +1827,20 @@ The two programmes reproduce the arithmetic rather than establishing that the ca
 
 The cohort totals can be traced to a compact synthetic ledger, rather than accepted as unexplained inputs. The example programme represents 1,000 identical policies, each active from 1 January 2024 up to but excluding 1 January 2025. Because the full leap-year coverage interval is the denominator, these earn 1,000 policy-years. A row represents 100 identical claims: each occurs on 1 March, is reported on 5 March, pays £4,000 on 1 June and has a £1,000 outstanding case estimate at the year-end valuation. The row thus represents 100 reported claims, £400,000 paid and £500,000 incurred. This compression is a teaching convenience, not evidence that real claims are identical. The dates and values are synthetic; for real records, reconcile the extract to the policy and claims ledgers and check the meaning and effective dates of every case estimate.
 
-A second claim occurs on 20 December but is reported only on 10 January 2025, and £10,000 is paid on 1 February while the £30,000 case estimate remains outstanding; the payment therefore increases incurred by £10,000. At the December valuation it is not known to the insurer and must not enter the reported snapshot. On 1 February it is included in the same accident-year cohort: the snapshot becomes 101 reported claims, £410,000 paid and £540,000 incurred. Its policy-year and accident-year membership follows its occurrence within the cohort, but its report and payment belong to the following calendar year. The ledger supports only those two valuation dates and rejects other dates; it does not reconstruct the case estimate on intervening dates. A retrospectively known late claim is not proof that all unreported claims are known.
+One further claim, C2, occurs on 20 December but is reported only on 10 January 2025, and £10,000 is paid on 1 February while the £30,000 case estimate remains outstanding; the payment therefore increases incurred by £10,000. At the December valuation it is not known to the insurer and must not enter the reported snapshot. On 1 February it is included in the same accident-year cohort: the snapshot becomes 101 reported claims, £410,000 paid and £540,000 incurred. Its policy-year and accident-year membership follows its occurrence within the cohort, but its report and payment belong to the following calendar year. The ledger supports only those two valuation dates and rejects other dates; it does not reconstruct the case estimate on intervening dates. A retrospectively known late claim is not proof that all unreported claims are known.
+
+Now attach an occurrence identifier to the compressed claims. Number the C1 records 1 to 100. Assume records 1–50 belong to one catastrophe, and records 51–100 are unrelated ordinary losses. Sharing a date and amount cannot establish that connection. A real allocation needs cause, location, and the treaty's occurrence definition. Keep C2 ordinary when it appears.
+
+The following reconciliation uses £000. Each group of 50 contributes 50 × 4 paid and 50 × 1 case outstanding. Hold the event ultimate at 300 and allocate the rest of each selected portfolio ultimate to ordinary losses. Development is ultimate less paid and case, while gross unpaid includes the case balance.
+
+| Valuation and group | Paid | Case | Development | Ultimate | Unpaid |
+|---|---:|---:|---:|---:|---:|
+| 31 December, event | 200 | 50 | 50 | 300 | 100 |
+| 31 December, ordinary | 200 | 50 | 50 | 300 | 100 |
+| 1 February, event | 200 | 50 | 50 | 300 | 100 |
+| 1 February, ordinary + C2 | 210 | 80 | 4 | 294 | 84 |
+
+The December selection uses 500 × 1.20 = 600. February uses the alternative 540 × 1.10 = 594 developed below. C2 adds 40 to ordinary incurred, but the remaining allowance for ordinary development falls from 50 to 4. That reduction of 46 more than offsets the new report. Ask for evidence supporting it before releasing any reserve. The [triangle checks](#reserving-triangle-python) expand the dated records and reproduce the split.
 
 #### Reconcile Two Pricing Views
 
@@ -1721,7 +1858,7 @@ A generalised linear model (GLM) offers another way to relate expected claims or
 
 #### A Failed Assumption and a Revision
 
-For this comparison, suppose future coverage runs from 1 March 2025 to 1 March 2026, after both valuations. Stipulate that the same one-year interval separates the average cost dates underlying each selected historical ultimate and the future costs; the 5% trend does not duplicate inflation already included in either ultimate. These are simplifying assumptions, not dates inferred from the valuation. Suppose we assumed no more claims from the cohort would be reported. The late report falsifies that assumption; it does not by itself prove the selected ultimate factor wrong. Replacing the old snapshot with the later one and mechanically retaining the same 1.2 factor, £300,000 catastrophe attribution, trend and other price assumptions gives an illustrative gross indication of £822 per policy-year instead of £750. This is a sensitivity, not a recommended new selection: the older and later snapshots have different development ages, and blindly using the same age-to-ultimate factor may itself overstate the result. For a transparent correction, suppose instead that a 1.1 later-age factor is selected: £540,000 becomes £594,000 ultimate, and removing £300,000, trending the remainder and adding £210,000 gives £518,700 of expected gross loss. With the same exposure and loading, the revised indication is £741 per policy-year. The 1.1 factor is hypothetical, not estimated from these records; it changes the indication by £81 from the fixed-factor sensitivity, and by £9 from the original indication. In practice, estimate development at the later age, review the additional claim and its case estimate, and check whether it belongs in the catastrophe attribution. The revision is conditional on those unverified selections, not a recommended price.
+For this comparison, suppose future coverage runs from 1 March 2025 to 1 March 2026, after both valuations. Stipulate that the same one-year interval separates the average cost dates underlying each selected historical ultimate and the future costs; the 5% trend does not duplicate inflation already included in either ultimate. These are simplifying assumptions, not dates inferred from the valuation. Suppose we assumed no more claims from the cohort would be reported. The late report falsifies that assumption; it does not by itself prove the selected ultimate factor wrong. Replacing the old snapshot with the later one and mechanically retaining the same 1.2 factor, £300,000 catastrophe attribution, trend and other price assumptions gives an illustrative gross indication of £822 per policy-year instead of £750. This is a sensitivity, not a recommended new selection: the older and later snapshots have different development ages, and blindly using the same age-to-ultimate factor may itself overstate the result. For a transparent alternative, suppose instead that a 1.1 later-age factor is selected: £540,000 becomes £594,000 ultimate, and removing £300,000, trending the remainder and adding £210,000 gives £518,700 of expected gross loss. With the same exposure and loading, the revised indication is £741 per policy-year. The 1.1 factor is hypothetical, not estimated from these records; it changes the indication by £81 from the fixed-factor sensitivity, and by £9 from the original indication. In practice, estimate development at the later age, review the additional claim and its case estimate, and check whether it belongs in the catastrophe attribution. The revision is conditional on those unverified selections, not a recommended price.
 
 #### Uncertainty and Pooling
 
@@ -1741,11 +1878,9 @@ To see the stability trade-off rather than only one blended estimate, imagine re
 
 For contrast, suppose a different group's true cost is £400 and its estimate is equally likely to be £0 or £800. With the same complement and weight, the two blends are £300 and £500, their mean is £400 and variance is 10,000, compared with 160,000 for the unblended estimate. The complement happens to match this group's truth; in the first group it does not. These are exact enumerations of two hypothetical sampling distributions, not fitted credibility models. A real weight depends on data volume, variation and the predictive relevance of the complement; a smaller variance does not by itself establish fairness, calibration or lower error in every setting. The [US Actuarial Standard of Practice No. 25](https://www.actuarialstandardsboard.org/wp-content/uploads/2014/02/asop025_174.pdf) discusses selecting relevant experience and credibility procedures in its jurisdiction.
 
-The following standalone programmes calculate the ledger, both price views, the revision, the probability model and the blend. The benchmark totals are independently hand-added; the loss-ratio reconciliation and binomial variance provide separate identities. Dates, payments and case estimates are deliberately limited to the stated snapshots. The selected factor and catastrophe allowance remain assumptions, not validated outputs.
+The standalone programmes check both price views against hand totals and use binomial variance as a separate check on the probability model. The selected factor and catastrophe allowance remain assumptions.
 
-The equivalent complete R programme follows:
-
-These programmes first select claims reported by each valuation date, then combine paid and case amounts into incurred claims. Follow the labelled snapshots into the pricing calculation: the original £500,000 incurred becomes £540,000 when the late report is included, changing the indicated gross rate from £750 to £822 with the factor held fixed. Later labelled checks cover a segment, an aggregate distribution and reserve sensitivities; they are separate decisions, not additional steps in the snapshot.
+Follow reported claims through paid and case amounts to incurred. With the factor fixed, C2 raises incurred from £500,000 to £540,000 and the gross rate from £750 to £822. The segment, aggregate distribution, and reserve sensitivities are separate checks.
 
 ```{=latex}
 \ifdim\dimexpr\pagegoal-\pagetotal\relax<14\baselineskip\newpage\fi
@@ -1826,7 +1961,8 @@ assert exposure == 1000 and old == {'count': 100, 'paid': 400000, 'incurred': 50
 assert updated == {'count': 101, 'paid': 410000, 'incurred': 540000}
 
 # Verify the fixed-factor comparison.
-assert isclose(gross_rate(old['incurred']), 750) and isclose(gross_rate(updated['incurred']), 822)
+assert isclose(gross_rate(old['incurred']), 750)
+assert isclose(gross_rate(updated['incurred']), 822)
 # Hypothetical later-age selection: 540000 * 1.1 = 594000;
 # (294000 * 1.05 + 210000) / (1000 * .70) = 741.
 assert isclose(gross_rate(updated['incurred'], 1.1), 741)
@@ -2081,7 +2217,9 @@ stopifnot(
 ultimate_tail = [90 * 1.25 * factor for factor in (1, 1.1, 1.2)]
 
 assert all(abs(a - b) < 1e-10 for a, b in zip(ultimate_tail, (112.5, 123.75, 135)))
-assert all(abs(a - b) < 1e-10 for a, b in zip((x - 30 for x in ultimate_tail), (82.5, 93.75, 105)))
+assert all(
+    abs(a - b) < 1e-10 for a, b in zip((x - 30 for x in ultimate_tail), (82.5, 93.75, 105))
+)
 
 print('Tail ultimates (£000):', ultimate_tail)
 
@@ -2267,7 +2405,7 @@ Suppose a review finds the 2024 valuation case estimates understated by £50,000
 
 As a separate sensitivity, retain the revised incurred and prior but stipulate a 1.10 cumulative factor, implying more loss has emerged. The prior-based ultimate becomes approximately £609,091 and unpaid approximately £209,091. This alternative is not estimated from the tiny triangle and is not a calibrated range or probability interval. It demonstrates how the pattern selection affects the answer while paid remains fixed. Investigate whether a different factor is justified before adopting it; a prior can also be wrong. The two scenarios are conditional examples, not bounds on the true liability.
 
-The broad £100,000 IBNR bridge does not itself reveal its components. As a counterfactual estimate at 31 December 2024, suppose the entire £100,000 is future development on already reported claims (IBNER) and pure IBNR is zero. This matches the stipulated £100,000 development on the historical catastrophe event, but the split is an assumption, not a conclusion from the aggregate triangle. The later C2 claim demonstrates why an initial zero estimate for completely unreported claims can be wrong: its observed later payment and case estimate do not retroactively change what was known at the earlier valuation. Other decompositions could produce the same total IBNR; assess the individual claim evidence and methodology before selecting one. The [CAS discussion of pure IBNR and IBNER](https://www.casact.org/abstract/reserving-two-steps-total-ibnr-pure-ibnr-ibner) notes the distinction; terminology must be stated when comparing sources.
+The broad £100,000 IBNR bridge does not itself reveal its components. As a counterfactual estimate at 31 December 2024, suppose the entire £100,000 is future development on already reported claims (IBNER) and pure IBNR is zero. The allocation assigns £50,000 of development to the catastrophe and £50,000 to ordinary reported claims. The aggregate triangle cannot identify this split. The later C2 claim demonstrates why an initial zero estimate for completely unreported claims can be wrong: its observed later payment and case estimate do not retroactively change what was known at the earlier valuation. Other decompositions could produce the same total IBNR; assess the individual claim evidence and methodology before selecting one. The [CAS discussion of pure IBNR and IBNER](https://www.casact.org/abstract/reserving-two-steps-total-ibnr-pure-ibnr-ibner) notes the distinction; terminology must be stated when comparing sources.
 
 Consider a separate counterfactual reporting slowdown for the same accident-year scale. Suppose 20 of the identical C1 claims, with £80,000 paid and £20,000 case outstanding in the original snapshot, are instead reported and paid after 31 December 2024. At the valuation the observed paid falls from £400,000 to £320,000 and reported incurred from £500,000 to £400,000; all other observed records are unchanged. The later payment and estimate histories for those claims are stipulated rather than observed. The earlier cohorts still produce a 1.20 factor, but they describe the earlier reporting process. Mechanically applying it gives £480,000 ultimate and £160,000 unpaid. Using the £650,000 prior with the same factor gives approximately £508,333 ultimate and £188,333 unpaid. Both amounts are conditional on a pattern that the assumed process change calls into question.
 
@@ -2279,11 +2417,11 @@ A development factor is a selection about future emergence, not a property guara
 
 The last observed age is not necessarily ultimate. A tail factor extends the selected pattern beyond available development, and its impact is the developed amount before the tail multiplied by the excess of that factor over one. A factor of one assumes no further development; it does not demonstrate that later payments or reopenings cannot occur. Seek older comparable cohorts, claim-level closure and reopening information, industry evidence where appropriate, and changes in contract terms or inflation. A short-tail line and a long-tail liability book may require very different evidence. Apply an alternative tail to the same selected base and carry the difference into ultimate and unpaid amounts. If the tail is applied to an already ultimate estimate, it double counts development.
 
-Apply a tail to the separate paid/incurred diagnostic below. Its current incurred amount is £90,000, its selected age-to-age factor is 1.25 and paid is £30,000. If the remaining selected factor after that age is hypothetically 1.10, the total factor is 1.375, ultimate is £123,750 and unpaid is £93,750. With a 1.20 tail instead, ultimate is £135,000 and unpaid £105,000. These are two conditional selections, not confidence limits or a statistical range: the tail changes unpaid by £11,250 with the same observed claims and initial factor. A tail of 1.00 gives the earlier £112,500 ultimate and £82,500 unpaid; it should be chosen only with evidence that later development is negligible. The [experience programmes](#experience-python) check this arithmetic; the diagnostic has one older cohort and cannot support an empirically validated selection.
+Apply a tail to the separate paid/incurred diagnostic below. Its current incurred amount is £90,000, its selected age-to-age factor is 1.25 and paid is £30,000. If the remaining selected factor after that age is hypothetically 1.10, the total factor is 1.375, ultimate is £123,750 and unpaid is £93,750. With a 1.20 tail instead, ultimate is £135,000 and unpaid £105,000. These are two conditional selections, not confidence limits or a statistical range: the tail changes unpaid by £11,250 with the same observed claims and initial factor. An incurred tail of 1.00 gives the baseline £112,500 ultimate and £82,500 unpaid; it should be chosen only with evidence that later development is negligible. The [experience programmes](#experience-python) check this arithmetic; the diagnostic has one older cohort and cannot support an empirically validated selection.
 
 Now combine two assumptions rather than changing the tail alone. Suppose the selected 1.10 tail excludes a further 5% cost increase, and that this increase applies only to the unpaid amount, not the £30,000 already paid. Tail-only unpaid is £93,750; multiplying it by 1.05 gives £98,437.50 unpaid and adding paid gives £128,437.50 ultimate. Without the tail, the £82,500 unpaid becomes £86,625 with the same inflation assumption. Relative to the tail-only result, the combined conditional unpaid is £4,687.50 higher. A manager can use the comparison to test whether that difference changes a decision, not to establish a prudent reserve: the factors and their relationship are stipulated. Check payment timing, the inflation already embedded in development and the evidence connecting inflation to the tail; applying inflation twice would overstate the result. The [experience checks](#experience-python) reproduce the arithmetic.
 
-![Unpaid claim estimates in thousands of pounds: no tail 82.5, 1.10 tail 93.75, 1.20 tail 105, and 1.10 tail with 5 percent inflation on unpaid claims 98.4375.](figures/reserve_sensitivity.png){width=100%}
+![Unpaid claim estimates in thousands of pounds: no incurred tail 82.5, 1.10 tail 93.75, 1.20 tail 105, and 1.10 tail with 5 percent inflation on unpaid claims 98.4375.](figures/reserve_sensitivity.png){width=100%}
 
 These conditional estimates isolate selections; they are not probability bounds. The orange bar combines the 1.10 tail with inflation applied only to unpaid claims, as calculated above.
 
@@ -2293,9 +2431,11 @@ In the earlier slowdown scenario, the stale and alternative reporting patterns p
 
 A paid triangle and an incurred triangle record different processes. Paid losses emerge as claims are settled; incurred losses also include case estimates on reported claims. Faster settlement can change paid development without changing final claim cost, while a change in case-estimation practice can change incurred development before any extra cash is paid. Compare the same accident cohorts at the same ages, with consistent coverage and gross/net treatment. Missing future cells are unknown, not zero.
 
-Use a separate small diagnostic in £000, not a replacement for the main case. An older cohort has cumulative paid 40 at age 12 months and 80 at age 24; incurred is 80 then 100. Assume, solely for this comparison, that age 24 is ultimate and there is no tail. The observed paid age-to-age factor is 80/40 = 2; the incurred factor is 100/80 = 1.25. With several cohorts a volume-weighted factor is the sum at the later age divided by the sum at the earlier age, not an unweighted average of ratios. One older cohort cannot establish a dependable pattern.
+Use a separate small diagnostic in £000, not a replacement for the main case. An older cohort has cumulative paid 40 at age 12 months and 80 at age 24; incurred is 80 then 100. The observed paid age-to-age factor is 80/40 = 2; the incurred factor is 100/80 = 1.25. With several cohorts a volume-weighted factor is the sum at the later age divided by the sum at the earlier age, not an unweighted average of ratios. One older cohort cannot establish a dependable pattern.
 
-The current cohort at age 12 has paid 30 and incurred 90, so its reported case outstanding is 60. Mechanical paid development gives ultimate 30 × 2 = 60 and unpaid 60 − 30 = 30. That unpaid is less than the existing 60 case estimate: it implies negative total IBNR of 30. Negative development is possible, but adopting it without explanation would assume the known claims are materially overstated or recoveries change the basis. Incurred development instead gives 90 × 1.25 = 112.5 ultimate and 82.5 unpaid. The disagreement is a reason to check case adequacy, settlement speed, large claims, recoveries and the older cohort's comparability, not a reason to average the two automatically.
+At 24 months, 100 incurred less 80 paid leaves 20 in case estimates. Suppose it is settled in full with no other changes. Incurred stays at 100, a tail factor of one, while paid rises from 80 to 100, a tail factor of 1.25. Calling both age-24 amounts ultimate would give two different final costs for the same cohort. A paid tail of one would instead require the outstanding 20 to be released in full, reducing incurred to 80. Check settlement and closure records before choosing either pattern.
+
+The current cohort at age 12 has paid 30 and incurred 90, so its reported case outstanding is 60. Project paid to age 24 as 30 × 2 = 60. Applying the paid tail gives ultimate 60 × 1.25 = 75 and unpaid 75 − 30 = 45. That is 15 below the existing case estimate of 60, implying broad IBNR of −15. Negative development is possible, but adopting it without explanation would assume the known claims are materially overstated or recoveries change the basis. With no further incurred development after 24 months, the incurred projection gives 90 × 1.25 = 112.5 ultimate and 82.5 unpaid. The disagreement is a reason to check case adequacy, settlement speed, large claims, recoveries and the older cohort's comparability, not a reason to average the two automatically.
 
 As a separate comparison, stipulate an independently selected prior ultimate of 100 on the same exposure, gross and cost basis. With the incurred factor 1.25, the implied emerged proportion is 1/1.25 = 0.8. Bornhuetter–Ferguson adds the prior's remaining 20%, or 20, to incurred 90, giving ultimate 110 and unpaid 80. The prior is not estimated from this tiny triangle. If investigation suggested a different but still hypothetical incurred factor of 1.20, incurred development would give ultimate 108 and unpaid 78. The earlier 112.5 and this 108 are conditional sensitivities, not statistically calibrated bounds.
 
@@ -2310,8 +2450,6 @@ The £200,000 unpaid amount above excludes claims handling expenses and is gross
 A further distinction matters before adding a single expense allowance. An external adjuster's invoice attributable to one named claim is an example of an **allocated loss adjustment expense** (ALAE); the shared costs of operating a claims department that cannot be assigned directly to individual claims are an example of **unallocated loss adjustment expense** (ULAE). The classification depends on the organisation's accounting and allocation rules, and the same cost must not appear in both. A [1991 NAIC examination of NCCI](https://content.naic.org/sites/default/files/publication-ncs-zo-executive-summary.pdf#page=187), printed page 84, gives claim-file and shared claims-department examples in its workers-compensation context and notes that definitions and treatment vary. Suppose the separate £20,000 future expense allowance above consists of £8,000 of such claim-specific costs and £12,000 of shared costs. They sum to £20,000; adding them to the £200,000 loss-only unpaid gives £220,000, and deducting the separately collectible £10,000 salvage gives £210,000. They are a breakdown of the earlier allowance, not an additional £20,000. Timing, collectability and the applicable reporting basis still matter. US [ASOP 43](https://www.actuarialstandardsboard.org/asops/propertycasualty-unpaid-claim-estimates/) includes associated claim adjustment expenses in its defined scope unless otherwise stated; its professional scope does not dictate every jurisdiction's accounting.
 
 The standalone examples below reconstruct both observed triangles from the claim histories, check hand targets, compare methods and calculate the expense boundary. Money is in £000. They assert the selected factors and benchmarks to an absolute tolerance of 0.00000001 for non-integral results. Missing triangle cells are absent, and the toy scenarios do not provide stochastic uncertainty or actuarial sign-off. To continue the reserving narrative before the complete listings, go to [reserve prediction error and a bootstrap diagnostic](#reserve-prediction-error-and-a-bootstrap-diagnostic); return here to inspect the code.
-
-The equivalent standalone R programme uses the same dates, assumptions and independent targets:
 
 Start with claim, payment and case-estimate records in £000. Each snapshot selects information available at its valuation date; the development table collects those snapshots by accident year and age. Follow the selected link factors into ultimate, IBNR and unpaid: for 2024 the example produces £600,000 ultimate and £200,000 unpaid. The Bornhuetter–Ferguson comparison uses a separate prior, not a second observation of the same claims.
 
@@ -2392,7 +2530,7 @@ except ValueError:
 else:
     raise AssertionError('history with unknown claim accepted')
 
-def snapshot(year, valuation):
+def claim_rows(year, valuation):
     valuation = pd.Timestamp(valuation)
     # Select only claims occurring in this year and reported by the valuation date.
     selected = claims.loc[(claims["occurrence"].dt.year == year) &
@@ -2412,6 +2550,11 @@ def snapshot(year, valuation):
     if joined["case"].isna().any():
         raise ValueError('missing case estimate at valuation')
     joined["paid"] = joined["paid"].fillna(0)
+    return joined
+
+
+def snapshot(year, valuation):
+    joined = claim_rows(year, valuation)
     return {"count": joined["n"].sum(),
             "paid": (joined["n"] * joined["paid"]).sum(),
             "case": (joined["n"] * joined["case"]).sum()}
@@ -2485,7 +2628,7 @@ for (history in list(payments, estimates)) {
     all(history$date >= claims$report[match(history$id, claims$id)])
   )
 }
-snapshot <- function(year, valuation) {
+claim_rows <- function(year, valuation) {
   # Select only claims occurring in this year and reported by the valuation
   # date.
   selected <- claims |>
@@ -2510,7 +2653,11 @@ snapshot <- function(year, valuation) {
     left_join(latest_case, by = "id")
   if (any(is.na(joined$case_amount))) stop("missing case estimate at valuation")
 
-  joined <- joined |> mutate(paid_amount = coalesce(paid_amount, 0))
+  joined |> mutate(paid_amount = coalesce(paid_amount, 0))
+}
+
+snapshot <- function(year, valuation) {
+  joined <- claim_rows(year, valuation)
   c(
     count = sum(joined$n), paid = sum(joined$n * joined$paid_amount),
     case = sum(joined$n * joined$case_amount)
@@ -2551,8 +2698,8 @@ except ValueError:
     pass
 else:
     raise AssertionError('zero development denominator accepted')
-f12 = link(development.loc[(2022, 2), "incurred"] + development.loc[(2023, 2), "incurred"],
-           development.loc[(2022, 1), "incurred"] + development.loc[(2023, 1), "incurred"])
+matched = development["incurred"].unstack("age").dropna(subset=[1, 2])
+f12 = link(matched[2].sum(), matched[1].sum())
 f23 = link(development.loc[(2022, 3), "incurred"], development.loc[(2022, 2), "incurred"])
 cdf = f12 * f23  # tail after age 36 is stipulated to be 1
 
@@ -2569,6 +2716,40 @@ assert isclose(unpaid, (incurred - paid) + ibnr)
 print('Selected factors:', f12, f23)
 print('Chain-ladder ultimate, IBNR and unpaid (£000):', ultimate, ibnr, unpaid)
 
+# Expand reported records before assigning the first 50 C1 claims to one event.
+def allocation(day, factor):
+    rows = claim_rows(2024, day)
+    details = rows.loc[rows.index.repeat(rows.n)].copy()
+    details["serial"] = details.groupby("id").cumcount() + 1
+    event = (details.id == "C1") & (details.serial <= 50)
+    details["group"] = event.map({True: "event", False: "ordinary"})
+    amounts = details.groupby("group")[["paid", "case"]].sum()
+
+    # Hold the selected event ultimate fixed and allocate the residual.
+    total = (amounts.paid + amounts.case).sum() * factor
+    amounts.loc["event", "ultimate"] = 300
+    amounts.loc["ordinary", "ultimate"] = total - 300
+    amounts["unpaid"] = amounts.ultimate - amounts.paid
+    amounts["development"] = amounts.unpaid - amounts.case
+    assert (amounts.unpaid >= 0).all()
+    print(day, "gross allocation (£000):")
+    print(amounts)
+    return amounts
+
+
+december = allocation("2024-12-31", cdf)
+february = allocation("2025-02-01", 1.10)
+for split in (december, february):
+    assert split.loc["event", ["paid", "case"]].tolist() == [200, 50]
+    assert split.loc["event", "unpaid"] == 100
+assert isclose(december.unpaid.sum(), unpaid)
+assert isclose(february.loc["ordinary", "unpaid"], 84)
+assert isclose(february.loc["ordinary", "development"], 4)
+assert isclose(february.unpaid.sum(), 184)
+```
+
+```{=latex}
+\ifdim\dimexpr\pagegoal-\pagetotal\relax<8\baselineskip\newpage\fi
 ```
 
 **R:**
@@ -2652,9 +2833,43 @@ stopifnot(
   abs(unpaid - 200) < 1e-8, abs(unpaid - (incurred - paid + ibnr)) < 1e-8
 )
 
+# Expand reported records before assigning the first 50 C1 claims to one event.
+allocation <- function(day, factor) {
+  amounts <- claim_rows(2024, as.Date(day)) |>
+    uncount(n, .id = "serial") |>
+    mutate(group = if_else(id == "C1" & serial <= 50, "event", "ordinary")) |>
+    summarise(paid = sum(paid_amount), case = sum(case_amount), .by = group)
+
+  # Hold the selected event ultimate fixed and allocate the residual.
+  total <- sum(amounts$paid + amounts$case) * factor
+  split <- amounts |>
+    mutate(
+      ultimate = if_else(group == "event", 300, total - 300),
+      unpaid = ultimate - paid, development = unpaid - case
+    )
+  stopifnot(all(split$unpaid >= 0))
+  cat(day, "gross allocation (£000):\n")
+  print(split)
+  split
+}
+
+december <- allocation("2024-12-31", cdf)
+february <- allocation("2025-02-01", 1.10)
+events <- bind_rows(december, february) |> filter(group == "event")
+ordinary <- february |> filter(group == "ordinary")
+stopifnot(
+  nrow(events) == 2, all(events$paid == 200), all(events$case == 50),
+  all(events$unpaid == 100), abs(sum(december$unpaid) - unpaid) < 1e-8,
+  nrow(ordinary) == 1, abs(ordinary$unpaid - 84) < 1e-8,
+  abs(ordinary$development - 4) < 1e-8, abs(sum(february$unpaid) - 184) < 1e-8
+)
 ```
 
 **Stage 3 — Diagnostics.** Continue from the preceding stage; inputs and imports carry forward.
+
+```{=latex}
+\ifdim\dimexpr\pagegoal-\pagetotal\relax<8\baselineskip\newpage\fi
+```
 
 **Python:**
 
@@ -2681,7 +2896,8 @@ net_after_salvage = gross_with_expense - salvage
 
 assert gross_with_expense == 220 and net_after_salvage == 210
 
-print('factors, chain ultimate, IBNR, unpaid, BF ultimate:', f12, f23, ultimate, ibnr, unpaid, bf)
+print('factors, chain ultimate, IBNR, unpaid, BF ultimate:',
+      f12, f23, ultimate, ibnr, unpaid, bf)
 print('changed chain/BF, alternative BF:', chain_changed, bf_changed, bf_alternative)
 print('gross with expenses, net of salvage:', gross_with_expense, net_after_salvage)
 ```
@@ -2727,7 +2943,7 @@ print(list(
 
 ### Reporting Delay and Reserve Diagnostics {#executable-checks-for-pricing-and-reserving}
 
-The following stage compares stipulated IBNR components and recalculates reserves after a reporting delay. It follows the earlier exposure and aggregate stages in the complete standalone scripts, and uses the same imports. The illustrative factor and IBNR split remain assumptions; these cases are not a single forecast.
+The following stage compares stipulated IBNR components and recalculates reserves after a reporting delay. It follows the earlier aggregate and exposure stages in the complete standalone scripts, and uses the same imports. The illustrative factor and IBNR split remain assumptions; these cases are not a single forecast.
 
 ```{=latex}
 \ifdim\dimexpr\pagegoal-\pagetotal\relax<10\baselineskip\newpage\fi
@@ -2859,7 +3075,16 @@ Volume-weighted factors are (150 + 168 + 120)/(100 + 120 + 80) = 1.46, (180 + 19
 
 Now suppose one further year of paid development is observed: the 2021 cohort reaches 220 at 48 months, 2022 reaches 144 at 36 months, and 2023 reaches 165 at 24 months. Refit the factors using all available pairs: 603/410 ≈ 1.47073, 517.2/438 ≈ 1.18082, and 418/373.2 ≈ 1.12004. Updated projected ultimates are 198, 220, 161.286 and 218.224, or 797.510 in total. The latest cumulative paid total is now 727, leaving 70.510 unpaid. The ultimate increases by approximately 24.752 from the prior 772.759, while unpaid falls from 151.559 because an additional 105.8 of payments have emerged. It would be wrong to treat the fall in unpaid alone as evidence that the earlier estimate was excessive: the valuation date and paid-to-date amount also changed. Investigate the drivers of the new diagonal and compare the selected pattern against other evidence before adopting the new projection.
 
-Mack's model supplements these factors with conditional moment assumptions. It assumes independent origin years and a common expected development factor at each age, with conditional variance governed by the preceding cumulative amount and an age-specific variance parameter under the stated weighting. Subject to those assumptions, its prediction-error calculation includes process and parameter components. For the triangle above, both programmes report aggregate Mack prediction standard error approximately 20.956. It is a standard error around a prediction, not a distribution-free 95% interval: a quantile needs further distributional assumptions. It also excludes uncertainty about model choice, inflation changes and any unmodelled tail. [Mack's original paper](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/E8D207F9A4DCE30300A76780FE510437/S0515036100011764a.pdf/distributionfree_calculation_of_the_standard_error_of_chain_ladder_reserve_estimates.pdf) develops the assumptions and calculation.
+Mack's model supplements these factors with conditional moment assumptions. It assumes independent origin years and a common expected development factor at each age, with conditional variance governed by the preceding cumulative amount and an age-specific variance parameter under the stated weighting. Subject to those assumptions, its prediction-error calculation includes process and parameter components. For the original triangle, before the extra diagonal, both programmes report aggregate Mack prediction standard error approximately 20.956. It is a standard error around a prediction, not a distribution-free 95% interval: a quantile needs further distributional assumptions. It also excludes uncertainty about model choice, inflation changes and any unmodelled tail. [Mack's original paper](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/E8D207F9A4DCE30300A76780FE510437/S0515036100011764a.pdf/distributionfree_calculation_of_the_standard_error_of_chain_ladder_reserve_estimates.pdf) develops the assumptions and calculation.
+
+To see where the uncertainty enters, predict just one step for 2023 using the original triangle. The three complete 12–24 month links are 1.50, 1.40, and 1.50 on starting volumes 100, 120, and 80. Their volume-weighted factor is 1.46, so the forecast for cumulative paid at 24 months is 110 × 1.46 = 160.6. Under this version of Mack's model the variance of the next cumulative amount is the current amount times an age-specific scale, denoted by σ². Dividing by the square of the current amount gives the variance of the link ratio. Larger starting volumes therefore give more precise ratios under the model.
+
+Estimate the scale by weighting each squared ratio deviation by its starting volume. Divide by two because we used three links to fit one common factor. This gives (100 × 0.04² + 120 × 0.06² + 80 × 0.04²)/2 = 0.36. Two sources of prediction error now have different effects.
+
+- **Process variation** remains even if we know the true factor. The next payment experience can depart from its conditional mean. For starting volume 110, the estimated variance is 110 × 0.36 = 39.60.
+- **Parameter uncertainty** arises because another set of older cohorts would give a different fitted factor. The older starting volumes sum to 300. Their independent next amounts have combined variance estimated as 300 × 0.36. Dividing their total by 300 to estimate the factor divides this variance by 300 squared, giving 0.36/300. Multiplying the fitted factor by 110 then contributes 110² × 0.36/300 = 14.52 to prediction variance.
+
+For this single step the new origin is independent of the older ones. Add the variances in squared thousands of pounds, then take the square root of 54.12 to obtain a prediction standard error of about £7,357. Doubling the historical volume at the same scale halves the parameter contribution but leaves the process contribution unchanged. For the entire reserve, later development propagates uncertainty and several origins share fitted factors. Their estimation errors can move together. Adding separate origin variances without those covariance terms would miss part of the aggregate uncertainty.
 
 The last development factor here has only one observed link. There is no sample of multiple final-age residuals from which to estimate its variance directly. The examples use the packages' Mack final-age variance extrapolation convention (`est.sigma = "Mack"` in R); the R fit reports an extrapolated final-age sigma of approximately 0.33019, and the result of 20.956 depends on that convention and the fitted prior ages. Treating the extrapolated value as observed evidence would overstate what this triangle can establish. An added diagonal, an external tail assumption or different variance selection can change both the projection and uncertainty. Investigate origin-year dependence, calendar-year effects and changing claim practices before using the model for a decision.
 
@@ -2905,6 +3130,24 @@ print('Latest, projected ultimate and unpaid by origin (£000):')
 print(result.to_string(index=False))
 print('Total unpaid and Mack prediction standard error (£000):',
       unpaid.sum(), aggregate_se)
+
+# Isolate one step for 2023 using only the three complete 12–24 links.
+wide = cells.pivot(index="origin_year", columns="age_months", values="cumulative")
+links = wide[[12, 24]].dropna()
+volume = links[12].sum()
+factor = links[24].sum() / volume
+weighted_errors = links[12] * (links[24] / links[12] - factor) ** 2
+sigma_sq = weighted_errors.sum() / (len(links) - 1)
+
+current = wide.loc[2023, 12]
+process = current * sigma_sq
+parameter = current ** 2 * sigma_sq / volume
+one_step_se = np.sqrt(process + parameter)
+print("2023 age-24 forecast and prediction standard error (£000):",
+      current * factor, one_step_se)
+print("Process and parameter variance in squared £000:", process, parameter)
+assert np.allclose([sigma_sq, process, parameter], [.36, 39.6, 14.52])
+assert np.isclose(one_step_se, np.sqrt(54.12))
 
 # Add one genuinely observed diagonal and refit the volume-weighted factors.
 new_cells = pd.DataFrame([
@@ -2975,6 +3218,27 @@ print(result)
 cat("Fitted and extrapolated age sigmas:", model$sigma, "\n")
 cat("Total unpaid and Mack prediction standard error (£000):", sum(unpaid),
     aggregate_se, "\n")
+
+# Isolate one step for 2023 using only the three complete 12–24 links.
+links <- tibble(start = triangle[, "12"], finish = triangle[, "24"]) |>
+  filter(!is.na(finish))
+volume <- sum(links$start)
+factor <- sum(links$finish) / volume
+weighted_errors <- links$start * (links$finish / links$start - factor)^2
+sigma_sq <- sum(weighted_errors) / (nrow(links) - 1)
+
+current <- triangle["2023", "12"]
+process <- current * sigma_sq
+parameter <- current^2 * sigma_sq / volume
+one_step_se <- sqrt(process + parameter)
+print(list(
+  forecast_24 = current * factor, prediction_se = one_step_se,
+  process_variance = process, parameter_variance = parameter
+))
+stopifnot(
+  abs(sigma_sq - .36) < 1e-8, abs(process - 39.6) < 1e-8,
+  abs(parameter - 14.52) < 1e-8, abs(one_step_se - sqrt(54.12)) < 1e-8
+)
 
 # Add a genuinely observed diagonal and refit the volume-weighted factors.
 new_cells <- tribble(
@@ -3093,6 +3357,10 @@ except ValueError:
 else:
     raise AssertionError('under-dispersion was not rejected')
 
+```
+
+```{=latex}
+\ifdim\dimexpr\pagegoal-\pagetotal\relax<8\baselineskip\newpage\fi
 ```
 
 **R:**
@@ -3896,7 +4164,8 @@ for label, scenario in [('base', base), ('higher', higher)]:
           steps(scenario["annual"]["maximum"], True),
           steps(scenario["annual"]["gross"], True))
 
-print('gross/net rate (£ per policy-year):', [base[name] for name in ("gross_rate", "net_rate")])
+print('gross/net rate (£ per policy-year):',
+      [base[name] for name in ("gross_rate", "net_rate")])
 print('higher-value gross, ceded, net annual:', higher["annual"][["gross", "ceded", "net"]])
 print('higher-value gross/net rate (£ per policy-year):',
       [higher[name] for name in ("gross_rate", "net_rate")])
@@ -3947,6 +4216,17 @@ assert steps(higher["annual"]["gross"], True) == [5, 4, 4, 3, 3, 3, 3, 2, 2, 1, 
 assert (gross_q, net_q) == (300, 150)
 assert (gross_q - sum(base["annual"]["gross"]) / 5,
         net_q - sum(base["annual"]["net"]) / 5) == (90, 40)
+
+# Compare two buffers against the same funded mean, in £000.
+annual = base["annual"]
+funded = annual.net.mean() + 35
+required = net_q - annual.net.mean()
+gap = max(net_q - funded, 0)
+worst_gap = annual.net.max() - (annual.net.mean() + required)
+print("Funding, quantile gap, worst gap after increasing the buffer (£000):",
+      funded, gap, worst_gap)
+assert (funded, gap, required, worst_gap) == (145, 5, 40, 50)
+assert (annual.gross.max(), annual.net.max()) == (400, 200)
 ```
 
 ```{=latex}
@@ -4092,19 +4372,41 @@ stopifnot(
   gross_q == 300, net_q == 150,
   gross_q - mean(base$gross) == 90, net_q - mean(base$net) == 40
 )
+
+# Compare two buffers against the same funded mean, in £000.
+funded <- mean(base$net) + 35
+required <- net_q - mean(base$net)
+gap <- max(net_q - funded, 0)
+worst_gap <- max(base$net) - (mean(base$net) + required)
+print(list(funded = funded, quantile_gap = gap, revised_worst_gap = worst_gap))
+stopifnot(
+  funded == 145, required == 40, gap == 5, worst_gap == 50,
+  max(base$gross) == 400, max(base$net) == 200
+)
 ```
 
 ## Compound Risk, Credibility and Layer Pricing
 
-This cross-route case connects the earlier count–severity, segment credibility and occurrence-layer explanations. Follow the three calculations first; complete language examples appear afterwards.
+The `syllabus_foundations` scripts develop three earlier ideas in sequence. Run the [compound loss](#syllabus-foundations-python), [credibility](#syllabus-foundations-credibility-python) and [layer pricing](#syllabus-foundations-layer-python) stages in order, or run the complete script in your chosen language. Each stage follows its explanation. The separate sampling example uses its own script.
 
 ### Annual Compound Loss
 
-The earlier finite distribution established how a mean and a tail answer different questions. Now suppose the number of claims in one year is Poisson with mean two, and each claim independently costs either £100 or £300 with equal probability. The expected severity is £200 and its second moment is £50,000. For this compound model, expected annual loss is 2 × £200 = £400 and its variance is 2 × £50,000 = £100,000 in squared pounds; the probability of no claim is exp(−2), approximately 13.5%. The variance uses the second moment rather than simply multiplying the variance of severity: claim count varies too. A simulation of 100,000 years provides a numerical check, not evidence that these stipulated distributions fit a real book. The programme compares 1,000, 10,000 and 100,000 simulated years with the analytic standard error of the sample mean, √(100,000/n). It also replaces the £300 severity with £500, increasing the expected annual loss to £600 and changing the simulated probability of exceeding £600. More simulation reduces Monte Carlo error; it does not reduce uncertainty about the model or its parameters. Under this model the exact probability of annual loss at most £900 is approximately 0.9387 and at most £1,000 is approximately 0.9641, so the smallest loss with cumulative probability at least 95% is £1,000. It exceeds the £400 mean by £600. A decision-maker can compare that conditional buffer with available resources, but this stipulated-model quantile is not a calibrated capital requirement.
+The earlier finite distribution established how a mean and a tail answer different questions. Now suppose the number of claims in one year is Poisson with mean two, and each claim independently costs either £100 or £300 with equal probability. Assume the amounts are independent of the count. Expected severity is £200, so expected annual loss is 2 × £200 = £400. The probability of no claim is exp(−2), approximately 13.5%.
+
+Write X for one claim amount in pounds. Its **second moment** E[X²] is the average squared amount, (100² + 300²)/2 = 50,000 in squared pounds. Subtract the squared mean to get the severity variance, 50,000 − 200² = 10,000. Two sources of variation enter the annual total.
+
+- With a fixed count of k independent claims, the variance is k × 10,000. Averaging over counts gives 2 × 10,000 = 20,000.
+- The expected total for k claims is 200 × k. A Poisson count has variance equal to its mean, here two, so variation in the count adds 200² × 2 = 80,000.
+
+The total variance is 100,000 in squared pounds. This explains why multiplying the mean count by E[X²] works for this Poisson model. A different count variance would change the second contribution.
+
+Simulating 100,000 years checks the calculation under the stipulated distributions. For samples of n = 1,000, 10,000 and 100,000 simulated years, the programme reports the sample mean alongside its theoretical standard error, √(100,000/n). It also replaces the £300 severity with £500, increasing the expected annual loss to £600 and changing the simulated probability of exceeding £600. More simulation reduces Monte Carlo error; it does not reduce uncertainty about the model or its parameters.
+
+Return to the original £100 and £300 claim amounts. The exact probability of annual loss at most £900 is approximately 0.9387 and at most £1,000 is approximately 0.9641, so the smallest loss with cumulative probability at least 95% is £1,000. It exceeds the £400 mean by £600. A decision-maker can compare that conditional buffer with available resources, but this stipulated-model quantile is not a calibrated capital requirement.
 
 ![Compound annual loss probabilities under the stipulated Poisson and two-point severity model; zero loss has probability approximately 13.5% and the mean is £400.](figures/compound_poisson.png){width=95%}
 
-The plotted spikes are exact probabilities under the stipulated model, calculated by splitting the Poisson count into independent £100 and £300 claim counts. The synthetic figure is reproducible with `figures/compound_distribution.py`. The displayed horizontal range omits very small far-tail probabilities; the graph is not a fitted claims distribution.
+The plotted spikes are exact model probabilities. Assigning each claim independently to either size with equal probability splits the Poisson count into two independent Poisson counts, each with mean 2 × ½ = 1. For a given total, add the probabilities of all pairs of counts that produce it. For example, £300 can come from three £100 claims or one £300 claim. The synthetic figure is reproducible with `figures/compound_distribution.py`. The displayed horizontal range omits very small far-tail probabilities; the graph is not a fitted claims distribution.
 
 **Code stage: Compound.** This first stage begins the complete standalone scripts.
 
@@ -4122,7 +4424,13 @@ import pandas as pd
 frequency = 2.0
 severity = np.array([100.0, 300.0])
 expected_annual = frequency * severity.mean()
-variance_annual = frequency * np.mean(severity ** 2)
+second_moment = np.mean(severity ** 2)
+variance_annual = frequency * second_moment
+# The Poisson count has variance equal to its mean.
+size_component = frequency * np.mean((severity - severity.mean()) ** 2)
+count_component = frequency * severity.mean() ** 2
+assert (second_moment, size_component, count_component) == (50_000, 20_000, 80_000)
+assert size_component + count_component == variance_annual
 zero_probability = math.exp(-frequency)
 
 # Simulate event counts then severities within each annual count.
@@ -4167,7 +4475,15 @@ library(tibble)
 frequency <- 2
 severity <- c(100, 300)
 expected_annual <- frequency * mean(severity)
-variance_annual <- frequency * mean(severity^2)
+second_moment <- mean(severity^2)
+variance_annual <- frequency * second_moment
+# The Poisson count has variance equal to its mean.
+size_component <- frequency * mean((severity - mean(severity))^2)
+count_component <- frequency * mean(severity)^2
+stopifnot(
+  second_moment == 50000, size_component == 20000, count_component == 80000,
+  size_component + count_component == variance_annual
+)
 zero_probability <- exp(-frequency)
 
 # Retain empty years when grouping simulated event losses.
@@ -4343,7 +4659,8 @@ print('Credibility and normal posterior:')
 print(sample_sizes.to_string(index=False))
 
 # Use the four-observation posterior loss cost in a 70% loss-ratio indication.
-selected_loss_cost = sample_sizes.loc[0, 'posterior_mean']
+by_size = sample_sizes.set_index("observations")
+selected_loss_cost = by_size.loc[4, "posterior_mean"]
 selected_premium = selected_loss_cost / .70
 print('Selected loss cost and gross premium per exposure (£):',
       selected_loss_cost, selected_premium)
@@ -4386,17 +4703,25 @@ cat(
 
 ### Pricing an Occurrence Layer
 
-For an exposure-based treaty indication, use event losses of £100,000, £200,000 or £300,000 with equal probability, an annual event frequency of 1.2 and the existing £150,000 excess of £100,000 occurrence layer. Per-event recoveries are £0, £100,000 and £150,000, so their mean is £83,333 and the expected annual recovery is £100,000. If expense and margin are 20% and 10% of premium, the illustrative premium is £100,000 / 0.70 = £142,857. At frequency 1.5 the expected recovery rises to £125,000 and the same loading gives £178,571. Compare this exposure-based estimate with the earlier observed five-year layer recoveries: their annual burning cost is also £100,000, but agreement here is constructed, not independent validation. The two bases must not be mixed: this exposure model has expected gross event loss 1.2 × £200,000 = £240,000, so after its £100,000 expected ceded loss the retained mean is £140,000. The separate historical catalogue has gross mean £210,000 and ceded mean £100,000, leaving £110,000. Their equal ceded means are stipulated coincidences, not evidence that the underlying portfolios or gross means match. Neither expected future recovery is cash already collected on historical claims. Exposure rating projects current exposure through an assumed loss distribution; burning cost relies on adjusted historical recoveries. A basic limited-loss comparison makes the curve idea concrete. At attachment £100,000, the mean excess loss without an upper limit is (0 + 100 + 200)/3 = £100,000 per event; applying the £150,000 limit reduces it to £83,333. At attachment £250,000 the corresponding unlimited mean excess is (0 + 0 + 50)/3 = £16,667. These two attachments are points on the mean-excess function derived from the stipulated original losses; they show why a loss-size curve helps compare layers. They are not themselves a fitted original-loss curve: the latter requires a defined loss scale, exposure basis and distribution over losses, with sufficient external or portfolio evidence. Three stipulated points do not fit or validate a market curve. Reinstatements, exposure change, uncertainty, brokerage, discounting and capital loadings are excluded, so neither amount is a market quote.
+For an exposure-based treaty indication, use event losses of £100,000, £200,000 or £300,000 with equal probability, an annual event frequency of 1.2 and the existing £150,000 excess of £100,000 occurrence layer. Per-event recoveries are £0, £100,000 and £150,000, so their mean is £83,333 and the expected annual recovery is £100,000. If expense and margin are 20% and 10% of premium, the illustrative premium is £100,000 / 0.70 = £142,857. At frequency 1.5 the expected recovery rises to £125,000 and the same loading gives £178,571.
+
+The earlier five equally weighted years form a **prospective** catalogue. They give a gross annual mean of £210,000, ceded mean of £100,000, and retained mean of £110,000. The exposure model above instead gives 1.2 × £200,000 = £240,000 gross and £140,000 retained. Their matching ceded means are a constructed coincidence. Neither model supplies observed historical recoveries or cash receipts.
+
+A **burning cost** estimate starts from historical losses. For a separate synthetic history, suppose four equally exposed past years have zero events in the first year and one event apiece of £150,000, £200,000, and £300,000 in the other years. Assume losses are already developed to ultimate and adjusted to the prospective cost level and cover. Applying the same layer to each occurrence gives annual recoveries of £0, £50,000, £100,000, and £150,000. Including the empty year gives an annual burning cost of £75,000 in money terms, or approximately £107,143 of premium with the same loading. Omitting that year would inflate the cost to £100,000 and create spurious agreement with the prospective models. With unequal exposure, first relate adjusted losses to comparable exposure and apply the resulting rate to the future book. Check how changing limits affect that comparison, as discussed in the [CAS study of limits drift in experience rating](https://forum.casact.org/article/165186-a-practitioner-s-guide-to-adjusting-for-limits-drift-in-experience-rating). Four years provide little evidence for rare events.
+
+Return to the three equally likely prospective severities, in £000. For attachment 100, the unlimited payment above attachment is 0, 100, or 200. Its **unconditional expected excess** is 300/3 = 100 per event. The [conditional mean excess](https://nonlifemaths.github.io/chap14.html) averages only over losses strictly above attachment, giving 300/2 = 150. Multiply 150 by the exceedance probability 2/3 to recover 100. At attachment 250, only the 300 loss exceeds it. Conditional mean excess is 50 and unconditional expected excess is 50/3, about 16.67. If no losses can exceed the attachment, expected payment is zero but there is no conditional mean to calculate.
+
+Subtract the unconditional expectations at 100 and 250 to remove payments above the layer limit. The result is 100 − 50/3 = 83⅓ per event, matching the direct calculation. Subtracting the conditional means would use different denominators. These stipulated losses cannot validate a market curve. Reinstatements, exposure change, uncertainty, brokerage, discounting, and capital loadings are excluded, so the indications are illustrative.
 
 ![Three equally likely gross event losses of £100k, £200k and £300k have layer recoveries of £0, £100k and £150k respectively.](figures/layer_pricing.png){width=95%}
 
 The synthetic layer diagram, generated by `figures/layer_pricing.py`, keeps the gross event and its recovery together: each event is treated separately before annual aggregation. The recovery stops increasing at the stated £150,000 limit.
 
-The staged paired programmes print the compound moment check, the two credibility weights and the layer-recovery table. They use independent language-specific random generators with the same stated seed; their individual simulations need not match. Both use the same distributions and broad tolerances around the analytic targets. Losses in the first two exercises are in pounds; the treaty table is in thousands of pounds. The tests check the declared example, not the assumptions behind it.
+Together the three stages print the compound moment check, the two credibility weights and the layer-recovery table. They use independent language-specific random generators with the same stated seed; their individual simulations need not match. Both use the same distributions and broad tolerances around the analytic targets. Losses in the first two exercises are in pounds; the treaty table is in thousands of pounds. The tests check the declared example, not the assumptions behind it.
 
 
 
-**Code stage: Layer.** Continue from the preceding stage; its inputs and imports are needed. The complete standalone scripts contain all stages.
+**Code stage: Layer.** Continue from the [credibility stage](#syllabus-foundations-credibility-python). The final checks also use the simulated losses and imports from the [compound stage](#syllabus-foundations-python).
 
 **Python:**
 
@@ -4415,15 +4740,36 @@ print(scenarios.to_string(index=False))
 
 # Compare separate gross and ceded bases; equal ceded means do not equate models.
 exposure_gross_mean = 1.2 * events['gross_loss'].mean()
-exposure_ceded_mean = scenarios.loc[0, 'annual_recovery']
+by_frequency = scenarios.set_index("annual_frequency")
+exposure_ceded_mean = by_frequency.loc[1.2, "annual_recovery"]
 exposure_retained_mean = exposure_gross_mean - exposure_ceded_mean
 catalogue_gross_mean = 210.0
 catalogue_ceded_mean = 100.0
 catalogue_retained_mean = catalogue_gross_mean - catalogue_ceded_mean
 print('Exposure-model gross, ceded, retained (£000):',
       exposure_gross_mean, exposure_ceded_mean, exposure_retained_mean)
-print('Historical catalogue gross, ceded, retained (£000):',
+print('Prospective catalogue gross, ceded, retained (£000):',
       catalogue_gross_mean, catalogue_ceded_mean, catalogue_retained_mean)
+
+# Separate historical annual losses, developed and on today's basis.
+# Each year has equal exposure and at most one occurrence. Year 1 is empty.
+history = pd.DataFrame({"year": [1, 2, 3, 4], "gross": [0, 150, 200, 300]})
+history["ceded"] = (history.gross - 100).clip(lower=0, upper=150)
+burning_cost = history.ceded.mean()
+print("Historical annual burning cost and loaded premium (£000):",
+      burning_cost, burning_cost / .70)
+assert history.ceded.tolist() == [0, 50, 100, 150] and burning_cost == 75
+assert np.isclose(burning_cost / .70, 750 / 7)
+
+# Average over every event for pricing, or only exceedances for mean excess.
+for attachment, target in [(100, 150), (250, 50)]:
+    excess = (events.gross_loss - attachment).clip(lower=0)
+    above = excess > 0
+    conditional = excess[above].mean()
+    print("Attachment, expected excess and conditional mean excess (£000):",
+          attachment, excess.mean(), conditional)
+    assert conditional == target
+    assert np.isclose(excess.mean(), above.mean() * conditional)
 
 # Thinning gives independent Poisson(1) counts: k £100 units arise from
 # k - 3j small claims and j large claims, for j = 0,...,floor(k/3).
@@ -4446,7 +4792,7 @@ assert catalogue_retained_mean == 110
 assert quantile_95 == 1000
 assert np.allclose(sample_sizes['weight'], [.5, .2])
 assert np.allclose(sample_sizes['posterior_mean'], [500, 440])
-assert np.isclose(sample_sizes.loc[0, 'posterior_variance'], 5000)
+assert np.isclose(by_size.loc[4, "posterior_variance"], 5000)
 assert np.allclose(events['layer_recovery'], [0, 100, 150])
 assert np.allclose(scenarios['annual_recovery'], [100, 125])
 assert np.allclose(scenarios['premium'], [100 / .7, 125 / .7])
@@ -4482,8 +4828,32 @@ cat(
   exposure_gross_mean, exposure_ceded_mean, exposure_retained_mean, "\n"
 )
 cat(
-  "Historical catalogue gross, ceded, retained (£000):",
+  "Prospective catalogue gross, ceded, retained (£000):",
   catalogue_gross_mean, catalogue_ceded_mean, catalogue_retained_mean, "\n"
+)
+
+# Separate historical annual losses, developed and on today's basis.
+# Each year has equal exposure and at most one occurrence. Year 1 is empty.
+history <- tibble(year = 1:4, gross = c(0, 150, 200, 300)) |>
+  mutate(ceded = pmin(pmax(gross - 100, 0), 150))
+burning_cost <- mean(history$ceded)
+print(list(annual_burning_cost = burning_cost, premium = burning_cost / .70))
+stopifnot(
+  all(history$ceded == c(0, 50, 100, 150)), burning_cost == 75,
+  abs(burning_cost / .70 - 750 / 7) < 1e-8
+)
+
+# Average over every event for pricing, or only exceedances for mean excess.
+excess <- tidyr::crossing(attachment = c(100, 250), loss = layer_events$gross_loss) |>
+  mutate(amount = pmax(loss - attachment, 0)) |>
+  summarise(
+    expected = mean(amount), probability = mean(amount > 0),
+    conditional = mean(amount[amount > 0]), .by = attachment
+  )
+print(excess)
+stopifnot(
+  all(excess$conditional == c(150, 50)),
+  all(abs(excess$expected - excess$probability * excess$conditional) < 1e-8)
 )
 
 # Thinning gives independent Poisson(1) counts: k £100 units arise from
@@ -4523,20 +4893,20 @@ stopifnot(
 
 ### From a Limited-Loss Curve to a Layer
 
-A normalized limited-loss curve shows the share of total expected loss retained in the limited expected loss at each limit; it is not the probability that a claim is below that limit. This synthetic example uses absolute losses of £100,000, £200,000 and £300,000, each equally likely. Define L(x) = E[min(X, x)] / E[X]. The mean severity is £200,000. At £100,000, all three limited losses are £100,000, so L(100) = 0.5. At £250,000 the limited amounts are 100, 200 and 250 (£000), giving L(250) = 11/12. The difference, multiplied by £200,000, gives £83,333 expected recovery per event for a £150,000 layer excess of £100,000. Directly applying the layer gives 0, 100 and 150 (£000), confirming the same mean.
+A normalised limited-loss curve shows the share of total expected loss retained in the limited expected loss at each limit; it is not the probability that a claim is below that limit. This synthetic example uses absolute losses of £100,000, £200,000 and £300,000, each equally likely. Define L(x) = E[min(X, x)] / E[X]. The mean severity is £200,000. At £100,000, all three limited losses are £100,000, so L(100) = 0.5. At £250,000 the limited amounts are 100, 200 and 250 (£000), giving L(250) = 11/12. The difference, multiplied by £200,000, gives £83,333 expected recovery per event for a £150,000 layer excess of £100,000. Directly applying the layer gives 0, 100 and 150 (£000), confirming the same mean.
 
-At stipulated annual event frequency 1.2, expected annual recovery is £100,000; if expenses and margin take 30% of premium, divide by 0.70 for an illustrative £142,857 indication. This curve is a discrete, normalized severity illustration, not a calibrated property market original-loss curve or a fitting procedure. Loss scale, exposure, policy limits, inflation and underlying distribution matter; the three points do not validate a market curve. See [Clark, *Basics of Reinsurance Pricing*](https://www.casact.org/sites/default/files/2021-03/8_Clark.pdf) for reinsurance pricing methods and their assumptions.
+At stipulated annual event frequency 1.2, expected annual recovery is £100,000; if expenses and margin take 30% of premium, divide by 0.70 for an illustrative £142,857 indication. This curve is a discrete, normalised severity illustration, not a calibrated property market original-loss curve or a fitting procedure. Loss scale, exposure, policy limits, inflation and underlying distribution matter; the three points do not validate a market curve. See [Clark, *Basics of Reinsurance Pricing*](https://www.casact.org/sites/default/files/2021-03/8_Clark.pdf) for reinsurance pricing methods and their assumptions.
 
-| Limit (£000) | Normalized limited expected loss |
+| Limit (£000) | Normalised limited expected loss |
 |---:|---:|
 | 0 | 0 |
 | 100 | 0.5 |
 | 250 | 11/12 |
 | 300 | 1 |
 
-![Synthetic normalized limited-loss curve increasing from zero to one, with markers at 100 and 250 thousand pounds.](figures/practical_curve.png){width=80%}
+![Synthetic normalised limited-loss curve increasing from zero to one, with markers at 100 and 250 thousand pounds.](figures/practical_curve.png){width=80%}
 
-Continue the complete standalone scripts from the preceding stages; amounts here are £000.
+Return to the `practical_expansion` scripts. The [workshop stage](#practical-workshop-python) supplies the imports used here and in the [treaty stage](#practical-treaty-python). Amounts in this calculation are £000.
 
 **Python:**
 
@@ -4549,9 +4919,8 @@ attachments["limited_mean"] = attachments.limit.map(
     lambda x: severity.clip(upper=x).mean()
 )
 attachments["normalized"] = attachments.limited_mean / mean_severity
-layer_mean = mean_severity * (
-    attachments.loc[2, "normalized"] - attachments.loc[1, "normalized"]
-)
+curve = attachments.set_index("limit")["normalized"]
+layer_mean = mean_severity * (curve.loc[250] - curve.loc[100])
 annual_layer = 1.2 * layer_mean
 layer_premium = annual_layer / 0.70
 print("Synthetic limited-loss curve:\n", attachments.to_string(index=False))
@@ -4628,7 +4997,7 @@ For an aggregate stop-loss, suppose four equally likely annual gross losses are 
 | 300 | 100 |
 | 600 | 200 |
 
-Continue from the previous code stages or run the complete standalone scripts.
+Continue the `practical_expansion` scripts from the [limited-loss curve stage](#practical-curve-python), retaining the imports from the [workshop stage](#practical-workshop-python).
 
 **Python:**
 
@@ -4651,7 +5020,7 @@ print("Required gross premium and actual/target profit (£000):",
 assert abs(required_gross - 1600 / 7) < 1e-10
 assert actual_profit == 40 and target_profit == 25
 
-# Four equally likely annual aggregate losses; stop-loss £200 xs £200.
+# Four equally likely annual totals. Stop-loss £200,000 excess of £200,000.
 years = pd.DataFrame({"annual_loss": [0, 100, 300, 600]})
 years["recovery"] = (years.annual_loss - 200).clip(lower=0, upper=200)
 expected_recovery = years.recovery.mean()
@@ -4689,7 +5058,7 @@ stopifnot(
   actual_profit == 40, target_profit == 25
 )
 
-# Four equally likely annual aggregate losses; stop-loss £200 xs £200.
+# Four equally likely annual totals. Stop-loss £200,000 excess of £200,000.
 years <- tibble(annual_loss = c(0, 100, 300, 600)) |>
   mutate(recovery = pmin(pmax(annual_loss - 200, 0), 200))
 expected_recovery <- mean(years$recovery)
@@ -4750,7 +5119,9 @@ assert abs(inward.loc[1, "unpaid"] - 1040 / 7) < 1e-10
 # Assume all premiums and expenses are paid in cash and no other cash flows.
 accounts = pd.DataFrame({"earned_premium": [1000.0], "incurred_loss": [650.0],
                          "expenses": [250.0], "claims_paid": [400.0]})
-accounts["underwriting_result"] = accounts.earned_premium - accounts.incurred_loss - accounts.expenses
+accounts["underwriting_result"] = (
+    accounts.earned_premium - accounts.incurred_loss - accounts.expenses
+)
 accounts["cash_change"] = accounts.earned_premium - accounts.claims_paid - accounts.expenses
 print("Simplified financial comparison:\n", accounts.to_string(index=False))
 assert accounts.loc[0, "underwriting_result"] == 100
@@ -4853,11 +5224,13 @@ The small event-year catalogue in the catastrophe section makes the mechanics vi
 
 ### Historical Recovery Is Not Cash
 
-Return to the 31 December 2024 accident-year snapshot. Of the £600,000 gross ultimate, stipulate that the historical catastrophe event accounts for £100,000 paid, £100,000 case outstanding and a further £100,000 development to ultimate. The event's £300,000 ultimate is a subset of the portfolio ultimate. The stated occurrence layer recovers £150,000 at ultimate; assume no recovery has yet been collected and the full amount is recoverable. Gross portfolio unpaid is £200,000; subtracting the £150,000 expected outstanding recovery gives a net unpaid economic comparison of £50,000. Gross ultimate less ceded ultimate is £450,000 and, with no recovery collected, net paid is £400,000. These are loss-only nominal figures, not a conclusion that a particular reporting framework permits net presentation or recognises precisely this asset.
+Return to the 31 December 2024 accident-year snapshot. Of the £600,000 gross ultimate, stipulate that the historical catastrophe event accounts for £200,000 paid, £50,000 case outstanding, and a further £50,000 development to ultimate. The event's £300,000 ultimate is a subset of the portfolio ultimate. The stated occurrence layer recovers £150,000 at ultimate; assume no recovery has yet been collected and the full amount is recoverable. Gross portfolio unpaid is £200,000; subtracting the £150,000 expected outstanding recovery gives a net unpaid economic comparison of £50,000. Gross ultimate less ceded ultimate is £450,000 and, with no recovery collected, net paid is £400,000. These are loss-only nominal figures, not a conclusion that a particular reporting framework permits net presentation or recognises precisely this asset.
+
+Why can the £150,000 receivable exceed the event's £100,000 remaining gross payments? With £200,000 already paid on the occurrence, £100,000 of payments lie above the retention. We assume no reimbursement yet. A further £50,000 of the future £100,000 exhausts the layer. The event alone contributes −£50,000 to the net unpaid comparison, offset by £100,000 ordinary gross unpaid. This is a timing effect on recoveries. Both groups still have positive gross unpaid.
 
 A reinsurance recoverable needs its own estimate: treaty attachment, event definition, claim allocation, timing, collateral, counterparty and collectability can all matter. The insurer still owes valid policyholder claims even if the reinsurer pays late or defaults. The [NAIC reinsurance overview](https://content.naic.org/insurance-topics/reinsurance) discusses risk transfer and regulatory credit; requirements depend on the jurisdiction and arrangements. A receivable is not cash. For comparison, the prior-based reserving method gives about £608,333 gross ultimate and £208,333 gross unpaid. Do not automatically combine that alternative portfolio estimate with the chain-ladder event allocation: a consistent event-level alternative and treaty analysis would be needed.
 
-A separate allocation sensitivity holds the portfolio's £600,000 gross ultimate and £400,000 paid fixed but supposes the selected historical event ultimate is £240,000 rather than £300,000; the £60,000 difference is attributed to other loss. Under the same occurrence layer, recovery falls from £150,000 to £140,000, so gross unpaid remains £200,000 while the loss-only net unpaid comparison rises from £50,000 to £60,000. This is an allocation assumption, not evidence that the revised split is correct. If the £140,000 is collectible but received after the cash horizon, it can remain an estimated receivable while contributing no cash during that horizon; accounting recognition and discounting require their own basis. The allocation and settlement date can therefore change reinsurance and liquidity conclusions without changing gross loss.
+A separate allocation sensitivity holds the portfolio's £600,000 gross ultimate and £400,000 paid fixed but supposes the selected historical event ultimate is £240,000 rather than £300,000; the £60,000 difference is attributed to other loss. Keeping the same 50 claims leaves £40,000 event unpaid against £50,000 case, implying a £10,000 release. Ordinary unpaid rises to £160,000. Under the same occurrence layer, recovery falls from £150,000 to £140,000, so gross unpaid remains £200,000 while the loss-only net unpaid comparison rises from £50,000 to £60,000. This is an allocation assumption, not evidence that the revised split is correct. If the £140,000 is collectible but received after the cash horizon, it can remain an estimated receivable while contributing no cash during that horizon; accounting recognition and discounting require their own basis. The allocation and settlement date can therefore change reinsurance and liquidity conclusions without changing gross loss.
 
 A dated reconciliation makes the timing distinction concrete. This is a separate loss-only vignette, not an extra flow in the later cash scenario. At 31 December 2024, suppose opening cash is £1 million and gross unpaid is £200,000. In the baseline, the selected £150,000 recovery is fully collectible and received on 31 December 2025. In the alternative allocation, the £140,000 recovery is fully collectible but not received until 1 March 2026. Stipulate that the full £200,000 gross claim is paid on 1 June 2025, no other flows occur, and both recoverables are recognised at their nominal stated amounts for this comparison. At the 2025 year-end horizon, baseline cash is £950,000 and its receivable is zero; alternative cash is £800,000 and its receivable is £140,000. Gross unpaid is zero in both. Cash plus the assumed receivable is therefore £950,000 versus £940,000: the £10,000 difference is the changed allocation, while the £140,000 timing delay explains the much larger cash difference. On 1 March 2026, assuming no other flows and full collection, the alternative has £940,000 cash and no receivable. These are undiscounted bookkeeping assumptions, not an accounting opinion: recognition, present value, credit risk, payment date and treaty terms require separate evidence and applicable rules.
 
@@ -4884,7 +5257,9 @@ ultimate = 600
 prior = 650
 cdf = 1.2
 bf = incurred + prior * (1 - 1 / cdf)
-event_paid, event_case, event_ultimate = 100, 100, 300
+# The first 50 C1 records share the event. Each has 4 paid and 1 in case.
+event_paid, event_case, event_ultimate = 50 * 4, 50 * 1, 300
+assert event_ultimate - event_paid - event_case == 50
 
 assert event_paid + event_case <= event_ultimate <= ultimate
 recover = min(max(event_ultimate - 100, 0), 150)
@@ -4917,9 +5292,11 @@ ultimate <- 600
 prior <- 650
 cdf <- 1.2
 bf <- incurred + prior * (1 - 1 / cdf)
-event_paid <- 100
-event_case <- 100
+# The first 50 C1 records share the event. Each has 4 paid and 1 in case.
+event_paid <- 50 * 4
+event_case <- 50 * 1
 event_ultimate <- 300
+stopifnot(event_ultimate - event_paid - event_case == 50)
 
 stopifnot(event_paid + event_case <= event_ultimate, event_ultimate <= ultimate)
 recover <- min(max(event_ultimate - 100, 0), 150)
@@ -4953,13 +5330,15 @@ Now suppose only 120 of the historical recovery is collected during the period a
 
 <a id="update-the-decision-after-c2"></a>
 
-On 1 February 2025, the observed ledger contains £410,000 paid and £540,000 incurred. Use the already introduced hypothetical later-age 1.10 factor, giving £594,000 ultimate and £184,000 remaining gross unpaid. Stipulate that C2 is ordinary rather than part of the £300,000 historical catastrophe event, no recovery has been collected and the full £150,000 is still collectible. Assume the £10,000 C2 payment was made from the former £1 million opening cash, leaving £990,000, with no other intervening flows. These explicit assumptions are required for an updated calculation; the historical event allocation and pattern still need evidence.
+Return to the 1 February 2025 ledger and vary the recovery assumption separately from the C2 update. Start with full collection as a comparison, then carry forward the warning about £120,000 receipts. The observed ledger contains £410,000 paid and £540,000 incurred. Use the already introduced hypothetical later-age 1.10 factor, giving £594,000 ultimate and £184,000 remaining gross unpaid. Keep C2 in the ordinary group. Assume no recovery has been collected and the full £150,000 is still collectible. Assume the £10,000 C2 payment was made from the former £1 million opening cash, leaving £990,000, with no other intervening flows. These explicit assumptions are required for an updated calculation; the historical event allocation and pattern still need evidence. The event still has £100,000 gross unpaid. Ordinary gross unpaid is £294,000 less £210,000 paid, or £84,000. Deducting the uncollected £150,000 from the combined £184,000 leaves £34,000 net unpaid.
 
-For the same prospective 1,000 policy-years and one-year cost trend, the revised ordinary allowance is £308,700. Add the £110,000 retained catastrophe mean and £110,000 treaty cost to get £528,700 net expected loss and treaty cost, before the same expense and margin load. The net indication becomes approximately £755.29 per policy-year. On the deliberately simplified settlement basis used earlier, collect £150,000, pay the £184,000 outstanding historical claims, receive this premium, pay 25% premium expenses and £528,700 expected future cost, and add the £90,000 incremental catastrophe stress. After the same £300,000 other liability the stressed closing surplus is approximately £603,764. This calculation assumes no closing claim or coverage reserves and ignores investment, tax and intra-period timing; it is not an accounting balance or regulatory capital figure.
+For the same prospective 1,000 policy-years and one-year cost trend, the revised ordinary allowance is £308,700. Add the £110,000 retained catastrophe mean and £110,000 treaty cost to get £528,700 net expected loss and treaty cost, before the same expense and margin load. The gross indication is (£308,700 + £210,000) / (0.70 × 1,000) = £741 per policy-year. The net indication becomes approximately £755.29 per policy-year. On the deliberately simplified settlement basis used earlier, collect £150,000, pay the £184,000 outstanding historical claims, receive this premium, pay 25% premium expenses and £528,700 expected future cost, and add the £90,000 incremental catastrophe stress. After the same £300,000 other liability the stressed closing surplus is approximately £603,764. This calculation assumes no closing claim or coverage reserves and ignores investment, tax and intra-period timing; it is not an accounting balance or regulatory capital figure.
 
-This updated result exceeds the illustrative £580,000 management trigger, but the result alone does not authorise a distribution. The newly reported claim is evidence that the earlier assumption of no further reports failed. Management retains the plan only provisionally, pauses a proposed distribution pending investigation of reporting lags and case adequacy, and requests a dated cash and recoverability review. Compare the earlier £598,214 frozen-snapshot result only as a different dated scenario: the £10,000 payment, revised factor and prospective premium have changed together. Neither number is an observed outcome, and a single late claim cannot establish the true reporting pattern.
+If the earlier collection warning still applies, use £120,000 with no further receipt. The gross unpaid and future prices stay fixed. Net unpaid rises to £184,000 − £120,000 = £64,000. The £30,000 reduction in receipts lowers stressed surplus to about £573,764, leaving a gap of £6,236 below the £580,000 trigger. The [February checks](#model-decision-python) show both scenarios.
 
-**Code stage: Cash.** Continue from the preceding stage; its inputs and imports are needed. The complete standalone scripts contain all stages.
+Full collection clears the trigger only on the stated assumptions. The late report itself warrants checking reporting lags and case adequacy before authorising a distribution. With reduced receipts the trigger also fails. Management pauses the proposed distribution, checks the treaty and counterparty evidence and updates the funding plan. Compare £603,764 with the frozen £598,214 only under full collection at both dates. The £10,000 payment, revised factor and prospective premium have changed together. Neither surplus is an observed outcome.
+
+**Code stage: Cash.** Continue from the [recovery stage](#risk-python) for the frozen December scenarios. The separate [February checks](#model-decision-python) use the updated ledger.
 
 **Python:**
 
@@ -4992,14 +5371,17 @@ assert isclose(shortfall["stressed_surplus"], base["stressed_surplus"] - 30)
 # Higher insured-value event catalogue: expected cost £546k; stress increment £79k.
 higher = cash_scenario(780, 546, 79)
 
-assert all(isclose(a, b, abs_tol=1e-8) for a, b in zip(higher.values(), [780,195,989,910,610]))
+assert all(
+    isclose(a, b, abs_tol=1e-8) for a, b in zip(higher.values(), [780,195,989,910,610])
+)
 scenarios = pd.DataFrame.from_dict({"base": base, "shortfall": shortfall,
                                     "higher": higher}, orient="index")
 
 print('Cash scenarios (£000):')
 print(scenarios)
 
-assert scenarios.loc["shortfall", "stressed_surplus"] < scenarios.loc["base", "stressed_surplus"]
+surpluses = scenarios["stressed_surplus"]
+assert surpluses["shortfall"] < surpluses["base"]
 # Management trigger is hypothetical and applies to stressed closing surplus.
 trigger = 580
 
@@ -5132,7 +5514,8 @@ assert isclose(pv, 2000 / 21) and future_cost - future_premium == 10
 
 print('BF ultimate and unpaid:', bf, bf - paid)
 print('Opening surplus (£000):', opening_surplus)
-print('one-year present value and simple coverage shortfall:', pv, future_cost - future_premium)
+print('one-year present value and simple coverage shortfall:',
+      pv, future_cost - future_premium)
 print('Trigger gaps (£000):', base["stressed_surplus"] - trigger,
       trigger - shortfall["stressed_surplus"])
 ```
@@ -5217,7 +5600,7 @@ The inputs distinguish an unpaid claim, the corresponding recovery and the cash 
 
 ### Financial Decision Sensitivities {#model-and-decision-sensitivity-checks}
 
-This second stage follows historical event allocation and the updated C2 cash decision, then checks simplified provision and investment comparisons. It uses the preceding omitted-peril stage's inputs and imports; run both in order or use the complete standalone scripts. Amounts are £000 except the rate in pounds per policy-year. The hand targets do not establish an accounting treatment.
+Run the [omitted-peril stage](#model-risk-python) of `model_risk` first for the base catalogue, treaty function and imports. This second stage checks the historical event allocation and both C2 cash scenarios, then the simplified provision and investment comparisons. Amounts are £000 except the rates in pounds per policy-year. The hand targets do not establish an accounting treatment.
 
 **Python:**
 
@@ -5226,26 +5609,47 @@ This second stage follows historical event allocation and the updated C2 cash de
 assert recovery(300) == 150 and recovery(240) == 140
 assert 200 - recovery(240) == 60 and (150 - 140) == 10
 
-# C2 observation on 1 February: prior £10 paid out of the £1,000 opening cash.
-paid = 410
-incurred = 540
+# On 1 February the £10,000 C2 payment reduces the £1 million opening cash.
+paid = 400 + 10
+incurred = paid + 100 + 30
 factor = 1.1
 event_ultimate = 300
 ultimate = incurred * factor
 unpaid = ultimate - paid
 ordinary = (ultimate - event_ultimate) * 1.05
-cost = ordinary + 110 + 110  # retained catastrophe mean and treaty premium
-rate = cost / .70  # 1,000 policy-years, £000 and pounds per policy-year
+# Reuse the prospective catalogue, separate from the historical event.
+gross_cost = ordinary + base_annual.gross.mean()
+cost = gross_cost - base_annual.ceded.mean() + 110  # include treaty premium
+# For 1,000 policy-years, £000 of premium equals £ per policy-year numerically.
+gross_rate = gross_cost / .70
+rate = cost / .70
 expense = rate * .25
-opening_cash = 990
-receivable = 150
+opening_cash = 1000 - 10
+receivable = recovery(event_ultimate)
 other = 300
-stress = 90
-closing = opening_cash - unpaid + receivable + rate - expense - cost - stress - other
+stress = 200 - 110
+# Compare full and reduced receipts on the same updated valuation basis.
+trigger = 580
+receipts = pd.Series({"full": receivable, "reduced": 120})
+february = pd.DataFrame({"receipts": receipts})
+february["net_unpaid"] = unpaid - receipts
+february["surplus"] = (
+    opening_cash - february.net_unpaid + rate - expense - cost - stress - other
+)
+february["trigger_gap"] = (trigger - february.surplus).clip(lower=0)
+print("February gross ultimate and gross unpaid (£000):", ultimate, unpaid)
+print(f"Gross and net rates (£ per policy-year): {gross_rate:.2f} {rate:.2f}")
+print("February receipts, net unpaid, stressed surplus and trigger gap (£000):")
+print(february.round(3).to_string())
 
+assert isclose(february.loc["full", "net_unpaid"], 34) and isclose(gross_rate, 741)
+assert isclose(february.loc["reduced", "net_unpaid"], 64)
 assert isclose(ultimate, 594) and isclose(unpaid, 184) and isclose(ordinary, 308.7)
 assert isclose(cost, 528.7) and isclose(rate, 5287 / 7)
-assert isclose(closing, 84527 / 140) and closing > 580
+assert isclose(february.loc["full", "surplus"], 84527 / 140)
+assert isclose(february.loc["reduced", "surplus"], 80327 / 140)
+assert february.loc["full", "trigger_gap"] == 0
+assert isclose(february.loc["reduced", "trigger_gap"], 873 / 140)
 
 # Explicitly simplified remaining-coverage and investment illustrations.
 claims_expenses, unearned_premium, deferred_cost = 100, 90, 0
@@ -5258,7 +5662,6 @@ assert asset * 1.05 == 105 and asset * 1.03 == 103
 assert asset * 1.05 - 104 == 1 and asset * 1.03 - 104 == -1
 
 print('hypothetical Wilson interval:', centre-half, centre+half)
-print('updated ultimate, unpaid, rate, stressed surplus:', ultimate, unpaid, rate, closing)
 print('simple provision and future asset values:', provision, 105, 103)
 ```
 
@@ -5273,28 +5676,52 @@ stopifnot(
   200 - recovery(240) == 60, 150 - 140 == 10
 )
 
-# C2 observation on 1 February: prior £10 paid out of the £1,000 opening cash.
-paid <- 410
-incurred <- 540
+# On 1 February the £10,000 C2 payment reduces the £1 million opening cash.
+paid <- 400 + 10
+incurred <- paid + 100 + 30
 factor <- 1.1
 event_ultimate <- 300
 ultimate <- incurred * factor
 unpaid <- ultimate - paid
 ordinary <- (ultimate - event_ultimate) * 1.05
-cost <- ordinary + 110 + 110 # retained catastrophe mean and treaty premium
-rate <- cost / .70 # 1,000 policy-years, £000 and pounds per policy-year
+# Reuse the prospective catalogue, separate from the historical event.
+gross_cost <- ordinary + mean(b$gross)
+cost <- gross_cost - mean(b$ceded) + 110 # include treaty premium
+# Over 1,000 policy-years, £000 of premium equals £ per policy-year numerically.
+gross_rate <- gross_cost / .70
+rate <- cost / .70
 expense <- rate * .25
-opening_cash <- 990
-receivable <- 150
+opening_cash <- 1000 - 10
+receivable <- recovery(event_ultimate)
 other <- 300
-stress <- 90
-closing <- opening_cash - unpaid + receivable + rate - expense - cost -
-  stress - other
+stress <- 200 - 110
+# Compare full and reduced receipts on the same updated valuation basis.
+trigger <- 580
+february <- tibble(
+  scenario = c("full", "reduced"), receipts = c(receivable, 120)
+) |>
+  mutate(
+    net_unpaid = unpaid - receipts,
+    surplus = opening_cash - net_unpaid + rate - expense - cost - stress - other,
+    trigger_gap = pmax(trigger - surplus, 0)
+  )
+cat("February gross ultimate and gross unpaid (£000):", ultimate, unpaid, "\n")
+cat("Gross and net rates (£ per policy-year):",
+    round(gross_rate, 2), round(rate, 2), "\n")
+cat("February receipts, net unpaid, stressed surplus and trigger gap (£000):\n")
+february |>
+  mutate(across(where(is.numeric), ~ round(.x, 3))) |>
+  as.data.frame() |>
+  print(row.names = FALSE)
 
 stopifnot(
+  all(abs(february$net_unpaid - c(34, 64)) < 1e-8),
+  abs(gross_rate - 741) < 1e-8,
   abs(ultimate - 594) < 1e-8, abs(unpaid - 184) < 1e-8,
   abs(ordinary - 308.7) < 1e-8, abs(cost - 528.7) < 1e-8,
-  abs(rate - 5287 / 7) < 1e-8, abs(closing - 84527 / 140) < 1e-8, closing > 580
+  abs(rate - 5287 / 7) < 1e-8,
+  all(abs(february$surplus - c(84527, 80327) / 140) < 1e-8),
+  all(abs(february$trigger_gap - c(0, 873 / 140)) < 1e-8)
 )
 
 # Explicitly simplified remaining-coverage and investment illustrations.
@@ -5313,13 +5740,13 @@ stopifnot(
 
 print(list(
   interval = c(centre - half, centre + half),
-  updated = c(ultimate, unpaid, rate, closing), provision = provision
+  provision = provision, future_asset_values = c(105, 103)
 ))
 ```
 
 ### Recovery Timing Checks {#credibility-and-recovery-timing-checks}
 
-This second stage follows the dated recovery and cash positions separately from the sampling comparison. Amounts are in £000; a booked recovery is not necessarily cash available today. Run the prior sampling stage first for its imports, or use the complete standalone scripts. Hand-derived checks verify the hypothetical amounts, not their accounting treatment.
+This second stage follows the dated recovery and cash positions separately from the sampling comparison. Amounts are in £000; a booked recovery is not necessarily cash available today. Run the [sampling stage](#credibility-recovery-python) of `credibility_recovery` first for its imports, or use the complete standalone scripts. Hand-derived checks verify the hypothetical amounts, not their accounting treatment.
 
 **Python:**
 
@@ -5349,7 +5776,9 @@ opening_delayed = position(140, late_receipt, valuation)
 assert tuple(opening_base.values()) == (1000, 150, 200)
 assert tuple(opening_delayed.values()) == (1000, 140, 200)
 assert opening_base["cash"] + opening_base["receivable"] - opening_base["unpaid"] == 950
-assert opening_delayed["cash"] + opening_delayed["receivable"] - opening_delayed["unpaid"] == 940
+assert (
+    opening_delayed["cash"] + opening_delayed["receivable"] - opening_delayed["unpaid"] == 940
+)
 base = position(150, horizon, horizon)
 delayed = position(140, late_receipt, horizon)
 settled = position(140, late_receipt, late_receipt)
@@ -5361,7 +5790,10 @@ print(pd.DataFrame.from_dict(
 assert tuple(base.values()) == (950, 0, 0) and tuple(delayed.values()) == (800, 140, 0)
 assert tuple(settled.values()) == (940, 0, 0)
 assert sum(base.values()) - sum(delayed.values()) == 10
-assert isclose(delayed["cash"] + delayed["receivable"], settled["cash"] + settled["receivable"])
+assert isclose(
+    delayed["cash"] + delayed["receivable"],
+    settled["cash"] + settled["receivable"]
+)
 positions = pd.DataFrame.from_dict({"base": base, "delayed": delayed,
                                     "settled": settled}, orient="index")
 
@@ -5507,13 +5939,13 @@ print(tail)
 
 Now consider the historical unpaid claims, not prospective catastrophe events. Suppose gross unpaid is £200,000 and the expected reinsurance recovery is £140,000. A simplified gross-less-ceded reconciliation gives net unpaid £60,000, conditional on the treaty allocation and recoverability assumptions. This is not a calculation of an IFRS 17 liability or any jurisdiction's statutory reserve. Allocating individual unpaid claims to occurrence, treaty year and limits matters; a separate gross and ceded triangle, contract-level calculation or other method may be appropriate depending on the data. Counterparty default, disputes and reinstatements can make the expected recoverable differ from a simple application of the layer. The [IFoA SP7 syllabus](https://actuaries.org.uk/media/1ssii5qx/sp7-general-insurance-reserving-and-capital-modelling-syllabus-2027.pdf) identifies different approaches to outward and inward reinsurance reserving; choosing between them requires the relevant contract and claims data.
 
-To carry the dependence sensitivity into a decision, define a conditional stress rather than calling a standard deviation a quantile. The earlier claim-date illustration has a £200,000 payment and £80,000 available cash before a delayed recovery, so its funding gap is £120,000. Suppose, purely as a management sensitivity, the increase from correlation 0.25 to 1 is represented by adding one difference in aggregate standard deviation to that payment: £160,000 − £128,841 ≈ £31,159. Under this *chosen stress rule*, payment becomes approximately £231,159 and the gap rises to £151,159 before recovery. It is not a probability statement, a VaR, or a calibrated correlation-to-payment model; the assumed connection must be justified before use. If the facility is capped at £140,000, it covers the original gap but leaves approximately £11,159 unfunded in the sensitivity. Reducing the assumed correlation back to 0.25 restores the original £120,000 gap under this particular rule. A different dependency model or payment-timing assumption requires a new calculation.
+To carry the dependence sensitivity into a decision, define a conditional stress rather than calling a standard deviation a quantile. Assume a £200,000 payment and £80,000 available cash before a delayed recovery. The funding gap is £120,000. Suppose, purely as a management sensitivity, the increase from correlation 0.25 to 1 is represented by adding one difference in aggregate standard deviation to that payment: £160,000 − £128,841 ≈ £31,159. Under this *chosen stress rule*, payment becomes approximately £231,159 and the gap rises to £151,159 before recovery. It is not a probability statement, a VaR, or a calibrated correlation-to-payment model; the assumed connection must be justified before use. If the facility is capped at £140,000, it covers the original gap but leaves approximately £11,159 unfunded in the sensitivity. Reducing the assumed correlation back to 0.25 restores the original £120,000 gap under this particular rule. A different dependency model or payment-timing assumption requires a new calculation.
 
 A small holdout exercise shows what validation can and cannot reveal. Suppose three held-out period predictions are £100,000 each and observed amounts are £80,000, £90,000 and £130,000. Both totals are £300,000, so a total-only check looks perfect, yet the period errors are −£20,000, −£10,000 and +£30,000. Investigate whether the last period reflects mix, reporting or cost changes rather than simply assuming the model is sound. If investigation supports a revised £120,000 prediction for a *subsequent*, separately held-out period and the subsequent outcome is £115,000, its absolute error is £5,000 instead of £15,000 for the unchanged £100,000 prediction. This toy sequence illustrates a correction and a new check, not statistical proof: one later observation cannot establish stable performance, and revisions chosen after inspecting the same observation would not be an independent test.
 
 An estimate also does not tell us when cash arrives. Assume £80,000 cash now and £200,000 due for claims. If the full £140,000 recovery arrives before payment, cash after payment is £20,000. If it arrives afterwards, borrow £120,000 at the claim date to meet the payment. After a later £140,000 collection, cash before repayment is £140,000 and debt is £120,000; repaying it leaves £20,000 cash and no debt, assuming no financing cost. If only £120,000 is eventually collected, the same £120,000 borrowing is repaid and cash after repayment is zero. If collection were below the debt, the unpaid borrowing would remain; the example does not assume it disappears. These cases isolate timing and collectability: they are not added to the earlier vignettes as new losses. An asset that matures after the claim date cannot by itself meet the payment; an asset–liability projection should place cash flows by date, include uncertainty in settlements and recoveries, and compare available cash, maturities and funding facilities. Recalculate when payment or recovery dates change.
 
-**Code stage: Cash.** Continue from the preceding stage; its inputs and imports are needed. The complete standalone scripts contain all stages.
+**Code stage: Cash.** Continue from the [dependence stage](#capital-liquidity-python) in `capital_liquidity`. The checks apply the stress to funding, score the separate holdout, and compare cash before and after each collection.
 
 **Python:**
 
@@ -5524,6 +5956,30 @@ expected_recovery = 140.0
 opening_cash = 80.0
 payment_due = 200.0
 net_unpaid = gross_unpaid - expected_recovery
+# The stress adds the change in spread to the claim due before collection.
+baseline_sd = correlations.set_index("correlation").loc[.25, "aggregate_sd"]
+funding = correlations.copy()
+funding["payment"] = payment_due + (funding.aggregate_sd - baseline_sd)
+funding["required"] = (funding.payment - opening_cash).clip(lower=0)
+funding["draw"] = funding.required.clip(upper=140)
+funding["unfunded"] = funding.required - funding.draw
+print("Required funding, draw on a 140 facility and unfunded gap (£000):")
+print(funding.round(3).to_string(index=False))
+assert funding.required.round(3).tolist() == [120, 151.159]
+assert funding.draw.tolist() == [120, 140]
+assert funding.unfunded.round(3).tolist() == [0, 11.159]
+
+# Freeze the revised forecast before revealing the fourth period.
+validation = pd.DataFrame({"forecast": [100] * 3, "actual": [80, 90, 130]})
+validation["error"] = validation.actual - validation.forecast
+forecasts = pd.Series({"original": 100, "revised": 120})
+absolute_error = (115 - forecasts).abs()
+print("Period errors and subsequent absolute errors (£000):")
+print(validation.to_string(index=False))
+print(absolute_error)
+assert validation.error.tolist() == [-20, -10, 30] and validation.error.sum() == 0
+assert absolute_error.to_dict() == {"original": 15, "revised": 5}
+
 cash_cases = pd.DataFrame({
     'scenario': ['recovery before payment', 'recovery after payment',
                  'after payment with 20 shortfall'],
@@ -5536,16 +5992,22 @@ cash_cases['cash_after_payment'] = (
 cash_cases['funding_needed'] = (-cash_cases['cash_after_payment']).clip(lower=0)
 # Borrow the shortfall at payment, then collect any later recovery.
 # Repay the borrowing on collection, with no financing costs in this example.
-cash_cases['cash_after_funding'] = cash_cases['cash_after_payment'] + cash_cases['funding_needed']
+cash_cases['cash_after_funding'] = (
+    cash_cases['cash_after_payment'] + cash_cases['funding_needed']
+)
 cash_cases['recovery_after_payment'] = (
     cash_cases['eventual_recovery'] - cash_cases['recovery_before_payment']
 )
 cash_cases['cash_before_repayment'] = (
     cash_cases['cash_after_funding'] + cash_cases['recovery_after_payment']
 )
-cash_cases['debt_repaid'] = cash_cases[['cash_before_repayment', 'funding_needed']].min(axis=1)
+cash_cases['debt_repaid'] = (
+    cash_cases[['cash_before_repayment', 'funding_needed']].min(axis=1)
+)
 cash_cases['remaining_debt'] = cash_cases['funding_needed'] - cash_cases['debt_repaid']
-cash_cases['cash_after_repayment'] = cash_cases['cash_before_repayment'] - cash_cases['debt_repaid']
+cash_cases['cash_after_repayment'] = (
+    cash_cases['cash_before_repayment'] - cash_cases['debt_repaid']
+)
 print('Gross, recoverable and net unpaid (£000):',
       gross_unpaid, expected_recovery, net_unpaid)
 # Show the same scenarios in compact stages that fit a normal terminal.
@@ -5554,19 +6016,22 @@ payment_stage = cash_cases[['scenario', 'recovery_before_payment',
     'recovery_before_payment': 'received', 'cash_after_payment': 'balance',
     'funding_needed': 'borrowed',
 })
-repayment_stage = cash_cases[['scenario', 'recovery_after_payment', 'debt_repaid',
-                              'remaining_debt', 'cash_after_repayment']].rename(columns={
-    'recovery_after_payment': 'collected', 'debt_repaid': 'repaid',
+repayment_stage = cash_cases[[
+    'scenario', 'recovery_after_payment', 'cash_before_repayment',
+    'debt_repaid', 'remaining_debt', 'cash_after_repayment',
+]].rename(columns={
+    'recovery_after_payment': 'collected', 'cash_before_repayment': 'before',
+    'debt_repaid': 'repaid',
     'remaining_debt': 'debt_left', 'cash_after_repayment': 'cash_left',
 })
 print('At payment: received, pre-funding balance and borrowed (£000):')
 print(payment_stage.to_string(index=False))
-print('After payment: collected, repaid, remaining debt and cash (£000):')
+print('Later receipts, pre-repayment cash, repayment, debt and cash left (£000):')
 print(repayment_stage.to_string(index=False))
 
 # Independent hand targets; the illustrations are not statutory measurements.
-assert math.isclose(correlations.loc[0, 'aggregate_sd'], math.sqrt(16600))
-assert correlations.loc[1, 'aggregate_sd'] == 160
+assert math.isclose(baseline_sd, math.sqrt(16600))
+assert correlations.set_index("correlation").loc[1, "aggregate_sd"] == 160
 assert all(abs(tail[['both_events', 'one_event', 'neither_event']].sum(axis=1) - 1) < 1e-12)
 assert net_unpaid == 60
 assert cash_cases['funding_needed'].tolist() == [0, 120, 120]
@@ -5584,6 +6049,38 @@ expected_recovery <- 140
 opening_cash <- 80
 payment_due <- 200
 net_unpaid <- gross_unpaid - expected_recovery
+# The stress adds the change in spread to the claim due before collection.
+baseline_sd <- correlations |> filter(correlation == .25) |> pull(aggregate_sd)
+funding <- correlations |>
+  mutate(
+    payment = payment_due + (aggregate_sd - baseline_sd),
+    required = pmax(payment - opening_cash, 0),
+    draw = pmin(required, 140),
+    unfunded = required - draw
+  )
+cat("Required funding, draw on a 140 facility and unfunded gap (£000):\n")
+funding |>
+  mutate(across(where(is.numeric), ~ round(.x, 3))) |>
+  as.data.frame() |>
+  print(row.names = FALSE)
+stopifnot(
+  all(round(funding$required, 3) == c(120, 151.159)),
+  all(funding$draw == c(120, 140)),
+  all(round(funding$unfunded, 3) == c(0, 11.159))
+)
+
+# Freeze the revised forecast before revealing the fourth period.
+validation <- tibble(forecast = 100, actual = c(80, 90, 130)) |>
+  mutate(error = actual - forecast)
+holdout <- tibble(model = c("original", "revised"), forecast = c(100, 120)) |>
+  mutate(absolute_error = abs(115 - forecast))
+print(validation)
+print(holdout)
+stopifnot(
+  all(validation$error == c(-20, -10, 30)), sum(validation$error) == 0,
+  all(holdout$absolute_error == c(15, 5))
+)
+
 cash_cases <- tibble(
   scenario = c(
     "recovery before payment", "recovery after payment",
@@ -5613,12 +6110,13 @@ payment_stage <- cash_cases |>
   )
 repayment_stage <- cash_cases |>
   transmute(scenario,
-    collected = recovery_after_payment, repaid = debt_repaid,
+    collected = recovery_after_payment, before = cash_before_repayment,
+    repaid = debt_repaid,
     debt_left = remaining_debt, cash_left = cash_after_repayment
   )
 cat("At payment: received, pre-funding balance and borrowed (£000):\n")
 print(as.data.frame(payment_stage), row.names = FALSE)
-cat("After payment: collected, repaid, remaining debt and cash (£000):\n")
+cat("Later receipts, pre-repayment cash, repayment, debt and cash left (£000):\n")
 print(as.data.frame(repayment_stage), row.names = FALSE)
 
 # Independent hand targets; these are not statutory measurements.
@@ -5643,7 +6141,7 @@ For a dated version of the liquidity handoff, retain the earlier C2 dates: the e
 
 The £600 excess over the mean in the preceding compound model is a separate small-pound distribution example. It cannot be added to the £000 catastrophe or reserve balances. Its handoff is a *decision procedure*: identify a stated loss distribution, choose a risk statistic, subtract a stated funded mean if appropriate, compare the result with available resources, and test assumptions. Apply that procedure to the existing five-year retained catastrophe catalogue on its own £000 basis: its 80% quantile is 150, its mean is 110, and the excess is 40. A proposed 35 buffer falls short by 5 under those stipulated outcomes; the worst retained year is 200. Neither the five-year statistic nor the covariance standard deviation is a prescribed capital requirement. To reassess, vary event frequency or dependence, recalculate the chosen distribution and repeat the funding comparison rather than adding the unrelated £600 figure.
 
-The staged paired programmes reproduce the two risk-aggregation comparisons and the dated recovery scenarios. The cash table first shows the negative pre-funding balance and the amount borrowed to cover it. It then shows cash before and after debt repayment and any remaining debt, assuming funding is available and costs nothing. They check the arithmetic, not the adequacy of the assumptions or an insurer's compliance.
+The funding table distinguishes the amount required from the draw available under the £140,000 cap. In the separate cash timing example the original £200,000 payment can be funded in every scenario. The first cash table gives the balance before borrowing and the amount borrowed. The second shows later receipts, cash immediately before repayment, the repayment itself, remaining debt and final cash. These checks assume no borrowing costs. The dated example above illustrates the same ordering of payments and receipts.
 
 
 
@@ -5658,8 +6156,6 @@ A portfolio has 500 earned policy-years, £200,000 paid and £300,000 reported i
 **Worked answer.** The selected ultimate is £375,000 and unpaid is £175,000 after subtracting the £200,000 already paid. Removing the historical occurrence leaves £225,000; applying the stipulated trend gives £234,000. Adding the prospective allowance gives £334,000 expected gross loss. Dividing by 500 policy-years and by the 70% of premium available for loss gives approximately £954.29 per policy-year. The historical event is replaced, not added again. Unpaid is £15,000 above the hypothetical trigger, so pause a discretionary release and investigate the development selection, claim mix, catastrophe allowance and expense assumptions; the trigger is not a regulatory capital requirement. This scenario gives neither a net-of-reinsurance price nor a probability of breaching the trigger. A different factor, timing or policy mix may change the result.
 
 The complete standalone programmes below check the arithmetic against hand-derived targets. Amounts are £000 except the rate; the choices are synthetic, not calibrated evidence.
-
-The equivalent R programme uses the same assumptions and targets:
 
 This compact calculation applies the stated exposure and claim assumptions in sequence. Follow the named result and compare it with the worked answer in the surrounding text; it is a transfer exercise rather than an estimated portfolio.
 
@@ -5754,9 +6250,7 @@ A different synthetic four-year catalogue contains no event in year 1, losses of
 
 Apply the layer separately to each event: recoveries are 30 and 20 in year 2, 60 in year 3, and 50 and 50 in year 4. Annual ceded losses are therefore 0, 50, 60 and 100, leaving annual net losses of 0, 100, 60 and 100, all in £000. Applying the layer once to year 4's £200,000 total incorrectly gives £60,000 recovery: it misses the second occurrence's recovery and overstates retained loss by £40,000. Correct the operation to per-event application and re-evaluate; actual cover also depends on event definition, reinstatements, aggregate limits and collectability.
 
-These complete standalone examples check the hand-derived counts and recoveries, including attachment and exhaustion:
-
-Each event is assigned to a year, and the occurrence layer is applied before events are combined into annual totals. The resulting table retains year 1 with no events and shows two separate events in year 4. Compare the sum of their separate recoveries with the incorrect recovery from treating their combined annual loss as one occurrence.
+The standalone examples check the hand-derived counts and recoveries, including attachment and exhaustion. The input has two separate event rows for year 4. Apply the layer to each row before grouping by year. The printed annual table restores year 1 with zero losses and combines the two year 4 events in one row. Compare their total recovery with the incorrect recovery from applying the layer once to the annual loss.
 
 **Python:**
 
@@ -5801,7 +6295,8 @@ assert annual['maximum'].tolist() == [0, 80, 120, 100]
 assert annual['total'].tolist() == [0, 150, 120, 200]
 assert counts == [1, 2, 3, 3] and len(annual) == 4
 assert [recover(x) for x in (0, 50, 80, 100, 110, 120)] == [0, 0, 30, 50, 60, 60]
-assert annual['ceded'].tolist() == [0, 50, 60, 100] and annual['net'].tolist() == [0, 100, 60, 100]
+assert annual['ceded'].tolist() == [0, 50, 60, 100]
+assert annual['net'].tolist() == [0, 100, 60, 100]
 assert recover(annual.loc[4, 'total']) == 60
 assert annual.loc[4, 'ceded'] - recover(annual.loc[4, 'total']) == 40
 ```
@@ -5900,7 +6395,7 @@ Finally, another analyst projects future catastrophe cost by taking a £600,000 
 
 ### Practice and Financial-Purpose Checks {#checks-for-the-additional-teaching-cases}
 
-This continuation checks exposure, reserve methods and a separate financial-purpose illustration. It follows the earlier renewal, claim and event stage in each standalone script; units and inputs remain as stated in the practice cases.
+This continuation checks exposure, reserve methods and a separate financial-purpose illustration. Run the [renewal, claim and event stage](#teaching-repairs-python) of `teaching_repairs` first. Units and inputs remain as stated in the practice cases.
 
 **Python:**
 
@@ -5988,7 +6483,7 @@ stopifnot(
 
 ### Validation, Liquidity and Transfer Checks {#executable-checks-for-the-expanded-risk-examples}
 
-This continuation checks period-level validation, liquidity and transfer exercises. It follows the policy and treaty stage and uses its imports and inputs; run the complete scripts or both stages in order. All numbers remain stipulated examples.
+This continuation checks period-level validation, liquidity and transfer exercises. Run the [policy and treaty stage](#risk-depth-python) of `risk_depth` first for its imports and inputs, or run the complete script. All numbers remain stipulated examples.
 
 **Python:**
 

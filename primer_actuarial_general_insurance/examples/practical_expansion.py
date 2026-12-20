@@ -1,5 +1,5 @@
-"""Four separate synthetic actuarial decisions; amounts as labelled."""
 # sync:begin practical-workshop
+"""Four separate synthetic actuarial decisions; amounts as labelled."""
 import pandas as pd
 
 # A £500,000 workshop has a £100,000 payment limit after deductible.
@@ -66,9 +66,8 @@ attachments["limited_mean"] = attachments.limit.map(
     lambda x: severity.clip(upper=x).mean()
 )
 attachments["normalized"] = attachments.limited_mean / mean_severity
-layer_mean = mean_severity * (
-    attachments.loc[2, "normalized"] - attachments.loc[1, "normalized"]
-)
+curve = attachments.set_index("limit")["normalized"]
+layer_mean = mean_severity * (curve.loc[250] - curve.loc[100])
 annual_layer = 1.2 * layer_mean
 layer_premium = annual_layer / 0.70
 print("Synthetic limited-loss curve:\n", attachments.to_string(index=False))
@@ -101,7 +100,7 @@ print("Required gross premium and actual/target profit (£000):",
 assert abs(required_gross - 1600 / 7) < 1e-10
 assert actual_profit == 40 and target_profit == 25
 
-# Four equally likely annual aggregate losses; stop-loss £200 xs £200.
+# Four equally likely annual totals. Stop-loss £200,000 excess of £200,000.
 years = pd.DataFrame({"annual_loss": [0, 100, 300, 600]})
 years["recovery"] = (years.annual_loss - 200).clip(lower=0, upper=200)
 expected_recovery = years.recovery.mean()

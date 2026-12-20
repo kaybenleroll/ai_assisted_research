@@ -36,7 +36,8 @@ reports_follow_occurrence = (linked.reported >= linked.occurred).all()
 assert reports_follow_occurrence
 movements_have_claims = movements.claim_id.isin(claims.claim_id).all()
 assert movements_have_claims
-assert (movements.date >= movements.claim_id.map(claims.set_index("claim_id").reported)).all()
+report_dates = movements.claim_id.map(claims.set_index("claim_id").reported)
+assert (movements.date >= report_dates).all()
 
 policies["exposure"] = (policies.end - policies.start).dt.days / 366
 print("Policies and earned exposure:\n", policies.to_string(index=False))
@@ -73,12 +74,16 @@ large_policies = pd.DataFrame({
     "deductible": 100 + (ids % 4) * 100,
     "limit": 10000 + (ids % 5) * 5000,
 })
-large_policies["end"] = large_policies.start + pd.to_timedelta(large_policies.duration, unit="D")
+large_policies["end"] = (
+    large_policies.start + pd.to_timedelta(large_policies.duration, unit="D")
+)
 
 # Some policies have no claims, some one, and some two.
 large_claims = large_policies.loc[large_policies.index.repeat(ids % 3)].copy()
 large_claims["claim_number"] = large_claims.groupby("policy_id").cumcount() + 1
-large_claims["claim_id"] = large_claims.policy_id + "-C" + large_claims.claim_number.astype(str)
+large_claims["claim_id"] = (
+    large_claims.policy_id + "-C" + large_claims.claim_number.astype(str)
+)
 large_claims["occurred"] = large_claims.start + pd.to_timedelta(
     30 * large_claims.claim_number, unit="D"
 )
@@ -109,6 +114,20 @@ large_policies["earned_days"] = (
     large_policies.end.clip(upper=end_of_year) - large_policies.start
 ).dt.days
 large_policies["exposure_2024"] = large_policies.earned_days / 366
+# Allocate each term premium over its own duration, including days in 2025.
+large_policies["earned"] = (
+    large_policies.premium * large_policies.earned_days / large_policies.duration
+)
+large_policies["deferred"] = large_policies.premium - large_policies.earned
+premium_totals = large_policies[["premium", "earned", "deferred"]].sum()
+print("Written, earned in 2024 and deferred to 2025 (£):")
+print(premium_totals.round(2))
+crossing = large_policies.set_index("policy_id").loc["P154"]
+assert crossing.earned_days == 332 and crossing.duration == 334
+assert round(crossing.earned, 2) == 233.59 and round(crossing.deferred, 2) == 1.41
+assert (large_policies.end > end_of_year).sum() == 26
+assert premium_totals.round(2).tolist() == [101790, 101074.04, 715.96]
+
 observed = large_claims.loc[large_claims.reported < end_of_year]
 experience = large_policies.groupby("deductible", as_index=False).agg(
     policies=("policy_id", "size"), exposure=("exposure_2024", "sum")
@@ -188,6 +207,22 @@ print("Q2 selected ultimate:", q2_ultimate, "unpaid:", q2_ultimate - q2_latest)
 assert triangle.loc[3, 1] == 0
 assert abs(q2_ultimate - 81526.648416244) < 1e-6
 assert abs((q2_ultimate - q2_latest) - 19236.648416244) < 1e-6
+
+# Freeze the projection before checking the complete Q2 settlement histories.
+q2 = ledger.loc[ledger.occurred.dt.quarter == 2]
+final = q2.sort_values("date").groupby("claim_id").agg(
+    settled=("date", "last"), paid=("payment", "sum"), case=("case", "last")
+)
+later_paid = q2.loc[q2.date > valuation, "payment"].sum()
+overestimate = q2_ultimate - q2_latest - later_paid
+print("Q2 claims, last settlement and paid (£):",
+      len(final), final.settled.max().date(), final.paid.sum())
+print("Later cash and unpaid overestimate (£):", later_paid, overestimate)
+assert q2.occurred.max() == pd.Timestamp("2024-04-29")
+assert q2.groupby("claim_id").date.min().max() == pd.Timestamp("2024-05-31")
+assert len(final) == 50 and final.settled.max() == pd.Timestamp("2024-08-29")
+assert (final.case == 0).all() and final.paid.sum() == 62290
+assert later_paid == 0 and round(overestimate) == 19237
 # sync:end policy-reserving
 
 # sync:begin policy-catastrophe

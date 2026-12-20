@@ -1,5 +1,5 @@
 """Synthetic portfolio, pounds and policy-years; not a commercial quote."""
-# Separate the observed portfolio from treaty and pricing assumptions: the rate depends on both.
+# Keep the observed portfolio separate from the treaty and pricing assumptions.
 
 from math import isclose
 
@@ -29,7 +29,7 @@ assert exposure > 0 and claims > 0 and 0 <= expense + margin < 1
 ultimate = incurred * factor
 frequency = claims / exposure
 severity = ultimate / claims
-# Remove the historical catastrophe before adding a future event allowance to avoid double counting.
+# Replace the historical event with the prospective allowance to avoid double counting.
 ordinary = (ultimate - event_ultimate) * (1 + trend)
 
 # Apply the occurrence treaty to each event before grouping by year.

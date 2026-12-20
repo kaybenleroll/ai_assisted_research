@@ -1,5 +1,5 @@
-# Four separate synthetic actuarial decisions; amounts as labelled.
 # sync:begin practical-workshop
+# Four separate synthetic actuarial decisions; amounts as labelled.
 library(dplyr)
 library(tibble)
 
@@ -147,7 +147,7 @@ stopifnot(
   actual_profit == 40, target_profit == 25
 )
 
-# Four equally likely annual aggregate losses; stop-loss £200 xs £200.
+# Four equally likely annual totals. Stop-loss £200,000 excess of £200,000.
 years <- tibble(annual_loss = c(0, 100, 300, 600)) |>
   mutate(recovery = pmin(pmax(annual_loss - 200, 0), 200))
 expected_recovery <- mean(years$recovery)

@@ -10,4 +10,6 @@
 % Allow room for two-digit subsection numbers in the table of contents.
 \makeatletter
 \renewcommand*{\l@subsection}{\@dottedtocline{2}{1.5em}{3.2em}}
+% Leave a visible gap after numbers such as 3.13.1.
+\renewcommand*{\l@subsubsection}{\@dottedtocline{3}{4.7em}{4em}}
 \makeatother

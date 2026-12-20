@@ -1,4 +1,4 @@
-"""Mix, pricing and reserving diagnostic; money in £000 unless stated."""
+"""Mix costs and rates in £ per earned policy-year. Reserves in £000."""
 # Portfolio mix and reserving method can change the aggregate for different reasons.
 
 from math import isclose
@@ -21,7 +21,8 @@ future_cost = new_cost * 1.05
 indication = future_cost / .75
 change = indication / new_rate - 1
 
-print('Mix costs and rates:', old_cost, new_cost, old_rate, new_rate)
+print('Mix costs and rates (£ per earned policy-year):',
+      old_cost, new_cost, old_rate, new_rate)
 print('Future cost, indicated rate and change:', future_cost, indication, change)
 
 assert (old_cost, new_cost, old_rate, new_rate, future_cost) == (140, 260, 190, 310, 273)
@@ -38,10 +39,18 @@ older_incurred = (80, 100)
 paid = 30
 incurred = 90
 prior = 100
-# Paid and incurred development can imply different ultimates; neither is automatically selected.
+# Compare the projections before selecting an ultimate.
 paid_factor = older_paid[1] / older_paid[0]
 incurred_factor = older_incurred[1] / older_incurred[0]
-paid_ultimate = paid * paid_factor
+# At 24 months, the older case balance of 20 is assumed paid in full later.
+paid_tail = older_incurred[1] / older_paid[1]
+paid_at_24 = paid * paid_factor
+paid_ultimate = paid_at_24 * paid_tail
+print("Paid at 24 months (£000), paid tail:", paid_at_24, paid_tail)
+assert paid_at_24 == 60 and paid_tail == 1.25
+assert older_incurred[1] - older_paid[1] == 20
+assert paid_ultimate - incurred == -15
+
 incurred_ultimate = incurred * incurred_factor
 case = incurred - paid
 bf_ultimate = incurred + prior * (1 - 1 / incurred_factor)
@@ -54,7 +63,7 @@ print('Revised ultimate (£000):', revised_ultimate)
 
 assert (paid_factor, incurred_factor) == (2, 1.25)
 assert (case, paid_ultimate, incurred_ultimate, bf_ultimate,
-        revised_ultimate) == (60, 60, 112.5, 110, 108)
+        revised_ultimate) == (60, 75, 112.5, 110, 108)
 assert (paid_ultimate - paid, incurred_ultimate - paid,
-        bf_ultimate - paid, revised_ultimate - paid) == (30, 82.5, 80, 78)
+        bf_ultimate - paid, revised_ultimate - paid) == (45, 82.5, 80, 78)
 assert paid_ultimate - paid < case  # investigate, do not automatically select

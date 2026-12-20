@@ -31,6 +31,38 @@ expected_recovery <- 140
 opening_cash <- 80
 payment_due <- 200
 net_unpaid <- gross_unpaid - expected_recovery
+# The stress adds the change in spread to the claim due before collection.
+baseline_sd <- correlations |> filter(correlation == .25) |> pull(aggregate_sd)
+funding <- correlations |>
+  mutate(
+    payment = payment_due + (aggregate_sd - baseline_sd),
+    required = pmax(payment - opening_cash, 0),
+    draw = pmin(required, 140),
+    unfunded = required - draw
+  )
+cat("Required funding, draw on a 140 facility and unfunded gap (£000):\n")
+funding |>
+  mutate(across(where(is.numeric), ~ round(.x, 3))) |>
+  as.data.frame() |>
+  print(row.names = FALSE)
+stopifnot(
+  all(round(funding$required, 3) == c(120, 151.159)),
+  all(funding$draw == c(120, 140)),
+  all(round(funding$unfunded, 3) == c(0, 11.159))
+)
+
+# Freeze the revised forecast before revealing the fourth period.
+validation <- tibble(forecast = 100, actual = c(80, 90, 130)) |>
+  mutate(error = actual - forecast)
+holdout <- tibble(model = c("original", "revised"), forecast = c(100, 120)) |>
+  mutate(absolute_error = abs(115 - forecast))
+print(validation)
+print(holdout)
+stopifnot(
+  all(validation$error == c(-20, -10, 30)), sum(validation$error) == 0,
+  all(holdout$absolute_error == c(15, 5))
+)
+
 cash_cases <- tibble(
   scenario = c(
     "recovery before payment", "recovery after payment",
@@ -60,12 +92,13 @@ payment_stage <- cash_cases |>
   )
 repayment_stage <- cash_cases |>
   transmute(scenario,
-    collected = recovery_after_payment, repaid = debt_repaid,
+    collected = recovery_after_payment, before = cash_before_repayment,
+    repaid = debt_repaid,
     debt_left = remaining_debt, cash_left = cash_after_repayment
   )
 cat("At payment: received, pre-funding balance and borrowed (£000):\n")
 print(as.data.frame(payment_stage), row.names = FALSE)
-cat("After payment: collected, repaid, remaining debt and cash (£000):\n")
+cat("Later receipts, pre-repayment cash, repayment, debt and cash left (£000):\n")
 print(as.data.frame(repayment_stage), row.names = FALSE)
 
 # Independent hand targets; these are not statutory measurements.

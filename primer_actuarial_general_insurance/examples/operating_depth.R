@@ -1,4 +1,4 @@
-# Mix, pricing and reserving diagnostic; money in £000 unless stated.
+# Mix costs and rates in £ per earned policy-year. Reserves in £000.
 
 # Portfolio mix and reserving method can change the aggregate for different
 # reasons.
@@ -29,6 +29,7 @@ future_cost <- summary$future_cost
 indication <- future_cost / .75
 change <- indication / new_rate - 1
 
+print("Mix costs and rates (£ per earned policy-year), proportional change:")
 print(list(
   old_cost = old_cost, new_cost = new_cost, old_rate = old_rate,
   new_rate = new_rate, future_cost = future_cost, indication = indication,
@@ -58,7 +59,16 @@ age_12 <- older |> filter(age == 12)
 age_24 <- older |> filter(age == 24)
 paid_factor <- age_24$paid / age_12$paid
 incurred_factor <- age_24$incurred / age_12$incurred
-paid_ultimate <- paid * paid_factor
+# Assume the older cohort pays its outstanding 20 after age 24.
+paid_tail <- age_24$incurred / age_24$paid
+paid_at_24 <- paid * paid_factor
+paid_ultimate <- paid_at_24 * paid_tail
+print(list(paid_at_24 = paid_at_24, paid_tail = paid_tail))
+stopifnot(
+  paid_at_24 == 60, paid_tail == 1.25, age_24$incurred - age_24$paid == 20,
+  paid_ultimate - incurred == -15
+)
+
 incurred_ultimate <- incurred * incurred_factor
 case <- incurred - paid
 bf_ultimate <- incurred + prior * (1 - 1 / incurred_factor)
@@ -74,10 +84,10 @@ stopifnot(
   all(c(
     case, paid_ultimate, incurred_ultimate, bf_ultimate,
     revised_ultimate
-  ) == c(60, 60, 112.5, 110, 108)),
+  ) == c(60, 75, 112.5, 110, 108)),
   all(c(
     paid_ultimate, incurred_ultimate, bf_ultimate,
     revised_ultimate
-  ) - paid == c(30, 82.5, 80, 78)),
+  ) - paid == c(45, 82.5, 80, 78)),
   paid_ultimate - paid < case
 ) # investigate, do not automatically select

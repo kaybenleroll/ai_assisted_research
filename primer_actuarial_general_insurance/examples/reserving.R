@@ -63,7 +63,7 @@ for (history in list(payments, estimates)) {
     all(history$date >= claims$report[match(history$id, claims$id)])
   )
 }
-snapshot <- function(year, valuation) {
+claim_rows <- function(year, valuation) {
   # Select only claims occurring in this year and reported by the valuation
   # date.
   selected <- claims |>
@@ -88,7 +88,11 @@ snapshot <- function(year, valuation) {
     left_join(latest_case, by = "id")
   if (any(is.na(joined$case_amount))) stop("missing case estimate at valuation")
 
-  joined <- joined |> mutate(paid_amount = coalesce(paid_amount, 0))
+  joined |> mutate(paid_amount = coalesce(paid_amount, 0))
+}
+
+snapshot <- function(year, valuation) {
+  joined <- claim_rows(year, valuation)
   c(
     count = sum(joined$n), paid = sum(joined$n * joined$paid_amount),
     case = sum(joined$n * joined$case_amount)
@@ -174,6 +178,36 @@ stopifnot(
   abs(unpaid - 200) < 1e-8, abs(unpaid - (incurred - paid + ibnr)) < 1e-8
 )
 
+# Expand reported records before assigning the first 50 C1 claims to one event.
+allocation <- function(day, factor) {
+  amounts <- claim_rows(2024, as.Date(day)) |>
+    uncount(n, .id = "serial") |>
+    mutate(group = if_else(id == "C1" & serial <= 50, "event", "ordinary")) |>
+    summarise(paid = sum(paid_amount), case = sum(case_amount), .by = group)
+
+  # Hold the selected event ultimate fixed and allocate the residual.
+  total <- sum(amounts$paid + amounts$case) * factor
+  split <- amounts |>
+    mutate(
+      ultimate = if_else(group == "event", 300, total - 300),
+      unpaid = ultimate - paid, development = unpaid - case
+    )
+  stopifnot(all(split$unpaid >= 0))
+  cat(day, "gross allocation (£000):\n")
+  print(split)
+  split
+}
+
+december <- allocation("2024-12-31", cdf)
+february <- allocation("2025-02-01", 1.10)
+events <- bind_rows(december, february) |> filter(group == "event")
+ordinary <- february |> filter(group == "ordinary")
+stopifnot(
+  nrow(events) == 2, all(events$paid == 200), all(events$case == 50),
+  all(events$unpaid == 100), abs(sum(december$unpaid) - unpaid) < 1e-8,
+  nrow(ordinary) == 1, abs(ordinary$unpaid - 84) < 1e-8,
+  abs(ordinary$development - 4) < 1e-8, abs(sum(february$unpaid) - 184) < 1e-8
+)
 # sync:end reserving-triangle
 # sync:begin reserving-diagnostics
 # Prior: 1,000 policy-years at 0.65 (£000) per policy-year.

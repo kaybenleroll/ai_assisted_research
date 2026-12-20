@@ -55,7 +55,8 @@ for label, scenario in [('base', base), ('higher', higher)]:
           steps(scenario["annual"]["maximum"], True),
           steps(scenario["annual"]["gross"], True))
 
-print('gross/net rate (£ per policy-year):', [base[name] for name in ("gross_rate", "net_rate")])
+print('gross/net rate (£ per policy-year):',
+      [base[name] for name in ("gross_rate", "net_rate")])
 print('higher-value gross, ceded, net annual:', higher["annual"][["gross", "ceded", "net"]])
 print('higher-value gross/net rate (£ per policy-year):',
       [higher[name] for name in ("gross_rate", "net_rate")])
@@ -106,3 +107,14 @@ assert steps(higher["annual"]["gross"], True) == [5, 4, 4, 3, 3, 3, 3, 2, 2, 1, 
 assert (gross_q, net_q) == (300, 150)
 assert (gross_q - sum(base["annual"]["gross"]) / 5,
         net_q - sum(base["annual"]["net"]) / 5) == (90, 40)
+
+# Compare two buffers against the same funded mean, in £000.
+annual = base["annual"]
+funded = annual.net.mean() + 35
+required = net_q - annual.net.mean()
+gap = max(net_q - funded, 0)
+worst_gap = annual.net.max() - (annual.net.mean() + required)
+print("Funding, quantile gap, worst gap after increasing the buffer (£000):",
+      funded, gap, worst_gap)
+assert (funded, gap, required, worst_gap) == (145, 5, 40, 50)
+assert (annual.gross.max(), annual.net.max()) == (400, 200)

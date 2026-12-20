@@ -31,6 +31,27 @@ cat("Fitted and extrapolated age sigmas:", model$sigma, "\n")
 cat("Total unpaid and Mack prediction standard error (£000):", sum(unpaid),
     aggregate_se, "\n")
 
+# Isolate one step for 2023 using only the three complete 12–24 links.
+links <- tibble(start = triangle[, "12"], finish = triangle[, "24"]) |>
+  filter(!is.na(finish))
+volume <- sum(links$start)
+factor <- sum(links$finish) / volume
+weighted_errors <- links$start * (links$finish / links$start - factor)^2
+sigma_sq <- sum(weighted_errors) / (nrow(links) - 1)
+
+current <- triangle["2023", "12"]
+process <- current * sigma_sq
+parameter <- current^2 * sigma_sq / volume
+one_step_se <- sqrt(process + parameter)
+print(list(
+  forecast_24 = current * factor, prediction_se = one_step_se,
+  process_variance = process, parameter_variance = parameter
+))
+stopifnot(
+  abs(sigma_sq - .36) < 1e-8, abs(process - 39.6) < 1e-8,
+  abs(parameter - 14.52) < 1e-8, abs(one_step_se - sqrt(54.12)) < 1e-8
+)
+
 # Add a genuinely observed diagonal and refit the volume-weighted factors.
 new_cells <- tribble(
   ~origin, ~age_months, ~cumulative,

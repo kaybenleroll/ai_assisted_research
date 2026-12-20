@@ -1,3 +1,47 @@
+# sync:begin legacy-aggregate
+# Two independent claim indicators and independent severities of 100 or 300.
+outcomes <- expand.grid(n1 = 0:1, n2 = 0:1, s1 = c(100, 300), s2 = c(100, 300))
+losses <- outcomes$n1 * outcomes$s1 + outcomes$n2 * outcomes$s2
+
+print(list(aggregate_loss_outcomes = sort(losses), mean_loss = mean(losses)))
+
+loss_counts <- vapply(
+  c(0, 100, 200, 300, 400, 600),
+  function(x) sum(losses == x), integer(1)
+)
+stopifnot(all(loss_counts == c(4, 4, 1, 4, 2, 1)),
+          mean(losses) == 200, sum(losses > 300) == 3)
+fixed <- expand.grid(n1 = 0:1, n2 = 0:1)
+fixed_losses <- 200 * (fixed$n1 + fixed$n2)
+
+stopifnot(mean(fixed_losses) == 200, sum(fixed_losses > 300) == 1)
+
+# Seeded simulation estimates the enumerated probability; not model validation.
+set.seed(417)
+trials <- 16000
+sim <- replicate(
+  trials,
+  sum(sample(c(100, 300), 2, replace = TRUE) *
+        sample(0:1, 2, replace = TRUE)) > 300
+)
+simulated <- mean(sim)
+
+print(list(simulated_exceedance_probability = simulated))
+
+stopifnot(abs(simulated - 3 / 16) < .02)
+
+# Chosen credibility weight: no claim that either hypothetical group truth is
+# known.
+# The stipulated weight combines own and complementary experience; it is not
+# estimated here.
+blend <- .25 * 600 + .75 * 400
+
+print(list(credibility_blend = blend))
+
+stopifnot(blend == 450, blend - 600 == -150, blend - 400 == 50)
+
+# sync:end legacy-aggregate
+
 # sync:begin legacy-exposure
 # Synthetic micro-examples; monetary amounts in pounds unless stated.
 
@@ -38,49 +82,7 @@ stopifnot(
 )
 
 # sync:end legacy-exposure
-# sync:begin legacy-aggregate
-# Two independent claim indicators and independent severities of 100 or 300.
-outcomes <- expand.grid(n1 = 0:1, n2 = 0:1, s1 = c(100, 300), s2 = c(100, 300))
-losses <- outcomes$n1 * outcomes$s1 + outcomes$n2 * outcomes$s2
 
-print(list(aggregate_loss_outcomes = sort(losses)))
-
-loss_counts <- vapply(
-  c(0, 100, 200, 300, 400, 600),
-  function(x) sum(losses == x), integer(1)
-)
-stopifnot(all(loss_counts == c(4, 4, 1, 4, 2, 1)),
-          mean(losses) == 200, sum(losses > 300) == 3)
-fixed <- expand.grid(n1 = 0:1, n2 = 0:1)
-fixed_losses <- 200 * (fixed$n1 + fixed$n2)
-
-stopifnot(mean(fixed_losses) == 200, sum(fixed_losses > 300) == 1)
-
-# Seeded simulation estimates the enumerated probability; not model validation.
-set.seed(417)
-trials <- 16000
-sim <- replicate(
-  trials,
-  sum(sample(c(100, 300), 2, replace = TRUE) *
-        sample(0:1, 2, replace = TRUE)) > 300
-)
-simulated <- mean(sim)
-
-print(list(simulated_exceedance_probability = simulated))
-
-stopifnot(abs(simulated - 3 / 16) < .02)
-
-# Chosen credibility weight: no claim that either hypothetical group truth is
-# known.
-# The stipulated weight combines own and complementary experience; it is not
-# estimated here.
-blend <- .25 * 600 + .75 * 400
-
-print(list(credibility_blend = blend))
-
-stopifnot(blend == 450, blend - 600 == -150, blend - 400 == 50)
-
-# sync:end legacy-aggregate
 # sync:begin legacy-reserve
 # 2024 total broad IBNR: stipulated components, not inferred from triangle.
 pure_ibnr <- 0

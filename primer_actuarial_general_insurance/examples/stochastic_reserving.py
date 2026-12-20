@@ -32,6 +32,24 @@ print(result.to_string(index=False))
 print('Total unpaid and Mack prediction standard error (£000):',
       unpaid.sum(), aggregate_se)
 
+# Isolate one step for 2023 using only the three complete 12–24 links.
+wide = cells.pivot(index="origin_year", columns="age_months", values="cumulative")
+links = wide[[12, 24]].dropna()
+volume = links[12].sum()
+factor = links[24].sum() / volume
+weighted_errors = links[12] * (links[24] / links[12] - factor) ** 2
+sigma_sq = weighted_errors.sum() / (len(links) - 1)
+
+current = wide.loc[2023, 12]
+process = current * sigma_sq
+parameter = current ** 2 * sigma_sq / volume
+one_step_se = np.sqrt(process + parameter)
+print("2023 age-24 forecast and prediction standard error (£000):",
+      current * factor, one_step_se)
+print("Process and parameter variance in squared £000:", process, parameter)
+assert np.allclose([sigma_sq, process, parameter], [.36, 39.6, 14.52])
+assert np.isclose(one_step_se, np.sqrt(54.12))
+
 # Add one genuinely observed diagonal and refit the volume-weighted factors.
 new_cells = pd.DataFrame([
     (2021, 48, 220.0), (2022, 36, 144.0), (2023, 24, 165.0),

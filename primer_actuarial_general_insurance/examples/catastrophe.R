@@ -134,3 +134,14 @@ stopifnot(
   gross_q == 300, net_q == 150,
   gross_q - mean(base$gross) == 90, net_q - mean(base$net) == 40
 )
+
+# Compare two buffers against the same funded mean, in £000.
+funded <- mean(base$net) + 35
+required <- net_q - mean(base$net)
+gap <- max(net_q - funded, 0)
+worst_gap <- max(base$net) - (mean(base$net) + required)
+print(list(funded = funded, quantile_gap = gap, revised_worst_gap = worst_gap))
+stopifnot(
+  funded == 145, required == 40, gap == 5, worst_gap == 50,
+  max(base$gross) == 400, max(base$net) == 200
+)
