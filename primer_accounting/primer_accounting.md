@@ -2357,9 +2357,9 @@ In practice the same evidence could change the capital requirement itself. Ask f
 
 ## Which February Results Must Change?
 
-Three management packs are waiting for approval. You can start here even if you skipped one or both business examples. Harbour delivered pumps on credit in January. Beacon owes access to customers who paid for software in advance. Quay provides insurance cover and records revisions to expected claims expense in the month of revision. Each company receives a fresh record for £600 before its February accounts are approved.
+Three companies have sent you their February management accounts for approval. Each has left out a record for £600. One manager asks whether you can sign off the figures now and put the missing entry through in March. What would a reader of the February accounts get wrong if you agreed?
 
-These are the original balances at 28 February. Profit covers February alone. The businesses are independent and the amounts are in pounds.
+You can start here even if you skipped the software or insurance example. Use the original figures below for each independent business. Bank and outstanding amounts are balances at 28 February. Profit covers February alone. All amounts are in pounds.
 
 | Business | Bank | Outstanding at the close | February profit |
 |---|---:|---|---:|
@@ -2367,27 +2367,43 @@ These are the original balances at 28 February. Profit covers February alone. Th
 | Beacon | 6,140 | Ten months of hosted access worth 1,000 still to provide | 70 |
 | Quay | 16,300 | Future cover 10,000 and estimated unpaid claims 1,200 | 300 |
 
-Beacon earned £100 for February access and spent £30 on hosting. Quay earned £1,000 for cover and charged £200 extra for January fire interruption plus £500 for unreported liability events. Harbour's remaining allowance for credit losses is £800. Hold that estimate fixed for this exercise. Assume no tax, additional costs, or losses on the new Beacon invoice.
+Before opening the missing records, check what each company has already recognised.
 
-Read the records before deciding which packs to return. For each one, write down the change in bank, the change in what is owed, and the revised monthly profit. Identify one piece of evidence you would require for approval.
+- **Harbour** earned the sale on J17 when it delivered the pumps on credit in January. Its £800 allowance for expected credit losses reduces the £42,000 due from all customers to £41,200 in the balance sheet. Hold the allowance fixed throughout this exercise.
+- **Beacon** received £1,200 in advance for twelve months of hosted software. It earned £100 for February access and spent £30 on hosting, leaving £70 profit. Ten months of the original service remain. Assume no tax, additional costs, or losses on any new workshop invoice.
+- **Quay** earned £1,000 for January cover and estimated £1,200 of claims from a fire. January therefore closed with a £200 loss. In February Quay earned another £1,000 for cover. It charged £200 extra for business interruption from the January fire and £500 for separate liability events already incurred but still unreported. That leaves £300 profit for February. Quay charges changes in expected claim costs to the month in which it revises the estimate.
+
+January is closed. February is still open for review. Read these three records before deciding which packs to return. For each one, write down the change in bank, the change in what is owed, and the revised monthly profit. Identify one piece of evidence you would require for approval.
 
 - The bank confirms a further £600 collected by Harbour on J17 on 28 February.
 - Beacon completed a separately ordered, fixed-price training workshop for another customer on 28 February. The £600 invoice falls due in March.
-- Quay's loss adjuster finds another £600 of damage from the January fire beyond everything already allowed for at 28 February. No payment has been made against it.
+- On 28 February Quay's loss adjuster finds another £600 of damage from the January fire beyond everything already allowed for. Quay revises its estimate that day. No payment has been made against it.
 
 **Harbour collected an existing debt.** Follow the remittance back to January's signed delivery. That is when the sale was earned. Debit bank £600 and credit the J17 receivable £600. The customer now owes £9,400 and gross customer debts total £41,400. With the allowance fixed, net receivables are £40,600. Bank rises to £23,800 and profit remains £7,900.
 
-Return the pack for a new bank reconciliation and comparison with the customer ledger. The extra £600 reduces the funding gap on A from £2,100 to £1,500 if the rest stays unpaid. That still leaves A beyond reach.
+Return the pack for a new bank reconciliation and comparison with the customer ledger. For [offer A](#cash-capacity-and-investment), Harbour had £5,900 available after commitments against an £8,000 stock purchase. The extra £600 takes available funds to £6,500 and reduces the shortfall from £2,100 to £1,500 if the rest stays unpaid. That still leaves A beyond reach.
 
 **Beacon earned a new fee.** Ask for the signed workshop order and completion record. The separate customer has received the whole service and only time remains before payment falls due. Debit receivables £600 and credit service revenue £600. February profit rises to £670. Bank stays at £6,140, and the £1,000 liability for hosted access remains. Applying the workshop invoice to that liability would erase six months of service owed to somebody else.
 
-**Quay expects a larger payment.** Match the adjuster's revised estimate to the previous fire file. Check that the further £600 excludes the £200 increase already recorded. Debit claims expense £600 and credit incurred claims £600. Unpaid claims become £1,800. February's £300 profit becomes a £300 loss. Bank stays at £16,300. January had already lost £200, so the two-month result is now a £500 loss. The dates on the profit columns matter as much as the signs.
+**Quay expects a larger payment.** Match the adjuster's revised estimate to the previous fire file. Check that the further £600 excludes the £200 increase already recorded. Debit claims expense £600 and credit the liability for incurred claims £600. Unpaid claims become £1,800. The £10,000 of future cover remains unchanged because the damage arose during cover already provided.
+
+Check the result from the month's activity. Quay earned £1,000 and now has £200 plus £500 plus £600 of claims expense. February's £300 profit becomes a £300 loss. Bank stays at £16,300. Add the £200 January loss and you get a £500 loss over two months. If you put the £500 loss in February's column and then add the two monthly results, you will count January's loss twice.
 
 Return **all three packs**. Only Beacon earned additional revenue. Only Harbour received cash. Only Quay has to provide for a larger expected payment. Agreement of debits and credits in the original packs could never show that a record had been left out.
 
-Try moving each record to 1 March. Does it belong to March in every case?
+**Suppose only the paperwork arrives late.** Start again with the original packs. The bank confirmation, workshop completion record, and adjuster's letter all reach you on 1 March, before approval. Each confirms exactly the same facts and dates as before. Which packs, if any, can you now approve unchanged?
 
-A Harbour collection actually made on 1 March is March cash. A workshop delivered on 1 March earns March revenue under these terms. A March letter explaining more damage from January can still be evidence about the February position. A *new fire* in March would be a different event. When a document arrives late, ask whether the event happened late or someone discovered it late.
+Return all three for the same corrections. The bank confirms that Harbour already controlled the cash on 28 February. The customer confirms that Beacon had finished the workshop by then. Quay's letter supports a revised estimate already made on 28 February for damage from an earlier fire. Putting the entries through in March would leave February cash understated at Harbour, profit understated at Beacon, and claims understated at Quay.
+
+**Now move the events themselves.** Reset to the original table once more. This time Harbour first receives the money on 1 March, Beacon gives the workshop that day, and Quay's £600 estimate concerns a new insured fire on 1 March. There is no further damage from the January fire. Which of the three £600 entries would you still put through in February?
+
+- **Harbour.** The bank confirms that Harbour first received the money on 1 March. At 28 February the bank still holds £23,200 and J17 still has £10,000 outstanding. Record the collection in March. February profit stays at £7,900 in both versions, so a profit check alone would miss the difference.
+- **Beacon.** The completion record places the workshop in March. Assume no advance or unconditional right to bill before completion. Leave February profit at £70 and the hosted access obligation at £1,000. Record the £600 receivable and revenue in March.
+- **Quay.** Check the incident date against the policy and the fire file. A new fire on 1 March creates no claim at 28 February. Leave unpaid claims at £1,200 and February profit at £300. Charge the £600 to March when Quay recognises the new claim.
+
+On these revised facts you can approve the original February amounts for all three items once the dates are supported. Keep the records for the March close and check that each entry appears once. If a record gives only the date of the letter, hold that item for investigation. You still need to establish what had happened by 28 February.
+
+This exercise concerns management accounts awaiting approval. A March investigation can also supply fresh evidence about a condition that already existed in February, even if nobody had identified it by month end. For published accounts, revisit [events after the close](#obligations-and-events-after-the-close) to decide whether to adjust an amount or disclose a later event under the applicable rules.
 
 ## Which Rules and Whose Accounts?
 
