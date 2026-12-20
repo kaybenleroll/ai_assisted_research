@@ -127,27 +127,27 @@
     "path": "primer_information_theory/primer_information_theory.md",
     "before_sha256": "d80ffbb3ac85d1c8bb25a9da01bc9e245629bbb86ca212db508e0f5eee9c72ed",
     "after_sha256": "d80ffbb3ac85d1c8bb25a9da01bc9e245629bbb86ca212db508e0f5eee9c72ed",
-    "rationale": "Issue #1058 corrects the publication review date to 29 November 2026 based on the substantive review evidenced by da19caf #661 and 5ac0bf1 #534. The source bytes are unchanged. The change is limited to the Justfile date and rebuilt HTML and PDF outputs. The existing reviewed source, examples and reader scope are preserved.",
+    "rationale": "Issue #1058 corrects the publication review date to 6 December 2026 on the basis of PR #862 (092b9fb), whose independent reviewer recalculated entropy, cross entropy and directed KL divergences during a scoped review of equation reflows. Source bytes are unchanged. The change is limited to the Justfile date and rebuilt HTML and PDF outputs. The existing reviewed source, examples and reader scope are preserved.",
     "assets": {
       "primer_information_theory/Justfile": {
         "before_sha256": "72c039485fda5a4defe5ffcbb6c44e5a0cb6f1fd4b21e665e5d01f0404683a1d",
-        "after_sha256": "b0bdcc910f319224a4ed8d4c3c0d14c04ef4943f7830aed78201530832f5cabb"
+        "after_sha256": "c7255a8269d71b439126d947ad42165ea4622f3b34e9ab6b6bf7e04752382144"
       },
       "primer_information_theory/primer_information_theory.html": {
         "before_sha256": "01bb03ed62ed782628f082940f91abd541b2eb4c1e88b2d08323b97a4489425d",
-        "after_sha256": "9ba6b57d670bef29e83803e2373be102650b36cf5816135c46992ef23dd9cf92"
+        "after_sha256": "b9e3254ac4e455a241d54ca39c5f4060d58bea90a1517ff0a3d8b5750f1d1bb1"
       },
       "primer_information_theory/primer_information_theory.mathjax.html": {
         "before_sha256": "df1ae19332d7d605f70a64403f2696de789cc91998b0f8d019083c7cc8c870f8",
-        "after_sha256": "4dd753265d92fcd2711cd83fff5d80c3b511a843d57ca897e3f431500ef5219e"
+        "after_sha256": "aeed16b677ee6ca1db46414ce25625f8040123d03a4ac36db807fcda3332d5ac"
       },
       "primer_information_theory/primer_information_theory.mathml.html": {
         "before_sha256": "eeb4f91cc7b112afa76ac53095015b5beadcca36fa0cf24052a4f9ca38a29884",
-        "after_sha256": "165e9f16e0d4d94aa36c0bed7e6145be781664ed392a6e4e2621269f1e4d1d8a"
+        "after_sha256": "9e628f84fb55752ed0f421ef625332463cdb12efb5e71fc803eec529beb912f7"
       },
       "primer_information_theory/primer_information_theory.pdf": {
         "before_sha256": "2553aa83f33c7ae1b8e56a9d6a825a4ebdfef1bc95679dc5e1b0b42fb4fb3dc3",
-        "after_sha256": "db993f04f0afd63ebf664fb44fa2ad65be254f57ebaedb33e3fd2c18e693a5fd"
+        "after_sha256": "58fb8f3de1286720a346ea25ef690ed5c83e921b5cb4100ff4ea9aa8c73991aa"
       }
     }
   },
