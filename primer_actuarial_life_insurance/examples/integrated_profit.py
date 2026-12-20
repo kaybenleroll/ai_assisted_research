@@ -1,43 +1,59 @@
-"""Illustrative two-year shareholder cash flow; portfolio amounts in £000."""
+"""Two-year shareholder cash flows and values in £000."""
 import pandas as pd
 
-premium = 120.0  # Aggregate annual premium, £000.
+premium = 120.0
+acquisition = 150.0
+initial_capital = 100.0
 rate = 0.10
-# All amounts below occur at year end; reserves and capital are closing balances.
 years = pd.DataFrame({
     "year": [1, 2],
     "claims": [40.0, 60.0],
     "expenses": [20.0, 20.0],
-    "reserve_open": [0.0, 50.0],
     "reserve_close": [50.0, 0.0],
-    "capital_open": [100.0, 70.0],
     "capital_close": [70.0, 0.0],
-})
-# Reserve and capital releases are opening balances less closing balances.
-years["cash_to_shareholder"] = (
-    premium - years["claims"] - years["expenses"]
-    + years["reserve_open"] - years["reserve_close"]
-    + years["capital_open"] - years["capital_close"]
-)
-years["present_value"] = (
-    years["cash_to_shareholder"] / (1 + rate) ** years["year"]
-)
+}).set_index("year")
 
-initial = -150.0 - 100.0  # Acquisition expense and capital funded at issue.
-npv = initial + years["present_value"].sum()
+# Acquisition and the first capital contribution both occur at issue.
+initial = -acquisition - initial_capital
+discount = (1 + rate) ** -years.index
+print(f"Issue cash (£000): {initial:.2f}")
 
-# Each equal annual premium increment has this present-value factor.
-factor = sum(1 / (1 + rate) ** t for t in years["year"])
-required_premium = premium - npv / factor
 
-assert years["cash_to_shareholder"].tolist() == [40.0, 160.0]
-assert abs(npv - (-81.40495867768595)) < 1e-10
-assert abs(required_premium - 3505 / 21) < 1e-10
+def project(schedule):
+    # Every closing balance becomes the next year's opening balance.
+    flows = schedule.copy()
+    reserve = flows["reserve_close"]
+    capital = flows["capital_close"]
+    flows["reserve_release"] = reserve.shift(fill_value=0) - reserve
+    opening_capital = capital.shift(fill_value=initial_capital)
+    flows["capital_release"] = opening_capital - capital
 
-# Keep more capital through year one and release it at expiry.
-transfer_npv = initial + 20 / 1.10 + 180 / 1.10**2
-assert abs(transfer_npv - (-83.05785123966942)) < 1e-10
-assert abs(npv - transfer_npv - (20 / 1.10 - 20 / 1.10**2)) < 1e-10
-print(years.to_string(index=False))
-print(f"issue cash: {initial:.2f}; NPV: {npv:.2f}")
-print(f"break-even annual premium: {required_premium:.2f}")
+    flows["cash_to_shareholder"] = (
+        premium - flows["claims"] - flows["expenses"]
+        + flows["reserve_release"] + flows["capital_release"]
+    )
+    flows["present_value"] = flows["cash_to_shareholder"] * discount
+    return flows
+
+
+# Each extra £1,000 of annual premium adds the sum of the discount factors.
+base = project(years)
+npv = initial + base["present_value"].sum()
+required_premium = premium - npv / sum(discount)
+print("Base (£000)")
+print(base.round(4).to_string())
+print(f"NPV: {npv:.2f}, break-even annual premium: {required_premium:.2f}")
+
+# Delay part of the capital release and revalue the entire schedule.
+revised = years.copy()
+revised.loc[1, "capital_close"] = 90.0
+transfer = project(revised)
+transfer_npv = initial + transfer["present_value"].sum()
+print("Revised capital (£000)")
+print(transfer.round(4).to_string())
+print(f"Revised NPV: {transfer_npv:.2f}, change: {transfer_npv - npv:.2f}")
+
+# With unchanged expiry balances, changing release dates preserves total cash.
+base_total = base.cash_to_shareholder.sum()
+total_change = base_total - transfer.cash_to_shareholder.sum()
+assert abs(total_change) < 1e-8

@@ -227,3 +227,27 @@ id = "guarantee-tree-r"
 language = "r"
 script = "examples/guarantee_tree.R"
 profile = "r-graph"
+
+[[examples]]
+id = "maturity-exits-python"
+language = "python"
+script = "examples/maturity_exits.py"
+profile = "python-data"
+
+[[examples]]
+id = "maturity-exits-r"
+language = "r"
+script = "examples/maturity_exits.R"
+profile = "r-graph"
+
+[[examples]]
+id = "two-lives-python"
+language = "python"
+script = "examples/two_lives.py"
+profile = "python-data"
+
+[[examples]]
+id = "two-lives-r"
+language = "r"
+script = "examples/two_lives.R"
+profile = "r-graph"

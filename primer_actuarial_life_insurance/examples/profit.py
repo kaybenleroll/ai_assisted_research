@@ -3,7 +3,7 @@ import pandas as pd
 # Premium is fixed at issue; compare two subsequent mortality assumptions.
 premium = 100000 * 0.01 / 1.03 + 30
 for mortality in (0.01, 0.015):
-    # Start-of-year net premiums earn interest before year-end claims.
+    # Premiums after expenses earn interest before year-end claims.
     years = pd.DataFrame({'year': range(1, 11)})
     years['in_force'] = 1000 * (1 - mortality) ** (years['year'] - 1)
     years['start_net'] = years['in_force'] * (premium - 20)

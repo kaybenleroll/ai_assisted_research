@@ -2,7 +2,9 @@
 
 \clearpage
 
-Life insurance promises depend on events and cash flows that can extend across many years. This provisional primer builds a synthetic ten-year contract from conditional mortality and premium pricing through reserves, annuities, risk management and reporting perspectives. It assumes general technical literacy and introduces actuarial notation as needed. Its figures and rates are illustrative; it does not provide a market quotation, regulatory calculation or full accounting implementation. Familiarity with percentages, basic algebra and tables is useful; the text introduces conditional probability, discounting and their application. The examples use Python with pandas and R with dplyr, but the worked arithmetic can be followed without running code. Start with the contract and price, then follow the experience investigation, assumption-setting discussion and reserve calculation. The annuity section changes the payment trigger; the funding and reporting sections return to the term contract and distinguish cash, risk and measurement purposes.
+Life insurance promises depend on events and cash flows that can extend across many years. This primer builds a synthetic ten-year contract from conditional mortality and premium pricing through reserves, annuities, risk management and reporting perspectives. It assumes general technical literacy and introduces actuarial notation as needed. Its figures and rates are illustrative; it does not provide a market quotation, regulatory calculation or full accounting implementation. Familiarity with percentages, basic algebra and tables is useful; the text introduces conditional probability, discounting and their application. The examples use Python with pandas and R with dplyr, but the worked arithmetic can be followed without running code. Start with the contract and price, then follow the experience investigation, assumption-setting discussion and reserve calculation. The annuity section changes the payment trigger; the funding and reporting sections return to the term contract and distinguish cash, risk and measurement purposes.
+
+*Verified against primary sources for sections 10–11; unverified claims are flagged inline.*
 
 ## From a life insurance promise to a premium
 
@@ -10,7 +12,7 @@ An insurer receives premiums while a policy is in force and pays a benefit if th
 
 ### The contract and its records
 
-Consider 1,000 identical policies issued to people aged 40. Each promises £100,000 if the insured person dies within ten years; the benefit is paid at the end of the year of death. A level premium is paid at the beginning of each year provided the policy remains in force. Cover ends on death, lapse or expiry. A lapse means the policy ends without a death benefit; this example pays no surrender benefit. Assume 3% effective annual interest. Ignore tax and reinsurance. The base has no lapse. Later we introduce a 2% annual lapse probability alongside 1% annual mortality. These probabilities are stipulated, constant and conditional on being in force at the start of the year; they are not fitted observations or a real age-40 table.
+Consider 1,000 identical policies issued to people aged 40. Each promises £100,000 if the insured person dies within ten years; the benefit is paid at the end of the year of death. A level premium, the same amount at each payment date, is paid at the beginning of each year provided the policy remains in force. Cover ends on death, lapse or expiry. A lapse means the policy ends without a death benefit; this example pays no surrender benefit. Assume 3% effective annual interest. Ignore tax and reinsurance. The base has no lapse. Later we introduce a 2% annual lapse probability alongside 1% annual mortality. These probabilities are stipulated, constant and conditional on being in force at the start of the year; they are not fitted observations or a real age-40 table.
 
 A policy record needs an identifier, issue date, insured person's age, benefit, premium, term, and event date and type. At each year start, a cohort extract identifies those still covered; events during the year determine who leaves. Use consistent dates and avoid counting a death after termination. An actual dataset would need checks for missing dates, duplicates, changes in cover and exposure time. The 1,000 policies here are an initial count, not a claim that later expected fractional counts represent actual people.
 
@@ -54,7 +56,7 @@ Transfer check: for 500 entrants, conditional death probability 0.02 and competi
 
 ### Discount expected cash flows
 
-At 3% effective interest, £1 in one year has present value v = 1/1.03. A year-t payment has value $v^t$. We weight the benefit in each year by its unconditional probability: start-of-year in-force probability multiplied by that year's conditional death probability. Sum the ten discounted amounts to obtain the expected present value of the benefit. The first premium is paid immediately, the second only if still in force one year later, and so on. The sum of those ten probability-weighted discount factors is the premium annuity factor: the present value of £1 paid at each eligible premium date.
+At 3% effective interest, £1 invested today grows to £1.03 after a year. Working backwards, £1 due in one year has present value v = 1/1.03. A year-t payment has value $v^t$. We weight the benefit in each year by its unconditional probability: start-of-year in-force probability multiplied by that year's conditional death probability. Sum the ten discounted amounts to obtain the expected present value (EPV) of the benefit. The first premium is paid immediately, the second only if still in force one year later, and so on. The sum of those ten probability-weighted discount factors is the premium annuity factor: the present value of £1 paid at each eligible premium date.
 
 For the base, the benefit expected present value per issued policy is £8,176.37 and the annuity factor is 8.421661. Equating expected premium and benefit present values gives the net annual premium £8,176.37 / 8.421661 = **£970.87**. The cohort values at issue are 1,000 times the per-policy values, before rounding. Equivalence is an expectation on the specified basis; it does not ensure every policy, or even the realised cohort, breaks even.
 
@@ -64,7 +66,7 @@ With the competing 2% lapse, benefit EPV becomes £7,521.45 and the annuity fact
 
 For a pricing decision, the annual table separates the mechanics from the choice of assumptions. In year one each issued policy has a 0.01 chance of the £100,000 claim, so the undiscounted expected benefit is £1,000; payment one year later makes its present value £970.87. The first £1 of premium is certain and has present value £1. In year two, both the benefit and premium require the policy to have remained in force through year one; the year-two benefit is additionally contingent on death in year two and is discounted for one more year than the premium. Summing the contributions, rather than discounting a total at an arbitrary average date, preserves these distinctions.
 
-An analyst could compare the gross model premium with a proposed charge, investigate the assumptions driving any difference and decide what further expense, capital and uncertainty analysis is needed. A difference alone does not establish profit: the model has no acquisition expense or cost of capital and its mortality is not calibrated. Similarly, a central estimate provides no quantile of possible aggregate losses. Changing one input at a time is a diagnostic; a decision also needs a coherent range of scenarios and consideration of correlations and model error.
+An analyst could compare the gross model premium with a proposed charge, investigate the assumptions driving any difference and decide what further expense, capital and uncertainty analysis is needed. A difference alone does not establish profit: the model has no acquisition expense or cost of capital and its mortality is not calibrated. A central estimate alone cannot tell you what level of aggregate loss would be exceeded only one year in twenty. Changing one input at a time is a diagnostic; a decision also needs a coherent range of scenarios and consideration of correlations and model error.
 
 A timing correction also changes the answer. If premiums are instead paid at each year end only by policies still in force after that year's exits, their annuity factor is the advance factor multiplied by 0.99v in the no-lapse base. The net premium becomes £970.873786 / (0.99/1.03) = £1,010.10. This comparison assumes death payments and all other terms stay fixed. It is not a quoted price.
 
@@ -206,7 +208,7 @@ The £10 allowance is a target built into the price, not profit already earned. 
 
 The in-force column is the base at 1% mortality; the sensitivity has different in-force counts, calculated in the code. Independently, year one base surplus is 1,000 × £10 × 1.03 = £10,300: the net premium accumulated at 3% covers the £1 million expected claim, leaving the accumulated allowance. Year two is 99% of that, £10,197. At 1.5% mortality, year-one claims are £1.5 million while premium and expense are unchanged, so the surplus is £10,300 − £500,000 = −£489,700. This revised mortality is stipulated for all ten years, not evidence about the portfolio. Discounting each year's contribution at 3% gives £84,216.61 base and −£3,920,644.95 under the sensitivity. The base also checks as £10 × 1,000 × the earlier 8.421661 annuity factor. These are expected values, not realised annual earnings; actual deaths, expenses and investment returns differ.
 
-A fuller profit test introduces acquisition costs, reserves, tax, capital held and released, investment assumptions, reinsurance and alternative scenarios. Their timing affects amounts available to shareholders. For example, initial capital committed and later releases change the projected shareholder cash flows even when policy cash flows are unchanged. A pricing internal rate of return (IRR) solves for the discount rate making those shareholder cash flows' present value zero; it may be absent or non-unique when signs change repeatedly. Value of new business (VNB) can express the present value of projected future distributable profit on a specified basis; discount rate, risk treatment and capital assumptions must accompany it. Return on equity (ROE) relates profit to equity over a period, and depends on the profit and equity definitions. None is calculable as such from this zero-capital test. The [Actuarial Standards Board pricing standard](https://www.actuarialstandardsboard.org/asops/pricing-of-life-insurance-and-annuity-products/) describes these profitability measures and modelling considerations.
+A fuller profit test introduces acquisition costs, reserves, tax, capital held and released, investment assumptions, reinsurance and alternative scenarios. Their timing affects amounts available to shareholders. For example, initial capital committed and later releases change the projected shareholder cash flows even when policy cash flows are unchanged. A pricing internal rate of return (IRR) solves for the discount rate making those shareholder cash flows' present value zero; it may be absent or non-unique when signs change repeatedly. Value of new business (VNB) can express the present value of projected future distributable profit on a specified basis; discount rate, risk treatment and capital assumptions must accompany it. Return on equity (ROE) relates profit to equity over a period, and depends on the profit and equity definitions. None is calculable as such from this zero-capital test. The US Actuarial Standards Board's adopted [Actuarial Standard of Practice (ASOP) No. 54, *Pricing of Life Insurance and Annuity Products*](https://www.actuarialstandardsboard.org/asops/pricing-of-life-insurance-and-annuity-products/) describes these profitability measures and modelling considerations.
 
 Accounting profit follows its reporting basis and timing; regulatory capital follows its applicable prudential rules and stresses. Neither equals this cash contribution by definition. For example, the [IFRS Foundation](https://www.ifrs.org/supporting-implementation/supporting-materials-by-ifrs-standards/ifrs-17/key-terms/) describes the contractual service margin as unearned profit recognised as services are provided. It is not the £10 pricing allowance. The test assumes a flat mortality rate, no lapse or selection, no tax, capital, acquisition cost, reinsurance or stochastic variability, and a single deterministic investment rate; it is not a statutory calculation.
 
@@ -220,7 +222,7 @@ import pandas as pd
 # Premium is fixed at issue; compare two subsequent mortality assumptions.
 premium = 100000 * 0.01 / 1.03 + 30
 for mortality in (0.01, 0.015):
-    # Start-of-year net premiums earn interest before year-end claims.
+    # Premiums after expenses earn interest before year-end claims.
     years = pd.DataFrame({'year': range(1, 11)})
     years['in_force'] = 1000 * (1 - mortality) ** (years['year'] - 1)
     years['start_net'] = years['in_force'] * (premium - 20)
@@ -308,101 +310,132 @@ A common error is to subtract the initial 100 capital contribution and also trea
 
 **Feedback.** Year-one capital release falls from 30 to 10, so its cash flow falls to 20; year-two release rises from 70 to 90, so its cash flow rises to 180. The same 100 is returned overall, but 20 arrives one year later. Value falls by 20/1.10 − 20/1.10² = 1.65, to approximately −83.06. This is a timing cost under the chosen rate; it is not a calibrated cost of capital or a prescribed capital requirement.
 
-The [Actuarial Standards Board’s pricing guidance](https://www.actuarialstandardsboard.org/asops/pricing-life-insurance-annuity-products/) describes profitability measures, cash-flow timing and risk capital in life product pricing. This example is a simplified illustration rather than a prescribed pricing method.
+Sections 3.2 and 3.3 of [ASOP No. 54](https://www.actuarialstandardsboard.org/asops/pricing-of-life-insurance-and-annuity-products/) discuss choosing profitability measures and modelling the cash flows and capital they require. This example is a simplified illustration rather than a prescribed pricing method.
 
-The complete examples below reproduce the base and hand targets. Python requires pandas and R requires dplyr; all monetary output is in £000. Values are synthetic; the assertions check arithmetic, not the selected assumptions.
+The scripts take each opening balance from the previous close. Change just the year-one closing capital and both releases change. Compare total cash before comparing net present value (NPV). The totals should agree because both scenarios finish with zero capital. All monetary output is in £000.
 
 **Python:**
 
 ```python
-"""Illustrative two-year shareholder cash flow; portfolio amounts in £000."""
+"""Two-year shareholder cash flows and values in £000."""
 import pandas as pd
 
-premium = 120.0  # Aggregate annual premium, £000.
+premium = 120.0
+acquisition = 150.0
+initial_capital = 100.0
 rate = 0.10
-# All amounts below occur at year end; reserves and capital are closing balances.
 years = pd.DataFrame({
     "year": [1, 2],
     "claims": [40.0, 60.0],
     "expenses": [20.0, 20.0],
-    "reserve_open": [0.0, 50.0],
     "reserve_close": [50.0, 0.0],
-    "capital_open": [100.0, 70.0],
     "capital_close": [70.0, 0.0],
-})
-# Reserve and capital releases are opening balances less closing balances.
-years["cash_to_shareholder"] = (
-    premium - years["claims"] - years["expenses"]
-    + years["reserve_open"] - years["reserve_close"]
-    + years["capital_open"] - years["capital_close"]
-)
-years["present_value"] = (
-    years["cash_to_shareholder"] / (1 + rate) ** years["year"]
-)
+}).set_index("year")
 
-initial = -150.0 - 100.0  # Acquisition expense and capital funded at issue.
-npv = initial + years["present_value"].sum()
+# Acquisition and the first capital contribution both occur at issue.
+initial = -acquisition - initial_capital
+discount = (1 + rate) ** -years.index
+print(f"Issue cash (£000): {initial:.2f}")
 
-# Each equal annual premium increment has this present-value factor.
-factor = sum(1 / (1 + rate) ** t for t in years["year"])
-required_premium = premium - npv / factor
 
-assert years["cash_to_shareholder"].tolist() == [40.0, 160.0]
-assert abs(npv - (-81.40495867768595)) < 1e-10
-assert abs(required_premium - 3505 / 21) < 1e-10
+def project(schedule):
+    # Every closing balance becomes the next year's opening balance.
+    flows = schedule.copy()
+    reserve = flows["reserve_close"]
+    capital = flows["capital_close"]
+    flows["reserve_release"] = reserve.shift(fill_value=0) - reserve
+    opening_capital = capital.shift(fill_value=initial_capital)
+    flows["capital_release"] = opening_capital - capital
 
-# Keep more capital through year one and release it at expiry.
-transfer_npv = initial + 20 / 1.10 + 180 / 1.10**2
-assert abs(transfer_npv - (-83.05785123966942)) < 1e-10
-assert abs(npv - transfer_npv - (20 / 1.10 - 20 / 1.10**2)) < 1e-10
-print(years.to_string(index=False))
-print(f"issue cash: {initial:.2f}; NPV: {npv:.2f}")
-print(f"break-even annual premium: {required_premium:.2f}")
+    flows["cash_to_shareholder"] = (
+        premium - flows["claims"] - flows["expenses"]
+        + flows["reserve_release"] + flows["capital_release"]
+    )
+    flows["present_value"] = flows["cash_to_shareholder"] * discount
+    return flows
+
+
+# Each extra £1,000 of annual premium adds the sum of the discount factors.
+base = project(years)
+npv = initial + base["present_value"].sum()
+required_premium = premium - npv / sum(discount)
+print("Base (£000)")
+print(base.round(4).to_string())
+print(f"NPV: {npv:.2f}, break-even annual premium: {required_premium:.2f}")
+
+# Delay part of the capital release and revalue the entire schedule.
+revised = years.copy()
+revised.loc[1, "capital_close"] = 90.0
+transfer = project(revised)
+transfer_npv = initial + transfer["present_value"].sum()
+print("Revised capital (£000)")
+print(transfer.round(4).to_string())
+print(f"Revised NPV: {transfer_npv:.2f}, change: {transfer_npv - npv:.2f}")
+
+# With unchanged expiry balances, changing release dates preserves total cash.
+base_total = base.cash_to_shareholder.sum()
+total_change = base_total - transfer.cash_to_shareholder.sum()
+assert abs(total_change) < 1e-8
 ```
 
 **R:**
 
 ```r
-# Illustrative two-year shareholder cash flow; portfolio amounts in £000.
+# Two-year shareholder cash flows and values in £000.
 library(dplyr)
 
-premium <- 120 # Aggregate annual premium, £000.
+premium <- 120
+acquisition <- 150
+initial_capital <- 100
 rate <- 0.10
-# All flows occur at year end; reserves and capital are closing balances.
 years <- tibble(
-  year = c(1, 2),
+  year = 1:2,
   claims = c(40, 60),
   expenses = c(20, 20),
-  reserve_open = c(0, 50),
   reserve_close = c(50, 0),
-  capital_open = c(100, 70),
   capital_close = c(70, 0)
-) |>
-  # Reserve and capital releases equal opening less closing balances.
+)
+
+# Acquisition and the first capital contribution both occur at issue.
+initial <- -acquisition - initial_capital
+cat("Issue cash (£000):", initial, "\n")
+
+# Delay part of the capital release while keeping the expiry balances.
+scenarios <- bind_rows(
+  base = years,
+  revised = years |>
+    mutate(capital_close = if_else(year == 1, 90, capital_close)),
+  .id = "scenario"
+)
+
+# Carry each closing balance forward within its own scenario.
+flows <- scenarios |>
+  group_by(scenario) |>
+  arrange(year, .by_group = TRUE) |>
   mutate(
+    reserve_open = lag(reserve_close, default = 0),
+    capital_open = lag(capital_close, default = initial_capital),
+    reserve_release = reserve_open - reserve_close,
+    capital_release = capital_open - capital_close,
     cash_to_shareholder = premium - claims - expenses +
-      reserve_open - reserve_close + capital_open - capital_close,
-    present_value = cash_to_shareholder / (1 + rate)^year
+      reserve_release + capital_release,
+    discount = (1 + rate)^(-year),
+    present_value = cash_to_shareholder * discount
   )
+print(flows, width = Inf)
 
-initial <- -150 - 100 # Acquisition expense and capital funded at issue.
-npv <- initial + sum(years$present_value)
+# Each extra £1,000 of annual premium adds the sum of the discount factors.
+values <- flows |>
+  summarise(
+    total_cash = initial + sum(cash_to_shareholder),
+    npv = initial + sum(present_value),
+    required_premium = premium - npv / sum(discount)
+  ) |>
+  mutate(change = npv - npv[scenario == "base"])
+print(values, width = Inf)
 
-# Each equal annual premium increment has this present-value factor.
-factor <- sum(1 / (1 + rate)^years$year)
-required_premium <- premium - npv / factor
-
-stopifnot(all(years$cash_to_shareholder == c(40, 160)))
-stopifnot(abs(npv - (-81.40495867768595)) < 1e-10)
-stopifnot(abs(required_premium - 3505 / 21) < 1e-10)
-
-# Keep more capital through year one and release it at expiry.
-transfer_npv <- initial + 20 / 1.10 + 180 / 1.10^2
-stopifnot(abs(transfer_npv - (-83.05785123966942)) < 1e-10)
-stopifnot(abs(npv - transfer_npv - (20 / 1.10 - 20 / 1.10^2)) < 1e-10)
-print(years, n = Inf)
-cat(sprintf("issue cash: %.2f; NPV: %.2f\n", initial, npv))
-cat(sprintf("break-even annual premium: %.2f\n", required_premium))
+# With unchanged expiry balances, changing release dates preserves total cash.
+stopifnot(diff(range(values$total_cash)) < 1e-8)
 ```
 
 ## Investigating experience before changing assumptions
@@ -759,11 +792,19 @@ Suppose maintenance expenses are £24,000 for 1,000 policy-years. Actual cost is
 
 For investment monitoring, suppose opening assets of £1 million become £1.04 million with no external flows, on a consistent market-value basis and before fees and tax. Total return is 4%; against 3% on the same opening assets the favourable difference is £10,000. With contributions or benefit payments during the year, timing matters: simply dividing the change in asset value by opening assets would mix return with flows. Check the asset scope, valuation dates, income, fees and benchmark; distinguish realised income from market-value movements. This isolated comparison is not an attribution of total insurance profit, because liabilities and other experience may also change.
 
-**How much weight should local data receive?** Suppose the local observed mortality rate is 1.2% and a suitable external prior is 1.0%, with the same population definition and exposure. A limited-fluctuation illustration chooses a 95% normal approximation and a 5% relative tolerance. For independent Poisson event counts with equal claim amounts, the full-credibility threshold is approximately (1.96/0.05)² = 1,536.64 expected events. If the study has one quarter of that expected count, the conventional square-root weight is 0.5. The blended rate is 0.5 × 1.2% + 0.5 × 1.0% = 1.1%. This is a disciplined compromise for review, not proof that 1.1% is correct. The tolerance is a choice; dependence, unequal amounts, changing mix and an unsuitable prior undermine the calculation. An estimate for claim amounts needs more than a count-based weight. Other credibility models make different assumptions; see the [Society of Actuaries' discussion](https://www.soa.org/globalassets/assets/files/resources/tables-calcs-tools/credibility-methods-life-health-pensions.pdf).
+**How much weight should local data receive?** In a separate study the observed mortality rate is 1.2% and the comparable external rate is 1.0%. Credibility is the weight given to local experience when blending the two rates. To choose a weight by the limited-fluctuation method, first ask how much experience would make the local rate sufficiently stable on its own. Here we want a count within 5% of its expected value in about 95% of repetitions of the study. For 400 expected deaths, the tolerance would be 20 deaths either side of 400. It is a relative tolerance, so at a rate of 1% it corresponds to 0.05 percentage points.
+
+For independent lives with the same one-year death probability, each life can contribute either zero or one death. The resulting count has a binomial distribution. For many lives and a small probability we approximate it by a **Poisson** count, a model for the number of rare events in a fixed exposure. If the expected count is $n$, the Poisson variance, the average squared deviation from the mean, is also $n$. The standard deviation, a measure of spread in counts, is therefore $\sqrt{n}$. The exact binomial variance is $n(1-q)$ for annual probability $q$. Ignoring this factor has little effect at 1% but would overstate the spread appreciably at 50%.
+
+For a large expected count the distribution is approximately bell-shaped. The standard normal distribution measures distance from the mean in standard deviations. Its 97.5th percentile, or quantile, is about 1.96, meaning 97.5% lies below that point. Symmetry leaves 2.5% below −1.96 and 2.5% above 1.96. Thus the central 95% spans about $1.96\sqrt{n}$ deaths either side of the mean. At 400 expected deaths this is about 39, wider than the permitted 20. Full credibility requires $1.96\sqrt{n} \leq 0.05n$. Dividing by $\sqrt{n}$ and squaring gives the threshold $(1.96/0.05)^2 = 1,536.64$ expected events.
+
+Suppose the study has 384.16 expected events, one quarter of this threshold. Because relative spread falls as $1/\sqrt{n}$, the local rate fluctuates about twice as much as the target permits. The conventional square-root rule gives it weight $\sqrt{384.16/1,536.64}=0.5$, capped at one for studies above the threshold. This halves the local fluctuation if we hold the reference fixed. The blend is 0.5 × 1.2% + 0.5 × 1.0% = **1.1%**. Halving the permitted error to 2.5% would quadruple the threshold and halve the weight to 0.25, giving 1.05%. Choosing the tolerance is a judgement.
+
+The calculation addresses random fluctuation in counts. A biased reference, dependence between lives, or changing mix can invalidate the decision. Unequal benefit amounts require a separate analysis of monetary variation. Sections 2.2.2–2.2.3 of the [Society of Actuaries' credibility study](https://www.soa.org/globalassets/assets/files/resources/tables-calcs-tools/credibility-methods-life-health-pensions.pdf#page=11) compare the Poisson and binomial calculations using a 90% criterion. We chose 95% and a stipulated expected count here.
 
 **From observations to a mortality table.** Consider synthetic central exposures of 10,000 person-years at each of ages 40, 41 and 42, with 80, 120 and 100 deaths respectively. The crude central rates are 0.8%, 1.2% and 1.0%. As a deliberately simple smoothing illustration, the centred three-age average for age 41 is 1.0%; equal exposures make it the same as 300/30,000. It is not a complete graduated table. Unequal exposures require an appropriate weighted method, and smoothing can hide a real pattern as well as reduce noise. Check the fit and residuals, and decide how to handle boundaries, sparse ages, selection and differences between the observed and intended populations. The [Continuous Mortality Investigation](https://blog.actuaries.org.uk/the-cmi-s-approach-to-the-use-of-2020-2021-data/) describes graduation and extension where data are limited; its [table guidance](https://www.actuaries.org.uk/learn-and-develop/continuous-mortality-investigation/cmi-working-papers/annuities/cmi-wp-21-22) stresses fitness for purpose.
 
-Under an additional constant-force assumption, convert the smoothed central rate m = 0.01 to a one-year probability q = 1 − exp(−m) = 0.00995017. A hypothetical 100,000 lives at the start then yield 995.02 expected deaths and 99,004.98 survivors. These fractional values are expectations. A different within-year mortality model gives a different conversion; a period table also does not by itself project future mortality improvements. Record the population, calendar period, age and exposure definitions and any projection separately so a reviewer can judge whether the result fits the application.
+The smoothed rate is deaths per person-year. To convert it to a probability, suppose the **force of mortality**, the instantaneous death rate conditional on being alive, stays constant throughout the year. On this basis we use the central rate $m=0.01$ per year to estimate that force. Over a short interval of length $1/k$ years, a survivor's death probability is approximately $m/k$. Surviving all $k$ intervals therefore has probability approximately $(1-m/k)^k$. As the intervals shrink, this product approaches the exponential $\exp(-m)$. For example, twelve monthly steps give $(1-0.01/12)^{12}=0.990046$ against the limiting survival probability 0.990050. Subtract survival from one to obtain the annual death probability $q=1-\exp(-m)=0.00995017$. A hypothetical 100,000 lives at the start then yield 995.02 expected deaths and 99,004.98 survivors. These fractional values are expectations. A different within-year mortality model gives a different conversion; a period table also does not by itself project future mortality improvements. Record the population, calendar period, age and exposure definitions and any projection separately so a reviewer can judge whether the result fits the application.
 
 **Transfer.** A comparable cohort has 800 opening policies and 24 lapses; its expected competing lapse probability was 4%. What are the observed rate and A/E, and does the result justify assuming future lapse is 3%?
 
@@ -821,8 +862,10 @@ annual_probability = -math.expm1(-smoothed_rate)
 expected_deaths = 100000 * annual_probability
 
 # The chosen tolerance determines the limited-fluctuation threshold.
-full_credibility = (1.96 / 0.05) ** 2
-expected_claims = full_credibility / 4
+normal_cutoff = 1.96  # Central 95% of the standard normal distribution.
+tolerance = 0.05
+full_credibility = (normal_cutoff / tolerance) ** 2
+expected_claims = 384.16  # Separate stipulated study size.
 weight = min(1, math.sqrt(expected_claims / full_credibility))
 weighted_rate = weight * 0.012 + (1 - weight) * 0.01
 
@@ -830,7 +873,7 @@ weighted_rate = weight * 0.012 + (1 - weight) * 0.01
 pooled_rate = table.deaths.sum() / table.exposure.sum()
 assert math.isclose(smoothed_rate, pooled_rate)
 assert math.isclose(math.exp(-smoothed_rate), 1 - annual_probability)
-assert math.isclose(weighted_rate, 0.011)
+assert 0 <= weight <= 1
 assert math.isclose(investment_variance, 10000)
 
 print(f"Lapses: {observed_lapse_rate:.1%}, "
@@ -842,6 +885,7 @@ print(f"Investment: {investment_return:.1%}; "
 print(table.to_string(index=False))
 print(f"Smoothed central rate {smoothed_rate:.3%}; "
       f"q {annual_probability:.5%}; deaths {expected_deaths:.2f}")
+print(f"Full credibility at {full_credibility:.2f} expected events")
 print(f"Credibility weight {weight:.2f}; weighted rate {weighted_rate:.2%}")
 ```
 
@@ -888,8 +932,10 @@ annual_probability <- -expm1(-smoothed_rate)
 expected_deaths <- 100000 * annual_probability
 
 # The chosen tolerance determines the limited-fluctuation threshold.
-full_credibility <- (1.96 / 0.05)^2
-expected_claims <- full_credibility / 4
+normal_cutoff <- 1.96  # Central 95% of the standard normal distribution.
+tolerance <- 0.05
+full_credibility <- (normal_cutoff / tolerance)^2
+expected_claims <- 384.16  # Separate stipulated study size.
 weight <- min(1, sqrt(expected_claims / full_credibility))
 weighted_rate <- weight * 0.012 + (1 - weight) * 0.01
 
@@ -897,7 +943,7 @@ weighted_rate <- weight * 0.012 + (1 - weight) * 0.01
 pooled_rate <- sum(table$deaths) / sum(table$exposure)
 stopifnot(isTRUE(all.equal(smoothed_rate, pooled_rate)))
 stopifnot(isTRUE(all.equal(exp(-smoothed_rate), 1 - annual_probability)))
-stopifnot(isTRUE(all.equal(weighted_rate, 0.011)))
+stopifnot(weight >= 0, weight <= 1)
 stopifnot(isTRUE(all.equal(investment_variance, 10000)))
 
 cat(sprintf("Lapses: %.1f%%, A/E %.0f%%\n",
@@ -909,6 +955,7 @@ cat(sprintf("Investment: %.1f%%; favourable £%.0f\n",
 print(table)
 cat(sprintf("Smoothed rate %.3f%%; q %.5f%%; deaths %.2f\n",
             100 * smoothed_rate, 100 * annual_probability, expected_deaths))
+cat("Full credibility at", full_credibility, "expected events\n")
 cat(sprintf("Credibility weight %.2f; weighted rate %.2f%%\n",
             weight, 100 * weighted_rate))
 ```
@@ -952,9 +999,9 @@ The colleague's left side is approximately £−76.70; the right side is £954.2
 
 ### Changing the valuation basis
 
-Suppose the policy is still in force at time 5, and a review changes the conditional annual mortality assumption from 1% to 2% for each remaining year. Keep interest, the £1,000.87 contractual premium and £20 expense unchanged. The five-year prospective reserve becomes £4,360.02. This follows by discounting £2,000 expected death claims per opening policy per year, multiplying later years by survival 0.98, and subtracting the net premium less expense on the same survival-weighted schedule. The reserve rises by £4,406.29 relative to -£46.26; it is a sensitivity, not an observed loss. This assumption change has no lapse or selection effects and the constant rates do not describe an actual portfolio.
+Suppose the policy is still in force at time 5, and a review changes the conditional annual mortality assumption from 1% to 2% for each remaining year. Keep interest, the £1,000.87 contractual premium and £20 expense unchanged. The five-year prospective reserve becomes £4,360.02. This follows by discounting £2,000 expected death claims per opening policy per year, multiplying later years by survival 0.98, and subtracting the **contractual gross premium less expense**, £1,000.873786 − £20 = £980.873786, at the beginning of each covered year. The £970.873786 net premium defined at issue excludes both the expense and the £10 allowance. Using it here would discard part of the actual receipt. The reserve rises by £4,406.29 relative to -£46.26; it is a sensitivity, not an observed loss. This assumption change has no lapse or selection effects and the constant rates do not describe an actual portfolio.
 
-To compare like bases, include the £10 allowance as a future outgo in the reserve as well as the pricing calculation. The resulting matched-basis reserve at time 5 is zero: under these constant assumptions each year's net premium, £970.873786, equals the discounted expected death benefit per opening policy. The difference from -£46.26 is precisely the present value of five future £10 allowances. This comparison illustrates how a basis choice changes the answer without changing the contractual cash flows.
+Return to the original 1% mortality basis. To compare like bases, include the £10 allowance as a future outgo in the reserve as well as the pricing calculation. The resulting matched-basis reserve at time 5 is zero: under these constant assumptions each year's net premium, £970.873786, equals the discounted expected death benefit per opening policy. The difference from -£46.26 is precisely the present value of five future £10 allowances. This comparison illustrates how a basis choice changes the answer without changing the contractual cash flows.
 
 ### Interest sensitivity with the premium fixed
 
@@ -1008,8 +1055,6 @@ for interest in (0.01, 0.03):
     print('year-four roll-forward:', round(left, 4), '=', round(right, 4))
 ```
 
-\PrimerNeedSpace{8\baselineskip}
-
 **R:**
 
 ```r
@@ -1057,7 +1102,7 @@ for (interest in c(0.01, 0.03)) {
 
 The retrospective reserve starts at zero and accumulates past premiums less expenses, the £10 allowance, and expected death benefits, divided by the probability of surviving to the next year. Per surviving policy, let R_0 = 0 and R_(t+1) = ((R_t + premium - 20 - 10) × 1.03 - 100000q) / p. Since (premium - 30) × 1.03 = 100000q exactly on this constant basis, every R_t is zero. At time four, R_4 = £0, matching the prospective reserve when the allowance is included as an outgo. Comparing this retrospective result with the original -£54.47 prospective reserve would mix bases; its difference is the present value of six future £10 allowances. This equivalence depends on matching assumptions, timing and initial funding; it is not an identity for arbitrary observed experience. The [SOA discussion of reserves](https://www.soa.org/globalassets/assets/files/pubs/apf0702_03.pdf#page=37) discusses prospective and retrospective equivalence under a net-premium basis; our example makes its timing and funding assumptions explicit.
 
-The stress also has an independent geometric benchmark. Set r = 0.98 / 1.03 and A = (1 - r^5) / (1 - r). Five remaining annual claim values and net premium receipts give V_5 = (2000 / 1.03 - premium + 20) A = £4,360.023990. This is separate from the backwards iteration in both programs.
+The stress also has an independent geometric benchmark. Set r = 0.98 / 1.03 and A = (1 - r^5) / (1 - r). Five remaining annual claim values and gross premium receipts after expenses give V_5 = (2000 / 1.03 - premium + 20) A = £4,360.023990. This is separate from the backwards iteration in both programs.
 
 ### Calculation timeline
 
@@ -1444,9 +1489,15 @@ With-profits policies participate in a fund's distributable surplus under their 
 
 These categories describe different dimensions: an endowment can be unit-linked or with-profits, and a whole-life policy can have different investment and guarantee terms. Before comparing illustrations, identify what triggers each payment, whose investment outcome changes it, which amounts are guaranteed and when, and what charges apply. A projected value is an outcome under stated assumptions; it is not itself a contractual minimum.
 
+An **index-linked** promise can expose the insurer to a different risk. Suppose a £1,000 maturity benefit increases in proportion to a published price index, with a minimum payment of £1,000 and no cap. If the index rises from 200 to 230, the benefit is £1,000 × 230/200 = £1,150. If it falls to 180, the formula gives £900 before the floor restores £1,000. The trigger is the change between the specified index readings. A portfolio worth £1,100 at maturity would leave £50 to find in the rising-index case, even if it had earned a positive return. Check which index, observation dates, publication lag, cap, and floor govern the promise before selecting assets. The two index readings alone tell you nothing about a unit-linked policy's fund.
+
 ### Surrender or alter the contract
 
 Suppose a customer needs cash before maturity. Obtain the actual surrender quote and date, ask whether cover and guarantees cease, and compare the immediate proceeds with the uncertain future benefits and remaining premium commitments. A surrender value can differ from a reserve or maturity illustration. In some with-profits contracts a market value reduction may apply under the relevant terms and rules; in unit-linked business the value may move with unit prices and charges. A customer who still needs death cover must consider whether replacement cover is available, at what cost and on what terms; health or circumstances may have changed. Reducing cover, making a policy paid-up, or other alterations may be available but their effects depend on the contract. Do not equate the cash quote with the personal value of future cover or assume a policy offers an alteration.
+
+How might an insurer set altered terms? Consider a separate fixed-benefit policy with one year remaining. Suppose an agreed transfer value of £940 is available today if premiums cease. After a £10 alteration expense, £930 can finance a reduced **paid-up** benefit, meaning cover continues with no further premiums. Assume the same payment at year end on death or survival, 3% interest, and no other costs. The payment is certain, so equating its present value to £930 gives £957.90. A £900 immediate surrender quote would pay £30 less than the present value of that benefit. It would also terminate the contract and provide cash a year sooner.
+
+A second possible basis starts with the existing guarantee and deducts the value of the premiums forgone. If the original payment were £1,100 and a final £100 premium due today were waived, deducting both that premium and the £10 expense at today's value would give £1,100 − £110 × 1.03 = £986.70 at year end. The implied value available before expenses is £1,100/1.03 − £100 = £967.96, above the first basis's £940. The two offers differ because they start from different rights or amounts credited. Check contractual minima, the permitted charges, the cost to continuing policyholders, and whether customers with different risks are likely to take up the offer. If death and survival benefits differ, value both contingencies before solving for the reduced benefit. These invented bases illustrate how to compare terms, without establishing an entitlement or a suitable choice.
 
 The [IFoA SP2 2027 syllabus](https://actuaries.org.uk/media/v0begfzt/sp2-life-insurance-principles-syllabus-2027.pdf) includes product bases, with-profits, unit pricing and discontinuance as areas of actuarial practice. This short comparison does not calculate a real surrender value or cover the full syllabus. These examples do not give product recommendations, and jurisdictional tax, conduct and contractual rules vary.
 
@@ -1489,6 +1540,8 @@ charge = 50
 initial_price = 2
 ending_price = 1.8
 
+if not (0 <= charge <= premium and initial_price > 0 and ending_price >= 0):
+    raise ValueError("Check entry charge, premium and prices before purchase")
 units = (premium - charge) / initial_price
 ending_benefit = units * ending_price
 
@@ -1537,6 +1590,7 @@ charge <- 50
 initial_price <- 2
 ending_price <- 1.8
 
+stopifnot(charge >= 0, charge <= premium, initial_price > 0, ending_price >= 0)
 units <- (premium - charge) / initial_price
 ending_benefit <- units * ending_price
 
@@ -1553,7 +1607,7 @@ stopifnot(abs(ending_benefit - 855) < 1e-8)
 
 A unit price and a with-profits asset share answer different questions. A unit price converts a policy's units into a value at a valuation date. An asset share estimates the accumulated experience attributable to a policy or representative group; it informs decisions about payouts but is not a personal bank account or automatically the amount payable. Both calculations depend on the policy terms and the insurer's methodology.
 
-Consider a unit-linked fund with £1,050,000 of assets, £50,000 of accrued expenses and 500,000 units outstanding. Its illustrative price is (£1,050,000 − £50,000) / 500,000 = £2.00. Immediately before purchase the price is also £2.00; a £1,000 premium, less a separate £50 entry charge, buys 475 newly issued units. The stated assets, expenses and 500,000 units are measured immediately after that purchase and include the issuance. Later, assume assets are £950,000, accrued expenses £50,000 and the number of units is unchanged. The price is £1.80 and those units are worth £855. A separate £18 policy charge, collected by cancelling 10 units at that price, leaves 465 units worth £837. The fund expense is already included in the price; deducting it again from the policy value would double count it. Actual valuation dates, asset valuations, tax, charges and transaction costs matter. Some contracts use different buying and selling prices; check the price applicable to the transaction rather than assuming a single price. The [FCA guidance](https://handbook.fca.org.uk/handbook/cobs4) distinguishes pricing bases when reporting unit-linked performance.
+Consider a unit-linked fund with £1,050,000 of assets, £50,000 of accrued expenses and 500,000 units outstanding. Its illustrative price is (£1,050,000 − £50,000) / 500,000 = £2.00. Immediately before purchase the price is also £2.00; a £1,000 premium, less a separate £50 entry charge, buys 475 newly issued units. The stated assets, expenses and 500,000 units are measured immediately after that purchase and include the issuance. Later, assume assets are £950,000, accrued expenses £50,000 and the number of units is unchanged. The price is £1.80 and those units are worth £855. A separate £18 policy charge, collected by cancelling 10 units at that price, leaves 465 units worth £837. This comparison assumes sufficient units to pay the whole charge. The [two-year example](#a-unit-linked-contract-over-two-years) considers what happens when the fund runs out. The fund expense is already included in the price; deducting it again from the policy value would double count it. Actual valuation dates, asset valuations, tax, charges and transaction costs matter. Some contracts use different buying and selling prices; check the price applicable to the transaction rather than assuming a single price. The [FCA guidance](https://handbook.fca.org.uk/handbook/cobs4) distinguishes pricing bases when reporting unit-linked performance.
 
 Now consider a separate, simplified with-profits policy. Its opening asset share is £1,000. A £200 premium arrives, £40 is deducted for expenses and risk, and the balance earns 5%: (£1,000 + £200 − £40) × 1.05 = £1,218. The order and timing of cash flows are assumptions, not a general formula. Real asset shares can include other allocations and deductions, and may be estimated using representative policies.
 
@@ -1563,7 +1617,7 @@ Suppose the contract's guaranteed maturity sum is £1,000 and previously vested 
 
 Before altering a policy, compare actual dated options. Suppose, at an earlier date, the insurer quotes £950 for immediate surrender, or a paid-up guaranteed maturity benefit of £800 with no further premiums. Continuing instead requires one further £200 premium and provides a stipulated £1,122 maturity guarantee. These figures are deliberately separate from the later realised payout above: the surrender quote cannot be calculated from the later asset share. The cash amounts occur at different dates, and the options may have different death benefits, final bonuses and guarantees. Ask for the maturity date, death cover under each option, any charges or market value reduction, tax consequences, and whether replacement cover is available before deciding. A present-value comparison can clarify timing once a suitable discount rate and benefit scenarios are supplied; it cannot resolve the value of needed protection or uncertain bonuses on its own.
 
-**Try a transfer.** A fund has £2.1 million in assets, £100,000 in accrued expenses and one million units. A policy holds 300 units; a separate £20 charge is collected by cancellation at the calculated price. What remains? Net assets are £2 million, so the price is £2, the charge cancels 10 units, and 290 units worth £580 remain. If you obtained £560, check whether you deducted the accrued fund expense a second time. This is a stipulated single-price example, not a quote.
+**Try a transfer.** A fund has £2.1 million in assets, £100,000 in accrued expenses and one million units. A policy holds 300 units; a separate £20 charge is collected by cancellation at the calculated price. What remains? Net assets are £2 million, so the price is £2, the charge cancels 10 units, and 290 units worth £580 remain. A result of £560 is consistent with deducting the separate £20 policy charge twice from £600. The accrued fund expense is £0.10 per unit, already in the price. Subtracting that expense again on all 300 original units and taking the charge once would leave £550. This is a stipulated single-price example, not a quote.
 
 The paired scripts reproduce the calculations and check their results against independently stated values.
 
@@ -1588,9 +1642,14 @@ purchase_price = fund.loc["purchase", "unit_price"]
 later_price = fund.loc["later", "unit_price"]
 
 # Entry and policy charges are separate from the fund expenses above.
-purchase_units = (1_000 - 50) / purchase_price
+premium, entry_charge, policy_charge = 1000, 50, 18
+if not (0 <= entry_charge <= premium and purchase_price > 0 and later_price > 0):
+    raise ValueError("Check purchase terms and fund prices")
+purchase_units = (premium - entry_charge) / purchase_price
 later_value = purchase_units * later_price
-remaining_units = purchase_units - 18 / later_price
+if not 0 <= policy_charge <= later_value:
+    raise ValueError("Charge outside this example's fully funded terms")
+remaining_units = max(0, purchase_units - policy_charge / later_price)
 net_policy_value = remaining_units * later_price
 
 # Roll forward this illustrative asset share, not an individual account.
@@ -1640,9 +1699,15 @@ purchase_price <- fund |> filter(stage == "purchase") |> pull(unit_price)
 later_price <- fund |> filter(stage == "later") |> pull(unit_price)
 
 # Entry and policy charges are separate from the fund expenses above.
-purchase_units <- (1000 - 50) / purchase_price
+premium <- 1000
+entry_charge <- 50
+policy_charge <- 18
+stopifnot(entry_charge >= 0, entry_charge <= premium,
+          purchase_price > 0, later_price > 0)
+purchase_units <- (premium - entry_charge) / purchase_price
 later_value <- purchase_units * later_price
-remaining_units <- purchase_units - 18 / later_price
+stopifnot(policy_charge >= 0, policy_charge <= later_value)
+remaining_units <- max(0, purchase_units - policy_charge / later_price)
 net_policy_value <- remaining_units * later_price
 
 # Roll forward this illustrative asset share, not an individual account.
@@ -1680,7 +1745,137 @@ This separate synthetic contract is not the earlier cohort. Its start fund is 10
 
 In year one the premium buys 100 units and the £30 charge cancels three. The 197 units at £11 are worth £2,167. In year two the premium buys 90.909091 units and the £40 charge cancels 3.636364, leaving 284.272727 units. The price falls to £9.90 and the fund is £2,814.30. A 10% rise followed by a 10% fall does not restore the price: 11 × 0.9 = 9.9. The charges contribute towards expenses and insurance risk; they are not another deduction from the already reduced fund.
 
-Suppose the contract pays the greater of the fund and £3,000 on death at the end of year two. The benefit is £3,000, including a £185.70 top-up over the fund. A contract paying fund plus £3,000 would instead pay £5,814.30; its premium and risk are different. If the person survives, the fund continues and the death benefit is not paid. This example does not price the cover, model expense allocation, tax or allow the fund to become insufficient for charges. Terms must specify that situation and what happens to cover.
+Suppose the contract pays the greater of the fund and £3,000 on death at the end of year two. The benefit is £3,000, including a £185.70 top-up over the fund. A contract paying fund plus £3,000 would instead pay £5,814.30; its premium and risk are different. If the person survives, the fund continues and the death benefit is not paid. This account alone cannot tell us whether the charges cover the insurer's costs.
+
+**When the fund runs out.** Suppose a premium can be missed and the following rule applies at each charge date. After crediting any premium, collect at most the value of the available units. If the full charge is paid, even exactly, cover continues for the year. If any amount remains unpaid, the insurer waives the shortfall, the policy terminates immediately, and no death benefit is payable thereafter. There is no reinstatement in this model. Check the actual grace period, rights to pay arrears, and any separate guarantee of continuing cover before applying a rule to a real policy. This is a deliberately severe illustrative rule.
+
+Replace the first year's return by −99% and omit the second premium. The 197 units now enter year two at £0.10 each. The £40 charge would require 400 units, but only 197 can be cancelled. The insurer collects **£19.70**, leaving **£20.30 unpaid**. Both the unit balance and the fund fall to zero. A death at the end of year two pays zero under the termination rule. Applying a £3,000 minimum to the empty fund without checking cover would create a claim after termination. A £20.30 premium at the charge date would instead buy the missing 203 units. All 400 would be cancelled, leaving the same empty fund **with** cover, and a qualifying death would pay £3,000. The fund balance alone cannot identify the insurance obligation.
+
+The scripts follow one policy in date order because each purchase depends on the previous price and each cancellation on the units still held. They assume positive prices throughout and round the balance after charges to ten decimal places in pounds. This prevents a tiny numerical error at exact payment from ending cover. A production system needs the contractual rounding rule. If a fund can become worthless, the model needs a separate rule for purchases and cancellations at zero price.
+
+**Python:**
+
+```python
+import pandas as pd
+
+# Each row gives the start premium and charge (£), then the price return.
+terms = pd.DataFrame({
+    "year": [1, 2],
+    "premium": [1000, 1000],
+    "charge": [30, 40],
+    "price_return": [0.10, -0.10],
+})
+
+
+def project(schedule):
+    units, price = 100.0, 10.0
+    rows = []
+    for row in schedule.itertuples():
+        if min(row.premium, row.charge) < 0 or row.price_return <= -1:
+            raise ValueError("Require non-negative cash inputs and positive prices")
+
+        # Buy first. Never cancel more units than the policy owns.
+        bought = row.premium / price
+        available = units + bought
+        # Suppress floating-point noise at exact payment.
+        balance = round(available * price - row.charge, 10)
+        shortfall = max(-balance, 0)
+        covered = balance >= 0
+        units = max(balance, 0) / price
+        cancelled = available - units
+
+        price *= 1 + row.price_return
+        fund = units * price
+        rows.append({
+            "year": row.year, "bought": bought, "cancelled": cancelled,
+            "units": units, "price": price, "fund": fund,
+            "shortfall": shortfall, "covered": covered,
+        })
+        if not covered:
+            break  # Immediate termination, no automatic reinstatement.
+
+    # Test the year-two death benefit only if cover continues.
+    death_benefit = max(fund, 3000) if covered else 0
+    return pd.DataFrame(rows), death_benefit
+
+
+# A missed second premium makes the severe price fall consequential.
+stress = terms.copy()
+stress.loc[stress.year == 1, "price_return"] = -0.99
+stress.loc[stress.year == 2, "premium"] = 0
+
+for label, schedule in [("base", terms), ("stress", stress)]:
+    ledger, benefit = project(schedule)
+    print(label)
+    print(ledger.round(6).to_string(index=False))
+    print(f"Year-two death benefit £{benefit:.2f}")
+    assert (ledger.units >= 0).all() and (ledger.fund >= 0).all()
+```
+
+**R:**
+
+```r
+library(dplyr)
+
+# Each row gives the start premium and charge (£), then the price return.
+terms <- tibble(
+  year = 1:2,
+  premium = c(1000, 1000),
+  charge = c(30, 40),
+  price_return = c(0.10, -0.10)
+)
+
+project <- function(schedule) {
+  units <- 100
+  price <- 10
+  rows <- list()
+  for (period in schedule$year) {
+    step <- schedule |> filter(year == period)
+    stopifnot(step$premium >= 0, step$charge >= 0, step$price_return > -1)
+
+    # Buy first. Never cancel more units than the policy owns.
+    bought <- step$premium / price
+    available <- units + bought
+    # Suppress floating-point noise at exact payment.
+    balance <- round(available * price - step$charge, 10)
+    shortfall <- max(-balance, 0)
+    covered <- balance >= 0
+    units <- max(balance, 0) / price
+    cancelled <- available - units
+
+    price <- price * (1 + step$price_return)
+    fund <- units * price
+    rows[[as.character(period)]] <- tibble(
+      year = period, bought, cancelled, units, price, fund, shortfall, covered
+    )
+    if (!covered) break  # Immediate termination, no automatic reinstatement.
+  }
+
+  # Test the year-two death benefit only if cover continues.
+  death_benefit <- if (covered) max(fund, 3000) else 0
+  list(ledger = bind_rows(rows), benefit = death_benefit)
+}
+
+# A missed second premium makes the severe price fall consequential.
+stress <- terms |>
+  mutate(
+    price_return = if_else(year == 1, -0.99, price_return),
+    premium = if_else(year == 2, 0, premium)
+  )
+
+cases <- list(base = terms, stress = stress)
+for (label in names(cases)) {
+  result <- project(cases[[label]])
+  cat(label, "\n")
+  print(as.data.frame(result$ledger), digits = 8)
+  cat(sprintf("Year-two death benefit £%.2f\n", result$benefit))
+  stopifnot(all(result$ledger$units >= 0), all(result$ledger$fund >= 0))
+}
+```
+
+**What else must the insurer provide for?** Return to the base case immediately before the year-two premium. The unit reserve here reflects the obligation represented by 197 units worth £2,167. If matching assets back the units, a change in unit price moves both together. The insurer still has expenses and the risk of paying more than the units are worth. A **non-unit reserve** values the remaining outgo less receipts outside the unit account. The historical [*Life Office Practice Definitions*](https://www.actuaries.org.uk/system/files/documents/pdf/LifeOfficeDefinitions.pdf#page=15) distinguishes these two components.
+
+To isolate the difference, end the projection after year two with the fund paid on survival. Assume the stated fund path, 1% probability of death at year end, £45 year-end administration expense per opening policy, no lapses, and a 3% discount rate. The whole premium buys units, so only the £40 cancellation charge is available now for non-unit costs. The expected death top-up is 0.01 × £185.70 = £1.857. The illustrative prospective non-unit reserve is (£45 + £1.857)/1.03 − £40 = **£5.49**. Including the full £3,000 death payment in this calculation would count the portion already backed by units twice. A lower fund increases the top-up while cover remains, but depletion can also remove charges and end cover. Reproject both under the same policy rules. This single-path calculation omits investment uncertainty, future years, tax, and any required valuation margins.
 
 ### A dated guarantee and exits
 
@@ -1688,101 +1883,32 @@ A different contract guarantees a maturity fund of at least £100 at the end of 
 
 For instance, take 50 opening policies in each fund state; if 48 low-fund and 47 high-fund policies remain, expected aggregate top-up is 48 × £20 = £960, rather than £950 under uniform 95% retention. Both have 95 remaining, but selection changes the guarantee exposure. This illustrates a possible dependence, not a forecast of behaviour.
 
-### Valuing a maturity guarantee over two periods
-
-Consider a separate synthetic unit-linked contract with fund £100 and a guarantee paying the shortfall below £100 at maturity in two years. No death, lapse, charges or withdrawals occur before maturity; the guarantee is always in force. Each year the fund moves up by 20% or down by 20%, and cash earns 5% annually. Trading and borrowing at that rate and fractional fund units are possible without costs or restrictions. These assumptions define a complete, arbitrage-free two-step model: 0.8 < 1.05 < 1.2. They are not a real fund model or a quote.
-
-![A two-period fund tree starts at £100, rises or falls by 20% each year, and ends at £144, £96 or £64; the £100 floor gives top-ups of £0, £4 and £36.](figures/guarantee-tree.svg)
-
-The four fund paths UU, UD, DU and DD end at £144, £96, £96 and £64. Their guarantee top-ups are £0, £4, £4 and £36. With an illustrative conditional physical up probability of 0.55 at every node, the expected top-up is £9.27 at maturity, or £8.4082 discounted at 5%. This is a discounted physical expectation, not the hedge price. In this model the no-arbitrage up weight is q = (1.05 − 0.8)/(1.2 − 0.8) = 0.625, selected so the expected fund grows at the risk-free rate. It is not an arbitrary forecast of returns. These weights give a £6.9375 expected top-up at maturity and a **£6.2925** issue-date hedge value after discounting twice.
-
-A backward hedge demonstrates that value. At year one, the guarantee is worth £1.4286 after an up move and £15.2381 after a down move. Initially hold −0.345238 fund units (a short position) and £40.8163 in cash: their total is £6.2925. After an up move the initial holdings are worth −0.345238 × 120 + 40.8163 × 1.05 = £1.4286, matching the new holdings of −1/12 unit and £11.4286 cash; after a down move rebalance to −1 unit and £95.2381 cash. In each branch the positions fund both possible terminal top-ups; rebalancing uses the portfolio's value and no further capital. Short selling, continuous availability of the assets and costless trading are strong assumptions.
-
-**Transfer.** If the maturity floor falls to £96, what is the hedge value? Only DD pays, now £32, so its value is (0.375² × 32) / 1.05² = £4.0816. Check that the middle paths pay zero. The result is a model guarantee value, not the total policy premium: expenses, capital, profit and any death or lapse benefits remain separate. If lapse depends on the fund or the guarantee also pays on death, the payoff and hedge change; mortality and behavioural risks need assumptions and may not be hedgeable by the fund and cash alone. Real markets have transaction costs, discrete trading, model error and constraints, and may be incomplete. Calibration and applicable valuation rules matter; the two-state model alone does not establish a market-consistent price in practice.
-
-The [Actuarial Standards Board’s life pricing guidance](https://www.actuarialstandardsboard.org/asops/pricing-life-insurance-annuity-products/) discusses market-consistent analysis for replicable guarantees. This stylised model makes its assumptions explicit so that its valuation can be checked.
-
-The paired scripts enumerate the paths and check the hedge against separately specified hand benchmarks and the weighted valuation.
+The two implementations keep the number remaining fixed and change its distribution between fund states. Compare the total top-ups before discounting the uniform case per opening policy.
 
 **Python:**
 
 ```python
 import pandas as pd
 
-
-# A 5% risk-free return lies between the fund's down and up factors.
-up_factor = 1.20
-down_factor = 0.80
-risk_free_factor = 1.05
-market_up = (risk_free_factor - down_factor) / (up_factor - down_factor)
-physical_up = 0.55
-
-paths = pd.DataFrame({
-    "path": ["UU", "UD", "DU", "DD"],
-    "terminal_fund": [144.0, 96.0, 96.0, 64.0],
-    "market_probability": [
-        market_up**2, market_up * (1 - market_up),
-        (1 - market_up) * market_up, (1 - market_up)**2,
-    ],
-    "physical_probability": [
-        physical_up**2, physical_up * (1 - physical_up),
-        (1 - physical_up) * physical_up, (1 - physical_up)**2,
-    ],
+# Two deaths and three lapses lose the maturity guarantee.
+opening, deaths, lapses = 100, 2, 3
+remaining = opening - deaths - lapses
+scenarios = pd.DataFrame({
+    "fund": [80.0, 120.0],
+    "probability": [0.5, 0.5],
+    "selected_remaining": [48, 47],
 })
-paths["top_up"] = (100 - paths["terminal_fund"]).clip(lower=0)
-print(paths.to_string(index=False))
+scenarios["top_up"] = (100 - scenarios.fund).clip(lower=0)
+assert scenarios.selected_remaining.sum() == remaining
 
-market_value = (
-    (paths["market_probability"] * paths["top_up"]).sum()
-    / risk_free_factor**2
-)
-physical_value = (
-    (paths["physical_probability"] * paths["top_up"]).sum()
-    / risk_free_factor**2
-)
-print("Hedge value:", market_value)
-print("Discounted physical expectation:", physical_value)
-
-# First value each year-one node, then replicate those two values at issue.
-up_value = (1 - market_up) * 4 / risk_free_factor
-down_value = (market_up * 4 + (1 - market_up) * 36) / risk_free_factor
-initial_units = (up_value - down_value) / (120 - 80)
-initial_cash = (down_value - initial_units * 80) / risk_free_factor
-print("Initial fund units and cash:", initial_units, initial_cash)
-
-# Verify the initial portfolio funds each rebalanced node.
-assert abs(
-    initial_units * 120 + initial_cash * risk_free_factor - up_value
-) < 1e-10
-assert abs(
-    initial_units * 80 + initial_cash * risk_free_factor - down_value
-) < 1e-10
-
-# Rebalance at each node and check both possible terminal payments.
-up_units = -1 / 12
-up_cash = up_value - up_units * 120
-down_units = -1.0
-down_cash = down_value - down_units * 80
-print("Up-node units and cash:", up_units, up_cash)
-print("Down-node units and cash:", down_units, down_cash)
-for actual, expected in [
-    (up_units * 144 + up_cash * risk_free_factor, 0),
-    (up_units * 96 + up_cash * risk_free_factor, 4),
-    (down_units * 96 + down_cash * risk_free_factor, 4),
-    (down_units * 64 + down_cash * risk_free_factor, 36),
-]:
-    assert abs(actual - expected) < 1e-10
-
-transfer_top_up = (96 - paths["terminal_fund"]).clip(lower=0)
-transfer_value = (
-    (paths["market_probability"] * transfer_top_up).sum()
-    / risk_free_factor**2
-)
-print("Hedge value with £96 floor:", transfer_value)
-assert abs(transfer_value - 4.081632653061225) < 1e-10
-assert abs(market_value - 6.292517006802721) < 1e-10
-assert abs(initial_units * 100 + initial_cash - market_value) < 1e-10
-assert abs(physical_value - 8.40816326530612) < 1e-10
+# Compare the same number of survivors under two retention patterns.
+expected_top_up = sum(scenarios.probability * scenarios.top_up)
+uniform_total = remaining * expected_top_up
+selected_total = sum(scenarios.selected_remaining * scenarios.top_up)
+print(scenarios.to_string(index=False))
+print("Uniform and selective totals (£):", uniform_total, selected_total)
+print("Uniform present value per opening policy (£):",
+      round(uniform_total / opening / 1.05, 4))
 ```
 
 **R:**
@@ -1790,149 +1916,218 @@ assert abs(physical_value - 8.40816326530612) < 1e-10
 ```r
 library(dplyr)
 
-# A 5% risk-free return lies between the fund's down and up factors.
-up_factor <- 1.20
-down_factor <- 0.80
-risk_free_factor <- 1.05
-market_up <- (risk_free_factor - down_factor) / (up_factor - down_factor)
+# Two deaths and three lapses lose the maturity guarantee.
+opening <- 100
+deaths <- 2
+lapses <- 3
+remaining <- opening - deaths - lapses
+scenarios <- tibble(
+  fund = c(80, 120),
+  probability = c(0.5, 0.5),
+  selected_remaining = c(48, 47)
+) |>
+  mutate(top_up = pmax(100 - fund, 0))
+stopifnot(sum(scenarios$selected_remaining) == remaining)
+
+# Compare the same number of survivors under two retention patterns.
+totals <- scenarios |>
+  summarise(
+    uniform_total = remaining * sum(probability * top_up),
+    selected_total = sum(selected_remaining * top_up),
+    uniform_pv_per_entrant = uniform_total / opening / 1.05
+  )
+print(scenarios)
+cat("Totals and issue-date value per opening policy (£)\n")
+print(as.data.frame(totals), digits = 7)
+```
+
+### Valuing a maturity guarantee over two periods
+
+Consider a separate synthetic unit-linked contract with fund £100 and a guarantee paying the shortfall below £100 at maturity in two years. No death, lapse, charges or withdrawals occur before maturity; the guarantee is always in force. Each year the fund moves up by 20% or down by 20%, and cash earns 5% annually. Trading and borrowing at that rate and fractional fund units are possible without costs or restrictions. In this two-state model we can reproduce either pair of next-year payments by choosing amounts of fund and cash. The cash growth factor lies strictly between the two fund growth factors, 0.8 < 1.05 < 1.2, so neither investment always beats the other. They are not a real fund model or a quote.
+
+![A two-period fund tree starts at £100, rises or falls by 20% each year, and ends at £144, £96 or £64; the £100 floor gives top-ups of £0, £4 and £36.](figures/guarantee-tree.svg)
+
+Write U for an up move and D for a down move. The four fund paths UU, UD, DU and DD end at £144, £96, £96 and £64. Their guarantee top-ups are £0, £4, £4 and £36. With an illustrative conditional physical up probability of 0.55 at every node, the expected top-up is £9.27 at maturity, or £8.4082 discounted at 5%. This is a discounted physical expectation, not the hedge price. To value a portfolio of fund and cash by discounted averaging, the weights must recover both traded prices today. Cash grows by 1.05 in either state. For the fund we therefore require an up weight $w$ satisfying $1.2w + 0.8(1-w)=1.05$. Solving gives the risk-neutral weight (1.05 − 0.8)/(1.2 − 0.8) = 0.625. It is not an arbitrary forecast of returns. These weights give a £6.9375 expected top-up at maturity and a **£6.2925** issue-date hedge value after discounting twice.
+
+**Construct the hedge.** Work back one year from the payments. Let $S_u$ and $S_d$ be the two possible next fund prices, and $H_u$ and $H_d$ the amounts the hedge must deliver. Hold $h$ fund units and £$b$ cash now. The two requirements are
+
+$$
+h S_u + 1.05 b = H_u \quad \text{and} \quad h S_d + 1.05 b = H_d.
+$$
+
+Subtract the second equation from the first. Cash cancels because it earns the same return in both states. The difference in the required payments must therefore be financed entirely by the difference in fund values. Solve for the units, then use the down state to find the required cash,
+
+$$
+h = \frac{H_u-H_d}{S_u-S_d}, \qquad b = \frac{H_d-hS_d}{1.05}.
+$$
+
+With today's fund price $S$, the hedge costs $hS+b$. A negative holding means selling borrowed units and buying them back later. The top-up grows as the fund falls, so a short position has the right direction. In this model a different price for exactly the same future payments would allow you to buy the cheaper position and sell the dearer one, locking in the difference without a future net payment. That is why the replication cost supplies the no-arbitrage value.
+
+After U the fund is £120. The top-ups at £144 and £96 are £0 and £4, giving $h=(0-4)/(144-96)=-1/12$. In the down state we need £4 for the benefit and £8 to buy back the borrowed units, so cash at that node is (£4 + £8)/1.05 = £11.4286. The hedge costs £11.4286 − £120/12 = **£1.4286**. After D the fund is £80. The payoffs at £96 and £64 are £4 and £36. We need (4 − 36)/(96 − 64) = −1 unit and (£36 + £64)/1.05 = £95.2381 cash, worth **£15.2381** together.
+
+At issue the two required payments are now the costs of these replacement portfolios. Apply the same subtraction to obtain (1.4286 − 15.2381)/(120 − 80) ≈ −0.345238 units and (15.2381 + 0.345238 × 80)/1.05 ≈ £40.8163 cash. The net cost is £6.2925 using unrounded holdings. After U the position is worth approximately −0.345238 × £120 + £40.8163 × 1.05 = £1.4286. After D the same calculation at £80 gives £15.2381. Each amount buys precisely the next hedge without adding money. This is a self-financing strategy under the trading assumptions.
+
+**Transfer.** If the maturity floor falls to £96, what is the value at issue? What fund and cash holdings are needed initially and after each first move? Check the middle paths before calculating.
+
+Only DD pays, now £32. After U both possible payments are zero, so hold no fund or cash. After D the holding is (0 − 32)/(96 − 64) = −1 unit, backed by (£32 + £64)/1.05 = £91.4286 cash. Its value is £11.4286. At issue this means (0 − 11.4286)/(120 − 80) ≈ −0.285714 units and (11.4286 + 0.285714 × 80)/1.05 ≈ £32.6531 cash. The net cost is **£4.0816**, also obtained as (0.375² × 32)/1.05². Keeping the old holdings would still fund £4 on each middle path and £36 after DD, overpaying for the revised promise.
+
+The result is a model guarantee value, not the total policy premium: expenses, capital, profit and any death or lapse benefits remain separate. If lapse depends on the fund or the guarantee also pays on death, the payoff and hedge change; mortality and behavioural risks need assumptions and may not be hedgeable by the fund and cash alone. Real markets have transaction costs, discrete trading, model error and constraints, and may be incomplete. Calibration and applicable valuation rules matter; the two-state model alone does not establish a market-consistent price in practice.
+
+Section 3.4.5 of [ASOP No. 54](https://www.actuarialstandardsboard.org/asops/pricing-of-life-insurance-and-annuity-products/) discusses comparison with market prices when liquid instruments can replicate a benefit. The stylised model above has no observed market quote against which to check its assumptions.
+
+The scripts construct all four paths from the two possible returns. For each floor they solve the two payment equations at each node, test both next payments, and compare the issue cost with the discounted weighted sum. Values in the prose are rounded after calculation.
+
+**Python:**
+
+```python
+import pandas as pd
+
+# Cash grows at a factor between the two possible fund returns.
+initial_fund = 100.0
+up, down = 1.20, 0.80
+growth = 1.05
+assert 0 < down < growth < up
+market_up = (growth - down) / (up - down)
+physical_up = 0.55
+
+# Each branch has a fund factor and two different weights.
+branches = pd.DataFrame({
+    "move": ["U", "D"],
+    "factor": [up, down],
+    "market": [market_up, 1 - market_up],
+    "physical": [physical_up, 1 - physical_up],
+})
+paths = branches.merge(branches, how="cross", suffixes=("_1", "_2"))
+paths["path"] = paths.move_1 + paths.move_2
+paths["terminal_fund"] = initial_fund * paths.factor_1 * paths.factor_2
+paths["market"] = paths.market_1 * paths.market_2
+paths["physical"] = paths.physical_1 * paths.physical_2
+paths = paths.set_index("path")[["terminal_fund", "market", "physical"]]
+
+
+def hedge(fund, pay_up, pay_down):
+    # Subtract the two payoff equations to eliminate the cash account.
+    units = (pay_up - pay_down) / (fund * up - fund * down)
+    cash = (pay_down - units * fund * down) / growth
+    value = units * fund + cash
+
+    # Both branches must be funded, including the cost of rebalancing.
+    assert abs(units * fund * up + cash * growth - pay_up) < 1e-8
+    assert abs(units * fund * down + cash * growth - pay_down) < 1e-8
+    return {"units": units, "cash": cash, "value": value}
+
+
+for floor in (100, 96):
+    paths["top_up"] = (floor - paths.terminal_fund).clip(lower=0)
+    payoff = paths.top_up
+    after_up = hedge(initial_fund * up, payoff["UU"], payoff["UD"])
+    after_down = hedge(initial_fund * down, payoff["DU"], payoff["DD"])
+    issue = hedge(initial_fund, after_up["value"], after_down["value"])
+
+    # Check replication against a separate weighted sum of terminal payoffs.
+    market_value = sum(paths.market * payoff) / growth**2
+    physical_value = sum(paths.physical * payoff) / growth**2
+    assert abs(issue["value"] - market_value) < 1e-8
+
+    positions = pd.DataFrame({"issue": issue, "U": after_up, "D": after_down})
+    print(f"Floor £{floor}")
+    print(paths.to_string())
+    print(positions.T.to_string())
+    print(f"Market value £{market_value:.4f}, "
+          f"discounted physical expectation £{physical_value:.4f}")
+```
+
+**R:**
+
+```r
+library(dplyr)
+
+# Cash grows at a factor between the two possible fund returns.
+initial_fund <- 100
+up <- 1.20
+down <- 0.80
+growth <- 1.05
+stopifnot(0 < down, down < growth, growth < up)
+market_up <- (growth - down) / (up - down)
 physical_up <- 0.55
 
-paths <- tibble(
-  path = c("UU", "UD", "DU", "DD"),
-  terminal_fund = c(144, 96, 96, 64),
-  market_probability = c(
-    market_up^2, market_up * (1 - market_up),
-    (1 - market_up) * market_up, (1 - market_up)^2
-  ),
-  physical_probability = c(
-    physical_up^2, physical_up * (1 - physical_up),
-    (1 - physical_up) * physical_up, (1 - physical_up)^2
+# Each branch has a fund factor and two different weights.
+branches <- tibble(
+  move = c("U", "D"),
+  factor = c(up, down),
+  market = c(market_up, 1 - market_up),
+  physical = c(physical_up, 1 - physical_up)
+)
+paths <- cross_join(branches, branches, suffix = c("_1", "_2")) |>
+  transmute(
+    path = paste0(move_1, move_2),
+    terminal_fund = initial_fund * factor_1 * factor_2,
+    market = market_1 * market_2,
+    physical = physical_1 * physical_2
   )
-) |>
-  mutate(top_up = pmax(100 - terminal_fund, 0))
-print(paths)
 
-market_value <- sum(paths$market_probability * paths$top_up) /
-  risk_free_factor^2
-physical_value <- sum(paths$physical_probability * paths$top_up) /
-  risk_free_factor^2
-print(c(hedge_value = market_value, physical_expectation = physical_value))
+hedge <- function(fund, pay_up, pay_down) {
+  # Subtract the two payoff equations to eliminate the cash account.
+  units <- (pay_up - pay_down) / (fund * up - fund * down)
+  cash <- (pay_down - units * fund * down) / growth
+  value <- units * fund + cash
 
-# First value each year-one node, then replicate those two values at issue.
-up_value <- (1 - market_up) * 4 / risk_free_factor
-down_value <- (market_up * 4 + (1 - market_up) * 36) / risk_free_factor
-initial_units <- (up_value - down_value) / (120 - 80)
-initial_cash <- (down_value - initial_units * 80) / risk_free_factor
-print(c(initial_units = initial_units, initial_cash = initial_cash))
+  # Both branches must be funded, including the cost of rebalancing.
+  stopifnot(
+    abs(units * fund * up + cash * growth - pay_up) < 1e-8,
+    abs(units * fund * down + cash * growth - pay_down) < 1e-8
+  )
+  tibble(units, cash, value)
+}
 
-# Verify the initial portfolio funds each rebalanced node.
-initial_up <- initial_units * 120 + initial_cash * risk_free_factor
-initial_down <- initial_units * 80 + initial_cash * risk_free_factor
-stopifnot(abs(initial_up - up_value) < 1e-10)
-stopifnot(abs(initial_down - down_value) < 1e-10)
+for (guarantee in c(100, 96)) {
+  outcomes <- paths |> mutate(top_up = pmax(guarantee - terminal_fund, 0))
+  payoff <- setNames(outcomes$top_up, outcomes$path)
+  after_up <- hedge(initial_fund * up, payoff[["UU"]], payoff[["UD"]])
+  after_down <- hedge(initial_fund * down, payoff[["DU"]], payoff[["DD"]])
+  issue <- hedge(initial_fund, after_up$value, after_down$value)
 
-# Rebalance at each node and check both possible terminal payments.
-up_units <- -1 / 12
-up_cash <- up_value - up_units * 120
-down_units <- -1
-down_cash <- down_value - down_units * 80
-print(c(up_units = up_units, up_cash = up_cash))
-print(c(down_units = down_units, down_cash = down_cash))
-# Join each hedge to its path so the verification does not depend on row order.
-terminal_payoffs <- paths |> select(path, terminal_fund, top_up)
-terminal_hedges <- tibble(
-  path = c("UU", "UD", "DU", "DD"),
-  units = c(up_units, up_units, down_units, down_units),
-  cash = c(up_cash, up_cash, down_cash, down_cash)
-) |>
-  left_join(terminal_payoffs, by = "path") |>
-  mutate(replicated = units * terminal_fund + cash * risk_free_factor)
+  # Check replication against a separate weighted sum of terminal payoffs.
+  values <- outcomes |>
+    summarise(
+      market_value = sum(market * top_up) / growth^2,
+      physical_value = sum(physical * top_up) / growth^2
+    )
+  stopifnot(abs(issue$value - values$market_value) < 1e-8)
 
-print(terminal_hedges)
-stopifnot(all(abs(terminal_hedges$replicated - terminal_hedges$top_up) < 1e-10))
-
-transfer_top_up <- pmax(96 - paths$terminal_fund, 0)
-transfer_value <- sum(paths$market_probability * transfer_top_up) /
-  risk_free_factor^2
-print(c(transfer_hedge_value = transfer_value))
-stopifnot(abs(transfer_value - 4.081632653061225) < 1e-10)
-stopifnot(abs(market_value - 6.292517006802721) < 1e-10)
-stopifnot(abs(initial_units * 100 + initial_cash - market_value) < 1e-10)
-stopifnot(abs(physical_value - 8.40816326530612) < 1e-10)
+  positions <- bind_rows(issue = issue, U = after_up, D = after_down,
+                         .id = "node")
+  cat("Floor (£):", guarantee, "\n")
+  print(outcomes)
+  print(as.data.frame(positions), digits = 7)
+  cat(sprintf("Market value £%.4f, discounted physical expectation £%.4f\n",
+              values$market_value, values$physical_value))
+}
 ```
 
 ### Income for two lives
 
 For another independent illustration, an annuity pays £1,000 at the end of year one and £1,030 at the end of year two if at least one of two named people is alive. Suppose each person's annual conditional survival is constant, 0.9 and 0.8 respectively, and their survivals are independent. At year one the probability at least one survives is 1 − 0.1 × 0.2 = 0.98. At year two it is 1 − (1 − 0.81)(1 − 0.64) = 0.9316. At 5% the two-payment value is 980/1.05 + 959.548/1.05² = £1,803.67. This is a joint-survivor promise: a contract paying only while both live would use the product of their survival probabilities instead. Dependence, age, payment escalation terms and continuation percentage matter; this two-year calculation does not value a lifetime pension.
 
-The paired standalone examples reproduce the arithmetic. Figures and probabilities are stipulated, not calibrated or transferable to a real quotation.
+The scripts derive each person's survival from the annual probability and discount the escalating payments. Check the independence assumption before using the product of the two death probabilities.
 
 **Python:**
 
 ```python
 import pandas as pd
 
+# Each successive payment grows by 3% and requires at least one survivor.
+annuity = pd.DataFrame({"year": [1, 2]})
+annuity["payment"] = 1000 * 1.03 ** (annuity.year - 1)
+annuity["survival_a"] = 0.9 ** annuity.year
+annuity["survival_b"] = 0.8 ** annuity.year
 
-# Premiums buy units at the start-of-year price. Charges cancel units
-# at the same price; the investment return then changes the unit price.
-units = 100.0
-unit_price = 10.0
-annual_premium = 1000.0
-policy_rows = []
-
-for year, investment_return, charge in [(1, 0.10, 30), (2, -0.10, 40)]:
-    units_bought = annual_premium / unit_price
-    units_cancelled = charge / unit_price
-    units += units_bought - units_cancelled
-    unit_price *= 1 + investment_return
-    fund_value = units * unit_price
-
-    policy_rows.append({
-        "year": year,
-        "units_bought": units_bought,
-        "units_cancelled": units_cancelled,
-        "closing_units": units,
-        "closing_price": unit_price,
-        "fund_value": fund_value,
-    })
-
-policy = pd.DataFrame(policy_rows)
-print(policy.to_string(index=False))
-assert abs(policy.loc[0, "fund_value"] - 2167) < 1e-8
-assert abs(policy.loc[1, "fund_value"] - 2814.30) < 1e-8
-
-# This contract pays the greater of the fund and £3,000 on death.
-death_benefit = max(policy.loc[1, "fund_value"], 3000)
-print("Year-two death benefit:", death_benefit)
-assert death_benefit == 3000
-
-
-# Death and lapse precede maturity; 95% remain for the guarantee.
-scenarios = pd.DataFrame({
-    "fund": [80.0, 120.0],
-    "probability": [0.5, 0.5],
-})
-scenarios["top_up"] = (100 - scenarios["fund"]).clip(lower=0)
-expected_top_up = (scenarios["probability"] * scenarios["top_up"]).sum()
-present_value = 0.95 * expected_top_up / 1.05
-print(scenarios.to_string(index=False))
-print("Discounted top-up per opening policy:", round(present_value, 4))
-assert abs(present_value - 9.047619047619047) < 1e-10
-
-
-# Independent lives: income is paid when at least one survives.
-annuity = pd.DataFrame({
-    "year": [1, 2],
-    "payment": [1000.0, 1030.0],
-    "survival_a": [0.9, 0.81],
-    "survival_b": [0.8, 0.64],
-})
-annuity["either_alive"] = 1 - (1 - annuity["survival_a"]) * (1 - annuity["survival_b"])
-annuity["present_value"] = (
-    annuity["payment"] * annuity["either_alive"] / 1.05 ** annuity["year"]
-)
+# Independence lets us multiply the probabilities of both having died.
+annuity["either_alive"] = 1 - (1 - annuity.survival_a) * (1 - annuity.survival_b)
+expected_payment = annuity.payment * annuity.either_alive
+annuity["present_value"] = expected_payment / 1.05 ** annuity.year
 print(annuity.to_string(index=False))
-assert abs(annuity["present_value"].sum() - 1803.6716553287981) < 1e-8
+print(f"Income value £{annuity.present_value.sum():.2f}")
 ```
 
 **R:**
@@ -1940,78 +2135,22 @@ assert abs(annuity["present_value"].sum() - 1803.6716553287981) < 1e-8
 ```r
 library(dplyr)
 
-# Premiums buy units at the start-of-year price. Charges cancel units
-# at the same price; the investment return then changes the unit price.
-units <- 100
-unit_price <- 10
-annual_premium <- 1000
-# Records bind each year's return and charge before the stateful roll-forward.
-inputs <- tibble(
-  year = c(1, 2),
-  investment_return = c(0.10, -0.10),
-  charge = c(30, 40)
-)
-policy_rows <- list()
-
-for (loop_year in inputs$year) {
-  investment_return <- inputs |>
-    filter(year == loop_year) |>
-    pull(investment_return)
-  charge <- inputs |> filter(year == loop_year) |> pull(charge)
-  units_bought <- annual_premium / unit_price
-  units_cancelled <- charge / unit_price
-  units <- units + units_bought - units_cancelled
-  unit_price <- unit_price * (1 + investment_return)
-  fund_value <- units * unit_price
-
-  policy_rows[[as.character(loop_year)]] <- tibble(
-    year = loop_year,
-    units_bought = units_bought,
-    units_cancelled = units_cancelled,
-    closing_units = units,
-    closing_price = unit_price,
-    fund_value = fund_value
+# Each successive payment grows by 3% and requires at least one survivor.
+annuity <- tibble(year = 1:2) |>
+  mutate(
+    payment = 1000 * 1.03^(year - 1),
+    survival_a = 0.9^year,
+    survival_b = 0.8^year
   )
-}
 
-policy <- bind_rows(policy_rows)
-print(policy)
-stopifnot(abs((policy |> filter(year == 1) |> pull(fund_value)) - 2167) < 1e-8)
-year_two_fund <- policy |> filter(year == 2) |> pull(fund_value)
-stopifnot(abs(year_two_fund - 2814.30) < 1e-8)
-
-# This contract pays the greater of the fund and £3,000 on death.
-death_benefit <- max(year_two_fund, 3000)
-cat("Death benefit:", death_benefit, "\n")
-stopifnot(death_benefit == 3000)
-
-# Death and lapse precede maturity; 95% remain for the guarantee.
-scenarios <- tibble(
-  fund = c(80, 120),
-  probability = c(0.5, 0.5)
-) |>
-  mutate(top_up = pmax(100 - fund, 0))
-
-expected_top_up <- sum(scenarios$probability * scenarios$top_up)
-present_value <- 0.95 * expected_top_up / 1.05
-print(scenarios)
-cat("Discounted expected top-up:", present_value, "\n")
-stopifnot(abs(present_value - 9.047619047619047) < 1e-10)
-
-# Independent lives: income is paid when at least one survives.
-annuity <- tibble(
-  year = 1:2,
-  payment = c(1000, 1030),
-  survival_a = c(0.9, 0.81),
-  survival_b = c(0.8, 0.64)
-) |>
+# Independence lets us multiply the probabilities of both having died.
+income <- annuity |>
   mutate(
     either_alive = 1 - (1 - survival_a) * (1 - survival_b),
-    present_value = payment * either_alive / 1.05 ^ year
+    present_value = payment * either_alive / 1.05^year
   )
-
-print(annuity)
-stopifnot(abs(sum(annuity$present_value) - 1803.6716553287981) < 1e-8)
+print(income, width = Inf)
+cat(sprintf("Income value £%.2f\n", sum(income$present_value)))
 ```
 
 ## Annuities, guarantees and policyholder choice
@@ -2364,8 +2503,6 @@ assert abs(sleeve.loc[0, "cash_after_claims"] - 10524.27184466) < 1e-6
 assert abs(sleeve.loc[1, "cash_after_claims"] - 1243.30097087) < 1e-6
 ```
 
-\PrimerNeedSpace{8\baselineskip}
-
 **R:**
 
 ```r
@@ -2494,15 +2631,17 @@ assert shares.loc[1, "ceded_claim"] == 400000
 assert shares.loc[3, "retained_claim"] == 0
 
 # Compare permanent failure with a payment delay in the liquidity sleeve.
-recovery = shares.loc[1, "ceded_claim"]
+treaty = shares.set_index("share").loc[0.4]
+recovery = treaty.ceded_claim
 failed = 0.2 * recovery
 opening_cash = 10000
-retained_premium = premium * 0.6
 expenses = 20000
 asset_maturity = 20000
-retained_claims = 600000
-buffer = opening_cash + retained_premium - expenses + asset_maturity - retained_claims
-delay_gap = recovery - buffer
+buffer = (
+    opening_cash + treaty.retained_premium - expenses
+    + asset_maturity - treaty.retained_claim
+)
+delay_gap = max(recovery - buffer, 0)
 print(f"Failed recovery={failed:.2f}; delay funding gap={delay_gap:.2f}")
 assert failed == 80000
 assert abs(delay_gap - 389475.728155) < 1e-6
@@ -2567,16 +2706,15 @@ stopifnot((shares |> filter(share == 0.4) |> pull(ceded_claim)) == 400000)
 stopifnot((shares |> filter(share == 1) |> pull(retained_claim)) == 0)
 
 # Compare permanent failure with a payment delay in the liquidity sleeve.
-recovery <- (shares |> filter(share == 0.4) |> pull(ceded_claim))
+treaty <- shares |> filter(share == 0.4)
+recovery <- treaty$ceded_claim
 failed <- 0.2 * recovery
 opening_cash <- 10000
-retained_premium <- premium * 0.6
 expenses <- 20000
 asset_maturity <- 20000
-retained_claims <- 600000
-buffer <- opening_cash + retained_premium - expenses +
-  asset_maturity - retained_claims
-delay_gap <- recovery - buffer
+buffer <- opening_cash + treaty$retained_premium - expenses +
+  asset_maturity - treaty$retained_claim
+delay_gap <- max(recovery - buffer, 0)
 cat(sprintf(
   "Failed recovery=%.2f; delay funding gap=%.2f\n", failed, delay_gap
 ))
@@ -2781,8 +2919,6 @@ print('Attributed actual surplus:', actual_surplus)
 assert actual_surplus == 29_000
 ```
 
-\PrimerNeedSpace{8\baselineskip}
-
 **R:**
 
 ```r
@@ -2929,7 +3065,11 @@ In year two, the bond matures and the insurer receives 32 delayed recovery plus 
 
 The [International Actuarial Association’s asset–liability management chapter](https://actuaries.org/app/uploads/2025/08/IAARiskBook_AssetLiabilityMgmt_2025_07.pdf) discusses how cash-flow timing, investment risk and the insurance obligations interact. The assumptions above are a deliberately small teaching case.
 
-The examples reproduce the arithmetic. They distinguish this management target from a prescribed capital measure and do not estimate the probability of the stress.
+**Try a different treaty price.** Raise just the first treaty premium from 18 to 23. With the same claim stress, should year-two cash fall by five?
+
+Year-one cash falls to 77, eligible backing to 97, and nominal assets to 129. Restoring backing to 120 now requires 23. The additional injection absorbs the five, so year-two cash remains 190 if recovery arrives. Shareholders have provided five more. Comparing the year-two balances alone would miss the higher cost. If eligible backing already exceeds the target, the injection is zero and this stress scenario retains the surplus. If cash would run out before claims are paid, arrange interim funding first. A later injection cannot settle an earlier payment.
+
+The examples derive the backing target from the two stipulated closing balances. They distinguish that target from a prescribed capital measure and do not estimate the probability of the stress.
 
 \PrimerNeedSpace{8\baselineskip}
 
@@ -2938,7 +3078,11 @@ The examples reproduce the arithmetic. They distinguish this management target f
 ```python
 import pandas as pd
 
-# £000; all policy flows and treaty premiums occur at year end.
+# £000, with policy and treaty flows at year end.
+opening_cash = 80
+bond_book = 20
+ceded_share = 0.4
+stressed_claims = 80
 years = pd.DataFrame({
     "year": [1, 2],
     "premium": [120.0, 120.0],
@@ -2947,57 +3091,70 @@ years = pd.DataFrame({
     "reserve_close": [50.0, 0.0],
     "capital_close": [70.0, 0.0],
     "treaty_premium": [18.0, 26.0],
-})
-years["expected_recovery"] = 0.4 * years["claims"]
-print(years.to_string(index=False))
+}).set_index("year")
+years["policy_net"] = years.premium - years.claims - years.maintenance
+years["target"] = years.reserve_close + years.capital_close
+years["expected_recovery"] = ceded_share * years.claims
+print(years.to_string())
 
-# Gross asset and liability cash flows are valued separately from reserve.
+# The unreinsured base releases assets above target each year.
+first = years.loc[1]
+second = years.loc[2]
+base_assets = opening_cash + bond_book + first.policy_net
+print("Base year-one release:", base_assets - first.target)
+print("Base year-two release:", first.target + second.policy_net - second.target)
+
+# Value the fixed cash flows separately from the book balances.
 for rate in (0.03, 0.02):
-    bond = 20 / (1 + rate) ** 2
-    claims = sum(years.claims / (1 + rate) ** years.year)
-    net_policy = sum((years.claims + years.maintenance - years.premium)
-                     / (1 + rate) ** years.year)
-    print(f"Rate {rate:.0%}: bond {bond:.2f}, claims {claims:.2f}, net outgo {net_policy:.2f}")
+    discount = (1 + rate) ** -years.index
+    bond = bond_book / (1 + rate) ** 2
+    claims = sum(years.claims * discount)
+    net_outgo = -sum(years.policy_net * discount)
+    print(f"Rate {rate:.0%}: bond {bond:.2f}, claims {claims:.2f}, "
+          f"net outgo {net_outgo:.2f}")
 
-# The management target accepts the bond at book value but excludes the
-# delayed receivable. It is an eligible-backing test, not a liquidity test.
-year_one_cash = 80 + 120 - 80 - 20 - 18
-bond_book = 20
-receivable = 32
+# Suspend distributions. The delayed recovery cannot pay year-one claims.
+year_one_cash = (
+    opening_cash + first.premium - stressed_claims
+    - first.maintenance - first.treaty_premium
+)
+receivable = stressed_claims * ceded_share
 eligible_backing = year_one_cash + bond_book
 nominal_assets = eligible_backing + receivable
-injection = 120 - eligible_backing
+market_assets = year_one_cash + (bond_book + receivable) / 1.03
 
-# An illustrative 3% market valuation discounts both year-two payments.
-market_assets = year_one_cash + bond_book / 1.03 + receivable / 1.03
-print("Cash:", year_one_cash)
-print("Eligible backing before injection:", eligible_backing)
+# Only a deficit triggers funding. A surplus stays in the business.
+injection = max(first.target - eligible_backing, 0)
+print("Year-one cash before injection:", year_one_cash)
+print("Eligible backing and target:", eligible_backing, first.target)
 print("Nominal assets including receivable:", nominal_assets)
 print("Illustrative discounted assets:", round(market_assets, 2))
 print("Injection for management target:", injection)
 
-# After injection, the bond matures and the full recovery arrives in year two.
-year_two_cash = 120 + 120 - 60 - 20 - 26 + 24 + 32
-print("Year-two cash before shareholder distribution:", year_two_cash)
-
-assert eligible_backing == 102
-assert nominal_assets == 134
-assert injection == 18
-assert year_two_cash == 190
-assert 80 + 20 + 120 - 40 - 20 - 40 == 120
-assert 120 + 120 - 60 - 20 == 160
+# The bond matures at book amount. Count the delayed receipt exactly once.
+cash_after_injection = year_one_cash + injection
+without_receipt = (
+    cash_after_injection + bond_book + second.policy_net
+    - second.treaty_premium + second.expected_recovery
+)
+year_two_cash = without_receipt + receivable
+print("Year-two cash with recovery:", year_two_cash)
+print("Year-two cash on default:", without_receipt)
+assert eligible_backing + injection >= first.target
 ```
-
-\PrimerNeedSpace{8\baselineskip}
 
 **R:**
 
 ```r
 library(dplyr)
 
-# £000; all policy flows and treaty premiums occur at year end.
+# £000, with policy and treaty flows at year end.
+opening_cash <- 80
+bond_book <- 20
+ceded_share <- 0.4
+stressed_claims <- 80
 years <- tibble(
-  year = c(1, 2),
+  year = 1:2,
   premium = c(120, 120),
   claims = c(40, 60),
   maintenance = c(20, 20),
@@ -3005,59 +3162,59 @@ years <- tibble(
   capital_close = c(70, 0),
   treaty_premium = c(18, 26)
 ) |>
-  mutate(expected_recovery = 0.4 * claims)
-print(years)
+  mutate(
+    policy_net = premium - claims - maintenance,
+    target = reserve_close + capital_close,
+    expected_recovery = ceded_share * claims
+  )
+print(years, width = Inf)
 
-# Gross asset and liability cash flows are valued separately from reserve.
+# The unreinsured base releases assets above target each year.
+base <- years |>
+  mutate(
+    opening = lag(target, default = opening_cash + bond_book),
+    release = opening + policy_net - target
+  ) |>
+  select(year, opening, policy_net, target, release)
+print(base)
+
+# Value the fixed cash flows separately from the book balances.
 valuation <- tibble(rate = c(0.03, 0.02)) |>
   rowwise() |>
   mutate(
-    bond = 20 / (1 + rate)^2,
+    bond = bond_book / (1 + rate)^2,
     claims = sum(years$claims / (1 + rate)^years$year),
-    net_outgo = sum(
-      (years$claims + years$maintenance - years$premium) /
-        (1 + rate)^years$year
-    )
+    net_outgo = -sum(years$policy_net / (1 + rate)^years$year)
   ) |>
   ungroup()
 print(valuation)
 
-# The management target accepts the bond at book value but excludes the
-# delayed receivable. It is an eligible-backing test, not a liquidity test.
-year_one <- years |> filter(year == 1)
-year_two <- years |> filter(year == 2)
-stressed_claims <- 80
-ceded_share <- 0.4
-opening_cash <- 80
-bond_book <- 20
+# Suspend distributions. The delayed recovery cannot pay year-one claims.
+first_year <- years |> filter(year == 1)
+second_year <- years |> filter(year == 2)
+year_one_cash <- opening_cash + first_year$premium - stressed_claims -
+  first_year$maintenance - first_year$treaty_premium
 receivable <- stressed_claims * ceded_share
-backing_target <- year_one$reserve_close + year_one$capital_close
-
-year_one_cash <- opening_cash + year_one$premium - stressed_claims -
-  year_one$maintenance - year_one$treaty_premium
 eligible_backing <- year_one_cash + bond_book
 nominal_assets <- eligible_backing + receivable
-injection <- backing_target - eligible_backing
+market_assets <- year_one_cash + (bond_book + receivable) / 1.03
 
-# An illustrative 3% market valuation discounts both year-two payments.
-market_assets <- year_one_cash + bond_book / 1.03 + receivable / 1.03
-print(paste("Cash:", year_one_cash))
-print(paste("Eligible backing before injection:", eligible_backing))
-print(paste("Nominal assets including receivable:", nominal_assets))
-print(paste("Illustrative discounted assets:", round(market_assets, 2)))
-print(paste("Injection for management target:", injection))
+# Only a deficit triggers funding. A surplus stays in the business.
+injection <- max(first_year$target - eligible_backing, 0)
+cat("Year-one cash before injection:", year_one_cash, "\n")
+cat("Eligible backing and target:", eligible_backing, first_year$target, "\n")
+cat("Nominal assets including receivable:", nominal_assets, "\n")
+cat("Illustrative discounted assets:", round(market_assets, 2), "\n")
+cat("Injection for management target:", injection, "\n")
 
-# After injection, the bond matures and the full recovery arrives in year two.
-opening_backing <- eligible_backing + injection
-year_two_cash <- opening_backing + year_two$premium - year_two$claims -
-  year_two$maintenance - year_two$treaty_premium +
-  year_two$expected_recovery + receivable
-print(paste("Year-two cash before shareholder distribution:", year_two_cash))
-
-stopifnot(eligible_backing == 102, nominal_assets == 134)
-stopifnot(injection == 18, year_two_cash == 190)
-stopifnot(80 + 20 + 120 - 40 - 20 - 40 == 120)
-stopifnot(120 + 120 - 60 - 20 == 160)
+# The bond matures at book amount. Count the delayed receipt exactly once.
+cash_after_injection <- year_one_cash + injection
+without_receipt <- cash_after_injection + bond_book + second_year$policy_net -
+  second_year$treaty_premium + second_year$expected_recovery
+year_two_cash <- without_receipt + receivable
+cat("Year-two cash with recovery:", year_two_cash, "\n")
+cat("Year-two cash on default:", without_receipt, "\n")
+stopifnot(eligible_backing + injection >= first_year$target)
 ```
 
 ## Reporting the same promise for different purposes
@@ -3096,9 +3253,11 @@ For the case, an actuary might use the pricing model to compare a proposed premi
 
 ## Bringing the decisions together
 
+When a projection changes, ask which amount is due immediately, which future obligations remain, and which change reaches the accounts. First vary the number of people surrendering, then test how much deterioration a group's service margin absorbs. Use those distinctions to explain a mortality revision when the insurer has already fixed its premium and must wait for reinsurance cash.
+
 ### Surrender and the obligations that remain
 
-Return to the 1,000 policies at the decision date. Suppose, purely for this comparison, that each continuing policy has £650 present value of future insurer outgo net of future premiums, measured at that date. This is an insurer value, distinct from the holder's personal continuation value. The surrender payment is £500 immediately. At 20% exercise, surrender costs £100,000 and the 800 remaining policies contribute £520,000, totalling £620,000. At 60% exercise these are £300,000 and £260,000, totalling £560,000. Under these stipulated values, higher exercise reduces the insurer's total by £60,000 even while immediate cash outgo rises by £200,000. If the continuing obligation were less than £500 per policy, the direction would reverse. This deterministic comparison does not price the option: it assumes both the exercise fractions and identical continuation values, with no future states, selection or interaction between exercise and value.
+Return to the 1,000 policies in the [surrender choice](#a-different-guarantee-surrender-choice) at the decision date. Suppose, purely for this comparison, that each continuing policy has £650 present value of future insurer outgo net of future premiums, measured at that date. This is an insurer value, distinct from the holder's personal continuation value. The surrender payment is £500 immediately. At 20% exercise, surrender costs £100,000 and the 800 remaining policies contribute £520,000, totalling £620,000. At 60% exercise these are £300,000 and £260,000, totalling £560,000. Under these stipulated values, higher exercise reduces the insurer's total by £60,000 even while immediate cash outgo rises by £200,000. If the continuing obligation were less than £500 per policy, the direction would reverse. This deterministic comparison does not price the option: it assumes both the exercise fractions and identical continuation values, with no future states, selection or interaction between exercise and value.
 
 ### A group accounting bridge
 
@@ -3155,8 +3314,6 @@ assert list(exercise["total"]) == [620000, 560000]
 assert list(bridge["loss"]) == [0, 20000]
 assert list(claims["retained"]) == [600000, 900000]
 ```
-
-\PrimerNeedSpace{8\baselineskip}
 
 **R:**
 

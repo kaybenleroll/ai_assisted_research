@@ -34,6 +34,7 @@ charge <- 50
 initial_price <- 2
 ending_price <- 1.8
 
+stopifnot(charge >= 0, charge <= premium, initial_price > 0, ending_price >= 0)
 units <- (premium - charge) / initial_price
 ending_benefit <- units * ending_price
 
