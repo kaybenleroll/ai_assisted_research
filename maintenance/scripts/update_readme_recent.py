@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate README document tables from the registry and Justfile review dates."""
+"""Generate README tables and the interactive primer catalogue from the registry."""
 
 from __future__ import annotations
 
@@ -8,12 +8,17 @@ import calendar
 from dataclasses import dataclass
 from datetime import date
 import difflib
+from html import escape
 from pathlib import Path
 import re
+from string import Template
 import sys
+from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[2]
 README = ROOT / "README.md"
+CATALOGUE = ROOT / "catalogue.html"
+CATALOGUE_TEMPLATE = ROOT / "maintenance/build/catalogue_template.html"
 CATEGORIES = (
     "AI Agents and Coding Tools", "Developer Tooling", "Quantitative Foundations",
     "Society and Institutions", "Silo RPG Materials",
@@ -34,7 +39,7 @@ class Document:
     recent_priority: int = 0
 
 
-# Edit README table rows here, then run `just readme` and `just readme-check`.
+# Edit document entries here, then run `just readme` and `just readme-check`.
 # Registry order is catalogue order. The recent block is sorted by review date.
 DOCUMENTS = (
     Document("Building Autonomous AI Agents", CATEGORIES[0], "Comprehensive guide to designing and implementing agentic AI systems. Companion: [Agent Architecture Quick Reference](primer_building_ai_agents/primer_agent_quick_reference.html)", "primer_building_ai_agents/primer_ai_agents_comprehensive.html", "primer_building_ai_agents/primer_ai_agents_comprehensive.pdf", "primer_building_ai_agents/Justfile"),
@@ -151,9 +156,61 @@ def generate_category(category: str, dates: dict[Document, tuple[date, str]]) ->
     return "\n".join(lines)
 
 
+def primers() -> list[Document]:
+    """Return the primary primer entries, alphabetised by their catalogue title."""
+    return sorted(
+        (doc for doc in DOCUMENTS if Path(doc.justfile).parent.name.startswith("primer_")),
+        key=lambda doc: (doc.catalogue_title or doc.title).casefold(),
+    )
+
+
+def generate_primer_table(dates: dict[Document, tuple[date, str]]) -> str:
+    begin, end = markers("PRIMER CATALOGUE")
+    lines = [
+        begin, "## All Primers", "",
+        "[Search, filter and sort all primers](https://kaybenleroll.github.io/ai_assisted_research/catalogue.html) on GitHub Pages. "
+        "For offline use, open `catalogue.html` from a local checkout.",
+        "", "| Primer | Category | Last reviewed |", "|--------|----------|---------------|",
+    ]
+    lines.extend(f"| {link(doc, catalogue=True)} | {doc.category} | {dates[doc][1]} |" for doc in primers())
+    return "\n".join([*lines, "", end])
+
+
+def html_href(path: str) -> str:
+    # The explicit relative prefix also prevents a colon in a file name becoming a URL scheme.
+    return escape("./" + quote(path))
+
+
+def html_description(description: str) -> str:
+    # Display the readable labels of the registry's inline Markdown links.
+    return escape(re.sub(r"\[([^\]\n]+)\]\([^)\n]+\)", r"\1", description))
+
+
+def generate_catalogue(dates: dict[Document, tuple[date, str]]) -> str:
+    documents = primers()
+    categories = [category for category in CATEGORIES if any(doc.category == category for doc in documents)]
+    options = "\n".join(f'          <option value="{escape(category)}">{escape(category)}</option>' for category in categories)
+    rows = []
+    for doc in documents:
+        title = escape(doc.catalogue_title or doc.title)
+        link_html = f'<a href="{html_href(doc.html)}">{title}</a>'
+        if doc.pdf:
+            link_html += f' <a class="pdf" href="{html_href(doc.pdf)}" aria-label="PDF of {title}">PDF</a>'
+        reviewed = dates[doc][1]
+        rows.append(
+            f'        <tr><th scope="row" data-sort="{title}">{link_html}</th>'
+            f'<td>{escape(doc.category)}</td>'
+            f'<td class="date" data-sort="{dates[doc][0].isoformat()}"><time datetime="{reviewed}">{reviewed}</time></td>'
+            f'<td>{html_description(doc.description)}</td></tr>'
+        )
+    return Template(CATALOGUE_TEMPLATE.read_text(encoding="utf-8")).substitute(
+        options=options, rows="\n".join(rows), count=len(documents),
+    )
+
+
 def replace_marked(text: str, name: str, replacement: str) -> str:
     begin, end = markers(name)
-    if text.count(begin) != 1 or text.count(end) != 1:
+    if text.count(begin) != 1 or text.count(end) != 1 or text.index(begin) > text.index(end):
         raise ValueError(f"Expected one pair of README markers for {name}")
     pattern = re.compile(re.escape(begin) + r".*?" + re.escape(end), re.DOTALL)
     return pattern.sub(lambda _match: replacement, text, count=1)
@@ -183,6 +240,7 @@ def validate_document_registry() -> None:
 
     fields = {
         "title": [document.title.casefold() for document in DOCUMENTS],
+        "catalogue title": [(document.catalogue_title or document.title).casefold() for document in DOCUMENTS],
         "justfile/date variable": [
             (document.justfile, document.date_variable) for document in DOCUMENTS
         ],
@@ -196,7 +254,7 @@ def validate_document_registry() -> None:
             raise ValueError(f"Duplicate registry {field}: {formatted}")
 
     for document in DOCUMENTS:
-        if "|" in document.title or "|" in document.description:
+        if any("|" in value for value in (document.title, document.catalogue_title or "", document.description)):
             raise ValueError(
                 f"README table fields must not contain an unescaped pipe: {document.title}"
             )
@@ -208,18 +266,18 @@ def validate_document_registry() -> None:
             checked_path(document.pdf)
 
 
-def generate(current: str) -> str:
+def registry_dates() -> dict[Document, tuple[date, str]]:
     validate_document_registry()
     validate_primer_registry()
     dates = {}
     for document in DOCUMENTS:
-        checked_path(document.html)
-        if document.pdf:
-            checked_path(document.pdf)
         if document.category not in CATEGORIES:
             raise ValueError(f"Unknown category for {document.title}: {document.category}")
         dates[document] = review_date(document)
+    return dates
 
+
+def generate(current: str, dates: dict[Document, tuple[date, str]]) -> str:
     updated = replace_marked(current, "RECENTLY UPDATED", generate_recent(dates))
     for category in CATEGORIES:
         replacement = generate_category(category, dates)
@@ -229,31 +287,40 @@ def generate(current: str) -> str:
             raise ValueError(f"Expected one README table for {category}")
         match = matches[0]
         updated = updated[:match.start(2)] + replacement + "\n" + updated[match.end(2):]
-    return updated
+    return replace_marked(updated, "PRIMER CATALOGUE", generate_primer_table(dates))
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="exit 1 and show a diff if README is out of date")
+    parser.add_argument("--check", action="store_true", help="exit 1 and show a diff if generated files are out of date")
     args = parser.parse_args()
     try:
-        current = README.read_text(encoding="utf-8")
-        updated = generate(current)
-    except (OSError, ValueError) as exc:
-        print(f"README generation failed: {exc}", file=sys.stderr)
+        dates = registry_dates()
+        current_readme = README.read_text(encoding="utf-8")
+        outputs = {
+            README: (current_readme, generate(current_readme, dates)),
+            CATALOGUE: (CATALOGUE.read_text(encoding="utf-8") if CATALOGUE.exists() else None,
+                        generate_catalogue(dates)),
+        }
+        stale = False
+        for path, (current, updated) in outputs.items():
+            if current == updated:
+                print(f"{path.name} is up to date")
+                continue
+            stale = True
+            if args.check:
+                sys.stdout.writelines(difflib.unified_diff(
+                    (current or "").splitlines(keepends=True), updated.splitlines(keepends=True),
+                    fromfile=path.name if current is not None else "/dev/null",
+                    tofile=f"generated {path.name}",
+                ))
+            else:
+                path.write_text(updated, encoding="utf-8")
+                print(f"Updated {path.name}")
+        return int(args.check and stale)
+    except (OSError, ValueError, KeyError) as exc:
+        print(f"Catalogue generation failed: {exc}", file=sys.stderr)
         return 2
-    if current == updated:
-        print("README is up to date")
-        return 0
-    if args.check:
-        sys.stdout.writelines(difflib.unified_diff(
-            current.splitlines(keepends=True), updated.splitlines(keepends=True),
-            fromfile="README.md", tofile="generated README.md",
-        ))
-        return 1
-    README.write_text(updated, encoding="utf-8")
-    print("Updated README.md")
-    return 0
 
 
 if __name__ == "__main__":

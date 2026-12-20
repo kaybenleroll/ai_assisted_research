@@ -1,5 +1,6 @@
 # Offline clean baseline: tracked built HTML and the README. Add future files after review.
 README.md
+catalogue.html
 gaming_silo_rpg/gaming_reference_silo_campaign.html
 gaming_silo_rpg/gaming_reference_silo_gm.html
 gaming_silo_rpg/gaming_reference_silo_index.html
