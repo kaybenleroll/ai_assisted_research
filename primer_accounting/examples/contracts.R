@@ -4,29 +4,55 @@ source("examples/ledger.R")
 
 service_schedule <- function(contracts, company_name, start_override = NULL, renew = TRUE) {
   contract <- contracts |> filter(company == company_name)
+  stopifnot(nrow(contract) == 1)
   start <- if (is.null(start_override)) contract$start_date else start_override
+  receipt_month <- as.Date(format(contract$receipt_date, "%Y-%m-01"))
+  hosting_start <- min(contract$start_date, start)
+  stopifnot(contract$months > 0, contract$months %% 1 == 0,
+            format(start, "%d") == "01", format(hosting_start, "%d") == "01",
+            contract$receipt_date <= start)
 
-  # A later activation shifts the full twelve months, including the end date.
+  # A later activation shifts the full service term. An earlier receipt
+  # belongs to its own calendar month and earns no service revenue yet.
   service_dates <- seq.Date(start, by = "month", length.out = contract$months)
-  dates <- seq.Date(contract$receipt_date, max(service_dates), by = "month")
+  dates <- seq.Date(min(receipt_month, hosting_start), max(service_dates), by = "month")
+
+  # Integer pence, with any spare pennies released in the earliest months.
+  price <- round(100 * contract$amount)
+  opening <- round(100 * contract$opening_equity)
+  hosting_cost <- round(100 * contract$monthly_hosting)
+  stopifnot(price >= 0, hosting_cost >= 0)
+  service <- tibble(
+    month = service_dates,
+    revenue = price %/% contract$months + (seq_along(service_dates) <= price %% contract$months)
+  )
   schedule <- tibble(month = dates) |>
+    left_join(service, by = "month", relationship = "one-to-one") |>
     mutate(
-      cash_receipt = if_else(month == contract$receipt_date, contract$amount, 0),
-      revenue = if_else(month %in% service_dates, contract$amount / contract$months, 0),
-      hosting = contract$monthly_hosting,
+      cash_receipt = if_else(month == receipt_month, price, 0),
+      revenue = coalesce(revenue, 0),
+      # Hosting begins at planned activation, even if access is delayed.
+      hosting = if_else(month >= hosting_start, hosting_cost, 0),
       remaining_service = cumsum(cash_receipt - revenue),
-      cash = contract$opening_equity + cumsum(cash_receipt - hosting),
-      equity = contract$opening_equity + cumsum(revenue - hosting),
-      active_monthly_rate = revenue,
-      renewal_forecast = if (renew) contract$amount else 0
+      cash = opening + cumsum(cash_receipt - hosting),
+      equity = opening + cumsum(revenue - hosting)
     )
-  stopifnot(all(schedule$cash == schedule$remaining_service + schedule$equity))
-  schedule
+  stopifnot(all(schedule$cash == schedule$remaining_service + schedule$equity),
+            last(schedule$remaining_service) == 0)
+
+  # Report pounds. The recurring rate reflects the equal monthly price.
+  schedule |>
+    mutate(across(-month, ~ .x / 100),
+           active_monthly_rate = if_else(month %in% service_dates,
+                                         price / 100 / contract$months, 0),
+           renewal_forecast = if (renew) price / 100 else 0)
 }
+
 
 claims_schedule <- function(contracts, claims) {
   coverage <- service_schedule(contracts, "Quay")
   opening_equity <- contracts |> filter(company == "Quay") |> pull(opening_equity)
+  opening_equity <- round(100 * opening_equity)
   recorded <- claims |> mutate(month = as.Date(format(record_date, "%Y-%m-01")))
   stopifnot(!anyDuplicated(recorded$record_id),
             all(recorded$kind %in% c("estimate_change", "payment")),
@@ -48,6 +74,7 @@ claims_schedule <- function(contracts, claims) {
     complete(month = months, fill = list(cash_receipt = 0, revenue = 0, hosting = 0,
                                          estimate_change = 0, payment = 0)) |>
     arrange(month) |>
+    mutate(across(-month, ~ round(100 * .x))) |>
     mutate(
       remaining_service = cumsum(cash_receipt - revenue),
       incurred_claims = cumsum(estimate_change - payment),
@@ -58,7 +85,7 @@ claims_schedule <- function(contracts, claims) {
   stopifnot(all(schedule$incurred_claims >= 0),
             all(schedule$cash ==
                   schedule$remaining_service + schedule$incurred_claims + schedule$equity))
-  schedule
+  schedule |> mutate(across(-month, ~ .x / 100))
 }
 
 
@@ -88,11 +115,41 @@ if (sys.nframe() == 0L) {
             feb_quay$cash == 16300, feb_quay$equity == 5100,
             filter(omitted, month == feb)$equity == 5600)
 
+  # Dec receipt leaves opening cash and liability before access begins.
+  prepaid <- contracts |>
+    mutate(receipt_date = if_else(company == "Beacon", as.Date("2025-12-31"), receipt_date),
+           amount = if_else(company == "Beacon", 1206, amount))
+  early <- service_schedule(prepaid, "Beacon")
+  december <- filter(early, month == as.Date("2025-12-01"))
+  january <- filter(early, month == jan)
+  february <- filter(early, month == feb)
+  stopifnot(nrow(december) == 1, december$cash_receipt == 1206,
+            december$remaining_service == 1206, december$revenue == 0,
+            december$hosting == 0, december$cash == 6206, december$equity == 5000,
+            january$revenue == 100.50, january$cash_receipt == 0,
+            february$remaining_service == 1005, february$cash == 6146,
+            february$equity == 5141, sum(early$revenue) == 1206,
+            last(early$remaining_service) == 0)
+
+  # The final penny is allocated in January, with no residual at expiry.
+  pennies <- service_schedule(mutate(prepaid, amount = if_else(company == "Beacon", 1206.01, amount)),
+                              "Beacon")
+  stopifnot(filter(pennies, month == jan)$revenue == 100.51,
+            filter(pennies, month == feb)$revenue == 100.50,
+            round(sum(pennies$revenue) * 100) == 120601,
+            last(pennies$remaining_service) == 0, last(pennies$cash) == 5846.01)
+  cat("Beacon early receipt and uneven-penny schedule (£)\n")
+  print(pennies |>
+          select(month, cash_receipt, revenue, remaining_service) |>
+          mutate(across(-month, ~ sprintf("%.2f", .x))), n = Inf)
+  cat(sprintf("Total allocated revenue (£): %.2f\n", sum(pennies$revenue)))
+
   # Revised fire evidence and a separately delivered workshop change profit,
   # without producing any further cash in February.
   revised_claims <- bind_rows(claims, tibble(
     record_id = "NEW-FIRE-BI", record_date = as.Date("2026-02-28"),
-    event_id = "FIRE", coverage = "Interruption", kind = "estimate_change", amount = 600
+    event_id = "FIRE", occurrence_date = "2026-01-12", notification_date = "2026-01-20",
+    coverage = "Interruption", kind = "estimate_change", amount = 600
   ))
   revised_quay <- claims_schedule(contracts, revised_claims)
   feb_revised <- filter(revised_quay, month == feb)

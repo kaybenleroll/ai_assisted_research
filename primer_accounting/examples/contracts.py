@@ -6,29 +6,45 @@ from ledger import read
 
 
 def service_schedule(contracts, company, *, start_override=None, renew=True):
-    contract = contracts.set_index("company").loc[company]
+    contract = contracts.set_index("company", verify_integrity=True).loc[company]
     start = start_override or contract["start_date"]
-    # One equal unit of service each month. A later activation shifts
-    # the whole promised year, including its end date.
-    service_dates = pd.date_range(start, periods=int(contract["months"]), freq="MS")
-    dates = pd.date_range(contract["receipt_date"], end=service_dates.max(), freq="MS")
+    receipt_month = contract["receipt_date"].to_period("M").to_timestamp()
+    hosting_start = min(contract["start_date"], start)
+    months = int(contract["months"])
+    assert months == contract["months"] and months > 0
+    assert start.day == hosting_start.day == 1
+    assert contract["receipt_date"] <= start
+
+    # Keep whole monthly service units. Include earlier cash receipts even
+    # when they fall on the last day of the previous reporting month.
+    service_dates = pd.date_range(start, periods=months, freq="MS")
+    dates = pd.date_range(min(receipt_month, hosting_start), service_dates.max(), freq="MS")
     schedule = pd.DataFrame({"month": dates})
-    schedule["cash_receipt"] = schedule["month"].eq(contract["receipt_date"]) * contract["amount"]
-    schedule["revenue"] = schedule["month"].isin(service_dates) * (
-        contract["amount"] // contract["months"]
-    )
-    schedule["hosting"] = contract["monthly_hosting"]
+
+    # Work in integer pence. Allocate any spare pennies to the earliest
+    # service months so the contract liability finishes at exactly zero.
+    price, opening, hosting = (round(contract[name] * 100) for name in
+                               ["amount", "opening_equity", "monthly_hosting"])
+    assert price >= 0 and hosting >= 0
+    base, spare = divmod(price, months)
+    service = pd.Series(base, index=service_dates)
+    service.iloc[:spare] += 1
+    schedule["cash_receipt"] = schedule["month"].eq(receipt_month) * price
+    schedule["revenue"] = schedule["month"].map(service).fillna(0).astype(int)
+    # Hosting begins at the planned activation, even if access is delayed.
+    schedule["hosting"] = schedule["month"].ge(hosting_start) * hosting
     schedule["remaining_service"] = (schedule["cash_receipt"] - schedule["revenue"]).cumsum()
-    schedule["cash"] = contract["opening_equity"] + (
-        schedule["cash_receipt"] - schedule["hosting"]
-    ).cumsum()
-    schedule["equity"] = contract["opening_equity"] + (
-        schedule["revenue"] - schedule["hosting"]
-    ).cumsum()
-    schedule["active_monthly_rate"] = schedule["revenue"]
-    schedule["renewal_forecast"] = contract["amount"] if renew else 0
+    schedule["cash"] = opening + (schedule["cash_receipt"] - schedule["hosting"]).cumsum()
+    schedule["equity"] = opening + (schedule["revenue"] - schedule["hosting"]).cumsum()
     assert (schedule["cash"] == schedule["remaining_service"] + schedule["equity"]).all()
-    return schedule.set_index("month")
+    assert schedule["remaining_service"].iloc[-1] == 0
+
+    # Return monetary columns in pounds. The contract's recurring rate is
+    # the equal monthly price, independent of the timing of penny allocation.
+    schedule = schedule.set_index("month") / 100
+    schedule["active_monthly_rate"] = schedule.index.isin(service_dates) * (price / 100 / months)
+    schedule["renewal_forecast"] = price / 100 if renew else 0
+    return schedule
 
 
 def claims_schedule(contracts, claims):
@@ -49,7 +65,9 @@ def claims_schedule(contracts, claims):
     last_month = max(coverage.index.max(), recorded["month"].max())
     months = pd.date_range(coverage.index.min(), last_month, freq="MS", name="month")
     schedule = coverage[["cash_receipt", "revenue", "hosting"]].join(changes, how="outer")
-    schedule = schedule.reindex(months).fillna(0).astype(int)
+    # Combine the schedules in pence, including any fractional-pound amounts.
+    schedule = (schedule.reindex(months).fillna(0) * 100).round().astype(int)
+    opening_equity = round(opening_equity * 100)
     schedule["remaining_service"] = (schedule["cash_receipt"] - schedule["revenue"]).cumsum()
     schedule["incurred_claims"] = (schedule["estimate_change"] - schedule["payment"]).cumsum()
     schedule["cash"] = opening_equity + (
@@ -62,7 +80,7 @@ def claims_schedule(contracts, claims):
     assert (schedule["incurred_claims"] >= 0).all()
     assert (schedule["cash"] == schedule["remaining_service"] +
             schedule["incurred_claims"] + schedule["equity"]).all()
-    return schedule
+    return schedule / 100
 
 
 if __name__ == "__main__":
@@ -93,11 +111,39 @@ if __name__ == "__main__":
     assert quay.loc[feb, "equity"] == 5100
     assert omitted.loc[feb, "equity"] == 5600
 
+    # Receipt before the reporting year creates an opening liability. £1,206
+    # earns £100.50 each month, with no hosting charge in December.
+    prepaid = contracts.copy()
+    prepaid.loc[prepaid["company"] == "Beacon", "receipt_date"] = pd.Timestamp("2025-12-31")
+    prepaid.loc[prepaid["company"] == "Beacon", "amount"] = 1206
+    early = service_schedule(prepaid, "Beacon")
+    december = early.loc["2025-12-01"]
+    assert december["cash_receipt"] == 1206 and december["remaining_service"] == 1206
+    assert december["revenue"] == december["hosting"] == 0
+    assert december["cash"] == 6206 and december["equity"] == 5000
+    assert early.loc[jan, "revenue"] == 100.50 and early.loc[jan, "cash_receipt"] == 0
+    assert early.loc[feb, "remaining_service"] == 1005 and early.loc[feb, "cash"] == 6146
+    assert early.loc[feb, "equity"] == 5141
+    assert early["revenue"].sum() == 1206 and early.iloc[-1]["remaining_service"] == 0
+
+    # A spare penny is recognised once, in January, and never left as a residual.
+    prepaid = prepaid.astype({"amount": float})
+    prepaid.loc[prepaid["company"] == "Beacon", "amount"] = 1206.01
+    pennies = service_schedule(prepaid, "Beacon")
+    assert pennies.loc[jan, "revenue"] == 100.51 and pennies.loc[feb, "revenue"] == 100.50
+    assert round(pennies["revenue"].sum() * 100) == 120601
+    assert pennies.iloc[-1]["remaining_service"] == 0
+    assert pennies.iloc[-1]["cash"] == 5846.01
+    print("Beacon early receipt and uneven-penny schedule (£)")
+    print(pennies[["cash_receipt", "revenue", "remaining_service"]].to_string())
+    print(f"Total allocated revenue (£): {pennies['revenue'].sum():.2f}")
+
     # The additional fire estimate belongs to February's close under the
     # case convention. No cash changes. A delivered workshop creates a debt.
     revised_claims = pd.concat([claims, pd.DataFrame([{
         "record_id": "NEW-FIRE-BI", "record_date": pd.Timestamp("2026-02-28"),
-        "event_id": "FIRE", "coverage": "Interruption",
+        "event_id": "FIRE", "occurrence_date": "2026-01-12",
+        "notification_date": "2026-01-20", "coverage": "Interruption",
         "kind": "estimate_change", "amount": 600,
     }])], ignore_index=True)
     revised_quay = claims_schedule(contracts, revised_claims)

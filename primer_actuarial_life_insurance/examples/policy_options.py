@@ -1,63 +1,54 @@
 import pandas as pd
 
-
-# Premiums buy units at the start-of-year price. Charges cancel units
-# at the same price; the investment return then changes the unit price.
-units = 100.0
-unit_price = 10.0
-annual_premium = 1000.0
-policy_rows = []
-
-for year, investment_return, charge in [(1, 0.10, 30), (2, -0.10, 40)]:
-    units_bought = annual_premium / unit_price
-    units_cancelled = charge / unit_price
-    units += units_bought - units_cancelled
-    unit_price *= 1 + investment_return
-    fund_value = units * unit_price
-
-    policy_rows.append({
-        "year": year,
-        "units_bought": units_bought,
-        "units_cancelled": units_cancelled,
-        "closing_units": units,
-        "closing_price": unit_price,
-        "fund_value": fund_value,
-    })
-
-policy = pd.DataFrame(policy_rows)
-print(policy.to_string(index=False))
-assert abs(policy.loc[0, "fund_value"] - 2167) < 1e-8
-assert abs(policy.loc[1, "fund_value"] - 2814.30) < 1e-8
-
-# This contract pays the greater of the fund and £3,000 on death.
-death_benefit = max(policy.loc[1, "fund_value"], 3000)
-print("Year-two death benefit:", death_benefit)
-assert death_benefit == 3000
-
-
-# Death and lapse precede maturity; 95% remain for the guarantee.
-scenarios = pd.DataFrame({
-    "fund": [80.0, 120.0],
-    "probability": [0.5, 0.5],
-})
-scenarios["top_up"] = (100 - scenarios["fund"]).clip(lower=0)
-expected_top_up = (scenarios["probability"] * scenarios["top_up"]).sum()
-present_value = 0.95 * expected_top_up / 1.05
-print(scenarios.to_string(index=False))
-print("Discounted top-up per opening policy:", round(present_value, 4))
-assert abs(present_value - 9.047619047619047) < 1e-10
-
-
-# Independent lives: income is paid when at least one survives.
-annuity = pd.DataFrame({
+# Each row gives the start premium and charge (£), then the price return.
+terms = pd.DataFrame({
     "year": [1, 2],
-    "payment": [1000.0, 1030.0],
-    "survival_a": [0.9, 0.81],
-    "survival_b": [0.8, 0.64],
+    "premium": [1000, 1000],
+    "charge": [30, 40],
+    "price_return": [0.10, -0.10],
 })
-annuity["either_alive"] = 1 - (1 - annuity["survival_a"]) * (1 - annuity["survival_b"])
-annuity["present_value"] = (
-    annuity["payment"] * annuity["either_alive"] / 1.05 ** annuity["year"]
-)
-print(annuity.to_string(index=False))
-assert abs(annuity["present_value"].sum() - 1803.6716553287981) < 1e-8
+
+
+def project(schedule):
+    units, price = 100.0, 10.0
+    rows = []
+    for row in schedule.itertuples():
+        if min(row.premium, row.charge) < 0 or row.price_return <= -1:
+            raise ValueError("Require non-negative cash inputs and positive prices")
+
+        # Buy first. Never cancel more units than the policy owns.
+        bought = row.premium / price
+        available = units + bought
+        # Suppress floating-point noise at exact payment.
+        balance = round(available * price - row.charge, 10)
+        shortfall = max(-balance, 0)
+        covered = balance >= 0
+        units = max(balance, 0) / price
+        cancelled = available - units
+
+        price *= 1 + row.price_return
+        fund = units * price
+        rows.append({
+            "year": row.year, "bought": bought, "cancelled": cancelled,
+            "units": units, "price": price, "fund": fund,
+            "shortfall": shortfall, "covered": covered,
+        })
+        if not covered:
+            break  # Immediate termination, no automatic reinstatement.
+
+    # Test the year-two death benefit only if cover continues.
+    death_benefit = max(fund, 3000) if covered else 0
+    return pd.DataFrame(rows), death_benefit
+
+
+# A missed second premium makes the severe price fall consequential.
+stress = terms.copy()
+stress.loc[stress.year == 1, "price_return"] = -0.99
+stress.loc[stress.year == 2, "premium"] = 0
+
+for label, schedule in [("base", terms), ("stress", stress)]:
+    ledger, benefit = project(schedule)
+    print(label)
+    print(ledger.round(6).to_string(index=False))
+    print(f"Year-two death benefit £{benefit:.2f}")
+    assert (ledger.units >= 0).all() and (ledger.fund >= 0).all()

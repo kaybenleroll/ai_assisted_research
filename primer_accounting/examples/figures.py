@@ -49,14 +49,14 @@ def document_trace(events, warehouse, journal, destination):
     # The journal has already been generated and reconciled by close_case().
     # Retrieve the two postings by their original source ID, not row position.
     invoice = events.set_index("source_id").loc["J17"]
-    dispatch = warehouse.set_index("source_id").loc["J17"]
+    delivery = warehouse.set_index("source_id").loc["J17"]
     postings = journal.loc[journal["source_id"] == "J17"].set_index(["posting", "account"])
     debt = postings.loc[("invoice", "Gross receivables"), "signed"]
     revenue = -postings.loc[("invoice", "Revenue"), "signed"]
     cost = postings.loc[("dispatch", "Cost of sales"), "signed"]
     inventory = -postings.loc[("dispatch", "Inventory"), "signed"]
     assert debt == revenue == invoice["amount"]
-    assert cost == inventory == -dispatch["units"] * dispatch["unit_cost"]
+    assert cost == inventory == -delivery["units"] * delivery["unit_cost"]
     profit = revenue - cost
 
     def money(amount):
@@ -76,8 +76,8 @@ def document_trace(events, warehouse, journal, destination):
             8.40, 1.7, "Source documents",
             f"Invoice {invoice.name} · {invoice['party']}\n"
             f"{invoice['units']:g} pumps × {money(invoice['unit_price'])} = {money(revenue)}",
-            f"Signed dispatch {dispatch['warehouse_id']}\n"
-            f"{-dispatch['units']:g} pumps × {money(dispatch['unit_cost'])} = {money(cost)} cost",
+            f"Signed delivery {delivery['warehouse_id']}\n"
+            f"{-delivery['units']:g} pumps × {money(delivery['unit_cost'])} = {money(cost)} cost",
         ),
         (
             6.20, 1.85, "Journal — two balanced pairs",
@@ -122,7 +122,7 @@ def document_trace(events, warehouse, journal, destination):
         metadata={
             "Title": "Harbour J17 from source evidence to statement effects",
             "Description": (
-                f"Invoice J17 and signed dispatch {dispatch['warehouse_id']} support two balanced journal "
+                f"Invoice J17 and signed delivery {delivery['warehouse_id']} support two balanced journal "
                 f"pairs: debit gross receivables and credit revenue {money(revenue)}; debit "
                 f"cost of sales and credit inventory {money(cost)}. These postings move four "
                 f"ledger accounts and increase net assets and gross profit by {money(profit)}. "

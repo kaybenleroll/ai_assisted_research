@@ -1,7 +1,7 @@
-record_id,record_date,event_id,coverage,kind,amount
-FIRE-P,2026-01-20,FIRE,Property,estimate_change,900
-FIRE-BI,2026-01-20,FIRE,Interruption,estimate_change,300
-PAY-P1,2026-01-25,FIRE,Property,payment,400
-PAY-P2,2026-02-10,FIRE,Property,payment,300
-REVISE-BI,2026-02-20,FIRE,Interruption,estimate_change,200
-IBNR-FEB,2026-02-28,UNREPORTED,Liability,estimate_change,500
+record_id,record_date,event_id,occurrence_date,notification_date,coverage,kind,amount
+FIRE-P,2026-01-20,FIRE,2026-01-12,2026-01-20,Property,estimate_change,900
+FIRE-BI,2026-01-20,FIRE,2026-01-12,2026-01-20,Interruption,estimate_change,300
+PAY-P1,2026-01-25,FIRE,2026-01-12,2026-01-20,Property,payment,400
+PAY-P2,2026-02-10,FIRE,2026-01-12,2026-01-20,Property,payment,300
+REVISE-BI,2026-02-20,FIRE,2026-01-12,2026-01-20,Interruption,estimate_change,200
+IBNR-FEB,2026-02-28,UNREPORTED,,,Liability,estimate_change,500

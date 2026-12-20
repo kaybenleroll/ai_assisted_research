@@ -39,7 +39,7 @@ def budget_comparison(summary, events):
     return comparison, variance
 
 
-def order_scenarios(opening_bank, overdue):
+def order_scenarios(opening_bank, overdue, extra_a_freight=800):
     commitments = read("march_commitments", ["date"])
     offer_dates = ["purchase_date", "delivery_date", "receipt_date", "expenses_date"]
     offers = read("offers", offer_dates)
@@ -54,7 +54,7 @@ def order_scenarios(opening_bank, overdue):
     scenarios = pd.DataFrame([
         ("Unpaid J17", 0, 0, False),
         ("J17 collected", overdue, 0, False),
-        ("J17 collected; A freight rises", overdue, 800, False),
+        ("J17 collected; A freight rises", overdue, extra_a_freight, False),
         ("Own receipts delayed", 0, 0, True),
     ], columns=["scenario", "collection", "extra_a_freight", "delayed"])
     comparisons = []
@@ -94,9 +94,10 @@ def order_scenarios(opening_bank, overdue):
             calendars.append(calendar.assign(scenario=scenario.scenario, offer=offer.offer))
 
     comparison = pd.DataFrame(comparisons)
-    winners = comparison.loc[comparison["feasible"]].sort_values(
-        "contribution", ascending=False
-    ).drop_duplicates("scenario").set_index("scenario")["offer"]
+    feasible = comparison.loc[comparison["feasible"]]
+    best = feasible.groupby("scenario")["contribution"].transform("max")
+    # Equal contribution leaves an economic tie among feasible orders.
+    winners = feasible.loc[feasible["contribution"] == best].set_index("scenario")["offer"]
     return comparison, pd.concat(calendars), winners
 
 
@@ -128,6 +129,15 @@ if __name__ == "__main__":
         "Unpaid J17": "B", "J17 collected": "A",
         "J17 collected; A freight rises": "B", "Own receipts delayed": "B",
     }
+    # At £1,000 freight (an increase of £600), both funded offers earn £3,600.
+    tie, _, tied_winners = order_scenarios(23200, 10000, extra_a_freight=600)
+    scenario = "J17 collected; A freight rises"
+    tied = tie.loc[(tie["scenario"] == scenario) & tie["offer"].isin(["A", "B"])]
+    assert tied["contribution"].eq(3600).all() and tied["feasible"].all()
+    assert set(tied_winners.loc[scenario]) == {"A", "B"}
+    assert len(tied_winners.loc[scenario]) == 2
+    print("£1,000 freight: A and B tie on contribution and both are feasible")
+
     cash = scenario_table.set_index(["scenario", "offer"])
     assert cash.loc[("Unpaid J17", "A"), "cash_after_purchase"] == -2100
     assert cash.loc[("J17 collected", "A"), "cash_after_purchase"] == 7900

@@ -43,16 +43,15 @@ stopifnot((shares |> filter(share == 0.4) |> pull(ceded_claim)) == 400000)
 stopifnot((shares |> filter(share == 1) |> pull(retained_claim)) == 0)
 
 # Compare permanent failure with a payment delay in the liquidity sleeve.
-recovery <- (shares |> filter(share == 0.4) |> pull(ceded_claim))
+treaty <- shares |> filter(share == 0.4)
+recovery <- treaty$ceded_claim
 failed <- 0.2 * recovery
 opening_cash <- 10000
-retained_premium <- premium * 0.6
 expenses <- 20000
 asset_maturity <- 20000
-retained_claims <- 600000
-buffer <- opening_cash + retained_premium - expenses +
-  asset_maturity - retained_claims
-delay_gap <- recovery - buffer
+buffer <- opening_cash + treaty$retained_premium - expenses +
+  asset_maturity - treaty$retained_claim
+delay_gap <- max(recovery - buffer, 0)
 cat(sprintf(
   "Failed recovery=%.2f; delay funding gap=%.2f\n", failed, delay_gap
 ))

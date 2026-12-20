@@ -49,15 +49,17 @@ assert shares.loc[1, "ceded_claim"] == 400000
 assert shares.loc[3, "retained_claim"] == 0
 
 # Compare permanent failure with a payment delay in the liquidity sleeve.
-recovery = shares.loc[1, "ceded_claim"]
+treaty = shares.set_index("share").loc[0.4]
+recovery = treaty.ceded_claim
 failed = 0.2 * recovery
 opening_cash = 10000
-retained_premium = premium * 0.6
 expenses = 20000
 asset_maturity = 20000
-retained_claims = 600000
-buffer = opening_cash + retained_premium - expenses + asset_maturity - retained_claims
-delay_gap = recovery - buffer
+buffer = (
+    opening_cash + treaty.retained_premium - expenses
+    + asset_maturity - treaty.retained_claim
+)
+delay_gap = max(recovery - buffer, 0)
 print(f"Failed recovery={failed:.2f}; delay funding gap={delay_gap:.2f}")
 assert failed == 80000
 assert abs(delay_gap - 389475.728155) < 1e-6

@@ -16,9 +16,14 @@ purchase_price = fund.loc["purchase", "unit_price"]
 later_price = fund.loc["later", "unit_price"]
 
 # Entry and policy charges are separate from the fund expenses above.
-purchase_units = (1_000 - 50) / purchase_price
+premium, entry_charge, policy_charge = 1000, 50, 18
+if not (0 <= entry_charge <= premium and purchase_price > 0 and later_price > 0):
+    raise ValueError("Check purchase terms and fund prices")
+purchase_units = (premium - entry_charge) / purchase_price
 later_value = purchase_units * later_price
-remaining_units = purchase_units - 18 / later_price
+if not 0 <= policy_charge <= later_value:
+    raise ValueError("Charge outside this example's fully funded terms")
+remaining_units = max(0, purchase_units - policy_charge / later_price)
 net_policy_value = remaining_units * later_price
 
 # Roll forward this illustrative asset share, not an individual account.

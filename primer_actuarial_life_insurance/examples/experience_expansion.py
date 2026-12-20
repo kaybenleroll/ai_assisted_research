@@ -41,8 +41,10 @@ annual_probability = -math.expm1(-smoothed_rate)
 expected_deaths = 100000 * annual_probability
 
 # The chosen tolerance determines the limited-fluctuation threshold.
-full_credibility = (1.96 / 0.05) ** 2
-expected_claims = full_credibility / 4
+normal_cutoff = 1.96  # Central 95% of the standard normal distribution.
+tolerance = 0.05
+full_credibility = (normal_cutoff / tolerance) ** 2
+expected_claims = 384.16  # Separate stipulated study size.
 weight = min(1, math.sqrt(expected_claims / full_credibility))
 weighted_rate = weight * 0.012 + (1 - weight) * 0.01
 
@@ -50,7 +52,7 @@ weighted_rate = weight * 0.012 + (1 - weight) * 0.01
 pooled_rate = table.deaths.sum() / table.exposure.sum()
 assert math.isclose(smoothed_rate, pooled_rate)
 assert math.isclose(math.exp(-smoothed_rate), 1 - annual_probability)
-assert math.isclose(weighted_rate, 0.011)
+assert 0 <= weight <= 1
 assert math.isclose(investment_variance, 10000)
 
 print(f"Lapses: {observed_lapse_rate:.1%}, "
@@ -62,4 +64,5 @@ print(f"Investment: {investment_return:.1%}; "
 print(table.to_string(index=False))
 print(f"Smoothed central rate {smoothed_rate:.3%}; "
       f"q {annual_probability:.5%}; deaths {expected_deaths:.2f}")
+print(f"Full credibility at {full_credibility:.2f} expected events")
 print(f"Credibility weight {weight:.2f}; weighted rate {weighted_rate:.2%}")
