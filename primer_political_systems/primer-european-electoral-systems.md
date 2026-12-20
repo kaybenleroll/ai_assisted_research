@@ -6,7 +6,7 @@ Ten European national electoral systems: how each converts votes into seats, how
 
 *Sources are linked where specific claims are checked; examples and interpretations have the limits stated in their sections. This is not a claim that every statement has been independently verified.*
 
-**Review date: 12 October 2026.** Election examples are dated historical outcomes, not live cabinet or parliamentary membership trackers. Denmark and Sweden's examples include their 2026 elections; government formation is discussed only where supported by the cited record.
+**Review date: 7 December 2026.** Election examples are dated historical outcomes, not live cabinet or parliamentary membership trackers. Denmark and Sweden's examples include their 2026 elections; government formation is discussed only where supported by the cited record.
 
 ## What This Is Not
 
