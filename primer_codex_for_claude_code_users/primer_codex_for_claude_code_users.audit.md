@@ -280,3 +280,14 @@ The coordinator bound the tracked brief/checkpoint to 7df2e25 and ran `python3 -
 Reviewed brief changes replace historical-current readiness prose with the fresh five-route checkpoint, preserve all twelve concepts/tiers and change no reader-facing scope. Audit-only binding and verification updates do not add execution claims. Prior pending-check statements in the review narrative describe the state at independent review; this final verification resolves those named publication and binding checks. No interactive or account test was added.
 
 Pre-merge editorial review, 19 November 2026: source unchanged from 7df2e25; independent reviewer confirmed no substantive blocker or execution overclaim. Reconciled stale pending-check wording with the completed coordinator verification; no concept, route, tier, source claim or output changed.
+
+## Publication Date Reconciliation (#1058), 20 December 2026
+
+The published review date is now 7 December 2026, supported by the #743 complete source and locator review recorded above. The date was corrected in the Justfile; the reviewed Markdown source, brief and source revision remain unchanged. The earlier review, source and output evidence above retains its original scope and revision.
+
+The pinned Pandoc 3.11 image (`sha256:239428f1d61de725be479c72ada0bbe146a313791ee2d68333114b6c623ad771`) rebuilt the publication via `just all` and `just render-qa primer_codex_for_claude_code_users` passed. Relative to the pre-update tree (`1b4bd032`), the HTML differs only in the date and the PDF's `pdftotext -layout` differs only in the opening date. Visual inspection of PDF physical pages 1, 11, 13 and 47 found legible content. At 80 dpi, raster comparison with the prior PDF found identical sampled non-opening pages and a difference confined to the date on page 1. Scoped offline links passed. The published output hashes are
+
+- HTML SHA-256 `42134372d2c4ec22f73c792ea77dd5e5fcbcfc9e1170a121698ab68444bba016`
+- PDF SHA-256 `3f12eab66f4be0b19e6d320ddf64166e0c19a1d98a1e607d6c74e9da4376340a`
+
+This scoped publication check leaves the substantive review judgements at their earlier recorded revisions. Interactive accessibility and example execution were not repeated; the PDF remains untagged.

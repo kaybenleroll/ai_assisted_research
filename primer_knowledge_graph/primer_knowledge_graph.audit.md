@@ -1,7 +1,7 @@
 # Primer audit: Building Knowledge Graphs: From Sources to Verifiable Queries
 
 - Issue and milestone: #922; review #920; original #398; related #397, #781, #421 and #456
-- Audit revision: `kg-398-depth-audit-r23`
+- Audit revision: `kg-398-depth-audit-r24`
 - Audit schema: 2
 - Source revision: `debadbcb3246e77a1212fe3dfc6bb9bda43baa7a`
 - Reviewed revision: `debadbcb3246e77a1212fe3dfc6bb9bda43baa7a`
@@ -36,9 +36,33 @@ At companion revision `de978d28ae0a5d4048cbc735760485e264345fb7`, the Python exa
 
 On 7 December, `just primer-audit primer_knowledge_graph` passed against audit commit `d0b2e18cce1d2bcec78a0c62ee24b21baeed8e11`: both pinned examples, the container build, render QA, freshness, scoped Markdown and offline link checks passed. The rebuilt PDF had the same extracted text and page count as the committed PDF; its creation timestamp differed, so the committed PDF was retained. That mechanical run did not renew the historical whole-document or interactive accessibility reviews; the #920 review below supplies a new whole-document review.
 
+## Publication Date Reconciliation, 20 December 2026
+
+Issue #1058 corrects the publication date from 10 November 2026 to 7 December 2026,
+reflecting the substantive review recorded in #921. The bound source and
+brief, including all route, concept and locator evidence, retain their recorded
+revisions and review scope. The previous published outputs at `debadbc`
+provide the comparison baseline.
+
+The pinned `just all` and `just render-qa primer_knowledge_graph` passed. Each HTML
+output matches its previously committed counterpart byte for byte after
+substituting the publication date in the navbar. The 82-page PDF has the
+same page count and extracted text per page after substituting its title-page
+date and normalising whitespace. Raster samples of pages 1, 9, 41 and 54
+were visually inspected. A separate 120 dpi raster comparison found identical
+samples for the non-opening pages and a change confined to the date line on
+page 1. The PDF remains untagged. Example execution, renewed technical and
+source review, browser interactions and assistive-technology testing were
+outside this date correction; earlier checks retain their original scope.
+
+The regenerated files have these SHA-256 values.
+
+- `primer_knowledge_graph.html`: `93645943e815fa7cc2abca74a8afa9211ab0dd5462e7137b4bfeae5ac97b070e`
+- `primer_knowledge_graph.pdf`: `28a86d494ca258bbea3d015ab12ff955c2ea49b237a55774803fbddda58758df`
+
 ## Current accessibility sample for #924, 7 December 2026
 
-The HTML and PDF last changed in source/output commit `debadbcb3246e77a1212fe3dfc6bb9bda43baa7a`; the tested checkout had the same HTML SHA-256 `418357138db2bdc7dfbfd1dc6f83e91115c4a882a6d6129948c096699fa1c77d` as the #922 sample. The hash was checked in the workspace after the Orca session, not logged inside that session; the operator reports mounting that workspace read-only. The launch command was not retained with the session log. This is the identity evidence available, not an in-session hash measurement.
+At the 7 December checkpoint, the HTML and PDF last changed in source/output commit `debadbcb3246e77a1212fe3dfc6bb9bda43baa7a`; the tested checkout had the same HTML SHA-256 `418357138db2bdc7dfbfd1dc6f83e91115c4a882a6d6129948c096699fa1c77d` as the #922 sample. The hash was checked in the workspace after the Orca session, not logged inside that session; the operator reports mounting that workspace read-only. The launch command was not retained with the session log. This is the identity evidence available, not an in-session hash measurement.
 
 The retained reviewer report `.scratch/accessibility-followup-2026-12-07/no-js-evidence.md` records that, with JavaScript disabled, Playwright 1.61.1 / Chromium 149.0.7827.55 in browser image `7f80e61e4489adc2e4d4ba6088ee175d5c05dca8617d97e706b0a47e9d67834f` found all 58 contents links visible with targets. Tab/Enter activated Introduction, What an Edge Lets You Ask, and A Complete Northbridge Question; after a three-second wait each destination was in the viewport. The report records three activations, not every link. The retained script logs viewport failures rather than asserting them; independent raw run output is not retained with that report, so these results are reviewer-reported. The test did not use a screen reader.
 
@@ -60,7 +84,7 @@ Brief r14's release plan listed keyboard, browser accessibility-tree, screen-rea
 
 As an additional current sample, `TMPDIR=/home/mcooney/workspace/ai_assisted_research/.scratch/session-tmp just browser-qa primer_knowledge_graph/primer_knowledge_graph.html` passed at checkout `64fb35c9fd364c08431df8105489def133d9896e`, clean before this documentation change. Playwright 1.61.1 / Chromium 149.0.7827.55 in image `7f80e61e4489adc2e4d4ba6088ee175d5c05dca8617d97e706b0a47e9d67834f` checked JavaScript-on skip-link focus, landmarks, the first contents toggle and link. The HTML SHA-256 was `418357138db2bdc7dfbfd1dc6f83e91115c4a882a6d6129948c096699fa1c77d`. The script skipped the JavaScript-off MathML fallback and renderer control because this primer has no MathML sibling; it did not test the current contents with JavaScript disabled or use a screen reader. No new PDF tag-tree check was made; the unchanged print companion reports `Tagged: no`, and no tagging or accessible reading-order claim is made. The previously observed off-screen title behaviour is retained in the historical Firefox/Orca evidence below, not characterised as a new regression or a current pass.
 
-The 7 December #920 review and its successful pinned examples, build, scoped links, freshness, metadata and sampled visual inspection apply to unchanged source and outputs. Together with the current browser sample and the historical #421 checks at their stated scopes, these satisfy the revised brief and applicable policy for the bounded publication decision. At this #922 checkpoint the current screen-reader and no-JavaScript contents checks remained advisory and unperformed; the later #924 samples are recorded above. This decision does not establish accessibility conformance or production accuracy.
+At the #922 checkpoint, the 7 December #920 review and its successful pinned examples, build, scoped links, freshness, metadata and sampled visual inspection applied to unchanged source and outputs. Together with the current browser sample and the historical #421 checks at their stated scopes, these satisfy the revised brief and applicable policy for the bounded publication decision. At this #922 checkpoint the current screen-reader and no-JavaScript contents checks remained advisory and unperformed; the later #924 samples are recorded above. This decision does not establish accessibility conformance or production accuracy.
 
 ## Whole-document review for #920, 7 December 2026
 

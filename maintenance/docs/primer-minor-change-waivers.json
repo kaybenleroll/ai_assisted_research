@@ -1,1 +1,346 @@
-[]
+[
+  {
+    "path": "primer_comparative_religion/primer-comparative-religion.md",
+    "before_sha256": "b821d5ef9515e4eaa269fa269668f23e959e9024691525127578a0348cff54f5",
+    "after_sha256": "b821d5ef9515e4eaa269fa269668f23e959e9024691525127578a0348cff54f5",
+    "rationale": "Issue #1058 corrects the publication review date to 7 December 2026 based on the substantive review evidenced by afe8c10 #914 and 4e39fde #908. The source bytes are unchanged. The change is limited to the Justfile date and rebuilt HTML and PDF outputs. The existing reviewed source, examples and reader scope are preserved.",
+    "assets": {
+      "primer_comparative_religion/Justfile": {
+        "before_sha256": "84cdab8b074cdf20d96e0024e24ca20cfe9ecd37ed1bf7b076c0df093426bfb0",
+        "after_sha256": "67483a6de2ce6692981203075ff993ff27bb6ee62ed473753a07e3c59b8a25d4"
+      },
+      "primer_comparative_religion/primer-comparative-religion.html": {
+        "before_sha256": "9dc2c68bd77729b9f0d29565cfcf3306501eea8d77c14d94b8a834f56d90b21a",
+        "after_sha256": "26f8e46e4c1db1c7b944df4f3475fb96a7624a0a0b7e8cdf063a3ba048b78010"
+      },
+      "primer_comparative_religion/primer-comparative-religion.pdf": {
+        "before_sha256": "bd25594dc0a396a772e5c000ab22c451be1d2b23b763e93aeb75c1929649acbd",
+        "after_sha256": "a27526fd346ad0de9ebd0c435b1d9a8d5bb83d61b8964b6e85418d12405a2665"
+      }
+    }
+  },
+  {
+    "path": "primer_complex_analysis/primer_complex_analysis.md",
+    "before_sha256": "c8fbe45c02d9a0915d7bf2fbf0c01ce2a38dff3b7304f9fde4ae4551e010dd34",
+    "after_sha256": "c8fbe45c02d9a0915d7bf2fbf0c01ce2a38dff3b7304f9fde4ae4551e010dd34",
+    "rationale": "Issue #1058 corrects the publication review date to 6 December 2026 based on the substantive review evidenced by c4c0a9b #887 and bf8e9c4 #878. The source bytes are unchanged. The change is limited to the Justfile date and rebuilt HTML and PDF outputs. The existing reviewed source, examples and reader scope are preserved.",
+    "assets": {
+      "primer_complex_analysis/Justfile": {
+        "before_sha256": "455eae036dcec7230b879f9940820b4ed11a943cdf45cd210a89aa60352c6d62",
+        "after_sha256": "d9e014c4612ff379506cbbaacd2d6686555b9500fad2ff88a364fed17834b0c2"
+      },
+      "primer_complex_analysis/primer_complex_analysis.html": {
+        "before_sha256": "96ec3130f67b0ef45bfbf30bf72c750b543401e03b5d0b540eaeb2178c20cfc0",
+        "after_sha256": "bb9203f9f82222b616e729fdb3bc0af47ea7111506393f321e653c1febdba4ff"
+      },
+      "primer_complex_analysis/primer_complex_analysis.mathjax.html": {
+        "before_sha256": "7e3b3098275ef2b6e408da279f91345ea02662d653a77fced753eadcfcbf0b71",
+        "after_sha256": "3b29125d1a6cfdf34878fec58c6442ce4056ef6118117e79ecd64f3c40cccf0a"
+      },
+      "primer_complex_analysis/primer_complex_analysis.mathml.html": {
+        "before_sha256": "0251b76abc742c0ec6b4ec137b774b9429a1d137fc861ae88ea004c886b2dfd9",
+        "after_sha256": "dfb7681a7a808f21973bd9f666d066cf2e6802128a8feb55923ab55b409e95e9"
+      },
+      "primer_complex_analysis/primer_complex_analysis.pdf": {
+        "before_sha256": "5cc0526c0550056f5d0bf6be1cc90c3d1be9e75759576c6433a103cc225ea5b0",
+        "after_sha256": "39060d42caa19ffdb9bf482a4476a2e14dbe22a5a7294ac2574908902fe2a70d"
+      }
+    }
+  },
+  {
+    "path": "primer_containerization/primer_containerization.md",
+    "before_sha256": "fbd20ab6a05114f9c6593eb796ad86e1ce27841feebe60186c65b6949ac5d47f",
+    "after_sha256": "fbd20ab6a05114f9c6593eb796ad86e1ce27841feebe60186c65b6949ac5d47f",
+    "rationale": "Issue #1058 corrects the publication review date to 7 December 2026 based on the substantive review evidenced by a5fa881 #947 and 5f396ff #913. The source bytes are unchanged. The change is limited to the Justfile date and rebuilt HTML and PDF outputs. The existing reviewed source, examples and reader scope are preserved.",
+    "assets": {
+      "primer_containerization/Justfile": {
+        "before_sha256": "1ec83b0ed9fd2fde0329418553f991a5a4ec455e1f1091011452501df6c2315f",
+        "after_sha256": "20a2870cbb3a8ee33fe334c0f4fea4474eb289345177a52a2e2248167fc12856"
+      },
+      "primer_containerization/primer_containerization.html": {
+        "before_sha256": "444ee723d8b73e1d8745c604708d3d729c08c61ff6c7d12faed724da04a3fdf3",
+        "after_sha256": "df339f08593791d517ca338d18103c7784c329fa03dbeef4ea181e944fb1945d"
+      },
+      "primer_containerization/primer_containerization.pdf": {
+        "before_sha256": "7a338070f96f7925edf39a4dfeea220c6d45ad5842b7b04df86df4303c4fc95d",
+        "after_sha256": "b1e08f9cd19ad91e30674f657dcc72e8207efd95f6b36b386504df412917bc9c"
+      }
+    }
+  },
+  {
+    "path": "primer_digital_signal_processing/primer_digital_signal_processing.md",
+    "before_sha256": "02014c91e7fb4cadab93b52f9c16574dcabf116e986ccd471f059ec40e06487a",
+    "after_sha256": "02014c91e7fb4cadab93b52f9c16574dcabf116e986ccd471f059ec40e06487a",
+    "rationale": "Issue #1058 corrects the publication review date to 7 December 2026 based on the substantive review evidenced by fe11675 #899. The source bytes are unchanged. The change is limited to the Justfile date and rebuilt HTML and PDF outputs. The existing reviewed source, examples and reader scope are preserved.",
+    "assets": {
+      "primer_digital_signal_processing/Justfile": {
+        "before_sha256": "6dd77059a585ad4bbecad133e77ef3125380535be9feb8c4f05331ab0daecf15",
+        "after_sha256": "e47dd839d02997fd7f6ab430239dd492222b0c2f1411a1b458dc02d58f60d8e2"
+      },
+      "primer_digital_signal_processing/primer_digital_signal_processing.html": {
+        "before_sha256": "5a26b07edc0c93b06b9272d4fe846451eceff1acb9bbc9802281478028ee0309",
+        "after_sha256": "bfee9c77b00757a8d2aaf9299fb80ca994982827bcfdbb78bc3544da27e0e48f"
+      },
+      "primer_digital_signal_processing/primer_digital_signal_processing.mathjax.html": {
+        "before_sha256": "d6cfa988fe2a84e1ca4708482c2abb4fec7cd29b99e9f92a73a28391f88d51c3",
+        "after_sha256": "7f457722bfffe452a0bd23a27a5c6cb9c86c4706efdeb796ed6a90ed321a5bca"
+      },
+      "primer_digital_signal_processing/primer_digital_signal_processing.mathml.html": {
+        "before_sha256": "80bfd5adf1dc3aa5edabef25c95cc49edd98410ba12648ef7fa785b7878eb876",
+        "after_sha256": "c7d62a3c02a0b598405bca8ddc22b055543675a602abbec8ed02dfa03b956b3a"
+      },
+      "primer_digital_signal_processing/primer_digital_signal_processing.pdf": {
+        "before_sha256": "f349f73abaebdefb9b465a34121dfe40a84999906006feed2b2e9dd2a622a858",
+        "after_sha256": "691d61fec0bbe545785d27d3ff7c1f85f4bf2c98551dd7ae0296d75f9502a6b2"
+      }
+    }
+  },
+  {
+    "path": "primer_fluid_mechanics/primer_fluid_mechanics.md",
+    "before_sha256": "c4dae64f3520999bbd0c9e8fcc774f819c86d9c6068f53bceb484d68c4d56b96",
+    "after_sha256": "c4dae64f3520999bbd0c9e8fcc774f819c86d9c6068f53bceb484d68c4d56b96",
+    "rationale": "Issue #1058 corrects the publication review date to 11 December 2026 based on the substantive review evidenced by 69feb00 #979. The source bytes are unchanged. The change is limited to the Justfile date and rebuilt HTML and PDF outputs. The existing reviewed source, examples and reader scope are preserved.",
+    "assets": {
+      "primer_fluid_mechanics/Justfile": {
+        "before_sha256": "e16b1aa158c6048f3c1677c18ccfc48264e1e4d0fcfdf1b9ee4958277251e715",
+        "after_sha256": "bb2a0a822cf6f410ed20991fca70f39103ebe14baf1632602155f890180ae39e"
+      },
+      "primer_fluid_mechanics/primer_fluid_mechanics.html": {
+        "before_sha256": "07b0c30b84c57c264d3aa9f7355e9d23ccc5dda16baf161306f011331f172912",
+        "after_sha256": "ad0ae49cb45e355449bcb9f699e27e59d7580e007d63c2281e27483d58e69f4c"
+      },
+      "primer_fluid_mechanics/primer_fluid_mechanics.mathjax.html": {
+        "before_sha256": "07b0c30b84c57c264d3aa9f7355e9d23ccc5dda16baf161306f011331f172912",
+        "after_sha256": "ad0ae49cb45e355449bcb9f699e27e59d7580e007d63c2281e27483d58e69f4c"
+      },
+      "primer_fluid_mechanics/primer_fluid_mechanics.mathml.html": {
+        "before_sha256": "3491f731e05349ab036969acdc3eac59159eb5196ef55d14c8bc957287fce7b4",
+        "after_sha256": "521912f4e749fe339e79ef52a724b6c92b83d3cc8cdbd9fd0f70edfd6779940c"
+      },
+      "primer_fluid_mechanics/primer_fluid_mechanics.pdf": {
+        "before_sha256": "d7923f12f40d7c7f34c83a906a087cbe22b42a64da64c9508630d500b79f5dcc",
+        "after_sha256": "eb2f6f2ca183962b6eb06432fd9ee96985a26355e8754f7b43c9e61e74487207"
+      }
+    }
+  },
+  {
+    "path": "primer_information_theory/primer_information_theory.md",
+    "before_sha256": "d80ffbb3ac85d1c8bb25a9da01bc9e245629bbb86ca212db508e0f5eee9c72ed",
+    "after_sha256": "d80ffbb3ac85d1c8bb25a9da01bc9e245629bbb86ca212db508e0f5eee9c72ed",
+    "rationale": "Issue #1058 corrects the publication review date to 6 December 2026 on the basis of PR #862 (092b9fb), whose independent reviewer recalculated entropy, cross entropy and directed KL divergences during a scoped review of equation reflows. Source bytes are unchanged. The change is limited to the Justfile date and rebuilt HTML and PDF outputs. The existing reviewed source, examples and reader scope are preserved.",
+    "assets": {
+      "primer_information_theory/Justfile": {
+        "before_sha256": "72c039485fda5a4defe5ffcbb6c44e5a0cb6f1fd4b21e665e5d01f0404683a1d",
+        "after_sha256": "c7255a8269d71b439126d947ad42165ea4622f3b34e9ab6b6bf7e04752382144"
+      },
+      "primer_information_theory/primer_information_theory.html": {
+        "before_sha256": "01bb03ed62ed782628f082940f91abd541b2eb4c1e88b2d08323b97a4489425d",
+        "after_sha256": "b9e3254ac4e455a241d54ca39c5f4060d58bea90a1517ff0a3d8b5750f1d1bb1"
+      },
+      "primer_information_theory/primer_information_theory.mathjax.html": {
+        "before_sha256": "df1ae19332d7d605f70a64403f2696de789cc91998b0f8d019083c7cc8c870f8",
+        "after_sha256": "aeed16b677ee6ca1db46414ce25625f8040123d03a4ac36db807fcda3332d5ac"
+      },
+      "primer_information_theory/primer_information_theory.mathml.html": {
+        "before_sha256": "eeb4f91cc7b112afa76ac53095015b5beadcca36fa0cf24052a4f9ca38a29884",
+        "after_sha256": "9e628f84fb55752ed0f421ef625332463cdb12efb5e71fc803eec529beb912f7"
+      },
+      "primer_information_theory/primer_information_theory.pdf": {
+        "before_sha256": "2553aa83f33c7ae1b8e56a9d6a825a4ebdfef1bc95679dc5e1b0b42fb4fb3dc3",
+        "after_sha256": "58fb8f3de1286720a346ea25ef690ed5c83e921b5cb4100ff4ea9aa8c73991aa"
+      }
+    }
+  },
+  {
+    "path": "primer_military_structure/primer_military_structure.md",
+    "before_sha256": "8f6654c77600cee1bdb5e5e636ea1e095c385cfa2e36975087a15a7c95d36f3b",
+    "after_sha256": "8f6654c77600cee1bdb5e5e636ea1e095c385cfa2e36975087a15a7c95d36f3b",
+    "rationale": "Issue #1058 corrects the publication review date to 7 December 2026 based on the substantive review evidenced by bf6217b #912 and e99b960 #906. The source bytes are unchanged. The change is limited to the Justfile date and rebuilt HTML and PDF outputs. The existing reviewed source, examples and reader scope are preserved.",
+    "assets": {
+      "primer_military_structure/Justfile": {
+        "before_sha256": "3af8f558346b94bfb7715f9d44f2d5ad8392c1b927dc2029d84aab3af66adf13",
+        "after_sha256": "464ce8a001431330c8727849844a459b9fe4df49832ec3c070df86a1089bbe0d"
+      },
+      "primer_military_structure/primer_military_structure.html": {
+        "before_sha256": "879a79aff950cbd121f507d757264501213d1f0e7a9a3ee7916b5198b370be06",
+        "after_sha256": "ce2e61d2eab4e6163c6c110348f86afcf40375ec07578e97648b16694fc4afde"
+      },
+      "primer_military_structure/primer_military_structure.pdf": {
+        "before_sha256": "cdf699fc1786a6aa56b12694cb45147d8df769521e49946e1a579033e1004077",
+        "after_sha256": "57a86731329630c128bb94904a7c7133929dcbd7901a0095a6113e6872e77d66"
+      }
+    }
+  },
+  {
+    "path": "primer_ml_optimisation/primer_ml_optimisation.md",
+    "before_sha256": "dd91ae3e8dcfff6d1c3cd03e3516058b2b3dfb1a9b0e4c522c1953a49ce30a36",
+    "after_sha256": "dd91ae3e8dcfff6d1c3cd03e3516058b2b3dfb1a9b0e4c522c1953a49ce30a36",
+    "rationale": "Issue #1058 corrects the publication review date to 7 December 2026 based on the substantive review evidenced by 2c8726f #910 and 24859dd #900. The source bytes are unchanged. The change is limited to the Justfile date and rebuilt HTML and PDF outputs. The existing reviewed source, examples and reader scope are preserved.",
+    "assets": {
+      "primer_ml_optimisation/Justfile": {
+        "before_sha256": "373591a7717cda16cab375bcbddb310ac7ef54e624ac29bab45b12a04ff8516c",
+        "after_sha256": "1f0a4b5297659b5783aacbf382ed532396d4699ae1c0892ceede69c4bd793249"
+      },
+      "primer_ml_optimisation/primer_ml_optimisation.html": {
+        "before_sha256": "f526fecd3ba747b60489e6a1892aab97304288a902c6ef7e6a6e9f39f3363211",
+        "after_sha256": "4ff3281154220234f38669fb7df01cdeb981e370a45c897d7bd93def958f4573"
+      },
+      "primer_ml_optimisation/primer_ml_optimisation.mathjax.html": {
+        "before_sha256": "2db0e4edfed64ddef5327ac8125c812239e74697256e2ed4804f913b5d133477",
+        "after_sha256": "631c68f74e33199456ad2fa0b78044a683c8a835652762eab7a3d60aee3f9a1b"
+      },
+      "primer_ml_optimisation/primer_ml_optimisation.mathml.html": {
+        "before_sha256": "b0d9ec39130b158e91dbe5043fd244998ffcc754edf4afa4e22bf2c41b29bce2",
+        "after_sha256": "95a1634888defbe73c070590363f1b0804228368c2325221a6a7d2bf2c541fb2"
+      },
+      "primer_ml_optimisation/primer_ml_optimisation.pdf": {
+        "before_sha256": "eba2a4a2335edc9f7adbf4415dbaf2e5a6011d5e1f777eba6cc9e81b04a2596a",
+        "after_sha256": "82c8bf2ee494f7cfe243bd8df4e1a4e01843111b80854978b24bfac01f7f822a"
+      }
+    }
+  },
+  {
+    "path": "primer_numerical_analysis/primer_numerical_analysis.md",
+    "before_sha256": "d3238e148d0ce6b10fa35e40ef9df79e08349733e530d2d7ec7fc0aa040b51d2",
+    "after_sha256": "d3238e148d0ce6b10fa35e40ef9df79e08349733e530d2d7ec7fc0aa040b51d2",
+    "rationale": "Issue #1058 corrects the publication review date to 11 December 2026 based on the substantive review evidenced by 9638841 #989 and 584a92f #974. The source bytes are unchanged. The change is limited to the Justfile date and rebuilt HTML and PDF outputs. The existing reviewed source, examples and reader scope are preserved.",
+    "assets": {
+      "primer_numerical_analysis/Justfile": {
+        "before_sha256": "e08e663099d8a0bec9b7275273687d9e3109586be34aad656ddfb1c645901c40",
+        "after_sha256": "67a57acac6075c2f7dcee4f506bac4875a4a51fb7eeb4ddc5327b6d90ef078ae"
+      },
+      "primer_numerical_analysis/primer_numerical_analysis.html": {
+        "before_sha256": "14c222aab882e681106c98c25b3b83c0b07babf5c063629143a0421e7e123fb5",
+        "after_sha256": "147613eeb92857317ac5d682a62af72eb13d63f434b53f666f631dd32a9879dd"
+      },
+      "primer_numerical_analysis/primer_numerical_analysis.mathjax.html": {
+        "before_sha256": "14c222aab882e681106c98c25b3b83c0b07babf5c063629143a0421e7e123fb5",
+        "after_sha256": "147613eeb92857317ac5d682a62af72eb13d63f434b53f666f631dd32a9879dd"
+      },
+      "primer_numerical_analysis/primer_numerical_analysis.mathml.html": {
+        "before_sha256": "41e3d95384f637101d08901c29b84dde3e9591019636325dfe3395654e5f34cd",
+        "after_sha256": "d768efa4ac9a7984c246a0f55211bb77e5fc17f3dfef447b3c0f085bbbb08fc7"
+      },
+      "primer_numerical_analysis/primer_numerical_analysis.pdf": {
+        "before_sha256": "57e293bab3b3c461087d0bd81b6c5e861649673de952137c216de00b0ea9b407",
+        "after_sha256": "25b9d4c358ffbfe3158cf0eca382a8f9ee76c42351cf3ff14e7ad8cf7c700c1f"
+      }
+    }
+  },
+  {
+    "path": "primer_ohmyzsh/primer_ohmyzsh.md",
+    "before_sha256": "4652815b0e9ae6fea54aca02851244cce6900455b79923c5d06796f6f5bd26db",
+    "after_sha256": "4652815b0e9ae6fea54aca02851244cce6900455b79923c5d06796f6f5bd26db",
+    "rationale": "Issue #1058 corrects the publication review date to 6 December 2026 based on the substantive review evidenced by 3845c6c #871. The source bytes are unchanged. The change is limited to the Justfile date and rebuilt HTML and PDF outputs. The existing reviewed source, examples and reader scope are preserved.",
+    "assets": {
+      "primer_ohmyzsh/Justfile": {
+        "before_sha256": "86878ee546c8c85d5ea52741310f53f3766c961d4d04dbe44b56d1837a299be6",
+        "after_sha256": "f2d916309070bc356c5c650c7a0e5287055246ed1788e06805fa30dd950dfb4a"
+      },
+      "primer_ohmyzsh/primer_ohmyzsh.html": {
+        "before_sha256": "13e8869e119c897adc80c6a24f26bc5cb01a4a1a4b53b60ee766646bcdb0aeae",
+        "after_sha256": "6a10049267b757f4e89855708d599c3c3b7a2570f3ec98f917005fdc7bb8901e"
+      },
+      "primer_ohmyzsh/primer_ohmyzsh.pdf": {
+        "before_sha256": "d66d94a72dcab15dc6fbaa021287cef7aa397d94e5c1b119c683ea6247e7abb4",
+        "after_sha256": "7f1f765af3d9cc5c0deaa6ceb0ca585bbfd04cf3ebff411c861d0ba9909be4c4"
+      }
+    }
+  },
+  {
+    "path": "primer_openclaw/primer_openclaw.md",
+    "before_sha256": "f7a00bd1c77ded80fbc1de09676b0bf020915c487ac76d6ac5fc1b2c72bf525d",
+    "after_sha256": "f7a00bd1c77ded80fbc1de09676b0bf020915c487ac76d6ac5fc1b2c72bf525d",
+    "rationale": "Issue #1058 corrects the publication review date to 7 December 2026 based on the substantive review evidenced by c70758a #919. The source bytes are unchanged. The change is limited to the Justfile date and rebuilt HTML and PDF outputs. The existing reviewed source, examples and reader scope are preserved.",
+    "assets": {
+      "primer_openclaw/Justfile": {
+        "before_sha256": "7ee2a9bfb2f7ad16c3fd59a28c68c424066f78b03b05c77636465c89d5a9b0d5",
+        "after_sha256": "515deb81135c76dc46fbdf11a78d79a0462050642294a637e0aeedfbf4e7b3fa"
+      },
+      "primer_openclaw/primer_openclaw.html": {
+        "before_sha256": "bb823e5a3ac4e176a3b226a4ab2dcd01fab18742c97a1566c02d4ba0a441df85",
+        "after_sha256": "4926094c61e8acb7856add924cf844b87ea1ef87a0d4945fcede792cba5b8ddc"
+      },
+      "primer_openclaw/primer_openclaw.pdf": {
+        "before_sha256": "621b5b826261afce509df04effb17bdb3c337c5e8d032bc5ffeddcade9d38823",
+        "after_sha256": "420ff439e40d1c5eefbc28c75428033f45b963aeff9461db7be04edd3485e939"
+      }
+    }
+  },
+  {
+    "path": "primer_political_systems/primer-european-electoral-systems.md",
+    "before_sha256": "f527e15749e35249af832f48da15b9e08340c6b96faf73b34eba1e34bf60460f",
+    "after_sha256": "e3287e8ba3061d8ad0d82d45d031b13fc428f8c4754416185e5651042da1bb45",
+    "rationale": "Issue #1058 corrects the review date in the introductory metadata and aligns the Justfile, three published HTML variants and PDF with the substantive 7 December 2026 review in PR #918 (6de079c). The source diff changes only the date. All other prose, examples, routes and reader promises retain their existing scope. The change is bounded to this publication metadata correction.",
+    "assets": {
+      "primer_political_systems/Justfile": {
+        "before_sha256": "eeb95807c55265276c30c7c5a3ae1ac0c825cb4ecce817546181441cc1e840d9",
+        "after_sha256": "78a90d53e37b075ede9f6e7a2b93f96552d661e1a2dbb86239288d4ba2c87ac7"
+      },
+      "primer_political_systems/primer-european-electoral-systems.html": {
+        "before_sha256": "63fd0bca4db2743e46c5788139a82bf441d5134ddb51d32265a00b6234c7fc7f",
+        "after_sha256": "636502f85b2b5ad13bbc6183b7a51a14c482fe6401e52cae591a4112133571a1"
+      },
+      "primer_political_systems/primer-european-electoral-systems.mathjax.html": {
+        "before_sha256": "53fb7c4f409603e2fd9368cc88e6c2eeee40468164097569626306057528a855",
+        "after_sha256": "ef3b3c102a25a679f0015313c9904bba6513d43fe32e9b9a76349a3744e164ca"
+      },
+      "primer_political_systems/primer-european-electoral-systems.mathml.html": {
+        "before_sha256": "77632d6c664ed4812fa5ef468979173725512b19ca2bf1ccaecbe5b6256eb329",
+        "after_sha256": "fe92c489cf168a149c71ffa011fe6abd43705a464533f0ba6fbc91d5997bb5aa"
+      },
+      "primer_political_systems/primer-european-electoral-systems.pdf": {
+        "before_sha256": "62064fb8c386c62d839011e7d4916d854812450cfdd5fb0bde94ff4bc2f97b5a",
+        "after_sha256": "5fc8dd1f6d6ea832b6e7d9b31d6b22493f0cce986b122deb6913bd7fe0bcc98c"
+      }
+    }
+  },
+  {
+    "path": "primer_python_for_r_users/primer_python_for_r_users.md",
+    "before_sha256": "0de293fb221d8af59248f6a656f8de482fe942b0bc56f31f39494bf60906bb87",
+    "after_sha256": "0de293fb221d8af59248f6a656f8de482fe942b0bc56f31f39494bf60906bb87",
+    "rationale": "Issue #1058 corrects the publication review date to 7 December 2026 based on the substantive review evidenced by ed83126 #946 and 1d14786 #859. The source bytes are unchanged. The change is limited to the Justfile date and rebuilt HTML and PDF outputs. The existing reviewed source, examples and reader scope are preserved.",
+    "assets": {
+      "primer_python_for_r_users/Justfile": {
+        "before_sha256": "ebdbab075f8bdc239db75919a0df6f2c5289e13c83854b94c063cbeb4db01704",
+        "after_sha256": "cb34383bcf67bebd86d514a487c0b269d1fb1e78137a8968b5ebf0c9685cf868"
+      },
+      "primer_python_for_r_users/primer_python_for_r_users.html": {
+        "before_sha256": "7469ea5a59fab6c3c11046551c7c816cba02199212e4761caea61810cace38e0",
+        "after_sha256": "3d1f7113bcab9bb32835e5b5171dddc8778707f630f715f81c9a34f785b9d923"
+      },
+      "primer_python_for_r_users/primer_python_for_r_users.pdf": {
+        "before_sha256": "74aa0acaca4508930936c40c225d01154cbfb9f6f73a07ddcfa739ed5aa13b6c",
+        "after_sha256": "7216790b8d0db9803926f298498804a2299f4f1a06847c11215afcf90ab84470"
+      }
+    }
+  },
+  {
+    "path": "primer_retrieval_rag/primer_retrieval_rag.md",
+    "before_sha256": "e722106cd0af0401fad07b548ecf3e3c361f1275c87d08d9946fa472ac7b5003",
+    "after_sha256": "e722106cd0af0401fad07b548ecf3e3c361f1275c87d08d9946fa472ac7b5003",
+    "rationale": "Issue #1058 corrects the publication review date to 29 November 2026 based on the substantive review evidenced by dec472a #662 and 54c0831 #544. The source bytes are unchanged. The change is limited to the Justfile date and rebuilt HTML and PDF outputs. The existing reviewed source, examples and reader scope are preserved.",
+    "assets": {
+      "primer_retrieval_rag/Justfile": {
+        "before_sha256": "7cafd35a808cbf2b50135d1f5b89b8464e0f39c711f400f0ae18abcff6812430",
+        "after_sha256": "1a1b0adaac6f31e70a3fc8c026c5a7285b976f8c01896659a19d09e8cbd335b2"
+      },
+      "primer_retrieval_rag/primer_retrieval_rag.html": {
+        "before_sha256": "9fdffef5ddca6935130debc908592bf92b981c49c984c65ec6b20ee44210b89e",
+        "after_sha256": "ef7f33b4fac747d1a351c4bc9b26a9a8d034da4873af8ca61f228c830c22ed75"
+      },
+      "primer_retrieval_rag/primer_retrieval_rag.mathjax.html": {
+        "before_sha256": "fa471836d02be752f32f81b87c2f33a2fe0f11b232a40bfd5949a3a888763e20",
+        "after_sha256": "0f6146ecef553ec576bc6e230876ee7140ab31f4432fabbd4f449ccb215d8e56"
+      },
+      "primer_retrieval_rag/primer_retrieval_rag.mathml.html": {
+        "before_sha256": "5944b2926c0a247307b8f656e112815fd94169c725d9f108988628bbf47ad0eb",
+        "after_sha256": "030212bf09f02d12b512724abaf8099f82b3a14301be4a7fba2e667483446b21"
+      },
+      "primer_retrieval_rag/primer_retrieval_rag.pdf": {
+        "before_sha256": "f35ec470d0805f2af86b18762241864792072a7332703623e2269f1152db718c",
+        "after_sha256": "ad339f1af663a8b848d95c9368698d71ea9f7e6c6e6c3f4c6170584a4b77746e"
+      }
+    }
+  }
+]
