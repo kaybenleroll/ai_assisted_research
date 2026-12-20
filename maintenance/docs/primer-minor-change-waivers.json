@@ -1,1 +1,30 @@
-[]
+[
+  {
+    "path": "primer_political_systems/primer-european-electoral-systems.md",
+    "before_sha256": "f527e15749e35249af832f48da15b9e08340c6b96faf73b34eba1e34bf60460f",
+    "after_sha256": "e3287e8ba3061d8ad0d82d45d031b13fc428f8c4754416185e5651042da1bb45",
+    "rationale": "Issue #1058 corrects the review date in the introductory metadata and aligns the Justfile, three published HTML variants and PDF with the substantive 7 December 2026 review in PR #918 (6de079c). The source diff changes only the date. All other prose, examples, routes and reader promises retain their existing scope; the change is bounded to this publication metadata correction.",
+    "assets": {
+      "primer_political_systems/Justfile": {
+        "before_sha256": "eeb95807c55265276c30c7c5a3ae1ac0c825cb4ecce817546181441cc1e840d9",
+        "after_sha256": "78a90d53e37b075ede9f6e7a2b93f96552d661e1a2dbb86239288d4ba2c87ac7"
+      },
+      "primer_political_systems/primer-european-electoral-systems.html": {
+        "before_sha256": "63fd0bca4db2743e46c5788139a82bf441d5134ddb51d32265a00b6234c7fc7f",
+        "after_sha256": "636502f85b2b5ad13bbc6183b7a51a14c482fe6401e52cae591a4112133571a1"
+      },
+      "primer_political_systems/primer-european-electoral-systems.mathjax.html": {
+        "before_sha256": "53fb7c4f409603e2fd9368cc88e6c2eeee40468164097569626306057528a855",
+        "after_sha256": "ef3b3c102a25a679f0015313c9904bba6513d43fe32e9b9a76349a3744e164ca"
+      },
+      "primer_political_systems/primer-european-electoral-systems.mathml.html": {
+        "before_sha256": "77632d6c664ed4812fa5ef468979173725512b19ca2bf1ccaecbe5b6256eb329",
+        "after_sha256": "fe92c489cf168a149c71ffa011fe6abd43705a464533f0ba6fbc91d5997bb5aa"
+      },
+      "primer_political_systems/primer-european-electoral-systems.pdf": {
+        "before_sha256": "62064fb8c386c62d839011e7d4916d854812450cfdd5fb0bde94ff4bc2f97b5a",
+        "after_sha256": "5fc8dd1f6d6ea832b6e7d9b31d6b22493f0cce986b122deb6913bd7fe0bcc98c"
+      }
+    }
+  }
+]
