@@ -29,7 +29,7 @@ if [[ "$mode" == links ]]; then
   else
     while IFS= read -r -d '' path; do
       files+=("$path")
-    done < <(git ls-files -z -- 'README.md' 'primer_*/*.html' \
+    done < <(git ls-files -z -- 'README.md' 'catalogue.html' 'primer_*/*.html' \
       'gaming_silo_rpg/*.html' 'workbook_catmodel_elt_documents/outputs/*.html')
   fi
 elif [[ "$mode" == prose-test ]]; then
@@ -103,7 +103,7 @@ run_links() {
   if [[ "$link_mode" == offline ]]; then
     while IFS= read -r -d '' path; do
       link_files+=("$path")
-    done < <(git ls-files -z -- 'README.md' 'primer_*/*.html' \
+    done < <(git ls-files -z -- 'README.md' 'catalogue.html' 'primer_*/*.html' \
       'gaming_silo_rpg/*.html' 'workbook_catmodel_elt_documents/outputs/*.html')
     local -A tracked_paths=()
     for path in "${link_files[@]}"; do

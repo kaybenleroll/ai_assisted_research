@@ -22,11 +22,11 @@ default:
 new-primer $short $title:
   python3 -I maintenance/scripts/new_primer.py "$short" "$title"
 
-# Generate the README document tables from Justfile review dates
+# Generate the README tables and primer catalogue from Justfile review dates
 readme:
   {{OCI}} run --rm {{PYTHON_OCI_FLAGS}} -v "{{justfile_directory()}}:/repo{{MOUNT_SUFFIX}}" -w /repo {{PYTHON_IMAGE}} python maintenance/scripts/update_readme_recent.py
 
-# Check README generation without changing files
+# Check README and primer catalogue generation without changing files
 readme-check:
   {{OCI}} run --rm {{PYTHON_OCI_FLAGS}} -v "{{justfile_directory()}}:/repo{{MOUNT_SUFFIX}}" -w /repo {{PYTHON_IMAGE}} python3 -I maintenance/scripts/update_readme_recent.py --check
 
@@ -250,16 +250,17 @@ check-fresh:
     -w /repo {{PYTHON_IMAGE}} python3 -I maintenance/scripts/check/check.py fresh
 
 check-readme: readme-check
+  python3 -I -m unittest discover -s maintenance/tests -p 'test_readme_registry.py'
 
 # Build the pinned spelling checker image
 build-lint-image:
   {{OCI}} build --build-arg PYTHON_IMAGE={{PYTHON_IMAGE}} -t {{LINT_IMAGE}} -f maintenance/build/Dockerfile.lint maintenance/build/
 
-# Check Markdown sources and offline links in committed HTML and README
+# Check Markdown sources and offline links in the README and committed HTML
 lint:
   bash maintenance/scripts/lint.sh
 
-# Check relative links and fragments in tracked built HTML and README
+# Check relative links and fragments in the README and committed HTML
 lint-links *FILES:
   bash maintenance/scripts/lint.sh --links {{FILES}}
 
@@ -302,10 +303,11 @@ build-browser-qa-image:
 browser-qa +FILES:
   OCI={{OCI}} python3 -I maintenance/scripts/browser-qa/run.py {{FILES}}
 
-# Exercise browser QA fixtures and the published RAG recovery path
+# Exercise browser QA fixtures, the published RAG recovery path and the primer catalogue
 check-browser-qa:
   OCI={{OCI}} python3 -I -m unittest discover -s maintenance/tests -p 'test_browser_qa.py'
   {{OCI}} run --rm --network none -v "{{justfile_directory()}}:/repo:ro{{if OCI == "podman" { ",z" } else { "" } }}" --entrypoint node "${BROWSER_QA_IMAGE:-localhost/primers-browser-qa:1.61.1}" /repo/maintenance/scripts/browser-qa/mathjax-recovery.cjs
+  {{OCI}} run --rm --network none -v "{{justfile_directory()}}:/repo:ro{{if OCI == "podman" { ",z" } else { "" } }}" --entrypoint node "${BROWSER_QA_IMAGE:-localhost/primers-browser-qa:1.61.1}" /repo/maintenance/scripts/browser-qa/catalogue.cjs
 
 # Build the shared pandoc image used by all primer projects
 build-image:
