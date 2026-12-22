@@ -1,3 +1,11 @@
+# Project-wide defaults for new trusted Codex sessions.
+model = "gpt-6.2-sol"
+model_reasoning_effort = "high"
+
+# Primer routing reference (22 December 2026; guidance, not enforcement):
+# Request gpt-6.3-astra / high for substantial teaching plans and independent
+# content reviews when permitted and available. Resolve IDs at dispatch.
+
 # Show reasoning content in the CLI when the active model provides it.
 show_raw_agent_reasoning = true
 

@@ -40,21 +40,44 @@ evidence that the current content is correct.
 When delegating, give each writer the relevant reader promise, brief routes,
 applicable style and presentation requirements, issue scope, and evidence to
 return; do not assume that a root session's skill read reaches a delegate.
-For each delegated task, record the recommended capability class and reasoning
-effort, the reason and any escalation trigger in the brief or a task handoff.
-Resolve the available model ID at dispatch under the active harness's rules;
-record actual model and effort separately when observable, or mark them unknown.
-Reconsider the recommendation if the task or available models change. This is
-planning guidance, not evidence that a specific model is better or cheaper.
-Choose the capability needed at the outset: substantial teaching design,
-long-form synthesis, difficult worked cases and independent content review may
-justify a more capable model without first trying a weaker one. Mechanical
-checks and routine changes may need less. Follow the user's choices and the
-active harness's model-selection rules; do not treat a model choice as proof of
-quality, independent review, execution identity, cost or permission to publish.
 At integration, compare their work and returned evidence with those requirements
 and identify unresolved findings. Record the review outcome and checked revision;
 a delegate's completion report or a passing build is not that review.
+
+### Model routing for substantial primer work
+
+Select the capability and reasoning effort when starting a new primer or
+substantial revision. Use the following defaults within the user's choices and
+the active harness's permissions and model-selection capabilities. Apply them
+to standalone planning and review sessions as well as delegated work.
+
+| Responsibility | Recommended capability and reasoning effort |
+|---|---|
+| Main primer session (scope, integration, technical decisions and quality judgement) | Strong reasoning capability, high effort |
+| Substantial teaching plan (reader promise, dependency structure, worked-case design and depth) | Highest available reasoning capability permitted for the work, high effort |
+| Bounded substantive drafting, research and development of worked examples | Strong reasoning capability, with effort matched to the task |
+| Independent substantive content review (coverage, depth, reasoning, structure and reader outcomes) | Highest available reasoning capability permitted for the work, high effort |
+| Mechanical checks, evidence collection, routine edits and release mechanics | Efficient capability, usually medium effort |
+
+Choose these capabilities at the outset without requiring a failed weaker
+attempt. Reassess the route for unusually difficult research or writing and
+for smaller, routine changes. Visual or technical QA that requires substantive
+judgement merits the capability appropriate to that judgement.
+
+Resolve model IDs using the active harness's available models and current
+capability mapping, both at session setup and at delegation. For Codex, consult
+the current mapping documented in the [project settings](../../.codex/config.toml).
+Explicitly select the delegated model and effort where the harness supports
+that choice. Record the recommended capability, effort, reason and escalation
+trigger in the brief or task handoff, including requested model settings where
+selection is possible. Record observed model and effort separately when
+available, or mark them unknown. If the intended route is unavailable, record
+the limitation when identified and describe any alternative before substantial
+delegated work starts. Reconsider the route when the task or available models
+change.
+Model recommendations provide routing guidance only. The audit and other
+evidence gates determine readiness. An independent reviewer must evaluate the
+brief, source and applicable evidence directly and form their own judgement.
 
 ## 1. Write the brief
 

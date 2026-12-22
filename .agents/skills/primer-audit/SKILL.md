@@ -21,6 +21,17 @@ Read `maintenance/docs/primer-production-procedure.md`,
 `STYLE_GUIDE.md`. Record the reviewed source revision and brief revision, not
 only a branch name; the audit itself is a tracked artefact.
 
+Apply the production procedure's model routing from the outset. Recommend the
+highest available reasoning capability permitted for the work, at high effort,
+for independent substantive content review, including a standalone audit. Use
+efficient capability for mechanical checks and evidence collection. Resolve
+model IDs under the user's choices and active harness's model-selection
+rules. Record the recommended capability and effort and requested settings
+where possible. Record observed model and effort separately where available,
+or mark them unknown. State any routing limitation and the chosen alternative
+when the intended route is unavailable. The content review must still be
+independently performed against the reviewed brief and source revision.
+
 For a forward test of revised guidance, use the current revised primer and its
 tracked brief and audit as the calibration baseline, recording their revisions.
 Before testing, re-scope historical findings against the current artefacts:

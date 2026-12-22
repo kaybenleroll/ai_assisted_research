@@ -17,6 +17,15 @@ Read `maintenance/docs/primer-production-procedure.md`, `maintenance/docs/templa
 Read the repository state before proposing edits: issue, branch, dirty paths,
 existing source or companion documents, and build recipe.
 
+Apply the production procedure's model routing when planning substantial
+primer work. Recommend a strong reasoning capability at high effort for the
+main primer session, and the highest available reasoning capability permitted
+for the work, at high effort, for substantive teaching design. Use strong
+reasoning for bounded substantive research and drafting, and efficient
+capability for mechanical work. Resolve current model IDs under the user's
+choices and active harness's model-selection rules. These recommendations
+also apply when planning is the sole responsibility of the session.
+
 Treat the project owner as the primary reader by default, unless the request
 specifies another audience. Consult the current request, available established
 preferences and repository guidance before defining the reader; do not ask
@@ -172,15 +181,15 @@ IDs; this mechanical check does not judge the case's explanatory quality.
 
 If delegation is useful, split bounded, disjoint questions by ownership. Give
 each worker a concrete question, scope, stop condition, and requested evidence;
-consider the capability needed from the outset for teaching design, substantial
-authoring and independent content review, subject to user choices and harness
-rules. A stronger model need not follow a failed weaker attempt. Record the
-recommended capability and reasoning effort, why they fit and when
-to escalate. Resolve model IDs from the active harness at dispatch rather than
-freezing them in this skill. Record the actual model and effort separately where
-observable; do not infer them from a recommendation. Do not ask workers to
-duplicate the same survey. Record decisions at a checkpoint before drafting
-and close completed workers.
+apply the production procedure's model routing from the outset, including the
+highest available reasoning capability permitted for the work, at high effort,
+for independent substantive content review. Record the recommended capability
+and reasoning effort, why they fit, any escalation trigger, and requested
+model settings where possible.
+Record observed model and effort separately where observable, or mark them
+unknown. State any routing limitation when the intended route is unavailable.
+Do not ask workers to duplicate the same survey. Record decisions at a
+checkpoint before drafting and close completed workers.
 
 Do not create a document, publish, merge, or broaden scope merely because this
 skill was invoked. The user or issue controls those decisions.
