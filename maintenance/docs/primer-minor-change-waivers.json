@@ -354,5 +354,21 @@
         "after_sha256": "c2b9a10282dbef79b660f1f6fbfc9c8a6f953392fb57529bb72fbf2a33917483"
       }
     }
+  },
+  {
+    "path": "primer_building_ai_agents/primer_ai_agents_comprehensive.md",
+    "before_sha256": "bc8410007842eab3cb1b421110c144f3e4566a3f1471de4addd8137fb58c80e7",
+    "after_sha256": "bc8410007842eab3cb1b421110c144f3e4566a3f1471de4addd8137fb58c80e7",
+    "rationale": "Issue #1065 re-renders the existing Building Autonomous AI Agents primer and its quick reference with the shared responsive HTML template. The Markdown sources, examples, content and scope are unchanged. Only the two generated HTML outputs change.",
+    "assets": {
+      "primer_building_ai_agents/primer_ai_agents_comprehensive.html": {
+        "before_sha256": "b1b6bb08a40f4a5559a075d4728170694a97aefe45b73e99861ccae17e80d3a1",
+        "after_sha256": "03a36aa1eec209ddef3a303d09113f336fa1916e4e0aa5fb140e3dbff09d2550"
+      },
+      "primer_building_ai_agents/primer_agent_quick_reference.html": {
+        "before_sha256": "2c972c9d3ebb99b9f2f62724db375fce0cd4aa60b8c207cc8a753782fd91456d",
+        "after_sha256": "e713cd4dcfd6ea183fe140a721beea71183388c645ba3c1319c09ec03cb58820"
+      }
+    }
   }
 ]
