@@ -78,6 +78,8 @@
       white-space: nowrap;
     }
 
+    .contents-toggle { display: none; }
+
     /* ── Layout shell ──────────────────────────────────────────────── */
     .layout {
       display: flex;
@@ -100,6 +102,7 @@
       border-right: 1px solid var(--border);
       padding: 1.25rem 0;
     }
+    .sidebar[hidden] { display: none; }
 
     .sidebar-resizer {
       width: 10px;
@@ -176,6 +179,13 @@
       color: var(--accent);
       background: #eff6ff;
       border-left-color: var(--accent);
+    }
+
+    #TOC a[aria-current="location"] {
+      color: var(--accent-dark);
+      background: #dbeafe;
+      font-weight: 650;
+      box-shadow: inset 2px 0 var(--accent);
     }
 
     /* Indent nested levels */
@@ -514,8 +524,31 @@ $highlighting-css$
       border-radius: 0;
     }
 
-    /* ── Responsive: convert sidebar to top TOC on small screens ────── */
+    /* ── Responsive: contents drawer with an in-flow no-script fallback ── */
     @media (max-width: 768px) {
+      .navbar {
+        padding: 0 .75rem;
+        gap: .5rem;
+      }
+
+      .contents-toggle:not([hidden]) {
+        display: block;
+        flex-shrink: 0;
+        min-height: 44px;
+        padding: .5rem .75rem;
+        border: 1px solid rgba(255,255,255,.75);
+        border-radius: var(--radius);
+        background: transparent;
+        color: #fff;
+        font: inherit;
+        font-size: .9rem;
+        font-weight: 650;
+        cursor: pointer;
+      }
+
+      .contents-toggle:focus-visible { outline-color: #fff; }
+      .contents-toggle[aria-expanded="true"] { background: var(--accent-dark); }
+
       .layout {
         display: block;
       }
@@ -532,33 +565,118 @@ $highlighting-css$
         padding: .75rem 0;
       }
 
+      .sidebar.drawer-ready {
+        position: fixed;
+        inset: var(--nav-h) 0 0;
+        width: min(100%, 28rem);
+        height: auto;
+        max-height: calc(100dvh - var(--nav-h));
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        z-index: 90;
+        box-shadow: 2px 4px 12px rgba(0,0,0,.2);
+        /* Covers move with the contents; stationary shadows remain at
+           an edge only when more contents extend beyond that edge. */
+        background-image:
+          linear-gradient(var(--surface) 30%, transparent),
+          linear-gradient(transparent, var(--surface) 70%),
+          radial-gradient(farthest-side at 50% 0, rgba(0,0,0,.18), transparent),
+          radial-gradient(farthest-side at 50% 100%, rgba(0,0,0,.18), transparent);
+        background-position: top, bottom, top, bottom;
+        background-size: 100% 2rem, 100% 2rem, 100% .75rem, 100% .75rem;
+        background-repeat: no-repeat;
+        background-attachment: local, local, scroll, scroll;
+      }
+
       .sidebar-heading {
         padding-bottom: .25rem;
       }
 
+      #TOC, #TOC ul ul a, #TOC ul ul ul a { font-size: .9rem; }
+
       #TOC a {
-        padding-top: .4rem;
-        padding-bottom: .4rem;
+        min-height: 44px;
+        padding-top: .75rem;
+        padding-bottom: .75rem;
+        overflow-wrap: anywhere;
       }
+
+      #TOC li.has-toggle { align-items: center; }
+
+      .toc-toggle {
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0;
+      }
+      #TOC li.has-toggle.toc-depth-2 > .toc-toggle { margin-left: .75rem; }
+      #TOC li.has-toggle.toc-depth-3 > .toc-toggle { margin-left: 1.5rem; }
+      #TOC :focus-visible { outline-offset: -3px; }
+      .math-mode-btn { min-height: 44px; font-size: .9rem; }
 
       .sidebar-resizer { display: none; }
       .navbar-meta { display: none; }
 
       .content {
         max-width: 100%;
-        padding-top: 1.25rem;
+        padding: 1.25rem clamp(.75rem, 3vw, 1.25rem);
+        overflow-wrap: anywhere;
       }
-      .content-inner > :where(table, .broad-table, .compact-table) {
+
+      h1 { font-size: clamp(1.5rem, 5vw, 2rem); }
+      h2 { font-size: clamp(1.25rem, 4vw, 1.45rem); }
+      .content :where(ul, ol) { padding-left: 1.25rem; }
+      .content blockquote { padding: .75rem; }
+      .content :where(img, svg, video, canvas) { max-width: 100%; height: auto; }
+
+      /* A wrapper can contain prose and several tables. Keep the scrolling
+         area on each table so neighbouring headings remain in the viewport. */
+      .content :is(.broad-table, .compact-table) {
+        max-width: 100%;
+        overflow: visible;
+      }
+
+      .content table {
         display: block;
         max-width: 100%;
         overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
+        background-color: var(--surface);
+        background-image:
+          linear-gradient(to right, var(--surface) 30%, transparent),
+          linear-gradient(to left, var(--surface) 30%, transparent),
+          radial-gradient(farthest-side at 0 50%, rgba(0,0,0,.18), transparent),
+          radial-gradient(farthest-side at 100% 50%, rgba(0,0,0,.18), transparent);
+        background-position: left, right, left, right;
+        background-size: 2rem 100%, 2rem 100%, .75rem 100%, .75rem 100%;
+        background-repeat: no-repeat;
+        background-attachment: local, local, scroll, scroll;
       }
-      .content-inner > .broad-table > table {
-        min-width: 48rem;
+
+      .content :is(.broad-table, .compact-table) > table { max-width: 100%; }
+
+      /* Keep columns legible when bare tables need to scroll. */
+      .content table:has(tr > :nth-child(4)) :is(th, td) {
+        min-width: 6rem;
       }
-      .content-inner > .compact-table > table {
-        width: max-content;
+      .content .broad-table > table :is(th, td) { min-width: 8rem; }
+
+      .content .math.display,
+      .content p:has(math, mjx-container) {
+        max-width: 100%;
+        overflow-x: auto;
+      }
+      .content .math.display { display: block; }
+
+      .content pre {
+        max-width: 100%;
+        white-space: pre;
+        overflow-wrap: normal;
+        overflow-x: auto;
+        padding: .85rem;
+      }
+      .content :where(.code-tabs, .code-details, div.sourceCode) { max-width: 100%; }
+
+      .code-summary, .code-tab-btn {
+        min-height: 44px;
       }
       .code-tab-bar {
         overflow-x: auto;
@@ -630,6 +748,8 @@ $math$
 
   <header class="navbar">
     <span class="navbar-brand">$title$</span>
+$if(toc)$    <button id="contents-toggle" class="contents-toggle" type="button" aria-controls="contents-sidebar" aria-expanded="false" hidden>Contents</button>
+$endif$
 $if(date)$    <span class="navbar-meta">$date$</span>$endif$
 $if(author)$    <span class="navbar-meta">$author$</span>$endif$
 $if(word_count)$    <span class="navbar-meta">$word_count$ words</span>$endif$
@@ -637,7 +757,7 @@ $if(word_count)$    <span class="navbar-meta">$word_count$ words</span>$endif$
 
   <div class="layout">
 
-    <aside class="sidebar">
+    <aside id="contents-sidebar" class="sidebar" tabindex="-1">
       <p class="sidebar-heading">Contents</p>
       <div class="sidebar-tools">
 $if(mathvariants)$
@@ -689,6 +809,204 @@ $body$
       return depth;
     }
 
+    function setTocExpanded(btn, sublist, expanded) {
+      sublist.hidden = !expanded;
+      btn.classList.toggle('collapsed', !expanded);
+      btn.classList.toggle('expanded', expanded);
+      btn.setAttribute('aria-expanded', String(expanded));
+    }
+
+    function showCurrentTocLink(sidebar) {
+      var link = sidebar.querySelector('#TOC a[aria-current="location"]');
+      if (!link || !link.getClientRects().length) return;
+      var bounds = sidebar.getBoundingClientRect();
+      var linkBounds = link.getBoundingClientRect();
+      // Scroll the contents pane itself without moving the reading position.
+      if (linkBounds.top < bounds.top) {
+        sidebar.scrollTop += linkBounds.top - bounds.top;
+      } else if (linkBounds.bottom > bounds.bottom) {
+        sidebar.scrollTop += linkBounds.bottom - bounds.bottom;
+      }
+    }
+
+    function initCurrentSection(toc) {
+      var sidebar = toc.closest('.sidebar');
+      var navbar = document.querySelector('.navbar');
+      var entries = [];
+      toc.querySelectorAll('a[href^="#"]').forEach(function (link) {
+        var id;
+        try { id = decodeURIComponent(link.hash.slice(1)); } catch (e) { return; }
+        var heading = document.getElementById(id);
+        if (heading) entries.push({ heading: heading, link: link });
+      });
+      if (!entries.length) return;
+
+      var current = null;
+      var scheduled = false;
+      var observer = null;
+      var observerMargin = '';
+
+      function readingLine() {
+        return navbar.getBoundingClientRect().bottom + 24;
+      }
+
+      function atDocumentEnd() {
+        return window.scrollY > 0 &&
+          window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      }
+
+      function updateCurrent() {
+        scheduled = false;
+        var threshold = readingLine();
+        // The contents links follow document order. Find the last heading
+        // above the reading line without measuring every section on scroll.
+        var low = 0;
+        var high = entries.length;
+        while (low < high) {
+          var mid = Math.floor((low + high) / 2);
+          if (entries[mid].heading.getBoundingClientRect().top <= threshold) low = mid + 1;
+          else high = mid;
+        }
+        if (atDocumentEnd()) low = entries.length;
+        var next = low ? entries[low - 1].link : null;
+        if (next === current) return;
+        if (current) current.removeAttribute('aria-current');
+        current = next;
+        if (!current) return;
+
+        current.setAttribute('aria-current', 'location');
+        // Reveal only the newly active branch. A manual collapse stays in
+        // effect until the reader moves to a different section.
+        for (var node = current.parentElement; node && node !== toc; node = node.parentElement) {
+          if (node.tagName === 'UL' && node.hidden) {
+            var btn = firstChildByTag(node.parentElement, 'BUTTON');
+            if (btn) setTocExpanded(btn, node, true);
+          }
+        }
+        showCurrentTocLink(sidebar);
+      }
+
+      function scheduleUpdate() {
+        if (scheduled) return;
+        scheduled = true;
+        window.requestAnimationFrame(updateCurrent);
+      }
+
+      function refreshObserver() {
+        if (typeof IntersectionObserver !== 'undefined') {
+          var root = document.documentElement;
+          // Extend the observation region upwards to include all headings
+          // already passed. Its lower edge is the reading line. This also
+          // detects jumps across multiple sections in a single scroll.
+          var margin = root.scrollHeight + 'px 0px ' +
+            (readingLine() - root.clientHeight) + 'px 0px';
+          if (margin !== observerMargin) {
+            if (observer) observer.disconnect();
+            observer = new IntersectionObserver(scheduleUpdate, { rootMargin: margin });
+            entries.forEach(function (entry) { observer.observe(entry.heading); });
+            observerMargin = margin;
+          }
+        }
+        scheduleUpdate();
+      }
+
+      if (typeof IntersectionObserver === 'undefined') {
+        window.addEventListener('scroll', scheduleUpdate, { passive: true });
+      } else {
+        // The final section may be too short to reach the reading line.
+        // Detect entering or leaving the bottom of the document as well.
+        var wasAtEnd = atDocumentEnd();
+        window.addEventListener('scroll', function () {
+          var atEnd = atDocumentEnd();
+          if (atEnd !== wasAtEnd) {
+            wasAtEnd = atEnd;
+            scheduleUpdate();
+          }
+        }, { passive: true });
+      }
+      window.addEventListener('resize', refreshObserver);
+      window.addEventListener('load', refreshObserver);
+      window.addEventListener('hashchange', scheduleUpdate);
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(refreshObserver).observe(document.querySelector('.content-inner'));
+      }
+      refreshObserver();
+    }
+
+    (function initContentsDrawer() {
+      var toggle = document.getElementById('contents-toggle');
+      var sidebar = document.getElementById('contents-sidebar');
+      if (!toggle || !sidebar || !window.matchMedia) return;
+
+      var mobile = window.matchMedia('(max-width: 768px)');
+      if (!mobile.addEventListener && !mobile.addListener) return;
+      var open = false;
+
+      function setOpen(expanded, returnFocus) {
+        open = expanded && mobile.matches;
+        toggle.setAttribute('aria-expanded', String(open));
+        sidebar.hidden = mobile.matches && !open;
+        if (returnFocus && mobile.matches) toggle.focus();
+        if (open) {
+          sidebar.focus({ preventScroll: true });
+          showCurrentTocLink(sidebar);
+        }
+      }
+
+      function syncViewport() {
+        var focusInSidebar = sidebar.contains(document.activeElement);
+        var focusOnToggle = document.activeElement === toggle;
+        toggle.hidden = !mobile.matches;
+        setOpen(false, focusInSidebar);
+        if (!mobile.matches) {
+          if (focusOnToggle) sidebar.focus({ preventScroll: true });
+          showCurrentTocLink(sidebar);
+        }
+      }
+
+      toggle.addEventListener('click', function () {
+        setOpen(!open, open);
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (open && e.key === 'Escape' && !e.defaultPrevented) {
+          e.preventDefault();
+          setOpen(false, true);
+        }
+      });
+
+      sidebar.addEventListener('click', function (e) {
+        var link = e.target.closest('#TOC a[href^="#"]');
+        if (!open || !link || e.defaultPrevented || e.button !== 0 ||
+            e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        var target;
+        try { target = document.getElementById(decodeURIComponent(link.hash.slice(1))); }
+        catch (err) { return; }
+        setOpen(false, !target);
+        if (target) {
+          if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+          target.focus({ preventScroll: true });
+        }
+        // Allow the native fragment navigation (including browser history).
+      });
+
+      // The drawer is a non-modal disclosure. Close when someone moves
+      // keyboard focus or clicks outside it so content is never obscured.
+      document.addEventListener('focusin', function (e) {
+        if (open && e.target !== toggle && !sidebar.contains(e.target)) setOpen(false, false);
+      });
+      document.addEventListener('pointerdown', function (e) {
+        if (open && !toggle.contains(e.target) && !sidebar.contains(e.target)) {
+          setOpen(false, sidebar.contains(document.activeElement));
+        }
+      });
+
+      if (mobile.addEventListener) mobile.addEventListener('change', syncViewport);
+      else mobile.addListener(syncViewport);
+      sidebar.classList.add('drawer-ready');
+      syncViewport();
+    })();
+
     function makeTOCCollapsible() {
       var toc = document.getElementById('TOC');
       if (!toc) { return false; }
@@ -724,23 +1042,19 @@ $body$
           } else {
             li.insertBefore(btn, li.firstChild);
           }
-          sublist.hidden = true;
-          btn.classList.add('collapsed');
-          btn.setAttribute('aria-expanded', 'false');
+          setTocExpanded(btn, sublist, false);
           btn.addEventListener('click', function () {
-            var open = !sublist.hidden;
-            sublist.hidden = open;
-            btn.classList.toggle('collapsed', open);
-            btn.classList.toggle('expanded', !open);
-            btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+            setTocExpanded(btn, sublist, sublist.hidden);
           });
         }
       });
+      initCurrentSection(toc);
       return true;
     }
 
     // Try on DOMContentLoaded, then poll for late-injected TOC
     function initTOCWithRetries() {
+      if (makeTOCCollapsible()) return;
       var tries = 0;
       var maxTries = 20;
       var interval = setInterval(function () {

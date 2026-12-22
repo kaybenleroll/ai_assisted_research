@@ -342,5 +342,17 @@
         "after_sha256": "ad339f1af663a8b848d95c9368698d71ea9f7e6c6e6c3f4c6170584a4b77746e"
       }
     }
+  },
+  {
+    "path": "primer_claude_code_alternative/primer-claude-code-alternatives.md",
+    "before_sha256": "4c753f535471a0fb50ca0c0b03bbab59de8e94d972b4ba4ff5691dc0614ce20c",
+    "after_sha256": "4c753f535471a0fb50ca0c0b03bbab59de8e94d972b4ba4ff5691dc0614ce20c",
+    "rationale": "Issue #1063 updates the shared HTML navigation and responsive layout, demonstrated on the regenerated Claude Code alternatives primer. The Markdown source, examples, content and scope are unchanged. Only its generated HTML is changed.",
+    "assets": {
+      "primer_claude_code_alternative/primer-claude-code-alternatives.html": {
+        "before_sha256": "a0b389999288e68e3a001f42bb198898872041d55d23a1b0399e1317109c36f5",
+        "after_sha256": "9cad89f2daee4e97e2922030c09a9dd96f01bb5fc0972785b7494bdf219d9942"
+      }
+    }
   }
 ]
