@@ -279,6 +279,67 @@
     .content-inner > :where(table, .broad-table, .compact-table) {
       align-self: flex-start;
     }
+    @media screen { .content :where(img) { max-width: 100%; height: auto; } }
+    .figure-expand, .table-scroll-hint, .figure-fallback-hint { display: none; }
+
+    /* A modal uses the original image, independently of its in-page scale. */
+    .figure-viewer {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      max-width: 100%;
+      max-height: 100%;
+      margin: auto;
+      padding: .75rem;
+      border: 0;
+      background: var(--surface);
+      color: var(--text);
+    }
+    .figure-viewer[open] { display: flex; flex-direction: column; }
+    .figure-viewer::backdrop { background: rgba(17,24,39,.65); }
+    @media screen {
+      html:has(.figure-viewer[open]), body:has(.figure-viewer[open]) {
+        overflow: hidden;
+        scroll-behavior: auto;
+      }
+    }
+
+    .figure-viewer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+    }
+    .figure-viewer-title { font-size: 1.1rem; font-weight: 650; margin: 0; }
+    .figure-viewer-instructions { font-size: .85rem; color: #475569; margin: .5rem 0; }
+    .figure-viewer-scroll {
+      flex: 1;
+      min-height: 0;
+      min-width: 0;
+      overflow: auto;
+      overscroll-behavior: contain;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+    .figure-viewer-image { display: block; max-width: none; height: auto; }
+    .figure-viewer-close, .figure-expand {
+      min-height: 44px;
+      padding: .45rem .75rem;
+      border: 1px solid #bfdbfe;
+      border-radius: var(--radius);
+      background: #eff6ff;
+      color: var(--accent-dark);
+      font: inherit;
+      font-size: .85rem;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    @media screen {
+      .figure-expand:not([hidden]) { display: block; margin: .4rem 0; }
+    }
     .doc-disclosure {
       width: 100%;
       max-width: 100ch;
@@ -626,7 +687,33 @@ $highlighting-css$
       h2 { font-size: clamp(1.25rem, 4vw, 1.45rem); }
       .content :where(ul, ol) { padding-left: 1.25rem; }
       .content blockquote { padding: .75rem; }
-      .content :where(img, svg, video, canvas) { max-width: 100%; height: auto; }
+      .content pre {
+        padding: .85rem;
+      }
+
+      .code-summary, .code-tab-btn {
+        min-height: 44px;
+      }
+      .code-tab-bar {
+        overflow-x: auto;
+      }
+    }
+
+    @media (min-width: 769px) and (max-width: 1100px) {
+      .sidebar {
+        width: 260px;
+        min-width: 220px;
+      }
+    }
+
+    @media screen and (max-width: 768px) {
+      .content .figure-preview { width: auto !important; }
+    }
+
+    @media screen and (max-width: 1100px) {
+      .content { overflow-wrap: anywhere; }
+      .content :where(figure, svg, video, canvas) { max-width: 100%; }
+      .content :where(svg, video, canvas) { height: auto; }
 
       /* A wrapper can contain prose and several tables. Keep the scrolling
          area on each table so neighbouring headings remain in the viewport. */
@@ -652,11 +739,16 @@ $highlighting-css$
       }
 
       .content :is(.broad-table, .compact-table) > table { max-width: 100%; }
+      .table-scroll-hint:not([hidden]) {
+        display: block;
+        margin: 1.5rem 0 .25rem;
+        color: #475569;
+        font-size: .85rem;
+      }
+      .table-scroll-hint:not([hidden]) + table { margin-top: 0; }
 
       /* Keep columns legible when bare tables need to scroll. */
-      .content table:has(tr > :nth-child(4)) :is(th, td) {
-        min-width: 6rem;
-      }
+      .content table:has(tr > :nth-child(4)) :is(th, td) { min-width: 6rem; }
       .content .broad-table > table :is(th, td) { min-width: 8rem; }
 
       .content .math.display,
@@ -671,29 +763,17 @@ $highlighting-css$
         white-space: pre;
         overflow-wrap: normal;
         overflow-x: auto;
-        padding: .85rem;
       }
       .content :where(.code-tabs, .code-details, div.sourceCode) { max-width: 100%; }
-
-      .code-summary, .code-tab-btn {
-        min-height: 44px;
-      }
-      .code-tab-bar {
-        overflow-x: auto;
-      }
-    }
-
-    @media (min-width: 769px) and (max-width: 1100px) {
-      .sidebar {
-        width: 260px;
-        min-width: 220px;
-      }
     }
 
     /* ── Print ─────────────────────────────────────────────────────── */
     @media print {
-      .navbar, .sidebar, .sidebar-resizer, .skip-link { display: none; }
+      .navbar, .sidebar, .sidebar-resizer, .skip-link,
+      .figure-expand, .figure-viewer[open], .table-scroll-hint { display: none; }
+      .figure-viewer::backdrop { display: none; }
       .content { padding: 0; max-width: 100%; }
+      .content :where(img) { max-width: 100%; height: auto; }
       .code-tab-bar { display: none; }
       .code-tabs { overflow: visible; border: 0; }
       .doc-disclosure { display: block; }
@@ -709,6 +789,29 @@ $highlighting-css$
     /* ── Custom code color overrides for readability ── */
     code span.fu { color: #c792ea !important; } /* function names: lighter purple */
   </style>
+  <noscript>
+    <style>
+      @media screen and (max-width: 1100px) {
+        /* Without scripting, keep native-size charts in local scroll areas.
+           Captions remain in the reading measure while the image is panned. */
+        .content :is(figure:has(> img), p:has(> img[role="img"]:only-child)) {
+          max-width: 100%;
+          overflow-x: auto;
+        }
+        .content :is(figure, p:has(> img[role="img"]:only-child)) > img {
+          width: auto !important;
+          max-width: none;
+          height: auto;
+        }
+        .content figure > figcaption { position: sticky; left: 0; max-width: 100%; }
+        .content:has(figure > img, p > img[role="img"]:only-child) .figure-fallback-hint {
+          display: block;
+          color: #475569;
+          font-size: .85rem;
+        }
+      }
+    </style>
+  </noscript>
   <script>
     // MathJax's boldsymbol extension is a separate file that an embedded
     // bundle cannot load, and \mathbf leaves lower-case Greek upright. The
@@ -778,6 +881,7 @@ $endif$
 $if(mathmlfallback)$  <p id="math-rendering-failed" role="alert" hidden>Equations could not be rendered. <a href="$mathmlhref$">Read the MathML version</a>.</p>
 $endif$      <div class="content-inner">
 <h1 id="document-title" class="document-title">$title$</h1>
+        <noscript><p class="figure-fallback-hint">Scroll horizontally to inspect wide figures at full size.</p></noscript>
 $body$
         <footer class="doc-disclosure">Drafted with AI assistance and reviewed by the author.$if(date)$ The document date is that of its last substantive review.$endif$</footer>
       </div>
@@ -1401,6 +1505,189 @@ $endif$
             revealFragment(url.hash, true);
           }
         });
+      });
+    })();
+  </script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var narrow = window.matchMedia('(max-width: 1100px)');
+      var printing = window.matchMedia('print');
+      var updates = [];
+
+      function uniqueId(prefix) {
+        var index = 1;
+        while (document.getElementById(prefix + index)) index++;
+        return prefix + index;
+      }
+
+      function restoreAttribute(element, name, value) {
+        if (value === null) element.removeAttribute(name);
+        else element.setAttribute(name, value);
+      }
+
+      function enhanceTable(table) {
+        var hint = document.createElement('p');
+        hint.className = 'table-scroll-hint';
+        hint.id = uniqueId('table-scroll-hint-');
+        hint.textContent = 'Scroll horizontally to see all columns.';
+        hint.hidden = true;
+        table.before(hint);
+
+        var originalTabIndex = table.getAttribute('tabindex');
+        var originalDescription = table.getAttribute('aria-describedby');
+        var scrollDescription = [originalDescription, hint.id].filter(Boolean).join(' ');
+        updates.push(function () {
+          var overflowing = narrow.matches && table.clientWidth > 0 &&
+            table.scrollWidth > table.clientWidth + 1;
+          hint.hidden = !overflowing;
+          restoreAttribute(table, 'tabindex', overflowing ? '0' : originalTabIndex);
+          restoreAttribute(table, 'aria-describedby', overflowing ? scrollDescription : originalDescription);
+        });
+      }
+
+      // An SVG with a viewBox but no explicit width has a default intrinsic
+      // size in the browser. Use its drawing width when inspecting the figure.
+      function inspectionWidth(image, source) {
+        if (!source.startsWith('data:image/svg+xml') || image.naturalWidth > 300) {
+          return image.naturalWidth;
+        }
+        try {
+          var comma = source.indexOf(',');
+          var data = source.slice(comma + 1);
+          var markup = source.slice(0, comma).includes(';base64') ?
+            atob(data.slice(0, 8192)) : decodeURIComponent(data);
+          var tag = markup.match(/<svg[\s>][^>]*>/i);
+          if (!tag) return image.naturalWidth;
+          var width = tag[0].match(/\swidth\s*=\s*['"]([^'"]+)['"]/i);
+          var viewBox = tag[0].match(/\sviewBox\s*=\s*['"]([^'"]+)['"]/i);
+          if (!viewBox || (width && !width[1].includes('%'))) return image.naturalWidth;
+          var drawingWidth = Number(viewBox[1].trim().split(/[\s,]+/)[2]);
+          return Number.isFinite(drawingWidth) ? Math.max(image.naturalWidth, drawingWidth) : image.naturalWidth;
+        } catch (error) {
+          return image.naturalWidth;
+        }
+      }
+
+      function createViewer() {
+        var dialog = document.createElement('dialog');
+        if (typeof dialog.showModal !== 'function') return null;
+        dialog.className = 'figure-viewer';
+        dialog.id = uniqueId('figure-viewer-');
+        dialog.setAttribute('aria-label', 'Full-size figure');
+        dialog.innerHTML = '<div class="figure-viewer-header">' +
+          '<p class="figure-viewer-title">Full-size figure</p>' +
+          '<button class="figure-viewer-close" type="button" autofocus>Close</button></div>' +
+          '<p class="figure-viewer-instructions">Scroll to inspect the full-size figure, or press Tab and use the arrow keys.</p>' +
+          '<div class="figure-viewer-scroll" role="region" aria-label="Full-size figure, scrollable" tabindex="0">' +
+          '<img class="figure-viewer-image" alt=""></div>';
+        document.body.appendChild(dialog);
+
+        var scroller = dialog.querySelector('.figure-viewer-scroll');
+        var fullImage = dialog.querySelector('.figure-viewer-image');
+        var close = dialog.querySelector('.figure-viewer-close');
+        var trigger = null;
+        close.addEventListener('click', function () { dialog.close(); });
+        dialog.addEventListener('close', function () {
+          fullImage.removeAttribute('src');
+          if (trigger && trigger.getClientRects().length) trigger.focus();
+          else document.getElementById('main-content').focus({ preventScroll: true });
+          trigger = null;
+        });
+        // Keep Escape within the native dialog if the contents drawer is open.
+        dialog.addEventListener('keydown', function (event) {
+          if (event.key === 'Escape') event.stopPropagation();
+        });
+
+        return {
+          id: dialog.id,
+          open: function (image, source, width, button) {
+            // Finish any smooth focus scroll before putting the dialog in
+            // the top layer (the button may have just been reached by Tab).
+            button.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+            trigger = button;
+            fullImage.alt = image.getAttribute('alt') || image.getAttribute('aria-label') || '';
+            restoreAttribute(fullImage, 'aria-label', image.getAttribute('aria-label'));
+            fullImage.src = source;
+            fullImage.style.width = width + 'px';
+            dialog.showModal();
+            scroller.scrollTo(0, 0);
+            close.focus({ preventScroll: true });
+          }
+        };
+      }
+
+      function enhanceImage(image, viewer) {
+        var description = image.getAttribute('aria-label') || image.getAttribute('alt') || '';
+        if (!description.trim() || image.closest('a, [aria-hidden="true"]') ||
+            image.matches('[usemap], [ismap], [role="presentation"], [role="none"]')) return;
+        // A standalone image can appear in a paragraph instead of a figure,
+        // including directly after a display equation in the same paragraph.
+        if (image.parentElement.tagName === 'P' && image.parentElement.textContent.trim()) {
+          var previous = image.previousElementSibling;
+          if (!previous || !previous.matches('.math.display, math[display="block"], mjx-container[display="true"]')) return;
+          for (var node = image.nextSibling; node; node = node.nextSibling) {
+            if (node.textContent.trim()) return;
+          }
+        }
+
+        var expand = document.createElement('button');
+        expand.type = 'button';
+        expand.className = 'figure-expand';
+        expand.textContent = 'View full-size figure';
+        expand.setAttribute('aria-label', 'View full-size figure: ' + description);
+        expand.setAttribute('aria-haspopup', 'dialog');
+        expand.setAttribute('aria-controls', viewer.id);
+        expand.hidden = true;
+        image.after(expand);
+
+        var source = '';
+        var width = 0;
+        function update() {
+          if (printing.matches) return;
+          var currentSource = image.currentSrc || image.src;
+          if (image.naturalWidth && (!width || source !== currentSource)) {
+            source = currentSource;
+            width = inspectionWidth(image, source);
+            // Pandoc percentage widths are intended for a larger measure.
+            if (image.style.width.includes('%') && parseFloat(image.style.width) >= 75 &&
+                image.naturalWidth >= 500) image.classList.add('figure-preview');
+          }
+          var rendered = image.getBoundingClientRect().width;
+          var restrictedMeasure = narrow.matches || document.querySelector('.content-inner').clientWidth <= 768;
+          expand.hidden = !restrictedMeasure || !rendered || width < rendered * 1.25 || width - rendered < 80;
+        }
+        updates.push(update);
+        image.addEventListener('load', update);
+        expand.addEventListener('click', function () { viewer.open(image, source, width, expand); });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.content table').forEach(enhanceTable);
+        var viewer = createViewer();
+        if (viewer) {
+          var images = '.content figure > img, .content p > img:only-child, ' +
+            '.content p > :is(.math.display, math[display="block"], mjx-container[display="true"]) + img:last-child';
+          document.querySelectorAll(images).forEach(function (image) {
+            enhanceImage(image, viewer);
+          });
+        }
+
+        function updateAll() {
+          if (!printing.matches) updates.forEach(function (update) { update(); });
+        }
+        if (typeof ResizeObserver !== 'undefined') {
+          var observer = new ResizeObserver(updateAll);
+          observer.observe(document.querySelector('.content-inner'));
+        }
+        window.addEventListener('resize', updateAll);
+        window.addEventListener('load', updateAll);
+        if (printing.addEventListener) printing.addEventListener('change', updateAll);
+        else if (printing.addListener) printing.addListener(updateAll);
+        if (document.fonts) document.fonts.ready.then(updateAll);
+        updateAll();
       });
     })();
   </script>
