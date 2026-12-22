@@ -55,3 +55,21 @@ The exact prompt, filtered configuration read, event stream, final response,
 input hashes and before/after status are retained in ignored local scratch
 under `.scratch/1069-probe/`. The before/after status and input hashes matched.
 The session reported no external network tools and no repository writes.
+
+## Bounded current-primer review
+
+A separate independent agent was dispatched with requested `gpt-6.3-astra` /
+`high` to apply the revised audit skill to the life-insurance primer's
+unit-linked guarantee route `R4` / `C31`. Its effective per-turn model and
+effort were not independently observable. This was an explicitly assigned,
+manual skill application, not evidence of native automatic activation.
+
+The reviewer compared the current source blob
+`fe8626ae590536501412dcc216407ea424d6d2c6` with the tracked brief and audit,
+and read source lines 1742–2107. It recommended retaining the route's existing
+content: the reviewed passage distinguishes depleted-fund contracts, derives
+and rebalances the maturity-guarantee hedge, and describes its boundary.
+Independently checked arithmetic reproduced the £100 and £96 hedge values of
+£6.2925 and £4.0816. The review did not cover the whole primer, run published
+examples or render outputs; structural and overall readiness remain
+not established by this probe.
