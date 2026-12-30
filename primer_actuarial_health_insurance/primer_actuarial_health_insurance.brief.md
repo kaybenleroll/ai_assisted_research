@@ -65,7 +65,7 @@ These are provisional, subject to qualitative structure review; a heading must c
 
 ## Worked-Case Trace
 
-Detailed per-route inputs, operations, handoffs, modes, checks, boundary and correction are recorded in `maintenance/docs/plans/health-insurance-traces-1007.md`; unresolved inputs and independent review remain open. A named route or an illustrative source alone is not evidence that the route teaches its promised action.
+Detailed per-route inputs, operations, handoffs, modes, checks, boundary and correction are recorded in `maintenance/docs/plans/health-insurance-traces-1007.md`; the initial independent review is complete and specific implementation inputs and claim-level verification remain open. A named route or an illustrative source alone is not evidence that the route teaches its promised action.
 
 ## Optional Branches and Unresolved Concepts
 
@@ -110,7 +110,7 @@ Not started: no primer source exists.
 
 ## Core-Concept Depth Matrix
 
-The initial matrix below is provisional. Independent coverage review, route-level traces and challenge cases remain incomplete; a filled row is not evidence that the planned explanation will work.
+The initial matrix below is provisional. Independent coverage review and route-level traces have been performed; implementation and challenge-case verification remain incomplete; a filled row is not evidence that the planned explanation will work.
 
 | route_id | route tier | concept_id | concept | reader action | mechanism or reasoning | significance | teaching device | worked evidence | interpretation | limitations | downstream use | Evidence/source plan |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -143,7 +143,7 @@ The initial matrix below is provisional. Independent coverage review, route-leve
 
 ## Preliminary Route Handoffs and Transfer Challenges
 
-These routes are planned, not implemented or independently validated. Quantitative stages are intended to be executable in both languages; interpretation and regulatory mapping are illustrative. Specific manifest IDs and independent benchmarks remain to be assigned.
+These routes are planned, not implemented; selected arithmetic was independently checked. Quantitative stages are intended to be executable in both languages; interpretation and regulatory mapping are illustrative. Manifest stems are proposed in the detailed traces; complete independent benchmarks remain to be implemented.
 
 | route_id | Inputs and transformation | Intermediate result and reader operation | Interpretation, boundary and correction |
 |---|---|---|---|
@@ -162,7 +162,7 @@ The coordinator inspected the [2027 Institute and Faculty of Actuaries health an
 
 A calculator check of the proposed medical case independently recomputed 52,800 historical covered cost, 44 per member-month, 5,799.20 projected monthly claims and 71.102222... premium per member-month under the stipulated inputs. Using the stipulated paid amounts, historical completion and stress scenario yielded baseline unpaid 1,206.20 and stressed unpaid approximately 3,317.56. These isolated arithmetic checks do not establish that the ledger, source data, code, methodology or all scenario assumptions are complete or correct.
 
-An independent preliminary plan review identified an ambiguous March payment convention and missing route-specific R4 and R8 exercises. The case now separates slow payment and late reporting; proposed R4 and R8 inputs still need independent validation and source-backed interpretation. Detailed traces and a preliminary whole-plan review exist; resolving their findings and re-reviewing the changed plan remain open.
+An independent preliminary plan review identified an ambiguous March payment convention and missing route-specific R4 and R8 exercises. The case now separates slow payment and late reporting; a reviewer independently reconciled the proposed R4 and R8 numerical inputs; accounting and regional interpretation still require source-backed verification. The reviewer rechecked the corrected dependency and censoring findings, but implemented teaching and examples do not yet exist.
 
 Independent arithmetic on the proposed longer-term inputs gives approximately 1,271.98 per income-protection onset and 25.44 per exposed life, 128.57 per critical-illness entrant, and 7,104.24 per long-term care entrant. These are preliminary calculations from stated inputs, not verified implementations or independent actuarial assumptions. The reviewer also computed first-quarter expected medical cost of 17,397.60 under a uniform renewal assumption; baseline and delay-scenario estimates imply actual-to-expected ratios of approximately 89.65% and 101.79%. The reversal motivates investigation before a pricing change, not a conclusion that one estimate is correct.
 
@@ -179,3 +179,11 @@ Independent arithmetic on the proposed longer-term inputs gives approximately 1,
 | Reporting purposes | Which inputs support pricing, past claims, future coverage and capital? | Case map and explicit definitions. | Use a comparison table if it is clearer than a diagram; never imply equality between bases. |
 
 Review actual rendered figures, not merely this plan; provide alt text and a tabular or textual equivalent and use the case data. The choice of plot is provisional until the teaching slice and data are implemented.
+
+## Planning Scope Decisions
+
+- **Operational and concentration risks:** expand the main medical risk route to explain claims backlogs, provider dependency, fraud and a common shock using case-based comparisons. Work through the backlog and a correlated-loss pooling example; treat the other risks as supported interpretation and management context rather than promise a separate enterprise risk model.
+- **Experience monitoring:** expand the medical case's claim, exposure and expense bridge and compare the questions posed by morbidity, mortality, lapse, investment and expense monitoring for the longer-term products. Illustrate disability duration directly; do not imply that one actual-to-expected ratio explains every source of surplus.
+- **Depth and length:** the medical policy-to-decision case and its data, worked code and visual interpretation carry the main route; the three longer-term products each need a complete smaller worked spine, not a few definitions. The current issue's rough 20,000–30,000 prose-word range remains a planning estimate after this outline, not a ceiling or a criterion that overrides coverage. Comparable passages and the independently checked teaching slice are recorded in the source map; reader feedback was requested and has not yet been received.
+- **Accounting and regional limits:** use dated, sourced explanatory comparisons and the separate stipulated classification exercise; do not imply completion of IFRS 17 measurement, statutory reporting, or comprehensive public-system coverage. Verify each claim and jurisdiction before publication.
+- **Planning versus execution:** independent reviewers checked the proposed numerical cases and identified and corrected dependency and handoff gaps. Numerical scripts, record generators, scenario sensitivities, claim-level citations, the whole-reader checkpoint and rendered outputs remain unimplemented and unchecked. Drafting was authorised directly by the user; the planning issue alone would not have authorised it.
