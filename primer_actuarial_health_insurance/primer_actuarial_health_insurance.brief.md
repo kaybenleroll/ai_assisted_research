@@ -79,7 +79,30 @@ Planning used the `primer-plan` skill manually; catalogue availability alone is 
 
 ## First-Draft Reader Checkpoint
 
-Not started: no primer source or generated output exists. Coverage, teaching depth, practical data, calculations, both language implementations, standalone execution, figures, rendering and issue acceptance remain not checked.
+- Checkpoint schema: 2
+- Subcheck coverage: not-checked | No primer source or output exists.
+- Subcheck reader-depth: not-checked | No primer source or output exists.
+- Subcheck data: not-checked | No primer source or output exists.
+- Subcheck calculations: not-checked | No primer source or output exists.
+- Subcheck code: not-checked | No primer source or output exists.
+- Subcheck standalone: not-checked | No primer source or output exists.
+- Subcheck language-presentation: not-checked | No primer source or output exists.
+- Subcheck figure-coverage: not-checked | No primer source or output exists.
+- Subcheck figure-presentation: not-checked | No primer source or output exists.
+- Subcheck issue-progress: not-checked | No primer source or output exists.
+- Subcheck acceptance-criteria: not-checked | No primer source or output exists.
+- Source revision: not yet available.
+- Source path: not yet available.
+- Source SHA-256: not yet available.
+- Brief SHA-256: not yet available.
+
+| Category | Status | Evidence or rationale |
+|---|---|---|
+| coverage-depth | not-checked | No primer source exists. |
+| practical-data | not-checked | No primer source exists. |
+| languages | not-checked | No primer source exists. |
+| figures | not-checked | No primer source exists. |
+| issues | not-checked | No primer source exists. |
 
 ## Post-Draft Teaching-Depth Checkpoint
 
