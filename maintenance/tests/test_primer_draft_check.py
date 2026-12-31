@@ -47,6 +47,7 @@ class CheckpointTests(unittest.TestCase):
             shutil.copytree(repository / 'maintenance/build', root / 'maintenance/build')
             shutil.copy(PATH, check / PATH.name)
             shutil.copy(PATH.with_name("primer_markdown.py"), check)
+            shutil.copy(PATH.with_name("primer_code_review.py"), check)
             for helper in ("primer_audit.py", "primer_numerical.py"):
                 shutil.copy(PATH.with_name(helper), check)
             shutil.copy(repository / 'maintenance/scripts/check/primer_minor_waiver.py', check)
@@ -268,6 +269,47 @@ class CheckpointTests(unittest.TestCase):
             self.assertTrue(module.validate(brief.decode(), source_bytes=source))
             self.assertTrue(module.validate(brief.decode().replace('| figures | checked |', '| figures | gap |'), source_bytes=source, allow_v1=True))
 
+    def test_exact_pre_m2_pair_also_binds_scripts(self):
+        repository = PATH.parents[3]
+        project = "primer_accounting"
+        baseline = module.code.BASELINE
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            subprocess.run(["git", "clone", "-q", "--shared", "--no-checkout", str(repository), directory],
+                           check=True)
+            subprocess.run(["git", "-C", directory, "checkout", baseline, "--", project], check=True)
+            brief = root / project / (project + ".brief.md")
+            source = root / project / (project + ".md")
+            audit = root / project / (project + ".audit.md")
+            revision = subprocess.check_output(["python3", "-I", str(PATH.with_name("primer_audit.py")),
+                                                 "--print-source-revision", str(audit)], text=True).strip()
+            command = ["python3", "-I", str(PATH), str(brief), "--source", str(source),
+                       "--source-revision", revision]
+            result = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertIn("M2 not assessed", result.stdout)
+            script = source.parent / "examples/bridge.R"
+            original = script.read_bytes()
+            script.write_bytes(original + b"# changed standalone script\n")
+            self.assertIn("differs from Script revision", subprocess.run(command, capture_output=True, text=True).stdout)
+            script.write_bytes(original)
+            audit.write_text(audit.read_text() + "\n")
+            self.assertIn("require a Script revision", subprocess.run(command, capture_output=True, text=True).stdout)
+
+    def test_m2_listing_only_and_non_code_exemption(self):
+        def check(data, row=""):
+            text = BASE.replace(hashlib.sha256(b"source").hexdigest(), hashlib.sha256(data).hexdigest())
+            text = text.replace("standalone: checked | Reviewed relevant material",
+                                "standalone: not-applicable | Illustrative SQL only")
+            return module.validate(text + row, "abcdef123", data)
+        source = b"~~~~{#lookup .numberLines .sql}\nselect amount from orders\n~~~~\n"
+        row = "- M2 sql | #lookup | - | retain | One illustrative query | Select `amount` by name\n"
+        self.assertEqual(check(source, row), [])
+        self.assertIn("missing M2", str(check(source)))
+        self.assertIn("ambiguous listing", str(check(source * 2, row)))
+        self.assertIn("unclosed fence", str(check(source[:-5], row)))
+        self.assertEqual(check(b"````text\n```r\n````\n~~~{=latex}\nraw\n~~~\n"), [])
+
     def test_subchecks_fail_closed(self):
         self.assertEqual(module.validate(BASE, 'abcdef123', b'source'), [])
         for name in (name for names in module.SUBCHECKS.values() for name in names):
@@ -375,6 +417,8 @@ class CheckpointTests(unittest.TestCase):
             script = root / 'checker.py'
             script.write_text(''.join(lines))
             shutil.copy(PATH.with_name("primer_markdown.py"), root)
+            code = PATH.with_name("primer_code_review.py")
+            (root / code.name).write_text(code.read_text().replace(module.code.BASELINE, revision))
             legacy = ['python3', '-I', str(script), str(brief), '--source-revision', revision, '--source', str(source), '--audit-legacy-registry', str(registry)]
             self.assertEqual(subprocess.run(legacy, capture_output=True).returncode, 0)
             registry.write_text('{}')
