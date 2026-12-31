@@ -116,15 +116,23 @@ print(scenarios.to_string(index=False))
 ```{.r #pooling-r}
 library(tibble)
 
-# Each person's marginal probability and benefit are unchanged.
+# Each of two people has a 10% chance of receiving a benefit of 100.
 probability <- 0.10
 benefit <- 100
-scenarios <- tibble(
-  assumption = c("Independent claims", "Shared shock"),
-  both_claim = c(probability^2, probability),
-  expected_total = rep(2 * probability * benefit, 2),
-  maximum_total = rep(2 * benefit, 2)
+
+# With independence, multiply the two claim probabilities. A single shock
+# triggers both claims, so its probability alone governs the joint payment.
+scenarios <- tribble(
+  ~assumption,          ~both_claim,
+  "Independent claims", probability^2,
+  "Shared shock",       probability
 )
+
+# The total expectation adds individual expectations in either case.
+scenarios$expected_total <- 2 * probability * benefit
+scenarios$maximum_total <- 2 * benefit
+
+cat("Probability of paying both benefits and total cost by assumption\n")
 print(as.data.frame(scenarios), row.names = FALSE)
 ```
 
@@ -307,7 +315,8 @@ print(snapshots.to_string(index=False))
 library(dplyr)
 library(tibble)
 
-# Separate from the claims ledger. Positive cents mean cash paid out.
+# One visit, separate from the claims ledger. The original payment and
+# its replacement are cash outflows. The reversal cancels the first outflow.
 transactions <- tribble(
   ~id,  ~service, ~posted,      ~kind,      ~linked_to, ~cents,
   "T1", "V1",     "2024-01-31", "transfer", NA,          5120,
@@ -317,23 +326,30 @@ transactions <- tribble(
   mutate(posted = as.Date(posted))
 
 net_cash <- function(records, cutoff) {
-  # A Date represents a whole day, including all its postings.
+  # The cut-off includes the entire posting day. Intraday times would
+  # require a separate rule for the order of postings on the same day.
   date_only <- function(x) {
     inherits(x, "Date") && all(is.finite(x)) && all(as.numeric(x) %% 1 == 0)
   }
+
   if (length(cutoff) != 1 || !date_only(cutoff)) stop("Expected a date-only cut-off")
   if (!date_only(records$posted)) stop("Missing or invalid posting date")
 
+  # A later correction cannot change an earlier snapshot.
   visible <- records |> filter(posted <= cutoff)
+
   if (anyNA(visible$id) || anyDuplicated(visible$id)) {
     stop("Missing or duplicate transaction ID")
   }
-  if (anyNA(visible$service) || !all(visible$kind %in% c("transfer", "reversal", "reissue"))) {
+  kinds <- c("transfer", "reversal", "reissue")
+  if (anyNA(visible$service) || !all(visible$kind %in% kinds)) {
     stop("Missing service or invalid transaction type")
   }
   if (!all(is.na(visible$linked_to) == (visible$kind == "transfer"))) {
     stop("Only transfers may omit a link")
   }
+
+  # Positive cents are paid out. Whole cents allow exact cancellation.
   cents <- visible$cents
   if (!is.numeric(cents) || !all(is.finite(cents))) stop("Expected finite amounts")
   if (!all(cents == floor(cents))) stop("Expected whole cents")
@@ -341,28 +357,38 @@ net_cash <- function(records, cutoff) {
     stop("Incorrect transaction sign")
   }
 
-  # Each correction must point to a visible, earlier posting for this service.
+  # Match each correction to exactly one earlier posting for this service.
+  # A second correction against the same posting would count it twice.
   corrections <- visible |> filter(kind != "transfer")
   if (anyDuplicated(corrections$linked_to)) stop("Repeated correction link")
   links <- corrections |>
-    left_join(visible, by = c("linked_to" = "id"), keep = TRUE,
-              suffix = c("", "_prior"), relationship = "one-to-one")
+    left_join(
+      visible, by = c("linked_to" = "id"), keep = TRUE,
+      suffix = c("", "_prior"), relationship = "one-to-one"
+    )
   if (anyNA(links$id_prior)) stop("Orphan correction")
+
+  # Only full corrections are allowed here. A reversal cancels a transfer
+  # and a reissue cancels that reversal, each for the opposite signed amount.
   expected <- recode(links$kind, reversal = "transfer", reissue = "reversal")
   valid <- links$kind_prior == expected &
     links$service == links$service_prior &
     links$posted > links$posted_prior &
     links$cents == -links$cents_prior
   if (!all(valid)) stop("Inconsistent correction")
+
   sum(visible$cents)
 }
 
+# Take one snapshot per day, starting before the first transfer.
 dates <- seq(as.Date("2024-01-30"), as.Date("2024-02-02"), by = "day")
 snapshots <- tibble(
   as_of = dates,
   net_cents = vapply(dates, function(date) net_cash(transactions, date), 0)
 )
+cat("Signed postings in cents\n")
 print(transactions)
+cat("Cumulative net cash paid in cents at each day end\n")
 print(snapshots)
 ```
 
@@ -487,21 +513,26 @@ library(dplyr)
 library(tibble)
 library(tidyr)
 
-# Year -1 is 2024. Cover includes the start and excludes the end.
+# In 2024 every member has a full year of cover. Each group has a fixed
+# number of visits per month. Admissions occur once a month from January
+# for the number of months shown.
 groups <- tribble(
   ~group, ~members, ~users, ~visits_per_month, ~admission_months,
   "A",          75,     65,                15,                 9,
   "B",          25,     22,                10,                12
 )
+
+# Allowed amounts and excesses are in currency units per service.
 terms <- tribble(
   ~service,    ~allowed, ~excess,
   "visit",          100,      20,
   "admission",     2100,     100
 )
+
+# Start with the full roster so non-users contribute exposure too.
+# Cover includes the start date and excludes the end date.
 months <- seq(as.Date("2024-01-01"), by = "month", length.out = 12)
 month_ends <- seq(as.Date("2024-02-01"), by = "month", length.out = 12) - 1
-
-# Cycle only through users. This allocation is stipulated, not estimated.
 enrolment <- groups |>
   uncount(members, .id = "number") |>
   transmute(
@@ -510,6 +541,9 @@ enrolment <- groups |>
     start = min(months), end = max(month_ends) + 1
   )
 
+# Assign each service to the 15th and each report to month end.
+# Cycle through the first 65 members in A and 22 in B. This stipulated
+# allocation leaves the other covered members with no services.
 calendar <- tibble(month = 1:12, service_date = months + 14, reported = month_ends)
 lines <- groups |>
   cross_join(calendar) |>
@@ -527,7 +561,8 @@ lines <- groups |>
     report_id = paste0("R", row_number())
   )
 
-# Intersect each cover interval with each month. Both end dates are exclusive.
+# A partial month earns the covered fraction of its calendar days.
+# Use the same exclusive end convention for cover and calendar months.
 covered_months <- function(roster) {
   stopifnot(!anyNA(roster$start), !anyNA(roster$end), all(roster$start < roster$end))
   roster |>
@@ -541,13 +576,19 @@ covered_months <- function(roster) {
     summarise(months = sum(fraction), .by = member)
 }
 
-# Check cover on the service date and apply the excess to each line.
+# Match each service to one enrolment and one benefit schedule.
+# Cover depends on the treatment date, even if the report arrives later.
 claims <- lines |>
   left_join(enrolment, by = "member", relationship = "many-to-one") |>
   left_join(terms, by = "service", relationship = "many-to-one")
-stopifnot(!anyNA(claims), all(claims$start <= claims$service_date),
-          all(claims$service_date < claims$end))
+stopifnot(
+  !anyNA(claims),
+  all(claims$start <= claims$service_date),
+  all(claims$service_date < claims$end)
+)
 
+# The insurer pays 80% of the balance above the excess on each line.
+# The member pays the rest of the allowed amount.
 benefit <- function(allowed, excess) {
   pmax(allowed - excess, 0) * 0.80
 }
@@ -559,6 +600,7 @@ claims <- claims |>
 cost <- claims |>
   summarise(insurer = sum(insurer), member_share = sum(member_share), .by = member)
 
+# A covered member absent from the complete service file has zero cost.
 member_costs <- function(roster) {
   roster |>
     left_join(covered_months(roster), by = "member") |>
@@ -575,6 +617,8 @@ by_group <- function(members) {
 members <- member_costs(enrolment)
 non_users <- members |> anti_join(cost, by = "member") |> pull(member)
 annual <- by_group(members)
+
+# Pool the totals so each group's weight reflects its covered months.
 average <- sum(annual$insurer) / sum(annual$months)
 
 cat("Member-months and annual costs in currency units\n")
@@ -583,7 +627,8 @@ cat("Members without services:", paste(non_users, collapse = ", "), "\n")
 cat(sprintf("Total insurer benefit: %.2f\n", sum(annual$insurer)))
 cat(sprintf("Insurer cost per member-month: %.2f\n", average))
 
-# What disappears if we start with people in the service file?
+# Starting with the service file loses exposure but keeps all benefits.
+# Compare the resulting inflated rate with the full-roster rate.
 users <- members |> semi_join(cost, by = "member")
 users_only_rate <- sum(users$insurer) / sum(users$months)
 cat(sprintf("Users only: %d people, %g member-months\n", nrow(users), sum(users$months)))
@@ -901,7 +946,8 @@ history <- tribble(
 cat("Covered months and service counts in 2024\n")
 print(history)
 
-# Increase allowed fees once, then apply the original excess to each service.
+# Within each group, visit frequency rises 10%; admission frequency stays fixed.
+# Both allowed fees rise 5%. The insurer pays 80% after the fixed excess.
 terms <- tribble(
   ~service,    ~allowed, ~excess, ~use_factor,
   "visit",          100,      20,        1.10,
@@ -915,7 +961,8 @@ terms <- tribble(
 cat("Fee, fixed excess and insurer benefit per service\n")
 print(terms, width = Inf)
 
-# The two services share an exposure denominator within each group.
+# Each group's service counts share the full exposure denominator.
+# Frequency is services per member-month. Cost rate is currency per member-month.
 rates <- history |>
   pivot_longer(c(visit, admission), names_to = "service", values_to = "count") |>
   left_join(terms, by = "service", relationship = "many-to-one") |>
@@ -924,20 +971,31 @@ rates <- history |>
     cost_rate = frequency * old_benefit,
     new_frequency = frequency * use_factor
   )
-cat("Service frequency and historical benefit cost per member-month\n")
-print(select(rates, group, service, frequency, cost_rate, new_frequency))
+cat("Historical and projected services and historical cost per member-month\n")
+rates |>
+  select(group, service, frequency, cost_rate, new_frequency) |>
+  print(width = Inf)
 
-# Each scenario supplies one month's membership by group.
-renewal <- tribble(~group, ~members, "A", 60, "B", 40)
+# With a full year of cover, dividing by 12 recovers the original membership.
 original <- history |> transmute(group, members = member_months / 12)
+
+# Keep the 60 A and 40 B members fixed for the later benefit illustration.
+# To test another quote, change only the assignment to renewal below.
+trial_members <- tribble(
+  ~group, ~members,
+  "A",          60,
+  "B",          40
+)
+
+renewal <- trial_members
 
 project <- function(membership, service_rates = rates) {
   stopifnot(!anyNA(membership$group), !anyDuplicated(membership$group))
   counts <- membership[["members"]]
-  if (!is.numeric(counts) || !all(is.finite(counts)) || any(counts < 0))
+  if (!is.numeric(counts) || !all(is.finite(counts)) || any(counts < 0)) {
     stop("Membership counts must be finite and non-negative")
-  if (!any(counts > 0))
-    stop("At least one group must have members")
+  }
+  if (!any(counts > 0)) stop("At least one group must have members")
 
   # Each enrolled group needs a rate for every service, even at zero use.
   rows <- membership |>
@@ -945,6 +1003,8 @@ project <- function(membership, service_rates = rates) {
     left_join(service_rates, by = c("group", "service"), relationship = "one-to-one")
   stopifnot(!anyNA(select(rows, frequency, new_frequency, old_benefit, new_benefit)))
 
+  # One month of cover per member. Change mix first, then use, then fees.
+  # The final step prices all projected services at the revised benefit.
   rows |>
     transmute(
       group, service,
@@ -958,33 +1018,41 @@ project <- function(membership, service_rates = rates) {
 
 base <- project(renewal)
 alternative <- project(original)
+cat("Renewal month by group and service, costs in currency units\n")
+print(as.data.frame(base), row.names = FALSE)
+
+# Compare the two memberships at identical projected use and benefits.
 by_service <- base |>
   summarise(count = sum(new_count), cost = sum(new_cost), .by = service)
-cat("Renewal month by group and service\n")
-print(as.data.frame(base), row.names = FALSE)
-cat("Renewal totals by service\n")
-print(as.data.frame(by_service), row.names = FALSE)
 alt_service <- alternative |>
   summarise(count = sum(new_count), cost = sum(new_cost), .by = service)
+cat("Renewal totals by service\n")
+print(as.data.frame(by_service), row.names = FALSE)
 cat("Original mix at new fees and use, monthly totals by service\n")
 print(as.data.frame(alt_service), row.names = FALSE)
 
-# Retain the preceding changes at each step. The first row is the baseline.
-steps <- tibble(
-  step = c("2024 monthly average", "Change mix", "Change visit use", "Change fees"),
-  cost = c(sum(rates$count * rates$old_benefit) / 12, sum(base$mix_cost),
-           sum(base$use_cost), sum(base$new_cost)),
-  increase = cost - lag(cost)
-)
+# Each step retains the previous changes. The mix step also includes a size
+# effect if the revised total membership differs from the original 100.
+# Applying fees last puts the fee increase on extra visits in the fee step.
+steps <- tribble(
+  ~step,                  ~cost,
+  "2024 monthly average", sum(rates$count * rates$old_benefit) / 12,
+  "Change mix",           sum(base$mix_cost),
+  "Change visit use",     sum(base$use_cost),
+  "Change fees",          sum(base$new_cost)
+) |>
+  mutate(increase = cost - lag(cost))
 cat("Monthly insurer cost and change from the preceding step\n")
 steps |>
   mutate(increase = if_else(is.na(increase), "-", sprintf("%.2f", increase))) |>
   as.data.frame() |>
   print(row.names = FALSE)
 
-# Of every unit of premium, only 0.90 remains for claims and administration.
+# Fixed expense is 6 per member-month. After spending 10% of premium,
+# the remaining 90% must cover claims and fixed expense with no margin.
 fixed <- 6
 proportional <- 0.10
+
 quote_month <- function(rows, membership) {
   rows |>
     summarise(
@@ -999,15 +1067,21 @@ quotes <- bind_rows(
   original_mix = quote_month(alternative, original),
   .id = "scenario"
 )
+
+# The first-quarter forecast assumes the same membership in all three months.
 quarter <- 3 * sum(base$new_cost)
 cat("Monthly claims, claims per member and premium per member\n")
 print(as.data.frame(quotes), digits = 8, row.names = FALSE)
 cat(sprintf("Expected first-quarter benefits at renewal: %.2f\n", quarter))
 
-# Separate example in member-years. Both groups must count comparable visits.
+# In this separate example the two populations must count the same kind
+# of visit. Use member-years for both and vary the weight on own experience.
+own_rate <- 4 / 20
+reference_rate <- 150 / 1000
+
 blend <- function(weight, comparable = TRUE) {
   stopifnot(comparable, all(weight >= 0 & weight <= 1))
-  weight * (4 / 20) + (1 - weight) * (150 / 1000)
+  weight * own_rate + (1 - weight) * reference_rate
 }
 
 sensitivity <- tibble(
@@ -1017,8 +1091,9 @@ sensitivity <- tibble(
 cat("Sensitivity of visit frequency to the weight on own experience\n")
 print(as.data.frame(sensitivity), row.names = FALSE)
 
-# Keep the separate visit illustration at 60 A and 40 B, even for a B-only quote.
-trial_members <- tribble(~group, ~members, "A", 60, "B", 40)
+# Isolate the effect of a lower excess at unchanged use. Then assume one
+# extra visit in A to test the cost of a possible change in behaviour.
+# This is a sensitivity, not evidence that the lower excess causes extra use.
 trial_rows <- project(trial_members)
 new_fee <- terms |> filter(service == "visit") |> pull(new_allowed)
 generous_benefit <- 0.80 * max(new_fee - 10, 0)
@@ -1029,6 +1104,7 @@ trial <- trial_rows |>
     extra_visit = new_count + if_else(group == "A", 1, 0),
     higher_use = extra_visit * generous_benefit
   )
+
 design_change <- sum(trial$same_use - trial$new_cost)
 use_change <- sum(trial$higher_use - trial$same_use)
 cat("Separate visit illustration: 60 members in A and 40 in B\n")
@@ -1190,13 +1266,17 @@ library(dplyr)
 library(tidyr)
 library(tibble)
 
-# One report per service, approved on receipt. Cash is booked in minor units.
+# Each service has one report, approved on receipt. Keep benefits and
+# payments in cents until the monthly totals are ready for display.
 service_lines <- function(batch, treated, reported_on, visits_a, visits_b,
                           admits_a, admits_b) {
-  tibble(
-    group = c("A", "B", "A", "B"),
-    service = c("visit", "visit", "admission", "admission"),
-    count = c(visits_a, visits_b, admits_a, admits_b)
+  # Each count expands to individual lines, with IDs unique across batches.
+  tribble(
+    ~group, ~service,    ~count,
+    "A",    "visit",     visits_a,
+    "B",    "visit",     visits_b,
+    "A",    "admission", admits_a,
+    "B",    "admission", admits_b
   ) |>
     uncount(count, .id = "number") |>
     transmute(
@@ -1205,11 +1285,13 @@ service_lines <- function(batch, treated, reported_on, visits_a, visits_b,
       service_date = as.Date(treated),
       reported = as.Date(reported_on),
       month = format(service_date, "%Y-%m"),
+      # The renewal pays 68 per visit and 1,684 per admission.
       benefit = if_else(service == "visit", 6800, 168400)
     )
 }
 
-# No payment date appears twice for one line in this example.
+# At most one payment per line per day, so the line and date identify
+# an instalment. Supply a cent amount for each line or one common amount.
 transfer <- function(lines, date, amount) {
   tibble(
     line_id = lines$line_id,
@@ -1219,20 +1301,36 @@ transfer <- function(lines, date, amount) {
   )
 }
 
-jan <- service_lines("J", "2026-01-15", "2026-01-31", 12, 18, 1, 1)
-feb <- service_lines("F", "2026-02-15", "2026-02-28", 14, 18, 0, 2)
-mar <- service_lines("M", "2026-03-15", "2026-03-31", 5, 6, 1, 1)
+# Only services reported by 31 March enter this ledger. Each batch shares
+# a treatment date and a report date.
+jan <- service_lines(
+  "J", treated = "2026-01-15", reported_on = "2026-01-31",
+  visits_a = 12, visits_b = 18, admits_a = 1, admits_b = 1
+)
+feb <- service_lines(
+  "F", treated = "2026-02-15", reported_on = "2026-02-28",
+  visits_a = 14, visits_b = 18, admits_a = 0, admits_b = 2
+)
+mar <- service_lines(
+  "M", treated = "2026-03-15", reported_on = "2026-03-31",
+  visits_a = 5, visits_b = 6, admits_a = 1, admits_b = 1
+)
 reports <- bind_rows(jan, feb, mar)
 
-# The March B admission is only partly settled. Other known March lines are paid.
-partial <- mar$group == "B" & mar$service == "admission"
+# The March B admission has only 1,284 of 1,684 paid.
+# All other March reports are settled in full.
+partial <- mar |> filter(group == "B", service == "admission")
+settled <- mar |> anti_join(partial, by = "line_id")
+
+# January has all three instalments. February has only the first two.
 payments <- bind_rows(
   transfer(jan, "2026-01-31", jan$benefit * 80 / 100),
   transfer(jan, "2026-02-28", jan$benefit * 15 / 100),
   transfer(jan, "2026-03-31", jan$benefit * 5 / 100),
   transfer(feb, "2026-02-28", feb$benefit * 80 / 100),
   transfer(feb, "2026-03-31", feb$benefit * 15 / 100),
-  transfer(mar, "2026-03-31", if_else(partial, 128400, mar$benefit))
+  transfer(settled, "2026-03-31", settled$benefit),
+  transfer(partial, "2026-03-31", 128400)
 )
 ```
 
@@ -1404,10 +1502,13 @@ snapshot <- function(reports, payments, cutoff) {
   # Report and cash dates are also the dates of first availability here.
   known <- reports |> filter(reported <= cutoff)
   visible <- payments |> filter(paid_on <= cutoff)
-  # Do not let two absent identifiers match, or omit an unknown benefit.
+
+  # Missing IDs could falsely link cash to a report. Validate only the
+  # records available so far, before restricting the service period.
   for (ids in list(known[["line_id"]], visible[["line_id"]], visible[["payment_id"]])) {
-    if (is.null(ids) || anyNA(ids) || any(trimws(ids) == ""))
+    if (is.null(ids) || anyNA(ids) || any(trimws(ids) == "")) {
       stop("Missing or blank service or payment ID")
+    }
   }
   check_cents(known[["benefit"]])
   check_cents(visible[["cents"]])
@@ -1417,8 +1518,13 @@ snapshot <- function(reports, payments, cutoff) {
     all(visible$line_id %in% known$line_id),
     all(known$service_date <= known$reported)
   )
+
+  # A payment cannot precede approval on the report date.
   dated <- visible |>
-    left_join(select(known, line_id, reported), by = "line_id", relationship = "many-to-one")
+    left_join(
+      select(known, line_id, reported),
+      by = "line_id", relationship = "many-to-one"
+    )
   stopifnot(all(dated$paid_on >= dated$reported))
 
   # Keep the service period fixed even when the cut-off moves to May.
@@ -1432,14 +1538,21 @@ snapshot <- function(reports, payments, cutoff) {
     replace_na(list(paid = 0))
   stopifnot(all(lines$paid <= lines$benefit))
 
+  # Convert to currency units only after aggregating the booked cents.
   lines |>
     summarise(across(c(benefit, paid), ~ sum(.x) / 100), .by = month) |>
     mutate(known_unpaid = benefit - paid)
 }
 
-# Each diagonal contains only payments visible at that month end.
-cutoff <- as.Date("2026-03-31")
+# Freeze the March view before looking at any later records.
+cutoff <- period_end
 frozen <- snapshot(reports, payments, cutoff)
+cat("Reported benefits and cash at 31 March, in currency units\n")
+print(as.data.frame(frozen), row.names = FALSE)
+
+# Each month-end snapshot supplies one triangle diagonal. Age counts
+# month ends since the service month. At 31 March the ages are 2, 1 and 0
+# for January, February and March services respectively.
 dates <- seq(as.Date("2026-02-01"), by = "month", length.out = 3) - 1
 service_months <- format(dates, "%Y-%m")
 diagonals <- lapply(seq_along(dates), function(i) {
@@ -1449,16 +1562,21 @@ diagonals <- lapply(seq_along(dates), function(i) {
 
 triangle <- bind_rows(diagonals) |>
   pivot_wider(names_from = age, names_prefix = "age_", values_from = paid)
+# Blank cells represent future observations, so leave them unfilled.
 cat("Cumulative cash by service month and age, in currency units\n")
 display <- triangle |>
   mutate(across(starts_with("age_"), ~ if_else(is.na(.x), "", sprintf("%.2f", .x))))
 print(as.data.frame(display), row.names = FALSE)
-cat("Reports and cash at 31 March\n")
-print(as.data.frame(frozen), row.names = FALSE)
 
-# The instalments belong to the closed 2024 experience, not a fit to 2026.
+# Use the closed January 2024 experience as the historical assumption.
+# Completion is the cumulative share paid by each age, not one instalment.
 january_cost <- 25 * 64 + 2 * 1600
-history <- tibble(age = 0:2, instalment = c(80, 15, 5)) |>
+history <- tribble(
+  ~age, ~instalment,
+    0L,          80,
+    1L,          15,
+    2L,           5
+) |>
   mutate(
     cash = january_cost * instalment / 100,
     paid_to_date = cumsum(cash),
@@ -1466,10 +1584,15 @@ history <- tibble(age = 0:2, instalment = c(80, 15, 5)) |>
   )
 cat("January 2024 settlement by age, in currency units\n")
 print(as.data.frame(history), row.names = FALSE)
+
+# At 31 March, match each service month to its historical paid fraction.
 historical <- history |> select(age, completion)
 basis <- frozen |>
   mutate(age = length(dates) - match(month, service_months)) |>
   left_join(historical, by = "age", relationship = "many-to-one")
+
+# Keep the renewal forecast fixed across both scenarios. Multiply each
+# monthly service count by its benefit and allow for three months.
 expected <- 3 * (30.8 * 68 + 2.2 * 1684)
 
 estimate <- function(data) {
@@ -1480,6 +1603,9 @@ estimate <- function(data) {
     is.numeric(fractions), all(is.finite(fractions)),
     all(fractions > 0 & fractions <= 1)
   )
+
+  # Divide cash by its assumed share of ultimate. With reported benefits
+  # fixed, the excess over those benefits represents unseen claims.
   result <- data |>
     mutate(
       ultimate = paid / completion,
@@ -1490,7 +1616,8 @@ estimate <- function(data) {
   result
 }
 
-# Change only March. Store both estimates before obtaining the later records.
+# Test slower March settlement at 55% paid. This stipulated sensitivity
+# changes only the assumed share. Both estimates use the same frozen ledger.
 stress <- basis |>
   mutate(completion = if_else(month == "2026-03", 0.55, completion))
 estimates <- bind_rows(
@@ -1507,7 +1634,7 @@ quarter <- estimates |>
 round_values <- function(data) {
   data |> mutate(across(where(is.numeric), ~ round(.x, 2)))
 }
-cat("Estimated benefits by month and scenario\n")
+cat("Estimated benefits by month and scenario, in currency units\n")
 print(as.data.frame(round_values(estimates)), row.names = FALSE)
 cat("First-quarter estimates at 31 March, before later reports\n")
 print(as.data.frame(round_values(quarter)), row.names = FALSE)
@@ -1666,12 +1793,18 @@ print(comparison[["group", "service", "expected", "observed", "difference"]])
 
 ```{.r #medical-closure-r}
 # The separate May file contains later evidence about the same quarter.
-late <- service_lines("L", "2026-03-15", "2026-04-30", 10, 14, 0, 1)
+late <- service_lines(
+  "L", treated = "2026-03-15", reported_on = "2026-04-30",
+  visits_a = 10, visits_b = 14, admits_a = 0, admits_b = 1
+)
 late_visits <- late |> filter(service == "visit")
 late_admission <- late |> filter(service == "admission")
+
+# April clears the known balances and pays all late visits. Only the
+# newly reported B admission needs a final instalment in May.
 later_cash <- bind_rows(
   transfer(feb, "2026-04-30", feb$benefit * 5 / 100),
-  transfer(mar[partial, ], "2026-04-30", 40000),
+  transfer(partial, "2026-04-30", 40000),
   transfer(late_visits, "2026-04-30", late_visits$benefit),
   transfer(late_admission, "2026-04-30", 131240),
   transfer(late_admission, "2026-05-31", 37160)
@@ -1681,6 +1814,9 @@ all_reports <- bind_rows(reports, late)
 all_cash <- bind_rows(payments, later_cash)
 closure <- as.Date("2026-05-31")
 closed <- snapshot(all_reports, all_cash, closure)
+
+# Reconstruct what was unpaid in March from subsequent payments on
+# first-quarter services. Exclude payments for later treatment.
 quarter_reports <- all_reports |> filter(reported <= closure) |> quarter_services()
 quarter_cash <- all_cash |>
   filter(paid_on <= closure) |>
@@ -1688,11 +1824,17 @@ quarter_cash <- all_cash |>
 paid_later <- quarter_cash |>
   filter(paid_on > cutoff) |>
   summarise(cash = sum(cents) / 100, .by = paid_on)
+
+# Compare the closed quarter with all benefits approved by 31 March.
+# The difference is the cost of services unseen at the cut-off.
 actual <- sum(closed$benefit)
+unseen_at_cutoff <- actual - sum(frozen$benefit)
+
+# Compare each March estimate with the eventual closed-quarter total.
 errors <- quarter |> transmute(scenario, shortfall = actual - ultimate)
 
 cat(sprintf("At May closure review, unpaid at 31 March: %.2f. Unseen then: %.2f.\n",
-            sum(paid_later$cash), actual - sum(frozen$benefit)))
+            sum(paid_later$cash), unseen_at_cutoff))
 cat("Cash paid after 31 March for first-quarter services\n")
 print(as.data.frame(paid_later), row.names = FALSE)
 cat("Benefits at 31 May and earlier estimates' shortfalls\n")
@@ -1701,7 +1843,9 @@ print(as.data.frame(round_values(errors)), row.names = FALSE)
 cat(sprintf("Closed claims: %.2f. Actual to expected: %.2f%%\n",
             actual, 100 * actual / expected))
 
-# Use the quoted member-months until actual enrolment has been verified.
+# Use quoted membership until actual enrolment has been verified.
+# Frequencies are per member-month. Price the difference in counts
+# at the same benefit per service to isolate the effect of volume.
 forecast <- tribble(
   ~group, ~service,    ~members, ~frequency,  ~unit_cost,
   "A",    "visit",           60, 0.20 * 1.10,         68,
@@ -1712,15 +1856,17 @@ forecast <- tribble(
   mutate(expected = 3 * members * frequency)
 
 check_unit_costs <- function(rows) {
-  # Every forecast row needs a benefit, including a row with no reports.
+  # Even a row with no reports needs a benefit to value its forecast.
   costs <- rows[["unit_cost"]]
-  if (!is.numeric(costs) || anyNA(costs) || !all(is.finite(costs)))
+  if (!is.numeric(costs) || anyNA(costs) || !all(is.finite(costs))) {
     stop("Supply complete, finite numeric unit costs")
+  }
 }
 
 compare_groups <- function(reports) {
   check_unit_costs(forecast)
   keys <- c("group", "service")
+
   # A missing or unknown pair must not disappear in a left join.
   unmatched <- anti_join(reports, forecast, by = keys, na_matches = "never")
   if (nrow(unmatched) > 0) stop("Reconcile group and service with the forecast")
@@ -1739,8 +1885,10 @@ service_totals <- function(comparison) {
   # Start with every quoted pair, including those with no reports.
   check_unit_costs(comparison)
   benefits <- comparison |> distinct(service, unit_cost)
-  if (anyDuplicated(benefits$service))
+  if (anyDuplicated(benefits$service)) {
     stop("Check that each service has one quoted benefit")
+  }
+
   comparison |>
     summarise(
       observed = sum(observed),
@@ -1961,41 +2109,45 @@ print(trial.to_string(index=False))
 library(dplyr)
 library(tibble)
 
-# Compare the forecast and completed quarter on the same exposure basis.
+# Hold the unrounded renewal price and 300 member-months fixed.
+# The 10% expense is a share of premium. Fixed costs are per member-month.
 member_months <- 300
 premium <- (57.992 + 6) / 0.90
 premium_income <- premium * member_months
 percentage_expense <- 0.10 * premium_income
 fixed_expense <- 6 * member_months
 
-quarter <- tibble(
-  scenario = c("Expected", "Closed claims", "Higher fixed expense"),
-  benefits = c(17397.60, 18384.00, 18384.00),
-  fixed_expense = c(fixed_expense, fixed_expense, 6.30 * member_months)
+# Replace forecast claims with closed claims, then vary only the fixed expense.
+quarter <- tribble(
+  ~scenario,              ~benefits, ~fixed_expense,
+  "Expected",              17397.60, fixed_expense,
+  "Closed claims",         18384.00, fixed_expense,
+  "Higher fixed expense",  18384.00, 6.30 * member_months
 )
 
 compare_results <- function(rows) {
-  # The forecast is identified by its label, regardless of display order.
-  expected <- which(rows$scenario == "Expected")
+  # Compare each result with the labelled forecast, even after reordering.
+  results <- rows |>
+    mutate(result = premium_income - percentage_expense - fixed_expense - benefits)
+  expected <- results |> filter(scenario == "Expected") |> pull(result)
   if (length(expected) != 1) stop("Supply exactly one Expected scenario")
-  rows |>
-    mutate(
-      result = premium_income - percentage_expense - fixed_expense - benefits,
-      change_from_expected = result - result[.env$expected]
-    )
+
+  results |> mutate(change_from_expected = result - .env$expected)
 }
 
 quarter <- compare_results(quarter)
-cat("Quarterly underwriting comparison, currency units\n")
+cat("Quarterly underwriting comparison before other income and costs, currency units\n")
 quarter |>
   mutate(across(where(is.numeric), ~ round(.x, 2))) |>
   as.data.frame() |>
   print(row.names = FALSE)
 
-# Rebuild the forecast for a smaller quarter at the same price and mix.
-smaller <- tibble(
-  group = c("A", "B"), members = c(54, 36),
-  visit_rate = c(0.20 * 1.10, 0.40 * 1.10), admission_rate = c(0.01, 0.04)
+# Both groups shrink by 10%. Apply renewal frequencies per member-month
+# to three months of cover for each remaining member.
+smaller <- tribble(
+  ~group, ~members, ~visit_rate, ~admission_rate,
+  "A",          54, 0.20 * 1.10,            0.01,
+  "B",          36, 0.40 * 1.10,            0.04
 ) |>
   mutate(
     member_months = 3 * members,
@@ -2005,6 +2157,7 @@ smaller <- tibble(
 cat("Smaller quarter: exposure and expected services by group\n")
 print(as.data.frame(smaller), row.names = FALSE)
 
+# Recalculate expected costs at the same benefits per service and premium.
 months <- sum(smaller$member_months)
 income <- months * premium
 cost <- 68 * sum(smaller$visits) + 1684 * sum(smaller$admissions)
@@ -2012,17 +2165,29 @@ cat(sprintf("Member-months: %d. Expected benefits: %.2f\n", months, cost))
 cat(sprintf("Premium income: %.2f. Variable expense: %.2f\n", income, 0.10 * income))
 cat(sprintf("Fixed expense: %.2f\n", 6 * months))
 
-# A separate 1 October stress: the insurer pays the full covered claim first.
+# Separate October stress, in currency units. The treaty fixes the share
+# recoverable on each eligible claim. Receipt may come after repayment.
 gross_claim <- 11000
-opening_cash <- 7000
 ceded_fraction <- 0.40
 recoverable <- gross_claim * ceded_fraction
 retained <- gross_claim - recoverable
+
+# On 1 October the insurer pays the full claim before any recovery.
+# Draw only enough to cover the shortfall.
+opening_cash <- 7000
 without_draw <- opening_cash - gross_claim
 facility <- max(0, -without_draw)
 after_claim <- opening_cash + facility - gross_claim
+
+# The facility charges 1% of the draw once, due with principal on 31 October.
 fee <- facility * 0.01
 repayment <- facility + fee
+cat(sprintf("Gross %.2f = ceded %.2f + retained %.2f\n",
+            gross_claim, recoverable, retained))
+cat(sprintf("1 October: opening cash %.2f, without draw %.2f\n",
+            opening_cash, without_draw))
+cat(sprintf("Draw %.2f, after claim %.2f\n", facility, after_claim))
+cat(sprintf("31 October: principal and fee due %.2f\n", repayment))
 
 # The second claim tests the treaty terms. Keep it out of the October cash flows.
 second_claim <- 5000
@@ -2031,14 +2196,18 @@ second_retained <- second_claim - second_ceded
 cat(sprintf("Separate claim: %g = %g ceded + %g retained\n",
             second_claim, second_ceded, second_retained))
 
-# Receipts precede repayment on 31 October. A negative balance is a funding gap.
+# A receivable cannot fund repayment until the cash arrives. Compare the
+# amount received by 31 October with the principal and fee due that day.
 repayment_position <- function(scenarios) {
   # Missing evidence is different from confirmation of a zero receipt.
   fractions <- scenarios[["fraction_received"]]
-  if (!is.numeric(fractions) || anyNA(fractions) || !all(is.finite(fractions)))
+  if (!is.numeric(fractions) || anyNA(fractions) || !all(is.finite(fractions))) {
     stop("Supply complete, finite numeric recovery fractions")
-  if (!all(between(fractions, 0, 1)))
+  }
+  if (!all(between(fractions, 0, 1))) {
     stop("Use a recovery fraction between zero and one")
+  }
+
   scenarios |>
     mutate(
       cash_received = recoverable * fraction_received,
@@ -2048,18 +2217,17 @@ repayment_position <- function(scenarios) {
     )
 }
 
-recovery <- tibble(
-  scenario = c("Full", "Partial", "Delayed"),
-  fraction_received = c(1, 0.75, 0)
+recovery <- tribble(
+  ~scenario, ~fraction_received,
+  "Full",                  1.00,
+  "Partial",               0.75,
+  "Delayed",               0.00
 ) |>
   repayment_position()
-cat(sprintf("Gross %.2f = ceded %.2f + retained %.2f\n", gross_claim, recoverable, retained))
-cat(sprintf("1 October: opening cash %.2f; without draw %.2f\n", opening_cash, without_draw))
-cat(sprintf("Draw %.2f; after claim %.2f\n", facility, after_claim))
-cat(sprintf("31 October: principal and fee due %.2f\n", repayment))
+cat("Cash available by 31 October and funding needed at repayment\n")
 print(as.data.frame(recovery), row.names = FALSE)
 
-# Change only this fraction to try another settlement. Preserve the three cases.
+# Vary the fraction received by repayment without changing the three cases.
 trial_fraction <- 0.50
 trial <- tibble(scenario = "Separate trial", fraction_received = trial_fraction) |>
   repayment_position()
@@ -2341,19 +2509,27 @@ print(renewal.to_string(index=False))
 library(dplyr)
 library(tibble)
 
-# Place all 100 onsets on 1 January 2026. Exit before the month-end payment.
+# All 100 spells begin on 1 January 2026 among 5,000 people initially in work.
+# The first two months are unpaid. There is no benefit after month five.
 exposed <- 5000
 onsets <- 100
 deferred <- 2
-benefit <- 1200
-interest <- 0.01
+benefit <- 1200   # per continuing claim at each eligible month end
+interest <- 0.01  # effective monthly rate
+
+# Only recoveries after deferral differ. Both scenarios use the same deaths.
 month_ends <- seq(as.Date("2026-02-01"), by = "month", length.out = 5) - 1
-exits <- tibble(
-  month = 1:5,
-  due = month_ends,
-  recovered = c(18, 18, 9, 9, 18),
-  died = c(2, 2, 1, 1, 2)
-)
+schedule <- tribble(
+  ~month, ~recovered, ~slower_recovery, ~died,
+      1L,         18,               18,     2,
+      2L,         18,               18,     2,
+      3L,          9,                7,     1,
+      4L,          9,                7,     1,
+      5L,         18,               14,     2
+) |>
+  mutate(due = month_ends, .after = month)
+
+exits <- schedule |> select(month, due, recovered, died)
 
 duration <- function(records, rate = interest) {
   # Cumulative exits and discounting must follow the same five months.
@@ -2363,8 +2539,11 @@ duration <- function(records, rate = interest) {
   if (!identical(records$due, month_ends))
     stop("Match each month to its scheduled assessment date")
 
+  # A negative or fractional exit in one category can hide in the total.
   counts <- as.matrix(select(records, recovered, died))
   stopifnot(all(is.finite(counts)), all(counts >= 0), all(counts == floor(counts)))
+
+  # Both kinds of exit occur before payment. Only survivors enter the next month.
   rows <- records |>
     mutate(
       end = onsets - cumsum(recovered + died),
@@ -2372,12 +2551,14 @@ duration <- function(records, rate = interest) {
     )
   stopifnot(all(rows$end >= 0))
 
+  # Each month's denominator is the number still disabled at its start.
+  # Once the cohort is exhausted, later undefined fractions leave zero unchanged.
   rows |>
     mutate(
-      # The chance of continuing this month depends on who is still disabled.
       conditional = end / na_if(start, 0),
-      # Once everyone has left, the conditional fraction is undefined.
-      from_onset = cumprod(coalesce(conditional, 1)),
+      from_onset = cumprod(coalesce(conditional, 1))
+    ) |>
+    mutate(
       payable = if_else(month > deferred, benefit, 0),
       cash = end * payable,
       expected = from_onset * payable,
@@ -2386,12 +2567,16 @@ duration <- function(records, rate = interest) {
 }
 
 base <- duration(exits)
-slow <- exits |> mutate(recovered = c(18, 18, 7, 7, 14)) |> duration()
+slow <- schedule |>
+  select(month, due, recovered = slower_recovery, died) |>
+  duration()
+
 cat("Disability spells, exits and total cash by payment date\n")
 print(select(base, due, start, recovered, died, end, cash))
-cat("Continuance, expected payment and present value per onset\n")
+cat("Monthly and cumulative continuance, expected payment and value at onset\n")
 print(as.data.frame(select(base, month, conditional, from_onset, expected, pv)))
 
+# A person initially in work incurs this cost only if a spell begins.
 comparison <- bind_rows(base = base, slower = slow, .id = "scenario") |>
   summarise(
     end_counts = paste(end, collapse = ", "),
@@ -2399,10 +2584,12 @@ comparison <- bind_rows(base = base, slower = slow, .id = "scenario") |>
     per_exposed = per_onset * onsets / exposed,
     .by = scenario
   )
-cat("Month-end counts and discounted costs by recovery assumption\n")
+
+cat("Month-end counts and costs at onset by recovery assumption\n")
 print(as.data.frame(comparison), digits = 7, row.names = FALSE)
 
-# Both the denominator and the discount origin change at the end of month two.
+# At the end of deferral, only continuing claims share the remaining cash.
+# Month three is now one month away.
 at_deferral <- base |> filter(month == deferred) |> pull(end)
 remaining <- base |>
   filter(month > deferred) |>
@@ -2410,15 +2597,22 @@ remaining <- base |>
 conditional_value <- sum(remaining$value_now) / at_deferral
 cat(sprintf("Per continuing claim at end of month two: %.2f\n", conditional_value))
 
-# Separate ten-spell file. C was still disabled at its last assessment.
-follow_up <- tibble(
-  spell = LETTERS[1:10],
-  last_month = rep(1:2, c(4, 6)),
-  status = c("recovered", "died", "censored", "recovered",
-             "recovered", "died", rep("open", 4))
+# Separate ten-spell file. C was still disabled when follow-up ended.
+# The four open spells remain disabled at the second assessment.
+follow_up <- tribble(
+  ~spell, ~last_month, ~status,
+  "A",             1L, "recovered",
+  "B",             1L, "died",
+  "C",             1L, "censored",
+  "D",             1L, "recovered",
+  "E",             2L, "recovered",
+  "F",             2L, "died",
+  "G",             2L, "open",
+  "H",             2L, "open",
+  "I",             2L, "open",
+  "J",             2L, "open"
 ) |>
-  left_join(select(exits, month, due), by = c("last_month" = "month")) |>
-  rename(last_seen = due)
+  left_join(select(exits, month, last_seen = due), by = c("last_month" = "month"))
 
 continuance <- function(records) {
   # Each spell contributes one terminal record to the risk set.
@@ -2427,10 +2621,12 @@ continuance <- function(records) {
       anyDuplicated(ids))
     stop("Supply one non-empty ID per spell")
 
-  # Count exits first, then remove those lost to follow-up.
   statuses <- c("recovered", "died", "censored", "open")
   stopifnot(!anyNA(records$last_seen), all(records$status %in% statuses))
-  records |>
+
+  # Count exits before censoring. Only earlier last observations reduce
+  # today's risk set, so C contributes to month one but not month two.
+  by_date <- records |>
     summarise(
       recovered = sum(status == "recovered"),
       died = sum(status == "died"),
@@ -2438,46 +2634,63 @@ continuance <- function(records) {
       open = sum(status == "open"),
       .by = last_seen
     ) |>
-    arrange(last_seen) |>
+    arrange(last_seen)
+
+  by_date |>
     mutate(
-      risk = vapply(last_seen, function(day) sum(records$last_seen >= day), 0L),
+      last_records_to_date = cumsum(recovered + died + censored + open),
+      risk = nrow(records) - lag(last_records_to_date, default = 0L),
       continuing = risk - recovered - died,
       estimate = cumprod(continuing / risk)
-    )
+    ) |>
+    select(-last_records_to_date)
 }
 
+# Closing C's file as a recovery would remove one continuing spell too early.
 miscoded <- follow_up |>
   mutate(status = if_else(spell == "C", "recovered", status))
-month_two <- exits$due[exits$month == 2]
+month_two <- exits |> filter(month == 2) |> pull(due)
+
 month_two_estimate <- function(summary) {
   observed <- summary |> filter(last_seen == month_two)
   stopifnot(nrow(observed) == 1)
   observed$estimate
 }
+
 wrong <- month_two_estimate(continuance(miscoded))
 correct <- continuance(follow_up)
+
 cat(sprintf("Incorrect month-two estimate on %s: %.1f%%\n", month_two, 100 * wrong))
 cat("After restoring C's last observed status\n")
-print(select(correct, last_seen, risk, recovered, died, continuing, estimate))
+print(select(correct, last_seen, risk, recovered, died, continuing, censored, estimate))
 
-# Isolate two known cash flows. Rates here are effective monthly rates.
+# The estimate assumes those still followed represent C's later experience.
+
+# Separate fixed cash flows of 1,000 each. The receipt precedes the payment,
+# so a positive monthly rate discounts the liability for longer.
 timing <- tibble(
   rate = c(0, 0.01, 0.02),
   asset = 1000 / (1 + rate)^3,
   liability = 1000 / (1 + rate)^5
 )
-cat("Present values of month-three receipt and month-five payment\n")
+
+cat("Values at onset of the month-three receipt and month-five payment\n")
 print(as.data.frame(timing), row.names = FALSE)
 
-# Separate annual contracts. The numbers staying are scenario assumptions.
+# Separate annual contracts. Hold expected claims at 110 per retained member.
+# Equal retention isolates the price effect. Retention is an assumption.
 renewal <- tribble(
   ~terms,                     ~retained, ~price,
   "guaranteed",                      90,    100,
   "revised",                         80,    120,
   "revised, equal retention",        90,    120
 ) |>
-  mutate(premium = retained * price, claims = retained * 110,
-         balance = premium - claims)
+  mutate(
+    premium = retained * price,
+    claims = retained * 110,
+    balance = premium - claims
+  )
+
 cat("Year two, from 100 members paying 100 each in year one\n")
 print(renewal, width = Inf)
 ```
@@ -2647,9 +2860,17 @@ for days, ledger in [(30, base), (10, short)]:
     cost = ledger.cash.mean() / (1 + interest)
     print(f"{days}-day survival: {ledger.cash.sum():,.0f} paid, {cost:.2f} per entrant")
 
-candidates = 80
-covered = candidates * (30 / 40)
-qualifying = covered * (27 / 30)
+# Keep the observed definition and survival proportions when incidence doubles.
+# Events outside the policy year do not belong to this year's incidence.
+observed = base.decision
+candidate_count = observed.isin(["definition failed", "survival failed", "payable"]).sum()
+covered_count = observed.isin(["survival failed", "payable"]).sum()
+qualifying_count = observed.eq("payable").sum()
+assert candidate_count > 0 and covered_count > 0
+
+candidates = 2 * candidate_count
+covered = candidates * (covered_count / candidate_count)
+qualifying = covered * (qualifying_count / covered_count)
 higher_cost = qualifying * lump_sum / len(entrants) / (1 + interest)
 print(f"Double incidence: {covered:g} meet definition, {qualifying:g} qualify")
 print(f"Discounted cost per entrant: {higher_cost:.2f}")
@@ -2686,10 +2907,14 @@ print(cover.to_string(index=False))
 library(dplyr)
 library(tibble)
 
-# Synthetic evidence flags represent assessor decisions, not diagnostic tests.
+# One first event at most per entrant. Entitlement depends on survival,
+# but all completed claims in this example are paid at year end.
 entrants <- tibble(person = 1:10000)
 lump_sum <- 50000
-interest <- 0.05
+interest <- 0.05  # effective annual rate
+
+# Forty candidate events occur on day 100. The evidence flags are synthetic;
+# both must pass. The first 30 meet the definition, and three die on day 120.
 reports <- tibble(
   person = 1:40,
   report = 101:140,
@@ -2700,31 +2925,36 @@ reports <- tibble(
   death_day = if_else(person <= 3, 120, NA_real_)
 )
 
-# Keep the report trail. Only identical evidence may be collapsed automatically.
+# Person 4 has two report IDs for the same event. Keep both in the register.
+# If their evidence disagrees, the duplicate person check stops the calculation.
 duplicate <- reports |> filter(person == 4) |> mutate(report = 141)
 register <- bind_rows(reports, duplicate)
 events <- register |> select(-report) |> distinct()
 stopifnot(!anyDuplicated(register$report), !anyDuplicated(events$person))
+
 cat("Reports and unique events:", nrow(register), nrow(events), "\n")
 
 classify <- function(records, days) {
+  # Measure elapsed whole days from the event, never from the report.
   stopifnot(
     length(days) == 1, is.finite(days), days >= 0, days == floor(days),
     !anyNA(records$event_day)
   )
   dates <- as.matrix(select(records, event_day, last_alive, death_day))
   stopifnot(all(is.na(dates) | (is.finite(dates) & dates >= 0 & dates == floor(dates))))
-  before_event <- records$last_alive < records$event_day | records$death_day < records$event_day
+
+  before_event <- records$last_alive < records$event_day |
+    records$death_day < records$event_day
   alive_after_death <- records$last_alive >= records$death_day
   stopifnot(!any(before_event, na.rm = TRUE), !any(alive_after_death, na.rm = TRUE))
 
-  # A missing death date does not itself establish survival.
+  # The member must be alive through the end of the test day.
+  # Missing evidence leaves the decision pending unless a condition has failed.
   records |>
     mutate(
       test_day = event_day + days,
       decision = case_when(
         !clinical | !biomarker ~ "definition failed",
-        # A known early death rules out payment even if a flag is unresolved.
         death_day <= test_day ~ "survival failed",
         is.na(clinical) | is.na(biomarker) ~ "pending",
         # A confirmed later death also establishes survival through the test day.
@@ -2734,19 +2964,21 @@ classify <- function(records, days) {
     )
 }
 
-# The closed cohort contains at most one first event per entrant.
 closed_year <- function(days, candidates = events) {
   # A left join alone would silently discard an unrecognised person.
   stopifnot(!anyNA(entrants$person), !anyDuplicated(entrants$person))
   unmatched <- anti_join(candidates, entrants, by = "person", na_matches = "never")
   if (nrow(unmatched) > 0)
     stop("Reconcile unmatched events before assigning no event")
+
   # The year-end ledger can use only survival evidence through day 365.
   year_end <- 365
   known <- candidates |>
     mutate(across(c(last_alive, death_day), ~ if_else(.x <= year_end, .x, NA_real_)))
   decisions <- classify(known, days) |>
     mutate(decision = if_else(between(event_day, 1, year_end), decision, "outside cover"))
+
+  # Include people without an event in the cost per entrant.
   entrants |>
     left_join(decisions, by = "person", relationship = "one-to-one") |>
     mutate(
@@ -2755,52 +2987,89 @@ closed_year <- function(days, candidates = events) {
     )
 }
 
+# Keep the same events and shorten only the survival requirement.
 base <- closed_year(30)
-stopifnot(!any(base$decision == "pending"))
-cat("Year-end result by outcome\n")
-base |>
-  summarise(people = n(), paid = sum(cash), .by = decision) |>
-  print()
-
-# Change the clause separately from the incidence assumption.
 short <- closed_year(10)
-stopifnot(!any(short$decision == "pending"))
+stopifnot(!any(base$decision == "pending"), !any(short$decision == "pending"))
+
+outcomes <- base |>
+  summarise(people = n(), paid = sum(cash), .by = decision)
+cat("Year-end payments under the 30-day clause\n")
+print(outcomes)
+
+# Discount from the common payment date, even for earlier entitlements.
 valuation <- bind_rows(standard = base, shorter = short, .id = "terms") |>
   summarise(
     paid = sum(cash),
     cost_per_entrant = mean(cash) / (1 + interest),
     .by = terms
   )
-cat("Year-end cash and present value for 30-day and 10-day terms\n")
+
+cat("Total year-end cash and value per entrant for 30-day and 10-day terms\n")
 print(as.data.frame(valuation), row.names = FALSE)
 
-higher <- tibble(
-  candidates = 80,
-  covered = candidates * (30 / 40),
-  qualifying = covered * (27 / 30),
-  cost_per_entrant = qualifying * lump_sum / nrow(entrants) / (1 + interest)
-)
+# Double the event count in the same cohort under the original 30-day clause.
+# Keep both conditional proportions fixed, using people from the base ledger.
+event_composition <- function(ledger) {
+  # Exclude events outside the policy year from the observed incidence.
+  counts <- ledger |>
+    filter(decision %in% c("definition failed", "survival failed", "payable")) |>
+    summarise(
+      candidates = n(),
+      covered = sum(decision %in% c("survival failed", "payable")),
+      qualifying = sum(decision == "payable")
+    )
+
+  # These observed proportions are undefined without candidates or covered cases.
+  stopifnot(counts$candidates > 0, counts$covered > 0)
+  counts |>
+    mutate(
+      definition_rate = covered / candidates,
+      survival_rate = qualifying / covered
+    )
+}
+
+event_mix <- event_composition(base)
+
+higher <- event_mix |>
+  transmute(
+    candidates = 2 * candidates,
+    covered = candidates * definition_rate,
+    qualifying = covered * survival_rate,
+    cost_per_entrant = qualifying * lump_sum / nrow(entrants) / (1 + interest)
+  )
+
 cat("Double incidence with the original 30-day terms\n")
 print(as.data.frame(higher), row.names = FALSE)
 
-# Separate follow-up scenarios. No settlement date is assumed after year end.
-late <- tibble(
-  person = "L", event_day = 350,
-  clinical = TRUE, biomarker = TRUE,
-  last_alive = c(365, 380, 369),
-  death_day = c(NA, NA, 370)
-)
+# One separate event on day 350. Keep the year-end record and consider
+# two alternative updates. A later payment would need its own settlement date.
+late <- tribble(
+  ~last_alive, ~death_day,
+          365,   NA_real_,
+          380,   NA_real_,
+          369,        370
+) |>
+  mutate(person = "L", event_day = 350, clinical = TRUE, biomarker = TRUE, .before = 1)
+
 updates <- classify(late, 30)
-cat("One pending record and two possible resolutions\n")
+cat("Year-end evidence and two possible later outcomes for person L\n")
 print(select(updates, person, last_alive, death_day, test_day, decision))
 
-# Only the accelerated rider uses part of a separate death benefit.
-cover <- tibble(
-  arrangement = c("standalone", "additional", "accelerated"),
-  illness = lump_sum,
-  death_cover = c(0, 100000, 100000),
-  remaining = death_cover - if_else(arrangement == "accelerated", illness, 0)
-)
+# A standalone policy has no death benefit. Only an accelerated rider
+# reduces the death benefit by the amount paid for illness.
+cover <- tribble(
+  ~arrangement,  ~death_cover,
+  "standalone",             0,
+  "additional",        100000,
+  "accelerated",       100000
+) |>
+  mutate(
+    illness = lump_sum,
+    remaining = death_cover - if_else(arrangement == "accelerated", illness, 0)
+  ) |>
+  relocate(illness, .after = arrangement)
+
 cat("Death cover remaining after payment of the illness benefit\n")
 print(cover)
 ```
@@ -3116,7 +3385,8 @@ library(dplyr)
 library(tidyr)
 library(tibble)
 
-# Incomplete evidence must be resolved before assigning a living member's state.
+# A living member qualifies only if both activities require help.
+# An unknown answer leaves the assessment open.
 assess <- function(records) {
   # Only the named activities supply evidence, even if IDs are present.
   records |>
@@ -3131,28 +3401,36 @@ assess <- function(records) {
     pull(decision)
 }
 
-assessments <- tibble(
-  bath_unaided = c(FALSE, FALSE, FALSE),
-  dress_unaided = c(TRUE, FALSE, NA)
+assessments <- tribble(
+  ~bath_unaided, ~dress_unaided,
+  FALSE,         TRUE,
+  FALSE,         FALSE,
+  FALSE,         NA
 )
 assessments$decision <- assess(assessments)
+
 cat("Illustrative assessments of living members\n")
 print(assessments)
 
-# Each row starts in one state. Columns describe the next anniversary.
+# Use the same one-year probabilities at each anniversary. Only the current
+# state matters, so the model ignores time already spent in care.
 states <- c("independent", "care", "dead")
 base <- rbind(
-  independent = c(0.85, 0.10, 0.05),
-  care        = c(0.20, 0.60, 0.20),
-  dead        = c(0, 0, 1)
+  # From          To independent, care, dead
+  independent = c(          0.85, 0.10, 0.05),
+  care        = c(          0.20, 0.60, 0.20),
+  dead        = c(          0.00, 0.00, 1.00)
 )
 colnames(base) <- states
-invoice <- 18000
-growth <- 0.10
+
+# The invoice grows by calendar year. Each anniversary has its own cap.
+invoice <- 18000  # year-one bill for a qualifying member
+growth <- 0.10    # annual invoice increase
 annual_cap <- 20000
-interest <- 0.05
+interest <- 0.05  # effective annual rate
 
 validate <- function(transitions) {
+  # Multiplication pairs the current proportions with rows in state order.
   if (!identical(rownames(transitions), states) ||
       !identical(colnames(transitions), states))
     stop("Use independent, care, dead in both dimensions")
@@ -3162,6 +3440,8 @@ validate <- function(transitions) {
     stop("An entry is outside [0, 1]")
   if (any(abs(rowSums(transitions) - 1) > 1e-12))
     stop("Each row must sum to one")
+
+  # A row can sum to one while allowing a return from death or ruling out recovery.
   if (any(transitions["dead", ] != c(0, 0, 1)))
     stop("Death must be absorbing")
   if (any(transitions["care", c("independent", "dead")] == 0))
@@ -3172,14 +3452,18 @@ project <- function(transitions, cap = annual_cap) {
   validate(transitions)
   if (!is.numeric(cap) || length(cap) != 1 || !is.finite(cap) || cap < 0)
     stop("The annual cap must be finite and non-negative")
-  current <- c(1, 0, 0)
+
+  # All entrants start independent. Each anniversary inherits the full
+  # distribution from the last one, including members who could return to care.
+  current <- c(independent = 1, care = 0, dead = 0)
   occupancy <- matrix(0, nrow = 3, ncol = 3, dimnames = list(NULL, states))
   for (year in 1:3) {
     current <- current %*% transitions
     occupancy[year, ] <- current
   }
 
-  # Assess after each transition. Cap the invoice before averaging.
+  # Apply the cap to each qualifying invoice before averaging over all entrants.
+  # Payment follows the assessment, so discount back by the full number of years.
   as_tibble(occupancy) |>
     mutate(
       year = row_number(),
@@ -3202,23 +3486,28 @@ change_care <- function(row) {
   alternative
 }
 
-# Both errors must stop valuation. The second row still sums to one.
+# Reducing recovery alone loses probability. Assigning everyone to care
+# preserves the total but removes both recovery and death.
 for (row in list(c(0.10, 0.60, 0.20), c(0, 1, 0))) {
   result <- tryCatch(project(change_care(row)), error = identity)
   stopifnot(inherits(result, "error"))
   cat("Rejected", row, "-", conditionMessage(result), "\n")
 }
 
-# Reassign the missing probability to persistence, leaving deaths unchanged.
-slow <- change_care(c(0.10, 0.70, 0.20))
+# Move ten percentage points from recovery to continued care.
+# Death and all transitions from independence stay unchanged.
+slow <- change_care(c(independent = 0.10, care = 0.70, dead = 0.20))
 ordinary <- project(base)
 revised <- project(slow)
 results <- bind_rows(base = ordinary, lower_recovery = revised, .id = "scenario")
+
 cat("Year-end occupancy, cash and present value per original entrant\n")
 results |>
   mutate(pv = sprintf("%.2f", pv)) |>
   as.data.frame() |>
   print(row.names = FALSE, width = 110)
+
+# Sum before rounding. Only the three anniversary payments are valued.
 cat("Present value at entry by scenario\n")
 results |>
   summarise(value = sprintf("%.2f", sum(pv)), .by = scenario) |>
@@ -3226,14 +3515,17 @@ results |>
   print(row.names = FALSE)
 cat(sprintf("Increase from lower recovery: %.2f\n", sum(revised$pv - ordinary$pv)))
 
-# Independently enumerate the paths. Hand-capped invoices follow calendar year.
+# Check the projection by enumerating each three-year path. Multiply the
+# probabilities of successive moves and value only the years spent in care
+# at assessment. The capped payments are calculated separately by hand.
 enumerate_paths <- function(transitions) {
   expand_grid(year1 = states, year2 = states, year3 = states) |>
     mutate(
       probability = transitions["independent", year1] *
         transitions[cbind(year1, year2)] * transitions[cbind(year2, year3)],
       pv = (year1 == "care") * 18000 / 1.05 +
-        (year2 == "care") * 19800 / 1.05^2 + (year3 == "care") * 20000 / 1.05^3
+        (year2 == "care") * 19800 / 1.05^2 +
+        (year3 == "care") * 20000 / 1.05^3
     )
 }
 
@@ -3242,11 +3534,15 @@ paths <- bind_rows(
   lower_recovery = enumerate_paths(slow),
   .id = "scenario"
 )
+
+# Paths ending in care illustrate recovery and return. The total must
+# also include paths with earlier payments that end outside care.
 cat("Paths ending in care and their values before weighting\n")
 paths |>
   filter(year3 == "care", probability > 0) |>
   as.data.frame() |>
   print(row.names = FALSE)
+
 cat("All paths weighted by their probabilities\n")
 paths |>
   summarise(value = sprintf("%.2f", sum(probability * pv)), .by = scenario) |>
@@ -3333,18 +3629,19 @@ print(register.to_string(index=False))
 library(dplyr)
 library(tibble)
 
-# The March snapshot is fixed. No later reports enter either scenario.
-paid <- tibble(
-  month = c("January", "February", "March"),
-  paid = c(5408.00, 5266.80, 3716.00),
-  approved = c(5408.00, 5544.00, 4116.00),
-  completion = c(1.00, 0.95, 0.80)
+# At 31 March, paid cash and approved benefits are in currency units.
+# Completion is the assumed share of ultimate paid for each service month.
+paid <- tribble(
+  ~month,      ~paid, ~approved, ~completion,
+  "January",  5408.00, 5408.00,        1.00,
+  "February", 5266.80, 5544.00,        0.95,
+  "March",    3716.00, 4116.00,        0.80
 )
 
 unpaid <- function(rows) {
   required <- c("month", "paid", "approved", "completion")
-  stopifnot(is.data.frame(rows), !anyDuplicated(names(rows)), all(required %in% names(rows)))
   stopifnot(
+    is.data.frame(rows), !anyDuplicated(names(rows)), all(required %in% names(rows)),
     identical(rows$month, c("January", "February", "March")),
     is.numeric(rows$paid), is.numeric(rows$approved), is.numeric(rows$completion),
     all(is.finite(rows$paid)), all(rows$paid >= 0),
@@ -3352,23 +3649,43 @@ unpaid <- function(rows) {
     all(is.finite(rows$completion)), all(rows$completion > 0),
     all(rows$completion <= 1)
   )
-  # Check each month before summing. One month's excess cannot offset another's gap.
+
+  # Each month's ultimate must cover its own approved benefits.
+  # Subtract cash once to include both known unpaid and unreported claims.
   ultimate <- rows$paid / rows$completion
-  if (any(ultimate < rows$approved - 1e-8)) stop("Estimated ultimate below approved benefits")
+  if (any(ultimate < rows$approved - 1e-8)) {
+    stop("Estimated ultimate below approved benefits")
+  }
+
   sum(ultimate - rows$paid)
 }
 
-# These values have distinct dates, units and purposes; do not sum them.
-delay <- paid |> mutate(completion = if_else(month == "March", 0.55, completion))
+# Keep the March snapshot fixed. Only the assumed March completion changes.
+delay <- paid |>
+  mutate(completion = if_else(month == "March", 0.55, completion))
+baseline_unpaid <- unpaid(paid)
+delay_unpaid <- unpaid(delay)
+
+# Per member-month, 90% of premium must cover 57.992 in expected
+# benefits and 6 in fixed costs. Keep the unrounded price.
+renewal_price <- (57.992 + 6) / 0.90
+
+# The October claim falls due before any recovery arrives.
+cash_need <- 11000 - 7000
+
+# Stipulated for the remaining cover after March.
+future_service <- 45000
+
+# Dates, units and purposes differ, so the register has no meaningful total.
 register <- tribble(
-  ~item, ~date, ~amount, ~unit,
-  "Renewal price", "Before 2026", (57.992 + 6) / 0.90, "per member-month",
-  "Baseline unpaid estimate", "31 March 2026", unpaid(paid), "currency units",
-  "Delay-scenario unpaid estimate", "31 March 2026", unpaid(delay), "currency units",
-  "Cash need in separate stress", "1 October 2026", 11000 - 7000, "currency units",
-  "Stipulated future-service input", "31 March 2026", 45000, "currency units"
+  ~item,                             ~date,            ~amount,         ~unit,
+  "Renewal price",                   "Before 2026",    renewal_price,   "per member-month",
+  "Baseline unpaid estimate",        "31 March 2026",  baseline_unpaid, "currency units",
+  "Delay-scenario unpaid estimate",  "31 March 2026",  delay_unpaid,    "currency units",
+  "Cash need in separate stress",    "1 October 2026", cash_need,       "currency units",
+  "Stipulated future-service input", "31 March 2026",  future_service,  "currency units"
 )
-print(as.data.frame(register), row.names = FALSE)
+print(as.data.frame(register), digits = 8, row.names = FALSE)
 ```
 
 The 45,000 remains a stipulated input. A complete financial reporting calculation would need the applicable contract details and measurement requirements, including amounts not supplied in this example.
@@ -3454,22 +3771,39 @@ print(completion.to_string(index=False))
 library(dplyr)
 library(tibble)
 
-# Expected counts and benefits are hypothetical, for one month.
+# One month of cover for 40 members. Counts are expected totals for the group.
 member_months <- 40
-cat(sprintf("Covered exposure: %d member-months\n", member_months))
-services <- tibble(service = c("visit", "admission"),
-                   expected_count = c(8, 0.5), benefit = c(68, 1684)) |>
+services <- tribble(
+  ~service,    ~expected_count, ~benefit,
+  "visit",                  8,       68,
+  "admission",            0.5,     1684
+) |>
   mutate(expected_cost = expected_count * benefit)
+
 expected <- sum(services$expected_cost)
-paid <- 800
-completion <- tibble(scenario = c("historical", "delay"),
-                     fraction_paid = c(0.80, 0.55)) |>
-  mutate(estimated_ultimate = paid / fraction_paid,
-         difference_from_expected = estimated_ultimate - expected)
+cat(sprintf("Covered exposure: %d member-months\n", member_months))
 cat("Expected benefits by service\n")
 print(as.data.frame(services), row.names = FALSE)
-cat("Alternative estimates from the same paid cash\n")
+cat(sprintf("Expected benefits for the month: %.2f\n", expected))
+
+# The same cash can represent different shares of the final cost.
+# Both assumptions refer to the end of the first month.
+paid <- 800
+completion <- tribble(
+  ~scenario,    ~fraction_paid,
+  "historical",           0.80,
+  "delay",                0.55
+) |>
+  mutate(
+    estimated_ultimate = paid / fraction_paid,
+    difference_from_expected = estimated_ultimate - expected
+  )
+
+cat(sprintf("Estimated ultimate benefits from %.2f paid by month end\n", paid))
 print(as.data.frame(completion), row.names = FALSE)
+
+# The estimates straddle the forecast. Defer the price cut until the
+# payment pattern can be checked against this group's experience.
 ```
 
 ## Further Reading
