@@ -1,4 +1,6 @@
 import importlib.util
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -105,6 +107,87 @@ class PrimerEvidenceTests(unittest.TestCase):
 
     def test_valid_revision_bound_matrix(self):
         self.assertEqual(MODULE.validate(*self.files()), [])
+
+    def test_explicit_brief_only_mode_needs_no_audit(self):
+        brief, audit = self.files()
+        audit.unlink()
+        command = [sys.executable, "-I", str(SCRIPT)]
+        result = subprocess.run([*command, "--brief-only", str(brief)], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("brief structural check passed", result.stdout)
+        for args in ([str(brief)], [str(brief), str(audit)], ["--brief-only", str(brief), str(audit)]):
+            with self.subTest(args=args):
+                result = subprocess.run([*command, *args], capture_output=True, text=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertNotIn("Traceback", result.stderr)
+
+    def test_committed_briefs(self):
+        briefs = sorted(SCRIPT.parents[3].glob("primer_*/*.brief.md"))
+        self.assertTrue(briefs)
+        for brief in briefs:
+            with self.subTest(brief=brief.name):
+                self.assertEqual(MODULE.validate_brief(brief), [])
+                audit = brief.with_name(brief.name.replace(".brief.md", ".audit.md"))
+                if audit.exists():
+                    self.assertEqual(MODULE.validate(brief, audit), [])
+
+    def test_brief_metadata_and_split_rows_are_shared_checks(self):
+        missing_labels = BRIEF.replace("Proposed dependency-led route", "Outline").replace(
+            "Route classification and teaching spines", "Route table")
+        extra = BRIEF.splitlines()[-1].replace("concept-one", "concept-two")
+        for separator in ("\n", "\nExplanation.\n", "\n## Notes\n"):
+            with self.subTest(separator=separator):
+                text = missing_labels + separator + extra + "\n"
+                brief, audit = self.files(brief=text)
+                errors = MODULE.validate_brief(brief)
+                self.assertEqual(MODULE.validate(brief, audit), errors)
+                for label in ("Proposed dependency-led route", "Route classification and teaching spines"):
+                    self.assertTrue(any(label in error for error in errors), errors)
+                line = len(text.splitlines())
+                self.assertIn(f"brief:{line}: detached matrix row", "\n".join(errors))
+
+    def test_route_records_and_matrix_tiers(self):
+        route_table = ("## Routes\n\n| route_id | tier | spine and handoff |\n"
+                       "|---|---|---|\n| route-one | primary | example |\n\n")
+        text = BRIEF.replace("## Core-concept", route_table + "## Core-concept")
+        self.assertEqual(MODULE.validate_brief(self.files(brief=text)[0]), [])
+        for changed, diagnostic in (
+            (text.replace("route-one | primary", "route-one | alternative"), "disagrees with matrix"),
+            (text.replace("route-one | primary", "bad.id | primary"), "invalid route_id"),
+            (text.replace("route-one | primary", "route-one | other"), "invalid route tier"),
+            (text.replace("route-one | primary | example", "route-one"), "malformed route row"),
+            (text + BRIEF.splitlines()[-1].replace("primary", "alternative").replace(
+                "concept-one", "concept-two"), "conflicting tiers"),
+        ):
+            with self.subTest(diagnostic=diagnostic):
+                errors = MODULE.validate_brief(self.files(brief=changed)[0])
+                self.assertIn(diagnostic, "\n".join(errors))
+
+    def test_short_first_rows_do_not_hide_column_names(self):
+        short = "| primary | route-one |"
+        for text in (BRIEF, AUDIT):
+            with self.subTest(document=text.splitlines()[0]):
+                row = next(line for line in text.splitlines() if line.startswith("| primary |"))
+                changed = text.replace(row, short + "\n" + row)
+                files = self.files(brief=changed) if text == BRIEF else self.files(audit=changed)
+                errors = MODULE.validate(*files)
+                self.assertIn("malformed matrix row", "\n".join(errors))
+                if text == BRIEF:
+                    self.assertEqual(errors, MODULE.validate_brief(files[0]))
+
+    def test_matrix_requires_one_contiguous_table_in_its_section(self):
+        matrix = BRIEF.split("## Core-concept depth matrix\n")[1]
+        with_concept = BRIEF.replace("| Concept ID |", "| Concept ID | Concept |")
+        for changed, diagnostic in (
+            (BRIEF + "\n" + matrix, "duplicate matrix table"),
+            (BRIEF.replace(matrix, "\n## Other\n" + matrix), "move the matrix"),
+            (BRIEF.replace("|---|---|", "|---|oops|", 1), "malformed matrix separator"),
+            (BRIEF.replace("| primary | route-one", "|| route-one"), "invalid route tier"),
+            (with_concept.replace("| concept-one |", "| concept-one | |"), "missing or placeholder 'Concept'"),
+        ):
+            with self.subTest(diagnostic=diagnostic):
+                errors = MODULE.validate_brief(self.files(brief=changed)[0])
+                self.assertIn(diagnostic, "\n".join(errors))
 
     def test_uppercase_ids_match_across_brief_audit_and_transition(self):
         brief = BRIEF.replace("route-one", "GI-PRICING").replace("concept-one", "GI-C01")

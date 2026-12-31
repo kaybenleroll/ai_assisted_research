@@ -41,6 +41,10 @@ check-codex-routing-hook-tests:
 check-new-primer-tests:
   python3 -m unittest discover -s maintenance/tests -p test_new_primer.py
 
+# Check brief metadata and the concept matrix before audit handoff.
+check-primer-brief brief:
+  python3 -I maintenance/scripts/check/primer_evidence.py --brief-only "{{brief}}"
+
 # Validate a tracked brief and its revision-bound audit.  This is structural only.
 check-primer-evidence brief audit:
   python3 -I maintenance/scripts/check/primer_evidence.py "{{brief}}" "{{audit}}"

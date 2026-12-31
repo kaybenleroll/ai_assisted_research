@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the structural contract for a primer brief and evidence audit.
+"""Validate a primer brief alone or paired with its evidence audit.
 
 This checker deliberately validates form and completeness only.  It does not
 decide whether a cited passage teaches the claimed mechanism.
@@ -29,6 +29,10 @@ BRIEF_FIELDS = (
     "Teaching-case contract", "Core-concept depth matrix",
     "Route classification and teaching spines",
 )
+BRIEF_MATRIX = ("Route tier", "Route ID", "Concept ID", "Reader action", "Mechanism or reasoning",
+                "Significance", "Teaching device", "Worked evidence", "Interpretation", "Limitations",
+                "Downstream use", "Evidence/source plan")
+MATRIX_SECTION = "Core-concept depth matrix"
 AUDIT_FIELDS = (
     "Starting branch", "Audit revision", "Source revision", "Reviewer(s)", "Date", "Reviewed revision",
     "Brief reviewed", "Review boundary", "Core-concept depth matrix",
@@ -52,20 +56,31 @@ def _is_placeholder(value: str) -> bool:
 
 def _metadata(text: str, required: tuple[str, ...], errors: list[str], kind: str) -> dict[str, str]:
     found: dict[str, str] = {}
+    locations: dict[str, int] = {}
     for number, line in enumerate(text.splitlines(), 1):
         match = re.match(r"^\s*-\s*([^:]+):\s*(.*?)\s*$", line)
         if match:
-            found[_clean(match.group(1))] = _clean(match.group(2))
+            key = _clean(match.group(1))
+            found[key] = _clean(match.group(2))
+            locations[key] = number
+    metadata_start = min((locations[key] for key in required if key in locations), default=1)
     for field in required:
         value = found.get(field, "")
         if _is_placeholder(value):
-            errors.append(f"{kind}: missing or placeholder metadata '{field}'")
+            line = locations.get(field, metadata_start)
+            errors.append(f"{kind}:{line}: missing or placeholder metadata '{field}'")
     return found
 
 
 def _headings(text: str) -> set[str]:
     return {match.group(1).strip() for line in text.splitlines()
             if (match := re.match(r"^##\s+(.+?)\s*$", line))}
+
+
+def _cells(line: str) -> list[str]:
+    # Remove only the outer delimiters, preserving empty first and last cells.
+    content = line.strip().removeprefix("|").removesuffix("|")
+    return [_clean(cell) for cell in content.split("|")]
 
 
 def _tables(text: str) -> list[tuple[int, list[str], list[Row]]]:
@@ -76,21 +91,25 @@ def _tables(text: str) -> list[tuple[int, list[str], list[Row]]]:
         if "|" not in lines[index] or not re.match(r"^\s*\|?\s*:?-{3,}", lines[index + 1]):
             index += 1
             continue
-        headers = [_clean(x) for x in lines[index].strip().strip("|").split("|")]
+        headers = _cells(lines[index])
         rows: list[Row] = []
         index += 2
         while index < len(lines) and "|" in lines[index] and lines[index].strip():
-            values = [_clean(x) for x in lines[index].strip().strip("|").split("|")]
+            values = _cells(lines[index])
             rows.append(Row(dict(zip(headers, values)), index + 1, len(values) != len(headers)))
             index += 1
         result.append((index - len(rows) - 2, headers, rows))
     return result
 
 
+def _normal(name: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", name.lower())
+
+
 def _pick(headers: list[str], *names: str) -> str | None:
-    normal = {re.sub(r"[^a-z0-9]", "", h.lower()): h for h in headers}
+    normal = {_normal(h): h for h in headers}
     for name in names:
-        key = re.sub(r"[^a-z0-9]", "", name.lower())
+        key = _normal(name)
         if key in normal:
             return normal[key]
     return None
@@ -119,20 +138,139 @@ def _check_ids(rows: list[Row], route_col: str, concept_col: str, errors: list[s
         seen.add(key)
 
 
+def _brief_matrix(text: str, tables: list[tuple[int, list[str], list[Row]]],
+                  errors: list[str]) -> tuple[list[str], list[Row]]:
+    lines = text.splitlines()
+    matrix_lines: set[int] = set()
+    in_matrix = False
+    for number, line in enumerate(lines, 1):
+        if re.match(r"^#{1,2}\s", line):
+            in_matrix = line.strip() == f"## {MATRIX_SECTION}"
+        if in_matrix:
+            matrix_lines.add(number)
+    if not matrix_lines:
+        errors.append(f"brief: required section '{MATRIX_SECTION}' is missing")
+
+    table_lines: set[int] = set()
+    matrix = None
+    for start, headers, rows in tables:
+        number = start + 1
+        table_lines.update(range(number, number + 2 + len(rows)))
+        if all(_pick(headers, field) for field in BRIEF_MATRIX):
+            if number not in matrix_lines:
+                errors.append(f"brief:{number}: move the matrix under '{MATRIX_SECTION}'")
+            elif matrix is not None:
+                errors.append(f"brief:{number}: duplicate matrix table, combine its rows with the first")
+            else:
+                matrix = (start, headers, rows)
+        elif number in matrix_lines:
+            errors.append(f"brief:{number}: unexpected table or wrong matrix columns")
+
+    # A blank or prose line terminates a Markdown table. Do not lose rows
+    # after that boundary, even if a later heading precedes the stray rows.
+    for number, line in enumerate(lines, 1):
+        if number in table_lines or "|" not in line:
+            continue
+        cells = _cells(line)
+        if number in matrix_lines or ROUTE_TIERS.intersection(cells):
+            errors.append(f"brief:{number}: detached matrix row, keep rows contiguous under the header")
+
+    if matrix is None:
+        errors.append("brief: required matrix table is missing or has wrong columns")
+        return [], []
+    start, headers, rows = matrix
+    if len({_normal(header) for header in headers}) != len(headers):
+        errors.append(f"brief:{start + 1}: duplicate matrix column")
+    # Historical separators differ in width. The header defines the row width.
+    if not all(re.fullmatch(r":?-{3,}:?", cell) for cell in _cells(lines[start + 1])):
+        errors.append(f"brief:{start + 2}: malformed matrix separator")
+    if not rows:
+        errors.append(f"brief:{start + 1}: core-concept depth matrix must contain at least one row")
+    return headers, rows
+
+
+def _validate_brief(text: str, errors: list[str]) -> tuple[str, dict[tuple[str, str], str]]:
+    meta = _metadata(text, BRIEF_FIELDS, errors, "brief")
+    revision = meta.get("Source revision", "")
+    if revision and not REVISION_RE.fullmatch(revision):
+        errors.append("brief: Source revision is not a commit-like revision")
+    tables = _tables(text)
+    headers, rows = _brief_matrix(text, tables, errors)
+    expected: dict[tuple[str, str], str] = {}
+    if not headers:
+        return revision, expected
+    columns = {field: _pick(headers, field) for field in BRIEF_MATRIX}
+    # Older matrices identify concepts by ID alone.
+    if concept := _pick(headers, "Concept"):
+        columns["Concept"] = concept
+    route_col = columns["Route ID"]
+    concept_col = columns["Concept ID"]
+    _check_ids(rows, route_col, concept_col, errors, "brief")
+    tiers: dict[str, str] = {}
+    for row in rows:
+        if row.malformed:
+            errors.append(f"brief:{row.line}: malformed matrix row has the wrong number of columns")
+            continue
+        route = row.values[route_col]
+        tier = row.values[columns["Route tier"]]
+        if tier not in ROUTE_TIERS:
+            errors.append(f"brief:{row.line}: invalid route tier '{tier}'")
+        if tiers.setdefault(route, tier) != tier:
+            errors.append(f"brief:{row.line}: conflicting tiers for route '{route}'")
+        for field, column in columns.items():
+            if field not in BRIEF_MATRIX[:3] and _is_placeholder(row.values[column]):
+                errors.append(f"brief:{row.line}: missing or placeholder '{field}'")
+        expected[(route, row.values[concept_col])] = tier
+
+    # Some briefs describe routes in prose. Compare explicit tier records
+    # where present, including repeated stages in a worked-case trace.
+    for _, route_headers, route_rows in tables:
+        route_col = _pick(route_headers, "Route ID")
+        tier_col = _pick(route_headers, "Route tier", "Tier")
+        if not route_col or not tier_col or _pick(route_headers, "Concept ID"):
+            continue
+        for row in route_rows:
+            if row.malformed:
+                errors.append(f"brief:{row.line}: malformed route row has the wrong number of columns")
+                continue
+            route, tier = row.values[route_col], row.values[tier_col]
+            if not ID_RE.fullmatch(route):
+                errors.append(f"brief:{row.line}: invalid route_id '{route}'")
+            elif route not in tiers:
+                errors.append(f"brief:{row.line}: route '{route}' missing from matrix")
+            if tier not in ROUTE_TIERS:
+                errors.append(f"brief:{row.line}: invalid route tier '{tier}'")
+            elif route in tiers and tier != tiers[route]:
+                errors.append(f"brief:{row.line}: route tier disagrees with matrix for '{route}'")
+    return revision, expected
+
+
+def _read(path: Path, errors: list[str]) -> str | None:
+    try:
+        return path.read_text(encoding="utf-8")
+    except OSError as exc:
+        errors.append(str(exc))
+    except UnicodeDecodeError:
+        errors.append(f"non-UTF-8 evidence file: {path}")
+    return None
+
+
+def validate_brief(brief_path: Path) -> list[str]:
+    errors: list[str] = []
+    brief = _read(brief_path, errors)
+    if brief is not None:
+        _validate_brief(brief, errors)
+    return errors
+
+
 def validate(brief_path: Path, audit_path: Path) -> list[str]:
     errors: list[str] = []
-    try:
-        brief = brief_path.read_text(encoding="utf-8")
-        audit = audit_path.read_text(encoding="utf-8")
-    except OSError as exc:
-        return [str(exc)]
-    except UnicodeDecodeError as exc:
-        return [f"non-UTF-8 evidence file: {exc.filename}"]
-
-    brief_meta = _metadata(brief, BRIEF_FIELDS, errors, "brief")
+    brief = _read(brief_path, errors)
+    audit = _read(audit_path, errors)
+    if brief is None or audit is None:
+        return errors
+    brief_revision, expected = _validate_brief(brief, errors)
     audit_meta = _metadata(audit, AUDIT_FIELDS, errors, "audit")
-    if "Core-concept depth matrix" not in _headings(brief):
-        errors.append("brief: required section 'Core-concept depth matrix' is missing")
     if "Adversarial depth gate" not in _headings(audit):
         errors.append("audit: required section 'Adversarial depth gate' is missing")
     if "Route transition evidence" not in _headings(audit):
@@ -153,10 +291,7 @@ def validate(brief_path: Path, audit_path: Path) -> list[str]:
             row.line += audit[:transition_section.start(1)].count("\n")
     if "Readiness decision" not in audit_meta:
         errors.append("audit: missing metadata 'Readiness decision'")
-    brief_revision = brief_meta.get("Source revision", "")
     audit_revision = audit_meta.get("Reviewed revision", "")
-    if brief_revision and not REVISION_RE.fullmatch(brief_revision):
-        errors.append("brief: Reviewed revision is not a commit-like revision")
     if audit_revision and not REVISION_RE.fullmatch(audit_revision):
         errors.append("audit: Reviewed revision is not a commit-like revision")
     if brief_revision and audit_revision and brief_revision != audit_revision:
@@ -164,42 +299,18 @@ def validate(brief_path: Path, audit_path: Path) -> list[str]:
     if brief_revision and audit_meta.get("Source revision") and brief_revision != audit_meta["Source revision"]:
         errors.append("brief and audit: Source revision does not match")
 
-    brief_required = ("Route tier", "Route ID", "Concept ID", "Reader action", "Mechanism or reasoning",
-                      "Significance", "Teaching device", "Worked evidence", "Interpretation", "Limitations",
-                      "Downstream use", "Evidence/source plan")
-    _, brief_rows = _require_table(_tables(brief), brief_required, "brief", errors)
     audit_required = ("Route tier", "Route ID", "Concept ID", "Explanation locator", "Example/action locator",
                       "Interpretation locator", "Limitation locator", "Evidence revision", "Reviewer", "Status",
                       "Finding", "Scope decision")
-    _, audit_rows = _require_table(_tables(audit), audit_required, "audit", errors)
-    if not brief_rows:
-        errors.append("brief: core-concept depth matrix must contain at least one row")
+    audit_headers, audit_rows = _require_table(_tables(audit), audit_required, "audit", errors)
     if not audit_rows:
         errors.append("audit: adversarial depth gate must contain at least one row")
-    if not brief_rows or not audit_rows:
+    if not expected or not audit_rows:
         return errors
 
-    brief_headers = brief_rows[0].values
-    audit_headers = audit_rows[0].values
-    bcols = {re.sub(r"[^a-z0-9]", "", key.lower()): key for key in brief_headers}
-    acols = {re.sub(r"[^a-z0-9]", "", key.lower()): key for key in audit_headers}
-    def b(name): return bcols[re.sub(r"[^a-z0-9]", "", name.lower())]
-    def a(name): return acols[re.sub(r"[^a-z0-9]", "", name.lower())]
-    _check_ids(brief_rows, b("Route ID"), b("Concept ID"), errors, "brief")
+    acols = {field: _pick(audit_headers, field) for field in audit_required}
+    def a(name): return acols[name]
     _check_ids(audit_rows, a("Route ID"), a("Concept ID"), errors, "audit")
-    expected: dict[tuple[str, str], str] = {}
-    for row in brief_rows:
-        if row.malformed:
-            errors.append(f"brief:{row.line}: malformed matrix row has the wrong number of columns")
-            continue
-        tier = row.values[b("Route tier")]
-        if tier not in ROUTE_TIERS:
-            errors.append(f"brief:{row.line}: invalid route tier '{tier}'")
-        for field in brief_required[3:]:
-            if _is_placeholder(row.values[b(field)]):
-                errors.append(f"brief:{row.line}: missing or placeholder '{field}'")
-        expected[(row.values[b("Route ID")], row.values[b("Concept ID")])] = tier
-
     audited: set[tuple[str, str]] = set()
     for row in audit_rows:
         if row.malformed:
@@ -278,6 +389,8 @@ def validate(brief_path: Path, audit_path: Path) -> list[str]:
         errors.append("audit: Readiness decision must be 'ready' or 'not-ready'")
     if readiness == "ready":
         for row in audit_rows:
+            if row.malformed:
+                continue
             key = (row.values[a("Route ID")], row.values[a("Concept ID")])
             if expected.get(key) in {"primary", "alternative"} and row.values[a("Status")] in {"gap", "not-checked"}:
                 errors.append(f"audit:{row.line}: blocking {row.values[a('Status')]} prevents ready status")
@@ -286,15 +399,23 @@ def validate(brief_path: Path, audit_path: Path) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--brief-only", action="store_true", help="check the brief without an audit")
     parser.add_argument("brief", type=Path)
-    parser.add_argument("audit", type=Path)
+    parser.add_argument("audit", type=Path, nargs="?")
     args = parser.parse_args(argv)
-    errors = validate(args.brief, args.audit)
+    if args.brief_only and args.audit is not None:
+        parser.error("--brief-only does not accept an audit")
+    if not args.brief_only and args.audit is None:
+        parser.error("an audit is required unless --brief-only is specified")
+    errors = validate_brief(args.brief) if args.brief_only else validate(args.brief, args.audit)
     if errors:
         print("primer evidence check failed:")
         print("\n".join(f"- {error}" for error in errors))
         return 1
-    print(f"primer evidence check passed: {args.brief} + {args.audit}")
+    if args.brief_only:
+        print(f"primer brief structural check passed: {args.brief}")
+    else:
+        print(f"primer evidence check passed: {args.brief} + {args.audit}")
     return 0
 
 

@@ -258,6 +258,11 @@ source subsequently changed. The brief hash covers its UTF-8 bytes after removin
 the entire first-draft checkpoint section, including its heading, up to the next
 level-two heading or end of file. It cannot verify the underlying inspection or
 prevent an agent from bypassing the command.
+Before audit handoff, run `just check-primer-brief <brief>` on the completed
+brief. This checks required metadata, revision syntax, route IDs and tiers,
+and the contiguous concept matrix without needing an audit. It cannot verify
+the teaching, the source revision or the review. The paired
+`just check-primer-evidence <brief> <audit>` still requires the audit.
 `just primer-audit` repeats the checkpoint check against the audited revision.
 After substantive source or brief changes, renew the checkpoint for that
 revision and retain earlier checkpoint evidence separately as history. Exact
