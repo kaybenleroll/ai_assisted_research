@@ -238,9 +238,9 @@ A reader can answer the opening question, reproduce the medical estimate without
 
 | Open item and concrete risk or reader consequence | Existing evidence and remaining decision | Evidence needed and decision owner | Blocking gate or advisory limitation |
 |---|---|---|---|
-| An intermediate result could lack independent validation | All identified omissions addressed. The integration criterion extends beyond this sample | Integration owner to reconcile the remaining published operations with code and independent checks, units, tolerances and exceptions | Release |
+| An intermediate result could lack independent validation | Ongoing numerical reconciliation has found further missing calculations despite the 22 passing examples | Integration owner to reconcile the remaining published operations with code and independent checks, units, tolerances and exceptions | Release |
 | Remaining claim-level coverage outside the revised examples | B23 and B109 distinguish selected primary checks from wider source work. The three changes are supported | Integration owner to reconcile any outstanding material claims with the source record before release | Release |
-| Stale output or unreachable source commit | Contents and sampled bytes match. No final head or destination verification by this reviewer | Coordinator to run the combined recipe, repository checks, scoped links, final head and destination-only checks, preserving ancestry | Release |
+| Stale output or unreachable source commit | Contents and sampled bytes match. No final head or destination verification by this reviewer | Coordinator to check the final head, scoped online links and destination, preserving ancestry | Release |
 | Untagged PDF, tight label spacing, a separated list introduction and cross-product navigation | Legible in the sample. No screen-reader or mobile assessment | Publication owner to consider navigation and print improvements if further layout changes arise | Advisory |
 
 ## Release readiness checklist
@@ -250,12 +250,12 @@ A reader can answer the opening question, reproduce the medical estimate without
 | Brief and audit binding | pass | Current source, outputs and brief digests matched. The revised matrix retains every route |
 | Route/concept gate | pass | All eight routes and 25 concepts verified for their promised actions |
 | Structure | pass | Both contents lists, all top-level boundaries and child purposes examined |
-| Locator validity | pass | Human semantic review and standalone Git-backed validation complete. Coordinator owns the combined command |
-| Examples | historical and focused | Manifest and script evidence below. No new complete run here |
-| Rendered outputs | sampled | Committed pair examined. Combined rebuild and freshness outstanding |
+| Locator validity | pass | Human semantic review and standalone Git-backed validation complete. The combined command passed at `7c3223f` |
+| Examples | execution passed | All 22 manifest entries passed at `7c3223f`. Numerical coverage remains incomplete |
+| Rendered outputs | sampled | Committed pair examined. Rebuild and freshness passed at `7c3223f`. PDF comparison below |
 | Accessibility | sampled | Structured tables, labelled code, figure alternatives, retained browser evidence and visual sample. No accessibility certification |
 | Sources | partial | The scoped note and revised citations are supported. See the limits in B23 and B109 |
-| Links | not-checked comprehensively | Internal targets sampled. Release command and scoped online evidence outstanding |
+| Links | not-checked comprehensively | Scoped offline links passed at `7c3223f`. Scoped online evidence outstanding |
 | Revision review | affected scope reviewed | Any subsequent relevant change needs review |
 | Handoff | not-ready | Coordinator owns the remaining release work |
 
@@ -279,7 +279,9 @@ A reader can answer the opening question, reproduce the medical estimate without
 - Revised outputs: `git -C . diff --stat ebb47b0..61be0d8`, the source and HTML diffs through `c0c09ec` and the zero-context brief diff from `d7f42ef` to `61be0d8` identified only these four artefacts. I compared local bytes with `git -C . show` and recomputed SHA-256, excluding the first-draft section for the brief. B111 matches HTML `6b37da6a3c861fcc0c8c3db10138ce123ed71c1addecc3495329aa3ddd4ad108` and PDF `94177476581b1d099c4706b98cd277247f19a3136e1a2b5760fcba2a3c6b8712`. I inspected `.scratch/1008-process/source-check-browser.log` and `source-check-sync.log`. The browser observations belong to the production run.
 - Revised print sample: `pdfinfo` confirms 108 untagged pages. `pdfinfo -url` places the revised targets on 76 and 104. I compared `pdftotext -layout` page by page and inspected the corresponding production rasters plus new `pdftoppm` images of pages 78 and 106. Pages 3–4 carry the script table across a repeated header. Pages 76–78 keep the payment column, discounted result and duplicate example legible. Pages 104–106 preserve the assignment definition and Irish qualification. The five questions are together on 106 with their lead-in at the foot of 105. This page turn is a minor inconvenience. No clipping or missing content appeared in this sample.
 - Revised structural checks: the standalone `primer_evidence.py` and `primer_audit.py` commands recorded above passed on health-review-3 against `61be0d8` and source `c0c09ec`. The latter reported the source digest in this review. `git -C . diff --check ebb47b0..61be0d8` passed. These checks cover structure, revision binding and whitespace only.
-- Offline or unavailable checks: no complete new container run, freshness, scoped links, screen-reader, mobile, CI, branch integration or clean destination verification in this human review. The coordinator explicitly reserved `just primer-audit primer_actuarial_health_insurance` until this draft exists.
+- Coordinated checks at `7c3223f17285e2334a2bf2826b49e9bf4806752f`, recorded in `.scratch/1008-process/release-checks-7c3223f.md` after the human review. `just primer-audit primer_actuarial_health_insurance` exited 0. The draft, audit and evidence checks, all 22 examples, full render, mechanical render QA, freshness, scoped Markdown and offline link checks passed.
+- `just check` exited 0 with only the regenerated PDF differing from the checkout. The tests, changed-primer evidence, metadata, variants, Mermaid, freshness, README and catalogue checks passed. Both PDFs had 108 pages and identical extracted layout text. Creation timestamps and document IDs differed. Decoded content matched after excluding the cross-reference stream and normalising creation dates, font subset prefixes and stream lengths. The committed PDF was subsequently restored. This comparison included no new visual or accessibility assessment.
+- Offline or unavailable checks: no screen-reader, mobile, CI, branch integration or clean destination verification in this human review.
 - Reviewer effort: roughly ten minutes for the initial formal pass over 16 numbered batches, followed by separate hierarchy, locator, source and rendered checks. The main friction was distinguishing evidence from different source snapshots and following staged scripts across both formats.
 - Stopping rule: stop after the human audit draft. Keep the release decision open to new evidence without transferring this judgement to future edits.
 
@@ -288,5 +290,5 @@ A reader can answer the opening question, reproduce the medical estimate without
 - False positives: a single child under the introduction supplies an actual navigation choice. The compact print label on page 7 remained distinguishable on enlargement.
 - Missed issues: successful early fixed cases did not exercise a changed forecast position or later follow-up. Earlier code also omitted explicit intermediate calculations even though the example totals agreed.
 - Procedure changes proposed: none. Record the input variant and the independently expected consequence alongside any successful run.
-- Remaining work: #1008 (integration) requires numerical and source reconciliation. #1009 (audit and release) requires the combined checks, review of any later changes and destination evidence.
+- Remaining work: #1008 (integration) requires numerical and source reconciliation. #1009 (audit and release) requires review of later changes and destination evidence.
 - Readiness decision: not-ready
