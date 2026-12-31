@@ -158,11 +158,11 @@ check(base.cash.mean() / 1.05, chain * 50000 / 1.05)
 
 # Double the number of people with events, retaining the observed outcome mix.
 def doubled_counts(ledger):
-    counts = ledger.decision.value_counts()
+    decisions = ledger.decision
     return {
-        "candidates": 2 * (len(ledger) - counts["no event"]),
-        "covered": 2 * (counts["survival failed"] + counts["payable"]),
-        "qualifying": 2 * counts["payable"],
+        "candidates": 2 * decisions.ne("no event").sum(),
+        "covered": 2 * decisions.isin(["survival failed", "payable"]).sum(),
+        "qualifying": 2 * decisions.eq("payable").sum(),
     }
 
 
@@ -175,6 +175,11 @@ check(higher_cost, 2 * base.cash.mean() / 1.05)
 # Losing one payable event removes two people from each projected count.
 fewer = closed_year(30, events.loc[events.person.ne(4)])
 assert doubled_counts(fewer) == {"candidates": 78, "covered": 58, "qualifying": 52}
+
+# Removing all three survival failures leaves only payable covered events.
+without_failures = base.loc[base.decision.ne("survival failed")]
+assert doubled_counts(without_failures) == {"candidates": 74, "covered": 54, "qualifying": 54}
+assert doubled_counts(base.iloc[:0]) == {"candidates": 0, "covered": 0, "qualifying": 0}
 
 assert set(short.loc[short.cash.gt(base.cash), "person"]) == {1, 2, 3}
 check(short.cash.sum() - base.cash.sum(), 3 * 50000)

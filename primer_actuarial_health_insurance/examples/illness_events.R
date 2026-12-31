@@ -171,6 +171,16 @@ check(fewer$candidates, doubled$candidates - 2)
 check(fewer$covered, doubled$covered - 2)
 check(fewer$qualifying, doubled$qualifying - 2)
 
+# Removing all three survival failures leaves only payable covered events.
+without_failures <- base |> filter(decision != "survival failed") |> doubled_counts()
+check(without_failures$candidates, 74)
+check(without_failures$covered, 54)
+check(without_failures$qualifying, 54)
+empty <- base |> slice_head(n = 0) |> doubled_counts()
+check(empty$candidates, 0)
+check(empty$covered, 0)
+check(empty$qualifying, 0)
+
 check(short$person[short$cash > base$cash], 1:3)
 check(sum(short$cash) - sum(base$cash), 3 * 50000)
 
