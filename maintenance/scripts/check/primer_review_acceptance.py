@@ -134,10 +134,12 @@ def assignment_findings(root: Path, source: Path, brief: Path, audit: Path, revi
     records = _records(text)
     try:
         scopes, authors = _assignments(brief, revision, source, records)
-        concepts, rows = _rows(brief.read_text(encoding="utf-8"), text)
+        brief_text = brief.read_text(encoding="utf-8")
+        concepts, rows = _rows(brief_text, text)
         import primer_draft_check as draft
-        errors = draft.validate(brief.read_text(encoding="utf-8"), revision, source.read_bytes(),
-                                project=source.parent, audit=text, reviewers=scopes)
+        draft.check_source_path(brief_text, source.relative_to(root).as_posix())
+        errors = draft.validate(brief_text, revision, source.read_bytes(), project=brief.parent,
+                                source_path=source, audit=text, reviewers=scopes)
         retained = set()
         if records[RETAINED]:
             if len(records[RETAINED]) != 1:

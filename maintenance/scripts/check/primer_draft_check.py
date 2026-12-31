@@ -60,7 +60,8 @@ def meaningful(value: str) -> bool:
 
 def validate(text: str, expected_revision: str | None = None, source_bytes: bytes | None = None,
              allow_v1: bool = False, *, project: Path | None = None, check_code: bool = True,
-             audit: str | None = None, reviewers: dict | None = None) -> list[str]:
+             audit: str | None = None, reviewers: dict | None = None,
+             source_path: Path | None = None) -> list[str]:
     errors = []
     visible = outside_fences(text)
     headings = re.findall(r"^## First-draft reader checkpoint[ \t]*$", visible, re.M)
@@ -115,7 +116,7 @@ def validate(text: str, expected_revision: str | None = None, source_bytes: byte
         if source_bytes is not None and check_code:
             try:
                 incomplete = code.check(section, subchecks, source_bytes, project, audit=audit,
-                                        reviewers=reviewers, brief=text)
+                                        reviewers=reviewers, brief=text, source_path=source_path)
                 if incomplete:
                     from primer_audit import checklist_findings
                     errors.extend(checklist_findings(audit, code_open=True))
@@ -148,6 +149,13 @@ def validate(text: str, expected_revision: str | None = None, source_bytes: byte
     for category in sorted(CATEGORIES - seen):
         errors.append(f"missing category: {category}")
     return errors
+
+
+def check_source_path(text: str, relative: str) -> None:
+    section = re.search(r"^## First-draft reader checkpoint[ \t]*$\n(.*?)(?=^##\s|\Z)", outside_fences(text), re.M | re.S)
+    paths = re.findall(r"^- Source path:[ \t]*(.*?)[ \t]*$", section.group(1), re.M) if section else []
+    if paths != [relative]:
+        raise ValueError("recorded source path does not match repository source")
 
 
 def main() -> int:
@@ -183,10 +191,7 @@ def main() -> int:
         configured = re.findall(r'^SOURCE_MD[ \t]*:=[ \t]*"([^"\n]+)"', justfile.read_text(encoding="utf-8"), re.M)
         if not brief.name.endswith(".brief.md") or len(configured) != 1 or source != (brief.parent / configured[0]).resolve():
             raise ValueError("source must be the brief's corresponding primer source")
-        section = re.search(r"^## First-draft reader checkpoint[ \t]*$\n(.*?)(?=^##\s|\Z)", outside_fences(text), re.M | re.S)
-        paths = re.findall(r"^- Source path:[ \t]*(.*?)[ \t]*$", section.group(1), re.M) if section else []
-        if paths != [relative]:
-            raise ValueError("recorded source path does not match repository source")
+        check_source_path(text, relative)
         data = source.read_bytes()
         subprocess.run(["git", "-C", str(root), "ls-files", "--error-unmatch", "--", relative], check=True, capture_output=True)
         if not re.fullmatch(r"[0-9a-f]{7,64}", args.source_revision):
@@ -197,7 +202,7 @@ def main() -> int:
         committed = subprocess.check_output(["git", "-C", str(root), "show", f"{args.source_revision}:{relative}"], stderr=subprocess.PIPE)
         allow_v1 = approved_v1(brief.relative_to(root).as_posix(), brief.read_bytes(), data)
         errors = validate(text, args.source_revision, data, allow_v1=allow_v1,
-                          project=brief.parent, check_code=not historical)
+                          project=brief.parent, source_path=source, check_code=not historical)
         if data != committed:
             errors.append("source bytes differ from declared commit")
     except (ValueError, subprocess.CalledProcessError) as exc:

@@ -442,7 +442,17 @@ class ReviewAcceptanceTests(ReviewFixture):
         self.check("missing M2", "example.md#q")
         record = "- M2 r | example.md#q | - | retain | Labelled payment | `paid` is the net amount\n"
         self.write_brief(first=draft + header + record)
-        self.check()
+        binding = json.loads(self.check(scope=["*"], authors={"Sam": ["*"]}).splitlines()[-1])
+        audit = self.bound(binding) + ("\n## Code readability\n\n- M2 r | example.md#q | - | verified | "
+                                       "Alex | `paid` names the result.\n")
+        self.assertEqual(self.findings(audit), "")
+        # A rebound brief cannot make the companion disappear from a direct Git audit.
+        original = self.brief.read_text()
+        self.brief.write_text(original.replace("Source path: primer.md", "Source path: example.md").replace(record, ""))
+        binding["brief_sha256"] = hashlib.sha256(self.brief.read_bytes()).hexdigest()
+        self.assertIn("recorded source path", self.findings(self.bound(binding)))
+        self.check("recorded source path")
+        self.brief.write_text(original)
         companion.write_text(companion.read_text().replace("3", "8"))
         self.check("example.md differs")
         self.source.write_text("source\n" * 5 + companion.read_text())
@@ -456,6 +466,28 @@ class ReviewAcceptanceTests(ReviewFixture):
         self.check()
         manifest.write_text(manifest.read_text() + "# revised manifest only\n")
         self.check("manifest.toml differs")
+
+    def test_m2_hash_in_script_filename_does_not_create_a_companion_fence(self):
+        examples = self.root / "examples"
+        examples.mkdir()
+        (examples / "net#case.R").write_text("net <- 3\n")
+        (examples / "manifest.toml").write_text(
+            'schema_version = 1\n[[examples]]\nid="q"\nlanguage="r"\nprofile="r"\nscript="examples/net#case.R"\n')
+        self.git("add", "examples")
+        self.git("commit", "-qm", "publish script with hash in filename")
+        prefix = "- M2 r | - | examples/net#case.R | "
+        first = FIRST_DRAFT + f"- Script revision: {self.git('rev-parse', 'HEAD')}\n" + prefix + (
+            "retain | Single operation | `net` names the payout\n")
+        self.write_brief(first=first)
+        binding = json.loads(self.check(scope=["*"], authors={"Sam": ["*"]}).splitlines()[-1])
+        review = "\n## Code readability\n\n" + prefix + "verified | Alex | `net` labels the result.\n"
+        self.assertEqual(self.findings(self.bound(binding) + review), "")
+        self.write_brief(first=first.replace("standalone: checked", "standalone: not-applicable"))
+        self.check("require a checked standalone")
+        binding["brief_sha256"] = hashlib.sha256(self.brief.read_bytes()).hexdigest()
+        self.assertIn("require a checked standalone", self.findings(self.bound(binding) + review))
+        self.write_brief(first=first.replace("- | examples/net#case.R", "examples/net#case.R | -"))
+        self.check("M2 listing")
 
     def test_formal_assignment_is_mandatory_and_matches_current_rows(self):
         self.assertIn("missing Formal review assignment", self.findings(self.audit_text))
