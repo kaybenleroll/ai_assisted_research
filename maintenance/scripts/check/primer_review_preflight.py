@@ -19,7 +19,7 @@ from pathlib import Path
 CHECKS = Path(__file__).resolve().parent
 sys.path.insert(0, str(CHECKS))
 import primer_evidence as evidence
-from primer_markdown import outside_fences
+from primer_markdown import clean_field, outside_fences
 
 
 POST_DRAFT = "Post-draft teaching-depth checkpoint"
@@ -132,9 +132,9 @@ def _unique_keys(pairs: list[tuple[str, object]]) -> dict:
 
 
 def _required(value: object, field: str) -> str:
-    if not isinstance(value, str) or evidence._is_placeholder(value.strip()):
+    if not isinstance(value, str) or evidence._is_placeholder(clean_field(value)):
         raise ValueError(f"declare {field}")
-    return " ".join(value.split())
+    return clean_field(value)
 
 
 def _scopes(value: object, field: str, known: set[str] | None) -> set[str]:
@@ -190,11 +190,12 @@ def _assignment(record: dict, known: set[str] | None) -> str:
     return "formal, no declared overlap" if purpose == "formal" else purpose
 
 
-def check_assignment(brief: Path, revision: str, source: Path, record: dict) -> tuple[str, dict]:
+def check_assignment(brief: Path, revision: str, source: Path, record: dict, *,
+                     brief_bytes: bytes | None = None) -> tuple[str, dict]:
     """Check the proposed assignment and bind it to the exact reviewed inputs."""
     if not isinstance(record, dict):
         raise ValueError("review declaration must be a JSON object")
-    data = brief.read_bytes()
+    data = brief.read_bytes() if brief_bytes is None else brief_bytes
     text = data.decode("utf-8")
     known = None
     errors = []
@@ -215,14 +216,15 @@ def check_assignment(brief: Path, revision: str, source: Path, record: dict) -> 
     return label, binding
 
 
-def verify_assignment(brief: Path, revision: str, source: Path, binding: dict) -> dict:
+def verify_assignment(brief: Path, revision: str, source: Path, binding: dict, *,
+                      brief_bytes: bytes | None = None) -> dict:
     """Revalidate a bound declaration. A saved success message is insufficient."""
     if not isinstance(binding, dict) or not isinstance(binding.get("declaration"), dict):
         raise ValueError("expected a bound formal review declaration")
     record = binding["declaration"]
     if record.get("purpose") != "formal":
         raise ValueError("formal review requires a formal assignment")
-    _, current = check_assignment(brief, revision, source, record)
+    _, current = check_assignment(brief, revision, source, record, brief_bytes=brief_bytes)
     if binding != current:
         raise ValueError("stale or mismatched assignment: check the brief hash and source revision")
     return record

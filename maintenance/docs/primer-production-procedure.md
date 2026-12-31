@@ -351,12 +351,17 @@ content and release decisions. Exact brief and audit pairs on main at
 `e84d21e` retain their historical status without a new declaration.
 
 For retained evidence, cite the full commit containing the earlier brief
-and audit in the current Git history. The checker compares the source
-revision and the original concept and audit rows. The current whole-primer
+and audit in the current Git history. The earlier assignment must pass
+against that commit's brief and cover its original reviewer and scope.
+Only the exact historical pairs on main at `e84d21e` are exempt from the
+assignment requirement. The checker compares the source revision, original
+concept and audit rows, and the meaning of each column. The current whole-primer
 reviewer must also check changed dependencies, cases, examples, routes and
 other evidence. Record the impact assessment and review affected work again.
 Preserve the cited history through publication. A changed source revision
-requires fresh assignments for the current rows.
+requires fresh assignments for the current rows. Use one complete depth
+matrix under the Adversarial depth gate, with exactly the brief's route
+and concept pairs. Keep any earlier findings in the review narrative.
 
 These are declarations. The checks cannot establish identity, discover
 undisclosed authorship, prove when a dispatch occurred or intercept a

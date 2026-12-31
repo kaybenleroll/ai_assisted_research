@@ -8,6 +8,7 @@ decide whether a cited passage teaches the claimed mechanism.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import re
 import sys
 from pathlib import Path
@@ -36,10 +37,65 @@ BRIEF_MATRIX = ("Route tier", "Route ID", "Concept ID", "Reader action", "Mechan
                 "Significance", "Teaching device", "Worked evidence", "Interpretation", "Limitations",
                 "Downstream use", "Evidence/source plan")
 MATRIX_SECTION = "Core-concept depth matrix"
+AUDIT_MATRIX = ("Route tier", "Route ID", "Concept ID", "Explanation locator", "Example/action locator",
+                "Interpretation locator", "Limitation locator", "Evidence revision", "Reviewer", "Status",
+                "Finding", "Scope decision")
+AUDIT_SECTION = "Adversarial depth gate"
 AUDIT_FIELDS = (
     "Starting branch", "Audit revision", "Source revision", "Reviewer(s)", "Date", "Reviewed revision",
     "Brief reviewed", "Review boundary", "Core-concept depth matrix",
 )
+
+
+# Exact pairs on main at e84d21e predate assignment records. Changing either
+# artefact requires current evidence. These are separate from schema exemptions.
+HISTORICAL = {
+    "primer_accounting": (
+        "39f74434635514fefe99ddd0322726ee4fe900ed432e099aa686f8789260646a",
+        "a6738bd96f16e18d20e4e4f6f7e12e5dcf299abb905e306b115fc925ab30771b",
+    ),
+    "primer_actuarial_general_insurance": (
+        "0354a84919ba7ba6f5b486b3d3da475128bec0a6d1767043878d6a76ece77bea",
+        "c1d83c064f301f88fe6dfa95d6ad5d26818ea7164c3c683cfde273e44dbe0f87",
+    ),
+    "primer_actuarial_life_insurance": (
+        "c7e16be563c8ef0f7694d21cd34af8738ba5d5b1848a98ec1def3e90ecde6aaa",
+        "58763d1fc5edf133a9dd591d0bffa0014a5d1310584988308fe9388ffce0fc63",
+    ),
+    "primer_codex_for_claude_code_users": (
+        "0fbcb572743bb41029d19bef9503b671419234f666eb4bb06da0a6843a4abb72",
+        "72fa5d20695bc410b66701fc1df9ad2b54bfe35644711a5642433d3d45b08d7f",
+    ),
+    "primer_deep_learning": (
+        "9aa0f2e853002f898c3b27edf1a0fef97385709313c74cfb7552f10d13898b09",
+        "c13675c4fcd5568856159037a44fbf7f67beffbd749d6393ec9307fc99309719",
+    ),
+    "primer_glm": (
+        "a0a2fda6f8c76fa1b6b601e5e603d3de617dbbc2b666e1816ec3c4d6333d821f",
+        "613ac05df5acb7a92245f8ef2ddd959ff9de95bcf85cfe6faf0943fb1776d861",
+    ),
+    "primer_knowledge_graph": (
+        "56e1584d0023bcfcec23976a3ba33db6e63be0acffab8d2cb4414b2a99ec86c4",
+        "b01a4ec3866c9f782dd0b9c72d6686416d3a56fc6e784e5a28957da4e97ef062",
+    ),
+    "primer_linux_git_workflows": (
+        "a2adbf625bfd484255db4a599dfa0c7c289f304865669adf65c6f91124ae3bc9",
+        "b56c5abcb1b2f5d92a2f2720020d456d90a420d7f06597c765f2439775c11727",
+    ),
+    "primer_pi_coding_agent": (
+        "b4405dd232603babccc3b72da222965f53bd614e80bbb57dbd38acbf34eb6958",
+        "a845ab1a58394bf4e3e5073e37907588f5685734708e11472394621adf88de26",
+    ),
+}
+
+
+def historical_pair(brief: Path, audit: Path, *, pair: tuple[bytes, bytes] | None = None) -> bool:
+    project = audit.parent.name
+    if (project not in HISTORICAL or brief.parent != audit.parent or
+            audit.name != f"{project}.audit.md" or brief.name != f"{project}.brief.md"):
+        return False
+    data = pair if pair is not None else (brief.read_bytes(), audit.read_bytes())
+    return HISTORICAL[project] == tuple(hashlib.sha256(item).hexdigest() for item in data)
 
 
 class Row:
@@ -120,9 +176,12 @@ def _pick(headers: list[str], *names: str) -> str | None:
 
 
 def _require_table(tables, required: tuple[str, ...], kind: str, errors: list[str]):
-    for _, headers, rows in tables:
-        if all(_pick(headers, field) for field in required):
-            return headers, rows
+    matches = [(headers, rows) for _, headers, rows in tables if all(_pick(headers, field) for field in required)]
+    if len(matches) == 1:
+        return matches[0]
+    if matches:
+        errors.append(f"{kind}: duplicate matrix tables")
+        return [], []
     errors.append(f"{kind}: required matrix table is missing or has wrong columns")
     return [], []
 
@@ -203,6 +262,72 @@ def _brief_matrix(text: str, tables: list[tuple[int, list[str], list[Row]]],
         errors.append(f"brief:{start + 2}: malformed matrix separator")
     if not rows:
         errors.append(f"brief:{start + 1}: core-concept depth matrix must contain at least one row")
+    return headers, rows
+
+
+def _audit_matrix(text: str, expected: dict[tuple[str, str], str], errors: list[str], *,
+                  historical: bool = False) -> tuple[list[str], list[Row]]:
+    """Select the same complete, current matrix for evidence and assignment checks."""
+    lines = text.splitlines()
+    sections = set()
+    count = 0
+    active = False
+    for index, line in enumerate(lines):
+        if re.match(r"^ {0,3}#{1,2}\s", line):
+            if historical and active and line.strip() == f"## {MATRIX_SECTION}":
+                # The exact deep-learning snapshot has a second heading
+                # between the depth gate and the matrix.
+                continue
+            active = line.strip() == f"## {AUDIT_SECTION}"
+            count += int(active)
+        if active:
+            sections.add(index)
+    if count != 1:
+        errors.append(f"audit: expected exactly one '{AUDIT_SECTION}' section")
+
+    matrices = []
+    for start, headers, rows in _tables(text):
+        fields = {_normal(name) for name in headers}
+        if not {"routeid", "conceptid"} <= fields and not (
+                fields & {"routeid", "conceptid"} and fields & {"reviewer", "evidencerevision"}):
+            continue
+        if start not in sections:
+            # Some exact historical pairs contain earlier matrices in an appendix.
+            if not historical:
+                errors.append(f"audit:{start + 1}: move the matrix under '{AUDIT_SECTION}'")
+            continue
+        matrices.append((start, headers, rows))
+    if len(matrices) != 1:
+        errors.append(f"audit: expected one complete matrix under '{AUDIT_SECTION}'")
+        return [], []
+    start, headers, rows = matrices[0]
+    fields = {_normal(name) for name in headers}
+    required = set(map(_normal, AUDIT_MATRIX))
+    if len(fields) != len(headers) or not required <= fields or (not historical and fields != required):
+        errors.append(f"audit:{start + 1}: incomplete or duplicate depth matrix columns, or unexpected fields")
+        return [], []
+    separator = _cells(lines[start + 1])
+    if len(separator) != len(headers) or not all(re.fullmatch(r":?-{3,}:?", cell) for cell in separator):
+        errors.append(f"audit:{start + 2}: malformed matrix separator")
+    if not rows:
+        errors.append("audit: adversarial depth gate must contain at least one row")
+    route_col = _pick(headers, "Route ID")
+    concept_col = _pick(headers, "Concept ID")
+    _check_ids(rows, route_col, concept_col, errors, "audit")
+    audited = set()
+    for row in rows:
+        if row.malformed:
+            errors.append(f"audit:{row.line}: malformed matrix row has the wrong number of columns")
+            continue
+        key = (row.values[route_col], row.values[concept_col])
+        audited.add(key)
+        if key not in expected:
+            errors.append(f"audit:{row.line}: row has no matching brief route/concept ID")
+        elif row.values[_pick(headers, "Route tier")] != expected[key]:
+            errors.append(f"audit:{row.line}: route tier disagrees with brief for '{key[0]}/{key[1]}'")
+    for key in expected:
+        if key not in audited:
+            errors.append(f"audit: missing coverage for '{key[0]}/{key[1]}'")
     return headers, rows
 
 
@@ -290,8 +415,6 @@ def validate(brief_path: Path, audit_path: Path) -> list[str]:
     brief_revision, expected = _validate_brief(brief, errors)
     audit = outside_fences(audit)
     audit_meta = _metadata(audit, AUDIT_FIELDS, errors, "audit")
-    if "Adversarial depth gate" not in _headings(audit):
-        errors.append("audit: required section 'Adversarial depth gate' is missing")
     if "Route transition evidence" not in _headings(audit):
         errors.append("audit: required section 'Route transition evidence' is missing")
     transition_section = re.search(
@@ -318,30 +441,15 @@ def validate(brief_path: Path, audit_path: Path) -> list[str]:
     if brief_revision and audit_meta.get("Source revision") and brief_revision != audit_meta["Source revision"]:
         errors.append("brief and audit: Source revision does not match")
 
-    audit_required = ("Route tier", "Route ID", "Concept ID", "Explanation locator", "Example/action locator",
-                      "Interpretation locator", "Limitation locator", "Evidence revision", "Reviewer", "Status",
-                      "Finding", "Scope decision")
-    audit_headers, audit_rows = _require_table(_tables(audit), audit_required, "audit", errors)
-    if not audit_rows:
-        errors.append("audit: adversarial depth gate must contain at least one row")
+    audit_headers, audit_rows = _audit_matrix(audit, expected, errors, historical=historical_pair(brief_path, audit_path))
     if not expected or not audit_rows:
         return errors
 
-    acols = {field: _pick(audit_headers, field) for field in audit_required}
+    acols = {field: _pick(audit_headers, field) for field in AUDIT_MATRIX}
     def a(name): return acols[name]
-    _check_ids(audit_rows, a("Route ID"), a("Concept ID"), errors, "audit")
-    audited: set[tuple[str, str]] = set()
     for row in audit_rows:
         if row.malformed:
-            errors.append(f"audit:{row.line}: malformed matrix row has the wrong number of columns")
             continue
-        key = (row.values[a("Route ID")], row.values[a("Concept ID")])
-        if key not in expected:
-            errors.append(f"audit:{row.line}: row has no matching brief route/concept ID")
-        else:
-            if row.values[a("Route tier")] != expected[key]:
-                errors.append(f"audit:{row.line}: route tier disagrees with brief for '{key[0]}/{key[1]}'")
-        audited.add(key)
         status = row.values[a("Status")]
         if status not in STATUSES:
             errors.append(f"audit:{row.line}: invalid status '{status}'")
@@ -364,10 +472,6 @@ def validate(brief_path: Path, audit_path: Path) -> list[str]:
                 errors.append(f"audit:{row.line}: missing or placeholder '{field}'")
         if status == "scope-reduced" and not row.values[a("Scope decision")].strip():
             errors.append(f"audit:{row.line}: scope-reduced status requires a scope rationale")
-    for key in expected:
-        if key not in audited:
-            errors.append(f"audit: missing coverage for '{key[0]}/{key[1]}'")
-
     if transition_headers:
         tcols = {field: _pick(transition_headers, field) for field in transition_required}
         statuses = {(row.values.get(a("Route ID")), row.values.get(a("Concept ID"))):

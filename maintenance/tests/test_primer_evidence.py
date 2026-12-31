@@ -264,6 +264,20 @@ class PrimerEvidenceTests(unittest.TestCase):
         self.assertTrue(any("required section 'Route transition evidence'" in e for e in errors))
         self.assertTrue(any("audit transition: required matrix table" in e for e in errors))
 
+    def test_depth_matrix_must_be_unique_complete_and_in_the_current_section(self):
+        heading = "## Adversarial depth gate"
+        full = AUDIT.split(heading)[1].split("## Route transition evidence")[0]
+        decoy = ("\n\n| Route ID | Concept ID | Reviewer | Evidence revision | Status |\n"
+                 "|---|---|---|---|---|\n| route-one | concept-one | other | abcdef1234567 | verified |\n")
+        for inserted in (decoy, decoy + "\n## Review findings\n", full, "\n## Review findings\n", "\n" + heading):
+            errors = MODULE.validate(*self.files(audit=AUDIT.replace(heading, heading + inserted)))
+            self.assertTrue(errors, inserted)
+        errors = MODULE.validate(*self.files(audit=AUDIT.replace("Finding | Scope decision", "Finding | Finding")))
+        self.assertTrue(any("duplicate depth matrix columns" in error for error in errors))
+        extra = AUDIT.replace("Finding | Scope decision", "Finding | Scope decision | Reviewer notes")
+        self.assertTrue(any("unexpected fields" in error for error in MODULE.validate(*self.files(audit=extra))))
+        self.assertEqual(MODULE.validate(*self.files(audit=AUDIT + "\n~~~md\n" + full + "\n~~~\n")), [])
+
     def test_invalid_execution_status_and_missing_evidence(self):
         audit = AUDIT.replace("| illustrative |", "| guessed |").replace("| reasoning |", "| |")
         errors = MODULE.validate(*self.files(audit=audit))

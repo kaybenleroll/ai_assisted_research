@@ -221,13 +221,16 @@ def revision_findings(root: Path, source: Path, brief: Path, audit: Path) -> tup
 
 
 def squash_base_findings(root: Path, audit: Path, base: str) -> list[str]:
-    """Check whether source and numerical evidence commits survive a squash."""
+    """Check whether source, numerical and retained review commits survive a squash."""
     try:
         text = audit.read_text(encoding="utf-8")
         revisions = {"source": resolve_revision(root, metadata(text, require_source=True)["Source revision"])}
         for line in NUMERICAL["records"](text):
             if line.startswith("- Numerical revision: "):
                 revisions["numerical"] = resolve_revision(root, line.split(":", 1)[1].strip())
+        from primer_review_acceptance import _records, RETAINED
+        for record in _records(text)[RETAINED]:
+            revisions["retained review"] = resolve_revision(root, record.partition(" | ")[0])
         destination = git(root, "rev-parse", "--verify", "--end-of-options", f"{base}^{{commit}}")
     except (RuntimeError, ValueError) as exc:
         return [f"squash-base: unable to resolve evidence revision or destination: {exc}"]

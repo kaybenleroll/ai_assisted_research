@@ -291,6 +291,21 @@ class PrimerAuditTests(unittest.TestCase):
                                     capture_output=True, text=True)
             self.assertEqual(passed.returncode, 0, passed.stderr)
 
+    def test_squash_guard_checks_retained_review_ancestry(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self.git_repo(root)
+            source = root / "primer.md"
+            source.write_text("source\n")
+            base = self.commit(root, "source")
+            audit = root / "audit.md"
+            audit.write_text(f"- Source revision: {base}\n")
+            review = self.commit(root, "review")
+            audit.write_text(f"- Source revision: {base}\n- Retained review: {review} | Alex\n")
+            self.assertEqual(MODULE.squash_base_findings(root, audit, review), [])
+            errors = MODULE.squash_base_findings(root, audit, base)
+            self.assertTrue(any("retained review" in issue and review in issue for issue in errors))
+
     def test_squash_guard_reports_shallow_ancestry_as_unverified(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary) / "repo"
@@ -614,12 +629,14 @@ class PrimerAuditTests(unittest.TestCase):
                 shutil.copyfile(SCRIPT.with_name(helper), checker.with_name(helper))
             checker.write_text(SCRIPT.read_text().replace(original_digest, fixture_digest), encoding="utf-8")
             # Pin the rebound fixture pair only in this temporary checkout.
-            acceptance = SCRIPT.with_name("primer_review_acceptance.py").read_text()
+            acceptance = SCRIPT.with_name("primer_evidence.py").read_text()
             start = acceptance.index("HISTORICAL = {")
             end = acceptance.index("\n}", start) + 2
             pair = (hashlib.sha256(brief.read_bytes()).hexdigest(), fixture_digest)
-            checker.with_name("primer_review_acceptance.py").write_text(
+            checker.with_name("primer_evidence.py").write_text(
                 acceptance[:start] + "HISTORICAL = " + repr({name: pair}) + acceptance[end:])
+            shutil.copyfile(SCRIPT.with_name("primer_review_acceptance.py"),
+                            checker.with_name("primer_review_acceptance.py"))
             registry = root / "maintenance/docs/primer-audit-legacy.json"
             registry.write_text((repository / "maintenance/docs/primer-audit-legacy.json").read_text().replace(
                 original_digest, fixture_digest), encoding="utf-8")

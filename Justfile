@@ -54,12 +54,12 @@ primer-draft-check brief revision source:
   python3 -I maintenance/scripts/check/primer_draft_check.py "{{brief}}" --source-revision "{{revision}}" --source "{{source}}"
 
 # Check a proposed review assignment before dispatch.
-primer-review-preflight brief revision source record:
-  python3 -I maintenance/scripts/check/primer_review_preflight.py "{{brief}}" "{{revision}}" "{{source}}" "{{record}}"
+primer-review-preflight $brief $revision $source $record:
+  python3 -I maintenance/scripts/check/primer_review_preflight.py "$brief" "$revision" "$source" "$record"
 
 # Verify the actual formal assignment against the coordinator's bound declaration.
-primer-review-verify brief revision source binding reviewer scopes:
-  python3 -I maintenance/scripts/check/primer_review_preflight.py "{{brief}}" "{{revision}}" "{{source}}" "{{binding}}" --reviewer "{{reviewer}}" --scope "{{scopes}}"
+primer-review-verify $brief $revision $source $binding $reviewer $scopes:
+  python3 -I maintenance/scripts/check/primer_review_preflight.py "$brief" "$revision" "$source" "$binding" --reviewer "$reviewer" --scope "$scopes"
 
 check-primer-draft-check-tests:
   python3 -I -m unittest discover -s maintenance/tests -p 'test_primer_draft_check.py'
