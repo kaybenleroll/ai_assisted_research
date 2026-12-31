@@ -39,6 +39,7 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual({path.name for path in primers}, {
             "primer_accounting",
             "primer_actuarial_general_insurance",
+            "primer_actuarial_health_insurance",
             "primer_actuarial_life_insurance",
             "primer_digital_signal_processing",
             "primer_fluid_mechanics",
