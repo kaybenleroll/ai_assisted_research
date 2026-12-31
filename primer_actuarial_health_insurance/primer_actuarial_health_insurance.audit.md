@@ -2,7 +2,7 @@
 
 - Issue and milestone: #1009 (independent audit and release) following #1007 (plan), #1008 (integration), #1016 (medical pricing), #1017 (claims and monitoring) and #1018 (longer-term products).
 
-- Audit revision: health-review-16
+- Audit revision: health-review-17
 - Audit schema: 2
 - Source revision: 9ae7342e95b9548e52bcf7e5c45c9ae414915f1c
 - Tracked path: `primer_actuarial_health_insurance/primer_actuarial_health_insurance.audit.md`
@@ -516,7 +516,7 @@ The current reviewer assessed content, structure, M2 and numerical coverage at `
 | Open item and concrete risk or reader consequence | Existing evidence and remaining decision | Evidence needed and decision owner | Blocking gate or advisory limitation |
 |---|---|---|---|
 | User review | Independent teaching, code and calculation decisions passed | The user has yet to review the release candidate | Release |
-| Final rendering and repository checks | The revised source, examples and presentation have been compared. Earlier aggregate checks apply to `f5ccedb` | Coordinator to run the current checks and verify the outputs | Release |
+| Final rendering and repository checks | The checks at `81bf459` passed. The rebuild reproduced the HTML and all PDF pages | The coordinator verified the current outputs and recorded the results below | Complete |
 | Source coverage | Selected primary checks support the accounting, payer and care examples | The reviewer sampled claims and retained earlier source provenance. The source checks do not certify every edition, legal interpretation or professional application | Advisory |
 | Evidence history | The source at `9ae7342`, brief at `a9844a4` and earlier reviews are in the integration history | Coordinator to verify that the eventual destination preserves the reviewed revisions and published files | Release |
 | Accessibility and navigation | The PDF is untagged. Labels are tight in print. The dark theme has subdued grey comments. A direct fragment can place opening lines behind the fixed navigation header | Desktop testing and the historical comparison document the obstruction. Scrolling back reveals the lines. No mobile or screen-reader assessment | Advisory |
@@ -530,11 +530,11 @@ The current reviewer assessed content, structure, M2 and numerical coverage at `
 | Structure | pass | The review checked 11 chapters, 12 section decisions and the 60 entries in both contents lists. The revised display stages preserve the section sequence |
 | Locator validity | pass | 100 semantic locator roles on 95 lines. Current producer and verification ranges cover 39 numerical families in both languages |
 | Code readability | pass | The independent review covered all 26 listings and 22 scripts. The changed display steps preserve the reasons for the underlying operations |
-| Examples | execution passed | Ten changed R scripts produced identical output and diagnostics at `9ae7342` and `adfc17a`. The full manifest run at `f5ccedb` and the probes at `4ef3ed4` are historical |
-| Rendered outputs | sampled | All 26 bodies matched in the new HTML and PDF. The reviewer examined the changed pages and adjacent material at `9ae7342` |
+| Examples | execution passed | Ten changed R scripts produced identical output and diagnostics at `9ae7342` and `adfc17a`. All 22 examples passed at `81bf459`. The probes at `4ef3ed4` are historical |
+| Rendered outputs | sampled | All 26 bodies matched in the new HTML and PDF. The reviewer examined the changed pages and adjacent material at `9ae7342`. The rebuild at `81bf459` matched all 119 page images |
 | Accessibility | sampled | Earlier desktop keyboard and no-JavaScript checks passed within their stated scope. The fixed header can obscure a deep link. The PDF is untagged |
 | Sources | partial | Selected current primary checks supplement earlier scoped work, with no general determination of legal or professional applicability |
-| Links | partial | Scoped offline checks passed at `f5ccedb`. The earlier online report reached 50 of 51. The ABI page returned HTTP 403 to the checker. The current checks used the unchanged source URLs |
+| Links | partial | Scoped offline checks passed at `81bf459`. The earlier online report reached 50 of 51. The ABI page returned HTTP 403 to the checker. The current checks used the unchanged source URLs |
 | Revision review | pass | The reviewer checked the updated displays, corrected brief, current outputs and dependent teaching. All 100 locator roles retain their meaning |
 | Handoff | not-ready | The user’s final review and verification of the eventual destination remain outstanding |
 
@@ -542,6 +542,18 @@ The current reviewer assessed content, structure, M2 and numerical coverage at `
 - Structural gate: **pass** at `9ae7342` after the full reading and comparison with both rendered contents lists.
 - Release readiness: **not-ready**
 
+
+### Release checks at `81bf4594bdf1dbad159c44382bf403321322f2d7`
+
+On 31 December 2026 the coordinator checked health-review-16 in the integration checkout and a detached local clone. The source, scripts, manifest, figures and published outputs match `9ae7342`. The brief matches `a9844a4`. The assignment binds the full brief. The current source, brief and earlier evidence revisions are reachable from the checked commit. The current audit-only update records these results.
+
+- `just primer-audit primer_actuarial_health_insurance` passed in the detached clone. The checkpoint, evidence and Git-backed review checks passed. All 22 pinned examples ran successfully. The build, automated render QA, freshness, scoped Markdown and offline link checks passed. The regenerated PDF was the only tracked difference.
+- `just check` passed in the integration checkout. The suites reported 166 tests with one skip. The Pandoc-dependent heading-filter test passed separately with `bash .scratch/final-499e565/skipped.sh` using the repository Pandoc image. Freshness covered 36 source and output pairs. The generated README and catalogue passed their consistency checks.
+- `just lint-md primer_actuarial_health_insurance/primer_actuarial_health_insurance.brief.md` and `just lint-links README.md catalogue.html` reported zero enforced and zero advisory findings. `git -C . diff --check origin/main...HEAD` passed. The external source URLs match the previous revision. The online report remains historical.
+- The HTML matched byte for byte. The PDFs differed in creation time and size, from 796,323 to 796,335 bytes. The 6,012 extracted layout lines, URL and destination reports and all 143 annotation-related objects, including 124 link annotations, matched. At 96 dpi the RGB pixels and dimensions of all 119 pages matched. The comparison used `python3 -I .scratch/pipes/compare.py` and `python3 -I .scratch/pipes/raster.py`.
+- The coordinator opened all four raster candidates. Page 1 shows the opening and contents. Pages 68 and 81 show the R funding and duration stages, with the separate selected columns on 81. The table detector selected code on 81. Page 25 supplies the actual table and figure. The column headings and totals are legible, with the two cost gaps labelled in the chart. The additional changed-page inspection is recorded below.
+
+The local evidence includes `.scratch/pipes/audit.log`, `check.log`, the comparison scripts and the independent review. The user review and eventual destination checks remain open.
 
 ### Release checks at `f5ccedb44911949886d8b2e3f749c6c74f9f8e9f`
 
