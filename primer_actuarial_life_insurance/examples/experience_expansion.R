@@ -45,6 +45,13 @@ expected_claims <- 384.16  # Separate stipulated study size.
 weight <- min(1, sqrt(expected_claims / full_credibility))
 weighted_rate <- weight * 0.012 + (1 - weight) * 0.01
 
+# Illustrate the normal approximation at a separate count of 400.
+count <- 400
+spread <- normal_cutoff * sqrt(count)
+permitted <- tolerance * count
+print(list(count = count, spread = spread, permitted = permitted,
+           survivors = 100000 - expected_deaths))
+
 # Check independent identities and simple arithmetic benchmarks.
 pooled_rate <- sum(table$deaths) / sum(table$exposure)
 stopifnot(isTRUE(all.equal(smoothed_rate, pooled_rate)))

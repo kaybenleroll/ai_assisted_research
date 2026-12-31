@@ -29,6 +29,10 @@ print(table.round(6).to_string(index=False))
 print("Year-four roll-forward (£):")
 print(at_four.round(6).to_string())
 
+if 0.01 in at_four.index and issue_rate in at_four.index:
+    reserve_increase = at_four.loc[0.01, "reserve"] - at_four.loc[issue_rate, "reserve"]
+    print("V4 increase at 1% compared with issue rate (£):", reserve_increase)
+
 # Compare only the original rates with their independent geometric sums.
 assert (abs(at_four.left - at_four.right) < 1e-8).all()
 targets = {

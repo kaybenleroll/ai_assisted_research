@@ -6,6 +6,8 @@ rates = [
     0.010, 0.011, 0.012, 0.013, 0.014,
 ]
 benefit = 100000
+expense, allowance = 20, 10
+issue_q = 0.01
 v = 1 / 1.03
 survival = 1.0
 rows = []
@@ -29,19 +31,19 @@ schedule["premium_factor"] = schedule["survival"] * schedule["premium_discount"]
 benefit_value = schedule["benefit_pv"].sum()
 annuity_factor = schedule["premium_factor"].sum()
 net = benefit_value / annuity_factor
-premium = net + 30
+premium = net + expense + allowance
 
 # Keep the original premium in force; exclude the £10 allowance from outgo.
-original_premium = 100000 * 0.01 / 1.03 + 30
+original_premium = benefit * issue_q * v + expense + allowance
 reserve = 0.0
-for q in reversed(rates[5:]):
-    reserve = benefit * q * v + (1 - q) * v * reserve - original_premium + 20
+for q in reversed(schedule.loc[schedule.year > 5, "q"].tolist()):
+    reserve = benefit * q * v + (1 - q) * v * reserve - original_premium + expense
 
 baseline_reserve = 0.0
 for _ in range(5):
     baseline_reserve = (
-        benefit * 0.01 * v + 0.99 * v * baseline_reserve
-        - original_premium + 20
+        benefit * issue_q * v + (1 - issue_q) * v * baseline_reserve
+        - original_premium + expense
     )
 print(f"baseline V5={baseline_reserve:.6f}")
 print(f"original gross={original_premium:.6f}")
@@ -54,7 +56,8 @@ print(f"benefit={benefit_value:.6f} factor={annuity_factor:.6f}")
 print(f"net={net:.6f} gross={premium:.6f}")
 print(f"fixed-premium V5={reserve:.6f} survival10={survival:.9f}")
 print(f"tail_bound={tail_bound:.6f}")
-assert abs(schedule.loc[1, "death"] - 0.995 * 0.006) < 1e-12
+print("Whole-life benefit EPV bounds (£):", benefit_value, benefit_value + tail_bound)
+assert abs(schedule.set_index("year").loc[2, "death"] - 0.995 * 0.006) < 1e-12
 assert 0 <= tail_bound <= benefit * v ** 11
 
 # Benchmarks from an independent high-precision forward cash-flow sum.

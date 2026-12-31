@@ -74,6 +74,27 @@ cat(sprintf(
 ))
 cat(sprintf("gap=%.6f\n", omitted_gap))
 
+# Competing exits: a lapse pays nothing and carries no future reserve.
+lapse <- 0.02
+surrender_payment <- 0
+continuation <- 1 - q - lapse
+lapse_reserves <- setNames(numeric(7), 4:10)
+for (t in 9:4) {
+  lapse_reserves[as.character(t)] <-
+    (benefit * q + lapse * surrender_payment +
+       continuation * lapse_reserves[as.character(t + 1)]) * v - premium + expense
+}
+lapse_left <- (lapse_reserves[["4"]] + premium - expense) * (1 + i)
+continuing_value <- continuation * lapse_reserves[["5"]]
+lapse_right <- benefit * q + lapse * surrender_payment + continuing_value
+print(list(continuation = continuation, V4 = lapse_reserves[["4"]],
+           V5 = lapse_reserves[["5"]], continuing_value = continuing_value,
+           lapse_payment = lapse * surrender_payment, left = lapse_left, right = lapse_right,
+           no_lapse_survivor = p * reserves[6]))
+stopifnot(abs(lapse_left - lapse_right) < 1e-8,
+          abs(lapse_reserves[["4"]] + 51.911839) < 1e-6,
+          abs(lapse_reserves[["5"]] + 44.504323) < 1e-6)
+
 stopifnot(abs(left - right) < 1e-8)
 stopifnot(abs(net - benefit * q * v) < 1e-8)
 stopifnot(abs(reserves[1] + allowance * premium_factor) < 1e-8)

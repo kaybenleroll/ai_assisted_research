@@ -33,6 +33,12 @@ print(as.data.frame(table), digits = 10)
 cat("Year-four roll-forward (£):\n")
 print(as.data.frame(at_four), digits = 10)
 
+if (all(c(0.01, issue_rate) %in% at_four$interest)) {
+  reserve_increase <- filter(at_four, interest == 0.01)$reserve -
+    filter(at_four, interest == issue_rate)$reserve
+  cat("V4 increase at 1% compared with issue rate (£):", reserve_increase, "\n")
+}
+
 # Compare only the original rates with their independent geometric sums.
 stopifnot(all(abs(at_four$left - at_four$right) < 1e-8))
 targets <- tibble(

@@ -36,6 +36,9 @@ ledger = pd.DataFrame(
         "ceded_premium", "interest", "claims", "recovery", "closing",
     ],
 )
+ledger["net_start"] = ledger.premium - ledger.ceded_premium - ledger.expense
+ledger["retained_claims"] = ledger.claims - ledger.recovery
+ledger["net_before_interest"] = ledger.net_start - ledger.retained_claims
 print(ledger.round(2).to_string(index=False))
 first = ledger.set_index("year").loc[1]
 shortfall = first.recovery * failure_share
@@ -58,19 +61,37 @@ print(ladder.to_string(index=False))
 maturities = pd.DataFrame({"year": [1, 2], "asset_maturity": [20000, 10000]})
 sleeve = maturities.merge(ledger, on="year", validate="one_to_one")
 sleeve = sleeve.sort_values("year")
-sleeve["net_start"] = sleeve.premium - sleeve.ceded_premium - sleeve.expense
-sleeve["retained_claims"] = sleeve.claims - sleeve.recovery
+
 sleeve["net_flow"] = (
     sleeve["net_start"] + sleeve["asset_maturity"]
     - sleeve["retained_claims"]
 )
 sleeve["cash_after_claims"] = 10000 + sleeve["net_flow"].cumsum()
-columns = ["year", "policies", "asset_maturity", "net_start", "retained_claims",
+sleeve["opening_cash"] = sleeve.cash_after_claims.shift(fill_value=10000)
+columns = ["year", "policies", "opening_cash", "asset_maturity", "net_start", "retained_claims",
            "net_flow", "cash_after_claims"]
 print(sleeve[columns].round(2).to_string(index=False))
 cash = sleeve.set_index("year").cash_after_claims
 
+# Separate coverage exclusion, with no counterparty failure.
+actual_claims, excluded_claims = 10, 1
+eligible = (actual_claims - excluded_claims) * benefit
+covered_recovery = cession * eligible
+retained = actual_claims * benefit - covered_recovery
+coverage_gap = cession * excluded_claims * benefit
+print("Eligible, recovered, retained and excluded recovery (£):",
+      eligible, covered_recovery, retained, coverage_gap)
+
+# Separate stipulated stress loss and available capital.
+stress_loss, resources, extra = 1200000, 1000000, 300000
+gap = stress_loss - resources
+margin = resources + extra - stress_loss
+print("Capital gap and margin after extra resources (£):", gap, margin)
+print("Ladder financing required (£):", max(0, -ladder.liquidity.min()))
+print("Ladder payments: assets and claims (£):", ladder.asset_cash.sum(), ladder.claim_cash.sum())
 # Fixed benchmarks for the original treaty, ladder and sleeve.
+assert (covered_recovery, retained, coverage_gap) == (360000, 640000, 40000)
+assert gap == 200000 and margin == 100000
 assert abs(shortfall - 80_000) < 1e-8
 assert abs(first.closing - 8_237_940) < 1e-8
 assert ladder.set_index("year").loc[2, "liquidity"] == -500_000

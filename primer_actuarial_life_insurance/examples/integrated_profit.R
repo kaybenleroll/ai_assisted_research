@@ -46,10 +46,16 @@ values <- flows |>
   summarise(
     total_cash = initial + sum(cash_to_shareholder),
     npv = initial + sum(present_value),
-    required_premium = premium - npv / sum(discount)
+    premium_factor = sum(discount),
+    premium_increase = -npv / premium_factor,
+    required_premium = premium + premium_increase
   ) |>
   mutate(change = npv - npv[scenario == "base"])
 print(as.data.frame(values), digits = 9)
+delayed_capital <- filter(flows, scenario == "revised", year == 1)$capital_close -
+  filter(flows, scenario == "base", year == 1)$capital_close
+cat("Delayed capital and value lost (£000):", delayed_capital,
+    -filter(values, scenario == "revised")$change, "\n")
 
 # With unchanged expiry balances, changing release dates preserves total cash.
 stopifnot(diff(range(values$total_cash)) < 1e-8)

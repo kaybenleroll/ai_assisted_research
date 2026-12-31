@@ -43,12 +43,18 @@ for floor in (100, 96):
     issue = hedge(initial_fund, after_up["value"], after_down["value"])
 
     # Check replication against a separate weighted sum of terminal payoffs.
-    market_value = sum(paths.market * payoff) / growth**2
-    physical_value = sum(paths.physical * payoff) / growth**2
+    market_maturity = sum(paths.market * payoff)
+    physical_maturity = sum(paths.physical * payoff)
+    market_value = market_maturity / growth**2
+    physical_value = physical_maturity / growth**2
     assert abs(issue["value"] - market_value) < 1e-8
 
     positions = pd.DataFrame({"issue": issue, "U": after_up, "D": after_down})
     print(f"Floor £{floor}")
+    print("Market and physical maturity expectations (£):", market_maturity, physical_maturity)
+    print("Issue hedge after U and D (£):",
+          issue["units"] * initial_fund * up + issue["cash"] * growth,
+          issue["units"] * initial_fund * down + issue["cash"] * growth)
     print(paths.to_string())
     print(positions.T.to_string())
     print(f"Market value £{market_value:.4f}, "

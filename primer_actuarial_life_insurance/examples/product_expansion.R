@@ -25,8 +25,13 @@ remaining_units <- max(0, purchase_units - policy_charge / later_price)
 net_policy_value <- remaining_units * later_price
 
 # Roll forward this illustrative asset share, not an individual account.
-asset_share <- (1000 + 200 - 40) * 1.05
-vested_benefit <- (1000 + 100) * 1.02
+balance <- 1000 + 200 - 40
+investment_return <- balance * 0.05
+asset_share <- balance + investment_return
+guaranteed <- 1000 + 100
+bonus <- guaranteed * 0.02
+vested_benefit <- guaranteed + bonus
+cat("Investment return and compound bonus (£):", investment_return, bonus, "\n")
 final_bonus <- 78
 maturity_payment <- vested_benefit + final_bonus
 smoothing_difference <- maturity_payment - asset_share

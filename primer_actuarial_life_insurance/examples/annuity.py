@@ -17,6 +17,8 @@ def value_annuity(q, certain_years):
             "survival": survival,
             "payment_probability": payment_probability,
             "discount": discount,
+            "recipients": 1000 * payment_probability,
+            "expected_income": 10000 * payment_probability,
             "payment_pv": 10000 * payment_probability * discount,
         }
     )
@@ -24,16 +26,38 @@ def value_annuity(q, certain_years):
     return table, table["payment_pv"].sum()
 
 
+values = {}
 for label, q, certain in [
     ("life only", 0.01, 0),
     ("five years certain", 0.01, 5),
     ("lower mortality", 0.005, 0),
+    ("lower mortality, five years certain", 0.005, 5),
     ("three years certain", 0.01, 3),
 ]:
     schedule, value = value_annuity(q, certain)
+    values[q, certain] = value
     print(label)
     print(schedule.to_string(index=False, float_format=lambda x: f"{x:.6f}"))
     print(f"expected present value={value:.2f}")
+
+# Separate life-only income from the death benefit at the same mortality.
+for q in (0.01, 0.005):
+    term = sum(100000 * (1 - q)**(year - 1) * q / 1.03**year
+               for year in range(1, 11))
+    uplift = values[q, 5] - values[q, 0]
+    print("Mortality, term EPV, life-only EPV and five-year uplift (£):",
+          q, term, values[q, 0], uplift)
+print("Life-only increase (£):", values[0.005, 0] - values[0.01, 0])
+print("Base life-only cohort EPV (£):", 1000 * values[0.01, 0])
+
+# A different policy offers immediate surrender. No continuation value is assumed.
+opening, fraction, payment = 1000, 0.35, 500
+surrendered = opening * fraction
+print("Surrendered, continuing and immediate outgo (£):",
+      surrendered, opening - surrendered, surrendered * payment)
+assert surrendered == 350 and surrendered * payment == 175000
+assert abs(term - 4175.50) < 0.005
+assert abs(values[0.01, 3] - 81502.53) < 0.005
 
 # Geometric-series benchmark for the five-year certain contract.
 assert abs(value_annuity(0.01, 5)[1] - 82275.39697905781) < 1e-8

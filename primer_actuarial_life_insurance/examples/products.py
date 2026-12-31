@@ -39,3 +39,47 @@ print(f"units={units:.2f} ending benefit={ending_benefit:.2f}")
 
 assert units == 475
 assert abs(ending_benefit - 855) < 1e-8
+
+
+# Separate index-linked promise and fixed value of backing assets at maturity.
+initial_index, floor, assets = 200, 1000, 1100
+index_cases = pd.DataFrame({"index": [230, 180]})
+index_cases["formula"] = floor * index_cases["index"] / initial_index
+index_cases["payment"] = index_cases.formula.clip(lower=floor)
+index_cases["gap"] = (index_cases.payment - assets).clip(lower=0)
+print("Index-linked maturity (£):")
+print(index_cases.to_string(index=False))
+
+# Two paid-up bases for a certain payment in one year.
+transfer_value, alteration_expense, surrender_quote = 940, 10, 900
+guarantee, waived_premium = 1100, 100
+available = transfer_value - alteration_expense
+paid_up = available / v
+surrender_difference = available - surrender_quote
+alternative_value = guarantee * v - waived_premium
+alternative_paid_up = (alternative_value - alteration_expense) / v
+print("Transfer basis: value now, paid-up benefit, excess over surrender (£):",
+      available, paid_up, surrender_difference)
+print("Guarantee basis: value before expenses, paid-up benefit (£):",
+      alternative_value, alternative_paid_up)
+
+# A different fund: the unit price already allows for accrued expenses.
+fund_assets, accrued, outstanding = 2100000, 100000, 1000000
+held, policy_charge = 300, 20
+net_assets = fund_assets - accrued
+unit_price = net_assets / outstanding
+cancelled = policy_charge / unit_price
+remaining = held - cancelled
+value = remaining * unit_price
+double_charge = value - policy_charge
+double_expense = value - held * accrued / outstanding
+print("Fund transfer: net assets, price, cancelled, remaining and value:",
+      net_assets, unit_price, cancelled, remaining, value)
+print("Double charge and double fund expense errors (£):", double_charge, double_expense)
+
+by_index = index_cases.set_index("index")
+assert by_index.loc[230, "payment"] == 1150 and by_index.loc[230, "gap"] == 50
+assert by_index.loc[180, "formula"] == 900 and by_index.loc[180, "payment"] == 1000
+assert abs(paid_up - 957.90) < 1e-8 and surrender_difference == 30
+assert abs(alternative_paid_up - 986.70) < 1e-8
+assert (remaining, value, double_charge, double_expense) == (290, 580, 560, 550)

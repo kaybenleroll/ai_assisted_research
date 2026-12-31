@@ -42,3 +42,52 @@ cat(sprintf("units=%.2f ending benefit=%.2f\n", units, ending_benefit))
 
 stopifnot(units == 475)
 stopifnot(abs(ending_benefit - 855) < 1e-8)
+
+
+# Separate index-linked promise and fixed value of backing assets at maturity.
+initial_index <- 200
+floor <- 1000
+assets <- 1100
+index_cases <- tibble(index = c(230, 180)) |>
+  mutate(formula = floor * index / initial_index, payment = pmax(formula, floor),
+         gap = pmax(payment - assets, 0))
+print(index_cases)
+
+# Two paid-up bases for a certain payment in one year.
+transfer_value <- 940
+alteration_expense <- 10
+surrender_quote <- 900
+guarantee <- 1100
+waived_premium <- 100
+available <- transfer_value - alteration_expense
+paid_up <- available / v
+surrender_difference <- available - surrender_quote
+alternative_value <- guarantee * v - waived_premium
+alternative_paid_up <- (alternative_value - alteration_expense) / v
+print(list(available = available, paid_up = paid_up, surrender_difference = surrender_difference,
+           alternative_value = alternative_value, alternative_paid_up = alternative_paid_up))
+
+# A different fund: the unit price already allows for accrued expenses.
+fund_assets <- 2100000
+accrued <- 100000
+outstanding <- 1000000
+held <- 300
+policy_charge <- 20
+net_assets <- fund_assets - accrued
+unit_price <- net_assets / outstanding
+cancelled <- policy_charge / unit_price
+remaining <- held - cancelled
+value <- remaining * unit_price
+double_charge <- value - policy_charge
+double_expense <- value - held * accrued / outstanding
+print(list(net_assets = net_assets, unit_price = unit_price, cancelled = cancelled,
+           remaining = remaining, value = value, double_charge = double_charge,
+           double_expense = double_expense))
+
+rising <- filter(index_cases, index == 230)
+falling <- filter(index_cases, index == 180)
+stopifnot(rising$payment == 1150, rising$gap == 50,
+          falling$formula == 900, falling$payment == 1000,
+          abs(paid_up - 957.90) < 1e-8, surrender_difference == 30,
+          abs(alternative_paid_up - 986.70) < 1e-8,
+          remaining == 290, value == 580, double_charge == 560, double_expense == 550)

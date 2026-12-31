@@ -31,6 +31,10 @@ for (year in 1:10) {
   policies <- policies * (1 - mortality)
 }
 ledger <- bind_rows(rows)
+ledger <- ledger |>
+  mutate(net_start = premium - ceded_premium - expense,
+         retained_claims = claims - recovery,
+         net_before_interest = net_start - retained_claims)
 print(as.data.frame(ledger), digits = 12)
 first <- ledger |> filter(year == 1)
 shortfall <- first$recovery * failure_share
@@ -58,16 +62,35 @@ sleeve <- maturities |>
   inner_join(ledger, by = "year", relationship = "one-to-one") |>
   arrange(year) |>
   mutate(
-    net_start = premium - ceded_premium - expense,
-    retained_claims = claims - recovery,
     net_flow = net_start + asset_maturity - retained_claims,
-    cash_after_claims = 10000 + cumsum(net_flow)
+    cash_after_claims = 10000 + cumsum(net_flow),
+    opening_cash = lag(cash_after_claims, default = 10000)
   )
 print(sleeve |>
-        select(year, policies, asset_maturity, net_start, retained_claims,
+        select(year, policies, opening_cash, asset_maturity, net_start, retained_claims,
                net_flow, cash_after_claims) |> as.data.frame(), digits = 10)
 
+# Separate coverage exclusion, with no counterparty failure.
+actual_claims <- 10
+excluded_claims <- 1
+eligible <- (actual_claims - excluded_claims) * benefit
+covered_recovery <- cession * eligible
+retained <- actual_claims * benefit - covered_recovery
+coverage_gap <- cession * excluded_claims * benefit
+print(list(eligible = eligible, covered_recovery = covered_recovery,
+           retained = retained, coverage_gap = coverage_gap))
+
+# Separate stipulated stress loss and available capital.
+stress_loss <- 1200000
+resources <- 1000000
+extra <- 300000
+gap <- stress_loss - resources
+margin <- resources + extra - stress_loss
+print(list(gap = gap, margin = margin, funding = max(0, -min(ladder$liquidity)),
+           assets = sum(ladder$asset_cash), claims = sum(ladder$claim_cash)))
 # Fixed benchmarks for the original treaty, ladder and sleeve.
+stopifnot(covered_recovery == 360000, retained == 640000, coverage_gap == 40000,
+          gap == 200000, margin == 100000)
 stopifnot(abs(shortfall - 80000) < 1e-8)
 stopifnot(abs(first$closing - 8237940) < 1e-8)
 stopifnot((ladder |> filter(year == 2) |> pull(liquidity)) == -500000)

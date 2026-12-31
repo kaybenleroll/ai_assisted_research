@@ -64,6 +64,26 @@ omitted_gap = expected_right - omitted_left
 print(f"omitted premium: left={omitted_left:.6f} right={expected_right:.6f}")
 print(f"gap={omitted_gap:.6f}")
 
+# Competing exits: a lapse pays nothing and carries no future reserve.
+lapse, surrender_payment = 0.02, 0
+continuation = 1 - q - lapse
+lapse_reserves = {10: 0.0}
+for t in range(9, 3, -1):
+    lapse_reserves[t] = (
+        (benefit * q + lapse * surrender_payment + continuation * lapse_reserves[t + 1]) * v
+        - premium + expense
+    )
+lapse_left = (lapse_reserves[4] + premium - expense) * (1 + i)
+continuing_value = continuation * lapse_reserves[5]
+lapse_right = benefit * q + lapse * surrender_payment + continuing_value
+print("Competing exits: continuation, V4, V5, continuing value and lapse payment:",
+      continuation, lapse_reserves[4], lapse_reserves[5], continuing_value, lapse * surrender_payment)
+print("Competing-exit roll-forward (£):", lapse_left, lapse_right)
+print("No-lapse survivor contribution (£):", p * reserves[5])
+assert abs(lapse_left - lapse_right) < 1e-8
+assert abs(lapse_reserves[4] + 51.911839) < 1e-6
+assert abs(lapse_reserves[5] + 44.504323) < 1e-6
+
 assert abs(left - right) < 1e-8
 assert abs(net - benefit * q * v) < 1e-8
 assert abs(reserves[0] + allowance * premium_factor) < 1e-8

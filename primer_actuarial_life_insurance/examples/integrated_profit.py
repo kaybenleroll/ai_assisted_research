@@ -40,7 +40,10 @@ def project(schedule):
 # Each extra £1,000 of annual premium adds the sum of the discount factors.
 base = project(years)
 npv = initial + base["present_value"].sum()
-required_premium = premium - npv / sum(discount)
+premium_factor = sum(discount)
+premium_increase = -npv / premium_factor
+required_premium = premium + premium_increase
+print("Premium factor and annual increase (£000):", premium_factor, premium_increase)
 print("Base (£000)")
 print(base.round(4).to_string())
 print(f"NPV: {npv:.2f}, break-even annual premium: {required_premium:.2f}")
@@ -51,6 +54,8 @@ revised.loc[1, "capital_close"] = 90.0
 transfer = project(revised)
 transfer_npv = initial + transfer["present_value"].sum()
 transfer_change = transfer_npv - npv
+delayed_capital = revised.loc[1, "capital_close"] - years.loc[1, "capital_close"]
+print("Delayed capital and value lost (£000):", delayed_capital, -transfer_change)
 print("Revised capital (£000)")
 print(transfer.round(4).to_string())
 print(f"Revised NPV: {transfer_npv:.2f}, change: {transfer_change:.2f}")
