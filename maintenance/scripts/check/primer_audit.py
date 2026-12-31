@@ -534,10 +534,16 @@ def validate(root: Path, source: Path, brief: Path, audit: Path) -> list[str]:
     revision_errors, reviewed_source, digest = revision_findings(root, source_path(root, source), brief, audit)
     errors.extend(revision_errors)
     audit_text = audit.read_text(encoding="utf-8")
-    findings, numerical_open = NUMERICAL["numerical_findings"](
-        root, source, brief.read_text(encoding="utf-8"), audit_text
-    )
+    brief_text = brief.read_text(encoding="utf-8")
+    findings, numerical_open = NUMERICAL["numerical_findings"](root, source, brief_text, audit_text)
     errors.extend(findings)
+    # Standalone locator and coverage probes can use minimal fixtures. All
+    # project pairs and audits making reviewer claims require declarations.
+    if brief.name.endswith(".brief.md") or audit.name.endswith(".audit.md") or "Reviewer(s)" in metadata(audit_text):
+        from primer_review_acceptance import assignment_findings
+        errors.extend(assignment_findings(root, source, brief, audit,
+                                          metadata(audit_text).get("Source revision", ""),
+                                          bool(NUMERICAL["records"](brief_text))))
     errors.extend(checklist_findings(audit_text, numerical_open=numerical_open))
     if reviewed_source:
         committed = subprocess.run(

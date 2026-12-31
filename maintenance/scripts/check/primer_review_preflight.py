@@ -190,42 +190,74 @@ def _assignment(record: dict, known: set[str] | None) -> str:
     return "formal, no declared overlap" if purpose == "formal" else purpose
 
 
+def check_assignment(brief: Path, revision: str, source: Path, record: dict) -> tuple[str, dict]:
+    """Check the proposed assignment and bind it to the exact reviewed inputs."""
+    if not isinstance(record, dict):
+        raise ValueError("review declaration must be a JSON object")
+    data = brief.read_bytes()
+    text = data.decode("utf-8")
+    known = None
+    errors = []
+    if record.get("purpose") == "formal":
+        brief_revision, expected = evidence._validate_brief(text, errors)
+        if brief_revision != revision:
+            errors.append("brief source revision does not match the proposed source")
+        if not re.search(r"^## First-draft reader checkpoint[ \t]*$", outside_fences(text), re.M):
+            errors.append("missing First-draft reader checkpoint")
+        routes = {route: tier for (route, _), tier in expected.items()}
+        _checkpoint(text, revision, routes, source, errors)
+        known = {"*", *routes, *(f"{route}/{concept}" for route, concept in expected)}
+    label = _assignment(record, known)
+    if errors:
+        raise ValueError("\n".join(errors))
+    binding = {"brief": brief.name, "brief_sha256": hashlib.sha256(data).hexdigest(),
+               "source": source.name, "source_revision": revision, "declaration": record}
+    return label, binding
+
+
+def verify_assignment(brief: Path, revision: str, source: Path, binding: dict) -> dict:
+    """Revalidate a bound declaration. A saved success message is insufficient."""
+    if not isinstance(binding, dict) or not isinstance(binding.get("declaration"), dict):
+        raise ValueError("expected a bound formal review declaration")
+    record = binding["declaration"]
+    if record.get("purpose") != "formal":
+        raise ValueError("formal review requires a formal assignment")
+    _, current = check_assignment(brief, revision, source, record)
+    if binding != current:
+        raise ValueError("stale or mismatched assignment: check the brief hash and source revision")
+    return record
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("brief", type=Path)
     parser.add_argument("revision")
     parser.add_argument("source", type=Path)
     parser.add_argument("record", type=Path)
+    parser.add_argument("--reviewer", help="verify a bound assignment for this reviewer")
+    parser.add_argument("--scope", help="comma-separated actual scopes, including '*' for the whole primer")
     args = parser.parse_args()
-    errors = []
+    if (args.reviewer is None) != (args.scope is None):
+        parser.error("provide both --reviewer and --scope to verify a formal assignment")
     try:
         record = json.loads(args.record.read_text(encoding="utf-8"), object_pairs_hook=_unique_keys)
-        if not isinstance(record, dict):
-            raise ValueError("review declaration must be a JSON object")
-        brief = args.brief.read_bytes()
-        text = brief.decode("utf-8")
-        known = None
-        if record.get("purpose") == "formal":
-            brief_revision, expected = evidence._validate_brief(text, errors)
-            if brief_revision != args.revision:
-                errors.append("brief source revision does not match the proposed source")
-            if not re.search(r"^## First-draft reader checkpoint[ \t]*$", outside_fences(text), re.M):
-                errors.append("missing First-draft reader checkpoint")
-            routes = {route: tier for (route, _), tier in expected.items()}
-            _checkpoint(text, args.revision, routes, args.source, errors)
-            known = {"*", *routes, *(f"{route}/{concept}" for route, concept in expected)}
-        label = _assignment(record, known)
-        if errors:
-            raise ValueError("\n".join(errors))
+        if args.reviewer is not None:
+            binding = record
+            record = verify_assignment(args.brief, args.revision, args.source, binding)
+            if _required(record["reviewer"], "reviewer") != _required(args.reviewer, "reviewer"):
+                raise ValueError("assigned reviewer differs from actual reviewer")
+            if _scopes(record["scope"], "scope", None) != _scopes(args.scope.split(","), "scope", None):
+                raise ValueError("assigned scope differs from actual scope")
+            label = "formal assignment verified"
+        else:
+            label, binding = check_assignment(args.brief, args.revision, args.source, record)
         if record["purpose"] == "formal":
             result = subprocess.run([sys.executable, "-I", str(CHECKS / "primer_draft_check.py"),
                                      str(args.brief), "--source-revision", args.revision, "--source", str(args.source)])
             if result.returncode:
                 return 1
         print(f"primer review preflight passed ({label})")
-        print(json.dumps({"brief": str(args.brief), "brief_sha256": hashlib.sha256(brief).hexdigest(),
-                          "source": str(args.source), "source_revision": args.revision, "declaration": record},
-                         sort_keys=True))
+        print(json.dumps(binding, sort_keys=True))
     except (OSError, ValueError) as exc:
         print(f"primer review preflight failed: {exc}", file=sys.stderr)
         return 1

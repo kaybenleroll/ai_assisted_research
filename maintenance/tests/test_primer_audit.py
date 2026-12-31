@@ -613,6 +613,13 @@ class PrimerAuditTests(unittest.TestCase):
             for helper in ("primer_numerical.py", "primer_markdown.py"):
                 shutil.copyfile(SCRIPT.with_name(helper), checker.with_name(helper))
             checker.write_text(SCRIPT.read_text().replace(original_digest, fixture_digest), encoding="utf-8")
+            # Pin the rebound fixture pair only in this temporary checkout.
+            acceptance = SCRIPT.with_name("primer_review_acceptance.py").read_text()
+            start = acceptance.index("HISTORICAL = {")
+            end = acceptance.index("\n}", start) + 2
+            pair = (hashlib.sha256(brief.read_bytes()).hexdigest(), fixture_digest)
+            checker.with_name("primer_review_acceptance.py").write_text(
+                acceptance[:start] + "HISTORICAL = " + repr({name: pair}) + acceptance[end:])
             registry = root / "maintenance/docs/primer-audit-legacy.json"
             registry.write_text((repository / "maintenance/docs/primer-audit-legacy.json").read_text().replace(
                 original_digest, fixture_digest), encoding="utf-8")
@@ -632,7 +639,8 @@ class PrimerAuditTests(unittest.TestCase):
             env = dict(os.environ, BASE_REF=base, XDG_RUNTIME_DIR=temporary)
             result = subprocess.run(["just", "check-primer-evidence-changed"], cwd=root,
                                     env=env, text=True, capture_output=True)
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("missing Formal review assignment", result.stderr)
             # A registry edit cannot register a changed historical audit.
             audit = root / name / f"{name}.audit.md"
             audit.write_text(audit.read_text() + "\n", encoding="utf-8")
@@ -686,8 +694,8 @@ class PrimerAuditTests(unittest.TestCase):
             subprocess.run(["git", "add", str(new_audit.relative_to(root))], cwd=root, check=True)
             result = subprocess.run(["just", "check-primer-evidence-changed"], cwd=root,
                                     env=env, text=True, capture_output=True)
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            self.assertIn("primer audit check passed", result.stdout)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("missing Formal review assignment", result.stderr)
             subprocess.run(["git", "add", "primer_new/primer_new.brief.md", "primer_new/primer_new.audit.md"], cwd=root, check=True)
             subprocess.run(["git", "commit", "-qm", "new audit"], cwd=root, check=True)
             audit_base = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, check=True,
