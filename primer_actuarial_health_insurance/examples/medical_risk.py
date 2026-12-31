@@ -169,9 +169,27 @@ for invalid in [
         continue
     raise AssertionError("Invalid receipt fraction accepted")
 
-# Match each group's smaller exposure to its original three-month forecast.
+# Each quoted member contributes three months of cover.
+def quarter_exposure(members):
+    return 3 * members
+
+
 quoted_members = pd.Series({"A": 60, "B": 40})
-reduction = 1 - smaller.set_index("group").member_months / (3 * quoted_members)
+quoted_months = quarter_exposure(quoted_members)
+quoted_total = quoted_months.sum()
+print(f"Original quarter: {quoted_total} member-months")
+assert quoted_months.to_dict() == {"A": 180, "B": 120}
+assert quoted_total == member_months == 180 + 120
+
+# Five more members in B add fifteen months even when the groups are reversed.
+changed_members = quoted_members.loc[["B", "A"]].copy()
+changed_members["B"] += 5
+changed_months = quarter_exposure(changed_members)
+assert changed_months.to_dict() == {"A": 180, "B": 135}
+assert changed_months.sum() == quoted_total + 15
+
+# Match each group's smaller exposure to its original three-month forecast.
+reduction = 1 - smaller.set_index("group").member_months / quoted_months
 print("Fall in member-months from the original forecast by group")
 print(reduction.map("{:.1%}".format).to_string())
 assert reduction.index.is_unique and set(reduction.index) == {"A", "B"}
