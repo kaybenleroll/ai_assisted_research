@@ -181,8 +181,13 @@ without_failures = base.loc[base.decision.ne("survival failed")]
 assert doubled_counts(without_failures) == {"candidates": 74, "covered": 54, "qualifying": 54}
 assert doubled_counts(base.iloc[:0]) == {"candidates": 0, "covered": 0, "qualifying": 0}
 
+# Count people entitled to payment under each survival clause.
+short_payees = short.decision.eq("payable").sum()
+extra_payees = short_payees - base.decision.eq("payable").sum()
+print(f"10-day clause: {short_payees} payees, {extra_payees} more than under 30 days")
+assert short_payees == 30 and extra_payees == 3
 assert set(short.loc[short.cash.gt(base.cash), "person"]) == {1, 2, 3}
-check(short.cash.sum() - base.cash.sum(), 3 * 50000)
+check(short.cash.sum() - base.cash.sum(), extra_payees * lump_sum)
 assert updates.decision.tolist() == ["pending", "payable", "survival failed"]
 boundary = late.head(1).assign(death_day=380, last_alive=379)
 assert classify(boundary, 30).decision.item() == "survival failed"

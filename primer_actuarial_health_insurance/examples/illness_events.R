@@ -181,8 +181,13 @@ check(empty$candidates, 0)
 check(empty$covered, 0)
 check(empty$qualifying, 0)
 
+# Count people entitled to payment under each survival clause.
+short_payees <- sum(short$decision == "payable")
+extra_payees <- short_payees - sum(base$decision == "payable")
+cat(sprintf("10-day clause: %d payees, %d more than under 30 days\n", short_payees, extra_payees))
+stopifnot(short_payees == 30, extra_payees == 3)
 check(short$person[short$cash > base$cash], 1:3)
-check(sum(short$cash) - sum(base$cash), 3 * 50000)
+check(sum(short$cash) - sum(base$cash), extra_payees * lump_sum)
 
 boundary <- late |> slice(1) |> mutate(death_day = 380, last_alive = 379)
 nullable <- late |> mutate(across(c(last_alive, death_day), as.integer))

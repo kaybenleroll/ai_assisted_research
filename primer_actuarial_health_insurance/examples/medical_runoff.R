@@ -386,6 +386,19 @@ comparison |>
   print(row.names = FALSE)
 # sync:end medical-closure
 
+# An April report still counts towards the month of treatment.
+monthly_counts <- quarter_reports |>
+  summarise(closed = n(), by_cutoff = sum(reported <= cutoff), .by = c(month, group, service))
+b_admissions <- monthly_counts |>
+  filter(group == "B", service == "admission") |>
+  arrange(month)
+cat("Group B admissions by service month at closure and at 31 March\n")
+print(b_admissions)
+stopifnot(identical(b_admissions$month, service_months),
+          identical(format(late_admission$reported, "%Y-%m"), "2026-04"))
+check(b_admissions$closed, c(1, 2, 2))
+check(b_admissions$by_cutoff, c(1, 2, 1))
+
 # Separate the visits already reported in March from those first seen in April.
 known_visits <- mar |> filter(service == "visit")
 late_cost <- sum(late_visits$benefit) / 100
@@ -409,7 +422,7 @@ print(filter(group_gap, service == "admission"))
 check(count_gap$extra[count_gap$service == "visit"], 97 - 3 * 30.8)
 check(count_gap$extra[count_gap$service == "admission"], 7 - 3 * 2.2)
 check(group_gap$extra[group_gap$group == "B" & group_gap$service == "admission"],
-      (1 + 2 + 2) - 120 * 0.04)
+      sum(b_admissions$closed) - 120 * 0.04)
 for (kind in count_gap$service) {
   check(count_gap$extra[count_gap$service == kind], sum(group_gap$extra[group_gap$service == kind]))
 }
@@ -446,7 +459,7 @@ benchmarks <- tribble(
   "A",    "visit",     12 + 14 + 15,  13.2 * 3,      95.20,
   "A",    "admission", 1 + 0 + 1,     0.60 * 3,     336.80,
   "B",    "visit",     18 + 18 + 20,  17.6 * 3,     217.60,
-  "B",    "admission", 1 + 2 + 2,     1.60 * 3,     336.80
+  "B",    "admission", sum(b_admissions$closed), 1.60 * 3, 336.80
 )
 matched <- comparison |>
   full_join(benchmarks, by = c("group", "service"), relationship = "one-to-one")

@@ -377,6 +377,20 @@ print("Closed quarter against the quoted mix, subject to enrolment checks")
 print(comparison[["group", "service", "expected", "observed", "difference"]])
 # sync:end medical-closure
 
+# An April report still counts towards the month of treatment.
+monthly_counts = (
+    quarter_reports.assign(by_cutoff=quarter_reports.reported.le(cutoff))
+    .groupby(["month", "group", "service"])
+    .agg(closed=("line_id", "size"), by_cutoff=("by_cutoff", "sum"))
+)
+b_admissions = monthly_counts.xs(("B", "admission"), level=["group", "service"])
+print("Group B admissions by service month at closure and at 31 March")
+print(b_admissions.to_string())
+assert b_admissions.index.equals(service_months)
+assert b_admissions.closed.tolist() == [1, 2, 2]
+assert b_admissions.by_cutoff.tolist() == [1, 2, 1]
+assert late_admission.reported.dt.strftime("%Y-%m").tolist() == ["2026-04"]
+
 # Separate the visits already reported in March from those first seen in April.
 known_visits = mar.loc[mar.service == "visit"]
 late_cost = late_visits.benefit.sum() / 100
@@ -400,7 +414,7 @@ print("Admission count above forecast by group")
 print(by_group.xs("admission", level="service").round(2).to_string())
 check(count_gap["visit"], 97 - 3 * 30.8)
 check(count_gap["admission"], 7 - 3 * 2.2)
-check(by_group["B", "admission"], (1 + 2 + 2) - 120 * 0.04)
+check(by_group["B", "admission"], b_admissions.closed.sum() - 120 * 0.04)
 for service, gap in count_gap.items():
     check(gap, by_group.xs(service, level="service").sum())
 
@@ -432,7 +446,7 @@ benchmarks = {
     ("A", "visit"): (12 + 14 + 15, 13.2 * 3, 95.20),
     ("A", "admission"): (1 + 0 + 1, 0.60 * 3, 336.80),
     ("B", "visit"): (18 + 18 + 20, 17.6 * 3, 217.60),
-    ("B", "admission"): (1 + 2 + 2, 1.60 * 3, 336.80),
+    ("B", "admission"): (b_admissions.closed.sum(), 1.60 * 3, 336.80),
 }
 assert comparison.observed.sum() == len(quarter_reports)
 for row in comparison.itertuples():
