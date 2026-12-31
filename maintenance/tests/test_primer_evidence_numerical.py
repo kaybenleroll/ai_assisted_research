@@ -81,6 +81,8 @@ script = "examples/renewal.R"
 
     def test_inventory_and_independent_decisions(self):
         self.assertEqual(self.check(SUBTOTAL + CHANGE), "")
+        comparison = "A = 1728 < 5312 and B = 3584 > 1728"
+        self.assertEqual(self.check(SUBTOTAL.replace("visits plus admissions at old prices", comparison) + CHANGE), "")
         self.assertIn("missing result records: subtotal", self.check(CHANGE))
         self.assertIn("unknown or duplicate", self.check(CHANGE + CHANGE))
         self.assertIn("unknown or duplicate", self.check(SUBTOTAL + CHANGE.replace("change:", "other:")))
@@ -88,6 +90,14 @@ script = "examples/renewal.R"
         self.assertIn("unresolved numerical", self.check(GAP + CHANGE, release="not-ready", metadata="ready"))
         self.assertEqual(self.check(GAP + CHANGE, release="not-ready"), "")
         self.assertIn("unresolved numerical", self.check(GAP.replace("gap", "not-checked") + CHANGE))
+        self.assertIn("unresolved numerical", self.check(GAP + CHANGE, release="not-ready", metadata="ready\n```\n- Readiness decision: not-ready\n```"))
+        self.assertIn("unresolved numerical", self.check(GAP + CHANGE, release="not-ready", metadata="not-ready\n- Readiness  decision: ready"))
+        self.assertIn("unresolved numerical", self.check(GAP + CHANGE, release="not-ready", metadata="not-ready\n-Readiness decision: ready"))
+        self.assertIn("unresolved numerical", self.check(GAP + CHANGE, release="not-ready", metadata="not-ready\n- `Readiness decision`: ready"))
+        self.assertIn("unresolved numerical", self.check(GAP + CHANGE, release="not-ready", metadata="not-ready\n- ``Readiness decision``: ready"))
+        bypass = ("- Readiness  decision: ready\n## Release readiness checklist\n"
+                  "- Content gate: **pass**\n- Release readiness: **not-ready**\n")
+        self.assertIn("unresolved numerical", "\n".join(AUDIT["checklist_findings"](bypass, numerical_open=True)))
         self.assertIn("missing result", self.check("~~~\n" + SUBTOTAL + "~~~\n" + CHANGE))
 
     def test_declared_evidence_is_required_but_ordinary_reviews_are_unchanged(self):
@@ -108,6 +118,15 @@ script = "examples/renewal.R"
             ("verified", "executed", "invalid numerical status"),
             ("mix_by_group", "-", "incomplete verification"),
             ("visits plus admissions at old prices", "TODO", "incomplete verification"),
+            ("visits plus admissions at old prices", "FIXME", "incomplete verification"),
+            ("visits plus admissions at old prices", "not-checked", "incomplete verification"),
+            ("visits plus admissions at old prices", "MISSING — no benchmark", "incomplete verification"),
+            ("visits plus admissions at old prices", "`MISSING`", "incomplete verification"),
+            ("visits plus admissions at old prices", "`not-checked`", "incomplete verification"),
+            ("visits plus admissions at old prices", "**TODO**", "incomplete verification"),
+            ("visits plus admissions at old prices", "TODO: independently derive", "incomplete verification"),
+            ("visits plus admissions at old prices", "<benchmark> (pending)", "incomplete verification"),
+            ("visits plus admissions at old prices", "****", "incomplete verification"),
             ("swap groups and expect unchanged labelled costs", "pending", "incomplete verification"),
             ("A and B reconcile", "-", "finding or remaining work"),
             ("| currency/month, exact cents", "", "eight nonempty"),

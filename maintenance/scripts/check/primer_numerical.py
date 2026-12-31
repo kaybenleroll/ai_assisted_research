@@ -10,7 +10,13 @@ from pathlib import Path
 
 RECORD = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+Numerical (?:coverage|revision|result)\b", re.I)
 IDENTIFIER = re.compile(r"[A-Za-z][A-Za-z0-9_-]*")
-MISSING = re.compile(r"(?:[-–—]|n/?a|none|pending|todo|tbd|\.\.\.|<.*>)", re.I)
+MISSING = re.compile(r"(?:[-–—]|n/?a|none|pending|not-checked|todo|tbd|fixme|missing(?:\s+[—-].+|\s*:.+)?|\.\.\.|<.*>)", re.I)
+PLACEHOLDER = re.compile(r"<[A-Za-z][A-Za-z0-9 _-]*>|\b(?:TODO|TBD|FIXME)\b", re.I)
+
+
+def missing(value: str) -> bool:
+    plain = value.strip("`*_ ")
+    return not plain or bool(MISSING.fullmatch(plain) or PLACEHOLDER.search(plain))
 
 
 def records(text: str) -> list[str]:
@@ -85,7 +91,7 @@ def numerical_findings(root: Path, source: Path, brief: str, audit: str) -> tupl
             status, ranges, ids, output, benchmark, units, challenge, finding = cells
             if status not in {"verified", "gap", "not-checked"}:
                 raise ValueError(f"{name}: invalid numerical status")
-            if MISSING.fullmatch(finding):
+            if missing(finding):
                 raise ValueError(f"{name}: finding or remaining work required")
             for span in ranges.split(","):
                 match = re.fullmatch(r"([1-9]\d*)(?:-([1-9]\d*))?", span.strip())
@@ -100,7 +106,7 @@ def numerical_findings(root: Path, source: Path, brief: str, audit: str) -> tupl
             if status == "verified":
                 if not languages <= supplied:
                     raise ValueError(f"{name}: missing promised example languages")
-                if any(MISSING.fullmatch(value) for value in (output, benchmark, units, challenge)):
+                if any(missing(value) for value in (output, benchmark, units, challenge)):
                     raise ValueError(f"{name}: incomplete verification evidence")
             else:
                 incomplete = True

@@ -345,9 +345,27 @@ def checklist_findings(text: str, *, numerical_open: bool = False) -> list[str]:
             errors.append(f"audit: malformed {name} entry in checklist")
         else:
             decisions[name] = match.group(1)
-    if numerical_open and (decisions.get("Release readiness") == "ready"
-                           or metadata(text).get("Readiness decision") == "ready"):
-        errors.append("audit: unresolved numerical evidence prevents ready status")
+    if numerical_open:
+        # A fenced example is not a decision, and whitespace must not hide a
+        # duplicate or a conflicting ready declaration from this gate.
+        fields = []
+        fence = None
+        for line in text.splitlines():
+            marker = re.match(r"^ {0,3}(`{3,}|~{3,})", line)
+            if marker:
+                token = marker.group(1)
+                if fence is None:
+                    fence = (token[0], len(token))
+                elif token[0] == fence[0] and len(token) >= fence[1] and not line[marker.end():].strip():
+                    fence = None
+            elif fence is None:
+                field = re.match(r"^\s*[-+*]\s*`*Readiness\s+decision`*\s*:\s*(.*?)\s*$", line, re.I)
+                if field:
+                    fields.append(field.group(1).strip("`* ").lower())
+        if len(fields) != 1 or fields[0] != "not-ready":
+            errors.append("audit: unresolved numerical evidence requires exactly one unfenced Readiness decision: not-ready")
+        if decisions.get("Release readiness") == "ready":
+            errors.append("audit: unresolved numerical evidence prevents ready status")
     if decisions.get("Content gate") == "fail" and decisions.get("Release readiness") == "ready":
         errors.append("audit: Release readiness cannot be ready when Content gate is fail")
     if decisions.get("Structural gate") in ("fail", "not-checked") and decisions.get("Release readiness") == "ready":
