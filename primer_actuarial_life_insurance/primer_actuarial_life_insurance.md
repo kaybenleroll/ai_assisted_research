@@ -26,7 +26,7 @@ A small event extract illustrates how records become model inputs. Dates are ill
 
 Under this extract's rules the start-of-year count is three, with one recorded death and one lapse. It would be wrong to infer a reliable 33% mortality probability from one death in three records: the sample is tiny and the other 997 policies are absent. An event date after the observation end is not a year-one event; a missing event is not proof of survival. Check the event source against policy status and reconcile the opening count plus entries, less exits, to the closing count. Duplicate death records must be resolved against their source, not simply counted twice.
 
-Exposure is the time a policy was at risk during the observation period. Under a stipulated day-count convention, the death on 30 June and lapse on 30 September contribute approximately half and three quarters of a year, while C contributes a full year. This differs from counting three start-of-year policies: the appropriate denominator depends on the rate being estimated. A central death rate formed as deaths divided by person-years is not automatically a one-year death probability. The model below takes the conditional probabilities as inputs and does not estimate them from this fragment.
+Exposure is the time a policy was at risk during the observation period. Count days from issue inclusive to exit exclusive, or to 1 January 2028 exclusive for C. The death on 30 June and lapse on 30 September contribute 180/365 and 272/365 of a year, approximately half and three quarters. C contributes 365/365, a full year. This differs from counting three start-of-year policies: the appropriate denominator depends on the rate being estimated. A central death rate formed as deaths divided by person-years is not automatically a one-year death probability. The model below takes the conditional probabilities as inputs and does not estimate them from this fragment.
 
 The timeline makes the valuation convention explicit:
 
@@ -72,7 +72,9 @@ A timing correction also changes the answer. If premiums are instead paid at eac
 
 ### Reproduce the schedule
 
-The following equivalent examples print per-year expected cohort counts and per-issued-policy present-value contributions, followed by totals. Python requires pandas; R requires dplyr. Values are rounded for display only.
+The examples begin with the three records and the two population mixes. In the pricing table, compare opening `in_force` with `after_year` after deaths and lapses. The last row gives the count immediately before expiry. The premium calculation uses the opening count, except in the arrears comparison. The transfer uses its own 500 entrants. Python requires pandas and R requires dplyr. Values are rounded for display only.
+
+To test a change, edit one named input and read the labelled result before the original hand checks. A check against the original figures can then stop the run. Restore the original input before continuing to another case. A changed result needs its own arithmetic check.
 
 **Python:**
 
@@ -80,7 +82,40 @@ The following equivalent examples print per-year expected cohort counts and per-
 import pandas as pd
 
 
-def price(q, lapse):
+# Separate three-policy extract. Count days from issue up to, but not including, exit.
+start = pd.Timestamp("2027-01-01")
+end = pd.Timestamp("2028-01-01")
+extract = pd.DataFrame({
+    "policy": ["A", "B", "C"],
+    "event": ["death", "lapse", "none"],
+    "exit_date": pd.to_datetime(["2027-06-30", "2027-09-30", None]),
+})
+extract["covered_at_end"] = extract.exit_date.isna()
+extract["days"] = (extract.exit_date.fillna(end) - start).dt.days
+extract["person_years"] = extract.days / (end - start).days
+event_counts = extract.event.value_counts()
+print(extract.to_string(index=False))
+print("Opening, deaths, lapses and closing:", len(extract),
+      event_counts["death"], event_counts["lapse"], extract.covered_at_end.sum())
+
+# Same two rates, different population weights.
+mix = pd.DataFrame({"q": [0.005, 0.015], "portfolio": [200, 800]})
+reference_q = mix.q.mean()
+mix["deaths"] = mix.portfolio * mix.q
+portfolio_q = mix.deaths.sum() / mix.portfolio.sum()
+reference_deaths = reference_q * mix.portfolio.sum()
+print("Reference and portfolio probabilities:", reference_q, portfolio_q)
+print("Expected deaths by group:", mix.deaths.tolist())
+print("Reference, portfolio and understatement:", reference_deaths,
+      mix.deaths.sum(), mix.deaths.sum() - reference_deaths)
+
+# The main contract and the smaller transfer case use the same timing.
+interest = 0.03
+death_benefit = 100000
+expense, allowance = 20, 10
+issue_q = 0.01
+
+def price(q, lapse, entrants=1000):
     # Both inputs describe mutually exclusive exits in the same year.
     if not (0 <= q <= 1 and 0 <= lapse <= 1 and q + lapse <= 1):
         raise ValueError("q and lapse must be non-negative and sum to at most one")
@@ -89,19 +124,21 @@ def price(q, lapse):
     in_force_probability = (1 - q - lapse) ** (year - 1)
     death_probability = in_force_probability * q
     lapse_probability = in_force_probability * lapse
-    discount_factor = 1 / 1.03
+    discount_factor = 1 / (1 + interest)
 
     # Counts describe the cohort; present values are per issued policy.
     table = pd.DataFrame(
         {
             "year": year,
-            "in_force": 1000 * in_force_probability,
-            "deaths": 1000 * death_probability,
-            "lapses": 1000 * lapse_probability,
-            "benefit_pv": 100000 * death_probability * discount_factor**year,
+            "in_force": entrants * in_force_probability,
+            "deaths": entrants * death_probability,
+            "lapses": entrants * lapse_probability,
+            "benefit_pv": death_benefit * death_probability * discount_factor**year,
             "premium_unit_pv": in_force_probability * discount_factor ** (year - 1),
         }
     )
+
+    table["after_year"] = table.in_force - table.deaths - table.lapses
 
     # Equate the expected present values of benefits and premiums.
     benefit = table["benefit_pv"].sum()
@@ -112,8 +149,8 @@ def price(q, lapse):
 
 
 for label, lapse in [("base", 0), ("lapse", 0.02)]:
-    table, benefit, annuity, net = price(q=0.01, lapse=lapse)
-    gross = net + 20 + 10
+    table, benefit, annuity, net = price(q=issue_q, lapse=lapse)
+    gross = net + expense + allowance
 
     print(label)
     print(table.to_string(index=False, float_format=lambda x: f"{x:.6f}"))
@@ -122,8 +159,26 @@ for label, lapse in [("base", 0), ("lapse", 0.02)]:
         f"net={net:.6f} gross={gross:.6f}"
     )
 
+# Move each premium to year end, conditional on surviving that year.
+base, benefit, annuity, net = price(issue_q, 0)
+arrears_factor = annuity * (1 - issue_q) / (1 + interest)
+arrears_premium = benefit / arrears_factor
+print("Base arrears premium (£):", arrears_premium)
+
+# Different entrants and competing probabilities, same count convention.
+transfer, _, _, _ = price(0.02, 0.03, entrants=500)
+transfer = transfer.set_index("year")
+print("Transfer: remaining after year one and deaths in year two:",
+      transfer.loc[1, "after_year"], transfer.loc[2, "deaths"])
+
 # Independent benchmark for the stated base assumptions.
-assert abs(price(0.01, 0)[3] - 970.873786407767) < 1e-8
+assert abs(net - 970.873786407767) < 1e-8
+assert abs(arrears_premium - 100000 / 99) < 1e-8
+assert transfer.loc[1, "after_year"] == 475 and transfer.loc[2, "deaths"] == 9.5
+assert event_counts["death"] == event_counts["lapse"] == 1
+assert extract.covered_at_end.sum() == 1 and extract.days.sum() == 817
+assert abs(reference_q - 0.01) < 1e-12 and abs(portfolio_q - 0.013) < 1e-12
+assert abs(mix.deaths.sum() - reference_deaths - 3) < 1e-12
 ```
 
 **R:**
@@ -132,14 +187,48 @@ assert abs(price(0.01, 0)[3] - 970.873786407767) < 1e-8
 library(dplyr)
 
 
-price <- function(q, lapse) {
+# Separate three-policy extract. Count days from issue up to, but not including, exit.
+start <- as.Date("2027-01-01")
+end <- as.Date("2028-01-01")
+extract <- tibble(
+  policy = c("A", "B", "C"), event = c("death", "lapse", "none"),
+  exit_date = as.Date(c("2027-06-30", "2027-09-30", NA))
+) |>
+  mutate(
+    covered_at_end = is.na(exit_date),
+    days = as.numeric(coalesce(exit_date, end) - start),
+    person_years = days / as.numeric(end - start)
+  )
+print(extract)
+cat("Opening, deaths, lapses and closing:", nrow(extract), sum(extract$event == "death"),
+    sum(extract$event == "lapse"), sum(extract$covered_at_end), "\n")
+
+# Same two rates, different population weights.
+mix <- tibble(q = c(0.005, 0.015), portfolio = c(200, 800)) |>
+  mutate(deaths = portfolio * q)
+reference_q <- mean(mix$q)
+portfolio_q <- sum(mix$deaths) / sum(mix$portfolio)
+reference_deaths <- reference_q * sum(mix$portfolio)
+print(mix)
+print(list(reference_q = reference_q, portfolio_q = portfolio_q,
+           reference_deaths = reference_deaths, portfolio_deaths = sum(mix$deaths),
+           understatement = sum(mix$deaths) - reference_deaths))
+
+# The main contract and the smaller transfer case use the same timing.
+interest <- 0.03
+death_benefit <- 100000
+expense <- 20
+allowance <- 10
+issue_q <- 0.01
+
+price <- function(q, lapse, entrants = 1000) {
   # Both inputs describe mutually exclusive exits in the same year.
   if (length(q) != 1 || length(lapse) != 1 || is.na(q) || is.na(lapse) ||
         q < 0 || lapse < 0 || q + lapse > 1) {
     stop("q and lapse must be non-negative and sum to at most one")
   }
 
-  discount_factor <- 1 / 1.03
+  discount_factor <- 1 / (1 + interest)
 
   # Counts describe the cohort; present values are per issued policy.
   table <- tibble(year = 1:10) |>
@@ -147,25 +236,26 @@ price <- function(q, lapse) {
       in_force_probability = (1 - q - lapse) ^ (year - 1),
       death_probability = in_force_probability * q,
       lapse_probability = in_force_probability * lapse,
-      in_force = 1000 * in_force_probability,
-      deaths = 1000 * death_probability,
-      lapses = 1000 * lapse_probability,
-      benefit_pv = 100000 * death_probability * discount_factor ^ year,
+      in_force = entrants * in_force_probability,
+      deaths = entrants * death_probability,
+      lapses = entrants * lapse_probability,
+      after_year = in_force - deaths - lapses,
+      benefit_pv = death_benefit * death_probability * discount_factor ^ year,
       premium_unit_pv = in_force_probability * discount_factor ^ (year - 1)
     ) |>
-    select(year, in_force, deaths, lapses, benefit_pv, premium_unit_pv)
+    select(year, in_force, deaths, lapses, after_year, benefit_pv, premium_unit_pv)
 
   # Equate the expected present values of benefits and premiums.
   benefit <- sum(table$benefit_pv)
   annuity <- sum(table$premium_unit_pv)
   net_premium <- benefit / annuity
-  gross_premium <- net_premium + 20 + 10
+  gross_premium <- net_premium + expense + allowance
   list(table = table, benefit = benefit, annuity = annuity,
        net_premium = net_premium, gross_premium = gross_premium)
 }
 
 show_price <- function(result) {
-  print(result$table, n = Inf, width = Inf)
+  print(as.data.frame(result$table), digits = 10)
   cat(sprintf(
     "benefit=%.6f annuity=%.6f net=%.6f gross=%.6f\n",
     result$benefit, result$annuity, result$net_premium, result$gross_premium
@@ -173,13 +263,33 @@ show_price <- function(result) {
 }
 
 cat("base\n")
-show_price(price(q = 0.01, lapse = 0))
+base <- price(q = issue_q, lapse = 0)
+show_price(base)
 
 cat("lapse\n")
-show_price(price(q = 0.01, lapse = 0.02))
+lapse_case <- price(q = issue_q, lapse = 0.02)
+show_price(lapse_case)
+
+# Move each premium to year end, conditional on surviving that year.
+arrears_factor <- base$annuity * (1 - issue_q) / (1 + interest)
+arrears_premium <- base$benefit / arrears_factor
+cat("Base arrears premium (£):", arrears_premium, "\n")
+
+# Different entrants and competing probabilities, same count convention.
+transfer <- price(0.02, 0.03, entrants = 500)$table
+transfer_end <- filter(transfer, year == 1)$after_year
+transfer_deaths <- filter(transfer, year == 2)$deaths
+cat("Transfer: remaining after year one and deaths in year two:",
+    transfer_end, transfer_deaths, "\n")
 
 # Independent benchmark for the stated base assumptions.
-stopifnot(abs(price(0.01, 0)$net_premium - 970.873786407767) < 1e-8)
+stopifnot(abs(base$net_premium - 970.873786407767) < 1e-8,
+          abs(arrears_premium - 100000 / 99) < 1e-8,
+          transfer_end == 475, transfer_deaths == 9.5,
+          sum(extract$event == "death") == 1, sum(extract$event == "lapse") == 1,
+          sum(extract$covered_at_end) == 1, sum(extract$days) == 817,
+          abs(reference_q - 0.01) < 1e-12, abs(portfolio_q - 0.013) < 1e-12,
+          abs(sum(mix$deaths) - reference_deaths - 3) < 1e-12)
 ```
 
 ![Expected policies in force fall from 1,000 at issue to about 904 with no lapse and 737 with 2% lapse at year ten.](figures/in-force.svg)
@@ -208,6 +318,8 @@ The £10 allowance is a target built into the price, not profit already earned. 
 
 The in-force column is the base at 1% mortality; the sensitivity has different in-force counts, calculated in the code. Independently, year one base surplus is 1,000 × £10 × 1.03 = £10,300: the net premium accumulated at 3% covers the £1 million expected claim, leaving the accumulated allowance. Year two is 99% of that, £10,197. At 1.5% mortality, year-one claims are £1.5 million while premium and expense are unchanged, so the surplus is £10,300 − £500,000 = −£489,700. This revised mortality is stipulated for all ten years, not evidence about the portfolio. Discounting each year's contribution at 3% gives £84,216.61 base and −£3,920,644.95 under the sensitivity. The base also checks as £10 × 1,000 × the earlier 8.421661 annuity factor. These are expected values, not realised annual earnings; actual deaths, expenses and investment returns differ.
 
+Try 1.2% projection mortality between the two cases. Keep the issue premium fixed. Year-one claims rise to £1,200,000, so surplus falls to −£189,700. Discounting all ten annual surpluses gives −£1,538,045.72 at issue. Find this row by mortality in the summary, then trace its ten years in the schedule. The original targets are keyed by mortality and checked after display.
+
 A fuller profit test introduces acquisition costs, reserves, tax, capital held and released, investment assumptions, reinsurance and alternative scenarios. Their timing affects amounts available to shareholders. For example, initial capital committed and later releases change the projected shareholder cash flows even when policy cash flows are unchanged. A pricing internal rate of return (IRR) solves for the discount rate making those shareholder cash flows' present value zero; it may be absent or non-unique when signs change repeatedly. Value of new business (VNB) can express the present value of projected future distributable profit on a specified basis; discount rate, risk treatment and capital assumptions must accompany it. Return on equity (ROE) relates profit to equity over a period, and depends on the profit and equity definitions. None is calculable as such from this zero-capital test. The US Actuarial Standards Board's adopted [Actuarial Standard of Practice (ASOP) No. 54, *Pricing of Life Insurance and Annuity Products*](https://www.actuarialstandardsboard.org/asops/pricing-of-life-insurance-and-annuity-products/) describes these profitability measures and modelling considerations.
 
 Accounting profit follows its reporting basis and timing; regulatory capital follows its applicable prudential rules and stresses. Neither equals this cash contribution by definition. For example, the [IFRS Foundation](https://www.ifrs.org/supporting-implementation/supporting-materials-by-ifrs-standards/ifrs-17/key-terms/) describes the contractual service margin as unearned profit recognised as services are provided. It is not the £10 pricing allowance. The test assumes a flat mortality rate, no lapse or selection, no tax, capital, acquisition cost, reinsurance or stochastic variability, and a single deterministic investment rate; it is not a statutory calculation.
@@ -219,26 +331,37 @@ Accounting profit follows its reporting basis and timing; regulatory capital fol
 ```python
 import pandas as pd
 
-# Premium is fixed at issue; compare two subsequent mortality assumptions.
-premium = 100000 * 0.01 / 1.03 + 30
-for mortality in (0.01, 0.015):
-    # Premiums after expenses earn interest before year-end claims.
-    years = pd.DataFrame({'year': range(1, 11)})
-    years['in_force'] = 1000 * (1 - mortality) ** (years['year'] - 1)
-    years['start_net'] = years['in_force'] * (premium - 20)
-    years['claims'] = years['in_force'] * mortality * 100000
-    years['year_end_surplus'] = years['start_net'] * 1.03 - years['claims']
+# Fix the issue price before changing the mortality used to project claims.
+issue_q = 0.01
+benefit = 100000
+expense, allowance = 20, 10
+interest = 0.03
+premium = benefit * issue_q / (1 + interest) + expense + allowance
+print(f"Issue premium per policy (£): {premium:.6f}")
 
-    # Independent benchmarks from the allowance and geometric cash-flow sums.
-    expected_first, expected_pv = ((10300, 84216.6113) if mortality == 0.01
-                                   else (-489700, -3920644.9488))
-    present_value = (years['year_end_surplus'] / 1.03 ** years['year']).sum()
-    assert abs(years['year_end_surplus'].iloc[0] - expected_first) < 0.01
-    assert abs(present_value - expected_pv) < 0.01
+# One row per mortality assumption and year. Start flows earn interest.
+scenarios = pd.DataFrame({"mortality": [issue_q, 0.012, 0.015]}).drop_duplicates()
+years = scenarios.merge(pd.DataFrame({"year": range(1, 11)}), how="cross")
+years["in_force"] = 1000 * (1 - years.mortality) ** (years.year - 1)
+years["start_net"] = years.in_force * (premium - expense)
+years["claims"] = years.in_force * years.mortality * benefit
+years["year_end_surplus"] = years.start_net * (1 + interest) - years.claims
+years["present_value"] = years.year_end_surplus / (1 + interest) ** years.year
 
-    print(f'\nmortality = {mortality:.1%}')
-    print(years.round(2).to_string(index=False))
-    print('issue-date PV:', round(present_value, 2))
+first_year = years.loc[years.year == 1].set_index("mortality")
+results = pd.DataFrame({
+    "first_year": first_year.year_end_surplus,
+    "issue_date_pv": years.groupby("mortality").present_value.sum(),
+})
+print(years.round(2).to_string(index=False))
+print(results.round(2).to_string())
+
+# Independent allowance and geometric-sum targets for the original cases.
+targets = {0.01: (10300, 84216.6113), 0.015: (-489700, -3920644.9488)}
+for mortality, (first, pv) in targets.items():
+    if mortality in results.index:
+        assert abs(results.loc[mortality, "first_year"] - first) < 0.01
+        assert abs(results.loc[mortality, "issue_date_pv"] - pv) < 0.01
 ```
 
 **R:**
@@ -246,41 +369,43 @@ for mortality in (0.01, 0.015):
 ```r
 library(dplyr)
 
-# The issue premium stays fixed in both mortality scenarios.
-premium <- 100000 * 0.01 / 1.03 + 30
+# Fix the issue price before changing the mortality used to project claims.
+issue_q <- 0.01
+benefit <- 100000
+expense <- 20
+allowance <- 10
+interest <- 0.03
+premium <- benefit * issue_q / (1 + interest) + expense + allowance
+cat(sprintf("Issue premium per policy (£): %.6f\n", premium))
 
-# Targets are independently calculated from the allowance and geometric sums.
-scenarios <- tibble(
-  scenario = c("base", "higher mortality"),
+# One row per mortality assumption and year. Start flows earn interest.
+scenarios <- tibble(mortality = c(issue_q, 0.012, 0.015)) |> distinct()
+years <- cross_join(scenarios, tibble(year = 1:10)) |>
+  mutate(
+    in_force = 1000 * (1 - mortality) ^ (year - 1),
+    start_net = in_force * (premium - expense),
+    claims = in_force * mortality * benefit,
+    year_end_surplus = start_net * (1 + interest) - claims,
+    present_value = year_end_surplus / (1 + interest) ^ year
+  )
+results <- years |>
+  summarise(
+    first_year = year_end_surplus[year == 1],
+    issue_date_pv = sum(present_value),
+    .by = mortality
+  )
+print(as.data.frame(years), digits = 10)
+print(as.data.frame(results), digits = 10)
+
+# Independent allowance and geometric-sum targets for the original cases.
+targets <- tibble(
   mortality = c(0.01, 0.015),
   expected_first = c(10300, -489700),
   expected_pv = c(84216.6113, -3920644.9488)
 )
-
-# One row per scenario and year; all amounts are expected cohort cash flows.
-years <- cross_join(scenarios, tibble(year = 1:10)) |>
-  mutate(
-    in_force = 1000 * (1 - mortality) ^ (year - 1),
-    start_net = in_force * (premium - 20),
-    claims = in_force * mortality * 100000,
-    year_end_surplus = start_net * 1.03 - claims,
-    present_value = year_end_surplus / 1.03 ^ year
-  )
-
-# Compare each scenario's first year and total value with its own targets.
-checks <- years |>
-  group_by(scenario, mortality, expected_first, expected_pv) |>
-  summarise(
-    first_year = first(year_end_surplus, order_by = year),
-    issue_date_pv = sum(present_value),
-    .groups = "drop"
-  )
-
+checks <- inner_join(results, targets, by = "mortality", relationship = "one-to-one")
 stopifnot(all(abs(checks$first_year - checks$expected_first) < 0.01))
 stopifnot(all(abs(checks$issue_date_pv - checks$expected_pv) < 0.01))
-
-print(years, n = Inf, width = Inf)
-print(checks, n = Inf, width = Inf)
 ```
 
 
@@ -330,7 +455,7 @@ years = pd.DataFrame({
     "expenses": [20.0, 20.0],
     "reserve_close": [50.0, 0.0],
     "capital_close": [70.0, 0.0],
-}).set_index("year")
+}).set_index("year").sort_index()
 
 # Acquisition and the first capital contribution both occur at issue.
 initial = -acquisition - initial_capital
@@ -340,12 +465,13 @@ print(f"Issue cash (£000): {initial:.2f}")
 
 def project(schedule):
     # Every closing balance becomes the next year's opening balance.
-    flows = schedule.copy()
+    flows = schedule.sort_index().copy()
     reserve = flows["reserve_close"]
     capital = flows["capital_close"]
-    flows["reserve_release"] = reserve.shift(fill_value=0) - reserve
-    opening_capital = capital.shift(fill_value=initial_capital)
-    flows["capital_release"] = opening_capital - capital
+    flows["reserve_open"] = reserve.shift(fill_value=0)
+    flows["reserve_release"] = flows.reserve_open - reserve
+    flows["capital_open"] = capital.shift(fill_value=initial_capital)
+    flows["capital_release"] = flows.capital_open - capital
 
     flows["cash_to_shareholder"] = (
         premium - flows["claims"] - flows["expenses"]
@@ -358,7 +484,10 @@ def project(schedule):
 # Each extra £1,000 of annual premium adds the sum of the discount factors.
 base = project(years)
 npv = initial + base["present_value"].sum()
-required_premium = premium - npv / sum(discount)
+premium_factor = sum(discount)
+premium_increase = -npv / premium_factor
+required_premium = premium + premium_increase
+print("Premium factor and annual increase (£000):", premium_factor, premium_increase)
 print("Base (£000)")
 print(base.round(4).to_string())
 print(f"NPV: {npv:.2f}, break-even annual premium: {required_premium:.2f}")
@@ -368,9 +497,12 @@ revised = years.copy()
 revised.loc[1, "capital_close"] = 90.0
 transfer = project(revised)
 transfer_npv = initial + transfer["present_value"].sum()
+transfer_change = transfer_npv - npv
+delayed_capital = revised.loc[1, "capital_close"] - years.loc[1, "capital_close"]
+print("Delayed capital and value lost (£000):", delayed_capital, -transfer_change)
 print("Revised capital (£000)")
 print(transfer.round(4).to_string())
-print(f"Revised NPV: {transfer_npv:.2f}, change: {transfer_npv - npv:.2f}")
+print(f"Revised NPV: {transfer_npv:.2f}, change: {transfer_change:.2f}")
 
 # With unchanged expiry balances, changing release dates preserves total cash.
 base_total = base.cash_to_shareholder.sum()
@@ -422,17 +554,23 @@ flows <- scenarios |>
     discount = (1 + rate)^(-year),
     present_value = cash_to_shareholder * discount
   )
-print(flows, width = Inf)
+print(as.data.frame(flows), digits = 9)
 
 # Each extra £1,000 of annual premium adds the sum of the discount factors.
 values <- flows |>
   summarise(
     total_cash = initial + sum(cash_to_shareholder),
     npv = initial + sum(present_value),
-    required_premium = premium - npv / sum(discount)
+    premium_factor = sum(discount),
+    premium_increase = -npv / premium_factor,
+    required_premium = premium + premium_increase
   ) |>
   mutate(change = npv - npv[scenario == "base"])
-print(values, width = Inf)
+print(as.data.frame(values), digits = 9)
+delayed_capital <- filter(flows, scenario == "revised", year == 1)$capital_close -
+  filter(flows, scenario == "base", year == 1)$capital_close
+cat("Delayed capital and value lost (£000):", delayed_capital,
+    -filter(values, scenario == "revised")$change, "\n")
 
 # With unchanged expiry balances, changing release dates preserves total cash.
 stopifnot(diff(range(values$total_cash)) < 1e-8)
@@ -467,6 +605,8 @@ The corrected central death rate is 14 / 992.904110 = **0.014100 per person-year
 A practitioner should retain the 1% model assumption provisionally while investigating source completeness, cohort definition, age and underwriting mix, and experience over additional years and comparable populations. A single corrected count is too small to establish a trend or justify setting the assumption mechanically to 1.4%. One useful sensitivity, used later in the reserve section, changes mortality to 2% while holding the existing premium fixed; it measures a stipulated scenario, not an estimate derived from these 14 deaths. Document the investigation, decision and date, and revisit them as further evidence becomes available. A next step is to assemble several years of comparable, reconciled exposures and deaths, stratify by age and duration, and compare them with a relevant external table. The choice of how much weight to place on the small portfolio versus external experience requires a justified credibility method and evidence about comparability; this case does not fit such a method or produce a revised best estimate. To see the choice of weight, suppose a comparison table supplies 1% and assign the observed 1.4% and table each weight 0.5. The illustrative blend is 0.5 × 1.4% + 0.5 × 1% = **1.2%**; a weight of zero gives 1%, while a weight of one gives 1.4%. This shows sensitivity to the weight, not a fitted credibility model or a recommendation to adopt 1.2%. The single small cohort, possible non-comparability and uncertainty about late reporting remain material. The decision remains provisional until the broader analysis is done.
 
 The complete examples construct both dated tables, compute exposure and reconcile records. Python requires pandas and R requires dplyr. They check unique identifiers, event matching and dates for this simple fixture; they are not production ingestion or a complete data-quality control system.
+
+Move the report cut-off to 1 February 2028. Both late reports now appear in the initial extract, so the count rises to 14 and no IDs are missing. The time at risk and corrected 1.4% proportion stay fixed. Changing the table probability instead affects the expected count and the blend. The same `table_probability` feeds both.
 
 **Python:**
 
@@ -532,11 +672,12 @@ assert (
     corrected_claims["reported_date"] >= corrected_claims["death_date"]
 ).all()
 
-expected = len(policies) * 0.01
+table_probability = 0.01
+expected = len(policies) * table_probability
 initial = len(initial_claims)
 corrected = len(corrected_claims)
 print(f"person-years={person_years:.6f}; missing IDs={missing.tolist()}")
-print(f"expected={expected:.0f}; initial={initial}; corrected={corrected}")
+print(f"expected={expected:g}; initial={initial}; corrected={corrected}")
 print(
     f"A/E initial={initial / expected:.2%}; "
     f"corrected={corrected / expected:.2%}"
@@ -545,21 +686,19 @@ observed_proportion = corrected / len(policies)
 print(f"corrected observed one-year death proportion={observed_proportion:.4%}")
 print(f"corrected central rate={corrected / person_years:.6f} per person-year")
 
-# Hand benchmarks: 986 full years plus 14 periods of 180 days.
-assert abs(person_years - (986 + 14 * 180 / 365)) < 1e-10
-assert missing.tolist() == [13, 14]
-assert (initial, corrected, expected) == (12, 14, 10)
-assert corrected / expected == 1.4
-assert corrected / len(policies) == 0.014
-
 # An illustrative weight, not a calibrated credibility model.
-table_probability = 0.01
-observed_proportion = corrected / len(policies)
 weight = 0.5
 illustrative_assumption = (
     weight * observed_proportion + (1 - weight) * table_probability
 )
 print(f"illustrative weighted assumption={illustrative_assumption:.2%}")
+
+# Hand benchmarks: 986 full years plus 14 periods of 180 days.
+assert abs(person_years - (986 + 14 * 180 / 365)) < 1e-10
+assert missing.tolist() == [13, 14]
+assert (initial, corrected, expected) == (12, 14, 10)
+assert corrected / expected == 1.4
+assert observed_proportion == 0.014
 assert abs(illustrative_assumption - 0.012) < 1e-12
 ```
 
@@ -617,13 +756,14 @@ stopifnot(
 stopifnot(all(corrected_claims$death_date == corrected_claims$termination_date))
 stopifnot(all(corrected_claims$reported_date >= corrected_claims$death_date))
 
-expected <- nrow(policies) * 0.01
+table_probability <- 0.01
+expected <- nrow(policies) * table_probability
 initial <- nrow(initial_claims)
 corrected <- nrow(corrected_claims)
 cat(sprintf("person-years=%.6f; missing IDs=%s\n", person_years,
             paste(missing$policy_id, collapse = ", ")))
 cat(sprintf(
-  "expected=%.0f; initial=%d; corrected=%d\n", expected, initial, corrected
+  "expected=%g; initial=%d; corrected=%d\n", expected, initial, corrected
 ))
 cat(sprintf("A/E initial=%.2f%%; corrected=%.2f%%\n", 100 * initial / expected,
             100 * corrected / expected))
@@ -636,22 +776,20 @@ cat(sprintf(
   "corrected central rate=%.6f per person-year\n", corrected / person_years
 ))
 
-# Hand benchmarks: 986 full years plus 14 periods of 180 days.
-stopifnot(abs(person_years - (986 + 14 * 180 / 365)) < 1e-10)
-stopifnot(identical(missing$policy_id, 13:14))
-stopifnot(initial == 12, corrected == 14, expected == 10)
-stopifnot(corrected / expected == 1.4)
-stopifnot(corrected / nrow(policies) == 0.014)
-
 # An illustrative weight, not a calibrated credibility model.
-table_probability <- 0.01
-observed_proportion <- corrected / nrow(policies)
 weight <- 0.5
 illustrative_assumption <- weight * observed_proportion +
   (1 - weight) * table_probability
 cat(sprintf(
   "illustrative weighted assumption=%.2f%%\n", 100 * illustrative_assumption
 ))
+
+# Hand benchmarks: 986 full years plus 14 periods of 180 days.
+stopifnot(abs(person_years - (986 + 14 * 180 / 365)) < 1e-10)
+stopifnot(identical(missing$policy_id, 13:14))
+stopifnot(initial == 12, corrected == 14, expected == 10)
+stopifnot(corrected / expected == 1.4)
+stopifnot(observed_proportion == 0.014)
 stopifnot(abs(illustrative_assumption - 0.012) < 1e-12)
 ```
 
@@ -691,9 +829,12 @@ This is not evidence that the underlying rates are equal: ten events in each row
 
 Independent arithmetic: 500 × 1% = 5, 500 × 2% = 10, and multiplying each by 4/3 gives 20/3 and 40/3, which sum to 20. The following standalone examples reproduce the arithmetic.
 
+The final stages of these scripts also reproduce the separate credibility, constant-force and lapse comparisons in the next section. They use their own study sizes and do not pool the two duration groups with those examples.
+
 **Python:**
 
 ```python
+from math import exp
 import pandas as pd
 
 # Each row represents 500 policies at the start of an observation year.
@@ -724,13 +865,54 @@ experience["observed_minus_adjusted"] = (
     experience["observed_deaths"] - experience["flat_adjusted_expected"]
 )
 
+experience["observed_rate"] = experience.observed_deaths / experience.exposure
+by_duration = experience.set_index("duration")
+slope = (by_duration.loc["later ultimate", "reference_rate"]
+         / by_duration.loc["early select", "reference_rate"])
+print("Totals: opening, expected, observed and adjusted deaths:",
+      experience.exposure.sum(), experience.expected_deaths.sum(),
+      experience.observed_deaths.sum(), experience.flat_adjusted_expected.sum())
+print("Reference later-to-early ratio:", slope)
 print(experience.to_string(index=False))
 print(f"Aggregate multiplier: {multiplier:.6f}")
 
+# Separate monitoring examples. Keep the study size fixed when changing tolerance.
+expected_events = 384.16
+local_rate, external_rate = 0.012, 0.01
+for tolerance in (0.05, 0.025):
+    threshold = (1.96 / tolerance) ** 2
+    weight = min(1, (expected_events / threshold) ** 0.5)
+    blend = weight * local_rate + (1 - weight) * external_rate
+    print("Tolerance, threshold, weight and blended rate:", tolerance, threshold, weight, blend)
+
+# Convert the illustrative central rate under a constant force.
+force, steps, lives = 0.01, 12, 100000
+monthly_survival = (1 - force / steps) ** steps
+annual_survival = exp(-force)
+annual_death = 1 - annual_survival
+survivors = lives * annual_survival
+deaths = lives * annual_death
+print("Steps, approximate survival, limiting survival and annual death probability:", steps,
+      monthly_survival, annual_survival, annual_death)
+print("Expected deaths and survivors:", deaths, survivors)
+
+# Separate opening cohort, with no person-year conversion.
+opening, lapses, expected_rate = 800, 24, 0.04
+observed_rate = lapses / opening
+expected_lapses = opening * expected_rate
+actual_to_expected = lapses / expected_lapses
+print("Transfer: lapse rate, expected lapses, A/E:",
+      observed_rate, expected_lapses, actual_to_expected)
+
 # Independent hand benchmarks: 20/15, 10 - 20/3, and 10 - 40/3.
 assert abs(multiplier - 4 / 3) < 1e-12
-assert abs(experience.loc[0, "observed_minus_adjusted"] - 10 / 3) < 1e-12
-assert abs(experience.loc[1, "observed_minus_adjusted"] + 10 / 3) < 1e-12
+assert slope == 2 and experience.observed_rate.eq(0.02).all()
+assert abs(threshold - 6146.56) < 1e-8 and abs(weight - 0.25) < 1e-12
+assert abs(blend - 0.0105) < 1e-12
+assert abs(survivors - 99004.9833749168) < 1e-8
+assert expected_lapses == 32 and actual_to_expected == 0.75
+assert abs(by_duration.loc["early select", "observed_minus_adjusted"] - 10 / 3) < 1e-12
+assert abs(by_duration.loc["later ultimate", "observed_minus_adjusted"] + 10 / 3) < 1e-12
 ```
 
 **R:**
@@ -759,13 +941,57 @@ experience <- experience |>
     observed_minus_adjusted = observed_deaths - flat_adjusted_expected
   )
 
-print(experience, n = 2)
+experience <- experience |> mutate(observed_rate = observed_deaths / exposure)
+early <- filter(experience, duration == "early select")
+later <- filter(experience, duration == "later ultimate")
+slope <- later$reference_rate / early$reference_rate
+print(list(opening = sum(experience$exposure), expected = sum(experience$expected_deaths),
+           observed = sum(experience$observed_deaths),
+           adjusted = sum(experience$flat_adjusted_expected), slope = slope))
+print(as.data.frame(experience), digits = 9)
 cat(sprintf("Aggregate multiplier: %.6f\n", multiplier))
+
+# Separate monitoring examples. Keep the study size fixed when changing tolerance.
+expected_events <- 384.16
+local_rate <- 0.012
+external_rate <- 0.01
+for (tolerance in c(0.05, 0.025)) {
+  threshold <- (1.96 / tolerance)^2
+  weight <- min(1, sqrt(expected_events / threshold))
+  blend <- weight * local_rate + (1 - weight) * external_rate
+  print(list(tolerance = tolerance, threshold = threshold, weight = weight, blend = blend))
+}
+
+# Convert the illustrative central rate under a constant force.
+force <- 0.01
+steps <- 12
+lives <- 100000
+monthly_survival <- (1 - force / steps)^steps
+annual_survival <- exp(-force)
+annual_death <- 1 - annual_survival
+survivors <- lives * annual_survival
+deaths <- lives * annual_death
+print(list(monthly_survival = monthly_survival, annual_survival = annual_survival,
+           annual_death = annual_death, deaths = deaths, survivors = survivors))
+
+# Separate opening cohort, with no person-year conversion.
+opening <- 800
+lapses <- 24
+expected_rate <- 0.04
+observed_rate <- lapses / opening
+expected_lapses <- opening * expected_rate
+actual_to_expected <- lapses / expected_lapses
+print(list(observed_rate = observed_rate, expected_lapses = expected_lapses,
+           actual_to_expected = actual_to_expected))
 
 # Independent hand benchmarks: 20/15, 10 - 20/3, and 10 - 40/3.
 stopifnot(abs(multiplier - 4 / 3) < 1e-12)
-stopifnot(abs(experience$observed_minus_adjusted[1] - 10 / 3) < 1e-12)
-stopifnot(abs(experience$observed_minus_adjusted[2] + 10 / 3) < 1e-12)
+stopifnot(slope == 2, all(experience$observed_rate == 0.02),
+          abs(threshold - 6146.56) < 1e-8, weight == 0.25, abs(blend - 0.0105) < 1e-12,
+          abs(survivors - 99004.9833749168) < 1e-8,
+          expected_lapses == 32, actual_to_expected == 0.75)
+stopifnot(abs(early$observed_minus_adjusted - 10 / 3) < 1e-12)
+stopifnot(abs(later$observed_minus_adjusted + 10 / 3) < 1e-12)
 ```
 
 ### A lapse competes with a death claim
@@ -791,6 +1017,8 @@ The observed competing lapse probability on this opening cohort is 30/1,000 = 3%
 Suppose maintenance expenses are £24,000 for 1,000 policy-years. Actual cost is £24 per policy-year against an expected £20, giving an adverse £4,000. Separate acquisition from maintenance, identify fixed and variable costs, and investigate allocation, inflation and unusual projects before projecting £24 indefinitely. A unit cost can rise when volumes fall even if total overhead is unchanged. The denominator must correspond to the expense and period: a claim-handling cost may be better related to claims than policy-years.
 
 For investment monitoring, suppose opening assets of £1 million become £1.04 million with no external flows, on a consistent market-value basis and before fees and tax. Total return is 4%; against 3% on the same opening assets the favourable difference is £10,000. With contributions or benefit payments during the year, timing matters: simply dividing the change in asset value by opening assets would mix return with flows. Check the asset scope, valuation dates, income, fees and benchmark; distinguish realised income from market-value movements. This isolated comparison is not an attribution of total insurance profit, because liabilities and other experience may also change.
+
+The scripts report actual less expected for both amounts. A negative cost difference saves money, while a negative investment difference indicates a shortfall. At £19,000 maintenance cost, the difference is −£1,000 and the cost is £19 per policy-year.
 
 **How much weight should local data receive?** In a separate study the observed mortality rate is 1.2% and the comparable external rate is 1.0%. Credibility is the weight given to local experience when blending the two rates. To choose a weight by the limited-fluctuation method, first ask how much experience would make the local rate sufficiently stable on its own. Here we want a count within 5% of its expected value in about 95% of repetitions of the study. For 400 expected deaths, the tolerance would be 20 deaths either side of 400. It is a relative tolerance, so at a rate of 1% it corresponds to 0.05 percentage points.
 
@@ -869,6 +1097,13 @@ expected_claims = 384.16  # Separate stipulated study size.
 weight = min(1, math.sqrt(expected_claims / full_credibility))
 weighted_rate = weight * 0.012 + (1 - weight) * 0.01
 
+# Illustrate the normal approximation at a separate count of 400.
+count = 400
+spread = normal_cutoff * math.sqrt(count)
+permitted = tolerance * count
+print("Count, approximate half-width and permitted deviation:", count, spread, permitted)
+print("Expected survivors under the constant force:", 100000 - expected_deaths)
+
 # Check independent identities and simple arithmetic benchmarks.
 pooled_rate = table.deaths.sum() / table.exposure.sum()
 assert math.isclose(smoothed_rate, pooled_rate)
@@ -879,9 +1114,9 @@ assert math.isclose(investment_variance, 10000)
 print(f"Lapses: {observed_lapse_rate:.1%}, "
       f"A/E {lapse_actual_to_expected:.0%}")
 print(f"Maintenance: £{expense_per_year:.2f} per policy-year; "
-      f"adverse £{expense_variance:,.0f}")
+      f"actual less expected (£): {expense_variance:+,.0f}")
 print(f"Investment: {investment_return:.1%}; "
-      f"favourable £{investment_variance:,.0f}")
+      f"actual less expected (£): {investment_variance:+,.0f}")
 print(table.to_string(index=False))
 print(f"Smoothed central rate {smoothed_rate:.3%}; "
       f"q {annual_probability:.5%}; deaths {expected_deaths:.2f}")
@@ -939,6 +1174,13 @@ expected_claims <- 384.16  # Separate stipulated study size.
 weight <- min(1, sqrt(expected_claims / full_credibility))
 weighted_rate <- weight * 0.012 + (1 - weight) * 0.01
 
+# Illustrate the normal approximation at a separate count of 400.
+count <- 400
+spread <- normal_cutoff * sqrt(count)
+permitted <- tolerance * count
+print(list(count = count, spread = spread, permitted = permitted,
+           survivors = 100000 - expected_deaths))
+
 # Check independent identities and simple arithmetic benchmarks.
 pooled_rate <- sum(table$deaths) / sum(table$exposure)
 stopifnot(isTRUE(all.equal(smoothed_rate, pooled_rate)))
@@ -948,9 +1190,9 @@ stopifnot(isTRUE(all.equal(investment_variance, 10000)))
 
 cat(sprintf("Lapses: %.1f%%, A/E %.0f%%\n",
             100 * observed_lapse_rate, 100 * lapse_actual_to_expected))
-cat(sprintf("Maintenance: £%.2f per policy-year; adverse £%.0f\n",
+cat(sprintf("Maintenance: £%.2f per policy-year; actual less expected (£): %+.0f\n",
             expense_per_year, expense_variance))
-cat(sprintf("Investment: %.1f%%; favourable £%.0f\n",
+cat(sprintf("Investment: %.1f%%; actual less expected (£): %+.0f\n",
             100 * investment_return, investment_variance))
 print(table)
 cat(sprintf("Smoothed rate %.3f%%; q %.5f%%; deaths %.2f\n",
@@ -1009,6 +1251,8 @@ At time four, before the next premium, compare the original 3% valuation interes
 
 The year-four roll-forward checks timing: at 1%, (52.6825 + 1,000.873786 − 20) × 1.01 = 1,043.8918, matching £1,000 expected death claims plus 0.99 × £44.3352 for survivors. At 3%, the same identity gives £954.1982 on each side. Values shown are rounded after calculation.
 
+At 2% valuation interest, the same fixed premium gives V_4 = −£2.685445 and V_5 = −£2.270597. Both sides of the year-four identity give £997.752109. In the table, select time four and the required interest before comparing the two reserves. The six remaining years are valued separately for each rate.
+
 An independent direct check avoids the recursion. With six remaining years, set v = 1/(1+i), a = Σ from k=0 to 5 of (0.99v)^k, and $V_4$ = [1,000v − (1,000.873786 − 20)]a. This yields £52.6825 at 1% and −£54.4677 at 3%. The result reflects discounting both claims and future premiums, with their different timing; a lower rate does not necessarily increase every contract's net liability. This is a deterministic sensitivity, not a prediction of market movements or an IFRS 17 or prudential measurement. Actual valuation depends on cash-flow characteristics, discount-rate requirements and other assumptions; see the [IFRS Foundation overview](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-17-insurance-contracts/).
 
 ### Reproduce the sensitivity
@@ -1019,40 +1263,50 @@ An independent direct check avoids the recursion. With six remaining years, set 
 import pandas as pd
 
 # Keep the issue premium fixed while changing the valuation interest rate.
-premium = 100000 * 0.01 / 1.03 + 30
-for interest in (0.01, 0.03):
-    reserve = 0.0
-    rows = []
-    for year in range(9, 3, -1):
+q = 0.01
+benefit = 100000
+expense, allowance = 20, 10
+issue_rate = 0.03
+premium = benefit * q / (1 + issue_rate) + expense + allowance
+expected_claims = benefit * q
+print(f"Issue premium per policy (£): {premium:.6f}")
+
+rows = []
+for interest in sorted({0.01, 0.02, issue_rate}):
+    reserve = 0.0  # No further cash flows at time ten.
+    for time in range(9, 3, -1):
         next_reserve = reserve
-        # Discount expected year-end claims and the survivors' next reserve.
-        expected_claims = 1000
-        continuation = 0.99 * next_reserve
+        # Discount the year-end claim and the reserve for continuing policies.
+        continuation = (1 - q) * next_reserve
         future_outgo = (expected_claims + continuation) / (1 + interest)
+        reserve = future_outgo - premium + expense
+        rows.append((interest, time, reserve, next_reserve))
 
-        # Premium and expense occur at the start of the year.
-        reserve = future_outgo - premium + 20
-        rows.append(
-            {"time": year, "reserve": reserve, "next_reserve": next_reserve}
-        )
+table = pd.DataFrame(rows, columns=["interest", "time", "reserve", "next_reserve"])
+table = table.sort_values(["interest", "time"])
+at_four = table.loc[table.time == 4].set_index("interest")
+at_four["left"] = (at_four.reserve + premium - expense) * (1 + at_four.index)
+at_four["right"] = expected_claims + (1 - q) * at_four.next_reserve
+print(table.round(6).to_string(index=False))
+print("Year-four roll-forward (£):")
+print(at_four.round(6).to_string())
 
-    table = pd.DataFrame(rows).sort_values('time')
+if 0.01 in at_four.index and issue_rate in at_four.index:
+    reserve_increase = at_four.loc[0.01, "reserve"] - at_four.loc[issue_rate, "reserve"]
+    print("V4 increase at 1% compared with issue rate (£):", reserve_increase)
 
-    # Independent geometric-sum and roll-forward benchmarks.
-    if interest == 0.01:
-        targets = (52.68245718, 44.33515760, 1043.891806)
-    else:
-        targets = (-54.46773820, -46.26441449, 954.198230)
-    actual = (table.iloc[0]['reserve'], table.iloc[0]['next_reserve'],
-              (table.iloc[0]['reserve'] + premium - 20) * (1 + interest))
-    assert all(abs(a - b) < 0.00001 for a, b in zip(actual, targets))
-
-    print(f'interest {interest:.0%}')
-    print(table.round(4).to_string(index=False))
-    row = table.iloc[0]
-    left = (row['reserve'] + premium - 20) * (1 + interest)
-    right = 1000 + 0.99 * row['next_reserve']
-    print('year-four roll-forward:', round(left, 4), '=', round(right, 4))
+# Compare only the original rates with their independent geometric sums.
+assert (abs(at_four.left - at_four.right) < 1e-8).all()
+targets = {
+    0.01: (52.68245718, 44.33515760, 1043.891806),
+    0.03: (-54.46773820, -46.26441449, 954.198230),
+}
+for rate, (v4, v5, rollforward) in targets.items():
+    if rate in at_four.index:
+        row = at_four.loc[rate]
+        assert abs(row.reserve - v4) < 1e-5
+        assert abs(row.next_reserve - v5) < 1e-5
+        assert abs(row.left - rollforward) < 1e-5
 ```
 
 **R:**
@@ -1061,40 +1315,56 @@ for interest in (0.01, 0.03):
 library(dplyr)
 
 # Keep the issue premium fixed while changing the valuation interest rate.
-premium <- 100000 * 0.01 / 1.03 + 30
-for (interest in c(0.01, 0.03)) {
-  reserve <- 0
-  rows <- list()
-  for (year in 9:4) {
+q <- 0.01
+benefit <- 100000
+expense <- 20
+allowance <- 10
+issue_rate <- 0.03
+premium <- benefit * q / (1 + issue_rate) + expense + allowance
+expected_claims <- benefit * q
+cat(sprintf("Issue premium per policy (£): %.6f\n", premium))
+
+rows <- list()
+for (interest in unique(c(0.01, 0.02, issue_rate))) {
+  reserve <- 0 # No further cash flows at time ten.
+  for (time in 9:4) {
     next_reserve <- reserve
-    # Discount expected year-end claims and the survivors' next reserve.
-    expected_claims <- 1000
-    continuation <- 0.99 * next_reserve
+    # Discount the year-end claim and the reserve for continuing policies.
+    continuation <- (1 - q) * next_reserve
     future_outgo <- (expected_claims + continuation) / (1 + interest)
-
-    # Premium and expense occur at the start of the year.
-    reserve <- future_outgo - premium + 20
-    rows[[length(rows) + 1]] <- tibble(
-      time = year, reserve = reserve, next_reserve = next_reserve
-    )
+    reserve <- future_outgo - premium + expense
+    rows[[length(rows) + 1]] <- tibble(interest, time, reserve, next_reserve)
   }
-
-  table <- bind_rows(rows) |> arrange(time)
-
-  # Independent geometric-sum and roll-forward benchmarks.
-  targets <- if (interest == 0.01) c(52.68245718, 44.33515760, 1043.891806) else
-    c(-54.46773820, -46.26441449, 954.198230)
-  reserve_at_four <- table |> filter(time == 4) |> pull(reserve)
-  next_reserve <- table |> filter(time == 4) |> pull(next_reserve)
-  left <- (reserve_at_four + premium - 20) * (1 + interest)
-  right <- 1000 + 0.99 * next_reserve
-  actual <- c(reserve_at_four, next_reserve, left)
-  stopifnot(all(abs(actual - targets) < 0.00001))
-
-  cat("\ninterest", interest, "\n")
-  print(table, n = 6)
-  cat("year-four roll-forward:", left, "=", right, "\n")
 }
+table <- bind_rows(rows) |> arrange(interest, time)
+at_four <- table |>
+  filter(time == 4) |>
+  mutate(
+    left = (reserve + premium - expense) * (1 + interest),
+    right = expected_claims + (1 - q) * next_reserve
+  )
+print(as.data.frame(table), digits = 10)
+cat("Year-four roll-forward (£):\n")
+print(as.data.frame(at_four), digits = 10)
+
+if (all(c(0.01, issue_rate) %in% at_four$interest)) {
+  reserve_increase <- filter(at_four, interest == 0.01)$reserve -
+    filter(at_four, interest == issue_rate)$reserve
+  cat("V4 increase at 1% compared with issue rate (£):", reserve_increase, "\n")
+}
+
+# Compare only the original rates with their independent geometric sums.
+stopifnot(all(abs(at_four$left - at_four$right) < 1e-8))
+targets <- tibble(
+  interest = c(0.01, 0.03),
+  v4 = c(52.68245718, -54.46773820),
+  v5 = c(44.33515760, -46.26441449),
+  rollforward = c(1043.891806, 954.198230)
+)
+checks <- inner_join(at_four, targets, by = "interest", relationship = "one-to-one")
+stopifnot(all(abs(checks$reserve - checks$v4) < 1e-5))
+stopifnot(all(abs(checks$next_reserve - checks$v5) < 1e-5))
+stopifnot(all(abs(checks$left - checks$rollforward) < 1e-5))
 ```
 
 
@@ -1123,6 +1393,8 @@ This timeline is a text figure, so its timing is available without colour or gra
 
 The examples are standalone alternatives. Both construct the ten-year schedule and calculate the reserves backwards. The year column is the coverage year, so `reserve_before` is V_(year-1), while `reserve_next` is V_year. Outputs are rounded for display only.
 
+Change `q` from 0.01 to 0.012 to reprice at issue. Survival to the start of year two becomes 0.988, with death probability 0.011856 in that year. The benefit EPV is £9,729.335075, gross premium £1,195.048544 and V_5 −£46.085242. The separate 2% stress holds that new premium fixed and gives £3,478.944069. The earlier profit test changed projection mortality after issue, so it kept the original premium. The competing-exit calculation uses `continuation` equal to one less both exit probabilities.
+
 **Python:**
 
 ```python
@@ -1130,10 +1402,11 @@ import pandas as pd
 
 # All amounts are per policy, except probabilities and discount factors.
 q = 0.01
-p = 0.99
+p = 1 - q
 i = 0.03
 benefit = 100_000
 expense = 20
+allowance = 10
 v = 1 / (1 + i)
 
 table = pd.DataFrame({"year": range(1, 11)})
@@ -1146,7 +1419,7 @@ table["premium_pv"] = table["survival_start"] * v ** (table["year"] - 1)
 benefit_value = table["benefit_pv"].sum()
 premium_factor = table["premium_pv"].sum()
 net = benefit_value / premium_factor
-premium = net + 30
+premium = net + expense + allowance
 
 # Work backwards from the end of cover. Index t denotes V_t.
 reserves = [0.0] * 11
@@ -1165,10 +1438,6 @@ print(
 )
 print(f"V0={reserves[0]:.6f} V4={reserves[4]:.6f} V5={reserves[5]:.6f}")
 print(f"rollforward={left:.6f}={right:.6f}")
-assert abs(left - right) < 1e-8
-assert abs(net - benefit * q * v) < 1e-8
-assert abs(reserves[0] + 10 * premium_factor) < 1e-8
-
 # Revalue the remaining five years at 2% mortality, keeping the premium.
 stress_q = 0.02
 stress_p = 1 - stress_q
@@ -1180,17 +1449,14 @@ for t in range(9, 4, -1):
 # Accumulate matched-basis historical cash flows per surviving policy.
 retrospective = 0.0
 for t in range(4):
-    retrospective = ((retrospective + premium - expense - 10) * (1 + i)
+    retrospective = ((retrospective + premium - expense - allowance) * (1 + i)
                      - benefit * q) / p
-matched_prospective = reserves[4] + 10 * sum((p * v) ** k for k in range(6))
-print(f"stress V5={stress_reserve:.6f}")
+matched_prospective = reserves[4] + allowance * sum((p * v) ** k for k in range(6))
+print(f"stress q={stress_q:.2%} fixed premium={premium:.6f} V5={stress_reserve:.6f}")
 print(
     f"matched retrospective V4={retrospective:.6f} "
     f"prospective V4={matched_prospective:.6f}"
 )
-assert abs(stress_reserve - 4360.023989915428) < 1e-8
-assert abs(retrospective - matched_prospective) < 1e-8
-
 # Diagnose the missing start-of-year premium in the time-four roll-forward.
 omitted_left = (reserves[4] - expense) * (1 + i)
 expected_right = benefit * q + p * reserves[5]
@@ -1198,6 +1464,31 @@ omitted_gap = expected_right - omitted_left
 print(f"omitted premium: left={omitted_left:.6f} right={expected_right:.6f}")
 print(f"gap={omitted_gap:.6f}")
 
+# Competing exits: a lapse pays nothing and carries no future reserve.
+lapse, surrender_payment = 0.02, 0
+continuation = 1 - q - lapse
+lapse_reserves = {10: 0.0}
+for t in range(9, 3, -1):
+    lapse_reserves[t] = (
+        (benefit * q + lapse * surrender_payment + continuation * lapse_reserves[t + 1]) * v
+        - premium + expense
+    )
+lapse_left = (lapse_reserves[4] + premium - expense) * (1 + i)
+continuing_value = continuation * lapse_reserves[5]
+lapse_right = benefit * q + lapse * surrender_payment + continuing_value
+print("Competing exits: continuation, V4, V5, continuing value and lapse payment:",
+      continuation, lapse_reserves[4], lapse_reserves[5], continuing_value, lapse * surrender_payment)
+print("Competing-exit roll-forward (£):", lapse_left, lapse_right)
+print("No-lapse survivor contribution (£):", p * reserves[5])
+assert abs(lapse_left - lapse_right) < 1e-8
+assert abs(lapse_reserves[4] + 51.911839) < 1e-6
+assert abs(lapse_reserves[5] + 44.504323) < 1e-6
+
+assert abs(left - right) < 1e-8
+assert abs(net - benefit * q * v) < 1e-8
+assert abs(reserves[0] + allowance * premium_factor) < 1e-8
+assert abs(stress_reserve - 4360.023989915428) < 1e-8
+assert abs(retrospective - matched_prospective) < 1e-8
 # Independent Decimal forward-sum targets, rounded only at the end.
 assert abs(omitted_left - (-76.701770346)) < 1e-7
 assert abs(expected_right - 954.198229655) < 1e-7
@@ -1211,10 +1502,11 @@ library(dplyr)
 
 # All amounts are per policy, except probabilities and discount factors.
 q <- 0.01
-p <- 0.99
+p <- 1 - q
 i <- 0.03
 benefit <- 100000
 expense <- 20
+allowance <- 10
 v <- 1 / (1 + i)
 
 table <- tibble(year = 1:10) |>
@@ -1229,7 +1521,7 @@ table <- tibble(year = 1:10) |>
 benefit_value <- sum(table$benefit_pv)
 premium_factor <- sum(table$premium_pv)
 net <- benefit_value / premium_factor
-premium <- net + 30
+premium <- net + expense + allowance
 
 # R index t + 1 holds V_t; work backwards from the end of cover.
 reserves <- numeric(11)
@@ -1250,10 +1542,6 @@ cat(sprintf(
 ))
 cat(sprintf("V0=%.6f V4=%.6f V5=%.6f\n", reserves[1], reserves[5], reserves[6]))
 cat(sprintf("rollforward=%.6f=%.6f\n", left, right))
-stopifnot(abs(left - right) < 1e-8)
-stopifnot(abs(net - benefit * q * v) < 1e-8)
-stopifnot(abs(reserves[1] + 10 * premium_factor) < 1e-8)
-
 # Revalue the remaining five years at 2% mortality, keeping the premium.
 stress_q <- 0.02
 stress_p <- 1 - stress_q
@@ -1267,18 +1555,16 @@ for (t in 9:5) {
 retrospective <- 0
 for (t in 0:3) {
   retrospective <- (
-    (retrospective + premium - expense - 10) * (1 + i) - benefit * q
+    (retrospective + premium - expense - allowance) * (1 + i) - benefit * q
   ) / p
 }
-matched_prospective <- reserves[5] + 10 * sum((p * v) ^ (0:5))
-cat(sprintf("stress V5=%.6f\n", stress_reserve))
+matched_prospective <- reserves[5] + allowance * sum((p * v) ^ (0:5))
+cat(sprintf("stress q=%.2f%% fixed premium=%.6f V5=%.6f\n",
+            100 * stress_q, premium, stress_reserve))
 cat(sprintf(
   "matched retrospective V4=%.6f prospective V4=%.6f\n",
   retrospective, matched_prospective
 ))
-stopifnot(abs(stress_reserve - 4360.023989915428) < 1e-8)
-stopifnot(abs(retrospective - matched_prospective) < 1e-8)
-
 # Diagnose the missing start-of-year premium in the time-four roll-forward.
 omitted_left <- (reserves[5] - expense) * (1 + i)
 expected_right <- benefit * q + p * reserves[6]
@@ -1288,6 +1574,32 @@ cat(sprintf(
 ))
 cat(sprintf("gap=%.6f\n", omitted_gap))
 
+# Competing exits: a lapse pays nothing and carries no future reserve.
+lapse <- 0.02
+surrender_payment <- 0
+continuation <- 1 - q - lapse
+lapse_reserves <- setNames(numeric(7), 4:10)
+for (t in 9:4) {
+  lapse_reserves[as.character(t)] <-
+    (benefit * q + lapse * surrender_payment +
+       continuation * lapse_reserves[as.character(t + 1)]) * v - premium + expense
+}
+lapse_left <- (lapse_reserves[["4"]] + premium - expense) * (1 + i)
+continuing_value <- continuation * lapse_reserves[["5"]]
+lapse_right <- benefit * q + lapse * surrender_payment + continuing_value
+print(list(continuation = continuation, V4 = lapse_reserves[["4"]],
+           V5 = lapse_reserves[["5"]], continuing_value = continuing_value,
+           lapse_payment = lapse * surrender_payment, left = lapse_left, right = lapse_right,
+           no_lapse_survivor = p * reserves[6]))
+stopifnot(abs(lapse_left - lapse_right) < 1e-8,
+          abs(lapse_reserves[["4"]] + 51.911839) < 1e-6,
+          abs(lapse_reserves[["5"]] + 44.504323) < 1e-6)
+
+stopifnot(abs(left - right) < 1e-8)
+stopifnot(abs(net - benefit * q * v) < 1e-8)
+stopifnot(abs(reserves[1] + allowance * premium_factor) < 1e-8)
+stopifnot(abs(stress_reserve - 4360.023989915428) < 1e-8)
+stopifnot(abs(retrospective - matched_prospective) < 1e-8)
 # Independent Decimal forward-sum targets, rounded only at the end.
 stopifnot(abs(omitted_left - (-76.701770346)) < 1e-7)
 stopifnot(abs(expected_right - 954.198229655) < 1e-7)
@@ -1337,6 +1649,8 @@ rates = [
     0.010, 0.011, 0.012, 0.013, 0.014,
 ]
 benefit = 100000
+expense, allowance = 20, 10
+issue_q = 0.01
 v = 1 / 1.03
 survival = 1.0
 rows = []
@@ -1360,19 +1674,19 @@ schedule["premium_factor"] = schedule["survival"] * schedule["premium_discount"]
 benefit_value = schedule["benefit_pv"].sum()
 annuity_factor = schedule["premium_factor"].sum()
 net = benefit_value / annuity_factor
-premium = net + 30
+premium = net + expense + allowance
 
 # Keep the original premium in force; exclude the £10 allowance from outgo.
-original_premium = 100000 * 0.01 / 1.03 + 30
+original_premium = benefit * issue_q * v + expense + allowance
 reserve = 0.0
-for q in reversed(rates[5:]):
-    reserve = benefit * q * v + (1 - q) * v * reserve - original_premium + 20
+for q in reversed(schedule.loc[schedule.year > 5, "q"].tolist()):
+    reserve = benefit * q * v + (1 - q) * v * reserve - original_premium + expense
 
 baseline_reserve = 0.0
 for _ in range(5):
     baseline_reserve = (
-        benefit * 0.01 * v + 0.99 * v * baseline_reserve
-        - original_premium + 20
+        benefit * issue_q * v + (1 - issue_q) * v * baseline_reserve
+        - original_premium + expense
     )
 print(f"baseline V5={baseline_reserve:.6f}")
 print(f"original gross={original_premium:.6f}")
@@ -1385,7 +1699,8 @@ print(f"benefit={benefit_value:.6f} factor={annuity_factor:.6f}")
 print(f"net={net:.6f} gross={premium:.6f}")
 print(f"fixed-premium V5={reserve:.6f} survival10={survival:.9f}")
 print(f"tail_bound={tail_bound:.6f}")
-assert abs(schedule.loc[1, "death"] - 0.995 * 0.006) < 1e-12
+print("Whole-life benefit EPV bounds (£):", benefit_value, benefit_value + tail_bound)
+assert abs(schedule.set_index("year").loc[2, "death"] - 0.995 * 0.006) < 1e-12
 assert 0 <= tail_bound <= benefit * v ** 11
 
 # Benchmarks from an independent high-precision forward cash-flow sum.
@@ -1408,6 +1723,9 @@ rates <- c(
   0.010, 0.011, 0.012, 0.013, 0.014
 )
 benefit <- 100000
+expense <- 20
+allowance <- 10
+issue_q <- 0.01
 v <- 1 / 1.03
 # Earlier years' survival determines each year's opening exposure.
 schedule <- tibble(year = seq_along(rates), q = rates) |>
@@ -1426,32 +1744,33 @@ survival <- prod(1 - schedule$q)
 benefit_value <- sum(schedule$benefit_pv)
 annuity_factor <- sum(schedule$premium_factor)
 net <- benefit_value / annuity_factor
-premium <- net + 30
+premium <- net + expense + allowance
 
 # Keep the original premium in force; exclude the £10 allowance from outgo.
 # Each reserve depends on the next year, so calculate backwards recursively.
-original_premium <- 100000 * 0.01 / 1.03 + 30
+original_premium <- benefit * issue_q * v + expense + allowance
 reserve <- 0
-for (q in rev(rates[6:10])) {
-  reserve <- benefit * q * v + (1 - q) * v * reserve - original_premium + 20
+for (q in rev(schedule$q[schedule$year > 5])) {
+  reserve <- benefit * q * v + (1 - q) * v * reserve - original_premium + expense
 }
 
 baseline_reserve <- 0
 for (year in 1:5) {
-  baseline_reserve <- benefit * 0.01 * v +
-    0.99 * v * baseline_reserve - original_premium + 20
+  baseline_reserve <- benefit * issue_q * v +
+    (1 - issue_q) * v * baseline_reserve - original_premium + expense
 }
 cat(sprintf("baseline V5=%.6f\n", baseline_reserve))
 cat(sprintf("original gross=%.6f\n", original_premium))
 
 # Earliest post-term payment is year eleven, with non-negative interest.
 tail_bound <- benefit * survival * v ^ 11
-print(schedule, n = 10, width = Inf)
+print(as.data.frame(schedule), digits = 9)
 cat(sprintf("benefit=%.6f factor=%.6f\n", benefit_value, annuity_factor))
 cat(sprintf("net=%.6f gross=%.6f\n", net, premium))
 cat(sprintf("fixed-premium V5=%.6f survival10=%.9f\n", reserve, survival))
 cat(sprintf("tail_bound=%.6f\n", tail_bound))
-stopifnot(abs(schedule$death[2] - 0.995 * 0.006) < 1e-12)
+cat("Whole-life benefit EPV bounds (£):", benefit_value, benefit_value + tail_bound, "\n")
+stopifnot(abs(schedule$death[schedule$year == 2] - 0.995 * 0.006) < 1e-12)
 stopifnot(tail_bound >= 0, tail_bound <= benefit * v ^ 11)
 
 # Benchmarks from an independent high-precision forward cash-flow sum.
@@ -1503,7 +1822,7 @@ The [IFoA SP2 2027 syllabus](https://actuaries.org.uk/media/v0begfzt/sp2-life-in
 
 ### Reproduce the benefit comparison
 
-Both standalone examples use the stipulated inputs and produce the same benefit-only values and separate unit-linked illustration. Figures above are rounded; calculations are not.
+The examples value the death and maturity benefits, then calculate the unit-linked benefit, index floor and the two paid-up offers. The final fund transfer uses the separate balances in the next section. Its two erroneous deductions illustrate how to diagnose a discrepancy. Calculations retain full precision.
 
 **Python:**
 
@@ -1549,6 +1868,50 @@ print(f"units={units:.2f} ending benefit={ending_benefit:.2f}")
 
 assert units == 475
 assert abs(ending_benefit - 855) < 1e-8
+
+
+# Separate index-linked promise and fixed value of backing assets at maturity.
+initial_index, floor, assets = 200, 1000, 1100
+index_cases = pd.DataFrame({"index": [230, 180]})
+index_cases["formula"] = floor * index_cases["index"] / initial_index
+index_cases["payment"] = index_cases.formula.clip(lower=floor)
+index_cases["gap"] = (index_cases.payment - assets).clip(lower=0)
+print("Index-linked maturity (£):")
+print(index_cases.to_string(index=False))
+
+# Two paid-up bases for a certain payment in one year.
+transfer_value, alteration_expense, surrender_quote = 940, 10, 900
+guarantee, waived_premium = 1100, 100
+available = transfer_value - alteration_expense
+paid_up = available / v
+surrender_difference = available - surrender_quote
+alternative_value = guarantee * v - waived_premium
+alternative_paid_up = (alternative_value - alteration_expense) / v
+print("Transfer basis: value now, paid-up benefit, excess over surrender (£):",
+      available, paid_up, surrender_difference)
+print("Guarantee basis: value before expenses, paid-up benefit (£):",
+      alternative_value, alternative_paid_up)
+
+# A different fund: the unit price already allows for accrued expenses.
+fund_assets, accrued, outstanding = 2100000, 100000, 1000000
+held, policy_charge = 300, 20
+net_assets = fund_assets - accrued
+unit_price = net_assets / outstanding
+cancelled = policy_charge / unit_price
+remaining = held - cancelled
+value = remaining * unit_price
+double_charge = value - policy_charge
+double_expense = value - held * accrued / outstanding
+print("Fund transfer: net assets, price, cancelled, remaining and value:",
+      net_assets, unit_price, cancelled, remaining, value)
+print("Double charge and double fund expense errors (£):", double_charge, double_expense)
+
+by_index = index_cases.set_index("index")
+assert by_index.loc[230, "payment"] == 1150 and by_index.loc[230, "gap"] == 50
+assert by_index.loc[180, "formula"] == 900 and by_index.loc[180, "payment"] == 1000
+assert abs(paid_up - 957.90) < 1e-8 and surrender_difference == 30
+assert abs(alternative_paid_up - 986.70) < 1e-8
+assert (remaining, value, double_charge, double_expense) == (290, 580, 560, 550)
 ```
 
 **R:**
@@ -1598,6 +1961,55 @@ cat(sprintf("units=%.2f ending benefit=%.2f\n", units, ending_benefit))
 
 stopifnot(units == 475)
 stopifnot(abs(ending_benefit - 855) < 1e-8)
+
+
+# Separate index-linked promise and fixed value of backing assets at maturity.
+initial_index <- 200
+floor <- 1000
+assets <- 1100
+index_cases <- tibble(index = c(230, 180)) |>
+  mutate(formula = floor * index / initial_index, payment = pmax(formula, floor),
+         gap = pmax(payment - assets, 0))
+print(index_cases)
+
+# Two paid-up bases for a certain payment in one year.
+transfer_value <- 940
+alteration_expense <- 10
+surrender_quote <- 900
+guarantee <- 1100
+waived_premium <- 100
+available <- transfer_value - alteration_expense
+paid_up <- available / v
+surrender_difference <- available - surrender_quote
+alternative_value <- guarantee * v - waived_premium
+alternative_paid_up <- (alternative_value - alteration_expense) / v
+print(list(available = available, paid_up = paid_up, surrender_difference = surrender_difference,
+           alternative_value = alternative_value, alternative_paid_up = alternative_paid_up))
+
+# A different fund: the unit price already allows for accrued expenses.
+fund_assets <- 2100000
+accrued <- 100000
+outstanding <- 1000000
+held <- 300
+policy_charge <- 20
+net_assets <- fund_assets - accrued
+unit_price <- net_assets / outstanding
+cancelled <- policy_charge / unit_price
+remaining <- held - cancelled
+value <- remaining * unit_price
+double_charge <- value - policy_charge
+double_expense <- value - held * accrued / outstanding
+print(list(net_assets = net_assets, unit_price = unit_price, cancelled = cancelled,
+           remaining = remaining, value = value, double_charge = double_charge,
+           double_expense = double_expense))
+
+rising <- filter(index_cases, index == 230)
+falling <- filter(index_cases, index == 180)
+stopifnot(rising$payment == 1150, rising$gap == 50,
+          falling$formula == 900, falling$payment == 1000,
+          abs(paid_up - 957.90) < 1e-8, surrender_difference == 30,
+          abs(alternative_paid_up - 986.70) < 1e-8,
+          remaining == 290, value == 580, double_charge == 560, double_expense == 550)
 ```
 
 
@@ -1619,7 +2031,7 @@ Before altering a policy, compare actual dated options. Suppose, at an earlier d
 
 **Try a transfer.** A fund has £2.1 million in assets, £100,000 in accrued expenses and one million units. A policy holds 300 units; a separate £20 charge is collected by cancellation at the calculated price. What remains? Net assets are £2 million, so the price is £2, the charge cancels 10 units, and 290 units worth £580 remain. A result of £560 is consistent with deducting the separate £20 policy charge twice from £600. The accrued fund expense is £0.10 per unit, already in the price. Subtracting that expense again on all 300 original units and taking the charge once would leave £550. This is a stipulated single-price example, not a quote.
 
-The paired scripts reproduce the calculations and check their results against independently stated values.
+The paired scripts below calculate the unit price and with-profits payment. For the transfer and the two double deductions, return to the last stage of the benefit comparison scripts.
 
 **Python:**
 
@@ -1653,11 +2065,29 @@ remaining_units = max(0, purchase_units - policy_charge / later_price)
 net_policy_value = remaining_units * later_price
 
 # Roll forward this illustrative asset share, not an individual account.
-asset_share = (1_000 + 200 - 40) * 1.05
-vested_benefit = (1_000 + 100) * 1.02
+balance = 1_000 + 200 - 40
+investment_return = balance * 0.05
+asset_share = balance + investment_return
+guaranteed = 1_000 + 100
+bonus = guaranteed * 0.02
+vested_benefit = guaranteed + bonus
+print("Investment return and compound bonus (£):", investment_return, bonus)
 final_bonus = 78
 maturity_payment = vested_benefit + final_bonus
 smoothing_difference = maturity_payment - asset_share
+
+print("Unit-linked fund and policy")
+print(fund.to_string())
+print(f"Units purchased: {purchase_units:.0f}")
+print(f"Later value: £{later_value:.2f}")
+print(f"Units after policy charge: {remaining_units:g}")
+print(f"Value after policy charge: £{net_policy_value:.2f}")
+
+print("\nWith-profits policy")
+print(f"Asset share: £{asset_share:.2f}")
+print(f"Vested maturity benefit: £{vested_benefit:.2f}")
+print(f"Maturity payment: £{maturity_payment:.2f}")
+print(f"Payment less asset share: £{smoothing_difference:.2f}")
 
 # Check independently stated results from the worked example.
 assert purchase_price == 2 and later_price == 1.8
@@ -1667,18 +2097,6 @@ assert abs(asset_share - 1218) < 1e-9
 assert abs(vested_benefit - 1122) < 1e-9
 assert abs(maturity_payment - 1200) < 1e-9
 assert abs(smoothing_difference + 18) < 1e-9
-
-print("Unit-linked fund and policy")
-print(fund.to_string())
-print(f"Units purchased: {purchase_units:.0f}")
-print(f"Later value: £{later_value:.2f}")
-print(f"Value after policy charge: £{net_policy_value:.2f}")
-
-print("\nWith-profits policy")
-print(f"Asset share: £{asset_share:.2f}")
-print(f"Vested maturity benefit: £{vested_benefit:.2f}")
-print(f"Maturity payment: £{maturity_payment:.2f}")
-print(f"Payment less asset share: £{smoothing_difference:.2f}")
 ```
 
 **R:**
@@ -1711,11 +2129,29 @@ remaining_units <- max(0, purchase_units - policy_charge / later_price)
 net_policy_value <- remaining_units * later_price
 
 # Roll forward this illustrative asset share, not an individual account.
-asset_share <- (1000 + 200 - 40) * 1.05
-vested_benefit <- (1000 + 100) * 1.02
+balance <- 1000 + 200 - 40
+investment_return <- balance * 0.05
+asset_share <- balance + investment_return
+guaranteed <- 1000 + 100
+bonus <- guaranteed * 0.02
+vested_benefit <- guaranteed + bonus
+cat("Investment return and compound bonus (£):", investment_return, bonus, "\n")
 final_bonus <- 78
 maturity_payment <- vested_benefit + final_bonus
 smoothing_difference <- maturity_payment - asset_share
+
+cat("Unit-linked fund and policy\n")
+print(fund)
+cat(sprintf("Units purchased: %.0f\n", purchase_units))
+cat(sprintf("Later value: £%.2f\n", later_value))
+cat(sprintf("Units after policy charge: %g\n", remaining_units))
+cat(sprintf("Value after policy charge: £%.2f\n", net_policy_value))
+
+cat("\nWith-profits policy\n")
+cat(sprintf("Asset share: £%.2f\n", asset_share))
+cat(sprintf("Vested maturity benefit: £%.2f\n", vested_benefit))
+cat(sprintf("Maturity payment: £%.2f\n", maturity_payment))
+cat(sprintf("Payment less asset share: £%.2f\n", smoothing_difference))
 
 # Check independently stated results from the worked example.
 stopifnot(purchase_price == 2, later_price == 1.8)
@@ -1725,18 +2161,6 @@ stopifnot(isTRUE(all.equal(asset_share, 1218)))
 stopifnot(isTRUE(all.equal(vested_benefit, 1122)))
 stopifnot(isTRUE(all.equal(maturity_payment, 1200)))
 stopifnot(isTRUE(all.equal(smoothing_difference, -18)))
-
-cat("Unit-linked fund and policy\n")
-print(fund)
-cat(sprintf("Units purchased: %.0f\n", purchase_units))
-cat(sprintf("Later value: £%.2f\n", later_value))
-cat(sprintf("Value after policy charge: £%.2f\n", net_policy_value))
-
-cat("\nWith-profits policy\n")
-cat(sprintf("Asset share: £%.2f\n", asset_share))
-cat(sprintf("Vested maturity benefit: £%.2f\n", vested_benefit))
-cat(sprintf("Maturity payment: £%.2f\n", maturity_payment))
-cat(sprintf("Payment less asset share: £%.2f\n", smoothing_difference))
 ```
 
 ### A unit-linked contract over two years
@@ -1753,6 +2177,8 @@ Replace the first year's return by −99% and omit the second premium. The 197 u
 
 The scripts follow one policy in date order because each purchase depends on the previous price and each cancellation on the units still held. They assume positive prices throughout and round the balance after charges to ten decimal places in pounds. This prevents a tiny numerical error at exact payment from ending cover. A production system needs the contractual rounding rule. If a fund can become worthless, the model needs a separate rule for purchases and cancellations at zero price.
 
+The exact-payment case uses the shortfall from the missed-premium case. Compare `covered` at the same zero closing balance. Only the exact-payment case still pays the minimum death benefit. The final calculation uses the original fund path for the top-up and non-unit reserve below.
+
 **Python:**
 
 ```python
@@ -1761,16 +2187,19 @@ import pandas as pd
 # Each row gives the start premium and charge (£), then the price return.
 terms = pd.DataFrame({
     "year": [1, 2],
-    "premium": [1000, 1000],
+    "premium": [1000.0, 1000.0],
     "charge": [30, 40],
     "price_return": [0.10, -0.10],
 })
 
 
+minimum = 3000
+
+
 def project(schedule):
     units, price = 100.0, 10.0
     rows = []
-    for row in schedule.itertuples():
+    for row in schedule.sort_values("year").itertuples():
         if min(row.premium, row.charge) < 0 or row.price_return <= -1:
             raise ValueError("Require non-negative cash inputs and positive prices")
 
@@ -1795,7 +2224,7 @@ def project(schedule):
             break  # Immediate termination, no automatic reinstatement.
 
     # Test the year-two death benefit only if cover continues.
-    death_benefit = max(fund, 3000) if covered else 0
+    death_benefit = max(fund, minimum) if covered else 0
     return pd.DataFrame(rows), death_benefit
 
 
@@ -1804,12 +2233,40 @@ stress = terms.copy()
 stress.loc[stress.year == 1, "price_return"] = -0.99
 stress.loc[stress.year == 2, "premium"] = 0
 
-for label, schedule in [("base", terms), ("stress", stress)]:
+# Pay just enough at the second charge date to preserve cover.
+missed, _ = project(stress)
+exact = stress.copy()
+exact.loc[exact.year == 2, "premium"] = missed.set_index("year").loc[2, "shortfall"]
+
+results = {}
+for label, schedule in [("base", terms), ("stress", stress), ("exact", exact)]:
     ledger, benefit = project(schedule)
+    results[label] = (ledger.set_index("year"), benefit)
     print(label)
     print(ledger.round(6).to_string(index=False))
     print(f"Year-two death benefit £{benefit:.2f}")
     assert (ledger.units >= 0).all() and (ledger.fund >= 0).all()
+
+
+# Only the top-up is outside the unit account in the base contract.
+base, benefit = results["base"]
+fund = base.loc[2, "fund"]
+top_up = benefit - fund
+alternative = fund + minimum
+death_probability, admin_expense, interest = 0.01, 45, 0.03
+charge = terms.set_index("year").loc[2, "charge"]
+expected_top_up = death_probability * top_up
+non_unit = (admin_expense + expected_top_up) / (1 + interest) - charge
+print("Year-two opening unit reserve (£):", base.loc[1, "fund"])
+print("Base top-up, alternative benefit, expected top-up and non-unit reserve (£):",
+      top_up, alternative, expected_top_up, non_unit)
+print("Exact premium (£):", exact.set_index("year").loc[2, "premium"])
+
+assert abs(top_up - 185.70) < 1e-8 and abs(alternative - 5814.30) < 1e-8
+assert abs(non_unit - 5.492233009708734) < 1e-8
+assert results["stress"][1] == 0 and results["exact"][1] == minimum
+assert results["exact"][0].loc[2, "fund"] == 0
+assert results["exact"][0].loc[2, "covered"]
 ```
 
 **R:**
@@ -1825,11 +2282,13 @@ terms <- tibble(
   price_return = c(0.10, -0.10)
 )
 
+minimum <- 3000
+
 project <- function(schedule) {
   units <- 100
   price <- 10
   rows <- list()
-  for (period in schedule$year) {
+  for (period in sort(schedule$year)) {
     step <- schedule |> filter(year == period)
     stopifnot(step$premium >= 0, step$charge >= 0, step$price_return > -1)
 
@@ -1852,7 +2311,7 @@ project <- function(schedule) {
   }
 
   # Test the year-two death benefit only if cover continues.
-  death_benefit <- if (covered) max(fund, 3000) else 0
+  death_benefit <- if (covered) max(fund, minimum) else 0
   list(ledger = bind_rows(rows), benefit = death_benefit)
 }
 
@@ -1863,14 +2322,42 @@ stress <- terms |>
     premium = if_else(year == 2, 0, premium)
   )
 
-cases <- list(base = terms, stress = stress)
+# Pay just enough at the second charge date to preserve cover.
+missed <- project(stress)$ledger
+exact_amount <- filter(missed, year == 2)$shortfall
+exact <- stress |> mutate(premium = if_else(year == 2, exact_amount, premium))
+cases <- list(base = terms, stress = stress, exact = exact)
+results <- list()
 for (label in names(cases)) {
   result <- project(cases[[label]])
+  results[[label]] <- result
   cat(label, "\n")
   print(as.data.frame(result$ledger), digits = 8)
   cat(sprintf("Year-two death benefit £%.2f\n", result$benefit))
   stopifnot(all(result$ledger$units >= 0), all(result$ledger$fund >= 0))
 }
+
+
+# Only the top-up is outside the unit account in the base contract.
+base <- results$base$ledger
+fund <- filter(base, year == 2)$fund
+top_up <- results$base$benefit - fund
+alternative <- fund + minimum
+death_probability <- 0.01
+admin_expense <- 45
+interest <- 0.03
+charge <- filter(terms, year == 2)$charge
+expected_top_up <- death_probability * top_up
+non_unit <- (admin_expense + expected_top_up) / (1 + interest) - charge
+print(list(opening_unit_reserve = filter(base, year == 1)$fund, top_up = top_up,
+           alternative = alternative, expected_top_up = expected_top_up,
+           non_unit = non_unit, exact_premium = exact_amount))
+
+last <- filter(results$exact$ledger, year == 2)
+stopifnot(abs(top_up - 185.70) < 1e-8, abs(alternative - 5814.30) < 1e-8,
+          abs(non_unit - 5.492233009708734) < 1e-8,
+          results$stress$benefit == 0, results$exact$benefit == minimum,
+          last$fund == 0, last$covered)
 ```
 
 **What else must the insurer provide for?** Return to the base case immediately before the year-two premium. The unit reserve here reflects the obligation represented by 197 units worth £2,167. If matching assets back the units, a change in unit price moves both together. The insurer still has expenses and the risk of paying more than the units are worth. A **non-unit reserve** values the remaining outgo less receipts outside the unit account. The historical [*Life Office Practice Definitions*](https://www.actuaries.org.uk/system/files/documents/pdf/LifeOfficeDefinitions.pdf#page=15) distinguishes these two components.
@@ -1905,10 +2392,16 @@ assert scenarios.selected_remaining.sum() == remaining
 expected_top_up = sum(scenarios.probability * scenarios.top_up)
 uniform_total = remaining * expected_top_up
 selected_total = sum(scenarios.selected_remaining * scenarios.top_up)
+per_opening = uniform_total / opening
+print("Remaining, expected top-up per remaining and per opening policy:",
+      remaining, expected_top_up, per_opening)
 print(scenarios.to_string(index=False))
 print("Uniform and selective totals (£):", uniform_total, selected_total)
 print("Uniform present value per opening policy (£):",
       round(uniform_total / opening / 1.05, 4))
+assert remaining == 95 and expected_top_up == 10
+assert uniform_total == 950 and selected_total == 960
+assert abs(per_opening / 1.05 - 190/21) < 1e-10
 ```
 
 **R:**
@@ -1932,6 +2425,8 @@ stopifnot(sum(scenarios$selected_remaining) == remaining)
 # Compare the same number of survivors under two retention patterns.
 totals <- scenarios |>
   summarise(
+    expected_top_up = sum(probability * top_up),
+    per_opening = remaining * expected_top_up / opening,
     uniform_total = remaining * sum(probability * top_up),
     selected_total = sum(selected_remaining * top_up),
     uniform_pv_per_entrant = uniform_total / opening / 1.05
@@ -1939,6 +2434,9 @@ totals <- scenarios |>
 print(scenarios)
 cat("Totals and issue-date value per opening policy (£)\n")
 print(as.data.frame(totals), digits = 7)
+stopifnot(remaining == 95, totals$expected_top_up == 10,
+          totals$uniform_total == 950, totals$selected_total == 960,
+          abs(totals$uniform_pv_per_entrant - 190/21) < 1e-10)
 ```
 
 ### Valuing a maturity guarantee over two periods
@@ -2025,12 +2523,18 @@ for floor in (100, 96):
     issue = hedge(initial_fund, after_up["value"], after_down["value"])
 
     # Check replication against a separate weighted sum of terminal payoffs.
-    market_value = sum(paths.market * payoff) / growth**2
-    physical_value = sum(paths.physical * payoff) / growth**2
+    market_maturity = sum(paths.market * payoff)
+    physical_maturity = sum(paths.physical * payoff)
+    market_value = market_maturity / growth**2
+    physical_value = physical_maturity / growth**2
     assert abs(issue["value"] - market_value) < 1e-8
 
     positions = pd.DataFrame({"issue": issue, "U": after_up, "D": after_down})
     print(f"Floor £{floor}")
+    print("Market and physical maturity expectations (£):", market_maturity, physical_maturity)
+    print("Issue hedge after U and D (£):",
+          issue["units"] * initial_fund * up + issue["cash"] * growth,
+          issue["units"] * initial_fund * down + issue["cash"] * growth)
     print(paths.to_string())
     print(positions.T.to_string())
     print(f"Market value £{market_value:.4f}, "
@@ -2090,14 +2594,20 @@ for (guarantee in c(100, 96)) {
   # Check replication against a separate weighted sum of terminal payoffs.
   values <- outcomes |>
     summarise(
-      market_value = sum(market * top_up) / growth^2,
-      physical_value = sum(physical * top_up) / growth^2
+      market_maturity = sum(market * top_up),
+      physical_maturity = sum(physical * top_up),
+      market_value = market_maturity / growth^2,
+      physical_value = physical_maturity / growth^2
     )
   stopifnot(abs(issue$value - values$market_value) < 1e-8)
 
   positions <- bind_rows(issue = issue, U = after_up, D = after_down,
                          .id = "node")
   cat("Floor (£):", guarantee, "\n")
+  print(values)
+  cat("Issue hedge after U and D (£):",
+      issue$units * initial_fund * up + issue$cash * growth,
+      issue$units * initial_fund * down + issue$cash * growth, "\n")
   print(outcomes)
   print(as.data.frame(positions), digits = 7)
   cat(sprintf("Market value £%.4f, discounted physical expectation £%.4f\n",
@@ -2124,10 +2634,11 @@ annuity["survival_b"] = 0.8 ** annuity.year
 
 # Independence lets us multiply the probabilities of both having died.
 annuity["either_alive"] = 1 - (1 - annuity.survival_a) * (1 - annuity.survival_b)
-expected_payment = annuity.payment * annuity.either_alive
-annuity["present_value"] = expected_payment / 1.05 ** annuity.year
+annuity["expected_payment"] = annuity.payment * annuity.either_alive
+annuity["present_value"] = annuity.expected_payment / 1.05 ** annuity.year
 print(annuity.to_string(index=False))
 print(f"Income value £{annuity.present_value.sum():.2f}")
+assert abs(annuity.present_value.sum() - (980 / 1.05 + 959.548 / 1.05**2)) < 1e-8
 ```
 
 **R:**
@@ -2147,10 +2658,12 @@ annuity <- tibble(year = 1:2) |>
 income <- annuity |>
   mutate(
     either_alive = 1 - (1 - survival_a) * (1 - survival_b),
-    present_value = payment * either_alive / 1.05^year
+    expected_payment = payment * either_alive,
+    present_value = expected_payment / 1.05^year
   )
-print(income, width = Inf)
+print(as.data.frame(income), digits = 10)
 cat(sprintf("Income value £%.2f\n", sum(income$present_value)))
+stopifnot(abs(sum(income$present_value) - (980 / 1.05 + 959.548 / 1.05^2)) < 1e-8)
 ```
 
 ## Annuities, guarantees and policyholder choice
@@ -2226,6 +2739,8 @@ Before looking at the feedback after the examples, calculate the value of the sa
 
 Both complete examples use the same assumptions and output a table for each scenario. Python requires pandas; R requires dplyr. Values are rounded only for display. The certain-period input is a number of whole years between zero and ten; the supplied examples use integers.
 
+The comparison also values the separate term death benefit under both mortality assumptions. For the 35% surrender exercise, it reports counts and cash at the decision date only. The later comparison of total obligations adds a stipulated value for continuing policies.
+
 **Python:**
 
 ```python
@@ -2248,6 +2763,8 @@ def value_annuity(q, certain_years):
             "survival": survival,
             "payment_probability": payment_probability,
             "discount": discount,
+            "recipients": 1000 * payment_probability,
+            "expected_income": 10000 * payment_probability,
             "payment_pv": 10000 * payment_probability * discount,
         }
     )
@@ -2255,16 +2772,38 @@ def value_annuity(q, certain_years):
     return table, table["payment_pv"].sum()
 
 
+values = {}
 for label, q, certain in [
     ("life only", 0.01, 0),
     ("five years certain", 0.01, 5),
     ("lower mortality", 0.005, 0),
+    ("lower mortality, five years certain", 0.005, 5),
     ("three years certain", 0.01, 3),
 ]:
     schedule, value = value_annuity(q, certain)
+    values[q, certain] = value
     print(label)
     print(schedule.to_string(index=False, float_format=lambda x: f"{x:.6f}"))
     print(f"expected present value={value:.2f}")
+
+# Separate life-only income from the death benefit at the same mortality.
+for q in (0.01, 0.005):
+    term = sum(100000 * (1 - q)**(year - 1) * q / 1.03**year
+               for year in range(1, 11))
+    uplift = values[q, 5] - values[q, 0]
+    print("Mortality, term EPV, life-only EPV and five-year uplift (£):",
+          q, term, values[q, 0], uplift)
+print("Life-only increase (£):", values[0.005, 0] - values[0.01, 0])
+print("Base life-only cohort EPV (£):", 1000 * values[0.01, 0])
+
+# A different policy offers immediate surrender. No continuation value is assumed.
+opening, fraction, payment = 1000, 0.35, 500
+surrendered = opening * fraction
+print("Surrendered, continuing and immediate outgo (£):",
+      surrendered, opening - surrendered, surrendered * payment)
+assert surrendered == 350 and surrendered * payment == 175000
+assert abs(term - 4175.50) < 0.005
+assert abs(values[0.01, 3] - 81502.53) < 0.005
 
 # Geometric-series benchmark for the five-year certain contract.
 assert abs(value_annuity(0.01, 5)[1] - 82275.39697905781) < 1e-8
@@ -2290,30 +2829,60 @@ value_annuity <- function(q, certain_years) {
       survival = (1 - q) ^ year,
       discount = (1 / 1.03) ^ year,
       payment_probability = if_else(year <= certain_years, 1, survival),
-      payment_pv = 10000 * payment_probability * discount
+      recipients = 1000 * payment_probability,
+      expected_income = 10000 * payment_probability,
+      payment_pv = expected_income * discount
     ) |>
-    select(year, survival, payment_probability, discount, payment_pv)
+    select(year, survival, payment_probability, discount, recipients, expected_income, payment_pv)
 
   list(table = table, value = sum(table$payment_pv))
 }
 
 show_annuity <- function(result) {
-  print(result$table, n = Inf, width = Inf)
+  print(as.data.frame(result$table), digits = 10)
   cat(sprintf("expected present value=%.2f\n", result$value))
 }
 
-cat("life only\n")
-show_annuity(value_annuity(q = 0.01, certain_years = 0))
+cases <- tibble(
+  mortality = c(0.01, 0.01, 0.005, 0.005, 0.01),
+  certain = c(0, 5, 0, 5, 3)
+)
+cases$value <- NA_real_
+for (row in seq_len(nrow(cases))) {
+  q <- cases$mortality[row]
+  certain <- cases$certain[row]
+  cat("Mortality and certain years:", q, certain, "\n")
+  result <- value_annuity(q, certain)
+  show_annuity(result)
+  cases$value[row] <- result$value
+}
 
-cat("five years certain\n")
-show_annuity(value_annuity(q = 0.01, certain_years = 5))
+# Separate life-only income from the death benefit at the same mortality.
+comparison <- cases |>
+  filter(certain == 0) |>
+  rename(plain = value) |>
+  left_join(filter(cases, certain == 5) |> select(mortality, guaranteed = value),
+            by = "mortality", relationship = "one-to-one") |>
+  rowwise() |>
+  mutate(term = sum(100000 * (1 - mortality)^(0:9) * mortality / 1.03^(1:10)),
+         uplift = guaranteed - plain) |>
+  ungroup()
+print(as.data.frame(comparison), digits = 10)
+base <- filter(comparison, mortality == 0.01)
+lower <- filter(comparison, mortality == 0.005)
+cat("Life-only increase (£):", lower$plain - base$plain, "\n")
+cat("Base life-only cohort EPV (£):", 1000 * base$plain, "\n")
 
-cat("lower mortality\n")
-show_annuity(value_annuity(q = 0.005, certain_years = 0))
-
-cat("three years certain\n")
-show_annuity(value_annuity(q = 0.01, certain_years = 3))
-
+# A different policy offers immediate surrender. No continuation value is assumed.
+opening <- 1000
+fraction <- 0.35
+payment <- 500
+surrendered <- opening * fraction
+cat("Surrendered, continuing and immediate outgo (£):",
+    surrendered, opening - surrendered, surrendered * payment, "\n")
+stopifnot(surrendered == 350, surrendered * payment == 175000,
+          abs(lower$term - 4175.50) < 0.005,
+          abs(filter(cases, certain == 3)$value - 81502.53) < 0.005)
 # Geometric-series benchmark for the five-year certain contract.
 stopifnot(abs(value_annuity(0.01, 5)$value - 82275.39697905781) < 1e-8)
 ```
@@ -2429,6 +2998,8 @@ Consider the guaranteed annuity, separately from the term treaty. The year-one p
 
 Both examples are standalone and produce the same expected ledger. Each tests the independent year-one balance and recovery shortfall above. Rounding is for display.
 
+Change only `cession` from 0.4 to 0.6. Gross claims stay at £1 million, while promised recovery rises to £600,000 and the 20% shortfall becomes £120,000. Closing assets fall from £8,231,760 before failure to £8,111,760 after it. The sleeve joins the first two ledger years to their maturities and uses those same retained flows. Its cash after claims is now £10,349.51 and £895.53. The separate three-year ladder still needs £500,000 by year two.
+
 **Python:**
 
 ```python
@@ -2437,40 +3008,51 @@ import pandas as pd
 # Expected cohort flows; all amounts are pounds.
 policies = 1000.0
 assets = 8_000_000.0
-premium = 100_000 * 0.01 / 1.03 + 30
+benefit = 100_000
+issue_q = 0.01
+interest = 0.03
+annual_expense, allowance = 20, 10
+premium = benefit * issue_q / (1 + interest) + annual_expense + allowance
+mortality = issue_q
+cession = 0.4
+failure_share = 0.2
+assert 0 <= cession <= 1 and 0 <= failure_share <= 1
 rows = []
 for year in range(1, 11):
     gross_premium = policies * premium
-    expense = policies * 20
-    ceded_premium = 0.4 * gross_premium
-    claims = policies * 0.01 * 100_000
-    recovery = 0.4 * claims
+    expense = policies * annual_expense
+    ceded_premium = cession * gross_premium
+    claims = policies * mortality * benefit
+    recovery = cession * claims
     opening = assets
-    assets = (
-        (opening + gross_premium - expense - ceded_premium) * 1.03
-        - claims + recovery
-    )
+    start_balance = opening + gross_premium - expense - ceded_premium
+    earned_interest = start_balance * interest
+    assets = start_balance + earned_interest - claims + recovery
     rows.append(
         (year, policies, opening, gross_premium, expense,
-         ceded_premium, claims, recovery, assets)
+         ceded_premium, earned_interest, claims, recovery, assets)
     )
-    policies *= 0.99
+    policies *= 1 - mortality
 
 ledger = pd.DataFrame(
     rows,
     columns=[
         "year", "policies", "opening", "premium", "expense",
-        "ceded_premium", "claims", "recovery", "closing",
+        "ceded_premium", "interest", "claims", "recovery", "closing",
     ],
 )
+ledger["net_start"] = ledger.premium - ledger.ceded_premium - ledger.expense
+ledger["retained_claims"] = ledger.claims - ledger.recovery
+ledger["net_before_interest"] = ledger.net_start - ledger.retained_claims
 print(ledger.round(2).to_string(index=False))
-shortfall = ledger.loc[0, "recovery"] * 0.2
+first = ledger.set_index("year").loc[1]
+shortfall = first.recovery * failure_share
+actual_recovery = first.recovery - shortfall
+retained_cost = first.claims - actual_recovery
+print(f"Year-one actual recovery: {actual_recovery:.2f}; retained cost: {retained_cost:.2f}")
 print(f"Year-one recovery shortfall: {shortfall:.2f}")
-stressed_closing = ledger.loc[0, "closing"] - shortfall
+stressed_closing = first.closing - shortfall
 print(f"Stressed year-one closing assets: {stressed_closing:.2f}")
-assert abs(shortfall - 80_000) < 1e-8
-assert abs(ledger.loc[0, "closing"] - 8_237_940) < 1e-8
-
 # Separate liquidity illustration: assets and claims are due at year end.
 ladder = pd.DataFrame({
     "year": [1, 2, 3],
@@ -2480,27 +3062,47 @@ ladder = pd.DataFrame({
 ladder["net_cash"] = ladder.asset_cash - ladder.claim_cash
 ladder["liquidity"] = 100_000 + ladder.net_cash.cumsum()
 print(ladder.to_string(index=False))
-assert ladder.loc[1, "liquidity"] == -500_000
-assert ladder.loc[2, "liquidity"] == 200_000
-
 # Alternative liquidity sleeve for the same cohort, with no interest or sales.
-sleeve = pd.DataFrame(
-    {
-        "year": [1, 2],
-        "opening_policies": [1000, 990],
-        "asset_maturity": [20000, 10000],
-    }
-)
-sleeve["net_start"] = sleeve["opening_policies"] * (0.6 * premium - 20)
-sleeve["retained_claims"] = sleeve["opening_policies"] * 0.01 * 100000 * 0.6
+maturities = pd.DataFrame({"year": [1, 2], "asset_maturity": [20000, 10000]})
+sleeve = maturities.merge(ledger, on="year", validate="one_to_one")
+sleeve = sleeve.sort_values("year")
+
 sleeve["net_flow"] = (
     sleeve["net_start"] + sleeve["asset_maturity"]
     - sleeve["retained_claims"]
 )
 sleeve["cash_after_claims"] = 10000 + sleeve["net_flow"].cumsum()
-print(sleeve.to_string(index=False))
-assert abs(sleeve.loc[0, "cash_after_claims"] - 10524.27184466) < 1e-6
-assert abs(sleeve.loc[1, "cash_after_claims"] - 1243.30097087) < 1e-6
+sleeve["opening_cash"] = sleeve.cash_after_claims.shift(fill_value=10000)
+columns = ["year", "policies", "opening_cash", "asset_maturity", "net_start", "retained_claims",
+           "net_flow", "cash_after_claims"]
+print(sleeve[columns].round(2).to_string(index=False))
+cash = sleeve.set_index("year").cash_after_claims
+
+# Separate coverage exclusion, with no counterparty failure.
+actual_claims, excluded_claims = 10, 1
+eligible = (actual_claims - excluded_claims) * benefit
+covered_recovery = cession * eligible
+retained = actual_claims * benefit - covered_recovery
+coverage_gap = cession * excluded_claims * benefit
+print("Eligible, recovered, retained and excluded recovery (£):",
+      eligible, covered_recovery, retained, coverage_gap)
+
+# Separate stipulated stress loss and available capital.
+stress_loss, resources, extra = 1200000, 1000000, 300000
+gap = stress_loss - resources
+margin = resources + extra - stress_loss
+print("Capital gap and margin after extra resources (£):", gap, margin)
+print("Ladder financing required (£):", max(0, -ladder.liquidity.min()))
+print("Ladder payments: assets and claims (£):", ladder.asset_cash.sum(), ladder.claim_cash.sum())
+# Fixed benchmarks for the original treaty, ladder and sleeve.
+assert (covered_recovery, retained, coverage_gap) == (360000, 640000, 40000)
+assert gap == 200000 and margin == 100000
+assert abs(shortfall - 80_000) < 1e-8
+assert abs(first.closing - 8_237_940) < 1e-8
+assert ladder.set_index("year").loc[2, "liquidity"] == -500_000
+assert ladder.set_index("year").loc[3, "liquidity"] == 200_000
+assert abs(cash.loc[1] - 10524.27184466) < 1e-6
+assert abs(cash.loc[2] - 1243.30097087) < 1e-6
 ```
 
 **R:**
@@ -2511,32 +3113,48 @@ library(dplyr)
 # Expected cohort flows; all amounts are pounds.
 policies <- 1000
 assets <- 8000000
-premium <- 100000 * 0.01 / 1.03 + 30
+benefit <- 100000
+issue_q <- 0.01
+interest <- 0.03
+annual_expense <- 20
+allowance <- 10
+premium <- benefit * issue_q / (1 + interest) + annual_expense + allowance
+mortality <- issue_q
+cession <- 0.4
+failure_share <- 0.2
+stopifnot(cession >= 0, cession <= 1, failure_share >= 0, failure_share <= 1)
 rows <- vector("list", 10)
 for (year in 1:10) {
   gross_premium <- policies * premium
-  expense <- policies * 20
-  ceded_premium <- 0.4 * gross_premium
-  claims <- policies * 0.01 * 100000
-  recovery <- 0.4 * claims
+  expense <- policies * annual_expense
+  ceded_premium <- cession * gross_premium
+  claims <- policies * mortality * benefit
+  recovery <- cession * claims
   opening <- assets
-  assets <- (opening + gross_premium - expense - ceded_premium) * 1.03 -
-    claims + recovery
+  start_balance <- opening + gross_premium - expense - ceded_premium
+  earned_interest <- start_balance * interest
+  assets <- start_balance + earned_interest - claims + recovery
   rows[[year]] <- tibble(
     year, policies, opening, premium = gross_premium, expense,
-    ceded_premium, claims, recovery, closing = assets
+    ceded_premium, interest = earned_interest, claims, recovery, closing = assets
   )
-  policies <- policies * 0.99
+  policies <- policies * (1 - mortality)
 }
 ledger <- bind_rows(rows)
-print(ledger, n = 10, width = Inf)
-shortfall <- (ledger |> filter(year == 1) |> pull(recovery)) * 0.2
+ledger <- ledger |>
+  mutate(net_start = premium - ceded_premium - expense,
+         retained_claims = claims - recovery,
+         net_before_interest = net_start - retained_claims)
+print(as.data.frame(ledger), digits = 12)
+first <- ledger |> filter(year == 1)
+shortfall <- first$recovery * failure_share
+actual_recovery <- first$recovery - shortfall
+retained_cost <- first$claims - actual_recovery
+cat(sprintf("Year-one actual recovery: %.2f; retained cost: %.2f\n",
+            actual_recovery, retained_cost))
 cat(sprintf("Year-one recovery shortfall: %.2f\n", shortfall))
-stressed_closing <- (ledger |> filter(year == 1) |> pull(closing)) - shortfall
+stressed_closing <- first$closing - shortfall
 cat(sprintf("Stressed year-one closing assets: %.2f\n", stressed_closing))
-stopifnot(abs(shortfall - 80000) < 1e-8)
-stopifnot(abs((ledger |> filter(year == 1) |> pull(closing)) - 8237940) < 1e-8)
-
 # Separate liquidity illustration: assets and claims are due at year end.
 ladder <- tibble(
   year = 1:3,
@@ -2548,22 +3166,45 @@ ladder <- tibble(
     liquidity = 100000 + cumsum(net_cash)
   )
 print(ladder, n = 3)
+# Alternative liquidity sleeve for the same cohort, with no interest or sales.
+maturities <- tibble(year = 1:2, asset_maturity = c(20000, 10000))
+sleeve <- maturities |>
+  inner_join(ledger, by = "year", relationship = "one-to-one") |>
+  arrange(year) |>
+  mutate(
+    net_flow = net_start + asset_maturity - retained_claims,
+    cash_after_claims = 10000 + cumsum(net_flow),
+    opening_cash = lag(cash_after_claims, default = 10000)
+  )
+print(sleeve |>
+        select(year, policies, opening_cash, asset_maturity, net_start, retained_claims,
+               net_flow, cash_after_claims) |> as.data.frame(), digits = 10)
+
+# Separate coverage exclusion, with no counterparty failure.
+actual_claims <- 10
+excluded_claims <- 1
+eligible <- (actual_claims - excluded_claims) * benefit
+covered_recovery <- cession * eligible
+retained <- actual_claims * benefit - covered_recovery
+coverage_gap <- cession * excluded_claims * benefit
+print(list(eligible = eligible, covered_recovery = covered_recovery,
+           retained = retained, coverage_gap = coverage_gap))
+
+# Separate stipulated stress loss and available capital.
+stress_loss <- 1200000
+resources <- 1000000
+extra <- 300000
+gap <- stress_loss - resources
+margin <- resources + extra - stress_loss
+print(list(gap = gap, margin = margin, funding = max(0, -min(ladder$liquidity)),
+           assets = sum(ladder$asset_cash), claims = sum(ladder$claim_cash)))
+# Fixed benchmarks for the original treaty, ladder and sleeve.
+stopifnot(covered_recovery == 360000, retained == 640000, coverage_gap == 40000,
+          gap == 200000, margin == 100000)
+stopifnot(abs(shortfall - 80000) < 1e-8)
+stopifnot(abs(first$closing - 8237940) < 1e-8)
 stopifnot((ladder |> filter(year == 2) |> pull(liquidity)) == -500000)
 stopifnot((ladder |> filter(year == 3) |> pull(liquidity)) == 200000)
-
-# Alternative liquidity sleeve for the same cohort, with no interest or sales.
-sleeve <- tibble(
-  year = 1:2,
-  opening_policies = c(1000, 990),
-  asset_maturity = c(20000, 10000)
-) |>
-  mutate(
-    net_start = opening_policies * (0.6 * premium - 20),
-    retained_claims = opening_policies * 0.01 * 100000 * 0.6,
-    net_flow = net_start + asset_maturity - retained_claims,
-    cash_after_claims = 10000 + cumsum(net_flow)
-  )
-print(sleeve, n = Inf)
 year_one_cash <- sleeve |> filter(year == 1) |> pull(cash_after_claims)
 stopifnot(abs(year_one_cash - 10524.27184466) < 1e-6)
 year_two_cash <- sleeve |> filter(year == 2) |> pull(cash_after_claims)
@@ -2575,6 +3216,8 @@ stopifnot(abs(year_two_cash - 1243.30097087) < 1e-6)
 
 These standalone examples check the geometric-sum and proportional-cession benchmarks above. They also check the sleeve delay amount; the annuity timing gap is a separately stipulated cash-flow comparison.
 
+Reorder the cession rows and find the 40% treaty by its share. The delay gap stays £389,475.73. If only 10% of promised recovery fails, the permanent loss falls to £40,000. The delay still concerns the full promised receipt.
+
 \PrimerNeedSpace{5\baselineskip}
 
 **Python:**
@@ -2583,8 +3226,14 @@ These standalone examples check the geometric-sum and proportional-cession bench
 import pandas as pd
 
 # The same proportional share applies to gross premium and expected claims.
-premium = 1000 * (100000 * 0.01 / 1.03 + 30)
-claims = 1000 * 0.01 * 100000
+policies = 1000
+issue_q = 0.01
+benefit = 100000
+interest = 0.03
+annual_expense = 20
+allowance = 10
+premium = policies * (benefit * issue_q / (1 + interest) + annual_expense + allowance)
+claims = policies * issue_q * benefit
 shares = pd.DataFrame({"share": [0.0, 0.4, 0.6, 1.0]})
 shares["gross_premium"] = premium
 shares["ceded_premium"] = premium * shares["share"]
@@ -2595,9 +3244,9 @@ shares["retained_claim"] = claims * (1 - shares["share"])
 print(shares.round(2).to_string(index=False))
 
 # Compare the life-only and five-year-certain income schedules.
-v = 1 / 1.03
+v = 1 / (1 + interest)
 rows = []
-for q in (0.01, 0.005):
+for q in (issue_q, 0.005):
     p = 1 - q
     plain = sum(10000 * v**t * p**t for t in range(1, 11))
     guaranteed = sum(
@@ -2621,21 +3270,16 @@ print(
     )
 )
 
-# Check independently derived geometric sums and cession boundaries.
-assert abs(annuity.loc[0, "plain"] - 80946.063307958) < 1e-8
-assert abs(annuity.loc[0, "uplift"] - 1329.333671100) < 1e-8
-assert abs(annuity.loc[1, "plain"] - 83092.375950334) < 1e-8
-assert abs(annuity.loc[1, "uplift"] - 669.029214000) < 1e-6
-assert shares.loc[0, "ceded_claim"] == 0
-assert shares.loc[1, "ceded_claim"] == 400000
-assert shares.loc[3, "retained_claim"] == 0
-
+annuity_by_q = annuity.set_index("mortality")
+by_share = shares.set_index("share")
 # Compare permanent failure with a payment delay in the liquidity sleeve.
-treaty = shares.set_index("share").loc[0.4]
+treaty_share = 0.4
+treaty = by_share.loc[treaty_share]
 recovery = treaty.ceded_claim
-failed = 0.2 * recovery
+failure_share = 0.2
+failed = failure_share * recovery
 opening_cash = 10000
-expenses = 20000
+expenses = policies * annual_expense
 asset_maturity = 20000
 buffer = (
     opening_cash + treaty.retained_premium - expenses
@@ -2643,8 +3287,6 @@ buffer = (
 )
 delay_gap = max(recovery - buffer, 0)
 print(f"Failed recovery={failed:.2f}; delay funding gap={delay_gap:.2f}")
-assert failed == 80000
-assert abs(delay_gap - 389475.728155) < 1e-6
 # First-year certain income and the stipulated year-two asset maturity.
 annuity_cash = pd.DataFrame(
     {"year": [1, 2], "payment": [10000, 10000],
@@ -2653,9 +3295,20 @@ annuity_cash = pd.DataFrame(
 annuity_cash["net_cash"] = (
     annuity_cash["asset_receipt"] - annuity_cash["payment"]
 )
-first_year_gap = -annuity_cash.loc[0, "net_cash"]
+first_year_gap = -annuity_cash.set_index("year").loc[1, "net_cash"]
 print(f"Annuity first-year funding gap={first_year_gap:.2f}")
 assert first_year_gap == 10000
+
+assert failed == 80000
+assert abs(delay_gap - 389475.728155) < 1e-6
+# Check independently derived geometric sums and cession boundaries.
+assert abs(annuity_by_q.loc[0.01, "plain"] - 80946.063307958) < 1e-8
+assert abs(annuity_by_q.loc[0.01, "uplift"] - 1329.333671100) < 1e-8
+assert abs(annuity_by_q.loc[0.005, "plain"] - 83092.375950334) < 1e-8
+assert abs(annuity_by_q.loc[0.005, "uplift"] - 669.029214000) < 1e-6
+assert by_share.loc[0.0, "ceded_claim"] == 0
+assert by_share.loc[0.4, "ceded_claim"] == 400000
+assert by_share.loc[1.0, "retained_claim"] == 0
 ```
 
 **R:**
@@ -2664,8 +3317,14 @@ assert first_year_gap == 10000
 library(dplyr)
 
 # The same proportional share applies to gross premium and expected claims.
-premium <- 1000 * (100000 * 0.01 / 1.03 + 30)
-claims <- 1000 * 0.01 * 100000
+policies <- 1000
+issue_q <- 0.01
+benefit <- 100000
+interest <- 0.03
+annual_expense <- 20
+allowance <- 10
+premium <- policies * (benefit * issue_q / (1 + interest) + annual_expense + allowance)
+claims <- policies * issue_q * benefit
 shares <- tibble(share = c(0, 0.4, 0.6, 1)) |>
   mutate(
     gross_premium = premium,
@@ -2678,8 +3337,8 @@ shares <- tibble(share = c(0, 0.4, 0.6, 1)) |>
 print(shares, n = 4, width = Inf)
 
 # Compare the life-only and five-year-certain income schedules.
-v <- 1 / 1.03
-annuity <- tibble(mortality = c(0.01, 0.005)) |>
+v <- 1 / (1 + interest)
+annuity <- tibble(mortality = c(issue_q, 0.005)) |>
   rowwise() |>
   mutate(
     plain = sum(10000 * v ^ (1:10) * (1 - mortality) ^ (1:10)),
@@ -2692,6 +3351,34 @@ annuity <- tibble(mortality = c(0.01, 0.005)) |>
   ungroup()
 print(annuity, n = 2, width = Inf)
 
+# Compare permanent failure with a payment delay in the liquidity sleeve.
+treaty_share <- 0.4
+treaty <- shares |> filter(share == treaty_share)
+recovery <- treaty$ceded_claim
+failure_share <- 0.2
+failed <- failure_share * recovery
+opening_cash <- 10000
+expenses <- policies * annual_expense
+asset_maturity <- 20000
+buffer <- opening_cash + treaty$retained_premium - expenses +
+  asset_maturity - treaty$retained_claim
+delay_gap <- max(recovery - buffer, 0)
+cat(sprintf(
+  "Failed recovery=%.2f; delay funding gap=%.2f\n", failed, delay_gap
+))
+# First-year certain income and the stipulated year-two asset maturity.
+annuity_cash <- tibble(
+  year = c(1, 2),
+  payment = c(10000, 10000),
+  asset_receipt = c(0, 10000)
+) |>
+  mutate(net_cash = asset_receipt - payment)
+first_year_gap <- -(annuity_cash |> filter(year == 1) |> pull(net_cash))
+cat(sprintf("Annuity first-year funding gap=%.2f\n", first_year_gap))
+stopifnot(first_year_gap == 10000)
+
+stopifnot(failed == 80000)
+stopifnot(abs(delay_gap - 389475.728155) < 1e-6)
 # Check independently derived geometric sums and cession boundaries.
 uplift_0_005 <- annuity |> filter(mortality == 0.005) |> pull(uplift)
 plain_0_005 <- annuity |> filter(mortality == 0.005) |> pull(plain)
@@ -2704,32 +3391,6 @@ stopifnot(abs(uplift_0_005 - 669.029214000) < 1e-6)
 stopifnot((shares |> filter(share == 0) |> pull(ceded_claim)) == 0)
 stopifnot((shares |> filter(share == 0.4) |> pull(ceded_claim)) == 400000)
 stopifnot((shares |> filter(share == 1) |> pull(retained_claim)) == 0)
-
-# Compare permanent failure with a payment delay in the liquidity sleeve.
-treaty <- shares |> filter(share == 0.4)
-recovery <- treaty$ceded_claim
-failed <- 0.2 * recovery
-opening_cash <- 10000
-expenses <- 20000
-asset_maturity <- 20000
-buffer <- opening_cash + treaty$retained_premium - expenses +
-  asset_maturity - treaty$retained_claim
-delay_gap <- max(recovery - buffer, 0)
-cat(sprintf(
-  "Failed recovery=%.2f; delay funding gap=%.2f\n", failed, delay_gap
-))
-stopifnot(failed == 80000)
-stopifnot(abs(delay_gap - 389475.728155) < 1e-6)
-# First-year certain income and the stipulated year-two asset maturity.
-annuity_cash <- tibble(
-  year = c(1, 2),
-  payment = c(10000, 10000),
-  asset_receipt = c(0, 10000)
-) |>
-  mutate(net_cash = asset_receipt - payment)
-first_year_gap <- -(annuity_cash |> filter(year == 1) |> pull(net_cash))
-cat(sprintf("Annuity first-year funding gap=%.2f\n", first_year_gap))
-stopifnot(first_year_gap == 10000)
 ```
 
 
@@ -2804,6 +3465,8 @@ Reporting and solvency measures have distinct purposes. For annual periods begin
 
 Both implementations use the same fixed assumptions and check independent hand results. The chart compares the two present values; the table supplies the same values in text.
 
+The loss rows are ordered by amount before accumulating probabilities. Compare the £100,000 percentile with cash available on the claim date, then compare the £400,000 outcome with all resources. The two gaps answer different questions.
+
 ![Bar chart comparing asset and liability present values at 3% and 2% yields. Both are about £8,626 at 3%; at 2% the asset is £8,711 and the liability £9,057.](figures/alm-repricing.svg)
 
 | Yield | Asset present value | Liability present value |
@@ -2835,6 +3498,8 @@ liability_change = (
     flows.loc['liability', 'pv_0.02']
     - flows.loc['liability', 'pv_0.03']
 )
+print("Asset increase, liability increase, funding gap (£):",
+      asset_change, liability_change, liability_change - asset_change)
 assert abs(liability_change - asset_change - 346.65) < .01
 
 # Average the guarantee payoff across scenarios, not the underlying fund first.
@@ -2843,38 +3508,76 @@ scenarios['payout'] = scenarios["fund"].clip(lower=100)
 expected_fund = (scenarios["fund"] * scenarios["probability"]).sum()
 expected_payout = (scenarios["payout"] * scenarios["probability"]).sum()
 print('Expected fund and guaranteed payout:', expected_fund, expected_payout)
+wider = scenarios.copy()
+wider["fund"] = [60, 140]
+wider["payout"] = wider.fund.clip(lower=100)
+wider_average = sum(wider.fund * wider.probability)
+wider_payout = sum(wider.payout * wider.probability)
+print("Wider fund and payout averages:", wider_average, wider_payout)
 assert expected_payout - expected_fund == 10
 
 # Expected deaths by underwriting class; no simulation is needed.
 classes = pd.DataFrame({'applicants': [90, 10], 'mortality': [.01, .05]})
 expected_deaths = (classes["applicants"] * classes["mortality"]).sum()
 gross_claims = expected_deaths * 100000
-retained_claims = gross_claims * .6
+cession = 0.4
+retained_claims = gross_claims * (1 - cession)
+expected_recovery = gross_claims * cession
+uniform_claims = classes.applicants.sum() * 0.01 * 100000
+revised = classes.copy()
+revised.loc[revised.mortality == 0.05, "mortality"] = 0.10
+revised_deaths = sum(revised.applicants * revised.mortality)
+revised_claims = revised_deaths * 100000
+revised_retained = revised_claims * (1 - cession)
+print("Recovery, uniform claims and understatement (£):",
+      expected_recovery, uniform_claims, gross_claims - uniform_claims)
+print("Revised deaths, gross and retained claims:", revised_deaths, revised_claims, revised_retained)
 print('Expected deaths, gross claims, retained claims:',
       expected_deaths, gross_claims, retained_claims)
 assert abs(expected_deaths - 1.4) < 1e-12
 assert abs(retained_claims - 84000) < 1e-8
 
 # A simple reserve movement; all amounts are consistently in pounds.
-surplus = 100 + 20 + 3 - 5 - 4 - 110
+opening_reserve = 100
+premium = 20
+interest = 3
+claims = 5
+expense = 4
+closing_reserve = 110
+surplus = opening_reserve + premium + interest - claims - expense - closing_reserve
+higher_reserve = 115
+revised_surplus = surplus - (higher_reserve - closing_reserve)
+print("Residual with changed closing reserve:", revised_surplus)
 embedded_value = 100 + 50 - 5
 new_business_value = 12 - 2
 print('Surplus, embedded value, new-business value:',
       surplus, embedded_value, new_business_value)
-assert (surplus, embedded_value, new_business_value) == (4, 145, 10)
-
 # A discrete loss distribution: use the first cumulative probability at 95%.
 losses = pd.DataFrame({
     'loss': [0, 100, 400],
     'weight_percent': [80, 15, 5],
 })
-losses['cumulative'] = losses['weight_percent'].cumsum()
+losses = losses.sort_values("loss")
+losses["cumulative"] = losses.weight_percent.cumsum()
 expected_loss = (losses['loss'] * losses['weight_percent']).sum() / 100
-percentile = losses.loc[losses['cumulative'] >= 95, 'loss'].min()
+percentile = losses.loc[losses.cumulative >= 95, "loss"].min()
+print("Losses and cumulative weights (%):")
+print(losses.to_string(index=False))
 unexpected_loss = percentile - expected_loss
 resources = 80
 print('Expected loss, 95th percentile, unexpected loss, margin:',
       expected_loss, percentile, unexpected_loss, resources - unexpected_loss)
+# Resources and losses here are in £000. Only part of the resources is liquid.
+liquid_resources = 20
+available = expected_loss + resources
+extreme_gap = losses.loss.max() - available
+liquid = expected_loss + liquid_resources
+liquidity_gap = percentile - liquid
+lower_resources = 60
+print("Total resources, extreme gap, liquid funds and liquidity gap:",
+      available, extreme_gap, liquid, liquidity_gap)
+print("Other resources and margin with lower resources:",
+      resources - liquid_resources, lower_resources - unexpected_loss)
 assert abs(expected_loss - 35) < 1e-9
 assert percentile == 100 and abs(unexpected_loss - 65) < 1e-9
 assert abs(resources - unexpected_loss - 15) < 1e-9
@@ -2890,6 +3593,7 @@ assert post_tax_cash == 80
 # Discount cash available after the insurer's tax payment.
 discounted_post_tax = post_tax_cash / 1.05
 discounted_higher_tax = (pretax_cash - 30) / 1.05
+print("Higher-tax cash and value with tax omitted (£):", pretax_cash - 30, pretax_cash / 1.05)
 print('Discounted post-tax cash:', discounted_post_tax,
       discounted_higher_tax)
 assert abs(discounted_post_tax - 76.19047619) < 1e-8
@@ -2908,6 +3612,13 @@ print('Quota recovery and retained:', quota_recovery, quota_retained)
 assert (excess_recovery, excess_retained) == (30_000, 50_000)
 assert (quota_recovery, quota_retained) == (32_000, 48_000)
 
+larger_claim = 120000
+larger_excess = larger_claim - attachment
+larger_recovery = min(max(larger_excess, 0), per_risk_limit)
+larger_retained = larger_claim - larger_recovery
+print("Larger claim: excess, recovery and retained (£):",
+      larger_excess, larger_recovery, larger_retained)
+
 # Add stipulated, pre-tax deviations to the expected surplus.
 expected_surplus = 25_000
 investment_deviation = 10_000
@@ -2917,6 +3628,13 @@ actual_surplus = (expected_surplus + investment_deviation
                   + expense_deviation + claims_deviation)
 print('Attributed actual surplus:', actual_surplus)
 assert actual_surplus == 29_000
+
+assert (surplus, embedded_value, new_business_value) == (4, 145, 10)
+assert wider_average == 100 and wider_payout == 120
+assert abs(revised_deaths - 1.9) < 1e-10 and revised_retained == 114000
+assert (extreme_gap, liquidity_gap) == (285, 45)
+assert lower_resources - unexpected_loss == -5
+assert (larger_recovery, larger_retained) == (40000, 80000)
 ```
 
 **R:**
@@ -2948,6 +3666,8 @@ liability_change <- flows |>
   filter(kind == "liability") |>
   summarise(change = pv_02 - pv_03) |>
   pull(change)
+print(list(asset_change = asset_change, liability_change = liability_change,
+           gap = liability_change - asset_change))
 stopifnot(abs(liability_change - asset_change - 346.65) < .01)
 
 # Average the guarantee payoff across scenarios, not the underlying fund first.
@@ -2961,6 +3681,10 @@ scenario_summary <- scenarios |>
 expected_fund <- scenario_summary$expected_fund
 expected_payout <- scenario_summary$expected_payout
 print(c(expected_fund = expected_fund, expected_payout = expected_payout))
+wider <- scenarios |> mutate(fund = c(60, 140), payout = pmax(fund, 100))
+wider_average <- sum(wider$fund * wider$probability)
+wider_payout <- sum(wider$payout * wider$probability)
+print(list(wider_average = wider_average, wider_payout = wider_payout))
 stopifnot(expected_payout - expected_fund == 10)
 
 # Expected deaths by underwriting class; no simulation is needed.
@@ -2969,7 +3693,17 @@ expected_deaths <- classes |>
   summarise(total = sum(applicants * mortality)) |>
   pull(total)
 gross_claims <- expected_deaths * 100000
-retained_claims <- gross_claims * .6
+cession <- 0.4
+retained_claims <- gross_claims * (1 - cession)
+expected_recovery <- gross_claims * cession
+uniform_claims <- sum(classes$applicants) * 0.01 * 100000
+revised <- classes |> mutate(mortality = if_else(mortality == 0.05, 0.10, mortality))
+revised_deaths <- sum(revised$applicants * revised$mortality)
+revised_claims <- revised_deaths * 100000
+revised_retained <- revised_claims * (1 - cession)
+print(list(expected_recovery = expected_recovery, uniform_claims = uniform_claims,
+           understatement = gross_claims - uniform_claims, revised_deaths = revised_deaths,
+           revised_claims = revised_claims, revised_retained = revised_retained))
 print(c(expected_deaths = expected_deaths,
         gross_claims = gross_claims, retained_claims = retained_claims))
 stopifnot(
@@ -2978,17 +3712,26 @@ stopifnot(
 )
 
 # A simple reserve movement; all amounts are consistently in pounds.
-surplus <- 100 + 20 + 3 - 5 - 4 - 110
+opening_reserve <- 100
+premium <- 20
+interest <- 3
+claims <- 5
+expense <- 4
+closing_reserve <- 110
+surplus <- opening_reserve + premium + interest - claims - expense - closing_reserve
+higher_reserve <- 115
+revised_surplus <- surplus - (higher_reserve - closing_reserve)
+cat("Residual with changed closing reserve:", revised_surplus, "\n")
 embedded_value <- 100 + 50 - 5
 new_business_value <- 12 - 2
 print(c(surplus = surplus, embedded_value = embedded_value,
         new_business_value = new_business_value))
-stopifnot(surplus == 4, embedded_value == 145, new_business_value == 10)
-
 # A discrete loss distribution: use the first cumulative probability at 95%.
 losses <- tibble(loss = c(0, 100, 400),
                  weight_percent = c(80, 15, 5)) |>
+  arrange(loss) |>
   mutate(cumulative = cumsum(weight_percent))
+print(losses)
 expected_loss <- sum(losses$loss * losses$weight_percent) / 100
 percentile <- losses |>
   filter(cumulative >= 95) |>
@@ -2999,6 +3742,16 @@ resources <- 80
 print(c(expected_loss = expected_loss, percentile = percentile,
         unexpected_loss = unexpected_loss,
         margin = resources - unexpected_loss))
+# Resources and losses here are in £000. Only part of the resources is liquid.
+liquid_resources <- 20
+available <- expected_loss + resources
+extreme_gap <- max(losses$loss) - available
+liquid <- expected_loss + liquid_resources
+liquidity_gap <- percentile - liquid
+lower_resources <- 60
+print(list(available = available, extreme_gap = extreme_gap, liquid = liquid,
+           liquidity_gap = liquidity_gap, other = resources - liquid_resources,
+           lower_margin = lower_resources - unexpected_loss))
 stopifnot(abs(expected_loss - 35) < 1e-9, percentile == 100,
           abs(unexpected_loss - 65) < 1e-9,
           abs(resources - unexpected_loss - 15) < 1e-9)
@@ -3014,6 +3767,7 @@ stopifnot(post_tax_cash == 80)
 # Discount cash available after the insurer's tax payment.
 discounted_post_tax <- post_tax_cash / 1.05
 discounted_higher_tax <- (pretax_cash - 30) / 1.05
+print(list(higher_tax_cash = pretax_cash - 30, omitted_tax_value = pretax_cash / 1.05))
 print(c(discounted_post_tax = discounted_post_tax,
         discounted_higher_tax = discounted_higher_tax))
 stopifnot(abs(discounted_post_tax - 76.19047619) < 1e-8,
@@ -3032,6 +3786,13 @@ print(c(excess_recovery = excess_recovery, excess_retained = excess_retained,
 stopifnot(excess_recovery == 30000, excess_retained == 50000,
           quota_recovery == 32000, quota_retained == 48000)
 
+larger_claim <- 120000
+larger_excess <- larger_claim - attachment
+larger_recovery <- min(max(larger_excess, 0), per_risk_limit)
+larger_retained <- larger_claim - larger_recovery
+print(list(larger_excess = larger_excess, larger_recovery = larger_recovery,
+           larger_retained = larger_retained))
+
 # Add stipulated, pre-tax deviations to the expected surplus.
 expected_surplus <- 25000
 investment_deviation <- 10000
@@ -3041,6 +3802,12 @@ actual_surplus <- expected_surplus + investment_deviation +
   expense_deviation + claims_deviation
 print(c(actual_surplus = actual_surplus))
 stopifnot(actual_surplus == 29000)
+
+stopifnot(surplus == 4, embedded_value == 145, new_business_value == 10)
+stopifnot(wider_average == 100, wider_payout == 120,
+          abs(revised_deaths - 1.9) < 1e-10, revised_retained == 114000,
+          extreme_gap == 285, liquidity_gap == 45, lower_resources - unexpected_loss == -5,
+          larger_recovery == 40000, larger_retained == 80000)
 ```
 
 ### Financing the same two-year portfolio
@@ -3071,6 +3838,8 @@ Year-one cash falls to 77, eligible backing to 97, and nominal assets to 129. Re
 
 The examples derive the backing target from the two stipulated closing balances. They distinguish that target from a prescribed capital measure and do not estimate the probability of the stress.
 
+Change the first treaty premium alone. The extra payment reduces cash before funding, but the injection rises by the same amount. Compare the eligible backing, nominal assets and year-two cash separately. Amounts here are in £000.
+
 \PrimerNeedSpace{8\baselineskip}
 
 **Python:**
@@ -3091,18 +3860,22 @@ years = pd.DataFrame({
     "reserve_close": [50.0, 0.0],
     "capital_close": [70.0, 0.0],
     "treaty_premium": [18.0, 26.0],
-}).set_index("year")
+}).set_index("year").sort_index()
 years["policy_net"] = years.premium - years.claims - years.maintenance
 years["target"] = years.reserve_close + years.capital_close
 years["expected_recovery"] = ceded_share * years.claims
+years["treaty_loading"] = years.treaty_premium - years.expected_recovery
 print(years.to_string())
 
 # The unreinsured base releases assets above target each year.
 first = years.loc[1]
 second = years.loc[2]
-base_assets = opening_cash + bond_book + first.policy_net
-print("Base year-one release:", base_assets - first.target)
-print("Base year-two release:", first.target + second.policy_net - second.target)
+base = years[["policy_net", "target"]].copy()
+base["opening"] = base.target.shift(fill_value=opening_cash + bond_book)
+base["before_release"] = base.opening + base.policy_net
+base["release"] = base.before_release - base.target
+print("Unreinsured base (£000):")
+print(base.to_string())
 
 # Value the fixed cash flows separately from the book balances.
 for rate in (0.03, 0.02):
@@ -3119,6 +3892,7 @@ year_one_cash = (
     - first.maintenance - first.treaty_premium
 )
 receivable = stressed_claims * ceded_share
+print("Delayed recovery (£000):", receivable)
 eligible_backing = year_one_cash + bond_book
 nominal_assets = eligible_backing + receivable
 market_assets = year_one_cash + (bond_book + receivable) / 1.03
@@ -3133,6 +3907,7 @@ print("Injection for management target:", injection)
 
 # The bond matures at book amount. Count the delayed receipt exactly once.
 cash_after_injection = year_one_cash + injection
+print("Year-one cash after injection:", cash_after_injection)
 without_receipt = (
     cash_after_injection + bond_book + second.policy_net
     - second.treaty_premium + second.expected_recovery
@@ -3140,6 +3915,8 @@ without_receipt = (
 year_two_cash = without_receipt + receivable
 print("Year-two cash with recovery:", year_two_cash)
 print("Year-two cash on default:", without_receipt)
+print("Year-one backing without treaty or distribution (£000):",
+      opening_cash + bond_book + first.premium - stressed_claims - first.maintenance)
 assert eligible_backing + injection >= first.target
 ```
 
@@ -3165,17 +3942,20 @@ years <- tibble(
   mutate(
     policy_net = premium - claims - maintenance,
     target = reserve_close + capital_close,
-    expected_recovery = ceded_share * claims
+    expected_recovery = ceded_share * claims,
+    treaty_loading = treaty_premium - expected_recovery
   )
 print(years, width = Inf)
 
 # The unreinsured base releases assets above target each year.
 base <- years |>
+  arrange(year) |>
   mutate(
     opening = lag(target, default = opening_cash + bond_book),
-    release = opening + policy_net - target
+    before_release = opening + policy_net,
+    release = before_release - target
   ) |>
-  select(year, opening, policy_net, target, release)
+  select(year, opening, policy_net, before_release, target, release)
 print(base)
 
 # Value the fixed cash flows separately from the book balances.
@@ -3195,6 +3975,7 @@ second_year <- years |> filter(year == 2)
 year_one_cash <- opening_cash + first_year$premium - stressed_claims -
   first_year$maintenance - first_year$treaty_premium
 receivable <- stressed_claims * ceded_share
+cat("Delayed recovery (£000):", receivable, "\n")
 eligible_backing <- year_one_cash + bond_book
 nominal_assets <- eligible_backing + receivable
 market_assets <- year_one_cash + (bond_book + receivable) / 1.03
@@ -3209,11 +3990,14 @@ cat("Injection for management target:", injection, "\n")
 
 # The bond matures at book amount. Count the delayed receipt exactly once.
 cash_after_injection <- year_one_cash + injection
+cat("Year-one cash after injection:", cash_after_injection, "\n")
 without_receipt <- cash_after_injection + bond_book + second_year$policy_net -
   second_year$treaty_premium + second_year$expected_recovery
 year_two_cash <- without_receipt + receivable
 cat("Year-two cash with recovery:", year_two_cash, "\n")
 cat("Year-two cash on default:", without_receipt, "\n")
+cat("Year-one backing without treaty or distribution (£000):",
+    opening_cash + bond_book + first_year$premium - stressed_claims - first_year$maintenance, "\n")
 stopifnot(eligible_backing + injection >= first_year$target)
 ```
 
@@ -3282,6 +4066,8 @@ The manager should compare claim-payment dates with liquid funds and recovery da
 
 ### Reproduce the comparisons
 
+The scripts compare the named exercise fractions, adverse changes and mortality assumptions. Read the change in immediate surrender cash alongside the change in total obligations. For mortality, compare the gross payment needed before recovery with the eventual retained cost.
+
 **Python:**
 
 ```python
@@ -3289,15 +4075,19 @@ import pandas as pd
 
 # Compare immediate surrender payments with the remaining obligations.
 exercise = pd.DataFrame({'fraction': [0.2, 0.6]})
-exercise['surrender'] = 1_000 * exercise['fraction'] * 500
-exercise['continuation'] = 1_000 * (1 - exercise['fraction']) * 650
+exercise["surrendered"] = 1000 * exercise.fraction
+exercise["continuing"] = 1000 - exercise.surrendered
+exercise["surrender"] = exercise.surrendered * 500
+exercise['continuation'] = exercise.continuing * 650
 exercise['total'] = exercise['surrender'] + exercise['continuation']
 
 # Isolate one adverse future-service change in an accounting group.
 bridge = pd.DataFrame({'adverse_change': [30_000, 120_000]})
 bridge['closing_csm'] = (100_000 - bridge['adverse_change']).clip(lower=0)
 bridge['loss'] = (bridge['adverse_change'] - 100_000).clip(lower=0)
-bridge['liability'] = 500_000 + bridge['adverse_change'] + bridge['closing_csm']
+bridge["fulfilment"] = 500000 + bridge.adverse_change
+bridge["liability"] = bridge.fulfilment + bridge.closing_csm
+bridge["liability_change"] = bridge.liability - (500000 + 100000)
 
 # Compare expected claims before and after the mortality revision.
 claims = pd.DataFrame({'mortality': [0.01, 0.015]})
@@ -3309,10 +4099,23 @@ print(exercise.to_string(index=False))
 print(bridge.to_string(index=False))
 print(claims.to_string(index=False))
 
+# Compare named rows even if the scenario order changes.
+by_fraction = exercise.set_index("fraction")
+by_mortality = claims.set_index("mortality")
+change = by_fraction.loc[0.6] - by_fraction.loc[0.2]
+claim_change = by_mortality.loc[0.015] - by_mortality.loc[0.01]
+print("Change in surrender cash and continuing and total obligations (£):")
+print(change[["surrender", "continuation", "total"]])
+print("Change in expected claims and recovery (£):")
+print(claim_change)
+print("Undiscounted cash-flow change (£):", -claim_change.retained)
+assert change.surrender == 200000 and change.total == -60000
+assert claim_change.gross == 500000 and claim_change.retained == 300000
+
 # Hand checks for the three independent scenarios.
-assert list(exercise["total"]) == [620000, 560000]
-assert list(bridge["loss"]) == [0, 20000]
-assert list(claims["retained"]) == [600000, 900000]
+assert by_fraction.total.to_dict() == {0.2: 620000, 0.6: 560000}
+assert bridge.set_index("adverse_change").loss.to_dict() == {30000: 0, 120000: 20000}
+assert by_mortality.retained.to_dict() == {0.01: 600000, 0.015: 900000}
 ```
 
 **R:**
@@ -3323,8 +4126,8 @@ library(dplyr)
 # Compare immediate surrender payments with the remaining obligations.
 exercise <- tibble(fraction = c(0.2, 0.6)) |>
   mutate(
-    surrender = 1000 * fraction * 500,
-    continuation = 1000 * (1 - fraction) * 650,
+    surrendered = 1000 * fraction, continuing = 1000 - surrendered,
+    surrender = surrendered * 500, continuation = continuing * 650,
     total = surrender + continuation
   )
 
@@ -3333,7 +4136,9 @@ bridge <- tibble(adverse_change = c(30000, 120000)) |>
   mutate(
     closing_csm = pmax(100000 - adverse_change, 0),
     loss = pmax(adverse_change - 100000, 0),
-    liability = 500000 + adverse_change + closing_csm
+    fulfilment = 500000 + adverse_change,
+    liability = fulfilment + closing_csm,
+    liability_change = liability - (500000 + 100000)
   )
 
 # Compare expected claims before and after the mortality revision.
@@ -3344,14 +4149,27 @@ claims <- tibble(mortality = c(0.01, 0.015)) |>
     retained = gross - recovery
   )
 
-print(exercise)
-print(bridge)
+print(as.data.frame(exercise))
+print(as.data.frame(bridge))
 print(claims)
 
+# Compare named rows even if the scenario order changes.
+low <- filter(exercise, fraction == 0.2)
+high <- filter(exercise, fraction == 0.6)
+change <- high - low
+base <- filter(claims, mortality == 0.01)
+revised <- filter(claims, mortality == 0.015)
+claim_change <- revised - base
+print(change[c("surrender", "continuation", "total")])
+print(claim_change)
+cat("Undiscounted cash-flow change (£):", -claim_change$retained, "\n")
+stopifnot(change$surrender == 200000, change$total == -60000,
+          claim_change$gross == 500000, claim_change$retained == 300000)
+
 # Hand checks for the three independent scenarios.
-stopifnot(all(exercise$total == c(620000, 560000)))
-stopifnot(all(bridge$loss == c(0, 20000)))
-stopifnot(all(claims$retained == c(600000, 900000)))
+stopifnot(low$total == 620000, high$total == 560000)
+stopifnot(all(arrange(bridge, adverse_change)$loss == c(0, 20000)))
+stopifnot(base$retained == 600000, revised$retained == 900000)
 ```
 
 
