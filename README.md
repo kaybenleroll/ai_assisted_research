@@ -17,9 +17,9 @@ These are the five most recently reviewed primary documents across the catalogue
 |----------|----------|---------------|
 | [Actuarial Health Insurance: A Practical Primer](primer_actuarial_health_insurance/primer_actuarial_health_insurance.html) · [PDF](primer_actuarial_health_insurance/primer_actuarial_health_insurance.pdf) | Quantitative Foundations | 2026-12-31 |
 | [General Insurance Actuarial Practice](primer_actuarial_general_insurance/primer_actuarial_general_insurance.html) · [PDF](primer_actuarial_general_insurance/primer_actuarial_general_insurance.pdf) | Quantitative Foundations | 2026-12-31 |
+| [Python for Expert R Users](primer_python_for_r_users/primer_python_for_r_users.html) · [PDF](primer_python_for_r_users/primer_python_for_r_users.pdf) | Developer Tooling | 2026-12-31 |
 | [Accounting](primer_accounting/primer_accounting.html) · [PDF](primer_accounting/primer_accounting.pdf) | Quantitative Foundations | 2026-12-20 |
 | [An Actuarial Primer on Life Insurance](primer_actuarial_life_insurance/primer_actuarial_life_insurance.html) · [PDF](primer_actuarial_life_insurance/primer_actuarial_life_insurance.pdf) | Quantitative Foundations | 2026-12-19 |
-| [Building Autonomous AI Agents](primer_building_ai_agents/primer_ai_agents_comprehensive.html) · [PDF](primer_building_ai_agents/primer_ai_agents_comprehensive.pdf) | AI Agents and Coding Tools | 2026-12-11 |
 
 <!-- END RECENTLY UPDATED -->
 
@@ -48,7 +48,7 @@ These are the five most recently reviewed primary documents across the catalogue
 | [Containerisation: Docker, Podman, and How Kubernetes Fits In](primer_containerization/primer_containerization.html) · [PDF](primer_containerization/primer_containerization.pdf) | 2026-12-07 | Container fundamentals and the OCI spec, Docker's daemon architecture versus Podman's daemonless model, and how Kubernetes orchestrates it all |
 | [Linux, Git, and Reproducible Developer Workflows](primer_linux_git_workflows/primer_linux_git_workflows.html) · [PDF](primer_linux_git_workflows/primer_linux_git_workflows.pdf) | 2026-12-05 | Processes, shell execution, Git history and recovery, reproducible environments, CI, and artefact validation |
 | [Oh My Zsh: A Practical Guide](primer_ohmyzsh/primer_ohmyzsh.html) · [PDF](primer_ohmyzsh/primer_ohmyzsh.pdf) | 2026-12-06 | ZSH fundamentals, Oh My Zsh architecture, deep plugin coverage, themes, advanced features, and a personalised setup audit |
-| [Python for Expert R Users](primer_python_for_r_users/primer_python_for_r_users.html) · [PDF](primer_python_for_r_users/primer_python_for_r_users.pdf) | 2026-12-07 | Comprehensive migration guide for experienced tidyverse, purrr, and furrr users, with deep ggplot2 replacement strategy |
+| [Python for Expert R Users](primer_python_for_r_users/primer_python_for_r_users.html) · [PDF](primer_python_for_r_users/primer_python_for_r_users.pdf) | 2026-12-31 | Comprehensive migration guide for experienced tidyverse, purrr, and furrr users, with deep ggplot2 replacement strategy |
 
 ## Quantitative Foundations
 
@@ -145,7 +145,7 @@ Original material is released under the [MIT licence](LICENSE). Third-party mate
 | [OpenClaw](primer_openclaw/primer_openclaw.html) · [PDF](primer_openclaw/primer_openclaw.pdf) | AI Agents and Coding Tools | 2026-12-07 |
 | [Optimisation for Machine Learning](primer_ml_optimisation/primer_ml_optimisation.html) · [PDF](primer_ml_optimisation/primer_ml_optimisation.pdf) | Quantitative Foundations | 2026-12-07 |
 | [Pi Coding Agent](primer_pi_coding_agent/primer_pi_coding_agent.html) · [PDF](primer_pi_coding_agent/primer_pi_coding_agent.pdf) | AI Agents and Coding Tools | 2026-12-07 |
-| [Python for Expert R Users](primer_python_for_r_users/primer_python_for_r_users.html) · [PDF](primer_python_for_r_users/primer_python_for_r_users.pdf) | Developer Tooling | 2026-12-07 |
+| [Python for Expert R Users](primer_python_for_r_users/primer_python_for_r_users.html) · [PDF](primer_python_for_r_users/primer_python_for_r_users.pdf) | Developer Tooling | 2026-12-31 |
 | [Running LLMs Locally](primer_research_local_llms/primer-running-llms-locally.html) · [PDF](primer_research_local_llms/primer-running-llms-locally.pdf) | AI Agents and Coding Tools | 2026-12-11 |
 | [Spectral Graph Theory: Connectivity, Diffusion, and Computation](primer_spectral_graph_theory/primer_spectral_graph_theory.html) · [PDF](primer_spectral_graph_theory/primer_spectral_graph_theory.pdf) | Quantitative Foundations | 2026-12-11 |
 | [The Evaluation Loop](primer_evaluation_loop/primer_evaluation_loop.html) · [PDF](primer_evaluation_loop/primer_evaluation_loop.pdf) | AI Agents and Coding Tools | 2026-12-11 |

@@ -50,6 +50,7 @@ class RunnerTests(unittest.TestCase):
             "primer_information_theory",
             "primer_ml_optimisation",
             "primer_numerical_analysis",
+            "primer_python_for_r_users",
             "primer_spectral_graph_theory",
         })
 
