@@ -274,6 +274,16 @@ for scenario, lives, monthly in [("renewal", a + b, monthly_claims), ("original_
 check(quotes.loc["renewal", "per_member"], monthly_claims / (a + b))
 check(quotes.loc["original_mix", "per_member"], 48.17)
 
+# Wrong shortcut: adding 10% of cost ignores the expense on the addition itself.
+required = quotes.per_member + fixed
+wrong_premium = required * (1 + proportional)
+retained = wrong_premium * (1 - proportional)
+assert wrong_premium.lt(quotes.premium).all()
+assert retained.lt(required).all()
+for scenario in quotes.index:
+    check(required[scenario] - retained[scenario], required[scenario] * proportional**2)
+print("Adding 10% of cost leaves both quotes short after the premium expense.")
+
 # The group order is immaterial. A group with no members may be omitted.
 reversed_groups = trial_members.iloc[::-1]
 check(quote(project(reversed_groups), reversed_groups)["monthly_claims"], 5799.20)

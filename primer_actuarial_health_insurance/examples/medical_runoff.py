@@ -204,6 +204,15 @@ print(f"March share of ultimate still unpaid on the historical basis: {unpaid_sh
 check(unpaid_share, march_estimate.unpaid / march_estimate.ultimate)
 check(march_estimate.ultimate * march_estimate.completion, march_estimate.paid)
 
+# Wrong shortcut: applying the unpaid share to cash misses that share of unpaid costs.
+march_cases = estimates.xs(pd.Period("2026-03", freq="M"), level="month")
+for row in march_cases.itertuples():
+    share = 1 - row.completion
+    wrong_ultimate = row.paid * (1 + share)
+    assert wrong_ultimate < row.ultimate
+    check(row.ultimate - wrong_ultimate, row.unpaid * share)
+print("Adding the unpaid percentage of cash understates both March estimates.")
+
 # Group by payment month, independently of the service-month triangle.
 cash_month = payments.groupby(payments.paid_on.dt.to_period("M")).cents.sum()
 assert cash_month.index.astype(str).tolist() == ["2026-01", "2026-02", "2026-03"]
