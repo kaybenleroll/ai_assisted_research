@@ -12,7 +12,8 @@ history <- tribble(
 cat("Covered months and service counts in 2024\n")
 print(history)
 
-# Increase allowed fees once, then apply the original excess to each service.
+# Over the whole projection period, visits rise 10% and admissions stay flat.
+# Both allowed fees rise 5%. The insurer pays 80% after the fixed excess.
 terms <- tribble(
   ~service,    ~allowed, ~excess, ~use_factor,
   "visit",          100,      20,        1.10,
@@ -26,7 +27,8 @@ terms <- tribble(
 cat("Fee, fixed excess and insurer benefit per service\n")
 print(terms, width = Inf)
 
-# The two services share an exposure denominator within each group.
+# Each group's service counts share the full exposure denominator.
+# Frequency is services per member-month. Cost rate is currency per member-month.
 rates <- history |>
   pivot_longer(c(visit, admission), names_to = "service", values_to = "count") |>
   left_join(terms, by = "service", relationship = "many-to-one") |>
@@ -35,20 +37,31 @@ rates <- history |>
     cost_rate = frequency * old_benefit,
     new_frequency = frequency * use_factor
   )
-cat("Service frequency and historical benefit cost per member-month\n")
-print(select(rates, group, service, frequency, cost_rate, new_frequency))
+cat("Historical and projected services and historical cost per member-month\n")
+rates |>
+  select(group, service, frequency, cost_rate, new_frequency) |>
+  print(width = Inf)
 
-# Each scenario supplies one month's membership by group.
-renewal <- tribble(~group, ~members, "A", 60, "B", 40)
+# With a full year of cover, dividing by 12 recovers the original membership.
 original <- history |> transmute(group, members = member_months / 12)
+
+# Keep the 60 A and 40 B members fixed for the later benefit illustration.
+# To test another quote, change only the assignment to renewal below.
+trial_members <- tribble(
+  ~group, ~members,
+  "A",          60,
+  "B",          40
+)
+
+renewal <- trial_members
 
 project <- function(membership, service_rates = rates) {
   stopifnot(!anyNA(membership$group), !anyDuplicated(membership$group))
   counts <- membership[["members"]]
-  if (!is.numeric(counts) || !all(is.finite(counts)) || any(counts < 0))
+  if (!is.numeric(counts) || !all(is.finite(counts)) || any(counts < 0)) {
     stop("Membership counts must be finite and non-negative")
-  if (!any(counts > 0))
-    stop("At least one group must have members")
+  }
+  if (!any(counts > 0)) stop("At least one group must have members")
 
   # Each enrolled group needs a rate for every service, even at zero use.
   rows <- membership |>
@@ -56,6 +69,8 @@ project <- function(membership, service_rates = rates) {
     left_join(service_rates, by = c("group", "service"), relationship = "one-to-one")
   stopifnot(!anyNA(select(rows, frequency, new_frequency, old_benefit, new_benefit)))
 
+  # One month of cover per member. Change mix first, then use, then fees.
+  # The final step prices all projected services at the revised benefit.
   rows |>
     transmute(
       group, service,
@@ -69,33 +84,40 @@ project <- function(membership, service_rates = rates) {
 
 base <- project(renewal)
 alternative <- project(original)
+cat("Renewal month by group and service, costs in currency units\n")
+print(as.data.frame(base), row.names = FALSE)
+
+# Compare the two memberships at identical projected use and benefits.
 by_service <- base |>
   summarise(count = sum(new_count), cost = sum(new_cost), .by = service)
-cat("Renewal month by group and service\n")
-print(as.data.frame(base), row.names = FALSE)
-cat("Renewal totals by service\n")
-print(as.data.frame(by_service), row.names = FALSE)
 alt_service <- alternative |>
   summarise(count = sum(new_count), cost = sum(new_cost), .by = service)
+cat("Renewal totals by service\n")
+print(as.data.frame(by_service), row.names = FALSE)
 cat("Original mix at new fees and use, monthly totals by service\n")
 print(as.data.frame(alt_service), row.names = FALSE)
 
-# Retain the preceding changes at each step. The first row is the baseline.
-steps <- tibble(
-  step = c("2024 monthly average", "Change mix", "Change visit use", "Change fees"),
-  cost = c(sum(rates$count * rates$old_benefit) / 12, sum(base$mix_cost),
-           sum(base$use_cost), sum(base$new_cost)),
-  increase = cost - lag(cost)
-)
+# Each step retains the previous changes. Changing fees last assigns the
+# extra cost of higher use at higher fees to the fee step.
+steps <- tribble(
+  ~step,                  ~cost,
+  "2024 monthly average", sum(rates$count * rates$old_benefit) / 12,
+  "Change mix",           sum(base$mix_cost),
+  "Change visit use",     sum(base$use_cost),
+  "Change fees",          sum(base$new_cost)
+) |>
+  mutate(increase = cost - lag(cost))
 cat("Monthly insurer cost and change from the preceding step\n")
 steps |>
   mutate(increase = if_else(is.na(increase), "-", sprintf("%.2f", increase))) |>
   as.data.frame() |>
   print(row.names = FALSE)
 
-# Of every unit of premium, only 0.90 remains for claims and administration.
+# Fixed expense is 6 per member-month. After spending 10% of premium,
+# the remaining 90% must cover claims and fixed expense with no margin.
 fixed <- 6
 proportional <- 0.10
+
 quote_month <- function(rows, membership) {
   rows |>
     summarise(
@@ -110,15 +132,21 @@ quotes <- bind_rows(
   original_mix = quote_month(alternative, original),
   .id = "scenario"
 )
+
+# The first-quarter forecast assumes the same membership in all three months.
 quarter <- 3 * sum(base$new_cost)
 cat("Monthly claims, claims per member and premium per member\n")
 print(as.data.frame(quotes), digits = 8, row.names = FALSE)
 cat(sprintf("Expected first-quarter benefits at renewal: %.2f\n", quarter))
 
-# Separate example in member-years. Both groups must count comparable visits.
+# In this separate example the two populations must count the same kind
+# of visit. Use member-years for both and vary the weight on own experience.
+own_rate <- 4 / 20
+reference_rate <- 150 / 1000
+
 blend <- function(weight, comparable = TRUE) {
   stopifnot(comparable, all(weight >= 0 & weight <= 1))
-  weight * (4 / 20) + (1 - weight) * (150 / 1000)
+  weight * own_rate + (1 - weight) * reference_rate
 }
 
 sensitivity <- tibble(
@@ -128,8 +156,9 @@ sensitivity <- tibble(
 cat("Sensitivity of visit frequency to the weight on own experience\n")
 print(as.data.frame(sensitivity), row.names = FALSE)
 
-# Keep the separate visit illustration at 60 A and 40 B, even for a B-only quote.
-trial_members <- tribble(~group, ~members, "A", 60, "B", 40)
+# Isolate the effect of a lower excess at unchanged use. Then assume one
+# extra visit in A to test the cost of a possible change in behaviour.
+# This is a sensitivity, not evidence that the lower excess causes extra use.
 trial_rows <- project(trial_members)
 new_fee <- terms |> filter(service == "visit") |> pull(new_allowed)
 generous_benefit <- 0.80 * max(new_fee - 10, 0)
@@ -140,6 +169,7 @@ trial <- trial_rows |>
     extra_visit = new_count + if_else(group == "A", 1, 0),
     higher_use = extra_visit * generous_benefit
   )
+
 design_change <- sum(trial$same_use - trial$new_cost)
 use_change <- sum(trial$higher_use - trial$same_use)
 cat("Separate visit illustration: 60 members in A and 40 in B\n")
@@ -252,14 +282,20 @@ attribute <- function(rows) {
   fees_first <- sum(priced$mix_count * priced$new_benefit)
   extra_use <- sum((priced$new_count - priced$mix_count) * priced$new_benefit)
   check(fees_first + extra_use, sum(rows$new_cost))
-  tibble(
-    order = c("Use first", "Fees first"),
-    mix = mixed - sum(alternative$mix_cost),
-    use = c(sum(rows$use_cost) - mixed, extra_use),
-    fees = c(sum(rows$new_cost) - sum(rows$use_cost), fees_first - mixed)
+  mix_effect <- mixed - sum(alternative$mix_cost)
+  after_use <- sum(rows$use_cost)
+  tribble(
+    ~order,       ~mix,        ~use,              ~fees,
+    "Use first",  mix_effect,  after_use - mixed, sum(rows$new_cost) - after_use,
+    "Fees first", mix_effect,  extra_use,         fees_first - mixed
   ) |>
-    mutate(largest = c("mix", "use", "fees")[max.col(cbind(mix, use, fees),
-                                                      ties.method = "first")])
+    mutate(
+      largest = case_when(
+        mix >= use & mix >= fees ~ "mix",
+        use >= fees ~ "use",
+        TRUE ~ "fees"
+      )
+    )
 }
 
 increases <- attribute(trial_rows)
@@ -283,7 +319,11 @@ old_month <- (300 * 64 + 21 * 1600) / 12
 mix_month <- a * 28.80 + b * 89.60
 use_month <- visits * 64 + admissions * 1600
 fee_month <- visits * 68 + admissions * 1684
-check(steps$cost, c(old_month, mix_month, use_month, fee_month))
+step_costs <- setNames(steps$cost, steps$step)
+check(step_costs[["2024 monthly average"]], old_month)
+check(step_costs[["Change mix"]], mix_month)
+check(step_costs[["Change visit use"]], use_month)
+check(step_costs[["Change fees"]], fee_month)
 check(by_service$count[by_service$service == "visit"], visits)
 check(by_service$count[by_service$service == "admission"], admissions)
 check(quarter, 3 * (visits * 68 + admissions * 1684))

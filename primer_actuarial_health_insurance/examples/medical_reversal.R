@@ -2,7 +2,8 @@
 library(dplyr)
 library(tibble)
 
-# Separate from the claims ledger. Positive cents mean cash paid out.
+# One visit, separate from the claims ledger. The original payment and
+# its replacement are cash outflows. The reversal cancels the first outflow.
 transactions <- tribble(
   ~id,  ~service, ~posted,      ~kind,      ~linked_to, ~cents,
   "T1", "V1",     "2024-01-31", "transfer", NA,          5120,
@@ -12,23 +13,30 @@ transactions <- tribble(
   mutate(posted = as.Date(posted))
 
 net_cash <- function(records, cutoff) {
-  # A Date represents a whole day, including all its postings.
+  # The cut-off includes the entire posting day. Intraday times would
+  # require a separate rule for the order of postings on the same day.
   date_only <- function(x) {
     inherits(x, "Date") && all(is.finite(x)) && all(as.numeric(x) %% 1 == 0)
   }
+
   if (length(cutoff) != 1 || !date_only(cutoff)) stop("Expected a date-only cut-off")
   if (!date_only(records$posted)) stop("Missing or invalid posting date")
 
+  # A later correction cannot change an earlier snapshot.
   visible <- records |> filter(posted <= cutoff)
+
   if (anyNA(visible$id) || anyDuplicated(visible$id)) {
     stop("Missing or duplicate transaction ID")
   }
-  if (anyNA(visible$service) || !all(visible$kind %in% c("transfer", "reversal", "reissue"))) {
+  kinds <- c("transfer", "reversal", "reissue")
+  if (anyNA(visible$service) || !all(visible$kind %in% kinds)) {
     stop("Missing service or invalid transaction type")
   }
   if (!all(is.na(visible$linked_to) == (visible$kind == "transfer"))) {
     stop("Only transfers may omit a link")
   }
+
+  # Positive cents are paid out. Whole cents allow exact cancellation.
   cents <- visible$cents
   if (!is.numeric(cents) || !all(is.finite(cents))) stop("Expected finite amounts")
   if (!all(cents == floor(cents))) stop("Expected whole cents")
@@ -36,28 +44,38 @@ net_cash <- function(records, cutoff) {
     stop("Incorrect transaction sign")
   }
 
-  # Each correction must point to a visible, earlier posting for this service.
+  # Match each correction to exactly one earlier posting for this service.
+  # A second correction against the same posting would count it twice.
   corrections <- visible |> filter(kind != "transfer")
   if (anyDuplicated(corrections$linked_to)) stop("Repeated correction link")
   links <- corrections |>
-    left_join(visible, by = c("linked_to" = "id"), keep = TRUE,
-              suffix = c("", "_prior"), relationship = "one-to-one")
+    left_join(
+      visible, by = c("linked_to" = "id"), keep = TRUE,
+      suffix = c("", "_prior"), relationship = "one-to-one"
+    )
   if (anyNA(links$id_prior)) stop("Orphan correction")
+
+  # Only full corrections are allowed here. A reversal cancels a transfer
+  # and a reissue cancels that reversal, each for the opposite signed amount.
   expected <- recode(links$kind, reversal = "transfer", reissue = "reversal")
   valid <- links$kind_prior == expected &
     links$service == links$service_prior &
     links$posted > links$posted_prior &
     links$cents == -links$cents_prior
   if (!all(valid)) stop("Inconsistent correction")
+
   sum(visible$cents)
 }
 
+# Take one snapshot per day, starting before the first transfer.
 dates <- seq(as.Date("2024-01-30"), as.Date("2024-02-02"), by = "day")
 snapshots <- tibble(
   as_of = dates,
   net_cents = vapply(dates, function(date) net_cash(transactions, date), 0)
 )
+cat("Signed postings in cents\n")
 print(transactions)
+cat("Cumulative net cash paid in cents at each day end\n")
 print(snapshots)
 # sync:end medical-reversal
 
@@ -66,10 +84,11 @@ posted <- transactions |> filter(posted <= last(dates))
 wrong_gross <- sum(posted$cents[posted$cents > 0])
 reversal <- posted$cents[posted$kind == "reversal"]
 correct_net <- last(snapshots$net_cents)
+first_transfer <- snapshots |> filter(as_of == as.Date("2024-01-31")) |> pull(net_cents)
 cat(sprintf("Ignoring the reversal: %.2f. Signed net: %.2f\n",
             wrong_gross / 100, correct_net / 100))
 stopifnot(length(reversal) == 1, wrong_gross + reversal == correct_net,
-          wrong_gross == 2 * snapshots$net_cents[2])
+          wrong_gross == 2 * first_transfer)
 
 # The reissue leaves one net first instalment. Add the two later instalments.
 stopifnot(

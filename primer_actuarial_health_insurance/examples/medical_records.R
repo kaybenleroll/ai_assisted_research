@@ -3,21 +3,26 @@ library(dplyr)
 library(tibble)
 library(tidyr)
 
-# Year -1 is 2024. Cover includes the start and excludes the end.
+# In 2024 every member has a full year of cover. Each group has a fixed
+# number of visits per month. Admissions occur once a month from January
+# for the number of months shown.
 groups <- tribble(
   ~group, ~members, ~users, ~visits_per_month, ~admission_months,
   "A",          75,     65,                15,                 9,
   "B",          25,     22,                10,                12
 )
+
+# Allowed amounts and excesses are in currency units per service.
 terms <- tribble(
   ~service,    ~allowed, ~excess,
   "visit",          100,      20,
   "admission",     2100,     100
 )
+
+# Start with the full roster so non-users contribute exposure too.
+# Cover includes the start date and excludes the end date.
 months <- seq(as.Date("2024-01-01"), by = "month", length.out = 12)
 month_ends <- seq(as.Date("2024-02-01"), by = "month", length.out = 12) - 1
-
-# Cycle only through users. This allocation is stipulated, not estimated.
 enrolment <- groups |>
   uncount(members, .id = "number") |>
   transmute(
@@ -26,6 +31,9 @@ enrolment <- groups |>
     start = min(months), end = max(month_ends) + 1
   )
 
+# Assign each service to the 15th and each report to month end.
+# Cycle through the first 65 members in A and 22 in B. This stipulated
+# allocation leaves the other covered members with no services.
 calendar <- tibble(month = 1:12, service_date = months + 14, reported = month_ends)
 lines <- groups |>
   cross_join(calendar) |>
@@ -43,7 +51,8 @@ lines <- groups |>
     report_id = paste0("R", row_number())
   )
 
-# Intersect each cover interval with each month. Both end dates are exclusive.
+# A partial month earns the covered fraction of its calendar days.
+# Use the same exclusive end convention for cover and calendar months.
 covered_months <- function(roster) {
   stopifnot(!anyNA(roster$start), !anyNA(roster$end), all(roster$start < roster$end))
   roster |>
@@ -57,13 +66,19 @@ covered_months <- function(roster) {
     summarise(months = sum(fraction), .by = member)
 }
 
-# Check cover on the service date and apply the excess to each line.
+# Match each service to one enrolment and one benefit schedule.
+# Cover depends on the treatment date, even if the report arrives later.
 claims <- lines |>
   left_join(enrolment, by = "member", relationship = "many-to-one") |>
   left_join(terms, by = "service", relationship = "many-to-one")
-stopifnot(!anyNA(claims), all(claims$start <= claims$service_date),
-          all(claims$service_date < claims$end))
+stopifnot(
+  !anyNA(claims),
+  all(claims$start <= claims$service_date),
+  all(claims$service_date < claims$end)
+)
 
+# The insurer pays 80% of the balance above the excess on each line.
+# The member pays the rest of the allowed amount.
 benefit <- function(allowed, excess) {
   pmax(allowed - excess, 0) * 0.80
 }
@@ -75,6 +90,7 @@ claims <- claims |>
 cost <- claims |>
   summarise(insurer = sum(insurer), member_share = sum(member_share), .by = member)
 
+# A covered member absent from the complete service file has zero cost.
 member_costs <- function(roster) {
   roster |>
     left_join(covered_months(roster), by = "member") |>
@@ -91,6 +107,8 @@ by_group <- function(members) {
 members <- member_costs(enrolment)
 non_users <- members |> anti_join(cost, by = "member") |> pull(member)
 annual <- by_group(members)
+
+# Pool the totals so each group's weight reflects its covered months.
 average <- sum(annual$insurer) / sum(annual$months)
 
 cat("Member-months and annual costs in currency units\n")
@@ -99,7 +117,8 @@ cat("Members without services:", paste(non_users, collapse = ", "), "\n")
 cat(sprintf("Total insurer benefit: %.2f\n", sum(annual$insurer)))
 cat(sprintf("Insurer cost per member-month: %.2f\n", average))
 
-# What disappears if we start with people in the service file?
+# Starting with the service file loses exposure but keeps all benefits.
+# Compare the resulting inflated rate with the full-roster rate.
 users <- members |> semi_join(cost, by = "member")
 users_only_rate <- sum(users$insurer) / sum(users$months)
 cat(sprintf("Users only: %d people, %g member-months\n", nrow(users), sum(users$months)))
@@ -156,7 +175,12 @@ stopifnot(
 
 # The benefit is owed once, even though cash arrives in three instalments.
 # These percentages give exact minor units for each of the two benefits.
-parts <- tibble(lag = 0:2, percent = c(80, 15, 5))
+parts <- tribble(
+  ~lag, ~percent,
+    0L,       80,
+    1L,       15,
+    2L,        5
+)
 pay_dates <- seq(as.Date("2024-02-01"), by = "month", length.out = 14) - 1
 payments <- claims |>
   select(line_id, reported, insurer) |>
@@ -164,6 +188,7 @@ payments <- claims |>
   mutate(
     payment_id = row_number(),
     paid_on = pay_dates[match(reported, month_ends) + lag],
+    # Percent of a currency unit equals the same number of cents.
     cents = insurer * percent
   )
 
@@ -183,15 +208,19 @@ stopifnot(
 
 # Compare one visit before and after the allowed fee changes.
 visit <- terms |> filter(service == "visit")
-bills <- tibble(allowed = visit$allowed * c(1, 1.05)) |>
+bills <- tribble(
+  ~terms,       ~allowed,
+  "Historical", visit$allowed,
+  "Revised",    visit$allowed * 1.05
+) |>
   mutate(
     write_off = 150 - allowed, balance = allowed - visit$excess,
     benefit = benefit(allowed, visit$excess), member = allowed - benefit
   )
 cat("Clinic bill of 150, historical and revised terms\n")
 print(bills)
-original <- first(bills$benefit)
-revised <- last(bills$benefit)
+original <- bills |> filter(terms == "Historical") |> pull(benefit)
+revised <- bills |> filter(terms == "Revised") |> pull(benefit)
 growth <- revised / original - 1
 shortcut <- original * 1.05
 cat(sprintf("Benefit growth: %.2f%%. Incorrect direct uplift: %.2f\n", 100 * growth, shortcut))
@@ -227,7 +256,10 @@ stopifnot(
   sum(service_totals$benefits) == sum(annual$insurer)
 )
 
-# Alternative policy. The running totals restart in each policy year.
+# Alternative policy. The first 100 is deductible each year. After that
+# the member pays 20% until total spending reaches 110, including the deductible.
+# Take differences in the running totals to get the charge for each visit.
+# Grouping by year resets both limits at the start of a new policy year.
 annual_shares <- function(years) {
   tibble(year = years, allowed = 80) |>
     mutate(

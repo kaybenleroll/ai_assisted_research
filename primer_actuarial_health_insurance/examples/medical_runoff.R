@@ -3,13 +3,17 @@ library(dplyr)
 library(tidyr)
 library(tibble)
 
-# One report per service, approved on receipt. Cash is booked in minor units.
+# Each service has one report, approved on receipt. Keep benefits and
+# payments in cents until the monthly totals are ready for display.
 service_lines <- function(batch, treated, reported_on, visits_a, visits_b,
                           admits_a, admits_b) {
-  tibble(
-    group = c("A", "B", "A", "B"),
-    service = c("visit", "visit", "admission", "admission"),
-    count = c(visits_a, visits_b, admits_a, admits_b)
+  # Each count expands to individual lines, with IDs unique across batches.
+  tribble(
+    ~group, ~service,    ~count,
+    "A",    "visit",     visits_a,
+    "B",    "visit",     visits_b,
+    "A",    "admission", admits_a,
+    "B",    "admission", admits_b
   ) |>
     uncount(count, .id = "number") |>
     transmute(
@@ -18,11 +22,13 @@ service_lines <- function(batch, treated, reported_on, visits_a, visits_b,
       service_date = as.Date(treated),
       reported = as.Date(reported_on),
       month = format(service_date, "%Y-%m"),
+      # The renewal pays 68 per visit and 1,684 per admission.
       benefit = if_else(service == "visit", 6800, 168400)
     )
 }
 
-# No payment date appears twice for one line in this example.
+# At most one payment per line per day, so the line and date identify
+# an instalment. Supply a cent amount for each line or one common amount.
 transfer <- function(lines, date, amount) {
   tibble(
     line_id = lines$line_id,
@@ -32,20 +38,36 @@ transfer <- function(lines, date, amount) {
   )
 }
 
-jan <- service_lines("J", "2026-01-15", "2026-01-31", 12, 18, 1, 1)
-feb <- service_lines("F", "2026-02-15", "2026-02-28", 14, 18, 0, 2)
-mar <- service_lines("M", "2026-03-15", "2026-03-31", 5, 6, 1, 1)
+# Only services reported by 31 March enter this ledger. Each batch shares
+# a treatment date and a report date.
+jan <- service_lines(
+  "J", treated = "2026-01-15", reported_on = "2026-01-31",
+  visits_a = 12, visits_b = 18, admits_a = 1, admits_b = 1
+)
+feb <- service_lines(
+  "F", treated = "2026-02-15", reported_on = "2026-02-28",
+  visits_a = 14, visits_b = 18, admits_a = 0, admits_b = 2
+)
+mar <- service_lines(
+  "M", treated = "2026-03-15", reported_on = "2026-03-31",
+  visits_a = 5, visits_b = 6, admits_a = 1, admits_b = 1
+)
 reports <- bind_rows(jan, feb, mar)
 
-# The March B admission is only partly settled. Other known March lines are paid.
-partial <- mar$group == "B" & mar$service == "admission"
+# The March B admission has only 1,284 of 1,684 paid.
+# All other March reports are settled in full.
+partial <- mar |> filter(group == "B", service == "admission")
+settled <- mar |> anti_join(partial, by = "line_id")
+
+# January has all three instalments. February has only the first two.
 payments <- bind_rows(
   transfer(jan, "2026-01-31", jan$benefit * 80 / 100),
   transfer(jan, "2026-02-28", jan$benefit * 15 / 100),
   transfer(jan, "2026-03-31", jan$benefit * 5 / 100),
   transfer(feb, "2026-02-28", feb$benefit * 80 / 100),
   transfer(feb, "2026-03-31", feb$benefit * 15 / 100),
-  transfer(mar, "2026-03-31", if_else(partial, 128400, mar$benefit))
+  transfer(settled, "2026-03-31", settled$benefit),
+  transfer(partial, "2026-03-31", 128400)
 )
 # sync:end medical-ledger
 
@@ -77,10 +99,13 @@ snapshot <- function(reports, payments, cutoff) {
   # Report and cash dates are also the dates of first availability here.
   known <- reports |> filter(reported <= cutoff)
   visible <- payments |> filter(paid_on <= cutoff)
-  # Do not let two absent identifiers match, or omit an unknown benefit.
+
+  # Missing IDs could falsely link cash to a report. Validate only the
+  # records available so far, before restricting the service period.
   for (ids in list(known[["line_id"]], visible[["line_id"]], visible[["payment_id"]])) {
-    if (is.null(ids) || anyNA(ids) || any(trimws(ids) == ""))
+    if (is.null(ids) || anyNA(ids) || any(trimws(ids) == "")) {
       stop("Missing or blank service or payment ID")
+    }
   }
   check_cents(known[["benefit"]])
   check_cents(visible[["cents"]])
@@ -90,8 +115,13 @@ snapshot <- function(reports, payments, cutoff) {
     all(visible$line_id %in% known$line_id),
     all(known$service_date <= known$reported)
   )
+
+  # A payment cannot precede approval on the report date.
   dated <- visible |>
-    left_join(select(known, line_id, reported), by = "line_id", relationship = "many-to-one")
+    left_join(
+      select(known, line_id, reported),
+      by = "line_id", relationship = "many-to-one"
+    )
   stopifnot(all(dated$paid_on >= dated$reported))
 
   # Keep the service period fixed even when the cut-off moves to May.
@@ -105,14 +135,21 @@ snapshot <- function(reports, payments, cutoff) {
     replace_na(list(paid = 0))
   stopifnot(all(lines$paid <= lines$benefit))
 
+  # Convert to currency units only after aggregating the booked cents.
   lines |>
     summarise(across(c(benefit, paid), ~ sum(.x) / 100), .by = month) |>
     mutate(known_unpaid = benefit - paid)
 }
 
-# Each diagonal contains only payments visible at that month end.
-cutoff <- as.Date("2026-03-31")
+# Freeze the March view before looking at any later records.
+cutoff <- period_end
 frozen <- snapshot(reports, payments, cutoff)
+cat("Reported benefits and cash at 31 March, in currency units\n")
+print(as.data.frame(frozen), row.names = FALSE)
+
+# Each month-end snapshot supplies one triangle diagonal. Age counts
+# month ends since the service month. At 31 March the ages are 2, 1 and 0
+# for January, February and March services respectively.
 dates <- seq(as.Date("2026-02-01"), by = "month", length.out = 3) - 1
 service_months <- format(dates, "%Y-%m")
 diagonals <- lapply(seq_along(dates), function(i) {
@@ -122,16 +159,21 @@ diagonals <- lapply(seq_along(dates), function(i) {
 
 triangle <- bind_rows(diagonals) |>
   pivot_wider(names_from = age, names_prefix = "age_", values_from = paid)
+# Blank cells represent future observations, so leave them unfilled.
 cat("Cumulative cash by service month and age, in currency units\n")
 display <- triangle |>
   mutate(across(starts_with("age_"), ~ if_else(is.na(.x), "", sprintf("%.2f", .x))))
 print(as.data.frame(display), row.names = FALSE)
-cat("Reports and cash at 31 March\n")
-print(as.data.frame(frozen), row.names = FALSE)
 
-# The instalments belong to the closed 2024 experience, not a fit to 2026.
+# Use the closed January 2024 experience as the historical assumption.
+# Completion is the cumulative share paid by each age, not one instalment.
 january_cost <- 25 * 64 + 2 * 1600
-history <- tibble(age = 0:2, instalment = c(80, 15, 5)) |>
+history <- tribble(
+  ~age, ~instalment,
+    0L,          80,
+    1L,          15,
+    2L,           5
+) |>
   mutate(
     cash = january_cost * instalment / 100,
     paid_to_date = cumsum(cash),
@@ -139,10 +181,15 @@ history <- tibble(age = 0:2, instalment = c(80, 15, 5)) |>
   )
 cat("January 2024 settlement by age, in currency units\n")
 print(as.data.frame(history), row.names = FALSE)
+
+# At 31 March, match each service month to its historical paid fraction.
 historical <- history |> select(age, completion)
 basis <- frozen |>
   mutate(age = length(dates) - match(month, service_months)) |>
   left_join(historical, by = "age", relationship = "many-to-one")
+
+# Keep the renewal forecast fixed across both scenarios. Multiply each
+# monthly service count by its benefit and allow for three months.
 expected <- 3 * (30.8 * 68 + 2.2 * 1684)
 
 estimate <- function(data) {
@@ -153,6 +200,9 @@ estimate <- function(data) {
     is.numeric(fractions), all(is.finite(fractions)),
     all(fractions > 0 & fractions <= 1)
   )
+
+  # Divide cash by its assumed share of ultimate. With reported benefits
+  # fixed, the excess over those benefits represents unseen claims.
   result <- data |>
     mutate(
       ultimate = paid / completion,
@@ -163,7 +213,8 @@ estimate <- function(data) {
   result
 }
 
-# Change only March. Store both estimates before obtaining the later records.
+# Test slower March settlement at 55% paid. This stipulated sensitivity
+# changes only the assumed share. Both estimates use the same frozen ledger.
 stress <- basis |>
   mutate(completion = if_else(month == "2026-03", 0.55, completion))
 estimates <- bind_rows(
@@ -180,11 +231,130 @@ quarter <- estimates |>
 round_values <- function(data) {
   data |> mutate(across(where(is.numeric), ~ round(.x, 2)))
 }
-cat("Estimated benefits by month and scenario\n")
+cat("Estimated benefits by month and scenario, in currency units\n")
 print(as.data.frame(round_values(estimates)), row.names = FALSE)
 cat("First-quarter estimates at 31 March, before later reports\n")
 print(as.data.frame(round_values(quarter)), row.names = FALSE)
 # sync:end medical-runoff
+
+# sync:begin medical-closure
+# The separate May file contains later evidence about the same quarter.
+late <- service_lines(
+  "L", treated = "2026-03-15", reported_on = "2026-04-30",
+  visits_a = 10, visits_b = 14, admits_a = 0, admits_b = 1
+)
+late_visits <- late |> filter(service == "visit")
+late_admission <- late |> filter(service == "admission")
+
+# April clears the known balances and pays all late visits. Only the
+# newly reported B admission needs a final instalment in May.
+later_cash <- bind_rows(
+  transfer(feb, "2026-04-30", feb$benefit * 5 / 100),
+  transfer(partial, "2026-04-30", 40000),
+  transfer(late_visits, "2026-04-30", late_visits$benefit),
+  transfer(late_admission, "2026-04-30", 131240),
+  transfer(late_admission, "2026-05-31", 37160)
+)
+
+all_reports <- bind_rows(reports, late)
+all_cash <- bind_rows(payments, later_cash)
+closure <- as.Date("2026-05-31")
+closed <- snapshot(all_reports, all_cash, closure)
+
+# Reconstruct what was unpaid in March from subsequent payments on
+# first-quarter services. Exclude payments for later treatment.
+quarter_reports <- all_reports |> filter(reported <= closure) |> quarter_services()
+quarter_cash <- all_cash |>
+  filter(paid_on <= closure) |>
+  semi_join(quarter_reports, by = "line_id")
+paid_later <- quarter_cash |>
+  filter(paid_on > cutoff) |>
+  summarise(cash = sum(cents) / 100, .by = paid_on)
+
+# Compare the closed quarter with all benefits approved by 31 March.
+# The difference is the cost of services unseen at the cut-off.
+actual <- sum(closed$benefit)
+errors <- quarter |> transmute(scenario, shortfall = actual - ultimate)
+
+cat(sprintf("At May closure review, unpaid at 31 March: %.2f. Unseen then: %.2f.\n",
+            sum(paid_later$cash), actual - sum(frozen$benefit)))
+cat("Cash paid after 31 March for first-quarter services\n")
+print(as.data.frame(paid_later), row.names = FALSE)
+cat("Benefits at 31 May and earlier estimates' shortfalls\n")
+print(as.data.frame(closed), row.names = FALSE)
+print(as.data.frame(round_values(errors)), row.names = FALSE)
+cat(sprintf("Closed claims: %.2f. Actual to expected: %.2f%%\n",
+            actual, 100 * actual / expected))
+
+# Use quoted membership until actual enrolment has been verified.
+# Frequencies are per member-month. Price the difference in counts
+# at the same benefit per service to isolate the effect of volume.
+forecast <- tribble(
+  ~group, ~service,    ~members, ~frequency,  ~unit_cost,
+  "A",    "visit",           60, 0.20 * 1.10,         68,
+  "A",    "admission",       60, 0.01,              1684,
+  "B",    "visit",           40, 0.40 * 1.10,         68,
+  "B",    "admission",       40, 0.04,              1684
+) |>
+  mutate(expected = 3 * members * frequency)
+
+check_unit_costs <- function(rows) {
+  # Even a row with no reports needs a benefit to value its forecast.
+  costs <- rows[["unit_cost"]]
+  if (!is.numeric(costs) || anyNA(costs) || !all(is.finite(costs))) {
+    stop("Supply complete, finite numeric unit costs")
+  }
+}
+
+compare_groups <- function(reports) {
+  check_unit_costs(forecast)
+  keys <- c("group", "service")
+
+  # A missing or unknown pair must not disappear in a left join.
+  unmatched <- anti_join(reports, forecast, by = keys, na_matches = "never")
+  if (nrow(unmatched) > 0) stop("Reconcile group and service with the forecast")
+
+  counts <- reports |> count(group, service, name = "observed")
+  forecast |>
+    left_join(counts, by = keys, relationship = "one-to-one") |>
+    mutate(
+      # Only a quoted pair with no reported service gets a count of zero.
+      observed = replace_na(observed, 0L),
+      difference = (observed - expected) * unit_cost
+    )
+}
+
+service_totals <- function(comparison) {
+  # Start with every quoted pair, including those with no reports.
+  check_unit_costs(comparison)
+  benefits <- comparison |> distinct(service, unit_cost)
+  if (anyDuplicated(benefits$service)) {
+    stop("Check that each service has one quoted benefit")
+  }
+
+  comparison |>
+    summarise(
+      observed = sum(observed),
+      expected = sum(expected),
+      unit_cost = first(unit_cost),
+      difference = sum(difference),
+      .by = service
+    ) |>
+    arrange(service)
+}
+
+comparison <- compare_groups(quarter_reports)
+drivers <- service_totals(comparison)
+cat("Contribution to the difference from the renewal forecast\n")
+print(as.data.frame(drivers), row.names = FALSE)
+cat(sprintf("Total excess over forecast: %.2f\n", sum(drivers$difference)))
+
+cat("Closed quarter against the quoted mix, subject to enrolment checks\n")
+comparison |>
+  select(group, service, expected, observed, difference) |>
+  as.data.frame() |>
+  print(row.names = FALSE)
+# sync:end medical-closure
 
 # Independent checks from the service counts and the approved unpaid balances.
 check <- function(value, target) {
@@ -252,7 +422,10 @@ for (amount in c(NA_real_, Inf, -1, 0.5)) {
 }
 
 # Correct a service date while leaving its old January label in the file.
-shifted <- service_lines("S", "2026-01-15", "2026-02-28", 1, 0, 0, 0) |>
+shifted <- service_lines(
+  "S", "2026-01-15", "2026-02-28",
+  visits_a = 1, visits_b = 0, admits_a = 0, admits_b = 0
+) |>
   mutate(service_date = as.Date("2026-02-15"))
 shifted_cash <- transfer(shifted, "2026-02-28", 6800)
 reclassified <- snapshot(shifted, shifted_cash, cutoff)
@@ -268,9 +441,10 @@ expect_invalid_snapshot(extended, payments, as.Date("2026-04-30"))
 
 check(sum(frozen$known_unpaid), 277.20 + 400)
 check(expected, 17397.60)
-benchmarks <- tibble(
-  scenario = c("historical", "delay"),
-  residual = c(529, 3716 * 100 / 55 - 4116)
+benchmarks <- tribble(
+  ~scenario,    ~residual,
+  "historical", 529,
+  "delay",      3716 * 100 / 55 - 4116
 )
 tested <- quarter |> left_join(benchmarks, by = "scenario")
 check(tested$unseen, tested$residual)
@@ -284,107 +458,6 @@ for (invalid in c(0, 1)) {
   bad <- basis |> mutate(completion = if_else(month == "2026-03", invalid, completion))
   stopifnot(inherits(try(estimate(bad), silent = TRUE), "try-error"))
 }
-
-# sync:begin medical-closure
-# The separate May file contains later evidence about the same quarter.
-late <- service_lines("L", "2026-03-15", "2026-04-30", 10, 14, 0, 1)
-late_visits <- late |> filter(service == "visit")
-late_admission <- late |> filter(service == "admission")
-later_cash <- bind_rows(
-  transfer(feb, "2026-04-30", feb$benefit * 5 / 100),
-  transfer(mar[partial, ], "2026-04-30", 40000),
-  transfer(late_visits, "2026-04-30", late_visits$benefit),
-  transfer(late_admission, "2026-04-30", 131240),
-  transfer(late_admission, "2026-05-31", 37160)
-)
-
-all_reports <- bind_rows(reports, late)
-all_cash <- bind_rows(payments, later_cash)
-closure <- as.Date("2026-05-31")
-closed <- snapshot(all_reports, all_cash, closure)
-quarter_reports <- all_reports |> filter(reported <= closure) |> quarter_services()
-quarter_cash <- all_cash |>
-  filter(paid_on <= closure) |>
-  semi_join(quarter_reports, by = "line_id")
-paid_later <- quarter_cash |>
-  filter(paid_on > cutoff) |>
-  summarise(cash = sum(cents) / 100, .by = paid_on)
-actual <- sum(closed$benefit)
-errors <- quarter |> transmute(scenario, shortfall = actual - ultimate)
-
-cat(sprintf("At May closure review, unpaid at 31 March: %.2f. Unseen then: %.2f.\n",
-            sum(paid_later$cash), actual - sum(frozen$benefit)))
-cat("Cash paid after 31 March for first-quarter services\n")
-print(as.data.frame(paid_later), row.names = FALSE)
-cat("Benefits at 31 May and earlier estimates' shortfalls\n")
-print(as.data.frame(closed), row.names = FALSE)
-print(as.data.frame(round_values(errors)), row.names = FALSE)
-cat(sprintf("Closed claims: %.2f. Actual to expected: %.2f%%\n",
-            actual, 100 * actual / expected))
-
-# Use the quoted member-months until actual enrolment has been verified.
-forecast <- tribble(
-  ~group, ~service,    ~members, ~frequency,  ~unit_cost,
-  "A",    "visit",           60, 0.20 * 1.10,         68,
-  "A",    "admission",       60, 0.01,              1684,
-  "B",    "visit",           40, 0.40 * 1.10,         68,
-  "B",    "admission",       40, 0.04,              1684
-) |>
-  mutate(expected = 3 * members * frequency)
-
-check_unit_costs <- function(rows) {
-  # Every forecast row needs a benefit, including a row with no reports.
-  costs <- rows[["unit_cost"]]
-  if (!is.numeric(costs) || anyNA(costs) || !all(is.finite(costs)))
-    stop("Supply complete, finite numeric unit costs")
-}
-
-compare_groups <- function(reports) {
-  check_unit_costs(forecast)
-  keys <- c("group", "service")
-  # A missing or unknown pair must not disappear in a left join.
-  unmatched <- anti_join(reports, forecast, by = keys, na_matches = "never")
-  if (nrow(unmatched) > 0) stop("Reconcile group and service with the forecast")
-
-  counts <- reports |> count(group, service, name = "observed")
-  forecast |>
-    left_join(counts, by = keys, relationship = "one-to-one") |>
-    mutate(
-      # Only a quoted pair with no reported service gets a count of zero.
-      observed = replace_na(observed, 0L),
-      difference = (observed - expected) * unit_cost
-    )
-}
-
-service_totals <- function(comparison) {
-  # Start with every quoted pair, including those with no reports.
-  check_unit_costs(comparison)
-  benefits <- comparison |> distinct(service, unit_cost)
-  if (anyDuplicated(benefits$service))
-    stop("Check that each service has one quoted benefit")
-  comparison |>
-    summarise(
-      observed = sum(observed),
-      expected = sum(expected),
-      unit_cost = first(unit_cost),
-      difference = sum(difference),
-      .by = service
-    ) |>
-    arrange(service)
-}
-
-comparison <- compare_groups(quarter_reports)
-drivers <- service_totals(comparison)
-cat("Contribution to the difference from the renewal forecast\n")
-print(as.data.frame(drivers), row.names = FALSE)
-cat(sprintf("Total excess over forecast: %.2f\n", sum(drivers$difference)))
-
-cat("Closed quarter against the quoted mix, subject to enrolment checks\n")
-comparison |>
-  select(group, service, expected, observed, difference) |>
-  as.data.frame() |>
-  print(row.names = FALSE)
-# sync:end medical-closure
 
 # An April report still counts towards the month of treatment.
 monthly_counts <- quarter_reports |>
@@ -429,7 +502,10 @@ for (kind in count_gap$service) {
 
 # The later file must not affect a reconstructed March snapshot.
 # A paid April visit belongs outside the first quarter, even at closure.
-april <- service_lines("X", "2026-04-15", "2026-04-30", 1, 0, 0, 0)
+april <- service_lines(
+  "X", "2026-04-15", "2026-04-30",
+  visits_a = 1, visits_b = 0, admits_a = 0, admits_b = 0
+)
 extra_reports <- bind_rows(all_reports, april)
 extra_cash <- bind_rows(all_cash, transfer(april, "2026-04-30", 6800))
 stopifnot(

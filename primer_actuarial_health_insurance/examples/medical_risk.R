@@ -2,41 +2,45 @@
 library(dplyr)
 library(tibble)
 
-# Compare the forecast and completed quarter on the same exposure basis.
+# Hold the unrounded renewal price and 300 member-months fixed.
+# The 10% expense is a share of premium. Fixed costs are per member-month.
 member_months <- 300
 premium <- (57.992 + 6) / 0.90
 premium_income <- premium * member_months
 percentage_expense <- 0.10 * premium_income
 fixed_expense <- 6 * member_months
 
-quarter <- tibble(
-  scenario = c("Expected", "Closed claims", "Higher fixed expense"),
-  benefits = c(17397.60, 18384.00, 18384.00),
-  fixed_expense = c(fixed_expense, fixed_expense, 6.30 * member_months)
+# Replace forecast claims with closed claims, then vary only the fixed expense.
+quarter <- tribble(
+  ~scenario,              ~benefits, ~fixed_expense,
+  "Expected",              17397.60, fixed_expense,
+  "Closed claims",         18384.00, fixed_expense,
+  "Higher fixed expense",  18384.00, 6.30 * member_months
 )
 
 compare_results <- function(rows) {
-  # The forecast is identified by its label, regardless of display order.
-  expected <- which(rows$scenario == "Expected")
+  # Compare each result with the labelled forecast, even after reordering.
+  results <- rows |>
+    mutate(result = premium_income - percentage_expense - fixed_expense - benefits)
+  expected <- results |> filter(scenario == "Expected") |> pull(result)
   if (length(expected) != 1) stop("Supply exactly one Expected scenario")
-  rows |>
-    mutate(
-      result = premium_income - percentage_expense - fixed_expense - benefits,
-      change_from_expected = result - result[.env$expected]
-    )
+
+  results |> mutate(change_from_expected = result - .env$expected)
 }
 
 quarter <- compare_results(quarter)
-cat("Quarterly underwriting comparison, currency units\n")
+cat("Quarterly underwriting comparison before other income and costs, currency units\n")
 quarter |>
   mutate(across(where(is.numeric), ~ round(.x, 2))) |>
   as.data.frame() |>
   print(row.names = FALSE)
 
-# Rebuild the forecast for a smaller quarter at the same price and mix.
-smaller <- tibble(
-  group = c("A", "B"), members = c(54, 36),
-  visit_rate = c(0.20 * 1.10, 0.40 * 1.10), admission_rate = c(0.01, 0.04)
+# Both groups shrink by 10%. Apply renewal frequencies per member-month
+# to three months of cover for each remaining member.
+smaller <- tribble(
+  ~group, ~members, ~visit_rate, ~admission_rate,
+  "A",          54, 0.20 * 1.10,            0.01,
+  "B",          36, 0.40 * 1.10,            0.04
 ) |>
   mutate(
     member_months = 3 * members,
@@ -46,6 +50,7 @@ smaller <- tibble(
 cat("Smaller quarter: exposure and expected services by group\n")
 print(as.data.frame(smaller), row.names = FALSE)
 
+# Recalculate expected costs at the same benefits per service and premium.
 months <- sum(smaller$member_months)
 income <- months * premium
 cost <- 68 * sum(smaller$visits) + 1684 * sum(smaller$admissions)
@@ -53,17 +58,29 @@ cat(sprintf("Member-months: %d. Expected benefits: %.2f\n", months, cost))
 cat(sprintf("Premium income: %.2f. Variable expense: %.2f\n", income, 0.10 * income))
 cat(sprintf("Fixed expense: %.2f\n", 6 * months))
 
-# A separate 1 October stress: the insurer pays the full covered claim first.
+# Separate October stress, in currency units. The treaty fixes the share
+# recoverable on each eligible claim. Receipt may come after repayment.
 gross_claim <- 11000
-opening_cash <- 7000
 ceded_fraction <- 0.40
 recoverable <- gross_claim * ceded_fraction
 retained <- gross_claim - recoverable
+
+# On 1 October the insurer pays the full claim before any recovery.
+# Draw only enough to cover the shortfall.
+opening_cash <- 7000
 without_draw <- opening_cash - gross_claim
 facility <- max(0, -without_draw)
 after_claim <- opening_cash + facility - gross_claim
+
+# The facility charges 1% of the draw once, due with principal on 31 October.
 fee <- facility * 0.01
 repayment <- facility + fee
+cat(sprintf("Gross %.2f = ceded %.2f + retained %.2f\n",
+            gross_claim, recoverable, retained))
+cat(sprintf("1 October: opening cash %.2f, without draw %.2f\n",
+            opening_cash, without_draw))
+cat(sprintf("Draw %.2f, after claim %.2f\n", facility, after_claim))
+cat(sprintf("31 October: principal and fee due %.2f\n", repayment))
 
 # The second claim tests the treaty terms. Keep it out of the October cash flows.
 second_claim <- 5000
@@ -72,14 +89,18 @@ second_retained <- second_claim - second_ceded
 cat(sprintf("Separate claim: %g = %g ceded + %g retained\n",
             second_claim, second_ceded, second_retained))
 
-# Receipts precede repayment on 31 October. A negative balance is a funding gap.
+# A receivable cannot fund repayment until the cash arrives. Compare the
+# amount received by 31 October with the principal and fee due that day.
 repayment_position <- function(scenarios) {
   # Missing evidence is different from confirmation of a zero receipt.
   fractions <- scenarios[["fraction_received"]]
-  if (!is.numeric(fractions) || anyNA(fractions) || !all(is.finite(fractions)))
+  if (!is.numeric(fractions) || anyNA(fractions) || !all(is.finite(fractions))) {
     stop("Supply complete, finite numeric recovery fractions")
-  if (!all(between(fractions, 0, 1)))
+  }
+  if (!all(between(fractions, 0, 1))) {
     stop("Use a recovery fraction between zero and one")
+  }
+
   scenarios |>
     mutate(
       cash_received = recoverable * fraction_received,
@@ -89,18 +110,17 @@ repayment_position <- function(scenarios) {
     )
 }
 
-recovery <- tibble(
-  scenario = c("Full", "Partial", "Delayed"),
-  fraction_received = c(1, 0.75, 0)
+recovery <- tribble(
+  ~scenario, ~fraction_received,
+  "Full",                  1.00,
+  "Partial",               0.75,
+  "Delayed",               0.00
 ) |>
   repayment_position()
-cat(sprintf("Gross %.2f = ceded %.2f + retained %.2f\n", gross_claim, recoverable, retained))
-cat(sprintf("1 October: opening cash %.2f; without draw %.2f\n", opening_cash, without_draw))
-cat(sprintf("Draw %.2f; after claim %.2f\n", facility, after_claim))
-cat(sprintf("31 October: principal and fee due %.2f\n", repayment))
+cat("Cash available by 31 October and funding needed at repayment\n")
 print(as.data.frame(recovery), row.names = FALSE)
 
-# Change only this fraction to try another settlement. Preserve the three cases.
+# Vary the fraction received by repayment without changing the three cases.
 trial_fraction <- 0.50
 trial <- tibble(scenario = "Separate trial", fraction_received = trial_fraction) |>
   repayment_position()
@@ -145,7 +165,7 @@ stopifnot(abs(retained_share - (1 - ceded_fraction)) < 1e-8,
           retained * second_claim == second_retained * gross_claim)
 
 # Independently add the dated cash flows. A shortfall is measured before funding.
-receipts <- c(4400, 3300, 0)
+receipts <- c(Full = 4400, Partial = 3300, Delayed = 0)[recovery$scenario]
 balances <- 7000 + 4000 - 11000 + receipts - 4000 - 40
 stopifnot(
   gross_claim == recoverable + retained,
@@ -156,8 +176,10 @@ stopifnot(
   fee == 40, repayment == 4040,
   all(recovery$cash_received == receipts),
   all(recovery$before_repayment == 7000 + 4000 - 11000 + receipts),
-  all(recovery$after_repayment == balances), all(balances == c(360, -740, -4040)),
-  all(recovery$additional_cash_needed == c(0, 740, 4040))
+  all(recovery$after_repayment == balances),
+  all(balances == c(Full = 360, Partial = -740, Delayed = -4040)[recovery$scenario]),
+  all(recovery$additional_cash_needed ==
+        c(Full = 0, Partial = 740, Delayed = 4040)[recovery$scenario])
 )
 
 # A quarter of 4,400 arrives before the principal and fee fall due.
@@ -177,7 +199,11 @@ quarter_exposure <- function(membership) {
   membership |> mutate(quoted_months = 3 * quoted_members)
 }
 
-quoted <- tibble(group = c("A", "B"), quoted_members = c(60, 40))
+quoted <- tribble(
+  ~group, ~quoted_members,
+  "A",                 60,
+  "B",                 40
+)
 exposure <- quarter_exposure(quoted)
 quoted_total <- sum(exposure$quoted_months)
 cat(sprintf("Original quarter: %d member-months\n", quoted_total))
