@@ -127,6 +127,20 @@ script = "examples/renewal.R"
         self.manifest.unlink()
         self.assertEqual(self.check("", declaration="", binding=""), "")
 
+    def test_registered_source_requires_evidence_even_when_both_record_sets_are_absent(self):
+        project = self.root / "primer_actuarial_life_insurance"
+        project.mkdir()
+        self.source = self.source.rename(project / "primer.md")
+        self.manifest.parent.rename(project / "examples")
+        self.git("add", "-A")
+        self.git("commit", "-qm", "register life primer")
+        self.revision = self.git("rev-parse", "HEAD")
+        self.binding = f"- Numerical revision: {self.revision}\n"
+        self.assertIn("Numerical coverage", self.check("", declaration="", binding=""))
+        self.assertIn("Numerical revision", self.check("", binding=""))
+        self.assertIn("python, r", self.check(SUBTOTAL + CHANGE, declaration=DECLARATION.replace("python,r", "r")))
+        self.assertEqual(self.check(SUBTOTAL + CHANGE), "")
+
     def test_verified_fields_and_manifest_references(self):
         for old, new, diagnostic in (
             ("renewal-r", "unknown", "unknown example"),

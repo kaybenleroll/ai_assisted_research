@@ -12,6 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from primer_markdown import outside_fences
 import primer_code_review as code
+import primer_numerical as numerical
 
 LEGACY_BASELINE = {'primer_actuarial_general_insurance/primer_actuarial_general_insurance.brief.md': {'brief_sha256': '7b3b618a3644e7cf3e7ea16a7c4cde1b7aeea49f4e9e2ca175ddf5c954e929e9',
                                                                                     'source_sha256': '1947f1400ce26ff88a03e770f0674883eeb5b0a19693e075ae71d3362978f150'},
@@ -61,7 +62,7 @@ def meaningful(value: str) -> bool:
 def validate(text: str, expected_revision: str | None = None, source_bytes: bytes | None = None,
              allow_v1: bool = False, *, project: Path | None = None, check_code: bool = True,
              audit: str | None = None, reviewers: dict | None = None,
-             source_path: Path | None = None) -> list[str]:
+             source_path: Path | None = None, historical: bool = False) -> list[str]:
     errors = []
     visible = outside_fences(text)
     headings = re.findall(r"^## First-draft reader checkpoint[ \t]*$", visible, re.M)
@@ -71,6 +72,11 @@ def validate(text: str, expected_revision: str | None = None, source_bytes: byte
     if not match:
         return ["missing First-draft reader checkpoint section"]
     section = match.group(1)
+    if not historical:
+        try:
+            numerical.declaration(text, project.name if project else "")
+        except ValueError as exc:
+            errors.append(str(exc))
     brief_hashes = re.findall(r"^- Brief SHA-256:[ \t]*(.*?)[ \t]*$", section, re.M)
     canonical = text[:match.start()] + text[match.end():]
     if len(brief_hashes) != 1 or not re.fullmatch(r"[0-9a-f]{64}", brief_hashes[0]):
@@ -172,21 +178,23 @@ def main() -> int:
         root = Path(subprocess.check_output(["git", "-C", str(brief.parent), "rev-parse", "--show-toplevel"], text=True).strip()).resolve()
         relative = source.relative_to(root).as_posix()
         historical = False
+        audit = brief.with_name(brief.name.removesuffix(".brief.md") + ".audit.md")
+        if brief.parent.parent == root and audit.is_file():
+            historical = code.historical_pair(brief, audit)
         if args.audit_legacy_registry:
             registry = json.loads(args.audit_legacy_registry.read_text(encoding="utf-8"))
             if registry != LEGACY_BASELINE:
                 raise ValueError("legacy registry differs from fixed historical baseline")
             key = brief.relative_to(root).as_posix()
             if approved_legacy(key, brief.read_bytes(), source.read_bytes()):
+                if brief.parent.name in numerical.REQUIRED_LANGUAGES and not historical:
+                    numerical.declaration(text, brief.parent.name)
                 code.scripts(brief.parent, code.BASELINE)
                 print("primer draft checkpoint: exact legacy baseline (checkpoint not assessed)")
                 return 0
-        audit = brief.with_name(brief.name.removesuffix(".brief.md") + ".audit.md")
-        if brief.parent.parent == root and audit.is_file():
-            historical = code.historical_pair(brief, audit)
-            if historical:
-                code.scripts(brief.parent, code.BASELINE)
-                print("primer draft checkpoint: exact historical pair (M2 not assessed)")
+        if historical:
+            code.scripts(brief.parent, code.BASELINE)
+            print("primer draft checkpoint: exact historical pair (M2 not assessed)")
         justfile = brief.parent / "Justfile"
         configured = re.findall(r'^SOURCE_MD[ \t]*:=[ \t]*"([^"\n]+)"', justfile.read_text(encoding="utf-8"), re.M)
         if not brief.name.endswith(".brief.md") or len(configured) != 1 or source != (brief.parent / configured[0]).resolve():
@@ -202,7 +210,8 @@ def main() -> int:
         committed = subprocess.check_output(["git", "-C", str(root), "show", f"{args.source_revision}:{relative}"], stderr=subprocess.PIPE)
         allow_v1 = approved_v1(brief.relative_to(root).as_posix(), brief.read_bytes(), data)
         errors = validate(text, args.source_revision, data, allow_v1=allow_v1,
-                          project=brief.parent, source_path=source, check_code=not historical)
+                          project=brief.parent, source_path=source, check_code=not historical,
+                          historical=historical)
         if data != committed:
             errors.append("source bytes differ from declared commit")
     except (ValueError, subprocess.CalledProcessError) as exc:
