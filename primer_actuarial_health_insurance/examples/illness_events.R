@@ -2,10 +2,14 @@
 library(dplyr)
 library(tibble)
 
-# Synthetic evidence flags represent assessor decisions, not diagnostic tests.
+# One first event at most per entrant. Entitlement depends on survival,
+# but all completed claims in this example are paid at year end.
 entrants <- tibble(person = 1:10000)
 lump_sum <- 50000
-interest <- 0.05
+interest <- 0.05  # effective annual rate
+
+# Forty synthetic reports on day 100. Both evidence flags must pass.
+# The first 30 meet the definition. Of these, three die on day 120.
 reports <- tibble(
   person = 1:40,
   report = 101:140,
@@ -16,31 +20,36 @@ reports <- tibble(
   death_day = if_else(person <= 3, 120, NA_real_)
 )
 
-# Keep the report trail. Only identical evidence may be collapsed automatically.
+# Person 4 has two report IDs for the same event. Keep both in the register.
+# If their evidence disagrees, the duplicate person check stops the calculation.
 duplicate <- reports |> filter(person == 4) |> mutate(report = 141)
 register <- bind_rows(reports, duplicate)
 events <- register |> select(-report) |> distinct()
 stopifnot(!anyDuplicated(register$report), !anyDuplicated(events$person))
+
 cat("Reports and unique events:", nrow(register), nrow(events), "\n")
 
 classify <- function(records, days) {
+  # Measure elapsed whole days from the event, never from the report.
   stopifnot(
     length(days) == 1, is.finite(days), days >= 0, days == floor(days),
     !anyNA(records$event_day)
   )
   dates <- as.matrix(select(records, event_day, last_alive, death_day))
   stopifnot(all(is.na(dates) | (is.finite(dates) & dates >= 0 & dates == floor(dates))))
-  before_event <- records$last_alive < records$event_day | records$death_day < records$event_day
+
+  before_event <- records$last_alive < records$event_day |
+    records$death_day < records$event_day
   alive_after_death <- records$last_alive >= records$death_day
   stopifnot(!any(before_event, na.rm = TRUE), !any(alive_after_death, na.rm = TRUE))
 
-  # A missing death date does not itself establish survival.
+  # The member must be alive through the end of the test day.
+  # Missing evidence leaves the decision pending unless a condition has failed.
   records |>
     mutate(
       test_day = event_day + days,
       decision = case_when(
         !clinical | !biomarker ~ "definition failed",
-        # A known early death rules out payment even if a flag is unresolved.
         death_day <= test_day ~ "survival failed",
         is.na(clinical) | is.na(biomarker) ~ "pending",
         # A confirmed later death also establishes survival through the test day.
@@ -50,19 +59,21 @@ classify <- function(records, days) {
     )
 }
 
-# The closed cohort contains at most one first event per entrant.
 closed_year <- function(days, candidates = events) {
   # A left join alone would silently discard an unrecognised person.
   stopifnot(!anyNA(entrants$person), !anyDuplicated(entrants$person))
   unmatched <- anti_join(candidates, entrants, by = "person", na_matches = "never")
   if (nrow(unmatched) > 0)
     stop("Reconcile unmatched events before assigning no event")
+
   # The year-end ledger can use only survival evidence through day 365.
   year_end <- 365
   known <- candidates |>
     mutate(across(c(last_alive, death_day), ~ if_else(.x <= year_end, .x, NA_real_)))
   decisions <- classify(known, days) |>
     mutate(decision = if_else(between(event_day, 1, year_end), decision, "outside cover"))
+
+  # Include people without an event in the cost per entrant.
   entrants |>
     left_join(decisions, by = "person", relationship = "one-to-one") |>
     mutate(
@@ -71,52 +82,78 @@ closed_year <- function(days, candidates = events) {
     )
 }
 
+# Keep the same events and shorten only the survival requirement.
 base <- closed_year(30)
-stopifnot(!any(base$decision == "pending"))
-cat("Year-end result by outcome\n")
-base |>
-  summarise(people = n(), paid = sum(cash), .by = decision) |>
-  print()
-
-# Change the clause separately from the incidence assumption.
 short <- closed_year(10)
-stopifnot(!any(short$decision == "pending"))
+stopifnot(!any(base$decision == "pending"), !any(short$decision == "pending"))
+
+outcomes <- base |>
+  summarise(people = n(), paid = sum(cash), .by = decision)
+cat("Year-end payments under the 30-day clause\n")
+print(outcomes)
+
+# Discount from the common payment date, even for earlier entitlements.
 valuation <- bind_rows(standard = base, shorter = short, .id = "terms") |>
   summarise(
     paid = sum(cash),
     cost_per_entrant = mean(cash) / (1 + interest),
     .by = terms
   )
-cat("Year-end cash and present value for 30-day and 10-day terms\n")
+
+cat("Year-end cash and value at entry per person for 30-day and 10-day terms\n")
 print(as.data.frame(valuation), row.names = FALSE)
 
-higher <- tibble(
-  candidates = 80,
-  covered = candidates * (30 / 40),
-  qualifying = covered * (27 / 30),
-  cost_per_entrant = qualifying * lump_sum / nrow(entrants) / (1 + interest)
-)
+# Double the event count in the same cohort under the original 30-day clause.
+# Keep both conditional proportions fixed, using people from the base ledger.
+event_mix <- base |>
+  filter(decision != "no event") |>
+  summarise(
+    candidates = n(),
+    covered = sum(decision != "definition failed"),
+    qualifying = sum(decision == "payable"),
+    definition_rate = covered / candidates,
+    survival_rate = qualifying / covered
+  )
+
+higher <- event_mix |>
+  transmute(
+    candidates = 2 * candidates,
+    covered = candidates * definition_rate,
+    qualifying = covered * survival_rate,
+    cost_per_entrant = qualifying * lump_sum / nrow(entrants) / (1 + interest)
+  )
+
 cat("Double incidence with the original 30-day terms\n")
 print(as.data.frame(higher), row.names = FALSE)
 
-# Separate follow-up scenarios. No settlement date is assumed after year end.
-late <- tibble(
-  person = "L", event_day = 350,
-  clinical = TRUE, biomarker = TRUE,
-  last_alive = c(365, 380, 369),
-  death_day = c(NA, NA, 370)
-)
+# One separate event on day 350. Keep the year-end record and consider
+# two alternative updates. A later payment would need its own settlement date.
+late <- tribble(
+  ~last_alive, ~death_day,
+          365,   NA_real_,
+          380,   NA_real_,
+          369,        370
+) |>
+  mutate(person = "L", event_day = 350, clinical = TRUE, biomarker = TRUE, .before = 1)
+
 updates <- classify(late, 30)
-cat("One pending record and two possible resolutions\n")
+cat("Year-end evidence and two possible later outcomes for person L\n")
 print(select(updates, person, last_alive, death_day, test_day, decision))
 
-# Only the accelerated rider uses part of a separate death benefit.
-cover <- tibble(
-  arrangement = c("standalone", "additional", "accelerated"),
-  illness = lump_sum,
-  death_cover = c(0, 100000, 100000),
-  remaining = death_cover - if_else(arrangement == "accelerated", illness, 0)
-)
+# A standalone policy has no death benefit. Only acceleration brings
+# part of the promised death benefit forward to the illness date.
+cover <- tribble(
+  ~arrangement,  ~death_cover,
+  "standalone",             0,
+  "additional",        100000,
+  "accelerated",       100000
+) |>
+  mutate(
+    illness = lump_sum,
+    remaining = death_cover - if_else(arrangement == "accelerated", illness, 0)
+  ) |>
+  relocate(illness, .after = arrangement)
+
 cat("Death cover remaining after payment of the illness benefit\n")
 print(cover)
 # sync:end illness-events

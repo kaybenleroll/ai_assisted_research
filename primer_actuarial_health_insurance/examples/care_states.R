@@ -3,7 +3,8 @@ library(dplyr)
 library(tidyr)
 library(tibble)
 
-# Incomplete evidence must be resolved before assigning a living member's state.
+# A living member qualifies only if both activities require help.
+# An unknown answer leaves the assessment open.
 assess <- function(records) {
   # Only the named activities supply evidence, even if IDs are present.
   records |>
@@ -18,28 +19,36 @@ assess <- function(records) {
     pull(decision)
 }
 
-assessments <- tibble(
-  bath_unaided = c(FALSE, FALSE, FALSE),
-  dress_unaided = c(TRUE, FALSE, NA)
+assessments <- tribble(
+  ~bath_unaided, ~dress_unaided,
+  FALSE,         TRUE,
+  FALSE,         FALSE,
+  FALSE,         NA
 )
 assessments$decision <- assess(assessments)
+
 cat("Illustrative assessments of living members\n")
 print(assessments)
 
-# Each row starts in one state. Columns describe the next anniversary.
+# Use the same one-year probabilities at each anniversary. Only the current
+# state matters, so the model ignores time already spent in care.
 states <- c("independent", "care", "dead")
 base <- rbind(
-  independent = c(0.85, 0.10, 0.05),
-  care        = c(0.20, 0.60, 0.20),
-  dead        = c(0, 0, 1)
+  # From          To independent, care, dead
+  independent = c(          0.85, 0.10, 0.05),
+  care        = c(          0.20, 0.60, 0.20),
+  dead        = c(          0.00, 0.00, 1.00)
 )
 colnames(base) <- states
-invoice <- 18000
-growth <- 0.10
+
+# The invoice grows by calendar year. Each anniversary has its own cap.
+invoice <- 18000  # year-one bill for a qualifying member
+growth <- 0.10    # annual invoice increase
 annual_cap <- 20000
-interest <- 0.05
+interest <- 0.05  # effective annual rate
 
 validate <- function(transitions) {
+  # Multiplication pairs the current proportions with rows in state order.
   if (!identical(rownames(transitions), states) ||
       !identical(colnames(transitions), states))
     stop("Use independent, care, dead in both dimensions")
@@ -49,6 +58,8 @@ validate <- function(transitions) {
     stop("An entry is outside [0, 1]")
   if (any(abs(rowSums(transitions) - 1) > 1e-12))
     stop("Each row must sum to one")
+
+  # A row can sum to one while allowing a return from death or ruling out recovery.
   if (any(transitions["dead", ] != c(0, 0, 1)))
     stop("Death must be absorbing")
   if (any(transitions["care", c("independent", "dead")] == 0))
@@ -59,14 +70,18 @@ project <- function(transitions, cap = annual_cap) {
   validate(transitions)
   if (!is.numeric(cap) || length(cap) != 1 || !is.finite(cap) || cap < 0)
     stop("The annual cap must be finite and non-negative")
-  current <- c(1, 0, 0)
+
+  # All entrants start independent. Each anniversary inherits the full
+  # distribution from the last one, including members who could return to care.
+  current <- c(independent = 1, care = 0, dead = 0)
   occupancy <- matrix(0, nrow = 3, ncol = 3, dimnames = list(NULL, states))
   for (year in 1:3) {
     current <- current %*% transitions
     occupancy[year, ] <- current
   }
 
-  # Assess after each transition. Cap the invoice before averaging.
+  # Apply the cap to each qualifying invoice before averaging over all entrants.
+  # Payment follows the assessment, so discount back by the full number of years.
   as_tibble(occupancy) |>
     mutate(
       year = row_number(),
@@ -89,23 +104,28 @@ change_care <- function(row) {
   alternative
 }
 
-# Both errors must stop valuation. The second row still sums to one.
+# Reducing recovery alone loses probability. Assigning everyone to care
+# preserves the total but removes both recovery and death.
 for (row in list(c(0.10, 0.60, 0.20), c(0, 1, 0))) {
   result <- tryCatch(project(change_care(row)), error = identity)
   stopifnot(inherits(result, "error"))
   cat("Rejected", row, "-", conditionMessage(result), "\n")
 }
 
-# Reassign the missing probability to persistence, leaving deaths unchanged.
-slow <- change_care(c(0.10, 0.70, 0.20))
+# Move ten percentage points from recovery to continued care.
+# Death and all transitions from independence stay unchanged.
+slow <- change_care(c(independent = 0.10, care = 0.70, dead = 0.20))
 ordinary <- project(base)
 revised <- project(slow)
 results <- bind_rows(base = ordinary, lower_recovery = revised, .id = "scenario")
+
 cat("Year-end occupancy, cash and present value per original entrant\n")
 results |>
   mutate(pv = sprintf("%.2f", pv)) |>
   as.data.frame() |>
   print(row.names = FALSE, width = 110)
+
+# Sum before rounding. Only the three anniversary payments are valued.
 cat("Present value at entry by scenario\n")
 results |>
   summarise(value = sprintf("%.2f", sum(pv)), .by = scenario) |>
@@ -113,14 +133,17 @@ results |>
   print(row.names = FALSE)
 cat(sprintf("Increase from lower recovery: %.2f\n", sum(revised$pv - ordinary$pv)))
 
-# Independently enumerate the paths. Hand-capped invoices follow calendar year.
+# Check the projection by enumerating each three-year path. Multiply the
+# probabilities of successive moves and value only the years spent in care
+# at assessment. The capped payments are calculated separately by hand.
 enumerate_paths <- function(transitions) {
   expand_grid(year1 = states, year2 = states, year3 = states) |>
     mutate(
       probability = transitions["independent", year1] *
         transitions[cbind(year1, year2)] * transitions[cbind(year2, year3)],
       pv = (year1 == "care") * 18000 / 1.05 +
-        (year2 == "care") * 19800 / 1.05^2 + (year3 == "care") * 20000 / 1.05^3
+        (year2 == "care") * 19800 / 1.05^2 +
+        (year3 == "care") * 20000 / 1.05^3
     )
 }
 
@@ -129,11 +152,15 @@ paths <- bind_rows(
   lower_recovery = enumerate_paths(slow),
   .id = "scenario"
 )
+
+# Paths ending in care illustrate recovery and return. The total must
+# also include paths with earlier payments that end outside care.
 cat("Paths ending in care and their values before weighting\n")
 paths |>
   filter(year3 == "care", probability > 0) |>
   as.data.frame() |>
   print(row.names = FALSE)
+
 cat("All paths weighted by their probabilities\n")
 paths |>
   summarise(value = sprintf("%.2f", sum(probability * pv)), .by = scenario) |>

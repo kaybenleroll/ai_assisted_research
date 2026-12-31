@@ -2,19 +2,27 @@
 library(dplyr)
 library(tibble)
 
-# Place all 100 onsets on 1 January 2026. Exit before the month-end payment.
+# All 100 spells begin on 1 January 2026 among 5,000 people initially in work.
+# The first two months are unpaid. There is no benefit after month five.
 exposed <- 5000
 onsets <- 100
 deferred <- 2
-benefit <- 1200
-interest <- 0.01
+benefit <- 1200   # per continuing claim at each eligible month end
+interest <- 0.01  # effective monthly rate
+
+# Only recoveries after deferral differ. Both scenarios use the same deaths.
 month_ends <- seq(as.Date("2026-02-01"), by = "month", length.out = 5) - 1
-exits <- tibble(
-  month = 1:5,
-  due = month_ends,
-  recovered = c(18, 18, 9, 9, 18),
-  died = c(2, 2, 1, 1, 2)
-)
+schedule <- tribble(
+  ~month, ~recovered, ~slower_recovery, ~died,
+      1L,         18,               18,     2,
+      2L,         18,               18,     2,
+      3L,          9,                7,     1,
+      4L,          9,                7,     1,
+      5L,         18,               14,     2
+) |>
+  mutate(due = month_ends, .after = month)
+
+exits <- schedule |> select(month, due, recovered, died)
 
 duration <- function(records, rate = interest) {
   # Cumulative exits and discounting must follow the same five months.
@@ -24,8 +32,11 @@ duration <- function(records, rate = interest) {
   if (!identical(records$due, month_ends))
     stop("Match each month to its scheduled assessment date")
 
+  # A negative or fractional exit in one category can hide in the total.
   counts <- as.matrix(select(records, recovered, died))
   stopifnot(all(is.finite(counts)), all(counts >= 0), all(counts == floor(counts)))
+
+  # Both kinds of exit occur before payment. Only survivors enter the next month.
   rows <- records |>
     mutate(
       end = onsets - cumsum(recovered + died),
@@ -33,12 +44,14 @@ duration <- function(records, rate = interest) {
     )
   stopifnot(all(rows$end >= 0))
 
+  # Each month's denominator is the number still disabled at its start.
+  # Once the cohort is exhausted, later undefined fractions leave zero unchanged.
   rows |>
     mutate(
-      # The chance of continuing this month depends on who is still disabled.
       conditional = end / na_if(start, 0),
-      # Once everyone has left, the conditional fraction is undefined.
-      from_onset = cumprod(coalesce(conditional, 1)),
+      from_onset = cumprod(coalesce(conditional, 1))
+    ) |>
+    mutate(
       payable = if_else(month > deferred, benefit, 0),
       cash = end * payable,
       expected = from_onset * payable,
@@ -47,12 +60,16 @@ duration <- function(records, rate = interest) {
 }
 
 base <- duration(exits)
-slow <- exits |> mutate(recovered = c(18, 18, 7, 7, 14)) |> duration()
+slow <- schedule |>
+  select(month, due, recovered = slower_recovery, died) |>
+  duration()
+
 cat("Disability spells, exits and total cash by payment date\n")
 print(select(base, due, start, recovered, died, end, cash))
-cat("Continuance, expected payment and present value per onset\n")
+cat("Monthly and cumulative continuance, expected payment and value at onset\n")
 print(as.data.frame(select(base, month, conditional, from_onset, expected, pv)))
 
+# A person initially in work incurs this cost only if a spell begins.
 comparison <- bind_rows(base = base, slower = slow, .id = "scenario") |>
   summarise(
     end_counts = paste(end, collapse = ", "),
@@ -60,10 +77,12 @@ comparison <- bind_rows(base = base, slower = slow, .id = "scenario") |>
     per_exposed = per_onset * onsets / exposed,
     .by = scenario
   )
-cat("Month-end counts and discounted costs by recovery assumption\n")
+
+cat("Month-end counts and costs at onset by recovery assumption\n")
 print(as.data.frame(comparison), digits = 7, row.names = FALSE)
 
-# Both the denominator and the discount origin change at the end of month two.
+# At the end of deferral, only continuing claims share the remaining cash.
+# Month three is now one month away.
 at_deferral <- base |> filter(month == deferred) |> pull(end)
 remaining <- base |>
   filter(month > deferred) |>
@@ -71,15 +90,22 @@ remaining <- base |>
 conditional_value <- sum(remaining$value_now) / at_deferral
 cat(sprintf("Per continuing claim at end of month two: %.2f\n", conditional_value))
 
-# Separate ten-spell file. C was still disabled at its last assessment.
-follow_up <- tibble(
-  spell = LETTERS[1:10],
-  last_month = rep(1:2, c(4, 6)),
-  status = c("recovered", "died", "censored", "recovered",
-             "recovered", "died", rep("open", 4))
+# Separate ten-spell file. C was still disabled when follow-up ended.
+# The four open spells remain disabled at the second assessment.
+follow_up <- tribble(
+  ~spell, ~last_month, ~status,
+  "A",             1L, "recovered",
+  "B",             1L, "died",
+  "C",             1L, "censored",
+  "D",             1L, "recovered",
+  "E",             2L, "recovered",
+  "F",             2L, "died",
+  "G",             2L, "open",
+  "H",             2L, "open",
+  "I",             2L, "open",
+  "J",             2L, "open"
 ) |>
-  left_join(select(exits, month, due), by = c("last_month" = "month")) |>
-  rename(last_seen = due)
+  left_join(select(exits, month, last_seen = due), by = c("last_month" = "month"))
 
 continuance <- function(records) {
   # Each spell contributes one terminal record to the risk set.
@@ -88,10 +114,12 @@ continuance <- function(records) {
       anyDuplicated(ids))
     stop("Supply one non-empty ID per spell")
 
-  # Count exits first, then remove those lost to follow-up.
   statuses <- c("recovered", "died", "censored", "open")
   stopifnot(!anyNA(records$last_seen), all(records$status %in% statuses))
-  records |>
+
+  # Count exits before censoring. Only earlier last observations reduce
+  # today's risk set, so C contributes to month one but not month two.
+  by_date <- records |>
     summarise(
       recovered = sum(status == "recovered"),
       died = sum(status == "died"),
@@ -99,46 +127,63 @@ continuance <- function(records) {
       open = sum(status == "open"),
       .by = last_seen
     ) |>
-    arrange(last_seen) |>
+    arrange(last_seen)
+
+  by_date |>
     mutate(
-      risk = vapply(last_seen, function(day) sum(records$last_seen >= day), 0L),
+      last_records_to_date = cumsum(recovered + died + censored + open),
+      risk = nrow(records) - lag(last_records_to_date, default = 0L),
       continuing = risk - recovered - died,
       estimate = cumprod(continuing / risk)
-    )
+    ) |>
+    select(-last_records_to_date)
 }
 
+# Closing C's file as a recovery would remove one continuing spell too early.
 miscoded <- follow_up |>
   mutate(status = if_else(spell == "C", "recovered", status))
-month_two <- exits$due[exits$month == 2]
+month_two <- exits |> filter(month == 2) |> pull(due)
+
 month_two_estimate <- function(summary) {
   observed <- summary |> filter(last_seen == month_two)
   stopifnot(nrow(observed) == 1)
   observed$estimate
 }
+
 wrong <- month_two_estimate(continuance(miscoded))
 correct <- continuance(follow_up)
+
 cat(sprintf("Incorrect month-two estimate on %s: %.1f%%\n", month_two, 100 * wrong))
 cat("After restoring C's last observed status\n")
-print(select(correct, last_seen, risk, recovered, died, continuing, estimate))
+print(select(correct, last_seen, risk, recovered, died, continuing, censored, estimate))
 
-# Isolate two known cash flows. Rates here are effective monthly rates.
+# The estimate assumes those still followed represent C's later experience.
+
+# Separate fixed cash flows of 1,000 each. The receipt precedes the payment,
+# so a positive monthly rate discounts the liability for longer.
 timing <- tibble(
   rate = c(0, 0.01, 0.02),
   asset = 1000 / (1 + rate)^3,
   liability = 1000 / (1 + rate)^5
 )
-cat("Present values of month-three receipt and month-five payment\n")
+
+cat("Values at onset of the month-three receipt and month-five payment\n")
 print(as.data.frame(timing), row.names = FALSE)
 
-# Separate annual contracts. The numbers staying are scenario assumptions.
+# Separate annual contracts. Hold expected claims at 110 per retained member.
+# Equal retention isolates the price effect. Retention is an assumption.
 renewal <- tribble(
   ~terms,                     ~retained, ~price,
   "guaranteed",                      90,    100,
   "revised",                         80,    120,
   "revised, equal retention",        90,    120
 ) |>
-  mutate(premium = retained * price, claims = retained * 110,
-         balance = premium - claims)
+  mutate(
+    premium = retained * price,
+    claims = retained * 110,
+    balance = premium - claims
+  )
+
 cat("Year two, from 100 members paying 100 each in year one\n")
 print(renewal, width = Inf)
 # sync:end income-duration
