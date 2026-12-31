@@ -365,7 +365,7 @@ The earlier findings below retain their original source and brief locations. The
 | Missing monthly and payable counts | Source 1792 and 2531, examples at `44d3301` | resolved | The two corrected pairs at `7a0fe17` generate and check both results. health_numeric_refresh independently tested the boundary cases in both languages |
 | Code readability | Preliminary R and Python reviews at `65c2c04`, `3e1ce0b` and `fe83042` | resolved | The original Python review identified weaknesses across all eleven scripts. The revisions addressed the open examples and the reviewer subsequently read each full script independently at `4ef3ed4`. The separate M2 records above cover both languages |
 | Monitoring page break | PDF at `55edf50` and brief line 165 at `7489971` | resolved | At `4ef3ed4` the monitoring table begins on page 101 and repeats all four headings on 102. The corrected brief and fresh binding were verified at `f71a777` |
-| Freshness failure | `499e565`, HTML unchanged after the PDF-only page break at `4ef3ed4` | unverified | The new sentence at `adfc17a` appears in the source, HTML and PDF. The current combined checks and freshness rerun remain outstanding |
+| Freshness failure | `499e565`, HTML unchanged after the PDF-only page break at `4ef3ed4` | resolved | The new sentence at `adfc17a` appears in the source, HTML and PDF. Both aggregate commands passed freshness at `f5ccedb` |
 
 ## Numerical reconciliation for #1071 (health calculations)
 
@@ -503,14 +503,14 @@ The numerical reviewer extracted the changed operations from the commit with `py
 
 A reader can answer the opening question, reproduce the medical estimate without assuming that cash equals cost, explain a changed management decision and recognise where the method fails. The alternative products each develop a new calculation and its failure conditions. The short provider, funding and regional comparisons serve a narrower purpose. They identify the counterparty, payment basis and missing information needed before reusing a result. The monitoring table could be easier to find from the disability section, but the earlier duration and guarantee cases already show what the reader must investigate. No primary or alternative reader action remains unsupported in this review.
 
-The independent reviewer retained the content, structure, M2 and numerical passes at `adfc17a` against health-draft-9 at `f4f7bbc`. The reviewer found no new calculation or causal claim and gave high confidence within the affected scope. The current coordinator checks, user review and destination verification remain open.
+The independent reviewer retained the content, structure, M2 and numerical passes at `adfc17a` against health-draft-9 at `f4f7bbc`. The reviewer found no new calculation or causal claim and gave high confidence within the affected scope. The independent executor completed the publication and repository checks at `f5ccedb`. User review and destination verification remain open.
 
 | Open item and concrete risk or reader consequence | Existing evidence and remaining decision | Evidence needed and decision owner | Blocking gate or advisory limitation |
 |---|---|---|---|
 | User review | Independent teaching, code and calculation decisions passed | The user has yet to review the release candidate | Release |
-| Final rendering and repository checks | At `499e565` both aggregate commands stopped at freshness after the PDF-only page break. The new wording at `adfc17a` appears in the source and both outputs | Coordinator to rerun the combined audit, full example suite, build, freshness, repository and link checks, and compare the rebuilt pair | Release |
+| Final rendering and repository checks | Both aggregate commands passed at `f5ccedb`. The updated monitoring sentence resolved the freshness failure at `499e565`. The detached rebuild matched the reviewed HTML and all 119 PDF pages | The executor’s results apply to the checked commit. This audit-only update records them | Complete |
 | Source coverage | Selected primary checks support the accounting, payer and care examples | The reviewer sampled claims and retained earlier source provenance. The source checks do not certify every edition, legal interpretation or professional application | Advisory |
-| Evidence history | The earlier source, brief and numerical revisions were reachable at `63f3d94`. This review binds `adfc17a` and `f4f7bbc` | Coordinator to verify that the final integration preserves reviewed revisions and published files | Release |
+| Evidence history | The source at `adfc17a`, brief at `f4f7bbc` and required earlier revisions are ancestors of `f5ccedb` | Coordinator to verify that the eventual destination preserves the reviewed revisions and published files | Release |
 | Accessibility and navigation | The PDF is untagged. Labels are tight in print. The dark theme has subdued grey comments. A direct fragment can place opening lines behind the fixed navigation header | Desktop testing and the historical comparison document the obstruction. Scrolling back reveals the lines. No mobile or screen-reader assessment | Advisory |
 
 ## Release readiness checklist
@@ -522,18 +522,29 @@ The independent reviewer retained the content, structure, M2 and numerical passe
 | Structure | pass | The full review checked 11 chapters, 12 section decisions and the 60 entries in both contents lists. The scoped comparison confirmed the sole change is inside an existing paragraph |
 | Locator validity | pass | 100 semantic locator roles on 95 lines. Current producer and verification ranges cover 39 numerical families in both languages |
 | Code readability | pass | The full review checked 26 listings and all 22 scripts, including standalone checks, under M2. The scoped follow-up verified identical code and retained all 22 decisions |
-| Examples | partial | The 16 changed-input executions passed at `4ef3ed4`. All 22 manifest cases passed at `499e565`. The scripts are byte-identical at `adfc17a`. The current full rerun remains outstanding |
-| Rendered outputs | sampled | The full review compared 26 HTML and PDF listings and sampled 18 PDF pages at `4ef3ed4`. The follow-up inspected the revised paragraph, its browser view and pages 100–102 at `adfc17a`. Coordinator’s final build and comparison remain open |
+| Examples | execution passed | All 22 manifest cases passed at `f5ccedb`. The earlier 16 changed-input executions passed at `4ef3ed4` |
+| Rendered outputs | sampled | The full review sampled 18 PDF pages at `4ef3ed4`. The follow-up inspected the revised paragraph, browser view and pages 100–102 at `adfc17a`. The rebuild at `f5ccedb` matched the HTML bytes, PDF layout, annotations, destinations, URLs and all 119 page images |
 | Accessibility | sampled | Earlier desktop keyboard and no-JavaScript checks passed within their stated scope. The fixed header can obscure a deep link. The PDF is untagged |
 | Sources | partial | Selected current primary checks supplement earlier scoped work, with no general determination of legal or professional applicability |
-| Links | partial | Offline checks passed at `499e565`. The earlier online report reached 50 of 51. The ABI page returned HTTP 403 to the checker. Current coordinator checks remain open |
+| Links | partial | Scoped offline checks passed at `f5ccedb`. The earlier online report reached 50 of 51. The ABI page returned HTTP 403 to the checker. The current checks used the unchanged source URLs |
 | Revision review | pass | The reviewer compared the earlier source, corrected brief, monitoring sentence and current outputs. The revised wording preserves the teaching decision and all locator roles |
-| Handoff | not-ready | Coordinator checks, user review and verification of the eventual destination remain outstanding |
+| Handoff | not-ready | The user’s final review and verification of the eventual destination remain outstanding |
 
 - Content gate: **pass** at `adfc17a` against health-draft-9 at `f4f7bbc`, retaining the independent M2 and numerical decisions after the affected-scope check.
 - Structural gate: **pass** at `adfc17a`, based on the full reading and rendered contents at `4ef3ed4` and the scoped comparison of the current sentence and adjoining material.
 - Release readiness: **not-ready**
 
+
+### Release checks at `f5ccedb44911949886d8b2e3f749c6c74f9f8e9f`
+
+The independent verification executor checked health-review-15 on 31 December 2026. The evidence in `.scratch/final-f5ccedb/` applies to that commit. The source, scripts, manifest, figures and published outputs match `adfc17a`. The brief matches `f4f7bbc`. This audit-only update records the results. The aggregate commands were not repeated on this edit.
+
+- In a detached checkout, `just primer-audit primer_actuarial_health_insurance` exited zero. The draft, evidence and Git-backed checks passed, all 22 examples ran successfully, and the pinned build, automated render QA, freshness, scoped Markdown lint and offline link checks passed. The regenerated PDF was the only tracked difference in the detached checkout. The executor also checked the brief with Markdown lint and the README and catalogue with offline link lint. All reported zero enforced and zero advisory findings.
+- In the integration checkout, `just check` exited zero. The test suites reported 166 tests with one skip. The Python test container lacked Pandoc for the heading-filter integration test. The same test and filter had passed separately using the repository’s Pandoc image at `499e565`. The repository checks included freshness across 36 source/output pairs and the generated indexes.
+- The HTML matched byte for byte. The PDFs differed in creation time and file size, from 795,501 to 795,490 bytes. The 5,999 lines of extracted layout text, the URL and destination reports and all 143 annotation-related objects, including 124 link annotations, matched. At 96 dpi the dimensions and RGB pixels matched for all 119 pages. This comparison checks reproduction of the reviewed pages. The visual review retains its sampled scope.
+- The executor checked ancestry and file bindings. The current source and brief and the required historical revisions were ancestors of the checked commit. The source URLs were unchanged since the earlier online report.
+
+The executor recorded the commands and outcomes in `run.sh`, `audit.log`, `check.log`, `render-qa.md`, `compare.log`, `raster.log`, `ancestry.log` and `check-bindings.log`. The historical freshness failure at `499e565` was resolved by the corresponding HTML update at `adfc17a`.
 ## Execution and render evidence
 
 ### Full review at `4ef3ed4` and brief-only follow-up at `f71a777`
@@ -638,7 +649,7 @@ The integration team checked health-review-14 at `499e56591f0874fc45fe42a00ea3a0
 - The team separately ran `just check-readme`, Markdown lint on the health source, audit and brief, and offline link lint on the README, catalogue and health HTML. The indexes were current, all 10 registry tests passed and lint reported zero enforced or advisory findings. The skipped heading-filter test passed in the repository’s Pandoc image.
 - The rebuilt HTML matched byte for byte. The PDFs differed in creation date and size. The layout text, URL and destination reports, annotation counts and RGB pixels of every page at 96 dpi matched across all 119 pages. The team recorded the ancestor and worker-blob checks separately. The online link report remained historical.
 
-The source change at `adfc17a` produces a corresponding HTML update. The coordinator must rerun the aggregate checks and verify the current publication before release.
+The monitoring change at `adfc17a` updated both rendered outputs. The subsequent aggregate checks at `f5ccedb` passed.
 
 The integration team checked health-review-12 at `ec0b37bde89c3643592d0c075802723ceff924d3` on 31 December 2026. The evidence in `.scratch/1071-final-checks/` belongs to that commit. The subsequent history merge preserved its tree. Health-review-13 changes only this audit to record the results. The full runs predate that edit.
 
@@ -689,5 +700,5 @@ The following records describe the earlier checks at their stated revisions.
 - Procedure changes proposed: none. Record the input variant and the independently expected consequence alongside any successful run.
 - Current lesson: record the standalone producer and the reader-facing region separately. An empty ledger supports a zero count, while estimating conditional proportions requires positive denominators. A revised sentence can preserve every numerical and teaching decision while changing the assignment digest and both rendered outputs.
 
-- Remaining work for #1008 (integration) and #1009 (audit and release): coordinator checks against the current tree, user review and destination verification.
+- Remaining work for #1008 (integration) and #1009 (audit and release): user review and destination verification.
 - Readiness decision: not-ready
