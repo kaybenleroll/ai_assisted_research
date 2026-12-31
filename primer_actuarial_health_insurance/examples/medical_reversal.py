@@ -70,6 +70,15 @@ print(transactions.to_string(index=False))
 print(snapshots.to_string(index=False))
 # sync:end medical-reversal
 
+# Deliberate error: count both positive postings but omit the reversal.
+posted = transactions.loc[transactions.posted.le(dates[-1])]
+wrong_gross = posted.loc[posted.cents.gt(0), "cents"].sum()
+reversal = posted.loc[posted.kind.eq("reversal"), "cents"].item()
+correct_net = snapshots.net_cents.iloc[-1]
+print(f"Ignoring the reversal: {wrong_gross / 100:.2f}. Signed net: {correct_net / 100:.2f}")
+assert wrong_gross + reversal == correct_net
+assert wrong_gross == 2 * snapshots.net_cents.iloc[1]
+
 # The reissue leaves one net first instalment. Add the two later instalments.
 assert snapshots.net_cents.tolist() == [0, 5120, 0, 5120]
 assert snapshots.net_cents.diff().dropna().tolist() == [5120, -5120, 5120]

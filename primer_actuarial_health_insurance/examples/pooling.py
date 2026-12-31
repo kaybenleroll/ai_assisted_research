@@ -15,6 +15,16 @@ scenarios = pd.DataFrame(
 print(scenarios.to_string(index=False))
 # sync:end pooling
 
+# The concentration comparison concerns the chance of paying both benefits.
+joint = scenarios.set_index("assumption").both_claim
+per_person = probability * benefit
+multiple = joint["Shared shock"] / joint["Independent claims"]
+print(f"Expected benefit per person: {per_person:.2f}")
+print(f"Likelihood of paying both benefits under a shared shock: {multiple:g} times as high")
+# Given one claim, the second is certain under a shared shock.
+assert abs(multiple * probability - 1) < 1e-10
+assert scenarios.expected_total.eq(2 * per_person).all()
+
 # The expected cost also follows from each possible aggregate payment.
 assert abs(2 * probability * (1 - probability) * benefit
            + probability**2 * 2 * benefit - 20) < 1e-10

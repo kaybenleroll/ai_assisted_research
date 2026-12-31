@@ -361,6 +361,21 @@ print("Closed quarter against the quoted mix, subject to enrolment checks")
 print(comparison[["group", "service", "expected", "observed", "difference"]])
 # sync:end medical-closure
 
+# Rebuild the final percentage from service counts and the monthly quote.
+check(actual / expected, (97 * 68 + 7 * 1684) / (3 * 5799.20))
+count_gap = drivers.observed - drivers.expected
+group_gap = comparison.set_index(["group", "service"])
+by_group = group_gap.observed - group_gap.expected
+print("Closed service counts above the forecast")
+print(count_gap.round(2).to_string())
+print("Admission count above forecast by group")
+print(by_group.xs("admission", level="service").round(2).to_string())
+check(count_gap["visit"], 97 - 3 * 30.8)
+check(count_gap["admission"], 7 - 3 * 2.2)
+check(by_group["B", "admission"], (1 + 2 + 2) - 120 * 0.04)
+for service, gap in count_gap.items():
+    check(gap, by_group.xs(service, level="service").sum())
+
 # The later file must not affect a reconstructed March snapshot.
 pd.testing.assert_frame_equal(snapshot(all_reports, all_cash, cutoff), frozen)
 # A paid April visit belongs outside the first quarter, even at closure.

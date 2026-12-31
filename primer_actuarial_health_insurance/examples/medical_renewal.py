@@ -143,6 +143,32 @@ def check(actual, expected):
     assert math.isclose(actual, expected, abs_tol=1e-9, rel_tol=0), (actual, expected)
 
 
+# Scale the historical visit frequency, keeping non-users in the denominator.
+per_hundred = 100 * rates.loc[rates.service.eq("visit")].set_index("group").frequency
+relative_rate = per_hundred["B"] / per_hundred["A"]
+print("Historical visits per 100 member-months")
+print(per_hundred.to_string())
+print(f"Group B to A visit frequency ratio: {relative_rate:g}")
+check(per_hundred["B"], 100 * 10 / 25)
+check(relative_rate, (10 / 25) / (15 / 75))
+
+# The text's 60/40 illustration is independent of edits to the live quote.
+mix_by_group = trial.groupby("group").mix_cost.sum()
+extra_visits = (trial_visits.new_count - trial_visits.mix_count).sum()
+change = terms.set_index("service")
+admission_uplift = change.at["admission", "new_benefit"] - change.at["admission", "old_benefit"]
+visit_uplift = generous_benefit - change.at["visit", "new_benefit"]
+print("Monthly claims after the mix change alone, for 60 A and 40 B")
+print(mix_by_group.to_string())
+print(f"Extra visits from higher use: {extra_visits:.1f}")
+print(f"Admission benefit increase from fees: {admission_uplift:.2f}")
+print(f"Visit benefit increase from the lower excess: {visit_uplift:.2f}")
+check(mix_by_group["A"], 60 * 28.80)
+check(mix_by_group["B"], 40 * 89.60)
+check(extra_visits, 0.10 * (12 + 16))
+check(admission_uplift, 0.80 * 0.05 * 2100)
+check(visit_uplift, 0.80 * (20 - 10))
+
 # Rebuild the old cost and mix step from annual group totals and exposure.
 annual_a = 180 * 64 + 9 * 1600
 annual_b = 120 * 64 + 12 * 1600

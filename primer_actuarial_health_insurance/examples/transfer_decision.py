@@ -19,9 +19,11 @@ print("Alternative estimates from the same paid cash")
 print(completion.to_string(index=False))
 # sync:end transfer-decision
 
-# Reconstruct the expected total and the delay scenario independently.
+# Check that both estimates reproduce the same observed cash.
+implied_cash = completion.estimated_ultimate * completion.fraction_paid
+assert len(implied_cash) == 2 and (implied_cash - paid).abs().lt(1e-8).all()
 assert expected == 8 * 68 + 0.5 * 1684 == 1386
-assert completion.estimated_ultimate.iloc[0] == 1000
-assert abs(completion.estimated_ultimate.iloc[1] - (80000 / 55)) < 1e-8
+estimates = completion.set_index("scenario", verify_integrity=True).estimated_ultimate
+assert estimates["historical"] == 1000 and round(estimates["delay"], 2) == 1454.55
 
 assert member_months == 40

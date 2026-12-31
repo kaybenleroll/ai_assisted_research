@@ -13,6 +13,17 @@ scenarios <- tibble(
 print(as.data.frame(scenarios), row.names = FALSE)
 # sync:end pooling
 
+# The concentration comparison concerns the chance of paying both benefits.
+joint <- setNames(scenarios$both_claim, scenarios$assumption)
+per_person <- probability * benefit
+multiple <- joint[["Shared shock"]] / joint[["Independent claims"]]
+cat(sprintf("Expected benefit per person: %.2f\n", per_person))
+cat(sprintf("Likelihood of paying both benefits under a shared shock: %g times as high\n",
+            multiple))
+# Given one claim, the second is certain under a shared shock.
+stopifnot(abs(multiple * probability - 1) < 1e-10,
+          all(scenarios$expected_total == 2 * per_person))
+
 # The expected cost also follows from each possible aggregate payment.
 stopifnot(
   abs(2 * probability * (1 - probability) * benefit +

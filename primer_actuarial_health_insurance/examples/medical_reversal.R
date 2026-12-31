@@ -61,6 +61,16 @@ print(transactions)
 print(snapshots)
 # sync:end medical-reversal
 
+# Deliberate error: count both positive postings but omit the reversal.
+posted <- transactions |> filter(posted <= last(dates))
+wrong_gross <- sum(posted$cents[posted$cents > 0])
+reversal <- posted$cents[posted$kind == "reversal"]
+correct_net <- last(snapshots$net_cents)
+cat(sprintf("Ignoring the reversal: %.2f. Signed net: %.2f\n",
+            wrong_gross / 100, correct_net / 100))
+stopifnot(length(reversal) == 1, wrong_gross + reversal == correct_net,
+          wrong_gross == 2 * snapshots$net_cents[2])
+
 # The reissue leaves one net first instalment. Add the two later instalments.
 stopifnot(
   identical(snapshots$net_cents, c(0, 5120, 0, 5120)),

@@ -162,6 +162,25 @@ assert bills.member.tolist() == [36, 37] and bills.write_off.tolist() == [50, 45
 assert 150 - original == 86 and (150 - original) - 36 == 50
 assert revised - original == 4 and growth == 1 / 16 and shortcut == 67.20
 
+# Reconcile the member's admission bill with the independent insurer calculation.
+admission = terms.set_index("service").loc["admission"]
+shareable = max(admission.allowed - admission.excess, 0)
+member_coinsurance = 0.20 * shareable
+member_total = admission.excess + member_coinsurance
+print(f"Admission after excess: {shareable:,.2f}. Member coinsurance: {member_coinsurance:,.2f}")
+print(f"Total payable by the member: {member_total:,.2f}")
+admission_benefits = claims.loc[claims.service.eq("admission"), "insurer"]
+assert len(admission_benefits) == 21
+assert admission_benefits.eq(admission.allowed - member_total).all()
+assert (shareable, member_coinsurance, member_total) == (2000, 400, 500)
+
+service_totals = claims.groupby("service").insurer.sum()
+print("Annual benefits from the historical service ledger")
+print(service_totals.to_string())
+assert service_totals.to_dict() == {"visit": 300 * 64, "admission": 21 * 1600}
+assert service_totals.sum() == annual.insurer.sum()
+
+
 # Alternative policy. Track running amounts separately in each policy year.
 def annual_shares(years):
     deductible_left, limit_left = 100, 110
@@ -174,13 +193,19 @@ def annual_shares(years):
         balance = 80 - deductible
         shared = min(balance, (limit_left - deductible) / 0.20)
         coinsurance = shared * 0.20
-        insurer = 0.80 * shared + (balance - shared)
+        insurer_shared = 0.80 * shared
+        fully_covered = balance - shared
+        insurer = insurer_shared + fully_covered
         deductible_left -= deductible
         limit_left -= deductible + coinsurance
-        rows.append((year, deductible, coinsurance, insurer, 110 - limit_left))
+        rows.append((
+            year, deductible, coinsurance, shared, insurer_shared,
+            fully_covered, insurer, 110 - limit_left,
+        ))
         previous_year = year
     return pd.DataFrame(rows, columns=[
-        "year", "deductible", "coinsurance", "insurer", "member_to_date"
+        "year", "deductible", "coinsurance", "shared", "insurer_shared",
+        "fully_covered", "insurer", "member_to_date",
     ])
 
 
@@ -194,6 +219,13 @@ assert same_year.member_to_date.tolist() == [80, 110]
 assert same_year.deductible.tolist() == [80, 20]
 assert same_year.coinsurance.tolist() == [0, 10]
 assert reset.insurer.sum() == 0 and reset.member_to_date.tolist() == [80, 80]
+# Once the deductible is met, only 10 of the member's spending limit remains.
+second = same_year.iloc[1]
+assert second.shared == (110 - 100) / 0.20
+assert second.insurer_shared == second.shared - second.coinsurance == 40
+assert second.fully_covered == 80 - second.deductible - second.shared == 10
+assert (same_year.deductible + same_year.coinsurance + same_year.insurer).eq(80).all()
+assert reset.shared.eq(0).all() and reset.fully_covered.eq(0).all()
 
 # The figure divides both services by the full exposure of each group.
 service_cost = claims.groupby(["group", "service"]).insurer.sum().unstack()

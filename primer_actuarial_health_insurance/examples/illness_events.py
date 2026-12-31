@@ -128,6 +128,14 @@ print("Death cover remaining after payment of the illness benefit")
 print(cover.to_string(index=False))
 # sync:end illness-events
 
+# Count elapsed days at year end, keeping later evidence out of the decision.
+year_end = updates.loc[updates.last_alive.eq(365)]
+elapsed = (year_end.last_alive - year_end.event_day).item()
+remaining_days = (year_end.test_day - year_end.last_alive).item()
+print(f"Day 365: {elapsed:g} days elapsed, {remaining_days:g} still required")
+assert elapsed == 30 - remaining_days == 15
+assert year_end.decision.item() == "pending"
+
 
 def check(actual, target):
     assert math.isclose(actual, target, rel_tol=0, abs_tol=1e-9), (actual, target)

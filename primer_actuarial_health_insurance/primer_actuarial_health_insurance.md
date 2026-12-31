@@ -618,6 +618,8 @@ Start with the completed 2024 records. We have allowed time for the last instalm
 
 Which group used the clinic more? A generated more visits in total. Yet B had twice as many visits for the same amount of cover. Divide 120 visits by 300 member-months to get 0.40 visits per member-month. That is equivalent to 40 visits per 100 member-months. The same person can visit several times, so the frequency alone cannot tell you the proportion of members who attended.
 
+With many groups and periods, you could use a **generalised linear model** (GLM) to estimate visit rates while allowing for several characteristics at once. In a Poisson model for visit counts with a **log link**, you model the logarithm of the expected count. Include the logarithm of positive member-months as an **offset**, a term with a fixed coefficient of one. At the same rate, twice the exposure then gives twice the expected count. The [GLM primer's worked example](../primer_glm/primer_glm.html#poisson-counts-and-a-worked-offset) develops that calculation. Our two group totals alone cannot tell us which characteristics explain the difference.
+
 The **unit cost** depends on whose accounts you are reading. The clinic accepts 100 per visit, of which the insurer owes 64. We want the insurer's cost, so we multiply the visit frequency by 64. The units tell us why the calculation works. Visits per member-month multiplied by currency units per visit gives currency units per member-month. Repeat the calculation for admissions at an insurer benefit of 1,600 each, then add the two contributions.
 
 The first three cost columns below give amounts per member-month. The last column multiplies each group's combined cost by its own exposure to recover the year's benefits.
@@ -713,6 +715,10 @@ Under the quoted membership and uniform monthly assumptions, our expected benefi
 **Try a different renewal.** The employer now expects the original 75 members in A and 25 in B each month. Keep both fee increases, the increase in visit use, and both expense terms. Which parts of the calculation should you repeat?
 
 Start with volumes. At the historical mix the monthly average was 25 visits and 1.75 admissions. Increasing only visit use gives 27.5 visits. At the revised benefits the visits cost 1,870 and the admissions cost 2,947, giving 4,817 in all. The alternative premium is $\frac{48.17 + 6}{0.90} = 60.188888\ldots$ per member-month. The historical mix removes more than the 912 shown in the earlier table because we are now comparing the groups at the new frequencies and fees. Keep this alternative separate from the original quote when judging the first quarter.
+
+**What if a new employer has no claims history?** A **rating manual** sets out rates and the rules for choosing and adjusting them. Suppose the insurer's illustrative 2026 manual gives a single premium for each of the two membership mixes above. Check the effective date, benefit terms, provider network and expected membership against the manual. For 60 members in A and 40 in B on the quoted terms, select the entry of 71.102222... per member-month. For 75 in A and 25 in B, select 60.188888... instead.
+
+Here we have stipulated that the manual entries equal the two premiums already calculated. They include the fee changes, higher visit use and expenses, so applying those adjustments again would double count them. If the employer requests the lower visit excess, neither entry applies as written. Check the manual for a corresponding adjustment or price the revised cover separately. A manual rate gives a starting point for the quote, not independent evidence that this employer will match the assumed use.
 
 ### How Much Weight Should a Small Group Carry?
 
@@ -1545,6 +1551,13 @@ The table compares amounts unpaid at 31 March 2026 for first-quarter care, in cu
 
 The final row reconstructs a past obligation. By 31 May the insurer had paid it in full.
 
+**Which assumption should we use next time?** Match the April reports to the provider's submission log by batch and service line. Reconcile the counts and benefits to the claims register, then match the payments to the bank records. The March shortfall tells us how much arrived late, but it does not tell us whether the delay will recur. Consider two possible findings.
+
+- **A single missed batch.** Suppose the provider confirms a one-off transmission failure, the missing lines account for the 3,316, and subsequent batches arrive and settle on the usual timetable. Keep 80% as the provisional same-month payment assumption for unaffected months, subject to checking that the historical pattern still fits. Track any known missing batch separately until it clears.
+- **A sustained delay.** Suppose the provider now submits at the end of the following month and later reconciled records confirm the change. If payment requires submission, the paid share at age zero is zero even after many months have settled. The scripts reject zero because dividing cash by zero cannot estimate the cost. For those services, multiply checked member-months by the expected cost per member-month under the current terms. At age zero the whole estimate is unpaid. At later ages, use completed months under the new schedule to estimate the paid share. Divide cash by that share only when it is positive and credible. Until then, use the exposure projection and deduct cash already paid. Neither the 55% stress nor March's eventual 50% is a measured rate for future months.
+
+Record the decision and its effective date with the next valuation. Reassess the unpaid estimate for open months using the evidence then available. Keep both 31 March estimates and the original forecast for comparison.
+
 ### Reconstructing the Later Closure
 
 Only after saving the March estimate do we add the April reports and later payments. This stage uses the variables established by the earlier two stages; the complete standalone script runs them in sequence. It reconstructs the March snapshot again as a check that later information has not changed what was knowable at the time.
@@ -1854,10 +1867,19 @@ quarter = pd.DataFrame(
         "fixed_expense": [fixed_expense, fixed_expense, 6.30 * member_months],
     }
 )
-quarter["result"] = (
-    premium_income - percentage_expense - quarter.fixed_expense - quarter.benefits
-)
-quarter["change_from_expected"] = quarter.result - quarter.loc[0, "result"]
+
+
+def compare_results(rows):
+    # The forecast is identified by its label, regardless of display order.
+    expected = rows.scenario.eq("Expected")
+    if expected.sum() != 1:
+        raise ValueError("Supply exactly one Expected scenario")
+    result = premium_income - percentage_expense - rows.fixed_expense - rows.benefits
+    baseline = result.loc[expected].item()
+    return rows.assign(result=result, change_from_expected=result - baseline)
+
+
+quarter = compare_results(quarter)
 print("Quarterly underwriting comparison, currency units")
 print(quarter.to_string(index=False, float_format=lambda x: f"{x:,.2f}"))
 
@@ -1950,11 +1972,20 @@ quarter <- tibble(
   scenario = c("Expected", "Closed claims", "Higher fixed expense"),
   benefits = c(17397.60, 18384.00, 18384.00),
   fixed_expense = c(fixed_expense, fixed_expense, 6.30 * member_months)
-) |>
-  mutate(
-    result = premium_income - percentage_expense - fixed_expense - benefits,
-    change_from_expected = result - first(result)
-  )
+)
+
+compare_results <- function(rows) {
+  # The forecast is identified by its label, regardless of display order.
+  expected <- which(rows$scenario == "Expected")
+  if (length(expected) != 1) stop("Supply exactly one Expected scenario")
+  rows |>
+    mutate(
+      result = premium_income - percentage_expense - fixed_expense - benefits,
+      change_from_expected = result - result[.env$expected]
+    )
+}
+
+quarter <- compare_results(quarter)
 cat("Quarterly underwriting comparison, currency units\n")
 quarter |>
   mutate(across(where(is.numeric), ~ round(.x, 2))) |>
@@ -2277,8 +2308,9 @@ def continuance(records):
 
 
 miscoded = follow_up.replace({"status": {"censored": "recovered"}})
-wrong = continuance(miscoded).estimate.iloc[-1]
-print(f"Incorrect month-two estimate: {wrong:.1%}")
+month_two = exits.loc[exits.month.eq(2), "due"].item()
+wrong = continuance(miscoded).at[month_two, "estimate"]
+print(f"Incorrect month-two estimate on {month_two.date()}: {wrong:.1%}")
 correct = continuance(follow_up)
 print("After restoring C's last observed status")
 print(correct[["risk", "recovered", "died", "continuing", "estimate"]])
@@ -2416,9 +2448,15 @@ continuance <- function(records) {
 
 miscoded <- follow_up |>
   mutate(status = if_else(spell == "C", "recovered", status))
-wrong <- last(continuance(miscoded)$estimate)
+month_two <- exits$due[exits$month == 2]
+month_two_estimate <- function(summary) {
+  observed <- summary |> filter(last_seen == month_two)
+  stopifnot(nrow(observed) == 1)
+  observed$estimate
+}
+wrong <- month_two_estimate(continuance(miscoded))
 correct <- continuance(follow_up)
-cat(sprintf("Incorrect month-two estimate: %.1f%%\n", 100 * wrong))
+cat(sprintf("Incorrect month-two estimate on %s: %.1f%%\n", month_two, 100 * wrong))
 cat("After restoring C's last observed status\n")
 print(select(correct, last_seen, risk, recovered, died, continuing, estimate))
 
@@ -2452,9 +2490,9 @@ Use a fictional critical illness policy covering a first heart attack during the
 
 The contract also requires the member to be alive 30 days after the event. Count elapsed days from the event date, even if the report arrives later. For a qualifying event on day 100 the test is being alive through the end of day 130; a death on that day does not meet this illustrative condition. Once that test is met the right to 50,000 is fixed. For ease of discounting, the insurer pays all such benefits together at year end. A subsequent death does not cancel an established entitlement under these illustrative terms.
 
-Start with 10,000 people covered at the beginning of the year. In the fully observed case, 40 distinct people have a first candidate event on day 100. Thirty satisfy both evidence conditions. The other ten have a confirmed failure of the definition. Of the 30, three die on day 120 and 27 are alive on day 130. Every entrant should finish in exactly one row of this table.
+Start with 10,000 people covered at the beginning of the year. In the fully observed case, 40 distinct people have a first candidate event on day 100. Thirty satisfy both evidence conditions. The other ten have a confirmed failure of the definition. Of the 30, three die on day 120 and 27 are alive on day 130. Each entrant belongs in exactly one row. The last column shows the payment per person at year end.
 
-| Outcome | People | Payment per person at year end |
+| Outcome | People | Payment each |
 |---|---:|---:|
 | No candidate event | 9,960 | 0 |
 | Candidate fails the covered definition | 10 | 0 |

@@ -154,6 +154,35 @@ check <- function(actual, expected) {
   stopifnot(length(actual) == length(expected), all(abs(actual - expected) < 1e-9))
 }
 
+# Scale the historical visit frequency, keeping non-users in the denominator.
+visit_rates <- rates |>
+  filter(service == "visit") |>
+  transmute(group, per_hundred = 100 * frequency)
+per_hundred <- setNames(visit_rates$per_hundred, visit_rates$group)
+relative_rate <- per_hundred[["B"]] / per_hundred[["A"]]
+cat("Historical visits per 100 member-months\n")
+print(visit_rates)
+cat(sprintf("Group B to A visit frequency ratio: %g\n", relative_rate))
+check(per_hundred[["B"]], 100 * 10 / 25)
+check(relative_rate, (10 / 25) / (15 / 75))
+
+# The text's 60/40 illustration is independent of edits to the live quote.
+mix_by_group <- trial_rows |> summarise(cost = sum(mix_cost), .by = group)
+extra_visits <- sum(trial$new_count - trial$mix_count)
+admission <- terms |> filter(service == "admission")
+admission_uplift <- admission$new_benefit - admission$old_benefit
+visit_uplift <- generous_benefit - terms$new_benefit[terms$service == "visit"]
+cat("Monthly claims after the mix change alone, for 60 A and 40 B\n")
+print(mix_by_group)
+cat(sprintf("Extra visits from higher use: %.1f\n", extra_visits))
+cat(sprintf("Admission benefit increase from fees: %.2f\n", admission_uplift))
+cat(sprintf("Visit benefit increase from the lower excess: %.2f\n", visit_uplift))
+check(mix_by_group$cost[mix_by_group$group == "A"], 60 * 28.80)
+check(mix_by_group$cost[mix_by_group$group == "B"], 40 * 89.60)
+check(extra_visits, 0.10 * (12 + 16))
+check(admission_uplift, 0.80 * 0.05 * 2100)
+check(visit_uplift, 0.80 * (20 - 10))
+
 # Scale annual service counts directly, allowing an omitted group to have no members.
 a <- sum(renewal$members[renewal$group == "A"])
 b <- sum(renewal$members[renewal$group == "B"])

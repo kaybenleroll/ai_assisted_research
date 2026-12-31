@@ -369,6 +369,22 @@ comparison |>
   print(row.names = FALSE)
 # sync:end medical-closure
 
+# Rebuild the final percentage from service counts and the monthly quote.
+check(actual / expected, (97 * 68 + 7 * 1684) / (3 * 5799.20))
+count_gap <- drivers |> transmute(service, extra = observed - expected)
+group_gap <- comparison |> transmute(group, service, extra = observed - expected)
+cat("Closed service counts above the forecast\n")
+print(count_gap)
+cat("Admission count above forecast by group\n")
+print(filter(group_gap, service == "admission"))
+check(count_gap$extra[count_gap$service == "visit"], 97 - 3 * 30.8)
+check(count_gap$extra[count_gap$service == "admission"], 7 - 3 * 2.2)
+check(group_gap$extra[group_gap$group == "B" & group_gap$service == "admission"],
+      (1 + 2 + 2) - 120 * 0.04)
+for (kind in count_gap$service) {
+  check(count_gap$extra[count_gap$service == kind], sum(group_gap$extra[group_gap$service == kind]))
+}
+
 # The later file must not affect a reconstructed March snapshot.
 # A paid April visit belongs outside the first quarter, even at closure.
 april <- service_lines("X", "2026-04-15", "2026-04-30", 1, 0, 0, 0)

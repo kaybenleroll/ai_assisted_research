@@ -141,6 +141,39 @@ assert ordinary.invoice.gt(annual_cap).tolist() == [False, False, True]
 check(ordinary.invoice.iloc[-1] - annual_cap, 1780)
 check(revised.expected.iloc[-1] - ordinary.expected.iloc[-1], 410)
 
+# Round to cents once. Rounding each row first changes the total.
+row_cents = (100 * ordinary.pv).round().astype(int)
+total_cents = round(100 * ordinary.pv.sum())
+overstatement = row_cents.sum() - total_cents
+print(f"Rounded rows: {row_cents.sum() / 100:,.2f}. Rounded total: {total_cents / 100:,.2f}")
+print(f"Overstatement from adding rounded rows: {overstatement / 100:.2f}")
+
+# At 5% the exact one-year discount factor is 20/21. Rebuild cash in cents
+# from the three checked cash amounts, without using the projected PV column.
+from fractions import Fraction
+
+discounted = [
+    100 * cash * Fraction(20, 21) ** year
+    for year, cash in enumerate([1800, 2871, 3225], start=1)
+]
+assert row_cents.tolist() == [round(amount) for amount in discounted]
+assert total_cents == round(sum(discounted)) and overstatement == 1
+
+# Match the same anniversary in each scenario. Report absolute percentage points.
+occupancy = pd.concat({
+    "base": ordinary.set_index("year", verify_integrity=True).care,
+    "slower": revised.set_index("year", verify_integrity=True).care,
+}, axis=1).sort_index()
+occupancy["point_change"] = 100 * (occupancy.slower - occupancy.base)
+print("Care probabilities and change in percentage points")
+print(occupancy.round(5).to_string())
+# Year three inherits a different starting mix and a higher persistence rate.
+mix_effect = 0.01 * (0.60 - 0.10)
+persistence_effect = 0.155 * 0.10
+check(occupancy.at[1, "point_change"], 0)
+check(occupancy.at[2, "point_change"], 100 * 0.10 * 0.10)
+check(occupancy.at[3, "point_change"], 100 * (mix_effect + persistence_effect))
+
 # Compare every occupancy, including death, with the path distribution.
 for matrix, table in [(base, ordinary), (slow, revised)]:
     paths = enumerate_paths(matrix)

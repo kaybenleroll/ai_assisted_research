@@ -20,11 +20,14 @@ cat("Alternative estimates from the same paid cash\n")
 print(as.data.frame(completion), row.names = FALSE)
 # sync:end transfer-decision
 
-# Reconstruct the expected total and the delay scenario independently.
+# Check that both estimates reproduce the same observed cash.
+implied_cash <- completion$estimated_ultimate * completion$fraction_paid
 stopifnot(
   expected == 8 * 68 + 0.5 * 1684, expected == 1386,
-  completion$estimated_ultimate[1] == 1000,
-  abs(completion$estimated_ultimate[2] - 80000 / 55) < 1e-8
+  setequal(completion$scenario, c("historical", "delay")),
+  completion$estimated_ultimate[completion$scenario == "historical"] == 1000,
+  length(implied_cash) == 2, all(abs(implied_cash - paid) < 1e-8),
+  round(completion$estimated_ultimate[completion$scenario == "delay"], 2) == 1454.55
 )
 
 stopifnot(member_months == 40)

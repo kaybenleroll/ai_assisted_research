@@ -13,11 +13,20 @@ quarter <- tibble(
   scenario = c("Expected", "Closed claims", "Higher fixed expense"),
   benefits = c(17397.60, 18384.00, 18384.00),
   fixed_expense = c(fixed_expense, fixed_expense, 6.30 * member_months)
-) |>
-  mutate(
-    result = premium_income - percentage_expense - fixed_expense - benefits,
-    change_from_expected = result - first(result)
-  )
+)
+
+compare_results <- function(rows) {
+  # The forecast is identified by its label, regardless of display order.
+  expected <- which(rows$scenario == "Expected")
+  if (length(expected) != 1) stop("Supply exactly one Expected scenario")
+  rows |>
+    mutate(
+      result = premium_income - percentage_expense - fixed_expense - benefits,
+      change_from_expected = result - result[.env$expected]
+    )
+}
+
+quarter <- compare_results(quarter)
 cat("Quarterly underwriting comparison, currency units\n")
 quarter |>
   mutate(across(where(is.numeric), ~ round(.x, 2))) |>
@@ -109,13 +118,36 @@ stopifnot(
   abs(trial$additional_cash_needed - trial_gap) < 1e-8
 )
 
+results <- setNames(quarter$result, quarter$scenario)
+changes <- setNames(quarter$change_from_expected, quarter$scenario)
+expenses <- setNames(quarter$fixed_expense, quarter$scenario)
+extra_expense <- expenses[["Higher fixed expense"]] - expenses[["Closed claims"]]
+cat(sprintf("Extra fixed expense during the quarter: %.2f\n", extra_expense))
+stopifnot(
+  abs(extra_expense - (6.30 - 6) * member_months) < 1e-8,
+  abs(results[["Expected"]]) < 1e-8,
+  abs(changes[["Closed claims"]] - (17397.60 - 18384)) < 1e-8,
+  abs(changes[["Higher fixed expense"]] + 986.40 + extra_expense) < 1e-8
+)
+
+reordered <- quarter |> arrange(scenario) |> compare_results()
+stopifnot(identical(reordered, arrange(quarter, scenario)))
+forecast <- quarter |> filter(scenario == "Expected")
+for (invalid in list(filter(quarter, scenario != "Expected"), bind_rows(quarter, forecast))) {
+  failure <- try(compare_results(invalid), silent = TRUE)
+  stopifnot(inherits(failure, "try-error"), grepl("exactly one Expected", failure))
+}
+
+# Retention is the contractual share after full recovery, before financing.
+retained_share <- retained / gross_claim
+cat(sprintf("Retained share of each eligible claim: %.0f%%\n", 100 * retained_share))
+stopifnot(abs(retained_share - (1 - ceded_fraction)) < 1e-8,
+          retained * second_claim == second_retained * gross_claim)
+
 # Independently add the dated cash flows. A shortfall is measured before funding.
 receipts <- c(4400, 3300, 0)
 balances <- 7000 + 4000 - 11000 + receipts - 4000 - 40
 stopifnot(
-  abs(quarter$result[1]) < 1e-8,
-  abs(quarter$change_from_expected[2] - (17397.60 - 18384)) < 1e-8,
-  abs(quarter$change_from_expected[3] - (-986.40 - 90)) < 1e-8,
   gross_claim == recoverable + retained,
   recoverable == 4400, retained == 6600,
   second_ceded == 2000, second_claim - second_ceded == 3000,
@@ -141,7 +173,12 @@ for (invalid in list(TRUE, FALSE, c(0.25, NA_real_), NaN, Inf, -Inf, -0.01, 1.01
 }
 
 # Both groups shrink by 10%, so the four expected totals should fall together.
+visits <- sum(smaller$visits)
+admissions <- sum(smaller$admissions)
+cat(sprintf("Smaller quarter: %.2f expected visits and %.2f expected admissions\n",
+            visits, admissions))
 stopifnot(
+  abs(visits - 0.90 * 92.4) < 1e-8, abs(admissions - 0.90 * 6.6) < 1e-8,
   months == 270,
   abs(cost - 0.90 * 17397.60) < 1e-8,
   abs(income - 19197.60) < 1e-8,

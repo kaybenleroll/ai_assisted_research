@@ -156,6 +156,37 @@ check(ordinary$capped, c(18000, 19800, 20000))
 check(last(ordinary$bill) - annual_cap, 1780)
 check(last(revised$expected) - last(ordinary$expected), 410)
 
+# Round to cents once. Rounding each row first changes the total.
+row_cents <- round(100 * ordinary$pv)
+total_cents <- round(100 * sum(ordinary$pv))
+overstatement <- sum(row_cents) - total_cents
+cat(sprintf("Rounded rows: %.2f. Rounded total: %.2f\n", sum(row_cents) / 100, total_cents / 100))
+cat(sprintf("Overstatement from adding rounded rows: %.2f\n", overstatement / 100))
+
+# At 5% the exact one-year discount factor is 20/21. Put the three cash
+# amounts over a common denominator and round by integer division.
+year <- 1:3
+denominator <- 21^3
+numerators <- 100 * c(1800, 2871, 3225) * 20^year * 21^(3 - year)
+nearest_cent <- function(n) (2 * n + denominator) %/% (2 * denominator)
+check(row_cents, nearest_cent(numerators))
+check(total_cents, nearest_cent(sum(numerators)))
+stopifnot(overstatement == 1)
+
+# Match the same anniversary in each scenario. Report absolute percentage points.
+occupancy <- ordinary |>
+  select(year, base = care) |>
+  full_join(select(revised, year, slower = care), by = "year", relationship = "one-to-one") |>
+  arrange(year) |>
+  mutate(point_change = 100 * (slower - base))
+cat("Care probabilities and change in percentage points\n")
+print(as.data.frame(occupancy), row.names = FALSE)
+# Year three inherits a different starting mix and a higher persistence rate.
+mix_effect <- 0.01 * (0.60 - 0.10)
+persistence_effect <- 0.155 * 0.10
+check(occupancy$year, 1:3)
+check(occupancy$point_change, 100 * c(0, 0.10 * 0.10, mix_effect + persistence_effect))
+
 # Compare every occupancy, including death, with the path distribution.
 for (name in c("base", "lower_recovery")) {
   table <- results |> filter(scenario == name)

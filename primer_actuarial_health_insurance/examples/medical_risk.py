@@ -16,10 +16,19 @@ quarter = pd.DataFrame(
         "fixed_expense": [fixed_expense, fixed_expense, 6.30 * member_months],
     }
 )
-quarter["result"] = (
-    premium_income - percentage_expense - quarter.fixed_expense - quarter.benefits
-)
-quarter["change_from_expected"] = quarter.result - quarter.loc[0, "result"]
+
+
+def compare_results(rows):
+    # The forecast is identified by its label, regardless of display order.
+    expected = rows.scenario.eq("Expected")
+    if expected.sum() != 1:
+        raise ValueError("Supply exactly one Expected scenario")
+    result = premium_income - percentage_expense - rows.fixed_expense - rows.benefits
+    baseline = result.loc[expected].item()
+    return rows.assign(result=result, change_from_expected=result - baseline)
+
+
+quarter = compare_results(quarter)
 print("Quarterly underwriting comparison, currency units")
 print(quarter.to_string(index=False, float_format=lambda x: f"{x:,.2f}"))
 
@@ -96,9 +105,31 @@ print(trial.to_string(index=False))
 # sync:end medical-risk
 
 # Independent checks: reconcile each result from its underlying differences.
-assert abs(quarter.loc[0, "result"]) < 1e-8
-assert abs(quarter.loc[1, "change_from_expected"] - (17397.60 - 18384)) < 1e-8
-assert abs(quarter.loc[2, "change_from_expected"] - (-986.40 - 90)) < 1e-8
+named = quarter.set_index("scenario", verify_integrity=True)
+extra_expense = (named.at["Higher fixed expense", "fixed_expense"]
+                 - named.at["Closed claims", "fixed_expense"])
+print(f"Extra fixed expense during the quarter: {extra_expense:.2f}")
+assert abs(extra_expense - (6.30 - 6) * member_months) < 1e-8
+assert abs(named.at["Expected", "result"]) < 1e-8
+assert abs(named.at["Closed claims", "change_from_expected"] - (17397.60 - 18384)) < 1e-8
+assert abs(named.at["Higher fixed expense", "change_from_expected"] + 986.40 + extra_expense) < 1e-8
+
+reordered = compare_results(quarter.iloc[::-1].reset_index(drop=True))
+pd.testing.assert_frame_equal(reordered.set_index("scenario").sort_index(), named.sort_index())
+forecast = quarter.loc[quarter.scenario.eq("Expected")]
+for invalid in [quarter.loc[quarter.scenario.ne("Expected")], pd.concat([quarter, forecast])]:
+    try:
+        compare_results(invalid)
+    except ValueError as error:
+        assert "exactly one Expected" in str(error)
+    else:
+        raise AssertionError("Missing or repeated forecast accepted")
+
+# Retention is the contractual share after full recovery, before financing.
+retained_share = retained / gross_claim
+print(f"Retained share of each eligible claim: {retained_share:.0%}")
+assert abs(retained_share - (1 - ceded_fraction)) < 1e-8
+assert retained * second_claim == second_retained * gross_claim
 assert gross_claim == recoverable + retained
 assert (recoverable, retained) == (4400, 6600)
 assert (second_ceded, second_retained) == (2000, 3000)
@@ -139,6 +170,9 @@ for invalid in [
     raise AssertionError("Invalid receipt fraction accepted")
 
 # Both groups shrink by 10%, so the four expected totals should fall together.
+visits, admissions = smaller.visits.sum(), smaller.admissions.sum()
+print(f"Smaller quarter: {visits:.2f} expected visits and {admissions:.2f} expected admissions")
+assert abs(visits - 0.90 * 92.4) < 1e-8 and abs(admissions - 0.90 * 6.6) < 1e-8
 assert months == 270
 assert abs(cost - 0.90 * 17397.60) < 1e-8
 assert abs(income - 19197.60) < 1e-8

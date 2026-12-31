@@ -121,6 +121,15 @@ cat("Death cover remaining after payment of the illness benefit\n")
 print(cover)
 # sync:end illness-events
 
+# Count elapsed days at year end, keeping later evidence out of the decision.
+year_end <- updates |>
+  filter(last_alive == 365) |>
+  mutate(elapsed = last_alive - event_day, remaining_days = test_day - last_alive)
+stopifnot(nrow(year_end) == 1, year_end$decision == "pending",
+          year_end$elapsed == 30 - year_end$remaining_days, year_end$elapsed == 15)
+cat(sprintf("Day 365: %g days elapsed, %g still required\n",
+            year_end$elapsed, year_end$remaining_days))
+
 check <- function(actual, target) {
   stopifnot(length(actual) == length(target), all(abs(actual - target) < 1e-9))
 }

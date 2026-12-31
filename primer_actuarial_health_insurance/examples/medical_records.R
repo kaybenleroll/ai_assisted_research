@@ -185,6 +185,32 @@ stopifnot(
   revised - original == 4, growth == 1 / 16, shortcut == 67.20
 )
 
+# Reconcile the member's admission bill with the independent insurer calculation.
+admission <- terms |>
+  filter(service == "admission") |>
+  mutate(
+    shareable = pmax(allowed - excess, 0),
+    member_coinsurance = 0.20 * shareable,
+    member_total = excess + member_coinsurance
+  )
+cat("Admission after excess, member coinsurance and total payable by the member\n")
+print(select(admission, shareable, member_coinsurance, member_total))
+stopifnot(
+  nrow(admission) == 1,
+  admission$member_total == admission$allowed - benefit(admission$allowed, admission$excess),
+  admission$shareable == 2000, admission$member_coinsurance == 400, admission$member_total == 500
+)
+
+service_totals <- claims |> summarise(benefits = sum(insurer), .by = service)
+cat("Annual benefits from the historical service ledger\n")
+print(service_totals)
+stopifnot(
+  setequal(service_totals$service, c("visit", "admission")),
+  service_totals$benefits[service_totals$service == "visit"] == 300 * 64,
+  service_totals$benefits[service_totals$service == "admission"] == 21 * 1600,
+  sum(service_totals$benefits) == sum(annual$insurer)
+)
+
 # Alternative policy. The running totals restart in each policy year.
 annual_shares <- function(years) {
   tibble(year = years, allowed = 80) |>
@@ -194,23 +220,33 @@ annual_shares <- function(years) {
       member_to_date = pmin(deductible_to_date + cumsum(allowed - deductible) * 0.20, 110),
       member = member_to_date - lag(member_to_date, default = 0),
       coinsurance = member - deductible,
+      shared = coinsurance / 0.20,
+      insurer_shared = shared - coinsurance,
+      fully_covered = allowed - deductible - shared,
       insurer = allowed - member,
       .by = year
     ) |>
-    select(year, deductible, coinsurance, insurer, member_to_date)
+    select(year, deductible, coinsurance, shared, insurer_shared,
+           fully_covered, insurer, member_to_date)
 }
 
 same_year <- annual_shares(c(2024, 2024))
 reset <- annual_shares(c(2024, 2025))
 cat("Two visits of 80, first in one year and then across a reset\n")
-print(same_year)
-print(reset)
+print(as.data.frame(same_year), row.names = FALSE)
+print(as.data.frame(reset), row.names = FALSE)
 stopifnot(
   all(same_year$insurer == c(0, 160 - 110)),
   all(same_year$member_to_date == c(80, 110)),
   all(same_year$deductible == c(80, 20)),
   all(same_year$coinsurance == c(0, 10)),
-  sum(reset$insurer) == 0, all(reset$member_to_date == 80)
+  sum(reset$insurer) == 0, all(reset$member_to_date == 80),
+  # Once the deductible is met, only 10 of the member's spending limit remains.
+  same_year$shared[2] == (110 - 100) / 0.20,
+  same_year$insurer_shared[2] == 0.80 * 50,
+  same_year$fully_covered[2] == 80 - 20 - 50,
+  all(same_year$insurer == same_year$insurer_shared + same_year$fully_covered),
+  all(reset$shared == 0), all(reset$fully_covered == 0)
 )
 
 # The figure divides both services by the full exposure of each group.

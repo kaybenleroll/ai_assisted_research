@@ -2204,6 +2204,17 @@ visits by 300 member-months to get 0.40 visits per member-month. That is
 equivalent to 40 visits per 100 member-months. The same person can visit
 several times, so the frequency alone cannot tell you the proportion of
 members who attended.</p>
+<p>With many groups and periods, you could use a <strong>generalised
+linear model</strong> (GLM) to estimate visit rates while allowing for
+several characteristics at once. In a Poisson model for visit counts
+with a <strong>log link</strong>, you model the logarithm of the
+expected count. Include the logarithm of positive member-months as an
+<strong>offset</strong>, a term with a fixed coefficient of one. At the
+same rate, twice the exposure then gives twice the expected count. The
+<a href="../primer_glm/primer_glm.html#poisson-counts-and-a-worked-offset">GLM
+primer’s worked example</a> develops that calculation. Our two group
+totals alone cannot tell us which characteristics explain the
+difference.</p>
 <p>The <strong>unit cost</strong> depends on whose accounts you are
 reading. The clinic accepts 100 per visit, of which the insurer owes 64.
 We want the insurer’s cost, so we multiply the visit frequency by 64.
@@ -2545,6 +2556,22 @@ per member-month. The historical mix removes more than the 912 shown in
 the earlier table because we are now comparing the groups at the new
 frequencies and fees. Keep this alternative separate from the original
 quote when judging the first quarter.</p>
+<p><strong>What if a new employer has no claims history?</strong> A
+<strong>rating manual</strong> sets out rates and the rules for choosing
+and adjusting them. Suppose the insurer’s illustrative 2026 manual gives
+a single premium for each of the two membership mixes above. Check the
+effective date, benefit terms, provider network and expected membership
+against the manual. For 60 members in A and 40 in B on the quoted terms,
+select the entry of 71.102222… per member-month. For 75 in A and 25 in
+B, select 60.188888… instead.</p>
+<p>Here we have stipulated that the manual entries equal the two
+premiums already calculated. They include the fee changes, higher visit
+use and expenses, so applying those adjustments again would double count
+them. If the employer requests the lower visit excess, neither entry
+applies as written. Check the manual for a corresponding adjustment or
+price the revised cover separately. A manual rate gives a starting point
+for the quote, not independent evidence that this employer will match
+the assumed use.</p>
 <h2 data-number="4.5" role="heading" aria-level="3" id="how-much-weight-should-a-small-group-carry"><span class="header-section-number">4.5</span> How Much Weight Should a Small
 Group Carry?</h2>
 <p>The calculations so far have treated each group’s observed frequency
@@ -3764,6 +3791,36 @@ March’s cost already paid.</p>
 </table>
 <p>The final row reconstructs a past obligation. By 31 May the insurer
 had paid it in full.</p>
+<p><strong>Which assumption should we use next time?</strong> Match the
+April reports to the provider’s submission log by batch and service
+line. Reconcile the counts and benefits to the claims register, then
+match the payments to the bank records. The March shortfall tells us how
+much arrived late, but it does not tell us whether the delay will recur.
+Consider two possible findings.</p>
+<ul>
+<li><strong>A single missed batch.</strong> Suppose the provider
+confirms a one-off transmission failure, the missing lines account for
+the 3,316, and subsequent batches arrive and settle on the usual
+timetable. Keep 80% as the provisional same-month payment assumption for
+unaffected months, subject to checking that the historical pattern still
+fits. Track any known missing batch separately until it clears.</li>
+<li><strong>A sustained delay.</strong> Suppose the provider now submits
+at the end of the following month and later reconciled records confirm
+the change. If payment requires submission, the paid share at age zero
+is zero even after many months have settled. The scripts reject zero
+because dividing cash by zero cannot estimate the cost. For those
+services, multiply checked member-months by the expected cost per
+member-month under the current terms. At age zero the whole estimate is
+unpaid. At later ages, use completed months under the new schedule to
+estimate the paid share. Divide cash by that share only when it is
+positive and credible. Until then, use the exposure projection and
+deduct cash already paid. Neither the 55% stress nor March’s eventual
+50% is a measured rate for future months.</li>
+</ul>
+<p>Record the decision and its effective date with the next valuation.
+Reassess the unpaid estimate for open months using the evidence then
+available. Keep both 31 March estimates and the original forecast for
+comparison.</p>
 <h2 data-number="5.6" role="heading" aria-level="3" id="reconstructing-the-later-closure"><span class="header-section-number">5.6</span> Reconstructing the Later
 Closure</h2>
 <p>Only after saving the March estimate do we add the April reports and
@@ -4287,83 +4344,92 @@ calculations do not implement a regulatory capital standard.</p>
 <span id="medical-risk-python-15"><a href="#medical-risk-python-15" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;fixed_expense&quot;</span>: [fixed_expense, fixed_expense, <span class="fl">6.30</span> <span class="op">*</span> member_months],</span>
 <span id="medical-risk-python-16"><a href="#medical-risk-python-16" aria-hidden="true" tabindex="-1"></a>    }</span>
 <span id="medical-risk-python-17"><a href="#medical-risk-python-17" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="medical-risk-python-18"><a href="#medical-risk-python-18" aria-hidden="true" tabindex="-1"></a>quarter[<span class="st">&quot;result&quot;</span>] <span class="op">=</span> (</span>
-<span id="medical-risk-python-19"><a href="#medical-risk-python-19" aria-hidden="true" tabindex="-1"></a>    premium_income <span class="op">-</span> percentage_expense <span class="op">-</span> quarter.fixed_expense <span class="op">-</span> quarter.benefits</span>
-<span id="medical-risk-python-20"><a href="#medical-risk-python-20" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="medical-risk-python-21"><a href="#medical-risk-python-21" aria-hidden="true" tabindex="-1"></a>quarter[<span class="st">&quot;change_from_expected&quot;</span>] <span class="op">=</span> quarter.result <span class="op">-</span> quarter.loc[<span class="dv">0</span>, <span class="st">&quot;result&quot;</span>]</span>
-<span id="medical-risk-python-22"><a href="#medical-risk-python-22" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Quarterly underwriting comparison, currency units&quot;</span>)</span>
-<span id="medical-risk-python-23"><a href="#medical-risk-python-23" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(quarter.to_string(index<span class="op">=</span><span class="va">False</span>, float_format<span class="op">=</span><span class="kw">lambda</span> x: <span class="ss">f&quot;</span><span class="sc">{</span>x<span class="sc">:,.2f}</span><span class="ss">&quot;</span>))</span>
-<span id="medical-risk-python-24"><a href="#medical-risk-python-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="medical-risk-python-25"><a href="#medical-risk-python-25" aria-hidden="true" tabindex="-1"></a><span class="co"># Rebuild the forecast for a smaller quarter at the same price and mix.</span></span>
-<span id="medical-risk-python-26"><a href="#medical-risk-python-26" aria-hidden="true" tabindex="-1"></a>smaller <span class="op">=</span> pd.DataFrame({</span>
-<span id="medical-risk-python-27"><a href="#medical-risk-python-27" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;group&quot;</span>: [<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>], <span class="st">&quot;members&quot;</span>: [<span class="dv">54</span>, <span class="dv">36</span>],</span>
-<span id="medical-risk-python-28"><a href="#medical-risk-python-28" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;visit_rate&quot;</span>: [<span class="fl">0.20</span> <span class="op">*</span> <span class="fl">1.10</span>, <span class="fl">0.40</span> <span class="op">*</span> <span class="fl">1.10</span>], <span class="st">&quot;admission_rate&quot;</span>: [<span class="fl">0.01</span>, <span class="fl">0.04</span>],</span>
-<span id="medical-risk-python-29"><a href="#medical-risk-python-29" aria-hidden="true" tabindex="-1"></a>})</span>
-<span id="medical-risk-python-30"><a href="#medical-risk-python-30" aria-hidden="true" tabindex="-1"></a>smaller[<span class="st">&quot;member_months&quot;</span>] <span class="op">=</span> <span class="dv">3</span> <span class="op">*</span> smaller.members</span>
-<span id="medical-risk-python-31"><a href="#medical-risk-python-31" aria-hidden="true" tabindex="-1"></a>smaller[<span class="st">&quot;visits&quot;</span>] <span class="op">=</span> smaller.member_months <span class="op">*</span> smaller.visit_rate</span>
-<span id="medical-risk-python-32"><a href="#medical-risk-python-32" aria-hidden="true" tabindex="-1"></a>smaller[<span class="st">&quot;admissions&quot;</span>] <span class="op">=</span> smaller.member_months <span class="op">*</span> smaller.admission_rate</span>
-<span id="medical-risk-python-33"><a href="#medical-risk-python-33" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Smaller quarter: exposure and expected services by group&quot;</span>)</span>
-<span id="medical-risk-python-34"><a href="#medical-risk-python-34" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(smaller.<span class="bu">round</span>(<span class="dv">2</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span>
-<span id="medical-risk-python-35"><a href="#medical-risk-python-35" aria-hidden="true" tabindex="-1"></a></span>
-<span id="medical-risk-python-36"><a href="#medical-risk-python-36" aria-hidden="true" tabindex="-1"></a>months <span class="op">=</span> smaller.member_months.<span class="bu">sum</span>()</span>
-<span id="medical-risk-python-37"><a href="#medical-risk-python-37" aria-hidden="true" tabindex="-1"></a>income <span class="op">=</span> months <span class="op">*</span> premium</span>
-<span id="medical-risk-python-38"><a href="#medical-risk-python-38" aria-hidden="true" tabindex="-1"></a>cost <span class="op">=</span> <span class="dv">68</span> <span class="op">*</span> smaller.visits.<span class="bu">sum</span>() <span class="op">+</span> <span class="dv">1684</span> <span class="op">*</span> smaller.admissions.<span class="bu">sum</span>()</span>
-<span id="medical-risk-python-39"><a href="#medical-risk-python-39" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Member-months: </span><span class="sc">{</span>months<span class="sc">}</span><span class="ss">. Expected benefits: </span><span class="sc">{</span>cost<span class="sc">:,.2f}</span><span class="ss">&quot;</span>)</span>
-<span id="medical-risk-python-40"><a href="#medical-risk-python-40" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Premium income: </span><span class="sc">{</span>income<span class="sc">:,.2f}</span><span class="ss">. Variable expense: </span><span class="sc">{</span><span class="fl">0.10</span> <span class="op">*</span> income<span class="sc">:,.2f}</span><span class="ss">&quot;</span>)</span>
-<span id="medical-risk-python-41"><a href="#medical-risk-python-41" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Fixed expense: </span><span class="sc">{</span><span class="dv">6</span> <span class="op">*</span> months<span class="sc">:,.2f}</span><span class="ss">&quot;</span>)</span>
-<span id="medical-risk-python-42"><a href="#medical-risk-python-42" aria-hidden="true" tabindex="-1"></a></span>
-<span id="medical-risk-python-43"><a href="#medical-risk-python-43" aria-hidden="true" tabindex="-1"></a><span class="co"># A separate 1 October stress: the insurer pays the full covered claim first.</span></span>
-<span id="medical-risk-python-44"><a href="#medical-risk-python-44" aria-hidden="true" tabindex="-1"></a>gross_claim <span class="op">=</span> <span class="dv">11000</span></span>
-<span id="medical-risk-python-45"><a href="#medical-risk-python-45" aria-hidden="true" tabindex="-1"></a>opening_cash <span class="op">=</span> <span class="dv">7000</span></span>
-<span id="medical-risk-python-46"><a href="#medical-risk-python-46" aria-hidden="true" tabindex="-1"></a>ceded_fraction <span class="op">=</span> <span class="fl">0.40</span></span>
-<span id="medical-risk-python-47"><a href="#medical-risk-python-47" aria-hidden="true" tabindex="-1"></a>recoverable <span class="op">=</span> gross_claim <span class="op">*</span> ceded_fraction</span>
-<span id="medical-risk-python-48"><a href="#medical-risk-python-48" aria-hidden="true" tabindex="-1"></a>retained <span class="op">=</span> gross_claim <span class="op">-</span> recoverable</span>
-<span id="medical-risk-python-49"><a href="#medical-risk-python-49" aria-hidden="true" tabindex="-1"></a>without_draw <span class="op">=</span> opening_cash <span class="op">-</span> gross_claim</span>
-<span id="medical-risk-python-50"><a href="#medical-risk-python-50" aria-hidden="true" tabindex="-1"></a>facility <span class="op">=</span> <span class="bu">max</span>(<span class="dv">0</span>, <span class="op">-</span>without_draw)</span>
-<span id="medical-risk-python-51"><a href="#medical-risk-python-51" aria-hidden="true" tabindex="-1"></a>after_claim <span class="op">=</span> opening_cash <span class="op">+</span> facility <span class="op">-</span> gross_claim</span>
-<span id="medical-risk-python-52"><a href="#medical-risk-python-52" aria-hidden="true" tabindex="-1"></a>fee <span class="op">=</span> facility <span class="op">*</span> <span class="fl">0.01</span></span>
-<span id="medical-risk-python-53"><a href="#medical-risk-python-53" aria-hidden="true" tabindex="-1"></a>repayment <span class="op">=</span> facility <span class="op">+</span> fee</span>
-<span id="medical-risk-python-54"><a href="#medical-risk-python-54" aria-hidden="true" tabindex="-1"></a></span>
-<span id="medical-risk-python-55"><a href="#medical-risk-python-55" aria-hidden="true" tabindex="-1"></a><span class="co"># The second claim tests the treaty terms. Keep it out of the October cash flows.</span></span>
-<span id="medical-risk-python-56"><a href="#medical-risk-python-56" aria-hidden="true" tabindex="-1"></a>second_claim <span class="op">=</span> <span class="dv">5000</span></span>
-<span id="medical-risk-python-57"><a href="#medical-risk-python-57" aria-hidden="true" tabindex="-1"></a>second_ceded <span class="op">=</span> second_claim <span class="op">*</span> ceded_fraction</span>
-<span id="medical-risk-python-58"><a href="#medical-risk-python-58" aria-hidden="true" tabindex="-1"></a>second_retained <span class="op">=</span> second_claim <span class="op">-</span> second_ceded</span>
-<span id="medical-risk-python-59"><a href="#medical-risk-python-59" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Separate claim: </span><span class="sc">{</span>second_claim<span class="sc">}</span><span class="ss"> = </span><span class="sc">{</span>second_ceded<span class="sc">:g}</span><span class="ss"> ceded + </span><span class="sc">{</span>second_retained<span class="sc">:g}</span><span class="ss"> retained&quot;</span>)</span>
-<span id="medical-risk-python-60"><a href="#medical-risk-python-60" aria-hidden="true" tabindex="-1"></a></span>
-<span id="medical-risk-python-61"><a href="#medical-risk-python-61" aria-hidden="true" tabindex="-1"></a><span class="co"># Receipts precede repayment on 31 October. A negative balance is a funding gap.</span></span>
-<span id="medical-risk-python-62"><a href="#medical-risk-python-62" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> repayment_position(scenarios):</span>
-<span id="medical-risk-python-63"><a href="#medical-risk-python-63" aria-hidden="true" tabindex="-1"></a>    rows <span class="op">=</span> scenarios.copy()</span>
-<span id="medical-risk-python-64"><a href="#medical-risk-python-64" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Missing evidence is different from confirmation of a zero receipt.</span></span>
-<span id="medical-risk-python-65"><a href="#medical-risk-python-65" aria-hidden="true" tabindex="-1"></a>    fractions <span class="op">=</span> rows.get(<span class="st">&quot;fraction_received&quot;</span>)</span>
-<span id="medical-risk-python-66"><a href="#medical-risk-python-66" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> <span class="bu">isinstance</span>(fractions, pd.Series) <span class="kw">or</span> fractions.dtype.kind <span class="kw">not</span> <span class="kw">in</span> <span class="st">&quot;iuf&quot;</span>:</span>
-<span id="medical-risk-python-67"><a href="#medical-risk-python-67" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;Supply numeric recovery fractions&quot;</span>)</span>
-<span id="medical-risk-python-68"><a href="#medical-risk-python-68" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> fractions.isna().<span class="bu">any</span>() <span class="kw">or</span> <span class="kw">not</span> np.isfinite(fractions).<span class="bu">all</span>():</span>
-<span id="medical-risk-python-69"><a href="#medical-risk-python-69" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;Supply complete, finite recovery fractions&quot;</span>)</span>
-<span id="medical-risk-python-70"><a href="#medical-risk-python-70" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> fractions.between(<span class="dv">0</span>, <span class="dv">1</span>).<span class="bu">all</span>():</span>
-<span id="medical-risk-python-71"><a href="#medical-risk-python-71" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;Use a recovery fraction between zero and one&quot;</span>)</span>
-<span id="medical-risk-python-72"><a href="#medical-risk-python-72" aria-hidden="true" tabindex="-1"></a>    rows[<span class="st">&quot;cash_received&quot;</span>] <span class="op">=</span> recoverable <span class="op">*</span> rows.fraction_received</span>
-<span id="medical-risk-python-73"><a href="#medical-risk-python-73" aria-hidden="true" tabindex="-1"></a>    rows[<span class="st">&quot;before_repayment&quot;</span>] <span class="op">=</span> after_claim <span class="op">+</span> rows.cash_received</span>
-<span id="medical-risk-python-74"><a href="#medical-risk-python-74" aria-hidden="true" tabindex="-1"></a>    rows[<span class="st">&quot;after_repayment&quot;</span>] <span class="op">=</span> rows.before_repayment <span class="op">-</span> repayment</span>
-<span id="medical-risk-python-75"><a href="#medical-risk-python-75" aria-hidden="true" tabindex="-1"></a>    rows[<span class="st">&quot;additional_cash_needed&quot;</span>] <span class="op">=</span> (<span class="op">-</span>rows.after_repayment).clip(lower<span class="op">=</span><span class="dv">0</span>)</span>
-<span id="medical-risk-python-76"><a href="#medical-risk-python-76" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> rows</span>
-<span id="medical-risk-python-77"><a href="#medical-risk-python-77" aria-hidden="true" tabindex="-1"></a></span>
-<span id="medical-risk-python-78"><a href="#medical-risk-python-78" aria-hidden="true" tabindex="-1"></a></span>
-<span id="medical-risk-python-79"><a href="#medical-risk-python-79" aria-hidden="true" tabindex="-1"></a>recovery <span class="op">=</span> repayment_position(pd.DataFrame({</span>
-<span id="medical-risk-python-80"><a href="#medical-risk-python-80" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;scenario&quot;</span>: [<span class="st">&quot;Full&quot;</span>, <span class="st">&quot;Partial&quot;</span>, <span class="st">&quot;Delayed&quot;</span>],</span>
-<span id="medical-risk-python-81"><a href="#medical-risk-python-81" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;fraction_received&quot;</span>: [<span class="dv">1</span>, <span class="fl">0.75</span>, <span class="dv">0</span>],</span>
-<span id="medical-risk-python-82"><a href="#medical-risk-python-82" aria-hidden="true" tabindex="-1"></a>}))</span>
-<span id="medical-risk-python-83"><a href="#medical-risk-python-83" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Gross </span><span class="sc">{</span>gross_claim<span class="sc">:,.2f}</span><span class="ss"> = ceded </span><span class="sc">{</span>recoverable<span class="sc">:,.2f}</span><span class="ss"> + retained </span><span class="sc">{</span>retained<span class="sc">:,.2f}</span><span class="ss">&quot;</span>)</span>
-<span id="medical-risk-python-84"><a href="#medical-risk-python-84" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;1 October: opening cash </span><span class="sc">{</span>opening_cash<span class="sc">:,.2f}</span><span class="ss">; without draw </span><span class="sc">{</span>without_draw<span class="sc">:,.2f}</span><span class="ss">&quot;</span>)</span>
-<span id="medical-risk-python-85"><a href="#medical-risk-python-85" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Draw </span><span class="sc">{</span>facility<span class="sc">:,.2f}</span><span class="ss">; after claim </span><span class="sc">{</span>after_claim<span class="sc">:,.2f}</span><span class="ss">&quot;</span>)</span>
-<span id="medical-risk-python-86"><a href="#medical-risk-python-86" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;31 October: principal and fee due </span><span class="sc">{</span>repayment<span class="sc">:,.2f}</span><span class="ss">&quot;</span>)</span>
-<span id="medical-risk-python-87"><a href="#medical-risk-python-87" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(recovery.to_string(index<span class="op">=</span><span class="va">False</span>))</span>
-<span id="medical-risk-python-88"><a href="#medical-risk-python-88" aria-hidden="true" tabindex="-1"></a></span>
-<span id="medical-risk-python-89"><a href="#medical-risk-python-89" aria-hidden="true" tabindex="-1"></a><span class="co"># Change only this fraction to try another settlement. Preserve the three cases.</span></span>
-<span id="medical-risk-python-90"><a href="#medical-risk-python-90" aria-hidden="true" tabindex="-1"></a>trial_fraction <span class="op">=</span> <span class="fl">0.50</span></span>
-<span id="medical-risk-python-91"><a href="#medical-risk-python-91" aria-hidden="true" tabindex="-1"></a>trial <span class="op">=</span> repayment_position(pd.DataFrame({</span>
-<span id="medical-risk-python-92"><a href="#medical-risk-python-92" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;scenario&quot;</span>: [<span class="st">&quot;Separate trial&quot;</span>], <span class="st">&quot;fraction_received&quot;</span>: [trial_fraction],</span>
-<span id="medical-risk-python-93"><a href="#medical-risk-python-93" aria-hidden="true" tabindex="-1"></a>}))</span>
-<span id="medical-risk-python-94"><a href="#medical-risk-python-94" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(trial.to_string(index<span class="op">=</span><span class="va">False</span>))</span></code></pre></div>
+<span id="medical-risk-python-18"><a href="#medical-risk-python-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="medical-risk-python-19"><a href="#medical-risk-python-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="medical-risk-python-20"><a href="#medical-risk-python-20" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> compare_results(rows):</span>
+<span id="medical-risk-python-21"><a href="#medical-risk-python-21" aria-hidden="true" tabindex="-1"></a>    <span class="co"># The forecast is identified by its label, regardless of display order.</span></span>
+<span id="medical-risk-python-22"><a href="#medical-risk-python-22" aria-hidden="true" tabindex="-1"></a>    expected <span class="op">=</span> rows.scenario.eq(<span class="st">&quot;Expected&quot;</span>)</span>
+<span id="medical-risk-python-23"><a href="#medical-risk-python-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> expected.<span class="bu">sum</span>() <span class="op">!=</span> <span class="dv">1</span>:</span>
+<span id="medical-risk-python-24"><a href="#medical-risk-python-24" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;Supply exactly one Expected scenario&quot;</span>)</span>
+<span id="medical-risk-python-25"><a href="#medical-risk-python-25" aria-hidden="true" tabindex="-1"></a>    result <span class="op">=</span> premium_income <span class="op">-</span> percentage_expense <span class="op">-</span> rows.fixed_expense <span class="op">-</span> rows.benefits</span>
+<span id="medical-risk-python-26"><a href="#medical-risk-python-26" aria-hidden="true" tabindex="-1"></a>    baseline <span class="op">=</span> result.loc[expected].item()</span>
+<span id="medical-risk-python-27"><a href="#medical-risk-python-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> rows.assign(result<span class="op">=</span>result, change_from_expected<span class="op">=</span>result <span class="op">-</span> baseline)</span>
+<span id="medical-risk-python-28"><a href="#medical-risk-python-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="medical-risk-python-29"><a href="#medical-risk-python-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="medical-risk-python-30"><a href="#medical-risk-python-30" aria-hidden="true" tabindex="-1"></a>quarter <span class="op">=</span> compare_results(quarter)</span>
+<span id="medical-risk-python-31"><a href="#medical-risk-python-31" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Quarterly underwriting comparison, currency units&quot;</span>)</span>
+<span id="medical-risk-python-32"><a href="#medical-risk-python-32" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(quarter.to_string(index<span class="op">=</span><span class="va">False</span>, float_format<span class="op">=</span><span class="kw">lambda</span> x: <span class="ss">f&quot;</span><span class="sc">{</span>x<span class="sc">:,.2f}</span><span class="ss">&quot;</span>))</span>
+<span id="medical-risk-python-33"><a href="#medical-risk-python-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="medical-risk-python-34"><a href="#medical-risk-python-34" aria-hidden="true" tabindex="-1"></a><span class="co"># Rebuild the forecast for a smaller quarter at the same price and mix.</span></span>
+<span id="medical-risk-python-35"><a href="#medical-risk-python-35" aria-hidden="true" tabindex="-1"></a>smaller <span class="op">=</span> pd.DataFrame({</span>
+<span id="medical-risk-python-36"><a href="#medical-risk-python-36" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;group&quot;</span>: [<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>], <span class="st">&quot;members&quot;</span>: [<span class="dv">54</span>, <span class="dv">36</span>],</span>
+<span id="medical-risk-python-37"><a href="#medical-risk-python-37" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;visit_rate&quot;</span>: [<span class="fl">0.20</span> <span class="op">*</span> <span class="fl">1.10</span>, <span class="fl">0.40</span> <span class="op">*</span> <span class="fl">1.10</span>], <span class="st">&quot;admission_rate&quot;</span>: [<span class="fl">0.01</span>, <span class="fl">0.04</span>],</span>
+<span id="medical-risk-python-38"><a href="#medical-risk-python-38" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="medical-risk-python-39"><a href="#medical-risk-python-39" aria-hidden="true" tabindex="-1"></a>smaller[<span class="st">&quot;member_months&quot;</span>] <span class="op">=</span> <span class="dv">3</span> <span class="op">*</span> smaller.members</span>
+<span id="medical-risk-python-40"><a href="#medical-risk-python-40" aria-hidden="true" tabindex="-1"></a>smaller[<span class="st">&quot;visits&quot;</span>] <span class="op">=</span> smaller.member_months <span class="op">*</span> smaller.visit_rate</span>
+<span id="medical-risk-python-41"><a href="#medical-risk-python-41" aria-hidden="true" tabindex="-1"></a>smaller[<span class="st">&quot;admissions&quot;</span>] <span class="op">=</span> smaller.member_months <span class="op">*</span> smaller.admission_rate</span>
+<span id="medical-risk-python-42"><a href="#medical-risk-python-42" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Smaller quarter: exposure and expected services by group&quot;</span>)</span>
+<span id="medical-risk-python-43"><a href="#medical-risk-python-43" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(smaller.<span class="bu">round</span>(<span class="dv">2</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span>
+<span id="medical-risk-python-44"><a href="#medical-risk-python-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="medical-risk-python-45"><a href="#medical-risk-python-45" aria-hidden="true" tabindex="-1"></a>months <span class="op">=</span> smaller.member_months.<span class="bu">sum</span>()</span>
+<span id="medical-risk-python-46"><a href="#medical-risk-python-46" aria-hidden="true" tabindex="-1"></a>income <span class="op">=</span> months <span class="op">*</span> premium</span>
+<span id="medical-risk-python-47"><a href="#medical-risk-python-47" aria-hidden="true" tabindex="-1"></a>cost <span class="op">=</span> <span class="dv">68</span> <span class="op">*</span> smaller.visits.<span class="bu">sum</span>() <span class="op">+</span> <span class="dv">1684</span> <span class="op">*</span> smaller.admissions.<span class="bu">sum</span>()</span>
+<span id="medical-risk-python-48"><a href="#medical-risk-python-48" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Member-months: </span><span class="sc">{</span>months<span class="sc">}</span><span class="ss">. Expected benefits: </span><span class="sc">{</span>cost<span class="sc">:,.2f}</span><span class="ss">&quot;</span>)</span>
+<span id="medical-risk-python-49"><a href="#medical-risk-python-49" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Premium income: </span><span class="sc">{</span>income<span class="sc">:,.2f}</span><span class="ss">. Variable expense: </span><span class="sc">{</span><span class="fl">0.10</span> <span class="op">*</span> income<span class="sc">:,.2f}</span><span class="ss">&quot;</span>)</span>
+<span id="medical-risk-python-50"><a href="#medical-risk-python-50" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Fixed expense: </span><span class="sc">{</span><span class="dv">6</span> <span class="op">*</span> months<span class="sc">:,.2f}</span><span class="ss">&quot;</span>)</span>
+<span id="medical-risk-python-51"><a href="#medical-risk-python-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="medical-risk-python-52"><a href="#medical-risk-python-52" aria-hidden="true" tabindex="-1"></a><span class="co"># A separate 1 October stress: the insurer pays the full covered claim first.</span></span>
+<span id="medical-risk-python-53"><a href="#medical-risk-python-53" aria-hidden="true" tabindex="-1"></a>gross_claim <span class="op">=</span> <span class="dv">11000</span></span>
+<span id="medical-risk-python-54"><a href="#medical-risk-python-54" aria-hidden="true" tabindex="-1"></a>opening_cash <span class="op">=</span> <span class="dv">7000</span></span>
+<span id="medical-risk-python-55"><a href="#medical-risk-python-55" aria-hidden="true" tabindex="-1"></a>ceded_fraction <span class="op">=</span> <span class="fl">0.40</span></span>
+<span id="medical-risk-python-56"><a href="#medical-risk-python-56" aria-hidden="true" tabindex="-1"></a>recoverable <span class="op">=</span> gross_claim <span class="op">*</span> ceded_fraction</span>
+<span id="medical-risk-python-57"><a href="#medical-risk-python-57" aria-hidden="true" tabindex="-1"></a>retained <span class="op">=</span> gross_claim <span class="op">-</span> recoverable</span>
+<span id="medical-risk-python-58"><a href="#medical-risk-python-58" aria-hidden="true" tabindex="-1"></a>without_draw <span class="op">=</span> opening_cash <span class="op">-</span> gross_claim</span>
+<span id="medical-risk-python-59"><a href="#medical-risk-python-59" aria-hidden="true" tabindex="-1"></a>facility <span class="op">=</span> <span class="bu">max</span>(<span class="dv">0</span>, <span class="op">-</span>without_draw)</span>
+<span id="medical-risk-python-60"><a href="#medical-risk-python-60" aria-hidden="true" tabindex="-1"></a>after_claim <span class="op">=</span> opening_cash <span class="op">+</span> facility <span class="op">-</span> gross_claim</span>
+<span id="medical-risk-python-61"><a href="#medical-risk-python-61" aria-hidden="true" tabindex="-1"></a>fee <span class="op">=</span> facility <span class="op">*</span> <span class="fl">0.01</span></span>
+<span id="medical-risk-python-62"><a href="#medical-risk-python-62" aria-hidden="true" tabindex="-1"></a>repayment <span class="op">=</span> facility <span class="op">+</span> fee</span>
+<span id="medical-risk-python-63"><a href="#medical-risk-python-63" aria-hidden="true" tabindex="-1"></a></span>
+<span id="medical-risk-python-64"><a href="#medical-risk-python-64" aria-hidden="true" tabindex="-1"></a><span class="co"># The second claim tests the treaty terms. Keep it out of the October cash flows.</span></span>
+<span id="medical-risk-python-65"><a href="#medical-risk-python-65" aria-hidden="true" tabindex="-1"></a>second_claim <span class="op">=</span> <span class="dv">5000</span></span>
+<span id="medical-risk-python-66"><a href="#medical-risk-python-66" aria-hidden="true" tabindex="-1"></a>second_ceded <span class="op">=</span> second_claim <span class="op">*</span> ceded_fraction</span>
+<span id="medical-risk-python-67"><a href="#medical-risk-python-67" aria-hidden="true" tabindex="-1"></a>second_retained <span class="op">=</span> second_claim <span class="op">-</span> second_ceded</span>
+<span id="medical-risk-python-68"><a href="#medical-risk-python-68" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Separate claim: </span><span class="sc">{</span>second_claim<span class="sc">}</span><span class="ss"> = </span><span class="sc">{</span>second_ceded<span class="sc">:g}</span><span class="ss"> ceded + </span><span class="sc">{</span>second_retained<span class="sc">:g}</span><span class="ss"> retained&quot;</span>)</span>
+<span id="medical-risk-python-69"><a href="#medical-risk-python-69" aria-hidden="true" tabindex="-1"></a></span>
+<span id="medical-risk-python-70"><a href="#medical-risk-python-70" aria-hidden="true" tabindex="-1"></a><span class="co"># Receipts precede repayment on 31 October. A negative balance is a funding gap.</span></span>
+<span id="medical-risk-python-71"><a href="#medical-risk-python-71" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> repayment_position(scenarios):</span>
+<span id="medical-risk-python-72"><a href="#medical-risk-python-72" aria-hidden="true" tabindex="-1"></a>    rows <span class="op">=</span> scenarios.copy()</span>
+<span id="medical-risk-python-73"><a href="#medical-risk-python-73" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Missing evidence is different from confirmation of a zero receipt.</span></span>
+<span id="medical-risk-python-74"><a href="#medical-risk-python-74" aria-hidden="true" tabindex="-1"></a>    fractions <span class="op">=</span> rows.get(<span class="st">&quot;fraction_received&quot;</span>)</span>
+<span id="medical-risk-python-75"><a href="#medical-risk-python-75" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> <span class="bu">isinstance</span>(fractions, pd.Series) <span class="kw">or</span> fractions.dtype.kind <span class="kw">not</span> <span class="kw">in</span> <span class="st">&quot;iuf&quot;</span>:</span>
+<span id="medical-risk-python-76"><a href="#medical-risk-python-76" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;Supply numeric recovery fractions&quot;</span>)</span>
+<span id="medical-risk-python-77"><a href="#medical-risk-python-77" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> fractions.isna().<span class="bu">any</span>() <span class="kw">or</span> <span class="kw">not</span> np.isfinite(fractions).<span class="bu">all</span>():</span>
+<span id="medical-risk-python-78"><a href="#medical-risk-python-78" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;Supply complete, finite recovery fractions&quot;</span>)</span>
+<span id="medical-risk-python-79"><a href="#medical-risk-python-79" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> fractions.between(<span class="dv">0</span>, <span class="dv">1</span>).<span class="bu">all</span>():</span>
+<span id="medical-risk-python-80"><a href="#medical-risk-python-80" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;Use a recovery fraction between zero and one&quot;</span>)</span>
+<span id="medical-risk-python-81"><a href="#medical-risk-python-81" aria-hidden="true" tabindex="-1"></a>    rows[<span class="st">&quot;cash_received&quot;</span>] <span class="op">=</span> recoverable <span class="op">*</span> rows.fraction_received</span>
+<span id="medical-risk-python-82"><a href="#medical-risk-python-82" aria-hidden="true" tabindex="-1"></a>    rows[<span class="st">&quot;before_repayment&quot;</span>] <span class="op">=</span> after_claim <span class="op">+</span> rows.cash_received</span>
+<span id="medical-risk-python-83"><a href="#medical-risk-python-83" aria-hidden="true" tabindex="-1"></a>    rows[<span class="st">&quot;after_repayment&quot;</span>] <span class="op">=</span> rows.before_repayment <span class="op">-</span> repayment</span>
+<span id="medical-risk-python-84"><a href="#medical-risk-python-84" aria-hidden="true" tabindex="-1"></a>    rows[<span class="st">&quot;additional_cash_needed&quot;</span>] <span class="op">=</span> (<span class="op">-</span>rows.after_repayment).clip(lower<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="medical-risk-python-85"><a href="#medical-risk-python-85" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> rows</span>
+<span id="medical-risk-python-86"><a href="#medical-risk-python-86" aria-hidden="true" tabindex="-1"></a></span>
+<span id="medical-risk-python-87"><a href="#medical-risk-python-87" aria-hidden="true" tabindex="-1"></a></span>
+<span id="medical-risk-python-88"><a href="#medical-risk-python-88" aria-hidden="true" tabindex="-1"></a>recovery <span class="op">=</span> repayment_position(pd.DataFrame({</span>
+<span id="medical-risk-python-89"><a href="#medical-risk-python-89" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;scenario&quot;</span>: [<span class="st">&quot;Full&quot;</span>, <span class="st">&quot;Partial&quot;</span>, <span class="st">&quot;Delayed&quot;</span>],</span>
+<span id="medical-risk-python-90"><a href="#medical-risk-python-90" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;fraction_received&quot;</span>: [<span class="dv">1</span>, <span class="fl">0.75</span>, <span class="dv">0</span>],</span>
+<span id="medical-risk-python-91"><a href="#medical-risk-python-91" aria-hidden="true" tabindex="-1"></a>}))</span>
+<span id="medical-risk-python-92"><a href="#medical-risk-python-92" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Gross </span><span class="sc">{</span>gross_claim<span class="sc">:,.2f}</span><span class="ss"> = ceded </span><span class="sc">{</span>recoverable<span class="sc">:,.2f}</span><span class="ss"> + retained </span><span class="sc">{</span>retained<span class="sc">:,.2f}</span><span class="ss">&quot;</span>)</span>
+<span id="medical-risk-python-93"><a href="#medical-risk-python-93" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;1 October: opening cash </span><span class="sc">{</span>opening_cash<span class="sc">:,.2f}</span><span class="ss">; without draw </span><span class="sc">{</span>without_draw<span class="sc">:,.2f}</span><span class="ss">&quot;</span>)</span>
+<span id="medical-risk-python-94"><a href="#medical-risk-python-94" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Draw </span><span class="sc">{</span>facility<span class="sc">:,.2f}</span><span class="ss">; after claim </span><span class="sc">{</span>after_claim<span class="sc">:,.2f}</span><span class="ss">&quot;</span>)</span>
+<span id="medical-risk-python-95"><a href="#medical-risk-python-95" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;31 October: principal and fee due </span><span class="sc">{</span>repayment<span class="sc">:,.2f}</span><span class="ss">&quot;</span>)</span>
+<span id="medical-risk-python-96"><a href="#medical-risk-python-96" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(recovery.to_string(index<span class="op">=</span><span class="va">False</span>))</span>
+<span id="medical-risk-python-97"><a href="#medical-risk-python-97" aria-hidden="true" tabindex="-1"></a></span>
+<span id="medical-risk-python-98"><a href="#medical-risk-python-98" aria-hidden="true" tabindex="-1"></a><span class="co"># Change only this fraction to try another settlement. Preserve the three cases.</span></span>
+<span id="medical-risk-python-99"><a href="#medical-risk-python-99" aria-hidden="true" tabindex="-1"></a>trial_fraction <span class="op">=</span> <span class="fl">0.50</span></span>
+<span id="medical-risk-python-100"><a href="#medical-risk-python-100" aria-hidden="true" tabindex="-1"></a>trial <span class="op">=</span> repayment_position(pd.DataFrame({</span>
+<span id="medical-risk-python-101"><a href="#medical-risk-python-101" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;scenario&quot;</span>: [<span class="st">&quot;Separate trial&quot;</span>], <span class="st">&quot;fraction_received&quot;</span>: [trial_fraction],</span>
+<span id="medical-risk-python-102"><a href="#medical-risk-python-102" aria-hidden="true" tabindex="-1"></a>}))</span>
+<span id="medical-risk-python-103"><a href="#medical-risk-python-103" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(trial.to_string(index<span class="op">=</span><span class="va">False</span>))</span></code></pre></div>
 <p><strong>R:</strong></p>
 <div class="sourceCode" id="medical-risk-r"><pre class="sourceCode r"><code class="sourceCode r"><span id="medical-risk-r-1"><a href="#medical-risk-r-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
 <span id="medical-risk-r-2"><a href="#medical-risk-r-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tibble)</span>
@@ -4379,89 +4445,98 @@ calculations do not implement a regulatory capital standard.</p>
 <span id="medical-risk-r-12"><a href="#medical-risk-r-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">scenario =</span> <span class="fu">c</span>(<span class="st">&quot;Expected&quot;</span>, <span class="st">&quot;Closed claims&quot;</span>, <span class="st">&quot;Higher fixed expense&quot;</span>),</span>
 <span id="medical-risk-r-13"><a href="#medical-risk-r-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">benefits =</span> <span class="fu">c</span>(<span class="fl">17397.60</span>, <span class="fl">18384.00</span>, <span class="fl">18384.00</span>),</span>
 <span id="medical-risk-r-14"><a href="#medical-risk-r-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">fixed_expense =</span> <span class="fu">c</span>(fixed_expense, fixed_expense, <span class="fl">6.30</span> <span class="sc">*</span> member_months)</span>
-<span id="medical-risk-r-15"><a href="#medical-risk-r-15" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
-<span id="medical-risk-r-16"><a href="#medical-risk-r-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="medical-risk-r-17"><a href="#medical-risk-r-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">result =</span> premium_income <span class="sc">-</span> percentage_expense <span class="sc">-</span> fixed_expense <span class="sc">-</span> benefits,</span>
-<span id="medical-risk-r-18"><a href="#medical-risk-r-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">change_from_expected =</span> result <span class="sc">-</span> <span class="fu">first</span>(result)</span>
-<span id="medical-risk-r-19"><a href="#medical-risk-r-19" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="medical-risk-r-20"><a href="#medical-risk-r-20" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Quarterly underwriting comparison, currency units</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
-<span id="medical-risk-r-21"><a href="#medical-risk-r-21" aria-hidden="true" tabindex="-1"></a>quarter <span class="sc">|&gt;</span></span>
-<span id="medical-risk-r-22"><a href="#medical-risk-r-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">where</span>(is.numeric), <span class="sc">~</span> <span class="fu">round</span>(.x, <span class="dv">2</span>))) <span class="sc">|&gt;</span></span>
-<span id="medical-risk-r-23"><a href="#medical-risk-r-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.data.frame</span>() <span class="sc">|&gt;</span></span>
-<span id="medical-risk-r-24"><a href="#medical-risk-r-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
-<span id="medical-risk-r-25"><a href="#medical-risk-r-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="medical-risk-r-26"><a href="#medical-risk-r-26" aria-hidden="true" tabindex="-1"></a><span class="co"># Rebuild the forecast for a smaller quarter at the same price and mix.</span></span>
-<span id="medical-risk-r-27"><a href="#medical-risk-r-27" aria-hidden="true" tabindex="-1"></a>smaller <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
-<span id="medical-risk-r-28"><a href="#medical-risk-r-28" aria-hidden="true" tabindex="-1"></a>  <span class="at">group =</span> <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>), <span class="at">members =</span> <span class="fu">c</span>(<span class="dv">54</span>, <span class="dv">36</span>),</span>
-<span id="medical-risk-r-29"><a href="#medical-risk-r-29" aria-hidden="true" tabindex="-1"></a>  <span class="at">visit_rate =</span> <span class="fu">c</span>(<span class="fl">0.20</span> <span class="sc">*</span> <span class="fl">1.10</span>, <span class="fl">0.40</span> <span class="sc">*</span> <span class="fl">1.10</span>), <span class="at">admission_rate =</span> <span class="fu">c</span>(<span class="fl">0.01</span>, <span class="fl">0.04</span>)</span>
-<span id="medical-risk-r-30"><a href="#medical-risk-r-30" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
-<span id="medical-risk-r-31"><a href="#medical-risk-r-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="medical-risk-r-32"><a href="#medical-risk-r-32" aria-hidden="true" tabindex="-1"></a>    <span class="at">member_months =</span> <span class="dv">3</span> <span class="sc">*</span> members,</span>
-<span id="medical-risk-r-33"><a href="#medical-risk-r-33" aria-hidden="true" tabindex="-1"></a>    <span class="at">visits =</span> member_months <span class="sc">*</span> visit_rate,</span>
-<span id="medical-risk-r-34"><a href="#medical-risk-r-34" aria-hidden="true" tabindex="-1"></a>    <span class="at">admissions =</span> member_months <span class="sc">*</span> admission_rate</span>
-<span id="medical-risk-r-35"><a href="#medical-risk-r-35" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="medical-risk-r-36"><a href="#medical-risk-r-36" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Smaller quarter: exposure and expected services by group</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
-<span id="medical-risk-r-37"><a href="#medical-risk-r-37" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">as.data.frame</span>(smaller), <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
-<span id="medical-risk-r-38"><a href="#medical-risk-r-38" aria-hidden="true" tabindex="-1"></a></span>
-<span id="medical-risk-r-39"><a href="#medical-risk-r-39" aria-hidden="true" tabindex="-1"></a>months <span class="ot">&lt;-</span> <span class="fu">sum</span>(smaller<span class="sc">$</span>member_months)</span>
-<span id="medical-risk-r-40"><a href="#medical-risk-r-40" aria-hidden="true" tabindex="-1"></a>income <span class="ot">&lt;-</span> months <span class="sc">*</span> premium</span>
-<span id="medical-risk-r-41"><a href="#medical-risk-r-41" aria-hidden="true" tabindex="-1"></a>cost <span class="ot">&lt;-</span> <span class="dv">68</span> <span class="sc">*</span> <span class="fu">sum</span>(smaller<span class="sc">$</span>visits) <span class="sc">+</span> <span class="dv">1684</span> <span class="sc">*</span> <span class="fu">sum</span>(smaller<span class="sc">$</span>admissions)</span>
-<span id="medical-risk-r-42"><a href="#medical-risk-r-42" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Member-months: %d. Expected benefits: %.2f</span><span class="sc">\n</span><span class="st">&quot;</span>, months, cost))</span>
-<span id="medical-risk-r-43"><a href="#medical-risk-r-43" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Premium income: %.2f. Variable expense: %.2f</span><span class="sc">\n</span><span class="st">&quot;</span>, income, <span class="fl">0.10</span> <span class="sc">*</span> income))</span>
-<span id="medical-risk-r-44"><a href="#medical-risk-r-44" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Fixed expense: %.2f</span><span class="sc">\n</span><span class="st">&quot;</span>, <span class="dv">6</span> <span class="sc">*</span> months))</span>
-<span id="medical-risk-r-45"><a href="#medical-risk-r-45" aria-hidden="true" tabindex="-1"></a></span>
-<span id="medical-risk-r-46"><a href="#medical-risk-r-46" aria-hidden="true" tabindex="-1"></a><span class="co"># A separate 1 October stress: the insurer pays the full covered claim first.</span></span>
-<span id="medical-risk-r-47"><a href="#medical-risk-r-47" aria-hidden="true" tabindex="-1"></a>gross_claim <span class="ot">&lt;-</span> <span class="dv">11000</span></span>
-<span id="medical-risk-r-48"><a href="#medical-risk-r-48" aria-hidden="true" tabindex="-1"></a>opening_cash <span class="ot">&lt;-</span> <span class="dv">7000</span></span>
-<span id="medical-risk-r-49"><a href="#medical-risk-r-49" aria-hidden="true" tabindex="-1"></a>ceded_fraction <span class="ot">&lt;-</span> <span class="fl">0.40</span></span>
-<span id="medical-risk-r-50"><a href="#medical-risk-r-50" aria-hidden="true" tabindex="-1"></a>recoverable <span class="ot">&lt;-</span> gross_claim <span class="sc">*</span> ceded_fraction</span>
-<span id="medical-risk-r-51"><a href="#medical-risk-r-51" aria-hidden="true" tabindex="-1"></a>retained <span class="ot">&lt;-</span> gross_claim <span class="sc">-</span> recoverable</span>
-<span id="medical-risk-r-52"><a href="#medical-risk-r-52" aria-hidden="true" tabindex="-1"></a>without_draw <span class="ot">&lt;-</span> opening_cash <span class="sc">-</span> gross_claim</span>
-<span id="medical-risk-r-53"><a href="#medical-risk-r-53" aria-hidden="true" tabindex="-1"></a>facility <span class="ot">&lt;-</span> <span class="fu">max</span>(<span class="dv">0</span>, <span class="sc">-</span>without_draw)</span>
-<span id="medical-risk-r-54"><a href="#medical-risk-r-54" aria-hidden="true" tabindex="-1"></a>after_claim <span class="ot">&lt;-</span> opening_cash <span class="sc">+</span> facility <span class="sc">-</span> gross_claim</span>
-<span id="medical-risk-r-55"><a href="#medical-risk-r-55" aria-hidden="true" tabindex="-1"></a>fee <span class="ot">&lt;-</span> facility <span class="sc">*</span> <span class="fl">0.01</span></span>
-<span id="medical-risk-r-56"><a href="#medical-risk-r-56" aria-hidden="true" tabindex="-1"></a>repayment <span class="ot">&lt;-</span> facility <span class="sc">+</span> fee</span>
-<span id="medical-risk-r-57"><a href="#medical-risk-r-57" aria-hidden="true" tabindex="-1"></a></span>
-<span id="medical-risk-r-58"><a href="#medical-risk-r-58" aria-hidden="true" tabindex="-1"></a><span class="co"># The second claim tests the treaty terms. Keep it out of the October cash flows.</span></span>
-<span id="medical-risk-r-59"><a href="#medical-risk-r-59" aria-hidden="true" tabindex="-1"></a>second_claim <span class="ot">&lt;-</span> <span class="dv">5000</span></span>
-<span id="medical-risk-r-60"><a href="#medical-risk-r-60" aria-hidden="true" tabindex="-1"></a>second_ceded <span class="ot">&lt;-</span> second_claim <span class="sc">*</span> ceded_fraction</span>
-<span id="medical-risk-r-61"><a href="#medical-risk-r-61" aria-hidden="true" tabindex="-1"></a>second_retained <span class="ot">&lt;-</span> second_claim <span class="sc">-</span> second_ceded</span>
-<span id="medical-risk-r-62"><a href="#medical-risk-r-62" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Separate claim: %g = %g ceded + %g retained</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
-<span id="medical-risk-r-63"><a href="#medical-risk-r-63" aria-hidden="true" tabindex="-1"></a>            second_claim, second_ceded, second_retained))</span>
-<span id="medical-risk-r-64"><a href="#medical-risk-r-64" aria-hidden="true" tabindex="-1"></a></span>
-<span id="medical-risk-r-65"><a href="#medical-risk-r-65" aria-hidden="true" tabindex="-1"></a><span class="co"># Receipts precede repayment on 31 October. A negative balance is a funding gap.</span></span>
-<span id="medical-risk-r-66"><a href="#medical-risk-r-66" aria-hidden="true" tabindex="-1"></a>repayment_position <span class="ot">&lt;-</span> <span class="cf">function</span>(scenarios) {</span>
-<span id="medical-risk-r-67"><a href="#medical-risk-r-67" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Missing evidence is different from confirmation of a zero receipt.</span></span>
-<span id="medical-risk-r-68"><a href="#medical-risk-r-68" aria-hidden="true" tabindex="-1"></a>  fractions <span class="ot">&lt;-</span> scenarios[[<span class="st">&quot;fraction_received&quot;</span>]]</span>
-<span id="medical-risk-r-69"><a href="#medical-risk-r-69" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.numeric</span>(fractions) <span class="sc">||</span> <span class="fu">anyNA</span>(fractions) <span class="sc">||</span> <span class="sc">!</span><span class="fu">all</span>(<span class="fu">is.finite</span>(fractions)))</span>
-<span id="medical-risk-r-70"><a href="#medical-risk-r-70" aria-hidden="true" tabindex="-1"></a>    <span class="fu">stop</span>(<span class="st">&quot;Supply complete, finite numeric recovery fractions&quot;</span>)</span>
-<span id="medical-risk-r-71"><a href="#medical-risk-r-71" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span><span class="fu">all</span>(<span class="fu">between</span>(fractions, <span class="dv">0</span>, <span class="dv">1</span>)))</span>
-<span id="medical-risk-r-72"><a href="#medical-risk-r-72" aria-hidden="true" tabindex="-1"></a>    <span class="fu">stop</span>(<span class="st">&quot;Use a recovery fraction between zero and one&quot;</span>)</span>
-<span id="medical-risk-r-73"><a href="#medical-risk-r-73" aria-hidden="true" tabindex="-1"></a>  scenarios <span class="sc">|&gt;</span></span>
-<span id="medical-risk-r-74"><a href="#medical-risk-r-74" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(</span>
-<span id="medical-risk-r-75"><a href="#medical-risk-r-75" aria-hidden="true" tabindex="-1"></a>      <span class="at">cash_received =</span> recoverable <span class="sc">*</span> fraction_received,</span>
-<span id="medical-risk-r-76"><a href="#medical-risk-r-76" aria-hidden="true" tabindex="-1"></a>      <span class="at">before_repayment =</span> after_claim <span class="sc">+</span> cash_received,</span>
-<span id="medical-risk-r-77"><a href="#medical-risk-r-77" aria-hidden="true" tabindex="-1"></a>      <span class="at">after_repayment =</span> before_repayment <span class="sc">-</span> repayment,</span>
-<span id="medical-risk-r-78"><a href="#medical-risk-r-78" aria-hidden="true" tabindex="-1"></a>      <span class="at">additional_cash_needed =</span> <span class="fu">pmax</span>(<span class="sc">-</span>after_repayment, <span class="dv">0</span>)</span>
-<span id="medical-risk-r-79"><a href="#medical-risk-r-79" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="medical-risk-r-80"><a href="#medical-risk-r-80" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="medical-risk-r-81"><a href="#medical-risk-r-81" aria-hidden="true" tabindex="-1"></a></span>
-<span id="medical-risk-r-82"><a href="#medical-risk-r-82" aria-hidden="true" tabindex="-1"></a>recovery <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
-<span id="medical-risk-r-83"><a href="#medical-risk-r-83" aria-hidden="true" tabindex="-1"></a>  <span class="at">scenario =</span> <span class="fu">c</span>(<span class="st">&quot;Full&quot;</span>, <span class="st">&quot;Partial&quot;</span>, <span class="st">&quot;Delayed&quot;</span>),</span>
-<span id="medical-risk-r-84"><a href="#medical-risk-r-84" aria-hidden="true" tabindex="-1"></a>  <span class="at">fraction_received =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="fl">0.75</span>, <span class="dv">0</span>)</span>
-<span id="medical-risk-r-85"><a href="#medical-risk-r-85" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
-<span id="medical-risk-r-86"><a href="#medical-risk-r-86" aria-hidden="true" tabindex="-1"></a>  <span class="fu">repayment_position</span>()</span>
-<span id="medical-risk-r-87"><a href="#medical-risk-r-87" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Gross %.2f = ceded %.2f + retained %.2f</span><span class="sc">\n</span><span class="st">&quot;</span>, gross_claim, recoverable, retained))</span>
-<span id="medical-risk-r-88"><a href="#medical-risk-r-88" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;1 October: opening cash %.2f; without draw %.2f</span><span class="sc">\n</span><span class="st">&quot;</span>, opening_cash, without_draw))</span>
-<span id="medical-risk-r-89"><a href="#medical-risk-r-89" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Draw %.2f; after claim %.2f</span><span class="sc">\n</span><span class="st">&quot;</span>, facility, after_claim))</span>
-<span id="medical-risk-r-90"><a href="#medical-risk-r-90" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;31 October: principal and fee due %.2f</span><span class="sc">\n</span><span class="st">&quot;</span>, repayment))</span>
-<span id="medical-risk-r-91"><a href="#medical-risk-r-91" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">as.data.frame</span>(recovery), <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
-<span id="medical-risk-r-92"><a href="#medical-risk-r-92" aria-hidden="true" tabindex="-1"></a></span>
-<span id="medical-risk-r-93"><a href="#medical-risk-r-93" aria-hidden="true" tabindex="-1"></a><span class="co"># Change only this fraction to try another settlement. Preserve the three cases.</span></span>
-<span id="medical-risk-r-94"><a href="#medical-risk-r-94" aria-hidden="true" tabindex="-1"></a>trial_fraction <span class="ot">&lt;-</span> <span class="fl">0.50</span></span>
-<span id="medical-risk-r-95"><a href="#medical-risk-r-95" aria-hidden="true" tabindex="-1"></a>trial <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">scenario =</span> <span class="st">&quot;Separate trial&quot;</span>, <span class="at">fraction_received =</span> trial_fraction) <span class="sc">|&gt;</span></span>
-<span id="medical-risk-r-96"><a href="#medical-risk-r-96" aria-hidden="true" tabindex="-1"></a>  <span class="fu">repayment_position</span>()</span>
-<span id="medical-risk-r-97"><a href="#medical-risk-r-97" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">as.data.frame</span>(trial), <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<span id="medical-risk-r-15"><a href="#medical-risk-r-15" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="medical-risk-r-16"><a href="#medical-risk-r-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="medical-risk-r-17"><a href="#medical-risk-r-17" aria-hidden="true" tabindex="-1"></a>compare_results <span class="ot">&lt;-</span> <span class="cf">function</span>(rows) {</span>
+<span id="medical-risk-r-18"><a href="#medical-risk-r-18" aria-hidden="true" tabindex="-1"></a>  <span class="co"># The forecast is identified by its label, regardless of display order.</span></span>
+<span id="medical-risk-r-19"><a href="#medical-risk-r-19" aria-hidden="true" tabindex="-1"></a>  expected <span class="ot">&lt;-</span> <span class="fu">which</span>(rows<span class="sc">$</span>scenario <span class="sc">==</span> <span class="st">&quot;Expected&quot;</span>)</span>
+<span id="medical-risk-r-20"><a href="#medical-risk-r-20" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">length</span>(expected) <span class="sc">!=</span> <span class="dv">1</span>) <span class="fu">stop</span>(<span class="st">&quot;Supply exactly one Expected scenario&quot;</span>)</span>
+<span id="medical-risk-r-21"><a href="#medical-risk-r-21" aria-hidden="true" tabindex="-1"></a>  rows <span class="sc">|&gt;</span></span>
+<span id="medical-risk-r-22"><a href="#medical-risk-r-22" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(</span>
+<span id="medical-risk-r-23"><a href="#medical-risk-r-23" aria-hidden="true" tabindex="-1"></a>      <span class="at">result =</span> premium_income <span class="sc">-</span> percentage_expense <span class="sc">-</span> fixed_expense <span class="sc">-</span> benefits,</span>
+<span id="medical-risk-r-24"><a href="#medical-risk-r-24" aria-hidden="true" tabindex="-1"></a>      <span class="at">change_from_expected =</span> result <span class="sc">-</span> result[.env<span class="sc">$</span>expected]</span>
+<span id="medical-risk-r-25"><a href="#medical-risk-r-25" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="medical-risk-r-26"><a href="#medical-risk-r-26" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="medical-risk-r-27"><a href="#medical-risk-r-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="medical-risk-r-28"><a href="#medical-risk-r-28" aria-hidden="true" tabindex="-1"></a>quarter <span class="ot">&lt;-</span> <span class="fu">compare_results</span>(quarter)</span>
+<span id="medical-risk-r-29"><a href="#medical-risk-r-29" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Quarterly underwriting comparison, currency units</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="medical-risk-r-30"><a href="#medical-risk-r-30" aria-hidden="true" tabindex="-1"></a>quarter <span class="sc">|&gt;</span></span>
+<span id="medical-risk-r-31"><a href="#medical-risk-r-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">where</span>(is.numeric), <span class="sc">~</span> <span class="fu">round</span>(.x, <span class="dv">2</span>))) <span class="sc">|&gt;</span></span>
+<span id="medical-risk-r-32"><a href="#medical-risk-r-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.data.frame</span>() <span class="sc">|&gt;</span></span>
+<span id="medical-risk-r-33"><a href="#medical-risk-r-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="medical-risk-r-34"><a href="#medical-risk-r-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="medical-risk-r-35"><a href="#medical-risk-r-35" aria-hidden="true" tabindex="-1"></a><span class="co"># Rebuild the forecast for a smaller quarter at the same price and mix.</span></span>
+<span id="medical-risk-r-36"><a href="#medical-risk-r-36" aria-hidden="true" tabindex="-1"></a>smaller <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="medical-risk-r-37"><a href="#medical-risk-r-37" aria-hidden="true" tabindex="-1"></a>  <span class="at">group =</span> <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>), <span class="at">members =</span> <span class="fu">c</span>(<span class="dv">54</span>, <span class="dv">36</span>),</span>
+<span id="medical-risk-r-38"><a href="#medical-risk-r-38" aria-hidden="true" tabindex="-1"></a>  <span class="at">visit_rate =</span> <span class="fu">c</span>(<span class="fl">0.20</span> <span class="sc">*</span> <span class="fl">1.10</span>, <span class="fl">0.40</span> <span class="sc">*</span> <span class="fl">1.10</span>), <span class="at">admission_rate =</span> <span class="fu">c</span>(<span class="fl">0.01</span>, <span class="fl">0.04</span>)</span>
+<span id="medical-risk-r-39"><a href="#medical-risk-r-39" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="medical-risk-r-40"><a href="#medical-risk-r-40" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="medical-risk-r-41"><a href="#medical-risk-r-41" aria-hidden="true" tabindex="-1"></a>    <span class="at">member_months =</span> <span class="dv">3</span> <span class="sc">*</span> members,</span>
+<span id="medical-risk-r-42"><a href="#medical-risk-r-42" aria-hidden="true" tabindex="-1"></a>    <span class="at">visits =</span> member_months <span class="sc">*</span> visit_rate,</span>
+<span id="medical-risk-r-43"><a href="#medical-risk-r-43" aria-hidden="true" tabindex="-1"></a>    <span class="at">admissions =</span> member_months <span class="sc">*</span> admission_rate</span>
+<span id="medical-risk-r-44"><a href="#medical-risk-r-44" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="medical-risk-r-45"><a href="#medical-risk-r-45" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Smaller quarter: exposure and expected services by group</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="medical-risk-r-46"><a href="#medical-risk-r-46" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">as.data.frame</span>(smaller), <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="medical-risk-r-47"><a href="#medical-risk-r-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="medical-risk-r-48"><a href="#medical-risk-r-48" aria-hidden="true" tabindex="-1"></a>months <span class="ot">&lt;-</span> <span class="fu">sum</span>(smaller<span class="sc">$</span>member_months)</span>
+<span id="medical-risk-r-49"><a href="#medical-risk-r-49" aria-hidden="true" tabindex="-1"></a>income <span class="ot">&lt;-</span> months <span class="sc">*</span> premium</span>
+<span id="medical-risk-r-50"><a href="#medical-risk-r-50" aria-hidden="true" tabindex="-1"></a>cost <span class="ot">&lt;-</span> <span class="dv">68</span> <span class="sc">*</span> <span class="fu">sum</span>(smaller<span class="sc">$</span>visits) <span class="sc">+</span> <span class="dv">1684</span> <span class="sc">*</span> <span class="fu">sum</span>(smaller<span class="sc">$</span>admissions)</span>
+<span id="medical-risk-r-51"><a href="#medical-risk-r-51" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Member-months: %d. Expected benefits: %.2f</span><span class="sc">\n</span><span class="st">&quot;</span>, months, cost))</span>
+<span id="medical-risk-r-52"><a href="#medical-risk-r-52" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Premium income: %.2f. Variable expense: %.2f</span><span class="sc">\n</span><span class="st">&quot;</span>, income, <span class="fl">0.10</span> <span class="sc">*</span> income))</span>
+<span id="medical-risk-r-53"><a href="#medical-risk-r-53" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Fixed expense: %.2f</span><span class="sc">\n</span><span class="st">&quot;</span>, <span class="dv">6</span> <span class="sc">*</span> months))</span>
+<span id="medical-risk-r-54"><a href="#medical-risk-r-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="medical-risk-r-55"><a href="#medical-risk-r-55" aria-hidden="true" tabindex="-1"></a><span class="co"># A separate 1 October stress: the insurer pays the full covered claim first.</span></span>
+<span id="medical-risk-r-56"><a href="#medical-risk-r-56" aria-hidden="true" tabindex="-1"></a>gross_claim <span class="ot">&lt;-</span> <span class="dv">11000</span></span>
+<span id="medical-risk-r-57"><a href="#medical-risk-r-57" aria-hidden="true" tabindex="-1"></a>opening_cash <span class="ot">&lt;-</span> <span class="dv">7000</span></span>
+<span id="medical-risk-r-58"><a href="#medical-risk-r-58" aria-hidden="true" tabindex="-1"></a>ceded_fraction <span class="ot">&lt;-</span> <span class="fl">0.40</span></span>
+<span id="medical-risk-r-59"><a href="#medical-risk-r-59" aria-hidden="true" tabindex="-1"></a>recoverable <span class="ot">&lt;-</span> gross_claim <span class="sc">*</span> ceded_fraction</span>
+<span id="medical-risk-r-60"><a href="#medical-risk-r-60" aria-hidden="true" tabindex="-1"></a>retained <span class="ot">&lt;-</span> gross_claim <span class="sc">-</span> recoverable</span>
+<span id="medical-risk-r-61"><a href="#medical-risk-r-61" aria-hidden="true" tabindex="-1"></a>without_draw <span class="ot">&lt;-</span> opening_cash <span class="sc">-</span> gross_claim</span>
+<span id="medical-risk-r-62"><a href="#medical-risk-r-62" aria-hidden="true" tabindex="-1"></a>facility <span class="ot">&lt;-</span> <span class="fu">max</span>(<span class="dv">0</span>, <span class="sc">-</span>without_draw)</span>
+<span id="medical-risk-r-63"><a href="#medical-risk-r-63" aria-hidden="true" tabindex="-1"></a>after_claim <span class="ot">&lt;-</span> opening_cash <span class="sc">+</span> facility <span class="sc">-</span> gross_claim</span>
+<span id="medical-risk-r-64"><a href="#medical-risk-r-64" aria-hidden="true" tabindex="-1"></a>fee <span class="ot">&lt;-</span> facility <span class="sc">*</span> <span class="fl">0.01</span></span>
+<span id="medical-risk-r-65"><a href="#medical-risk-r-65" aria-hidden="true" tabindex="-1"></a>repayment <span class="ot">&lt;-</span> facility <span class="sc">+</span> fee</span>
+<span id="medical-risk-r-66"><a href="#medical-risk-r-66" aria-hidden="true" tabindex="-1"></a></span>
+<span id="medical-risk-r-67"><a href="#medical-risk-r-67" aria-hidden="true" tabindex="-1"></a><span class="co"># The second claim tests the treaty terms. Keep it out of the October cash flows.</span></span>
+<span id="medical-risk-r-68"><a href="#medical-risk-r-68" aria-hidden="true" tabindex="-1"></a>second_claim <span class="ot">&lt;-</span> <span class="dv">5000</span></span>
+<span id="medical-risk-r-69"><a href="#medical-risk-r-69" aria-hidden="true" tabindex="-1"></a>second_ceded <span class="ot">&lt;-</span> second_claim <span class="sc">*</span> ceded_fraction</span>
+<span id="medical-risk-r-70"><a href="#medical-risk-r-70" aria-hidden="true" tabindex="-1"></a>second_retained <span class="ot">&lt;-</span> second_claim <span class="sc">-</span> second_ceded</span>
+<span id="medical-risk-r-71"><a href="#medical-risk-r-71" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Separate claim: %g = %g ceded + %g retained</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="medical-risk-r-72"><a href="#medical-risk-r-72" aria-hidden="true" tabindex="-1"></a>            second_claim, second_ceded, second_retained))</span>
+<span id="medical-risk-r-73"><a href="#medical-risk-r-73" aria-hidden="true" tabindex="-1"></a></span>
+<span id="medical-risk-r-74"><a href="#medical-risk-r-74" aria-hidden="true" tabindex="-1"></a><span class="co"># Receipts precede repayment on 31 October. A negative balance is a funding gap.</span></span>
+<span id="medical-risk-r-75"><a href="#medical-risk-r-75" aria-hidden="true" tabindex="-1"></a>repayment_position <span class="ot">&lt;-</span> <span class="cf">function</span>(scenarios) {</span>
+<span id="medical-risk-r-76"><a href="#medical-risk-r-76" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Missing evidence is different from confirmation of a zero receipt.</span></span>
+<span id="medical-risk-r-77"><a href="#medical-risk-r-77" aria-hidden="true" tabindex="-1"></a>  fractions <span class="ot">&lt;-</span> scenarios[[<span class="st">&quot;fraction_received&quot;</span>]]</span>
+<span id="medical-risk-r-78"><a href="#medical-risk-r-78" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.numeric</span>(fractions) <span class="sc">||</span> <span class="fu">anyNA</span>(fractions) <span class="sc">||</span> <span class="sc">!</span><span class="fu">all</span>(<span class="fu">is.finite</span>(fractions)))</span>
+<span id="medical-risk-r-79"><a href="#medical-risk-r-79" aria-hidden="true" tabindex="-1"></a>    <span class="fu">stop</span>(<span class="st">&quot;Supply complete, finite numeric recovery fractions&quot;</span>)</span>
+<span id="medical-risk-r-80"><a href="#medical-risk-r-80" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span><span class="fu">all</span>(<span class="fu">between</span>(fractions, <span class="dv">0</span>, <span class="dv">1</span>)))</span>
+<span id="medical-risk-r-81"><a href="#medical-risk-r-81" aria-hidden="true" tabindex="-1"></a>    <span class="fu">stop</span>(<span class="st">&quot;Use a recovery fraction between zero and one&quot;</span>)</span>
+<span id="medical-risk-r-82"><a href="#medical-risk-r-82" aria-hidden="true" tabindex="-1"></a>  scenarios <span class="sc">|&gt;</span></span>
+<span id="medical-risk-r-83"><a href="#medical-risk-r-83" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(</span>
+<span id="medical-risk-r-84"><a href="#medical-risk-r-84" aria-hidden="true" tabindex="-1"></a>      <span class="at">cash_received =</span> recoverable <span class="sc">*</span> fraction_received,</span>
+<span id="medical-risk-r-85"><a href="#medical-risk-r-85" aria-hidden="true" tabindex="-1"></a>      <span class="at">before_repayment =</span> after_claim <span class="sc">+</span> cash_received,</span>
+<span id="medical-risk-r-86"><a href="#medical-risk-r-86" aria-hidden="true" tabindex="-1"></a>      <span class="at">after_repayment =</span> before_repayment <span class="sc">-</span> repayment,</span>
+<span id="medical-risk-r-87"><a href="#medical-risk-r-87" aria-hidden="true" tabindex="-1"></a>      <span class="at">additional_cash_needed =</span> <span class="fu">pmax</span>(<span class="sc">-</span>after_repayment, <span class="dv">0</span>)</span>
+<span id="medical-risk-r-88"><a href="#medical-risk-r-88" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="medical-risk-r-89"><a href="#medical-risk-r-89" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="medical-risk-r-90"><a href="#medical-risk-r-90" aria-hidden="true" tabindex="-1"></a></span>
+<span id="medical-risk-r-91"><a href="#medical-risk-r-91" aria-hidden="true" tabindex="-1"></a>recovery <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="medical-risk-r-92"><a href="#medical-risk-r-92" aria-hidden="true" tabindex="-1"></a>  <span class="at">scenario =</span> <span class="fu">c</span>(<span class="st">&quot;Full&quot;</span>, <span class="st">&quot;Partial&quot;</span>, <span class="st">&quot;Delayed&quot;</span>),</span>
+<span id="medical-risk-r-93"><a href="#medical-risk-r-93" aria-hidden="true" tabindex="-1"></a>  <span class="at">fraction_received =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="fl">0.75</span>, <span class="dv">0</span>)</span>
+<span id="medical-risk-r-94"><a href="#medical-risk-r-94" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="medical-risk-r-95"><a href="#medical-risk-r-95" aria-hidden="true" tabindex="-1"></a>  <span class="fu">repayment_position</span>()</span>
+<span id="medical-risk-r-96"><a href="#medical-risk-r-96" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Gross %.2f = ceded %.2f + retained %.2f</span><span class="sc">\n</span><span class="st">&quot;</span>, gross_claim, recoverable, retained))</span>
+<span id="medical-risk-r-97"><a href="#medical-risk-r-97" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;1 October: opening cash %.2f; without draw %.2f</span><span class="sc">\n</span><span class="st">&quot;</span>, opening_cash, without_draw))</span>
+<span id="medical-risk-r-98"><a href="#medical-risk-r-98" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Draw %.2f; after claim %.2f</span><span class="sc">\n</span><span class="st">&quot;</span>, facility, after_claim))</span>
+<span id="medical-risk-r-99"><a href="#medical-risk-r-99" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;31 October: principal and fee due %.2f</span><span class="sc">\n</span><span class="st">&quot;</span>, repayment))</span>
+<span id="medical-risk-r-100"><a href="#medical-risk-r-100" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">as.data.frame</span>(recovery), <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="medical-risk-r-101"><a href="#medical-risk-r-101" aria-hidden="true" tabindex="-1"></a></span>
+<span id="medical-risk-r-102"><a href="#medical-risk-r-102" aria-hidden="true" tabindex="-1"></a><span class="co"># Change only this fraction to try another settlement. Preserve the three cases.</span></span>
+<span id="medical-risk-r-103"><a href="#medical-risk-r-103" aria-hidden="true" tabindex="-1"></a>trial_fraction <span class="ot">&lt;-</span> <span class="fl">0.50</span></span>
+<span id="medical-risk-r-104"><a href="#medical-risk-r-104" aria-hidden="true" tabindex="-1"></a>trial <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">scenario =</span> <span class="st">&quot;Separate trial&quot;</span>, <span class="at">fraction_received =</span> trial_fraction) <span class="sc">|&gt;</span></span>
+<span id="medical-risk-r-105"><a href="#medical-risk-r-105" aria-hidden="true" tabindex="-1"></a>  <span class="fu">repayment_position</span>()</span>
+<span id="medical-risk-r-106"><a href="#medical-risk-r-106" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">as.data.frame</span>(trial), <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
 <h1 data-number="7" role="heading" aria-level="2" id="income-protection-and-critical-illness"><span class="header-section-number">7</span> Income Protection and Critical
 Illness</h1>
 <p>Consider a hospital patient who cannot return to work for several
@@ -5037,30 +5112,31 @@ experience from a real population.</p>
 <span id="income-duration-python-91"><a href="#income-duration-python-91" aria-hidden="true" tabindex="-1"></a></span>
 <span id="income-duration-python-92"><a href="#income-duration-python-92" aria-hidden="true" tabindex="-1"></a></span>
 <span id="income-duration-python-93"><a href="#income-duration-python-93" aria-hidden="true" tabindex="-1"></a>miscoded <span class="op">=</span> follow_up.replace({<span class="st">&quot;status&quot;</span>: {<span class="st">&quot;censored&quot;</span>: <span class="st">&quot;recovered&quot;</span>}})</span>
-<span id="income-duration-python-94"><a href="#income-duration-python-94" aria-hidden="true" tabindex="-1"></a>wrong <span class="op">=</span> continuance(miscoded).estimate.iloc[<span class="op">-</span><span class="dv">1</span>]</span>
-<span id="income-duration-python-95"><a href="#income-duration-python-95" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Incorrect month-two estimate: </span><span class="sc">{</span>wrong<span class="sc">:.1%}</span><span class="ss">&quot;</span>)</span>
-<span id="income-duration-python-96"><a href="#income-duration-python-96" aria-hidden="true" tabindex="-1"></a>correct <span class="op">=</span> continuance(follow_up)</span>
-<span id="income-duration-python-97"><a href="#income-duration-python-97" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;After restoring C&#39;s last observed status&quot;</span>)</span>
-<span id="income-duration-python-98"><a href="#income-duration-python-98" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(correct[[<span class="st">&quot;risk&quot;</span>, <span class="st">&quot;recovered&quot;</span>, <span class="st">&quot;died&quot;</span>, <span class="st">&quot;continuing&quot;</span>, <span class="st">&quot;estimate&quot;</span>]])</span>
-<span id="income-duration-python-99"><a href="#income-duration-python-99" aria-hidden="true" tabindex="-1"></a></span>
-<span id="income-duration-python-100"><a href="#income-duration-python-100" aria-hidden="true" tabindex="-1"></a><span class="co"># Isolate two known cash flows. Rates here are effective monthly rates.</span></span>
-<span id="income-duration-python-101"><a href="#income-duration-python-101" aria-hidden="true" tabindex="-1"></a>timing <span class="op">=</span> pd.DataFrame({<span class="st">&quot;rate&quot;</span>: [<span class="fl">0.00</span>, <span class="fl">0.01</span>, <span class="fl">0.02</span>]})</span>
-<span id="income-duration-python-102"><a href="#income-duration-python-102" aria-hidden="true" tabindex="-1"></a>timing[<span class="st">&quot;asset&quot;</span>] <span class="op">=</span> <span class="dv">1000</span> <span class="op">/</span> (<span class="dv">1</span> <span class="op">+</span> timing.rate) <span class="op">**</span> <span class="dv">3</span></span>
-<span id="income-duration-python-103"><a href="#income-duration-python-103" aria-hidden="true" tabindex="-1"></a>timing[<span class="st">&quot;liability&quot;</span>] <span class="op">=</span> <span class="dv">1000</span> <span class="op">/</span> (<span class="dv">1</span> <span class="op">+</span> timing.rate) <span class="op">**</span> <span class="dv">5</span></span>
-<span id="income-duration-python-104"><a href="#income-duration-python-104" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Present values of month-three receipt and month-five payment&quot;</span>)</span>
-<span id="income-duration-python-105"><a href="#income-duration-python-105" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(timing.<span class="bu">round</span>(<span class="dv">2</span>))</span>
-<span id="income-duration-python-106"><a href="#income-duration-python-106" aria-hidden="true" tabindex="-1"></a></span>
-<span id="income-duration-python-107"><a href="#income-duration-python-107" aria-hidden="true" tabindex="-1"></a><span class="co"># Separate annual contracts. The numbers staying are scenario assumptions.</span></span>
-<span id="income-duration-python-108"><a href="#income-duration-python-108" aria-hidden="true" tabindex="-1"></a>renewal <span class="op">=</span> pd.DataFrame({</span>
-<span id="income-duration-python-109"><a href="#income-duration-python-109" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;terms&quot;</span>: [<span class="st">&quot;guaranteed&quot;</span>, <span class="st">&quot;revised&quot;</span>, <span class="st">&quot;revised, equal retention&quot;</span>],</span>
-<span id="income-duration-python-110"><a href="#income-duration-python-110" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;retained&quot;</span>: [<span class="dv">90</span>, <span class="dv">80</span>, <span class="dv">90</span>],</span>
-<span id="income-duration-python-111"><a href="#income-duration-python-111" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;price&quot;</span>: [<span class="dv">100</span>, <span class="dv">120</span>, <span class="dv">120</span>],</span>
-<span id="income-duration-python-112"><a href="#income-duration-python-112" aria-hidden="true" tabindex="-1"></a>})</span>
-<span id="income-duration-python-113"><a href="#income-duration-python-113" aria-hidden="true" tabindex="-1"></a>renewal[<span class="st">&quot;premium&quot;</span>] <span class="op">=</span> renewal.retained <span class="op">*</span> renewal.price</span>
-<span id="income-duration-python-114"><a href="#income-duration-python-114" aria-hidden="true" tabindex="-1"></a>renewal[<span class="st">&quot;claims&quot;</span>] <span class="op">=</span> renewal.retained <span class="op">*</span> <span class="dv">110</span></span>
-<span id="income-duration-python-115"><a href="#income-duration-python-115" aria-hidden="true" tabindex="-1"></a>renewal[<span class="st">&quot;balance&quot;</span>] <span class="op">=</span> renewal.premium <span class="op">-</span> renewal.claims</span>
-<span id="income-duration-python-116"><a href="#income-duration-python-116" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Year two, from 100 members paying 100 each in year one&quot;</span>)</span>
-<span id="income-duration-python-117"><a href="#income-duration-python-117" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(renewal.to_string(index<span class="op">=</span><span class="va">False</span>))</span></code></pre></div>
+<span id="income-duration-python-94"><a href="#income-duration-python-94" aria-hidden="true" tabindex="-1"></a>month_two <span class="op">=</span> exits.loc[exits.month.eq(<span class="dv">2</span>), <span class="st">&quot;due&quot;</span>].item()</span>
+<span id="income-duration-python-95"><a href="#income-duration-python-95" aria-hidden="true" tabindex="-1"></a>wrong <span class="op">=</span> continuance(miscoded).at[month_two, <span class="st">&quot;estimate&quot;</span>]</span>
+<span id="income-duration-python-96"><a href="#income-duration-python-96" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Incorrect month-two estimate on </span><span class="sc">{</span>month_two<span class="sc">.</span>date()<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>wrong<span class="sc">:.1%}</span><span class="ss">&quot;</span>)</span>
+<span id="income-duration-python-97"><a href="#income-duration-python-97" aria-hidden="true" tabindex="-1"></a>correct <span class="op">=</span> continuance(follow_up)</span>
+<span id="income-duration-python-98"><a href="#income-duration-python-98" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;After restoring C&#39;s last observed status&quot;</span>)</span>
+<span id="income-duration-python-99"><a href="#income-duration-python-99" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(correct[[<span class="st">&quot;risk&quot;</span>, <span class="st">&quot;recovered&quot;</span>, <span class="st">&quot;died&quot;</span>, <span class="st">&quot;continuing&quot;</span>, <span class="st">&quot;estimate&quot;</span>]])</span>
+<span id="income-duration-python-100"><a href="#income-duration-python-100" aria-hidden="true" tabindex="-1"></a></span>
+<span id="income-duration-python-101"><a href="#income-duration-python-101" aria-hidden="true" tabindex="-1"></a><span class="co"># Isolate two known cash flows. Rates here are effective monthly rates.</span></span>
+<span id="income-duration-python-102"><a href="#income-duration-python-102" aria-hidden="true" tabindex="-1"></a>timing <span class="op">=</span> pd.DataFrame({<span class="st">&quot;rate&quot;</span>: [<span class="fl">0.00</span>, <span class="fl">0.01</span>, <span class="fl">0.02</span>]})</span>
+<span id="income-duration-python-103"><a href="#income-duration-python-103" aria-hidden="true" tabindex="-1"></a>timing[<span class="st">&quot;asset&quot;</span>] <span class="op">=</span> <span class="dv">1000</span> <span class="op">/</span> (<span class="dv">1</span> <span class="op">+</span> timing.rate) <span class="op">**</span> <span class="dv">3</span></span>
+<span id="income-duration-python-104"><a href="#income-duration-python-104" aria-hidden="true" tabindex="-1"></a>timing[<span class="st">&quot;liability&quot;</span>] <span class="op">=</span> <span class="dv">1000</span> <span class="op">/</span> (<span class="dv">1</span> <span class="op">+</span> timing.rate) <span class="op">**</span> <span class="dv">5</span></span>
+<span id="income-duration-python-105"><a href="#income-duration-python-105" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Present values of month-three receipt and month-five payment&quot;</span>)</span>
+<span id="income-duration-python-106"><a href="#income-duration-python-106" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(timing.<span class="bu">round</span>(<span class="dv">2</span>))</span>
+<span id="income-duration-python-107"><a href="#income-duration-python-107" aria-hidden="true" tabindex="-1"></a></span>
+<span id="income-duration-python-108"><a href="#income-duration-python-108" aria-hidden="true" tabindex="-1"></a><span class="co"># Separate annual contracts. The numbers staying are scenario assumptions.</span></span>
+<span id="income-duration-python-109"><a href="#income-duration-python-109" aria-hidden="true" tabindex="-1"></a>renewal <span class="op">=</span> pd.DataFrame({</span>
+<span id="income-duration-python-110"><a href="#income-duration-python-110" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;terms&quot;</span>: [<span class="st">&quot;guaranteed&quot;</span>, <span class="st">&quot;revised&quot;</span>, <span class="st">&quot;revised, equal retention&quot;</span>],</span>
+<span id="income-duration-python-111"><a href="#income-duration-python-111" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;retained&quot;</span>: [<span class="dv">90</span>, <span class="dv">80</span>, <span class="dv">90</span>],</span>
+<span id="income-duration-python-112"><a href="#income-duration-python-112" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;price&quot;</span>: [<span class="dv">100</span>, <span class="dv">120</span>, <span class="dv">120</span>],</span>
+<span id="income-duration-python-113"><a href="#income-duration-python-113" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="income-duration-python-114"><a href="#income-duration-python-114" aria-hidden="true" tabindex="-1"></a>renewal[<span class="st">&quot;premium&quot;</span>] <span class="op">=</span> renewal.retained <span class="op">*</span> renewal.price</span>
+<span id="income-duration-python-115"><a href="#income-duration-python-115" aria-hidden="true" tabindex="-1"></a>renewal[<span class="st">&quot;claims&quot;</span>] <span class="op">=</span> renewal.retained <span class="op">*</span> <span class="dv">110</span></span>
+<span id="income-duration-python-116"><a href="#income-duration-python-116" aria-hidden="true" tabindex="-1"></a>renewal[<span class="st">&quot;balance&quot;</span>] <span class="op">=</span> renewal.premium <span class="op">-</span> renewal.claims</span>
+<span id="income-duration-python-117"><a href="#income-duration-python-117" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Year two, from 100 members paying 100 each in year one&quot;</span>)</span>
+<span id="income-duration-python-118"><a href="#income-duration-python-118" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(renewal.to_string(index<span class="op">=</span><span class="va">False</span>))</span></code></pre></div>
 <p><strong>R:</strong></p>
 <div class="sourceCode" id="income-duration-r"><pre class="sourceCode r"><code class="sourceCode r"><span id="income-duration-r-1"><a href="#income-duration-r-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
 <span id="income-duration-r-2"><a href="#income-duration-r-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tibble)</span>
@@ -5172,32 +5248,38 @@ experience from a real population.</p>
 <span id="income-duration-r-108"><a href="#income-duration-r-108" aria-hidden="true" tabindex="-1"></a></span>
 <span id="income-duration-r-109"><a href="#income-duration-r-109" aria-hidden="true" tabindex="-1"></a>miscoded <span class="ot">&lt;-</span> follow_up <span class="sc">|&gt;</span></span>
 <span id="income-duration-r-110"><a href="#income-duration-r-110" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">status =</span> <span class="fu">if_else</span>(spell <span class="sc">==</span> <span class="st">&quot;C&quot;</span>, <span class="st">&quot;recovered&quot;</span>, status))</span>
-<span id="income-duration-r-111"><a href="#income-duration-r-111" aria-hidden="true" tabindex="-1"></a>wrong <span class="ot">&lt;-</span> <span class="fu">last</span>(<span class="fu">continuance</span>(miscoded)<span class="sc">$</span>estimate)</span>
-<span id="income-duration-r-112"><a href="#income-duration-r-112" aria-hidden="true" tabindex="-1"></a>correct <span class="ot">&lt;-</span> <span class="fu">continuance</span>(follow_up)</span>
-<span id="income-duration-r-113"><a href="#income-duration-r-113" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Incorrect month-two estimate: %.1f%%</span><span class="sc">\n</span><span class="st">&quot;</span>, <span class="dv">100</span> <span class="sc">*</span> wrong))</span>
-<span id="income-duration-r-114"><a href="#income-duration-r-114" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;After restoring C&#39;s last observed status</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
-<span id="income-duration-r-115"><a href="#income-duration-r-115" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">select</span>(correct, last_seen, risk, recovered, died, continuing, estimate))</span>
-<span id="income-duration-r-116"><a href="#income-duration-r-116" aria-hidden="true" tabindex="-1"></a></span>
-<span id="income-duration-r-117"><a href="#income-duration-r-117" aria-hidden="true" tabindex="-1"></a><span class="co"># Isolate two known cash flows. Rates here are effective monthly rates.</span></span>
-<span id="income-duration-r-118"><a href="#income-duration-r-118" aria-hidden="true" tabindex="-1"></a>timing <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
-<span id="income-duration-r-119"><a href="#income-duration-r-119" aria-hidden="true" tabindex="-1"></a>  <span class="at">rate =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.01</span>, <span class="fl">0.02</span>),</span>
-<span id="income-duration-r-120"><a href="#income-duration-r-120" aria-hidden="true" tabindex="-1"></a>  <span class="at">asset =</span> <span class="dv">1000</span> <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">+</span> rate)<span class="sc">^</span><span class="dv">3</span>,</span>
-<span id="income-duration-r-121"><a href="#income-duration-r-121" aria-hidden="true" tabindex="-1"></a>  <span class="at">liability =</span> <span class="dv">1000</span> <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">+</span> rate)<span class="sc">^</span><span class="dv">5</span></span>
-<span id="income-duration-r-122"><a href="#income-duration-r-122" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="income-duration-r-123"><a href="#income-duration-r-123" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Present values of month-three receipt and month-five payment</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
-<span id="income-duration-r-124"><a href="#income-duration-r-124" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">as.data.frame</span>(timing), <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
-<span id="income-duration-r-125"><a href="#income-duration-r-125" aria-hidden="true" tabindex="-1"></a></span>
-<span id="income-duration-r-126"><a href="#income-duration-r-126" aria-hidden="true" tabindex="-1"></a><span class="co"># Separate annual contracts. The numbers staying are scenario assumptions.</span></span>
-<span id="income-duration-r-127"><a href="#income-duration-r-127" aria-hidden="true" tabindex="-1"></a>renewal <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
-<span id="income-duration-r-128"><a href="#income-duration-r-128" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>terms,                     <span class="sc">~</span>retained, <span class="sc">~</span>price,</span>
-<span id="income-duration-r-129"><a href="#income-duration-r-129" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;guaranteed&quot;</span>,                      <span class="dv">90</span>,    <span class="dv">100</span>,</span>
-<span id="income-duration-r-130"><a href="#income-duration-r-130" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;revised&quot;</span>,                         <span class="dv">80</span>,    <span class="dv">120</span>,</span>
-<span id="income-duration-r-131"><a href="#income-duration-r-131" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;revised, equal retention&quot;</span>,        <span class="dv">90</span>,    <span class="dv">120</span></span>
-<span id="income-duration-r-132"><a href="#income-duration-r-132" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
-<span id="income-duration-r-133"><a href="#income-duration-r-133" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">premium =</span> retained <span class="sc">*</span> price, <span class="at">claims =</span> retained <span class="sc">*</span> <span class="dv">110</span>,</span>
-<span id="income-duration-r-134"><a href="#income-duration-r-134" aria-hidden="true" tabindex="-1"></a>         <span class="at">balance =</span> premium <span class="sc">-</span> claims)</span>
-<span id="income-duration-r-135"><a href="#income-duration-r-135" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Year two, from 100 members paying 100 each in year one</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
-<span id="income-duration-r-136"><a href="#income-duration-r-136" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(renewal, <span class="at">width =</span> <span class="cn">Inf</span>)</span></code></pre></div>
+<span id="income-duration-r-111"><a href="#income-duration-r-111" aria-hidden="true" tabindex="-1"></a>month_two <span class="ot">&lt;-</span> exits<span class="sc">$</span>due[exits<span class="sc">$</span>month <span class="sc">==</span> <span class="dv">2</span>]</span>
+<span id="income-duration-r-112"><a href="#income-duration-r-112" aria-hidden="true" tabindex="-1"></a>month_two_estimate <span class="ot">&lt;-</span> <span class="cf">function</span>(summary) {</span>
+<span id="income-duration-r-113"><a href="#income-duration-r-113" aria-hidden="true" tabindex="-1"></a>  observed <span class="ot">&lt;-</span> summary <span class="sc">|&gt;</span> <span class="fu">filter</span>(last_seen <span class="sc">==</span> month_two)</span>
+<span id="income-duration-r-114"><a href="#income-duration-r-114" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="fu">nrow</span>(observed) <span class="sc">==</span> <span class="dv">1</span>)</span>
+<span id="income-duration-r-115"><a href="#income-duration-r-115" aria-hidden="true" tabindex="-1"></a>  observed<span class="sc">$</span>estimate</span>
+<span id="income-duration-r-116"><a href="#income-duration-r-116" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="income-duration-r-117"><a href="#income-duration-r-117" aria-hidden="true" tabindex="-1"></a>wrong <span class="ot">&lt;-</span> <span class="fu">month_two_estimate</span>(<span class="fu">continuance</span>(miscoded))</span>
+<span id="income-duration-r-118"><a href="#income-duration-r-118" aria-hidden="true" tabindex="-1"></a>correct <span class="ot">&lt;-</span> <span class="fu">continuance</span>(follow_up)</span>
+<span id="income-duration-r-119"><a href="#income-duration-r-119" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Incorrect month-two estimate on %s: %.1f%%</span><span class="sc">\n</span><span class="st">&quot;</span>, month_two, <span class="dv">100</span> <span class="sc">*</span> wrong))</span>
+<span id="income-duration-r-120"><a href="#income-duration-r-120" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;After restoring C&#39;s last observed status</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="income-duration-r-121"><a href="#income-duration-r-121" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">select</span>(correct, last_seen, risk, recovered, died, continuing, estimate))</span>
+<span id="income-duration-r-122"><a href="#income-duration-r-122" aria-hidden="true" tabindex="-1"></a></span>
+<span id="income-duration-r-123"><a href="#income-duration-r-123" aria-hidden="true" tabindex="-1"></a><span class="co"># Isolate two known cash flows. Rates here are effective monthly rates.</span></span>
+<span id="income-duration-r-124"><a href="#income-duration-r-124" aria-hidden="true" tabindex="-1"></a>timing <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="income-duration-r-125"><a href="#income-duration-r-125" aria-hidden="true" tabindex="-1"></a>  <span class="at">rate =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.01</span>, <span class="fl">0.02</span>),</span>
+<span id="income-duration-r-126"><a href="#income-duration-r-126" aria-hidden="true" tabindex="-1"></a>  <span class="at">asset =</span> <span class="dv">1000</span> <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">+</span> rate)<span class="sc">^</span><span class="dv">3</span>,</span>
+<span id="income-duration-r-127"><a href="#income-duration-r-127" aria-hidden="true" tabindex="-1"></a>  <span class="at">liability =</span> <span class="dv">1000</span> <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">+</span> rate)<span class="sc">^</span><span class="dv">5</span></span>
+<span id="income-duration-r-128"><a href="#income-duration-r-128" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="income-duration-r-129"><a href="#income-duration-r-129" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Present values of month-three receipt and month-five payment</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="income-duration-r-130"><a href="#income-duration-r-130" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">as.data.frame</span>(timing), <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="income-duration-r-131"><a href="#income-duration-r-131" aria-hidden="true" tabindex="-1"></a></span>
+<span id="income-duration-r-132"><a href="#income-duration-r-132" aria-hidden="true" tabindex="-1"></a><span class="co"># Separate annual contracts. The numbers staying are scenario assumptions.</span></span>
+<span id="income-duration-r-133"><a href="#income-duration-r-133" aria-hidden="true" tabindex="-1"></a>renewal <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="income-duration-r-134"><a href="#income-duration-r-134" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>terms,                     <span class="sc">~</span>retained, <span class="sc">~</span>price,</span>
+<span id="income-duration-r-135"><a href="#income-duration-r-135" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;guaranteed&quot;</span>,                      <span class="dv">90</span>,    <span class="dv">100</span>,</span>
+<span id="income-duration-r-136"><a href="#income-duration-r-136" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;revised&quot;</span>,                         <span class="dv">80</span>,    <span class="dv">120</span>,</span>
+<span id="income-duration-r-137"><a href="#income-duration-r-137" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;revised, equal retention&quot;</span>,        <span class="dv">90</span>,    <span class="dv">120</span></span>
+<span id="income-duration-r-138"><a href="#income-duration-r-138" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="income-duration-r-139"><a href="#income-duration-r-139" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">premium =</span> retained <span class="sc">*</span> price, <span class="at">claims =</span> retained <span class="sc">*</span> <span class="dv">110</span>,</span>
+<span id="income-duration-r-140"><a href="#income-duration-r-140" aria-hidden="true" tabindex="-1"></a>         <span class="at">balance =</span> premium <span class="sc">-</span> claims)</span>
+<span id="income-duration-r-141"><a href="#income-duration-r-141" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Year two, from 100 members paying 100 each in year one</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="income-duration-r-142"><a href="#income-duration-r-142" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(renewal, <span class="at">width =</span> <span class="cn">Inf</span>)</span></code></pre></div>
 <h2 data-number="7.7" role="heading" aria-level="3" id="which-illness-reports-lead-to-a-lump-sum"><span class="header-section-number">7.7</span> Which Illness Reports Lead to a
 Lump Sum?</h2>
 <p>An income protection calculation needs the duration of a spell. For
@@ -5227,14 +5309,14 @@ entitlement under these illustrative terms.</p>
 fully observed case, 40 distinct people have a first candidate event on
 day 100. Thirty satisfy both evidence conditions. The other ten have a
 confirmed failure of the definition. Of the 30, three die on day 120 and
-27 are alive on day 130. Every entrant should finish in exactly one row
-of this table.</p>
+27 are alive on day 130. Each entrant belongs in exactly one row. The
+last column shows the payment per person at year end.</p>
 <table>
 <thead>
 <tr>
 <th>Outcome</th>
 <th style="text-align: right;">People</th>
-<th style="text-align: right;">Payment per person at year end</th>
+<th style="text-align: right;">Payment each</th>
 </tr>
 </thead>
 <tbody>

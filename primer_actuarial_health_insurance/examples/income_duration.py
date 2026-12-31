@@ -92,8 +92,9 @@ def continuance(records):
 
 
 miscoded = follow_up.replace({"status": {"censored": "recovered"}})
-wrong = continuance(miscoded).estimate.iloc[-1]
-print(f"Incorrect month-two estimate: {wrong:.1%}")
+month_two = exits.loc[exits.month.eq(2), "due"].item()
+wrong = continuance(miscoded).at[month_two, "estimate"]
+print(f"Incorrect month-two estimate on {month_two.date()}: {wrong:.1%}")
 correct = continuance(follow_up)
 print("After restoring C's last observed status")
 print(correct[["risk", "recovered", "died", "continuing", "estimate"]])
@@ -123,7 +124,27 @@ def check(actual, target):
     assert math.isclose(actual, target, rel_tol=0, abs_tol=1e-9), (actual, target)
 
 
-# Independently count spells with zero, one, two or three payments.
+# One starting risk set supplies both cause-specific proportions.
+incidence = onsets / exposed
+risk = base.start.where(base.start.gt(0))
+causes = base[["month", "due"]].assign(recovery=base.recovered / risk, death=base.died / risk)
+print(f"Incidence among those initially at work: {incidence:.1%}")
+print("Recovery and death proportions among those still disabled at each month's start")
+print(causes.to_string(index=False))
+third = causes.set_index("month").loc[3]
+check(incidence, 1 / 50)
+check(third.recovery, 9 / (100 - 20 - 20))
+check(third.death, 1 / (100 - 20 - 20))
+check(third.recovery + third.death, 1 - 50 / 60)
+
+# Consecutive differences in the numbers reaching each payment give
+# spells with exactly zero, one, two and three payments.
+def payment_counts(rows):
+    reached = [onsets, *rows.loc[rows.payable.gt(0), "end"], 0]
+    return [before - after for before, after in zip(reached, reached[1:])]
+
+
+# Value the paths separately from the monthly cash-flow projection.
 def path_value(counts):
     total = 0
     for payments, people in enumerate(counts):
@@ -135,16 +156,30 @@ def path_value(counts):
 assert base.end.tolist() == [80, 60, 50, 40, 20]
 assert slow.end.tolist() == [80, 60, 52, 44, 28]
 assert base.cash.tolist() == [0, 0, 60000, 48000, 24000]
-for rows, counts in [(base, [50, 10, 20, 20]), (slow, [48, 8, 16, 28])]:
+for name, rows in [("Base", base), ("Slower recovery", slow)]:
+    counts = payment_counts(rows)
+    print(name, "spells with zero, one, two and three payments:", counts)
+    # Count terminations directly, including pre-payment exits in the first bin.
+    exits_by_month = rows.recovered + rows.died
+    assert counts == [exits_by_month.iloc[:3].sum(), *exits_by_month.iloc[3:], rows.end.iloc[4]]
     assert (rows.from_onset - rows.end / 100).abs().max() < 1e-9
     check(rows.pv.sum(), path_value(counts))
     check(rows.pv.sum() * onsets / exposed, path_value(counts) / 50)
 
 check(duration(exits, rate=0).pv.sum(), 1320)
-check(conditional_value, path_value([50, 10, 20, 20]) * 100 * 1.01 ** 2 / 60)
+check(conditional_value, path_value(payment_counts(base)) * 100 * 1.01 ** 2 / 60)
 assert correct.risk.tolist() == [10, 6]
-check(continuance(miscoded).estimate.iloc[-1], 4 / 10)
-check(correct.estimate.iloc[-1], 7 / 15)
+check(wrong, 4 / 10)
+check(correct.at[month_two, "estimate"], 7 / 15)
+# Extending one open spell adds a later row without changing month two.
+extended = follow_up.copy()
+open_id = extended.index[extended.status.eq("open")][0]
+extended.loc[open_id, ["last_month", "last_seen", "status"]] = [
+    3, exits.loc[exits.month.eq(3), "due"].item(), "recovered"
+]
+later = continuance(extended)
+check(later.at[month_two, "estimate"], 7 / 15)
+assert later.index.max() > month_two and later.estimate.min() == 0
 
 # Reject impossible exits even when the other category offsets the error.
 for recovered, died in [(-1, 2), (2, -1), (0.5, 1.5), (99, 2), (60, 2)]:
@@ -165,13 +200,17 @@ for absent, expected in [("died", 8 / 10 * 5 / 6), ("recovered", 9 / 10 * 5 / 6)
     sample = follow_up.replace({"status": {absent: "censored"}})
     observed = continuance(sample)
     assert observed[absent].eq(0).all()
-    check(observed.estimate.iloc[-1], expected)
+    check(observed.at[month_two, "estimate"], expected)
 
 for row in timing.itertuples():
     check(row.asset * (1 + row.rate) ** 3, 1000)
     check(row.liability * (1 + row.rate) ** 5, 1000)
     check(row.asset / row.liability, (1 + row.rate) ** 2)
 assert renewal.balance.tolist() == [-900, 800, 900]
+margin = renewal.balance / renewal.retained
+print("Year-two margin per retained member")
+print(renewal[["terms"]].assign(margin=margin).to_string(index=False))
+assert margin.eq(renewal.price - 110).all()
 
 
 # Reordering an extract or repeating a terminal observation must not reprice it.
@@ -193,4 +232,4 @@ for missing in [pd.NA, " "]:
     damaged = follow_up.copy()
     damaged.loc[damaged.spell.eq("C"), "spell"] = missing
     require_rejection(continuance, damaged)
-check(continuance(follow_up.iloc[::-1]).estimate.iloc[-1], 7 / 15)
+check(continuance(follow_up.iloc[::-1]).at[month_two, "estimate"], 7 / 15)
