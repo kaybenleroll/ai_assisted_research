@@ -655,17 +655,11 @@ $$
 
 It is 1 Hz for this rectangular record and 1.5 Hz for the periodic Hann. Multiplying an isolated on-bin tone's Hann centre PSD by $B_w$ gives its RMS-squared amplitude. Multiplying every PSD bin by $B_w$ and summing does not conserve total power: overlapping lobes would be counted repeatedly. A density integrates with frequency-grid spacing; an amplitude-calibrated squared spectrum uses a different normalisation.
 
-Apply the Hann window before padding. The FFT length sets the grid, but the
-window sums set the scales. NumPy returns nonnegative bins directly. R keeps
-bins zero through $\lfloor N_{\mathrm{FFT}}/2\rfloor$ of the full transform.
+Apply the Hann window before padding. The FFT length sets the grid, but the window sums set the scales. NumPy returns nonnegative bins directly. R keeps bins zero through $\lfloor N_{\mathrm{FFT}}/2\rfloor$ of the full transform.
 
-The 50 Hz tone occupies bin 200 at length 4,000. At 4,001 its coordinate is
-200.05, so the nearest bin gives about 0.79992 V. Check 0.8 V only on the grid.
+The 50 Hz tone occupies bin 200 at length 4,000. At 4,001 its coordinate is 200.05, so the nearest bin gives about 0.79992 V. Check 0.8 V only on the grid.
 
-Add an alternating 0.6 V component. At length 4,000 the last bin is Nyquist
-and its amplitude is 0.6 V. At 4,001 the last bin and its partner contribute
-0.11758 V$^2$ together. Counting only one loses 0.05879 V$^2$. Both grids
-must give the same total weighted mean square of 0.72 V$^2$.
+Add an alternating 0.6 V component. At length 4,000 the last bin is Nyquist and its amplitude is 0.6 V. At 4,001 the last bin and its partner contribute 0.11758 V$^2$ together. Counting only one loses 0.05879 V$^2$. Both grids must give the same total weighted mean square of 0.72 V$^2$.
 
 ::: {.code-group}
 
@@ -1671,13 +1665,7 @@ This timing view also explains why a resampler needs a low-pass prototype even w
 
 For 48 kHz to 44.1 kHz, use $\frac{L}{M}=\frac{147}{160}$. A direct implementation at the 7.056 MHz intermediate rate is wasteful; polyphase conversion performs roughly the necessary work at the input/output rates. In practice, a library such as `scipy.signal.resample_poly` designs or accepts an FIR window and applies the polyphase structure.
 
-Both examples use whole-number rates in hertz and a one-second input. Output
-times start at zero and run up to, but exclude, the end of the record. Change
-only `fs_out` to 32,000 Hz to get 32,000 samples instead of 44,100. The
-Python ratio then reduces to $2/3$, and R places output samples 1.5 input
-sample intervals apart. The R reference filters before linear interpolation.
-Its short filter and endpoint extension differ from Python's polyphase
-filter and padding. Compare the grids separately from the signal values.
+Both examples use whole-number rates in hertz and a one-second input. Output times start at zero and run up to, but exclude, the end of the record. Change only `fs_out` to 32,000 Hz to get 32,000 samples instead of 44,100. The Python ratio then reduces to $2/3$, and R places output samples 1.5 input sample intervals apart. The R reference filters before linear interpolation. Its short filter and endpoint extension differ from Python's polyphase filter and padding. Compare the grids separately from the signal values.
 
 ::: {.code-group}
 
@@ -2233,7 +2221,7 @@ $$
 D[q]=w^2[n]+w^2\left[n+\frac{N}{2}\right],
 $$
 
-which is not constant. For $N=8$, the window rises from zero through $0.1464$, $0.5$ and $0.8536$ to one, then falls through $0.8536$, $0.5$ and $0.1464$ (rounded). The squared overlap sum is $1$ at one phase, $0.75$ at the next, $0.5$ at the middle, and then mirrors back to $0.75$. Raw overlap-add therefore imposes a periodic amplitude modulation. A library using the same Hann window on both sides can still reconstruct by dividing by this squared-window sum, or by selecting a synthesis dual window whose product sum is constant. Test the actual convention rather than assuming “Hann plus 50%” uniquely specifies the answer.
+which is not constant. For $N=8$, the window rises from zero through $0.1464$, $0.5$, and $0.8536$ to one, then falls through $0.8536$, $0.5$, and $0.1464$ (rounded). The squared overlap sum is $1$ at one phase, $0.75$ at the next, $0.5$ at the middle, and then mirrors back to $0.75$. Raw overlap-add therefore imposes a periodic amplitude modulation. A library using the same Hann window on both sides can still reconstruct by dividing by this squared-window sum, or by selecting a synthesis dual window whose product sum is constant. Test the actual convention rather than assuming “Hann plus 50%” uniquely specifies the answer.
 
 Frame location is another part of reconstruction. With left-aligned frames, frame $m$ covers samples $s_m,\ldots,s_m+N-1$ and its geometric centre is $s_m+\frac{N-1}{2}$. With a centred convention, a frame labelled by time $\frac{mR}{f_s}$ may start at $mR-\left\lfloor\frac{N}{2}\right\rfloor$, which requires padding before the first real sample and introduces about half a window of lookahead in a live system. An impulse at sample zero consequently appears in a different frame, and possibly at a different displayed time, under the two conventions. At the record boundaries there are fewer contributing windows, so $D[q]$ changes unless the implementation pads the signal. Zero, reflected, and constant extension produce different edge samples; trimming a half-window at each end may be the intended policy. Record the hop, frame origin, padding rule, and whether timestamps refer to starts or centres alongside the spectrogram.
 
@@ -2652,19 +2640,9 @@ The bin-summed Welch PSD and time-domain variance should be close, subject to se
 
 ### Compare Noisy Before and After Bands
 
-For both 2,400 and 2,405 Hz interference, require at least 20 dB reduction in
-2,350–2,450 Hz power and at most 0.4 dB change in 700–760 Hz power. The first
-limit means a hundredfold reduction. The second admits the R path's gain.
-These are demonstration criteria. Compare the same six-second interior
-before and after filtering, dropping one second at each end. Use the same
-seeded background, Welch settings and whole-bin convention in each trial.
-Power is in squared input units and the ratio uses $10\log_{10}$.
+For both 2,400 and 2,405 Hz interference, require at least 20 dB reduction in 2,350–2,450 Hz power and at most 0.4 dB change in 700–760 Hz power. The first limit means a hundredfold reduction. The second admits the R path's gain. These are demonstration criteria. Compare the same six-second interior before and after filtering, dropping one second at each end. Use the same seeded background, Welch settings, and whole-bin convention in each trial. Power is in squared input units and the ratio uses $10\log_{10}$.
 
-Reverse the band order to test the named limits. The wanted band still uses
-the absolute change and the interference band still requires at most −20 dB.
-R starts each pass at zero. Carrying the forward state into the reverse pass
-would change the transient at the end of the record. Reverse the second
-output to restore time order.
+Reverse the band order to test the named limits. The wanted band still uses the absolute change and the interference band still requires at most −20 dB. R starts each pass at zero. Carrying the forward state into the reverse pass would change the transient at the end of the record. Reverse the second output to restore time order.
 
 ::: {.code-group}
 
@@ -2734,15 +2712,9 @@ for (interference_hz in c(f0, 2405)) {
 
 :::
 
-The wanted band changes from 0.32030 to 0.32023 in Python and from 0.32006
-to 0.34369 in R. At 2,400 Hz, interference-band power falls from 0.03159
-to 0.0000166 in Python and from 0.03124 to 0.0000184 in R. At 2,405 Hz the
-respective pairs are 0.03160 to 0.0000302 and 0.03138 to 0.0000325.
+The wanted band changes from 0.32030 to 0.32023 in Python and from 0.32006 to 0.34369 in R. At 2,400 Hz, interference-band power falls from 0.03159 to 0.0000166 in Python and from 0.03124 to 0.0000184 in R. At 2,405 Hz the respective pairs are 0.03160 to 0.0000302 and 0.03138 to 0.0000325.
 
-Both trials pass, but detuning leaves more residual power. Each generator
-produces different noise. The bands include broadband noise and leakage
-alongside the tones. Before deployment, test the full drift range, other
-noise levels and record edges against the calibrated sensor requirements.
+Both trials pass, but detuning leaves more residual power. Each generator produces different noise. The bands include broadband noise and leakage alongside the tones. Before deployment, test the full drift range, other noise levels, and record edges against the calibrated sensor requirements.
 
 ### Validate Against a Causal Block Path
 

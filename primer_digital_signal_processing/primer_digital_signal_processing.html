@@ -4773,7 +4773,7 @@ Hann window again during synthesis changes the product: with <span class="math i
 D[q]=w^2[n]+w^2\left[n+\frac{N}{2}\right],
 \]</span></p>
 <p>which is not constant. For <span class="math inline">\(N=8\)</span>,
-the window rises from zero through <span class="math inline">\(0.1464\)</span>, <span class="math inline">\(0.5\)</span> and <span class="math inline">\(0.8536\)</span> to one, then falls through <span class="math inline">\(0.8536\)</span>, <span class="math inline">\(0.5\)</span> and <span class="math inline">\(0.1464\)</span> (rounded). The squared overlap sum
+the window rises from zero through <span class="math inline">\(0.1464\)</span>, <span class="math inline">\(0.5\)</span>, and <span class="math inline">\(0.8536\)</span> to one, then falls through <span class="math inline">\(0.8536\)</span>, <span class="math inline">\(0.5\)</span>, and <span class="math inline">\(0.1464\)</span> (rounded). The squared overlap sum
 is <span class="math inline">\(1\)</span> at one phase, <span class="math inline">\(0.75\)</span> at the next, <span class="math inline">\(0.5\)</span> at the middle, and then mirrors back
 to <span class="math inline">\(0.75\)</span>. Raw overlap-add therefore
 imposes a periodic amplitude modulation. A library using the same Hann
@@ -5395,7 +5395,7 @@ reduction in 2,350–2,450 Hz power and at most 0.4 dB change in 700–760
 Hz power. The first limit means a hundredfold reduction. The second
 admits the R path’s gain. These are demonstration criteria. Compare the
 same six-second interior before and after filtering, dropping one second
-at each end. Use the same seeded background, Welch settings and
+at each end. Use the same seeded background, Welch settings, and
 whole-bin convention in each trial. Power is in squared input units and
 the ratio uses <span class="math inline">\(10\log_{10}\)</span>.</p>
 <p>Reverse the band order to test the named limits. The wanted band
@@ -5469,8 +5469,8 @@ record. Reverse the second output to restore time order.</p>
 <p>Both trials pass, but detuning leaves more residual power. Each
 generator produces different noise. The bands include broadband noise
 and leakage alongside the tones. Before deployment, test the full drift
-range, other noise levels and record edges against the calibrated sensor
-requirements.</p>
+range, other noise levels, and record edges against the calibrated
+sensor requirements.</p>
 <h2 data-number="13.11" role="heading" aria-level="3" id="validate-against-a-causal-block-path"><span class="header-section-number">13.11</span> Validate Against a Causal
 Block Path</h2>
 <p>The R streaming check uses the same recurrence and carries its two
