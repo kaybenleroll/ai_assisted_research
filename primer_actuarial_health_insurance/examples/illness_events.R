@@ -8,8 +8,8 @@ entrants <- tibble(person = 1:10000)
 lump_sum <- 50000
 interest <- 0.05  # effective annual rate
 
-# Forty synthetic reports on day 100. Both evidence flags must pass.
-# The first 30 meet the definition. Of these, three die on day 120.
+# Forty candidate events occur on day 100. The evidence flags are synthetic;
+# both must pass. The first 30 meet the definition, and three die on day 120.
 reports <- tibble(
   person = 1:40,
   report = 101:140,
@@ -100,20 +100,31 @@ valuation <- bind_rows(standard = base, shorter = short, .id = "terms") |>
     .by = terms
   )
 
-cat("Year-end cash and value at entry per person for 30-day and 10-day terms\n")
+cat("Total year-end cash and value per entrant for 30-day and 10-day terms\n")
 print(as.data.frame(valuation), row.names = FALSE)
 
 # Double the event count in the same cohort under the original 30-day clause.
 # Keep both conditional proportions fixed, using people from the base ledger.
-event_mix <- base |>
-  filter(decision != "no event") |>
-  summarise(
-    candidates = n(),
-    covered = sum(decision != "definition failed"),
-    qualifying = sum(decision == "payable"),
-    definition_rate = covered / candidates,
-    survival_rate = qualifying / covered
-  )
+event_composition <- function(ledger) {
+  # Exclude events outside the policy year from the observed incidence.
+  counts <- ledger |>
+    filter(decision %in% c("definition failed", "survival failed", "payable")) |>
+    summarise(
+      candidates = n(),
+      covered = sum(decision %in% c("survival failed", "payable")),
+      qualifying = sum(decision == "payable")
+    )
+
+  # These observed proportions are undefined without candidates or covered cases.
+  stopifnot(counts$candidates > 0, counts$covered > 0)
+  counts |>
+    mutate(
+      definition_rate = covered / candidates,
+      survival_rate = qualifying / covered
+    )
+}
+
+event_mix <- event_composition(base)
 
 higher <- event_mix |>
   transmute(
@@ -140,8 +151,8 @@ updates <- classify(late, 30)
 cat("Year-end evidence and two possible later outcomes for person L\n")
 print(select(updates, person, last_alive, death_day, test_day, decision))
 
-# A standalone policy has no death benefit. Only acceleration brings
-# part of the promised death benefit forward to the illness date.
+# A standalone policy has no death benefit. Only an accelerated rider
+# reduces the death benefit by the amount paid for illness.
 cover <- tribble(
   ~arrangement,  ~death_cover,
   "standalone",             0,
@@ -188,7 +199,7 @@ check(mean(base$cash) / 1.05, chain * 50000 / 1.05)
 doubled_counts <- function(ledger) {
   ledger |>
     summarise(
-      candidates = 2 * sum(decision != "no event"),
+      candidates = 2 * sum(decision %in% c("definition failed", "survival failed", "payable")),
       covered = 2 * sum(decision %in% c("survival failed", "payable")),
       qualifying = 2 * sum(decision == "payable")
     )
@@ -202,6 +213,21 @@ check(doubled$candidates, higher$candidates)
 check(doubled$covered, higher$covered)
 check(doubled$qualifying, higher$qualifying)
 check(higher$cost_per_entrant, 2 * mean(base$cash) / 1.05)
+
+# A later event is outside this policy year and does not change its incidence mix.
+outside_events <- events |>
+  mutate(
+    event_day = if_else(person == 4, 370, event_day),
+    last_alive = if_else(person == 4, 400, last_alive)
+  )
+outside <- closed_year(30, outside_events)
+outside_mix <- event_composition(outside)
+stopifnot(
+  outside$decision[outside$person == 4] == "outside cover",
+  outside_mix$candidates == 39, outside_mix$covered == 29,
+  outside_mix$qualifying == 26,
+  doubled_counts(outside)$candidates == 78
+)
 # Losing one payable event removes two people from each projected count.
 fewer <- closed_year(30, filter(events, person != 4)) |> doubled_counts()
 check(fewer$candidates, doubled$candidates - 2)
