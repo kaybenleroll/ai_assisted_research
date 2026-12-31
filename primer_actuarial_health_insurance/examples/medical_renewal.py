@@ -169,6 +169,21 @@ check(extra_visits, 0.10 * (12 + 16))
 check(admission_uplift, 0.80 * 0.05 * 2100)
 check(visit_uplift, 0.80 * (20 - 10))
 
+# Compare growth against the original benefit, and the excess against the fee.
+leverage = pd.DataFrame({
+    "benefit_growth": change.new_benefit / change.old_benefit - 1,
+    "excess_share": change.excess / change.allowed,
+})
+print("Benefit growth and fixed excess as a share of the original fee")
+print(leverage.to_string(float_format=lambda x: f"{x:.4%}"))
+# A fixed excess leaves the entire fee increase in the covered balance.
+check(leverage.at["visit", "benefit_growth"], 5 / 80)
+check(leverage.at["admission", "benefit_growth"], 105 / 2000)
+check(leverage.at["visit", "excess_share"], 1 / 5)
+check(leverage.at["admission", "excess_share"], 1 / 21)
+assert leverage.loc["visit"].gt(leverage.loc["admission"]).all()
+
+
 # Compare volumes before the change in use, on the two fixed memberships.
 historical_volume = alternative.groupby("service").mix_count.sum()
 trial_volume = trial.groupby("service").mix_count.sum()
@@ -188,6 +203,49 @@ print(f"Extra monthly benefit cost from that transfer: {mix_increase:.2f}")
 check(-movement["A"], movement["B"])
 check(movement["B"], 75 - 60)
 check(mix_increase, trial.mix_cost.sum() - alternative.mix_cost.sum())
+
+# Reprice each transferred member-month at the new use and fee assumptions.
+new_rate = (rates.new_frequency * rates.new_benefit).groupby(rates.group).sum()
+new_mix_increase = movement["B"] * (new_rate["B"] - new_rate["A"])
+print("Renewal benefit cost per member-month")
+print(new_rate.to_string(float_format=lambda x: f"{x:.2f}"))
+print(f"Extra monthly cost of the same transfer at renewal: {new_mix_increase:.2f}")
+check(new_rate["A"], (180 * 1.10 * 68 + 9 * 1684) / 900)
+check(new_rate["B"], (120 * 1.10 * 68 + 12 * 1684) / 300)
+check(new_mix_increase, trial.new_cost.sum() - alternative.new_cost.sum())
+assert new_mix_increase > mix_increase
+
+
+# Attribute each monthly increase twice. The second change takes the interaction.
+def attribute(rows):
+    mixed = rows.mix_cost.sum()
+    fees_first = (rows.mix_count * rows.new_benefit).sum()
+    extra_use = ((rows.new_count - rows.mix_count) * rows.new_benefit).sum()
+    check(fees_first + extra_use, rows.new_cost.sum())
+    return pd.DataFrame({
+        "mix": mixed - alternative.mix_cost.sum(),
+        "use": [rows.use_cost.sum() - mixed, extra_use],
+        "fees": [rows.new_cost.sum() - rows.use_cost.sum(), fees_first - mixed],
+    }, index=["Use first", "Fees first"])
+
+
+increases = attribute(trial)
+print("Monthly increases by attribution order")
+print(increases.assign(largest=increases.idxmax(axis=1)).to_string(
+    float_format=lambda x: f"{x:.2f}"
+))
+check(increases.at["Fees first", "fees"], 28 * 4 + 2.2 * 84)
+check(increases.at["Fees first", "use"], 2.8 * 68)
+check(increases.at["Use first", "use"], 2.8 * 64)
+check(increases.at["Use first", "fees"], 30.8 * 4 + 2.2 * 84)
+for increase in increases.sum(axis=1):
+    check(4400 + increase, 5799.20)
+assert increases.idxmax(axis=1).eq("mix").all()
+# Without a transfer, fees dominate both orders.
+unchanged_mix = attribute(alternative)
+check(unchanged_mix.at["Fees first", "use"], 2.5 * 68)
+assert unchanged_mix.idxmax(axis=1).eq("fees").all()
+
 
 # Rebuild the old cost and mix step from annual group totals and exposure.
 annual_a = 180 * 64 + 9 * 1600
@@ -249,6 +307,22 @@ expect_rejection(zero_a.assign(members=0))
 expect_rejection(zero_a.assign(members=pd.Series([pd.NA, 90], dtype="Int64")))
 expect_rejection(trial_members, rates.query("group != 'A' or service != 'visit'"))
 print("Reversed groups and A only checked. Invalid membership and missing rates rejected.")
+
+# Recount the same experience with one more visit and unchanged exposure.
+experience = pd.DataFrame({
+    "visits": [4, 150], "member_years": [20, 1000],
+}, index=["own", "reference"])
+experience["before"] = experience.visits / experience.member_years
+experience["after"] = (experience.visits + 1) / experience.member_years
+experience["increase"] = experience.after - experience.before
+print("Effect of one extra visit on visits per member-year")
+print(experience.to_string())
+check(experience.at["own", "before"], blend(1))
+check(experience.at["reference", "before"], blend(0))
+check(experience.at["own", "increase"], 1 / 20)
+check(experience.at["reference", "increase"], 1 / 1000)
+assert experience.at["own", "increase"] > experience.at["reference", "increase"]
+
 
 check(blend(0), 0.15)
 check(blend(0.25), 0.15 + (0.20 - 0.15) / 4)

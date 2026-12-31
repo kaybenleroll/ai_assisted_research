@@ -183,6 +183,24 @@ check(extra_visits, 0.10 * (12 + 16))
 check(admission_uplift, 0.80 * 0.05 * 2100)
 check(visit_uplift, 0.80 * (20 - 10))
 
+# Compare growth against the original benefit, and the excess against the fee.
+leverage <- terms |>
+  transmute(service, benefit_growth = new_benefit / old_benefit - 1,
+            excess_share = excess / allowed)
+cat("Benefit growth and fixed excess as a share of the original fee\n")
+leverage |>
+  mutate(across(where(is.numeric), ~ sprintf("%.4f%%", 100 * .x))) |>
+  print()
+# A fixed excess leaves the entire fee increase in the covered balance.
+visit_terms <- filter(leverage, service == "visit")
+admission_terms <- filter(leverage, service == "admission")
+check(visit_terms$benefit_growth, 5 / 80)
+check(admission_terms$benefit_growth, 105 / 2000)
+check(visit_terms$excess_share, 1 / 5)
+check(admission_terms$excess_share, 1 / 21)
+stopifnot(visit_terms$benefit_growth > admission_terms$benefit_growth,
+          visit_terms$excess_share > admission_terms$excess_share)
+
 # Compare volumes before the change in use, on the two fixed memberships.
 volume <- alternative |>
   summarise(historical = sum(mix_count), .by = service) |>
@@ -211,6 +229,50 @@ cat(sprintf("Extra monthly benefit cost from that transfer: %.2f\n", mix_increas
 check(-movement$change[movement$group == "A"], gain)
 check(gain, 75 - 60)
 check(mix_increase, sum(trial_rows$mix_cost) - sum(alternative$mix_cost))
+
+# Reprice each transferred member-month at the new use and fee assumptions.
+new_rates <- rates |>
+  summarise(cost = sum(new_frequency * new_benefit), .by = group)
+new_rate <- setNames(new_rates$cost, new_rates$group)
+new_mix_increase <- gain * (new_rate[["B"]] - new_rate[["A"]])
+cat("Renewal benefit cost per member-month\n")
+print(mutate(new_rates, cost = sprintf("%.2f", cost)))
+cat(sprintf("Extra monthly cost of the same transfer at renewal: %.2f\n", new_mix_increase))
+check(new_rate[["A"]], (180 * 1.10 * 68 + 9 * 1684) / 900)
+check(new_rate[["B"]], (120 * 1.10 * 68 + 12 * 1684) / 300)
+check(new_mix_increase, sum(trial_rows$new_cost) - sum(alternative$new_cost))
+stopifnot(new_mix_increase > mix_increase)
+
+# Attribute each monthly increase twice. The second change takes the interaction.
+attribute <- function(rows) {
+  priced <- rows |>
+    left_join(select(terms, service, new_benefit), by = "service",
+              relationship = "many-to-one")
+  mixed <- sum(rows$mix_cost)
+  fees_first <- sum(priced$mix_count * priced$new_benefit)
+  extra_use <- sum((priced$new_count - priced$mix_count) * priced$new_benefit)
+  check(fees_first + extra_use, sum(rows$new_cost))
+  tibble(
+    order = c("Use first", "Fees first"),
+    mix = mixed - sum(alternative$mix_cost),
+    use = c(sum(rows$use_cost) - mixed, extra_use),
+    fees = c(sum(rows$new_cost) - sum(rows$use_cost), fees_first - mixed)
+  ) |>
+    mutate(largest = c("mix", "use", "fees")[max.col(cbind(mix, use, fees),
+                                                      ties.method = "first")])
+}
+
+increases <- attribute(trial_rows)
+cat("Monthly increases by attribution order\n")
+print(as.data.frame(increases), row.names = FALSE)
+check(increases$fees, c(30.8 * 4 + 2.2 * 84, 28 * 4 + 2.2 * 84))
+check(increases$use, c(2.8 * 64, 2.8 * 68))
+check(4400 + increases$mix + increases$use + increases$fees, rep(5799.20, 2))
+stopifnot(all(increases$largest == "mix"))
+# Without a transfer, fees dominate both orders.
+unchanged_mix <- attribute(alternative)
+check(unchanged_mix$use[unchanged_mix$order == "Fees first"], 2.5 * 68)
+stopifnot(all(unchanged_mix$largest == "fees"))
 
 # Scale annual service counts directly, allowing an omitted group to have no members.
 a <- sum(renewal$members[renewal$group == "A"])
@@ -266,6 +328,21 @@ expect_rejection(mutate(zero_a, members = 0))
 expect_rejection(mutate(zero_a, members = c(NA_real_, 90)))
 expect_rejection(trial_members, filter(rates, group != "A" | service != "visit"))
 cat("Reversed groups and A only checked. Invalid membership and missing rates rejected\n")
+
+# Recount the same experience with one more visit and unchanged exposure.
+experience <- tribble(
+  ~population, ~visits, ~member_years,
+  "own",             4,            20,
+  "reference",     150,          1000
+) |>
+  mutate(before = visits / member_years, after = (visits + 1) / member_years,
+         increase = after - before)
+cat("Effect of one extra visit on visits per member-year\n")
+print(as.data.frame(experience), row.names = FALSE)
+check(experience$before, blend(c(1, 0)))
+check(experience$increase, c(1 / 20, 1 / 1000))
+stopifnot(experience$increase[experience$population == "own"] >
+            experience$increase[experience$population == "reference"])
 
 check(blend(c(0, 0.25, 1)), c(0.15, 0.15 + (0.20 - 0.15) / 4, 0.20))
 # The reference now includes telephone visits excluded from the subgroup.
