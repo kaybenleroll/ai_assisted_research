@@ -5,7 +5,39 @@ const path = require('path');
 const { pathToFileURL } = require('url');
 const assert = require('assert').strict;
 
-async function check(file, browser) {
+async function checkGroups(page, browser, file, groups) {
+  const plain = await browser.newPage({ javaScriptEnabled: false });
+  try {
+    await plain.goto(pathToFileURL(file).href);
+    for (const ids of groups) {
+      const name = ids.join(',');
+      const first = page.locator('#' + CSSescape(ids[0]));
+      const group = page.locator('.code-tabs').filter({ has: first });
+      assert.equal(await group.count(), 1, 'Expected language group missing: ' + name);
+      const panels = group.getByRole('tabpanel', { includeHidden: true });
+      const actual = await panels.locator('div.sourceCode').evaluateAll(nodes => nodes.map(n => n.id));
+      assert.deepEqual(actual, ids, 'Wrong language group membership: ' + name);
+      const buttons = group.getByRole('tab');
+      assert.equal(await buttons.count(), ids.length, 'Wrong tab count: ' + name);
+      for (const [index, id] of ids.entries()) {
+        const code = plain.locator('#' + CSSescape(id));
+        const label = code.locator('xpath=preceding-sibling::*[1][self::p]/strong');
+        assert(await code.isVisible() && await label.isVisible(), 'Missing labelled block without JavaScript: ' + id);
+        const text = (await label.textContent()).trim();
+        const language = (await buttons.nth(index).textContent()).trim();
+        assert(language && text.endsWith(':') && (text === language + ':' || text.startsWith(language + ' ')),
+               'Wrong language label: ' + id);
+        assert.equal(await buttons.nth(index).getAttribute('aria-controls'),
+                     await panels.nth(index).getAttribute('id'), 'Wrong tab target: ' + id);
+        await buttons.nth(index).click();
+        assert(await panels.nth(index).isVisible(), 'Tab failed to reveal ' + id);
+      }
+      console.log('  PASS expected language group: ' + name);
+    }
+  } finally { await plain.close(); }
+}
+
+async function check(file, browser, groups) {
   const isMathml = file.endsWith('.mathml.html');
   const mathml = isMathml ? file : file.replace(/(?:\.mathjax)?\.html$/, '.mathml.html');
   const rendererTarget = isMathml ? file.replace(/\.mathml\.html$/, '.mathjax.html') : mathml;
@@ -79,6 +111,7 @@ async function check(file, browser) {
     const tree = await page.locator('body').ariaSnapshot();
     assert(tree.includes('navigation "Table of contents"') && tree.includes('main'), 'landmarks absent from accessibility snapshot');
     console.log('  PASS JavaScript on: skip focus, landmarks, first contents toggle and link');
+    if (groups.length) await checkGroups(page, browser, file, groups);
     if (!hasMathml && !file.endsWith('.mathml.html') && await page.locator('#math-mode-toggle').count()) {
       throw Error('renderer control exists but sibling MathML output is missing');
     }
@@ -105,9 +138,11 @@ function CSSescape(id) { return id.replace(/[^a-zA-Z0-9_-]/g, c => `\\${c.codePo
   const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
   let failures = 0;
   console.log(`Playwright ${require('playwright/package.json').version}; Chromium ${browser.version()}`);
-  for (const arg of process.argv.slice(2)) {
+  const args = process.argv.slice(2);
+  const groups = args.filter(arg => arg.startsWith('--group=')).map(arg => arg.slice(8).split(','));
+  for (const arg of args.filter(arg => !arg.startsWith('--group='))) {
     console.log(`CHECK ${arg}`);
-    try { await check(path.resolve('/repo', arg), browser); }
+    try { await check(path.resolve('/repo', arg), browser, groups); }
     catch (error) { failures++; console.log(`  FAIL ${error.message}`); }
   }
   await browser.close();
