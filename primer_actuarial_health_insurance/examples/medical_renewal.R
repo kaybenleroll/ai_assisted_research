@@ -99,7 +99,7 @@ print(as.data.frame(alt_service), row.names = FALSE)
 
 # Each step retains the previous changes. The mix step also includes a size
 # effect if the revised total membership differs from the original 100.
-# Changing fees last assigns the cost of higher use at higher fees to that step.
+# Applying fees last puts the fee increase on extra visits in the fee step.
 steps <- tribble(
   ~step,                  ~cost,
   "2024 monthly average", sum(rates$count * rates$old_benefit) / 12,
