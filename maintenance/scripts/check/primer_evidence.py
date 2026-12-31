@@ -54,13 +54,35 @@ def _is_placeholder(value: str) -> bool:
     return not value or bool(PLACEHOLDER_RE.search(value))
 
 
+def _outside_fences(text: str) -> str:
+    """Keep line numbers while excluding literal examples from the evidence."""
+    lines = text.splitlines()
+    fence = ""
+    for index, line in enumerate(lines):
+        if fence:
+            if re.fullmatch(rf" {{0,3}}{fence[0]}{{{len(fence)},}}[ \t]*", line):
+                fence = ""
+        else:
+            opening = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", line)
+            if not opening or (opening[1].startswith("`") and "`" in opening[2]):
+                continue
+            fence = opening[1]
+        lines[index] = ""
+    return "\n".join(lines)
+
+
 def _metadata(text: str, required: tuple[str, ...], errors: list[str], kind: str) -> dict[str, str]:
     found: dict[str, str] = {}
     locations: dict[str, int] = {}
     for number, line in enumerate(text.splitlines(), 1):
+        # A brief's later checkpoints have their own revision metadata.
+        if kind == "brief" and re.match(r"^ {0,3}#{2,6}\s", line):
+            break
         match = re.match(r"^\s*-\s*([^:]+):\s*(.*?)\s*$", line)
         if match:
             key = _clean(match.group(1))
+            if key in found and (key in required or key == "Readiness decision"):
+                errors.append(f"{kind}:{number}: duplicate metadata '{key}'")
             found[key] = _clean(match.group(2))
             locations[key] = number
     metadata_start = min((locations[key] for key in required if key in locations), default=1)
@@ -155,8 +177,11 @@ def _brief_matrix(text: str, tables: list[tuple[int, list[str], list[Row]]],
     matrix = None
     for start, headers, rows in tables:
         number = start + 1
-        table_lines.update(range(number, number + 2 + len(rows)))
+        # A stray data row followed by a separator can look like a header.
+        # Check those lines for detached matrix data as well as orphan rows.
+        table_lines.update(range(number + 1, number + 2 + len(rows)))
         if all(_pick(headers, field) for field in BRIEF_MATRIX):
+            table_lines.add(number)
             if number not in matrix_lines:
                 errors.append(f"brief:{number}: move the matrix under '{MATRIX_SECTION}'")
             elif matrix is not None:
@@ -168,11 +193,18 @@ def _brief_matrix(text: str, tables: list[tuple[int, list[str], list[Row]]],
 
     # A blank or prose line terminates a Markdown table. Do not lose rows
     # after that boundary, even if a later heading precedes the stray rows.
+    route_index = concept_index = None
+    if matrix is not None:
+        headers = matrix[1]
+        route_index = headers.index(_pick(headers, "Route ID"))
+        concept_index = headers.index(_pick(headers, "Concept ID"))
     for number, line in enumerate(lines, 1):
         if number in table_lines or "|" not in line:
             continue
         cells = _cells(line)
-        if number in matrix_lines or ROUTE_TIERS.intersection(cells):
+        looks_like_data = (route_index is not None and len(cells) == len(matrix[1])
+                           and ID_RE.fullmatch(cells[route_index]) and ID_RE.fullmatch(cells[concept_index]))
+        if number in matrix_lines or ROUTE_TIERS.intersection(cells) or looks_like_data:
             errors.append(f"brief:{number}: detached matrix row, keep rows contiguous under the header")
 
     if matrix is None:
@@ -190,6 +222,7 @@ def _brief_matrix(text: str, tables: list[tuple[int, list[str], list[Row]]],
 
 
 def _validate_brief(text: str, errors: list[str]) -> tuple[str, dict[tuple[str, str], str]]:
+    text = _outside_fences(text)
     meta = _metadata(text, BRIEF_FIELDS, errors, "brief")
     revision = meta.get("Source revision", "")
     if revision and not REVISION_RE.fullmatch(revision):
@@ -270,6 +303,7 @@ def validate(brief_path: Path, audit_path: Path) -> list[str]:
     if brief is None or audit is None:
         return errors
     brief_revision, expected = _validate_brief(brief, errors)
+    audit = _outside_fences(audit)
     audit_meta = _metadata(audit, AUDIT_FIELDS, errors, "audit")
     if "Adversarial depth gate" not in _headings(audit):
         errors.append("audit: required section 'Adversarial depth gate' is missing")

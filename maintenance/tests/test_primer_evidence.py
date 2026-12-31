@@ -189,6 +189,40 @@ class PrimerEvidenceTests(unittest.TestCase):
                 errors = MODULE.validate_brief(self.files(brief=changed)[0])
                 self.assertIn(diagnostic, "\n".join(errors))
 
+    def test_checkpoint_metadata_cannot_supply_or_override_brief_metadata(self):
+        checkpoint = "\n## First-draft reader checkpoint\n\n- Source revision: abcdef1234567\n"
+        for value in ("", "- Source revision: invalid\n"):
+            with self.subTest(value=value):
+                text = BRIEF.replace("- Source revision: abcdef1234567\n", value) + checkpoint
+                brief, audit = self.files(brief=text)
+                self.assertIn("Source revision", "\n".join(MODULE.validate_brief(brief)))
+                self.assertIn("Source revision", "\n".join(MODULE.validate(brief, audit)))
+        self.assertEqual(MODULE.validate(*self.files(brief=BRIEF + checkpoint)), [])
+
+    def test_literal_examples_cannot_replace_metadata(self):
+        for opener, closer in (("```markdown", "```"), ("  ~~~~text", " ~~~~~"), ("````", "````")):
+            with self.subTest(opener=opener):
+                example = f"\n{opener}\n- Readiness decision: ready\n- Source revision: wrong\n{closer}\n"
+                audit = AUDIT.replace("Readiness decision: ready", "Readiness decision: not-ready")
+                audit = audit.replace("| verified |", "| gap |") + example
+                self.assertEqual(MODULE.validate(*self.files(audit=audit)), [])
+                missing = audit.replace("- Readiness decision: not-ready\n", "")
+                self.assertIn("missing metadata 'Readiness decision'", "\n".join(
+                    MODULE.validate(*self.files(audit=missing))))
+                brief = BRIEF.replace("- Source revision: abcdef1234567", example)
+                self.assertIn("Source revision", "\n".join(MODULE.validate_brief(self.files(brief=brief)[0])))
+
+    def test_detached_rows_with_invalid_tiers_or_false_headers(self):
+        row = BRIEF.splitlines()[-1].replace("concept-one", "concept-two")
+        for tier in ("", "invalid", "primary"):
+            for suffix in ("", "|---|---|---|\n"):
+                with self.subTest(tier=tier, suffix=suffix):
+                    text = BRIEF + "\n## Notes\n\n" + row.replace("primary", tier) + "\n" + suffix
+                    line = len(BRIEF.splitlines()) + 4
+                    brief, audit = self.files(brief=text)
+                    for errors in (MODULE.validate_brief(brief), MODULE.validate(brief, audit)):
+                        self.assertIn(f"brief:{line}: detached matrix row", "\n".join(errors))
+
     def test_uppercase_ids_match_across_brief_audit_and_transition(self):
         brief = BRIEF.replace("route-one", "GI-PRICING").replace("concept-one", "GI-C01")
         audit = AUDIT.replace("route-one", "GI-PRICING").replace("concept-one", "GI-C01")
