@@ -17,10 +17,6 @@ cat("Annual gross, quota and occurrence totals (£000):", annual_gross, quota_to
 stop_loss <- min(max(annual_gross - 300, 0), 200)
 print(events)
 cat("Annual aggregate stop-loss recovery:", stop_loss, "\n")
-stopifnot(
-  sum(events$quota_share) == 150, sum(events$occurrence_layer) == 100,
-  stop_loss == 200
-)
 
 # Illustrative annual prices: quota premium less commission, and an
 # occurrence layer using this single year as a stipulated expected recovery.
@@ -32,6 +28,10 @@ layer_premium <- occurrence_total / (1 - 0.20)
 cat("Reinsurer quota premium net of ceding commission:", quota_net_premium,
     "\n")
 cat("Occurrence-layer indication:", layer_premium, "\n")
+stopifnot(
+  sum(events$quota_share) == 150, sum(events$occurrence_layer) == 100,
+  stop_loss == 200
+)
 stopifnot(quota_net_premium == 200, layer_premium == 125)
 
 # A separate comparable historical quarter supplies 400 / 350.

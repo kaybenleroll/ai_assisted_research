@@ -39,7 +39,7 @@ base <- base_case$annual
 first_share <- intensity * base_case$events$susceptibility[base_case$events$year == 2]
 location_losses <- location_values * first_share
 print(list(share = first_share, losses = location_losses, events = base_case$events))
-stopifnot(sum(location_losses) == sum(base$gross[base$year == 2]))
+stopifnot(abs(sum(location_losses) - base$gross[base$year == 2]) < 1e-8)
 
 # Inspect the annual outcomes before comparing thresholds.
 
@@ -117,6 +117,14 @@ print(list(
   net_rate = (315 + mean(base$net) + 110) / .70
 ))
 
+# Compare two buffers against the same funded mean, in £000.
+funded <- mean(base$net) + 35
+required <- net_q - mean(base$net)
+gap <- max(net_q - funded, 0)
+worst_gap <- max(base$net) - (mean(base$net) + required)
+print(list(funded = funded, quantile_gap = gap, required_buffer = required,
+           revised_worst_gap = worst_gap))
+
 # Verify annual outcomes, treaty recovery, exceedance and quantile hand values.
 stopifnot(
   all(base$gross == c(0, 100, 300, 400, 250)), all(base$ceded == c(
@@ -170,12 +178,6 @@ stopifnot(
   gross_q - mean(base$gross) == 90, net_q - mean(base$net) == 40
 )
 
-# Compare two buffers against the same funded mean, in £000.
-funded <- mean(base$net) + 35
-required <- net_q - mean(base$net)
-gap <- max(net_q - funded, 0)
-worst_gap <- max(base$net) - (mean(base$net) + required)
-print(list(funded = funded, quantile_gap = gap, revised_worst_gap = worst_gap))
 stopifnot(
   funded == 145, required == 40, gap == 5, worst_gap == 50,
   max(base$gross) == 400, max(base$net) == 200

@@ -38,7 +38,6 @@ stopifnot(
   heterogeneous$mse == heterogeneous$variance + (heterogeneous$mean - 600)^2
 )
 
-
 # sync:end cred-sampling
 # sync:begin cred-cash
 # A separate dated cash vignette: recoverable value is not yet available cash.
@@ -69,13 +68,6 @@ delayed_recovery <- 140
 opening_base <- position(base_recovery, horizon, valuation)
 opening_delayed <- position(delayed_recovery, late_receipt, valuation)
 
-stopifnot(
-  all(unlist(opening_base, use.names = FALSE) == c(1000, 150, 200)),
-  all(unlist(opening_delayed, use.names = FALSE) == c(1000, 140, 200)),
-  opening_base$cash + opening_base$receivable - opening_base$unpaid == 950,
-  opening_delayed$cash + opening_delayed$receivable -
-    opening_delayed$unpaid == 940
-)
 base <- position(base_recovery, horizon, horizon)
 delayed <- position(delayed_recovery, late_receipt, horizon)
 settled <- position(delayed_recovery, late_receipt, late_receipt)
@@ -91,6 +83,15 @@ print(bind_rows(
   base = base, delayed = delayed, settled = settled, .id = "scenario"
 ))
 
+print(list(opening_base = opening_base, opening_delayed = opening_delayed))
+
+stopifnot(
+  all(unlist(opening_base, use.names = FALSE) == c(1000, 150, 200)),
+  all(unlist(opening_delayed, use.names = FALSE) == c(1000, 140, 200)),
+  opening_base$cash + opening_base$receivable - opening_base$unpaid == 950,
+  opening_delayed$cash + opening_delayed$receivable -
+    opening_delayed$unpaid == 940
+)
 stopifnot(
   all(unlist(base, use.names = FALSE) == c(950, 0, 0)),
   all(unlist(delayed, use.names = FALSE) == c(800, 140, 0)),

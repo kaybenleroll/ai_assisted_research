@@ -26,12 +26,12 @@ rate = future_loss * 1000 / exposure / (1 - expense - margin)
 print('Ultimate, unpaid and future loss (£000):', ultimate, unpaid, future_loss)
 print('Gross rate (£ per policy-year):', rate)
 
-assert ultimate == 375 and unpaid == 175 and ordinary == 234 and future_loss == 334
-assert isclose(rate, 6680 / 7, rel_tol=0, abs_tol=1e-8)
 # The proposed internal limit is a decision trigger, not a capital requirement.
 trigger = 160
 trigger_gap = unpaid - trigger
 
-assert unpaid > trigger and unpaid - trigger == 15
+print('Unpaid excess over decision trigger (£000):', trigger_gap)
 
-print('Unpaid excess over decision trigger (£000):', unpaid - trigger)
+assert ultimate == 375 and unpaid == 175 and ordinary == 234 and future_loss == 334
+assert isclose(rate, 6680 / 7, rel_tol=0, abs_tol=1e-8)
+assert trigger_gap == 15

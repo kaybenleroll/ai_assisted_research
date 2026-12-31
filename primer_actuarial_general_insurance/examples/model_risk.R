@@ -65,29 +65,6 @@ pricing <- bind_rows(base = b, revised = r, .id = "scenario") |>
          net_rate = (ordinary_allowance + retained + treaty_cost) / loss_share)
 print(pricing, width = Inf)
 
-stopifnot(
-  all(r$gross == c(0, 250, 300, 400, 250)), all(r$ceded == c(
-    0, 50, 150, 200, 150
-  )),
-  mean(b$gross) == 210, mean(b$ceded) == 100, mean(r$gross) == 240,
-  mean(r$ceded) == 110, sum(b$gross > 200) == 3, sum(r$gross > 200) == 4,
-  sum(b$maximum > 200) == 2, sum(r$maximum > 200) == 2,
-  abs((315 + mean(r$gross)) / .70 - 5550 / 7) < 1e-8,
-  abs((315 + mean(r$gross - r$ceded) + 110) / .70 - 5550 / 7) < 1e-8
-)
-
-
-stopifnot(
-  all(counts(b$maximum) == c(4, 3, 3, 2, 1, 0, 0)),
-  all(counts(b$gross) == c(4, 3, 3, 3, 2, 1, 0)),
-  all(counts(r$maximum) == c(4, 4, 3, 2, 1, 0, 0)),
-  all(counts(r$gross) == c(4, 4, 4, 4, 2, 1, 0)),
-  all(counts(b$maximum, TRUE) == c(5, 4, 3, 3, 2, 1, 0)),
-  all(counts(b$gross, TRUE) == c(5, 4, 3, 3, 3, 2, 1)),
-  all(counts(r$maximum, TRUE) == c(5, 4, 4, 3, 2, 1, 0)),
-  all(counts(r$gross, TRUE) == c(5, 4, 4, 4, 4, 2, 1))
-)
-
 # Wilson interval for a hypothetical iid Bernoulli sample: k=3, n=5, z=1.96.
 n <- 5
 k <- 3
@@ -127,11 +104,6 @@ allocation <- tibble(scenario = c("base", "alternative"), event_ultimate = c(300
   )
 print(as.data.frame(allocation), row.names = FALSE)
 cat("Event paid and case (£000):", event_paid, event_case, "\n")
-stopifnot(
-  all(allocation$gross_unpaid == portfolio_ultimate - portfolio_paid),
-  all(allocation$net_unpaid == allocation$net_ultimate - allocation$net_paid),
-  all(allocation$net_unpaid == c(50, 60)), all(allocation$development == c(50, -10))
-)
 
 # On 1 February the £10,000 C2 payment reduces the £1 million opening cash.
 c2_payment <- 10
@@ -183,6 +155,32 @@ february |>
   as.data.frame() |>
   print(row.names = FALSE)
 
+# Fixed checks for the original catalogue, allocation and cash scenarios.
+stopifnot(
+  all(r$gross == c(0, 250, 300, 400, 250)), all(r$ceded == c(
+    0, 50, 150, 200, 150
+  )),
+  mean(b$gross) == 210, mean(b$ceded) == 100, mean(r$gross) == 240,
+  mean(r$ceded) == 110, sum(b$gross > 200) == 3, sum(r$gross > 200) == 4,
+  sum(b$maximum > 200) == 2, sum(r$maximum > 200) == 2,
+  abs((315 + mean(r$gross)) / .70 - 5550 / 7) < 1e-8,
+  abs((315 + mean(r$gross - r$ceded) + 110) / .70 - 5550 / 7) < 1e-8
+)
+stopifnot(
+  all(counts(b$maximum) == c(4, 3, 3, 2, 1, 0, 0)),
+  all(counts(b$gross) == c(4, 3, 3, 3, 2, 1, 0)),
+  all(counts(r$maximum) == c(4, 4, 3, 2, 1, 0, 0)),
+  all(counts(r$gross) == c(4, 4, 4, 4, 2, 1, 0)),
+  all(counts(b$maximum, TRUE) == c(5, 4, 3, 3, 2, 1, 0)),
+  all(counts(b$gross, TRUE) == c(5, 4, 3, 3, 3, 2, 1)),
+  all(counts(r$maximum, TRUE) == c(5, 4, 4, 3, 2, 1, 0)),
+  all(counts(r$gross, TRUE) == c(5, 4, 4, 4, 4, 2, 1))
+)
+stopifnot(
+  all(allocation$gross_unpaid == portfolio_ultimate - portfolio_paid),
+  all(allocation$net_unpaid == allocation$net_ultimate - allocation$net_paid),
+  all(allocation$net_unpaid == c(50, 60)), all(allocation$development == c(50, -10))
+)
 stopifnot(
   abs(event_unpaid + ordinary_unpaid - unpaid) < 1e-8,
   all(abs(february$net_unpaid - c(34, 64)) < 1e-8),

@@ -44,7 +44,7 @@ first_share = intensity * base["events"].loc[base["events"].year == 2, "suscepti
 location_losses = location_values * first_share
 print("Damage share, location losses and events (£000):",
       first_share, location_losses, base["events"])
-assert location_losses.sum() == base["annual"].loc[2, "gross"]
+assert isclose(location_losses.sum(), base["annual"].loc[2, "gross"], abs_tol=1e-8)
 
 # Inspect the annual outcomes before comparing thresholds.
 
@@ -107,6 +107,15 @@ net_excess = net_q - base['annual']['net'].mean()
 print('80% gross/net quantile and excess over mean:',
       gross_q, net_q, gross_excess, net_excess)
 
+# Compare two buffers against the same funded mean, in £000.
+annual = base["annual"]
+funded = annual.net.mean() + 35
+required = net_q - annual.net.mean()
+gap = max(net_q - funded, 0)
+worst_gap = annual.net.max() - (annual.net.mean() + required)
+print("Funded, quantile gap, required buffer and revised worst gap (£000):",
+      funded, gap, required, worst_gap)
+
 # Verify event, annual, exceedance and quantile results against hand values.
 occ, agg = base["annual"]["maximum"], base["annual"]["gross"]
 
@@ -145,13 +154,5 @@ assert (gross_q, net_q) == (300, 150)
 assert (gross_q - sum(base["annual"]["gross"]) / 5,
         net_q - sum(base["annual"]["net"]) / 5) == (90, 40)
 
-# Compare two buffers against the same funded mean, in £000.
-annual = base["annual"]
-funded = annual.net.mean() + 35
-required = net_q - annual.net.mean()
-gap = max(net_q - funded, 0)
-worst_gap = annual.net.max() - (annual.net.mean() + required)
-print("Funding, quantile gap, worst gap after increasing the buffer (£000):",
-      funded, gap, worst_gap)
 assert (funded, gap, required, worst_gap) == (145, 5, 40, 50)
 assert (annual.gross.max(), annual.net.max()) == (400, 200)

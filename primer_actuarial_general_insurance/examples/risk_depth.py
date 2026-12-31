@@ -4,10 +4,8 @@
 
 import pandas as pd
 
-
 def layer(loss, retention, limit):
     return min(max(loss - retention, 0), limit)
-
 
 def insured(damage, deductible, limit):
     return min(max(damage - deductible, 0), limit)
@@ -31,10 +29,6 @@ wrong_recovery = layer(physical, retention, occurrence_limit)
 retained = event - ceded
 print("Physical damage, insured, ceded, retained and wrong recovery (£000):",
       physical, event, ceded, retained, wrong_recovery)
-# Verify the policy and treaty boundaries.
-assert policies.insured.tolist() == [100, 100]
-assert (event, ceded, event - ceded) == (200, 100, 100)
-assert insured(20, 20, 100) == 0 and insured(200, 20, 100) == 100
 
 # Main catalogue year 4: cap the aggregate annual recovery at 150.
 events = [200, 200]
@@ -53,6 +47,10 @@ retained_after_cap = sum(events) - sum(capped)
 print("Annual retained before and after the cap (£000):", retained_before_cap, retained_after_cap)
 print('Per-event recoveries before and after the annual cap (£000):', uncapped, capped)
 # Verify the aggregate cap.
+# Verify the policy and treaty boundaries.
+assert policies.insured.tolist() == [100, 100]
+assert (event, ceded, event - ceded) == (200, 100, 100)
+assert insured(20, 20, 100) == 0 and insured(200, 20, 100) == 100
 assert uncapped == [100, 100] and capped == [100, 50]
 assert sum(events) - sum(capped) == 250 and remaining == 0
 

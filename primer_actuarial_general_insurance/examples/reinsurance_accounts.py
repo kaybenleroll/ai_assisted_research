@@ -14,9 +14,6 @@ print("Annual gross, quota and occurrence totals (£000):", annual_gross, quota_
 stop_loss = min(max(annual_gross - 300, 0), 200)
 print("Event recoveries:\n", events.to_string(index=False))
 print("Annual aggregate stop-loss recovery:", stop_loss)
-assert events.quota_share.sum() == 150
-assert events.occurrence_layer.sum() == 100
-assert stop_loss == 200
 
 # Illustrative annual prices: quota premium less commission, and an
 # occurrence layer using this single year as a stipulated expected recovery.
@@ -27,6 +24,9 @@ print("Gross ceded premium and commission (£000):", quota_premium, commission)
 layer_premium = occurrence_total / (1 - 0.20)
 print("Reinsurer quota premium net of ceding commission:", quota_net_premium)
 print("Occurrence-layer indication:", layer_premium)
+assert events.quota_share.sum() == 150
+assert events.occurrence_layer.sum() == 100
+assert stop_loss == 200
 assert quota_net_premium == 200 and layer_premium == 125
 
 # A separate comparable historical quarter supplies 400 / 350.

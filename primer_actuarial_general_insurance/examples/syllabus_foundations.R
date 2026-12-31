@@ -15,10 +15,8 @@ variance_annual <- frequency * second_moment
 # The Poisson count has variance equal to its mean.
 size_component <- frequency * mean((severity - mean(severity))^2)
 count_component <- frequency * mean(severity)^2
-stopifnot(
-  second_moment == 50000,
-  size_component + count_component == variance_annual
-)
+cat("Severity and count components (£²):", size_component, count_component, "\n")
+stopifnot(abs(size_component + count_component - variance_annual) < 1e-8)
 zero_probability <- exp(-frequency)
 
 # Retain empty years when grouping simulated event losses.
@@ -71,7 +69,6 @@ cat(
   higher_tail, "\n"
 )
 
-
 # sync:end syllabus-foundations-compound
 # sync:begin syllabus-foundations-credibility
 # A normal prior and normal observations yield a precision-weighted mean.
@@ -79,7 +76,9 @@ prior_mean <- 400
 prior_variance <- 100^2
 observation_variance <- 200^2
 observed_mean <- 600
-credibility <- tibble(observations = c(4, 1)) |>
+credibility <- tibble(
+  scenario = c("selected", "alternative"), observations = c(4, 1)
+) |>
   mutate(
     weight = prior_variance /
       (prior_variance + observation_variance / observations),
@@ -101,9 +100,9 @@ credibility <- credibility |>
 cat("Prior precision and classical K:", prior_precision, K, "\n")
 print(credibility, width = Inf)
 
-# Use the four-observation posterior in a 70% loss-ratio indication.
+# Use the selected posterior in a 70% loss-ratio indication.
 selected_loss_cost <- credibility |>
-  filter(observations == 4) |>
+  filter(scenario == "selected") |>
   pull(posterior_mean)
 selected_premium <- selected_loss_cost / .70
 cat(
@@ -118,7 +117,9 @@ cat(
 layer_events <- tibble(gross_loss = c(100, 200, 300), probability = 1 / 3) |>
   mutate(layer_recovery = pmin(pmax(gross_loss - 100, 0), 150))
 mean_recovery <- sum(layer_events$probability * layer_events$layer_recovery)
-scenarios <- tibble(annual_frequency = c(1.2, 1.5)) |>
+scenarios <- tibble(
+  scenario = c("base", "higher"), annual_frequency = c(1.2, 1.5)
+) |>
   mutate(
     annual_recovery = annual_frequency * mean_recovery,
     premium = annual_recovery / (1 - .20 - .10)
@@ -127,10 +128,9 @@ print(layer_events)
 print(scenarios)
 
 # Compare two separate bases; equal ceded means do not equate the models.
-exposure_gross_mean <- 1.2 * mean(layer_events$gross_loss)
-exposure_ceded_mean <- scenarios |>
-  filter(annual_frequency == 1.2) |>
-  pull(annual_recovery)
+base <- scenarios |> filter(scenario == "base")
+exposure_gross_mean <- base$annual_frequency * mean(layer_events$gross_loss)
+exposure_ceded_mean <- base$annual_recovery
 exposure_retained_mean <- exposure_gross_mean - exposure_ceded_mean
 # Frozen comparison from the separate five-year catalogue.
 catalogue_gross_mean <- 210
@@ -153,10 +153,6 @@ burning_cost <- mean(history$ceded)
 biased_cost <- mean(history$ceded[history$gross > 0])
 cat("Burning cost omitting the empty year (£000):", biased_cost, "\n")
 print(list(annual_burning_cost = burning_cost, premium = burning_cost / .70))
-stopifnot(
-  all(history$ceded == c(0, 50, 100, 150)), burning_cost == 75,
-  abs(burning_cost / .70 - 750 / 7) < 1e-8
-)
 
 # Average over every event for pricing, or only exceedances for mean excess.
 excess <- tidyr::crossing(attachment = c(100, 250), loss = layer_events$gross_loss) |>
@@ -195,13 +191,15 @@ cat(
   quantile_95, quantile_95 - expected_annual, "\n"
 )
 
-posterior_four <- credibility |>
-  filter(observations == 4) |>
+selected_variance <- credibility |>
+  filter(scenario == "selected") |>
   pull(posterior_variance)
 
 # Check arithmetic and broad simulation tolerances, not model validity.
 stopifnot(
-  size_component == 20000, count_component == 80000,
+  all(history$ceded == c(0, 50, 100, 150)), burning_cost == 75,
+  abs(burning_cost / .70 - 750 / 7) < 1e-8,
+  second_moment == 50000, size_component == 20000, count_component == 80000,
   expected_annual == 400, variance_annual == 100000,
   higher_expected == 600, abs(mean(higher_annual$loss) - higher_expected) < 8,
   selected_loss_cost == 500, abs(selected_premium - 500 / .7) < 1e-10,
@@ -212,7 +210,7 @@ stopifnot(
   abs(mean(annual$loss == 0) - zero_probability) < .005,
   all(abs(credibility$weight - c(.5, .2)) < 1e-10),
   all(abs(credibility$posterior_mean - c(500, 440)) < 1e-10),
-  posterior_four == 5000,
+  selected_variance == 5000,
   all(abs(credibility$classical_estimate - c(500, 440)) < 1e-10),
   all(layer_events$layer_recovery == c(0, 100, 150)),
   all(abs(scenarios$annual_recovery - c(100, 125)) < 1e-10),

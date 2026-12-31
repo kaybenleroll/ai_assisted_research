@@ -107,7 +107,7 @@ stopifnot(
 # Discrete gross severity in £000. This is not a fitted market curve.
 severity <- c(100, 200, 300)
 mean_severity <- mean(severity)
-attachments <- tibble(limit = c(0, 100, 250, 300)) |>
+attachments <- tibble(limit = c(0, 100, 200, 250, 300)) |>
   rowwise() |>
   mutate(
     limited_mean = mean(pmin(severity, limit)),
@@ -135,7 +135,7 @@ cat(
 )
 stopifnot(
   mean_severity == 200,
-  all(abs(attachments$normalized - c(0, .5, 11 / 12, 1)) < 1e-12),
+  all(abs(attachments$normalized - c(0, .5, 5 / 6, 11 / 12, 1)) < 1e-12),
   abs(layer_mean - 250 / 3) < 1e-10,
   abs(annual_layer - 100) < 1e-10, abs(layer_premium - 1000 / 7) < 1e-10
 )

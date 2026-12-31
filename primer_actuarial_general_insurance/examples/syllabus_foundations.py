@@ -19,7 +19,7 @@ variance_annual = frequency * second_moment
 size_component = frequency * np.mean((severity - severity.mean()) ** 2)
 count_component = frequency * severity.mean() ** 2
 print('Severity and count components (£²):', size_component, count_component)
-assert size_component + count_component == variance_annual
+assert np.isclose(size_component + count_component, variance_annual)
 zero_probability = math.exp(-frequency)
 
 # Simulate event counts then severities within each annual count.
@@ -58,7 +58,6 @@ print('Mean and probability above £600, base:', simulation_mean, base_tail)
 print('Mean and probability above £600, higher severity:',
       higher_annual.mean(), higher_tail)
 
-
 # sync:end syllabus-foundations-compound
 # sync:begin syllabus-foundations-credibility
 # A normal prior and a normal observation model give a precision-weighted mean.
@@ -66,7 +65,9 @@ prior_mean = 400.0
 prior_variance = 100.0 ** 2
 observation_variance = 200.0 ** 2
 observed_mean = 600.0
-sample_sizes = pd.DataFrame({'observations': [4, 1]})
+sample_sizes = pd.DataFrame({
+    'scenario': ['selected', 'alternative'], 'observations': [4, 1]
+})
 sample_sizes['weight'] = prior_variance / (
     prior_variance + observation_variance / sample_sizes['observations']
 )
@@ -91,13 +92,12 @@ print("Prior precision and classical K:", prior_precision, K)
 print('Credibility and normal posterior:')
 print(sample_sizes.to_string(index=False))
 
-# Use the four-observation posterior loss cost in a 70% loss-ratio indication.
-by_size = sample_sizes.set_index("observations")
-selected_loss_cost = by_size.loc[4, "posterior_mean"]
+# Use the selected posterior loss cost in a 70% loss-ratio indication.
+by_scenario = sample_sizes.set_index("scenario")
+selected_loss_cost = by_scenario.loc["selected", "posterior_mean"]
 selected_premium = selected_loss_cost / .70
 print('Selected loss cost and gross premium per exposure (£):',
       selected_loss_cost, selected_premium)
-
 
 # sync:end syllabus-foundations-credibility
 # sync:begin syllabus-foundations-layer
@@ -106,7 +106,9 @@ events = pd.DataFrame({'gross_loss': [100.0, 200.0, 300.0]})
 events['probability'] = 1 / 3
 events['layer_recovery'] = (events['gross_loss'] - 100).clip(lower=0, upper=150)
 mean_recovery = (events['probability'] * events['layer_recovery']).sum()
-scenarios = pd.DataFrame({'annual_frequency': [1.2, 1.5]})
+scenarios = pd.DataFrame({
+    'scenario': ['base', 'higher'], 'annual_frequency': [1.2, 1.5]
+})
 scenarios['annual_recovery'] = scenarios['annual_frequency'] * mean_recovery
 scenarios['premium'] = scenarios['annual_recovery'] / (1 - .20 - .10)
 print('Exposure-based occurrence layer (£000):')
@@ -114,9 +116,9 @@ print(events.to_string(index=False))
 print(scenarios.to_string(index=False))
 
 # Compare separate gross and ceded bases; equal ceded means do not equate models.
-exposure_gross_mean = 1.2 * events['gross_loss'].mean()
-by_frequency = scenarios.set_index("annual_frequency")
-exposure_ceded_mean = by_frequency.loc[1.2, "annual_recovery"]
+base = scenarios.set_index("scenario").loc["base"]
+exposure_gross_mean = base.annual_frequency * events['gross_loss'].mean()
+exposure_ceded_mean = base.annual_recovery
 exposure_retained_mean = exposure_gross_mean - exposure_ceded_mean
 # Frozen comparison from the separate five-year catalogue.
 catalogue_gross_mean = 210.0
@@ -136,25 +138,24 @@ biased_cost = history.loc[history.gross > 0, "ceded"].mean()
 print("Burning cost omitting the empty year (£000):", biased_cost)
 print("Historical annual burning cost and loaded premium (£000):",
       burning_cost, burning_cost / .70)
-assert history.ceded.tolist() == [0, 50, 100, 150] and burning_cost == 75
-assert np.isclose(burning_cost / .70, 750 / 7)
-
 # Average over every event for pricing, or only exceedances for mean excess.
 unconditional = {}
-for attachment, target in [(100, 150), (250, 50)]:
+conditional_means = {}
+for attachment in (100, 250):
     excess = (events.gross_loss - attachment).clip(lower=0)
     above = excess > 0
     unconditional[attachment] = excess.mean()
     conditional = excess[above].mean()
+    conditional_means[attachment] = conditional
     print("Excess amounts and probability of exceedance:", excess.tolist(), above.mean())
     print("Attachment, expected excess and conditional mean excess (£000):",
           attachment, excess.mean(), conditional)
-    assert conditional == target
     assert np.isclose(excess.mean(), above.mean() * conditional)
 
 excess_difference = unconditional[100] - unconditional[250]
 print("Difference of unconditional excesses (£000):", excess_difference)
-assert np.isclose(excess_difference, mean_recovery) and biased_cost == 100
+assert np.isclose(excess_difference, mean_recovery)
+assert conditional_means == {100: 150, 250: 50} and biased_cost == 100
 
 # Thin into two independent Poisson counts. Use the same frequency and sizes.
 unit = int(min(severity))
@@ -176,7 +177,10 @@ print("Loss probabilities (£100 units from zero):", probabilities)
 print('95% aggregate quantile and excess over mean (£):',
       quantile_95, quantile_95 - expected_annual)
 
+assert np.isclose(burning_cost / .70, 750 / 7)
+
 # Hand checks and generous Monte Carlo tolerances are not model validation.
+assert history.ceded.tolist() == [0, 50, 100, 150] and burning_cost == 75
 assert np.allclose(sample_sizes.classical_estimate, [500, 440])
 assert (second_moment, size_component, count_component) == (50_000, 20_000, 80_000)
 assert expected_annual == 400 and variance_annual == 100_000
@@ -190,7 +194,7 @@ assert catalogue_retained_mean == 110
 assert quantile_95 == 1000
 assert np.allclose(sample_sizes['weight'], [.5, .2])
 assert np.allclose(sample_sizes['posterior_mean'], [500, 440])
-assert np.isclose(by_size.loc[4, "posterior_variance"], 5000)
+assert np.isclose(by_scenario.loc["selected", "posterior_variance"], 5000)
 assert np.allclose(events['layer_recovery'], [0, 100, 150])
 assert np.allclose(scenarios['annual_recovery'], [100, 125])
 assert np.allclose(scenarios['premium'], [100 / .7, 125 / .7])

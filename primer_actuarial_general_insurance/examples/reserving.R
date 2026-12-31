@@ -115,7 +115,6 @@ records <- crossing(year = 2022:2024, calendar = 2022:2024) |>
 print("Observed development cells (£000):")
 print(records)
 
-
 cell <- function(year, age, field, data = records) {
   values <- data |>
     filter(.data$year == .env$year, .data$age == .env$age) |>
@@ -176,6 +175,39 @@ cat("Reduction in ordinary development (£000):", development_drop, "\n")
 print(bind_rows(December = december, February = february, .id = "date") |>
         summarise(across(where(is.numeric), sum), .by = date))
 
+# sync:end reserving-triangle
+# sync:begin reserving-diagnostics
+# Prior: 1,000 policy-years at 0.65 (£000) per policy-year.
+prior <- 1000 * .65
+emerged <- 1 / cdf
+bf <- incurred + prior * (1 - emerged)
+print(list(prior = prior, emerged = emerged, remaining_prior = prior * (1 - emerged)))
+
+# Revised case adequacy: £50k higher incurred, paid unchanged.
+changed <- incurred + 50
+chain_changed <- changed * cdf
+bf_changed <- changed + prior * (1 - 1 / cdf)
+alternative_cdf <- 1.1 # sensitivity, not a measured correction
+bf_alternative <- changed + prior * (1 - 1 / alternative_cdf)
+
+# Separate outstanding expenses and salvage, not included in loss estimate.
+claim_specific <- 8
+shared <- 12
+expense <- claim_specific + shared
+print(list(claim_specific = claim_specific, shared = shared, expense = expense))
+salvage <- 10
+gross_with_expense <- unpaid + expense
+net_after_salvage <- gross_with_expense - salvage
+
+print(list(
+  bf_ultimate = bf, bf_unpaid = bf - paid,
+  revised_paid = paid, revised_case = changed - paid, revised_incurred = changed,
+  alternative_bf_unpaid = bf_alternative - paid,
+  revised_chain = chain_changed, revised_bf = bf_changed,
+  alternative_bf = bf_alternative, gross_with_expense = gross_with_expense,
+  net_after_salvage = net_after_salvage
+))
+
 # Fixed checks for the original observations.
 stopifnot(abs(development_drop - 46) < 1e-8)
 stopifnot(
@@ -216,42 +248,6 @@ stopifnot(
   nrow(ordinary) == 1, abs(ordinary$unpaid - 84) < 1e-8,
   abs(ordinary$development - 4) < 1e-8, abs(sum(february$unpaid) - 184) < 1e-8
 )
-# sync:end reserving-triangle
-# sync:begin reserving-diagnostics
-# Prior: 1,000 policy-years at 0.65 (£000) per policy-year.
-prior <- 1000 * .65
-emerged <- 1 / cdf
-bf <- incurred + prior * (1 - emerged)
-print(list(prior = prior, emerged = emerged, remaining_prior = prior * (1 - emerged)))
-
-
-# Revised case adequacy: £50k higher incurred, paid unchanged.
-changed <- incurred + 50
-chain_changed <- changed * cdf
-bf_changed <- changed + prior * (1 - 1 / cdf)
-alternative_cdf <- 1.1 # sensitivity, not a measured correction
-bf_alternative <- changed + prior * (1 - 1 / alternative_cdf)
-
-
-# Separate outstanding expenses and salvage, not included in loss estimate.
-claim_specific <- 8
-shared <- 12
-expense <- claim_specific + shared
-print(list(claim_specific = claim_specific, shared = shared, expense = expense))
-salvage <- 10
-gross_with_expense <- unpaid + expense
-net_after_salvage <- gross_with_expense - salvage
-
-
-print(list(
-  bf_ultimate = bf, bf_unpaid = bf - paid,
-  revised_paid = paid, revised_case = changed - paid, revised_incurred = changed,
-  alternative_bf_unpaid = bf_alternative - paid,
-  revised_chain = chain_changed, revised_bf = bf_changed,
-  alternative_bf = bf_alternative, gross_with_expense = gross_with_expense,
-  net_after_salvage = net_after_salvage
-))
-
 # Fixed checks for the original assumptions.
 stopifnot(abs(emerged - 5/6) < 1e-8, changed == 550, expense == 20)
 stopifnot(abs(bf - 1825 / 3) < 1e-8, abs(bf - paid - 625 / 3) < 1e-8)

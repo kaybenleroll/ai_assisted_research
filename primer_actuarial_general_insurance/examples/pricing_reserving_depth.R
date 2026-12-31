@@ -17,16 +17,13 @@ loss_counts <- vapply(
 )
 exceedance <- mean(losses > 300)
 print(list(allocations = table(losses), exceedance = exceedance))
-stopifnot(mean(losses) == expected_count * expected_severity)
-stopifnot(all(loss_counts == c(4, 4, 1, 4, 2, 1)),
-          mean(losses) == 200, sum(losses > 300) == 3)
+stopifnot(abs(mean(losses) - expected_count * expected_severity) < 1e-10)
 fixed <- expand.grid(n1 = 0:1, n2 = 0:1)
 fixed_losses <- expected_severity * (fixed$n1 + fixed$n2)
 
 fixed_exceedance <- mean(fixed_losses > 300)
 print(list(fixed_severity = expected_severity, fixed_mean = mean(fixed_losses),
            fixed_exceedance = fixed_exceedance))
-stopifnot(mean(fixed_losses) == 200, sum(fixed_losses > 300) == 1)
 
 # Seeded simulation estimates the enumerated probability; not model validation.
 set.seed(417)
@@ -40,18 +37,24 @@ simulated <- mean(sim)
 
 print(list(simulated_exceedance_probability = simulated))
 
+stopifnot(all(loss_counts == c(4, 4, 1, 4, 2, 1)),
+          mean(losses) == 200, sum(losses > 300) == 3)
+stopifnot(mean(fixed_losses) == 200, sum(fixed_losses > 300) == 1)
 stopifnot(abs(simulated - exceedance) < .02)
 
 # Chosen credibility weight: no claim that either hypothetical group truth is
 # known.
 # The stipulated weight combines own and complementary experience; it is not
 # estimated here.
-blend <- .25 * 600 + .75 * 400
+own <- 600
+complement <- 400
+weight <- .25
+blend <- weight * own + (1 - weight) * complement
 
-print(list(credibility_blend = blend, bias_if_own_true = blend - 600,
-           bias_if_complement_true = blend - 400))
+print(list(credibility_blend = blend, bias_if_own_true = blend - own,
+           bias_if_complement_true = blend - complement))
 
-stopifnot(blend == 450, blend - 600 == -150, blend - 400 == 50)
+stopifnot(blend == 450, blend - own == -150, blend - complement == 50)
 
 # sync:end legacy-aggregate
 
@@ -143,11 +146,6 @@ moved_paid <- original_totals$paid - delayed_totals$paid
 moved_case <- original_totals$incurred - delayed_totals$incurred - moved_paid
 print(list(original = original_totals, delayed = delayed_totals,
            moved_paid = moved_paid, moved_case = moved_case))
-stopifnot(moved_paid == 80000, moved_case == 20000)
-stopifnot(
-  all(unlist(dated_snapshot(original), use.names = FALSE) == c(400000, 500000)),
-  all(unlist(dated_snapshot(delayed), use.names = FALSE) == c(320000, 400000))
-)
 paid <- delayed_totals$paid
 incurred <- delayed_totals$incurred
 prior <- 650000
@@ -166,6 +164,12 @@ print(list(
   new_chain_unpaid = new_chain - paid, new_bf_unpaid = new_bf - paid
 ))
 
+# Fixed checks on the original displacement and reserve results.
+stopifnot(moved_paid == 80000, moved_case == 20000)
+stopifnot(
+  all(unlist(dated_snapshot(original), use.names = FALSE) == c(400000, 500000)),
+  all(unlist(dated_snapshot(delayed), use.names = FALSE) == c(320000, 400000))
+)
 stopifnot(
   abs(old_chain - paid - 160000) < 1e-8, abs(old_bf - paid - 565000 / 3) < 1e-8,
   abs(new_chain - paid - 280000) < 1e-8, abs(new_bf - paid - 890000 / 3) < 1e-8,

@@ -23,8 +23,6 @@ def summary(events):
 
 base_annual = summary(base)
 
-assert base_annual.loc[1, 'gross'] == 0
-assert base.loc[base['year'] == 4, 'loss'].tolist() == [200, 200]
 revised_annual = summary(revised)
 
 print('Base annual catalogue (£000):')
@@ -62,27 +60,6 @@ pricing["gross_rate"] = (ordinary_allowance + pricing.gross) / loss_share
 pricing["net_rate"] = (ordinary_allowance + pricing.retained + treaty_cost) / loss_share
 print("Annual means (£000) and prices (£ per policy-year):\n", pricing)
 
-assert revised_annual['gross'].tolist() == [0,250,300,400,250]
-assert revised_annual['ceded'].tolist() == [0,50,150,200,150]
-assert sum(base_annual['gross']) / 5 == 210 and sum(base_annual['ceded']) / 5 == 100
-assert sum(revised_annual['gross']) / 5 == 240 and sum(revised_annual['ceded']) / 5 == 110
-assert sum(x > 200 for x in base_annual['gross']) == 3
-assert sum(x > 200 for x in revised_annual['gross']) == 4
-assert sum(x > 200 for x in base_annual['maximum']) == 2
-assert sum(x > 200 for x in revised_annual['maximum']) == 2
-assert isclose((315 + sum(revised_annual['gross']) / 5) / .70, 5550 / 7)
-assert isclose((315 + (sum(revised_annual['gross']) -
-                       sum(revised_annual['ceded'])) / 5 + 110) / .70,
-               5550 / 7)
-
-assert counts(base_annual['maximum']) == [4,3,3,2,1,0,0]
-assert counts(base_annual['gross']) == [4,3,3,3,2,1,0]
-assert counts(revised_annual['maximum']) == [4,4,3,2,1,0,0]
-assert counts(revised_annual['gross']) == [4,4,4,4,2,1,0]
-assert counts(base_annual['maximum'], True) == [5,4,3,3,2,1,0]
-assert counts(base_annual['gross'], True) == [5,4,3,3,3,2,1]
-assert counts(revised_annual['maximum'], True) == [5,4,4,3,2,1,0]
-assert counts(revised_annual['gross'], True) == [5,4,4,4,4,2,1]
 # Wilson interval for a hypothetical iid Bernoulli sample: k=3, n=5, z=1.96.
 n = 5
 k = 3
@@ -119,8 +96,6 @@ print("Historical allocation (£000):\n", allocation.T)
 print("Event paid and case (£000):", event_paid, event_case)
 assert (allocation.gross_unpaid == portfolio_ultimate - portfolio_paid).all()
 assert (allocation.net_unpaid == allocation.net_ultimate - allocation.net_paid).all()
-assert allocation.net_unpaid.tolist() == [50, 60]
-assert allocation.development.tolist() == [50, -10]
 
 # On 1 February the £10,000 C2 payment reduces the £1 million opening cash.
 c2_payment = 10
@@ -167,6 +142,32 @@ print(f"Gross and net rates (£ per policy-year): {gross_rate:.2f} {rate:.2f}")
 print("February receipts, net unpaid, stressed surplus and trigger gap (£000):")
 print(february.round(3).to_string())
 
+# Fixed checks for the original catalogue, allocation and cash scenarios.
+assert base_annual.loc[1, 'gross'] == 0
+assert base.loc[base['year'] == 4, 'loss'].tolist() == [200, 200]
+assert revised_annual['gross'].tolist() == [0,250,300,400,250]
+assert revised_annual['ceded'].tolist() == [0,50,150,200,150]
+assert sum(base_annual['gross']) / 5 == 210 and sum(base_annual['ceded']) / 5 == 100
+assert sum(revised_annual['gross']) / 5 == 240 and sum(revised_annual['ceded']) / 5 == 110
+assert sum(x > 200 for x in base_annual['gross']) == 3
+assert sum(x > 200 for x in revised_annual['gross']) == 4
+assert sum(x > 200 for x in base_annual['maximum']) == 2
+assert sum(x > 200 for x in revised_annual['maximum']) == 2
+assert isclose((315 + sum(revised_annual['gross']) / 5) / .70, 5550 / 7)
+assert isclose((315 + (sum(revised_annual['gross']) -
+                       sum(revised_annual['ceded'])) / 5 + 110) / .70,
+               5550 / 7)
+
+assert counts(base_annual['maximum']) == [4,3,3,2,1,0,0]
+assert counts(base_annual['gross']) == [4,3,3,3,2,1,0]
+assert counts(revised_annual['maximum']) == [4,4,3,2,1,0,0]
+assert counts(revised_annual['gross']) == [4,4,4,4,2,1,0]
+assert counts(base_annual['maximum'], True) == [5,4,3,3,2,1,0]
+assert counts(base_annual['gross'], True) == [5,4,3,3,3,2,1]
+assert counts(revised_annual['maximum'], True) == [5,4,4,3,2,1,0]
+assert counts(revised_annual['gross'], True) == [5,4,4,4,4,2,1]
+assert allocation.net_unpaid.tolist() == [50, 60]
+assert allocation.development.tolist() == [50, -10]
 assert isclose(event_unpaid + ordinary_unpaid, unpaid)
 assert isclose(february.loc["full", "net_unpaid"], 34) and isclose(gross_rate, 741)
 assert isclose(february.loc["reduced", "net_unpaid"], 64)

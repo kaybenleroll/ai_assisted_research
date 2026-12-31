@@ -6,7 +6,7 @@ library(tibble)
 # A covariance calculation describes spread, not a regulatory capital charge.
 first_sd <- 100
 second_sd <- 60
-correlations <- tibble(correlation = c(.25, 1)) |>
+correlations <- tibble(scenario = c("base", "stress"), correlation = c(.25, 1)) |>
   mutate(
     covariance = correlation * first_sd * second_sd,
     variance = first_sd^2 + second_sd^2 + 2 * covariance,
@@ -36,7 +36,7 @@ payment_due <- gross_unpaid
 facility <- 140
 net_unpaid <- gross_unpaid - expected_recovery
 # The stress adds the change in spread to the claim due before collection.
-baseline_sd <- correlations |> filter(correlation == .25) |> pull(aggregate_sd)
+baseline_sd <- correlations |> filter(scenario == "base") |> pull(aggregate_sd)
 funding <- correlations |>
   mutate(
     increment = aggregate_sd - baseline_sd,
@@ -50,11 +50,6 @@ funding |>
   mutate(across(where(is.numeric), ~ round(.x, 3))) |>
   as.data.frame() |>
   print(row.names = FALSE)
-stopifnot(
-  all(round(funding$required, 3) == c(120, 151.159)),
-  all(funding$draw == c(120, 140)),
-  all(round(funding$unfunded, 3) == c(0, 11.159))
-)
 
 # Freeze the revised forecast before revealing the fourth period.
 original_forecast <- 100
@@ -121,10 +116,14 @@ cat("Asset maturity: 2025-04-01; no proceeds included in the bridge.\n")
 
 # Independent hand targets; these are not statutory measurements.
 stopifnot(
+  all(round(funding$required, 3) == c(120, 151.159)),
+  all(funding$draw == c(120, 140)),
+  all(round(funding$unfunded, 3) == c(0, 11.159))
+)
+stopifnot(
   joint_ratio == 10, abs(tail$both_events[tail$scenario == "independent"] - .01) < 1e-12,
-  abs((correlations |> filter(correlation == .25) |> pull(aggregate_sd)) -
-        sqrt(16600)) < 1e-10,
-  (correlations |> filter(correlation == 1) |> pull(aggregate_sd)) == 160,
+  abs(baseline_sd - sqrt(16600)) < 1e-10,
+  (correlations |> filter(scenario == "stress") |> pull(aggregate_sd)) == 160,
   all(abs(tail$both_events + tail$one_event + tail$neither_event - 1) < 1e-10),
   net_unpaid == 60,
   all(cash_cases$funding_needed == c(0, 120, 120)),

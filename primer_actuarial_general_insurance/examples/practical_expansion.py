@@ -48,7 +48,7 @@ print("Payment before and after the limit (£):", before_limit, binding_payment)
 higher = by_scenario.loc["W001", "higher deductible"]
 assert renewal.expected_loss == 1200 and abs(renewal.premium - 13000 / 7) < 1e-10
 assert higher.expected_loss == 900 and abs(higher.premium - 10000 / 7) < 1e-10
-assert abs(renewal_change - 225 / 14) < 1e-10
+assert renewal_change is not None and abs(renewal_change - 225 / 14) < 1e-10
 assert binding_payment == 100000
 # sync:end practical-workshop
 
@@ -90,7 +90,7 @@ assert frequency_severity - paid_to_date == 116 and chain_ladder - paid_to_date 
 # Discrete gross severity in £000. This is not a fitted market curve.
 severity = pd.Series([100.0, 200.0, 300.0])
 mean_severity = severity.mean()
-attachments = pd.DataFrame({"limit": [0.0, 100.0, 250.0, 300.0]})
+attachments = pd.DataFrame({"limit": [0.0, 100.0, 200.0, 250.0, 300.0]})
 limited = pd.DataFrame({limit: severity.clip(upper=limit) for limit in attachments.limit})
 attachments["limited_mean"] = limited.mean().to_numpy()
 direct_recovery = (severity - 100).clip(lower=0, upper=150)
@@ -105,7 +105,7 @@ print("Layer mean per event, annual recovery, premium (£000):",
       layer_mean, annual_layer, layer_premium)
 assert mean_severity == 200
 assert all(abs(actual - expected) < 1e-12 for actual, expected in zip(
-    attachments.normalized, [0, 0.5, 11 / 12, 1]
+    attachments.normalized, [0, 0.5, 5 / 6, 11 / 12, 1]
 ))
 assert abs(layer_mean - 250 / 3) < 1e-10
 assert abs(annual_layer - 100) < 1e-10 and abs(layer_premium - 1000 / 7) < 1e-10

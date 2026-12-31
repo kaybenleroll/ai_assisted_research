@@ -27,12 +27,6 @@ wrong_recovery <- layer(physical, retention, occurrence_limit)
 retained <- event - ceded
 cat("Physical damage, insured, ceded, retained and wrong recovery (£000):",
     physical, event, ceded, retained, wrong_recovery, "\n")
-# Verify the policy and treaty boundaries.
-stopifnot(
-  all(policies$insured == c(100, 100)), event == 200,
-  ceded == 100, event - ceded == 100,
-  insured(20, 20, 100) == 0, insured(200, 20, 100) == 100
-)
 events <- c(200, 200)
 # The shared annual cap makes the sequence of recoveries matter.
 uncapped <- layer(events, retention, occurrence_limit)
@@ -49,6 +43,12 @@ retained_after_cap <- sum(events) - sum(capped)
 cat("Annual retained before and after the cap (£000):", retained_before_cap, retained_after_cap, "\n")
 print(list(uncapped_recoveries = uncapped, capped_recoveries = capped))
 
+# Verify the policy and treaty boundaries.
+stopifnot(
+  all(policies$insured == c(100, 100)), event == 200,
+  ceded == 100, event - ceded == 100,
+  insured(20, 20, 100) == 0, insured(200, 20, 100) == 100
+)
 # Verify the aggregate cap.
 stopifnot(
   all(uncapped == c(100, 100)), all(capped == c(100, 50)),

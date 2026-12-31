@@ -65,12 +65,6 @@ base_recovery, delayed_recovery = 150, 140
 opening_base = position(base_recovery, horizon, valuation)
 opening_delayed = position(delayed_recovery, late_receipt, valuation)
 
-assert opening_base == {'cash': 1000, 'receivable': 150, 'unpaid': 200}
-assert tuple(opening_delayed.values()) == (1000, 140, 200)
-assert opening_base["cash"] + opening_base["receivable"] - opening_base["unpaid"] == 950
-assert (
-    opening_delayed["cash"] + opening_delayed["receivable"] - opening_delayed["unpaid"] == 940
-)
 base = position(base_recovery, horizon, horizon)
 delayed = position(delayed_recovery, late_receipt, horizon)
 settled = position(delayed_recovery, late_receipt, late_receipt)
@@ -85,6 +79,14 @@ print('Cash, receivable and unpaid by recovery scenario (£000):')
 print(pd.DataFrame.from_dict(
     {'base': base, 'delayed': delayed, 'settled': settled}, orient='index'))
 
+print("Opening positions (£000):", opening_base, opening_delayed)
+
+assert opening_base == {'cash': 1000, 'receivable': 150, 'unpaid': 200}
+assert tuple(opening_delayed.values()) == (1000, 140, 200)
+assert opening_base["cash"] + opening_base["receivable"] - opening_base["unpaid"] == 950
+assert (
+    opening_delayed["cash"] + opening_delayed["receivable"] - opening_delayed["unpaid"] == 940
+)
 assert tuple(base.values()) == (950, 0, 0) and tuple(delayed.values()) == (800, 140, 0)
 assert tuple(settled.values()) == (940, 0, 0)
 assert allocation_difference == 10 and timing_difference == 140

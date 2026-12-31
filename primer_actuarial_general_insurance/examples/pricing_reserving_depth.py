@@ -22,16 +22,13 @@ mean_loss = sum(losses) / len(losses)
 exceedance = sum(x > 300 for x in losses) / len(losses)
 print("Allocations by loss (£):", loss_counts)
 print("Mean loss (£) and probability above £300:", mean_loss, exceedance)
-assert mean_loss == expected_count * expected_severity
+assert abs(mean_loss - expected_count * expected_severity) < 1e-10
 
-assert [losses.count(x) for x in (0, 100, 200, 300, 400, 600)] == [4,4,1,4,2,1]
-assert sum(losses) / len(losses) == 200 and sum(x > 300 for x in losses) == 3
 fixed_losses = [expected_severity * sum(x) for x in indicators]
 
 fixed_exceedance = sum(x > 300 for x in fixed_losses) / len(fixed_losses)
 print("Fixed severity (£), mean loss (£) and probability above £300:",
       expected_severity, sum(fixed_losses) / len(fixed_losses), fixed_exceedance)
-assert sum(fixed_losses) / 4 == 200 and sum(x > 300 for x in fixed_losses) == 1
 # Seeded simulation estimates the enumerated probability; not model validation.
 rng = Random(417)
 trials = 16000
@@ -47,14 +44,18 @@ simulated = exceedances / trials
 
 print('Simulated probability of loss above £300:', simulated)
 
+assert [losses.count(x) for x in (0, 100, 200, 300, 400, 600)] == [4,4,1,4,2,1]
+assert sum(losses) / len(losses) == 200 and sum(x > 300 for x in losses) == 3
+assert sum(fixed_losses) / 4 == 200 and sum(x > 300 for x in fixed_losses) == 1
 assert abs(simulated - exceedance) < .02
 # Chosen credibility weight: no claim that either hypothetical group truth is known.
 # The stipulated weight combines own and complementary experience; it is not estimated here.
-blend = .25 * 600 + .75 * 400
+own, complement, weight = 600, 400, .25
+blend = weight * own + (1 - weight) * complement
 
-print("Blend (£), bias if own or complement true (£):", blend, blend - 600, blend - 400)
+print("Blend (£), bias if own or complement true (£):", blend, blend - own, blend - complement)
 
-assert blend == 450 and blend - 600 == -150 and blend - 400 == 50
+assert blend == 450 and blend - own == -150 and blend - complement == 50
 # sync:end legacy-aggregate
 
 # sync:begin legacy-exposure
@@ -128,12 +129,9 @@ snapshot = dated_snapshot(delayed)
 moved_paid = original_totals["paid"] - snapshot["paid"]
 moved_case = original_totals["incurred"] - snapshot["incurred"] - moved_paid
 print("Displaced paid and case (£):", moved_paid, moved_case)
-assert moved_paid == 80000 and moved_case == 20000
 print('Original and delayed snapshots (£):',
       original_totals, snapshot)
 
-assert dated_snapshot(original) == {'paid': 400000, 'incurred': 500000}
-assert dated_snapshot(delayed) == {'paid': 320000, 'incurred': 400000}
 paid, incurred = snapshot['paid'], snapshot['incurred']
 prior = 650000
 old_cdf, revised_cdf = 1.2, 1.5
@@ -148,6 +146,10 @@ print("Increase in chain-ladder unpaid (£):", increase)
 print('Old/new chain and BF unpaid (£):',
       old_chain - paid, old_bf - paid, new_chain - paid, new_bf - paid)
 
+# Fixed checks on the original displacement and reserve results.
+assert moved_paid == 80000 and moved_case == 20000
+assert dated_snapshot(original) == {'paid': 400000, 'incurred': 500000}
+assert dated_snapshot(delayed) == {'paid': 320000, 'incurred': 400000}
 assert isclose(old_chain - paid, 160000)
 assert isclose(old_bf - paid, 565000 / 3)
 assert isclose(new_chain - paid, 280000)

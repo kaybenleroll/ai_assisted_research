@@ -8,7 +8,9 @@ import pandas as pd
 # A covariance calculation describes spread, not a regulatory capital charge.
 first_sd = 100.0
 second_sd = 60.0
-correlations = pd.DataFrame({'correlation': [.25, 1.0]})
+correlations = pd.DataFrame({
+    'scenario': ['base', 'stress'], 'correlation': [.25, 1.0]
+})
 correlations["covariance"] = correlations.correlation * first_sd * second_sd
 correlations["variance"] = first_sd ** 2 + second_sd ** 2 + 2 * correlations.covariance
 correlations["aggregate_sd"] = correlations.variance ** .5
@@ -38,7 +40,7 @@ payment_due = gross_unpaid
 facility = 140.0
 net_unpaid = gross_unpaid - expected_recovery
 # The stress adds the change in spread to the claim due before collection.
-baseline_sd = correlations.set_index("correlation").loc[.25, "aggregate_sd"]
+baseline_sd = correlations.set_index("scenario").loc["base", "aggregate_sd"]
 funding = correlations.copy()
 funding["increment"] = funding.aggregate_sd - baseline_sd
 funding["payment"] = payment_due + funding.increment
@@ -47,9 +49,6 @@ funding["draw"] = funding.required.clip(upper=facility)
 funding["unfunded"] = funding.required - funding.draw
 print(f"Required funding, draw on a {facility:g} facility and unfunded gap (£000):")
 print(funding.round(3).to_string(index=False))
-assert funding.required.round(3).tolist() == [120, 151.159]
-assert funding.draw.tolist() == [120, 140]
-assert funding.unfunded.round(3).tolist() == [0, 11.159]
 
 # Freeze the revised forecast before revealing the fourth period.
 original_forecast = 100
@@ -126,9 +125,12 @@ print("Frozen payment and repayment (£000):\n", dated.to_string(index=False))
 print("Asset maturity: 2025-04-01; no proceeds included in the bridge.")
 
 # Independent hand targets; the illustrations are not statutory measurements.
+assert funding.required.round(3).tolist() == [120, 151.159]
+assert funding.draw.tolist() == [120, 140]
+assert funding.unfunded.round(3).tolist() == [0, 11.159]
 assert joint_ratio == 10 and abs(tail.loc["independent", "both_events"] - .01) < 1e-12
 assert math.isclose(baseline_sd, math.sqrt(16600))
-assert correlations.set_index("correlation").loc[1, "aggregate_sd"] == 160
+assert correlations.set_index("scenario").loc["stress", "aggregate_sd"] == 160
 assert all(abs(tail[['both_events', 'one_event', 'neither_event']].sum(axis=1) - 1) < 1e-12)
 assert net_unpaid == 60
 assert cash_cases['funding_needed'].tolist() == [0, 120, 120]

@@ -28,15 +28,14 @@ print(list(
   gross_rate = rate
 ))
 
-stopifnot(
-  ultimate == 375, unpaid == 175, ordinary == 234, future_loss == 334,
-  abs(rate - 6680 / 7) < 1e-8
-)
-
 # The proposed internal limit is a decision trigger, not a capital requirement.
 trigger <- 160
 trigger_gap <- unpaid - trigger
 
-stopifnot(unpaid > trigger, unpaid - trigger == 15)
+print(list(unpaid_excess_over_trigger = trigger_gap))
 
-print(list(unpaid_excess_over_trigger = unpaid - trigger))
+stopifnot(
+  ultimate == 375, unpaid == 175, ordinary == 234, future_loss == 334,
+  abs(rate - 6680 / 7) < 1e-8
+)
+stopifnot(trigger_gap == 15)

@@ -59,7 +59,6 @@ def validate_history(history):
 for history in (payments, estimates):
     validate_history(history)
 
-
 def claim_rows(year, valuation):
     valuation = pd.Timestamp(valuation)
     # Select only claims occurring in this year and reported by the valuation date.
@@ -81,7 +80,6 @@ def claim_rows(year, valuation):
         raise ValueError('missing case estimate at valuation')
     joined["paid"] = joined["paid"].fillna(0)
     return joined
-
 
 def snapshot(year, valuation):
     joined = claim_rows(year, valuation)
@@ -107,7 +105,6 @@ def link(numerator, denominator):
     if denominator <= 0:
         raise ValueError('development denominator must be positive')
     return numerator / denominator
-
 
 matched = development["incurred"].unstack("age").dropna(subset=[1, 2])
 f12 = link(matched[2].sum(), matched[1].sum())
@@ -144,7 +141,6 @@ def allocation(day, factor):
     print(amounts)
     return amounts
 
-
 event_ultimate = 300
 december = allocation("2024-12-31", cdf)
 february = allocation("2025-02-01", 1.10)
@@ -154,37 +150,6 @@ print("Reduction in ordinary development (£000):", development_drop)
 print("December and February totals (£000):")
 print(pd.DataFrame({"December": december.sum(), "February": february.sum()}).T)
 
-# Fixed checks for the original records and the lookup guards.
-assert isclose(development_drop, 46)
-try:
-    link(1, 0)
-except ValueError:
-    pass
-else:
-    raise AssertionError('zero development denominator accepted')
-assert isclose(f12, 1.1) and isclose(f23, 12 / 11) and isclose(cdf, 1.2)
-assert isclose(ultimate, 600) and isclose(ibnr, 100) and isclose(unpaid, 200)
-assert isclose(unpaid, (incurred - paid) + ibnr)
-assert development["paid"].tolist() == [400, 500, 600, 300, 400, 400]
-assert development["incurred"].tolist() == [500, 550, 600, 400, 440, 500]
-assert snapshot(2024, D('2024-12-31')) == {'count': 100, 'paid': 400, 'case': 100}
-assert snapshot(2024, D('2025-02-01')) == {'count': 101, 'paid': 410, 'case': 130}
-assert (2024, 2) not in development.index  # unobserved, not zero
-unknown_claim = payments.iloc[[0]].copy()
-unknown_claim.loc[:, "id"] = "unknown"
-try:
-    validate_history(unknown_claim)
-except ValueError:
-    pass
-else:
-    raise AssertionError('history with unknown claim accepted')
-for split in (december, february):
-    assert split.loc["event", ["paid", "case"]].tolist() == [200, 50]
-    assert split.loc["event", "unpaid"] == 100
-assert isclose(december.unpaid.sum(), unpaid)
-assert isclose(february.loc["ordinary", "unpaid"], 84)
-assert isclose(february.loc["ordinary", "development"], 4)
-assert isclose(february.unpaid.sum(), 184)
 # sync:end reserving-triangle
 # sync:begin reserving-diagnostics
 # Prior: 1,000 policy-years at 0.65 (£000) per policy-year.
@@ -218,6 +183,37 @@ print("Revised chain/BF and alternative BF ultimate (£000):",
 print("Gross with expenses, net of salvage (£000):",
       gross_with_expense, net_after_salvage)
 
+# Fixed checks for the original records and the lookup guards.
+assert isclose(development_drop, 46)
+try:
+    link(1, 0)
+except ValueError:
+    pass
+else:
+    raise AssertionError('zero development denominator accepted')
+assert isclose(f12, 1.1) and isclose(f23, 12 / 11) and isclose(cdf, 1.2)
+assert isclose(ultimate, 600) and isclose(ibnr, 100) and isclose(unpaid, 200)
+assert isclose(unpaid, (incurred - paid) + ibnr)
+assert development["paid"].tolist() == [400, 500, 600, 300, 400, 400]
+assert development["incurred"].tolist() == [500, 550, 600, 400, 440, 500]
+assert snapshot(2024, D('2024-12-31')) == {'count': 100, 'paid': 400, 'case': 100}
+assert snapshot(2024, D('2025-02-01')) == {'count': 101, 'paid': 410, 'case': 130}
+assert (2024, 2) not in development.index  # unobserved, not zero
+unknown_claim = payments.iloc[[0]].copy()
+unknown_claim.loc[:, "id"] = "unknown"
+try:
+    validate_history(unknown_claim)
+except ValueError:
+    pass
+else:
+    raise AssertionError('history with unknown claim accepted')
+for split in (december, february):
+    assert split.loc["event", ["paid", "case"]].tolist() == [200, 50]
+    assert split.loc["event", "unpaid"] == 100
+assert isclose(december.unpaid.sum(), unpaid)
+assert isclose(february.loc["ordinary", "unpaid"], 84)
+assert isclose(february.loc["ordinary", "development"], 4)
+assert isclose(february.unpaid.sum(), 184)
 # Fixed checks for the original assumptions.
 assert isclose(emerged, 5/6) and changed == 550 and expense == 20
 assert isclose(bf, 1825 / 3) and isclose(bf - paid, 625 / 3)

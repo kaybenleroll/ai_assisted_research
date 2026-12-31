@@ -120,8 +120,6 @@ unpaid <- ultimate - paid
 print(list(exposure = exposure, incurred = incurred, ibnr = ibnr,
            unpaid = unpaid))
 
-# Verify the reserve calculation.
-stopifnot(exposure == 1.5, incurred == 70, ibnr == 30, unpaid == 60)
 # Compare methods using the same prior and paid amount (£000).
 prior <- 100
 old_factor <- 1.25
@@ -134,6 +132,8 @@ estimates <- c(old_cl = old_cl, old_bf = old_bf, new_cl = new_cl, new_bf = new_b
 remaining <- estimates - paid
 omitted_case <- unpaid - ibnr
 print(list(ultimate = estimates, unpaid = remaining, omitted_case = omitted_case))
+# Verify the reserve calculation.
+stopifnot(exposure == 1.5, incurred == 70, ibnr == 30, unpaid == 60)
 stopifnot(
   old_cl == 87.5, old_bf == 90, new_cl == 105,
   abs(new_bf - 310 / 3) < 1e-10,

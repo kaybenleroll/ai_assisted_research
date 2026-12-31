@@ -94,7 +94,6 @@ ibnr, unpaid = ultimate - incurred, ultimate - paid
 
 print('Practice exposure, incurred, IBNR and unpaid:', exposure, incurred, ibnr, unpaid)
 # Check the dated-claims arithmetic.
-assert (exposure, incurred, ibnr, unpaid) == (1.5, 70, 30, 60)
 # Compare methods using the same prior and paid amount (£000).
 prior = 100
 old_factor, new_factor = 1.25, 1.50
@@ -106,6 +105,7 @@ remaining = {method: value - paid for method, value in estimates.items()}
 omitted_case = unpaid - ibnr
 print("Ultimate and unpaid (£000):", estimates, remaining)
 print("Omitted case (£000):", omitted_case)
+assert (exposure, incurred, ibnr, unpaid) == (1.5, 70, 30, 60)
 assert (old_cl, old_bf, new_cl) == (87.5, 90, 105)
 assert isclose(new_bf, 310 / 3, abs_tol=1e-10)
 assert (old_cl - paid, old_bf - paid, new_cl - paid) == (47.5, 50, 65)
