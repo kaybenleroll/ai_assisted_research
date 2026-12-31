@@ -288,6 +288,7 @@ lint-prose *FILES:
 # Assert each House rule's passing and failing fixture
 lint-prose-test:
   bash maintenance/scripts/lint.sh --prose-test
+  python3 -I -m unittest discover -s maintenance/tests -p test_lint_prose_report.py
 
 # Check changed Markdown and the full offline link baseline
 lint-changed:
