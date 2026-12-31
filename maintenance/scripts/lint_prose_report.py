@@ -13,6 +13,21 @@ RULES = (
 )
 
 
+EVIDENCE_HEADINGS = {
+    ".brief.md": {"## Core-concept depth matrix"},
+    ".audit.md": {"## Adversarial depth gate", "## Route transition evidence"},
+}
+
+
+def required_evidence_heading(path: str, line: int) -> bool:
+    """Only exact H2 labels required by the evidence parser are exempt."""
+    labels = next((v for suffix, v in EVIDENCE_HEADINGS.items() if path.endswith(suffix)), set())
+    if not labels:
+        return False
+    lines = Path(path).read_text(encoding="utf-8").splitlines()
+    return 0 < line <= len(lines) and lines[line - 1] in labels
+
+
 def manifest(name: str, primer_only: bool = False) -> set[str]:
     entries: set[str] = set()
     for raw in Path("maintenance/lint", name).read_text(encoding="utf-8").splitlines():
@@ -91,6 +106,8 @@ def main() -> int:
             line = alert.get("Line")
             if not isinstance(line, int):
                 raise ValueError(f"missing Vale line for {path}: {alert}")
+            if name in ("HeadingCase", "HeadingMinor") and required_evidence_heading(path, line):
+                continue
             severity = alert.get("Severity", "")
             baseline_key = (path, alert.get("Match", ""))
             is_existing_date = name == "USDate" and baseline_key in existing_dates
