@@ -1337,6 +1337,8 @@ proba_oof = cross_val_predict(
 auc_oof = roc_auc_score(train_df["churned"], proba_oof)
 ```
 
+The shuffled folds assume independent observations, numeric churn labels 0 and 1, and both classes in each training fold. The second probability column, at index 1, then gives the probability of churn.
+
 The important migration principle is to separate:
 
 - model definition
@@ -1373,7 +1375,7 @@ This maps well to mature R workflows where operating thresholds are policy decis
 
 ### Regularisation Equivalents (`glmnet` Mindset)
 
-If your R stack uses `glmnet`, fit preprocessing within each validation fold rather than encoding the full dataset before cross-validation. This builds on the earlier `num_cols` and `cat_cols` pipeline, scaling numeric features and encoding `segment` inside the search:
+In [scikit-learn 1.10](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html), `l1_ratio=1.0` selects the L1 penalty. The search uses the earlier `num_cols` and `cat_cols` and fits the scaler and encoder within each fold.
 
 ```python
 import numpy as np
@@ -1389,17 +1391,19 @@ pre_regularised = ColumnTransformer([
 ])
 regularised = Pipeline([
     ("pre", pre_regularised),
-    ("model", LogisticRegression(penalty="l1", solver="saga", max_iter=5000,
+    ("model", LogisticRegression(l1_ratio=1.0, solver="saga", max_iter=5000,
                                  random_state=42)),
 ])
 folds = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
-reg = GridSearchCV(regularised, {"model__C": np.logspace(-3, 3, 20)},
+reg = GridSearchCV(regularised, {"model__alpha": np.logspace(-3, 3, 20)},
                    scoring="roc_auc", cv=folds, refit=True)
 reg.fit(train_df[num_cols + cat_cols], train_df["churned"])
 print(reg.best_params_, reg.best_score_)
 ```
 
-Each fold fits its own scaler and encoder on its training portion; after selection, `refit=True` fits the chosen pipeline on all training rows. Keep the test set untouched until final evaluation. The folds need both outcome classes, with at least five rows per class here; use a group- or time-aware split when observations are dependent. `C` is inverse regularisation strength, so smaller values mean stronger shrinkage; it is not the same numerical scale as `glmnet`'s `lambda`. This example standardises numeric columns but not one-hot indicators, and solver, intercept and penalty conventions also differ from `glmnet`; compare preprocessing, tuning grids and predictions before claiming parity. For linear regression regularisation, consider `LassoCV`, `RidgeCV`, or `ElasticNetCV`, again keeping learned preprocessing inside validation.
+Larger `alpha` gives stronger shrinkage. For an older scikit-learn setting of `C=0.25`, use `alpha=1/C=4`. In [`glmnet`](https://glmnet.stanford.edu/articles/glmnet.html), `alpha` sets the penalty mix and `lambda` controls its strength on a different scale. Compare preprocessing, intercept and penalty conventions, tuning grids and predictions before claiming parity.
+
+Use at least five rows per class for these folds. For dependent observations, split by group or time. After selection, `refit=True` fits the chosen pipeline on all training rows. Keep the test set for final evaluation. For linear regression regularisation, consider `LassoCV`, `RidgeCV`, or `ElasticNetCV`, again keeping learned preprocessing inside validation.
 
 ### Robust and Clustered Standard Errors
 
