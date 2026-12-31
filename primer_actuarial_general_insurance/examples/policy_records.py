@@ -44,23 +44,31 @@ print("Policies and earned exposure:\n", policies.to_string(index=False))
 print("Claims:\n", claims.to_string(index=False))
 print("Movements:\n", movements.to_string(index=False))
 
-for valuation in pd.to_datetime(["2024-12-31", "2025-02-01"]):
+
+def claim_snapshot(valuation):
     known = claims.loc[claims.reported <= valuation, ["claim_id", "policy_id"]]
     history = movements.loc[movements.date <= valuation].merge(known, on="claim_id")
     paid = history.groupby("claim_id")["payment"].sum()
     case = history.sort_values("date").groupby("claim_id")["case"].last()
-    incurred = (paid + case).sum()
-    print(f"At {valuation.date()}: {len(known)} claims, incurred £{incurred}")
-    if valuation == pd.Timestamp("2024-12-31"):
-        assert incurred == 350
+    return {"claims": len(known), "incurred": (paid + case).sum()}
 
-# Hand targets: 2 + 182/366 policy-years, £350 then £650 incurred.
-assert abs(policies.exposure.sum() - (2 + 182 / 366)) < 1e-12
-assert len(claims.loc[claims.reported <= "2024-12-31"]) == 2
-assert incurred == 650
-print("Observed frequency:", 2 / policies.exposure.sum())
-print("Observed incurred severity: £", 350 / 2)
 
+december = claim_snapshot(pd.Timestamp("2024-12-31"))
+february = claim_snapshot(pd.Timestamp("2025-02-01"))
+print("December and February snapshots (£):", december, february)
+
+# Use the December reports for both rates, including P3 in earned exposure.
+exposure = policies.exposure.sum()
+frequency = december["claims"] / exposure
+severity = december["incurred"] / december["claims"]
+print("December claims per policy-year:", frequency)
+print("December incurred per claim (£):", severity)
+
+# Hand targets for the original fixture.
+assert abs(exposure - (2 + 182 / 366)) < 1e-12
+assert december == {"claims": 2, "incurred": 350}
+assert february == {"claims": 3, "incurred": 650}
+assert severity == 175
 # sync:end policy-records
 # sync:begin policy-portfolio
 # Construct the same varied synthetic book in both languages. These simple
@@ -123,10 +131,6 @@ premium_totals = large_policies[["premium", "earned", "deferred"]].sum()
 print("Written, earned in 2024 and deferred to 2025 (£):")
 print(premium_totals.round(2))
 crossing = large_policies.set_index("policy_id").loc["P154"]
-assert crossing.earned_days == 332 and crossing.duration == 334
-assert round(crossing.earned, 2) == 233.59 and round(crossing.deferred, 2) == 1.41
-assert (large_policies.end > end_of_year).sum() == 26
-assert premium_totals.round(2).tolist() == [101790, 101074.04, 715.96]
 
 observed = large_claims.loc[large_claims.reported < end_of_year]
 experience = large_policies.groupby("deductible", as_index=False).agg(
@@ -135,8 +139,6 @@ experience = large_policies.groupby("deductible", as_index=False).agg(
 claim_counts = observed.groupby("deductible").size().rename("claims")
 experience = experience.join(claim_counts, on="deductible").fillna({"claims": 0})
 experience["frequency"] = experience.claims / experience.exposure
-assert experience.policies.sum() == 300 and experience.claims.sum() == len(observed)
-assert (large_policies.earned_days <= large_policies.duration).all()
 print("2024 experience by deductible:\n", experience.to_string(index=False))
 
 # Treat the initial case estimates as observed costs, not developed ultimates.
@@ -147,12 +149,20 @@ experience["pure_premium"] = experience.observed_cost / experience.exposure
 # A stipulated 30% of premium covers expenses and margin.
 experience["indicated_rate"] = experience.pure_premium / 0.70
 
+print("Illustrative experience and indications:\n", experience.to_string(index=False))
+
+# Fixed checks for the original policy and claim records.
+assert crossing.earned_days == 332 and crossing.duration == 334
+assert round(crossing.earned, 2) == 233.59 and round(crossing.deferred, 2) == 1.41
+assert (large_policies.end > end_of_year).sum() == 26
+assert premium_totals.round(2).tolist() == [101790, 101074.04, 715.96]
+assert experience.policies.sum() == 300 and experience.claims.sum() == len(observed)
+assert (large_policies.earned_days <= large_policies.duration).all()
 # Independently enumerated integer day and claim-cost totals, by deductible.
 assert experience.policies.tolist() == [75, 75, 75, 75]
 assert experience.claims.tolist() == [75, 75, 75, 75]
 assert experience.observed_cost.tolist() == [74440, 74020, 73705, 73915]
 assert all(abs(experience.exposure * 366 - [19314, 19077, 19138, 19199]) < 1e-8)
-print("Illustrative experience and indications:\n", experience.to_string(index=False))
 
 # sync:end policy-pricing
 # sync:begin policy-reserving
@@ -175,12 +185,12 @@ def snapshot(as_at):
     known = ledger.loc[ledger.date <= pd.Timestamp(as_at)]
     return known.groupby("claim_id")["payment"].sum().sum()
 
-print("Paid by 30 June:", snapshot("2024-06-30"))
-print("Paid by 30 September:", snapshot("2024-09-30"))
-assert snapshot("2024-06-30") <= snapshot("2024-09-30")
+valuation = pd.Timestamp("2024-09-30")
+paid_june = snapshot("2024-06-30")
+paid_september = snapshot(valuation)
+print("Paid by 30 June and 30 September (£):", paid_june, paid_september)
 
 # Calendar-quarter origin and development, observed only to 30 September.
-valuation = pd.Timestamp("2024-09-30")
 observed_payments = ledger.loc[(ledger.date <= valuation) & (ledger.payment > 0)].copy()
 observed_payments["origin"] = observed_payments.occurred.dt.quarter
 observed_payments["age"] = observed_payments.date.dt.quarter - observed_payments.origin + 1
@@ -195,18 +205,13 @@ for origin in triangle.index:
         if origin + age > 4:
             triangle.loc[origin, age] = float("nan")
 print("Cumulative paid triangle (unobserved cells are blank):\n", triangle)
-assert abs(triangle.loc[1, 2] - 178626) < 1e-8
-assert abs(triangle.loc[1, 3] - 233790) < 1e-8
-assert abs(triangle.loc[2, 2] - 62290) < 1e-8
 
 # Only origin Q1 has an observed age-2 to age-3 link at this valuation.
 factor = triangle.loc[1, 3] / triangle.loc[1, 2]
 q2_latest = triangle.loc[2, 2]
 q2_ultimate = q2_latest * factor
-print("Q2 selected ultimate:", q2_ultimate, "unpaid:", q2_ultimate - q2_latest)
-assert triangle.loc[3, 1] == 0
-assert abs(q2_ultimate - 81526.648416244) < 1e-6
-assert abs((q2_ultimate - q2_latest) - 19236.648416244) < 1e-6
+q2_unpaid = q2_ultimate - q2_latest
+print("Q2 projected ultimate and unpaid (£):", q2_ultimate, q2_unpaid)
 
 # Freeze the projection before checking the complete Q2 settlement histories.
 q2 = ledger.loc[ledger.occurred.dt.quarter == 2]
@@ -214,10 +219,19 @@ final = q2.sort_values("date").groupby("claim_id").agg(
     settled=("date", "last"), paid=("payment", "sum"), case=("case", "last")
 )
 later_paid = q2.loc[q2.date > valuation, "payment"].sum()
-overestimate = q2_ultimate - q2_latest - later_paid
+overestimate = q2_unpaid - later_paid
 print("Q2 claims, last settlement and paid (£):",
       len(final), final.settled.max().date(), final.paid.sum())
 print("Later cash and unpaid overestimate (£):", later_paid, overestimate)
+
+# Compare the frozen estimate and later settlement with the fixture.
+assert paid_june <= paid_september
+assert abs(triangle.loc[1, 2] - 178626) < 1e-8
+assert abs(triangle.loc[1, 3] - 233790) < 1e-8
+assert abs(triangle.loc[2, 2] - 62290) < 1e-8
+assert triangle.loc[3, 1] == 0
+assert abs(q2_ultimate - 81526.648416244) < 1e-6
+assert abs(q2_unpaid - 19236.648416244) < 1e-6
 assert q2.occurred.max() == pd.Timestamp("2024-04-29")
 assert q2.groupby("claim_id").date.min().max() == pd.Timestamp("2024-05-31")
 assert len(final) == 50 and final.settled.max() == pd.Timestamp("2024-08-29")
@@ -227,32 +241,41 @@ assert later_paid == 0 and round(overestimate) == 19237
 
 # sync:begin policy-catastrophe
 # A stipulated event affects three distinct synthetic policy locations.
-event = large_policies.head(3).copy()
-event["location"] = ["L1", "L2", "L3"]
-event["damage"] = [500, 1200, 0]
+damage = pd.DataFrame([
+    ("P001", "L1", 500),
+    ("P002", "L2", 1200),
+    ("P003", "L3", 0),
+], columns=["policy_id", "location", "damage"])
 event_date = pd.Timestamp("2024-04-01")
-assert ((event.start <= event_date) & (event_date < event.end)).all()
+attachment, treaty_limit = 400, 500
 
-# Each policy responds after its own deductible, up to its own limit.
-event["gross"] = (event.damage - event.deductible).clip(lower=0)
-event["gross"] = event[["gross", "limit"]].min(axis=1)
-gross = event.gross.sum()
 
-# An occurrence treaty pays up to £500 above £400 of aggregate event loss.
-ceded = min(max(gross - 400, 0), 500)
-retained = gross - ceded
-columns = ["policy_id", "location", "damage", "deductible", "limit", "gross"]
-print("Policy event losses:\n", event[columns].to_string(index=False))
-print("Event gross, ceded and retained:", gross, ceded, retained)
+def event_losses(damage):
+    event = damage.merge(large_policies, on="policy_id", how="left",
+                         validate="one_to_one")
+    assert ((event.start <= event_date) & (event_date < event.end)).all()
 
-# Hand calculation: 300 + 900 + 0 = 1200; layer pays 500.
-assert event.gross.tolist() == [300, 900, 0]
-assert (gross, ceded, retained) == (1200, 500, 700)
+    # Each policy responds after its own deductible, up to its own limit.
+    after_deductible = (event.damage - event.deductible).clip(lower=0)
+    event["gross"] = after_deductible.clip(upper=event.limit)
+    gross = event.gross.sum()
 
-# A larger P002 damage binds its £20,000 policy limit.
-limited_gross = 300 + min(25000 - 300, 20000)
-limited_ceded = min(max(limited_gross - 400, 0), 500)
-assert (limited_gross, limited_ceded, limited_gross - limited_ceded) == (20300, 500, 19800)
+    # Apply the occurrence layer once to the whole event.
+    ceded = min(max(gross - attachment, 0), treaty_limit)
+    columns = ["policy_id", "location", "damage", "deductible", "limit", "gross"]
+    print(event[columns].to_string(index=False))
+    print("Gross, ceded and retained (£):", gross, ceded, gross - ceded)
+    return gross, ceded
+
+
+print("Original event (£):")
+gross, ceded = event_losses(damage)
+
+# Change just P002's damage and reuse the same policy and treaty terms.
+limited_damage = damage.copy()
+limited_damage.loc[limited_damage.policy_id == "P002", "damage"] = 25000
+print("Event with larger P002 damage (£):")
+limited_gross, limited_ceded = event_losses(limited_damage)
 # Separate dated liquidity scenario for this event; pounds.
 # Gross claims fall due before the treaty recovery is received.
 opening_cash = 1000
@@ -263,5 +286,11 @@ short_recovery = 250
 after_short_recovery = claim_date_cash + facility_draw + short_recovery - facility_draw
 print("Facility draw, cash after full and short recoveries:",
       facility_draw, after_recovery, after_short_recovery)
+
+# Fixed checks for both events and the original event's funding.
+assert (gross, ceded, gross - ceded) == (1200, 500, 700)
+assert (limited_gross, limited_ceded, limited_gross - limited_ceded) == (
+    20300, 500, 19800
+)
 assert (facility_draw, after_recovery, after_short_recovery) == (200, 300, 50)
 # sync:end policy-catastrophe

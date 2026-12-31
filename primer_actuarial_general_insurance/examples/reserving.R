@@ -112,18 +112,10 @@ records <- crossing(year = 2022:2024, calendar = 2022:2024) |>
   ungroup() |>
   select(year, age, paid, incurred)
 
-# The triangle is the input to the factor selection below.
-
 print("Observed development cells (£000):")
 print(records)
 
-stopifnot(
-  all(records$paid == c(400, 500, 600, 300, 400, 400)),
-  all(records$incurred == c(500, 550, 600, 400, 440, 500)),
-  all(snapshot(2024, as.Date("2024-12-31")) == c(100, 400, 100)),
-  all(snapshot(2024, as.Date("2025-02-01")) == c(101, 410, 130)),
-  nrow(records[records$year == 2024 & records$age == 2, ]) == 0
-)
+
 cell <- function(year, age, field, data = records) {
   values <- data |>
     filter(.data$year == .env$year, .data$age == .env$age) |>
@@ -154,6 +146,39 @@ unpaid <- ultimate - paid
 
 print(list(ultimate = ultimate, ibnr = ibnr, unpaid = unpaid))
 
+# Expand reported records before assigning the first 50 C1 claims to one event.
+allocation <- function(day, factor) {
+  amounts <- claim_rows(2024, as.Date(day)) |>
+    uncount(n, .id = "serial") |>
+    mutate(group = if_else(id == "C1" & serial <= 50, "event", "ordinary")) |>
+    summarise(paid = sum(paid_amount), case = sum(case_amount), .by = group)
+
+  # Hold the selected event ultimate fixed and allocate the residual.
+  total <- sum(amounts$paid + amounts$case) * factor
+  split <- amounts |>
+    mutate(
+      ultimate = if_else(group == "event", event_ultimate,
+                         total - event_ultimate),
+      unpaid = ultimate - paid, development = unpaid - case
+    )
+  stopifnot(all(split$unpaid >= 0))
+  cat(day, "gross allocation (£000):\n")
+  print(split)
+  split
+}
+
+event_ultimate <- 300
+december <- allocation("2024-12-31", cdf)
+february <- allocation("2025-02-01", 1.10)
+
+# Fixed checks for the original observations.
+stopifnot(
+  all(records$paid == c(400, 500, 600, 300, 400, 400)),
+  all(records$incurred == c(500, 550, 600, 400, 440, 500)),
+  all(snapshot(2024, as.Date("2024-12-31")) == c(100, 400, 100)),
+  all(snapshot(2024, as.Date("2025-02-01")) == c(101, 410, 130)),
+  nrow(records[records$year == 2024 & records$age == 2, ]) == 0
+)
 # Check the lookup and factor guards after displaying the selected factors.
 
 stopifnot(
@@ -177,29 +202,6 @@ stopifnot(
   abs(ultimate - 600) < 1e-8, abs(ibnr - 100) < 1e-8,
   abs(unpaid - 200) < 1e-8, abs(unpaid - (incurred - paid + ibnr)) < 1e-8
 )
-
-# Expand reported records before assigning the first 50 C1 claims to one event.
-allocation <- function(day, factor) {
-  amounts <- claim_rows(2024, as.Date(day)) |>
-    uncount(n, .id = "serial") |>
-    mutate(group = if_else(id == "C1" & serial <= 50, "event", "ordinary")) |>
-    summarise(paid = sum(paid_amount), case = sum(case_amount), .by = group)
-
-  # Hold the selected event ultimate fixed and allocate the residual.
-  total <- sum(amounts$paid + amounts$case) * factor
-  split <- amounts |>
-    mutate(
-      ultimate = if_else(group == "event", 300, total - 300),
-      unpaid = ultimate - paid, development = unpaid - case
-    )
-  stopifnot(all(split$unpaid >= 0))
-  cat(day, "gross allocation (£000):\n")
-  print(split)
-  split
-}
-
-december <- allocation("2024-12-31", cdf)
-february <- allocation("2025-02-01", 1.10)
 events <- bind_rows(december, february) |> filter(group == "event")
 ordinary <- february |> filter(group == "ordinary")
 stopifnot(
@@ -214,7 +216,6 @@ stopifnot(
 prior <- 1000 * .65
 bf <- incurred + prior * (1 - 1 / cdf)
 
-stopifnot(abs(bf - 1825 / 3) < 1e-8, abs(bf - paid - 625 / 3) < 1e-8)
 
 # Revised case adequacy: £50k higher incurred, paid unchanged.
 changed <- incurred + 50
@@ -223,11 +224,6 @@ bf_changed <- changed + prior * (1 - 1 / cdf)
 alternative_cdf <- 1.1 # sensitivity, not a measured correction
 bf_alternative <- changed + prior * (1 - 1 / alternative_cdf)
 
-stopifnot(
-  abs(chain_changed - 660) < 1e-8, abs(bf_changed - 1975 / 3) < 1e-8,
-  abs(bf_alternative - 6700 / 11) < 1e-8,
-  abs(bf_alternative - paid - 2300 / 11) < 1e-8
-)
 
 # Separate outstanding expenses and salvage, not included in loss estimate.
 expense <- 20
@@ -235,11 +231,20 @@ salvage <- 10
 gross_with_expense <- unpaid + expense
 net_after_salvage <- gross_with_expense - salvage
 
-stopifnot(gross_with_expense == 220, net_after_salvage == 210)
 
 print(list(
-  factors = c(f12, f23), ultimate = ultimate, ibnr = ibnr, unpaid = unpaid,
-  bf = bf, changed = c(chain_changed, bf_changed, bf_alternative),
-  expenses_and_salvage = c(gross_with_expense, net_after_salvage)
+  bf_ultimate = bf, bf_unpaid = bf - paid,
+  revised_chain = chain_changed, revised_bf = bf_changed,
+  alternative_bf = bf_alternative, gross_with_expense = gross_with_expense,
+  net_after_salvage = net_after_salvage
 ))
+
+# Fixed checks for the original assumptions.
+stopifnot(abs(bf - 1825 / 3) < 1e-8, abs(bf - paid - 625 / 3) < 1e-8)
+stopifnot(
+  abs(chain_changed - 660) < 1e-8, abs(bf_changed - 1975 / 3) < 1e-8,
+  abs(bf_alternative - 6700 / 11) < 1e-8,
+  abs(bf_alternative - paid - 2300 / 11) < 1e-8
+)
+stopifnot(gross_with_expense == 220, net_after_salvage == 210)
 # sync:end reserving-diagnostics

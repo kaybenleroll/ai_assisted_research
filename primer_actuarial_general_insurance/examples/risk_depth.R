@@ -11,23 +11,29 @@ layer <- function(loss, retention, limit) pmin(pmax(loss - retention, 0), limit)
 insured <- function(damage, deductible, limit) {
   pmin(pmax(damage - deductible, 0), limit)
 }
-damage <- c(180, 120)
-policy_losses <- insured(damage, 20, 100)
-event <- sum(policy_losses)
-ceded <- layer(event, 100, 150)
+deductible <- 20
+payment_limit <- 100
+policies <- tibble(policy = c("A", "B"), damage = c(180, 120)) |>
+  mutate(insured = insured(damage, deductible, payment_limit))
+event <- sum(policies$insured)
+retention <- 100
+occurrence_limit <- 150
+ceded <- layer(event, retention, occurrence_limit)
 
-print(list(policy_losses = policy_losses, event = event, ceded = ceded))
-
+cat("Policy losses (£000):\n")
+print(policies)
+cat("Event loss and treaty recovery (£000):", event, ceded, "\n")
 # Verify the policy and treaty boundaries.
 stopifnot(
-  all(policy_losses == c(100, 100)), event == 200,
+  all(policies$insured == c(100, 100)), event == 200,
   ceded == 100, event - ceded == 100,
   insured(20, 20, 100) == 0, insured(200, 20, 100) == 100
 )
 events <- c(200, 200)
 # The shared annual cap makes the sequence of recoveries matter.
-uncapped <- layer(events, 100, 150)
-remaining <- 150
+uncapped <- layer(events, retention, occurrence_limit)
+annual_cap <- 150
+remaining <- annual_cap
 capped <- numeric(length(events))
 for (i in seq_along(events)) {
   capped[i] <- min(uncapped[i], remaining)
@@ -60,53 +66,35 @@ stopifnot(
   sum(predicted) == 30, sum(actual) == 30,
   all(residuals == c(-2, 0, 2)), sum(abs(residuals)) == 4
 )
-cash <- c(100, 100 - 80, 100 - 80 + 40, 100 - 80 + 40 + 20)
-receivable <- c(60, 60, 20, 0)
-
+# Separate liquidity vignette in £000. Only receipts reduce the receivable.
+opening_cash <- 100
+payment <- 80
+receipts <- c(40, 20)
+cash_floor <- 30
 cash_stages <- tibble(
   stage = c("opening", "claim paid", "first recovery", "final recovery"),
-  cash = cash,
-  receivable = receivable
-)
+  flow = c(opening_cash, -payment, receipts),
+  collected = c(0, 0, receipts)
+) |>
+  mutate(cash = cumsum(flow), receivable = sum(receipts) - cumsum(collected))
 print(cash_stages)
 
-# Verify the liquidity threshold.
-stopifnot(
-  all(cash == c(100, 20, 60, 80)),
-  all(receivable == c(60, 60, 20, 0)), cash[2] < 30, cash[3] >= 30
-)
-
-# Joint stress: asset matures before the delayed recovery.
-uncorrected <- c(100, 20, 20 + 25, 20 + 25 + 40, 20 + 25 + 40 + 20)
-funded <- c(
-  100, 20 + 10, 20 + 10 + 25 - 10,
-  20 + 25 + 40, 20 + 25 + 40 + 20
-)
-
-print(list(uncorrected_cash = uncorrected, funded_cash = funded))
-
-# Verify the funding decision.
-stopifnot(
-  all(uncorrected == c(100, 20, 45, 85, 105)),
-  all(funded == c(100, 30, 45, 85, 105)),
-  uncorrected[2] < 30, min(funded) >= 30
-)
-
-# Transfer: historical settlement and recovery, not future events.
-transfer_unfunded <- c(50, 50 - 60, 50 - 60 + 20)
-transfer_funded <- c(50, 50 - 60 + 30, 50 - 60 + 30 + 20)
-transfer_receivable <- c(20, 20, 0)
-
-print(list(unfunded_transfer = transfer_unfunded,
-           funded_transfer = transfer_funded))
-
-# Verify the historical recovery timing.
-stopifnot(
-  all(transfer_unfunded == c(50, -10, 10)),
-  all(transfer_funded == c(50, 20, 40)),
-  all(transfer_receivable == c(20, 20, 0)),
-  transfer_funded[2] == 20, transfer_funded[3] - 30 == 10
-)
+# The maturity arrives after the claim. Borrow only enough to meet the
+# floor and repay from the maturity before either recovery arrives.
+maturity <- 25
+claim_cash <- cash_stages |>
+  filter(stage == "claim paid") |>
+  pull(cash)
+draw <- max(cash_floor - claim_cash, 0)
+stress <- tibble(
+  stage = c("opening", "claim paid", "maturity", "first recovery", "final recovery"),
+  flow = c(opening_cash, -payment, maturity, receipts),
+  borrowing = c(0, draw, -draw, 0, 0)
+) |>
+  mutate(uncorrected = cumsum(flow), funded = cumsum(flow + borrowing))
+cat("Stress cash and borrowing (£000):\n")
+print(stress, width = Inf)
+# Independent transfer: historical claims and future events differ.
 paid <- 60
 incurred <- 100
 factor <- 1.2
@@ -116,8 +104,31 @@ unpaid <- ultimate - paid
 ordinary <- (ultimate - 40) * 1.05
 future_loss <- ordinary + 16
 rate <- future_loss * 1000 / exposure / .75
+cat("Historical ultimate and unpaid (£000), rate (£ per policy-year):",
+    ultimate, unpaid, rate, "\n")
+
+# Settle that historical unpaid amount before collecting its recovery.
+transfer_opening <- 50
+transfer_receipt <- 20
+transfer_floor <- 20
+transfer_cash <- transfer_opening - unpaid
+transfer_draw <- max(transfer_floor - transfer_cash, 0)
+transfer_funded <- transfer_cash + transfer_draw
+before_repayment <- transfer_funded + transfer_receipt
+after_repayment <- before_repayment - transfer_draw
+cat("Transfer cash before funding, draw and funded cash (£000):",
+    transfer_cash, transfer_draw, transfer_funded, "\n")
+cat("Transfer cash before and after full repayment (£000):",
+    before_repayment, after_repayment, "\n")
+cat("Repayment shortfall against floor (£000):",
+    max(transfer_floor - after_repayment, 0), "\n")
+
+# Future event recoveries do not enter the historical cash schedule.
 events <- tibble(year = c(2, 2, 3), loss = c(40, 30, 100))
-events <- events |> mutate(recovery = layer(loss, 30, 20))
+transfer_retention <- 30
+transfer_limit <- 20
+events <- events |>
+  mutate(recovery = layer(loss, transfer_retention, transfer_limit))
 
 print("Event losses and per-occurrence recoveries (£000):")
 print(events)
@@ -138,13 +149,24 @@ recoveries <- annual$recovery
 net <- annual$net
 counts <- c(sum(maxima > 50), sum(totals > 50))
 
+year_two <- annual |> filter(year == 2) |> pull(total)
+annual_recovery_error <- layer(year_two, transfer_retention, transfer_limit)
+print(list(counts = counts, incorrect_annual_recovery = annual_recovery_error))
+
+# Fixed checks for the original cash schedules and transfer.
 stopifnot(
+  all(cash_stages$cash == c(100, 20, 60, 80)),
+  all(cash_stages$receivable == c(60, 60, 20, 0)),
+  all(stress$uncorrected == c(100, 20, 45, 85, 105)),
+  draw == 10, all(stress$funded == c(100, 30, 45, 85, 105)),
+  min(stress$funded) >= cash_floor,
+  transfer_cash == -10, transfer_draw == 30, transfer_funded == 20,
+  before_repayment == 40, after_repayment == 10, after_repayment < transfer_floor,
   ultimate == 120, unpaid == 60, ordinary == 84, future_loss == 100,
   abs(rate - 2000 / 3) < 1e-10, all(maxima == c(0, 40, 100)),
   all(totals == c(0, 70, 100)), all(counts == c(1, 2)),
   all(recoveries == c(0, 10, 20)), all(net == c(0, 60, 80)),
-  layer(annual |> filter(year == 2) |> pull(total), 30, 20) == 20
+  annual_recovery_error == 20
 )
 
-print(list(ultimate = ultimate, unpaid = unpaid, rate = rate, counts = counts))
 # sync:end risk_depth-second

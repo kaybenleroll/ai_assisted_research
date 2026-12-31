@@ -23,11 +23,13 @@ stopifnot(
   all(claims$report <= claims$payment), all(claims$paid >= 0),
   all(claims$case >= 0)
 )
+
 # Convert covered days to policy-years before calculating a rate.
 exposure <- sum(
   policies$n * as.numeric(policies$end - policies$start) /
     as.numeric(end - start)
 )
+
 snapshot <- function(valuation) {
   if (!(valuation %in% as.Date(c("2024-12-31", "2025-02-01")))) {
     stop("only the two stipulated valuation dates are supported")
@@ -44,53 +46,59 @@ snapshot <- function(valuation) {
     )
   unlist(totals, use.names = TRUE)
 }
+
 old <- snapshot(as.Date("2024-12-31"))
 updated <- snapshot(as.Date("2025-02-01"))
 
 # Compare information available at the two valuation dates.
-
 print("Valuation snapshots (count, paid and incurred):")
 print(list(december = old, february = updated))
 
-stopifnot(inherits(
-  try(snapshot(as.Date("2025-01-15")), silent = TRUE), "try-error"
-))
+# Replace historical catastrophe by a separate prospective allowance.
+historical_event <- 300000
+trend <- 1.05
+future_events <- 210000
+loss_share <- .70
+fixed_factor <- 1.2
+later_factor <- 1.1
 
-stopifnot(
-  exposure == 1000, all(old == c(100, 400000, 500000)),
-  all(updated == c(101, 410000, 540000))
-)
-
-# Hold the selected factor fixed to isolate the changed snapshot.
-gross_rate <- function(incurred, factor = 1.2) {
-  ((incurred * factor - 300000) * 1.05 + 210000) / exposure / .70
+price <- function(incurred, factor) {
+  ultimate <- incurred * factor
+  future_loss <- (ultimate - historical_event) * trend + future_events
+  rate <- future_loss / exposure / loss_share
+  list(ultimate = ultimate, future_loss = future_loss, rate = rate)
 }
 
-print(list(gross_rates = c(
-  old = gross_rate(old["incurred"]),
-  updated = gross_rate(updated["incurred"])
-)))
-
-# Verify the fixed-factor comparison.
-stopifnot(
-  abs(gross_rate(old["incurred"]) - 750) < 1e-8,
-  abs(gross_rate(updated["incurred"]) - 822) < 1e-8
+# Hold development fixed first, then change only the later-age selection.
+december <- price(old["incurred"], fixed_factor)
+february_fixed <- price(updated["incurred"], fixed_factor)
+february_later <- price(updated["incurred"], later_factor)
+cat("Ultimate and future loss (£), rate (£ per policy-year):\n")
+selections <- bind_rows(
+  December = december, February_fixed = february_fixed,
+  February_later = february_later, .id = "selection"
 )
+print(as.data.frame(selections))
 
-# Hypothetical 1.1 factor gives 594000 ultimate and a 741 rate.
-
-stopifnot(abs(gross_rate(updated["incurred"], 1.1) - 741) < 1e-8)
-# Bring historical premium to current rates before comparing it with the
-# indicated loss ratio.
+# Reconcile on-level premium to the same December prospective loss.
 on_level_premium <- 700000 * 1.10
-loss_ratio <- 525000 / on_level_premium
-change <- loss_ratio / .70 - 1
+loss_ratio <- december$future_loss / on_level_premium
+change <- loss_ratio / loss_share - 1
+on_level_rate <- on_level_premium * (1 + change) / exposure
+cat("December loss ratio, proportional change and rate:",
+    loss_ratio, change, on_level_rate, "\n")
 
+# Fixed checks for the two snapshots and the three selections.
 stopifnot(
+  inherits(try(snapshot(as.Date("2025-01-15")), silent = TRUE), "try-error"),
+  exposure == 1000, all(old == c(100, 400000, 500000)),
+  all(updated == c(101, 410000, 540000)),
+  abs(december$rate - 750) < 1e-8,
+  abs(february_fixed$rate - 822) < 1e-8,
+  abs(february_later$rate - 741) < 1e-8,
   abs(change - (-2 / 77)) < 1e-10,
-  abs(on_level_premium * (1 + change) / exposure - 750) < 1e-8
+  abs(on_level_rate - december$rate) < 1e-8
 )
-
 # sync:end experience-ledger
 # sync:begin experience-probability
 # Four equiprobable outcomes: each policy independently incurs zero or 100.
@@ -104,30 +112,17 @@ stopifnot(
   all(sort((losses - mean_loss)^2) == c(0, 0, 10000, 10000))
 )
 
-# Separate credibility example: blend own and complementary loss costs.
+# Blend the segment loss cost with a separate complementary estimate.
 weight <- .25
-own <- 600
-complement <- 400
-
-# Now use a stipulated credibility weight; this is a separate estimate.
-# Blend own and complementary loss costs using that weight.
-blend <- weight * own + (1 - weight) * complement
-
-stopifnot(
-  blend == 450, blend >= min(own, complement), blend <= max(own, complement),
-  0 * own + 1 * complement == complement, 1 * own + 0 * complement == own
-)
-
-print(list(
-  loss_ratio = loss_ratio, change = change, mean = mean_loss,
-  variance = variance, blend = blend
-))
-
-# Illustrative segment rate: hand targets 857.14, 571.43 and 642.86.
 segment_exposure <- 100
 segment_ultimate <- 60000
-current_rate <- 800
 segment_cost <- segment_ultimate / segment_exposure
+complement <- 400
+
+blend <- weight * segment_cost + (1 - weight) * complement
+print(list(mean = mean_loss, variance = variance, blend = blend))
+# Illustrative segment rate: hand targets 857.14, 571.43 and 642.86.
+current_rate <- 800
 segment_rates <- c(segment_cost, complement, blend) / .70
 segment_changes <- segment_rates / current_rate - 1
 
@@ -135,7 +130,10 @@ print(list(segment_rates = segment_rates, changes = segment_changes))
 
 # Verify each segment indication.
 stopifnot(
-  segment_cost == own,
+  segment_cost == 600, blend == 450,
+  blend >= min(segment_cost, complement), blend <= max(segment_cost, complement),
+  0 * segment_cost + 1 * complement == complement,
+  1 * segment_cost + 0 * complement == segment_cost,
   all(abs(segment_rates - c(6000 / 7, 4000 / 7, 4500 / 7)) < 1e-10),
   all(abs(segment_changes - c(1 / 14, -2 / 7, -11 / 56)) < 1e-10)
 )
@@ -160,27 +158,32 @@ stopifnot(
 # sync:end experience-probability
 # sync:begin experience-tail
 # Tail selection is hypothetical; values in £000.
-ultimate_tail <- 90 * 1.25 * c(1, 1.1, 1.2)
-
-stopifnot(
-  all(abs(ultimate_tail - c(112.5, 123.75, 135)) < 1e-10),
-  all(abs(ultimate_tail - 30 - c(82.5, 93.75, 105)) < 1e-10)
-)
-
+at_last_observed_age <- 90
+to_age_24 <- 1.25
+before_tail <- at_last_observed_age * to_age_24
+no_tail <- 1
+selected_tail <- 1.1
+tail_factors <- c(no_tail, selected_tail, 1.2)
+paid <- 30
+ultimate_tail <- before_tail * tail_factors
 print(list(ultimate_tail = ultimate_tail))
 
 # Joint conditional tail and inflation, £000; increase unpaid only.
-tail_unpaid <- 90 * 1.25 * 1.1 - 30
-no_tail_unpaid <- 90 * 1.25 - 30
-joint_unpaid <- tail_unpaid * 1.05
-inflation_only_unpaid <- no_tail_unpaid * 1.05
-
+tail_unpaid <- before_tail * selected_tail - paid
+no_tail_unpaid <- before_tail * no_tail - paid
+inflation <- 1.05
+joint_unpaid <- tail_unpaid * inflation
+inflation_only_unpaid <- no_tail_unpaid * inflation
 print(list(joint_unpaid = joint_unpaid, inflation_only = inflation_only_unpaid))
 
+stopifnot(
+  all(abs(ultimate_tail - c(112.5, 123.75, 135)) < 1e-10),
+  all(abs(ultimate_tail - paid - c(82.5, 93.75, 105)) < 1e-10)
+)
 # Verify the combined sensitivity.
 stopifnot(
   abs(joint_unpaid - 98.4375) < 1e-10,
-  abs(joint_unpaid + 30 - 128.4375) < 1e-10,
+  abs(joint_unpaid + paid - 128.4375) < 1e-10,
   abs(inflation_only_unpaid - 86.625) < 1e-10,
   abs(joint_unpaid - tail_unpaid - 4.6875) < 1e-10
 )
