@@ -138,6 +138,33 @@ class PrimerAuditTests(unittest.TestCase):
                 ["audit:2: locator line 3 exceeds primer.md (2 lines)"],
             )
 
+    def test_fenced_heading_does_not_hide_later_live_locator(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "primer.md").write_text("one\ntwo\n", encoding="utf-8")
+            audit = root / "audit.md"
+            audit.write_text(
+                "## Adversarial depth gate\nprimer.md:1\n"
+                "```markdown\n## Example heading\n```\n"
+                "primer.md:999999\n## Next section\nabsent.md:1\n", encoding="utf-8")
+            self.assertEqual(MODULE.locator_findings(root, audit),
+                             ["audit:6: locator line 999999 exceeds primer.md (2 lines)"])
+
+    def test_fenced_locators_are_ignored_but_unfenced_locators_are_checked(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "primer.md").write_text("one\ntwo\n", encoding="utf-8")
+            audit = root / "audit.md"
+            audit.write_text(
+                "~~~md\n## Adversarial depth gate\nabsent.md:1\n~~~\n"
+                "## Adversarial depth gate\n```md\nabsent.md:1 primer.md:2\n```\n"
+                "primer.md:2\n", encoding="utf-8")
+            self.assertEqual(MODULE.locator_findings(root, audit), [])
+            self.assertEqual(MODULE.impacted_locators(root, audit, [(2, 2)]), ["audit:9: primer.md:2"])
+            audit.write_text(audit.read_text(encoding="utf-8") + "absent.md:1\n", encoding="utf-8")
+            self.assertEqual(MODULE.locator_findings(root, audit),
+                             ["audit:10: locator file does not exist: absent.md"])
+
     def git_repo(self, root):
         registry = root / "maintenance/docs/primer-audit-legacy.json"
         registry.parent.mkdir(parents=True, exist_ok=True)
@@ -280,6 +307,11 @@ class PrimerAuditTests(unittest.TestCase):
             (root / "example.jl").write_text("one\ntwo\n", encoding="utf-8")
             write(locator="primer.md:1 and example.jl:1–2")
             self.assertEqual(MODULE.case_findings(root, source, case), [])
+            write(locator="primer.md:1\n```md\n- Current source revision: deadbeef\n"
+                          "<!-- current locators: end -->\nabsent.md:1\n```\nprimer.md:2")
+            self.assertEqual(MODULE.case_findings(root, source, case), [])
+            write(locator="~~~\nprimer.md:1\n~~~")
+            self.assertTrue(MODULE.case_findings(root, source, case))
             for kwargs in ({"rev": "abcdef123456789"}, {"sha": "0" * 64},
                            {"locator": "missing.md:1"}, {"locator": "primer.md:0"},
                            {"locator": "primer.md:1–3"}, {"locator": "primer.md:2–1"},

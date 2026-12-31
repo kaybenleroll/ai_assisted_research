@@ -78,7 +78,7 @@ def source_path(root: Path, source: Path) -> Path:
 
 
 def structured_locator_text(audit_text: str) -> list[tuple[int, str]]:
-    lines = audit_text.splitlines()
+    lines = outside_fences(audit_text).splitlines()
     start = next((i for i, line in enumerate(lines) if line.strip() == "## Adversarial depth gate"), None)
     if start is None:
         return []
@@ -111,7 +111,7 @@ def case_findings(root: Path, source: Path, case: Path) -> list[str]:
     """Validate an explicitly bound case; unbound legacy cases are unchanged."""
     if not case.is_file():
         return []
-    text = case.read_text(encoding="utf-8")
+    text = outside_fences(case.read_text(encoding="utf-8"))
     fields = {}
     for name in ("Current source revision", "Current source SHA-256"):
         fields[name] = [m.group(1).strip().strip("`") for m in re.finditer(
@@ -268,7 +268,8 @@ def changed_ranges(root: Path, revision: str, source: Path) -> list[tuple[int, i
 def impacted_locators(root: Path, audit: Path, ranges: list[tuple[int, int]]) -> list[str]:
     impacts = []
     source_rel = None
-    for line_number, text in enumerate(audit.read_text(encoding="utf-8").splitlines(), 1):
+    visible = outside_fences(audit.read_text(encoding="utf-8"))
+    for line_number, text in enumerate(visible.splitlines(), 1):
         for match in LOCATOR_RE.finditer(text):
             line = int(match.group("line"))
             if any(start <= line <= end for start, end in ranges):
