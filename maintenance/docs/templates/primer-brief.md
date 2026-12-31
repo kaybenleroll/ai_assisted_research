@@ -150,8 +150,9 @@ brief and reader-facing scope. Preserve stable IDs.
 |---|---|---|---|---|
 | | | | | |
 
-Give the draft source line or range and findings for each taught route. Record
-`None` if there was no scope reduction. Before formal dispatch, run the
+Give a draft source locator such as `Lines 12–16` or `primer.md:12` and the
+findings for each taught route. Record `None` if there was no scope reduction.
+Before formal dispatch, run the
 [review preflight](../agent-collaboration.md#primer-review-preflight).
 
 ## Core-concept depth matrix

@@ -46,6 +46,7 @@ class CheckpointTests(unittest.TestCase):
             check.mkdir(parents=True)
             shutil.copytree(repository / 'maintenance/build', root / 'maintenance/build')
             shutil.copy(PATH, check / PATH.name)
+            shutil.copy(PATH.with_name("primer_markdown.py"), check)
             shutil.copy(repository / 'maintenance/scripts/check/primer_minor_waiver.py', check)
             docs = root / 'maintenance/docs'
             docs.mkdir(parents=True)
@@ -230,6 +231,22 @@ class CheckpointTests(unittest.TestCase):
         self.assertTrue(module.validate(BASE, 'abcdef123', b'dirty source'))
         self.assertTrue(module.validate(BASE.replace('- Source SHA-256:', '- Missing SHA-256:'), 'abcdef123', b'source'))
 
+    def test_fence_examples_cannot_supply_checkpoint_or_subchecks(self):
+        for marker in ('```', '~~~'):
+            with self.subTest(marker=marker):
+                opening = marker + 'markdown\n'
+                closing = marker + '\n'
+                fenced = opening + BASE.replace(hashlib.sha256(b'').hexdigest(),
+                                                hashlib.sha256(opening.encode()).hexdigest()) + closing
+                self.assertIn('expected exactly one First-draft reader checkpoint section',
+                              module.validate(fenced, 'abcdef123', b'source'))
+                subchecks = SUBCHECK_RECORDS.split('\n', 1)[1]
+                hidden = BASE.replace(subchecks, opening + subchecks + closing)
+                self.assertTrue(any('missing subcheck' in error for error in module.validate(hidden)))
+                example = opening + '## First-draft reader checkpoint\n- Source revision: deadbeef\n' + closing
+                genuine = BASE.replace(hashlib.sha256(b'').hexdigest(), hashlib.sha256(example.encode()).hexdigest())
+                self.assertEqual(module.validate(example + genuine, 'abcdef123', b'source'), [])
+
     def test_v1_baselines_are_exact_and_still_validated(self):
         root = PATH.parents[3]
         for path in module.V1_BASELINE:
@@ -350,6 +367,7 @@ class CheckpointTests(unittest.TestCase):
             lines[baseline.lineno - 1:baseline.end_lineno] = ['LEGACY_BASELINE = ' + registry.read_text() + '\n']
             script = root / 'checker.py'
             script.write_text(''.join(lines))
+            shutil.copy(PATH.with_name("primer_markdown.py"), root)
             legacy = ['python3', '-I', str(script), str(brief), '--source-revision', revision, '--source', str(source), '--audit-legacy-registry', str(registry)]
             self.assertEqual(subprocess.run(legacy, capture_output=True).returncode, 0)
             registry.write_text('{}')

@@ -34,7 +34,7 @@ class PrimerReviewPreflightTests(unittest.TestCase):
         self.brief = self.root / "primer.brief.md"
         self.source = self.root / "primer.md"
         self.record = self.root / "assignment.json"
-        self.source.write_bytes(b"source")
+        self.source.write_bytes(b"source\n" * 5)
         (self.root / "Justfile").write_text('SOURCE_MD := "primer.md"\n')
         self.git("init", "-q")
         self.git("config", "user.email", "test@example.invalid")
@@ -65,6 +65,8 @@ class PrimerReviewPreflightTests(unittest.TestCase):
         checkpoint = first.replace("abcdef123", self.revision).replace(
             "- Source SHA-256:", "- Source path: primer.md\n- Source SHA-256:")
         checkpoint = checkpoint.replace(hashlib.sha256(b"").hexdigest(), digest)
+        checkpoint = checkpoint.replace(hashlib.sha256(b"source").hexdigest(),
+                                        hashlib.sha256(self.source.read_bytes()).hexdigest())
         self.brief.write_text(brief + checkpoint)
 
     def check(self, *expected, **assignment):
@@ -104,6 +106,36 @@ class PrimerReviewPreflightTests(unittest.TestCase):
             self.assertIn("self-review overlap", output)
         self.check("First-draft", purpose="formal")
 
+    def test_formal_identity_requires_real_names_and_normalises_whitespace(self):
+        self.check("authorship overlap", reviewer="Alex Smith", authors={"aLEX  SMITH": ["*"]})
+        self.check("authorship overlap", reviewer=" Alex\tSmith ", authors={"alex smith": ["route-one"]})
+        for name in ("N/A", "-", "unknown", "pending", "none"):
+            with self.subTest(name=name):
+                self.check("named reviewer", reviewer=name)
+                self.check("named reviewer", authors={name: ["*"]})
+        self.check(reviewer="Alex Smith", authors={"Alex  Smith": ["route-two"], "Sam": ["route-one"]})
+
+    def test_fenced_checkpoints_cannot_supply_formal_evidence(self):
+        self.write_brief(post="~~~markdown\n" + POST_DRAFT + "~~~\n")
+        self.check("Post-draft teaching-depth checkpoint")
+        self.write_brief(first="```markdown\n" + FIRST_DRAFT + "```\n")
+        self.check("First-draft reader checkpoint")
+        self.write_brief(post=POST_DRAFT.replace("| route_id", "```\n| route_id") + "```\n")
+        self.check("expected one route table")
+
+    def test_blocked_decisions_and_non_source_numbers_are_not_evidence(self):
+        for decision in ("Blocked. Unsupported transition remains.", "Unverified.", "Retain. Still blocked."):
+            with self.subTest(decision=decision):
+                self.write_brief(post=POST_DRAFT.replace("Retain the example", decision))
+                self.check("decision and rationale")
+        for locator in ("Trace 9–12", "Unverified. See 2025–2026.", "Lines 6–7", "Lines 4–1",
+                        "another.md:3", "Lines 0–1"):
+            with self.subTest(locator=locator):
+                self.write_brief(post=POST_DRAFT.replace("Lines 1–3 explain the outcome", locator))
+                self.check("needs a draft source locator")
+        self.write_brief(post=POST_DRAFT.replace("Lines 1–3 explain the outcome", "primer.md:1 explains the result"))
+        self.check()
+
     def test_formal_rejects_stale_or_incomplete_first_draft_and_brief(self):
         self.write_brief(first="")
         self.check("First-draft reader checkpoint")
@@ -116,7 +148,7 @@ class PrimerReviewPreflightTests(unittest.TestCase):
         self.brief.write_text(self.brief.read_text().replace("earlier-plan", "later-plan"))
         self.check("Brief SHA-256")
         self.write_brief()
-        self.source.write_bytes(b"changed")
+        self.source.write_bytes(b"changed\n" * 5)
         self.check("source bytes differ from declared commit")
 
     def test_post_draft_requires_all_taught_routes_and_current_evidence(self):

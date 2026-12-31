@@ -12,6 +12,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from primer_markdown import outside_fences
+
 
 ROUTE_TIERS = {"primary", "alternative", "reference-only"}
 STATUSES = {"verified", "gap", "scope-reduced", "not-checked"}
@@ -52,23 +55,6 @@ def _clean(value: str) -> str:
 
 def _is_placeholder(value: str) -> bool:
     return not value or bool(PLACEHOLDER_RE.search(value))
-
-
-def _outside_fences(text: str) -> str:
-    """Keep line numbers while excluding literal examples from the evidence."""
-    lines = text.splitlines()
-    fence = ""
-    for index, line in enumerate(lines):
-        if fence:
-            if re.fullmatch(rf" {{0,3}}{fence[0]}{{{len(fence)},}}[ \t]*", line):
-                fence = ""
-        else:
-            opening = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", line)
-            if not opening or (opening[1].startswith("`") and "`" in opening[2]):
-                continue
-            fence = opening[1]
-        lines[index] = ""
-    return "\n".join(lines)
 
 
 def _metadata(text: str, required: tuple[str, ...], errors: list[str], kind: str) -> dict[str, str]:
@@ -225,7 +211,7 @@ def _brief_matrix(text: str, tables: list[tuple[int, list[str], list[Row]]],
 
 
 def _validate_brief(text: str, errors: list[str]) -> tuple[str, dict[tuple[str, str], str]]:
-    text = _outside_fences(text)
+    text = outside_fences(text)
     meta = _metadata(text, BRIEF_FIELDS, errors, "brief")
     revision = meta.get("Source revision", "")
     if revision and not REVISION_RE.fullmatch(revision):
@@ -306,7 +292,7 @@ def validate(brief_path: Path, audit_path: Path) -> list[str]:
     if brief is None or audit is None:
         return errors
     brief_revision, expected = _validate_brief(brief, errors)
-    audit = _outside_fences(audit)
+    audit = outside_fences(audit)
     audit_meta = _metadata(audit, AUDIT_FIELDS, errors, "audit")
     if "Adversarial depth gate" not in _headings(audit):
         errors.append("audit: required section 'Adversarial depth gate' is missing")

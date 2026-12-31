@@ -19,6 +19,7 @@ from pathlib import Path
 CHECKS = Path(__file__).resolve().parent
 sys.path.insert(0, str(CHECKS))
 import primer_evidence as evidence
+from primer_markdown import outside_fences
 
 
 POST_DRAFT = "Post-draft teaching-depth checkpoint"
@@ -27,14 +28,34 @@ TEMPLATE_COLUMNS = ("route_id", "brief trace or teaching device", "draft locator
                     "decision and rationale", "scope reduction and effect on reader promise")
 INCOMPLETE = re.compile(r"^(?:gap|pending|unresolved|not[- ]checked|not[- ]reviewed|missing|"
                         r"unknown|none|n/?a|[-–—])(?:\b|$)", re.I)
-LOCATOR = re.compile(r"\b(?:lines?\s+\d+|\d+\s*[-–—]\s*\d+|[\w.-]+\.md[:#][\w-]+)", re.I)
+BLOCKED = re.compile(r"\b(?:blocked|unverified|not[- ]verified|unsupported transition remains)\b", re.I)
+LOCATOR = re.compile(r"\b(?:lines?\s+|(?P<file>[\w.-]+\.md):)(?P<start>\d+)(?:\s*[-–—]\s*(?P<end>\d+))?", re.I)
+LIFE_RANGE = re.compile(r"^(?P<start>\d+)\s*[-–—]\s*(?P<end>\d+)")
 
 
 def _recorded(value: str) -> bool:
     return not evidence._is_placeholder(value) and not INCOMPLETE.match(value)
 
 
-def _checkpoint(text: str, revision: str, routes: dict[str, str], errors: list[str]) -> None:
+def _has_locator(value: str, source: Path, line_count: int, life_format: bool) -> bool:
+    # The compact life table begins with bare source ranges. A range in
+    # prose could instead be a trace reference, date or numerical result.
+    matches = list(LOCATOR.finditer(value))
+    if life_format and (leading := LIFE_RANGE.match(value)):
+        matches.append(leading)
+    for match in matches:
+        filename = match.groupdict().get("file")
+        if filename and filename != source.name:
+            continue
+        start = int(match["start"])
+        end = int(match["end"] or start)
+        if 1 <= start <= end <= line_count:
+            return True
+    return False
+
+
+def _checkpoint(text: str, revision: str, routes: dict[str, str], source: Path, errors: list[str]) -> None:
+    text = outside_fences(text)
     sections = list(re.finditer(
         rf"^## {POST_DRAFT}[ \t]*$\n(.*?)(?=^#{{1,2}}\s|\Z)", text, re.M | re.S))
     if len(sections) != 1:
@@ -68,6 +89,7 @@ def _checkpoint(text: str, revision: str, routes: dict[str, str], errors: list[s
         if "|" in line and not start <= index < start + 2 + len(rows):
             errors.append(f"brief:{offset + index + 1}: detached post-draft row")
 
+    line_count = len(source.read_text(encoding="utf-8").splitlines())
     seen = set()
     for row in rows:
         location = f"brief:{offset + row.line}"
@@ -84,10 +106,10 @@ def _checkpoint(text: str, revision: str, routes: dict[str, str], errors: list[s
             value = row.values[header]
             if header == headers[-1] and len(headers) == 5 and re.match(r"^none(?:[. ]|$)", value, re.I):
                 continue
-            if not _recorded(value):
+            if not _recorded(value) or BLOCKED.search(value):
                 errors.append(f"{location}: {route} requires completed '{header}'")
         locator_column = headers[1] if life_format else headers[2]
-        if not LOCATOR.search(row.values[locator_column]):
+        if not _has_locator(row.values[locator_column], source, line_count, life_format):
             errors.append(f"{location}: {route} needs a draft source locator")
     for route, tier in routes.items():
         if tier in {"primary", "alternative"} and route not in seen:
@@ -106,7 +128,7 @@ def _unique_keys(pairs: list[tuple[str, object]]) -> dict:
 def _required(value: object, field: str) -> str:
     if not isinstance(value, str) or evidence._is_placeholder(value.strip()):
         raise ValueError(f"declare {field}")
-    return value.strip()
+    return " ".join(value.split())
 
 
 def _scopes(value: object, field: str, known: set[str] | None) -> set[str]:
@@ -147,7 +169,8 @@ def _assignment(record: dict, known: set[str] | None) -> str:
     overlaps = []
     for name, authored in authors.items():
         author = _required(name, "author")
-        if purpose == "formal" and "unknown" in {reviewer.casefold(), author.casefold()}:
+        if purpose == "formal" and any(not _recorded(name) or not any(c.isalnum() for c in name)
+                                       for name in (reviewer, author)):
             raise ValueError("formal review requires named reviewer and authors")
         scopes = _scopes(authored, f"author {author}", known)
         if author.casefold() == reviewer.casefold():
@@ -180,10 +203,10 @@ def main() -> int:
             brief_revision, expected = evidence._validate_brief(text, errors)
             if brief_revision != args.revision:
                 errors.append("brief source revision does not match the proposed source")
-            if not re.search(r"^## First-draft reader checkpoint[ \t]*$", text, re.M):
+            if not re.search(r"^## First-draft reader checkpoint[ \t]*$", outside_fences(text), re.M):
                 errors.append("missing First-draft reader checkpoint")
             routes = {route: tier for (route, _), tier in expected.items()}
-            _checkpoint(text, args.revision, routes, errors)
+            _checkpoint(text, args.revision, routes, args.source, errors)
             known = {"*", *routes, *(f"{route}/{concept}" for route, concept in expected)}
         label = _assignment(record, known)
         if errors:
