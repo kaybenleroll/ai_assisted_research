@@ -3438,6 +3438,10 @@ Before using experience to select probabilities, compare the policy definitions,
 
 The probabilities and invoice increases here are assumptions. We have omitted lapses, expenses and any benefit after the third anniversary. A longer promise would require evidence about how needs change with age and time in care, how often members use the available benefit, and how the cap changes over time. The three-year result values the specified payments alone.
 
+```{=latex}
+\clearpage
+```
+
 ### Monitoring Different Kinds of Experience
 
 A claims ratio is useful only when its denominator and question are clear. A health insurer with several products needs to monitor different events as well as money. The following comparisons use matched periods and groups; each signal calls for investigation before an assumption is changed.
