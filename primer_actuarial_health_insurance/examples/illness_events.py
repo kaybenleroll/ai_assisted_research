@@ -160,7 +160,7 @@ check(base.cash.mean() / 1.05, chain * 50000 / 1.05)
 def doubled_counts(ledger):
     decisions = ledger.decision
     return {
-        "candidates": 2 * decisions.ne("no event").sum(),
+        "candidates": 2 * decisions.isin(["definition failed", "survival failed", "payable"]).sum(),
         "covered": 2 * decisions.isin(["survival failed", "payable"]).sum(),
         "qualifying": 2 * decisions.eq("payable").sum(),
     }
@@ -175,6 +175,13 @@ check(higher_cost, 2 * base.cash.mean() / 1.05)
 # Losing one payable event removes two people from each projected count.
 fewer = closed_year(30, events.loc[events.person.ne(4)])
 assert doubled_counts(fewer) == {"candidates": 78, "covered": 58, "qualifying": 52}
+
+# Events outside the policy year are not part of its incidence mix.
+outside_events = events.copy()
+outside_events.loc[outside_events.person.eq(4), ["event_day", "last_alive"]] = [370, 400]
+outside = closed_year(30, outside_events)
+assert outside.loc[outside.person.eq(4), "decision"].item() == "outside cover"
+assert doubled_counts(outside) == {"candidates": 78, "covered": 58, "qualifying": 52}
 
 # Removing all three survival failures leaves only payable covered events.
 without_failures = base.loc[base.decision.ne("survival failed")]
