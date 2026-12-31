@@ -223,6 +223,25 @@ class PrimerEvidenceTests(unittest.TestCase):
                     for errors in (MODULE.validate_brief(brief), MODULE.validate(brief, audit)):
                         self.assertIn(f"brief:{line}: detached matrix row", "\n".join(errors))
 
+    def test_matrix_row_inside_handoff_table_is_not_silently_discarded(self):
+        handoff = """\n## Route Handoffs and Transfer Challenges
+
+| route_id | Inputs and transformation | Intermediate result and reader operation | Interpretation, boundary and correction |
+|---|---|---|---|
+| route-one | Inputs | Result | Boundary |
+"""
+        clean = BRIEF + handoff
+        self.assertEqual(MODULE.validate(*self.files(brief=clean)), [])
+        row = BRIEF.splitlines()[-1].replace("concept-one", "concept-two")
+        for tier in ("primary", "", "invalid"):
+            with self.subTest(tier=tier):
+                hidden = row.replace("primary", tier)
+                text = clean.replace("| route-one | Inputs", hidden + "\n| route-one | Inputs")
+                line = text.splitlines().index(hidden) + 1
+                brief, audit = self.files(brief=text)
+                for errors in (MODULE.validate_brief(brief), MODULE.validate(brief, audit)):
+                    self.assertIn(f"brief:{line}: detached matrix row", "\n".join(errors))
+
     def test_uppercase_ids_match_across_brief_audit_and_transition(self):
         brief = BRIEF.replace("route-one", "GI-PRICING").replace("concept-one", "GI-C01")
         audit = AUDIT.replace("route-one", "GI-PRICING").replace("concept-one", "GI-C01")

@@ -177,19 +177,22 @@ def _brief_matrix(text: str, tables: list[tuple[int, list[str], list[Row]]],
     matrix = None
     for start, headers, rows in tables:
         number = start + 1
-        # A stray data row followed by a separator can look like a header.
-        # Check those lines for detached matrix data as well as orphan rows.
-        table_lines.update(range(number + 1, number + 2 + len(rows)))
+        # A stray data row can look like a header or land inside a different
+        # table. Only exempt unrelated body rows that fit their own header.
+        table_lines.add(number + 1)
         if all(_pick(headers, field) for field in BRIEF_MATRIX):
             table_lines.add(number)
+            table_lines.update(row.line for row in rows)
             if number not in matrix_lines:
                 errors.append(f"brief:{number}: move the matrix under '{MATRIX_SECTION}'")
             elif matrix is not None:
                 errors.append(f"brief:{number}: duplicate matrix table, combine its rows with the first")
             else:
                 matrix = (start, headers, rows)
-        elif number in matrix_lines:
-            errors.append(f"brief:{number}: unexpected table or wrong matrix columns")
+        else:
+            table_lines.update(row.line for row in rows if not row.malformed)
+            if number in matrix_lines:
+                errors.append(f"brief:{number}: unexpected table or wrong matrix columns")
 
     # A blank or prose line terminates a Markdown table. Do not lose rows
     # after that boundary, even if a later heading precedes the stray rows.
