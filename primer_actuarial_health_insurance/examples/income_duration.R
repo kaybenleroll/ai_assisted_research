@@ -65,9 +65,14 @@ slow <- schedule |>
   duration()
 
 cat("Disability spells, exits and total cash by payment date\n")
-print(select(base, due, start, recovered, died, end, cash))
+base |>
+  select(due, start, recovered, died, end, cash) |>
+  print()
 cat("Monthly and cumulative continuance, expected payment and value at onset\n")
-print(as.data.frame(select(base, month, conditional, from_onset, expected, pv)))
+base |>
+  select(month, conditional, from_onset, expected, pv) |>
+  as.data.frame() |>
+  print()
 
 # A person initially in work incurs this cost only if a spell begins.
 comparison <- bind_rows(base = base, slower = slow, .id = "scenario") |>
@@ -79,7 +84,7 @@ comparison <- bind_rows(base = base, slower = slow, .id = "scenario") |>
   )
 
 cat("Month-end counts and costs at onset by recovery assumption\n")
-print(as.data.frame(comparison), digits = 7, row.names = FALSE)
+comparison |> as.data.frame() |> print(digits = 7, row.names = FALSE)
 
 # At the end of deferral, only continuing claims share the remaining cash.
 # Month three is now one month away.
@@ -155,7 +160,9 @@ correct <- continuance(follow_up)
 
 cat(sprintf("Incorrect month-two estimate on %s: %.1f%%\n", month_two, 100 * wrong))
 cat("After restoring C's last observed status\n")
-print(select(correct, last_seen, risk, recovered, died, continuing, censored, estimate))
+correct |>
+  select(last_seen, risk, recovered, died, continuing, censored, estimate) |>
+  print()
 
 # The estimate assumes those still followed represent C's later experience.
 
@@ -168,7 +175,7 @@ timing <- tibble(
 )
 
 cat("Values at onset of the month-three receipt and month-five payment\n")
-print(as.data.frame(timing), row.names = FALSE)
+timing |> as.data.frame() |> print(row.names = FALSE)
 
 # Separate annual contracts. Hold expected claims at 110 per retained member.
 # Equal retention isolates the price effect. Retention is an assumption.

@@ -85,7 +85,7 @@ project <- function(membership, service_rates = rates) {
 base <- project(renewal)
 alternative <- project(original)
 cat("Renewal month by group and service, costs in currency units\n")
-print(as.data.frame(base), row.names = FALSE)
+base |> as.data.frame() |> print(row.names = FALSE)
 
 # Compare the two memberships at identical projected use and benefits.
 by_service <- base |>
@@ -93,9 +93,9 @@ by_service <- base |>
 alt_service <- alternative |>
   summarise(count = sum(new_count), cost = sum(new_cost), .by = service)
 cat("Renewal totals by service\n")
-print(as.data.frame(by_service), row.names = FALSE)
+by_service |> as.data.frame() |> print(row.names = FALSE)
 cat("Original mix at new fees and use, monthly totals by service\n")
-print(as.data.frame(alt_service), row.names = FALSE)
+alt_service |> as.data.frame() |> print(row.names = FALSE)
 
 # Each step retains the previous changes. The mix step also includes a size
 # effect if the revised total membership differs from the original 100.
@@ -137,7 +137,7 @@ quotes <- bind_rows(
 # The first-quarter forecast assumes the same membership in all three months.
 quarter <- 3 * sum(base$new_cost)
 cat("Monthly claims, claims per member and premium per member\n")
-print(as.data.frame(quotes), digits = 8, row.names = FALSE)
+quotes |> as.data.frame() |> print(digits = 8, row.names = FALSE)
 cat(sprintf("Expected first-quarter benefits at renewal: %.2f\n", quarter))
 
 # In this separate example the two populations must count the same kind
@@ -155,7 +155,7 @@ sensitivity <- tibble(
   visits_per_member_year = blend(own_weight)
 )
 cat("Sensitivity of visit frequency to the weight on own experience\n")
-print(as.data.frame(sensitivity), row.names = FALSE)
+sensitivity |> as.data.frame() |> print(row.names = FALSE)
 
 # Isolate the effect of a lower excess at unchanged use. Then assume one
 # extra visit in A to test the cost of a possible change in behaviour.
@@ -267,7 +267,9 @@ new_rates <- rates |>
 new_rate <- setNames(new_rates$cost, new_rates$group)
 new_mix_increase <- gain * (new_rate[["B"]] - new_rate[["A"]])
 cat("Renewal benefit cost per member-month\n")
-print(mutate(new_rates, cost = sprintf("%.2f", cost)))
+new_rates |>
+  mutate(cost = sprintf("%.2f", cost)) |>
+  print()
 cat(sprintf("Extra monthly cost of the same transfer at renewal: %.2f\n", new_mix_increase))
 check(new_rate[["A"]], (180 * 1.10 * 68 + 9 * 1684) / 900)
 check(new_rate[["B"]], (120 * 1.10 * 68 + 12 * 1684) / 300)
@@ -301,7 +303,7 @@ attribute <- function(rows) {
 
 increases <- attribute(trial_rows)
 cat("Monthly increases by attribution order\n")
-print(as.data.frame(increases), row.names = FALSE)
+increases |> as.data.frame() |> print(row.names = FALSE)
 check(increases$fees, c(30.8 * 4 + 2.2 * 84, 28 * 4 + 2.2 * 84))
 check(increases$use, c(2.8 * 64, 2.8 * 68))
 check(4400 + increases$mix + increases$use + increases$fees, rep(5799.20, 2))
@@ -389,7 +391,7 @@ experience <- tribble(
   mutate(before = visits / member_years, after = (visits + 1) / member_years,
          increase = after - before)
 cat("Effect of one extra visit on visits per member-year\n")
-print(as.data.frame(experience), row.names = FALSE)
+experience |> as.data.frame() |> print(row.names = FALSE)
 check(experience$before, blend(c(1, 0)))
 check(experience$increase, c(1 / 20, 1 / 1000))
 stopifnot(experience$increase[experience$population == "own"] >

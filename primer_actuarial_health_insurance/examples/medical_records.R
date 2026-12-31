@@ -239,7 +239,9 @@ admission <- terms |>
     member_total = excess + member_coinsurance
   )
 cat("Admission after excess, member coinsurance and total payable by the member\n")
-print(select(admission, shareable, member_coinsurance, member_total))
+admission |>
+  select(shareable, member_coinsurance, member_total) |>
+  print()
 stopifnot(
   nrow(admission) == 1,
   admission$member_total == admission$allowed - benefit(admission$allowed, admission$excess),
@@ -281,8 +283,8 @@ annual_shares <- function(years) {
 same_year <- annual_shares(c(2024, 2024))
 reset <- annual_shares(c(2024, 2025))
 cat("Two visits of 80, first in one year and then across a reset\n")
-print(as.data.frame(same_year), row.names = FALSE)
-print(as.data.frame(reset), row.names = FALSE)
+same_year |> as.data.frame() |> print(row.names = FALSE)
+reset |> as.data.frame() |> print(row.names = FALSE)
 stopifnot(
   all(same_year$insurer == c(0, 160 - 110)),
   all(same_year$member_to_date == c(80, 110)),
@@ -363,7 +365,7 @@ late_annual <- by_group(late_members)
 late_months <- sum(late_annual$months)
 late_average <- sum(late_annual$insurer) / late_months
 cat("A066 joins on 16 January. Revised group experience\n")
-print(as.data.frame(late_annual), digits = 9, row.names = FALSE)
+late_annual |> as.data.frame() |> print(digits = 9, row.names = FALSE)
 cat(sprintf("Revised portfolio member-months: %.6f\n", late_months))
 cat(sprintf("Revised insurer cost per member-month: %.6f\n", late_average))
 

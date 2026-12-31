@@ -231,7 +231,7 @@ occupancy <- ordinary |>
   arrange(year) |>
   mutate(point_change = 100 * (slower - base))
 cat("Care probabilities and change in percentage points\n")
-print(as.data.frame(occupancy), row.names = FALSE)
+occupancy |> as.data.frame() |> print(row.names = FALSE)
 # Year three inherits a different starting mix and a higher persistence rate.
 mix_effect <- 0.01 * (0.60 - 0.10)
 persistence_effect <- 0.155 * 0.10

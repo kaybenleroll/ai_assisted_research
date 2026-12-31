@@ -58,7 +58,7 @@ register <- tribble(
   "Cash need in separate stress",    "1 October 2026", cash_need,       "currency units",
   "Stipulated future-service input", "31 March 2026",  future_service,  "currency units"
 )
-print(as.data.frame(register), digits = 8, row.names = FALSE)
+register |> as.data.frame() |> print(digits = 8, row.names = FALSE)
 # sync:end medical-reporting
 
 # Independently reconcile reported and unseen portions; no May data are used.
@@ -119,7 +119,7 @@ timing <- tribble(
   ) |>
   select(case, service, expected_payment, anniversary, after_anniversary)
 cat("Calendar comparison only. Contract eligibility is not assessed.\n")
-print(as.data.frame(timing), row.names = FALSE)
+timing |> as.data.frame() |> print(row.names = FALSE)
 
 # Check against calendar dates directly. A year spanning leap day has 366 days.
 expected_dates <- as.Date(c(

@@ -101,7 +101,7 @@ valuation <- bind_rows(standard = base, shorter = short, .id = "terms") |>
   )
 
 cat("Total year-end cash and value per entrant for 30-day and 10-day terms\n")
-print(as.data.frame(valuation), row.names = FALSE)
+valuation |> as.data.frame() |> print(row.names = FALSE)
 
 # Double the event count in the same cohort under the original 30-day clause.
 # Keep both conditional proportions fixed, using people from the base ledger.
@@ -135,7 +135,7 @@ higher <- event_mix |>
   )
 
 cat("Double incidence with the original 30-day terms\n")
-print(as.data.frame(higher), row.names = FALSE)
+higher |> as.data.frame() |> print(row.names = FALSE)
 
 # One separate event on day 350. Keep the year-end record and consider
 # two alternative updates. A later payment would need its own settlement date.
@@ -149,7 +149,9 @@ late <- tribble(
 
 updates <- classify(late, 30)
 cat("Year-end evidence and two possible later outcomes for person L\n")
-print(select(updates, person, last_alive, death_day, test_day, decision))
+updates |>
+  select(person, last_alive, death_day, test_day, decision) |>
+  print()
 
 # A standalone policy has no death benefit. Only an accelerated rider
 # reduces the death benefit by the amount paid for illness.

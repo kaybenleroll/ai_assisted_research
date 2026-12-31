@@ -14,7 +14,7 @@ services <- tribble(
 expected <- sum(services$expected_cost)
 cat(sprintf("Covered exposure: %d member-months\n", member_months))
 cat("Expected benefits by service\n")
-print(as.data.frame(services), row.names = FALSE)
+services |> as.data.frame() |> print(row.names = FALSE)
 cat(sprintf("Expected benefits for the month: %.2f\n", expected))
 
 # The same cash can represent different shares of the final cost.
@@ -31,7 +31,7 @@ completion <- tribble(
   )
 
 cat(sprintf("Estimated ultimate benefits from %.2f paid by month end\n", paid))
-print(as.data.frame(completion), row.names = FALSE)
+completion |> as.data.frame() |> print(row.names = FALSE)
 
 # The estimates straddle the forecast. Defer the price cut until the
 # payment pattern can be checked against this group's experience.

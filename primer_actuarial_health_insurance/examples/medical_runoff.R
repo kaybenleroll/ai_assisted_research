@@ -145,7 +145,7 @@ snapshot <- function(reports, payments, cutoff) {
 cutoff <- period_end
 frozen <- snapshot(reports, payments, cutoff)
 cat("Reported benefits and cash at 31 March, in currency units\n")
-print(as.data.frame(frozen), row.names = FALSE)
+frozen |> as.data.frame() |> print(row.names = FALSE)
 
 # Each month-end snapshot supplies one triangle diagonal. Age counts
 # month ends since the service month. At 31 March the ages are 2, 1 and 0
@@ -163,7 +163,7 @@ triangle <- bind_rows(diagonals) |>
 cat("Cumulative cash by service month and age, in currency units\n")
 display <- triangle |>
   mutate(across(starts_with("age_"), ~ if_else(is.na(.x), "", sprintf("%.2f", .x))))
-print(as.data.frame(display), row.names = FALSE)
+display |> as.data.frame() |> print(row.names = FALSE)
 
 # Use the closed January 2024 experience as the historical assumption.
 # Completion is the cumulative share paid by each age, not one instalment.
@@ -180,7 +180,7 @@ history <- tribble(
     completion = paid_to_date / january_cost
   )
 cat("January 2024 settlement by age, in currency units\n")
-print(as.data.frame(history), row.names = FALSE)
+history |> as.data.frame() |> print(row.names = FALSE)
 
 # At 31 March, match each service month to its historical paid fraction.
 historical <- history |> select(age, completion)
@@ -232,9 +232,15 @@ round_values <- function(data) {
   data |> mutate(across(where(is.numeric), ~ round(.x, 2)))
 }
 cat("Estimated benefits by month and scenario, in currency units\n")
-print(as.data.frame(round_values(estimates)), row.names = FALSE)
+estimates |>
+  round_values() |>
+  as.data.frame() |>
+  print(row.names = FALSE)
 cat("First-quarter estimates at 31 March, before later reports\n")
-print(as.data.frame(round_values(quarter)), row.names = FALSE)
+quarter |>
+  round_values() |>
+  as.data.frame() |>
+  print(row.names = FALSE)
 # sync:end medical-runoff
 
 # sync:begin medical-closure
@@ -282,10 +288,13 @@ errors <- quarter |> transmute(scenario, shortfall = actual - ultimate)
 cat(sprintf("At May closure review, unpaid at 31 March: %.2f. Unseen then: %.2f.\n",
             sum(paid_later$cash), unseen_at_cutoff))
 cat("Cash paid after 31 March for first-quarter services\n")
-print(as.data.frame(paid_later), row.names = FALSE)
+paid_later |> as.data.frame() |> print(row.names = FALSE)
 cat("Benefits at 31 May and earlier estimates' shortfalls\n")
-print(as.data.frame(closed), row.names = FALSE)
-print(as.data.frame(round_values(errors)), row.names = FALSE)
+closed |> as.data.frame() |> print(row.names = FALSE)
+errors |>
+  round_values() |>
+  as.data.frame() |>
+  print(row.names = FALSE)
 cat(sprintf("Closed claims: %.2f. Actual to expected: %.2f%%\n",
             actual, 100 * actual / expected))
 
@@ -349,7 +358,7 @@ service_totals <- function(comparison) {
 comparison <- compare_groups(quarter_reports)
 drivers <- service_totals(comparison)
 cat("Contribution to the difference from the renewal forecast\n")
-print(as.data.frame(drivers), row.names = FALSE)
+drivers |> as.data.frame() |> print(row.names = FALSE)
 cat(sprintf("Total excess over forecast: %.2f\n", sum(drivers$difference)))
 
 cat("Closed quarter against the quoted mix, subject to enrolment checks\n")
@@ -494,7 +503,9 @@ group_gap <- comparison |> transmute(group, service, extra = observed - expected
 cat("Closed service counts above the forecast\n")
 print(count_gap)
 cat("Admission count above forecast by group\n")
-print(filter(group_gap, service == "admission"))
+group_gap |>
+  filter(service == "admission") |>
+  print()
 check(count_gap$extra[count_gap$service == "visit"], 97 - 3 * 30.8)
 check(count_gap$extra[count_gap$service == "admission"], 7 - 3 * 2.2)
 check(group_gap$extra[group_gap$group == "B" & group_gap$service == "admission"],

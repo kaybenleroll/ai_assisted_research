@@ -48,7 +48,7 @@ smaller <- tribble(
     admissions = member_months * admission_rate
   )
 cat("Smaller quarter: exposure and expected services by group\n")
-print(as.data.frame(smaller), row.names = FALSE)
+smaller |> as.data.frame() |> print(row.names = FALSE)
 
 # Recalculate expected costs at the same benefits per service and premium.
 months <- sum(smaller$member_months)
@@ -118,13 +118,13 @@ recovery <- tribble(
 ) |>
   repayment_position()
 cat("Cash available by 31 October and funding needed at repayment\n")
-print(as.data.frame(recovery), row.names = FALSE)
+recovery |> as.data.frame() |> print(row.names = FALSE)
 
 # Vary the fraction received by repayment without changing the three cases.
 trial_fraction <- 0.50
 trial <- tibble(scenario = "Separate trial", fraction_received = trial_fraction) |>
   repayment_position()
-print(as.data.frame(trial), row.names = FALSE)
+trial |> as.data.frame() |> print(row.names = FALSE)
 # sync:end medical-risk
 
 # Independent checks reconcile each result from its underlying differences.
@@ -229,7 +229,9 @@ reduction <- smaller |>
   full_join(exposure, by = "group", relationship = "one-to-one") |>
   transmute(group, fall = 1 - member_months / quoted_months)
 cat("Fall in member-months from the original forecast by group\n")
-print(mutate(reduction, fall = sprintf("%.1f%%", 100 * fall)))
+reduction |>
+  mutate(fall = sprintf("%.1f%%", 100 * fall)) |>
+  print()
 stopifnot(
   nrow(reduction) == 2, all(abs(reduction$fall - 0.10) < 1e-8),
   all(abs(reduction$fall - (1 - cost / 17397.60)) < 1e-8)

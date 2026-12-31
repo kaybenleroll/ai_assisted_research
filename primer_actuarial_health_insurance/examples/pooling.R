@@ -18,7 +18,7 @@ scenarios$expected_total <- 2 * probability * benefit
 scenarios$maximum_total <- 2 * benefit
 
 cat("Probability of paying both benefits and total cost by assumption\n")
-print(as.data.frame(scenarios), row.names = FALSE)
+scenarios |> as.data.frame() |> print(row.names = FALSE)
 # sync:end pooling
 
 # The concentration comparison concerns the chance of paying both benefits.
