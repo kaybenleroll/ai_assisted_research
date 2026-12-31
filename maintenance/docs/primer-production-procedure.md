@@ -325,6 +325,54 @@ route. The reviewed planning revision may predate the current brief. Resolve
 failures before dispatch and rerun after changes to the assignment or evidence.
 Keep preliminary work and self-review explicitly labelled.
 
+For a new agent, follow-up or reassignment, pass the final JSON line from
+preflight as a file. Before starting formal work, the reviewer compares it
+with the actual assignment and runs the following command using their own
+name and actual scope. Supply a comma-separated list of route or concept IDs,
+or quote `'*'` for the whole primer.
+
+```text
+just primer-review-verify <brief> <source-revision> <source-path> <binding.json> <reviewer> '<scope>'
+```
+
+Resolve a missing, stale or mismatched assignment before formal work. Repeat
+the check when scope, reviewer, source, brief or disclosed authorship changes.
+Keep earlier preliminary findings separate and test them independently before
+relying on them. Copy the verified JSON into the tracked audit as specified
+in the [audit template](templates/primer-audit.md). Include the current formal
+reviewers by name and assign each reviewed concept to its actual reviewer.
+
+The Git-backed audit checker revalidates the declaration, source revision,
+full brief hash, checkpoints and author overlap. It matches each current
+depth row to the named reviewer's whole-primer, route or concept scope.
+For a universal numerical promise, name the formal reviewer responsible for
+the entire inventory. The assignment check applies independently of the
+content and release decisions. Exact brief and audit pairs on main at
+`e84d21e` retain their historical status without a new declaration.
+
+For retained evidence, cite the full commit containing the earlier brief
+and audit in the current Git history. The earlier assignment must pass
+against that commit's brief and cover its original reviewer and scope.
+Only the exact historical pairs on main at `e84d21e` are exempt from the
+assignment requirement. The checker compares the source revision, original
+concept and audit rows, and the meaning of each column. It checks retained
+reviewers against current authorship and current reviewers against the earlier
+disclosures for the same source. Omitting a previously disclosed contribution
+cannot establish independence. The current whole-primer
+reviewer must also check changed dependencies, cases, examples, routes and
+other evidence. Record the impact assessment and review affected work again.
+Preserve the cited history through publication. A changed source revision
+requires fresh assignments for the current rows. Use one complete depth
+matrix under the Adversarial depth gate, with exactly the brief's route
+and concept pairs. Keep any earlier findings in the review narrative.
+
+These are declarations. The checks cannot establish identity, discover
+undisclosed authorship, prove when a dispatch occurred or intercept a
+command that was never invoked. The collaboration tools inspected for
+#1077 (formal audit assignments) expose no mandatory dispatch gate.
+The [historical CLI probe](codex-routing-hook.md) found that a missing
+hook executable could allow a dispatch.
+
 Compare the brief's reader promise and prerequisites with the request,
 available established preferences and style guidance. Record contradictions,
 unsupported assumptions and their reader consequences; respect explicit

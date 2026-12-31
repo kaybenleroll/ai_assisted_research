@@ -6,13 +6,30 @@
 - Source revision: <exact commit or source artefact revision>
 - Tracked path: <repository path to this audit>
 - Starting branch: <branch>
-- Reviewer(s): <names or harnesses>
+- Reviewer(s): <current formal reviewer names separated by commas>
+- Formal review assignment: <one-line JSON from reviewer verification>
 - Date: <YYYY-MM-DD>
 - Reviewed revision: <commit, not only a branch>
 - Brief reviewed: <tracked path and brief revision>
 - Review boundary: <whole-document, sampled, executed, or not checked for each method>
 - Teaching-case contract: <path, or documented reason it is not applicable>
 - Core-concept depth matrix: <path and revision reviewed>
+
+Repeat the assignment line once per current formal reviewer. Use their exact
+names in the depth matrix. Place the records above the first H2, outside code
+fences. Preserve requested and observed settings separately. Record unknown
+observations as unknown.
+
+For retained rows add `- Retained review: <full prior audit commit> | <current reviewer>`.
+The named reviewer must have whole-primer scope and check the changes against
+the earlier review. Keep the original reviewer and evidence revision on each
+unchanged row. Describe the original review and the new assessment separately
+in the review boundary. Review changed or affected rows afresh.
+
+For universal numerical coverage add `- Numerical reviewer: <current reviewer>`
+with a whole-primer formal assignment. Keep preliminary work and self-review
+labelled separately. See the [production procedure](../primer-production-procedure.md)
+for the verification command and limits.
 
 ## Whole-document review
 

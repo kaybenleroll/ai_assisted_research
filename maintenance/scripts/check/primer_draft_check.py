@@ -41,6 +41,13 @@ CATEGORIES = {"coverage-depth", "practical-data", "languages", "figures", "issue
 PLACEHOLDER = re.compile(r"^(?:[-–—]|n/?a|none|tbd|todo|pending|<.*>)$", re.I)
 
 
+def approved_legacy(path: str, brief_bytes: bytes, source_bytes: bytes) -> bool:
+    """Only a fixed path and both exact byte digests qualify for the legacy exemption."""
+    recorded = LEGACY_BASELINE.get(path, {})
+    return (recorded.get("brief_sha256") == hashlib.sha256(brief_bytes).hexdigest()
+            and recorded.get("source_sha256") == hashlib.sha256(source_bytes).hexdigest())
+
+
 def approved_v1(path: str, brief_bytes: bytes, source_bytes: bytes) -> bool:
     return V1_BASELINE.get(path) == (hashlib.sha256(brief_bytes).hexdigest(),
                                      hashlib.sha256(source_bytes).hexdigest())
@@ -149,9 +156,7 @@ def main() -> int:
             if registry != LEGACY_BASELINE:
                 raise ValueError("legacy registry differs from fixed historical baseline")
             key = brief.relative_to(root).as_posix()
-            recorded = registry.get(key, {})
-            if (recorded.get("brief_sha256") == hashlib.sha256(brief.read_bytes()).hexdigest()
-                    and recorded.get("source_sha256") == hashlib.sha256(source.read_bytes()).hexdigest()):
+            if approved_legacy(key, brief.read_bytes(), source.read_bytes()):
                 print("primer draft checkpoint: exact legacy baseline (checkpoint not assessed)")
                 return 0
         justfile = brief.parent / "Justfile"

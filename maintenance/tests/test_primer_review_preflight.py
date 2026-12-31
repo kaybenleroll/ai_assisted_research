@@ -1,5 +1,8 @@
 import hashlib
+import contextlib
+import io
 import json
+import shutil
 import runpy
 import subprocess
 import sys
@@ -24,7 +27,7 @@ POST_DRAFT = """## Post-draft teaching-depth checkpoint
 """
 
 
-class PrimerReviewPreflightTests(unittest.TestCase):
+class ReviewFixture(unittest.TestCase):
     def setUp(self):
         scratch = ROOT / ".scratch"
         scratch.mkdir(exist_ok=True)
@@ -53,9 +56,11 @@ class PrimerReviewPreflightTests(unittest.TestCase):
     def git(self, *args):
         return subprocess.check_output(["git", "-C", str(self.root), *args], text=True).strip()
 
-    def write_brief(self, post=POST_DRAFT, first=FIRST_DRAFT):
+    def write_brief(self, post=POST_DRAFT, first=FIRST_DRAFT, extra_rows=()):
         brief = FIXTURE.read_text().replace("abcdef1234567", self.revision)
         row = brief.splitlines()[-1]
+        for concept in extra_rows:
+            brief += row.replace("concept-one", concept) + "\n"
         brief += row.replace("primary", "alternative").replace("route-one", "route-two").replace(
             "concept-one", "concept-two") + "\n"
         brief += row.replace("primary", "reference-only").replace("route-one", "lookup").replace(
@@ -80,6 +85,8 @@ class PrimerReviewPreflightTests(unittest.TestCase):
             self.assertIn(error.casefold(), output.casefold())
         return output
 
+
+class PrimerReviewPreflightTests(ReviewFixture):
     def test_scoped_cross_review_with_unknown_runtime_and_historical_plan(self):
         output = self.check()
         self.assertIn("formal, no declared overlap", output)
@@ -87,6 +94,35 @@ class PrimerReviewPreflightTests(unittest.TestCase):
         self.assertEqual(receipt["declaration"], self.assignment)
         self.assertEqual(receipt["source_revision"], self.revision)
         self.assertEqual(receipt["brief_sha256"], hashlib.sha256(self.brief.read_bytes()).hexdigest())
+
+    def test_reviewer_verifies_the_actual_assignment_and_current_inputs(self):
+        binding = self.check().splitlines()[-1]
+        self.record.write_text(binding)
+        command = [sys.executable, "-I", str(SCRIPT), str(self.brief), self.revision,
+                   str(self.source), str(self.record), "--reviewer", "Alex", "--scope", "route-one"]
+        for field, value, error in ((None, None, ""), (-3, "Sam", "actual reviewer"),
+                                    (-1, "*", "actual scope"), (-1, "route-one/concept-one", "actual scope")):
+            with self.subTest(value=value):
+                args = command.copy()
+                if field:
+                    args[field] = value
+                result = subprocess.run(args, capture_output=True, text=True)
+                self.assertEqual(result.returncode, int(bool(error)), result.stderr)
+                self.assertIn(error, result.stderr)
+        self.brief.write_text(self.brief.read_text() + "\n")
+        result = subprocess.run(command, capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("stale or mismatched assignment", result.stderr)
+
+    @unittest.skipUnless(shutil.which("just"), "just unavailable")
+    def test_verifier_passes_literal_arguments_and_whole_primer_scope(self):
+        reviewer = "Reviewer $literal"
+        self.record.write_text(self.check(reviewer=reviewer, scope=["*"], authors={"Sam": ["*"]}).splitlines()[-1])
+        result = subprocess.run(["just", "primer-review-verify", str(self.brief), self.revision,
+                                 str(self.source), str(self.record), reviewer, "*"], cwd=ROOT,
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("formal assignment verified", result.stdout)
 
     def test_overlap_includes_whole_primer_and_contained_concepts(self):
         for scope, authored in ((["*"], ["route-two"]), (["route-one", "route-two"], ["route-two"]),
@@ -107,6 +143,13 @@ class PrimerReviewPreflightTests(unittest.TestCase):
         self.check("First-draft", purpose="formal")
 
     def test_formal_identity_requires_real_names_and_normalises_whitespace(self):
+        self.check("authorship overlap", authors={"`Alex`": ["*"]})
+        self.check("authorship overlap", reviewer="`Alex`", authors={"Alex": ["*"]})
+        self.check("authorship overlap", authors={"` Alex `": ["*"]})
+        self.check("authorship overlap", reviewer="`` \t Alex \t ``", authors={"Alex": ["*"]})
+        self.check("duplicate author", authors={"Sam": ["route-one"], "` sam `": ["route-two"]})
+        self.check("declare author", authors={"` \t `": ["*"]})
+        self.check("declare reviewer", reviewer=" ` ` ")
         self.check("authorship overlap", reviewer="Alex Smith", authors={"aLEX  SMITH": ["*"]})
         self.check("authorship overlap", reviewer=" Alex\tSmith ", authors={"alex smith": ["route-one"]})
         for name in ("N/A", "-", "unknown", "pending", "none"):
@@ -114,6 +157,17 @@ class PrimerReviewPreflightTests(unittest.TestCase):
                 self.check("named reviewer", reviewer=name)
                 self.check("named reviewer", authors={name: ["*"]})
         self.check(reviewer="Alex Smith", authors={"Alex  Smith": ["route-two"], "Sam": ["route-one"]})
+
+    def test_code_span_normalisation_is_idempotent_and_preserves_literal_names(self):
+        from primer_markdown import clean_field
+        for value, expected in ((" ` Alex   Smith ` ", "Alex Smith"),
+                                ("`` ` formal_reader_review ` ``", "formal_reader_review"),
+                                ("`   `", ""), ("Review`2026", "Review`2026"),
+                                ("` * `", "*"), ("__author__", "__author__")):
+            with self.subTest(value=value):
+                normalised = clean_field(value)
+                self.assertEqual(normalised, expected)
+                self.assertEqual(clean_field(normalised), expected)
 
     def test_fenced_checkpoints_cannot_supply_formal_evidence(self):
         self.write_brief(post="~~~markdown\n" + POST_DRAFT + "~~~\n")
@@ -203,6 +257,211 @@ class PrimerReviewPreflightTests(unittest.TestCase):
         self.check("needs a draft source locator")
         self.write_brief(post=post.replace("4–5 compare alternatives", "Lines 2025–2026 compare alternatives."))
         self.check()
+
+
+class ReviewAcceptanceTests(ReviewFixture):
+    def setUp(self):
+        super().setUp()
+        self.audit = self.root / "primer.audit.md"
+        registry = self.root / "maintenance/docs/primer-audit-legacy.json"
+        registry.parent.mkdir(parents=True)
+        registry.write_text('{"version": 1, "legacy": []}')
+        self.validate = runpy.run_path(str(SCRIPT.with_name("primer_audit.py")))["validate"]
+        self.binding = json.loads(self.check(scope=["*"], authors={"Sam": ["*"]}).splitlines()[-1])
+        self.audit_text = (
+            f"# Audit\n- Audit schema: 2\n- Source revision: {self.revision}\n"
+            f"- Reviewed revision: {self.revision}\n- Reviewer(s): Alex\n"
+            "- Starting branch: feature/test\n- Audit revision: first\n- Date: 2026-12-31\n"
+            "- Brief reviewed: primer.brief.md\n- Review boundary: whole document\n"
+            "- Core-concept depth matrix: below\n- Readiness decision: not-ready\n"
+            "## Outline and hierarchy review\n- Source read coverage: 1-5\n"
+            "- Rendered contents: **not-checked**\n"
+            "## Release readiness checklist\n- Content gate: **pass**\n"
+            "- Structural gate: **not-checked**\n- Release readiness: **not-ready**\n"
+            "## Adversarial depth gate\n"
+            "| Route ID | Route tier | Concept ID | Reviewer | Evidence revision | Status | Finding | Scope decision | "
+            "Explanation locator | Example/action locator | Interpretation locator | Limitation locator |\n"
+            "|---|---|---|---|---|---|---|---|---|---|---|---|\n"
+            f"| route-one | primary | concept-one | Alex | {self.revision} | verified | Original finding | retain | "
+            "primer.md:1 | primer.md:2 | primer.md:3 | primer.md:4 |\n"
+            f"| route-two | alternative | concept-two | Alex | {self.revision} | verified | Second finding | retain | "
+            "primer.md:1 | primer.md:2 | primer.md:3 | primer.md:4 |\n"
+            f"| lookup | reference-only | reference | Alex | {self.revision} | verified | Reference finding | retain | "
+            "primer.md:1 | primer.md:2 | primer.md:3 | primer.md:4 |\n"
+        )
+
+    def findings(self, text):
+        self.audit.write_text(text)
+        with contextlib.redirect_stdout(io.StringIO()):
+            return "\n".join(self.validate(self.root, self.source, self.brief, self.audit))
+
+    def bound(self, *bindings):
+        lines = "".join(f"- Formal review assignment: {json.dumps(item)}\n" for item in bindings)
+        return self.audit_text.replace("# Audit\n", "# Audit\n" + lines)
+
+    def test_formal_assignment_is_mandatory_and_matches_current_rows(self):
+        self.assertIn("missing Formal review assignment", self.findings(self.audit_text))
+        valid = self.bound(self.binding)
+        self.assertEqual(self.findings(valid), "")
+        self.assertIn("missing Formal review assignment", self.findings("~~~\n" + valid + "~~~\n"))
+        self.assertIn("duplicate formal assignment", self.findings(self.bound(self.binding, self.binding)))
+        self.assertIn("duplicate formal assignment", self.findings(
+            valid.replace("# Audit\n", f"# Audit\n- `Formal review assignment`: {json.dumps(self.binding)}\n")))
+        duplicate = "- Numerical reviewer: Alex\n- `Numerical reviewer`: Sam\n"
+        self.assertIn("whole-primer", self.findings(valid.replace("# Audit\n", "# Audit\n" + duplicate)))
+        self.assertIn("duplicate formal assignment", self.findings(
+            valid.replace("# Audit\n", f"# Audit\n- ` Formal review assignment `: {json.dumps(self.binding)}\n")))
+        duplicate = "- Numerical reviewer: Alex\n- ` Numerical reviewer `: unrelated\n"
+        self.assertIn("whole-primer", self.findings(valid.replace("# Audit\n", "# Audit\n" + duplicate)))
+        self.assertIn("Reviewer(s)", self.findings(valid.replace("Reviewer(s): Alex", "Reviewer(s): Alex, ` Alex `")))
+        padded = valid.replace("Formal review assignment:", "` Formal review assignment `:").replace(
+            "Reviewer(s): Alex", "Reviewer(s): ` Alex `")
+        self.assertEqual(self.findings(padded), "")
+        self.assertIn("Reviewer(s)", self.findings(valid.replace("Reviewer(s): Alex", "Reviewer(s): Sam")))
+        self.assertIn("no matching formal assignment", self.findings(valid.replace("| Alex |", "| Sam |")))
+        self.assertIn("stale or mismatched", self.findings(self.bound(self.binding | {"source_revision": "a" * 40})))
+        self.brief.write_text(self.brief.read_text() + "\n")
+        self.assertIn("stale or mismatched", self.findings(valid))
+
+    def test_health_shaped_partial_matrix_cannot_hide_25_unassigned_rows(self):
+        extra = [f"H{number:02}" for number in range(2, 24)]
+        self.write_brief(extra_rows=extra)
+        name = "review_calculations"
+        numerical = json.loads(self.check(reviewer=name, scope=["*"], authors={"Sam": ["*"]}).splitlines()[-1])
+        first = next(line for line in self.audit_text.splitlines() if line.startswith("| route-one |"))
+        full = self.bound(numerical).replace("Reviewer(s): Alex", f"Reviewer(s): {name}\n- Numerical reviewer: {name}")
+        full = full.replace(first, "\n".join([first, *(first.replace("concept-one", item) for item in extra)]))
+        full = full.replace("| Alex |", "| health_independent_audit |")
+        self.assertEqual(self.findings(full).count("no matching formal assignment"), 25)
+        heading = "## Adversarial depth gate"
+        decoy = ("\n\n| Route ID | Concept ID | Reviewer | Evidence revision | Status |\n"
+                 "|---|---|---|---|---|\n"
+                 f"| route-one | concept-one | {name} | {self.revision} | verified |\n")
+        self.assertIn("one complete matrix", self.findings(full.replace(heading, heading + decoy)))
+        split = full.replace(heading, heading + decoy + "\n## Review findings\n")
+        self.assertIn("move the matrix", self.findings(split))
+        self.assertIn("incomplete or duplicate depth matrix columns", self.findings(split))
+        self.assertIn("missing coverage", self.findings(full.replace(first.replace("| Alex |", "| health_independent_audit |"), "")))
+        self.assertIn("no matching brief", self.findings(full.replace("concept-one", "unknown")))
+        self.assertIn("duplicate route_id", self.findings(full.replace("H02", "concept-one")))
+
+    def test_rejects_nonformal_overlap_and_underscoped_assignments(self):
+        for change, expected in (({"purpose": "preliminary"}, "requires a formal assignment"),
+                                 ({"purpose": "self-review"}, "requires a formal assignment"),
+                                 ({"authors": {"Alex": ["route-one/concept-one"]}}, "authorship overlap"),
+                                 ({"scope": ["route-one"]}, "route-two/concept-two")):
+            with self.subTest(change=change):
+                mapped = self.binding["declaration"] | change
+                self.assertIn(expected, self.findings(self.bound(self.binding | {"declaration": mapped})))
+
+    def test_multi_reviewer_cross_review_and_numerical_scope(self):
+        authors = {"Alex": ["route-two"], "Sam": ["route-one", "lookup"]}
+        alex = json.loads(self.check(authors=authors, scope=["route-one/concept-one", "lookup"]).splitlines()[-1])
+        sam = json.loads(self.check(authors=authors, reviewer="Sam", scope=["route-two"]).splitlines()[-1])
+        valid = self.bound(alex, sam).replace("Reviewer(s): Alex", "Reviewer(s): Alex, Sam").replace(
+            "concept-two | Alex", "concept-two | Sam")
+        self.assertEqual(self.findings(valid), "")
+        different = sam | {"declaration": sam["declaration"] | {"authors": {"Alex": ["route-two"]}}}
+        self.assertIn("agree on disclosed authors", self.findings(valid.replace(json.dumps(sam), json.dumps(different))))
+        self.assertIn("whole-primer", self.findings(valid.replace("# Audit\n", "# Audit\n- Numerical reviewer: Sam\n")))
+        self.assertIn("route-one/concept-one", self.findings(valid.replace("concept-one | Alex", "concept-one | Sam")))
+
+    def test_retained_rows_need_unchanged_evidence_and_current_oversight(self):
+        self.audit.write_text(self.bound(self.binding))
+        self.git("add", "primer.brief.md", "primer.audit.md")
+        self.git("commit", "-qm", "historical review")
+        previous = self.git("rev-parse", "HEAD")
+        current = self.binding | {"declaration": self.binding["declaration"] | {"reviewer": "Lee"}}
+        carried = self.bound(current).replace("Reviewer(s): Alex", "Reviewer(s): Lee").replace(
+            "# Audit\n", f"# Audit\n- Retained review: {previous} | Lee\n")
+        self.assertEqual(self.findings(carried), "")
+        for scope in ("*", "route-one", "route-one/concept-one"):
+            with self.subTest(scope=scope):
+                change = current["declaration"] | {"authors": {"` alex `": [scope], "Sam": ["*"]}}
+                conflict = carried.replace(json.dumps(current), json.dumps(current | {"declaration": change}))
+                self.assertIn("route-one/concept-one: retained reviewer Alex has current declared authorship overlap",
+                              self.findings(conflict))
+        disjoint = current["declaration"] | {"authors": {"Alex": ["route-one"], "Sam": ["*"]}}
+        fresh = carried.replace(json.dumps(current), json.dumps(current | {"declaration": disjoint})).replace(
+            "concept-one | Alex", "concept-one | Lee")
+        self.assertEqual(self.findings(fresh), "")
+        for original, changed in (("Finding | Scope decision", "Scope decision | Finding"),
+                                  ("Interpretation locator | Limitation locator", "Limitation locator | Interpretation locator")):
+            self.assertIn("no unchanged rows", self.findings(carried.replace(original, changed)))
+        self.assertIn("no matching formal assignment", self.findings(carried.replace("Original finding", "New finding")))
+        self.assertIn("no matching formal assignment", self.findings(carried.replace("| Alex |", "| Sam |", 1)))
+        self.assertIn("whole-primer", self.findings(carried.replace("| Lee\n", "| Alex\n")))
+        self.assertIn("current Git history", self.findings(carried.replace(previous, "0" * 40)))
+        self.assertIn("requires a formal assignment", self.findings(carried.replace('"formal"', '"preliminary"')))
+        self.audit.write_text(self.audit_text.replace("Reviewer(s): Alex", "Reviewer(s): Alex, preliminary"))
+        self.git("commit", "-qam", "preliminary review")
+        self.assertIn("preliminary or self-review", self.findings(carried.replace(previous, self.git("rev-parse", "HEAD"))))
+
+    def test_prior_authorship_cannot_be_omitted_from_current_retention_review(self):
+        # The old reviewer checked all rows. FixtureReviewer authored only
+        # the first concept, and later revisited the second finding.
+        prior = json.loads(self.check(scope=["*"], authors={
+            "Sam": ["*"], "` FixtureReviewer `": ["route-one/concept-one"]}).splitlines()[-1])
+        self.audit.write_text(self.bound(prior))
+        self.git("add", "primer.brief.md", "primer.audit.md")
+        self.git("commit", "-qm", "historical review with disclosed authorship")
+        previous = self.git("rev-parse", "HEAD")
+
+        def carried(reviewer):
+            current = json.loads(self.check(reviewer=reviewer, scope=["*"],
+                                            authors={"Sam": ["*"]}).splitlines()[-1])
+            return self.bound(current).replace("Reviewer(s): Alex", f"Reviewer(s): {reviewer}").replace(
+                "# Audit\n", f"# Audit\n- Retained review: {previous} | {reviewer}\n").replace(
+                "concept-two | Alex", f"concept-two | {reviewer}").replace("Second finding", "New finding")
+
+        self.assertEqual(self.findings(carried("Lee")), "")
+        self.assertIn("FixtureReviewer has historical declared authorship overlap",
+                      self.findings(carried("FixtureReviewer")))
+        self.assertIn("historical declared authorship overlap", self.findings(carried("fixturereviewer")))
+
+    def test_retained_assignment_must_validate_against_the_committed_pair(self):
+        self.git("add", "primer.brief.md")
+        for original, error in (
+                (self.audit_text, "missing Formal review assignment"),
+                (self.bound(self.binding | {"brief_sha256": "0" * 64}), "stale or mismatched assignment"),
+                (self.bound(self.binding | {"declaration": self.binding["declaration"] |
+                                            {"authors": {"Alex": ["*"]}}}), "authorship overlap"),
+                (self.bound(self.binding | {"declaration": self.binding["declaration"] |
+                                            {"scope": ["route-one"]}}), "no matching historical formal assignment")):
+            with self.subTest(error=error):
+                self.audit.write_text(original)
+                self.git("add", "primer.audit.md")
+                self.git("commit", "-qm", "historical review")
+                previous = self.git("rev-parse", "HEAD")
+                binding = self.binding | {"declaration": self.binding["declaration"] | {"reviewer": "Lee"}}
+                carried = self.bound(binding).replace("Reviewer(s): Alex", "Reviewer(s): Lee").replace(
+                    "# Audit\n", f"# Audit\n- Retained review: {previous} | Lee\n")
+                self.assertIn(error, self.findings(carried))
+
+    def test_exact_legacy_pairs_can_supply_retained_rows_but_changed_source_cannot(self):
+        import primer_audit
+        import primer_draft_check as draft
+        import primer_review_acceptance as acceptance
+        baseline = "e84d21ebce118e3c5f46f933e360c3ab413277f8"
+        # Use the pinned snapshot even when a later branch revises a primer.
+        checkout = self.root / "baseline"
+        subprocess.run(["git", "clone", "-q", "--shared", "--no-checkout", str(ROOT), str(checkout)], check=True)
+        justfiles = [str(Path(path).with_name("Justfile")) for path in draft.LEGACY_BASELINE]
+        subprocess.run(["git", "checkout", baseline, "--", *justfiles], cwd=checkout, check=True)
+        for path in draft.LEGACY_BASELINE:
+            with self.subTest(brief=path):
+                source, brief, audit = primer_audit.project_paths(checkout, Path(path).parent.name)
+                paths = [str(item.relative_to(checkout)) for item in (source, brief, audit)]
+                subprocess.run(["git", "checkout", baseline, "--", *paths], cwd=checkout, check=True)
+                revision = primer_audit.metadata(audit.read_text(), require_source=True)["Source revision"]
+                concepts, reviews = acceptance._rows(brief.read_text(), audit.read_text(), historical=True)
+                retained, authors = acceptance._historical_rows(
+                    checkout, source, brief, audit, revision, baseline, concepts, reviews)
+                self.assertEqual(retained, reviews.keys())
+                self.assertEqual(authors, {})
+                if draft.approved_legacy(path, brief.read_bytes(), source.read_bytes()):
+                    with self.assertRaisesRegex(ValueError, "valid historical evidence"):
+                        acceptance._historical_rows(checkout, self.source, brief, audit, revision, baseline, concepts, reviews)
 
 
 if __name__ == "__main__":

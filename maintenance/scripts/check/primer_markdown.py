@@ -5,7 +5,8 @@ import re
 
 def clean_field(value: str) -> str:
     """Normalise whitespace and optional inline code delimiters in a field."""
-    return re.sub(r"\s+", " ", value.strip().strip("`"))
+    # Trim spaces and code delimiters together, including padding inside spans.
+    return re.sub(r"\s+", " ", value).strip(" `")
 
 
 def outside_fences(text: str) -> str:
