@@ -1,8 +1,8 @@
 # Current baseline brief for Python for Expert R Users
 
 - Issue and milestone: [#1088, feature dates, model inputs and evaluation populations](https://github.com/kaybenleroll/ai_assisted_research/issues/1088), following [#1082, published primer code review](https://github.com/kaybenleroll/ai_assisted_research/issues/1082).
-- Brief revision: python-r-current-baseline-2026-12-31-v1
-- Source revision: 71fa5584e300ec96120cf1d12afa6b0ce85a813b
+- Brief revision: python-r-current-baseline-2026-12-31-v2
+- Source revision: 9c2be9f8fd0029f01bc96084c78ff14e24d7592c
 - Tracked path: `primer_python_for_r_users/primer_python_for_r_users.brief.md`.
 - Author and decision owner: Codex implementing agent, 31 December 2026. Under delegated authority I adopt the current reader promise, scope, tiers and concept IDs below as the criteria for this revision. The source supplies the audience and chapter choices. The team has authorised this adoption for the correction. The choices record my present judgement and carry no claim of historical agreement or personal user approval.
 - Reader: Experienced R practitioners who work with tidyverse, purrr and furrr and may enter by chapter, as stated in source lines 3–15 and 37.
@@ -17,7 +17,7 @@
 - Real-world cases: The monthly retention and financial reconciliation scenarios at lines 2738–2831 supply the reporting and sign-off decisions. Use synthetic records to expose assumptions without customer data.
 - Teaching-case contract: The retention case and the separate held-out evaluation example below fix the population, dates, inputs, outputs, failure policy and tests.
 - Worked-case trace: Follow the route-keyed stages below. The other chapters use the distinct examples in the matrix because their decisions concern different objects, workloads or models.
-- Core-concept depth matrix: This brief, below. The source has no previous tracked route or concept IDs.
+- Core-concept depth matrix: This brief, below. The original source had no tracked route or concept IDs.
 - Route classification and teaching spines: `migration` is primary because the source at lines 13–39 and 1791–1888 connects transformations, execution and reporting in one case. `functional`, `parallel`, `modelling`, `visualisation`, `performance` and `delivery` are alternative entry points because the source invites chapter-specific decisions at lines 7–13 and supplies distinct worked examples at lines 334–1790 and 1971–2935. `reference` covers the reading list at lines 3139 onwards.
 - Figures, tables and equations: Keep the chart alongside the eligible and scored counts, the failed segment and the textual mean. Use tables for exact keys, score bands and monthly class counts because a chart could hide omitted rows. The plot comparisons at lines 1422–1569 teach a separate choice of visual encoding.
 - Languages and executable examples: Plan `retention-python` and `temporal-python` in `python-chain` and `retention-r` in `r-graph`. Run `just examples python_for_r_users`. The R baseline covers the shared feature stage. The Python process pool and the temporal diagnostics have distinct tasks. Keep dependent fragments illustrative and label their preconditions.
@@ -27,9 +27,11 @@
 
 ## Source and decision record
 
-The repository snapshot contains `primer_python_for_r_users/primer_python_for_r_users.md` with SHA-256 `0de293fb221d8af59248f6a656f8de482fe942b0bc56f31f39494bf60906bb87`, its sibling HTML and PDF, `Justfile` and `code-spacing.latex`. All five files match `3b339f0`, `e637a24` and `5f76e88` by Git comparison. The source last changed at `ed83126c`, HTML at `a52e88d` and PDF at `eec5a1e`. There was no tracked brief, audit or example manifest.
+The planning references, original locators, proposed modes and gaps below describe the adopted baseline at `71fa5584e300ec96120cf1d12afa6b0ce85a813b`. The current locators, evidence and decisions follow the matrix. The author checkpoint supersedes the earlier open implementation decisions.
 
-The [retrospective code review](../maintenance/docs/primer-code-audit-1082.md) at `e46d40f` records 14 R and 116 Python listings and sampled output pages. Its snapshot predates this baseline. The preliminary probes at `5f76e88` reproduced the time leak, missing groups, ambiguous score assignment and one-class AUC warning. They checked selected fragments and the original Python file. Their R control substituted a base date operation because the original environment lacked lubridate. The actual R method, the corrected source, formal reader review and current rendered output remain unassessed. A subsequent pinned R environment supplies lubridate.
+The original repository snapshot contains `primer_python_for_r_users/primer_python_for_r_users.md` with SHA-256 `0de293fb221d8af59248f6a656f8de482fe942b0bc56f31f39494bf60906bb87`, its sibling HTML and PDF, `Justfile` and `code-spacing.latex`. All five files match `3b339f0`, `e637a24` and `5f76e88` by Git comparison. The source last changed at `ed83126c`, HTML at `a52e88d` and PDF at `eec5a1e`. There was no tracked brief, audit or example manifest.
+
+The [retrospective code review](../maintenance/docs/primer-code-audit-1082.md) at `e46d40f` records 14 R and 116 Python listings and sampled output pages. Its snapshot predates this baseline. The preliminary probes at `5f76e88` reproduced the time leak, missing groups, ambiguous score assignment and one-class AUC warning. They checked selected fragments and the original Python file. Their R control substituted a base date operation because the original environment lacked lubridate. Those probes left the actual R method, revised source, formal reader review and rendered output unassessed. A subsequent pinned R environment supplies lubridate.
 
 The case crosses several chapters and changes what readers can infer from the results. I therefore adopt the current baseline before drafting and retain the original chapter choices. A primary or alternative gap blocks the content gate. The correction starts with the retention and temporal examples. The modelling, retry, zero-order, key and precision explanations remain required before integration.
 
@@ -124,3 +126,201 @@ The source ranges below identify the starting evidence and gaps. Each row sets a
 | delivery | alternative | reconciliation | Decide whether a replacement is safe to use | Matching keys and tolerances expose differences beyond totals | A swapped value can survive a grand-total check | Reconciliation and incident cases | Lines 1710–1790, 2141–2212, 2480–2552 and 2734–2831 | Locate the failing record and decide whether to stop | A tolerance must fit the measure | Record the release decision | Swap values while preserving totals |
 | delivery | alternative | operations | Explain how a team can reproduce and recover a run | Explicit inputs, logging and rollback preserve evidence | A notebook result can hide its dependencies | Delivery playbooks and scenarios | Lines 1971–2140, 2368–2479 and 2682–3138 | Identify what a colleague can rerun | A local run does not establish operational readiness | Plan a controlled replacement | Trace an incident to recorded inputs and ownership |
 | reference | reference-only | manuals | Find a package's current contract | The relevant manual identifies version-specific behaviour | Defaults can change | Reading list | Lines 3139 onwards | Locate the appropriate API | A reference is not a worked example | Check a migration decision | Verify the linked primary documentation |
+
+## Current implementation evidence
+
+The corrected source, HTML, PDF, manifest, three scripts and discovery set share the initial commit `a28c127`. The author then corrected the retention chart label and rebuilt the outputs. The current source and script binding is `9c2be9f8fd0029f01bc96084c78ff14e24d7592c`. The source has SHA-256 `4c220b3fd5d1c166bbde79f568e192250cc8b93cddcf045732d0d646cda08023`. The HTML has SHA-256 `7b854d5501ee717d7fffd27909f981996020ef8b383ad25c7fb8ec57180325d8` and the PDF has SHA-256 `4dc1974b2379ffe6dc9309437c2405d17e603834f9d17d53e2734faec6cfc381`.
+
+The author retained the existing routes, concepts and teaching contrasts. The examples below address the issue's changed inputs. Other dependent listings remain illustrative because they need domain objects, services or packages beyond the fixture. The review must still evaluate the complete primer independently. No formal content or release verdict follows from this checkpoint.
+
+### Execution
+
+- `just examples python_for_r_users` passed `retention-python`, `retention-r` and `temporal-python` in the pinned Python chain and R graph containers. The R and Python feature functions match the script stages. The complete Python retention listing and the two temporal listings match their teaching bodies. The checks that follow them remain in the scripts.
+- The retention fixture produced two of three scored customers, mean risk 0.5 and failure `2025-03-01/B`. Changing customer 5's revenue from 15 to 30 raised its score from 0.003495 to 0.944091 and the mean to 0.970298. Customer 6 stayed fixed. Both input reorderings and changed scoring labels left the eligible data unchanged. The 28 February move preserved the feature month. The 1 March move failed the Python key match. The R baseline moved that record to March. Null or duplicate keys, unmatched input, missing segment or amount and absent training labels were rejected. The all-fail run wrote no new chart.
+- The temporal fixture retained the cut-equality row, all six scores, the missing segment and both one-class directions. January had two positives and one negative, yielding AUC 1. A tied pair gave 0.75. February had three positives and no negatives, yielding undefined AUC. The 0.20 to 0.21 move changed the bands without changing the total. Equal-length mismatched keys, duplicate keys, missing scores and invalid ranges failed.
+- Separate network-free probes exercised the actual zero-order assertion and rejected a deliberately wrong all-zero result. The bounded retry checks distinguished a success on attempt two, a permanent error on attempt one and exhaustion after three attempts. The worker retained the failed segment. A threshold of 0.4 gave undefined precision and zero recall. A sample with no actual positives gave undefined recall. The keyed comparison identified the first mismatched record.
+- On a separate 36-row R fit and six held-out rows, changing the first training response raised training MAE from 2.539804 to 21.796345 and test MAE from 1.645654 to 29.111906 with fixed design. The scikit-learn checks used 100 training and 20 distinct held-out rows. Changing recency and region preserved raw and sigmoid-calibrated predictions from the narrower pipeline. Patsy confirmed the two formula designs. A fixed rate of 0.25 per active month gave expected counts 0.25, 0.5 and 1 for one, two and four months. These controls do not establish execution of the illustrative statsmodels calls.
+- `python3 -I -m unittest discover -s maintenance/build/examples -p test_run.py` passed all nine tests, including the amended discovery set. The author checked the relevant API documentation for the changed examples, including [calibration](https://scikit-learn.org/stable/modules/generated/sklearn.calibration.CalibratedClassifierCV.html), [classification reports](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.classification_report.html) and [prediction exposure](https://www.statsmodels.org/stable/generated/statsmodels.genmod.generalized_linear_model.GLM.predict.html).
+
+### Presentation and reader judgement
+
+The author ran `just python-r-all`, `just render-qa primer_python_for_r_users` and the offline HTML link check. The HTML passed structural checks. Chromium exercised 13 R and Python groups by keyboard, mouse and fragment, with all 130 code blocks visible in print and without JavaScript. The browser check covers those behaviours only. The PDF has 96 pages and reports `Tagged: no`.
+
+The author inspected the opening, code, table and fallback candidates on pages 1, 16, 33 and 48. Page 48 contains telemetry and delivery prose. The primer has no static figure or displayed equation there. The targeted inspection covered pages 10–13, 17–20, 23–25, 30, 36, 38–44, 50–59, 64–69, 74–77 and 79–83. The retention script continues across pages 53–55, the OLS pair across 56–57 and the temporal functions across 79–81. The code and surrounding explanations remain continuous. The paired feature functions fit together on page 52. The time windows and named task IDs make the reporting denominator traceable. The author inspection covers selected pages and examples. A complete visual inspection, screen-reader test, exhaustive API execution and independent review remain outside this evidence.
+
+## Post-draft teaching-depth checkpoint
+
+- Draft source revision: 9c2be9f8fd0029f01bc96084c78ff14e24d7592c
+- Brief revision reviewed: python-r-current-baseline-2026-12-31-v1
+
+The following findings use the current source. Each route keeps the adopted scope.
+
+| route_id | brief trace or teaching device | draft locators and transition findings | decision and rationale | scope reduction and effect on reader promise |
+|---|---|---|---|---|
+| migration | Keyed retention case | Lines 64–333 distinguish defaults and grouping. Lines 1850–2092 carry the monthly keys through scoring to a partial result. The reader can move an observation across the cut and identify why the report stops. | Retain the complete case and visible denominator. | None |
+| functional | Mapping and explicit denominator | Lines 334–474 contrast strict pairing with stateful functions. Lines 579–654 preserve the zero-order input and distinguish its convention from an observed mean. | Retain the explicit two-row check and input invariant. | None |
+| parallel | Task identity and retries | Lines 475–526, 691–830, 1009–1040 and 2532–2593 show how a task ID survives errors and a bounded retry. The report counts final tasks separately from attempts. | Retain the parent mapping and retry policy. | None |
+| modelling | Formula, calibration and evaluation | Lines 1052–1464, 2093–2189, 2447–2531 and 2875–3042 distinguish fit error, held-out rows, prediction exposure and undefined outcomes. The frozen replay tests diagnostic arithmetic independently of fit quality. | Retain separate models and the keyed replay. | None |
+| visualisation | Paired chart encodings | Lines 1465–1628 and 2594–2621 connect the selected measures to plotted data, uncertainty and style. The chart in lines 1850–2092 reports the failed task alongside the eligible count. | Retain the paired comparisons and textual report. | None |
+| performance | Profile and remeasure | Lines 1629–1768 distinguish timing, memory and vectorised transformations. The reader can identify which change requires a new measurement and which output should remain invariant. | Retain the profiling sequence and its illustrative workload. | None |
+| delivery | Reconciliation and incident response | Lines 1769–1849, 2360–2446, 2673–2838 and 3099–3192 use the schema and keyed comparison before release. A disputed value or missing key identifies an affected record. | Retain the distinct delivery and reconciliation decisions. | None |
+
+## First-draft reader checkpoint
+
+- Checkpoint schema: 2
+- Subcheck coverage: checked | Compared the current source and all 17 concept rows with the adopted scope and issue.
+- Subcheck reader-depth: checked | Traced the changed dates, keyed joins, prediction populations and missing classes through their reader decisions.
+- Subcheck data: checked | Inspected the two eight-row inputs, the independent six-score replay and the illustrative modelling populations.
+- Subcheck calculations: checked | Reconciled the monthly class counts, AUC tie, exposure identity, forecast coverage and changed risk.
+- Subcheck code: checked | Read the listings in order and the three complete scripts, including setup and verification. The M2 observations below record author judgement.
+- Subcheck standalone: checked | Matched five teaching regions to the three scripts and ran the pinned manifest.
+- Subcheck language-presentation: checked | Inspected the paired HTML groups and selected PDF page transitions. All code blocks were available without JavaScript and in print.
+- Subcheck figure-coverage: checked | The report chart discloses the scored population and failed task. Tables and printed outputs carry the exact counts.
+- Subcheck figure-presentation: checked | The generated PNG shows the sole feature month 2025-02 and mean 0.5. The chart and printed text both disclose 2 of 3 eligible rows and the failed task.
+- Subcheck issue-progress: checked | The author addressed the correction scope. Independent review, catalogue integration and release checks remain.
+- Subcheck acceptance-criteria: checked | Matched the changed inputs to the issue and distinguished executed probes from illustrative model calls.
+- Source revision: 9c2be9f8fd0029f01bc96084c78ff14e24d7592c
+- Source path: primer_python_for_r_users/primer_python_for_r_users.md
+- Source SHA-256: 4c220b3fd5d1c166bbde79f568e192250cc8b93cddcf045732d0d646cda08023
+- Brief SHA-256: 71d7f2e081fe08b5c41c43de9b2da06060ffa087b7b97863e8a86b6ae3037e5e
+- Script revision: 9c2be9f8fd0029f01bc96084c78ff14e24d7592c
+
+The following observations cover each of the 129 language listings and the three complete scripts. Only the registered scripts are executable examples. The remaining records describe reader traces of illustrative material. The separate `text` directory layout at line 3057 is a schematic.
+
+- M2 python | L74 | - | retain | The copy and assignment occupy adjacent lines. | Removing the largest `active` value changes the normalisation. The original frame stays intact.
+- M2 python | L91 | - | retain | The dtype mapping and mask are separate. | `missing`. A null segment sets the mask without changing the customer ID.
+- M2 python | L108 | - | retain | The grouped keys and named aggregates stay together. | `summary`. Repeating an ID increases revenue while distinct customers stay fixed.
+- M2 python | L121 | - | retain | The selection precedes the assignment. | `mask`. A nonpositive score drops out of centring and scaling. The eligible scores need nonzero variation.
+- M2 python | L135 | - | retain | The join contract is visible beside the key. | `enriched`. Duplicating a customer on the right fails before the rows can multiply.
+- M2 python | L150 | - | retain | The path is named once before both file calls. | `raw`. Changing the base directory moves both files and preserves the date field.
+- M2 r | L170 | - | retain | The pipe normalises missing keys before grouping. | `summary_tbl`. Replacing the sole known ID in group a with a missing one leaves a single distinct missing ID and revenue 10.
+- M2 python | L184 | - | retain | The lambda sits beside the other aggregates. | `summary_tbl`. The missing-ID indicator counts one category even when two null representations coexist.
+- M2 r | L206 | - | retain | The ordered conditions show priority. | `scored`. Lowering 0.80 to 0.79 changes critical to high while the missing fallback stays low.
+- M2 python | L220 | - | retain | The masks precede the choices and assignment. | `conditions`. The changed score crosses just the first boundary and preserves lower classifications.
+- M2 r | L239 | - | retain | The pipe sorts within groups and explicitly ungroups. | `features`. Changing the middle amount from 2 to 5 makes the third lag 5 while the first two rolling windows stay incomplete.
+- M2 python | L253 | - | retain | The stable sort precedes the named groups. | `features`. Changing the middle amount to 5 gives the third rolling mean 3 for amounts 1, 5 and 3.
+- M2 r | L270 | - | retain | The pivot and reverse operation use separate names. | A metric without the KPI prefix stays `wide` and disappears from the long selection.
+- M2 python | L280 | - | retain | The melt names the retained ID and selected metrics. | `wide`. Renaming a KPI outside the prefix removes it from the long table without losing the ID.
+- M2 python | L299 | - | retain | The indicator follows a validated join. | `coverage`. A missing right-hand key creates a left-only row without changing left length.
+- M2 python | L319 | - | retain | The named helper groups the three statistics. | `summarize_frame`. Adding a value to one nested table changes its size and mean while the other tables remain fixed.
+- M2 python | L350 | - | retain | The input precedes the comprehension. | `squared`. Replacing 4 with 5 changes the final square to 25 and leaves earlier results fixed.
+- M2 python | L357 | - | retain | The two inputs are adjacent. | `strict`. Shortening the second ends pairing with an error after the valid prefix.
+- M2 python | L367 | - | retain | The record fields stay together. | Changing the first x affects only the first `prod`uct.
+- M2 python | L377 | - | retain | The final reduction and cumulative path are distinct. | `running_total`. Changing the last value to 5 gives a final total of 11 while earlier prefixes stay fixed.
+- M2 python | L390 | - | retain | The exception branch keeps the original arguments. | `safely_with_context`. A raised exception produces a labelled failure instead of the usual payload.
+- M2 python | L420 | - | retain | The inner function and configured call are separate. | `winsorize_2pct`. Changing the quantiles changes the bounds and preserves the number of observations.
+- M2 python | L434 | - | retain | The state and copied snapshot are adjacent. | `tracker`. A second success produces two calls and zero errors without altering an earlier snapshot.
+- M2 python | L460 | - | retain | The column selection sits outside the function body. | `standardize_num`. Omitting x3 keeps that column unchanged in the copy.
+- M2 python | L481 | - | retain | The two clock readings enclose the call. | `timed`. A slower success changes elapsed time while preserving the returned result.
+- M2 python | L499 | - | revised | The attempt bound is checked before constructing the wrapper. | `retry`. A timeout then success keeps the ID and waits once. A permanent failure propagates immediately.
+- M2 python | L531 | - | retain | The three generator definitions show the order of filtering and projection. | `stream`. An inactive record disappears while active records keep their IDs.
+- M2 python | L559 | - | retain | The commit, rollback and close branches are explicit. | `db_session`. A body exception triggers rollback and still closes the connection.
+- M2 python | L585 | - | retain | The named transformations separate filtering and clipping. | `add_revenue_per_order`. A zero-order row with revenue 10 produces 10 under the denominator convention while orders stay zero.
+- M2 python | L620 | - | retain | Two configured calls follow the common function. | `winsorize_strict`. Widening the excluded tails changes clipping while preserving length.
+- M2 python | L640 | - | revised | The two input records precede the assertions. | `sample`. An all-zero implementation fails on the expected values 10 and 5. The original frame remains intact.
+- M2 python | L693 | - | retain | The worker and guarded dispatch are separated. | `heavy_transform`. Changing one product changes its calculated score and keeps other partitions untouched.
+- M2 python | L722 | - | retain | The worker and thread pool have separate roles. | `payloads`. Adding a URL adds a payload in input order if all requests succeed.
+- M2 python | L742 | - | revised | The parent records each future beside its segment ID. | `pending`. A failed B worker retains its identity when A completes first.
+- M2 python | L812 | - | revised | The worker returns the segment beside its coefficients. | `coefs`. Reordering the inputs cannot change which segment owns a vector.
+- M2 python | L833 | - | retain | The named grouping precedes materialisation. | `summary`. Adding one order affects its segment total and leaves other groups fixed.
+- M2 python | L853 | - | retain | The remote function and result collection are separate. | `score_partition`. A changed partition alters its scores while other partition records remain fixed.
+- M2 python | L876 | - | retain | The client lifetime encloses request collection. | `fetch_all`. Adding a URL adds one awaited operation without changing the other request arguments.
+- M2 python | L903 | - | retain | The timeout branch is labelled as a policy placeholder. | `future`. A slow call can outlive the wait even when no result is returned.
+- M2 python | L919 | - | retain | The small arithmetic helper exposes the ID input. | `task_seed`. Incrementing the task index changes the seed by one while the base stays fixed.
+- M2 python | L950 | - | retain | The path validation precedes reading and the exclusive-write comment explains refusal. | `score_partition_file`. A repeated destination raises without overwriting the input.
+- M2 python | L994 | - | retain | The I/O and compute pools are separated by a materialisation step. | `payloads`. Adding a fetched item changes the input to chunking while keeping the execution roles distinct.
+- M2 python | L1013 | - | revised | The retry branch separates remaining attempts from final reporting. | `run_task_with_policy`. A transient failure then success gives two attempts, the original task ID and a false retry flag.
+- M2 r | L1099 | - | retain | The formula and summary sit together. | A changed outcome can change `fit`ted coefficients without changing design columns.
+- M2 python | L1106 | - | retain | The import precedes the model and summary. | `fit`. Changing the outcome preserves the categorical design if complete rows are fixed.
+- M2 python | L1121 | - | retain | The joined columns name estimates and uncertainty. | `coef_tbl`. A changed interval endpoint updates its coefficient row without changing the term identity.
+- M2 r | L1144 | - | retain | The formula exposes the orthogonal basis. | `poly`. Changing the basis can alter coefficients while leaving the full-rank fitted space fixed.
+- M2 python | L1150 | - | retain | The raw square is explicit in the formula. | `fit2`. Its coefficient is basis-dependent while predictions can agree with the R fit.
+- M2 r | L1168 | - | retain | The family is visible on the fitting line. | `fit_glm`. A new reference segment can change coefficients without changing the modelled response.
+- M2 python | L1175 | - | retain | The family and categorical term are visible together. | `fit_glm`. A changed response affects the fit while orders, revenue and segment remain the predictors.
+- M2 python | L1190 | - | retain | The count family is separated from the formula. | `fit_pois`. Changing vehicle power changes its contribution while the response stays claims.
+- M2 python | L1204 | - | retain | Exposure sits alongside the Poisson family. | `fit_rate`. Doubling policy years doubles the expected count at a fixed rate.
+- M2 python | L1219 | - | retain | The direct expression exposes the new input and summary. | More `pred`iction rows add outputs without refitting the model.
+- M2 python | L1225 | - | revised | The column lists precede preprocessing, fitting and class selection. | `clf`. Changing recency alone leaves predictions fixed because it is absent from the predictors.
+- M2 r | L1257 | - | retain | The comment names the R implementation. | `fit_mixed`. Changing group membership affects the random intercept allocation while fixed predictors remain the same.
+- M2 python | L1264 | - | retain | The grouping column is separate from the formula. | `fit_mixed`. Changing its membership affects the grouping model while the fixed terms remain visible.
+- M2 python | L1275 | - | retain | Fitted values and residuals precede plotting. | A changed `resid`ual moves a point while the zero guide remains fixed.
+- M2 python | L1286 | - | retain | The short call names the covariance choice. | `fit_robust`. A changed estimator can affect standard errors without changing the original fitted values.
+- M2 python | L1294 | - | retain | The formula constructs the design before fitting. | `dmatrices`. Changing a category changes indicator columns while the response stays separate.
+- M2 python | L1320 | - | retain | The folds and prediction call precede the metric. | `proba_oof`. Changing the split can change out-of-fold scores while the final test rows remain outside the calculation.
+- M2 python | L1352 | - | revised | The mapping choice and positive class are explicit. | `calibrated`. Changing a score can cross a fitted step while the held-out population stays fixed.
+- M2 python | L1364 | - | retain | The separate `threshold` names the policy. | Raising it can remove predicted positives without changing the scores.
+- M2 python | L1375 | - | retain | The preprocessing and search stages are separate. | `reg`. Changing a candidate penalty changes the search while the final test set remains untouched.
+- M2 python | L1405 | - | retain | The covariance and grouping arguments are adjacent. | `fit_cluster`. Changing cluster membership affects uncertainty while the fitted design stays fixed.
+- M2 python | L1418 | - | revised | The report precedes the grouped summaries. | `segment_report`. A missing segment remains counted and an undefined class metric is visible.
+- M2 python | L1442 | - | retain | The constructor states the number of forward splits. | `tscv`. Changing the count alters validation windows while preserving temporal order.
+- M2 r | L1488 | - | retain | The grouping and geometry are adjacent. | `geom_point`. Changing a cylinder category changes the colour assignment without moving the point.
+- M2 python | L1495 | - | retain | The direct call names the hue and coordinates. | `scatterplot`. A new hue leaves the two plotted measurements fixed.
+- M2 r | L1503 | - | retain | The pipe filters before aggregation and plotting. | `line_data`. A repeated date changes its group mean while other groups stay fixed.
+- M2 python | L1515 | - | retain | The aggregation precedes the facet call. | `line_data`. A repeated date contributes once to the grouped line and no automatic interval appears.
+- M2 r | L1533 | - | retain | The two geometries show distribution and individual values. | `geom_jitter`. Varying jitter moves the marks without changing the box statistics.
+- M2 python | L1541 | - | retain | The second layer reuses the named axis. | `stripplot`. Changing jitter preserves the underlying group values.
+- M2 r | L1550 | - | retain | The pipe counts observed keys before plotting. | `geom_tile`. A repeated pair increases the cell count while an absent pair stays blank.
+- M2 python | L1560 | - | retain | The counting and reshape stages are distinct. | `pivot`. A repeated key raises its count without filling unobserved combinations.
+- M2 python | L1573 | - | retain | The encoding names the tooltip fields. | `chart`. Adding an identifier changes the hover information while coordinates remain fixed.
+- M2 python | L1588 | - | retain | The style settings are grouped by purpose. | `apply_house_style`. Changing figure size alters the canvas while leaving the plotted data unchanged.
+- M2 python | L1609 | - | retain | The setup precedes the assertions. | `test_house_style_has_expected_defaults`. Enabling a top spine violates the expected style without modifying the data.
+- M2 python | L1619 | - | retain | Required fields precede the bounds checks. | `validate_monthly_churn_contract`. Moving the rate outside its interval fails while the input keys stay fixed.
+- M2 python | L1648 | - | retain | The profiled execution precedes the cumulative-time summary. | `cProfile`. Changing the workload changes the measured profile. The call assumes a pipeline wrapper accepting one frame.
+- M2 python | L1666 | - | retain | The vector operation exposes the denominator rule. | `aov`. Changing orders from two to zero doubles the reported value for revenue 10 under the floor convention.
+- M2 python | L1678 | - | retain | The direct inspection requests deep accounting. | `memory_usage`. Adding text can raise memory usage while the row count stays fixed.
+- M2 python | L1686 | - | retain | The checkpoint labels the stage. | `memory_checkpoint`. Adding a column changes the reported footprint. The divisor converts bytes to MiB.
+- M2 python | L1697 | - | retain | The loop places processing immediately after each read. | `chunksize`. A smaller chunk increases the number of calls without changing the records read.
+- M2 python | L1706 | - | retain | The local accumulator exposes prefix state. | `running_mean`. Changing the final value changes the final mean and leaves earlier means unchanged.
+- M2 python | L1725 | - | retain | The group and named aggregates stay adjacent in `agg`. | A new order changes its segment total while the other groups stay fixed.
+- M2 python | L1755 | - | retain | The named fields precede serialisation. | `run_summary`. A new run ID changes the output name without altering the input measurements.
+- M2 python | L1802 | - | retain | The preliminary checks follow the two inputs. | `baseline`. A swap can preserve shape and columns despite a change at the customer level.
+- M2 python | L1813 | - | retain | The arguments expose grain and tolerance. | `assert_feature_close`. Swapping two revenues changes the key-level result without affecting the total.
+- M2 r | L1869 | examples/retention_features.R | revised | The R pipe names the dated stage before grouped summaries. | `aggregate_transactions`. Moving the 28 February transaction to 1 March changes its month and preserves the amount. The separate verification checks totals, changes to customer 5 and the date boundary in the complete dplyr script.
+- M2 python | L1894,L1915 | examples/retention_case.py | revised | The named monthly keys precede the duplicate check. Inputs, fit, dispatch and reporting have distinct blocks. | `aggregate_transactions`. Moving customer 5 across the cut breaks the join while customer 6 stays fixed. `SCORE_DATE`. Doubling customer 5's revenue changes its risk and leaves the 2 of 3 denominator and failed task B fixed. The verification section separately reverses the inputs, tests unmatched keys and exercises the all-fail branch.
+- M2 r | L2099 | - | revised | The fit and two prediction calls are distinct. | `train_mae`. Raising one training response changes both errors while the design stays fixed.
+- M2 python | L2111 | - | revised | The named formula and errors expose the two populations. | `test_mae`. Changing a held-out outcome changes test MAE without changing the fitted coefficients.
+- M2 python | L2131 | - | revised | The fitted formula names recency before scoring. | `formula_risk`. A changed recency can alter this prediction while the narrower pipeline input remains fixed.
+- M2 python | L2145 | - | revised | The raw and calibrated predictions use the same test table. | `p_cal`. Changing region alone leaves both predictions fixed because the pipeline excludes it.
+- M2 python | L2169 | - | revised | The exposure check precedes prediction. | `expected_events`. Doubling active months doubles the expected count while leaving the rate unchanged at fixed predictors.
+- M2 python | L2216 | - | retain | The call specifies both keys and a tolerance. | `assert_feature_close`. A changed customer value can fail despite unchanged column names.
+- M2 python | L2378 | - | revised | The input, aggregation and dimension stages are separate. | `normalize_types`. Moving a transaction past midnight UTC changes the monthly key while preserving the customer.
+- M2 python | L2439 | - | retain | The named stage precedes the dtype output. | `schema_report`. A type change appears in the report while the row count remains fixed.
+- M2 python | L2471 | - | retain | The formula exposes both recency and region. | `fit_formula`. Adding region changes the design without changing the response.
+- M2 python | L2481 | - | retain | The pipeline names its two stages. | Changing recency alone does not affect the features selected by `pre`.
+- M2 python | L2490 | - | revised | Input validation precedes counts and ratios. | `evaluate_threshold`. Raising the threshold to 0.4 leaves two missed positives and undefined precision.
+- M2 python | L2516 | - | retain | The independent assertions expose three assumptions. | `recency_days`. A negative recency fails without changing the segment check.
+- M2 python | L2524 | - | revised | The separate intercept calculation preserves the distinction between odds and ratios. | `baseline_odds`. A zero slope gives a ratio of one.
+- M2 python | L2555 | - | revised | The explicit fields keep attempts separate from task identity. | `task_result`. A successful retry changes the attempt count while preserving its ID.
+- M2 python | L2569 | - | revised | Key checks precede aggregation. | `tasks`. Changing one success to a transient failure moves one count while the total stays two.
+- M2 python | L2611 | - | retain | The line and interval layers are adjacent. | `line_with_band`. Raising the upper bound widens the band while the centre remains fixed. This fragment assumes one row per x.
+- M2 python | L2687 | - | revised | The module separates loading, grouping and presentation. | `build_monthly_features`. A boundary date changes the grouped month while the amount stays fixed.
+- M2 python | L2725 | - | revised | The placeholder is labelled and logging surrounds the transformation. | `trace`. Enabling tracing adds messages while preserving the result once the aggregation is supplied.
+- M2 python | L2754 | - | revised | The docstring names the preselected event and units. | `feature_recency_days`. Advancing a scoring instant by a day advances elapsed days while the event stays fixed.
+- M2 python | L2772 | - | revised | Key validation precedes the outer join and value checks. | `matched`. Swapping two amounts reveals the first disputed key despite unchanged totals.
+- M2 python | L2883 | - | retain | The diagnostic object precedes its extracted measures. | Changing a high-leverage observation can change its `influence` while the row identity remains fixed.
+- M2 python | L2897,L3008 | examples/temporal_evaluation.py | revised | The split, key match, grouping and AUC are separate functions. The frozen records precede the evaluation and printed reports. | `align_scores`. Replacing a score key with a different one fails even when both tables have six rows. `months`. Raising 0.20 to 0.21 changes the occupied bands while both reports still count six. The separate checks reject malformed populations, test a tie and distinguish no negatives from no positives.
+- M2 python | L2983 | - | retain | The calculated difference precedes ranking. | `cmp`. A larger discrepancy can change the top rows while all unrelated scores remain fixed.
+- M2 python | L3071 | - | retain | The aggregation names the partition and row count. | `partition_id`. Moving a task changes two partition sizes without changing the total.
+- M2 python | L3107 | - | retain | The baseline and `candidate` precede the shape checks. | Exchanging two values can preserve shape while changing individual results.
+- M2 python | L3117 | - | retain | The loop repeats the key comparison for each measure. | `metrics`. A high-risk share shift of 0.000002 exceeds the stated tolerance while the other measures can remain fixed.
+- M2 python | L3134 | - | retain | The figure and labelled axis surround the chart call. | A changed rate moves the corresponding line while the month `ax`is stays fixed.
+- M2 python | L3158 | - | retain | The keyed check comes before the discrepancy report. | `recon`. A change of 0.006 exceeds tolerance and stops the report before ranking.
+- M2 python | L3175 | - | retain | The short expression exposes the rounding stage. | `tax_amount`. A changed tax rate changes the rounded amount while net revenue stays fixed.
+- M2 python | L3181 | - | retain | The validated join states the expected grain. | `dim_accounts`. A duplicate dimension key fails before the transaction count can increase.
+- M2 python | L3203 | - | retain | Success and failure return different fields. | `fetch_payload`. A failed request carries an error while the caller retains the URL.
+- M2 python | L3217 | - | retain | The key check precedes extraction. | `require_field`. Removing a field raises with context and leaves other inputs untouched.
+- M2 python | L3248 | - | retain | The sort precedes the selection. | `examples`. A changed risk can alter membership in the top twenty without changing the wider population.
+- M2 python | L3274 | - | retain | The frozen input and expected output surround the pipeline call. | `sentinel_out`. A changed result fails equality even when the shape agrees.
+- M2 python | L3333 | - | retain | Explicit column names precede aggregation. | `summarize_by`. A different grouping changes the rows while the input values remain fixed.
+- M2 python | L3349 | - | retain | The named types precede the conversion. | `schema`. An incompatible ID can fail conversion before any downstream calculation.
+- M2 python | L3406 | - | retain | The returned dictionary names each diagnostic. | `quick_quality_report`. Adding a duplicate can raise its rate while the number of columns stays fixed.
+
+The checkpoint decisions cover the following areas.
+
+| Category | Status | Evidence or rationale |
+|---|---|---|
+| coverage-depth | checked | Checked the reader actions and limits against the current source and route trace. |
+| practical-data | checked | Tested record keys, monthly boundaries, outcomes and changed scores. |
+| languages | checked | Inspected R and Python listings, script correspondence and rendered language groups. |
+| figures | checked | Checked the reporting chart and the textual denominator. |
+| issues | checked | Reconciled #1088 with the author evidence and identified the independent checks still required. |
