@@ -172,6 +172,18 @@ for (invalid in list(TRUE, FALSE, c(0.25, NA_real_), NaN, Inf, -Inf, -0.01, 1.01
   stopifnot(inherits(failure, "try-error"))
 }
 
+# Match each group's smaller exposure to its original three-month forecast.
+quoted <- tibble(group = c("A", "B"), quoted_members = c(60, 40))
+reduction <- smaller |>
+  full_join(quoted, by = "group", relationship = "one-to-one") |>
+  transmute(group, fall = 1 - member_months / (3 * quoted_members))
+cat("Fall in member-months from the original forecast by group\n")
+print(mutate(reduction, fall = sprintf("%.1f%%", 100 * fall)))
+stopifnot(
+  nrow(reduction) == 2, all(abs(reduction$fall - 0.10) < 1e-8),
+  all(abs(reduction$fall - (1 - cost / 17397.60)) < 1e-8)
+)
+
 # Both groups shrink by 10%, so the four expected totals should fall together.
 visits <- sum(smaller$visits)
 admissions <- sum(smaller$admissions)

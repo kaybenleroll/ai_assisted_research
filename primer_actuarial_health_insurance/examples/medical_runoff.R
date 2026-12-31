@@ -202,6 +202,15 @@ check(na.omit(triangle$age_1), c(5137.60, 5266.80))
 check(na.omit(triangle$age_2), 5408)
 check(frozen$benefit, c(30 * 68 + 2 * 1684, 32 * 68 + 2 * 1684, 4116))
 check(sum(frozen$paid), sum(payments$cents) / 100)
+# Check the unpaid share against the unpaid amount on the same March basis.
+march_estimate <- estimates |> filter(scenario == "historical", month == "2026-03")
+stopifnot(nrow(march_estimate) == 1)
+unpaid_share <- 1 - march_estimate$completion
+cat(sprintf("March share of ultimate still unpaid on the historical basis: %.0f%%\n",
+            100 * unpaid_share))
+check(unpaid_share, march_estimate$unpaid / march_estimate$ultimate)
+check(march_estimate$ultimate * march_estimate$completion, march_estimate$paid)
+
 # Group by payment month, independently of the service-month triangle.
 cash_month <- payments |>
   mutate(month = format(paid_on, "%Y-%m")) |>
@@ -368,6 +377,18 @@ comparison |>
   as.data.frame() |>
   print(row.names = FALSE)
 # sync:end medical-closure
+
+# Separate the visits already reported in March from those first seen in April.
+known_visits <- mar |> filter(service == "visit")
+late_cost <- sum(late_visits$benefit) / 100
+april_visits <- quarter_cash |>
+  filter(paid_on > cutoff, paid_on < as.Date("2026-05-01")) |>
+  semi_join(late_visits, by = "line_id")
+cat(sprintf("March visits reported by the cut-off: %d\n", nrow(known_visits)))
+cat(sprintf("March visits reported later: %d. Benefits: %.2f\n", nrow(late_visits), late_cost))
+stopifnot(nrow(known_visits) == 5 + 6, nrow(late_visits) == 10 + 14)
+check(late_cost, sum(april_visits$cents) / 100)
+check(late_cost, actual - sum(frozen$benefit) - 1684)
 
 # Rebuild the final percentage from service counts and the monthly quote.
 check(actual / expected, (97 * 68 + 7 * 1684) / (3 * 5799.20))

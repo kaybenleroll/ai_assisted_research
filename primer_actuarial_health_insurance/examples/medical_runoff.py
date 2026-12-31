@@ -197,6 +197,13 @@ assert triangle.loc["2026-02"].dropna().tolist() == [4435.20, 5266.80]
 assert triangle.loc["2026-03"].dropna().tolist() == [3716]
 assert frozen.benefit.tolist() == [30 * 68 + 2 * 1684, 32 * 68 + 2 * 1684, 4116]
 assert round(frozen.paid.sum() * 100) == payments.cents.sum() == 1439080
+# Check the unpaid share against the unpaid amount on the same March basis.
+march_estimate = estimates.loc["historical"].loc["2026-03"]
+unpaid_share = 1 - march_estimate.completion
+print(f"March share of ultimate still unpaid on the historical basis: {unpaid_share:.0%}")
+check(unpaid_share, march_estimate.unpaid / march_estimate.ultimate)
+check(march_estimate.ultimate * march_estimate.completion, march_estimate.paid)
+
 # Group by payment month, independently of the service-month triangle.
 cash_month = payments.groupby(payments.paid_on.dt.to_period("M")).cents.sum()
 assert cash_month.index.astype(str).tolist() == ["2026-01", "2026-02", "2026-03"]
@@ -360,6 +367,18 @@ print(f"Total excess over forecast: {drivers.difference.sum():,.2f}")
 print("Closed quarter against the quoted mix, subject to enrolment checks")
 print(comparison[["group", "service", "expected", "observed", "difference"]])
 # sync:end medical-closure
+
+# Separate the visits already reported in March from those first seen in April.
+known_visits = mar.loc[mar.service == "visit"]
+late_cost = late_visits.benefit.sum() / 100
+april_visits = after_march.loc[
+    after_march.line_id.isin(late_visits.line_id) & (after_march.paid_on < "2026-05-01")
+]
+print(f"March visits reported by the cut-off: {len(known_visits)}")
+print(f"March visits reported later: {len(late_visits)}. Benefits: {late_cost:.2f}")
+assert len(known_visits) == 5 + 6 and len(late_visits) == 10 + 14
+check(late_cost, april_visits.cents.sum() / 100)
+check(late_cost, actual - frozen.benefit.sum() - 1684)
 
 # Rebuild the final percentage from service counts and the monthly quote.
 check(actual / expected, (97 * 68 + 7 * 1684) / (3 * 5799.20))

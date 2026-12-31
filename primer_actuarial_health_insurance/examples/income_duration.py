@@ -213,6 +213,14 @@ print(renewal[["terms"]].assign(margin=margin).to_string(index=False))
 assert margin.eq(renewal.price - 110).all()
 
 
+# Compare the two stated retention assumptions, keeping the initial cohort fixed.
+leavers = 100 - renewal.set_index("terms").retained
+extra_leavers = leavers["revised"] - leavers["guaranteed"]
+claims = renewal.set_index("terms").claims
+print(f"Additional leavers under the revised-price assumption: {extra_leavers}")
+check(extra_leavers, (claims["guaranteed"] - claims["revised"]) / 110)
+check(leavers["revised, equal retention"], leavers["guaranteed"])
+
 # Reordering an extract or repeating a terminal observation must not reprice it.
 def require_rejection(operation, records):
     try:

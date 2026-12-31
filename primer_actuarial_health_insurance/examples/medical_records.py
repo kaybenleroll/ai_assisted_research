@@ -227,6 +227,13 @@ assert second.fully_covered == 80 - second.deductible - second.shared == 10
 assert (same_year.deductible + same_year.coinsurance + same_year.insurer).eq(80).all()
 assert reset.shared.eq(0).all() and reset.fully_covered.eq(0).all()
 
+# Add the two visits without counting the running member totals twice.
+same_total = (same_year.deductible + same_year.coinsurance + same_year.insurer).sum()
+reset_member = (reset.deductible + reset.coinsurance).sum()
+print(f"Two visits: {same_total:.2f} allowed, {reset_member:.2f} paid by the member after reset")
+assert same_total == 2 * 80
+assert reset_member == same_total - reset.insurer.sum()
+
 # The figure divides both services by the full exposure of each group.
 service_cost = claims.groupby(["group", "service"]).insurer.sum().unstack()
 rates = service_cost.div(annual.months, axis="index")
@@ -235,6 +242,29 @@ print(rates.to_string())
 assert rates.visit.to_dict() == {"A": 180 * 64 / 900, "B": 120 * 64 / 300}
 assert rates.admission.to_dict() == {"A": 9 * 1600 / 900, "B": 12 * 1600 / 300}
 assert rates.sum(axis=1).eq(annual.per_member_month).all()
+
+# Count services from the ledger and people from the roster.
+counts = claims.groupby("service").size()
+print("Annual services across both groups")
+print(counts.to_string())
+print(f"Members with no services: {len(non_users)}")
+assert len(non_users) == len(members) - len(users) == 13
+assert counts.to_dict() == {"visit": 12 * (15 + 10), "admission": 9 + 12}
+assert counts["visit"] * 64 == service_totals["visit"]
+assert counts["admission"] * 1600 == service_totals["admission"]
+
+# A group's share of months can differ from its share of benefits.
+b_months = annual.at["B", "months"] / annual.months.sum()
+b_benefits = annual.at["B", "insurer"] / annual.insurer.sum()
+relative_months = annual.at["A", "months"] / annual.at["B", "months"]
+gap = rates.loc["B"] - rates.loc["A"]
+print(f"B share of months: {b_months:.2%}. B share of benefits: {b_benefits:.2%}")
+print(f"A months divided by B months: {relative_months:g}")
+print("Additional cost per member-month in B by service")
+print(gap.to_string())
+assert b_months == 25 / (75 + 25) and relative_months == (1 - b_months) / b_months
+assert b_benefits > 0.5 and annual.at["B", "insurer"] > annual.at["A", "insurer"]
+assert gap["admission"] > gap["visit"] > 0
 
 # Rebuild the denominator after changing a non-user's start date.
 late = enrolment.copy()

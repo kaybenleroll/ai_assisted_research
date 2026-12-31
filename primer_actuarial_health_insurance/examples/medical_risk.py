@@ -169,6 +169,15 @@ for invalid in [
         continue
     raise AssertionError("Invalid receipt fraction accepted")
 
+# Match each group's smaller exposure to its original three-month forecast.
+quoted_members = pd.Series({"A": 60, "B": 40})
+reduction = 1 - smaller.set_index("group").member_months / (3 * quoted_members)
+print("Fall in member-months from the original forecast by group")
+print(reduction.map("{:.1%}".format).to_string())
+assert reduction.index.is_unique and set(reduction.index) == {"A", "B"}
+assert (reduction - 0.10).abs().lt(1e-8).all()
+assert (reduction - (1 - cost / 17397.60)).abs().lt(1e-8).all()
+
 # Both groups shrink by 10%, so the four expected totals should fall together.
 visits, admissions = smaller.visits.sum(), smaller.admissions.sum()
 print(f"Smaller quarter: {visits:.2f} expected visits and {admissions:.2f} expected admissions")

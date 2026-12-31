@@ -169,6 +169,26 @@ check(extra_visits, 0.10 * (12 + 16))
 check(admission_uplift, 0.80 * 0.05 * 2100)
 check(visit_uplift, 0.80 * (20 - 10))
 
+# Compare volumes before the change in use, on the two fixed memberships.
+historical_volume = alternative.groupby("service").mix_count.sum()
+trial_volume = trial.groupby("service").mix_count.sum()
+print("Expected monthly services before changing use")
+print(pd.DataFrame({"historical": historical_volume, "60 A, 40 B": trial_volume}))
+check(historical_volume["visit"], history.visit.sum() / 12)
+check(historical_volume["admission"], history.admission.sum() / 12)
+check(trial_volume["visit"], 12 + 16)
+check(trial_volume["admission"], 0.60 + 1.60)
+
+# The 60/40 trial transfers exposure between groups without changing total size.
+movement = trial_members.set_index("group").members - original.set_index("group").members
+cost_rate = rates.groupby("group").cost_rate.sum()
+mix_increase = movement["B"] * (cost_rate["B"] - cost_rate["A"])
+print(f"Member-months transferred from A to B: {movement['B']:g}")
+print(f"Extra monthly benefit cost from that transfer: {mix_increase:.2f}")
+check(-movement["A"], movement["B"])
+check(movement["B"], 75 - 60)
+check(mix_increase, trial.mix_cost.sum() - alternative.mix_cost.sum())
+
 # Rebuild the old cost and mix step from annual group totals and exposure.
 annual_a = 180 * 64 + 9 * 1600
 annual_b = 120 * 64 + 12 * 1600

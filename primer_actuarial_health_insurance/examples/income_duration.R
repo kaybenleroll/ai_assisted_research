@@ -232,6 +232,14 @@ cat("Year-two margin per retained member\n")
 print(margin)
 check(margin$margin, renewal$price - 110)
 
+# Compare the two stated retention assumptions, keeping the initial cohort fixed.
+leavers <- setNames(100 - renewal$retained, renewal$terms)
+extra_leavers <- leavers[["revised"]] - leavers[["guaranteed"]]
+claims <- setNames(renewal$claims, renewal$terms)
+cat(sprintf("Additional leavers under the revised-price assumption: %d\n", extra_leavers))
+check(extra_leavers, (claims[["guaranteed"]] - claims[["revised"]]) / 110)
+check(leavers[["revised, equal retention"]], leavers[["guaranteed"]])
+
 # Reordering an extract or repeating a terminal observation must not reprice it.
 require_rejection <- function(operation, records) {
   failure <- try(operation(records), silent = TRUE)

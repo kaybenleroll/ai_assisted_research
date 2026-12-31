@@ -249,6 +249,13 @@ stopifnot(
   all(reset$shared == 0), all(reset$fully_covered == 0)
 )
 
+# Add the two visits without counting the running member totals twice.
+same_total <- sum(same_year$deductible + same_year$coinsurance + same_year$insurer)
+reset_member <- sum(reset$deductible + reset$coinsurance)
+cat(sprintf("Two visits: %.2f allowed, %.2f paid by the member after reset\n",
+            same_total, reset_member))
+stopifnot(same_total == 2 * 80, reset_member == same_total - sum(reset$insurer))
+
 # The figure divides both services by the full exposure of each group.
 rates <- claims |>
   summarise(benefit = sum(insurer), .by = c(group, service)) |>
@@ -264,6 +271,39 @@ stopifnot(
     "A",    180 * 64 / 900, 9 * 1600 / 900,
     "B",    120 * 64 / 300, 12 * 1600 / 300
   ))
+)
+
+# Count services from the ledger and people from the roster.
+service_counts <- claims |>
+  count(service) |>
+  left_join(service_totals, by = "service", relationship = "one-to-one")
+cat("Annual services across both groups\n")
+print(service_counts)
+cat(sprintf("Members with no services: %d\n", length(non_users)))
+stopifnot(
+  length(non_users) == nrow(members) - nrow(users), length(non_users) == 13,
+  setequal(service_counts$service, c("visit", "admission")),
+  service_counts$n[service_counts$service == "visit"] == 12 * (15 + 10),
+  service_counts$n[service_counts$service == "admission"] == 9 + 12,
+  all(service_counts$benefits == service_counts$n *
+        if_else(service_counts$service == "visit", 64, 1600))
+)
+
+# A group's share of months can differ from its share of benefits.
+b_months <- annual$months[annual$group == "B"] / sum(annual$months)
+b_benefits <- annual$insurer[annual$group == "B"] / sum(annual$insurer)
+relative_months <- annual$months[annual$group == "A"] / annual$months[annual$group == "B"]
+gap <- rates |>
+  summarise(across(c(visit, admission), ~ .x[group == "B"] - .x[group == "A"]))
+cat(sprintf("B share of months: %.2f%%. B share of benefits: %.2f%%\n",
+            100 * b_months, 100 * b_benefits))
+cat(sprintf("A months divided by B months: %g\n", relative_months))
+cat("Additional cost per member-month in B by service\n")
+print(gap)
+stopifnot(
+  b_months == 25 / (75 + 25), relative_months == (1 - b_months) / b_months,
+  b_benefits > 0.5, annual$insurer[annual$group == "B"] > annual$insurer[annual$group == "A"],
+  gap$admission > gap$visit, gap$visit > 0
 )
 
 # Rebuild the denominator after changing a non-user's start date.

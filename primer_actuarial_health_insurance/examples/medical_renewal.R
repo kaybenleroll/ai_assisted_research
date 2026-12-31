@@ -183,6 +183,35 @@ check(extra_visits, 0.10 * (12 + 16))
 check(admission_uplift, 0.80 * 0.05 * 2100)
 check(visit_uplift, 0.80 * (20 - 10))
 
+# Compare volumes before the change in use, on the two fixed memberships.
+volume <- alternative |>
+  summarise(historical = sum(mix_count), .by = service) |>
+  left_join(
+    trial_rows |> summarise(trial = sum(mix_count), .by = service),
+    by = "service", relationship = "one-to-one"
+  )
+cat("Expected monthly services before changing use, historical and 60 A, 40 B\n")
+print(volume)
+check(volume$historical[volume$service == "visit"], sum(history$visit) / 12)
+check(volume$historical[volume$service == "admission"], sum(history$admission) / 12)
+check(volume$trial[volume$service == "visit"], 12 + 16)
+check(volume$trial[volume$service == "admission"], 0.60 + 1.60)
+
+# The 60/40 trial transfers exposure between groups without changing total size.
+movement <- trial_members |>
+  left_join(original, by = "group", suffix = c("_trial", "_original"),
+            relationship = "one-to-one") |>
+  mutate(change = members_trial - members_original)
+cost_rate <- rates |> summarise(cost = sum(cost_rate), .by = group)
+gain <- movement$change[movement$group == "B"]
+mix_increase <- gain * (cost_rate$cost[cost_rate$group == "B"] -
+                        cost_rate$cost[cost_rate$group == "A"])
+cat(sprintf("Member-months transferred from A to B: %g\n", gain))
+cat(sprintf("Extra monthly benefit cost from that transfer: %.2f\n", mix_increase))
+check(-movement$change[movement$group == "A"], gain)
+check(gain, 75 - 60)
+check(mix_increase, sum(trial_rows$mix_cost) - sum(alternative$mix_cost))
+
 # Scale annual service counts directly, allowing an omitted group to have no members.
 a <- sum(renewal$members[renewal$group == "A"])
 b <- sum(renewal$members[renewal$group == "B"])
