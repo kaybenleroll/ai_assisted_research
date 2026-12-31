@@ -14,8 +14,9 @@ RULES = (
 
 
 EVIDENCE_HEADINGS = {
-    ".brief.md": {"## Core-concept depth matrix"},
-    ".audit.md": {"## Adversarial depth gate", "## Route transition evidence"},
+    ".brief.md": {"## Core-concept depth matrix", "## First-draft reader checkpoint"},
+    ".audit.md": {"## Adversarial depth gate", "## Route transition evidence",
+                  "## Outline and hierarchy review", "## Release readiness checklist"},
 }
 
 
@@ -25,7 +26,7 @@ def required_evidence_heading(path: str, line: int) -> bool:
     if not labels:
         return False
     lines = Path(path).read_text(encoding="utf-8").splitlines()
-    return 0 < line <= len(lines) and lines[line - 1] in labels
+    return 0 < line <= len(lines) and lines[line - 1].rstrip(" \t") in labels
 
 
 def manifest(name: str, primer_only: bool = False) -> set[str]:
