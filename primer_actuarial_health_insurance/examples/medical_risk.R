@@ -172,11 +172,36 @@ for (invalid in list(TRUE, FALSE, c(0.25, NA_real_), NaN, Inf, -Inf, -0.01, 1.01
   stopifnot(inherits(failure, "try-error"))
 }
 
-# Match each group's smaller exposure to its original three-month forecast.
+# Each quoted member contributes three months of cover.
+quarter_exposure <- function(membership) {
+  membership |> mutate(quoted_months = 3 * quoted_members)
+}
+
 quoted <- tibble(group = c("A", "B"), quoted_members = c(60, 40))
+exposure <- quarter_exposure(quoted)
+quoted_total <- sum(exposure$quoted_months)
+cat(sprintf("Original quarter: %d member-months\n", quoted_total))
+by_group <- setNames(exposure$quoted_months, exposure$group)
+stopifnot(
+  by_group[["A"]] == 180, by_group[["B"]] == 120,
+  quoted_total == member_months, quoted_total == 180 + 120
+)
+
+# Five more members in B add fifteen months even when the groups are reversed.
+changed <- quoted |>
+  arrange(desc(group)) |>
+  mutate(quoted_members = quoted_members + if_else(group == "B", 5, 0)) |>
+  quarter_exposure()
+changed_months <- setNames(changed$quoted_months, changed$group)
+stopifnot(
+  changed_months[["A"]] == 180, changed_months[["B"]] == 135,
+  sum(changed_months) == quoted_total + 15
+)
+
+# Match each group's smaller exposure to its original three-month forecast.
 reduction <- smaller |>
-  full_join(quoted, by = "group", relationship = "one-to-one") |>
-  transmute(group, fall = 1 - member_months / (3 * quoted_members))
+  full_join(exposure, by = "group", relationship = "one-to-one") |>
+  transmute(group, fall = 1 - member_months / quoted_months)
 cat("Fall in member-months from the original forecast by group\n")
 print(mutate(reduction, fall = sprintf("%.1f%%", 100 * fall)))
 stopifnot(
