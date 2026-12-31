@@ -3444,7 +3444,7 @@ The probabilities and invoice increases here are assumptions. We have omitted la
 
 ### Monitoring Different Kinds of Experience
 
-A claims ratio is useful only when its denominator and question are clear. A health insurer with several products needs to monitor different events as well as money. The following comparisons use matched periods and groups; each signal calls for investigation before an assumption is changed.
+A claims ratio is useful only when its denominator and question are clear. A health insurer with several products needs to monitor different events as well as money. The comparisons below use matched periods and groups; investigate each signal before changing an assumption.
 
 | Experience | Denominator and signal | A competing explanation | Possible response |
 |---|---|---|---|
