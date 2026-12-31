@@ -146,7 +146,31 @@ stopifnot(
 )
 chain <- (40 / 10000) * (30 / 40) * (27 / 30)
 check(mean(base$cash) / 1.05, chain * 50000 / 1.05)
+
+# Double the number of people with events, retaining the observed outcome mix.
+doubled_counts <- function(ledger) {
+  ledger |>
+    summarise(
+      candidates = 2 * sum(decision != "no event"),
+      covered = 2 * sum(decision %in% c("survival failed", "payable")),
+      qualifying = 2 * sum(decision == "payable")
+    )
+}
+
+doubled <- doubled_counts(base)
+cat("Doubled incidence from observed counts\n")
+print(doubled)
+check(doubled$candidates, 2 * nrow(events))
+check(doubled$candidates, higher$candidates)
+check(doubled$covered, higher$covered)
+check(doubled$qualifying, higher$qualifying)
 check(higher$cost_per_entrant, 2 * mean(base$cash) / 1.05)
+# Losing one payable event removes two people from each projected count.
+fewer <- closed_year(30, filter(events, person != 4)) |> doubled_counts()
+check(fewer$candidates, doubled$candidates - 2)
+check(fewer$covered, doubled$covered - 2)
+check(fewer$qualifying, doubled$qualifying - 2)
+
 check(short$person[short$cash > base$cash], 1:3)
 check(sum(short$cash) - sum(base$cash), 3 * 50000)
 

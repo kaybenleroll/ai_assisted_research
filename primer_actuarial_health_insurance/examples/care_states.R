@@ -145,6 +145,30 @@ check <- function(actual, target) {
   stopifnot(length(actual) == length(target), all(abs(actual - target) < 1e-9))
 }
 
+# Reduce recovery alone, then assign the shortfall to continued care.
+restore_persistence <- function(recovery) {
+  proposed <- base["care", ]
+  proposed["independent"] <- recovery
+  total <- sum(proposed)
+  missing <- 1 - total
+  corrected <- proposed
+  corrected["care"] <- corrected["care"] + missing
+  list(total = total, missing = missing, corrected = corrected)
+}
+
+repair <- restore_persistence(slow["care", "independent"])
+cat(sprintf("Proposed row total: %.2f. Missing probability: %.2f\n",
+            repair$total, repair$missing))
+cat(sprintf("Corrected probability of remaining in care: %.2f\n", repair$corrected["care"]))
+# The missing mass equals the reduction in recoveries. Death is unchanged.
+check(repair$missing, base["care", "independent"] - repair$corrected["independent"])
+check(repair$corrected["care"], 1 - repair$corrected["independent"] - base["care", "dead"])
+check(repair$corrected, slow["care", ])
+alternative <- restore_persistence(0.05)
+check(alternative$missing, 0.15)
+check(alternative$corrected["care"], 0.75)
+validate(change_care(alternative$corrected))
+
 stopifnot(
   identical(assessments$decision, c("independent", "care", "await evidence")),
   identical(project(change_care(c(0.20, 0.60, 0.20))), ordinary),

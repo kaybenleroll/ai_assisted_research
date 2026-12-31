@@ -202,10 +202,22 @@ for absent, expected in [("died", 8 / 10 * 5 / 6), ("recovered", 9 / 10 * 5 / 6)
     assert observed[absent].eq(0).all()
     check(observed.at[month_two, "estimate"], expected)
 
+# Measure the gap between month-end cash flows in calendar months.
+def timing_gap(schedule, receipt_month, payment_month):
+    dates = schedule.set_index("month", verify_integrity=True).due
+    receipt = dates.at[receipt_month].to_period("M")
+    payment = dates.at[payment_month].to_period("M")
+    return payment.ordinal - receipt.ordinal
+
+
+gap = timing_gap(exits, 3, 5)
+print(f"Months between the asset receipt and the benefit payment: {gap}")
+assert gap == 5 - 3
+assert timing_gap(exits.iloc[::-1], 4, 5) == 1
 for row in timing.itertuples():
     check(row.asset * (1 + row.rate) ** 3, 1000)
     check(row.liability * (1 + row.rate) ** 5, 1000)
-    check(row.asset / row.liability, (1 + row.rate) ** 2)
+    check(row.asset / row.liability, (1 + row.rate) ** gap)
 assert renewal.balance.tolist() == [-900, 800, 900]
 margin = renewal.balance / renewal.retained
 print("Year-two margin per retained member")

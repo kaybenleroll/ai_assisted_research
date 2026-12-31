@@ -155,7 +155,27 @@ assert len(events) == 40 and len(register) == 41 and len(base) == 10000
 assert base.cash.sum() == 1350000
 chain = (40 / 10000) * (30 / 40) * (27 / 30)
 check(base.cash.mean() / 1.05, chain * 50000 / 1.05)
+
+# Double the number of people with events, retaining the observed outcome mix.
+def doubled_counts(ledger):
+    counts = ledger.decision.value_counts()
+    return {
+        "candidates": 2 * (len(ledger) - counts["no event"]),
+        "covered": 2 * (counts["survival failed"] + counts["payable"]),
+        "qualifying": 2 * counts["payable"],
+    }
+
+
+doubled = doubled_counts(base)
+print("Doubled incidence from observed counts:", doubled)
+assert doubled["candidates"] == 2 * len(events) == candidates
+check(doubled["covered"], covered)
+check(doubled["qualifying"], qualifying)
 check(higher_cost, 2 * base.cash.mean() / 1.05)
+# Losing one payable event removes two people from each projected count.
+fewer = closed_year(30, events.loc[events.person.ne(4)])
+assert doubled_counts(fewer) == {"candidates": 78, "covered": 58, "qualifying": 52}
+
 assert set(short.loc[short.cash.gt(base.cash), "person"]) == {1, 2, 3}
 check(short.cash.sum() - base.cash.sum(), 3 * 50000)
 assert updates.decision.tolist() == ["pending", "payable", "survival failed"]

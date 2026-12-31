@@ -223,9 +223,23 @@ for (absent in c("died", "recovered")) {
   check(month_two_estimate(observed), expected)
 }
 
+# Measure the gap between month-end cash flows in calendar months.
+timing_gap <- function(schedule, receipt_month, payment_month) {
+  dates <- schedule |>
+    mutate(period = 12 * as.integer(format(due, "%Y")) + as.integer(format(due, "%m")))
+  receipt <- dates |> filter(month == receipt_month) |> pull(period)
+  payment <- dates |> filter(month == payment_month) |> pull(period)
+  stopifnot(length(receipt) == 1, length(payment) == 1)
+  payment - receipt
+}
+
+gap <- timing_gap(exits, 3, 5)
+cat(sprintf("Months between the asset receipt and the benefit payment: %d\n", gap))
+check(gap, 5 - 3)
+check(timing_gap(arrange(exits, desc(month)), 4, 5), 1)
 check(timing$asset * (1 + timing$rate)^3, rep(1000, 3))
 check(timing$liability * (1 + timing$rate)^5, rep(1000, 3))
-check(timing$asset / timing$liability, (1 + timing$rate)^2)
+check(timing$asset / timing$liability, (1 + timing$rate)^gap)
 check(renewal$balance, c(-900, 800, 900))
 margin <- renewal |> transmute(terms, margin = balance / retained)
 cat("Year-two margin per retained member\n")

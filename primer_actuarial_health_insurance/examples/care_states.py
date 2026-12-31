@@ -132,6 +132,29 @@ def check(actual, target):
     assert isclose(actual, target, rel_tol=0, abs_tol=1e-9), (actual, target)
 
 
+# Reduce recovery alone, then assign the shortfall to continued care.
+def restore_persistence(recovery):
+    proposed = base.loc["care"].copy()
+    proposed["independent"] = recovery
+    total = proposed.sum()
+    shortfall = 1 - total
+    corrected = proposed.copy()
+    corrected["care"] += shortfall
+    return total, shortfall, corrected
+
+
+row_total, shortfall, corrected = restore_persistence(slow.at["care", "independent"])
+print(f"Proposed row total: {row_total:.2f}. Missing probability: {shortfall:.2f}")
+print(f"Corrected probability of remaining in care: {corrected['care']:.2f}")
+# The missing mass equals the reduction in recoveries. Death is unchanged.
+check(shortfall, base.at["care", "independent"] - corrected["independent"])
+check(corrected["care"], 1 - corrected["independent"] - base.at["care", "dead"])
+assert (corrected - slow.loc["care"]).abs().max() < 1e-9
+_, larger_shortfall, alternative_row = restore_persistence(0.05)
+check(larger_shortfall, 0.15)
+check(alternative_row["care"], 0.75)
+validate(change_care(alternative_row))
+
 assert assessments.decision.tolist() == ["independent", "care", "await evidence"]
 assert project(change_care([0.20, 0.60, 0.20])).equals(ordinary)
 for table, cash in [(ordinary, [1800, 2871, 3225]), (revised, [1800, 3069, 3635])]:
