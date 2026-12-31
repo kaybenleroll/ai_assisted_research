@@ -154,7 +154,8 @@ standalone examples in both languages when promised. Independently review each
 material data example in each language as a reader: trace the source table
 through each transformation to a named output and its interpretation, in both
 the published listing and complete standalone script. Challenge the example
-with a changed year or segment and check that its named result remains clear.
+with a relevant change, such as a different year or segment, and check that
+its named result remains clear.
 Flag duplicated source data, named tables reduced to positional unlabelled
 values, token library imports, and fixture-heavy code that obscures the teaching
 operation. Check each language independently for meaningful visual separation of
@@ -272,10 +273,12 @@ identify the affected code. Mark genuinely absent code or scripts
 `not-applicable` with a reason in the corresponding subcheck.
 
 For example, a shared R script might produce the following draft record.
+Moving a £30 payment beyond the cut-off reduces the eligible total from £100
+to £70. The ledger still contains both original lines.
 
 ```text
 - Script revision: <commit containing the scripts and manifest>
-- M2 r | #ledger, #paid | examples/runoff.R | revised | A blank line separates the ledger from settlement. The cut-off comment explains why later cash is excluded. | The join preserves `line_id` and the grouped sum names `paid_cents`.
+- M2 r | #ledger, #paid | examples/runoff.R | revised | A blank line separates the ledger from settlement. The cut-off comment explains why later cash is excluded. | The join preserves both `line_id` values. Moving the later payment past the cut-off reduces `paid_cents` from 10000 to 7000.
 ```
 
 Record a script revision whenever there is a script or an example manifest,
@@ -302,7 +305,7 @@ their own findings in the audit. Include the assigned reviewer and the effect
 on the reader. For example, the reviewer could find a remaining problem.
 
 ```text
-- M2 r | #ledger, #paid | examples/runoff.R | gap | Alex | The left join preserves `line_id`, but `paid_cents` runs straight into assertions. Separate the labelled result so readers can find it.
+- M2 r | #ledger, #paid | examples/runoff.R | gap | Alex | Both `line_id` values survive the join. Moving the payment leaves 7000 in `paid_cents`, but the script only asserts the original 10000. Show the labelled result before the fixture check so the reader can see the change.
 ```
 
 Use `verified`, `gap` or `not-checked`. Keep both readiness decisions
