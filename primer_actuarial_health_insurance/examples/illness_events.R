@@ -214,7 +214,7 @@ check(doubled$covered, higher$covered)
 check(doubled$qualifying, higher$qualifying)
 check(higher$cost_per_entrant, 2 * mean(base$cash) / 1.05)
 
-# A later event is outside this policy year and does not change its incidence mix.
+# Moving this event beyond year end removes one candidate, covered event and payee.
 outside_events <- events |>
   mutate(
     event_day = if_else(person == 4, 370, event_day),
