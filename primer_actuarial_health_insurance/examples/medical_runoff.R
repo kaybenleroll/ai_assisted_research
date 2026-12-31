@@ -274,10 +274,13 @@ paid_later <- quarter_cash |>
 # Compare the closed quarter with all benefits approved by 31 March.
 # The difference is the cost of services unseen at the cut-off.
 actual <- sum(closed$benefit)
+unseen_at_cutoff <- actual - sum(frozen$benefit)
+
+# Compare each March estimate with the eventual closed-quarter total.
 errors <- quarter |> transmute(scenario, shortfall = actual - ultimate)
 
 cat(sprintf("At May closure review, unpaid at 31 March: %.2f. Unseen then: %.2f.\n",
-            sum(paid_later$cash), actual - sum(frozen$benefit)))
+            sum(paid_later$cash), unseen_at_cutoff))
 cat("Cash paid after 31 March for first-quarter services\n")
 print(as.data.frame(paid_later), row.names = FALSE)
 cat("Benefits at 31 May and earlier estimates' shortfalls\n")

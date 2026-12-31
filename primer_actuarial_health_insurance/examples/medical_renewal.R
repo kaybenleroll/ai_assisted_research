@@ -12,7 +12,7 @@ history <- tribble(
 cat("Covered months and service counts in 2024\n")
 print(history)
 
-# Over the whole projection period, visits rise 10% and admissions stay flat.
+# Within each group, visit frequency rises 10%; admission frequency stays fixed.
 # Both allowed fees rise 5%. The insurer pays 80% after the fixed excess.
 terms <- tribble(
   ~service,    ~allowed, ~excess, ~use_factor,
@@ -97,8 +97,9 @@ print(as.data.frame(by_service), row.names = FALSE)
 cat("Original mix at new fees and use, monthly totals by service\n")
 print(as.data.frame(alt_service), row.names = FALSE)
 
-# Each step retains the previous changes. Changing fees last assigns the
-# extra cost of higher use at higher fees to the fee step.
+# Each step retains the previous changes. The mix step also includes a size
+# effect if the revised total membership differs from the original 100.
+# Changing fees last assigns the cost of higher use at higher fees to that step.
 steps <- tribble(
   ~step,                  ~cost,
   "2024 monthly average", sum(rates$count * rates$old_benefit) / 12,
