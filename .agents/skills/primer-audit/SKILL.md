@@ -21,10 +21,14 @@ Read `maintenance/docs/primer-production-procedure.md`,
 `STYLE_GUIDE.md`. Record the reviewed source revision and brief revision, not
 only a branch name; the audit itself is a tracked artefact.
 
-Before formal review, verify the assignment and run the primer review preflight
-in `maintenance/docs/agent-collaboration.md` against the proposed source and
-brief. Resolve failures before proceeding. Label preliminary or self-review
-work accordingly.
+Before formal work on a new assignment, follow-up or reassignment, obtain
+the coordinator's final preflight JSON. Run `just primer-review-verify
+<brief> <source-revision> <source-path> <binding.json> <reviewer> '<scope>'`
+using your own name and assigned scope. Use comma-separated route or concept
+IDs or quote `'*'` for the entire primer. Resolve failures before proceeding.
+Record the verified JSON in the tracked audit, map each current depth row
+to its actual reviewer and follow the production procedure for retained rows
+and numerical coverage. Keep preliminary and self-review work separate.
 
 Apply the production procedure's model routing from the outset. Recommend the
 highest available reasoning capability permitted for the work, at high effort,

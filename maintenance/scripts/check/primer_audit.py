@@ -47,7 +47,7 @@ def metadata(text: str, *, require_source: bool = False) -> dict[str, str]:
             key = clean_field(match.group(1))
             if require_source and key == "Source revision" and key in found:
                 raise ValueError("audit: duplicate Source revision")
-            found[key] = match.group(2).strip().strip("`")
+            found[key] = clean_field(match.group(2))
     if require_source and not REVISION_RE.fullmatch(found.get("Source revision", "")):
         raise ValueError("audit: expected one commit-like Source revision")
     return found
@@ -221,13 +221,16 @@ def revision_findings(root: Path, source: Path, brief: Path, audit: Path) -> tup
 
 
 def squash_base_findings(root: Path, audit: Path, base: str) -> list[str]:
-    """Check whether source and numerical evidence commits survive a squash."""
+    """Check whether source, numerical and retained review commits survive a squash."""
     try:
         text = audit.read_text(encoding="utf-8")
         revisions = {"source": resolve_revision(root, metadata(text, require_source=True)["Source revision"])}
         for line in NUMERICAL["records"](text):
             if line.startswith("- Numerical revision: "):
                 revisions["numerical"] = resolve_revision(root, line.split(":", 1)[1].strip())
+        from primer_review_acceptance import _records, RETAINED
+        for record in _records(text)[RETAINED]:
+            revisions["retained review"] = resolve_revision(root, record.partition(" | ")[0])
         destination = git(root, "rev-parse", "--verify", "--end-of-options", f"{base}^{{commit}}")
     except (RuntimeError, ValueError) as exc:
         return [f"squash-base: unable to resolve evidence revision or destination: {exc}"]
@@ -534,10 +537,16 @@ def validate(root: Path, source: Path, brief: Path, audit: Path) -> list[str]:
     revision_errors, reviewed_source, digest = revision_findings(root, source_path(root, source), brief, audit)
     errors.extend(revision_errors)
     audit_text = audit.read_text(encoding="utf-8")
-    findings, numerical_open = NUMERICAL["numerical_findings"](
-        root, source, brief.read_text(encoding="utf-8"), audit_text
-    )
+    brief_text = brief.read_text(encoding="utf-8")
+    findings, numerical_open = NUMERICAL["numerical_findings"](root, source, brief_text, audit_text)
     errors.extend(findings)
+    # Standalone locator and coverage probes can use minimal fixtures. All
+    # project pairs and audits making reviewer claims require declarations.
+    if brief.name.endswith(".brief.md") or audit.name.endswith(".audit.md") or "Reviewer(s)" in metadata(audit_text):
+        from primer_review_acceptance import assignment_findings
+        errors.extend(assignment_findings(root, source, brief, audit,
+                                          metadata(audit_text).get("Source revision", ""),
+                                          bool(NUMERICAL["records"](brief_text))))
     errors.extend(checklist_findings(audit_text, numerical_open=numerical_open))
     if reviewed_source:
         committed = subprocess.run(
