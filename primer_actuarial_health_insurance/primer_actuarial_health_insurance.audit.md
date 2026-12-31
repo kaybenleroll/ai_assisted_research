@@ -1,7 +1,7 @@
 # Primer audit: Actuarial Health Insurance
 
 - Issue and milestone: #1009 (independent audit and release) following #1007 (plan), #1008 (integration), #1016 (medical pricing), #1017 (claims and monitoring) and #1018 (longer-term products).
-- Audit revision: health-review-12
+- Audit revision: health-review-13
 - Audit schema: 2
 - Source revision: 44d330144d64db94fb37c78d02c2500fa485a7ca
 - Tracked path: `primer_actuarial_health_insurance/primer_actuarial_health_insurance.audit.md`
@@ -17,7 +17,7 @@
 - First numerical inventory: health-draft-5 at `03b01c7`. Canonical checkpoint SHA-256 `dfaf2d2db25414f6295f926cf6dff230aa0e90e19ed21a9ddb9406f4e90aa1a7`.
 - Previous brief: `primer_actuarial_health_insurance/primer_actuarial_health_insurance.brief.md`, health-draft-6 at `9d88c0a8ccc6ce160ea183745e0dd4ad09bae0f4`. Canonical checkpoint SHA-256 `8975d31fa5ab72bde2df6899f98d245bbf891b960c9f523b403f89d72e3c8b21`. The formal numerical, affected-scope reader and substantive depth reviews covered this brief. Release checks remain open.
 - Brief reviewed: `primer_actuarial_health_insurance/primer_actuarial_health_insurance.brief.md`, health-draft-7 at `75e4dd1d970e64de1e7773f1b6766d8af040b24d`. Canonical checkpoint SHA-256 `e00f870cc1bdd610f79b200115cd11411a8fe0786612fbb52ed86cc49ce9d3ef`. The assignment records use the full brief digest.
-- Review boundary: health_content_refresh read the entire source, brief, case contract and health-review-11, tested each teaching promise and examined both contents lists. The reviewer sampled sources and rendered pages. health_numeric_refresh examined the complete numerical inventory, independently reconstructed results and tested the corrections in both languages. Both reviewers checked the four changed files at `7a0fe17` under renewed whole-primer assignments. The release checks remain open.
+- Review boundary: health_content_refresh read the entire source, brief, case contract and health-review-11, tested each teaching promise and examined both contents lists. The reviewer sampled sources and rendered pages. health_numeric_refresh examined the complete numerical inventory, independently reconstructed results and tested the corrections in both languages. Both reviewers checked the four changed files at `7a0fe17` under renewed whole-primer assignments. The coordinator's final checks on health-review-12 are recorded below.
 - Teaching-case contract: `primer_actuarial_health_insurance/case-contract.md` at the source revision, including the proposed inputs and transfer cases.
 - Core-concept depth matrix: brief lines 163–187 at `75e4dd1`, R1–R8 and H01–H25.
 
@@ -45,8 +45,8 @@ Line numbers without a file refer to `primer_actuarial_health_insurance/primer_a
 | Worked examples and interpretations | Traced the medical case and each separate product | 199–203, 600, 713, 1122, 1538, 2137, 2511, 2917 | verified | Choices change with the decision date, event and party owing payment | Preserve the separate cohorts |
 | Applications, limitations, and failure modes | Challenged unsupported inputs and tempting inferences | 226–228, 731, 1107, 1554–1559, 1801, 2178, 2527, 2921–2925, 3281 | verified | A reader can distinguish correction, sensitivity and grounds for changing a basis | Retain |
 | Figures, tables, equations, and accessibility | Inventoried all figures and compared selected page presentations | 636, 1542, 2143, 2836–2857, 2941 and samples below | verified | Numerical alternatives and explanatory text are available. PDF is untagged | Keep accessibility limits explicit |
-| HTML, PDF, metadata, and committed outputs | Inspected the committed pair and compared hashes with health-draft-7 | HTML title and contents, PDF metadata, pages 1–2 and samples below | verified | Matching artefacts, 108 pages. Both page 91 annotations use the revised link | Leave the reproducibility gate open |
-| Residual uncertainty and follow-up questions | Compared required checks with work actually done | B82–117, 139–149 and open decisions below | not-checked | Final repository, release and destination checks remain outside this review | Coordinator to verify before release |
+| HTML, PDF, metadata, and committed outputs | Inspected the committed pair and compared hashes with health-draft-7 | HTML title and contents, PDF metadata, pages 1–2 and samples below | verified | Matching artefacts, 108 pages. Both page 91 annotations use the revised link | The final rebuild matched the HTML and all 108 PDF page images |
+| Residual uncertainty and follow-up questions | Compared required checks with work actually done | Final checks at `ec0b37b` and open decisions below | not-checked | User review and destination verification remain outstanding | Coordinator to obtain the review and verify the eventual merge |
 
 The case contract is a design document. Its original planned statuses do not prove execution. The trace below reconstructs the actual analytical state. Execution labels describe the indicated computation or walkthrough, separately from script-level and browser evidence.
 
@@ -391,9 +391,9 @@ A reader can answer the opening question, reproduce the medical estimate without
 | Open item and concrete risk or reader consequence | Existing evidence and remaining decision | Evidence needed and decision owner | Blocking gate or advisory limitation |
 |---|---|---|---|
 | User review | The teaching and structure passed their respective reviews | The user has yet to review the release candidate | Release |
-| Final rendering and repository checks | The formal reader review confirmed the structure and sampled existing rasters | Coordinator to run the combined primer audit and repository checks at the current revision, including render QA | Release |
-| Remaining claim-level coverage outside the revised examples | Health-draft-7 limits the verification note to the reporting and regional examples. The replacement care citation is supported | Integration owner to reconcile any outstanding material claims with the source record before release | Release |
-| Stale output or unreachable evidence commits | Contents and sampled bytes match. Destination ancestry remains unverified | Coordinator to check the final head, scoped online links and destination ancestry of the current source, brief and numerical commits and cited history | Release |
+| Final rendering and repository checks | The combined audit, repository checks and offline links passed at `ec0b37b`. The heading-filter integration test was skipped | The coordinator compared the rebuilt outputs and retained the reviewed PDF | Complete for the checked revision |
+| Source coverage | The source inventory covered the material claims around the examples. The scoped note covers the reporting and regional examples. The independent reviewer also checked the replacement care citation | The online checker received HTTP 403 for the ABI page. Separate retrieval succeeded. External guidance and local eligibility still require checking before application | Scope limit |
+| Evidence history | The source, brief, numerical revision and both historical script reviews are reachable at `63f3d94`. Its tree matches the checked commit | After the eventual merge the coordinator must verify the cited revisions in the destination history and check the published artefacts | Release |
 | Untagged PDF, tight label spacing, a separated list introduction and cross-product navigation | Legible in the sample. No screen-reader or mobile assessment | Publication owner to consider navigation and print improvements if further layout changes arise | Advisory |
 
 ## Release readiness checklist
@@ -404,19 +404,29 @@ A reader can answer the opening question, reproduce the medical estimate without
 | Route/concept gate | pass | health_content_refresh tested all eight routes and 25 concepts with independent challenges |
 | Structure | pass | The current full reading confirmed 11 chapter decisions, 12 section entries, HTML navigation and PDF contents |
 | Locator validity | pass | All 100 source roles were checked against their teaching functions. The current script ranges include the two new checks and subsequent shifts |
-| Examples | execution passed | All 22 entries passed at `9d88c0a` against inputs at `827950e`. The author reran the four changed cases before `7a0fe17`. All 26 listings match. The independent numerical decision covers 39 families |
-| Rendered outputs | sampled | The team rebuilt the pair for `44d3301`. The reviewer checked the contents, changed link and selected pages. The final combined check remains open |
-| Accessibility | sampled | Structured tables, labelled code, figure alternatives, retained browser evidence and visual sample. No accessibility certification |
-| Sources | partial | The scoped note and revised citations have support. Wider claim reconciliation remains with the integration owner |
-| Links | partial | Scoped offline links passed for `44d3301`. The online report reached 50 of 51. The ABI page returned HTTP 403 to the checker and opened separately |
+| Examples | execution passed | All 22 manifest cases passed in the combined audit at `ec0b37b`. The independent numerical decision covers 39 families at `7a0fe17` |
+| Rendered outputs | sampled | The final rebuild matched the HTML, extracted PDF layout, link annotations and all 108 rasterised pages. The reviewer visually inspected pages 1, 10, 23 and 62 |
+| Accessibility | sampled | Mechanical HTML semantics checks passed. Earlier browser evidence remains scoped to `c0c09ec`. The PDF is untagged. No new interactive, mobile or screen-reader assessment |
+| Sources | partial | The inventory and targeted primary checks support the scoped note and revised citations. The audit makes no general determination of legal or clinical applicability |
+| Links | partial | Offline checks passed across 67 files at `ec0b37b`. The online report reached 50 of 51. The ABI page returned HTTP 403 to the checker and opened separately |
 | Revision review | pass | Both reviewers assessed the four-file diff at `7a0fe17`. The reviewers checked the claims chart dependency, the late report and the survival decision |
-| Handoff | not-ready | Coordinator owns the remaining release work |
+| Handoff | not-ready | The user's review of the final draft and verification of the eventual destination remain outstanding |
 
 - Content gate: **pass** at `44d3301` against health-draft-7, including the review of the affected examples at `7a0fe17`.
 - Structural gate: **pass** on the full reading and rendered contents at `44d3301`. The four subsequent script changes leave the teaching sequence intact.
 - Release readiness: **not-ready**
 
 ## Execution and render evidence
+
+The integration team checked health-review-12 at `ec0b37bde89c3643592d0c075802723ceff924d3` on 31 December 2026. The evidence in `.scratch/1071-final-checks/` belongs to that commit. The subsequent history merge preserved its tree. Health-review-13 changes only this audit to record the results. The full runs predate that edit.
+
+- Combined audit. In a separate checkout at the checked commit, `just primer-audit primer_actuarial_health_insurance` passed the draft, evidence and Git-backed checks, all 22 examples, the build, render QA, freshness, scoped Markdown lint and offline links. The render report identifies Pandoc 3.11 and the regenerated PDF as the only working-tree change.
+- Repository checks. The first `just check` stopped when the runner could not create a temporary directory on a read-only filesystem. The retry passed with one of 14 render-QA tests skipped. The Python test environment lacked Pandoc for the heading-filter integration test in `maintenance/tests/test_render_qa.py` at line 22. The publication build used the repository's Pandoc container. `git -C . diff --check` passed.
+- Links. `just lint-links` passed across 67 files with zero enforced or advisory findings. `just lint-links-online primer_actuarial_health_insurance/primer_actuarial_health_insurance.md` reported 50 successes from 51 links. The checker returned status 2 in report-only mode because the ABI page returned HTTP 403. Separate web retrieval opened the page.
+- Rebuild comparison. The HTML matched byte for byte. The regenerated PDF had a different creation date and file size. The decoded content matched after normalising timestamps and font subset IDs and excluding the cross-reference table. The `pdftotext -layout` and `pdfinfo -url` outputs matched byte for byte. Raster comparison gave identical images across all 108 pages. The reviewed PDF was retained.
+- Visual sample. The final reviewer inspected the opening on page 1, the enrolment table on 10, the service-cost figure on 23 and the R listing on 62. The sample passed. The raster comparison covers the remaining pages for equality only. The final run included no human accessibility testing.
+- History. The merge at `63f3d940a91895cc8ad5591f2a2a2d38f2f6f849` used the `ours` strategy to preserve the historical numerical reviews at `c1199b3` and `ba3e82f`. `git -C . merge-base --is-ancestor` confirmed both commits and `44d3301`, `75e4dd1` and `7a0fe17` in the integration history. The source and outputs match `44d3301`, the brief matches `75e4dd1`, and the examples and figures match `7a0fe17`. The destination check awaits the eventual merge.
+
 The current review supplements the historical execution record below.
 
 - Publication at `44d3301`. The integration team ran `just --justfile primer_actuarial_health_insurance/Justfile all`, `just render-qa primer_actuarial_health_insurance` and `just lint-links primer_actuarial_health_insurance/primer_actuarial_health_insurance.html`. The HTML SHA-256 is `665b81a64f6497ca2a00146ad7da243ef395355d5c582be44f5d115b1080948f`. The PDF SHA-256 is `a7534b9c71210c8abb40c746c5eb1105e295af1e08e33f19c21d2a019b5a84c1`. The HTML diff changed only the SOA link. The replacement appears in both PDF annotations on page 91. Extracted layout text matches all 108 earlier pages. The online report is partial as recorded above.
@@ -455,5 +465,5 @@ The following records describe the earlier checks at their stated revisions.
 - False positives: a single child under the introduction supplies an actual navigation choice. The compact print label on page 7 remained distinguishable on enlargement.
 - Missed issues: successful early fixed cases did not exercise a changed forecast position or later follow-up. Earlier code also omitted explicit intermediate calculations even though the example totals agreed. The earlier formal numerical pass missed two counts despite agreement on the final amounts. The changed-input probes now distinguish report dates from treatment dates and evidence conditions from entitlement.
 - Procedure changes proposed: none. Record the input variant and the independently expected consequence alongside any successful run.
-- Remaining work for #1008 (integration) and #1009 (audit and release) includes final claim reconciliation, current combined audit and repository checks, scoped online link reconciliation, destination ancestry for the current and historical evidence, and user review.
+- Remaining work for #1008 (integration) and #1009 (audit and release) includes the user's review of the final draft and verification of the published files and evidence ancestry in the destination after the eventual merge.
 - Readiness decision: not-ready
