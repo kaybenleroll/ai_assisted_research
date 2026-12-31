@@ -12,7 +12,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from primer_markdown import outside_fences
 
 
-RECORD = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+Numerical (?:coverage|revision|result)\b", re.I)
+# The issue commitments survive later edits to the brief and audit.
+REQUIRED_LANGUAGES = {
+    "primer_actuarial_life_insurance": {"python", "r"},     # #1003
+    "primer_actuarial_general_insurance": {"python", "r"},  # #1006
+    "primer_actuarial_health_insurance": {"python", "r"},   # #1009
+}
+RECORD = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+Numerical\s+(?:coverage|revision|result)\b", re.I)
 IDENTIFIER = re.compile(r"[A-Za-z][A-Za-z0-9_-]*")
 MISSING = re.compile(r"(?:[-–—]|n/?a|none|pending|not-checked|todo|tbd|fixme|missing(?:\s+[—-].+|\s*:.+)?|\.\.\.|<.*>)", re.I)
 PLACEHOLDER = re.compile(r"<[A-Za-z][A-Za-z0-9 _-]*>|\b(?:TODO|TBD|FIXME)\b", re.I)
@@ -35,20 +41,52 @@ def identifiers(field: str) -> set[str]:
     return set(values)
 
 
-def numerical_findings(root: Path, source: Path, brief: str, audit: str) -> tuple[list[str], bool]:
+def project_name(brief: Path, source: Path) -> str:
+    """A copied brief or renamed source must not hide a registered project."""
+    for path in (brief, source):
+        project = path.parent.resolve().name
+        if project in REQUIRED_LANGUAGES:
+            return project
+    return brief.parent.resolve().name
+
+
+def declaration(brief: str, project: str, *, has_evidence: bool = False) -> tuple[set[str], set[str]] | None:
+    """Validate the inventory before dispatch, when audit records need not exist yet."""
+    declarations = records(brief)
+    required = REQUIRED_LANGUAGES.get(project, set())
+    if not declarations and not required and not has_evidence:
+        return None
+    if len(declarations) != 1 or not declarations[0].startswith("- Numerical coverage: "):
+        raise ValueError(f"{project}: expected one Numerical coverage declaration in brief")
+    checkpoint = re.search(r"^## First-draft reader checkpoint[ \t]*$\n(.*?)(?=^##\s|\Z)",
+                           outside_fences(brief), re.M | re.S)
+    if checkpoint and records(checkpoint.group(1)):
+        raise ValueError("Numerical coverage must be outside the first-draft checkpoint")
+    fields = [value.strip() for value in declarations[0].split(":", 1)[1].split("|")]
+    if len(fields) != 3 or fields[0] != "all":
+        raise ValueError("expected Numerical coverage: all | languages | result IDs")
+    languages, expected = identifiers(fields[1]), identifiers(fields[2])
+    if not languages <= {"python", "r", "julia"}:
+        raise ValueError("unknown example language in Numerical coverage")
+    if not required <= languages:
+        raise ValueError(f"{project}: Numerical coverage must include {', '.join(sorted(required))}")
+    return languages, expected
+
+
+def numerical_findings(root: Path, source: Path, brief: str, audit: str, *,
+                       pair: tuple[Path, Path] | None = None) -> tuple[list[str], bool]:
     """Return structural errors and whether any declared checks remain open."""
-    declarations, evidence = records(brief), records(audit)
-    if not declarations and not evidence:
-        return [], False
+    evidence = records(audit)
+    project = project_name(pair[0], source) if pair else source.parent.name
     try:
-        if len(declarations) != 1 or not declarations[0].startswith("- Numerical coverage: "):
-            raise ValueError("expected one Numerical coverage declaration in brief")
-        fields = [value.strip() for value in declarations[0].split(":", 1)[1].split("|")]
-        if len(fields) != 3 or fields[0] != "all":
-            raise ValueError("expected Numerical coverage: all | languages | result IDs")
-        languages, expected = identifiers(fields[1]), identifiers(fields[2])
-        if not languages <= {"python", "r", "julia"}:
-            raise ValueError("unknown example language in Numerical coverage")
+        if project in REQUIRED_LANGUAGES and pair and not evidence and not records(brief):
+            from primer_evidence import historical_pair
+            if source.parent == pair[0].parent and source.parent.parent == root and historical_pair(*pair):
+                return [], False
+        inventory = declaration(brief, project, has_evidence=bool(evidence))
+        if inventory is None:
+            return [], False
+        languages, expected = inventory
 
         revisions = [line for line in evidence if line.startswith("- Numerical revision: ")]
         if len(revisions) != 1 or not re.fullmatch(r"- Numerical revision: [0-9a-f]{7,64}", revisions[0]):

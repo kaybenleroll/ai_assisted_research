@@ -119,6 +119,25 @@ class CheckpointTests(unittest.TestCase):
             self.assertIn('requires both tracked brief and audit', deleted.stderr)
             subprocess.run(['git', '-C', directory, 'reset', '-q', '--hard', revision], check=True)
             shutil.rmtree(new_project, ignore_errors=True)
+            # A fully rebound checkpoint cannot silently drop the original numerical promise.
+            name = 'primer_actuarial_general_insurance'
+            insurance = root / name
+            insurance.mkdir()
+            (insurance / 'Justfile').write_text(f'SOURCE_MD := "{name}.md"\n')
+            (insurance / f'{name}.md').write_text('source')
+            subprocess.run(['git', 'add', name], cwd=root, check=True)
+            subprocess.run(['git', 'commit', '-qm', 'insurance source'], cwd=root, check=True)
+            source_revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip()
+            brief = insurance / f'{name}.brief.md'
+            brief.write_text(BASE.replace('abcdef123', source_revision).replace(
+                '- Source SHA-256:', f'- Source path: {name}/{name}.md\n- Source SHA-256:'))
+            (insurance / f'{name}.audit.md').write_text(f'- Source revision: {source_revision}\n')
+            subprocess.run(['git', 'add', name], cwd=root, check=True)
+            changed = subprocess.run(['just', 'check-primer-evidence-changed'], cwd=root, capture_output=True,
+                                     text=True, env=dict(env, BASE_REF=source_revision))
+            self.assertNotEqual(changed.returncode, 0)
+            self.assertIn('Numerical coverage', changed.stdout, changed.stderr)
+            subprocess.run(['git', 'reset', '-q', '--hard', revision], cwd=root, check=True)
             legacy_project = root / 'primer_legacy'
             legacy_project.mkdir()
             (legacy_project / 'Justfile').write_text('SOURCE_MD := "primer_legacy.md"\n')
@@ -417,6 +436,7 @@ class CheckpointTests(unittest.TestCase):
             script = root / 'checker.py'
             script.write_text(''.join(lines))
             shutil.copy(PATH.with_name("primer_markdown.py"), root)
+            shutil.copy(PATH.with_name("primer_numerical.py"), root)
             code = PATH.with_name("primer_code_review.py")
             (root / code.name).write_text(code.read_text().replace(module.code.BASELINE, revision))
             legacy = ['python3', '-I', str(script), str(brief), '--source-revision', revision, '--source', str(source), '--audit-legacy-registry', str(registry)]
