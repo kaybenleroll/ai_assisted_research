@@ -73,3 +73,29 @@ expect_invalid(completion.iloc[:2], paid)
 expect_invalid(completion, paid.rename(index={"March": "February"}))
 expect_invalid(completion.iloc[::-1], paid.iloc[::-1])
 expect_invalid(completion, paid.astype(str))
+
+# The service and expected payment months are known, but the days are not.
+# The shortest interval pairs the latest service with the earliest payment.
+# For this illustration a 29 February anniversary falls on 28 February.
+timing = pd.DataFrame([
+    ("Shortest", "2026-03-31", "2027-05-01"),
+    ("Longest", "2026-03-01", "2027-05-31"),
+    ("Across leap day", "2027-03-01", "2028-03-01"),
+    ("Leap day service", "2028-02-29", "2029-02-28"),
+    ("One day later", "2028-02-29", "2029-03-01"),
+], columns=["case", "service", "expected_payment"])
+timing["service"] = pd.to_datetime(timing.service)
+timing["expected_payment"] = pd.to_datetime(timing.expected_payment)
+timing["anniversary"] = timing.service + pd.DateOffset(years=1)
+timing["after_anniversary"] = timing.expected_payment > timing.anniversary
+print("Calendar comparison only. Contract eligibility is not assessed.")
+print(timing.to_string(index=False))
+
+# Check against calendar dates directly. A year spanning leap day has 366 days.
+expected_dates = pd.to_datetime([
+    "2027-03-31", "2027-03-01", "2028-03-01", "2029-02-28", "2029-02-28",
+])
+assert timing.anniversary.eq(expected_dates).all()
+assert timing.after_anniversary.tolist() == [True, True, False, False, True]
+elapsed = (timing.expected_payment - timing.service).dt.days
+assert elapsed.tolist() == [365 + 31, 365 + 31 + 30 + 30, 366, 365, 366]

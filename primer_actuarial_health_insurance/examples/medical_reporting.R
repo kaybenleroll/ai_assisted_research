@@ -75,3 +75,37 @@ expect_invalid(paid |> select(-month))
 expect_invalid(paid |> slice(1:2))
 expect_invalid(paid |> mutate(month = c("January", "February", "February")))
 expect_invalid(paid |> slice(3:1))
+
+# The service and expected payment months are known, but the days are not.
+# The shortest interval pairs the latest service with the earliest payment.
+# For this illustration a 29 February anniversary falls on 28 February.
+timing <- tribble(
+  ~case,              ~service,     ~expected_payment,
+  "Shortest",         "2026-03-31", "2027-05-01",
+  "Longest",          "2026-03-01", "2027-05-31",
+  "Across leap day",  "2027-03-01", "2028-03-01",
+  "Leap day service", "2028-02-29", "2029-02-28",
+  "One day later",    "2028-02-29", "2029-03-01"
+) |>
+  mutate(
+    across(c(service, expected_payment), as.Date),
+    next_year = as.integer(format(service, "%Y")) + 1L,
+    month_day = format(service, "%m-%d"),
+    anniversary = as.Date(paste(next_year, if_else(month_day == "02-29", "02-28", month_day),
+                                sep = "-")),
+    after_anniversary = expected_payment > anniversary
+  ) |>
+  select(case, service, expected_payment, anniversary, after_anniversary)
+cat("Calendar comparison only. Contract eligibility is not assessed.\n")
+print(as.data.frame(timing), row.names = FALSE)
+
+# Check against calendar dates directly. A year spanning leap day has 366 days.
+expected_dates <- as.Date(c(
+  "2027-03-31", "2027-03-01", "2028-03-01", "2029-02-28", "2029-02-28"
+))
+elapsed <- as.integer(timing$expected_payment - timing$service)
+stopifnot(
+  all(timing$anniversary == expected_dates),
+  identical(timing$after_anniversary, c(TRUE, TRUE, FALSE, FALSE, TRUE)),
+  all(elapsed == c(365 + 31, 365 + 31 + 30 + 30, 366, 365, 366))
+)
