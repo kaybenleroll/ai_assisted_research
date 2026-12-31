@@ -1,0 +1,133 @@
+schema_version = 1
+
+[[examples]]
+id = "medical-records-python"
+language = "python"
+script = "examples/medical_records.py"
+profile = "python-data"
+
+[[examples]]
+id = "medical-records-r"
+language = "r"
+script = "examples/medical_records.R"
+profile = "r-graph"
+
+[[examples]]
+id = "medical-renewal-python"
+language = "python"
+script = "examples/medical_renewal.py"
+profile = "python-data"
+
+[[examples]]
+id = "medical-renewal-r"
+language = "r"
+script = "examples/medical_renewal.R"
+profile = "r-graph"
+
+[[examples]]
+id = "medical-runoff-python"
+language = "python"
+script = "examples/medical_runoff.py"
+profile = "python-data"
+
+[[examples]]
+id = "medical-runoff-r"
+language = "r"
+script = "examples/medical_runoff.R"
+profile = "r-graph"
+
+[[examples]]
+id = "medical-risk-python"
+language = "python"
+script = "examples/medical_risk.py"
+profile = "python-data"
+
+[[examples]]
+id = "medical-risk-r"
+language = "r"
+script = "examples/medical_risk.R"
+profile = "r-graph"
+
+[[examples]]
+id = "income-duration-python"
+language = "python"
+script = "examples/income_duration.py"
+profile = "python-data"
+
+[[examples]]
+id = "income-duration-r"
+language = "r"
+script = "examples/income_duration.R"
+profile = "r-graph"
+
+[[examples]]
+id = "illness-events-python"
+language = "python"
+script = "examples/illness_events.py"
+profile = "python-data"
+
+[[examples]]
+id = "illness-events-r"
+language = "r"
+script = "examples/illness_events.R"
+profile = "r-graph"
+
+[[examples]]
+id = "care-states-python"
+language = "python"
+script = "examples/care_states.py"
+profile = "python-data"
+
+[[examples]]
+id = "care-states-r"
+language = "r"
+script = "examples/care_states.R"
+profile = "r-graph"
+
+[[examples]]
+id = "medical-reporting-python"
+language = "python"
+script = "examples/medical_reporting.py"
+profile = "python-data"
+
+[[examples]]
+id = "medical-reporting-r"
+language = "r"
+script = "examples/medical_reporting.R"
+profile = "r-graph"
+
+[[examples]]
+id = "pooling-python"
+language = "python"
+script = "examples/pooling.py"
+profile = "python-data"
+
+[[examples]]
+id = "pooling-r"
+language = "r"
+script = "examples/pooling.R"
+profile = "r-graph"
+
+[[examples]]
+id = "medical-reversal-python"
+language = "python"
+script = "examples/medical_reversal.py"
+profile = "python-data"
+
+[[examples]]
+id = "medical-reversal-r"
+language = "r"
+script = "examples/medical_reversal.R"
+profile = "r-graph"
+
+[[examples]]
+id = "transfer-decision-python"
+language = "python"
+script = "examples/transfer_decision.py"
+profile = "python-data"
+
+[[examples]]
+id = "transfer-decision-r"
+language = "r"
+script = "examples/transfer_decision.R"
+profile = "r-graph"
