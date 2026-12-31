@@ -22,19 +22,23 @@ print("Asset increase, liability increase, funding gap (£):",
 assert abs(liability_change - asset_change - 346.65) < .01
 
 # Average the guarantee payoff across scenarios, not the underlying fund first.
+floor = 100
 scenarios = pd.DataFrame({'fund': [80., 120.], 'probability': [.5, .5]})
-scenarios['payout'] = scenarios["fund"].clip(lower=100)
+scenarios['payout'] = scenarios["fund"].clip(lower=floor)
 expected_fund = (scenarios["fund"] * scenarios["probability"]).sum()
 expected_payout = (scenarios["payout"] * scenarios["probability"]).sum()
+payoff_at_average = max(expected_fund, floor)
+missed_top_up = expected_payout - payoff_at_average
+expected_top_up = expected_payout - expected_fund
+print("Expected top-up (£):", expected_top_up)
+print("Payoff at average fund and missed top-up (£):", payoff_at_average, missed_top_up)
 print('Expected fund and guaranteed payout:', expected_fund, expected_payout)
 wider = scenarios.copy()
 wider["fund"] = [60, 140]
-wider["payout"] = wider.fund.clip(lower=100)
+wider["payout"] = wider.fund.clip(lower=floor)
 wider_average = sum(wider.fund * wider.probability)
 wider_payout = sum(wider.payout * wider.probability)
 print("Wider fund and payout averages:", wider_average, wider_payout)
-assert expected_payout - expected_fund == 10
-
 # Expected deaths by underwriting class; no simulation is needed.
 classes = pd.DataFrame({'applicants': [90, 10], 'mortality': [.01, .05]})
 expected_deaths = (classes["applicants"] * classes["mortality"]).sum()
@@ -53,9 +57,6 @@ print("Recovery, uniform claims and understatement (£):",
 print("Revised deaths, gross and retained claims:", revised_deaths, revised_claims, revised_retained)
 print('Expected deaths, gross claims, retained claims:',
       expected_deaths, gross_claims, retained_claims)
-assert abs(expected_deaths - 1.4) < 1e-12
-assert abs(retained_claims - 84000) < 1e-8
-
 # A simple reserve movement; all amounts are consistently in pounds.
 opening_reserve = 100
 premium = 20
@@ -124,13 +125,10 @@ attachment = 50_000
 per_risk_limit = 40_000
 excess_recovery = min(max(claim - attachment, 0), per_risk_limit)
 excess_retained = claim - excess_recovery
-quota_recovery = claim * .40
+quota_recovery = claim * cession
 quota_retained = claim - quota_recovery
 print('Excess recovery and retained:', excess_recovery, excess_retained)
 print('Quota recovery and retained:', quota_recovery, quota_retained)
-assert (excess_recovery, excess_retained) == (30_000, 50_000)
-assert (quota_recovery, quota_retained) == (32_000, 48_000)
-
 larger_claim = 120000
 larger_excess = larger_claim - attachment
 larger_recovery = min(max(larger_excess, 0), per_risk_limit)
@@ -148,6 +146,11 @@ actual_surplus = (expected_surplus + investment_deviation
 print('Attributed actual surplus:', actual_surplus)
 assert actual_surplus == 29_000
 
+assert (excess_recovery, excess_retained) == (30_000, 50_000)
+assert (quota_recovery, quota_retained) == (32_000, 48_000)
+assert abs(expected_deaths - 1.4) < 1e-12
+assert abs(retained_claims - 84000) < 1e-8
+assert missed_top_up == 10
 assert (surplus, embedded_value, new_business_value) == (4, 145, 10)
 assert wider_average == 100 and wider_payout == 120
 assert abs(revised_deaths - 1.9) < 1e-10 and revised_retained == 114000

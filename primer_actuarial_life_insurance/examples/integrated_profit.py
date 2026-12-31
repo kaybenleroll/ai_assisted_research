@@ -29,8 +29,9 @@ def project(schedule):
     flows["capital_open"] = capital.shift(fill_value=initial_capital)
     flows["capital_release"] = flows.capital_open - capital
 
+    flows["claims_and_maintenance"] = flows.claims + flows.expenses
     flows["cash_to_shareholder"] = (
-        premium - flows["claims"] - flows["expenses"]
+        premium - flows.claims_and_maintenance
         + flows["reserve_release"] + flows["capital_release"]
     )
     flows["present_value"] = flows["cash_to_shareholder"] * discount

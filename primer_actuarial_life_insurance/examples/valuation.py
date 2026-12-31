@@ -52,6 +52,9 @@ for t in range(4):
     retrospective = ((retrospective + premium - expense - allowance) * (1 + i)
                      - benefit * q) / p
 matched_prospective = reserves[4] + allowance * sum((p * v) ** k for k in range(6))
+stress_increase = stress_reserve - reserves[5]
+matched_v5 = reserves[5] + allowance * sum((p * v) ** k for k in range(5))
+print(f"V5 increase={stress_increase:.6f}; matched prospective V5={matched_v5:.6f}")
 print(f"stress q={stress_q:.2%} fixed premium={premium:.6f} V5={stress_reserve:.6f}")
 print(
     f"matched retrospective V4={retrospective:.6f} "

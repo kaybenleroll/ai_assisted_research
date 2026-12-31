@@ -1,6 +1,8 @@
 import pandas as pd
 
 
+entrants = 1000
+
 def value_annuity(q, certain_years):
     if not 0 <= q <= 1 or certain_years not in range(11):
         raise ValueError("q and certain years outside supported range")
@@ -17,12 +19,13 @@ def value_annuity(q, certain_years):
             "survival": survival,
             "payment_probability": payment_probability,
             "discount": discount,
-            "recipients": 1000 * payment_probability,
+            "recipients": entrants * payment_probability,
             "expected_income": 10000 * payment_probability,
-            "payment_pv": 10000 * payment_probability * discount,
         }
     )
 
+    table["cohort_income"] = entrants * table.expected_income
+    table["payment_pv"] = table.expected_income * discount
     return table, table["payment_pv"].sum()
 
 
@@ -48,7 +51,7 @@ for q in (0.01, 0.005):
     print("Mortality, term EPV, life-only EPV and five-year uplift (£):",
           q, term, values[q, 0], uplift)
 print("Life-only increase (£):", values[0.005, 0] - values[0.01, 0])
-print("Base life-only cohort EPV (£):", 1000 * values[0.01, 0])
+print("Base life-only cohort EPV (£):", entrants * values[0.01, 0])
 
 # A different policy offers immediate surrender. No continuation value is assumed.
 opening, fraction, payment = 1000, 0.35, 500

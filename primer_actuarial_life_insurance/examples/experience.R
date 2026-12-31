@@ -60,6 +60,10 @@ cat(sprintf(
 ))
 cat(sprintf("A/E initial=%.2f%%; corrected=%.2f%%\n", 100 * initial / expected,
             100 * corrected / expected))
+full_year_count <- sum(is.na(policies$termination_date))
+initial_proportion <- initial / nrow(policies)
+cat(sprintf("Full years=%d; initial death proportion=%.2f%%\n",
+            full_year_count, 100 * initial_proportion))
 observed_proportion <- corrected / nrow(policies)
 cat(sprintf(
   "corrected observed one-year death proportion=%.4f%%\n",
@@ -76,6 +80,10 @@ illustrative_assumption <- weight * observed_proportion +
 cat(sprintf(
   "illustrative weighted assumption=%.2f%%\n", 100 * illustrative_assumption
 ))
+
+weights <- c(0, weight, 1)
+blends <- weights * observed_proportion + (1 - weights) * table_probability
+print(data.frame(weight = weights, blend = blends))
 
 # Hand benchmarks: 986 full years plus 14 periods of 180 days.
 stopifnot(abs(person_years - (986 + 14 * 180 / 365)) < 1e-10)

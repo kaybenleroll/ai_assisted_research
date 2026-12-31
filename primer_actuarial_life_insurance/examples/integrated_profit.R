@@ -34,7 +34,8 @@ flows <- scenarios |>
     capital_open = lag(capital_close, default = initial_capital),
     reserve_release = reserve_open - reserve_close,
     capital_release = capital_open - capital_close,
-    cash_to_shareholder = premium - claims - expenses +
+    claims_and_maintenance = claims + expenses,
+    cash_to_shareholder = premium - claims_and_maintenance +
       reserve_release + capital_release,
     discount = (1 + rate)^(-year),
     present_value = cash_to_shareholder * discount

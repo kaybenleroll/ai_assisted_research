@@ -63,7 +63,9 @@ available <- transfer_value - alteration_expense
 paid_up <- available / v
 surrender_difference <- available - surrender_quote
 alternative_value <- guarantee * v - waived_premium
-alternative_paid_up <- (alternative_value - alteration_expense) / v
+waived_and_fee <- waived_premium + alteration_expense
+alternative_paid_up <- guarantee - waived_and_fee / v
+cat("Waived premium and alteration fee (£):", waived_and_fee, "\n")
 print(list(available = available, paid_up = paid_up, surrender_difference = surrender_difference,
            alternative_value = alternative_value, alternative_paid_up = alternative_paid_up))
 
@@ -75,11 +77,14 @@ held <- 300
 policy_charge <- 20
 net_assets <- fund_assets - accrued
 unit_price <- net_assets / outstanding
+holding_value <- held * unit_price
+expense_per_unit <- accrued / outstanding
+cat("Starting holding and accrued expense per unit (£):", holding_value, expense_per_unit, "\n")
 cancelled <- policy_charge / unit_price
 remaining <- held - cancelled
 value <- remaining * unit_price
 double_charge <- value - policy_charge
-double_expense <- value - held * accrued / outstanding
+double_expense <- value - held * expense_per_unit
 print(list(net_assets = net_assets, unit_price = unit_price, cancelled = cancelled,
            remaining = remaining, value = value, double_charge = double_charge,
            double_expense = double_expense))

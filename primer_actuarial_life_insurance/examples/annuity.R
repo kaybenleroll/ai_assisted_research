@@ -1,6 +1,8 @@
 library(dplyr)
 
 
+entrants <- 1000
+
 value_annuity <- function(q, certain_years) {
   if (length(q) != 1 || length(certain_years) != 1 ||
         is.na(q) || is.na(certain_years) || q < 0 || q > 1 ||
@@ -15,11 +17,12 @@ value_annuity <- function(q, certain_years) {
       survival = (1 - q) ^ year,
       discount = (1 / 1.03) ^ year,
       payment_probability = if_else(year <= certain_years, 1, survival),
-      recipients = 1000 * payment_probability,
+      recipients = entrants * payment_probability,
       expected_income = 10000 * payment_probability,
+      cohort_income = entrants * expected_income,
       payment_pv = expected_income * discount
     ) |>
-    select(year, survival, payment_probability, discount, recipients, expected_income, payment_pv)
+    select(year, survival, payment_probability, discount, recipients, expected_income, cohort_income, payment_pv)
 
   list(table = table, value = sum(table$payment_pv))
 }
@@ -57,7 +60,7 @@ print(as.data.frame(comparison), digits = 10)
 base <- filter(comparison, mortality == 0.01)
 lower <- filter(comparison, mortality == 0.005)
 cat("Life-only increase (£):", lower$plain - base$plain, "\n")
-cat("Base life-only cohort EPV (£):", 1000 * base$plain, "\n")
+cat("Base life-only cohort EPV (£):", entrants * base$plain, "\n")
 
 # A different policy offers immediate surrender. No continuation value is assumed.
 opening <- 1000

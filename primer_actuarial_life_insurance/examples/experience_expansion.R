@@ -43,7 +43,10 @@ tolerance <- 0.05
 full_credibility <- (normal_cutoff / tolerance)^2
 expected_claims <- 384.16  # Separate stipulated study size.
 weight <- min(1, sqrt(expected_claims / full_credibility))
-weighted_rate <- weight * 0.012 + (1 - weight) * 0.01
+reference_rate <- 0.01
+weighted_rate <- weight * 0.012 + (1 - weight) * reference_rate
+permitted_points <- 100 * reference_rate * tolerance
+cat("Permitted deviation (percentage points):", permitted_points, "\n")
 
 # Illustrate the normal approximation at a separate count of 400.
 count <- 400

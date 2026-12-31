@@ -57,7 +57,9 @@ available = transfer_value - alteration_expense
 paid_up = available / v
 surrender_difference = available - surrender_quote
 alternative_value = guarantee * v - waived_premium
-alternative_paid_up = (alternative_value - alteration_expense) / v
+waived_and_fee = waived_premium + alteration_expense
+alternative_paid_up = guarantee - waived_and_fee / v
+print("Waived premium and alteration fee (£):", waived_and_fee)
 print("Transfer basis: value now, paid-up benefit, excess over surrender (£):",
       available, paid_up, surrender_difference)
 print("Guarantee basis: value before expenses, paid-up benefit (£):",
@@ -68,11 +70,14 @@ fund_assets, accrued, outstanding = 2100000, 100000, 1000000
 held, policy_charge = 300, 20
 net_assets = fund_assets - accrued
 unit_price = net_assets / outstanding
+holding_value = held * unit_price
+expense_per_unit = accrued / outstanding
+print("Starting holding and accrued expense per unit (£):", holding_value, expense_per_unit)
 cancelled = policy_charge / unit_price
 remaining = held - cancelled
 value = remaining * unit_price
 double_charge = value - policy_charge
-double_expense = value - held * accrued / outstanding
+double_expense = value - held * expense_per_unit
 print("Fund transfer: net assets, price, cancelled, remaining and value:",
       net_assets, unit_price, cancelled, remaining, value)
 print("Double charge and double fund expense errors (£):", double_charge, double_expense)

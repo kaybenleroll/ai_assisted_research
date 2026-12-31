@@ -1,6 +1,7 @@
 library(dplyr)
 
 
+cohort_size <- 1000
 # Separate three-policy extract. Count days from issue up to, but not including, exit.
 start <- as.Date("2027-01-01")
 end <- as.Date("2028-01-01")
@@ -16,6 +17,10 @@ extract <- tibble(
 print(extract)
 cat("Opening, deaths, lapses and closing:", nrow(extract), sum(extract$event == "death"),
     sum(extract$event == "lapse"), sum(extract$covered_at_end), "\n")
+
+fragment_fraction <- sum(extract$event == "death") / nrow(extract)
+absent_records <- cohort_size - nrow(extract)
+cat("Fragment death fraction and absent records:", fragment_fraction, absent_records, "\n")
 
 # Same two rates, different population weights.
 mix <- tibble(q = c(0.005, 0.015), portfolio = c(200, 800)) |>
@@ -35,7 +40,7 @@ expense <- 20
 allowance <- 10
 issue_q <- 0.01
 
-price <- function(q, lapse, entrants = 1000) {
+price <- function(q, lapse, entrants = cohort_size) {
   # Both inputs describe mutually exclusive exits in the same year.
   if (length(q) != 1 || length(lapse) != 1 || is.na(q) || is.na(lapse) ||
         q < 0 || lapse < 0 || q + lapse > 1) {

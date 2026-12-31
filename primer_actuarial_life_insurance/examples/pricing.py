@@ -1,6 +1,7 @@
 import pandas as pd
 
 
+cohort_size = 1000
 # Separate three-policy extract. Count days from issue up to, but not including, exit.
 start = pd.Timestamp("2027-01-01")
 end = pd.Timestamp("2028-01-01")
@@ -16,6 +17,10 @@ event_counts = extract.event.value_counts()
 print(extract.to_string(index=False))
 print("Opening, deaths, lapses and closing:", len(extract),
       event_counts["death"], event_counts["lapse"], extract.covered_at_end.sum())
+
+fragment_fraction = event_counts["death"] / len(extract)
+absent_records = cohort_size - len(extract)
+print("Fragment death fraction and absent records:", fragment_fraction, absent_records)
 
 # Same two rates, different population weights.
 mix = pd.DataFrame({"q": [0.005, 0.015], "portfolio": [200, 800]})
@@ -34,7 +39,7 @@ death_benefit = 100000
 expense, allowance = 20, 10
 issue_q = 0.01
 
-def price(q, lapse, entrants=1000):
+def price(q, lapse, entrants=cohort_size):
     # Both inputs describe mutually exclusive exits in the same year.
     if not (0 <= q <= 1 and 0 <= lapse <= 1 and q + lapse <= 1):
         raise ValueError("q and lapse must be non-negative and sum to at most one")

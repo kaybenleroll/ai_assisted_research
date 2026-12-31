@@ -59,6 +59,9 @@ for (t in 0:3) {
   ) / p
 }
 matched_prospective <- reserves[5] + allowance * sum((p * v) ^ (0:5))
+stress_increase <- stress_reserve - reserves[6]
+matched_v5 <- reserves[6] + allowance * sum((p * v) ^ (0:4))
+cat(sprintf("V5 increase=%.6f; matched prospective V5=%.6f\n", stress_increase, matched_v5))
 cat(sprintf("stress q=%.2f%% fixed premium=%.6f V5=%.6f\n",
             100 * stress_q, premium, stress_reserve))
 cat(sprintf(

@@ -29,8 +29,9 @@ print(list(asset_change = asset_change, liability_change = liability_change,
 stopifnot(abs(liability_change - asset_change - 346.65) < .01)
 
 # Average the guarantee payoff across scenarios, not the underlying fund first.
+floor <- 100
 scenarios <- tibble(fund = c(80, 120), probability = c(.5, .5)) |>
-  mutate(payout = pmax(fund, 100))
+  mutate(payout = pmax(fund, floor))
 scenario_summary <- scenarios |>
   summarise(
     expected_fund = sum(fund * probability),
@@ -38,13 +39,16 @@ scenario_summary <- scenarios |>
   )
 expected_fund <- scenario_summary$expected_fund
 expected_payout <- scenario_summary$expected_payout
+payoff_at_average <- max(expected_fund, floor)
+missed_top_up <- expected_payout - payoff_at_average
+expected_top_up <- expected_payout - expected_fund
+cat("Expected top-up (£):", expected_top_up, "\n")
+cat("Payoff at average fund and missed top-up (£):", payoff_at_average, missed_top_up, "\n")
 print(c(expected_fund = expected_fund, expected_payout = expected_payout))
-wider <- scenarios |> mutate(fund = c(60, 140), payout = pmax(fund, 100))
+wider <- scenarios |> mutate(fund = c(60, 140), payout = pmax(fund, floor))
 wider_average <- sum(wider$fund * wider$probability)
 wider_payout <- sum(wider$payout * wider$probability)
 print(list(wider_average = wider_average, wider_payout = wider_payout))
-stopifnot(expected_payout - expected_fund == 10)
-
 # Expected deaths by underwriting class; no simulation is needed.
 classes <- tibble(applicants = c(90, 10), mortality = c(.01, .05))
 expected_deaths <- classes |>
@@ -64,11 +68,6 @@ print(list(expected_recovery = expected_recovery, uniform_claims = uniform_claim
            revised_claims = revised_claims, revised_retained = revised_retained))
 print(c(expected_deaths = expected_deaths,
         gross_claims = gross_claims, retained_claims = retained_claims))
-stopifnot(
-  abs(expected_deaths - 1.4) < 1e-12,
-  abs(retained_claims - 84000) < 1e-8
-)
-
 # A simple reserve movement; all amounts are consistently in pounds.
 opening_reserve <- 100
 premium <- 20
@@ -137,13 +136,10 @@ attachment <- 50000
 per_risk_limit <- 40000
 excess_recovery <- min(max(claim - attachment, 0), per_risk_limit)
 excess_retained <- claim - excess_recovery
-quota_recovery <- claim * .40
+quota_recovery <- claim * cession
 quota_retained <- claim - quota_recovery
 print(c(excess_recovery = excess_recovery, excess_retained = excess_retained,
         quota_recovery = quota_recovery, quota_retained = quota_retained))
-stopifnot(excess_recovery == 30000, excess_retained == 50000,
-          quota_recovery == 32000, quota_retained == 48000)
-
 larger_claim <- 120000
 larger_excess <- larger_claim - attachment
 larger_recovery <- min(max(larger_excess, 0), per_risk_limit)
@@ -161,6 +157,13 @@ actual_surplus <- expected_surplus + investment_deviation +
 print(c(actual_surplus = actual_surplus))
 stopifnot(actual_surplus == 29000)
 
+stopifnot(excess_recovery == 30000, excess_retained == 50000,
+          quota_recovery == 32000, quota_retained == 48000)
+stopifnot(
+  abs(expected_deaths - 1.4) < 1e-12,
+  abs(retained_claims - 84000) < 1e-8
+)
+stopifnot(missed_top_up == 10)
 stopifnot(surplus == 4, embedded_value == 145, new_business_value == 10)
 stopifnot(wider_average == 100, wider_payout == 120,
           abs(revised_deaths - 1.9) < 1e-10, revised_retained == 114000,
