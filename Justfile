@@ -53,8 +53,13 @@ check-primer-evidence brief audit:
 primer-draft-check brief revision source:
   python3 -I maintenance/scripts/check/primer_draft_check.py "{{brief}}" --source-revision "{{revision}}" --source "{{source}}"
 
+# Check a proposed review assignment before dispatch.
+primer-review-preflight brief revision source record:
+  python3 -I maintenance/scripts/check/primer_review_preflight.py "{{brief}}" "{{revision}}" "{{source}}" "{{record}}"
+
 check-primer-draft-check-tests:
   python3 -I -m unittest discover -s maintenance/tests -p 'test_primer_draft_check.py'
+  python3 -I -m unittest discover -s maintenance/tests -p 'test_primer_review_preflight.py'
 
 # Run the repeatable checks for one primer; optionally override its complete build recipe.
 primer-audit project $build_recipe="":

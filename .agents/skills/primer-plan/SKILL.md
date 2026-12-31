@@ -173,6 +173,9 @@ in the brief; resolve material gaps within the agreed scope and keep issue
 progress accurate. Run `just primer-draft-check <brief> <source-revision> <source-path>`
 before calling the checkpoint complete; a passing record is not proof of review
 quality. This checkpoint is not an independent audit or an approval gate.
+Before formal review dispatch, follow the primer review preflight in
+`maintenance/docs/agent-collaboration.md`. Record disclosed authorship, reviewer
+scope and settings, then run `just primer-review-preflight <brief> <source-revision> <source-path> <record>`.
 Before handoff, check the brief against the trace and scope acceptance fields
 in `maintenance/docs/templates/primer-brief.md`, including the decision record for any
 retired IDs. Once the audit exists, run

@@ -144,11 +144,15 @@ and effect on the reader promise for every scope reduction, and update the
 brief and reader-facing scope. Preserve stable IDs.
 
 - Draft source revision: <exact commit or source artefact revision>
-- Brief revision reviewed: <stable revision identifier>
+- Brief revision reviewed: <stable identifier of the planning brief actually reviewed>
 
 | route_id | brief trace or teaching device | draft locators and transition findings | decision and rationale | scope reduction and effect on reader promise |
 |---|---|---|---|---|
 | | | | | |
+
+Give the draft source line or range and findings for each taught route. Record
+`None` if there was no scope reduction. Before formal dispatch, run the
+[review preflight](../agent-collaboration.md#primer-review-preflight).
 
 ## Core-concept depth matrix
 

@@ -316,6 +316,15 @@ on the reader promise before audit handoff.
 
 ## 5. Run the post-draft audit
 
+Before dispatching a formal review, prepare the [review declaration](agent-collaboration.md#primer-review-preflight)
+and run `just primer-review-preflight <brief> <source-revision> <source-path> <record>`.
+Include the result in the handoff. The formal check validates the brief and
+first-draft record against the source commit. It also checks the post-draft
+source revision, evidence and decisions for every primary and alternative
+route. The reviewed planning revision may predate the current brief. Resolve
+failures before dispatch and rerun after changes to the assignment or evidence.
+Keep preliminary work and self-review explicitly labelled.
+
 Compare the brief's reader promise and prerequisites with the request,
 available established preferences and style guidance. Record contradictions,
 unsupported assumptions and their reader consequences; respect explicit
