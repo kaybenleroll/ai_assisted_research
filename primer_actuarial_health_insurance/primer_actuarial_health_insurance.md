@@ -97,17 +97,25 @@ The short standalone examples calculate the comparison. Their final checks use t
 ```{.python #pooling-python}
 import pandas as pd
 
-# Each person's marginal probability and benefit are unchanged.
+# Each person has the same chance of claiming the same benefit.
 probability = 0.10
 benefit = 100
+
+# For independent claims, multiply the two probabilities to get the chance
+# of paying both benefits. With a shared shock, one event triggers both.
 scenarios = pd.DataFrame(
-    {
-        "assumption": ["Independent claims", "Shared shock"],
-        "both_claim": [probability**2, probability],
-        "expected_total": [2 * probability * benefit] * 2,
-        "maximum_total": [2 * benefit] * 2,
-    }
+    [
+        ("Independent claims", probability**2),
+        ("Shared shock", probability),
+    ],
+    columns=["assumption", "both_claim"],
 )
+
+# Dependence changes the chance of the maximum loss, but each person's
+# expected benefit is unchanged. Add the two expectations in either case.
+scenarios["expected_total"] = 2 * probability * benefit
+scenarios["maximum_total"] = 2 * benefit
+
 print(scenarios.to_string(index=False))
 ```
 
@@ -241,7 +249,8 @@ Try omitting T1. The reversal is now an orphan because it points to a missing tr
 import numpy as np
 import pandas as pd
 
-# Separate from the claims ledger. Positive cents mean cash paid out.
+# A first instalment is paid, reversed and reissued for the same visit.
+# Keep the original posting. A reversal returns cash to the insurer.
 transactions = pd.DataFrame([
     ("T1", "V1", "2024-01-31", "transfer", None, 5120),
     ("T2", "V1", "2024-02-01", "reversal", "T1", -5120),
@@ -256,12 +265,14 @@ def net_cash(records, cutoff):
         raise ValueError("Expected a date-only cut-off")
     if cutoff != cutoff.normalize():
         raise ValueError("Expected a date-only cut-off")
+
     posted = records.posted
     if not pd.api.types.is_datetime64_any_dtype(posted) or posted.dt.tz is not None:
         raise ValueError("Expected date-only postings")
     if posted.isna().any() or not posted.eq(posted.dt.normalize()).all():
         raise ValueError("Missing or invalid posting date")
 
+    # Freeze the history first. A future correction cannot change today's cash.
     visible = records.loc[records.posted <= cutoff]
     if visible.id.isna().any() or not visible.id.is_unique:
         raise ValueError("Missing or duplicate transaction ID")
@@ -271,6 +282,7 @@ def net_cash(records, cutoff):
     if not visible.linked_to.isna().eq(visible.kind.eq("transfer")).all():
         raise ValueError("Only transfers may omit a link")
 
+    # Work in whole cents. Only reversals have negative cash flow here.
     cents = visible.cents
     if cents.dtype.kind not in "iuf" or cents.isna().any() or not np.isfinite(cents).all():
         raise ValueError("Expected finite amounts")
@@ -290,6 +302,9 @@ def net_cash(records, cutoff):
     )
     if links.id_prior.isna().any():
         raise ValueError("Orphan correction")
+
+    # Reverse a transfer, then reissue against its reversal. Each pair
+    # must cancel exactly and refer to the same service in date order.
     expected = links.kind.map({"reversal": "transfer", "reissue": "reversal"})
     valid = (
         links.kind_prior.eq(expected)
@@ -299,12 +314,15 @@ def net_cash(records, cutoff):
     )
     if not valid.all():
         raise ValueError("Inconsistent correction")
+
     return visible.cents.sum()
 
 
+# Compare the day before payment with each day on which a posting arrives.
 dates = pd.date_range("2024-01-30", "2024-02-02")
 snapshots = pd.DataFrame({"as_of": dates})
 snapshots["net_cents"] = [net_cash(transactions, date) for date in dates]
+
 print(transactions.to_string(index=False))
 print(snapshots.to_string(index=False))
 ```
@@ -407,63 +425,91 @@ from itertools import cycle
 
 import pandas as pd
 
-# Year -1 is 2024. Cover includes the start and excludes the end.
+# Each member has cover throughout 2024. Visits occur every month.
+# Group A has one admission a month through September, B throughout the year.
 groups = pd.DataFrame(
-    [("A", 75, 65, 15, 9), ("B", 25, 22, 10, 12)],
+    [
+        ("A", 75, 65, 15, 9),
+        ("B", 25, 22, 10, 12),
+    ],
     columns=["group", "members", "users", "visits_per_month", "admission_months"],
 )
+
+# The allowed charge and excess are currency amounts per service.
 terms = pd.DataFrame(
     [("visit", 100, 20), ("admission", 2100, 100)],
     columns=["service", "allowed", "excess"],
 )
 months = pd.date_range("2024-01-01", periods=12, freq="MS")
 
-# Cycle only through users. This allocation is stipulated, not estimated.
-roster, events = [], []
-for group in groups.itertuples():
-    ids = [f"{group.group}{i:03d}" for i in range(1, group.members + 1)]
-    roster.extend((member, group.group) for member in ids)
-    users = cycle(ids[:group.users])
-
-    for month in months:
-        services = ["visit"] * group.visits_per_month
-        if month.month <= group.admission_months:
-            services.append("admission")
-        for service in services:
-            events.append((next(users), month + pd.Timedelta(days=14), service))
-
+# Build the full roster before assigning services. The first day of
+# cover counts, but the end date is the first day without cover.
+roster = [
+    (f"{row.group}{number:03d}", row.group)
+    for row in groups.itertuples()
+    for number in range(1, row.members + 1)
+]
 enrolment = pd.DataFrame(roster, columns=["member", "group"])
 enrolment["policy"] = "P" + (enrolment.index + 1).astype(str)
 enrolment["start"] = months.min()
 enrolment["end"] = months.max() + pd.offsets.MonthBegin()
+
+# Cycle through the designated users in each group across months.
+# The other members have exposure but no claims.
+events = []
+for row in groups.itertuples():
+    group_ids = enrolment.loc[enrolment.group.eq(row.group), "member"]
+    users = cycle(group_ids.head(row.users))
+
+    for month in months:
+        services = ["visit"] * row.visits_per_month
+        if month.month <= row.admission_months:
+            services.append("admission")
+
+        # Treat on the 15th and report at month end in this synthetic file.
+        treatment = month + pd.Timedelta(days=14)
+        events.extend((next(users), treatment, service) for service in services)
+
 lines = pd.DataFrame(events, columns=["member", "service_date", "service"])
 number = (lines.index + 1).astype(str)
 lines["line_id"] = lines.service.map({"visit": "V", "admission": "A"}) + number
 lines["report_id"] = "R" + number
 lines["reported"] = lines.service_date + pd.offsets.MonthEnd()
 
-# Intersect each cover interval with each month. Both end dates are exclusive.
+
 def covered_months(roster):
-    calendar = pd.DataFrame({"month": months, "next_month": months + pd.offsets.MonthBegin()})
+    # Intersect two intervals with exclusive ends. A day outside cover
+    # contributes nothing, even when the policy starts after the month.
     assert roster[["start", "end"]].notna().all().all()
     assert (roster.start < roster.end).all()
+
+    calendar = pd.DataFrame({
+        "month": months,
+        "next_month": months + pd.offsets.MonthBegin(),
+    })
     exposure = roster.merge(calendar, how="cross")
-    start = exposure[["start", "month"]].max(axis=1)
-    end = exposure[["end", "next_month"]].min(axis=1)
-    days = (end - start).dt.days.clip(lower=0)
-    exposure["months"] = days / (exposure.next_month - exposure.month).dt.days
+    first_day = exposure[["start", "month"]].max(axis=1)
+    after_last_day = exposure[["end", "next_month"]].min(axis=1)
+
+    # Divide by the actual days in each month, including leap-year February.
+    days_covered = (after_last_day - first_day).dt.days.clip(lower=0)
+    days_in_month = (exposure.next_month - exposure.month).dt.days
+    exposure["months"] = days_covered / days_in_month
     return exposure.groupby("member").months.sum()
 
 
-# Check cover on the service date and apply the excess to each line.
-claims = lines.merge(enrolment, how="left", validate="many_to_one")
-claims = claims.merge(terms, how="left", validate="many_to_one")
+# Eligibility depends on the treatment date, even if the report arrives later.
+# Keep unmatched lines visible so a missing member or term fails the check.
+claims = lines.merge(enrolment, on="member", how="left", validate="many_to_one")
+claims = claims.merge(terms, on="service", how="left", validate="many_to_one")
 assert claims.notna().all().all()
 assert ((claims.start <= claims.service_date) & (claims.service_date < claims.end)).all()
 
 
 def benefit(allowed, excess):
-    return (allowed - excess).clip(lower=0) * 0.80
+    # The insurer pays 80% of the positive balance on each service.
+    balance = (allowed - excess).clip(lower=0)
+    return 0.80 * balance
 
 
 claims["insurer"] = benefit(claims.allowed, claims.excess)
@@ -475,7 +521,9 @@ cost = claims.groupby("member")[["insurer", "member_share"]].sum()
 
 def member_costs(roster):
     exposure = covered_months(roster)
-    joined = roster.set_index("member").join(exposure).join(cost)
+    # Left joins retain the non-users. Only a complete service ledger
+    # justifies treating their missing costs as zero.
+    joined = roster.set_index("member", verify_integrity=True).join(exposure).join(cost)
     return joined.fillna({"insurer": 0, "member_share": 0})
 
 
@@ -488,6 +536,8 @@ def by_group(members):
 members = member_costs(enrolment)
 non_users = members.index.difference(cost.index)
 annual = by_group(members)
+
+# Pool the totals to weight the group rates by exposure.
 average = annual.insurer.sum() / annual.months.sum()
 
 print("Member-months and annual costs in currency units")
@@ -496,9 +546,11 @@ print("Members without services:", ", ".join(non_users))
 print(f"Total insurer benefit: {annual.insurer.sum():,.2f}")
 print(f"Insurer cost per member-month: {average:.2f}")
 
-# What disappears if we start with people in the service file?
+# Starting with the service file would keep all benefits but omit
+# the months of cover for people with no services. Compare both rates.
 users = members.loc[members.index.isin(cost.index)]
 users_only_rate = users.insurer.sum() / users.months.sum()
+
 print(f"Users only: {len(users)} people, {users.months.sum():g} member-months")
 print(f"Apparent cost per member-month: {users_only_rate:.2f}")
 print(f"Restore all covered members: {average:.2f} per member-month")
@@ -805,30 +857,40 @@ history = pd.DataFrame(
 print("Covered months and service counts in 2024")
 print(history.to_string(index=False))
 
-# These changes apply once over the whole interval to the 2026 renewal.
+# Only visit frequency changes within each group. The use and fee changes
+# apply once over the entire interval from 2024 to the 2026 renewal.
 terms = pd.DataFrame(
     [("visit", 100, 20, 1.10), ("admission", 2100, 100, 1.00)],
     columns=["service", "allowed", "excess", "use_factor"],
 )
+
+# Reapply the fixed excess to each fee. Increasing the old benefit by
+# 5% would also increase the excess and understate the new benefit.
 terms["new_allowed"] = terms.allowed * 1.05
-for charge, benefit in [("allowed", "old_benefit"), ("new_allowed", "new_benefit")]:
-    balance = (terms[charge] - terms.excess).clip(lower=0)
-    terms[benefit] = 0.80 * balance
+terms["old_benefit"] = 0.80 * (terms.allowed - terms.excess).clip(lower=0)
+terms["new_benefit"] = 0.80 * (terms.new_allowed - terms.excess).clip(lower=0)
 
 print("Fee, fixed excess and insurer benefit per service")
 print(terms.to_string(index=False))
 
-# Put each service on its own row. Never add exposure across these rows.
+# A group supplies the same exposure denominator for both services.
+# Summing these repeated member-months would count each person twice.
 rates = history.melt(
-    id_vars=["group", "member_months"], var_name="service", value_name="count"
+    id_vars=["group", "member_months"],
+    value_vars=["visit", "admission"],
+    var_name="service",
+    value_name="count",
 ).merge(terms, on="service", validate="many_to_one")
+
+# Frequency is services per member-month. Multiplying by the benefit
+# gives the historical cost in currency units per member-month.
 rates["frequency"] = rates["count"] / rates.member_months
 rates["cost_rate"] = rates.frequency * rates.old_benefit
 rates["new_frequency"] = rates.frequency * rates.use_factor
+
 print("Service frequency and historical benefit cost per member-month")
 print(rates[["group", "service", "frequency", "cost_rate", "new_frequency"]])
 
-# First vary membership alone. Next change use, then apply the revised fees.
 
 def project(membership, service_rates=rates):
     if membership.group.isna().any() or not membership.group.is_unique:
@@ -851,41 +913,56 @@ def project(membership, service_rates=rates):
     if rows[required_rates].isna().any().any():
         raise ValueError("Missing service rates for a renewal group")
 
+    # One renewal month gives one member-month per person. Apply each
+    # group's own historical frequency and benefit to the new membership.
     rows["mix_count"] = rows.members * rows.frequency
     rows["mix_cost"] = rows.mix_count * rows.old_benefit
+
+    # First vary use at old prices, then reprice all projected services.
+    # This order assigns the higher fee on extra visits to the fee step.
     rows["new_count"] = rows.members * rows.new_frequency
     rows["use_cost"] = rows.new_count * rows.old_benefit
     rows["new_cost"] = rows.new_count * rows.new_benefit
     return rows
 
 
-renewal = pd.DataFrame({"group": ["A", "B"], "members": [60, 40]})
-original = history[["group"]].copy()
-original["members"] = history.member_months / 12
+# Edit renewal for a different quote. Keep the 60/40 trial independent.
+trial_members = pd.DataFrame({"group": ["A", "B"], "members": [60, 40]})
+renewal = trial_members.copy()
+
+# Twelve months of cover per member recover the original group sizes.
+original = history[["group"]].assign(members=history.member_months / 12)
 base = project(renewal)
 alternative = project(original)
 
 print("Renewal month by group and service")
 print(base[["group", "service", "mix_count", "mix_cost", "new_count", "new_cost"]])
+
+# Compare the two memberships at identical renewal rates.
 for label, rows in [("Renewal", base), ("Original mix at new fees and use", alternative)]:
     print(f"{label}: monthly service counts and insurer costs")
     print(rows.groupby("service")[["new_count", "new_cost"]].sum())
 
+# Successive differences isolate the cost of each change. If the total
+# membership changes too, the first step includes the effect of size.
 steps = pd.Series({
     "2024 monthly average": (rates["count"] * rates.old_benefit).sum() / 12,
     "Change mix": base.mix_cost.sum(),
     "Change visit use": base.use_cost.sum(),
     "Change allowed fees": base.new_cost.sum(),
 })
-print("Monthly insurer cost and change from the preceding step")
 bridge = pd.DataFrame({"cost": steps, "increase": steps.diff()})
+
+print("Monthly insurer cost and change from the preceding step")
 print(bridge.to_string(na_rep="-"))
 
 # Of every unit of premium, only 0.90 remains for claims and administration.
-fixed, proportional = 6, 0.10
+fixed = 6            # Currency units per member-month.
+proportional = 0.10  # Share of premium income.
 
 
 def quote(rows, membership):
+    # Count members once, across groups, before adding fixed expense.
     claims = rows.new_cost.sum()
     per_member = claims / membership.members.sum()
     premium = (per_member + fixed) / (1 - proportional)
@@ -897,32 +974,48 @@ quotes = pd.DataFrame({
     "original_mix": quote(alternative, original),
 }).T
 quarter = 3 * quotes.loc["renewal", "monthly_claims"]
+
 print("Monthly claims, claims per member and premium per member")
 print(quotes.to_string(float_format=lambda x: f"{x:,.6f}"))
 print(f"Expected first-quarter benefits at renewal: {quarter:,.2f}")
 
+
 # Separate example in member-years. Both groups must count comparable visits.
+# Keep the initial rates for comparison when we add one visit to each group.
+experience = pd.DataFrame.from_dict(
+    {"own": (4, 20), "reference": (150, 1000)},
+    orient="index",
+    columns=["visits", "member_years"],
+)
+experience["before"] = experience.visits / experience.member_years
+
+
 def blend(weight, comparable=True):
     if not comparable or not 0 <= weight <= 1:
         raise ValueError("Check visit definitions and the credibility weight")
-    return weight * (4 / 20) + (1 - weight) * (150 / 1000)
+    own_rate = experience.at["own", "before"]
+    reference_rate = experience.at["reference", "before"]
+    return weight * own_rate + (1 - weight) * reference_rate
 
 
 for weight in [0, 0.25, 1]:
     print(f"Own weight {weight:.0%}: {blend(weight):.4f} visits per member-year")
 
-# Keep the separate visit illustration at 60 A and 40 B, even for a B-only quote.
-trial_members = pd.DataFrame({"group": ["A", "B"], "members": [60, 40]})
+# In the fixed trial, lower the visit excess to 10 before changing use.
 trial = project(trial_members)
 new_fee = terms.set_index("service").loc["visit", "new_allowed"]
 generous_benefit = 0.80 * max(new_fee - 10, 0)
 trial_visits = trial.loc[trial.service == "visit"].set_index("group")
 same_use = trial_visits.new_count * generous_benefit
+
+# Hold the new benefit fixed to isolate the cost of one extra visit in A.
 extra_visit = trial_visits.new_count.copy()
 extra_visit.loc["A"] += 1
 higher_use = extra_visit * generous_benefit
+
 design_change = (same_use - trial_visits.new_cost).sum()
 use_change = (higher_use - same_use).sum()
+
 print("Separate visit illustration: 60 members in A and 40 in B")
 print(f"Benefit per visit with excess 10: {generous_benefit:.2f}")
 print(f"Additional monthly cost at unchanged use: {design_change:.2f}")
@@ -1214,11 +1307,17 @@ import numpy as np
 import pandas as pd
 
 
-# One report per service, approved on receipt. Cash is booked in minor units.
+# The insurer approves one benefit per service on receipt of the report.
+# Keep both approved amounts and cash in whole cents until aggregation.
+benefit_cents = {"visit": 68 * 100, "admission": 1684 * 100}
+
+
 def service_lines(batch, treated, reported, visits_a, visits_b, admits_a, admits_b):
     counts = [
-        ("A", "visit", visits_a), ("B", "visit", visits_b),
-        ("A", "admission", admits_a), ("B", "admission", admits_b),
+        ("A", "visit", visits_a),
+        ("B", "visit", visits_b),
+        ("A", "admission", admits_a),
+        ("B", "admission", admits_b),
     ]
     rows = [
         (f"{batch}-{group}-{service}-{i}", group, service)
@@ -1229,7 +1328,7 @@ def service_lines(batch, treated, reported, visits_a, visits_b, admits_a, admits
     lines["service_date"] = pd.Timestamp(treated)
     lines["reported"] = pd.Timestamp(reported)
     lines["month"] = lines.service_date.dt.to_period("M")
-    lines["benefit"] = lines.service.map({"visit": 6800, "admission": 168400})
+    lines["benefit"] = lines.service.map(benefit_cents)
     return lines
 
 
@@ -1242,20 +1341,33 @@ def transfer(lines, date, cents):
     return cash
 
 
-jan = service_lines("J", "2026-01-15", "2026-01-31", 12, 18, 1, 1)
-feb = service_lines("F", "2026-02-15", "2026-02-28", 14, 18, 0, 2)
-mar = service_lines("M", "2026-03-15", "2026-03-31", 5, 6, 1, 1)
+jan = service_lines(
+    "J", treated="2026-01-15", reported="2026-01-31",
+    visits_a=12, visits_b=18, admits_a=1, admits_b=1,
+)
+feb = service_lines(
+    "F", treated="2026-02-15", reported="2026-02-28",
+    visits_a=14, visits_b=18, admits_a=0, admits_b=2,
+)
+mar = service_lines(
+    "M", treated="2026-03-15", reported="2026-03-31",
+    visits_a=5, visits_b=6, admits_a=1, admits_b=1,
+)
 reports = pd.concat([jan, feb, mar], ignore_index=True)
 
 # The March B admission is only partly settled. Other known March lines are paid.
 partial = (mar.group == "B") & (mar.service == "admission")
+march_paid = mar.benefit.mask(partial, 1284 * 100)
+
+# The 80%, 15% and 5% instalments each give whole cents for these benefits.
+# Stop at 31 March, even for February lines with a final instalment due.
 payments = pd.concat([
     transfer(jan, "2026-01-31", jan.benefit * 80 // 100),
     transfer(jan, "2026-02-28", jan.benefit * 15 // 100),
     transfer(jan, "2026-03-31", jan.benefit * 5 // 100),
     transfer(feb, "2026-02-28", feb.benefit * 80 // 100),
     transfer(feb, "2026-03-31", feb.benefit * 15 // 100),
-    transfer(mar, "2026-03-31", mar.benefit.mask(partial, 128400)),
+    transfer(mar, "2026-03-31", march_paid),
 ], ignore_index=True)
 ```
 
@@ -1364,11 +1476,13 @@ def snapshot(reports, payments, cutoff):
     if reports.reported.isna().any() or payments.paid_on.isna().any():
         raise ValueError("Missing report or payment date")
 
-    # Report and cash dates are also the dates of first availability here.
+    # Freeze the evidence before checking the records. In this example each
+    # report and payment first becomes available on its transaction date.
     known = reports.loc[reports.reported <= cutoff]
     visible = payments.loc[payments.paid_on <= cutoff]
     if known.service_date.isna().any():
         raise ValueError("Missing service date on a visible report")
+
     # Do not let two absent identifiers match, or omit an unknown benefit.
     for ids in [known.get("line_id"), visible.get("line_id"), visible.get("payment_id")]:
         if ids is None or ids.isna().any() or ids.astype("string").str.strip().eq("").any():
@@ -1379,6 +1493,8 @@ def snapshot(reports, payments, cutoff):
         raise ValueError("Duplicate service or payment")
     if not visible.line_id.isin(known.line_id).all():
         raise ValueError("Payment without a visible report")
+
+    # Each visible payment must follow or coincide with its own report.
     if (known.service_date > known.reported).any():
         raise ValueError("Report before service")
     report_dates = known.set_index("line_id").reported
@@ -1396,6 +1512,7 @@ def snapshot(reports, payments, cutoff):
     if (lines.paid > lines.benefit).any():
         raise ValueError("Cash exceeds approved benefit")
 
+    # Present the monthly balances in currency units.
     totals = lines.groupby("month")[["benefit", "paid"]].sum() / 100
     totals["known_unpaid"] = totals.benefit - totals.paid
     return totals
@@ -1404,6 +1521,8 @@ def snapshot(reports, payments, cutoff):
 # Each diagonal contains only payments visible at that month end.
 cutoff = pd.Timestamp("2026-03-31")
 frozen = snapshot(reports, payments, cutoff)
+
+# Age zero is the service month. Leave future ages blank, even for paid lines.
 diagonals = []
 for date in pd.date_range("2026-01-31", cutoff, freq="ME"):
     row = snapshot(reports, payments, date).reset_index()
@@ -1417,18 +1536,25 @@ print("Reports and cash at 31 March")
 print(frozen.to_string())
 
 # The instalments belong to the closed 2024 experience, not a fit to 2026.
-january_cost = 25 * 64 + 2 * 1600
+visit_cost_2024 = 25 * 64
+admission_cost_2024 = 2 * 1600
+january_cost = visit_cost_2024 + admission_cost_2024
 history = pd.DataFrame({"age": [0, 1, 2], "instalment": [80, 15, 5]})
 history["cash"] = january_cost * history.instalment / 100
 history["paid_to_date"] = history.cash.cumsum()
 history["completion"] = history.paid_to_date / january_cost
 print("January 2024 settlement by age, in currency units")
 print(history.to_string(index=False))
+
+# Apply the historical fraction for the age reached by each month at cut-off.
 historical = history.set_index("age").completion
 ages = cutoff.to_period("M").ordinal - frozen.index.astype(int)
 completion = pd.Series(ages, index=frozen.index).map(historical)
-expected = 3 * (30.8 * 68 + 2.2 * 1684)
 
+# The renewal quote gives monthly volumes for the whole group.
+quoted_visits = 30.8
+quoted_admissions = 2.2
+expected = 3 * (quoted_visits * 68 + quoted_admissions * 1684)
 
 service_months = pd.period_range(period_start, period_end, freq="M")
 
@@ -1444,6 +1570,9 @@ def estimate(fractions):
         raise ValueError("Supply complete, finite fractions")
     if not fractions.between(0, 1, inclusive="right").all():
         raise ValueError("Completion must be positive and at most one")
+
+    # Match fractions by service month. Unpaid includes approved balances,
+    # whereas unseen covers only the amount above reported benefits.
     result = frozen.assign(completion=fractions)
     result["ultimate"] = result.paid / result.completion
     result["unpaid"] = result.ultimate - result.paid
@@ -1693,27 +1822,40 @@ Only after saving the March estimate do we add the April reports and later payme
 
 ```{.python #medical-closure-python}
 # The separate May file contains later evidence about the same quarter.
-late = service_lines("L", "2026-03-15", "2026-04-30", 10, 14, 0, 1)
+late = service_lines(
+    "L", treated="2026-03-15", reported="2026-04-30",
+    visits_a=10, visits_b=14, admits_a=0, admits_b=1,
+)
 late_visits = late.loc[late.service == "visit"]
 late_admission = late.loc[late.service == "admission"]
+
+# Clear the remaining 400 on the known admission. The late admission has
+# its own instalments of 1,312.40 in April and 371.60 in May.
+march_balance = 400 * 100
+april_instalment = 131_240
+may_instalment = 37_160
 later_cash = pd.concat([
     transfer(feb, "2026-04-30", feb.benefit * 5 // 100),
-    transfer(mar.loc[partial], "2026-04-30", 40000),
+    transfer(mar.loc[partial], "2026-04-30", march_balance),
     transfer(late_visits, "2026-04-30", late_visits.benefit),
-    transfer(late_admission, "2026-04-30", 131240),
-    transfer(late_admission, "2026-05-31", 37160),
+    transfer(late_admission, "2026-04-30", april_instalment),
+    transfer(late_admission, "2026-05-31", may_instalment),
 ], ignore_index=True)
 
 all_reports = pd.concat([reports, late], ignore_index=True)
 all_cash = pd.concat([payments, later_cash], ignore_index=True)
 closure = pd.Timestamp("2026-05-31")
 closed = snapshot(all_reports, all_cash, closure)
+
+# Trace subsequent cash back to the original service quarter by line ID.
 quarter_reports = quarter_services(all_reports.loc[all_reports.reported <= closure])
 quarter_cash = all_cash.loc[
     all_cash.line_id.isin(quarter_reports.line_id) & (all_cash.paid_on <= closure)
 ]
 after_march = quarter_cash.loc[quarter_cash.paid_on > cutoff]
 paid_later = after_march.groupby("paid_on").cents.sum() / 100
+
+# A positive shortfall means the March estimate was too low.
 actual = closed.benefit.sum()
 error = (actual - quarter.ultimate).rename("shortfall")
 
@@ -1736,6 +1878,7 @@ forecast = pd.DataFrame(
     ],
     columns=["group", "service", "members", "frequency", "unit_cost"],
 )
+# Each quoted member contributes three months at the monthly service rate.
 forecast["expected"] = 3 * forecast.members * forecast.frequency
 
 
@@ -1751,6 +1894,7 @@ def check_unit_costs(rows):
 def compare_groups(reports):
     check_unit_costs(forecast)
     keys = ["group", "service"]
+
     # A missing or unknown pair must not disappear in a left join.
     reported = pd.MultiIndex.from_frame(reports[keys])
     quoted = pd.MultiIndex.from_frame(forecast[keys])
@@ -1759,6 +1903,7 @@ def compare_groups(reports):
 
     counts = reports.groupby(keys, observed=True).size().rename("observed")
     rows = forecast.join(counts, on=keys, validate="one_to_one")
+
     # Only a quoted pair with no reported service gets a count of zero.
     rows["observed"] = rows.observed.fillna(0).astype(int)
     rows["difference"] = (rows.observed - rows.expected) * rows.unit_cost
@@ -2003,17 +2148,20 @@ import pandas as pd
 
 # Compare the forecast and completed quarter on the same exposure basis.
 member_months = 300
+# Per member-month, 90% of premium covers benefits and the fixed expense.
 premium = (57.992 + 6) / 0.90
 premium_income = premium * member_months
 percentage_expense = 0.10 * premium_income
 fixed_expense = 6 * member_months
 
+# Hold premium income fixed. First change claims, then the expense per month.
 quarter = pd.DataFrame(
-    {
-        "scenario": ["Expected", "Closed claims", "Higher fixed expense"],
-        "benefits": [17397.60, 18384.00, 18384.00],
-        "fixed_expense": [fixed_expense, fixed_expense, 6.30 * member_months],
-    }
+    [
+        ("Expected", 17397.60, fixed_expense),
+        ("Closed claims", 18384.00, fixed_expense),
+        ("Higher fixed expense", 18384.00, 6.30 * member_months),
+    ],
+    columns=["scenario", "benefits", "fixed_expense"],
 )
 
 
@@ -2032,10 +2180,11 @@ print("Quarterly underwriting comparison, currency units")
 print(quarter.to_string(index=False, float_format=lambda x: f"{x:,.2f}"))
 
 # Rebuild the forecast for a smaller quarter at the same price and mix.
-smaller = pd.DataFrame({
-    "group": ["A", "B"], "members": [54, 36],
-    "visit_rate": [0.20 * 1.10, 0.40 * 1.10], "admission_rate": [0.01, 0.04],
-})
+# Only visit frequency carries the 10% uplift. Both rates are monthly.
+smaller = pd.DataFrame(
+    [("A", 54, 0.20 * 1.10, 0.01), ("B", 36, 0.40 * 1.10, 0.04)],
+    columns=["group", "members", "visit_rate", "admission_rate"],
+)
 smaller["member_months"] = 3 * smaller.members
 smaller["visits"] = smaller.member_months * smaller.visit_rate
 smaller["admissions"] = smaller.member_months * smaller.admission_rate
@@ -2051,13 +2200,18 @@ print(f"Fixed expense: {6 * months:,.2f}")
 
 # A separate 1 October stress: the insurer pays the full covered claim first.
 gross_claim = 11000
-opening_cash = 7000
 ceded_fraction = 0.40
 recoverable = gross_claim * ceded_fraction
 retained = gross_claim - recoverable
+
+# The treaty creates a receivable. It supplies no cash on the claim date.
+opening_cash = 7000
 without_draw = opening_cash - gross_claim
+# Draw only enough to cover the immediate shortfall.
 facility = max(0, -without_draw)
 after_claim = opening_cash + facility - gross_claim
+
+# The lender collects the 1% fee with the principal at month end.
 fee = facility * 0.01
 repayment = facility + fee
 
@@ -2067,9 +2221,10 @@ second_ceded = second_claim * ceded_fraction
 second_retained = second_claim - second_ceded
 print(f"Separate claim: {second_claim} = {second_ceded:g} ceded + {second_retained:g} retained")
 
-# Receipts precede repayment on 31 October. A negative balance is a funding gap.
+
 def repayment_position(scenarios):
     rows = scenarios.copy()
+
     # Missing evidence is different from confirmation of a zero receipt.
     fractions = rows.get("fraction_received")
     if not isinstance(fractions, pd.Series) or fractions.dtype.kind not in "iuf":
@@ -2078,17 +2233,21 @@ def repayment_position(scenarios):
         raise ValueError("Supply complete, finite recovery fractions")
     if not fractions.between(0, 1).all():
         raise ValueError("Use a recovery fraction between zero and one")
-    rows["cash_received"] = recoverable * rows.fraction_received
+
+    # On 31 October count receipts before repaying the facility. A negative
+    # balance measures the gap before any additional funding arrives.
+    rows["cash_received"] = recoverable * fractions
     rows["before_repayment"] = after_claim + rows.cash_received
     rows["after_repayment"] = rows.before_repayment - repayment
     rows["additional_cash_needed"] = (-rows.after_repayment).clip(lower=0)
     return rows
 
 
-recovery = repayment_position(pd.DataFrame({
-    "scenario": ["Full", "Partial", "Delayed"],
-    "fraction_received": [1, 0.75, 0],
-}))
+receipts_due = pd.DataFrame(
+    [("Full", 1), ("Partial", 0.75), ("Delayed", 0)],
+    columns=["scenario", "fraction_received"],
+)
+recovery = repayment_position(receipts_due)
 print(f"Gross {gross_claim:,.2f} = ceded {recoverable:,.2f} + retained {retained:,.2f}")
 print(f"1 October: opening cash {opening_cash:,.2f}; without draw {without_draw:,.2f}")
 print(f"Draw {facility:,.2f}; after claim {after_claim:,.2f}")
@@ -2387,9 +2546,14 @@ import math
 
 import pandas as pd
 
-# Place all 100 onsets on 1 January 2026. Exit before the month-end payment.
-exposed, onsets = 5000, 100
-deferred, benefit, interest = 2, 1200, 0.01
+# All onsets occur on 1 January 2026 among people initially at work.
+exposed = 5000
+onsets = 100
+
+# Assess exits before each payment. The first two month ends pay nothing.
+deferred = 2
+benefit = 1200
+interest = 0.01  # Effective monthly rate.
 month_ends = pd.date_range("2026-01-31", periods=5, freq="ME")
 exits = pd.DataFrame({
     "month": range(1, 6),
@@ -2416,10 +2580,13 @@ def duration(records, rate=interest):
     if rows.end.lt(0).any():
         raise ValueError("Exits exceed the starting risk set")
 
-    # Each conditional fraction applies only to those still disabled.
+    # Condition on spells still open at the start of this month. After
+    # exhaustion the ratio is undefined and the cumulative product is zero.
     rows["conditional"] = rows.end / rows.start.where(rows.start.gt(0))
-    # Once everyone has left, the conditional fraction is undefined.
     rows["from_onset"] = rows.conditional.fillna(1).cumprod()
+
+    # Cash covers the whole cohort. Value one original onset by weighting
+    # each payment by the probability of reaching that assessment.
     rows["payable"] = rows.month.gt(deferred) * benefit
     rows["cash"] = rows.end * rows.payable
     rows["expected"] = rows.from_onset * rows.payable
@@ -2428,7 +2595,9 @@ def duration(records, rate=interest):
 
 
 base = duration(exits)
+# Change recoveries after deferral, keeping deaths and payment dates fixed.
 slow = duration(exits.assign(recovered=[18, 18, 7, 7, 14]))
+
 print("Disability spells, exits and total cash by payment date")
 print(base[["due", "start", "recovered", "died", "end", "cash"]])
 print("Continuance, expected payment and present value per onset")
@@ -2436,23 +2605,34 @@ print(base[["month", "conditional", "from_onset", "expected", "pv"]])
 
 for name, rows in [("Base", base), ("Slower recovery", slow)]:
     cost = rows.pv.sum()
+    per_exposed = cost * onsets / exposed
     print(name, "disabled at month ends:", rows.end.tolist())
-    print(f"Per onset: {cost:.2f}   Per exposed person: {cost * onsets / exposed:.2f}")
+    print(f"Per onset: {cost:.2f}   Per exposed person: {per_exposed:.2f}")
 
 # Just after deferral, only the continuing claims need a valuation.
 at_deferral = base.loc[base.month.eq(deferred), "end"].item()
 later = base.loc[base.month.gt(deferred)]
-remaining = later.cash / (1 + interest) ** (later.month - deferred)
+months_ahead = later.month - deferred
+remaining = later.cash / (1 + interest) ** months_ahead
 conditional_value = remaining.sum() / at_deferral
 print(f"Per continuing claim at end of month two: {conditional_value:.2f}")
 
 # Separate ten-spell file. C was still disabled at its last assessment.
-follow_up = pd.DataFrame({
-    "spell": list("ABCDEFGHIJ"),
-    "last_month": [1, 1, 1, 1, 2, 2, 2, 2, 2, 2],
-    "status": ["recovered", "died", "censored", "recovered", "recovered",
-               "died", "open", "open", "open", "open"],
-})
+follow_up = pd.DataFrame(
+    [
+        ("A", 1, "recovered"),
+        ("B", 1, "died"),
+        ("C", 1, "censored"),
+        ("D", 1, "recovered"),
+        ("E", 2, "recovered"),
+        ("F", 2, "died"),
+        ("G", 2, "open"),
+        ("H", 2, "open"),
+        ("I", 2, "open"),
+        ("J", 2, "open"),
+    ],
+    columns=["spell", "last_month", "status"],
+)
 follow_up["last_seen"] = follow_up.last_month.map(exits.set_index("month").due)
 
 
@@ -2469,13 +2649,19 @@ def continuance(records):
     summary = pd.crosstab(records.last_seen, records.status).reindex(
         columns=statuses, fill_value=0
     )
-    summary["risk"] = len(records) - summary.sum(axis=1).cumsum().shift(fill_value=0)
+
+    # C counts as continuing in month one, then leaves observation before
+    # month two. Only recovery and death reduce this month's continuance.
+    last_observations = summary.sum(axis=1)
+    previously_ended = last_observations.cumsum().shift(fill_value=0)
+    summary["risk"] = len(records) - previously_ended
     summary["continuing"] = summary.risk - summary.recovered - summary.died
     summary["estimate"] = (summary.continuing / summary.risk).cumprod()
     return summary
 
 
-miscoded = follow_up.replace({"status": {"censored": "recovered"}})
+miscoded = follow_up.copy()
+miscoded.loc[miscoded.spell.eq("C"), "status"] = "recovered"
 month_two = exits.loc[exits.month.eq(2), "due"].item()
 wrong = continuance(miscoded).at[month_two, "estimate"]
 print(f"Incorrect month-two estimate on {month_two.date()}: {wrong:.1%}")
@@ -2491,13 +2677,19 @@ print("Present values of month-three receipt and month-five payment")
 print(timing.round(2))
 
 # Separate annual contracts. The numbers staying are scenario assumptions.
-renewal = pd.DataFrame({
-    "terms": ["guaranteed", "revised", "revised, equal retention"],
-    "retained": [90, 80, 90],
-    "price": [100, 120, 120],
-})
+# The last case retains 90 members, as under guaranteed terms, to isolate
+# the effect of the revised price on the year-two balance.
+annual_claims_per_retained_member = 110
+renewal = pd.DataFrame(
+    [
+        ("guaranteed", 90, 100),
+        ("revised", 80, 120),
+        ("revised, equal retention", 90, 120),
+    ],
+    columns=["terms", "retained", "price"],
+)
 renewal["premium"] = renewal.retained * renewal.price
-renewal["claims"] = renewal.retained * 110
+renewal["claims"] = renewal.retained * annual_claims_per_retained_member
 renewal["balance"] = renewal.premium - renewal.claims
 print("Year two, from 100 members paying 100 each in year one")
 print(renewal.to_string(index=False))
@@ -2768,20 +2960,30 @@ import math
 
 import pandas as pd
 
-# Synthetic evidence flags represent assessor decisions, not diagnostic tests.
 entrants = pd.DataFrame({"person": range(1, 10001)})
-lump_sum, interest = 50000, 0.05
+lump_sum = 50000
+interest = 0.05  # Annual rate for payment at year end.
+
+# These flags record synthetic assessor decisions about the policy criteria.
+# No diagnostic tests are performed. Of 40 initial reports, the first 35
+# meet the clinical criterion and the first 30 meet both criteria.
 reports = pd.DataFrame({
     "person": range(1, 41),
     "report": range(101, 141),
     "event_day": 100,
-    "clinical": [True] * 35 + [False] * 5,
-    "biomarker": [True] * 30 + [False] * 10,
-    "last_alive": [119] * 3 + [130] * 37,
-    "death_day": [120] * 3 + [None] * 37,
 })
+reports["clinical"] = reports.person.le(35)
+reports["biomarker"] = reports.person.le(30)
 
-# One person can have two reports for the same event. Keep both report IDs.
+# Three of those meeting both criteria die before day 130. The others
+# have an observation of survival through the 30-day test.
+early = reports.person.le(3)
+reports["last_alive"] = 130
+reports.loc[early, "last_alive"] = 119
+reports["death_day"] = float("nan")
+reports.loc[early, "death_day"] = 120
+
+# Retain both reports in the register. Collapse only after checking agreement.
 repeat = reports.loc[reports.person.eq(4)].assign(report=141)
 register = pd.concat([reports, repeat], ignore_index=True)
 key = ["person", "event_day"]
@@ -2796,6 +2998,7 @@ def classify(records, days):
     if pd.isna(days) or not math.isfinite(days) or days < 0 or days % 1:
         raise ValueError("Survival days must be a non-negative whole number")
     result = records.copy()
+
     # Use one nullable representation for absent life and death observations.
     dates = result[["event_day", "last_alive", "death_day"]].astype("Float64")
     valid_days = dates.ge(0) & dates.mod(1).eq(0)
@@ -2807,18 +3010,20 @@ def classify(records, days):
     if before_event.fillna(False).any() or alive_after_death.fillna(False).any():
         raise ValueError("Inconsistent event, life or death dates")
 
-    result["test_day"] = result.event_day + days
-    # A missing assessment leaves the definition unresolved.
+    # Both assessments must pass. An unresolved flag can leave the case pending.
     definition = result.clinical.astype("boolean") & result.biomarker.astype("boolean")
-    # A missing death date does not itself establish survival.
+
+    # Death on the test day fails the clause. Missing death evidence alone
+    # cannot establish survival through that day.
+    result["test_day"] = result.event_day + days
     early_death = dates.death_day.le(result.test_day).fillna(False)
-    # A confirmed later death also establishes survival through the test day.
     survived = (
         dates.last_alive.ge(result.test_day) | dates.death_day.gt(result.test_day)
     ).fillna(False)
 
+    # A definite failure settles the case even if other evidence is missing.
+    # If both tests fail, report the failure to meet the definition.
     result["decision"] = "pending"
-    # A known early death rules out payment even if a flag is unresolved.
     result.loc[early_death, "decision"] = "survival failed"
     result.loc[~definition, "decision"] = "definition failed"
     result.loc[definition & survived & ~early_death, "decision"] = "payable"
@@ -2829,11 +3034,13 @@ def classify(records, days):
 def closed_year(days, candidates=None):
     if candidates is None:
         candidates = events
+
     # A left join alone would silently discard an unrecognised person.
     if entrants.person.isna().any() or not entrants.person.is_unique:
         raise ValueError("Check entrant IDs")
     if not candidates.person.isin(entrants.person).all():
         raise ValueError("Reconcile unmatched events before assigning no event")
+
     # The year-end ledger can use only survival evidence through day 365.
     year_end = 365
     known = candidates.copy()
@@ -2842,6 +3049,8 @@ def closed_year(days, candidates=None):
     decisions = classify(known, days)
     outside = ~decisions.event_day.between(1, year_end)
     decisions.loc[outside, "decision"] = "outside cover"
+
+    # Include everyone in the cost denominator, including those without events.
     ledger = entrants.merge(decisions, on="person", how="left", validate="one_to_one")
     ledger["decision"] = ledger.decision.fillna("no event")
     ledger["cash"] = ledger.decision.eq("payable") * lump_sum
@@ -2869,32 +3078,34 @@ qualifying_count = observed.eq("payable").sum()
 assert candidate_count > 0 and covered_count > 0
 
 candidates = 2 * candidate_count
-covered = candidates * (covered_count / candidate_count)
-qualifying = covered * (qualifying_count / covered_count)
+definition_rate = covered_count / candidate_count
+survival_rate = qualifying_count / covered_count
+covered = candidates * definition_rate
+qualifying = covered * survival_rate
 higher_cost = qualifying * lump_sum / len(entrants) / (1 + interest)
 print(f"Double incidence: {covered:g} meet definition, {qualifying:g} qualify")
 print(f"Discounted cost per entrant: {higher_cost:.2f}")
 
-# Separate follow-up scenarios. No settlement date is assumed after year end.
-late = pd.DataFrame({
-    "person": ["L", "L", "L"],
-    "event_day": 350,
-    "clinical": True,
-    "biomarker": True,
-    "last_alive": [365, 380, 369],
-    "death_day": [None, None, 370],
-})
+# One event on day 350. At year end only 15 days have elapsed. The other
+# rows show alternative later observations, with no assumed payment date.
+late = pd.DataFrame(
+    [(365, None), (380, None), (369, 370)],
+    columns=["last_alive", "death_day"],
+).assign(person="L", event_day=350, clinical=True, biomarker=True)
 updates = classify(late, 30)
 print("One pending record and two possible resolutions")
 columns = ["person", "last_alive", "death_day", "test_day", "decision"]
 print(updates[columns].to_string(index=False, na_rep="-"))
 
 # Only the accelerated rider uses part of a separate death benefit.
-cover = pd.DataFrame({
-    "arrangement": ["standalone", "additional", "accelerated"],
-    "illness": lump_sum,
-    "death_cover": [0, 100000, 100000],
-})
+cover = pd.DataFrame(
+    [
+        ("standalone", lump_sum, 0),
+        ("additional", lump_sum, 100000),
+        ("accelerated", lump_sum, 100000),
+    ],
+    columns=["arrangement", "illness", "death_cover"],
+)
 used = cover.illness.where(cover.arrangement.eq("accelerated"), 0)
 cover["remaining"] = cover.death_cover - used
 print("Death cover remaining after payment of the illness benefit")
@@ -3256,11 +3467,12 @@ from numbers import Real
 
 import pandas as pd
 
-# Incomplete evidence must be resolved before assigning a living member's state.
-assessments = pd.DataFrame({
-    "bath_unaided": [False, False, False],
-    "dress_unaided": [True, False, None],
-})
+# Both activities must require help to trigger care. Missing evidence
+# postpones the decision even when help with bathing is established.
+assessments = pd.DataFrame(
+    [(False, True), (False, False), (False, None)],
+    columns=["bath_unaided", "dress_unaided"],
+)
 
 
 def assess(row):
@@ -3276,17 +3488,29 @@ print("Illustrative assessments of living members")
 print(assessments.to_string(index=False))
 
 # Each row starts in one state. Columns describe the next anniversary.
+# Each year the same probabilities apply to everyone in the same current state.
 states = ["independent", "care", "dead"]
-base = pd.DataFrame(
-    [[0.85, 0.10, 0.05], [0.20, 0.60, 0.20], [0, 0, 1]],
-    index=states, columns=states,
+base = pd.DataFrame.from_dict(
+    {
+        "independent": [0.85, 0.10, 0.05],
+        "care": [0.20, 0.60, 0.20],
+        "dead": [0, 0, 1],
+    },
+    orient="index",
+    columns=states,
 )
-invoice, growth, annual_cap, interest = 18000, 0.10, 20000, 0.05
+
+# The first year's invoice grows annually. The annual limit stays fixed.
+invoice = 18000
+growth = 0.10
+annual_cap = 20000
+interest = 0.05
 
 
 def validate(matrix):
     if list(matrix.index) != states or list(matrix.columns) != states:
         raise ValueError("Use independent, care, dead in both dimensions")
+
     # Nullable comparisons can omit missing entries when reduced with all().
     if matrix.isna().any().any() or not matrix.dtypes.map(
         pd.api.types.is_numeric_dtype
@@ -3308,17 +3532,25 @@ def project(matrix, cap=None):
         cap = annual_cap
     if not isinstance(cap, Real) or not isfinite(cap) or cap < 0:
         raise ValueError("The annual cap must be finite and non-negative")
-    current = pd.Series([1.0, 0.0, 0.0], index=states)
+
+    # Every entrant starts independent. Propagate the full distribution
+    # so that recovery and later re-entry both contribute to occupancy.
+    current = pd.Series({"independent": 1.0, "care": 0.0, "dead": 0.0})
     rows = []
     for year in range(1, 4):
-        # Assess after the transition. Cap the invoice before averaging.
         current = current @ matrix
+
+        # Each year has a fresh limit. Cap a claimant's bill before
+        # weighting by the chance of being in care at the anniversary.
         bill = invoice * (1 + growth) ** (year - 1)
         eligible = min(bill, cap)
         expected = current["care"] * eligible
         rows.append({
-            "year": year, **current.to_dict(),
-            "invoice": bill, "capped": eligible, "expected": expected,
+            "year": year,
+            **current.to_dict(),
+            "invoice": bill,
+            "capped": eligible,
+            "expected": expected,
             "pv": expected / (1 + interest) ** year,
         })
     return pd.DataFrame(rows)
@@ -3357,6 +3589,7 @@ print(f"Increase from lower recovery: {revised.pv.sum() - ordinary.pv.sum():,.2f
 
 # Independent check. Enumerate every sequence of three year-end states.
 def enumerate_paths(matrix):
+    capped_by_year = {1: 18000, 2: 19800, 3: 20000}
     rows = []
     for path in product(states, repeat=3):
         start, probability, value = "independent", 1.0, 0.0
@@ -3364,7 +3597,7 @@ def enumerate_paths(matrix):
             probability *= matrix.at[start, end]
             if end == "care":
                 # Hand-capped invoices use calendar year, even after re-entry.
-                value += {1: 18000, 2: 19800, 3: 20000}[year] / 1.05 ** year
+                value += capped_by_year[year] / 1.05 ** year
             start = end
         rows.append((*path, probability, value))
     return pd.DataFrame(rows, columns=["year1", "year2", "year3", "probability", "pv"])
@@ -3375,6 +3608,8 @@ for name, matrix in [("Base", base), ("Lower recovery", slow)]:
     final_care = paths.loc[paths.year3.eq("care") & paths.probability.gt(0)]
     print(name, "paths ending in care and their values before weighting")
     print(final_care.to_string(index=False))
+
+    # Earlier years can pay even if the member ends outside care.
     print(f"All paths weighted: {paths.probability.dot(paths.pv):,.2f}")
 ```
 
@@ -3586,40 +3821,70 @@ The standalone scripts reconstruct the two estimates from the frozen cash amount
 import numpy as np
 import pandas as pd
 
-# The March snapshot is fixed. No later reports enter either scenario.
-paid = pd.Series({"January": 5408.00, "February": 5266.80, "March": 3716.00})
-approved = pd.Series({"January": 5408.00, "February": 5544.00, "March": 4116.00})
-completion = pd.Series({"January": 1.00, "February": 0.95, "March": 0.80})
+# Cash and approved benefits are in currency units at 31 March. Each
+# completion fraction estimates how much of that month's final cost is paid.
+snapshot = pd.DataFrame(
+    [
+        ("January",  5408.00, 5408.00, 1.00),
+        ("February", 5266.80, 5544.00, 0.95),
+        ("March",    3716.00, 4116.00, 0.80),
+    ],
+    columns=["month", "paid", "approved", "completion"],
+).set_index("month", verify_integrity=True)
+paid = snapshot.paid
+approved = snapshot.approved
+completion = snapshot.completion
 
 
 def unpaid(fractions, payments=paid):
     months = ["January", "February", "March"]
+    # Require the same three service months on both sides of the calculation.
     for values in (payments, approved, fractions):
         if values.index.tolist() != months:
             raise ValueError("Expected January, February and March in order")
-        if values.dtype.kind not in "iuf" or values.isna().any() or not np.isfinite(values).all():
+        if (values.dtype.kind not in "iuf" or values.isna().any()
+                or not np.isfinite(values).all()):
             raise ValueError("Amounts and completion fractions must be finite numbers")
+
     if payments.lt(0).any() or payments.gt(approved).any():
         raise ValueError("Payments must be between zero and the approved benefit")
     if not fractions.between(0, 1, inclusive="right").all():
         raise ValueError("Completion must be positive and at most one")
-    # Check each month before summing. One month's excess cannot offset another's gap.
+
+    # Each estimate must cover that month's approvals before we add months.
     ultimate = payments / fractions
     if (ultimate < approved - 1e-8).any():
         raise ValueError("Estimated ultimate below approved benefits")
+
+    # Deduct cash once. The balance includes known unpaid and unseen claims.
     return (ultimate - payments).sum()
 
 
-# These values have distinct dates, units and purposes; do not sum them.
+# Keep the cash and approvals fixed. Change only March settlement speed.
 delay = completion.copy()
 delay.loc["March"] = 0.55
-register = pd.DataFrame([
-    ("Renewal price", "Before 2026", (57.992 + 6) / 0.90, "per member-month"),
-    ("Baseline unpaid estimate", "31 March 2026", unpaid(completion), "currency units"),
-    ("Delay-scenario unpaid estimate", "31 March 2026", unpaid(delay), "currency units"),
-    ("Cash need in separate stress", "1 October 2026", 11000 - 7000, "currency units"),
-    ("Stipulated future-service input", "31 March 2026", 45000, "currency units"),
-], columns=["item", "date", "amount", "unit"])
+baseline_unpaid = unpaid(completion)
+delay_unpaid = unpaid(delay)
+
+# After the premium expense, 90% remains for claims and administration.
+renewal_price = (57.992 + 6) / 0.90
+
+# The insurer must fund October's claim before the recovery arrives.
+cash_need = 11000 - 7000
+future_service = 45000  # Stipulated for cover remaining after March.
+
+# The entries have different dates, units and purposes. Do not total them.
+register = pd.DataFrame(
+    [
+        ("Renewal price", "Before 2026", renewal_price, "per member-month"),
+        ("Baseline unpaid estimate", "31 March 2026", baseline_unpaid, "currency units"),
+        ("Delay-scenario unpaid estimate", "31 March 2026", delay_unpaid, "currency units"),
+        ("Cash need in separate stress", "1 October 2026", cash_need, "currency units"),
+        ("Stipulated future-service input", "31 March 2026", future_service, "currency units"),
+    ],
+    columns=["item", "date", "amount", "unit"],
+)
+
 print(register.to_string(index=False))
 ```
 
@@ -3747,21 +4012,33 @@ The standalone examples calculate the comparison in each language. They keep the
 ```{.python #transfer-decision-python}
 import pandas as pd
 
-# Expected counts and benefits are hypothetical, for one month.
+# These are expected service counts for the whole group in one month.
+# The half admission is an average over possible outcomes.
 member_months = 40
-print(f"Covered exposure: {member_months} member-months")
-services = pd.DataFrame({"service": ["visit", "admission"],
-                         "expected_count": [8, 0.5], "benefit": [68, 1684]})
+services = pd.DataFrame(
+    [("visit", 8, 68), ("admission", 0.5, 1684)],
+    columns=["service", "expected_count", "benefit"],
+)
 services["expected_cost"] = services.expected_count * services.benefit
 expected = services.expected_cost.sum()
+
+print(f"Covered exposure: {member_months} member-months")
+print(f"Expected benefits by service (monthly total: {expected:,.2f})")
+print(services.to_string(index=False))
+
+# At month end the cash is known. A slower settlement assumption makes
+# the same cash a smaller fraction of the final bill.
 paid = 800
-completion = pd.DataFrame({"scenario": ["historical", "delay"],
-                           "fraction_paid": [0.80, 0.55]})
+completion = pd.DataFrame(
+    [("historical", 0.80), ("delay", 0.55)],
+    columns=["scenario", "fraction_paid"],
+)
 completion["estimated_ultimate"] = paid / completion.fraction_paid
 completion["difference_from_expected"] = completion.estimated_ultimate - expected
-print("Expected benefits by service")
-print(services.to_string(index=False))
-print("Alternative estimates from the same paid cash")
+
+# A positive difference means a cost above forecast. The sign reverses
+# under delay, so check the payment pattern before cutting the price.
+print(f"Alternative estimates from the same paid cash: {paid:,.2f}")
 print(completion.to_string(index=False))
 ```
 
