@@ -10,7 +10,7 @@
 - Date: 2026-12-31
 - Reviewed revision: c0c09ec51beb3667139f92b3aa6a26fd773fb9be
 - Brief reviewed: `primer_actuarial_health_insurance/primer_actuarial_health_insurance.brief.md`, health-draft-3 at `7c95193c575d2a369a4aba9b557aa89261980d07`. Canonical checkpoint SHA-256 `368aa5cb2ec6a6cee041c5b17c26b7c5716ab66e61522039176bd263999c13a7`.
-- Review boundary: whole-source review at `ebb47b0` followed by a brief correction and a scoped second audit of the revised passages, dependencies, evidence and published pair. All locator roles were checked at `c0c09ec`. The latest review covers the standalone example changes at `8bd031f8de837f19af1f7f211a6eb527713d2b44`. The two coordinated commands at `7c3223f` predate these changes.
+- Review boundary: whole-source review at `ebb47b0` followed by a brief correction and a scoped second audit of the revised passages, dependencies, evidence and published pair. All locator roles were checked at `c0c09ec`. The latest review covers the standalone example changes at `8bd031f8de837f19af1f7f211a6eb527713d2b44`. The coordinated commands were repeated at `07f0ef9` after these changes and the checkpoint update.
 - Teaching-case contract: `primer_actuarial_health_insurance/case-contract.md` at the source revision, including the proposed inputs and transfer cases.
 - Core-concept depth matrix: brief lines 157–181 at `7c95193`, R1–R8 and H01–H25.
 
@@ -252,7 +252,7 @@ A reader can answer the opening question, reproduce the medical estimate without
 |---|---|---|---|
 | An intermediate result could lack independent validation | The additional omissions found after the 22 passing examples are repaired at `8bd031f`. Exhaustive coverage remains unverified | Integration owner to reconcile the remaining published operations with code and independent checks, units, tolerances and exceptions | Release |
 | Remaining claim-level coverage outside the revised examples | B23 and B113 distinguish selected primary checks from wider source work. The three changes are supported | Integration owner to reconcile any outstanding material claims with the source record before release | Release |
-| Stale output or unreachable source commit | Contents and sampled bytes match. No final head or destination verification by this reviewer | Coordinator to repeat the combined and repository checks on the revised examples and check the final head, scoped online links and destination, preserving ancestry | Release |
+| Stale output or unreachable source commit | Contents and sampled bytes match. No final head or destination verification by this reviewer | Coordinator to check the final head, scoped online links and destination, preserving ancestry | Release |
 | Untagged PDF, tight label spacing, a separated list introduction and cross-product navigation | Legible in the sample. No screen-reader or mobile assessment | Publication owner to consider navigation and print improvements if further layout changes arise | Advisory |
 
 ## Release readiness checklist
@@ -262,12 +262,12 @@ A reader can answer the opening question, reproduce the medical estimate without
 | Brief and audit binding | pass | Current source, outputs and brief digests matched. The revised matrix retains every route |
 | Route/concept gate | pass | All eight routes and 25 concepts verified for their promised actions |
 | Structure | pass | Both contents lists, all top-level boundaries and child purposes examined |
-| Locator validity | pass | Human semantic review and standalone Git-backed validation complete. The combined command passed at `7c3223f` |
-| Examples | focused review | The 22-case run at `7c3223f` predates the five revised pairs. Their specific repairs passed the focused review. Exhaustive numerical coverage is unverified |
-| Rendered outputs | sampled | Committed pair examined. Rebuild and freshness passed at `7c3223f`. PDF comparison below |
+| Locator validity | pass | Human semantic review and standalone Git-backed validation complete. The combined command passed at `07f0ef9` |
+| Examples | execution passed | All 22 entries passed at `07f0ef9`, including the five revised pairs. Exhaustive numerical coverage is unverified |
+| Rendered outputs | sampled | Committed pair examined. Rebuild and freshness passed at `07f0ef9`. PDF comparison below |
 | Accessibility | sampled | Structured tables, labelled code, figure alternatives, retained browser evidence and visual sample. No accessibility certification |
 | Sources | partial | The scoped note and revised citations are supported. See the limits in B23 and B113 |
-| Links | not-checked comprehensively | Scoped offline links passed at `7c3223f`. Scoped online evidence outstanding |
+| Links | not-checked comprehensively | Scoped offline links passed at `07f0ef9`. Scoped online evidence outstanding |
 | Revision review | affected scope reviewed | Any subsequent relevant change needs review |
 | Handoff | not-ready | Coordinator owns the remaining release work |
 
@@ -295,6 +295,9 @@ A reader can answer the opening question, reproduce the medical estimate without
 - `just check` exited 0 with only the regenerated PDF differing from the checkout. The tests, changed-primer evidence, metadata, variants, Mermaid, freshness, README and catalogue checks passed. Both PDFs had 108 pages and identical extracted layout text. Creation timestamps and document IDs differed. Decoded content matched after excluding the cross-reference stream and normalising creation dates, font subset prefixes and stream lengths. The committed PDF was subsequently restored. This comparison included no new visual or accessibility assessment.
 - Example revision evidence: `git -C . diff --stat 17f18f3..8bd031f` and the zero-context diff identified 196 inserted lines in ten files. I compared the committed blobs with the independently tested snapshots using `git -C . show`. Before commit I ran `python3 -I .scratch/1008-recheck-7c3223f/snapshot.py` and `bash .scratch/1008-recheck-7c3223f/run.sh probe.py probe.R`. The latter passed in the offline Python data 2.3.3 and R graph runtime 4.5.3 images after Podman obtained its runtime access. Reordering frames preserved results. Both languages rejected a missing service, a visit payment moved to 1 May and a transfer of one month from A to B in the 270-month test. Retaining 94 under revised terms and 83 guaranteed yielded −11 additional leavers. These were focused probes of the actual blocks. The author's ten-case run in `.scratch/1008-numerical-fix/coverage-pinned.log` is separate evidence. I did not repeat it or either coordinated command for this revision.
 - Checkpoint evidence: `git -C . diff -U0 61be0d8..7c95193 -- primer_actuarial_health_insurance/primer_actuarial_health_insurance.brief.md` and `git -C . diff --stat 8bd031f..7c95193` confirmed an evidence-only update. The two coordinated results at `7c3223f` remain historical for both the changed examples and this checkpoint.
+- Coordinated checks on the revised examples and checkpoint at `07f0ef963c021417f4938e78535acc05ec03e2fb`, recorded in `.scratch/1008-process/release-checks-07f0ef9.md`. `just primer-audit primer_actuarial_health_insurance` exited 0. The first-draft record, audit and evidence checks, all 22 examples, build, mechanical render QA, freshness, scoped Markdown and offline link checks passed.
+- `just check` exited 0. The changed-primer evidence, metadata, variants, Mermaid, freshness, README and catalogue checks passed. One of 14 render-QA unit tests was skipped because the Python test container lacked Pandoc (`maintenance/tests/test_render_qa.py:22`). The primer rendered in the Pandoc container.
+- The rebuilt PDF at `07f0ef9` differed in bytes from the committed file. Extracted layout text matched across all 108 pages. Decoded object content matched after excluding the cross-reference stream and normalising creation dates, font subset prefixes and stream lengths. The committed PDF was subsequently restored. The comparison added no human visual or accessibility assessment.
 - Offline or unavailable checks: no screen-reader, mobile, CI, branch integration or clean destination verification in this human review.
 - Reviewer effort: roughly ten minutes for the initial formal pass over 16 numbered batches, followed by separate hierarchy, locator, source and rendered checks. The main friction was distinguishing evidence from different source snapshots and following staged scripts across both formats.
 - Stopping rule: stop after the human audit draft. Keep the release decision open to new evidence without transferring this judgement to future edits.
@@ -304,5 +307,5 @@ A reader can answer the opening question, reproduce the medical estimate without
 - False positives: a single child under the introduction supplies an actual navigation choice. The compact print label on page 7 remained distinguishable on enlargement.
 - Missed issues: successful early fixed cases did not exercise a changed forecast position or later follow-up. Earlier code also omitted explicit intermediate calculations even though the example totals agreed.
 - Procedure changes proposed: none. Record the input variant and the independently expected consequence alongside any successful run.
-- Remaining work: #1008 (integration) requires numerical and source reconciliation. #1009 (audit and release) requires the coordinated checks on the revised examples, review of later changes and destination evidence.
+- Remaining work: #1008 (integration) requires numerical and source reconciliation. #1009 (audit and release) requires review of later changes and destination evidence.
 - Readiness decision: not-ready
