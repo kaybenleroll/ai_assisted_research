@@ -47,7 +47,7 @@ def metadata(text: str, *, require_source: bool = False) -> dict[str, str]:
             key = clean_field(match.group(1))
             if require_source and key == "Source revision" and key in found:
                 raise ValueError("audit: duplicate Source revision")
-            found[key] = match.group(2).strip().strip("`")
+            found[key] = clean_field(match.group(2))
     if require_source and not REVISION_RE.fullmatch(found.get("Source revision", "")):
         raise ValueError("audit: expected one commit-like Source revision")
     return found

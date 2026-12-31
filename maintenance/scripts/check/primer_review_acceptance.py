@@ -53,7 +53,7 @@ def _rows(brief: str, audit: str, *, historical: bool = False) -> tuple[dict, di
 
 
 def _assignments(brief: Path, revision: str, source: Path, records: dict[str, list[str]],
-                 *, brief_bytes: bytes | None = None) -> dict[str, set[str]]:
+                 *, brief_bytes: bytes | None = None) -> tuple[dict[str, set[str]], dict[str, set[str]]]:
     if not records[ASSIGNMENT]:
         raise ValueError("missing Formal review assignment")
     scopes = {}
@@ -61,17 +61,19 @@ def _assignments(brief: Path, revision: str, source: Path, records: dict[str, li
     for value in records[ASSIGNMENT]:
         binding = json.loads(value, object_pairs_hook=preflight._unique_keys)
         declaration = preflight.verify_assignment(brief, revision, source, binding, brief_bytes=brief_bytes)
-        if authors is not None and authors != declaration["authors"]:
+        disclosed = {clean_field(name).casefold(): preflight._scopes(scopes, "author scope", None)
+                     for name, scopes in declaration["authors"].items()}
+        if authors is not None and authors != disclosed:
             raise ValueError("formal assignments must agree on disclosed authors and their scopes")
-        authors = declaration["authors"]
+        authors = disclosed
         reviewer = preflight._required(declaration["reviewer"], "reviewer")
         if reviewer.casefold() in {name.casefold() for name in scopes}:
             raise ValueError(f"duplicate formal assignment for {reviewer}")
         scopes[reviewer] = preflight._scopes(declaration["scope"], "scope", None)
-    if len(records["Reviewer(s)"]) != 1 or {
-            clean_field(name) for name in records["Reviewer(s)"][0].split(",")} != scopes.keys():
+    names = [clean_field(name) for value in records["Reviewer(s)"] for name in value.split(",")]
+    if len(records["Reviewer(s)"]) != 1 or len(names) != len(scopes) or set(names) != scopes.keys():
         raise ValueError("Reviewer(s) must list the current formal reviewers by name")
-    return scopes
+    return scopes, authors
 
 
 def _covers(scopes: dict[str, set[str]], reviewer: str, key: str) -> bool:
@@ -95,16 +97,18 @@ def _historical_rows(root: Path, source: Path, brief: Path, audit: Path, revisio
         old.append(result.stdout)
     old_brief, old_audit = (item.decode("utf-8") for item in old)
     import primer_draft_check as draft
-    errors = draft.validate(old_brief, revision, source.read_bytes())
+    historical = audit.parent.parent == root and evidence.historical_pair(brief, audit, pair=tuple(old))
+    data = source.read_bytes()
+    legacy = historical and draft.approved_legacy(brief.relative_to(root).as_posix(), old[0], data)
+    errors = [] if legacy else draft.validate(old_brief, revision, data)
     metadata = evidence._metadata(outside_fences(old_audit), evidence.AUDIT_FIELDS, errors, "audit")
     if errors or any(metadata.get(key) != revision for key in ("Source revision", "Reviewed revision")):
         raise ValueError("retained review must use the same source revision and valid historical evidence")
     if re.search(r"\b(?:preliminary|self-review)\b", metadata["Reviewer(s)"], re.I):
         raise ValueError("preliminary or self-review evidence cannot supply retained formal rows")
-    historical = audit.parent.parent == root and evidence.historical_pair(brief, audit, pair=tuple(old))
     old_concepts, old_rows = _rows(old_brief, old_audit, historical=historical)
     if not historical:
-        scopes = _assignments(brief, revision, source, _records(old_audit), brief_bytes=old[0])
+        scopes, _ = _assignments(brief, revision, source, _records(old_audit), brief_bytes=old[0])
         for key, (_, values) in old_rows.items():
             if not _covers(scopes, values["reviewer"], key):
                 raise ValueError(f"{key}: no matching historical formal assignment for {values['reviewer']}")
@@ -120,7 +124,7 @@ def assignment_findings(root: Path, source: Path, brief: Path, audit: Path, revi
     text = audit.read_text(encoding="utf-8")
     records = _records(text)
     try:
-        scopes = _assignments(brief, revision, source, records)
+        scopes, authors = _assignments(brief, revision, source, records)
         concepts, rows = _rows(brief.read_text(encoding="utf-8"), text)
         import primer_draft_check as draft
         errors = draft.validate(brief.read_text(encoding="utf-8"), revision, source.read_bytes())
@@ -140,7 +144,9 @@ def assignment_findings(root: Path, source: Path, brief: Path, audit: Path, revi
                 raise ValueError("numerical evidence requires a current whole-primer formal Numerical reviewer")
         for key, (_, values) in rows.items():
             reviewer = values["reviewer"]
-            if not _covers(scopes, reviewer, key) and key not in retained:
+            if key in retained and _covers(authors, reviewer.casefold(), key):
+                errors.append(f"{key}: retained reviewer {reviewer} has current declared authorship overlap")
+            elif not _covers(scopes, reviewer, key) and key not in retained:
                 errors.append(f"{key}: no matching formal assignment for reviewer {reviewer}")
         return [f"audit: {error}" for error in errors]
     except (ValueError, OSError) as exc:

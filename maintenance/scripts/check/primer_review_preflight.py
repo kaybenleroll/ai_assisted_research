@@ -173,8 +173,12 @@ def _assignment(record: dict, known: set[str] | None) -> str:
         for field in ("model", "effort"):
             _required(values.get(field), f"{setting} {field}")
     overlaps = []
+    seen_authors = set()
     for name, authored in authors.items():
         author = _required(name, "author")
+        if author.casefold() in seen_authors:
+            raise ValueError(f"duplicate author '{author}'")
+        seen_authors.add(author.casefold())
         if purpose == "formal" and any(not _recorded(name) or not any(c.isalnum() for c in name)
                                        for name in (reviewer, author)):
             raise ValueError("formal review requires named reviewer and authors")

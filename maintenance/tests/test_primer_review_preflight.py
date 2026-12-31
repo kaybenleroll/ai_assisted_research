@@ -145,6 +145,11 @@ class PrimerReviewPreflightTests(ReviewFixture):
     def test_formal_identity_requires_real_names_and_normalises_whitespace(self):
         self.check("authorship overlap", authors={"`Alex`": ["*"]})
         self.check("authorship overlap", reviewer="`Alex`", authors={"Alex": ["*"]})
+        self.check("authorship overlap", authors={"` Alex `": ["*"]})
+        self.check("authorship overlap", reviewer="`` \t Alex \t ``", authors={"Alex": ["*"]})
+        self.check("duplicate author", authors={"Sam": ["route-one"], "` sam `": ["route-two"]})
+        self.check("declare author", authors={"` \t `": ["*"]})
+        self.check("declare reviewer", reviewer=" ` ` ")
         self.check("authorship overlap", reviewer="Alex Smith", authors={"aLEX  SMITH": ["*"]})
         self.check("authorship overlap", reviewer=" Alex\tSmith ", authors={"alex smith": ["route-one"]})
         for name in ("N/A", "-", "unknown", "pending", "none"):
@@ -152,6 +157,17 @@ class PrimerReviewPreflightTests(ReviewFixture):
                 self.check("named reviewer", reviewer=name)
                 self.check("named reviewer", authors={name: ["*"]})
         self.check(reviewer="Alex Smith", authors={"Alex  Smith": ["route-two"], "Sam": ["route-one"]})
+
+    def test_code_span_normalisation_is_idempotent_and_preserves_literal_names(self):
+        from primer_markdown import clean_field
+        for value, expected in ((" ` Alex   Smith ` ", "Alex Smith"),
+                                ("`` ` formal_reader_review ` ``", "formal_reader_review"),
+                                ("`   `", ""), ("Review`2026", "Review`2026"),
+                                ("` * `", "*"), ("__author__", "__author__")):
+            with self.subTest(value=value):
+                normalised = clean_field(value)
+                self.assertEqual(normalised, expected)
+                self.assertEqual(clean_field(normalised), expected)
 
     def test_fenced_checkpoints_cannot_supply_formal_evidence(self):
         self.write_brief(post="~~~markdown\n" + POST_DRAFT + "~~~\n")
@@ -293,6 +309,14 @@ class ReviewAcceptanceTests(ReviewFixture):
             valid.replace("# Audit\n", f"# Audit\n- `Formal review assignment`: {json.dumps(self.binding)}\n")))
         duplicate = "- Numerical reviewer: Alex\n- `Numerical reviewer`: Sam\n"
         self.assertIn("whole-primer", self.findings(valid.replace("# Audit\n", "# Audit\n" + duplicate)))
+        self.assertIn("duplicate formal assignment", self.findings(
+            valid.replace("# Audit\n", f"# Audit\n- ` Formal review assignment `: {json.dumps(self.binding)}\n")))
+        duplicate = "- Numerical reviewer: Alex\n- ` Numerical reviewer `: unrelated\n"
+        self.assertIn("whole-primer", self.findings(valid.replace("# Audit\n", "# Audit\n" + duplicate)))
+        self.assertIn("Reviewer(s)", self.findings(valid.replace("Reviewer(s): Alex", "Reviewer(s): Alex, ` Alex `")))
+        padded = valid.replace("Formal review assignment:", "` Formal review assignment `:").replace(
+            "Reviewer(s): Alex", "Reviewer(s): ` Alex `")
+        self.assertEqual(self.findings(padded), "")
         self.assertIn("Reviewer(s)", self.findings(valid.replace("Reviewer(s): Alex", "Reviewer(s): Sam")))
         self.assertIn("no matching formal assignment", self.findings(valid.replace("| Alex |", "| Sam |")))
         self.assertIn("stale or mismatched", self.findings(self.bound(self.binding | {"source_revision": "a" * 40})))
@@ -351,6 +375,16 @@ class ReviewAcceptanceTests(ReviewFixture):
         carried = self.bound(current).replace("Reviewer(s): Alex", "Reviewer(s): Lee").replace(
             "# Audit\n", f"# Audit\n- Retained review: {previous} | Lee\n")
         self.assertEqual(self.findings(carried), "")
+        for scope in ("*", "route-one", "route-one/concept-one"):
+            with self.subTest(scope=scope):
+                change = current["declaration"] | {"authors": {"` alex `": [scope], "Sam": ["*"]}}
+                conflict = carried.replace(json.dumps(current), json.dumps(current | {"declaration": change}))
+                self.assertIn("route-one/concept-one: retained reviewer Alex has current declared authorship overlap",
+                              self.findings(conflict))
+        disjoint = current["declaration"] | {"authors": {"Alex": ["route-one"], "Sam": ["*"]}}
+        fresh = carried.replace(json.dumps(current), json.dumps(current | {"declaration": disjoint})).replace(
+            "concept-one | Alex", "concept-one | Lee")
+        self.assertEqual(self.findings(fresh), "")
         for original, changed in (("Finding | Scope decision", "Scope decision | Finding"),
                                   ("Interpretation locator | Limitation locator", "Limitation locator | Interpretation locator")):
             self.assertIn("no unchanged rows", self.findings(carried.replace(original, changed)))
@@ -381,6 +415,29 @@ class ReviewAcceptanceTests(ReviewFixture):
                 carried = self.bound(binding).replace("Reviewer(s): Alex", "Reviewer(s): Lee").replace(
                     "# Audit\n", f"# Audit\n- Retained review: {previous} | Lee\n")
                 self.assertIn(error, self.findings(carried))
+
+    def test_exact_legacy_pairs_can_supply_retained_rows_but_changed_source_cannot(self):
+        import primer_audit
+        import primer_draft_check as draft
+        import primer_review_acceptance as acceptance
+        baseline = "e84d21ebce118e3c5f46f933e360c3ab413277f8"
+        # Use the pinned snapshot even when a later branch revises a primer.
+        checkout = self.root / "baseline"
+        subprocess.run(["git", "clone", "-q", "--shared", "--no-checkout", str(ROOT), str(checkout)], check=True)
+        justfiles = [str(Path(path).with_name("Justfile")) for path in draft.LEGACY_BASELINE]
+        subprocess.run(["git", "checkout", baseline, "--", *justfiles], cwd=checkout, check=True)
+        for path in draft.LEGACY_BASELINE:
+            with self.subTest(brief=path):
+                source, brief, audit = primer_audit.project_paths(checkout, Path(path).parent.name)
+                paths = [str(item.relative_to(checkout)) for item in (source, brief, audit)]
+                subprocess.run(["git", "checkout", baseline, "--", *paths], cwd=checkout, check=True)
+                revision = primer_audit.metadata(audit.read_text(), require_source=True)["Source revision"]
+                concepts, reviews = acceptance._rows(brief.read_text(), audit.read_text(), historical=True)
+                retained = acceptance._historical_rows(checkout, source, brief, audit, revision, baseline, concepts, reviews)
+                self.assertEqual(retained, reviews.keys())
+                if draft.approved_legacy(path, brief.read_bytes(), source.read_bytes()):
+                    with self.assertRaisesRegex(ValueError, "valid historical evidence"):
+                        acceptance._historical_rows(checkout, self.source, brief, audit, revision, baseline, concepts, reviews)
 
 
 if __name__ == "__main__":
