@@ -454,8 +454,10 @@ reviewers by name and assign each reviewed concept to its actual reviewer.
 The Git-backed audit checker revalidates the declaration, source revision,
 full brief hash, checkpoints and author overlap. It matches each current
 depth row to the named reviewer's whole-primer, route or concept scope.
-For a universal numerical promise, name the formal reviewer responsible for
-the entire inventory. The assignment check applies independently of the
+For a universal numerical promise, follow the [numerical evidence procedure](primer-numerical-evidence-1074.md).
+Register the promised languages by project, declare the inventory before the
+first-draft checkpoint and name the formal reviewer responsible for the
+entire inventory. The assignment check applies independently of the
 content and release decisions. Exact brief and audit pairs on main at
 `e84d21e` retain their historical status without a new declaration.
 

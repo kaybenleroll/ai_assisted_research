@@ -19,6 +19,7 @@ from pathlib import Path
 CHECKS = Path(__file__).resolve().parent
 sys.path.insert(0, str(CHECKS))
 import primer_evidence as evidence
+import primer_numerical as numerical
 from primer_markdown import clean_field, outside_fences
 
 
@@ -92,6 +93,8 @@ def _checkpoint(text: str, revision: str, routes: dict[str, str], source: Path, 
     if len(separator) != len(headers) or not all(re.fullmatch(r":?-{3,}:?", cell) for cell in separator):
         errors.append(f"brief:{offset + start + 2}: malformed post-draft table separator")
     for index, line in enumerate(lines):
+        if line.strip().startswith("- Numerical coverage: "):
+            continue  # Validated separately as a list item, not a detached table row.
         if "|" in line and not start <= index < start + 2 + len(rows):
             errors.append(f"brief:{offset + index + 1}: detached post-draft row")
 
@@ -204,6 +207,7 @@ def check_assignment(brief: Path, revision: str, source: Path, record: dict, *,
     known = None
     errors = []
     if record.get("purpose") == "formal":
+        numerical.declaration(text, numerical.project_name(brief, source))
         brief_revision, expected = evidence._validate_brief(text, errors)
         if brief_revision != revision:
             errors.append("brief source revision does not match the proposed source")

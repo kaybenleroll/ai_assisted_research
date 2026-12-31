@@ -68,7 +68,7 @@ class ReviewFixture(unittest.TestCase):
         brief += post.replace("REVISION", self.revision)
         digest = hashlib.sha256(brief.encode()).hexdigest()
         checkpoint = first.replace("abcdef123", self.revision).replace(
-            "- Source SHA-256:", "- Source path: primer.md\n- Source SHA-256:")
+            "- Source SHA-256:", f"- Source path: {self.source.relative_to(self.root)}\n- Source SHA-256:")
         checkpoint = checkpoint.replace(hashlib.sha256(b"").hexdigest(), digest)
         checkpoint = checkpoint.replace(hashlib.sha256(b"source").hexdigest(),
                                         hashlib.sha256(self.source.read_bytes()).hexdigest())
@@ -87,6 +87,36 @@ class ReviewFixture(unittest.TestCase):
 
 
 class PrimerReviewPreflightTests(ReviewFixture):
+    def test_formal_review_requires_the_promised_inventory_even_after_rehashing(self):
+        declaration = "- Numerical coverage: all | python,r | net,total\n"
+        for project in ("primer_actuarial_life_insurance", "primer_actuarial_general_insurance",
+                        "primer_actuarial_health_insurance"):
+            with self.subTest(project=project):
+                directory = self.root / project
+                directory.mkdir()
+                self.brief = directory / f"{project}.brief.md"
+                self.source = directory / f"{project}.md"
+                self.source.write_bytes(b"source\n" * 5)
+                (directory / "Justfile").write_text(f'SOURCE_MD := "{project}.md"\n')
+                self.git("add", project)
+                self.git("commit", "-qm", "source for " + project)
+                self.revision = self.git("rev-parse", "HEAD")
+                self.write_brief()
+                self.check("Numerical coverage")
+                self.check(purpose="preliminary")
+                self.write_brief(post=POST_DRAFT + "\n" + declaration)
+                self.check()
+
+        for invalid in ("~~~\n" + declaration + "~~~\n", declaration * 2,
+                        declaration.replace("all", "sample"), declaration.replace("python,r", "python"),
+                        declaration.replace("python,r", "r"), declaration.replace("python,r", "python,r,sql"),
+                        declaration.replace("net,total", "net,net"), declaration.replace("net,total", "")):
+            with self.subTest(declaration=invalid):
+                self.write_brief(post=POST_DRAFT + "\n" + invalid)
+                self.check("preflight failed")
+        self.write_brief(first=FIRST_DRAFT + declaration)
+        self.check("outside the first-draft checkpoint")
+
     def test_scoped_cross_review_with_unknown_runtime_and_historical_plan(self):
         output = self.check()
         self.assertIn("formal, no declared overlap", output)

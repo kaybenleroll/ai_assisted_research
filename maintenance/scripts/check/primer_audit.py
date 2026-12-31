@@ -547,7 +547,8 @@ def validate(root: Path, source: Path, brief: Path, audit: Path) -> list[str]:
     errors.extend(revision_errors)
     audit_text = audit.read_text(encoding="utf-8")
     brief_text = brief.read_text(encoding="utf-8")
-    findings, numerical_open = NUMERICAL["numerical_findings"](root, source, brief_text, audit_text)
+    findings, numerical_open = NUMERICAL["numerical_findings"](root, source, brief_text, audit_text,
+                                                               pair=(brief, audit))
     errors.extend(findings)
     # Standalone locator and coverage probes can use minimal fixtures. All
     # project pairs and audits making reviewer claims require declarations.
