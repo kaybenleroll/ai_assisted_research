@@ -2057,7 +2057,10 @@ def report(outcomes, eligible, output):
     print(monthly_kpi.to_string(index=False))
     print(disclosure)
 
-    ax = monthly_kpi.plot(x="feature_month", y="mean_risk", marker="o", legend=False)
+    labels = monthly_kpi["feature_month"].dt.strftime("%Y-%m")
+    ax = monthly_kpi.assign(feature_month=labels).plot(
+        x="feature_month", y="mean_risk", marker="o", legend=False, rot=0
+    )
     ax.set(title=f"Predicted March churn risk on {SCORE_DATE.date()}",
            xlabel="Feature month", ylabel="Mean risk among scored customers", ylim=(0, 1))
     ax.figure.text(0.02, 0.02, fill(disclosure, width=75), fontsize=9)

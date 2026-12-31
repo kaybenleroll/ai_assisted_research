@@ -3426,26 +3426,29 @@ fitted class labels</a>.</p>
 <span id="cb91-142"><a href="#cb91-142" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(monthly_kpi.to_string(index<span class="op">=</span><span class="va">False</span>))</span>
 <span id="cb91-143"><a href="#cb91-143" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(disclosure)</span>
 <span id="cb91-144"><a href="#cb91-144" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb91-145"><a href="#cb91-145" aria-hidden="true" tabindex="-1"></a>    ax <span class="op">=</span> monthly_kpi.plot(x<span class="op">=</span><span class="st">&quot;feature_month&quot;</span>, y<span class="op">=</span><span class="st">&quot;mean_risk&quot;</span>, marker<span class="op">=</span><span class="st">&quot;o&quot;</span>, legend<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb91-146"><a href="#cb91-146" aria-hidden="true" tabindex="-1"></a>    ax.<span class="bu">set</span>(title<span class="op">=</span><span class="ss">f&quot;Predicted March churn risk on </span><span class="sc">{</span>SCORE_DATE<span class="sc">.</span>date()<span class="sc">}</span><span class="ss">&quot;</span>,</span>
-<span id="cb91-147"><a href="#cb91-147" aria-hidden="true" tabindex="-1"></a>           xlabel<span class="op">=</span><span class="st">&quot;Feature month&quot;</span>, ylabel<span class="op">=</span><span class="st">&quot;Mean risk among scored customers&quot;</span>, ylim<span class="op">=</span>(<span class="dv">0</span>, <span class="dv">1</span>))</span>
-<span id="cb91-148"><a href="#cb91-148" aria-hidden="true" tabindex="-1"></a>    ax.figure.text(<span class="fl">0.02</span>, <span class="fl">0.02</span>, fill(disclosure, width<span class="op">=</span><span class="dv">75</span>), fontsize<span class="op">=</span><span class="dv">9</span>)</span>
-<span id="cb91-149"><a href="#cb91-149" aria-hidden="true" tabindex="-1"></a>    ax.figure.tight_layout(rect<span class="op">=</span>(<span class="dv">0</span>, <span class="fl">0.12</span>, <span class="dv">1</span>, <span class="dv">1</span>))</span>
-<span id="cb91-150"><a href="#cb91-150" aria-hidden="true" tabindex="-1"></a>    ax.figure.savefig(output)</span>
-<span id="cb91-151"><a href="#cb91-151" aria-hidden="true" tabindex="-1"></a>    plt.close(ax.figure)</span>
-<span id="cb91-152"><a href="#cb91-152" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> scored, monthly_kpi, disclosure</span>
-<span id="cb91-153"><a href="#cb91-153" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb91-154"><a href="#cb91-154" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb91-155"><a href="#cb91-155" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> main():</span>
-<span id="cb91-156"><a href="#cb91-156" aria-hidden="true" tabindex="-1"></a>    customers, txns <span class="op">=</span> example_inputs()</span>
-<span id="cb91-157"><a href="#cb91-157" aria-hidden="true" tabindex="-1"></a>    train, scoring <span class="op">=</span> prepare(customers, txns)</span>
-<span id="cb91-158"><a href="#cb91-158" aria-hidden="true" tabindex="-1"></a>    outcomes <span class="op">=</span> run_tasks(train, scoring)</span>
-<span id="cb91-159"><a href="#cb91-159" aria-hidden="true" tabindex="-1"></a>    output <span class="op">=</span> Path(os.environ.get(<span class="st">&quot;EXAMPLE_OUT&quot;</span>, <span class="st">&quot;.&quot;</span>)) <span class="op">/</span> <span class="st">&quot;retention-risk.png&quot;</span></span>
-<span id="cb91-160"><a href="#cb91-160" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> report(outcomes, <span class="bu">len</span>(scoring), output)</span>
-<span id="cb91-161"><a href="#cb91-161" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb91-162"><a href="#cb91-162" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb91-163"><a href="#cb91-163" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">__name__</span> <span class="op">==</span> <span class="st">&quot;__main__&quot;</span>:</span>
-<span id="cb91-164"><a href="#cb91-164" aria-hidden="true" tabindex="-1"></a>    baseline <span class="op">=</span> main()</span></code></pre></div>
+<span id="cb91-145"><a href="#cb91-145" aria-hidden="true" tabindex="-1"></a>    labels <span class="op">=</span> monthly_kpi[<span class="st">&quot;feature_month&quot;</span>].dt.strftime(<span class="st">&quot;%Y-%m&quot;</span>)</span>
+<span id="cb91-146"><a href="#cb91-146" aria-hidden="true" tabindex="-1"></a>    ax <span class="op">=</span> monthly_kpi.assign(feature_month<span class="op">=</span>labels).plot(</span>
+<span id="cb91-147"><a href="#cb91-147" aria-hidden="true" tabindex="-1"></a>        x<span class="op">=</span><span class="st">&quot;feature_month&quot;</span>, y<span class="op">=</span><span class="st">&quot;mean_risk&quot;</span>, marker<span class="op">=</span><span class="st">&quot;o&quot;</span>, legend<span class="op">=</span><span class="va">False</span>, rot<span class="op">=</span><span class="dv">0</span></span>
+<span id="cb91-148"><a href="#cb91-148" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb91-149"><a href="#cb91-149" aria-hidden="true" tabindex="-1"></a>    ax.<span class="bu">set</span>(title<span class="op">=</span><span class="ss">f&quot;Predicted March churn risk on </span><span class="sc">{</span>SCORE_DATE<span class="sc">.</span>date()<span class="sc">}</span><span class="ss">&quot;</span>,</span>
+<span id="cb91-150"><a href="#cb91-150" aria-hidden="true" tabindex="-1"></a>           xlabel<span class="op">=</span><span class="st">&quot;Feature month&quot;</span>, ylabel<span class="op">=</span><span class="st">&quot;Mean risk among scored customers&quot;</span>, ylim<span class="op">=</span>(<span class="dv">0</span>, <span class="dv">1</span>))</span>
+<span id="cb91-151"><a href="#cb91-151" aria-hidden="true" tabindex="-1"></a>    ax.figure.text(<span class="fl">0.02</span>, <span class="fl">0.02</span>, fill(disclosure, width<span class="op">=</span><span class="dv">75</span>), fontsize<span class="op">=</span><span class="dv">9</span>)</span>
+<span id="cb91-152"><a href="#cb91-152" aria-hidden="true" tabindex="-1"></a>    ax.figure.tight_layout(rect<span class="op">=</span>(<span class="dv">0</span>, <span class="fl">0.12</span>, <span class="dv">1</span>, <span class="dv">1</span>))</span>
+<span id="cb91-153"><a href="#cb91-153" aria-hidden="true" tabindex="-1"></a>    ax.figure.savefig(output)</span>
+<span id="cb91-154"><a href="#cb91-154" aria-hidden="true" tabindex="-1"></a>    plt.close(ax.figure)</span>
+<span id="cb91-155"><a href="#cb91-155" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> scored, monthly_kpi, disclosure</span>
+<span id="cb91-156"><a href="#cb91-156" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb91-157"><a href="#cb91-157" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb91-158"><a href="#cb91-158" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> main():</span>
+<span id="cb91-159"><a href="#cb91-159" aria-hidden="true" tabindex="-1"></a>    customers, txns <span class="op">=</span> example_inputs()</span>
+<span id="cb91-160"><a href="#cb91-160" aria-hidden="true" tabindex="-1"></a>    train, scoring <span class="op">=</span> prepare(customers, txns)</span>
+<span id="cb91-161"><a href="#cb91-161" aria-hidden="true" tabindex="-1"></a>    outcomes <span class="op">=</span> run_tasks(train, scoring)</span>
+<span id="cb91-162"><a href="#cb91-162" aria-hidden="true" tabindex="-1"></a>    output <span class="op">=</span> Path(os.environ.get(<span class="st">&quot;EXAMPLE_OUT&quot;</span>, <span class="st">&quot;.&quot;</span>)) <span class="op">/</span> <span class="st">&quot;retention-risk.png&quot;</span></span>
+<span id="cb91-163"><a href="#cb91-163" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> report(outcomes, <span class="bu">len</span>(scoring), output)</span>
+<span id="cb91-164"><a href="#cb91-164" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb91-165"><a href="#cb91-165" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb91-166"><a href="#cb91-166" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">__name__</span> <span class="op">==</span> <span class="st">&quot;__main__&quot;</span>:</span>
+<span id="cb91-167"><a href="#cb91-167" aria-hidden="true" tabindex="-1"></a>    baseline <span class="op">=</span> main()</span></code></pre></div>
 <p>December training gives A four rows with both outcomes. B has one row
 and only one outcome class. Its task fails, and retrying the same data
 would leave that problem intact. A scores customers 5 and 6. The mean
