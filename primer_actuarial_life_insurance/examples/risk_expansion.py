@@ -38,21 +38,28 @@ assert abs(expected_deaths - 1.4) < 1e-12
 assert abs(retained_claims - 84000) < 1e-8
 
 # A simple reserve movement; all amounts are consistently in pounds.
-surplus = 100 + 20 + 3 - 5 - 4 - 110
+opening_reserve = 100
+premium = 20
+interest = 3
+claims = 5
+expense = 4
+closing_reserve = 110
+surplus = opening_reserve + premium + interest - claims - expense - closing_reserve
 embedded_value = 100 + 50 - 5
 new_business_value = 12 - 2
 print('Surplus, embedded value, new-business value:',
       surplus, embedded_value, new_business_value)
-assert (surplus, embedded_value, new_business_value) == (4, 145, 10)
-
 # A discrete loss distribution: use the first cumulative probability at 95%.
 losses = pd.DataFrame({
     'loss': [0, 100, 400],
     'weight_percent': [80, 15, 5],
 })
-losses['cumulative'] = losses['weight_percent'].cumsum()
+losses = losses.sort_values("loss")
+losses["cumulative"] = losses.weight_percent.cumsum()
 expected_loss = (losses['loss'] * losses['weight_percent']).sum() / 100
-percentile = losses.loc[losses['cumulative'] >= 95, 'loss'].min()
+percentile = losses.loc[losses.cumulative >= 95, "loss"].min()
+print("Losses and cumulative weights (%):")
+print(losses.to_string(index=False))
 unexpected_loss = percentile - expected_loss
 resources = 80
 print('Expected loss, 95th percentile, unexpected loss, margin:',
@@ -99,3 +106,5 @@ actual_surplus = (expected_surplus + investment_deviation
                   + expense_deviation + claims_deviation)
 print('Attributed actual surplus:', actual_surplus)
 assert actual_surplus == 29_000
+
+assert (surplus, embedded_value, new_business_value) == (4, 145, 10)

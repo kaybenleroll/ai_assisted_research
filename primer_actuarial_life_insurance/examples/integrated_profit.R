@@ -39,7 +39,7 @@ flows <- scenarios |>
     discount = (1 + rate)^(-year),
     present_value = cash_to_shareholder * discount
   )
-print(flows, width = Inf)
+print(as.data.frame(flows), digits = 9)
 
 # Each extra £1,000 of annual premium adds the sum of the discount factors.
 values <- flows |>
@@ -49,7 +49,7 @@ values <- flows |>
     required_premium = premium - npv / sum(discount)
   ) |>
   mutate(change = npv - npv[scenario == "base"])
-print(values, width = Inf)
+print(as.data.frame(values), digits = 9)
 
 # With unchanged expiry balances, changing release dates preserves total cash.
 stopifnot(diff(range(values$total_cash)) < 1e-8)

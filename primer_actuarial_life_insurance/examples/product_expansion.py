@@ -33,6 +33,19 @@ final_bonus = 78
 maturity_payment = vested_benefit + final_bonus
 smoothing_difference = maturity_payment - asset_share
 
+print("Unit-linked fund and policy")
+print(fund.to_string())
+print(f"Units purchased: {purchase_units:.0f}")
+print(f"Later value: £{later_value:.2f}")
+print(f"Units after policy charge: {remaining_units:g}")
+print(f"Value after policy charge: £{net_policy_value:.2f}")
+
+print("\nWith-profits policy")
+print(f"Asset share: £{asset_share:.2f}")
+print(f"Vested maturity benefit: £{vested_benefit:.2f}")
+print(f"Maturity payment: £{maturity_payment:.2f}")
+print(f"Payment less asset share: £{smoothing_difference:.2f}")
+
 # Check independently stated results from the worked example.
 assert purchase_price == 2 and later_price == 1.8
 assert purchase_units == 475 and later_value == 855
@@ -41,15 +54,3 @@ assert abs(asset_share - 1218) < 1e-9
 assert abs(vested_benefit - 1122) < 1e-9
 assert abs(maturity_payment - 1200) < 1e-9
 assert abs(smoothing_difference + 18) < 1e-9
-
-print("Unit-linked fund and policy")
-print(fund.to_string())
-print(f"Units purchased: {purchase_units:.0f}")
-print(f"Later value: £{later_value:.2f}")
-print(f"Value after policy charge: £{net_policy_value:.2f}")
-
-print("\nWith-profits policy")
-print(f"Asset share: £{asset_share:.2f}")
-print(f"Vested maturity benefit: £{vested_benefit:.2f}")
-print(f"Maturity payment: £{maturity_payment:.2f}")
-print(f"Payment less asset share: £{smoothing_difference:.2f}")

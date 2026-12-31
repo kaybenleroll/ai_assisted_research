@@ -49,13 +49,14 @@ stopifnot(
 stopifnot(all(corrected_claims$death_date == corrected_claims$termination_date))
 stopifnot(all(corrected_claims$reported_date >= corrected_claims$death_date))
 
-expected <- nrow(policies) * 0.01
+table_probability <- 0.01
+expected <- nrow(policies) * table_probability
 initial <- nrow(initial_claims)
 corrected <- nrow(corrected_claims)
 cat(sprintf("person-years=%.6f; missing IDs=%s\n", person_years,
             paste(missing$policy_id, collapse = ", ")))
 cat(sprintf(
-  "expected=%.0f; initial=%d; corrected=%d\n", expected, initial, corrected
+  "expected=%g; initial=%d; corrected=%d\n", expected, initial, corrected
 ))
 cat(sprintf("A/E initial=%.2f%%; corrected=%.2f%%\n", 100 * initial / expected,
             100 * corrected / expected))
@@ -68,20 +69,18 @@ cat(sprintf(
   "corrected central rate=%.6f per person-year\n", corrected / person_years
 ))
 
-# Hand benchmarks: 986 full years plus 14 periods of 180 days.
-stopifnot(abs(person_years - (986 + 14 * 180 / 365)) < 1e-10)
-stopifnot(identical(missing$policy_id, 13:14))
-stopifnot(initial == 12, corrected == 14, expected == 10)
-stopifnot(corrected / expected == 1.4)
-stopifnot(corrected / nrow(policies) == 0.014)
-
 # An illustrative weight, not a calibrated credibility model.
-table_probability <- 0.01
-observed_proportion <- corrected / nrow(policies)
 weight <- 0.5
 illustrative_assumption <- weight * observed_proportion +
   (1 - weight) * table_probability
 cat(sprintf(
   "illustrative weighted assumption=%.2f%%\n", 100 * illustrative_assumption
 ))
+
+# Hand benchmarks: 986 full years plus 14 periods of 180 days.
+stopifnot(abs(person_years - (986 + 14 * 180 / 365)) < 1e-10)
+stopifnot(identical(missing$policy_id, 13:14))
+stopifnot(initial == 12, corrected == 14, expected == 10)
+stopifnot(corrected / expected == 1.4)
+stopifnot(observed_proportion == 0.014)
 stopifnot(abs(illustrative_assumption - 0.012) < 1e-12)

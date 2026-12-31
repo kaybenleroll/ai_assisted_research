@@ -3,40 +3,48 @@ import pandas as pd
 # Expected cohort flows; all amounts are pounds.
 policies = 1000.0
 assets = 8_000_000.0
-premium = 100_000 * 0.01 / 1.03 + 30
+benefit = 100_000
+issue_q = 0.01
+interest = 0.03
+annual_expense, allowance = 20, 10
+premium = benefit * issue_q / (1 + interest) + annual_expense + allowance
+mortality = issue_q
+cession = 0.4
+failure_share = 0.2
+assert 0 <= cession <= 1 and 0 <= failure_share <= 1
 rows = []
 for year in range(1, 11):
     gross_premium = policies * premium
-    expense = policies * 20
-    ceded_premium = 0.4 * gross_premium
-    claims = policies * 0.01 * 100_000
-    recovery = 0.4 * claims
+    expense = policies * annual_expense
+    ceded_premium = cession * gross_premium
+    claims = policies * mortality * benefit
+    recovery = cession * claims
     opening = assets
-    assets = (
-        (opening + gross_premium - expense - ceded_premium) * 1.03
-        - claims + recovery
-    )
+    start_balance = opening + gross_premium - expense - ceded_premium
+    earned_interest = start_balance * interest
+    assets = start_balance + earned_interest - claims + recovery
     rows.append(
         (year, policies, opening, gross_premium, expense,
-         ceded_premium, claims, recovery, assets)
+         ceded_premium, earned_interest, claims, recovery, assets)
     )
-    policies *= 0.99
+    policies *= 1 - mortality
 
 ledger = pd.DataFrame(
     rows,
     columns=[
         "year", "policies", "opening", "premium", "expense",
-        "ceded_premium", "claims", "recovery", "closing",
+        "ceded_premium", "interest", "claims", "recovery", "closing",
     ],
 )
 print(ledger.round(2).to_string(index=False))
-shortfall = ledger.loc[0, "recovery"] * 0.2
+first = ledger.set_index("year").loc[1]
+shortfall = first.recovery * failure_share
+actual_recovery = first.recovery - shortfall
+retained_cost = first.claims - actual_recovery
+print(f"Year-one actual recovery: {actual_recovery:.2f}; retained cost: {retained_cost:.2f}")
 print(f"Year-one recovery shortfall: {shortfall:.2f}")
-stressed_closing = ledger.loc[0, "closing"] - shortfall
+stressed_closing = first.closing - shortfall
 print(f"Stressed year-one closing assets: {stressed_closing:.2f}")
-assert abs(shortfall - 80_000) < 1e-8
-assert abs(ledger.loc[0, "closing"] - 8_237_940) < 1e-8
-
 # Separate liquidity illustration: assets and claims are due at year end.
 ladder = pd.DataFrame({
     "year": [1, 2, 3],
@@ -46,24 +54,26 @@ ladder = pd.DataFrame({
 ladder["net_cash"] = ladder.asset_cash - ladder.claim_cash
 ladder["liquidity"] = 100_000 + ladder.net_cash.cumsum()
 print(ladder.to_string(index=False))
-assert ladder.loc[1, "liquidity"] == -500_000
-assert ladder.loc[2, "liquidity"] == 200_000
-
 # Alternative liquidity sleeve for the same cohort, with no interest or sales.
-sleeve = pd.DataFrame(
-    {
-        "year": [1, 2],
-        "opening_policies": [1000, 990],
-        "asset_maturity": [20000, 10000],
-    }
-)
-sleeve["net_start"] = sleeve["opening_policies"] * (0.6 * premium - 20)
-sleeve["retained_claims"] = sleeve["opening_policies"] * 0.01 * 100000 * 0.6
+maturities = pd.DataFrame({"year": [1, 2], "asset_maturity": [20000, 10000]})
+sleeve = maturities.merge(ledger, on="year", validate="one_to_one")
+sleeve = sleeve.sort_values("year")
+sleeve["net_start"] = sleeve.premium - sleeve.ceded_premium - sleeve.expense
+sleeve["retained_claims"] = sleeve.claims - sleeve.recovery
 sleeve["net_flow"] = (
     sleeve["net_start"] + sleeve["asset_maturity"]
     - sleeve["retained_claims"]
 )
 sleeve["cash_after_claims"] = 10000 + sleeve["net_flow"].cumsum()
-print(sleeve.to_string(index=False))
-assert abs(sleeve.loc[0, "cash_after_claims"] - 10524.27184466) < 1e-6
-assert abs(sleeve.loc[1, "cash_after_claims"] - 1243.30097087) < 1e-6
+columns = ["year", "policies", "asset_maturity", "net_start", "retained_claims",
+           "net_flow", "cash_after_claims"]
+print(sleeve[columns].round(2).to_string(index=False))
+cash = sleeve.set_index("year").cash_after_claims
+
+# Fixed benchmarks for the original treaty, ladder and sleeve.
+assert abs(shortfall - 80_000) < 1e-8
+assert abs(first.closing - 8_237_940) < 1e-8
+assert ladder.set_index("year").loc[2, "liquidity"] == -500_000
+assert ladder.set_index("year").loc[3, "liquidity"] == 200_000
+assert abs(cash.loc[1] - 10524.27184466) < 1e-6
+assert abs(cash.loc[2] - 1243.30097087) < 1e-6

@@ -59,11 +59,12 @@ assert (
     corrected_claims["reported_date"] >= corrected_claims["death_date"]
 ).all()
 
-expected = len(policies) * 0.01
+table_probability = 0.01
+expected = len(policies) * table_probability
 initial = len(initial_claims)
 corrected = len(corrected_claims)
 print(f"person-years={person_years:.6f}; missing IDs={missing.tolist()}")
-print(f"expected={expected:.0f}; initial={initial}; corrected={corrected}")
+print(f"expected={expected:g}; initial={initial}; corrected={corrected}")
 print(
     f"A/E initial={initial / expected:.2%}; "
     f"corrected={corrected / expected:.2%}"
@@ -72,19 +73,17 @@ observed_proportion = corrected / len(policies)
 print(f"corrected observed one-year death proportion={observed_proportion:.4%}")
 print(f"corrected central rate={corrected / person_years:.6f} per person-year")
 
-# Hand benchmarks: 986 full years plus 14 periods of 180 days.
-assert abs(person_years - (986 + 14 * 180 / 365)) < 1e-10
-assert missing.tolist() == [13, 14]
-assert (initial, corrected, expected) == (12, 14, 10)
-assert corrected / expected == 1.4
-assert corrected / len(policies) == 0.014
-
 # An illustrative weight, not a calibrated credibility model.
-table_probability = 0.01
-observed_proportion = corrected / len(policies)
 weight = 0.5
 illustrative_assumption = (
     weight * observed_proportion + (1 - weight) * table_probability
 )
 print(f"illustrative weighted assumption={illustrative_assumption:.2%}")
+
+# Hand benchmarks: 986 full years plus 14 periods of 180 days.
+assert abs(person_years - (986 + 14 * 180 / 365)) < 1e-10
+assert missing.tolist() == [13, 14]
+assert (initial, corrected, expected) == (12, 14, 10)
+assert corrected / expected == 1.4
+assert observed_proportion == 0.014
 assert abs(illustrative_assumption - 0.012) < 1e-12

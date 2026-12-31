@@ -11,7 +11,7 @@ years = pd.DataFrame({
     "expenses": [20.0, 20.0],
     "reserve_close": [50.0, 0.0],
     "capital_close": [70.0, 0.0],
-}).set_index("year")
+}).set_index("year").sort_index()
 
 # Acquisition and the first capital contribution both occur at issue.
 initial = -acquisition - initial_capital
@@ -21,12 +21,13 @@ print(f"Issue cash (£000): {initial:.2f}")
 
 def project(schedule):
     # Every closing balance becomes the next year's opening balance.
-    flows = schedule.copy()
+    flows = schedule.sort_index().copy()
     reserve = flows["reserve_close"]
     capital = flows["capital_close"]
-    flows["reserve_release"] = reserve.shift(fill_value=0) - reserve
-    opening_capital = capital.shift(fill_value=initial_capital)
-    flows["capital_release"] = opening_capital - capital
+    flows["reserve_open"] = reserve.shift(fill_value=0)
+    flows["reserve_release"] = flows.reserve_open - reserve
+    flows["capital_open"] = capital.shift(fill_value=initial_capital)
+    flows["capital_release"] = flows.capital_open - capital
 
     flows["cash_to_shareholder"] = (
         premium - flows["claims"] - flows["expenses"]
@@ -49,9 +50,10 @@ revised = years.copy()
 revised.loc[1, "capital_close"] = 90.0
 transfer = project(revised)
 transfer_npv = initial + transfer["present_value"].sum()
+transfer_change = transfer_npv - npv
 print("Revised capital (£000)")
 print(transfer.round(4).to_string())
-print(f"Revised NPV: {transfer_npv:.2f}, change: {transfer_npv - npv:.2f}")
+print(f"Revised NPV: {transfer_npv:.2f}, change: {transfer_change:.2f}")
 
 # With unchanged expiry balances, changing release dates preserves total cash.
 base_total = base.cash_to_shareholder.sum()

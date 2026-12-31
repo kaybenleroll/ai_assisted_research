@@ -54,17 +54,23 @@ stopifnot(
 )
 
 # A simple reserve movement; all amounts are consistently in pounds.
-surplus <- 100 + 20 + 3 - 5 - 4 - 110
+opening_reserve <- 100
+premium <- 20
+interest <- 3
+claims <- 5
+expense <- 4
+closing_reserve <- 110
+surplus <- opening_reserve + premium + interest - claims - expense - closing_reserve
 embedded_value <- 100 + 50 - 5
 new_business_value <- 12 - 2
 print(c(surplus = surplus, embedded_value = embedded_value,
         new_business_value = new_business_value))
-stopifnot(surplus == 4, embedded_value == 145, new_business_value == 10)
-
 # A discrete loss distribution: use the first cumulative probability at 95%.
 losses <- tibble(loss = c(0, 100, 400),
                  weight_percent = c(80, 15, 5)) |>
+  arrange(loss) |>
   mutate(cumulative = cumsum(weight_percent))
+print(losses)
 expected_loss <- sum(losses$loss * losses$weight_percent) / 100
 percentile <- losses |>
   filter(cumulative >= 95) |>
@@ -117,3 +123,5 @@ actual_surplus <- expected_surplus + investment_deviation +
   expense_deviation + claims_deviation
 print(c(actual_surplus = actual_surplus))
 stopifnot(actual_surplus == 29000)
+
+stopifnot(surplus == 4, embedded_value == 145, new_business_value == 10)

@@ -31,6 +31,19 @@ final_bonus <- 78
 maturity_payment <- vested_benefit + final_bonus
 smoothing_difference <- maturity_payment - asset_share
 
+cat("Unit-linked fund and policy\n")
+print(fund)
+cat(sprintf("Units purchased: %.0f\n", purchase_units))
+cat(sprintf("Later value: £%.2f\n", later_value))
+cat(sprintf("Units after policy charge: %g\n", remaining_units))
+cat(sprintf("Value after policy charge: £%.2f\n", net_policy_value))
+
+cat("\nWith-profits policy\n")
+cat(sprintf("Asset share: £%.2f\n", asset_share))
+cat(sprintf("Vested maturity benefit: £%.2f\n", vested_benefit))
+cat(sprintf("Maturity payment: £%.2f\n", maturity_payment))
+cat(sprintf("Payment less asset share: £%.2f\n", smoothing_difference))
+
 # Check independently stated results from the worked example.
 stopifnot(purchase_price == 2, later_price == 1.8)
 stopifnot(purchase_units == 475, later_value == 855)
@@ -39,15 +52,3 @@ stopifnot(isTRUE(all.equal(asset_share, 1218)))
 stopifnot(isTRUE(all.equal(vested_benefit, 1122)))
 stopifnot(isTRUE(all.equal(maturity_payment, 1200)))
 stopifnot(isTRUE(all.equal(smoothing_difference, -18)))
-
-cat("Unit-linked fund and policy\n")
-print(fund)
-cat(sprintf("Units purchased: %.0f\n", purchase_units))
-cat(sprintf("Later value: £%.2f\n", later_value))
-cat(sprintf("Value after policy charge: £%.2f\n", net_policy_value))
-
-cat("\nWith-profits policy\n")
-cat(sprintf("Asset share: £%.2f\n", asset_share))
-cat(sprintf("Vested maturity benefit: £%.2f\n", vested_benefit))
-cat(sprintf("Maturity payment: £%.2f\n", maturity_payment))
-cat(sprintf("Payment less asset share: £%.2f\n", smoothing_difference))

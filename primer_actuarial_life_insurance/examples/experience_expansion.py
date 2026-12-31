@@ -58,9 +58,9 @@ assert math.isclose(investment_variance, 10000)
 print(f"Lapses: {observed_lapse_rate:.1%}, "
       f"A/E {lapse_actual_to_expected:.0%}")
 print(f"Maintenance: £{expense_per_year:.2f} per policy-year; "
-      f"adverse £{expense_variance:,.0f}")
+      f"actual less expected (£): {expense_variance:+,.0f}")
 print(f"Investment: {investment_return:.1%}; "
-      f"favourable £{investment_variance:,.0f}")
+      f"actual less expected (£): {investment_variance:+,.0f}")
 print(table.to_string(index=False))
 print(f"Smoothed central rate {smoothed_rate:.3%}; "
       f"q {annual_probability:.5%}; deaths {expected_deaths:.2f}")
