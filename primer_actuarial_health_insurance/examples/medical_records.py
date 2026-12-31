@@ -1,0 +1,229 @@
+# sync:begin medical-records
+from itertools import cycle
+
+import pandas as pd
+
+# Year -1 is 2024. Cover includes the start and excludes the end.
+groups = pd.DataFrame(
+    [("A", 75, 65, 15, 9), ("B", 25, 22, 10, 12)],
+    columns=["group", "members", "users", "visits_per_month", "admission_months"],
+)
+terms = pd.DataFrame(
+    [("visit", 100, 20), ("admission", 2100, 100)],
+    columns=["service", "allowed", "excess"],
+)
+months = pd.date_range("2024-01-01", periods=12, freq="MS")
+
+# Cycle only through users. This allocation is stipulated, not estimated.
+roster, events = [], []
+for group in groups.itertuples():
+    ids = [f"{group.group}{i:03d}" for i in range(1, group.members + 1)]
+    roster.extend((member, group.group) for member in ids)
+    users = cycle(ids[:group.users])
+
+    for month in months:
+        services = ["visit"] * group.visits_per_month
+        if month.month <= group.admission_months:
+            services.append("admission")
+        for service in services:
+            events.append((next(users), month + pd.Timedelta(days=14), service))
+
+enrolment = pd.DataFrame(roster, columns=["member", "group"])
+enrolment["policy"] = "P" + (enrolment.index + 1).astype(str)
+enrolment["start"] = months.min()
+enrolment["end"] = months.max() + pd.offsets.MonthBegin()
+lines = pd.DataFrame(events, columns=["member", "service_date", "service"])
+number = (lines.index + 1).astype(str)
+lines["line_id"] = lines.service.map({"visit": "V", "admission": "A"}) + number
+lines["report_id"] = "R" + number
+lines["reported"] = lines.service_date + pd.offsets.MonthEnd()
+
+# Intersect each cover interval with each month. Both end dates are exclusive.
+def covered_months(roster):
+    calendar = pd.DataFrame({"month": months, "next_month": months + pd.offsets.MonthBegin()})
+    assert roster[["start", "end"]].notna().all().all()
+    assert (roster.start < roster.end).all()
+    exposure = roster.merge(calendar, how="cross")
+    start = exposure[["start", "month"]].max(axis=1)
+    end = exposure[["end", "next_month"]].min(axis=1)
+    days = (end - start).dt.days.clip(lower=0)
+    exposure["months"] = days / (exposure.next_month - exposure.month).dt.days
+    return exposure.groupby("member").months.sum()
+
+
+# Check cover on the service date and apply the excess to each line.
+claims = lines.merge(enrolment, how="left", validate="many_to_one")
+claims = claims.merge(terms, how="left", validate="many_to_one")
+assert claims.notna().all().all()
+assert ((claims.start <= claims.service_date) & (claims.service_date < claims.end)).all()
+
+
+def benefit(allowed, excess):
+    return (allowed - excess).clip(lower=0) * 0.80
+
+
+claims["insurer"] = benefit(claims.allowed, claims.excess)
+claims["member_share"] = claims.allowed - claims.insurer
+
+# Aggregate first so a person with several services contributes exposure once.
+cost = claims.groupby("member")[["insurer", "member_share"]].sum()
+
+
+def member_costs(roster):
+    exposure = covered_months(roster)
+    joined = roster.set_index("member").join(exposure).join(cost)
+    return joined.fillna({"insurer": 0, "member_share": 0})
+
+
+def by_group(members):
+    annual = members.groupby("group")[["months", "insurer", "member_share"]].sum()
+    annual["per_member_month"] = annual.insurer / annual.months
+    return annual
+
+
+members = member_costs(enrolment)
+non_users = members.index.difference(cost.index)
+annual = by_group(members)
+average = annual.insurer.sum() / annual.months.sum()
+
+print("Member-months and annual costs in currency units")
+print(annual.to_string())
+print("Members without services:", ", ".join(non_users))
+print(f"Total insurer benefit: {annual.insurer.sum():,.2f}")
+print(f"Insurer cost per member-month: {average:.2f}")
+# sync:end medical-records
+
+# Reconcile the closed year independently of the member allocation.
+assert enrolment.member.is_unique and enrolment.policy.is_unique
+assert lines.line_id.is_unique and lines.report_id.is_unique
+assert len(members) == 100 and members.months.eq(12).all()
+reserved = [f"A{i:03d}" for i in range(66, 76)] + ["B023", "B024", "B025"]
+assert list(non_users) == reserved
+assert annual.months.to_dict() == {"A": 900, "B": 300}
+assert claims.groupby(["group", "service"]).size().to_dict() == {
+    ("A", "visit"): 180, ("A", "admission"): 9,
+    ("B", "visit"): 120, ("B", "admission"): 12,
+}
+assert benefit(pd.Series([15, 20, 100, 2100]), pd.Series([20, 20, 20, 100])).tolist() == [
+    0, 0, 64, 1600
+]
+assert annual.insurer.to_dict() == {"A": 180 * 64 + 9 * 1600, "B": 120 * 64 + 12 * 1600}
+assert annual.member_share.to_dict() == {"A": 180 * 36 + 9 * 500, "B": 120 * 36 + 12 * 500}
+assert annual.per_member_month.to_dict() == {"A": 28.8, "B": 89.6}
+assert annual.insurer.sum() == 9 * 4800 + 3 * 3200 == 52800
+assert annual.insurer.sum() + annual.member_share.sum() == 300 * 100 + 21 * 2100
+assert average == 44
+
+# The benefit is owed once, even though cash arrives in three instalments.
+# These percentages give exact minor units for each of the two benefits.
+parts = pd.DataFrame({"lag": [0, 1, 2], "percent": [80, 15, 5]})
+payments = claims[["line_id", "reported", "insurer"]].merge(parts, how="cross")
+payments["payment_id"] = payments.index + 1
+payments["paid_on"] = [
+    date + pd.offsets.MonthEnd(lag)
+    for date, lag in zip(payments.reported, payments.lag)
+]
+payments["cents"] = (payments.insurer * payments.percent).astype(int)
+
+
+def cash_by_line(cutoff):
+    visible = payments.query("reported <= @cutoff and paid_on <= @cutoff")
+    return visible.groupby("line_id").cents.sum()
+
+
+assert payments.payment_id.is_unique
+closed = cash_by_line(pd.Timestamp("2025-02-28"))
+assert closed.eq(100 * claims.set_index("line_id").insurer).all()
+assert cash_by_line(pd.Timestamp("2024-01-31")).sum() == 4800 * 80
+
+# Compare one visit before and after the allowed fee changes.
+visit = terms.set_index("service").loc["visit"]
+bills = pd.DataFrame({"allowed": [visit.allowed, visit.allowed * 1.05]})
+bills["write_off"] = 150 - bills.allowed
+bills["balance"] = bills.allowed - visit.excess
+bills["benefit"] = benefit(bills.allowed, visit.excess)
+bills["member"] = bills.allowed - bills.benefit
+print("Clinic bill of 150, historical and revised terms")
+print(bills.to_string(index=False))
+original, revised = bills.benefit
+growth = revised / original - 1
+shortcut = original * 1.05
+print(f"Benefit growth: {growth:.2%}. Incorrect direct uplift: {shortcut:.2f}")
+assert bills.member.tolist() == [36, 37] and bills.write_off.tolist() == [50, 45]
+assert 150 - original == 86 and (150 - original) - 36 == 50
+assert revised - original == 4 and growth == 1 / 16 and shortcut == 67.20
+
+# Alternative policy. Track running amounts separately in each policy year.
+def annual_shares(years):
+    deductible_left, limit_left = 100, 110
+    previous_year = None
+    rows = []
+    for year in years:
+        if year != previous_year:
+            deductible_left, limit_left = 100, 110
+        deductible = min(80, deductible_left)
+        balance = 80 - deductible
+        shared = min(balance, (limit_left - deductible) / 0.20)
+        coinsurance = shared * 0.20
+        insurer = 0.80 * shared + (balance - shared)
+        deductible_left -= deductible
+        limit_left -= deductible + coinsurance
+        rows.append((year, deductible, coinsurance, insurer, 110 - limit_left))
+        previous_year = year
+    return pd.DataFrame(rows, columns=[
+        "year", "deductible", "coinsurance", "insurer", "member_to_date"
+    ])
+
+
+same_year = annual_shares([2024, 2024])
+reset = annual_shares([2024, 2025])
+print("Two visits of 80, first in one year and then across a reset")
+print(same_year.to_string(index=False))
+print(reset.to_string(index=False))
+assert same_year.insurer.tolist() == [0, 160 - 110]
+assert same_year.member_to_date.tolist() == [80, 110]
+assert same_year.deductible.tolist() == [80, 20]
+assert same_year.coinsurance.tolist() == [0, 10]
+assert reset.insurer.sum() == 0 and reset.member_to_date.tolist() == [80, 80]
+
+# The figure divides both services by the full exposure of each group.
+service_cost = claims.groupby(["group", "service"]).insurer.sum().unstack()
+rates = service_cost.div(annual.months, axis="index")
+print("Insurer cost per member-month by service")
+print(rates.to_string())
+assert rates.visit.to_dict() == {"A": 180 * 64 / 900, "B": 120 * 64 / 300}
+assert rates.admission.to_dict() == {"A": 9 * 1600 / 900, "B": 12 * 1600 / 300}
+assert rates.sum(axis=1).eq(annual.per_member_month).all()
+
+# Rebuild the denominator after changing a non-user's start date.
+late = enrolment.copy()
+late.loc[late.member == "A066", "start"] = pd.Timestamp("2024-01-16")
+assert not claims.member.eq("A066").any()
+late_members = member_costs(late)
+late_annual = by_group(late_members)
+late_months = late_annual.months.sum()
+late_average = late_annual.insurer.sum() / late_months
+print("A066 joins on 16 January. Revised group experience")
+print(late_annual.to_string())
+print(f"Revised portfolio member-months: {late_months:.6f}")
+print(f"Revised insurer cost per member-month: {late_average:.6f}")
+
+# Independently count 16 days of January and 11 full months.
+assert abs(late_members.loc["A066", "months"] - (11 + 16 / 31)) < 1e-10
+assert abs(late_annual.loc["A", "months"] - (900 - 15 / 31)) < 1e-10
+assert abs(late_months - (1200 - 15 / 31)) < 1e-10
+assert late_annual.loc["B"].equals(annual.loc["B"])
+assert late_annual.insurer.equals(annual.insurer)
+assert abs(late_annual.loc["A", "per_member_month"] - 25920 / (900 - 15 / 31)) < 1e-8
+assert abs(late_average - 52800 / (1200 - 15 / 31)) < 1e-8
+
+first = payments.loc[payments.line_id == "V1"].copy()
+first["outstanding_cents"] = 100 * original - first.cents.cumsum()
+print("First visit instalments and outstanding benefit in minor units")
+print(first[["payment_id", "paid_on", "cents", "outstanding_cents"]].to_string(index=False))
+assert first.payment_id.tolist() == [1, 2, 3]
+assert first.paid_on.dt.strftime("%Y-%m-%d").tolist() == [
+    "2024-01-31", "2024-02-29", "2024-03-31"
+]
+assert first.cents.tolist() == [5120, 960, 320]
+assert first.outstanding_cents.tolist() == [1280, 320, 0]

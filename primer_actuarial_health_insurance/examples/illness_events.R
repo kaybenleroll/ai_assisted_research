@@ -1,0 +1,161 @@
+# sync:begin illness-events
+library(dplyr)
+library(tibble)
+
+# Synthetic evidence flags represent assessor decisions, not diagnostic tests.
+entrants <- tibble(person = 1:10000)
+lump_sum <- 50000
+interest <- 0.05
+reports <- tibble(
+  person = 1:40,
+  report = 101:140,
+  event_day = 100,
+  clinical = person <= 35,
+  biomarker = person <= 30,
+  last_alive = if_else(person <= 3, 119, 130),
+  death_day = if_else(person <= 3, 120, NA_real_)
+)
+
+# Keep the report trail. Only identical evidence may be collapsed automatically.
+duplicate <- reports |> filter(person == 4) |> mutate(report = 141)
+register <- bind_rows(reports, duplicate)
+events <- register |> select(-report) |> distinct()
+stopifnot(!anyDuplicated(register$report), !anyDuplicated(events$person))
+cat("Reports and unique events:", nrow(register), nrow(events), "\n")
+
+classify <- function(records, days) {
+  stopifnot(
+    length(days) == 1, is.finite(days), days >= 0, days == floor(days),
+    !anyNA(records$event_day)
+  )
+  dates <- as.matrix(select(records, event_day, last_alive, death_day))
+  stopifnot(all(is.na(dates) | (is.finite(dates) & dates >= 0 & dates == floor(dates))))
+  before_event <- records$last_alive < records$event_day | records$death_day < records$event_day
+  alive_after_death <- records$last_alive >= records$death_day
+  stopifnot(!any(before_event, na.rm = TRUE), !any(alive_after_death, na.rm = TRUE))
+
+  # A missing death date does not itself establish survival.
+  records |>
+    mutate(
+      test_day = event_day + days,
+      decision = case_when(
+        !clinical | !biomarker ~ "definition failed",
+        is.na(clinical) | is.na(biomarker) ~ "pending",
+        death_day <= test_day ~ "survival failed",
+        # A confirmed later death also establishes survival through the test day.
+        last_alive >= test_day | death_day > test_day ~ "payable",
+        .default = "pending"
+      )
+    )
+}
+
+# The closed cohort contains at most one first event per entrant.
+closed_year <- function(days) {
+  decisions <- classify(events, days)
+  stopifnot(!any(decisions$decision == "pending"))
+  entrants |>
+    left_join(decisions, by = "person", relationship = "one-to-one") |>
+    mutate(
+      decision = coalesce(decision, "no event"),
+      cash = if_else(decision == "payable", lump_sum, 0)
+    )
+}
+
+base <- closed_year(30)
+cat("Year-end result by outcome\n")
+base |>
+  summarise(people = n(), paid = sum(cash), .by = decision) |>
+  print()
+
+# Change the clause separately from the incidence assumption.
+short <- closed_year(10)
+valuation <- bind_rows(standard = base, shorter = short, .id = "terms") |>
+  summarise(
+    paid = sum(cash),
+    cost_per_entrant = mean(cash) / (1 + interest),
+    .by = terms
+  )
+cat("Year-end cash and present value for 30-day and 10-day terms\n")
+print(as.data.frame(valuation), row.names = FALSE)
+
+higher <- tibble(
+  candidates = 80,
+  covered = candidates * (30 / 40),
+  qualifying = covered * (27 / 30),
+  cost_per_entrant = qualifying * lump_sum / nrow(entrants) / (1 + interest)
+)
+cat("Double incidence with the original 30-day terms\n")
+print(as.data.frame(higher), row.names = FALSE)
+
+# Separate follow-up scenarios. No settlement date is assumed after year end.
+late <- tibble(
+  person = "L", event_day = 350,
+  clinical = TRUE, biomarker = TRUE,
+  last_alive = c(365, 380, 369),
+  death_day = c(NA, NA, 370)
+)
+updates <- classify(late, 30)
+cat("One pending record and two possible resolutions\n")
+print(select(updates, person, last_alive, death_day, test_day, decision))
+
+# Only the accelerated rider uses part of a separate death benefit.
+cover <- tibble(
+  arrangement = c("standalone", "additional", "accelerated"),
+  illness = lump_sum,
+  death_cover = c(0, 100000, 100000),
+  remaining = death_cover - if_else(arrangement == "accelerated", illness, 0)
+)
+cat("Death cover remaining after payment of the illness benefit\n")
+print(cover)
+# sync:end illness-events
+
+check <- function(actual, target) {
+  stopifnot(length(actual) == length(target), all(abs(actual - target) < 1e-9))
+}
+
+# The mutually exclusive entrant sets come from the original case design.
+people <- split(base$person, base$decision)
+stopifnot(
+  identical(people[["no event"]], 41:10000),
+  identical(people[["definition failed"]], 31:40),
+  identical(people[["survival failed"]], 1:3),
+  identical(people[["payable"]], 4:30),
+  nrow(register) == 41, nrow(events) == 40, nrow(base) == 10000,
+  sum(base$cash) == 1350000
+)
+chain <- (40 / 10000) * (30 / 40) * (27 / 30)
+check(mean(base$cash) / 1.05, chain * 50000 / 1.05)
+check(higher$cost_per_entrant, 2 * mean(base$cash) / 1.05)
+check(short$person[short$cash > base$cash], 1:3)
+check(sum(short$cash) - sum(base$cash), 3 * 50000)
+
+boundary <- late |> slice(1) |> mutate(death_day = 380, last_alive = 379)
+nullable <- late |> mutate(across(c(last_alive, death_day), as.integer))
+unknown <- nullable |> slice(1) |> mutate(last_alive = NA_integer_)
+later_death <- boundary |> mutate(last_alive = 380, death_day = 381)
+missing_flag <- late |> slice(2) |> mutate(clinical = NA)
+stopifnot(
+  identical(updates$decision, c("pending", "payable", "survival failed")),
+  identical(classify(nullable, 30)$decision, updates$decision),
+  classify(unknown, 30)$decision == "pending",
+  classify(later_death, 30)$decision == "payable",
+  classify(mutate(later_death, last_alive = 365), 30)$decision == "payable",
+  classify(mutate(later_death, last_alive = NA_real_), 30)$decision == "payable",
+  classify(boundary, 30)$decision == "survival failed",
+  classify(missing_flag, 30)$decision == "pending"
+)
+
+expect_invalid <- function(records, days) {
+  result <- try(classify(records, days), silent = TRUE)
+  stopifnot(inherits(result, "try-error"))
+}
+
+for (days in c(-1, 0.5, NA_real_)) expect_invalid(late, days)
+expect_invalid(mutate(boundary, event_day = NA_real_), 30)
+expect_invalid(mutate(boundary, event_day = -1), 30)
+expect_invalid(mutate(boundary, last_alive = 349), 30)
+expect_invalid(mutate(boundary, last_alive = 379.5), 30)
+expect_invalid(mutate(boundary, death_day = 349), 30)
+expect_invalid(mutate(boundary, last_alive = 380), 30)
+expect_invalid(mutate(boundary, last_alive = 381), 30)
+check(cover$remaining, c(0, 100000, 50000))

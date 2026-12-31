@@ -1,0 +1,327 @@
+# sync:begin medical-ledger
+library(dplyr)
+library(tidyr)
+library(tibble)
+
+# One report per service, approved on receipt. Cash is booked in minor units.
+service_lines <- function(batch, treated, reported_on, visits_a, visits_b,
+                          admits_a, admits_b) {
+  tibble(
+    group = c("A", "B", "A", "B"),
+    service = c("visit", "visit", "admission", "admission"),
+    count = c(visits_a, visits_b, admits_a, admits_b)
+  ) |>
+    uncount(count, .id = "number") |>
+    transmute(
+      line_id = paste(batch, group, service, number, sep = "-"),
+      group, service,
+      service_date = as.Date(treated),
+      reported = as.Date(reported_on),
+      month = format(service_date, "%Y-%m"),
+      benefit = if_else(service == "visit", 6800, 168400)
+    )
+}
+
+# No payment date appears twice for one line in this example.
+transfer <- function(lines, date, amount) {
+  tibble(
+    line_id = lines$line_id,
+    payment_id = paste(line_id, date, sep = ":"),
+    paid_on = as.Date(date),
+    cents = amount
+  )
+}
+
+jan <- service_lines("J", "2026-01-15", "2026-01-31", 12, 18, 1, 1)
+feb <- service_lines("F", "2026-02-15", "2026-02-28", 14, 18, 0, 2)
+mar <- service_lines("M", "2026-03-15", "2026-03-31", 5, 6, 1, 1)
+reports <- bind_rows(jan, feb, mar)
+
+# The March B admission is only partly settled. Other known March lines are paid.
+partial <- mar$group == "B" & mar$service == "admission"
+payments <- bind_rows(
+  transfer(jan, "2026-01-31", jan$benefit * 80 / 100),
+  transfer(jan, "2026-02-28", jan$benefit * 15 / 100),
+  transfer(jan, "2026-03-31", jan$benefit * 5 / 100),
+  transfer(feb, "2026-02-28", feb$benefit * 80 / 100),
+  transfer(feb, "2026-03-31", feb$benefit * 15 / 100),
+  transfer(mar, "2026-03-31", if_else(partial, 128400, mar$benefit))
+)
+# sync:end medical-ledger
+
+# sync:begin medical-runoff
+period_start <- as.Date("2026-01-01")
+period_end <- as.Date("2026-03-31")
+
+quarter_services <- function(reports) {
+  # Derive the month from the service date, even if a stored label is stale.
+  reports |>
+    filter(between(service_date, period_start, period_end)) |>
+    mutate(month = format(service_date, "%Y-%m"))
+}
+
+snapshot <- function(reports, payments, cutoff) {
+  stopifnot(
+    inherits(cutoff, "Date"), length(cutoff) == 1, !is.na(cutoff),
+    cutoff >= period_start,
+    !anyNA(reports$reported), !anyNA(payments$paid_on)
+  )
+
+  # Report and cash dates are also the dates of first availability here.
+  known <- reports |> filter(reported <= cutoff)
+  visible <- payments |> filter(paid_on <= cutoff)
+  stopifnot(
+    !anyNA(known$service_date), is.numeric(visible$cents),
+    all(is.finite(visible$cents)), all(visible$cents >= 0),
+    all(visible$cents == floor(visible$cents)),
+    !anyDuplicated(known$line_id), !anyDuplicated(visible$payment_id),
+    all(visible$line_id %in% known$line_id),
+    all(known$service_date <= known$reported)
+  )
+  dated <- visible |>
+    left_join(select(known, line_id, reported), by = "line_id", relationship = "many-to-one")
+  stopifnot(all(dated$paid_on >= dated$reported))
+
+  # Keep the service period fixed even when the cut-off moves to May.
+  known <- quarter_services(known)
+  visible <- visible |> semi_join(known, by = "line_id")
+
+  # Sum instalments before joining, keeping reports with no payment yet.
+  paid <- visible |> summarise(paid = sum(cents), .by = line_id)
+  lines <- known |>
+    left_join(paid, by = "line_id", relationship = "one-to-one") |>
+    replace_na(list(paid = 0))
+  stopifnot(all(lines$paid <= lines$benefit))
+
+  lines |>
+    summarise(across(c(benefit, paid), ~ sum(.x) / 100), .by = month) |>
+    mutate(known_unpaid = benefit - paid)
+}
+
+# Each diagonal contains only payments visible at that month end.
+cutoff <- as.Date("2026-03-31")
+frozen <- snapshot(reports, payments, cutoff)
+dates <- seq(as.Date("2026-02-01"), by = "month", length.out = 3) - 1
+service_months <- format(dates, "%Y-%m")
+diagonals <- lapply(seq_along(dates), function(i) {
+  snapshot(reports, payments, dates[i]) |>
+    transmute(month, age = i - match(month, service_months), paid)
+})
+
+triangle <- bind_rows(diagonals) |>
+  pivot_wider(names_from = age, names_prefix = "age_", values_from = paid)
+cat("Cumulative cash by service month and age, in currency units\n")
+display <- triangle |>
+  mutate(across(starts_with("age_"), ~ if_else(is.na(.x), "", sprintf("%.2f", .x))))
+print(as.data.frame(display), row.names = FALSE)
+cat("Reports and cash at 31 March\n")
+print(as.data.frame(frozen), row.names = FALSE)
+
+# The instalments belong to the closed 2024 experience, not a fit to 2026.
+january_cost <- 25 * 64 + 2 * 1600
+history <- tibble(age = 0:2, instalment = c(80, 15, 5)) |>
+  mutate(
+    cash = january_cost * instalment / 100,
+    paid_to_date = cumsum(cash),
+    completion = paid_to_date / january_cost
+  )
+cat("January 2024 settlement by age, in currency units\n")
+print(as.data.frame(history), row.names = FALSE)
+historical <- history |> select(age, completion)
+basis <- frozen |>
+  mutate(age = length(dates) - match(month, service_months)) |>
+  left_join(historical, by = "age", relationship = "many-to-one")
+expected <- 3 * (30.8 * 68 + 2.2 * 1684)
+
+estimate <- function(data) {
+  stopifnot(all(data$completion > 0 & data$completion <= 1))
+  result <- data |>
+    mutate(
+      ultimate = paid / completion,
+      unpaid = ultimate - paid,
+      unseen = ultimate - benefit
+    )
+  if (any(result$unseen < -1e-8)) stop("Estimate below fixed reported benefits")
+  result
+}
+
+# Change only March. Store both estimates before obtaining the later records.
+stress <- basis |>
+  mutate(completion = if_else(month == "2026-03", 0.55, completion))
+estimates <- bind_rows(
+  historical = estimate(basis), delay = estimate(stress), .id = "scenario"
+)
+quarter <- estimates |>
+  summarise(
+    across(c(ultimate, paid, known_unpaid, unseen, unpaid), sum),
+    .by = scenario
+  ) |>
+  mutate(expected = expected, actual_to_expected_pct = 100 * ultimate / expected)
+
+# Keep full precision in the calculations. Round only the display tables.
+round_values <- function(data) {
+  data |> mutate(across(where(is.numeric), ~ round(.x, 2)))
+}
+cat("Estimated benefits by month and scenario\n")
+print(as.data.frame(round_values(estimates)), row.names = FALSE)
+cat("First-quarter estimates at 31 March, before later reports\n")
+print(as.data.frame(round_values(quarter)), row.names = FALSE)
+# sync:end medical-runoff
+
+# Independent checks from the service counts and the approved unpaid balances.
+check <- function(value, target) {
+  stopifnot(length(value) == length(target), all(abs(value - target) < 1e-8))
+}
+stopifnot(
+  all(reports$service_date <= reports$reported),
+  all(rowSums(!is.na(select(triangle, starts_with("age_")))) == 3:1),
+  all(payments$cents == trunc(payments$cents)),
+  sum(payments$cents) == 1439080
+)
+check(history$paid_to_date, c(3840, 4560, 4800))
+check(triangle$age_0, c(4326.40, 4435.20, 3716))
+check(na.omit(triangle$age_1), c(5137.60, 5266.80))
+check(na.omit(triangle$age_2), 5408)
+check(frozen$benefit, c(30 * 68 + 2 * 1684, 32 * 68 + 2 * 1684, 4116))
+check(sum(frozen$paid), sum(payments$cents) / 100)
+# Group by payment month, independently of the service-month triangle.
+cash_month <- payments |>
+  mutate(month = format(paid_on, "%Y-%m")) |>
+  summarise(cents = sum(cents), .by = month)
+stopifnot(identical(cash_month$month, c("2026-01", "2026-02", "2026-03")))
+check(cash_month$cents, c(432640, 524640, 481800))
+check(sum(cash_month$cents) / 100, sum(frozen$paid))
+
+expect_invalid_snapshot <- function(reports, payments, date) {
+  failed <- try(snapshot(reports, payments, date), silent = TRUE)
+  stopifnot(inherits(failed, "try-error"))
+}
+
+expect_invalid_snapshot(reports, payments, as.Date(NA))
+expect_invalid_snapshot(reports, payments, as.Date("2025-12-31"))
+for (field in c("service_date", "reported")) {
+  undated <- reports
+  undated[[field]][1] <- as.Date(NA)
+  expect_invalid_snapshot(undated, payments, cutoff)
+}
+for (date in list(as.Date(NA), as.Date("2026-01-30"))) {
+  invalid_cash <- payments
+  invalid_cash$paid_on[1] <- date
+  expect_invalid_snapshot(reports, invalid_cash, cutoff)
+}
+
+for (amount in c(NA_real_, Inf, -1, 0.5)) {
+  invalid_cash <- payments
+  invalid_cash$cents[1] <- amount
+  expect_invalid_snapshot(reports, invalid_cash, cutoff)
+}
+
+# Correct a service date while leaving its old January label in the file.
+shifted <- service_lines("S", "2026-01-15", "2026-02-28", 1, 0, 0, 0) |>
+  mutate(service_date = as.Date("2026-02-15"))
+shifted_cash <- transfer(shifted, "2026-02-28", 6800)
+reclassified <- snapshot(shifted, shifted_cash, cutoff)
+stopifnot(identical(reclassified$month, "2026-02"))
+check(reclassified$benefit, 68)
+check(reclassified$paid, 68)
+
+# The missing service date matters only once the report is available.
+future <- shifted |> mutate(reported = as.Date("2026-04-30"), service_date = as.Date(NA))
+extended <- bind_rows(reports, future)
+stopifnot(identical(snapshot(extended, payments, cutoff), frozen))
+expect_invalid_snapshot(extended, payments, as.Date("2026-04-30"))
+
+check(sum(frozen$known_unpaid), 277.20 + 400)
+check(expected, 17397.60)
+benchmarks <- tibble(
+  scenario = c("historical", "delay"),
+  residual = c(529, 3716 * 100 / 55 - 4116)
+)
+tested <- quarter |> left_join(benchmarks, by = "scenario")
+check(tested$unseen, tested$residual)
+check(tested$unpaid, 677.20 + tested$residual)
+check(tested$ultimate, 15068 + tested$residual)
+check(tested$ultimate, tested$unpaid + 14390.80)
+check(tested$actual_to_expected_pct, (15068 + tested$residual) / 17397.60 * 100)
+
+for (invalid in c(0, 1)) {
+  # At 100% March cash would be the whole cost, below approved benefits.
+  bad <- basis |> mutate(completion = if_else(month == "2026-03", invalid, completion))
+  stopifnot(inherits(try(estimate(bad), silent = TRUE), "try-error"))
+}
+
+# sync:begin medical-closure
+# The separate May file contains later evidence about the same quarter.
+late <- service_lines("L", "2026-03-15", "2026-04-30", 10, 14, 0, 1)
+late_visits <- late |> filter(service == "visit")
+late_admission <- late |> filter(service == "admission")
+later_cash <- bind_rows(
+  transfer(feb, "2026-04-30", feb$benefit * 5 / 100),
+  transfer(mar[partial, ], "2026-04-30", 40000),
+  transfer(late_visits, "2026-04-30", late_visits$benefit),
+  transfer(late_admission, "2026-04-30", 131240),
+  transfer(late_admission, "2026-05-31", 37160)
+)
+
+all_reports <- bind_rows(reports, late)
+all_cash <- bind_rows(payments, later_cash)
+closure <- as.Date("2026-05-31")
+closed <- snapshot(all_reports, all_cash, closure)
+quarter_reports <- all_reports |> filter(reported <= closure) |> quarter_services()
+quarter_cash <- all_cash |>
+  filter(paid_on <= closure) |>
+  semi_join(quarter_reports, by = "line_id")
+paid_later <- quarter_cash |>
+  filter(paid_on > cutoff) |>
+  summarise(cash = sum(cents) / 100, .by = paid_on)
+actual <- sum(closed$benefit)
+errors <- quarter |> transmute(scenario, shortfall = actual - ultimate)
+
+cat(sprintf("At May closure review, unpaid at 31 March: %.2f. Unseen then: %.2f.\n",
+            sum(paid_later$cash), actual - sum(frozen$benefit)))
+cat("Cash paid after 31 March for first-quarter services\n")
+print(as.data.frame(paid_later), row.names = FALSE)
+cat("Benefits at 31 May and earlier estimates' shortfalls\n")
+print(as.data.frame(closed), row.names = FALSE)
+print(as.data.frame(round_values(errors)), row.names = FALSE)
+cat(sprintf("Closed claims: %.2f. Actual to expected: %.2f%%\n",
+            actual, 100 * actual / expected))
+
+# Attribute the difference using the renewal benefits per service.
+drivers <- quarter_reports |>
+  count(service, name = "observed") |>
+  mutate(
+    expected = if_else(service == "visit", 30.8, 2.2) * 3,
+    unit_cost = if_else(service == "visit", 68, 1684),
+    difference = (observed - expected) * unit_cost
+  )
+cat("Contribution to the difference from the renewal forecast\n")
+print(as.data.frame(drivers), row.names = FALSE)
+cat(sprintf("Total excess over forecast: %.2f\n", sum(drivers$difference)))
+# sync:end medical-closure
+
+# The later file must not affect a reconstructed March snapshot.
+# A paid April visit belongs outside the first quarter, even at closure.
+april <- service_lines("X", "2026-04-15", "2026-04-30", 1, 0, 0, 0)
+extra_reports <- bind_rows(all_reports, april)
+extra_cash <- bind_rows(all_cash, transfer(april, "2026-04-30", 6800))
+stopifnot(
+  identical(snapshot(all_reports, all_cash, cutoff), frozen),
+  identical(snapshot(extra_reports, extra_cash, closure), closed),
+  all(closed$known_unpaid == 0),
+  sum(quarter_cash$cents) == 100 * (97 * 68 + 7 * 1684),
+  sum(quarter_cash$cents) == 1838400
+)
+check(paid_later$cash, c(3621.60, 371.60))
+check(sum(paid_later$cash), 3993.20)
+check(actual, sum(frozen$paid) + sum(paid_later$cash))
+check(actual - sum(frozen$benefit), 24 * 68 + 1684)
+march <- closed |> filter(month == "2026-03")
+check(march$benefit, 35 * 68 + 3 * 1684)
+check(frozen$paid[frozen$month == "2026-03"] / march$benefit, 0.50)
+check(errors$shortfall[errors$scenario == "historical"], 2787)
+check(errors$shortfall[errors$scenario == "delay"], 7432 - 3716 / 0.55)
+check(sum(drivers$difference), actual - expected)
+check(actual - expected, 986.40)
+check(drivers$difference[drivers$service == "visit"], 312.80)
+check(drivers$difference[drivers$service == "admission"], 673.60)

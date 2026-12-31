@@ -1,0 +1,173 @@
+# sync:begin income-duration
+library(dplyr)
+library(tibble)
+
+# Place all 100 onsets on 1 January 2026. Exit before the month-end payment.
+exposed <- 5000
+onsets <- 100
+deferred <- 2
+benefit <- 1200
+interest <- 0.01
+exits <- tibble(
+  month = 1:5,
+  due = seq(as.Date("2026-02-01"), by = "month", length.out = 5) - 1,
+  recovered = c(18, 18, 9, 9, 18),
+  died = c(2, 2, 1, 1, 2)
+)
+
+duration <- function(records, rate = interest) {
+  counts <- as.matrix(select(records, recovered, died))
+  stopifnot(all(is.finite(counts)), all(counts >= 0), all(counts == floor(counts)))
+  rows <- records |>
+    mutate(
+      end = onsets - cumsum(recovered + died),
+      start = lag(end, default = onsets)
+    )
+  stopifnot(all(rows$end >= 0))
+
+  rows |>
+    mutate(
+      # The chance of continuing this month depends on who is still disabled.
+      conditional = end / na_if(start, 0),
+      # Once everyone has left, the conditional fraction is undefined.
+      from_onset = cumprod(coalesce(conditional, 1)),
+      payable = if_else(month > deferred, benefit, 0),
+      cash = end * payable,
+      expected = from_onset * payable,
+      pv = expected / (1 + rate)^month
+    )
+}
+
+base <- duration(exits)
+slow <- exits |> mutate(recovered = c(18, 18, 7, 7, 14)) |> duration()
+cat("Disability spells, exits and total cash by payment date\n")
+print(select(base, due, start, recovered, died, end, cash))
+cat("Continuance, expected payment and present value per onset\n")
+print(as.data.frame(select(base, month, conditional, from_onset, expected, pv)))
+
+comparison <- bind_rows(base = base, slower = slow, .id = "scenario") |>
+  summarise(
+    end_counts = paste(end, collapse = ", "),
+    per_onset = sum(pv),
+    per_exposed = per_onset * onsets / exposed,
+    .by = scenario
+  )
+cat("Month-end counts and discounted costs by recovery assumption\n")
+print(as.data.frame(comparison), digits = 7, row.names = FALSE)
+
+# Both the denominator and the discount origin change at the end of month two.
+at_deferral <- base |> filter(month == deferred) |> pull(end)
+remaining <- base |>
+  filter(month > deferred) |>
+  mutate(value_now = cash / (1 + interest)^(month - deferred))
+conditional_value <- sum(remaining$value_now) / at_deferral
+cat(sprintf("Per continuing claim at end of month two: %.2f\n", conditional_value))
+
+# Separate ten-spell file. C was still disabled at its last assessment.
+follow_up <- tibble(
+  spell = LETTERS[1:10],
+  last_month = rep(1:2, c(4, 6)),
+  status = c("recovered", "died", "censored", "recovered",
+             "recovered", "died", rep("open", 4))
+) |>
+  left_join(select(exits, month, due), by = c("last_month" = "month")) |>
+  rename(last_seen = due)
+
+continuance <- function(records) {
+  # Count exits first, then remove those lost to follow-up.
+  statuses <- c("recovered", "died", "censored", "open")
+  stopifnot(!anyNA(records$last_seen), all(records$status %in% statuses))
+  records |>
+    summarise(
+      recovered = sum(status == "recovered"),
+      died = sum(status == "died"),
+      censored = sum(status == "censored"),
+      open = sum(status == "open"),
+      .by = last_seen
+    ) |>
+    arrange(last_seen) |>
+    mutate(
+      risk = vapply(last_seen, function(day) sum(records$last_seen >= day), 0L),
+      continuing = risk - recovered - died,
+      estimate = cumprod(continuing / risk)
+    )
+}
+
+miscoded <- follow_up |>
+  mutate(status = if_else(spell == "C", "recovered", status))
+wrong <- last(continuance(miscoded)$estimate)
+correct <- continuance(follow_up)
+cat(sprintf("Incorrect month-two estimate: %.1f%%\n", 100 * wrong))
+cat("After restoring C's last observed status\n")
+print(select(correct, last_seen, risk, recovered, died, continuing, estimate))
+
+# Isolate two known cash flows. Rates here are effective monthly rates.
+timing <- tibble(
+  rate = c(0, 0.01, 0.02),
+  asset = 1000 / (1 + rate)^3,
+  liability = 1000 / (1 + rate)^5
+)
+cat("Present values of month-three receipt and month-five payment\n")
+print(as.data.frame(timing), row.names = FALSE)
+
+# Separate annual contracts. The numbers staying are scenario assumptions.
+renewal <- tribble(
+  ~terms,                     ~retained, ~price,
+  "guaranteed",                      90,    100,
+  "revised",                         80,    120,
+  "revised, equal retention",        90,    120
+) |>
+  mutate(premium = retained * price, claims = retained * 110,
+         balance = premium - claims)
+cat("Year two, from 100 members paying 100 each in year one\n")
+print(renewal, width = Inf)
+# sync:end income-duration
+
+check <- function(actual, target) {
+  stopifnot(length(actual) == length(target), all(abs(actual - target) < 1e-9))
+}
+
+# Independently count spells with zero, one, two or three payments.
+path_value <- function(counts) {
+  payments <- 1200 / 1.01^(3:5)
+  sum(counts * c(0, cumsum(payments))) / 100
+}
+
+check(base$end, c(80, 60, 50, 40, 20))
+check(slow$end, c(80, 60, 52, 44, 28))
+check(base$cash, c(0, 0, 60000, 48000, 24000))
+check(base$from_onset, base$end / 100)
+check(slow$from_onset, slow$end / 100)
+benchmark <- c(path_value(c(50, 10, 20, 20)), path_value(c(48, 8, 16, 28)))
+check(comparison$per_onset, benchmark)
+check(comparison$per_exposed, benchmark / 50)
+check(sum(duration(exits, rate = 0)$pv), 1320)
+check(conditional_value, sum(base$pv) * 100 * 1.01^2 / 60)
+check(correct$risk, c(10, 6))
+check(wrong, 4 / 10)
+check(last(correct$estimate), 7 / 15)
+
+# Reject impossible exits even when the other category offsets the error.
+for (pair in list(c(-1, 2), c(2, -1), c(0.5, 1.5), c(99, 2), c(60, 2))) {
+  invalid <- exits
+  invalid$recovered[2] <- pair[1]
+  invalid$died[2] <- pair[2]
+  stopifnot(inherits(try(duration(invalid), silent = TRUE), "try-error"))
+}
+exhausted <- exits |> mutate(recovered = c(100, 0, 0, 0, 0), died = 0) |> duration()
+stopifnot(all(exhausted$from_onset == 0), all(exhausted$pv == 0),
+          all(is.na(exhausted$conditional[-1])))
+
+# Reclassify the other exit type as censored after each month's exits.
+for (absent in c("died", "recovered")) {
+  sample <- follow_up |> mutate(status = if_else(status == absent, "censored", status))
+  observed <- continuance(sample)
+  stopifnot(all(observed[[absent]] == 0))
+  expected <- if (absent == "died") 8 / 10 * 5 / 6 else 9 / 10 * 5 / 6
+  check(last(observed$estimate), expected)
+}
+
+check(timing$asset * (1 + timing$rate)^3, rep(1000, 3))
+check(timing$liability * (1 + timing$rate)^5, rep(1000, 3))
+check(timing$asset / timing$liability, (1 + timing$rate)^2)
+check(renewal$balance, c(-900, 800, 900))

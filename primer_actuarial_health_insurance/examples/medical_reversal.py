@@ -1,0 +1,125 @@
+# sync:begin medical-reversal
+import numpy as np
+import pandas as pd
+
+# Separate from the claims ledger. Positive cents mean cash paid out.
+transactions = pd.DataFrame([
+    ("T1", "V1", "2024-01-31", "transfer", None, 5120),
+    ("T2", "V1", "2024-02-01", "reversal", "T1", -5120),
+    ("T3", "V1", "2024-02-02", "reissue", "T2", 5120),
+], columns=["id", "service", "posted", "kind", "linked_to", "cents"])
+transactions["posted"] = pd.to_datetime(transactions.posted)
+
+
+def net_cash(records, cutoff):
+    # A midnight timestamp represents a whole day, including all its postings.
+    if not isinstance(cutoff, pd.Timestamp) or cutoff.tz is not None:
+        raise ValueError("Expected a date-only cut-off")
+    if cutoff != cutoff.normalize():
+        raise ValueError("Expected a date-only cut-off")
+    posted = records.posted
+    if not pd.api.types.is_datetime64_any_dtype(posted) or posted.dt.tz is not None:
+        raise ValueError("Expected date-only postings")
+    if posted.isna().any() or not posted.eq(posted.dt.normalize()).all():
+        raise ValueError("Missing or invalid posting date")
+
+    visible = records.loc[records.posted <= cutoff]
+    if visible.id.isna().any() or not visible.id.is_unique:
+        raise ValueError("Missing or duplicate transaction ID")
+    kinds = ["transfer", "reversal", "reissue"]
+    if visible.service.isna().any() or not visible.kind.isin(kinds).all():
+        raise ValueError("Missing service or invalid transaction type")
+    if not visible.linked_to.isna().eq(visible.kind.eq("transfer")).all():
+        raise ValueError("Only transfers may omit a link")
+
+    cents = visible.cents
+    if cents.dtype.kind not in "iuf" or cents.isna().any() or not np.isfinite(cents).all():
+        raise ValueError("Expected finite amounts")
+    if not cents.mod(1).eq(0).all():
+        raise ValueError("Expected whole cents")
+    reversal = visible.kind.eq("reversal")
+    if cents.eq(0).any() or not cents.lt(0).eq(reversal).all():
+        raise ValueError("Incorrect transaction sign")
+
+    # Each correction must point to a visible, earlier posting for this service.
+    corrections = visible.loc[visible.kind.ne("transfer")]
+    if not corrections.linked_to.is_unique:
+        raise ValueError("Repeated correction link")
+    links = corrections.merge(
+        visible, left_on="linked_to", right_on="id", how="left",
+        suffixes=("", "_prior"), validate="one_to_one",
+    )
+    if links.id_prior.isna().any():
+        raise ValueError("Orphan correction")
+    expected = links.kind.map({"reversal": "transfer", "reissue": "reversal"})
+    valid = (
+        links.kind_prior.eq(expected)
+        & links.service.eq(links.service_prior)
+        & links.posted.gt(links.posted_prior)
+        & links.cents.eq(-links.cents_prior)
+    )
+    if not valid.all():
+        raise ValueError("Inconsistent correction")
+    return visible.cents.sum()
+
+
+dates = pd.date_range("2024-01-30", "2024-02-02")
+snapshots = pd.DataFrame({"as_of": dates})
+snapshots["net_cents"] = [net_cash(transactions, date) for date in dates]
+print(transactions.to_string(index=False))
+print(snapshots.to_string(index=False))
+# sync:end medical-reversal
+
+# The reissue leaves one net first instalment. Add the two later instalments.
+assert snapshots.net_cents.tolist() == [0, 5120, 0, 5120]
+assert snapshots.net_cents.diff().dropna().tolist() == [5120, -5120, 5120]
+assert snapshots.net_cents.iloc[-1] + 960 + 320 == 6400
+
+def expect_invalid(records, message, cutoff=dates[-1]):
+    try:
+        net_cash(records, cutoff)
+    except ValueError as error:
+        assert message in str(error)
+    else:
+        raise AssertionError("Invalid history accepted")
+
+
+# A missing original or a repeated ID must stop the calculation.
+orphan = transactions.loc[transactions.id.ne("T1")]
+duplicate = pd.concat([transactions, transactions.iloc[[0]]], ignore_index=True)
+expect_invalid(orphan, "Orphan correction")
+expect_invalid(duplicate, "duplicate")
+for amount, message in [
+    (pd.NA, "finite"), (np.inf, "finite"), (-np.inf, "finite"),
+    (5120.5, "whole cents"), (0, "sign"),
+]:
+    invalid = transactions.astype({"cents": "Float64"})
+    invalid.loc[0, "cents"] = amount
+    expect_invalid(invalid, message)
+expect_invalid(transactions.assign(cents=-transactions.cents), "sign")
+
+for date in [pd.NaT, pd.Timestamp("2024-02-02 12:00"), "2024-02-02"]:
+    expect_invalid(transactions, "cut-off", date)
+    expect_invalid(transactions.assign(posted=date), "posting")
+
+for field, index, value, message in [
+    ("kind", 0, None, "type"),
+    ("kind", 0, "refund", "type"),
+    ("linked_to", 0, "T2", "link"),
+    ("linked_to", 1, None, "link"),
+    ("linked_to", 2, "T1", "Repeated correction link"),
+    ("linked_to", 2, "T3", "Inconsistent"),
+    ("service", 1, "V2", "Inconsistent"),
+]:
+    invalid = transactions.copy()
+    invalid.loc[index, field] = value
+    expect_invalid(invalid, message)
+
+# A later transfer changes only the snapshots that include its posting date.
+future = transactions.iloc[[0]].assign(
+    id="T4", posted=pd.Timestamp("2024-02-29"), cents=960
+)
+extended = pd.concat([transactions, future], ignore_index=True)
+assert [net_cash(extended, date) for date in dates] == snapshots.net_cents.tolist()
+assert net_cash(extended, pd.Timestamp("2024-02-29")) == 6080
+print("Invalid histories rejected. Later transfer preserved earlier snapshots.")

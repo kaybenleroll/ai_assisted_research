@@ -1,0 +1,162 @@
+# sync:begin income-duration
+import math
+
+import pandas as pd
+
+# Place all 100 onsets on 1 January 2026. Exit before the month-end payment.
+exposed, onsets = 5000, 100
+deferred, benefit, interest = 2, 1200, 0.01
+exits = pd.DataFrame({
+    "month": range(1, 6),
+    "due": pd.date_range("2026-01-31", periods=5, freq="ME"),
+    "recovered": [18, 18, 9, 9, 18],
+    "died": [2, 2, 1, 1, 2],
+})
+
+
+def duration(records, rate=interest):
+    rows = records.copy()
+    counts = rows[["recovered", "died"]]
+    if counts.isna().any().any() or not (counts.ge(0) & counts.mod(1).eq(0)).all().all():
+        raise ValueError("Exit counts must be non-negative whole numbers")
+
+    rows["end"] = onsets - (rows.recovered + rows.died).cumsum()
+    rows["start"] = rows.end.shift(fill_value=onsets)
+    if rows.end.lt(0).any():
+        raise ValueError("Exits exceed the starting risk set")
+
+    # Each conditional fraction applies only to those still disabled.
+    rows["conditional"] = rows.end / rows.start.where(rows.start.gt(0))
+    # Once everyone has left, the conditional fraction is undefined.
+    rows["from_onset"] = rows.conditional.fillna(1).cumprod()
+    rows["payable"] = rows.month.gt(deferred) * benefit
+    rows["cash"] = rows.end * rows.payable
+    rows["expected"] = rows.from_onset * rows.payable
+    rows["pv"] = rows.expected / (1 + rate) ** rows.month
+    return rows
+
+
+base = duration(exits)
+slow = duration(exits.assign(recovered=[18, 18, 7, 7, 14]))
+print("Disability spells, exits and total cash by payment date")
+print(base[["due", "start", "recovered", "died", "end", "cash"]])
+print("Continuance, expected payment and present value per onset")
+print(base[["month", "conditional", "from_onset", "expected", "pv"]])
+
+for name, rows in [("Base", base), ("Slower recovery", slow)]:
+    cost = rows.pv.sum()
+    print(name, "disabled at month ends:", rows.end.tolist())
+    print(f"Per onset: {cost:.2f}   Per exposed person: {cost * onsets / exposed:.2f}")
+
+# Just after deferral, only the continuing claims need a valuation.
+at_deferral = base.loc[base.month.eq(deferred), "end"].item()
+later = base.loc[base.month.gt(deferred)]
+remaining = later.cash / (1 + interest) ** (later.month - deferred)
+conditional_value = remaining.sum() / at_deferral
+print(f"Per continuing claim at end of month two: {conditional_value:.2f}")
+
+# Separate ten-spell file. C was still disabled at its last assessment.
+follow_up = pd.DataFrame({
+    "spell": list("ABCDEFGHIJ"),
+    "last_month": [1, 1, 1, 1, 2, 2, 2, 2, 2, 2],
+    "status": ["recovered", "died", "censored", "recovered", "recovered",
+               "died", "open", "open", "open", "open"],
+})
+follow_up["last_seen"] = follow_up.last_month.map(exits.set_index("month").due)
+
+
+def continuance(records):
+    # Censoring occurs after the exits at this assessment.
+    statuses = ["recovered", "died", "censored", "open"]
+    if records.last_seen.isna().any() or not records.status.isin(statuses).all():
+        raise ValueError("Check follow-up dates and outcomes")
+    summary = pd.crosstab(records.last_seen, records.status).reindex(
+        columns=statuses, fill_value=0
+    )
+    summary["risk"] = len(records) - summary.sum(axis=1).cumsum().shift(fill_value=0)
+    summary["continuing"] = summary.risk - summary.recovered - summary.died
+    summary["estimate"] = (summary.continuing / summary.risk).cumprod()
+    return summary
+
+
+miscoded = follow_up.replace({"status": {"censored": "recovered"}})
+wrong = continuance(miscoded).estimate.iloc[-1]
+print(f"Incorrect month-two estimate: {wrong:.1%}")
+correct = continuance(follow_up)
+print("After restoring C's last observed status")
+print(correct[["risk", "recovered", "died", "continuing", "estimate"]])
+
+# Isolate two known cash flows. Rates here are effective monthly rates.
+timing = pd.DataFrame({"rate": [0.00, 0.01, 0.02]})
+timing["asset"] = 1000 / (1 + timing.rate) ** 3
+timing["liability"] = 1000 / (1 + timing.rate) ** 5
+print("Present values of month-three receipt and month-five payment")
+print(timing.round(2))
+
+# Separate annual contracts. The numbers staying are scenario assumptions.
+renewal = pd.DataFrame({
+    "terms": ["guaranteed", "revised", "revised, equal retention"],
+    "retained": [90, 80, 90],
+    "price": [100, 120, 120],
+})
+renewal["premium"] = renewal.retained * renewal.price
+renewal["claims"] = renewal.retained * 110
+renewal["balance"] = renewal.premium - renewal.claims
+print("Year two, from 100 members paying 100 each in year one")
+print(renewal.to_string(index=False))
+# sync:end income-duration
+
+
+def check(actual, target):
+    assert math.isclose(actual, target, rel_tol=0, abs_tol=1e-9), (actual, target)
+
+
+# Independently count spells with zero, one, two or three payments.
+def path_value(counts):
+    total = 0
+    for payments, people in enumerate(counts):
+        dates = range(3, 3 + payments)
+        total += people * sum(1200 / 1.01 ** month for month in dates)
+    return total / 100
+
+
+assert base.end.tolist() == [80, 60, 50, 40, 20]
+assert slow.end.tolist() == [80, 60, 52, 44, 28]
+assert base.cash.tolist() == [0, 0, 60000, 48000, 24000]
+for rows, counts in [(base, [50, 10, 20, 20]), (slow, [48, 8, 16, 28])]:
+    assert (rows.from_onset - rows.end / 100).abs().max() < 1e-9
+    check(rows.pv.sum(), path_value(counts))
+    check(rows.pv.sum() * onsets / exposed, path_value(counts) / 50)
+
+check(duration(exits, rate=0).pv.sum(), 1320)
+check(conditional_value, path_value([50, 10, 20, 20]) * 100 * 1.01 ** 2 / 60)
+assert correct.risk.tolist() == [10, 6]
+check(continuance(miscoded).estimate.iloc[-1], 4 / 10)
+check(correct.estimate.iloc[-1], 7 / 15)
+
+# Reject impossible exits even when the other category offsets the error.
+for recovered, died in [(-1, 2), (2, -1), (0.5, 1.5), (99, 2), (60, 2)]:
+    invalid = exits.astype({"recovered": float, "died": float})
+    invalid.loc[1, ["recovered", "died"]] = [recovered, died]
+    try:
+        duration(invalid)
+    except ValueError:
+        continue
+    raise AssertionError("Invalid exits accepted")
+
+exhausted = duration(exits.assign(recovered=[100, 0, 0, 0, 0], died=0))
+assert exhausted.from_onset.eq(0).all() and exhausted.pv.eq(0).all()
+assert exhausted.conditional.iloc[1:].isna().all()
+
+# Reclassify the other exit type as censored after each month's exits.
+for absent, expected in [("died", 8 / 10 * 5 / 6), ("recovered", 9 / 10 * 5 / 6)]:
+    sample = follow_up.replace({"status": {absent: "censored"}})
+    observed = continuance(sample)
+    assert observed[absent].eq(0).all()
+    check(observed.estimate.iloc[-1], expected)
+
+for row in timing.itertuples():
+    check(row.asset * (1 + row.rate) ** 3, 1000)
+    check(row.liability * (1 + row.rate) ** 5, 1000)
+    check(row.asset / row.liability, (1 + row.rate) ** 2)
+assert renewal.balance.tolist() == [-900, 800, 900]

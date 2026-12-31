@@ -1,0 +1,181 @@
+# sync:begin medical-renewal
+library(dplyr)
+library(tidyr)
+library(tibble)
+
+# Completed 2024 records. Exposure includes members who made no claims.
+history <- tribble(
+  ~group, ~member_months, ~visit, ~admission,
+  "A",               900,    180,          9,
+  "B",               300,    120,         12
+)
+cat("Covered months and service counts in 2024\n")
+print(history)
+
+# Increase allowed fees once, then apply the original excess to each service.
+terms <- tribble(
+  ~service,    ~allowed, ~excess, ~use_factor,
+  "visit",          100,      20,        1.10,
+  "admission",     2100,     100,        1.00
+) |>
+  mutate(
+    new_allowed = allowed * 1.05,
+    old_benefit = 0.80 * pmax(allowed - excess, 0),
+    new_benefit = 0.80 * pmax(new_allowed - excess, 0)
+  )
+cat("Fee, fixed excess and insurer benefit per service\n")
+print(terms, width = Inf)
+
+# The two services share an exposure denominator within each group.
+rates <- history |>
+  pivot_longer(c(visit, admission), names_to = "service", values_to = "count") |>
+  left_join(terms, by = "service", relationship = "many-to-one") |>
+  mutate(
+    frequency = count / member_months,
+    cost_rate = frequency * old_benefit,
+    new_frequency = frequency * use_factor
+  )
+cat("Service frequency and historical benefit cost per member-month\n")
+print(select(rates, group, service, frequency, cost_rate, new_frequency))
+
+# Each scenario supplies one month's membership by group.
+renewal <- tribble(~group, ~members, "A", 60, "B", 40)
+original <- history |> transmute(group, members = member_months / 12)
+
+project <- function(membership, service_rates = rates) {
+  stopifnot(
+    !anyNA(membership$group), !anyDuplicated(membership$group),
+    all(membership$members >= 0), sum(membership$members) > 0
+  )
+
+  # Each enrolled group needs a rate for every service, even at zero use.
+  rows <- membership |>
+    cross_join(select(terms, service)) |>
+    left_join(service_rates, by = c("group", "service"), relationship = "one-to-one")
+  stopifnot(!anyNA(select(rows, frequency, new_frequency, old_benefit, new_benefit)))
+
+  rows |>
+    transmute(
+      group, service,
+      mix_count = members * frequency,
+      mix_cost = mix_count * old_benefit,
+      new_count = members * new_frequency,
+      use_cost = new_count * old_benefit,
+      new_cost = new_count * new_benefit
+    )
+}
+
+base <- project(renewal)
+alternative <- project(original)
+by_service <- base |>
+  summarise(count = sum(new_count), cost = sum(new_cost), .by = service)
+cat("Renewal month by group and service\n")
+print(as.data.frame(base), row.names = FALSE)
+cat("Renewal totals by service\n")
+print(as.data.frame(by_service), row.names = FALSE)
+alt_service <- alternative |>
+  summarise(count = sum(new_count), cost = sum(new_cost), .by = service)
+cat("Original mix at new fees and use, monthly totals by service\n")
+print(as.data.frame(alt_service), row.names = FALSE)
+
+# Retain the preceding changes at each step. The first row is the baseline.
+steps <- tibble(
+  step = c("2024 monthly average", "Change mix", "Change visit use", "Change fees"),
+  cost = c(sum(rates$count * rates$old_benefit) / 12, sum(base$mix_cost),
+           sum(base$use_cost), sum(base$new_cost)),
+  increase = cost - lag(cost)
+)
+cat("Monthly insurer cost and change from the preceding step\n")
+steps |>
+  mutate(increase = if_else(is.na(increase), "-", sprintf("%.2f", increase))) |>
+  as.data.frame() |>
+  print(row.names = FALSE)
+
+# Of every unit of premium, only 0.90 remains for claims and administration.
+fixed <- 6
+proportional <- 0.10
+quote_month <- function(rows, membership) {
+  rows |>
+    summarise(
+      monthly_claims = sum(new_cost),
+      per_member = monthly_claims / sum(membership$members),
+      premium = (per_member + fixed) / (1 - proportional)
+    )
+}
+
+quotes <- bind_rows(
+  renewal = quote_month(base, renewal),
+  original_mix = quote_month(alternative, original),
+  .id = "scenario"
+)
+quarter <- 3 * sum(base$new_cost)
+cat("Monthly claims, claims per member and premium per member\n")
+print(as.data.frame(quotes), digits = 8, row.names = FALSE)
+cat(sprintf("Expected first-quarter benefits at renewal: %.2f\n", quarter))
+
+# Separate example in member-years. Both groups must count comparable visits.
+blend <- function(weight, comparable = TRUE) {
+  stopifnot(comparable, all(weight >= 0 & weight <= 1))
+  weight * (4 / 20) + (1 - weight) * (150 / 1000)
+}
+
+sensitivity <- tibble(
+  own_weight = c(0, 0.25, 1),
+  visits_per_member_year = blend(own_weight)
+)
+cat("Sensitivity of visit frequency to the weight on own experience\n")
+print(as.data.frame(sensitivity), row.names = FALSE)
+# sync:end medical-renewal
+
+# Absolute tolerances allow binary rounding only. Do not round the quote.
+check <- function(actual, expected) {
+  stopifnot(length(actual) == length(expected), all(abs(actual - expected) < 1e-9))
+}
+
+# A change of 15 members moves the monthly cost by their rate difference.
+old_month <- (300 * 64 + 21 * 1600) / 12
+mix_month <- old_month + 15 * (89.60 - 28.80)
+use_month <- mix_month + 2.8 * 64
+fee_month <- use_month + 30.8 * 4 + 2.2 * 84
+check(steps$cost, c(old_month, mix_month, use_month, fee_month))
+
+# Scale the annual service counts directly to the new group sizes.
+visits <- (180 * 60 / 75 + 120 * 40 / 25) * 1.10 / 12
+admissions <- (9 * 60 / 75 + 12 * 40 / 25) / 12
+check(by_service$count[by_service$service == "visit"], visits)
+check(by_service$count[by_service$service == "admission"], admissions)
+check(quarter, 3 * (visits * 68 + admissions * 1684))
+
+# Reprice the original mix separately. Check each quote by balancing cash.
+check(sum(alternative$mix_cost), 4400)
+check(sum(alternative$new_cost), (300 * 1.10 * 68 + 21 * 1684) / 12)
+collected <- setNames(100 * quotes$premium, quotes$scenario)
+check(0.90 * collected["renewal"] - 600, 5799.20)
+check(0.90 * collected["original_mix"] - 600, 4817)
+check(quotes$per_member[quotes$scenario == "renewal"], 57.992)
+check(quotes$per_member[quotes$scenario == "original_mix"], 48.17)
+
+# The group order is immaterial. A group with no members may be omitted.
+reversed_groups <- renewal |> arrange(desc(group))
+check(quote_month(project(reversed_groups), reversed_groups)$monthly_claims, 5799.20)
+changed <- tribble(~group, ~members, "B", 50, "A", 40)
+check(quote_month(project(changed), changed)$monthly_claims, 40 * 31.80 + 50 * 97.28)
+only_a <- tibble(group = "A", members = 90)
+check(quote_month(project(only_a), only_a)$premium, 42)
+
+expect_rejection <- function(membership, service_rates = rates) {
+  result <- try(project(membership, service_rates), silent = TRUE)
+  stopifnot(inherits(result, "try-error"))
+}
+
+expect_rejection(tribble(~group, ~members, "A", 90, "C", 10))
+expect_rejection(tribble(~group, ~members, "A", 90, "A", 10))
+expect_rejection(tribble(~group, ~members, "A", 90, "B", -10))
+expect_rejection(renewal, filter(rates, group != "A" | service != "visit"))
+cat("Reversed groups and A only checked. Invalid membership and missing rates rejected\n")
+
+check(blend(c(0, 0.25, 1)), c(0.15, 0.15 + (0.20 - 0.15) / 4, 0.20))
+# The reference now includes telephone visits excluded from the subgroup.
+rejected <- try(blend(0.25, comparable = FALSE), silent = TRUE)
+stopifnot(inherits(rejected, "try-error"))
+cat("Incompatible reference rejected\n")

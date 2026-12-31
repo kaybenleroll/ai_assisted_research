@@ -1,0 +1,261 @@
+# sync:begin medical-records
+library(dplyr)
+library(tibble)
+library(tidyr)
+
+# Year -1 is 2024. Cover includes the start and excludes the end.
+groups <- tribble(
+  ~group, ~members, ~users, ~visits_per_month, ~admission_months,
+  "A",          75,     65,                15,                 9,
+  "B",          25,     22,                10,                12
+)
+terms <- tribble(
+  ~service,    ~allowed, ~excess,
+  "visit",          100,      20,
+  "admission",     2100,     100
+)
+months <- seq(as.Date("2024-01-01"), by = "month", length.out = 12)
+month_ends <- seq(as.Date("2024-02-01"), by = "month", length.out = 12) - 1
+
+# Cycle only through users. This allocation is stipulated, not estimated.
+enrolment <- groups |>
+  uncount(members, .id = "number") |>
+  transmute(
+    member = sprintf("%s%03d", group, number),
+    group, policy = paste0("P", row_number()),
+    start = min(months), end = max(month_ends) + 1
+  )
+
+calendar <- tibble(month = 1:12, service_date = months + 14, reported = month_ends)
+lines <- groups |>
+  cross_join(calendar) |>
+  mutate(count = visits_per_month + (month <= admission_months)) |>
+  uncount(count, .id = "sequence") |>
+  mutate(
+    user_number = (row_number() - 1) %% users + 1,
+    member = sprintf("%s%03d", group, user_number),
+    .by = group
+  ) |>
+  transmute(
+    member, service_date, reported,
+    service = if_else(sequence <= visits_per_month, "visit", "admission"),
+    line_id = paste0(if_else(service == "visit", "V", "A"), row_number()),
+    report_id = paste0("R", row_number())
+  )
+
+# Intersect each cover interval with each month. Both end dates are exclusive.
+covered_months <- function(roster) {
+  stopifnot(!anyNA(roster$start), !anyNA(roster$end), all(roster$start < roster$end))
+  roster |>
+    cross_join(tibble(month = months, next_month = month_ends + 1)) |>
+    mutate(
+      first_day = pmax(start, month),
+      after_last_day = pmin(end, next_month),
+      days = pmax(0, as.numeric(after_last_day - first_day)),
+      fraction = days / as.numeric(next_month - month)
+    ) |>
+    summarise(months = sum(fraction), .by = member)
+}
+
+# Check cover on the service date and apply the excess to each line.
+claims <- lines |>
+  left_join(enrolment, by = "member", relationship = "many-to-one") |>
+  left_join(terms, by = "service", relationship = "many-to-one")
+stopifnot(!anyNA(claims), all(claims$start <= claims$service_date),
+          all(claims$service_date < claims$end))
+
+benefit <- function(allowed, excess) {
+  pmax(allowed - excess, 0) * 0.80
+}
+
+claims <- claims |>
+  mutate(insurer = benefit(allowed, excess), member_share = allowed - insurer)
+
+# Aggregate first so a person with several services contributes exposure once.
+cost <- claims |>
+  summarise(insurer = sum(insurer), member_share = sum(member_share), .by = member)
+
+member_costs <- function(roster) {
+  roster |>
+    left_join(covered_months(roster), by = "member") |>
+    left_join(cost, by = "member") |>
+    replace_na(list(insurer = 0, member_share = 0))
+}
+
+by_group <- function(members) {
+  members |>
+    summarise(across(c(months, insurer, member_share), sum), .by = group) |>
+    mutate(per_member_month = insurer / months)
+}
+
+members <- member_costs(enrolment)
+non_users <- members |> anti_join(cost, by = "member") |> pull(member)
+annual <- by_group(members)
+average <- sum(annual$insurer) / sum(annual$months)
+
+cat("Member-months and annual costs in currency units\n")
+print(annual)
+cat("Members without services:", paste(non_users, collapse = ", "), "\n")
+cat(sprintf("Total insurer benefit: %.2f\n", sum(annual$insurer)))
+cat(sprintf("Insurer cost per member-month: %.2f\n", average))
+# sync:end medical-records
+
+# Reconcile the closed year independently of the member allocation.
+reserved <- c(sprintf("A%03d", 66:75), "B023", "B024", "B025")
+stopifnot(
+  !anyDuplicated(enrolment$member), !anyDuplicated(enrolment$policy),
+  !anyDuplicated(lines$line_id), !anyDuplicated(lines$report_id),
+  nrow(members) == 100, all(members$months == 12),
+  identical(non_users, reserved),
+  all(benefit(c(15, 20, 100, 2100), c(20, 20, 20, 100)) == c(0, 0, 64, 1600))
+)
+
+expected <- tribble(
+  ~group, ~months, ~visit, ~admission, ~per_member_month,
+  "A",        900,    180,          9,              28.8,
+  "B",        300,    120,         12,              89.6
+) |>
+  mutate(insurer = visit * 64 + admission * 1600,
+         member_share = visit * 36 + admission * 500)
+counts <- claims |>
+  count(group, service) |>
+  pivot_wider(names_from = service, values_from = n)
+observed <- annual |> left_join(counts, by = "group")
+stopifnot(
+  setequal(observed, expected),
+  sum(annual$insurer) == 9 * 4800 + 3 * 3200,
+  sum(annual$insurer) == 52800,
+  sum(annual$insurer + annual$member_share) == 300 * 100 + 21 * 2100,
+  average == 44
+)
+
+# The benefit is owed once, even though cash arrives in three instalments.
+# These percentages give exact minor units for each of the two benefits.
+parts <- tibble(lag = 0:2, percent = c(80, 15, 5))
+pay_dates <- seq(as.Date("2024-02-01"), by = "month", length.out = 14) - 1
+payments <- claims |>
+  select(line_id, reported, insurer) |>
+  cross_join(parts) |>
+  mutate(
+    payment_id = row_number(),
+    paid_on = pay_dates[match(reported, month_ends) + lag],
+    cents = insurer * percent
+  )
+
+cash_by_line <- function(cutoff) {
+  payments |>
+    filter(reported <= cutoff, paid_on <= cutoff) |>
+    summarise(cents = sum(cents), .by = line_id)
+}
+
+closed <- claims |> left_join(cash_by_line(as.Date("2025-02-28")), by = "line_id")
+january <- cash_by_line(as.Date("2024-01-31"))
+stopifnot(
+  !anyDuplicated(payments$payment_id),
+  all(closed$cents == 100 * closed$insurer),
+  sum(january$cents) == 4800 * 80
+)
+
+# Compare one visit before and after the allowed fee changes.
+visit <- terms |> filter(service == "visit")
+bills <- tibble(allowed = visit$allowed * c(1, 1.05)) |>
+  mutate(
+    write_off = 150 - allowed, balance = allowed - visit$excess,
+    benefit = benefit(allowed, visit$excess), member = allowed - benefit
+  )
+cat("Clinic bill of 150, historical and revised terms\n")
+print(bills)
+original <- first(bills$benefit)
+revised <- last(bills$benefit)
+growth <- revised / original - 1
+shortcut <- original * 1.05
+cat(sprintf("Benefit growth: %.2f%%. Incorrect direct uplift: %.2f\n", 100 * growth, shortcut))
+stopifnot(
+  all(bills$member == c(36, 37)), all(bills$write_off == c(50, 45)),
+  150 - original == 86, (150 - original) - 36 == 50,
+  revised - original == 4, growth == 1 / 16, shortcut == 67.20
+)
+
+# Alternative policy. The running totals restart in each policy year.
+annual_shares <- function(years) {
+  tibble(year = years, allowed = 80) |>
+    mutate(
+      deductible_to_date = pmin(cumsum(allowed), 100),
+      deductible = deductible_to_date - lag(deductible_to_date, default = 0),
+      member_to_date = pmin(deductible_to_date + cumsum(allowed - deductible) * 0.20, 110),
+      member = member_to_date - lag(member_to_date, default = 0),
+      coinsurance = member - deductible,
+      insurer = allowed - member,
+      .by = year
+    ) |>
+    select(year, deductible, coinsurance, insurer, member_to_date)
+}
+
+same_year <- annual_shares(c(2024, 2024))
+reset <- annual_shares(c(2024, 2025))
+cat("Two visits of 80, first in one year and then across a reset\n")
+print(same_year)
+print(reset)
+stopifnot(
+  all(same_year$insurer == c(0, 160 - 110)),
+  all(same_year$member_to_date == c(80, 110)),
+  all(same_year$deductible == c(80, 20)),
+  all(same_year$coinsurance == c(0, 10)),
+  sum(reset$insurer) == 0, all(reset$member_to_date == 80)
+)
+
+# The figure divides both services by the full exposure of each group.
+rates <- claims |>
+  summarise(benefit = sum(insurer), .by = c(group, service)) |>
+  left_join(select(annual, group, months, per_member_month), by = "group") |>
+  mutate(cost = benefit / months) |>
+  pivot_wider(id_cols = c(group, per_member_month), names_from = service, values_from = cost)
+cat("Insurer cost per member-month by service\n")
+print(rates)
+stopifnot(
+  all(rates$visit + rates$admission == rates$per_member_month),
+  setequal(select(rates, group, visit, admission), tribble(
+    ~group, ~visit,         ~admission,
+    "A",    180 * 64 / 900, 9 * 1600 / 900,
+    "B",    120 * 64 / 300, 12 * 1600 / 300
+  ))
+)
+
+# Rebuild the denominator after changing a non-user's start date.
+late <- enrolment |>
+  mutate(start = if_else(member == "A066", as.Date("2024-01-16"), start))
+stopifnot(!any(claims$member == "A066"))
+late_members <- member_costs(late)
+late_annual <- by_group(late_members)
+late_months <- sum(late_annual$months)
+late_average <- sum(late_annual$insurer) / late_months
+cat("A066 joins on 16 January. Revised group experience\n")
+print(as.data.frame(late_annual), digits = 9, row.names = FALSE)
+cat(sprintf("Revised portfolio member-months: %.6f\n", late_months))
+cat(sprintf("Revised insurer cost per member-month: %.6f\n", late_average))
+
+# Independently count 16 days of January and 11 full months.
+changed_member <- late_members |> filter(member == "A066")
+changed_group <- late_annual |> filter(group == "A")
+stopifnot(
+  abs(changed_member$months - (11 + 16 / 31)) < 1e-10,
+  abs(changed_group$months - (900 - 15 / 31)) < 1e-10,
+  abs(late_months - (1200 - 15 / 31)) < 1e-10,
+  identical(filter(late_annual, group == "B"), filter(annual, group == "B")),
+  identical(late_annual$insurer, annual$insurer),
+  abs(changed_group$per_member_month - 25920 / (900 - 15 / 31)) < 1e-8,
+  abs(late_average - 52800 / (1200 - 15 / 31)) < 1e-8
+)
+
+first_visit <- payments |>
+  filter(line_id == "V1") |>
+  mutate(outstanding_cents = 100 * original - cumsum(cents)) |>
+  select(payment_id, paid_on, cents, outstanding_cents)
+cat("First visit instalments and outstanding benefit in minor units\n")
+print(first_visit)
+stopifnot(
+  identical(first_visit$payment_id, 1:3),
+  identical(first_visit$paid_on, as.Date(c("2024-01-31", "2024-02-29", "2024-03-31"))),
+  all(first_visit$cents == c(5120, 960, 320)),
+  all(first_visit$outstanding_cents == c(1280, 320, 0))
+)

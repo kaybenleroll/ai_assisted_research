@@ -1,0 +1,312 @@
+# sync:begin medical-ledger
+from math import isclose
+
+import numpy as np
+import pandas as pd
+
+
+# One report per service, approved on receipt. Cash is booked in minor units.
+def service_lines(batch, treated, reported, visits_a, visits_b, admits_a, admits_b):
+    counts = [
+        ("A", "visit", visits_a), ("B", "visit", visits_b),
+        ("A", "admission", admits_a), ("B", "admission", admits_b),
+    ]
+    rows = [
+        (f"{batch}-{group}-{service}-{i}", group, service)
+        for group, service, count in counts
+        for i in range(1, count + 1)
+    ]
+    lines = pd.DataFrame(rows, columns=["line_id", "group", "service"])
+    lines["service_date"] = pd.Timestamp(treated)
+    lines["reported"] = pd.Timestamp(reported)
+    lines["month"] = lines.service_date.dt.to_period("M")
+    lines["benefit"] = lines.service.map({"visit": 6800, "admission": 168400})
+    return lines
+
+
+# No payment date appears twice for one line in this example.
+def transfer(lines, date, cents):
+    cash = lines[["line_id"]].copy()
+    cash["payment_id"] = cash.line_id + ":" + date
+    cash["paid_on"] = pd.Timestamp(date)
+    cash["cents"] = cents
+    return cash
+
+
+jan = service_lines("J", "2026-01-15", "2026-01-31", 12, 18, 1, 1)
+feb = service_lines("F", "2026-02-15", "2026-02-28", 14, 18, 0, 2)
+mar = service_lines("M", "2026-03-15", "2026-03-31", 5, 6, 1, 1)
+reports = pd.concat([jan, feb, mar], ignore_index=True)
+
+# The March B admission is only partly settled. Other known March lines are paid.
+partial = (mar.group == "B") & (mar.service == "admission")
+payments = pd.concat([
+    transfer(jan, "2026-01-31", jan.benefit * 80 // 100),
+    transfer(jan, "2026-02-28", jan.benefit * 15 // 100),
+    transfer(jan, "2026-03-31", jan.benefit * 5 // 100),
+    transfer(feb, "2026-02-28", feb.benefit * 80 // 100),
+    transfer(feb, "2026-03-31", feb.benefit * 15 // 100),
+    transfer(mar, "2026-03-31", mar.benefit.mask(partial, 128400)),
+], ignore_index=True)
+# sync:end medical-ledger
+
+# sync:begin medical-runoff
+period_start = pd.Timestamp("2026-01-01")
+period_end = pd.Timestamp("2026-03-31")
+
+
+def quarter_services(reports):
+    # Derive the month from the service date, even if a stored label is stale.
+    selected = reports.loc[reports.service_date.between(period_start, period_end)]
+    return selected.assign(month=selected.service_date.dt.to_period("M"))
+
+
+def snapshot(reports, payments, cutoff):
+    if not isinstance(cutoff, pd.Timestamp) or cutoff < period_start:
+        raise ValueError("Expected a cut-off date on or after the start of the quarter")
+    if reports.reported.isna().any() or payments.paid_on.isna().any():
+        raise ValueError("Missing report or payment date")
+
+    # Report and cash dates are also the dates of first availability here.
+    known = reports.loc[reports.reported <= cutoff]
+    visible = payments.loc[payments.paid_on <= cutoff]
+    if known.service_date.isna().any():
+        raise ValueError("Missing service date on a visible report")
+    cents = visible.cents
+    if not pd.api.types.is_numeric_dtype(cents) or pd.api.types.is_bool_dtype(cents):
+        raise ValueError("Payments must be numeric")
+    if cents.isna().any() or not np.isfinite(cents).all():
+        raise ValueError("Missing or non-finite payment")
+    if cents.lt(0).any() or not cents.mod(1).eq(0).all():
+        raise ValueError("Payments must be non-negative whole cents")
+    if not known.line_id.is_unique or not visible.payment_id.is_unique:
+        raise ValueError("Duplicate service or payment")
+    if not visible.line_id.isin(known.line_id).all():
+        raise ValueError("Payment without a visible report")
+    if (known.service_date > known.reported).any():
+        raise ValueError("Report before service")
+    report_dates = known.set_index("line_id").reported
+    if (visible.paid_on < visible.line_id.map(report_dates)).any():
+        raise ValueError("Payment before report")
+
+    # Keep the service period fixed even when the cut-off moves to May.
+    known = quarter_services(known)
+    visible = visible.loc[visible.line_id.isin(known.line_id)]
+
+    # Sum instalments before joining, keeping reports with no payment yet.
+    paid = visible.groupby("line_id").cents.sum().rename("paid")
+    lines = known.join(paid, on="line_id", validate="one_to_one")
+    lines["paid"] = lines.paid.fillna(0).astype("int64")
+    if (lines.paid > lines.benefit).any():
+        raise ValueError("Cash exceeds approved benefit")
+
+    totals = lines.groupby("month")[["benefit", "paid"]].sum() / 100
+    totals["known_unpaid"] = totals.benefit - totals.paid
+    return totals
+
+
+# Each diagonal contains only payments visible at that month end.
+cutoff = pd.Timestamp("2026-03-31")
+frozen = snapshot(reports, payments, cutoff)
+diagonals = []
+for date in pd.date_range("2026-01-31", cutoff, freq="ME"):
+    row = snapshot(reports, payments, date).reset_index()
+    row["age"] = date.to_period("M").ordinal - row.month.astype(int)
+    diagonals.append(row)
+
+triangle = pd.concat(diagonals).pivot(index="month", columns="age", values="paid")
+print("Cumulative cash by service month and age, in currency units")
+print(triangle.to_string(na_rep=""))
+print("Reports and cash at 31 March")
+print(frozen.to_string())
+
+# The instalments belong to the closed 2024 experience, not a fit to 2026.
+january_cost = 25 * 64 + 2 * 1600
+history = pd.DataFrame({"age": [0, 1, 2], "instalment": [80, 15, 5]})
+history["cash"] = january_cost * history.instalment / 100
+history["paid_to_date"] = history.cash.cumsum()
+history["completion"] = history.paid_to_date / january_cost
+print("January 2024 settlement by age, in currency units")
+print(history.to_string(index=False))
+historical = history.set_index("age").completion
+ages = cutoff.to_period("M").ordinal - frozen.index.astype(int)
+completion = pd.Series(ages, index=frozen.index).map(historical)
+expected = 3 * (30.8 * 68 + 2.2 * 1684)
+
+
+def estimate(fractions):
+    if not fractions.between(0, 1, inclusive="right").all():
+        raise ValueError("Completion must be positive and at most one")
+    result = frozen.assign(completion=fractions)
+    result["ultimate"] = result.paid / result.completion
+    result["unpaid"] = result.ultimate - result.paid
+    result["unseen"] = result.ultimate - result.benefit
+    if (result.unseen < -1e-8).any():
+        raise ValueError("Estimate below fixed reported benefits")
+    return result
+
+
+# Change only March. Store both estimates before obtaining the later records.
+stress = completion.copy()
+stress.loc["2026-03"] = 0.55
+estimates = pd.concat(
+    {"historical": estimate(completion), "delay": estimate(stress)},
+    names=["scenario", "month"],
+)
+quarter = estimates.groupby(level="scenario", sort=False)[
+    ["ultimate", "paid", "known_unpaid", "unseen", "unpaid"]
+].sum()
+quarter["expected"] = expected
+quarter["actual_to_expected_pct"] = 100 * quarter.ultimate / expected
+
+print("Estimated benefits by month and scenario")
+print(estimates.round(2).to_string())
+print("First-quarter estimates at 31 March, before later reports")
+print(quarter.round(2).to_string())
+# sync:end medical-runoff
+
+# Independent checks from the service counts and the approved unpaid balances.
+def check(value, target):
+    assert isclose(value, target, rel_tol=0, abs_tol=1e-8), (value, target)
+
+
+assert reports.service_date.le(reports.reported).all()
+assert history.paid_to_date.tolist() == [3840, 4560, 4800]
+assert triangle.notna().sum(axis=1).tolist() == [3, 2, 1]
+assert triangle.loc["2026-01"].tolist() == [4326.40, 5137.60, 5408]
+assert triangle.loc["2026-02"].dropna().tolist() == [4435.20, 5266.80]
+assert triangle.loc["2026-03"].dropna().tolist() == [3716]
+assert frozen.benefit.tolist() == [30 * 68 + 2 * 1684, 32 * 68 + 2 * 1684, 4116]
+assert round(frozen.paid.sum() * 100) == payments.cents.sum() == 1439080
+# Group by payment month, independently of the service-month triangle.
+cash_month = payments.groupby(payments.paid_on.dt.to_period("M")).cents.sum()
+assert cash_month.index.astype(str).tolist() == ["2026-01", "2026-02", "2026-03"]
+assert cash_month.tolist() == [432640, 524640, 481800]
+check(cash_month.sum() / 100, frozen.paid.sum())
+
+
+def expect_invalid_snapshot(reports, payments, date):
+    try:
+        snapshot(reports, payments, date)
+    except ValueError:
+        return
+    raise AssertionError("Invalid snapshot accepted")
+
+
+expect_invalid_snapshot(reports, payments, pd.NaT)
+expect_invalid_snapshot(reports, payments, pd.Timestamp("2025-12-31"))
+for field in ["service_date", "reported"]:
+    undated = reports.copy()
+    undated.loc[0, field] = pd.NaT
+    expect_invalid_snapshot(undated, payments, cutoff)
+for date in [pd.NaT, pd.Timestamp("2026-01-30")]:
+    invalid_cash = payments.copy()
+    invalid_cash.loc[0, "paid_on"] = date
+    expect_invalid_snapshot(reports, invalid_cash, cutoff)
+
+for amount in [pd.NA, np.inf, -1, 0.5]:
+    invalid_cash = payments.astype({"cents": "Float64"})
+    invalid_cash.loc[0, "cents"] = amount
+    expect_invalid_snapshot(reports, invalid_cash, cutoff)
+
+# Correct a service date while leaving its old January label in the file.
+shifted = service_lines("S", "2026-01-15", "2026-02-28", 1, 0, 0, 0)
+shifted["service_date"] = pd.Timestamp("2026-02-15")
+shifted_cash = transfer(shifted, "2026-02-28", 6800)
+reclassified = snapshot(shifted, shifted_cash, cutoff)
+assert reclassified.index.astype(str).tolist() == ["2026-02"]
+assert reclassified.loc["2026-02", ["benefit", "paid"]].tolist() == [68, 68]
+
+# The missing service date matters only once the report is available.
+future = shifted.assign(reported=pd.Timestamp("2026-04-30"), service_date=pd.NaT)
+extended = pd.concat([reports, future], ignore_index=True)
+pd.testing.assert_frame_equal(snapshot(extended, payments, cutoff), frozen)
+expect_invalid_snapshot(extended, payments, pd.Timestamp("2026-04-30"))
+
+check(frozen.known_unpaid.sum(), 277.20 + 400)
+check(expected, 17397.60)
+for scenario, unseen in [("historical", 529), ("delay", 3716 * 100 / 55 - 4116)]:
+    result = quarter.loc[scenario]
+    check(result.unseen, unseen)
+    check(result.unpaid, 677.20 + unseen)
+    check(result.ultimate, 15068 + unseen)
+    check(result.ultimate, result.unpaid + 14390.80)
+    check(result.actual_to_expected_pct, (15068 + unseen) / 17397.60 * 100)
+
+for invalid in [0, 1]:
+    # At 100% March cash would be the whole cost, below approved benefits.
+    bad = completion.copy()
+    bad.loc["2026-03"] = invalid
+    try:
+        estimate(bad)
+    except ValueError:
+        continue
+    raise AssertionError("Incompatible estimate accepted")
+
+# sync:begin medical-closure
+# The separate May file contains later evidence about the same quarter.
+late = service_lines("L", "2026-03-15", "2026-04-30", 10, 14, 0, 1)
+late_visits = late.loc[late.service == "visit"]
+late_admission = late.loc[late.service == "admission"]
+later_cash = pd.concat([
+    transfer(feb, "2026-04-30", feb.benefit * 5 // 100),
+    transfer(mar.loc[partial], "2026-04-30", 40000),
+    transfer(late_visits, "2026-04-30", late_visits.benefit),
+    transfer(late_admission, "2026-04-30", 131240),
+    transfer(late_admission, "2026-05-31", 37160),
+], ignore_index=True)
+
+all_reports = pd.concat([reports, late], ignore_index=True)
+all_cash = pd.concat([payments, later_cash], ignore_index=True)
+closure = pd.Timestamp("2026-05-31")
+closed = snapshot(all_reports, all_cash, closure)
+quarter_reports = quarter_services(all_reports.loc[all_reports.reported <= closure])
+quarter_cash = all_cash.loc[
+    all_cash.line_id.isin(quarter_reports.line_id) & (all_cash.paid_on <= closure)
+]
+after_march = quarter_cash.loc[quarter_cash.paid_on > cutoff]
+paid_later = after_march.groupby("paid_on").cents.sum() / 100
+actual = closed.benefit.sum()
+error = (actual - quarter.ultimate).rename("shortfall")
+
+print(f"At May closure review, unpaid at 31 March: {paid_later.sum():,.2f}. "
+      f"Unseen then: {actual - frozen.benefit.sum():,.2f}.")
+print("Cash paid after 31 March for first-quarter services")
+print(paid_later.to_string())
+print("Benefits at 31 May and earlier estimates' shortfalls")
+print(closed.to_string())
+print(error.round(2).to_string())
+print(f"Closed claims: {actual:,.2f}. Actual to expected: {actual / expected:.2%}")
+
+# Attribute the difference using the renewal benefits per service.
+drivers = quarter_reports.groupby("service").size().rename("observed").to_frame()
+drivers["expected"] = drivers.index.map({"visit": 30.8, "admission": 2.2}) * 3
+drivers["unit_cost"] = drivers.index.map({"visit": 68, "admission": 1684})
+drivers["difference"] = (drivers.observed - drivers.expected) * drivers.unit_cost
+print("Contribution to the difference from the renewal forecast")
+print(drivers.round(2).to_string())
+print(f"Total excess over forecast: {drivers.difference.sum():,.2f}")
+# sync:end medical-closure
+
+# The later file must not affect a reconstructed March snapshot.
+pd.testing.assert_frame_equal(snapshot(all_reports, all_cash, cutoff), frozen)
+# A paid April visit belongs outside the first quarter, even at closure.
+april = service_lines("X", "2026-04-15", "2026-04-30", 1, 0, 0, 0)
+extra_reports = pd.concat([all_reports, april], ignore_index=True)
+extra_cash = pd.concat([all_cash, transfer(april, "2026-04-30", 6800)], ignore_index=True)
+pd.testing.assert_frame_equal(snapshot(extra_reports, extra_cash, closure), closed)
+assert closed.known_unpaid.eq(0).all()
+assert paid_later.tolist() == [3621.60, 371.60]
+assert quarter_cash.cents.sum() == 100 * (97 * 68 + 7 * 1684) == 1838400
+assert drivers.observed.to_dict() == {"admission": 7, "visit": 97}
+check(paid_later.sum(), 3993.20)
+check(actual - expected, 986.40)
+check(actual, frozen.paid.sum() + paid_later.sum())
+check(actual - frozen.benefit.sum(), 24 * 68 + 1684)
+check(closed.loc["2026-03", "benefit"], 35 * 68 + 3 * 1684)
+check(frozen.loc["2026-03", "paid"] / closed.loc["2026-03", "benefit"], 0.50)
+check(error.historical, 2787)
+check(error.delay, 7432 - 3716 / 0.55)
+check(drivers.difference.sum(), actual - expected)
+check(drivers.loc["visit", "difference"], 312.80)
+check(drivers.loc["admission", "difference"], 673.60)

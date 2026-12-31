@@ -1,0 +1,210 @@
+# sync:begin care-states
+library(dplyr)
+library(tidyr)
+library(tibble)
+
+# Incomplete evidence must be resolved before assigning a living member's state.
+assess <- function(records) {
+  # Only the named activities supply evidence, even if IDs are present.
+  records |>
+    select(bath_unaided, dress_unaided) |>
+    mutate(
+      decision = case_when(
+        is.na(bath_unaided) | is.na(dress_unaided) ~ "await evidence",
+        !bath_unaided & !dress_unaided ~ "care",
+        .default = "independent"
+      )
+    ) |>
+    pull(decision)
+}
+
+assessments <- tibble(
+  bath_unaided = c(FALSE, FALSE, FALSE),
+  dress_unaided = c(TRUE, FALSE, NA)
+)
+assessments$decision <- assess(assessments)
+cat("Illustrative assessments of living members\n")
+print(assessments)
+
+# Each row starts in one state. Columns describe the next anniversary.
+states <- c("independent", "care", "dead")
+base <- rbind(
+  independent = c(0.85, 0.10, 0.05),
+  care        = c(0.20, 0.60, 0.20),
+  dead        = c(0, 0, 1)
+)
+colnames(base) <- states
+invoice <- 18000
+growth <- 0.10
+annual_cap <- 20000
+interest <- 0.05
+
+validate <- function(transitions) {
+  if (!identical(rownames(transitions), states) ||
+      !identical(colnames(transitions), states))
+    stop("Use independent, care, dead in both dimensions")
+  if (!is.numeric(transitions) || anyNA(transitions))
+    stop("All transition probabilities must be present and numeric")
+  if (any(transitions < 0 | transitions > 1))
+    stop("An entry is outside [0, 1]")
+  if (any(abs(rowSums(transitions) - 1) > 1e-12))
+    stop("Each row must sum to one")
+  if (any(transitions["dead", ] != c(0, 0, 1)))
+    stop("Death must be absorbing")
+  if (any(transitions["care", c("independent", "dead")] == 0))
+    stop("This model requires recovery and death from care")
+}
+
+project <- function(transitions, cap = annual_cap) {
+  validate(transitions)
+  if (!is.numeric(cap) || length(cap) != 1 || !is.finite(cap) || cap < 0)
+    stop("The annual cap must be finite and non-negative")
+  current <- c(1, 0, 0)
+  occupancy <- matrix(0, nrow = 3, ncol = 3, dimnames = list(NULL, states))
+  for (year in 1:3) {
+    current <- current %*% transitions
+    occupancy[year, ] <- current
+  }
+
+  # Assess after each transition. Cap the invoice before averaging.
+  as_tibble(occupancy) |>
+    mutate(
+      year = row_number(),
+      bill = invoice * (1 + growth)^(year - 1),
+      capped = pmin(bill, cap),
+      expected = care * capped,
+      pv = expected / (1 + interest)^year
+    ) |>
+    relocate(year)
+}
+
+change_care <- function(row) {
+  # Reject vector recycling and mislabelled replacement probabilities.
+  if (!is.numeric(row) || !is.null(dim(row)) || length(row) != length(states))
+    stop("Supply one probability per destination")
+  if (!is.null(names(row)) && !identical(names(row), states))
+    stop("Use independent, care, dead for the replacement row")
+  alternative <- base
+  alternative["care", ] <- row
+  alternative
+}
+
+# Both errors must stop valuation. The second row still sums to one.
+for (row in list(c(0.10, 0.60, 0.20), c(0, 1, 0))) {
+  result <- tryCatch(project(change_care(row)), error = identity)
+  stopifnot(inherits(result, "error"))
+  cat("Rejected", row, "-", conditionMessage(result), "\n")
+}
+
+# Reassign the missing probability to persistence, leaving deaths unchanged.
+slow <- change_care(c(0.10, 0.70, 0.20))
+ordinary <- project(base)
+revised <- project(slow)
+results <- bind_rows(base = ordinary, lower_recovery = revised, .id = "scenario")
+cat("Year-end occupancy, cash and present value per original entrant\n")
+results |>
+  mutate(pv = sprintf("%.2f", pv)) |>
+  as.data.frame() |>
+  print(row.names = FALSE, width = 110)
+cat("Present value at entry by scenario\n")
+results |>
+  summarise(value = sprintf("%.2f", sum(pv)), .by = scenario) |>
+  as.data.frame() |>
+  print(row.names = FALSE)
+cat(sprintf("Increase from lower recovery: %.2f\n", sum(revised$pv - ordinary$pv)))
+
+# Independently enumerate the paths. Hand-capped invoices follow calendar year.
+enumerate_paths <- function(transitions) {
+  expand_grid(year1 = states, year2 = states, year3 = states) |>
+    mutate(
+      probability = transitions["independent", year1] *
+        transitions[cbind(year1, year2)] * transitions[cbind(year2, year3)],
+      pv = (year1 == "care") * 18000 / 1.05 +
+        (year2 == "care") * 19800 / 1.05^2 + (year3 == "care") * 20000 / 1.05^3
+    )
+}
+
+paths <- bind_rows(
+  base = enumerate_paths(base),
+  lower_recovery = enumerate_paths(slow),
+  .id = "scenario"
+)
+cat("Paths ending in care and their values before weighting\n")
+paths |>
+  filter(year3 == "care", probability > 0) |>
+  as.data.frame() |>
+  print(row.names = FALSE)
+cat("All paths weighted by their probabilities\n")
+paths |>
+  summarise(value = sprintf("%.2f", sum(probability * pv)), .by = scenario) |>
+  as.data.frame() |>
+  print(row.names = FALSE)
+# sync:end care-states
+
+check <- function(actual, target) {
+  stopifnot(length(actual) == length(target), all(abs(actual - target) < 1e-9))
+}
+
+stopifnot(
+  identical(assessments$decision, c("independent", "care", "await evidence")),
+  identical(project(change_care(c(0.20, 0.60, 0.20))), ordinary),
+  identical(ordinary$bill > annual_cap, c(FALSE, FALSE, TRUE))
+)
+check(ordinary$expected, c(1800, 2871, 3225))
+check(revised$expected, c(1800, 3069, 3635))
+check(ordinary$capped, c(18000, 19800, 20000))
+check(last(ordinary$bill) - annual_cap, 1780)
+check(last(revised$expected) - last(ordinary$expected), 410)
+
+# Compare every occupancy, including death, with the path distribution.
+for (name in c("base", "lower_recovery")) {
+  table <- results |> filter(scenario == name)
+  outcome <- paths |> filter(scenario == name)
+  check(sum(outcome$probability), 1)
+  check(sum(outcome$probability * outcome$pv), sum(table$pv))
+  stopifnot(all(table[states] >= 0), all(diff(table$dead) >= 0))
+  check(rowSums(table[states]), rep(1, 3))
+
+  for (year in 1:3) {
+    mass <- tapply(outcome$probability, outcome[[paste0("year", year)]], sum)
+    check(mass[states], unlist(table[year, states]))
+  }
+}
+returning <- paths |>
+  filter(year1 == "care", year2 == "independent", year3 == "care")
+check(returning$probability, c(0.002, 0.001))
+check(returning$pv, rep(18000 / 1.05 + 20000 / 1.05^3, 2))
+unpaid <- paths |>
+  filter(year1 == "independent", year2 == "dead", year3 == "dead")
+check(unpaid$pv, c(0, 0))
+
+# Contrast a lifetime cap on the same recovery-and-return path.
+check(min(last(ordinary$bill), annual_cap - first(ordinary$capped)), 2000)
+invalid <- base
+invalid["dead", ] <- c(0.1, 0, 0.9)
+failure <- tryCatch(validate(invalid), error = identity)
+stopifnot(inherits(failure, "error"), grepl("absorbing", conditionMessage(failure)))
+
+# Regression checks for inputs that might otherwise change the model silently.
+reject <- function(operation) {
+  failure <- tryCatch(force(operation), error = identity)
+  stopifnot(inherits(failure, "error"))
+}
+
+tagged <- assessments |> mutate(member_id = 101:103, comment = NA)
+stopifnot(identical(assess(tagged), assessments$decision))
+reject(project(base[3:1, ]))
+reject(project(base[, 3:1]))
+mislabelled <- base
+colnames(mislabelled)[3] <- "lost"
+reject(project(mislabelled))
+missing_entry <- base
+missing_entry["dead", "care"] <- NA_real_  # Other entries still sum to one.
+reject(project(missing_entry))
+reject(change_care(1 / 3))
+reject(change_care(c(0.20, 0.80)))
+reject(change_care(c(0.10, 0.60, 0.20, 0.10)))
+reject(change_care(rev(base["care", ])))
+reject(project(base, cap = -1))
+check(project(base, cap = 0)$expected, c(0, 0, 0))
+check(project(base, cap = 19800)$capped, c(18000, 19800, 19800))

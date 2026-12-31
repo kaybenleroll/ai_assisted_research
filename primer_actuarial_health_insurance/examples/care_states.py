@@ -1,0 +1,196 @@
+# sync:begin care-states
+from itertools import product
+from math import isclose, isfinite
+from numbers import Real
+
+import pandas as pd
+
+# Incomplete evidence must be resolved before assigning a living member's state.
+assessments = pd.DataFrame({
+    "bath_unaided": [False, False, False],
+    "dress_unaided": [True, False, None],
+})
+
+
+def assess(row):
+    # Member IDs and other administrative fields are not assessment evidence.
+    activities = row[["bath_unaided", "dress_unaided"]]
+    if activities.isna().any():
+        return "await evidence"
+    return "care" if not activities.any() else "independent"
+
+
+assessments["decision"] = assessments.apply(assess, axis=1)
+print("Illustrative assessments of living members")
+print(assessments.to_string(index=False))
+
+# Each row starts in one state. Columns describe the next anniversary.
+states = ["independent", "care", "dead"]
+base = pd.DataFrame(
+    [[0.85, 0.10, 0.05], [0.20, 0.60, 0.20], [0, 0, 1]],
+    index=states, columns=states,
+)
+invoice, growth, annual_cap, interest = 18000, 0.10, 20000, 0.05
+
+
+def validate(matrix):
+    if list(matrix.index) != states or list(matrix.columns) != states:
+        raise ValueError("Use independent, care, dead in both dimensions")
+    # Nullable comparisons can omit missing entries when reduced with all().
+    if matrix.isna().any().any() or not matrix.dtypes.map(
+        pd.api.types.is_numeric_dtype
+    ).all():
+        raise ValueError("All transition probabilities must be present and numeric")
+    if not ((matrix >= 0) & (matrix <= 1)).all().all():
+        raise ValueError("An entry is outside [0, 1]")
+    if (matrix.sum(axis=1) - 1).abs().max() > 1e-12:
+        raise ValueError("Each row must sum to one")
+    if matrix.loc["dead"].tolist() != [0, 0, 1]:
+        raise ValueError("Death must be absorbing")
+    if matrix.at["care", "independent"] == 0 or matrix.at["care", "dead"] == 0:
+        raise ValueError("This model requires recovery and death from care")
+
+
+def project(matrix, cap=None):
+    validate(matrix)
+    if cap is None:
+        cap = annual_cap
+    if not isinstance(cap, Real) or not isfinite(cap) or cap < 0:
+        raise ValueError("The annual cap must be finite and non-negative")
+    current = pd.Series([1.0, 0.0, 0.0], index=states)
+    rows = []
+    for year in range(1, 4):
+        # Assess after the transition. Cap the invoice before averaging.
+        current = current @ matrix
+        bill = invoice * (1 + growth) ** (year - 1)
+        eligible = min(bill, cap)
+        expected = current["care"] * eligible
+        rows.append({
+            "year": year, **current.to_dict(),
+            "invoice": bill, "capped": eligible, "expected": expected,
+            "pv": expected / (1 + interest) ** year,
+        })
+    return pd.DataFrame(rows)
+
+
+def change_care(row):
+    # Reject scalar broadcasting and mislabelled replacement probabilities.
+    if not isinstance(row, (list, tuple, pd.Series)) or len(row) != len(states):
+        raise ValueError("Supply one probability per destination")
+    if isinstance(row, pd.Series) and list(row.index) != states:
+        raise ValueError("Use independent, care, dead for the replacement row")
+    alternative = base.copy()
+    alternative.loc["care"] = row
+    return alternative
+
+
+# Both errors must stop valuation. The second row still sums to one.
+for row in [[0.10, 0.60, 0.20], [0, 1, 0]]:
+    try:
+        project(change_care(row))
+    except ValueError as error:
+        print("Rejected", row, "-", error)
+    else:
+        raise AssertionError("Invalid care row accepted")
+
+# Reassign the missing probability to persistence, leaving deaths unchanged.
+slow = change_care([0.10, 0.70, 0.20])
+ordinary = project(base)
+revised = project(slow)
+for name, table in [("Base", ordinary), ("Lower recovery", revised)]:
+    print(name, "year-end occupancy, cash and value per original entrant")
+    print(table.to_string(index=False, formatters={"pv": "{:,.2f}".format}))
+    print(f"Present value at entry: {table.pv.sum():,.2f}")
+print(f"Increase from lower recovery: {revised.pv.sum() - ordinary.pv.sum():,.2f}")
+
+
+# Independent check. Enumerate every sequence of three year-end states.
+def enumerate_paths(matrix):
+    rows = []
+    for path in product(states, repeat=3):
+        start, probability, value = "independent", 1.0, 0.0
+        for year, end in enumerate(path, start=1):
+            probability *= matrix.at[start, end]
+            if end == "care":
+                # Hand-capped invoices use calendar year, even after re-entry.
+                value += {1: 18000, 2: 19800, 3: 20000}[year] / 1.05 ** year
+            start = end
+        rows.append((*path, probability, value))
+    return pd.DataFrame(rows, columns=["year1", "year2", "year3", "probability", "pv"])
+
+
+for name, matrix in [("Base", base), ("Lower recovery", slow)]:
+    paths = enumerate_paths(matrix)
+    final_care = paths.loc[paths.year3.eq("care") & paths.probability.gt(0)]
+    print(name, "paths ending in care and their values before weighting")
+    print(final_care.to_string(index=False))
+    print(f"All paths weighted: {paths.probability.dot(paths.pv):,.2f}")
+# sync:end care-states
+
+
+def check(actual, target):
+    assert isclose(actual, target, rel_tol=0, abs_tol=1e-9), (actual, target)
+
+
+assert assessments.decision.tolist() == ["independent", "care", "await evidence"]
+assert project(change_care([0.20, 0.60, 0.20])).equals(ordinary)
+for table, cash in [(ordinary, [1800, 2871, 3225]), (revised, [1800, 3069, 3635])]:
+    assert (table.expected - cash).abs().max() < 1e-9
+assert ordinary.capped.tolist() == [18000, 19800, 20000]
+assert ordinary.invoice.gt(annual_cap).tolist() == [False, False, True]
+check(ordinary.invoice.iloc[-1] - annual_cap, 1780)
+check(revised.expected.iloc[-1] - ordinary.expected.iloc[-1], 410)
+
+# Compare every occupancy, including death, with the path distribution.
+for matrix, table in [(base, ordinary), (slow, revised)]:
+    paths = enumerate_paths(matrix)
+    check(paths.probability.sum(), 1)
+    check(paths.probability.dot(paths.pv), table.pv.sum())
+    assert table[states].ge(0).all().all() and table.dead.is_monotonic_increasing
+    assert (table[states].sum(axis=1) - 1).abs().max() < 1e-12
+    for row in table.itertuples():
+        mass = paths.groupby(f"year{row.year}").probability.sum()
+        for state in states:
+            check(mass[state], getattr(row, state))
+    path = paths.set_index(["year1", "year2", "year3"])
+    returning = path.loc[("care", "independent", "care")]
+    check(returning.probability, 0.002 if matrix is base else 0.001)
+    check(returning.pv, 18000 / 1.05 + 20000 / 1.05 ** 3)
+    check(path.loc[("independent", "dead", "dead"), "pv"], 0)
+
+# Contrast a lifetime cap on the same recovery-and-return path.
+check(min(ordinary.invoice.iloc[-1], annual_cap - ordinary.capped.iloc[0]), 2000)
+invalid = base.copy()
+invalid.loc["dead"] = [0.1, 0, 0.9]
+try:
+    validate(invalid)
+except ValueError as error:
+    assert "absorbing" in str(error)
+else:
+    raise AssertionError("A return from death was accepted")
+
+
+# Regression checks for inputs that might otherwise change the model silently.
+def reject(operation):
+    try:
+        operation()
+    except ValueError:
+        return
+    raise AssertionError("Invalid input accepted")
+
+
+tagged = assessments.assign(member_id=[101, 102, 103], comment=None)
+assert tagged.apply(assess, axis=1).equals(assessments.decision)
+reject(lambda: project(base.iloc[::-1]))
+reject(lambda: project(base.iloc[:, ::-1]))
+reject(lambda: project(base.rename(columns={"dead": "lost"})))
+missing = base.astype("Float64")
+missing.at["dead", "care"] = pd.NA  # Other entries in this row still sum to one.
+reject(lambda: project(missing))
+reject(lambda: change_care(1 / 3))
+reject(lambda: change_care([0.20]))
+reject(lambda: change_care([0.10, 0.60, 0.20, 0.10]))
+reject(lambda: change_care(base.loc["care"].iloc[::-1]))
+reject(lambda: project(base, cap=-1))
+assert project(base, cap=0).expected.eq(0).all()
+assert project(base, cap=19800).capped.tolist() == [18000, 19800, 19800]
