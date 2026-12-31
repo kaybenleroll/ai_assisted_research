@@ -16,9 +16,9 @@ These are the five most recently reviewed primary documents across the catalogue
 | Document | Category | Last reviewed |
 |----------|----------|---------------|
 | [Actuarial Health Insurance: A Practical Primer](primer_actuarial_health_insurance/primer_actuarial_health_insurance.html) · [PDF](primer_actuarial_health_insurance/primer_actuarial_health_insurance.pdf) | Quantitative Foundations | 2026-12-31 |
+| [General Insurance Actuarial Practice](primer_actuarial_general_insurance/primer_actuarial_general_insurance.html) · [PDF](primer_actuarial_general_insurance/primer_actuarial_general_insurance.pdf) | Quantitative Foundations | 2026-12-31 |
 | [Accounting](primer_accounting/primer_accounting.html) · [PDF](primer_accounting/primer_accounting.pdf) | Quantitative Foundations | 2026-12-20 |
 | [An Actuarial Primer on Life Insurance](primer_actuarial_life_insurance/primer_actuarial_life_insurance.html) · [PDF](primer_actuarial_life_insurance/primer_actuarial_life_insurance.pdf) | Quantitative Foundations | 2026-12-19 |
-| [General Insurance Actuarial Practice](primer_actuarial_general_insurance/primer_actuarial_general_insurance.html) · [PDF](primer_actuarial_general_insurance/primer_actuarial_general_insurance.pdf) | Quantitative Foundations | 2026-12-19 |
 | [Building Autonomous AI Agents](primer_building_ai_agents/primer_ai_agents_comprehensive.html) · [PDF](primer_building_ai_agents/primer_ai_agents_comprehensive.pdf) | AI Agents and Coding Tools | 2026-12-11 |
 
 <!-- END RECENTLY UPDATED -->
@@ -63,7 +63,7 @@ These are the five most recently reviewed primary documents across the catalogue
 | [Spectral Graph Theory: Connectivity, Diffusion, and Computation](primer_spectral_graph_theory/primer_spectral_graph_theory.html) · [PDF](primer_spectral_graph_theory/primer_spectral_graph_theory.pdf) | 2026-12-11 | Spectral graph theory, connectivity, diffusion, and computation |
 | [Information Theory](primer_information_theory/primer_information_theory.html) · [PDF](primer_information_theory/primer_information_theory.pdf) | 2026-12-06 | Surprise, entropy, compression, mutual information, noisy channels, capacity, error correction, and rate–distortion |
 | [Accounting](primer_accounting/primer_accounting.html) · [PDF](primer_accounting/primer_accounting.pdf) | 2026-12-20 | Financial statements, double entry, management decisions, reporting frameworks and company accounts through worked cases |
-| [General Insurance Actuarial Practice](primer_actuarial_general_insurance/primer_actuarial_general_insurance.html) · [PDF](primer_actuarial_general_insurance/primer_actuarial_general_insurance.pdf) | 2026-12-19 | Insurance pricing, unpaid claims, catastrophe risk, reinsurance and portfolio decisions through a synthetic case |
+| [General Insurance Actuarial Practice](primer_actuarial_general_insurance/primer_actuarial_general_insurance.html) · [PDF](primer_actuarial_general_insurance/primer_actuarial_general_insurance.pdf) | 2026-12-31 | Insurance pricing, unpaid claims, catastrophe risk, reinsurance and portfolio decisions through a synthetic case |
 | [Actuarial Health Insurance: A Practical Primer](primer_actuarial_health_insurance/primer_actuarial_health_insurance.html) · [PDF](primer_actuarial_health_insurance/primer_actuarial_health_insurance.pdf) | 2026-12-31 | Medical insurance pricing, claims liabilities and monitoring, with income protection, critical illness and long-term care |
 | [An Actuarial Primer on Life Insurance](primer_actuarial_life_insurance/primer_actuarial_life_insurance.html) · [PDF](primer_actuarial_life_insurance/primer_actuarial_life_insurance.pdf) | 2026-12-19 | Life insurance products, pricing, valuation, experience and risk through practical actuarial cases |
 | [Generalised Linear Models: How the Pieces Fit Together](primer_glm/primer_glm.html) · [PDF](primer_glm/primer_glm.pdf) | 2026-11-29 | GLM logic, inference, ecological models, and model extensions |
@@ -133,7 +133,7 @@ Original material is released under the [MIT licence](LICENSE). Third-party mate
 | [Digital Signal Processing](primer_digital_signal_processing/primer_digital_signal_processing.html) · [PDF](primer_digital_signal_processing/primer_digital_signal_processing.pdf) | Quantitative Foundations | 2026-12-07 |
 | [European Electoral Systems](primer_political_systems/primer-european-electoral-systems.html) · [PDF](primer_political_systems/primer-european-electoral-systems.pdf) | Society and Institutions | 2026-12-07 |
 | [Fluid Mechanics](primer_fluid_mechanics/primer_fluid_mechanics.html) · [PDF](primer_fluid_mechanics/primer_fluid_mechanics.pdf) | Quantitative Foundations | 2026-12-11 |
-| [General Insurance Actuarial Practice](primer_actuarial_general_insurance/primer_actuarial_general_insurance.html) · [PDF](primer_actuarial_general_insurance/primer_actuarial_general_insurance.pdf) | Quantitative Foundations | 2026-12-19 |
+| [General Insurance Actuarial Practice](primer_actuarial_general_insurance/primer_actuarial_general_insurance.html) · [PDF](primer_actuarial_general_insurance/primer_actuarial_general_insurance.pdf) | Quantitative Foundations | 2026-12-31 |
 | [Generalised Linear Models: How the Pieces Fit Together](primer_glm/primer_glm.html) · [PDF](primer_glm/primer_glm.pdf) | Quantitative Foundations | 2026-11-29 |
 | [Hermes Agent Server](primer_hermes_server/primer_hermes_server.html) · [PDF](primer_hermes_server/primer_hermes_server.pdf) | AI Agents and Coding Tools | 2026-12-11 |
 | [Information Retrieval, Embeddings, and Retrieval-Augmented Generation](primer_retrieval_rag/primer_retrieval_rag.html) · [PDF](primer_retrieval_rag/primer_retrieval_rag.pdf) | AI Agents and Coding Tools | 2026-11-29 |
