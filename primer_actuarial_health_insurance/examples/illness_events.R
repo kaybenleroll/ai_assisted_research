@@ -50,9 +50,18 @@ classify <- function(records, days) {
 }
 
 # The closed cohort contains at most one first event per entrant.
-closed_year <- function(days) {
-  decisions <- classify(events, days)
-  stopifnot(!any(decisions$decision == "pending"))
+closed_year <- function(days, candidates = events) {
+  # A left join alone would silently discard an unrecognised person.
+  stopifnot(!anyNA(entrants$person), !anyDuplicated(entrants$person))
+  unmatched <- anti_join(candidates, entrants, by = "person", na_matches = "never")
+  if (nrow(unmatched) > 0)
+    stop("Reconcile unmatched events before assigning no event")
+  # The year-end ledger can use only survival evidence through day 365.
+  year_end <- 365
+  known <- candidates |>
+    mutate(across(c(last_alive, death_day), ~ if_else(.x <= year_end, .x, NA_real_)))
+  decisions <- classify(known, days) |>
+    mutate(decision = if_else(between(event_day, 1, year_end), decision, "outside cover"))
   entrants |>
     left_join(decisions, by = "person", relationship = "one-to-one") |>
     mutate(
@@ -62,6 +71,7 @@ closed_year <- function(days) {
 }
 
 base <- closed_year(30)
+stopifnot(!any(base$decision == "pending"))
 cat("Year-end result by outcome\n")
 base |>
   summarise(people = n(), paid = sum(cash), .by = decision) |>
@@ -69,6 +79,7 @@ base |>
 
 # Change the clause separately from the incidence assumption.
 short <- closed_year(10)
+stopifnot(!any(short$decision == "pending"))
 valuation <- bind_rows(standard = base, shorter = short, .id = "terms") |>
   summarise(
     paid = sum(cash),
@@ -159,3 +170,40 @@ expect_invalid(mutate(boundary, death_day = 349), 30)
 expect_invalid(mutate(boundary, last_alive = 380), 30)
 expect_invalid(mutate(boundary, last_alive = 381), 30)
 check(cover$remaining, c(0, 100000, 50000))
+
+# A mistyped ID must not turn a payable event into an apparent non-claim.
+for (unknown in c(10001L, NA_integer_)) {
+  unmatched <- events |> mutate(person = replace(person, person == 4, unknown))
+  failure <- try(closed_year(30, unmatched), silent = TRUE)
+  stopifnot(inherits(failure, "try-error"), grepl("unmatched events", failure))
+}
+check(closed_year(30, arrange(events, desc(person)))$cash, base$cash)
+
+# Only the first event qualifies for the year-end payment.
+year_boundary <- events |>
+  filter(person %in% 4:6) |>
+  mutate(event_day = c(335, 350, 370), last_alive = c(365, 380, 400))
+at_close <- closed_year(30, year_boundary) |> filter(person %in% 4:6)
+check(at_close$test_day, c(365, 380, 400))
+stopifnot(identical(at_close$decision, c("payable", "pending", "outside cover")))
+check(at_close$cash, c(50000, 0, 0))
+stopifnot(classify(slice(year_boundary, 2), 30)$decision == "payable")
+
+# Later evidence alone cannot resolve an earlier snapshot.
+first_event <- slice(year_boundary, 1)
+for (evidence in list(
+  mutate(first_event, last_alive = 366),
+  mutate(first_event, last_alive = 364, death_day = 366)
+)) {
+  at_close <- closed_year(30, evidence) |> filter(person == 4)
+  stopifnot(at_close$decision == "pending", at_close$cash == 0,
+            classify(evidence, 30)$decision == "payable")
+}
+
+# Preserve the day-365 extract separately from a later follow-up observation.
+frozen_event <- slice(year_boundary, 1)
+frozen_decision <- closed_year(30, frozen_event) |> filter(person == 4) |> pull(decision)
+later_event <- mutate(frozen_event, last_alive = 380)
+stopifnot(classify(later_event, 30)$decision == "payable",
+          closed_year(30, frozen_event) |> filter(person == 4) |> pull(decision) == frozen_decision,
+          frozen_decision == "payable")

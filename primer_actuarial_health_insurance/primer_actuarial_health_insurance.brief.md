@@ -80,17 +80,17 @@ Planning used the `primer-plan` skill manually; catalogue availability alone is 
 ## First-Draft Reader Checkpoint
 
 - Checkpoint schema: 2
-- Subcheck coverage: not-checked | No primer source or output exists.
-- Subcheck reader-depth: not-checked | No primer source or output exists.
-- Subcheck data: not-checked | No primer source or output exists.
-- Subcheck calculations: not-checked | No primer source or output exists.
-- Subcheck code: not-checked | No primer source or output exists.
-- Subcheck standalone: not-checked | No primer source or output exists.
-- Subcheck language-presentation: not-checked | No primer source or output exists.
-- Subcheck figure-coverage: not-checked | No primer source or output exists.
-- Subcheck figure-presentation: not-checked | No primer source or output exists.
-- Subcheck issue-progress: not-checked | No primer source or output exists.
-- Subcheck acceptance-criteria: not-checked | No primer source or output exists.
+- Subcheck coverage: not-checked | Draft exists; the revision-bound full checkpoint remains incomplete.
+- Subcheck reader-depth: not-checked | Draft exists; the revision-bound full checkpoint remains incomplete.
+- Subcheck data: not-checked | Draft exists; the revision-bound full checkpoint remains incomplete.
+- Subcheck calculations: not-checked | Draft exists; the revision-bound full checkpoint remains incomplete.
+- Subcheck code: not-checked | Draft exists; the revision-bound full checkpoint remains incomplete.
+- Subcheck standalone: not-checked | Draft exists; the revision-bound full checkpoint remains incomplete.
+- Subcheck language-presentation: not-checked | Draft exists; the revision-bound full checkpoint remains incomplete.
+- Subcheck figure-coverage: not-checked | Draft exists; the revision-bound full checkpoint remains incomplete.
+- Subcheck figure-presentation: not-checked | Draft exists; the revision-bound full checkpoint remains incomplete.
+- Subcheck issue-progress: not-checked | Draft exists; the revision-bound full checkpoint remains incomplete.
+- Subcheck acceptance-criteria: not-checked | Draft exists; the revision-bound full checkpoint remains incomplete.
 - Source revision: not yet available.
 - Source path: not yet available.
 - Source SHA-256: not yet available.
@@ -98,15 +98,15 @@ Planning used the `primer-plan` skill manually; catalogue availability alone is 
 
 | Category | Status | Evidence or rationale |
 |---|---|---|
-| coverage-depth | not-checked | No primer source exists. |
-| practical-data | not-checked | No primer source exists. |
-| languages | not-checked | No primer source exists. |
-| figures | not-checked | No primer source exists. |
-| issues | not-checked | No primer source exists. |
+| coverage-depth | not-checked | Draft exists; the revision-bound full checkpoint remains incomplete. |
+| practical-data | not-checked | Draft exists; the revision-bound full checkpoint remains incomplete. |
+| languages | not-checked | Draft exists; the revision-bound full checkpoint remains incomplete. |
+| figures | not-checked | Draft exists; the revision-bound full checkpoint remains incomplete. |
+| issues | not-checked | Draft exists; the revision-bound full checkpoint remains incomplete. |
 
 ## Post-Draft Teaching-Depth Checkpoint
 
-Not started: no primer source exists.
+A draft exists and route reviews were performed against revision 5b0d84d; corrections are in progress and the full revision-bound checkpoint is not complete.
 
 ## Core-Concept Depth Matrix
 

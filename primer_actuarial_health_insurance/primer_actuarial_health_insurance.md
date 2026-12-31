@@ -469,6 +469,15 @@ print(annual.to_string())
 print("Members without services:", ", ".join(non_users))
 print(f"Total insurer benefit: {annual.insurer.sum():,.2f}")
 print(f"Insurer cost per member-month: {average:.2f}")
+
+# What disappears if we start with people in the service file?
+users = members.loc[members.index.isin(cost.index)]
+users_only_rate = users.insurer.sum() / users.months.sum()
+print(f"Users only: {len(users)} people, {users.months.sum():g} member-months")
+print(f"Apparent cost per member-month: {users_only_rate:.2f}")
+print(f"Restore all covered members: {average:.2f} per member-month")
+print(f"Member share: {annual.member_share.sum():,.2f}")
+print(f"Allowed charges: {claims.allowed.sum():,.2f}")
 ```
 
 **R:**
@@ -573,9 +582,24 @@ print(annual)
 cat("Members without services:", paste(non_users, collapse = ", "), "\n")
 cat(sprintf("Total insurer benefit: %.2f\n", sum(annual$insurer)))
 cat(sprintf("Insurer cost per member-month: %.2f\n", average))
+
+# What disappears if we start with people in the service file?
+users <- members |> semi_join(cost, by = "member")
+users_only_rate <- sum(users$insurer) / sum(users$months)
+cat(sprintf("Users only: %d people, %g member-months\n", nrow(users), sum(users$months)))
+cat(sprintf("Apparent cost per member-month: %.2f\n", users_only_rate))
+cat(sprintf("Restore all covered members: %.2f per member-month\n", average))
+cat(sprintf("Member share: %.2f\n", sum(annual$member_share)))
+cat(sprintf("Allowed charges: %.2f\n", sum(claims$allowed)))
 ```
 
-The resulting annual table gives 900 member-months and 25,920 of insurer benefits for group A, compared with 300 member-months and 26,880 for group B. Across both groups, 52,800 divided by 1,200 is 44 per member-month. Group B's higher amount per month reflects the stipulated services and mix; it does not identify a cause or establish what another population will cost. The next step is to turn these historical rates into a forward-looking renewal estimate.
+The resulting annual table gives 900 member-months and 25,920 of insurer benefits for group A, compared with 300 member-months and 26,880 for group B. Across both groups, 52,800 divided by 1,200 is 44 per member-month. Group B's higher amount per month reflects the stipulated services and mix; it does not identify a cause or establish what another population will cost.
+
+Check the split of the year's allowed charges. The members owe 36 for each of 300 visits and 500 for each of 21 admissions, or 21,300. Together with the insurer's 52,800 that accounts for all 74,100 of allowed charges.
+
+What if we had kept only people with a service record? Losing the 13 non-users would leave 87 people and 1,044 member-months. The same 52,800 divided by 1,044 gives an apparent cost of 50.57 per member-month. Restore the 13 people from enrolment, including their 12 months each and zero benefits, and the rate returns to 44. No treatment or payment changed.
+
+The next step is to turn these historical rates into a forward-looking renewal estimate.
 
 ## Estimating Medical Costs and Setting a Price
 
@@ -665,6 +689,10 @@ To explain a proposed increase to the employer, change one assumption at a time.
 The extra 2.8 visits cost 64 each in the frequency step. The final step then allows for higher fees on all 30.8 visits, including the extra ones. If we changed fees first, the frequency step would value the extra visits at 68 each. The final cost would be the same, but we would allocate the interaction between higher use and higher fees differently. State the order whenever you attribute a change to its components.
 
 The largest increase in this calculation comes from the proposed membership. Before arguing about the last decimal place in the fee increase, check the employer's expected enrolment. An outdated list could move the quote materially even if every fee were known with certainty.
+
+**Would more generous cover change the cost even if nobody changed their behaviour?** In a separate proposal, cut the visit excess from 20 to 10 for both groups. Keep the allowed fee at 105 and leave hospital terms and membership unchanged. The insurer would owe 80% of 95, or 76, on each visit. At the same 30.8 expected visits, the extra 8 per visit would add 246.40 a month.
+
+Now suppose group A makes one extra visit a month on average, taking its expected count from 13.2 to 14.2. B stays at 17.6. The extra visit adds a further 76, bringing the increase to 322.40. The first step follows from the new terms. The second depends on an assumption about use. A rise in visits after a change in cover could also reflect easier access to appointments. Keep the original excess of 20 and the original 30.8 visits for the quote.
 
 ### A Renewal Premium
 
@@ -827,6 +855,21 @@ def blend(weight, comparable=True):
 
 for weight in [0, 0.25, 1]:
     print(f"Own weight {weight:.0%}: {blend(weight):.4f} visits per member-year")
+
+# Separate illustration. Reprice the visits first, then add one visit in A.
+new_fee = terms.set_index("service").loc["visit", "new_allowed"]
+generous_benefit = 0.80 * max(new_fee - 10, 0)
+trial_visits = base.loc[base.service == "visit"].set_index("group")
+same_use = trial_visits.new_count * generous_benefit
+extra_visit = trial_visits.new_count.copy()
+extra_visit.loc["A"] += 1
+higher_use = extra_visit * generous_benefit
+design_change = (same_use - trial_visits.new_cost).sum()
+use_change = (higher_use - same_use).sum()
+print(f"Benefit per visit with excess 10: {generous_benefit:.2f}")
+print(f"Additional monthly cost at unchanged use: {design_change:.2f}")
+print(f"Further cost for one extra visit in A: {use_change:.2f}")
+print(f"Combined increase: {design_change + use_change:.2f}")
 ```
 
 **R:**
@@ -958,6 +1001,23 @@ sensitivity <- tibble(
 )
 cat("Sensitivity of visit frequency to the weight on own experience\n")
 print(as.data.frame(sensitivity), row.names = FALSE)
+
+# Separate illustration. Reprice the visits first, then add one visit in A.
+new_fee <- terms |> filter(service == "visit") |> pull(new_allowed)
+generous_benefit <- 0.80 * max(new_fee - 10, 0)
+trial <- base |>
+  filter(service == "visit") |>
+  mutate(
+    same_use = new_count * generous_benefit,
+    extra_visit = new_count + if_else(group == "A", 1, 0),
+    higher_use = extra_visit * generous_benefit
+  )
+design_change <- sum(trial$same_use - trial$new_cost)
+use_change <- sum(trial$higher_use - trial$same_use)
+cat(sprintf("Benefit per visit with excess 10: %.2f\n", generous_benefit))
+cat(sprintf("Additional monthly cost at unchanged use: %.2f\n", design_change))
+cat(sprintf("Further cost for one extra visit in A: %.2f\n", use_change))
+cat(sprintf("Combined increase: %.2f\n", design_change + use_change))
 ```
 
 The full scripts also check the bridge using a separate rescaling of the original counts and reverse the quoted premium to confirm that claims and expenses are funded. Try the alternative membership and compare the labelled results before changing the assumed fees. The projection starts from the requested membership and refuses a group without both service rates; it also rejects duplicate groups and invalid counts. Removing a known group is different from including an unknown one. Neither the checks nor the two language versions establish that the stipulated trend or the reference group is appropriate for a real portfolio.
@@ -983,7 +1043,7 @@ Select services from January to March that the insurer has heard about by the cu
 
 January's reports cover 12 visits from group A, 18 from group B, and one admission from each. February has 14 visits from A, 18 from B, and two admissions from B. Each visit attracts the same benefit in both groups, as does each admission. Keeping the groups separate will let us check later whether use has changed within a group or the mix of members has changed.
 
-You can reconstruct the March row from individual services. The insurer has received reports of eleven visits at 68 and two admissions at 1,684. It has settled all eleven visits and one admission in full. It has paid 1,284 towards the other admission. The remaining 400 is the unpaid part of a bill that the insurer already knows about.
+You can reconstruct the March row from individual services. The insurer has received reports of five visits from A and six from B at 68 each, plus one admission from each group at 1,684 each. It has settled all eleven visits and one admission in full. It has paid 1,284 towards the other admission. The remaining 400 is the unpaid part of a bill that the insurer already knows about.
 
 Suppose another hospital has yet to submit its March bills. You cannot measure those benefits by subtracting payments from the reported total. Neither column includes the missing bills. We call the cost of covered care already received but still to be reported **incurred but not reported** claims. We use that term here only for unseen claims. In a system where reported amounts can change, we would also need to estimate revisions to known claims.
 
@@ -1477,14 +1537,67 @@ print(closed.to_string())
 print(error.round(2).to_string())
 print(f"Closed claims: {actual:,.2f}. Actual to expected: {actual / expected:.2%}")
 
-# Attribute the difference using the renewal benefits per service.
-drivers = quarter_reports.groupby("service").size().rename("observed").to_frame()
-drivers["expected"] = drivers.index.map({"visit": 30.8, "admission": 2.2}) * 3
-drivers["unit_cost"] = drivers.index.map({"visit": 68, "admission": 1684})
-drivers["difference"] = (drivers.observed - drivers.expected) * drivers.unit_cost
+# Use the quoted member-months until actual enrolment has been verified.
+forecast = pd.DataFrame(
+    [
+        ("A", "visit", 60, 0.20 * 1.10, 68),
+        ("A", "admission", 60, 0.01, 1684),
+        ("B", "visit", 40, 0.40 * 1.10, 68),
+        ("B", "admission", 40, 0.04, 1684),
+    ],
+    columns=["group", "service", "members", "frequency", "unit_cost"],
+)
+forecast["expected"] = 3 * forecast.members * forecast.frequency
+
+
+def check_unit_costs(rows):
+    # A missing benefit would silently remove a cost from a pandas sum.
+    costs = rows.get("unit_cost")
+    if not isinstance(costs, pd.Series) or costs.dtype.kind not in "iuf":
+        raise ValueError("Supply numeric unit costs")
+    if costs.isna().any() or not np.isfinite(costs).all():
+        raise ValueError("Supply complete, finite unit costs")
+
+
+def compare_groups(reports):
+    check_unit_costs(forecast)
+    keys = ["group", "service"]
+    # A missing or unknown pair must not disappear in a left join.
+    reported = pd.MultiIndex.from_frame(reports[keys])
+    quoted = pd.MultiIndex.from_frame(forecast[keys])
+    if not reported.isin(quoted).all():
+        raise ValueError("Reconcile group and service with the forecast")
+
+    counts = reports.groupby(keys, observed=True).size().rename("observed")
+    rows = forecast.join(counts, on=keys, validate="one_to_one")
+    # Only a quoted pair with no reported service gets a count of zero.
+    rows["observed"] = rows.observed.fillna(0).astype(int)
+    rows["difference"] = (rows.observed - rows.expected) * rows.unit_cost
+    return rows
+
+
+def service_totals(comparison):
+    # Start with every quoted pair, including those with no reports.
+    check_unit_costs(comparison)
+    services = comparison.groupby("service")
+    if not services.unit_cost.nunique().eq(1).all():
+        raise ValueError("Check that each service has one quoted benefit")
+    return services.agg(
+        observed=("observed", "sum"),
+        expected=("expected", "sum"),
+        unit_cost=("unit_cost", "first"),
+        difference=("difference", "sum"),
+    )
+
+
+comparison = compare_groups(quarter_reports)
+drivers = service_totals(comparison)
 print("Contribution to the difference from the renewal forecast")
 print(drivers.round(2).to_string())
 print(f"Total excess over forecast: {drivers.difference.sum():,.2f}")
+
+print("Closed quarter against the quoted mix, subject to enrolment checks")
+print(comparison[["group", "service", "expected", "observed", "difference"]])
 ```
 
 **R:**
@@ -1526,17 +1639,68 @@ print(as.data.frame(round_values(errors)), row.names = FALSE)
 cat(sprintf("Closed claims: %.2f. Actual to expected: %.2f%%\n",
             actual, 100 * actual / expected))
 
-# Attribute the difference using the renewal benefits per service.
-drivers <- quarter_reports |>
-  count(service, name = "observed") |>
-  mutate(
-    expected = if_else(service == "visit", 30.8, 2.2) * 3,
-    unit_cost = if_else(service == "visit", 68, 1684),
-    difference = (observed - expected) * unit_cost
-  )
+# Use the quoted member-months until actual enrolment has been verified.
+forecast <- tribble(
+  ~group, ~service,    ~members, ~frequency,  ~unit_cost,
+  "A",    "visit",           60, 0.20 * 1.10,         68,
+  "A",    "admission",       60, 0.01,              1684,
+  "B",    "visit",           40, 0.40 * 1.10,         68,
+  "B",    "admission",       40, 0.04,              1684
+) |>
+  mutate(expected = 3 * members * frequency)
+
+check_unit_costs <- function(rows) {
+  # Every forecast row needs a benefit, including a row with no reports.
+  costs <- rows[["unit_cost"]]
+  if (!is.numeric(costs) || anyNA(costs) || !all(is.finite(costs)))
+    stop("Supply complete, finite numeric unit costs")
+}
+
+compare_groups <- function(reports) {
+  check_unit_costs(forecast)
+  keys <- c("group", "service")
+  # A missing or unknown pair must not disappear in a left join.
+  unmatched <- anti_join(reports, forecast, by = keys, na_matches = "never")
+  if (nrow(unmatched) > 0) stop("Reconcile group and service with the forecast")
+
+  counts <- reports |> count(group, service, name = "observed")
+  forecast |>
+    left_join(counts, by = keys, relationship = "one-to-one") |>
+    mutate(
+      # Only a quoted pair with no reported service gets a count of zero.
+      observed = replace_na(observed, 0L),
+      difference = (observed - expected) * unit_cost
+    )
+}
+
+service_totals <- function(comparison) {
+  # Start with every quoted pair, including those with no reports.
+  check_unit_costs(comparison)
+  benefits <- comparison |> distinct(service, unit_cost)
+  if (anyDuplicated(benefits$service))
+    stop("Check that each service has one quoted benefit")
+  comparison |>
+    summarise(
+      observed = sum(observed),
+      expected = sum(expected),
+      unit_cost = first(unit_cost),
+      difference = sum(difference),
+      .by = service
+    ) |>
+    arrange(service)
+}
+
+comparison <- compare_groups(quarter_reports)
+drivers <- service_totals(comparison)
 cat("Contribution to the difference from the renewal forecast\n")
 print(as.data.frame(drivers), row.names = FALSE)
 cat(sprintf("Total excess over forecast: %.2f\n", sum(drivers$difference)))
+
+cat("Closed quarter against the quoted mix, subject to enrolment checks\n")
+comparison |>
+  select(group, service, expected, observed, difference) |>
+  as.data.frame() |>
+  print(row.names = FALSE)
 ```
 
 ## Managing Risk and Financial Results
@@ -1555,9 +1719,11 @@ A bridge identifies where to investigate, not necessarily why a difference happe
 
 ### Transferring Part of a Loss
 
-A health insurer may buy **reinsurance**, insurance that transfers some of its own contractual risk to another insurer. It still owes its members the benefits promised by their policies. The reinsurance contract separately defines what the reinsurer pays, when and under what conditions. The [International Association of Insurance Supervisors](https://www.iais.org/uploads/2025/01/IAIS-ICPs-and-ComFrame-adopted-in-December-2024.pdf), in principle 13.5, discusses both the insurer's continuing obligation and liquidity risks when recoveries are delayed.
+A health insurer may buy **reinsurance**, insurance that transfers some of its own contractual risk to another insurer. It still owes its members the benefits promised by their policies. The reinsurance contract separately defines what the reinsurer pays, when and under what conditions. The [International Association of Insurance Supervisors](https://www.iais.org/uploads/2025/06/IAIS-ICPs-and-ComFrame-December-2024.pdf#page=153), in principle 13.5, discusses both the insurer's continuing obligation and liquidity risks when recoveries are delayed.
 
 For a simple example, suppose a **quota-share** treaty pays 40% of an eligible gross claim. An eligible claim of 11,000 produces a reinsurance recovery of 4,400 and leaves a retained amount of 6,600. The gross amount is what the insurer owes before recovery; retained is what remains after a full recovery. Their reconciliation is 11,000 = 4,400 + 6,600.
+
+**Try a smaller claim.** On a separate eligible claim of 5,000 the reinsurer owes 40% of 5,000, or 2,000, and the insurer retains 3,000 if paid in full. The retained share stays at 60% as the claim grows. The insurer therefore still bears more loss in currency units on the larger claim. Use only the 11,000 claim for the cash exercise.
 
 The treaty does not make the loss disappear. The insurer would normally pay a reinsurance premium and the agreement might exclude some claims or apply limits. We omit those terms from this isolated calculation. If the reinsurer pays only part of its obligation, the insurer remains responsible for its members and bears the resulting shortfall. Comparing a treaty with retaining the risk requires both its price and the losses and services it covers, not just the percentage transferred.
 
@@ -1565,7 +1731,18 @@ An employer that funds its own benefit plan may instead purchase **stop-loss cov
 
 ### Investigating the Result Before Repricing
 
-Suppose a manager proposes a sharp increase for group B after the quarter's admissions. Before acting, separate what the data show from the evidence needed to explain it. The following actions illustrate a governed investigation; roles and authority vary by organisation.
+Suppose a manager proposes a sharp price increase for B because five of the quarter's seven admissions were in that group. How many had we expected there? For now assume the quoted 60 members in A and 40 in B were covered in each of the three months. Check this against enrolment before interpreting any difference as a change in use.
+
+For B, 40 members over three months at 0.04 admissions per member-month give 4.8 expected admissions. Count one in January, two in February and two in March, including the admission reported in April. The excess over expectation is 0.2 admissions. At 1,684 per admission that adds 336.80. Repeat the comparison for each service and group using the closed records.
+
+| Group | Service | Expected count | Observed count | Extra benefit cost |
+|---|---|---:|---:|---:|
+| A | Visit | 39.6 | 41 | 95.20 |
+| A | Admission | 1.8 | 2 | 336.80 |
+| B | Visit | 52.8 | 56 | 217.60 |
+| B | Admission | 4.8 | 5 | 336.80 |
+
+The four differences add to 986.40. Both groups contributed equally to the excess admission cost despite their different counts. If actual enrolment differs, rebuild the expected counts for that exposure and retain the original forecast for comparison. Defer the proposed increase. Seven admissions give little evidence for a lasting change, and the group labels alone cannot justify different prices. The following table sets out who could investigate each concern. Roles and authority vary by organisation.
 
 | Observation | Evidence to obtain | Accountable review and possible action |
 |---|---|---|
@@ -1580,7 +1757,19 @@ Document the source, valuation date, checks, decision and follow-up. If evidence
 
 For the same stress, suppose that on 1 October the insurer has 7,000 available in cash and must pay the full eligible claim of 11,000 that day. It expects the 4,400 reinsurance recovery on 31 October. Even though the expected retained cost is 6,600, the insurer needs 4,000 more cash on 1 October to make the payment. The later recovery cannot pay a bill before it arrives.
 
-Suppose a committed facility advances 4,000 on 1 October. It charges 1% for the month and requires repayment of principal and fee on 31 October. If the full 4,400 arrives before repayment that day, the insurer pays 4,040 and has 360 of that recovery left. If only 75% of the recovery arrives, the insurer receives 3,300 and needs another 740 to repay the facility. If nothing arrives by the repayment deadline, it needs 4,040 instead. These two scenarios ask different questions: a partial recovery creates an outstanding or potentially lost amount, while a fully delayed recovery creates a timing need that may later be relieved.
+Suppose a committed facility advances 4,000 before the claim payment. It charges 1% for the month, so 4,000 of principal and 40 of fees fall due on 31 October. Follow the three possible receipts across the table. Each column gives the cash balance in currency units after the stated event. A negative final balance shows how much extra money we must find before repayment.
+
+| Date in 2026 | Event | Full receipt | 75% received | Fully delayed |
+|---|---|---:|---:|---:|
+| 1 October | Opening cash | 7,000 | 7,000 | 7,000 |
+| 1 October | Draw 4,000 | 11,000 | 11,000 | 11,000 |
+| 1 October | Pay claim | 0 | 0 | 0 |
+| 31 October | Receive recovery due by repayment | 4,400 | 3,300 | 0 |
+| 31 October | Allow for repayment and fee | 360 | −740 | −4,040 |
+
+What would you arrange for the middle column? Confirm that at least 740 of other cash can be released before repayment, or arrange further borrowing in advance and check its cost and due date. Without either source the insurer cannot repay in full on time. Investigate whether the missing part of the recovery will arrive later or has been lost. Even a full recovery arriving after the repayment deadline would leave a need for 4,040 at that deadline.
+
+**Try a separate 50% receipt.** How much cash must be available from other sources? Half of the 4,400 entitlement brings in 2,200 before repayment. Subtract that from 4,040 to find the remaining need of 1,840. The claim still costs 11,000 on 1 October in every case.
 
 The insurer should investigate the treaty terms and counterparty, arrange access to funds in advance, and test alternatives if the facility is unavailable. The example ignores its other assets, additional cash flows and facility conditions. A committed facility is an assumption, not a claim that one would be available on these terms.
 
@@ -1588,11 +1777,12 @@ This cash gap is not a regulatory capital requirement. **Liquidity** concerns ha
 
 ### Reproducing the Risk Comparisons
 
-This standalone calculation keeps the quarter's underwriting comparison separate from the later October stress. Change the recovery fraction to see the cash needed at repayment; doing so changes the stated scenario, not the original forecast. The calculations do not implement a regulatory capital standard.
+The scripts keep the quarter's underwriting comparison separate from the October stress. To test another receipt, change only `trial_fraction` in the separate trial. Use a value from zero to one and compare the funding need with the three original cases. The calculations do not implement a regulatory capital standard.
 
 **Python:**
 
 ```{.python #medical-risk-python}
+import numpy as np
 import pandas as pd
 
 # Compare the forecast and completed quarter on the same exposure basis.
@@ -1628,20 +1818,46 @@ after_claim = opening_cash + facility - gross_claim
 fee = facility * 0.01
 repayment = facility + fee
 
-# Recovery arrives before repayment when it is paid on 31 October.
-recovery = pd.DataFrame(
-    {"scenario": ["Full", "75 percent", "Delayed"], "fraction_received": [1, 0.75, 0]}
-)
-recovery["cash_received"] = recoverable * recovery.fraction_received
-recovery["before_repayment"] = after_claim + recovery.cash_received
-recovery["after_repayment"] = recovery.before_repayment - repayment
-recovery["additional_cash_needed"] = (-recovery.after_repayment).clip(lower=0)
+# The second claim tests the treaty terms. Keep it out of the October cash flows.
+second_claim = 5000
+second_ceded = second_claim * ceded_fraction
+second_retained = second_claim - second_ceded
+print(f"Separate claim: {second_claim} = {second_ceded:g} ceded + {second_retained:g} retained")
 
+# Receipts precede repayment on 31 October. A negative balance is a funding gap.
+def repayment_position(scenarios):
+    rows = scenarios.copy()
+    # Missing evidence is different from confirmation of a zero receipt.
+    fractions = rows.get("fraction_received")
+    if not isinstance(fractions, pd.Series) or fractions.dtype.kind not in "iuf":
+        raise ValueError("Supply numeric recovery fractions")
+    if fractions.isna().any() or not np.isfinite(fractions).all():
+        raise ValueError("Supply complete, finite recovery fractions")
+    if not fractions.between(0, 1).all():
+        raise ValueError("Use a recovery fraction between zero and one")
+    rows["cash_received"] = recoverable * rows.fraction_received
+    rows["before_repayment"] = after_claim + rows.cash_received
+    rows["after_repayment"] = rows.before_repayment - repayment
+    rows["additional_cash_needed"] = (-rows.after_repayment).clip(lower=0)
+    return rows
+
+
+recovery = repayment_position(pd.DataFrame({
+    "scenario": ["Full", "Partial", "Delayed"],
+    "fraction_received": [1, 0.75, 0],
+}))
 print(f"Gross {gross_claim:,.2f} = ceded {recoverable:,.2f} + retained {retained:,.2f}")
 print(f"1 October: opening cash {opening_cash:,.2f}; without draw {without_draw:,.2f}")
 print(f"Draw {facility:,.2f}; after claim {after_claim:,.2f}")
 print(f"31 October: principal and fee due {repayment:,.2f}")
-print(recovery.to_string(index=False, float_format=lambda x: f"{x:,.2f}"))
+print(recovery.to_string(index=False))
+
+# Change only this fraction to try another settlement. Preserve the three cases.
+trial_fraction = 0.50
+trial = repayment_position(pd.DataFrame({
+    "scenario": ["Separate trial"], "fraction_received": [trial_fraction],
+}))
+print(trial.to_string(index=False))
 ```
 
 **R:**
@@ -1684,22 +1900,46 @@ after_claim <- opening_cash + facility - gross_claim
 fee <- facility * 0.01
 repayment <- facility + fee
 
-# Recovery arrives before repayment when it is paid on 31 October.
+# The second claim tests the treaty terms. Keep it out of the October cash flows.
+second_claim <- 5000
+second_ceded <- second_claim * ceded_fraction
+second_retained <- second_claim - second_ceded
+cat(sprintf("Separate claim: %g = %g ceded + %g retained\n",
+            second_claim, second_ceded, second_retained))
+
+# Receipts precede repayment on 31 October. A negative balance is a funding gap.
+repayment_position <- function(scenarios) {
+  # Missing evidence is different from confirmation of a zero receipt.
+  fractions <- scenarios[["fraction_received"]]
+  if (!is.numeric(fractions) || anyNA(fractions) || !all(is.finite(fractions)))
+    stop("Supply complete, finite numeric recovery fractions")
+  if (!all(between(fractions, 0, 1)))
+    stop("Use a recovery fraction between zero and one")
+  scenarios |>
+    mutate(
+      cash_received = recoverable * fraction_received,
+      before_repayment = after_claim + cash_received,
+      after_repayment = before_repayment - repayment,
+      additional_cash_needed = pmax(-after_repayment, 0)
+    )
+}
+
 recovery <- tibble(
-  scenario = c("Full", "75 percent", "Delayed"),
+  scenario = c("Full", "Partial", "Delayed"),
   fraction_received = c(1, 0.75, 0)
 ) |>
-  mutate(
-    cash_received = recoverable * fraction_received,
-    before_repayment = after_claim + cash_received,
-    after_repayment = before_repayment - repayment,
-    additional_cash_needed = pmax(-after_repayment, 0)
-  )
+  repayment_position()
 cat(sprintf("Gross %.2f = ceded %.2f + retained %.2f\n", gross_claim, recoverable, retained))
 cat(sprintf("1 October: opening cash %.2f; without draw %.2f\n", opening_cash, without_draw))
 cat(sprintf("Draw %.2f; after claim %.2f\n", facility, after_claim))
 cat(sprintf("31 October: principal and fee due %.2f\n", repayment))
 print(as.data.frame(recovery), row.names = FALSE)
+
+# Change only this fraction to try another settlement. Preserve the three cases.
+trial_fraction <- 0.50
+trial <- tibble(scenario = "Separate trial", fraction_received = trial_fraction) |>
+  repayment_position()
+print(as.data.frame(trial), row.names = FALSE)
 ```
 
 ## Income Protection and Critical Illness
@@ -1858,15 +2098,22 @@ import pandas as pd
 # Place all 100 onsets on 1 January 2026. Exit before the month-end payment.
 exposed, onsets = 5000, 100
 deferred, benefit, interest = 2, 1200, 0.01
+month_ends = pd.date_range("2026-01-31", periods=5, freq="ME")
 exits = pd.DataFrame({
     "month": range(1, 6),
-    "due": pd.date_range("2026-01-31", periods=5, freq="ME"),
+    "due": month_ends,
     "recovered": [18, 18, 9, 9, 18],
     "died": [2, 2, 1, 1, 2],
 })
 
 
 def duration(records, rate=interest):
+    # Cumulative exits and discounting must follow the same five months.
+    if not pd.Index(records.month).equals(pd.RangeIndex(1, 6)):
+        raise ValueError("Supply months 1 to 5 once each in order")
+    if not pd.Index(records.due).equals(month_ends):
+        raise ValueError("Match each month to its scheduled assessment date")
+
     rows = records.copy()
     counts = rows[["recovered", "died"]]
     if counts.isna().any().any() or not (counts.ge(0) & counts.mod(1).eq(0)).all().all():
@@ -1918,6 +2165,11 @@ follow_up["last_seen"] = follow_up.last_month.map(exits.set_index("month").due)
 
 
 def continuance(records):
+    # Each spell contributes one terminal record to the risk set.
+    ids = records.spell.astype("string").str.strip()
+    if ids.isna().any() or ids.eq("").any() or not ids.is_unique:
+        raise ValueError("Supply one non-empty ID per spell")
+
     # Censoring occurs after the exits at this assessment.
     statuses = ["recovered", "died", "censored", "open"]
     if records.last_seen.isna().any() or not records.status.isin(statuses).all():
@@ -1970,14 +2222,22 @@ onsets <- 100
 deferred <- 2
 benefit <- 1200
 interest <- 0.01
+month_ends <- seq(as.Date("2026-02-01"), by = "month", length.out = 5) - 1
 exits <- tibble(
   month = 1:5,
-  due = seq(as.Date("2026-02-01"), by = "month", length.out = 5) - 1,
+  due = month_ends,
   recovered = c(18, 18, 9, 9, 18),
   died = c(2, 2, 1, 1, 2)
 )
 
 duration <- function(records, rate = interest) {
+  # Cumulative exits and discounting must follow the same five months.
+  if (!is.numeric(records$month) || length(records$month) != 5 ||
+      anyNA(records$month) || !all(records$month == 1:5))
+    stop("Supply months 1 to 5 once each in order")
+  if (!identical(records$due, month_ends))
+    stop("Match each month to its scheduled assessment date")
+
   counts <- as.matrix(select(records, recovered, died))
   stopifnot(all(is.finite(counts)), all(counts >= 0), all(counts == floor(counts)))
   rows <- records |>
@@ -2036,6 +2296,12 @@ follow_up <- tibble(
   rename(last_seen = due)
 
 continuance <- function(records) {
+  # Each spell contributes one terminal record to the risk set.
+  ids <- trimws(as.character(records[["spell"]]))
+  if (length(ids) != nrow(records) || anyNA(ids) || any(!nzchar(ids)) ||
+      anyDuplicated(ids))
+    stop("Supply one non-empty ID per spell")
+
   # Count exits first, then remove those lost to follow-up.
   statuses <- c("recovered", "died", "censored", "open")
   stopifnot(!anyNA(records$last_seen), all(records$status %in% statuses))
@@ -2115,6 +2381,16 @@ Multiplying by the discounted lump sum gives the same cost per entrant. Applying
 
 ### Duplicate Reports, Missing Evidence, and Changed Terms
 
+For one concrete record, the synthetic file receives two reports about person 4's same event. They have separate report identifiers but agree on the person, event day and evidence.
+
+| Report ID | Person | Event day | Evidence conditions | Alive through day 130? |
+|---|---:|---:|---|---|
+| 104 | 4 | 100 | Both met | Yes |
+| 141 | 4 | 100 | Both met | Yes |
+
+The report IDs are distinct, but the person-and-event key is the same. Treat these rows as one event and one potential payment; check conflicting evidence rather than silently discarding it. In this example, the full register has 41 reports for 40 distinct events. The duplicate does not create an additional qualifying person.
+
+
 Suppose the hospital and the member each submit a report about the same event. Keep both report identifiers, link them to the same person and event, and record a single benefit decision. Matching on the date alone would merge the separate people in our example, all of whom had an event on day 100. Matching only on the report identifier would allow the second submission to create another payment.
 
 Now set the closed cohort aside. A separate person meets the evidence conditions on day 350. At day 365 only 15 days have passed. Keep the claim pending. If later evidence confirms survival through day 380, the person meets the survival condition. A confirmed death on day 370 would instead end the claim without payment. Identify the contractual payment date for a claim resolved after year end before valuing it. We have specified a common year-end settlement only for the completed example.
@@ -2139,7 +2415,7 @@ The [life insurance primer](../primer_actuarial_life_insurance/primer_actuarial_
 
 ### Reproducing the Illness Decision
 
-The separate standalone scripts classify unique people, distinguish pending records from the closed cohort and compare the benefit arrangements. The medical evidence flags are artificial categories: they are not criteria for diagnosing an illness or wording for a real contract. Check the boundary on the survival date before changing the delay.
+The separate standalone scripts classify unique people, distinguish pending records from the closed cohort and compare the benefit arrangements. Preserve the year-end extract as it was known then; retain later observations separately. Replacing an earlier survival observation with a later one in a single overwritten field loses information needed to reconstruct the earlier decision. The medical evidence flags are artificial categories: they are not criteria for diagnosing an illness or wording for a real contract. Check the boundary on the survival date before changing the delay.
 
 **Python:**
 
@@ -2205,21 +2481,36 @@ def classify(records, days):
 
 
 # The closed cohort contains at most one first event per entrant.
-def closed_year(days):
-    decisions = classify(events, days)
+def closed_year(days, candidates=None):
+    if candidates is None:
+        candidates = events
+    # A left join alone would silently discard an unrecognised person.
+    if entrants.person.isna().any() or not entrants.person.is_unique:
+        raise ValueError("Check entrant IDs")
+    if not candidates.person.isin(entrants.person).all():
+        raise ValueError("Reconcile unmatched events before assigning no event")
+    # The year-end ledger can use only survival evidence through day 365.
+    year_end = 365
+    known = candidates.copy()
+    for field in ["last_alive", "death_day"]:
+        known[field] = known[field].where(known[field].le(year_end))
+    decisions = classify(known, days)
+    outside = ~decisions.event_day.between(1, year_end)
+    decisions.loc[outside, "decision"] = "outside cover"
     ledger = entrants.merge(decisions, on="person", how="left", validate="one_to_one")
     ledger["decision"] = ledger.decision.fillna("no event")
-    assert not ledger.decision.eq("pending").any()
     ledger["cash"] = ledger.decision.eq("payable") * lump_sum
     return ledger
 
 
 base = closed_year(30)
+assert not base.decision.eq("pending").any()
 print("Year-end result by outcome")
 print(base.groupby("decision").agg(people=("person", "size"), cash=("cash", "sum")))
 
 # Change the clause separately from the incidence assumption.
 short = closed_year(10)
+assert not short.decision.eq("pending").any()
 for days, ledger in [(30, base), (10, short)]:
     cost = ledger.cash.mean() / (1 + interest)
     print(f"{days}-day survival: {ledger.cash.sum():,.0f} paid, {cost:.2f} per entrant")
@@ -2311,9 +2602,18 @@ classify <- function(records, days) {
 }
 
 # The closed cohort contains at most one first event per entrant.
-closed_year <- function(days) {
-  decisions <- classify(events, days)
-  stopifnot(!any(decisions$decision == "pending"))
+closed_year <- function(days, candidates = events) {
+  # A left join alone would silently discard an unrecognised person.
+  stopifnot(!anyNA(entrants$person), !anyDuplicated(entrants$person))
+  unmatched <- anti_join(candidates, entrants, by = "person", na_matches = "never")
+  if (nrow(unmatched) > 0)
+    stop("Reconcile unmatched events before assigning no event")
+  # The year-end ledger can use only survival evidence through day 365.
+  year_end <- 365
+  known <- candidates |>
+    mutate(across(c(last_alive, death_day), ~ if_else(.x <= year_end, .x, NA_real_)))
+  decisions <- classify(known, days) |>
+    mutate(decision = if_else(between(event_day, 1, year_end), decision, "outside cover"))
   entrants |>
     left_join(decisions, by = "person", relationship = "one-to-one") |>
     mutate(
@@ -2323,6 +2623,7 @@ closed_year <- function(days) {
 }
 
 base <- closed_year(30)
+stopifnot(!any(base$decision == "pending"))
 cat("Year-end result by outcome\n")
 base |>
   summarise(people = n(), paid = sum(cash), .by = decision) |>
@@ -2330,6 +2631,7 @@ base |>
 
 # Change the clause separately from the incidence assumption.
 short <- closed_year(10)
+stopifnot(!any(short$decision == "pending"))
 valuation <- bind_rows(standard = base, shorter = short, .id = "terms") |>
   summarise(
     paid = sum(cash),
@@ -2534,6 +2836,8 @@ A claims ratio is useful only when its denominator and question are clear. A hea
 | Lapse or non-renewal | Policies ending or not renewing divided by the appropriate in-force or renewal opportunities. | A group contract ended or an administrative change removed records. | Reconcile policy movements and test the retained mix. |
 | Expenses | Acquisition or maintenance cost per appropriate policy, claim or unit of premium. | A one-off systems cost or an increase in complex claims. | Separate fixed, variable and exceptional costs before revising the loading. |
 | Investment | Returns and cash receipts relative to the assets and period actually held. | A cash flow, valuation change or credit event affects the comparison. | Reconcile holdings and cash flows, then reassess timing and risk rather than applying a headline return to every liability. |
+
+The earlier disability incidence was a probability for one stipulated onset opportunity among people initially in work. It is not automatically comparable with a rate per person-year in this table. Convert or model the timing and match the populations before comparing them. Likewise, death during an active disability spell uses a different at-risk group from mortality across all insured members.
 
 A small cohort can produce a large percentage change by chance. Matching the population, time period and definition is a prerequisite for interpreting the signal; none of these ratios proves a cause on its own. The medical case's fixed-exposure bridge explains claims and expenses only. It is not a complete analysis of surplus across all these sources.
 
@@ -2944,9 +3248,9 @@ A financial statement and a solvency assessment can use different assumptions be
 
 Imagine a medically necessary outpatient specialist consultation. As of December 2026, suppose the person in Ireland holds a valid medical card and the consultation qualifies for the relevant public outpatient service. The [Health Service Executive](https://www2.hse.ie/services/schemes-allowances/medical-cards/about-the-medical-card/what-it-covers/) lists public outpatient and inpatient services among medical-card benefits. A separate decision to seek private care requires checking the particular policy, provider and terms; it does not automatically produce the same cost split as our synthetic contract.
 
-Consider a different person in the United States enrolled in Original Medicare Parts A and B, using an eligible provider who accepts assignment for a covered consultation. Accepting assignment means agreeing to the applicable Medicare-approved payment terms for that service. Suppose Medicare is the primary payer and there is no other primary coverage. [Original Medicare](https://www.medicare.gov/providers-services/original-medicare) describes covered services and beneficiary cost sharing. An existing applicable [Medigap policy](https://www.medicare.gov/health-drug-plans/medigap/basics/how-medigap-works) may help pay some remaining eligible costs. In this case Medicare pays its share first and an applicable Medigap policy may pay some eligible residual cost sharing. The private insurer estimates the part of that residual covered by its policy; the person pays any remaining balance. A Medigap policy is not interchangeable with an Irish private policy. The two examples describe particular eligible routes, not every person's coverage in either country.
+Consider a different person in the United States enrolled in Original Medicare Parts A and B, using an eligible provider who accepts assignment for a covered consultation. Accepting assignment means agreeing to the applicable Medicare-approved payment terms for that service. Suppose Medicare is the primary payer and there is no other primary coverage. [Original Medicare](https://www.medicare.gov/providers-services/original-medicare) describes covered services and beneficiary cost sharing. An existing applicable [Medigap policy](https://www.medicare.gov/health-drug-plans/medigap/basics/how-medigap-works) may help pay some remaining eligible costs. In this case Medicare pays its share first and an applicable Medigap policy may pay some eligible residual cost sharing. The private insurer estimates the part of that residual covered by its policy; the person pays any remaining balance. A Medigap policy is not interchangeable with an Irish private policy. The two examples describe particular eligible routes, not every person's coverage in either country. This comparison explains payment order and Irish community rating; it does not establish the US rating or oversight rules for a particular private policy. Check the applicable US programme, state and contract before proposing a price.
 
-For the renewal model, the funding route changes what the private insurer expects to pay per eligible service and may change which services and members belong in its exposure. Rebuild those inputs from the applicable coverage before using the frequency and price bridge; do not copy the synthetic 68 benefit into either real arrangement. For an actual bill, check the service, eligibility, provider, contract, timing and order of payment. Also separate estimating risk from deciding which price can lawfully be charged. Ireland's [Health Insurance Authority](https://www.hia.ie/regulations/how-we-regulate/community-rating) describes community rating and its qualifications; an actuarial difference between groups does not automatically permit different individual premiums. Rules and benefit designs can change, so check the current official texts and policy before drawing a jurisdiction-specific conclusion.
+For the renewal model, the funding route changes what the private insurer expects to pay per eligible service and may change which services and members belong in its exposure. Rebuild those inputs from the applicable coverage before using the frequency and price bridge; do not copy the synthetic 68 benefit into either real arrangement. For an actual bill, check the service, eligibility, provider, contract, timing and order of payment. Also separate estimating risk from deciding which price can lawfully be charged. Ireland's [Health Insurance Authority](https://www.hia.ie/regulations/how-we-regulate/community-rating) describes community rating and its qualifications. For the same Irish cover, a person's current age does not ordinarily determine the premium; a loading related to the age at which someone first enters the market may apply, subject to the rules. Our A and B cost averages are therefore not, by themselves, permissible individual tariffs. Check the exact policy and applicable exceptions before quoting. Rules and benefit designs can change, so check the current official texts and policy before drawing a jurisdiction-specific conclusion.
 
 ## Putting the Pieces Together
 

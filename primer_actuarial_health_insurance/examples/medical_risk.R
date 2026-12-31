@@ -36,28 +36,58 @@ after_claim <- opening_cash + facility - gross_claim
 fee <- facility * 0.01
 repayment <- facility + fee
 
-# Recovery arrives before repayment when it is paid on 31 October.
+# The second claim tests the treaty terms. Keep it out of the October cash flows.
+second_claim <- 5000
+second_ceded <- second_claim * ceded_fraction
+second_retained <- second_claim - second_ceded
+cat(sprintf("Separate claim: %g = %g ceded + %g retained\n",
+            second_claim, second_ceded, second_retained))
+
+# Receipts precede repayment on 31 October. A negative balance is a funding gap.
+repayment_position <- function(scenarios) {
+  # Missing evidence is different from confirmation of a zero receipt.
+  fractions <- scenarios[["fraction_received"]]
+  if (!is.numeric(fractions) || anyNA(fractions) || !all(is.finite(fractions)))
+    stop("Supply complete, finite numeric recovery fractions")
+  if (!all(between(fractions, 0, 1)))
+    stop("Use a recovery fraction between zero and one")
+  scenarios |>
+    mutate(
+      cash_received = recoverable * fraction_received,
+      before_repayment = after_claim + cash_received,
+      after_repayment = before_repayment - repayment,
+      additional_cash_needed = pmax(-after_repayment, 0)
+    )
+}
+
 recovery <- tibble(
-  scenario = c("Full", "75 percent", "Delayed"),
+  scenario = c("Full", "Partial", "Delayed"),
   fraction_received = c(1, 0.75, 0)
 ) |>
-  mutate(
-    cash_received = recoverable * fraction_received,
-    before_repayment = after_claim + cash_received,
-    after_repayment = before_repayment - repayment,
-    additional_cash_needed = pmax(-after_repayment, 0)
-  )
+  repayment_position()
 cat(sprintf("Gross %.2f = ceded %.2f + retained %.2f\n", gross_claim, recoverable, retained))
 cat(sprintf("1 October: opening cash %.2f; without draw %.2f\n", opening_cash, without_draw))
 cat(sprintf("Draw %.2f; after claim %.2f\n", facility, after_claim))
 cat(sprintf("31 October: principal and fee due %.2f\n", repayment))
 print(as.data.frame(recovery), row.names = FALSE)
+
+# Change only this fraction to try another settlement. Preserve the three cases.
+trial_fraction <- 0.50
+trial <- tibble(scenario = "Separate trial", fraction_received = trial_fraction) |>
+  repayment_position()
+print(as.data.frame(trial), row.names = FALSE)
 # sync:end medical-risk
 
 # Independent checks reconcile each result from its underlying differences.
-# Check a second eligible claim separately from the liquidity stress.
-second_claim <- 5000
-second_ceded <- second_claim * ceded_fraction
+half <- repayment_position(tibble(fraction_received = 0.50))
+trial_gap <- max(0, 4040 - 4400 * trial_fraction)
+stopifnot(
+  second_ceded == 2000, second_retained == 3000,
+  half$cash_received == 2200,
+  half$after_repayment == 7000 + 4000 - 11000 + 2200 - 4040,
+  half$additional_cash_needed == 1840,
+  abs(trial$additional_cash_needed - trial_gap) < 1e-8
+)
 
 # Independently add the dated cash flows. A shortfall is measured before funding.
 receipts <- c(4400, 3300, 0)
@@ -77,3 +107,15 @@ stopifnot(
   all(recovery$after_repayment == balances), all(balances == c(360, -740, -4040)),
   all(recovery$additional_cash_needed == c(0, 740, 4040))
 )
+
+# A quarter of 4,400 arrives before the principal and fee fall due.
+quarter_receipt <- repayment_position(tibble(fraction_received = 0.25))
+stopifnot(
+  quarter_receipt$cash_received == 1100,
+  quarter_receipt$additional_cash_needed == 2940
+)
+
+for (invalid in list(TRUE, FALSE, c(0.25, NA_real_), NaN, Inf, -Inf, -0.01, 1.01)) {
+  failure <- try(repayment_position(tibble(fraction_received = invalid)), silent = TRUE)
+  stopifnot(inherits(failure, "try-error"))
+}

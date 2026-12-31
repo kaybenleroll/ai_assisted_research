@@ -1,4 +1,5 @@
 # sync:begin medical-risk
+import numpy as np
 import pandas as pd
 
 # Compare the forecast and completed quarter on the same exposure basis.
@@ -34,20 +35,46 @@ after_claim = opening_cash + facility - gross_claim
 fee = facility * 0.01
 repayment = facility + fee
 
-# Recovery arrives before repayment when it is paid on 31 October.
-recovery = pd.DataFrame(
-    {"scenario": ["Full", "75 percent", "Delayed"], "fraction_received": [1, 0.75, 0]}
-)
-recovery["cash_received"] = recoverable * recovery.fraction_received
-recovery["before_repayment"] = after_claim + recovery.cash_received
-recovery["after_repayment"] = recovery.before_repayment - repayment
-recovery["additional_cash_needed"] = (-recovery.after_repayment).clip(lower=0)
+# The second claim tests the treaty terms. Keep it out of the October cash flows.
+second_claim = 5000
+second_ceded = second_claim * ceded_fraction
+second_retained = second_claim - second_ceded
+print(f"Separate claim: {second_claim} = {second_ceded:g} ceded + {second_retained:g} retained")
 
+# Receipts precede repayment on 31 October. A negative balance is a funding gap.
+def repayment_position(scenarios):
+    rows = scenarios.copy()
+    # Missing evidence is different from confirmation of a zero receipt.
+    fractions = rows.get("fraction_received")
+    if not isinstance(fractions, pd.Series) or fractions.dtype.kind not in "iuf":
+        raise ValueError("Supply numeric recovery fractions")
+    if fractions.isna().any() or not np.isfinite(fractions).all():
+        raise ValueError("Supply complete, finite recovery fractions")
+    if not fractions.between(0, 1).all():
+        raise ValueError("Use a recovery fraction between zero and one")
+    rows["cash_received"] = recoverable * rows.fraction_received
+    rows["before_repayment"] = after_claim + rows.cash_received
+    rows["after_repayment"] = rows.before_repayment - repayment
+    rows["additional_cash_needed"] = (-rows.after_repayment).clip(lower=0)
+    return rows
+
+
+recovery = repayment_position(pd.DataFrame({
+    "scenario": ["Full", "Partial", "Delayed"],
+    "fraction_received": [1, 0.75, 0],
+}))
 print(f"Gross {gross_claim:,.2f} = ceded {recoverable:,.2f} + retained {retained:,.2f}")
 print(f"1 October: opening cash {opening_cash:,.2f}; without draw {without_draw:,.2f}")
 print(f"Draw {facility:,.2f}; after claim {after_claim:,.2f}")
 print(f"31 October: principal and fee due {repayment:,.2f}")
-print(recovery.to_string(index=False, float_format=lambda x: f"{x:,.2f}"))
+print(recovery.to_string(index=False))
+
+# Change only this fraction to try another settlement. Preserve the three cases.
+trial_fraction = 0.50
+trial = repayment_position(pd.DataFrame({
+    "scenario": ["Separate trial"], "fraction_received": [trial_fraction],
+}))
+print(trial.to_string(index=False))
 # sync:end medical-risk
 
 # Independent checks: reconcile each result from its underlying differences.
@@ -56,10 +83,13 @@ assert abs(quarter.loc[1, "change_from_expected"] - (17397.60 - 18384)) < 1e-8
 assert abs(quarter.loc[2, "change_from_expected"] - (-986.40 - 90)) < 1e-8
 assert gross_claim == recoverable + retained
 assert (recoverable, retained) == (4400, 6600)
-# Check a second eligible claim separately from the liquidity stress.
-second_claim = 5000
-second_ceded = second_claim * ceded_fraction
-assert (second_ceded, second_claim - second_ceded) == (2000, 3000)
+assert (second_ceded, second_retained) == (2000, 3000)
+half = repayment_position(pd.DataFrame({"fraction_received": [0.50]}))
+assert half.cash_received.item() == 2200
+assert half.after_repayment.item() == 7000 + 4000 - 11000 + 2200 - 4040
+assert half.additional_cash_needed.item() == 1840
+trial_gap = max(0, 4040 - 4400 * trial_fraction)
+assert abs(trial.additional_cash_needed.item() - trial_gap) < 1e-8
 
 # Independently add the dated cash flows. A shortfall is measured before funding.
 assert without_draw == 7000 - 11000
@@ -71,3 +101,21 @@ assert recovery.before_repayment.tolist() == [7000 + 4000 - 11000 + cash for cas
 balances = [7000 + 4000 - 11000 + cash - 4000 - 40 for cash in receipts]
 assert recovery.after_repayment.tolist() == balances == [360, -740, -4040]
 assert recovery.additional_cash_needed.tolist() == [0, 740, 4040]
+
+# A quarter of 4,400 arrives before the principal and fee fall due.
+quarter_receipt = repayment_position(pd.DataFrame({
+    "fraction_received": pd.Series([0.25], dtype="Float64"),
+}))
+assert quarter_receipt.cash_received.item() == 1100
+assert quarter_receipt.additional_cash_needed.item() == 2940
+
+for invalid in [
+    pd.Series([True]), pd.Series([False], dtype="boolean"),
+    pd.Series([0.25, pd.NA], dtype="Float64"), pd.Series([np.nan]),
+    pd.Series([np.inf]), pd.Series([-np.inf]), pd.Series([-0.01]), pd.Series([1.01]),
+]:
+    try:
+        repayment_position(pd.DataFrame({"fraction_received": invalid}))
+    except ValueError:
+        continue
+    raise AssertionError("Invalid receipt fraction accepted")

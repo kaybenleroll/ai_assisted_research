@@ -113,6 +113,21 @@ def blend(weight, comparable=True):
 
 for weight in [0, 0.25, 1]:
     print(f"Own weight {weight:.0%}: {blend(weight):.4f} visits per member-year")
+
+# Separate illustration. Reprice the visits first, then add one visit in A.
+new_fee = terms.set_index("service").loc["visit", "new_allowed"]
+generous_benefit = 0.80 * max(new_fee - 10, 0)
+trial_visits = base.loc[base.service == "visit"].set_index("group")
+same_use = trial_visits.new_count * generous_benefit
+extra_visit = trial_visits.new_count.copy()
+extra_visit.loc["A"] += 1
+higher_use = extra_visit * generous_benefit
+design_change = (same_use - trial_visits.new_cost).sum()
+use_change = (higher_use - same_use).sum()
+print(f"Benefit per visit with excess 10: {generous_benefit:.2f}")
+print(f"Additional monthly cost at unchanged use: {design_change:.2f}")
+print(f"Further cost for one extra visit in A: {use_change:.2f}")
+print(f"Combined increase: {design_change + use_change:.2f}")
 # sync:end medical-renewal
 
 # Absolute tolerances allow binary rounding only. Do not round the quote.
@@ -178,3 +193,12 @@ except ValueError:
     print("Incompatible reference rejected")
 else:
     raise AssertionError("Incompatible visit definitions must prevent blending")
+
+# Rebuild the alternative from the original group counts and member share.
+check(generous_benefit, 105 - (10 + 0.20 * 95))
+check(design_change, (13.2 + 17.6) * (76 - 68))
+check(use_change, 76)
+check(extra_visit.loc["A"], 14.2)
+check(extra_visit.loc["B"], 17.6)
+check(design_change + use_change, 31.8 * 76 - 30.8 * 68)
+check(quarter, 17397.60)

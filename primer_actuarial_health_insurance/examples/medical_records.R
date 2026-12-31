@@ -98,6 +98,15 @@ print(annual)
 cat("Members without services:", paste(non_users, collapse = ", "), "\n")
 cat(sprintf("Total insurer benefit: %.2f\n", sum(annual$insurer)))
 cat(sprintf("Insurer cost per member-month: %.2f\n", average))
+
+# What disappears if we start with people in the service file?
+users <- members |> semi_join(cost, by = "member")
+users_only_rate <- sum(users$insurer) / sum(users$months)
+cat(sprintf("Users only: %d people, %g member-months\n", nrow(users), sum(users$months)))
+cat(sprintf("Apparent cost per member-month: %.2f\n", users_only_rate))
+cat(sprintf("Restore all covered members: %.2f per member-month\n", average))
+cat(sprintf("Member share: %.2f\n", sum(annual$member_share)))
+cat(sprintf("Allowed charges: %.2f\n", sum(claims$allowed)))
 # sync:end medical-records
 
 # Reconcile the closed year independently of the member allocation.
@@ -258,4 +267,13 @@ stopifnot(
   identical(first_visit$paid_on, as.Date(c("2024-01-31", "2024-02-29", "2024-03-31"))),
   all(first_visit$cents == c(5120, 960, 320)),
   all(first_visit$outstanding_cents == c(1280, 320, 0))
+)
+
+# The 13 omitted members each have 12 months and zero benefits.
+stopifnot(
+  nrow(users) == 65 + 22, sum(users$months) == 1200 - 13 * 12,
+  sum(users$insurer) == sum(annual$insurer),
+  abs(users_only_rate - 52800 / 1044) < 1e-10, users_only_rate > average,
+  sum(annual$member_share) == 300 * 36 + 21 * 500,
+  sum(annual$member_share) == 21300, sum(claims$allowed) == 52800 + 21300
 )

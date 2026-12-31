@@ -91,6 +91,15 @@ print(annual.to_string())
 print("Members without services:", ", ".join(non_users))
 print(f"Total insurer benefit: {annual.insurer.sum():,.2f}")
 print(f"Insurer cost per member-month: {average:.2f}")
+
+# What disappears if we start with people in the service file?
+users = members.loc[members.index.isin(cost.index)]
+users_only_rate = users.insurer.sum() / users.months.sum()
+print(f"Users only: {len(users)} people, {users.months.sum():g} member-months")
+print(f"Apparent cost per member-month: {users_only_rate:.2f}")
+print(f"Restore all covered members: {average:.2f} per member-month")
+print(f"Member share: {annual.member_share.sum():,.2f}")
+print(f"Allowed charges: {claims.allowed.sum():,.2f}")
 # sync:end medical-records
 
 # Reconcile the closed year independently of the member allocation.
@@ -227,3 +236,11 @@ assert first.paid_on.dt.strftime("%Y-%m-%d").tolist() == [
 ]
 assert first.cents.tolist() == [5120, 960, 320]
 assert first.outstanding_cents.tolist() == [1280, 320, 0]
+
+# The 13 omitted members each have 12 months and zero benefits.
+assert len(users) == 65 + 22 and users.months.sum() == 1200 - 13 * 12
+assert users.insurer.sum() == annual.insurer.sum()
+assert abs(users_only_rate - 52800 / 1044) < 1e-10
+assert users_only_rate > average
+assert annual.member_share.sum() == 300 * 36 + 21 * 500 == 21300
+assert claims.allowed.sum() == 52800 + 21300 == 74100

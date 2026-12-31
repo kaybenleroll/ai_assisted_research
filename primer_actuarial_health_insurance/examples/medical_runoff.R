@@ -287,17 +287,68 @@ print(as.data.frame(round_values(errors)), row.names = FALSE)
 cat(sprintf("Closed claims: %.2f. Actual to expected: %.2f%%\n",
             actual, 100 * actual / expected))
 
-# Attribute the difference using the renewal benefits per service.
-drivers <- quarter_reports |>
-  count(service, name = "observed") |>
-  mutate(
-    expected = if_else(service == "visit", 30.8, 2.2) * 3,
-    unit_cost = if_else(service == "visit", 68, 1684),
-    difference = (observed - expected) * unit_cost
-  )
+# Use the quoted member-months until actual enrolment has been verified.
+forecast <- tribble(
+  ~group, ~service,    ~members, ~frequency,  ~unit_cost,
+  "A",    "visit",           60, 0.20 * 1.10,         68,
+  "A",    "admission",       60, 0.01,              1684,
+  "B",    "visit",           40, 0.40 * 1.10,         68,
+  "B",    "admission",       40, 0.04,              1684
+) |>
+  mutate(expected = 3 * members * frequency)
+
+check_unit_costs <- function(rows) {
+  # Every forecast row needs a benefit, including a row with no reports.
+  costs <- rows[["unit_cost"]]
+  if (!is.numeric(costs) || anyNA(costs) || !all(is.finite(costs)))
+    stop("Supply complete, finite numeric unit costs")
+}
+
+compare_groups <- function(reports) {
+  check_unit_costs(forecast)
+  keys <- c("group", "service")
+  # A missing or unknown pair must not disappear in a left join.
+  unmatched <- anti_join(reports, forecast, by = keys, na_matches = "never")
+  if (nrow(unmatched) > 0) stop("Reconcile group and service with the forecast")
+
+  counts <- reports |> count(group, service, name = "observed")
+  forecast |>
+    left_join(counts, by = keys, relationship = "one-to-one") |>
+    mutate(
+      # Only a quoted pair with no reported service gets a count of zero.
+      observed = replace_na(observed, 0L),
+      difference = (observed - expected) * unit_cost
+    )
+}
+
+service_totals <- function(comparison) {
+  # Start with every quoted pair, including those with no reports.
+  check_unit_costs(comparison)
+  benefits <- comparison |> distinct(service, unit_cost)
+  if (anyDuplicated(benefits$service))
+    stop("Check that each service has one quoted benefit")
+  comparison |>
+    summarise(
+      observed = sum(observed),
+      expected = sum(expected),
+      unit_cost = first(unit_cost),
+      difference = sum(difference),
+      .by = service
+    ) |>
+    arrange(service)
+}
+
+comparison <- compare_groups(quarter_reports)
+drivers <- service_totals(comparison)
 cat("Contribution to the difference from the renewal forecast\n")
 print(as.data.frame(drivers), row.names = FALSE)
 cat(sprintf("Total excess over forecast: %.2f\n", sum(drivers$difference)))
+
+cat("Closed quarter against the quoted mix, subject to enrolment checks\n")
+comparison |>
+  select(group, service, expected, observed, difference) |>
+  as.data.frame() |>
+  print(row.names = FALSE)
 # sync:end medical-closure
 
 # The later file must not affect a reconstructed March snapshot.
@@ -325,3 +376,68 @@ check(sum(drivers$difference), actual - expected)
 check(actual - expected, 986.40)
 check(drivers$difference[drivers$service == "visit"], 312.80)
 check(drivers$difference[drivers$service == "admission"], 673.60)
+
+# Rebuild counts by service month. Use the quoted monthly volumes as a cross-check.
+benchmarks <- tribble(
+  ~group, ~service,    ~count,        ~projected, ~cost_gap,
+  "A",    "visit",     12 + 14 + 15,  13.2 * 3,      95.20,
+  "A",    "admission", 1 + 0 + 1,     0.60 * 3,     336.80,
+  "B",    "visit",     18 + 18 + 20,  17.6 * 3,     217.60,
+  "B",    "admission", 1 + 2 + 2,     1.60 * 3,     336.80
+)
+matched <- comparison |>
+  full_join(benchmarks, by = c("group", "service"), relationship = "one-to-one")
+stopifnot(sum(comparison$observed) == nrow(quarter_reports))
+check(matched$observed, matched$count)
+check(matched$expected, matched$projected)
+check(matched$difference, matched$cost_gap)
+check(sum(comparison$difference), actual - expected)
+
+# Reject an unmatched report, but preserve quoted groups with no services.
+for (altered in list(
+  mutate(quarter_reports, group = replace(group, 1, "X")),
+  mutate(quarter_reports, service = replace(service, 1, "unknown")),
+  mutate(quarter_reports, group = replace(group, 1, NA_character_))
+)) {
+  failure <- try(compare_groups(altered), silent = TRUE)
+  stopifnot(inherits(failure, "try-error"), grepl("group and service", failure))
+}
+
+only_a <- quarter_reports |> filter(group == "A")
+subset_a <- compare_groups(only_a)
+check(subset_a$observed[subset_a$group == "B"], c(0, 0))
+stopifnot(sum(subset_a$observed) == nrow(only_a))
+
+# With no reports for a service, its entire quoted cost is still in the forecast.
+for (counts in list(c(97, 0), c(0, 7), c(0, 0))) {
+  visits <- counts[1]
+  admissions <- counts[2]
+  keep <- c("visit", "admission")[counts > 0]
+  trial <- quarter_reports |> filter(service %in% keep)
+  groups <- compare_groups(trial)
+  totals <- service_totals(groups)
+  check(totals$observed[totals$service == "visit"], visits)
+  check(totals$observed[totals$service == "admission"], admissions)
+  check(totals$difference[totals$service == "visit"], (visits - 92.4) * 68)
+  check(totals$difference[totals$service == "admission"], (admissions - 6.6) * 1684)
+  check(sum(totals$difference), visits * 68 + admissions * 1684 - 17397.60)
+  check(sum(totals$difference), sum(groups$difference))
+}
+
+# A single benefit in a service row would misstate different quotes by group.
+mixed <- comparison |> mutate(unit_cost = replace(unit_cost, 1, 69))
+failure <- try(service_totals(mixed), silent = TRUE)
+stopifnot(inherits(failure, "try-error"), grepl("one quoted benefit", failure))
+
+# Even if only B reports services, A's expected visits still have a cost.
+only_b <- quarter_reports |> filter(group == "B")
+b_groups <- compare_groups(only_b)
+a_visit <- b_groups$group == "A" & b_groups$service == "visit"
+check(b_groups$observed[a_visit], 0)
+check(b_groups$difference[a_visit], -39.6 * 68)
+for (invalid in list(NA_real_, NaN, Inf, -Inf)) {
+  missing_cost <- b_groups
+  missing_cost$unit_cost[a_visit] <- invalid
+  failure <- try(service_totals(missing_cost), silent = TRUE)
+  stopifnot(inherits(failure, "try-error"), grepl("complete, finite", failure))
+}

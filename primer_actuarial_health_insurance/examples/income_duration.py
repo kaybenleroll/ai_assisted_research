@@ -6,15 +6,22 @@ import pandas as pd
 # Place all 100 onsets on 1 January 2026. Exit before the month-end payment.
 exposed, onsets = 5000, 100
 deferred, benefit, interest = 2, 1200, 0.01
+month_ends = pd.date_range("2026-01-31", periods=5, freq="ME")
 exits = pd.DataFrame({
     "month": range(1, 6),
-    "due": pd.date_range("2026-01-31", periods=5, freq="ME"),
+    "due": month_ends,
     "recovered": [18, 18, 9, 9, 18],
     "died": [2, 2, 1, 1, 2],
 })
 
 
 def duration(records, rate=interest):
+    # Cumulative exits and discounting must follow the same five months.
+    if not pd.Index(records.month).equals(pd.RangeIndex(1, 6)):
+        raise ValueError("Supply months 1 to 5 once each in order")
+    if not pd.Index(records.due).equals(month_ends):
+        raise ValueError("Match each month to its scheduled assessment date")
+
     rows = records.copy()
     counts = rows[["recovered", "died"]]
     if counts.isna().any().any() or not (counts.ge(0) & counts.mod(1).eq(0)).all().all():
@@ -66,6 +73,11 @@ follow_up["last_seen"] = follow_up.last_month.map(exits.set_index("month").due)
 
 
 def continuance(records):
+    # Each spell contributes one terminal record to the risk set.
+    ids = records.spell.astype("string").str.strip()
+    if ids.isna().any() or ids.eq("").any() or not ids.is_unique:
+        raise ValueError("Supply one non-empty ID per spell")
+
     # Censoring occurs after the exits at this assessment.
     statuses = ["recovered", "died", "censored", "open"]
     if records.last_seen.isna().any() or not records.status.isin(statuses).all():
@@ -160,3 +172,25 @@ for row in timing.itertuples():
     check(row.liability * (1 + row.rate) ** 5, 1000)
     check(row.asset / row.liability, (1 + row.rate) ** 2)
 assert renewal.balance.tolist() == [-900, 800, 900]
+
+
+# Reordering an extract or repeating a terminal observation must not reprice it.
+def require_rejection(operation, records):
+    try:
+        operation(records)
+    except ValueError:
+        return
+    raise AssertionError("Invalid timeline or spell ID accepted")
+
+
+require_rejection(duration, exits.iloc[::-1])
+require_rejection(duration, exits.assign(month=[1, 2, 2, 4, 5]))
+require_rejection(duration, exits.iloc[:-1])
+require_rejection(duration, exits.assign(due=month_ends + pd.Timedelta(days=1)))
+repeated_c = pd.concat([follow_up, follow_up.loc[follow_up.spell.eq("C")]])
+require_rejection(continuance, repeated_c)
+for missing in [pd.NA, " "]:
+    damaged = follow_up.copy()
+    damaged.loc[damaged.spell.eq("C"), "spell"] = missing
+    require_rejection(continuance, damaged)
+check(continuance(follow_up.iloc[::-1]).estimate.iloc[-1], 7 / 15)

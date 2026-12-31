@@ -125,6 +125,23 @@ sensitivity <- tibble(
 )
 cat("Sensitivity of visit frequency to the weight on own experience\n")
 print(as.data.frame(sensitivity), row.names = FALSE)
+
+# Separate illustration. Reprice the visits first, then add one visit in A.
+new_fee <- terms |> filter(service == "visit") |> pull(new_allowed)
+generous_benefit <- 0.80 * max(new_fee - 10, 0)
+trial <- base |>
+  filter(service == "visit") |>
+  mutate(
+    same_use = new_count * generous_benefit,
+    extra_visit = new_count + if_else(group == "A", 1, 0),
+    higher_use = extra_visit * generous_benefit
+  )
+design_change <- sum(trial$same_use - trial$new_cost)
+use_change <- sum(trial$higher_use - trial$same_use)
+cat(sprintf("Benefit per visit with excess 10: %.2f\n", generous_benefit))
+cat(sprintf("Additional monthly cost at unchanged use: %.2f\n", design_change))
+cat(sprintf("Further cost for one extra visit in A: %.2f\n", use_change))
+cat(sprintf("Combined increase: %.2f\n", design_change + use_change))
 # sync:end medical-renewal
 
 # Absolute tolerances allow binary rounding only. Do not round the quote.
@@ -179,3 +196,12 @@ check(blend(c(0, 0.25, 1)), c(0.15, 0.15 + (0.20 - 0.15) / 4, 0.20))
 rejected <- try(blend(0.25, comparable = FALSE), silent = TRUE)
 stopifnot(inherits(rejected, "try-error"))
 cat("Incompatible reference rejected\n")
+
+# Rebuild the alternative from the original group counts and member share.
+check(generous_benefit, 105 - (10 + 0.20 * 95))
+check(design_change, (13.2 + 17.6) * (76 - 68))
+check(use_change, 76)
+check(trial$extra_visit[trial$group == "A"], 14.2)
+check(trial$extra_visit[trial$group == "B"], 17.6)
+check(design_change + use_change, 31.8 * 76 - 30.8 * 68)
+check(quarter, 17397.60)

@@ -218,8 +218,9 @@ assert reclassified.index.astype(str).tolist() == ["2026-02"]
 assert reclassified.loc["2026-02", ["benefit", "paid"]].tolist() == [68, 68]
 
 # The missing service date matters only once the report is available.
-future = shifted.assign(reported=pd.Timestamp("2026-04-30"), service_date=pd.NaT)
+future = shifted.assign(reported=pd.Timestamp("2026-04-30"))
 extended = pd.concat([reports, future], ignore_index=True)
+extended.loc[extended.line_id.isin(future.line_id), "service_date"] = pd.NaT
 pd.testing.assert_frame_equal(snapshot(extended, payments, cutoff), frozen)
 expect_invalid_snapshot(extended, payments, pd.Timestamp("2026-04-30"))
 
@@ -278,14 +279,67 @@ print(closed.to_string())
 print(error.round(2).to_string())
 print(f"Closed claims: {actual:,.2f}. Actual to expected: {actual / expected:.2%}")
 
-# Attribute the difference using the renewal benefits per service.
-drivers = quarter_reports.groupby("service").size().rename("observed").to_frame()
-drivers["expected"] = drivers.index.map({"visit": 30.8, "admission": 2.2}) * 3
-drivers["unit_cost"] = drivers.index.map({"visit": 68, "admission": 1684})
-drivers["difference"] = (drivers.observed - drivers.expected) * drivers.unit_cost
+# Use the quoted member-months until actual enrolment has been verified.
+forecast = pd.DataFrame(
+    [
+        ("A", "visit", 60, 0.20 * 1.10, 68),
+        ("A", "admission", 60, 0.01, 1684),
+        ("B", "visit", 40, 0.40 * 1.10, 68),
+        ("B", "admission", 40, 0.04, 1684),
+    ],
+    columns=["group", "service", "members", "frequency", "unit_cost"],
+)
+forecast["expected"] = 3 * forecast.members * forecast.frequency
+
+
+def check_unit_costs(rows):
+    # A missing benefit would silently remove a cost from a pandas sum.
+    costs = rows.get("unit_cost")
+    if not isinstance(costs, pd.Series) or costs.dtype.kind not in "iuf":
+        raise ValueError("Supply numeric unit costs")
+    if costs.isna().any() or not np.isfinite(costs).all():
+        raise ValueError("Supply complete, finite unit costs")
+
+
+def compare_groups(reports):
+    check_unit_costs(forecast)
+    keys = ["group", "service"]
+    # A missing or unknown pair must not disappear in a left join.
+    reported = pd.MultiIndex.from_frame(reports[keys])
+    quoted = pd.MultiIndex.from_frame(forecast[keys])
+    if not reported.isin(quoted).all():
+        raise ValueError("Reconcile group and service with the forecast")
+
+    counts = reports.groupby(keys, observed=True).size().rename("observed")
+    rows = forecast.join(counts, on=keys, validate="one_to_one")
+    # Only a quoted pair with no reported service gets a count of zero.
+    rows["observed"] = rows.observed.fillna(0).astype(int)
+    rows["difference"] = (rows.observed - rows.expected) * rows.unit_cost
+    return rows
+
+
+def service_totals(comparison):
+    # Start with every quoted pair, including those with no reports.
+    check_unit_costs(comparison)
+    services = comparison.groupby("service")
+    if not services.unit_cost.nunique().eq(1).all():
+        raise ValueError("Check that each service has one quoted benefit")
+    return services.agg(
+        observed=("observed", "sum"),
+        expected=("expected", "sum"),
+        unit_cost=("unit_cost", "first"),
+        difference=("difference", "sum"),
+    )
+
+
+comparison = compare_groups(quarter_reports)
+drivers = service_totals(comparison)
 print("Contribution to the difference from the renewal forecast")
 print(drivers.round(2).to_string())
 print(f"Total excess over forecast: {drivers.difference.sum():,.2f}")
+
+print("Closed quarter against the quoted mix, subject to enrolment checks")
+print(comparison[["group", "service", "expected", "observed", "difference"]])
 # sync:end medical-closure
 
 # The later file must not affect a reconstructed March snapshot.
@@ -310,3 +364,77 @@ check(error.delay, 7432 - 3716 / 0.55)
 check(drivers.difference.sum(), actual - expected)
 check(drivers.loc["visit", "difference"], 312.80)
 check(drivers.loc["admission", "difference"], 673.60)
+
+# Rebuild counts by service month. Use the quoted monthly volumes as a cross-check.
+benchmarks = {
+    ("A", "visit"): (12 + 14 + 15, 13.2 * 3, 95.20),
+    ("A", "admission"): (1 + 0 + 1, 0.60 * 3, 336.80),
+    ("B", "visit"): (18 + 18 + 20, 17.6 * 3, 217.60),
+    ("B", "admission"): (1 + 2 + 2, 1.60 * 3, 336.80),
+}
+assert comparison.observed.sum() == len(quarter_reports)
+for row in comparison.itertuples():
+    observed, projected, difference = benchmarks[row.group, row.service]
+    assert row.observed == observed
+    check(row.expected, projected)
+    check(row.difference, difference)
+check(comparison.difference.sum(), actual - expected)
+
+# Reject an unmatched report, but preserve quoted groups with no services.
+for column, value in [("group", "X"), ("service", "unknown"), ("group", pd.NA)]:
+    altered = quarter_reports.copy()
+    altered.iloc[0, altered.columns.get_loc(column)] = value
+    try:
+        compare_groups(altered)
+    except ValueError as error:
+        assert "group and service" in str(error)
+    else:
+        raise AssertionError("An unpriced service was dropped")
+
+only_a = quarter_reports.loc[quarter_reports.group.eq("A")]
+subset = compare_groups(only_a)
+assert subset.loc[subset.group.eq("B"), "observed"].tolist() == [0, 0]
+assert subset.observed.sum() == len(only_a)
+
+# With no reports for a service, its entire quoted cost is still in the forecast.
+for visits, admissions in [(97, 0), (0, 7), (0, 0)]:
+    keep = []
+    if visits:
+        keep.append("visit")
+    if admissions:
+        keep.append("admission")
+    trial = quarter_reports.loc[quarter_reports.service.isin(keep)]
+    groups = compare_groups(trial)
+    totals = service_totals(groups)
+    assert totals.observed.to_dict() == {"visit": visits, "admission": admissions}
+    check(totals.loc["visit", "difference"], (visits - 92.4) * 68)
+    check(totals.loc["admission", "difference"], (admissions - 6.6) * 1684)
+    check(totals.difference.sum(), visits * 68 + admissions * 1684 - 17397.60)
+    check(totals.difference.sum(), groups.difference.sum())
+
+# A single benefit in a service row would misstate different quotes by group.
+mixed = comparison.copy()
+mixed.loc[0, "unit_cost"] = 69
+try:
+    service_totals(mixed)
+except ValueError as error:
+    assert "one quoted benefit" in str(error)
+else:
+    raise AssertionError("Different benefits were reported as a single quote")
+
+# Even if only B reports services, A's expected visits still have a cost.
+only_b = quarter_reports.loc[quarter_reports.group.eq("B")]
+b_groups = compare_groups(only_b)
+a_visit = b_groups.group.eq("A") & b_groups.service.eq("visit")
+assert b_groups.loc[a_visit, "observed"].item() == 0
+check(b_groups.loc[a_visit, "difference"].item(), -39.6 * 68)
+for invalid in [pd.NA, np.nan, np.inf, -np.inf]:
+    dtype = "Float64" if invalid is pd.NA else "float64"
+    missing_cost = b_groups.astype({"unit_cost": dtype})
+    missing_cost.loc[a_visit, "unit_cost"] = invalid
+    try:
+        service_totals(missing_cost)
+    except ValueError as error:
+        assert "complete, finite unit costs" in str(error)
+    else:
+        raise AssertionError("Invalid unit cost accepted for an unobserved service")

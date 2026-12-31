@@ -8,14 +8,22 @@ onsets <- 100
 deferred <- 2
 benefit <- 1200
 interest <- 0.01
+month_ends <- seq(as.Date("2026-02-01"), by = "month", length.out = 5) - 1
 exits <- tibble(
   month = 1:5,
-  due = seq(as.Date("2026-02-01"), by = "month", length.out = 5) - 1,
+  due = month_ends,
   recovered = c(18, 18, 9, 9, 18),
   died = c(2, 2, 1, 1, 2)
 )
 
 duration <- function(records, rate = interest) {
+  # Cumulative exits and discounting must follow the same five months.
+  if (!is.numeric(records$month) || length(records$month) != 5 ||
+      anyNA(records$month) || !all(records$month == 1:5))
+    stop("Supply months 1 to 5 once each in order")
+  if (!identical(records$due, month_ends))
+    stop("Match each month to its scheduled assessment date")
+
   counts <- as.matrix(select(records, recovered, died))
   stopifnot(all(is.finite(counts)), all(counts >= 0), all(counts == floor(counts)))
   rows <- records |>
@@ -74,6 +82,12 @@ follow_up <- tibble(
   rename(last_seen = due)
 
 continuance <- function(records) {
+  # Each spell contributes one terminal record to the risk set.
+  ids <- trimws(as.character(records[["spell"]]))
+  if (length(ids) != nrow(records) || anyNA(ids) || any(!nzchar(ids)) ||
+      anyDuplicated(ids))
+    stop("Supply one non-empty ID per spell")
+
   # Count exits first, then remove those lost to follow-up.
   statuses <- c("recovered", "died", "censored", "open")
   stopifnot(!anyNA(records$last_seen), all(records$status %in% statuses))
@@ -171,3 +185,21 @@ check(timing$asset * (1 + timing$rate)^3, rep(1000, 3))
 check(timing$liability * (1 + timing$rate)^5, rep(1000, 3))
 check(timing$asset / timing$liability, (1 + timing$rate)^2)
 check(renewal$balance, c(-900, 800, 900))
+
+# Reordering an extract or repeating a terminal observation must not reprice it.
+require_rejection <- function(operation, records) {
+  failure <- try(operation(records), silent = TRUE)
+  stopifnot(inherits(failure, "try-error"))
+}
+
+require_rejection(duration, arrange(exits, desc(month)))
+require_rejection(duration, mutate(exits, month = c(1, 2, 2, 4, 5)))
+require_rejection(duration, slice(exits, -5))
+require_rejection(duration, mutate(exits, due = due + 1))
+repeated_c <- bind_rows(follow_up, filter(follow_up, spell == "C"))
+require_rejection(continuance, repeated_c)
+for (missing_id in c(NA_character_, " ")) {
+  damaged <- follow_up |> mutate(spell = replace(spell, spell == "C", missing_id))
+  require_rejection(continuance, damaged)
+}
+check(last(continuance(arrange(follow_up, desc(spell)))$estimate), 7 / 15)

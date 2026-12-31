@@ -60,21 +60,36 @@ def classify(records, days):
 
 
 # The closed cohort contains at most one first event per entrant.
-def closed_year(days):
-    decisions = classify(events, days)
+def closed_year(days, candidates=None):
+    if candidates is None:
+        candidates = events
+    # A left join alone would silently discard an unrecognised person.
+    if entrants.person.isna().any() or not entrants.person.is_unique:
+        raise ValueError("Check entrant IDs")
+    if not candidates.person.isin(entrants.person).all():
+        raise ValueError("Reconcile unmatched events before assigning no event")
+    # The year-end ledger can use only survival evidence through day 365.
+    year_end = 365
+    known = candidates.copy()
+    for field in ["last_alive", "death_day"]:
+        known[field] = known[field].where(known[field].le(year_end))
+    decisions = classify(known, days)
+    outside = ~decisions.event_day.between(1, year_end)
+    decisions.loc[outside, "decision"] = "outside cover"
     ledger = entrants.merge(decisions, on="person", how="left", validate="one_to_one")
     ledger["decision"] = ledger.decision.fillna("no event")
-    assert not ledger.decision.eq("pending").any()
     ledger["cash"] = ledger.decision.eq("payable") * lump_sum
     return ledger
 
 
 base = closed_year(30)
+assert not base.decision.eq("pending").any()
 print("Year-end result by outcome")
 print(base.groupby("decision").agg(people=("person", "size"), cash=("cash", "sum")))
 
 # Change the clause separately from the incidence assumption.
 short = closed_year(10)
+assert not short.decision.eq("pending").any()
 for days, ledger in [(30, base), (10, short)]:
     cost = ledger.cash.mean() / (1 + interest)
     print(f"{days}-day survival: {ledger.cash.sum():,.0f} paid, {cost:.2f} per entrant")
@@ -172,3 +187,41 @@ for invalid in [
 missing_flag = late.loc[late.last_alive.eq(380)].assign(clinical=pd.NA)
 assert classify(missing_flag, 30).decision.item() == "pending"
 assert cover.remaining.tolist() == [0, 100000, 50000]
+
+# A mistyped ID must not turn a payable event into an apparent non-claim.
+for unknown in [10001, pd.NA]:
+    unmatched = events.copy()
+    unmatched.loc[unmatched.person.eq(4), "person"] = unknown
+    try:
+        closed_year(30, unmatched)
+    except ValueError as error:
+        assert "unmatched events" in str(error)
+    else:
+        raise AssertionError("Unmatched candidate accepted")
+assert closed_year(30, events.iloc[::-1]).cash.equals(base.cash)
+
+# Only the first event qualifies for the year-end payment.
+year_boundary = events.loc[events.person.isin([4, 5, 6])].assign(
+    event_day=[335, 350, 370], last_alive=[365, 380, 400]
+)
+at_close = closed_year(30, year_boundary).set_index("person").loc[[4, 5, 6]]
+assert at_close.test_day.tolist() == [365, 380, 400]
+assert at_close.decision.tolist() == ["payable", "pending", "outside cover"]
+assert at_close.cash.tolist() == [50000, 0, 0]
+assert classify(year_boundary.iloc[[1]], 30).decision.item() == "payable"
+
+# Later evidence alone cannot resolve an earlier snapshot.
+for evidence in [
+    year_boundary.iloc[[0]].assign(last_alive=366),
+    year_boundary.iloc[[0]].assign(last_alive=364, death_day=366),
+]:
+    at_close = closed_year(30, evidence).set_index("person").loc[4]
+    assert at_close.decision == "pending" and at_close.cash == 0
+    assert classify(evidence, 30).decision.item() == "payable"
+
+# Preserve the day-365 extract separately from a later follow-up observation.
+frozen_event = year_boundary.iloc[[0]].copy()
+frozen_decision = closed_year(30, frozen_event).set_index("person").loc[4, "decision"]
+later_event = frozen_event.assign(last_alive=380)
+assert classify(later_event, 30).decision.item() == "payable"
+assert closed_year(30, frozen_event).set_index("person").loc[4, "decision"] == frozen_decision == "payable"

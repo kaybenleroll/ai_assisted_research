@@ -4,3 +4,7 @@
 \renewcommand*\l@subsection{\@dottedtocline{2}{4.5em}{3.5em}}
 \renewcommand*\l@subsubsection{\@dottedtocline{3}{8.0em}{4.0em}}
 \makeatother
+
+% Keep figures at their authored positions so they do not split later prose.
+\usepackage{float}
+\floatplacement{figure}{H}
