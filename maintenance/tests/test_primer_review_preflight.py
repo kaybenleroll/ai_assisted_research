@@ -131,13 +131,23 @@ class PrimerReviewPreflightTests(unittest.TestCase):
                 self.check("decision and rationale")
         self.write_brief(post=POST_DRAFT.replace("None |", "None. Blocked. |"))
         self.check("scope reduction")
-        for locator in ("Trace 9–12", "Trace lines 1–3.", "Unverified. See 2025–2026.", "Lines 6–7", "Lines 4–1",
+        for locator in ("Trace 9–12", "Trace lines 1–3.", "Worked-case trace at lines 1–3.",
+                        "Trace: lines 1–3.", "Trace on line 2.", "Unverified. See 2025–2026.", "Lines 6–7", "Lines 4–1",
                         "another.md:3", "Lines 0–1"):
             with self.subTest(locator=locator):
                 self.write_brief(post=POST_DRAFT.replace("Lines 1–3 explain the outcome", locator))
                 self.check("needs a draft source locator")
         self.write_brief(post=POST_DRAFT.replace("Lines 1–3 explain the outcome", "primer.md:1 explains the result"))
         self.check()
+
+    def test_mixed_source_and_trace_evidence_and_resolved_decisions(self):
+        for locator in ("Worked-case trace at lines 1–3. Lines 4–5 show the outcome.",
+                        "Lines 1–3 show the outcome. The trace at lines 4–5 supplies inputs.",
+                        "Lines 1–3 show the code block reproduces the calculation."):
+            with self.subTest(locator=locator):
+                post = POST_DRAFT.replace("Lines 1–3 explain the outcome", locator)
+                self.write_brief(post=post.replace("Retain the example", "Retain. No blocking issue remains."))
+                self.check()
 
     def test_formal_rejects_stale_or_incomplete_first_draft_and_brief(self):
         self.write_brief(first="")

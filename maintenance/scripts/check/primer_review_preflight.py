@@ -28,9 +28,10 @@ TEMPLATE_COLUMNS = ("route_id", "brief trace or teaching device", "draft locator
                     "decision and rationale", "scope reduction and effect on reader promise")
 INCOMPLETE = re.compile(r"^(?:gap|pending|unresolved|not[- ]checked|not[- ]reviewed|missing|"
                         r"unknown|none|n/?a|[-–—])(?:\b|$)", re.I)
-BLOCKED = re.compile(r"\b(?:block(?:ed|ing)?|unverified|not[- ](?:verified|ready)|"
-                     r"review outstanding|unsupported transition remains)\b", re.I)
-LOCATOR = re.compile(r"\b(?:(?P<trace>trace\s+)?lines?\s+|(?P<file>[\w.-]+\.md):)"
+BLOCKED = re.compile(r"\b(?:(?<!not )blocked|blocks?\s+(?:the\s+)?(?:audit|handoff|review|dispatch)|"
+                     r"unverified|not[- ](?:verified|ready)|review outstanding|unsupported transition remains)\b", re.I)
+LOCATOR = re.compile(r"\b(?:(?P<trace>trace(?:\s+(?:at|on|in|from|see))?\s*[:,]?\s+)?lines?\s+|"
+                     r"(?P<file>[\w.-]+\.md):)"
                      r"(?P<start>\d+)(?:\s*[-–—]\s*(?P<end>\d+))?", re.I)
 LIFE_RANGE = re.compile(r"^(?P<start>\d+)\s*[-–—]\s*(?P<end>\d+)")
 
