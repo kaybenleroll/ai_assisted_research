@@ -1,29 +1,29 @@
 # Primer audit: Actuarial Health Insurance
 
 - Issue and milestone: #1009 (independent audit and release) following #1007 (plan), #1008 (integration), #1016 (medical pricing), #1017 (claims and monitoring) and #1018 (longer-term products).
-- Audit revision: health-review-9
+- Audit revision: health-review-10
 - Audit schema: 2
 - Source revision: c0c09ec51beb3667139f92b3aa6a26fd773fb9be
 - Tracked path: `primer_actuarial_health_insurance/primer_actuarial_health_insurance.audit.md`
 - Starting branch: `feature/1008-actuarial-health-integration`
-- Reviewer(s): Codex health_independent_audit, independent of primer and example authorship, through health-review-4. Codex health_reconcile prepared the metadata correction and the subsequent preliminary numerical reconciliation. Codex review_calculations conducted the separate formal numerical review of health-review-8.
+- Reviewer(s): Codex health_independent_audit, independent of primer and example authorship, through health-review-4. Codex health_reconcile prepared the metadata correction and the subsequent preliminary numerical reconciliation. Codex review_calculations conducted the separate formal numerical review of health-review-8. Codex formal_reader_review reviewed the affected teaching and structure through health-review-9.
 - Date: 2026-12-31
 - Reviewed revision: c0c09ec51beb3667139f92b3aa6a26fd773fb9be
-- Brief reviewed: `primer_actuarial_health_insurance/primer_actuarial_health_insurance.brief.md`, health-draft-3 at `7c95193c575d2a369a4aba9b557aa89261980d07`. Canonical checkpoint SHA-256 `368aa5cb2ec6a6cee041c5b17c26b7c5716ab66e61522039176bd263999c13a7`.
+- Earlier brief: health-draft-3 at `7c95193c575d2a369a4aba9b557aa89261980d07`. Canonical checkpoint SHA-256 `368aa5cb2ec6a6cee041c5b17c26b7c5716ab66e61522039176bd263999c13a7`.
 - Previous brief: health-draft-4 at `e152a08`. Canonical checkpoint SHA-256 `f831a2f3ab40846615fd2be8ca726921e54833fc1db308667a14b7d5ef61df41`.
 - First numerical inventory: health-draft-5 at `03b01c7`. Canonical checkpoint SHA-256 `dfaf2d2db25414f6295f926cf6dff230aa0e90e19ed21a9ddb9406f4e90aa1a7`.
-- Current brief: health-draft-6 at the same path. Canonical checkpoint SHA-256 `8975d31fa5ab72bde2df6899f98d245bbf891b960c9f523b403f89d72e3c8b21`. The formal numerical review covered this brief. Wider review of the retained teaching and release evidence remains open.
-- Review boundary: health-review-4 at `0e68dcc` records the whole-source review at `ebb47b0` followed by a brief correction and a scoped second audit of the revised passages, dependencies, evidence and published pair. All locator roles were checked at `c0c09ec`. The independent review by health_independent_audit covered standalone example changes through `8bd031f8de837f19af1f7f211a6eb527713d2b44`. Later scoped reviews of the numerical inventory and revised examples are recorded separately under numerical reconciliation. The coordinated commands were repeated at `07f0ef9` after these changes and the checkpoint update.
+- Brief reviewed: `primer_actuarial_health_insurance/primer_actuarial_health_insurance.brief.md`, health-draft-6 at `9d88c0a8ccc6ce160ea183745e0dd4ad09bae0f4`. Canonical checkpoint SHA-256 `8975d31fa5ab72bde2df6899f98d245bbf891b960c9f523b403f89d72e3c8b21`. The formal numerical and affected-scope reader reviews covered this brief. Release checks remain open.
+- Review boundary: health-review-4 at `0e68dcc` records the whole-source review at `ebb47b0` followed by a brief correction and a scoped second audit of the revised passages, dependencies, evidence and published pair. All locator roles were checked at `c0c09ec`. The independent review by health_independent_audit covered standalone example changes through `8bd031f8de837f19af1f7f211a6eb527713d2b44`. The later formal numerical and affected-scope reader reviews have separate records below. The coordinated commands were repeated at `07f0ef9` after these changes and the checkpoint update.
 - Teaching-case contract: `primer_actuarial_health_insurance/case-contract.md` at the source revision, including the proposed inputs and transfer cases.
 - Core-concept depth matrix: brief lines 157–181 at `7c95193`, R1–R8 and H01–H25.
 
-The production procedure recommends the highest permitted reasoning capability at high effort for this review. The coordinator reports requesting Astra/high. The observed model and effort are unknown. This reviewer conducted preliminary challenges and reviewed corrections, without drafting primer text, code or the production checkpoint. The same reviewer performed the revision checks below.
+For the original reader audit by health_independent_audit, the production procedure recommends the highest permitted reasoning capability at high effort. The coordinator reports requesting Astra/high. The observed model and effort are unknown. This reviewer conducted preliminary challenges and reviewed corrections, without drafting primer text, code or the production checkpoint. That reviewer performed the revision checks through health-review-4.
 
 ## Whole-document review
 
 The medical decision works as a continuous lesson. One can reconcile the opening statement, form a renewal expectation, decline to cut a price on incomplete cash data and then explain a loss even after correcting the delay. The three longer-term products change the contingent event and the information needed to estimate it. **Keep the teaching structure. Hold release** for the separate verification work below.
 
-Line numbers without a file refer to `primer_actuarial_health_insurance/primer_actuarial_health_insurance.md` at the source revision. Its SHA-256 is `fe93251fb5c73790c524450d7b4f560ba9e352e6284064b328838550c5bf4d9b`. B denotes the brief at `7c95193` unless an earlier revision is named.
+Line numbers without a file refer to `primer_actuarial_health_insurance/primer_actuarial_health_insurance.md` at the source revision. Its SHA-256 is `fe93251fb5c73790c524450d7b4f560ba9e352e6284064b328838550c5bf4d9b`. B denotes the brief at `7c95193` unless another revision is named.
 
 | Area | Scope and method | Exact evidence or location | Status | Finding or gap | Disposition |
 |---|---|---|---|---|---|
@@ -68,7 +68,7 @@ The planning comparisons use IFoA SP1, SOA GH101 and GH201U, transferable CAS pr
 ## Outline and hierarchy review
 
 - Source read coverage: 1-180, 181-410, 411-638, 639-825, 826-1045, 1046-1252, 1253-1517, 1518-1769, 1770-1988, 1989-2195, 2196-2467, 2468-2693, 2694-2918, 2919-3148, 3149-3375, 3376-3482
-- Rendered contents: **checked** at `ebb47b0`. I inspected the full HTML navigation list at 874–1006 and PDF contents on pages 1–2 in order. The advisory comparison reported offset −1 and no candidate differences or ambiguous conversions. At `c0c09ec` the HTML diff leaves the entire navigation list untouched and extracted PDF contents on pages 1–2 match the earlier version. The contiguous ranges above describe the original read. Of 3,482 source lines, 3,479 are byte-identical at their original positions. I reread all three changes and affected passages below.
+- Rendered contents: **checked** at `ebb47b0`. I inspected the full HTML navigation list at 874–1006 and PDF contents on pages 1–2 in order. The advisory comparison reported offset −1 and no candidate differences or ambiguous conversions. At `c0c09ec` the HTML diff leaves the entire navigation list untouched and extracted PDF contents on pages 1–2 match the earlier version. The contiguous ranges above describe health_independent_audit’s original read at `ebb47b0`. Of 3,482 source lines, 3,479 are byte-identical at their original positions. At `c0c09ec` that reviewer reread the changes at 13, 2489 and 3394 and the passages that depend on them.
 
 I checked the returned sequence for every numbered batch. A first attempt ending at blank line 218 failed the reader's whitespace guard before display. I restarted at line 1 with a corrected guard and shorter first interval. All intervals recorded above were received and read in full. Each boundary below names the last substantive task on one side and the next task on the other. Numbers correspond to the rendered chapters.
 
@@ -201,7 +201,7 @@ In Python, labelled pandas joins, a cross-product of service rates and date-inde
 
 ## Revision-triggered second audit
 
-The first formal reader review used the source at `ebb47b0` and the brief at `f1be3db77058dfcf3e5a056f60b11db0a59cb308` with canonical digest `72315403e4dde0f51df13504d38472148f400b8d553052406d5721218e4fb60c`. A second review compared the brief-only correction with that baseline. This preserves the scope and date of the original human reading. The baseline for the source revision was health-review-2, using health-draft-2 at `d7f42ef2cb48e9a6ce09e4fac830a7e92e28409b`. Canonical checkpoint SHA-256 `06d770b8a4a614f30dedd89b307dc99a95752136ee9a0b0c87d024ffd63effe4`. The previous source SHA-256 was `caf264c029b894f470cb0ca5ef926e811fb73ca3b08cbd735d61042651723675`. On 31 December 2026 health_independent_audit compared that baseline with the source and brief in the header.
+The first formal reader review used the source at `ebb47b0` and the brief at `f1be3db77058dfcf3e5a056f60b11db0a59cb308` with canonical digest `72315403e4dde0f51df13504d38472148f400b8d553052406d5721218e4fb60c`. A second review compared the brief-only correction with that baseline. This preserves the scope and date of the original human reading. The baseline for the source revision was health-review-2, using health-draft-2 at `d7f42ef2cb48e9a6ce09e4fac830a7e92e28409b`. Canonical checkpoint SHA-256 `06d770b8a4a614f30dedd89b307dc99a95752136ee9a0b0c87d024ffd63effe4`. The previous source SHA-256 was `caf264c029b894f470cb0ca5ef926e811fb73ca3b08cbd735d61042651723675`. On 31 December 2026 health_independent_audit compared that baseline with the source at `c0c09ec` and the brief revisions through `7c95193`, as detailed below.
 
 On 31 December 2026 health_independent_audit compared the example changes from health-review-3 at `17f18f3` through `8bd031f`. The five stems below denote both files in `primer_actuarial_health_insurance/examples/`, with line numbers for `.py` first and `.R` second. Lines 22 and 24–27 of the primer link these files. I traced the additions through the corresponding teaching decisions, including the distinction at 17 between the printed stages and the complete scripts.
 
@@ -221,7 +221,7 @@ On 31 December 2026 health_independent_audit compared the example changes from h
 | 17f18f3 to 8bd031f | medical_risk 172–180 and 175–186 | R4 H25 and H15 at 1774–1786, 1790–1801 | I checked reductions of 18/180 and 12/120 against the fall from 17,397.60 to 15,657.84. Changing the allocation while keeping 270 months failed both checks as intended | The smaller forecast still requires matching actual exposure |
 | 17f18f3 to 8bd031f | income_duration 216–223 and 235–242 | R5 H24 at 2198–2209 and the distinction from H16 | With 100 initial members the two leaver counts differ by 10. I checked this against 1,100 of claims difference at 110 each and reversed the direction under changed retention | No inference about the cause of leaving or payments for an existing spell |
 | 61be0d8 to 7c95193 | Brief 88, 90, 93, 106, 109–111 only | R1–R5 repairs above and retained R1–R8 coverage | I compared the complete brief diff. B109–111 agrees with my independent script snapshots and altered-input results. B90 distinguishes the earlier complete run from the ten changed entries. The published source, all 25 obligations now at B157–181 and their 100 locator roles retain the same meaning | The checkpoint records a separate figure comparison, without a new visual inspection by this reviewer |
-| 7c95193 to health-draft-4 | Brief 4–5 and 99 | The header and checkpoint identify the source for R1–R8 and H01–H25 | On 31 December 2026 health_reconcile compared the two briefs line by line. Only the revision label, planning baseline placement, source field and canonical digest changed. The source, HTML and PDF match the Git blobs at `c0c09ec` | Independent review of the binding and retained evidence is pending. No new numerical or teaching checks |
+| 7c95193 to health-draft-4 | Brief 4–5 and 99 | The header and checkpoint identify the source for R1–R8 and H01–H25 | On 31 December 2026 health_reconcile compared the two briefs line by line. Only the revision label, planning baseline placement, source field and canonical digest changed. The source, HTML and PDF match the Git blobs at `c0c09ec` | Independent review of the binding and retained evidence was pending at that revision. No new numerical or teaching checks at that stage |
 
 | Evidence and affected rows | Retained or newly reviewed/executed | Revision, method, result and reason for retention | Limits or outstanding checks |
 |---|---|---|---|
@@ -317,7 +317,17 @@ The coordinator dispatched an earlier review at `9d88c0a` before running the pre
 
 The reviewer rechecked all 39 family IDs, source and script locators, both language implementations, units and rounding. The reviewer reconciled the inventory with the whole source, all 26 listings and the four previously inspected figures. The review found no omitted published calculation or incorrect numerical result. The brief’s open numerical review item records the position before this decision.
 
-The 22 passing manifest runs belong to numeric_scope. The reviewer retained the earlier renewal and calendar probes by review_calculations and the shortcut and quarterly exposure probes by review_longterm. The formal pass did not repeat the entire suite or every input variant. It covers numerical acceptance only. The structural gate was **not-checked** in this review. Wider claim verification, structural review, render QA and final release checks remain open.
+The 22 passing manifest runs belong to numeric_scope. The reviewer retained the earlier renewal and calendar probes by review_calculations and the shortcut and quarterly exposure probes by review_longterm. The formal pass did not repeat the entire suite or every input variant. It covers numerical acceptance only. The structural gate was **not-checked** in this review. At that point wider claim verification, structural review, render QA and final release checks remained open.
+
+## Formal review of affected teaching and structure on 31 December 2026
+
+**Content and structure passed.** Codex formal_reader_review had no prior involvement or authorship. Before dispatch the coordinator ran `just primer-review-preflight` with `.scratch/1071-process/formal-content-review.json` for all routes. It returned zero with no declared overlap at source `c0c09ec51beb3667139f92b3aa6a26fd773fb9be` and full brief SHA-256 `c8c5b39b4374e3b327d2674bed78757a67e1b9d6045454d267d050ba4b54584f`. The assignment requested `gpt-6.3-astra` at high effort. The observed model and effort are unknown.
+
+The reviewer compared health-draft-6 at `9d88c0a` with the earlier reader evidence and reviewed changes through health-review-9 at `bc4a2fcf156b7c1a9c716c9bd43cdef59641c1e1`. The review retained the original continuous reading at `ebb47b0` and the subsequent examination of the three changed lines and their dependencies at `c0c09ec`. The reviewer inspected all 100 explanation, example or action, interpretation and limitation locators at 95 distinct source lines, all 23 transitions and all 11 section dispositions. The HTML navigation and PDF contents supported the retained outline and boundary decisions. The review found no blocking teaching or structural defect.
+
+Between `8bd031f` and `827950e`, 16 standalone files changed across the paired records, renewal, runoff, risk, reporting, income duration, illness and care examples. The reviewer independently inspected the changes and accepted the formal numerical decision. The evidence included 26 matching listings and 41 matching input hashes. The Markdown, HTML, PDF and four figures were unchanged from `c0c09ec`. Execution and figure comparisons retain the attributions given above.
+
+The reviewer found the existing rasters from the `07f0ef9` rebuild legible on pages 1, 10, 23 and 62. This was a sample of an earlier render. The reviewer did not repeat the full-source reading, execute the examples, rebuild the publication, run a new browser session, verify all external claims or assess mobile and screen-reader access. Release remains blocked on the checks below.
 
 ## Integrated reader judgement and open decisions
 
@@ -325,29 +335,29 @@ A reader can answer the opening question, reproduce the medical estimate without
 
 | Open item and concrete risk or reader consequence | Existing evidence and remaining decision | Evidence needed and decision owner | Blocking gate or advisory limitation |
 |---|---|---|---|
-| Structure and rendered presentation at the release revision | The numerical pass did not reassess structure or render quality | Release reviewer to check the hierarchy, rendered contents and final HTML and PDF | Release |
+| Final rendering and repository checks | The formal reader review confirmed the structure and sampled existing rasters | Coordinator to run the combined primer audit and repository checks at the current revision, including render QA | Release |
 | Remaining claim-level coverage outside the revised examples | B23 and B113 distinguish selected primary checks from wider source work. The three changes are supported | Integration owner to reconcile any outstanding material claims with the source record before release | Release |
-| Stale output or unreachable source commit | Contents and sampled bytes match. No final head or destination verification by this reviewer | Coordinator to check the final head, scoped online links and destination, preserving ancestry | Release |
+| Stale output or unreachable evidence commits | Contents and sampled bytes match. Destination ancestry remains unverified | Coordinator to check the final head, scoped online links and destination ancestry of both `c0c09ec` and `827950e` | Release |
 | Untagged PDF, tight label spacing, a separated list introduction and cross-product navigation | Legible in the sample. No screen-reader or mobile assessment | Publication owner to consider navigation and print improvements if further layout changes arise | Advisory |
 
 ## Release readiness checklist
 
 | Gate | Decision | Required evidence or limitation |
 |---|---|---|
-| Brief and audit binding | pending | The numerical review covered health-draft-6 and health-review-8. Confirm the wider retained evidence against the earlier reader audit before release |
+| Brief and audit binding | pass | Both formal reviews covered health-draft-6. The affected-scope reader review checked the retained evidence through health-review-9 |
 | Route/concept gate | pass | All eight routes and 25 concepts verified for their promised actions |
-| Structure | not-checked | The review at health-review-4 passed both contents lists, top-level boundaries and child purposes. The formal numerical review did not renew that judgement |
+| Structure | pass | The formal reader review confirmed all 11 section dispositions, HTML navigation and PDF contents |
 | Locator validity | pass | Human semantic review and standalone Git-backed validation complete. The combined command passed at `07f0ef9` |
 | Examples | execution passed | All 22 entries passed at `9d88c0a` against inputs at `827950e`. All 26 embedded listings and four figures matched. The formal numerical review passed all 39 families |
 | Rendered outputs | sampled | Committed pair examined. Rebuild and freshness passed at `07f0ef9`. PDF comparison below |
 | Accessibility | sampled | Structured tables, labelled code, figure alternatives, retained browser evidence and visual sample. No accessibility certification |
 | Sources | partial | The scoped note and revised citations are supported. See the limits in B23 and B113 |
 | Links | not-checked comprehensively | Scoped offline links passed at `07f0ef9`. Scoped online evidence outstanding |
-| Revision review | pending | The independent numerical review for #1071 (numerical reconciliation) passed. The wider review and final validation remain open |
+| Revision review | pass | The formal reader review through `bc4a2fc` confirmed the affected teaching and structure and accepted the numerical decision. Final release checks remain open |
 | Handoff | not-ready | Coordinator owns the remaining release work |
 
-- Content gate: **pass** at health-review-4 against health-draft-3.
-- Structural gate: **not-checked** in the formal numerical review. The previous pass at health-review-4 concerned health-draft-3.
+- Content gate: **pass** in the formal review through health-review-9 against health-draft-6, retaining the earlier pass at health-review-4 against health-draft-3.
+- Structural gate: **pass** in the formal reader review through health-review-9. The earlier pass at health-review-4 concerned health-draft-3. Structure was outside the separate numerical review.
 - Release readiness: **not-ready**
 
 ## Execution and render evidence
@@ -382,5 +392,5 @@ A reader can answer the opening question, reproduce the medical estimate without
 - False positives: a single child under the introduction supplies an actual navigation choice. The compact print label on page 7 remained distinguishable on enlargement.
 - Missed issues: successful early fixed cases did not exercise a changed forecast position or later follow-up. Earlier code also omitted explicit intermediate calculations even though the example totals agreed.
 - Procedure changes proposed: none. Record the input variant and the independently expected consequence alongside any successful run.
-- Remaining work: #1008 (integration) requires wider claim verification. #1009 (audit and release) requires structural review, render QA, final checks and destination evidence.
+- Remaining work: #1008 (integration) requires final claim reconciliation. #1009 (audit and release) requires the current combined audit and repository checks, scoped online link checks and destination ancestry evidence for `c0c09ec` and `827950e`.
 - Readiness decision: not-ready
