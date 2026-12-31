@@ -258,6 +258,11 @@ source subsequently changed. The brief hash covers its UTF-8 bytes after removin
 the entire first-draft checkpoint section, including its heading, up to the next
 level-two heading or end of file. It cannot verify the underlying inspection or
 prevent an agent from bypassing the command.
+Before audit handoff, run `just check-primer-brief <brief>` on the completed
+brief. This checks required metadata, revision syntax, route IDs and tiers,
+and the contiguous concept matrix without needing an audit. It cannot verify
+the teaching, the source revision or the review. The paired
+`just check-primer-evidence <brief> <audit>` still requires the audit.
 `just primer-audit` repeats the checkpoint check against the audited revision.
 After substantive source or brief changes, renew the checkpoint for that
 revision and retain earlier checkpoint evidence separately as history. Exact
@@ -310,6 +315,15 @@ the explanation or explicitly narrow or demote the route and record the effect
 on the reader promise before audit handoff.
 
 ## 5. Run the post-draft audit
+
+Before dispatching a formal review, prepare the [review declaration](agent-collaboration.md#primer-review-preflight)
+and run `just primer-review-preflight <brief> <source-revision> <source-path> <record>`.
+Include the result in the handoff. The formal check validates the brief and
+first-draft record against the source commit. It also checks the post-draft
+source revision, evidence and decisions for every primary and alternative
+route. The reviewed planning revision may predate the current brief. Resolve
+failures before dispatch and rerun after changes to the assignment or evidence.
+Keep preliminary work and self-review explicitly labelled.
 
 Compare the brief's reader promise and prerequisites with the request,
 available established preferences and style guidance. Record contradictions,

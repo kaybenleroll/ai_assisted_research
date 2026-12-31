@@ -12,12 +12,16 @@ import argparse
 import hashlib
 import json
 import re
+import runpy
 import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from primer_markdown import clean_field, outside_fences
 
 ROOT = Path(__file__).resolve().parents[3]
+NUMERICAL = runpy.run_path(str(Path(__file__).with_name("primer_numerical.py")))
 # Historical snapshots fixed in policy; removing a registry entry is allowed.
 LEGACY_BASELINE = {
     "primer_codex_for_claude_code_users/primer_codex_for_claude_code_users.audit.md":
@@ -35,12 +39,17 @@ LOCATOR_RE = re.compile(
 HUNK_RE = re.compile(r"^@@ -\d+(?:,\d+)? \+(?P<start>\d+)(?:,(?P<count>\d+))? @@")
 
 
-def metadata(text: str) -> dict[str, str]:
+def metadata(text: str, *, require_source: bool = False) -> dict[str, str]:
     found = {}
-    for line in text.splitlines():
+    for line in outside_fences(text).splitlines():
         match = METADATA_RE.match(line)
         if match:
-            found[match.group(1).strip()] = match.group(2).strip().strip("`")
+            key = clean_field(match.group(1))
+            if require_source and key == "Source revision" and key in found:
+                raise ValueError("audit: duplicate Source revision")
+            found[key] = match.group(2).strip().strip("`")
+    if require_source and not REVISION_RE.fullmatch(found.get("Source revision", "")):
+        raise ValueError("audit: expected one commit-like Source revision")
     return found
 
 
@@ -74,7 +83,7 @@ def source_path(root: Path, source: Path) -> Path:
 
 
 def structured_locator_text(audit_text: str) -> list[tuple[int, str]]:
-    lines = audit_text.splitlines()
+    lines = outside_fences(audit_text).splitlines()
     start = next((i for i, line in enumerate(lines) if line.strip() == "## Adversarial depth gate"), None)
     if start is None:
         return []
@@ -107,7 +116,7 @@ def case_findings(root: Path, source: Path, case: Path) -> list[str]:
     """Validate an explicitly bound case; unbound legacy cases are unchanged."""
     if not case.is_file():
         return []
-    text = case.read_text(encoding="utf-8")
+    text = outside_fences(case.read_text(encoding="utf-8"))
     fields = {}
     for name in ("Current source revision", "Current source SHA-256"):
         fields[name] = [m.group(1).strip().strip("`") for m in re.finditer(
@@ -177,11 +186,14 @@ def case_findings(root: Path, source: Path, case: Path) -> list[str]:
 def revision_findings(root: Path, source: Path, brief: Path, audit: Path) -> tuple[list[str], str, str]:
     errors = []
     brief_meta = metadata(brief.read_text(encoding="utf-8"))
-    audit_meta = metadata(audit.read_text(encoding="utf-8"))
-    source_revision = audit_meta.get("Source revision", "")
+    try:
+        audit_meta = metadata(audit.read_text(encoding="utf-8"), require_source=True)
+    except ValueError as exc:
+        return [str(exc)], "", ""
+    source_revision = audit_meta["Source revision"]
     reviewed_revision = audit_meta.get("Reviewed revision", "")
     brief_revision = brief_meta.get("Source revision", "")
-    if not source_revision or not reviewed_revision:
+    if not reviewed_revision:
         return ["audit: Source revision and Reviewed revision are required"], "", ""
     try:
         resolved_source = resolve_revision(root, source_revision)
@@ -209,12 +221,23 @@ def revision_findings(root: Path, source: Path, brief: Path, audit: Path) -> tup
 
 
 def squash_base_findings(root: Path, audit: Path, base: str) -> list[str]:
-    """Check whether a bound source commit survives a squash into base history."""
+    """Check whether source and numerical evidence commits survive a squash."""
     try:
-        source = resolve_revision(root, metadata(audit.read_text(encoding="utf-8")).get("Source revision", ""))
+        text = audit.read_text(encoding="utf-8")
+        revisions = {"source": resolve_revision(root, metadata(text, require_source=True)["Source revision"])}
+        for line in NUMERICAL["records"](text):
+            if line.startswith("- Numerical revision: "):
+                revisions["numerical"] = resolve_revision(root, line.split(":", 1)[1].strip())
         destination = git(root, "rev-parse", "--verify", "--end-of-options", f"{base}^{{commit}}")
     except (RuntimeError, ValueError) as exc:
-        return [f"squash-base: unable to resolve source revision or destination: {exc}"]
+        return [f"squash-base: unable to resolve evidence revision or destination: {exc}"]
+    errors = []
+    for kind, revision in revisions.items():
+        errors.extend(ancestry_findings(root, kind, revision, destination, base))
+    return errors
+
+
+def ancestry_findings(root: Path, kind: str, source: str, destination: str, base: str) -> list[str]:
     result = subprocess.run(["git", "merge-base", "--is-ancestor", source, destination],
                             cwd=root, text=True, capture_output=True)
     if result.returncode == 0:
@@ -230,7 +253,7 @@ def squash_base_findings(root: Path, audit: Path, base: str) -> list[str]:
                 "fetch sufficient history and repeat the check"]
     if shallow != "false":
         return [f"squash-base: unexpected shallow-history status: {shallow!r}"]
-    return [f"squash-base: source revision {source} is not an ancestor of {base}; "
+    return [f"squash-base: {kind} revision {source} is not an ancestor of {base}; "
             "a squash merge may leave it unreachable from the destination. Use an "
             "ancestry-preserving merge or reconcile evidence against the merged "
             "revision after verifying identical artefacts and preserving provenance"]
@@ -253,7 +276,8 @@ def changed_ranges(root: Path, revision: str, source: Path) -> list[tuple[int, i
 def impacted_locators(root: Path, audit: Path, ranges: list[tuple[int, int]]) -> list[str]:
     impacts = []
     source_rel = None
-    for line_number, text in enumerate(audit.read_text(encoding="utf-8").splitlines(), 1):
+    visible = outside_fences(audit.read_text(encoding="utf-8"))
+    for line_number, text in enumerate(visible.splitlines(), 1):
         for match in LOCATOR_RE.finditer(text):
             line = int(match.group("line"))
             if any(start <= line <= end for start, end in ranges):
@@ -275,25 +299,14 @@ def project_paths(root: Path, project: str) -> tuple[Path, Path, Path]:
     return source, brief, audit
 
 
-def checklist_findings(text: str) -> list[str]:
+def checklist_findings(text: str, *, numerical_open: bool = False) -> list[str]:
     """Validate decisions in the single current checklist section."""
     sections: list[list[str]] = []
     outlines: list[list[str]] = []
     current: list[str] | None = None
-    fence: tuple[str, int] | None = None
-    for line in text.splitlines():
-        marker = re.match(r"^ {0,3}(`{3,}|~{3,})", line)
-        if marker:
-            token = marker.group(1)
-            if fence is None:
-                if current is not None:
-                    current.append("")  # A fence interrupts a Markdown table.
-                fence = (token[0], len(token))
-            elif token[0] == fence[0] and len(token) >= fence[1] and not line[marker.end():].strip():
-                fence = None
-            continue
-        if fence is not None:
-            continue
+    # Masked fences leave blank lines, so they still interrupt a Markdown table.
+    lines = outside_fences(text).splitlines()
+    for line in lines:
         heading = re.match(r"^ {0,3}(#{1,6})[ \t]+(.*?)[ \t]*#*[ \t]*$", line)
         if heading:
             current = None
@@ -331,6 +344,18 @@ def checklist_findings(text: str) -> list[str]:
             errors.append(f"audit: malformed {name} entry in checklist")
         else:
             decisions[name] = match.group(1)
+    if numerical_open:
+        # A fenced example is not a decision, and whitespace must not hide a
+        # duplicate or a conflicting ready declaration from this gate.
+        fields = []
+        for line in lines:
+            field = re.match(r"^\s*[-+*]\s*`*Readiness\s+decision`*\s*:\s*(.*?)\s*$", line, re.I)
+            if field:
+                fields.append(field.group(1).strip("`* ").lower())
+        if len(fields) != 1 or fields[0] != "not-ready":
+            errors.append("audit: unresolved numerical evidence requires exactly one unfenced Readiness decision: not-ready")
+        if decisions.get("Release readiness") == "ready":
+            errors.append("audit: unresolved numerical evidence prevents ready status")
     if decisions.get("Content gate") == "fail" and decisions.get("Release readiness") == "ready":
         errors.append("audit: Release readiness cannot be ready when Content gate is fail")
     if decisions.get("Structural gate") in ("fail", "not-checked") and decisions.get("Release readiness") == "ready":
@@ -391,18 +416,7 @@ def coverage_findings(text: str, source_bytes: bytes, *, legacy: bool = False) -
     all_schemas: list[str] = []
     in_metadata = True
     current: list[str] | None = None
-    fence: tuple[str, int] | None = None
-    for line in text.splitlines():
-        marker = re.match(r"^ {0,3}(`{3,}|~{3,})", line)
-        if marker:
-            token = marker.group(1)
-            if fence is None:
-                fence = (token[0], len(token))
-            elif token[0] == fence[0] and len(token) >= fence[1] and not line[marker.end():].strip():
-                fence = None
-            continue
-        if fence is not None:
-            continue
+    for line in outside_fences(text).splitlines():
         heading = re.match(r"^ {0,3}(#{1,6})[ \t]+(.*?)[ \t]*#*[ \t]*$", line)
         if heading:
             # A document title may precede its metadata.
@@ -520,7 +534,11 @@ def validate(root: Path, source: Path, brief: Path, audit: Path) -> list[str]:
     revision_errors, reviewed_source, digest = revision_findings(root, source_path(root, source), brief, audit)
     errors.extend(revision_errors)
     audit_text = audit.read_text(encoding="utf-8")
-    errors.extend(checklist_findings(audit_text))
+    findings, numerical_open = NUMERICAL["numerical_findings"](
+        root, source, brief.read_text(encoding="utf-8"), audit_text
+    )
+    errors.extend(findings)
+    errors.extend(checklist_findings(audit_text, numerical_open=numerical_open))
     if reviewed_source:
         committed = subprocess.run(
             ["git", "show", f"{reviewed_source}:{source.relative_to(root).as_posix()}"],
@@ -542,11 +560,19 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--source", type=Path)
     parser.add_argument("--brief", type=Path)
     parser.add_argument("--audit", type=Path)
+    parser.add_argument("--print-source-revision", type=Path, metavar="AUDIT",
+                        help="print the single unfenced audit source revision for the draft checkpoint")
     parser.add_argument("--impact-from", type=str, help="report audit locators in source lines changed since this revision")
-    parser.add_argument("--squash-base", type=str, help="check source-revision ancestry against a proposed squash destination")
+    parser.add_argument("--squash-base", type=str, help="check evidence ancestry against a proposed squash destination")
     args = parser.parse_args(argv)
     root = args.repo_root.resolve()
     try:
+        if args.print_source_revision is not None:
+            if any((args.project, args.source, args.brief, args.audit, args.impact_from, args.squash_base)):
+                parser.error("--print-source-revision is a standalone operation")
+            text = args.print_source_revision.read_text(encoding="utf-8")
+            print(metadata(text, require_source=True)["Source revision"])
+            return 0
         if args.project:
             source, brief, audit = project_paths(root, args.project)
         elif args.source and args.brief and args.audit:

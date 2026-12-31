@@ -22,6 +22,39 @@ writers. Integrate in a third checkout or by an explicitly named owner, run the
 repository checks there, and remove worktrees only after confirming their
 branches are no longer needed.
 
+## Primer Review Preflight
+
+Before assigning review, record the proposed reviewer, all disclosed authors
+and their scopes in a JSON file such as `.scratch/review.json`. Use stable
+participant names across assignments. Include contributions to prose, figures
+and examples. Use `*` for the whole primer, a route ID for its entire route,
+or `route_id/concept_id` for one concept. Use the broader scope when a change
+affects several concepts. The following example assigns a cross-review.
+
+```json
+{
+  "purpose": "formal",
+  "reviewer": "Alex",
+  "scope": ["R1", "R2/H06"],
+  "authors": {"Alex": ["R3"], "Sam": ["R1", "R2"]},
+  "requested": {"model": "general-purpose", "effort": "medium"},
+  "observed": {"model": "unknown", "effort": "unknown"}
+}
+```
+
+Run `just primer-review-preflight <brief> <source-revision> <source-path> <record>`
+before dispatch. Include its output and the assignment in the handoff. Update
+observed settings when available. Choose capability for the work under the
+production procedure. A formal review requires both completed checkpoints and
+blocks overlap even on one concept. Reassign overlapping material before an
+independent review. Use `preliminary` or `self-review` for earlier work and
+preserve that label. These modes check the declaration without requiring the
+draft checkpoints. Use `*` for a whole-source audit.
+
+The command checks disclosed scopes. It cannot discover undisclosed
+authorship, establish actual model identity, guarantee judgement quality or
+intercept a dispatch that skips the command.
+
 ## Portable Handoff Template
 
 ```text
