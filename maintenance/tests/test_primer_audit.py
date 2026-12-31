@@ -405,6 +405,7 @@ class PrimerAuditTests(unittest.TestCase):
             registry = root / "maintenance/docs/primer-audit-legacy.json"
             test_script = root / "maintenance/scripts/check/checker.py"
             test_script.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(SCRIPT.with_name("primer_numerical.py"), test_script.with_name("primer_numerical.py"))
             def run(target=audit):
                 return subprocess.run(["python3", "-I", str(test_script), "--repo-root", str(root),
                                        "--source", str(source), "--brief", str(brief),
@@ -550,6 +551,7 @@ class PrimerAuditTests(unittest.TestCase):
                 path.write_text(path.read_text().replace(old_revision, revision), encoding="utf-8")
             fixture_digest = hashlib.sha256(audit.read_bytes()).hexdigest()
             checker = root / "maintenance/scripts/check/primer_audit.py"
+            shutil.copyfile(SCRIPT.with_name("primer_numerical.py"), checker.with_name("primer_numerical.py"))
             checker.write_text(SCRIPT.read_text().replace(original_digest, fixture_digest), encoding="utf-8")
             registry = root / "maintenance/docs/primer-audit-legacy.json"
             registry.write_text((repository / "maintenance/docs/primer-audit-legacy.json").read_text().replace(

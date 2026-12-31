@@ -12,12 +12,15 @@ import argparse
 import hashlib
 import json
 import re
+import runpy
 import subprocess
 import sys
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[3]
+# The repository runs this script in isolated mode, without sibling imports.
+NUMERICAL = runpy.run_path(str(Path(__file__).with_name("primer_numerical.py")))
 # Historical snapshots fixed in policy; removing a registry entry is allowed.
 LEGACY_BASELINE = {
     "primer_codex_for_claude_code_users/primer_codex_for_claude_code_users.audit.md":
@@ -209,12 +212,23 @@ def revision_findings(root: Path, source: Path, brief: Path, audit: Path) -> tup
 
 
 def squash_base_findings(root: Path, audit: Path, base: str) -> list[str]:
-    """Check whether a bound source commit survives a squash into base history."""
+    """Check whether source and numerical evidence commits survive a squash."""
     try:
-        source = resolve_revision(root, metadata(audit.read_text(encoding="utf-8")).get("Source revision", ""))
+        text = audit.read_text(encoding="utf-8")
+        revisions = {"source": resolve_revision(root, metadata(text).get("Source revision", ""))}
+        for line in NUMERICAL["records"](text):
+            if line.startswith("- Numerical revision: "):
+                revisions["numerical"] = resolve_revision(root, line.split(":", 1)[1].strip())
         destination = git(root, "rev-parse", "--verify", "--end-of-options", f"{base}^{{commit}}")
     except (RuntimeError, ValueError) as exc:
-        return [f"squash-base: unable to resolve source revision or destination: {exc}"]
+        return [f"squash-base: unable to resolve evidence revision or destination: {exc}"]
+    errors = []
+    for kind, revision in revisions.items():
+        errors.extend(ancestry_findings(root, kind, revision, destination, base))
+    return errors
+
+
+def ancestry_findings(root: Path, kind: str, source: str, destination: str, base: str) -> list[str]:
     result = subprocess.run(["git", "merge-base", "--is-ancestor", source, destination],
                             cwd=root, text=True, capture_output=True)
     if result.returncode == 0:
@@ -230,7 +244,7 @@ def squash_base_findings(root: Path, audit: Path, base: str) -> list[str]:
                 "fetch sufficient history and repeat the check"]
     if shallow != "false":
         return [f"squash-base: unexpected shallow-history status: {shallow!r}"]
-    return [f"squash-base: source revision {source} is not an ancestor of {base}; "
+    return [f"squash-base: {kind} revision {source} is not an ancestor of {base}; "
             "a squash merge may leave it unreachable from the destination. Use an "
             "ancestry-preserving merge or reconcile evidence against the merged "
             "revision after verifying identical artefacts and preserving provenance"]
@@ -275,7 +289,7 @@ def project_paths(root: Path, project: str) -> tuple[Path, Path, Path]:
     return source, brief, audit
 
 
-def checklist_findings(text: str) -> list[str]:
+def checklist_findings(text: str, *, numerical_open: bool = False) -> list[str]:
     """Validate decisions in the single current checklist section."""
     sections: list[list[str]] = []
     outlines: list[list[str]] = []
@@ -331,6 +345,9 @@ def checklist_findings(text: str) -> list[str]:
             errors.append(f"audit: malformed {name} entry in checklist")
         else:
             decisions[name] = match.group(1)
+    if numerical_open and (decisions.get("Release readiness") == "ready"
+                           or metadata(text).get("Readiness decision") == "ready"):
+        errors.append("audit: unresolved numerical evidence prevents ready status")
     if decisions.get("Content gate") == "fail" and decisions.get("Release readiness") == "ready":
         errors.append("audit: Release readiness cannot be ready when Content gate is fail")
     if decisions.get("Structural gate") in ("fail", "not-checked") and decisions.get("Release readiness") == "ready":
@@ -520,7 +537,11 @@ def validate(root: Path, source: Path, brief: Path, audit: Path) -> list[str]:
     revision_errors, reviewed_source, digest = revision_findings(root, source_path(root, source), brief, audit)
     errors.extend(revision_errors)
     audit_text = audit.read_text(encoding="utf-8")
-    errors.extend(checklist_findings(audit_text))
+    findings, numerical_open = NUMERICAL["numerical_findings"](
+        root, source, brief.read_text(encoding="utf-8"), audit_text
+    )
+    errors.extend(findings)
+    errors.extend(checklist_findings(audit_text, numerical_open=numerical_open))
     if reviewed_source:
         committed = subprocess.run(
             ["git", "show", f"{reviewed_source}:{source.relative_to(root).as_posix()}"],
@@ -543,7 +564,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--brief", type=Path)
     parser.add_argument("--audit", type=Path)
     parser.add_argument("--impact-from", type=str, help="report audit locators in source lines changed since this revision")
-    parser.add_argument("--squash-base", type=str, help="check source-revision ancestry against a proposed squash destination")
+    parser.add_argument("--squash-base", type=str, help="check evidence ancestry against a proposed squash destination")
     args = parser.parse_args(argv)
     root = args.repo_root.resolve()
     try:
