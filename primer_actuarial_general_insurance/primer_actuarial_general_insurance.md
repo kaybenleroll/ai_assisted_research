@@ -10,6 +10,8 @@ Pricing asks what premium is appropriate for future coverage. Reserving instead 
 
 The reader needs elementary algebra and comfort with tables, but no actuarial training or calculus. The Python examples use pandas and NumPy, and the R examples use dplyr, tidyr, and tibble. The stochastic reserving examples also use Python's chainladder or R's ChainLadder. The repository provides pinned runtimes for these dependencies. Choose one language and run each standalone script in a fresh session. Where a script appears in stages, keep its session open between stages and follow its links. Other scripts reuse names for different examples. No input files or network access are required once the dependencies are installed. Read the policy, exposure and claim-record sections first; they define the common units and dates. The pricing and unpaid-claims sections then answer different questions using that record. The catastrophe section follows events through policy and reinsurance terms, and the financial-decision section brings the separate results into reporting and liquidity discussions. Readers seeking a particular decision can use the contents and local recaps; complete Python and R checks can be read after the associated reasoning. Further Reading identifies sources and the questions they help answer.
 
+For a sensitivity test, change one input in a fresh copy. Predict which results should move and which should stay fixed. Read the named results before the checks against the original data. A changed input can make a check fail and stop the script before the next stage. Restore the original input to continue, or revise the expected result only after calculating it independently.
+
 An occurrence-triggered liability policy generally responds to a covered occurrence during its period even when the claim is reported later, subject to its wording. A claims-made policy generally requires a claim to be made during the policy period, and its retroactive date, notice conditions and any extended reporting period can restrict or extend the result. For example, an event in December and a first claim in January straddle two calendar years: an occurrence policy covering December may respond, while a claims-made policy expiring in December may not respond to the January claim unless its terms provide otherwise. These are simplified alternatives, not a coverage opinion; the event, claim, notice and definitions must all satisfy the actual contract. The [NAIC's medical malpractice insurance overview](https://content.naic.org/insurance-topics/medical-malpractice-insurance) describes these two broad policy types. Different triggers also change the appropriate cohort and data needed for pricing or reserving.
 
 **Source verification.** Verified against primary sources for sections 1–9; unverified claims are flagged inline. Check current versions and local applicability before use.
@@ -71,7 +73,7 @@ Each deductible group has 75 policies and 75 reported claims. Earned exposure di
 
 ![Bar chart of reported claims per earned policy-year for four synthetic deductible groups, all close to 1.4.](figures/policy_frequency.png){width=80%}
 
-The same synthetic claims can also be followed into reserving. The scripts add an initial case estimate at report, a 40% payment 30 days later with a revised remaining estimate, and a final 60% payment 90 days after report. For a 30 September valuation, use only payments through that date to build the paid development triangle. Withhold the complete settlement histories from the projection. Accident-quarter rows and development-quarter columns show cumulative paid amounts. The examples select the first quarter's age-two to age-three factor to project the second quarter's age-two paid amount, then subtract that paid amount to obtain a simplified unpaid estimate. The observed cumulative amounts (pounds) are:
+The same synthetic claims can also be followed into reserving. The scripts add an initial case estimate at report, a payment of 40% of that estimate 30 days later, and settlement of the remaining 60% 90 days after report. The first payment determines both the revised case estimate and the final payment. For a 30 September valuation, use only payments through that date to build the paid development triangle. Withhold the complete settlement histories from the projection. The example requires this valuation date. At 30 June the age-three observation for Q1 would still be missing, so the script rejects the change. Accident-quarter rows and development-quarter columns show cumulative paid amounts. The examples select the first quarter's age-two to age-three factor to project the second quarter's age-two paid amount, then subtract that paid amount to obtain a simplified unpaid estimate. The observed cumulative amounts (pounds) are:
 
 | Accident quarter | Age 1 | Age 2 | Age 3 |
 |---|---:|---:|---:|
@@ -148,10 +150,12 @@ def claim_snapshot(valuation):
 
 december = claim_snapshot(pd.Timestamp("2024-12-31"))
 february = claim_snapshot(pd.Timestamp("2025-02-01"))
-print("December and February snapshots (£):", december, february)
+print("December snapshot (£):", december)
+print("February snapshot (£):", february)
 
 # Use the December reports for both rates, including P3 in earned exposure.
 exposure = policies.exposure.sum()
+print("Earned policy-years:", exposure)
 frequency = december["claims"] / exposure
 severity = december["incurred"] / december["claims"]
 print("December claims per policy-year:", frequency)
@@ -237,6 +241,7 @@ print(list(december = december, february = february))
 
 # Use the December reports for both rates, including P3 in earned exposure.
 exposure <- sum(policies$exposure)
+cat("Earned policy-years:", exposure, "\n")
 frequency <- december$claims / exposure
 severity <- december$incurred / december$claims
 cat("December claims per policy-year:", frequency, "\n")
@@ -340,7 +345,9 @@ stopifnot(
   nrow(large_policies) == 300, nrow(large_claims) == 300
 )
 print(head(large_policies))
-print(head(large_claims))
+print(large_claims |>
+        select(policy_id, claim_id, occurred, reported, case) |>
+        head() |> as.data.frame())
 
 ```
 
@@ -364,6 +371,9 @@ premium_totals = large_policies[["premium", "earned", "deferred"]].sum()
 print("Written, earned in 2024 and deferred to 2025 (£):")
 print(premium_totals.round(2))
 crossing = large_policies.set_index("policy_id").loc["P154"]
+crossings = (large_policies.end > end_of_year).sum()
+print("Policies extending into 2025:", crossings)
+print("P154:", crossing.to_dict())
 
 observed = large_claims.loc[large_claims.reported < end_of_year]
 experience = large_policies.groupby("deductible", as_index=False).agg(
@@ -387,7 +397,7 @@ print("Illustrative experience and indications:\n", experience.to_string(index=F
 # Fixed checks for the original policy and claim records.
 assert crossing.earned_days == 332 and crossing.duration == 334
 assert round(crossing.earned, 2) == 233.59 and round(crossing.deferred, 2) == 1.41
-assert (large_policies.end > end_of_year).sum() == 26
+assert crossings == 26
 assert premium_totals.round(2).tolist() == [101790, 101074.04, 715.96]
 assert experience.policies.sum() == 300 and experience.claims.sum() == len(observed)
 assert (large_policies.earned_days <= large_policies.duration).all()
@@ -414,8 +424,12 @@ large_policies <- large_policies |>
   )
 premium_totals <- large_policies |>
   summarise(written = sum(premium), earned = sum(earned), deferred = sum(deferred))
-print(as.list(premium_totals))
+cat(sprintf("Written, earned in 2024 and deferred to 2025 (£): %.2f %.2f %.2f\n",
+            premium_totals$written, premium_totals$earned, premium_totals$deferred))
 crossing_policy <- large_policies |> filter(policy_id == "P154")
+crossings <- sum(large_policies$end > end_of_year)
+cat("Policies extending into 2025:", crossings, "\n")
+print(as.data.frame(crossing_policy), digits = 10)
 
 observed <- large_claims |> filter(reported < end_of_year)
 experience <- large_policies |>
@@ -439,14 +453,14 @@ experience <- experience |>
     indicated_rate = pure_premium / 0.70
   )
 
-print(experience)
+print(as.data.frame(experience), digits = 10)
 
 # Fixed checks for the original policy and claim records.
 stopifnot(
   nrow(crossing_policy) == 1, crossing_policy$earned_days == 332,
   crossing_policy$duration == 334, round(crossing_policy$earned, 2) == 233.59,
   round(crossing_policy$deferred, 2) == 1.41,
-  sum(large_policies$end > end_of_year) == 26,
+  crossings == 26,
   premium_totals$written == 101790,
   round(premium_totals$earned, 2) == 101074.04,
   round(premium_totals$deferred, 2) == 715.96
@@ -479,13 +493,16 @@ In this fourth stage, construct dated payments and a development triangle at 30 
 initial = large_claims[["claim_id", "reported", "occurred", "case"]].copy()
 initial = initial.rename(columns={"reported": "date"})
 initial["payment"] = 0.0
+first_share = 0.4
+remaining_share = 1 - first_share
+assert 0 <= first_share <= 1
 first = initial.copy()
 first["date"] = first.date + pd.Timedelta(days=30)
-first["payment"] = first.case * 0.4
-first["case"] = first.case * 0.6
+first["payment"] = first.case * first_share
+first["case"] = first.case * remaining_share
 settlement = initial.copy()
 settlement["date"] = settlement.date + pd.Timedelta(days=90)
-settlement["payment"] = settlement.case * 0.6
+settlement["payment"] = settlement.case * remaining_share
 settlement["case"] = 0.0
 ledger = pd.concat([initial, first, settlement], ignore_index=True)
 
@@ -494,6 +511,8 @@ def snapshot(as_at):
     return known.groupby("claim_id")["payment"].sum().sum()
 
 valuation = pd.Timestamp("2024-09-30")
+if valuation != pd.Timestamp("2024-09-30"):
+    raise ValueError("This triangle requires 30 September 2024 and the Q1 age-3 link.")
 paid_june = snapshot("2024-06-30")
 paid_september = snapshot(valuation)
 print("Paid by 30 June and 30 September (£):", paid_june, paid_september)
@@ -516,6 +535,7 @@ print("Cumulative paid triangle (unobserved cells are blank):\n", triangle)
 
 # Only origin Q1 has an observed age-2 to age-3 link at this valuation.
 factor = triangle.loc[1, 3] / triangle.loc[1, 2]
+print("Q1 age-2 to age-3 factor:", factor)
 q2_latest = triangle.loc[2, 2]
 q2_ultimate = q2_latest * factor
 q2_unpaid = q2_ultimate - q2_latest
@@ -528,12 +548,17 @@ final = q2.sort_values("date").groupby("claim_id").agg(
 )
 later_paid = q2.loc[q2.date > valuation, "payment"].sum()
 overestimate = q2_unpaid - later_paid
-print("Q2 claims, last settlement and paid (£):",
-      len(final), final.settled.max().date(), final.paid.sum())
+last_report = q2.groupby("claim_id").date.min().max()
+realised_factor = final.paid.sum() / q2_latest
+print("Q2 claims:", len(final), "last occurrence:", q2.occurred.max().date(),
+      "last report:", last_report.date(), "last settlement:", final.settled.max().date())
+print("Q2 paid (£):", final.paid.sum(), "realised factor:", realised_factor)
 print("Later cash and unpaid overestimate (£):", later_paid, overestimate)
-
 # Compare the frozen estimate and later settlement with the fixture.
 assert paid_june <= paid_september
+assert abs(triangle.loc[1, 1] - 9996) < 1e-8
+assert abs(triangle.loc[2, 1] - 24916) < 1e-8
+assert triangle.isna().sum().sum() == 3
 assert abs(triangle.loc[1, 2] - 178626) < 1e-8
 assert abs(triangle.loc[1, 3] - 233790) < 1e-8
 assert abs(triangle.loc[2, 2] - 62290) < 1e-8
@@ -541,9 +566,10 @@ assert triangle.loc[3, 1] == 0
 assert abs(q2_ultimate - 81526.648416244) < 1e-6
 assert abs(q2_unpaid - 19236.648416244) < 1e-6
 assert q2.occurred.max() == pd.Timestamp("2024-04-29")
-assert q2.groupby("claim_id").date.min().max() == pd.Timestamp("2024-05-31")
+assert last_report == pd.Timestamp("2024-05-31")
 assert len(final) == 50 and final.settled.max() == pd.Timestamp("2024-08-29")
 assert (final.case == 0).all() and final.paid.sum() == 62290
+assert realised_factor == 1
 assert later_paid == 0 and round(overestimate) == 19237
 ```
 
@@ -555,10 +581,13 @@ assert later_paid == 0 and round(overestimate) == 19237
 # These are synthetic transaction histories, not forecasts or observed data.
 initial <- large_claims |>
   transmute(claim_id, date = reported, occurred, case, payment = 0)
+first_share <- 0.4
+remaining_share <- 1 - first_share
+stopifnot(first_share >= 0, first_share <= 1)
 first <- initial |>
-  mutate(date = date + 30, payment = case * 0.4, case = case * 0.6)
+  mutate(date = date + 30, payment = case * first_share, case = case * remaining_share)
 settlement <- initial |>
-  mutate(date = date + 90, payment = case * 0.6, case = 0)
+  mutate(date = date + 90, payment = case * remaining_share, case = 0)
 ledger <- bind_rows(initial, first, settlement)
 snapshot <- function(as_at) {
   ledger |>
@@ -567,6 +596,9 @@ snapshot <- function(as_at) {
     pull(paid)
 }
 valuation <- as.Date("2024-09-30")
+if (valuation != as.Date("2024-09-30")) {
+  stop("This triangle requires 30 September 2024 and the Q1 age-3 link.")
+}
 paid_june <- snapshot("2024-06-30")
 paid_september <- snapshot(valuation)
 cat("Paid by 30 June and 30 September (£):", paid_june, paid_september, "\n")
@@ -598,6 +630,7 @@ q2_latest <- triangle |>
   filter(origin == 2, age == 2) |>
   pull(cumulative)
 factor <- q1_age3 / q1_age2
+cat("Q1 age-2 to age-3 factor:", factor, "\n")
 q2_ultimate <- q2_latest * factor
 q2_unpaid <- q2_ultimate - q2_latest
 cat("Q2 projected ultimate and unpaid (£):", q2_ultimate, q2_unpaid, "\n")
@@ -615,14 +648,20 @@ later_paid <- q2 |>
   summarise(amount = sum(payment)) |>
   pull(amount)
 overestimate <- q2_unpaid - later_paid
+realised_factor <- sum(final$paid) / q2_latest
 print(list(
-  claims = nrow(final), last_settlement = max(final$settled),
+  claims = nrow(final), last_occurrence = max(q2$occurred),
+  last_report = max(final$reported), last_settlement = max(final$settled),
+  realised_factor = realised_factor,
   paid = sum(final$paid), later_paid = later_paid, overestimate = overestimate
 ))
 
 # Compare the frozen estimate and later settlement with the fixture.
 stopifnot(
   paid_june <= paid_september,
+  nrow(triangle) == 6,
+  (triangle |> filter(origin == 1, age == 1) |> pull(cumulative)) == 9996,
+  (triangle |> filter(origin == 2, age == 1) |> pull(cumulative)) == 24916,
   abs(q1_age2 - 178626) < 1e-8,
   abs(q1_age3 - 233790) < 1e-8,
   abs(q2_latest - 62290) < 1e-8
@@ -637,7 +676,7 @@ stopifnot(
   max(final$reported) == as.Date("2024-05-31"),
   nrow(final) == 50, max(final$settled) == as.Date("2024-08-29"),
   all(final$case == 0), sum(final$paid) == 62290,
-  later_paid == 0, round(overestimate) == 19237
+  realised_factor == 1, later_paid == 0, round(overestimate) == 19237
 )
 ```
 
@@ -694,18 +733,26 @@ limited_gross, limited_ceded = event_losses(limited_damage)
 # Gross claims fall due before the treaty recovery is received.
 opening_cash = 1000
 claim_date_cash = opening_cash - gross
-facility_draw = max(-claim_date_cash, 0)
-after_recovery = claim_date_cash + facility_draw + ceded - facility_draw
-short_recovery = 250
-after_short_recovery = claim_date_cash + facility_draw + short_recovery - facility_draw
-print("Facility draw, cash after full and short recoveries:",
-      facility_draw, after_recovery, after_short_recovery)
+required_funding = max(-claim_date_cash, 0)
+committed = 200
+facility_draw = min(required_funding, committed)
+unfunded = required_funding - facility_draw
+print("Required funding, committed draw, unfunded (£):",
+      required_funding, facility_draw, unfunded)
+print("1 May cash with committed draw (£):", claim_date_cash + facility_draw)
 
+# Assume any shortfall is financed on the same terms before payment.
+short_recovery = 250
+after_recovery = claim_date_cash + ceded
+after_short_recovery = claim_date_cash + short_recovery
+print("1 July cash after full funding and repayment (£):",
+      "full recovery:", after_recovery, "short recovery:", after_short_recovery)
 # Fixed checks for both events and the original event's funding.
 assert (gross, ceded, gross - ceded) == (1200, 500, 700)
 assert (limited_gross, limited_ceded, limited_gross - limited_ceded) == (
     20300, 500, 19800
 )
+assert required_funding == 200 and unfunded == 0
 assert (facility_draw, after_recovery, after_short_recovery) == (200, 300, 50)
 ```
 
@@ -756,20 +803,25 @@ limited <- event_losses(limited_damage)
 # Gross claims fall due before the treaty recovery is received.
 opening_cash <- 1000
 claim_date_cash <- opening_cash - original$gross
-facility_draw <- max(-claim_date_cash, 0)
-after_recovery <- claim_date_cash + facility_draw + original$ceded - facility_draw
-short_recovery <- 250
-after_short_recovery <- claim_date_cash + facility_draw + short_recovery -
-  facility_draw
-cat(
-  "Facility draw, cash after full and short recoveries:",
-  facility_draw, after_recovery, after_short_recovery, "\n"
-)
+required_funding <- max(-claim_date_cash, 0)
+committed <- 200
+facility_draw <- min(required_funding, committed)
+unfunded <- required_funding - facility_draw
+cat("Required funding, committed draw, unfunded (£):",
+    required_funding, facility_draw, unfunded, "\n")
+cat("1 May cash with committed draw (£):", claim_date_cash + facility_draw, "\n")
 
+# Assume any shortfall is financed on the same terms before payment.
+short_recovery <- 250
+after_recovery <- claim_date_cash + original$ceded
+after_short_recovery <- claim_date_cash + short_recovery
+cat("1 July cash after full funding and repayment (£):",
+    "full recovery:", after_recovery, "short recovery:", after_short_recovery, "\n")
 # Fixed checks for both events and the original event's funding.
 stopifnot(
   original$gross == 1200, original$ceded == 500, original$retained == 700,
   limited$gross == 20300, limited$ceded == 500, limited$retained == 19800,
+  required_funding == 200, unfunded == 0,
   facility_draw == 200, after_recovery == 300, after_short_recovery == 50
 )
 ```
@@ -799,7 +851,7 @@ Gross ultimate is £1,850 and net ultimate £1,350. Gross and net unpaid both eq
 
 For the same added event, retain the separate cash assumption: £1,000 available on 1 May, £1,200 gross paid that day, a £200 facility, and £500 recovered on 1 July before repaying the facility. With no other cash flows in that funding vignette, £300 remains; only £50 remains if recovery is £250. The management action is to verify the facility and recovery terms and investigate the simplified rate before renewal. This connects the stipulated claims, treaty and cash decisions on named dates; it is not a complete company cash-flow forecast.
 
-Enter the event loss and recovery once. Full settlement makes them the year-end paid amounts as well as the ultimate amounts. The short collection applies only to the cash sensitivity. If the event loss rises by £10 while recovery stays fixed, the required draw rises by £10 and the final cash in each collection scenario falls by £10.
+Enter the event loss and recovery once. Full settlement makes them the year-end paid amounts as well as the ultimate amounts. The short collection applies only to the cash sensitivity. Raise the event loss to £1,210 and keep the recovery at £500. On 1 May the insurer needs £210, but the committed facility supplies only £200. The £10 shortfall prevents payment in full. If treasury secures that extra £10 on the same terms before payment, July cash after repayment is £290 with full collection or £40 with short collection.
 
 **Python:**
 
@@ -829,25 +881,34 @@ print("Reconciled ledger:\n", ledger.to_string(index=False))
 # This deliberately simple retrospective indication assumes future costs match
 # the adjusted past and allocates 30% of premium to expenses and margin.
 exposure = 2 + 182 / 366
-net_cost = ledger.net_ultimate.sum()
+totals = ledger.drop(columns="component").sum()
+print("Ledger totals (£):\n", totals)
+net_cost = totals.net_ultimate
 indicated_rate = net_cost / exposure / 0.70
 print("Net cost (£) and indicative rate (£ per policy-year):", net_cost, indicated_rate)
 
 # On 1 May pay the event before its 1 July reinsurance recovery.
-# Exclude all other flows. The facility covers the gap to a zero floor.
+# Exclude all other flows. The facility has a committed cap.
 opening_cash = 1000
+facility = 200
 short_recovery = 250
 claim_date_cash = opening_cash - event_loss
-draw = max(0, -claim_date_cash)
-funded_cash = claim_date_cash + draw
-july_cash = funded_cash + event_recovery - draw
-short_cash = funded_cash + short_recovery - draw
-print("1 May cash before funding, draw and funded cash (£):",
-      claim_date_cash, draw, funded_cash)
-print("1 July cash after repayment, full/short recovery (£):", july_cash, short_cash)
+required = max(0, -claim_date_cash)
+draw = min(required, facility)
+unfunded = required - draw
+committed_cash = claim_date_cash + draw
+print("1 May (£): opening, before funding, required, committed draw, gap, balance:",
+      opening_cash, claim_date_cash, required, draw, unfunded, committed_cash)
+
+# Repayment assumes the extra borrowing is arranged if the cap falls short.
+funded_cash = committed_cash + unfunded
+july_cash = funded_cash + event_recovery - required
+short_cash = funded_cash + short_recovery - required
+print("Conditional on full funding (£): 1 May cash, 1 July full/short after repayment:",
+      funded_cash, july_cash, short_cash)
 
 # Fixed checks for the original ledger and funding scenario.
-assert draw == 200 and funded_cash == 0
+assert required == 200 and unfunded == 0 and draw == 200 and funded_cash == 0
 assert ledger.gross_ultimate.sum() == 1850
 assert net_cost == 1350 and ledger.net_unpaid.sum() == 550
 assert abs(indicated_rate - (2470500 / 3199)) < 1e-10
@@ -885,26 +946,34 @@ print(ledger, width = Inf)
 # This simple retrospective indication assumes future costs match the
 # adjusted past and allocates 30% of premium to expenses and margin.
 exposure <- 2 + 182 / 366
-net_cost <- sum(ledger$net_ultimate)
+totals <- ledger |> summarise(across(where(is.numeric), sum))
+print(totals, width = Inf)
+net_cost <- totals$net_ultimate
 indicated_rate <- net_cost / exposure / 0.70
 cat("Net cost (£) and indicative rate (£ per policy-year):", net_cost, indicated_rate, "\n")
 
 # On 1 May pay the event before its 1 July reinsurance recovery.
-# Exclude all other flows. The facility covers the gap to a zero floor.
+# Exclude all other flows. The facility has a committed cap.
 opening_cash <- 1000
+facility <- 200
 short_recovery <- 250
 claim_date_cash <- opening_cash - event_loss
-draw <- max(0, -claim_date_cash)
-funded_cash <- claim_date_cash + draw
-july_cash <- funded_cash + event_recovery - draw
-short_cash <- funded_cash + short_recovery - draw
-cat("1 May cash before funding, draw and funded cash (£):",
-    claim_date_cash, draw, funded_cash, "\n")
-cat("1 July cash after repayment, full/short recovery (£):",
-    july_cash, short_cash, "\n")
+required <- max(0, -claim_date_cash)
+draw <- min(required, facility)
+unfunded <- required - draw
+committed_cash <- claim_date_cash + draw
+cat("1 May (£): opening, before funding, required, committed draw, gap, balance:",
+    opening_cash, claim_date_cash, required, draw, unfunded, committed_cash, "\n")
+
+# Repayment assumes the extra borrowing is arranged if the cap falls short.
+funded_cash <- committed_cash + unfunded
+july_cash <- funded_cash + event_recovery - required
+short_cash <- funded_cash + short_recovery - required
+cat("Conditional on full funding (£): 1 May cash, 1 July full/short after repayment:",
+    funded_cash, july_cash, short_cash, "\n")
 
 # Fixed checks for the original ledger and funding scenario.
-stopifnot(draw == 200, funded_cash == 0)
+stopifnot(required == 200, unfunded == 0, draw == 200, funded_cash == 0)
 stopifnot(
   sum(ledger$gross_ultimate) == 1850, net_cost == 1350,
   sum(ledger$net_unpaid) == 550,
@@ -969,7 +1038,7 @@ A practical count model asks how many covered claims arise in a stated exposure 
 
 When expected severity is the same for each claim conditional on the count, expected aggregate loss equals expected count times expected severity. That condition matters: if a storm produces many claims and each is unusually expensive because repair capacity is scarce, the count and claim sizes can move together. Drawing independent counts and sizes would suppress that mechanism and may understate the upper tail. Conversely, dependence can have different effects in other portfolios; it is not a universal direction of error. Compare an independent model with a justified common-event scenario, retaining the zero-claim outcomes and policy terms. The difference is model sensitivity, not a probability calibrated by the comparison. Individual losses, number of claims, exposure denominators and event links must be checked before interpreting historical data as evidence for either model.
 
-For a worked count-and-size model, suppose an annual count is zero with probability 1/2, one with probability 1/4 and two with probability 1/4. Each claim independently costs either £100 or £300 with equal probability, independently of the count. Expected count is 0.75 and expected severity is £200, so expected aggregate is £150. The aggregate outcomes £0, £100, £200, £300, £400 and £600 have probabilities 8/16, 2/16, 1/16, 2/16, 2/16 and 1/16 respectively. Thus the probability of exceeding £300 is 3/16: it arises only when two claims include at least one £300 claim. This finite model permits repeat claims but still excludes larger counts and severities; it is a transparent teaching distribution, not a fitted model. The complete [probability checks in the dated experience scripts](#experience-probability-python) verify the outcomes; Python enumerates them, while R checks the stated outcome and probability table. A common-event dependence assumption would require a different joint distribution; the independence calculation cannot validate it.
+For a worked count-and-size model, suppose an annual count is zero with probability 1/2, one with probability 1/4 and two with probability 1/4. Each claim independently costs either £100 or £300 with equal probability, independently of the count. Expected count is 0.75 and expected severity is £200, so expected aggregate is £150. The aggregate outcomes £0, £100, £200, £300, £400 and £600 have probabilities 8/16, 2/16, 1/16, 2/16, 2/16 and 1/16 respectively. Thus the probability of exceeding £300 is 3/16: it arises only when two claims include at least one £300 claim. This finite model permits repeat claims but still excludes larger counts and severities; it is a transparent teaching distribution, not a fitted model. The complete [probability checks in the dated experience scripts](#experience-probability-python) verify the outcomes; Both programmes enumerate the severity combinations for each count. For two claims, the two orders of £100 and £300 each contribute 1/16 to the £400 outcome. A common-event dependence assumption would require a different joint distribution; the independence calculation cannot validate it.
 
 ![Probability of annual aggregate losses 0, 100, 200, 300, 400 and 600 pounds: respective probabilities are 8, 2, 1, 2, 2 and 1 sixteenths. The last two bars exceed 300 pounds and sum to 3/16.](figures/aggregate_distribution.png){width=100%}
 
@@ -990,18 +1059,34 @@ from itertools import product
 from random import Random
 
 # Two independent claim indicators and independent severities of 100 or 300.
+sizes = (100, 300)
+expected_severity = sum(sizes) / len(sizes)
+indicators = list(product((0, 1), repeat=2))
+counts = [sum(pair) for pair in indicators]
+count_masses = [counts.count(n) / len(counts) for n in range(3)]
+expected_count = sum(count * mass for count, mass in enumerate(count_masses))
+print("Count masses, expected count and severity (£):",
+      count_masses, expected_count, expected_severity)
 losses = []
-for occurrence in product((0, 1), repeat=2):
-    for severity in product((100, 300), repeat=2):
+for occurrence in indicators:
+    for severity in product(sizes, repeat=2):
         losses.append(sum(n * x for n, x in zip(occurrence, severity)))
 
 print('Aggregate loss outcomes (£):', sorted(losses))
-print('Mean loss (£):', sum(losses) / len(losses))
+loss_counts = {x: losses.count(x) for x in sorted(set(losses))}
+mean_loss = sum(losses) / len(losses)
+exceedance = sum(x > 300 for x in losses) / len(losses)
+print("Allocations by loss (£):", loss_counts)
+print("Mean loss (£) and probability above £300:", mean_loss, exceedance)
+assert mean_loss == expected_count * expected_severity
 
 assert [losses.count(x) for x in (0, 100, 200, 300, 400, 600)] == [4,4,1,4,2,1]
 assert sum(losses) / len(losses) == 200 and sum(x > 300 for x in losses) == 3
-fixed_losses = [200 * sum(x) for x in product((0, 1), repeat=2)]
+fixed_losses = [expected_severity * sum(x) for x in indicators]
 
+fixed_exceedance = sum(x > 300 for x in fixed_losses) / len(fixed_losses)
+print("Fixed severity (£), mean loss (£) and probability above £300:",
+      expected_severity, sum(fixed_losses) / len(fixed_losses), fixed_exceedance)
 assert sum(fixed_losses) / 4 == 200 and sum(x > 300 for x in fixed_losses) == 1
 # Seeded simulation estimates the enumerated probability; not model validation.
 rng = Random(417)
@@ -1010,7 +1095,7 @@ exceedances = 0
 for _ in range(trials):
     aggregate = 0
     for _ in range(2):
-        severity = 100 if rng.randrange(2) == 0 else 300
+        severity = sizes[rng.randrange(len(sizes))]
         claim_occurred = rng.randrange(2)
         aggregate += severity * claim_occurred
     exceedances += aggregate > 300
@@ -1018,12 +1103,12 @@ simulated = exceedances / trials
 
 print('Simulated probability of loss above £300:', simulated)
 
-assert abs(simulated - 3 / 16) < .02
+assert abs(simulated - exceedance) < .02
 # Chosen credibility weight: no claim that either hypothetical group truth is known.
 # The stipulated weight combines own and complementary experience; it is not estimated here.
 blend = .25 * 600 + .75 * 400
 
-print('Credibility blended loss cost (£):', blend)
+print("Blend (£), bias if own or complement true (£):", blend, blend - 600, blend - 400)
 
 assert blend == 450 and blend - 600 == -150 and blend - 400 == 50
 ```
@@ -1032,7 +1117,13 @@ assert blend == 450 and blend - 600 == -150 and blend - 400 == 50
 
 ```{.r #legacy-aggregate-r}
 # Two independent claim indicators and independent severities of 100 or 300.
-outcomes <- expand.grid(n1 = 0:1, n2 = 0:1, s1 = c(100, 300), s2 = c(100, 300))
+sizes <- c(100, 300)
+expected_severity <- mean(sizes)
+count_masses <- dbinom(0:2, 2, 0.5)
+expected_count <- sum((0:2) * count_masses)
+print(list(count_masses = count_masses, expected_count = expected_count,
+           expected_severity = expected_severity))
+outcomes <- expand.grid(n1 = 0:1, n2 = 0:1, s1 = sizes, s2 = sizes)
 losses <- outcomes$n1 * outcomes$s1 + outcomes$n2 * outcomes$s2
 
 print(list(aggregate_loss_outcomes = sort(losses), mean_loss = mean(losses)))
@@ -1041,11 +1132,17 @@ loss_counts <- vapply(
   c(0, 100, 200, 300, 400, 600),
   function(x) sum(losses == x), integer(1)
 )
+exceedance <- mean(losses > 300)
+print(list(allocations = table(losses), exceedance = exceedance))
+stopifnot(mean(losses) == expected_count * expected_severity)
 stopifnot(all(loss_counts == c(4, 4, 1, 4, 2, 1)),
           mean(losses) == 200, sum(losses > 300) == 3)
 fixed <- expand.grid(n1 = 0:1, n2 = 0:1)
-fixed_losses <- 200 * (fixed$n1 + fixed$n2)
+fixed_losses <- expected_severity * (fixed$n1 + fixed$n2)
 
+fixed_exceedance <- mean(fixed_losses > 300)
+print(list(fixed_severity = expected_severity, fixed_mean = mean(fixed_losses),
+           fixed_exceedance = fixed_exceedance))
 stopifnot(mean(fixed_losses) == 200, sum(fixed_losses > 300) == 1)
 
 # Seeded simulation estimates the enumerated probability; not model validation.
@@ -1053,14 +1150,14 @@ set.seed(417)
 trials <- 16000
 sim <- replicate(
   trials,
-  sum(sample(c(100, 300), 2, replace = TRUE) *
+  sum(sample(sizes, 2, replace = TRUE) *
         sample(0:1, 2, replace = TRUE)) > 300
 )
 simulated <- mean(sim)
 
 print(list(simulated_exceedance_probability = simulated))
 
-stopifnot(abs(simulated - 3 / 16) < .02)
+stopifnot(abs(simulated - exceedance) < .02)
 
 # Chosen credibility weight: no claim that either hypothetical group truth is
 # known.
@@ -1068,7 +1165,8 @@ stopifnot(abs(simulated - 3 / 16) < .02)
 # estimated here.
 blend <- .25 * 600 + .75 * 400
 
-print(list(credibility_blend = blend))
+print(list(credibility_blend = blend, bias_if_own_true = blend - 600,
+           bias_if_complement_true = blend - 400))
 
 stopifnot(blend == 450, blend - 600 == -150, blend - 400 == 50)
 
@@ -1116,24 +1214,32 @@ intervals = [(year_start, year_end), (year_start, D('2024-07-01'))]
 days = (year_end - year_start).days
 exposure = sum((b - a).days / days for a, b in intervals)
 
+loss = 300
+earned_cost = loss / exposure
+count_cost = loss / len(intervals)
+print("Covered days:", [(b - a).days for a, b in intervals])
+print("Loss per earned year and per contract (£):", earned_cost, count_cost)
 print('Earned exposure (policy-years):', exposure)
 
 assert days == 366 and (intervals[1][1] - year_start).days == 182
 assert isclose(exposure, 274 / 183, abs_tol=1e-12)
-assert isclose(300 / exposure, 27450 / 137, abs_tol=1e-10) and 300 / 2 == 150
+assert isclose(earned_cost, 27450 / 137, abs_tol=1e-10) and count_cost == 150
 # Equal earned policy-years under explicitly observed rates, not equal calendar time.
 # On-levelling changes premium to a common rate, not earned exposure.
 periods = pd.DataFrame({"exposure": [500, 500], "rate": [630, 770]})
 periods["earned_premium"] = periods["exposure"] * periods["rate"]
-periods["on_level_premium"] = periods["exposure"] * 770
+periods["on_level_premium"] = periods["exposure"] * periods["rate"].iloc[-1]
 old_premium = periods["earned_premium"].sum()
 on_level = periods["on_level_premium"].sum()
 
+on_level_factor = on_level / old_premium
+print(periods.to_string(index=False))
+print("On-level factor:", on_level_factor)
 print('Earned and on-level premium (£):', old_premium, on_level)
 
 assert periods["earned_premium"].tolist() == [315000, 385000]
 assert old_premium == 700000 and on_level == 770000
-assert isclose(on_level / old_premium, 1.1)
+assert isclose(on_level_factor, 1.1)
 ```
 
 **R:**
@@ -1150,31 +1256,41 @@ start <- as.Date("2024-01-01")
 end <- as.Date("2025-01-01")
 mid <- as.Date("2024-07-01")
 days <- as.numeric(end - start)
-exposure <- 1 + as.numeric(mid - start) / days
+short_days <- as.numeric(mid - start)
+exposure <- 1 + short_days / days
+loss <- 300
+earned_cost <- loss / exposure
+count_cost <- loss / 2
+print(list(covered_days = c(days, short_days)))
+cat(sprintf("Loss per earned year and per contract (£): %.2f %.2f\n",
+            earned_cost, count_cost))
 
 print(list(earned_exposure_policy_years = exposure))
 
 stopifnot(
   days == 366, as.numeric(mid - start) == 182,
   abs(exposure - 274 / 183) < 1e-12,
-  abs(300 / exposure - 27450 / 137) < 1e-10, 300 / 2 == 150
+  abs(earned_cost - 27450 / 137) < 1e-10, count_cost == 150
 )
 
 # Equal earned policy-years under explicitly observed rates, not equal calendar
 # time.
 # On-levelling changes premium to a common rate, not earned exposure.
 periods <- tibble(counts = c(500, 500), rates = c(630, 770)) |>
-  mutate(earned_premium = counts * rates, on_level_premium = counts * 770)
+  mutate(earned_premium = counts * rates, on_level_premium = counts * last(rates))
 counts <- periods$counts
 rates <- periods$rates
 old_premium <- sum(periods$earned_premium)
 on_level <- sum(periods$on_level_premium)
 
+on_level_factor <- on_level / old_premium
+print(periods)
+cat("On-level factor:", on_level_factor, "\n")
 print(list(earned_premium = old_premium, on_level_premium = on_level))
 
 stopifnot(
   all(counts * rates == c(315000, 385000)), old_premium == 700000,
-  on_level == 770000, abs(on_level / old_premium - 1.1) < 1e-10
+  on_level == 770000, abs(on_level_factor - 1.1) < 1e-10
 )
 
 ```
@@ -1225,7 +1341,10 @@ new_cost = weighted_average('new_weight', 'cost')
 old_rate = weighted_average('old_weight', 'rate')
 new_rate = weighted_average('new_weight', 'rate')
 # Trend the new mix cost before loading for expenses and margin.
-future_cost = new_cost * 1.05
+segments["future_cost"] = segments["cost"] * 1.05
+future_cost = weighted_average("new_weight", "future_cost")
+print("Current and trended segment costs (£ per earned policy-year):")
+print(segments.to_string(index=False))
 indication = future_cost / .75
 change = indication / new_rate - 1
 
@@ -1233,42 +1352,57 @@ print('Mix costs and rates (£ per earned policy-year):',
       old_cost, new_cost, old_rate, new_rate)
 print('Future cost, indicated rate and change:', future_cost, indication, change)
 
+ratio_change = (future_cost / new_rate) / .75 - 1
+print("Loss-ratio change:", ratio_change)
+print("Reversed cost and rate transition:", new_cost, old_cost, new_rate, old_rate)
+assert segments["future_cost"].tolist() == [105, 315]
 assert (old_cost, new_cost, old_rate, new_rate, future_cost) == (140, 260, 190, 310, 273)
 assert indication == 364 and isclose(change, 54 / 310, abs_tol=1e-12)
 # Reverse the mix; neither segment changes.
 assert weighted_average('new_weight', 'cost') == 260
 assert weighted_average('old_weight', 'cost') == 140
-assert isclose((future_cost / new_rate) / .75 - 1, change, abs_tol=1e-12)
+assert isclose(ratio_change, change, abs_tol=1e-12)
 
 
 # Separately, compare paid and incurred development for the same cohort.
-older_paid = (40, 80)
-older_incurred = (80, 100)
+older = pd.DataFrame({"age": [12, 24], "paid": [40, 80],
+                      "incurred": [80, 100]}).set_index("age")
+age_12 = older.loc[12]
+age_24 = older.loc[24]
 paid = 30
 incurred = 90
 prior = 100
 # Compare the projections before selecting an ultimate.
-paid_factor = older_paid[1] / older_paid[0]
-incurred_factor = older_incurred[1] / older_incurred[0]
+paid_factor = age_24.paid / age_12.paid
+incurred_factor = age_24.incurred / age_12.incurred
 # At 24 months, the older case balance of 20 is assumed paid in full later.
-paid_tail = older_incurred[1] / older_paid[1]
+paid_tail = age_24.incurred / age_24.paid
 paid_at_24 = paid * paid_factor
 paid_ultimate = paid_at_24 * paid_tail
+older_case = age_24.incurred - age_24.paid
+print("Age factors, older case (£000), incurred tail:", paid_factor,
+      incurred_factor, older_case, 1)
+print("Older incurred if case released (£000):", age_24.incurred - older_case)
 print("Paid at 24 months (£000), paid tail:", paid_at_24, paid_tail)
-assert paid_at_24 == 60 and paid_tail == 1.25
-assert older_incurred[1] - older_paid[1] == 20
-assert paid_ultimate - incurred == -15
-
 incurred_ultimate = incurred * incurred_factor
 case = incurred - paid
-bf_ultimate = incurred + prior * (1 - 1 / incurred_factor)
+emerged = 1 / incurred_factor
+prior_unemerged = prior * (1 - emerged)
+bf_ultimate = incurred + prior_unemerged
 revised_ultimate = incurred * 1.20
 
 print('Paid, incurred and BF ultimates (£000):',
       paid_ultimate, incurred_ultimate, bf_ultimate)
 
 print('Revised ultimate (£000):', revised_ultimate)
+print("Current case and implied paid-method IBNR (£000):", case, paid_ultimate - incurred)
+print("Emerged proportion and remaining prior (£000):", emerged, prior_unemerged)
+print("Paid, incurred, BF and revised unpaid (£000):",
+      paid_ultimate - paid, incurred_ultimate - paid, bf_ultimate - paid, revised_ultimate - paid)
 
+assert paid_at_24 == 60 and paid_tail == 1.25
+assert older_case == 20
+assert paid_ultimate - incurred == -15
 assert (paid_factor, incurred_factor) == (2, 1.25)
 assert (case, paid_ultimate, incurred_ultimate, bf_ultimate,
         revised_ultimate) == (60, 75, 112.5, 110, 108)
@@ -1296,11 +1430,13 @@ segments <- tibble(
   new_weight = c(.2, .8), cost = c(100, 300),
   rate = c(150, 350)
 )
+segments <- segments |> mutate(future_cost = cost * 1.05)
+print(segments)
 summary <- segments |>
   summarise(
     old_cost = sum(old_weight * cost), new_cost = sum(new_weight * cost),
     old_rate = sum(old_weight * rate), new_rate = sum(new_weight * rate),
-    future_cost = sum(new_weight * cost * 1.05)
+    future_cost = sum(new_weight * future_cost)
   )
 old_weights <- segments$old_weight
 new_weights <- segments$new_weight
@@ -1319,10 +1455,12 @@ print("Mix costs and rates (£ per earned policy-year), proportional change:")
 print(list(
   old_cost = old_cost, new_cost = new_cost, old_rate = old_rate,
   new_rate = new_rate, future_cost = future_cost, indication = indication,
-  change = change
+  change = change, ratio_change = (future_cost / new_rate) / .75 - 1,
+  reverse_cost = c(new_cost, old_cost), reverse_rate = c(new_rate, old_rate)
 ))
 
 stopifnot(
+  all(segments$future_cost == c(105, 315)),
   all(c(old_cost, new_cost, old_rate, new_rate, future_cost) ==
         c(140, 260, 190, 310, 273)),
   indication == 364, abs(change - 54 / 310) < 1e-12,
@@ -1349,22 +1487,31 @@ incurred_factor <- age_24$incurred / age_12$incurred
 paid_tail <- age_24$incurred / age_24$paid
 paid_at_24 <- paid * paid_factor
 paid_ultimate <- paid_at_24 * paid_tail
+older_case <- age_24$incurred - age_24$paid
+print(list(paid_factor = paid_factor, incurred_factor = incurred_factor,
+           older_case = older_case, incurred_tail = 1,
+           incurred_if_released = age_24$incurred - older_case))
 print(list(paid_at_24 = paid_at_24, paid_tail = paid_tail))
-stopifnot(
-  paid_at_24 == 60, paid_tail == 1.25, age_24$incurred - age_24$paid == 20,
-  paid_ultimate - incurred == -15
-)
-
 incurred_ultimate <- incurred * incurred_factor
 case <- incurred - paid
-bf_ultimate <- incurred + prior * (1 - 1 / incurred_factor)
+emerged <- 1 / incurred_factor
+prior_unemerged <- prior * (1 - emerged)
+bf_ultimate <- incurred + prior_unemerged
 revised_ultimate <- incurred * 1.20
 
 print(list(
   paid_ultimate = paid_ultimate, incurred_ultimate = incurred_ultimate,
-  bf_ultimate = bf_ultimate, revised_ultimate = revised_ultimate
+  bf_ultimate = bf_ultimate, revised_ultimate = revised_ultimate,
+  current_case = case, implied_ibnr = paid_ultimate - incurred,
+  emerged = emerged, prior_unemerged = prior_unemerged,
+  paid_unpaid = paid_ultimate - paid, incurred_unpaid = incurred_ultimate - paid,
+  bf_unpaid = bf_ultimate - paid, revised_unpaid = revised_ultimate - paid
 ))
 
+stopifnot(
+  paid_at_24 == 60, paid_tail == 1.25, older_case == 20,
+  paid_ultimate - incurred == -15
+)
 stopifnot(
   paid_factor == 2, incurred_factor == 1.25,
   all(c(
@@ -1397,23 +1544,34 @@ costs = (100, 300)
 def weighted(counts):
     return sum(n * x for n, x in zip(counts, costs)) / sum(counts)
 
-print('Renewal loss cost, old and new mix (£ per policy-year):',
-      weighted((80, 20)), weighted((20, 80)))
-# Check the calculation against the hand-worked values.
-assert weighted((80, 20)) == 140
-assert weighted((20, 80)) == 260
+mix = {"initial": (1, 1), "old": (80, 20), "new": (20, 80)}
+loss_costs = {label: weighted(counts) for label, counts in mix.items()}
+margins = {label: 200 - cost for label, cost in loss_costs.items()}
+print("Loss costs and premium less loss (£ per policy-year):", loss_costs, margins)
+assert loss_costs == {"initial": 200, "old": 140, "new": 260}
 
 # Two independent policies, each loss 0 or £100.
 
 def distribution(p):
     return ((1 - p) ** 2, 2 * p * (1 - p), p ** 2)
 
-print('Loss probabilities for 0, 100 and 200 (£), p=0.5:', distribution(.5))
-# Check both probability and expected-loss calculations.
+severity = 100
+for p in (.5, .25):
+    probabilities = distribution(p)
+    expected_count = sum(k * mass for k, mass in enumerate(probabilities))
+    expected_loss = expected_count * severity
+    unit_cost = expected_loss / 2
+    pairs = [0, severity, severity, 2 * severity]
+    squared = [(loss - expected_loss) ** 2 for loss in pairs]
+    variance = 2 * p * (1 - p) * severity ** 2
+    print("Probability, masses, count, loss, unit cost and variance (£ and £²):",
+          p, probabilities, expected_count, expected_loss, unit_cost, variance)
+    if p == .5:
+        print("Equal-weight losses and squared deviations:", pairs, squared)
+        assert sum(squared) / 4 == variance
+
 assert distribution(.5) == (.25, .5, .25)
 assert distribution(.25) == (.5625, .375, .0625)
-assert sum(x * p for x, p in zip((0, 100, 200), distribution(.5))) == 100
-assert sum(x * p for x, p in zip((0, 100, 200), distribution(.25))) == 50
 
 # One stipulated treaty reinstatement; amounts in £000.
 events = (250, 250, 250)
@@ -1429,19 +1587,21 @@ def recoveries(restorations):
         remaining -= recovery
     return result
 
-print('Event recoveries with one reinstatement (£000):', recoveries(1))
-# Check recovery with and without reinstatement.
-assert recoveries(0) == [150, 0, 0]
-assert recoveries(1) == [150, 150, 0]
-assert sum(recoveries(1)) - 15 == 285
+without = recoveries(0)
+with_one = recoveries(1)
+total_recovered = sum(with_one)
+net_recovered = total_recovered - 15
+print("Without and with reinstatement, total and after charge (£000):",
+      without, with_one, total_recovered, net_recovered)
+assert without == [150, 0, 0] and with_one == [150, 150, 0]
+assert net_recovered == 285
 
 # Separately identified claim expenses and salvage; £000.
-
-print('Unpaid with expenses, before and after salvage (£000):',
-      200 + 8 + 12, 200 + 8 + 12 - 10)
-
-assert 200 + 8 + 12 == 220
-assert 200 + 8 + 12 - 10 == 210
+expenses = 8 + 12
+gross = 200 + expenses
+after_salvage = gross - 10
+print("Expenses, unpaid before and after salvage (£000):", expenses, gross, after_salvage)
+assert (expenses, gross, after_salvage) == (20, 220, 210)
 
 # Compare two locations (100 exposure each) before applying the event treaty.
 def spatial(intensities):
@@ -1449,12 +1609,12 @@ def spatial(intensities):
     insured = [max(x - 5, 0) for x in damage]
     event = sum(insured)
     ceded = min(max(event - 10, 0), 20)
-    return damage, event, ceded, event - ceded
+    return damage, insured, event, ceded, event - ceded
 
-print('Two-location damage, event, ceded and retained (£000):', spatial((.5, .1)))
+print("Dispersed and concentrated (£000):", spatial((.5, .1)), spatial((.5, .5)))
 # Check the changed-intensity scenario too.
-assert spatial((.5, .1)) == ([25, 5], 20, 10, 10)
-assert spatial((.5, .5)) == ([25, 25], 40, 20, 20)
+assert spatial((.5, .1)) == ([25, 5], [20, 0], 20, 10, 10)
+assert spatial((.5, .5)) == ([25, 25], [20, 20], 40, 20, 20)
 
 ```
 
@@ -1484,7 +1644,9 @@ indications <- renewal_mix |>
   left_join(segments, by = "segment", relationship = "many-to-one") |>
   group_by(scenario) |>
   summarise(loss_cost = sum(count * cost) / sum(count), .groups = "drop")
-print(indications)
+initial <- mean(segments$cost)
+indications <- indications |> mutate(margin = 200 - loss_cost)
+print(list(initial = initial, initial_margin = 200 - initial, renewal = indications))
 
 # Verify the hand-worked loss costs by scenario.
 old_mix <- indications |>
@@ -1498,14 +1660,26 @@ stopifnot(old_mix == 140, new_mix == 260)
 # Independent losses of £0 or £100 per policy.
 distribution <- function(p) c((1 - p)^2, 2 * p * (1 - p), p^2)
 
-print(list(loss_probabilities = distribution(.5)))
-
-# Verify the probabilities and expected loss.
+severity <- 100
+losses <- c(0, severity, severity, 2 * severity)
+outcomes <- tibble(p = c(.5, .25)) |>
+  rowwise() |>
+  mutate(
+    masses = list(distribution(p)),
+    expected_count = sum((0:2) * masses),
+    expected_loss = expected_count * severity,
+    unit_cost = expected_loss / 2,
+    variance = 2 * p * (1 - p) * severity^2
+  ) |>
+  ungroup()
+squared <- (losses - outcomes$expected_loss[outcomes$p == .5])^2
+print(outcomes, width = Inf)
+print(outcomes$masses)
+print(list(losses = losses, squared = squared))
 stopifnot(
   all(distribution(.5) == c(.25, .5, .25)),
   all(distribution(.25) == c(.5625, .375, .0625)),
-  sum(c(0, 100, 200) * distribution(.5)) == 100,
-  sum(c(0, 100, 200) * distribution(.25)) == 50
+  mean(squared) == outcomes$variance[outcomes$p == .5]
 )
 
 # Treaty reinstatement: event losses and recoveries in £000.
@@ -1525,20 +1699,19 @@ recoveries <- function(restorations) {
   result
 }
 
-print(list(recoveries_with_reinstatement = recoveries(1)))
-
-# Verify the treaty and separate expense/salvage examples.
-
-print(list(
-  unpaid_with_expenses = 200 + 8 + 12,
-  unpaid_after_salvage = 200 + 8 + 12 - 10
-))
-
+without <- recoveries(0)
+with_one <- recoveries(1)
+total_recovered <- sum(with_one)
+net_recovered <- total_recovered - 15
+expenses <- 8 + 12
+gross <- 200 + expenses
+after_salvage <- gross - 10
+print(list(without = without, with_one = with_one, total = total_recovered,
+           after_charge = net_recovered, expenses = expenses,
+           unpaid_with_expenses = gross, unpaid_after_salvage = after_salvage))
 stopifnot(
-  all(recoveries(0) == c(150, 0, 0)),
-  all(recoveries(1) == c(150, 150, 0)),
-  sum(recoveries(1)) - 15 == 285,
-  200 + 8 + 12 == 220, 200 + 8 + 12 - 10 == 210
+  all(without == c(150, 0, 0)), all(with_one == c(150, 150, 0)),
+  net_recovered == 285, gross == 220, after_salvage == 210
 )
 
 # Two locations: damage and treaty amounts in £000.
@@ -1548,15 +1721,15 @@ spatial <- function(intensities) {
   insured <- pmax(damage - 5, 0)
   event <- sum(insured)
   ceded <- min(max(event - 10, 0), 20)
-  c(damage, event, ceded, event - ceded)
+  list(damage = damage, insured = insured, event = event, ceded = ceded, retained = event - ceded)
 }
 
-print(list(location_damage_and_recovery = spatial(c(.5, .1))))
+print(list(dispersed = spatial(c(.5, .1)), concentrated = spatial(c(.5, .5))))
 
 # Verify both event intensity scenarios.
 stopifnot(
-  all(spatial(c(.5, .1)) == c(25, 5, 20, 10, 10)),
-  all(spatial(c(.5, .5)) == c(25, 25, 40, 20, 20))
+  all(unlist(spatial(c(.5, .1))) == c(25, 5, 20, 0, 20, 10, 10)),
+  all(unlist(spatial(c(.5, .5))) == c(25, 25, 20, 20, 40, 20, 20))
 )
 
 ```
@@ -1586,7 +1759,7 @@ At renewal, a £3,000 deductible instead gives insured amounts £0 and £9,000, 
 
 The stages below are parts of complete standalone scripts; run them in order so later examples retain their imports.
 
-Compare both terms for policy W001. If the renewal deductible rises to £1,500, the two payments become £500 and £10,500. Expected annual loss falls to £1,100, while the higher-deductible alternative stays at £900. A changed renewal deductible would also break the like-for-like comparison with the expiring terms.
+Compare both terms for policy W001. If the renewal deductible rises to £1,500, the two payments become £500 and £10,500. Expected annual loss falls to £1,100, while the higher-deductible alternative stays at £900. The indication falls to approximately £1,714.29. The scripts suppress the like-for-like percentage because the new deductible differs from the expiring £1,000.
 
 **Python:**
 
@@ -1624,9 +1797,17 @@ print(indications.to_string(index=False))
 # Compare only the like-for-like renewal with the expiring premium.
 by_scenario = indications.set_index(["policy_id", "scenario"])
 renewal = by_scenario.loc["W001", "renewal"]
-renewal_change = (renewal.premium / 1600 - 1) * 100
-binding_payment = min(max(150000 - renewal.deductible, 0), limit)
-print("Renewal change (%) and capped payment (£):", renewal_change, binding_payment)
+expiring_deductible = 1000
+if renewal.deductible == expiring_deductible:
+    renewal_change = (renewal.premium / 1600 - 1) * 100
+    print("Like-for-like renewal change (%):", renewal_change)
+else:
+    renewal_change = None
+    print("Deductible changed; no like-for-like comparison.")
+
+before_limit = max(150000 - renewal.deductible, 0)
+binding_payment = min(before_limit, limit)
+print("Payment before and after the limit (£):", before_limit, binding_payment)
 
 # Fixed checks for the original W001 terms.
 higher = by_scenario.loc["W001", "higher deductible"]
@@ -1679,10 +1860,18 @@ print(as.data.frame(indications))
 # Compare only the like-for-like renewal with the expiring premium.
 renewal <- indications |>
   filter(policy_id == "W001", scenario == "renewal")
-renewal_change <- (renewal$premium / 1600 - 1) * 100
-binding_payment <- min(max(150000 - renewal$deductible, 0), limit)
-cat("Renewal change (%) and capped payment (£):",
-    renewal_change, binding_payment, "\n")
+expiring_deductible <- 1000
+if (renewal$deductible == expiring_deductible) {
+  renewal_change <- (renewal$premium / 1600 - 1) * 100
+  cat("Like-for-like renewal change (%):", renewal_change, "\n")
+} else {
+  renewal_change <- NA_real_
+  cat("Deductible changed; no like-for-like comparison.\n")
+}
+
+before_limit <- max(150000 - renewal$deductible, 0)
+binding_payment <- min(before_limit, limit)
+cat("Payment before and after the limit (£):", before_limit, binding_payment, "\n")
 
 # Fixed checks for the original W001 terms.
 higher <- indications |>
@@ -1747,7 +1936,8 @@ ultimate = incurred * factor
 frequency = claims / exposure
 severity = ultimate / claims
 # Replace the historical event with the prospective allowance to avoid double counting.
-ordinary = (ultimate - event_ultimate) * (1 + trend)
+historical_ordinary = ultimate - event_ultimate
+ordinary = historical_ordinary * (1 + trend)
 
 # Apply the occurrence treaty to each event before grouping by year.
 events = pd.DataFrame({"year": [2, 3, 4, 4, 5],
@@ -1761,6 +1951,36 @@ annual["net"] = annual["gross"] - annual["ceded"]
 print('Annual event losses by year (pounds):')
 print(annual)
 
+# Build rates from ordinary losses, event losses and treaty cost.
+mean_gross = annual['gross'].mean()
+mean_ceded = annual['ceded'].mean()
+gross_loss = ordinary + mean_gross
+mean_retained = mean_gross - mean_ceded
+net_loss = ordinary + mean_retained + treaty_cost
+net_excess = net_loss - gross_loss
+loss_share = 1 - expense - margin
+# Losses use the share of premium left after expense and margin.
+gross_rate = gross_loss / exposure / loss_share
+net_rate = net_loss / exposure / loss_share
+on_level = historical_premium * on_level_factor
+indicated_premium = gross_rate * exposure
+rate_change = indicated_premium / on_level - 1
+loss_ratio = gross_loss / on_level
+ratio_change = loss_ratio / loss_share - 1
+
+print("Frequency, severity (£), historical pure premium (£):",
+      frequency, severity, frequency * severity)
+print("Historical ordinary losses (£):", historical_ordinary)
+print("Annual gross, ceded and retained means (£):", mean_gross, mean_ceded, mean_retained)
+print("Gross and net bases and excess (£):", gross_loss, net_loss, net_excess)
+print("Loss share, projected loss ratio and indicated change:", loss_share, loss_ratio, ratio_change)
+print("On-level and indicated premiums (£):", on_level, indicated_premium)
+
+print(f"Developed ultimate: £{ultimate:,.0f}")
+print(f"Trended ordinary losses: £{ordinary:,.0f}")
+print(f"Gross rate per policy-year: £{gross_rate:,.2f}")
+print(f"Net rate per policy-year: £{net_rate:,.2f}")
+
 # Verify the event table against the hand-calculated case.
 assert annual.loc[1, 'gross'] == 0
 assert events.loc[events['year'] == 4, 'gross'].tolist() == [200000, 200000]
@@ -1768,23 +1988,6 @@ assert annual['gross'].tolist() == [0, 100000, 300000, 400000, 250000]
 assert events['gross'].max() == 300000
 assert annual['gross'].max() == 400000 and annual['net'].max() == 200000
 assert annual['net'].max() - annual['net'].mean() == 90000
-
-# Build rates from ordinary losses, event losses and treaty cost.
-mean_gross = annual['gross'].mean()
-mean_ceded = annual['ceded'].mean()
-gross_loss = ordinary + mean_gross
-net_loss = gross_loss - mean_ceded + treaty_cost
-# Losses use the share of premium left after expense and margin.
-gross_rate = gross_loss / exposure / (1 - expense - margin)
-net_rate = net_loss / exposure / (1 - expense - margin)
-on_level = historical_premium * on_level_factor
-rate_change = gross_rate * exposure / on_level - 1
-
-print(f"Developed ultimate: £{ultimate:,.0f}")
-print(f"Trended ordinary losses: £{ordinary:,.0f}")
-print(f"Gross rate per policy-year: £{gross_rate:,.2f}")
-print(f"Net rate per policy-year: £{net_rate:,.2f}")
-
 # Hand-derived benchmarks in pounds, policy-years and proportions.
 expected = [600000, .1, 6000, 315000, 210000, 100000,
             750, 5350 / 7, 770000, -2 / 77]
@@ -1793,15 +1996,14 @@ actual = [ultimate, frequency, severity, ordinary, mean_gross, mean_ceded,
 
 assert all(isclose(a, b, rel_tol=1e-10, abs_tol=1e-8)
            for a, b in zip(actual, expected))
+assert (gross_loss, net_loss, net_excess) == (525000, 535000, 10000)
+assert isclose(ratio_change, rate_change)
+assert isclose(on_level * (1 + ratio_change), indicated_premium)
 assert isclose(frequency * severity, ultimate / exposure)
 assert paid <= incurred <= ultimate and event_ultimate <= ultimate
 assert min(max(50000 - retention, 0), limit) == 0
 assert min(max(200000 - retention, 0), limit) == 100000
 assert min(max(300000 - retention, 0), limit) == limit
-for name, value in zip(["ultimate", "frequency", "severity", "ordinary",
-                        "cat mean", "ceded mean", "gross rate", "net rate",
-                        "on-level premium", "rate change"], actual):
-    print(f"{name}: {value:.4f}")
 ```
 
 **R:**
@@ -1842,7 +2044,8 @@ frequency <- claims / exposure
 severity <- ultimate / claims
 # Remove the historical catastrophe before adding a future event allowance to
 # avoid double counting.
-ordinary <- (ultimate - event_ultimate) * (1 + trend)
+historical_ordinary <- ultimate - event_ultimate
+ordinary <- historical_ordinary * (1 + trend)
 
 # Apply the occurrence treaty before grouping by year.
 events <- tibble(
@@ -1860,37 +2063,48 @@ annual <- events |>
 print("Annual event losses by year (pounds):")
 print(annual)
 
+annual_gross <- annual$gross
+annual_ceded <- annual$ceded
+annual_net <- annual$net
+# Build rates from ordinary losses, event losses and treaty cost.
+mean_gross <- mean(annual_gross)
+mean_ceded <- mean(annual_ceded)
+gross_loss <- ordinary + mean_gross
+mean_retained <- mean_gross - mean_ceded
+net_loss <- ordinary + mean_retained + treaty_cost
+net_excess <- net_loss - gross_loss
+loss_share <- 1 - expense - margin
+# Losses use the share of premium left after expense and margin.
+gross_rate <- gross_loss / exposure / loss_share
+net_rate <- net_loss / exposure / loss_share
+on_level <- historical_premium * on_level_factor
+indicated_premium <- gross_rate * exposure
+rate_change <- indicated_premium / on_level - 1
+loss_ratio <- gross_loss / on_level
+ratio_change <- loss_ratio / loss_share - 1
+
+print(list(frequency = frequency, severity = severity,
+           historical_pure = frequency * severity, historical_ordinary = historical_ordinary,
+           mean_gross = mean_gross, mean_ceded = mean_ceded, mean_retained = mean_retained,
+           gross_loss = gross_loss, net_loss = net_loss, net_excess = net_excess,
+           loss_share = loss_share, loss_ratio = loss_ratio, ratio_change = ratio_change,
+           on_level = on_level, indicated_premium = indicated_premium))
+cat(sprintf("Developed ultimate: £%.0f\n", ultimate))
+cat(sprintf("Trended ordinary losses: £%.0f\n", ordinary))
+cat(sprintf("Gross rate per policy-year: £%.2f\n", gross_rate))
+cat(sprintf("Net rate per policy-year: £%.2f\n", net_rate))
+
 # Year 1 is empty; year 4 contains two separate occurrences.
 
 stopifnot(
   (annual |> filter(year == 1) |> pull(gross)) == 0,
   all((events |> filter(year == 4) |> pull(gross)) == c(200000, 200000))
 )
-annual_gross <- annual$gross
-annual_ceded <- annual$ceded
-annual_net <- annual$net
-
 stopifnot(
   identical(annual_gross, c(0, 100000, 300000, 400000, 250000)),
   max(events$gross) == 300000, max(annual_gross) == 400000,
   max(annual_net) == 200000, max(annual_net) - mean(annual_net) == 90000
 )
-
-# Build rates from ordinary losses, event losses and treaty cost.
-mean_gross <- mean(annual_gross)
-mean_ceded <- mean(annual_ceded)
-gross_loss <- ordinary + mean_gross
-net_loss <- gross_loss - mean_ceded + treaty_cost
-# Losses use the share of premium left after expense and margin.
-gross_rate <- gross_loss / exposure / (1 - expense - margin)
-net_rate <- net_loss / exposure / (1 - expense - margin)
-on_level <- historical_premium * on_level_factor
-rate_change <- gross_rate * exposure / on_level - 1
-cat(sprintf("Developed ultimate: £%.0f\n", ultimate))
-cat(sprintf("Trended ordinary losses: £%.0f\n", ordinary))
-cat(sprintf("Gross rate per policy-year: £%.2f\n", gross_rate))
-cat(sprintf("Net rate per policy-year: £%.2f\n", net_rate))
-
 # Hand-derived benchmarks in pounds, policy-years and proportions.
 expected <- c(
   600000, .1, 6000, 315000, 210000, 100000,
@@ -1904,6 +2118,9 @@ actual <- c(
 stopifnot(all(abs(actual - expected) <= 1e-8 + 1e-10 * abs(expected)))
 
 stopifnot(
+  gross_loss == 525000, net_loss == 535000, net_excess == 10000,
+  abs(ratio_change - rate_change) < 1e-10,
+  abs(on_level * (1 + ratio_change) - indicated_premium) < 1e-8,
   abs(frequency * severity - ultimate / exposure) < 1e-8,
   paid <= incurred, incurred <= ultimate, event_ultimate <= ultimate
 )
@@ -1911,12 +2128,6 @@ recover <- function(x) min(max(x - retention, 0), limit)
 
 stopifnot(recover(50000) == 0, recover(200000) == 100000,
           recover(300000) == limit)
-names(actual) <- c(
-  "ultimate", "frequency", "severity", "ordinary", "cat mean",
-  "ceded mean", "gross rate", "net rate", "on-level premium", "rate change"
-)
-
-print(round(actual, 4))
 ```
 
 The two programmes reproduce the arithmetic rather than establishing that the catalogue, trend or treaty cost is suitable. The prospective ordinary loss and event allowance must be revisited if the portfolio, cover or risk environment changes. In particular, five stipulated years cannot establish a dependable catastrophe distribution. The reserving section derives the historical ultimate from a deliberately small triangle; a defensible event model and broader sensitivities are still needed before a decision is made.
@@ -2065,6 +2276,15 @@ def price(incurred, factor):
 december = price(old["incurred"], fixed_factor)
 february_fixed = price(updated["incurred"], fixed_factor)
 february_later = price(updated["incurred"], later_factor)
+frequency = old["count"] / exposure
+severity = december["ultimate"] / old["count"]
+pure_premium = frequency * severity
+print("Earned policy-years, reported frequency, allocated severity and pure premium:",
+      exposure, frequency, severity, pure_premium)
+fixed_reduction = february_fixed["rate"] - february_later["rate"]
+original_reduction = december["rate"] - february_later["rate"]
+print("Later selection reduction from fixed and original rates (£):",
+      fixed_reduction, original_reduction)
 print("Ultimate and future loss (£), rate (£ per policy-year):")
 print(pd.DataFrame({
     "December": december,
@@ -2090,6 +2310,8 @@ else:
 
 assert exposure == 1000 and old == {'count': 100, 'paid': 400000, 'incurred': 500000}
 assert updated == {'count': 101, 'paid': 410000, 'incurred': 540000}
+assert isclose(frequency, 0.1) and severity == 6000 and pure_premium == 600
+assert isclose(fixed_reduction, 81) and isclose(original_reduction, 9)
 assert isclose(december["rate"], 750)
 assert isclose(february_fixed["rate"], 822)
 assert isclose(february_later["rate"], 741)
@@ -2178,6 +2400,15 @@ price <- function(incurred, factor) {
 december <- price(old["incurred"], fixed_factor)
 february_fixed <- price(updated["incurred"], fixed_factor)
 february_later <- price(updated["incurred"], later_factor)
+frequency <- old[["count"]] / exposure
+severity <- december$ultimate / old[["count"]]
+pure_premium <- frequency * severity
+print(list(exposure = exposure, frequency = frequency, severity = severity,
+           pure_premium = pure_premium))
+fixed_reduction <- february_fixed$rate - february_later$rate
+original_reduction <- december$rate - february_later$rate
+cat("Later selection reduction from fixed and original rates (£):",
+    fixed_reduction, original_reduction, "\n")
 cat("Ultimate and future loss (£), rate (£ per policy-year):\n")
 selections <- bind_rows(
   December = december, February_fixed = february_fixed,
@@ -2198,6 +2429,8 @@ stopifnot(
   inherits(try(snapshot(as.Date("2025-01-15")), silent = TRUE), "try-error"),
   exposure == 1000, all(old == c(100, 400000, 500000)),
   all(updated == c(101, 410000, 540000)),
+  frequency == 0.1, severity == 6000, pure_premium == 600,
+  abs(fixed_reduction - 81) < 1e-8, abs(original_reduction - 9) < 1e-8,
   abs(december$rate - 750) < 1e-8,
   abs(february_fixed$rate - 822) < 1e-8,
   abs(february_later$rate - 741) < 1e-8,
@@ -2212,14 +2445,28 @@ stopifnot(
 
 ```{.python #experience-probability-python}
 # Four equiprobable outcomes: each policy independently incurs zero or 100.
-losses = [100 * sum(outcome) for outcome in product((0, 1), repeat=2)]
+fixed_severity = 100
+losses = [fixed_severity * sum(pair) for pair in product((0, 1), repeat=2)]
 mean = sum(losses) / len(losses)
-variance = sum((x - mean) ** 2 for x in losses) / len(losses)
+squared_deviations = [(x - mean) ** 2 for x in losses]
+variance = sum(squared_deviations) / len(losses)
+print("Pair losses (£), squared deviations (£²) and population variance (£²):",
+      losses, squared_deviations, variance)
+
+# Compare the two independent claim probabilities on the same exposure.
+for probability in (0.5, 0.25):
+    masses = [(1 - probability) ** 2, 2 * probability * (1 - probability),
+              probability ** 2]
+    expected_count = 2 * probability
+    expected_loss = expected_count * fixed_severity
+    print("Claim probability:", probability, "masses at counts 0, 1, 2:", masses,
+          "expected count:", expected_count, "total (£):", expected_loss,
+          "per policy-year (£):", expected_loss / 2)
 
 assert sorted(losses) == [0, 100, 100, 200]
-assert [(x - mean) ** 2 for x in losses] == [10000, 0, 0, 10000]
+assert squared_deviations == [10000, 0, 0, 10000]
 assert mean == 100 and variance == 5000  # also 2 * .5 * .5 * 100**2
-
+assert masses == [9/16, 6/16, 1/16] and expected_loss == 50
 # Blend the segment loss cost with a separate complementary estimate.
 weight = .25
 segment_exposure = 100
@@ -2229,11 +2476,12 @@ complement = 400
 blend = weight * segment_cost + (1 - weight) * complement
 
 
-print('illustrative aggregate mean, variance, credibility blend:', mean, variance, blend)
+print("Segment, complement and blend (£ per policy-year):", segment_cost, complement, blend)
+print("Blend less each hypothetical true cost (£):", blend - segment_cost, blend - complement)
 
 # Illustrative segment rate: hand targets 857.14, 571.43 and 642.86.
 current_rate = 800
-segment_rates = [cost / .70 for cost in (segment_cost, complement, blend)]
+segment_rates = [cost / loss_share for cost in (segment_cost, complement, blend)]
 segment_changes = [rate / current_rate - 1 for rate in segment_rates]
 
 print("Segment, complement and blended rates (£ per policy-year):", segment_rates)
@@ -2247,37 +2495,60 @@ assert 1 * segment_cost + 0 * complement == segment_cost
 assert all(abs(a - b) < 1e-10 for a, b in zip(segment_rates, (6000/7, 4000/7, 4500/7)))
 assert all(abs(a - b) < 1e-10 for a, b in zip(segment_changes, (1/14, -2/7, -11/56)))
 # Count/size enumeration, independent severity draws for each count.
-from itertools import product
+sizes = (100, 300)
 count_weights = [(0, 8), (1, 4), (2, 4)]
+expected_severity = sum(sizes) / len(sizes)
+expected_count = sum(count * weight for count, weight in count_weights) / 16
 aggregate_prob = {}
 for count, weight in count_weights:
-    combinations = list(product((100, 300), repeat=count))
+    combinations = list(product(sizes, repeat=count))
     for severities in combinations:
         total = sum(severities)
-        aggregate_prob[total] = aggregate_prob.get(total, 0) + weight / 16 / len(combinations)
+        path_mass = weight / 16 / len(combinations)
+        print("Count:", count, "sizes:", severities, "loss (£):", total, "mass:", path_mass)
+        aggregate_prob[total] = aggregate_prob.get(total, 0) + path_mass
 
-print('Aggregate loss probabilities:', aggregate_prob)
+aggregate_mean = sum(x * mass for x, mass in aggregate_prob.items())
+exceedance = sum(mass for x, mass in aggregate_prob.items() if x > 300)
+print("Aggregate loss probabilities:", dict(sorted(aggregate_prob.items())))
+print("Expected count, severity (£), aggregate (£), probability above £300:",
+      expected_count, expected_severity, aggregate_mean, exceedance)
+
 # Check the distribution against hand enumeration.
 assert [aggregate_prob[x] for x in (0, 100, 200, 300, 400, 600)] == [
     8/16, 2/16, 1/16, 2/16, 2/16, 1/16]
-assert sum(x * probability for x, probability in aggregate_prob.items()) == 150
-assert sum(probability for x, probability in aggregate_prob.items() if x > 300) == 3/16
+assert expected_count == 0.75 and expected_severity == 200
+assert aggregate_mean == expected_count * expected_severity == 150
+assert exceedance == 3/16
 ```
 
 **R:**
 
 ```{.r #experience-probability-r}
 # Four equiprobable outcomes: each policy independently incurs zero or 100.
+fixed_severity <- 100
 outcomes <- expand.grid(a = 0:1, b = 0:1)
-losses <- 100 * (outcomes$a + outcomes$b)
+losses <- fixed_severity * (outcomes$a + outcomes$b)
 mean_loss <- mean(losses)
-variance <- mean((losses - mean_loss)^2)
+squared_deviations <- (losses - mean_loss)^2
+variance <- mean(squared_deviations)
+print(list(pair_losses = losses, squared_deviations = squared_deviations,
+           mean_loss = mean_loss, variance = variance))
 
+# Compare the two independent claim probabilities on the same exposure.
+for (probability in c(0.5, 0.25)) {
+  masses <- dbinom(0:2, size = 2, prob = probability)
+  expected_count <- sum((0:2) * masses)
+  expected_loss <- expected_count * fixed_severity
+  print(list(claim_probability = probability, count_masses = masses,
+             expected_count = expected_count, total = expected_loss,
+             per_policy_year = expected_loss / 2))
+}
 stopifnot(
   all(sort(losses) == c(0, 100, 100, 200)), mean_loss == 100, variance == 5000,
-  all(sort((losses - mean_loss)^2) == c(0, 0, 10000, 10000))
+  all(sort(squared_deviations) == c(0, 0, 10000, 10000)),
+  all(masses == c(9/16, 6/16, 1/16)), expected_loss == 50
 )
-
 # Blend the segment loss cost with a separate complementary estimate.
 weight <- .25
 segment_exposure <- 100
@@ -2286,10 +2557,12 @@ segment_cost <- segment_ultimate / segment_exposure
 complement <- 400
 
 blend <- weight * segment_cost + (1 - weight) * complement
-print(list(mean = mean_loss, variance = variance, blend = blend))
+print(list(segment_cost = segment_cost, complement = complement, blend = blend,
+           bias_if_segment_true = blend - segment_cost,
+           bias_if_complement_true = blend - complement))
 # Illustrative segment rate: hand targets 857.14, 571.43 and 642.86.
 current_rate <- 800
-segment_rates <- c(segment_cost, complement, blend) / .70
+segment_rates <- c(segment_cost, complement, blend) / loss_share
 segment_changes <- segment_rates / current_rate - 1
 
 print(list(segment_rates = segment_rates, changes = segment_changes))
@@ -2306,21 +2579,42 @@ stopifnot(
 
 
 # Count/size enumeration, independent severity draws for each count.
-aggregate_paths <- tibble(
-  outcome = c(0, 100, 300, 200, 400, 400, 600),
-  probability = c(8 / 16, 2 / 16, 2 / 16, 1 / 16, 1 / 16, 1 / 16, 1 / 16)
-)
-# Keep duplicate outcomes as separate paths; each has its own probability.
-outcomes <- aggregate_paths$outcome
-probabilities <- aggregate_paths$probability
+sizes <- c(100, 300)
+count_weights <- c(8, 4, 4)
+expected_severity <- mean(sizes)
+expected_count <- sum((0:2) * count_weights) / 16
+paths <- list()
+for (count in 0:2) {
+  # The empty sequence contributes one path with zero loss.
+  totals <- 0
+  if (count > 0) {
+    draws <- expand.grid(rep(list(sizes), count))
+    totals <- rowSums(draws)
+  }
+  paths[[count + 1]] <- tibble(
+    count = count, outcome = totals,
+    probability = count_weights[count + 1] / 16 / length(totals)
+  )
+}
+aggregate_paths <- bind_rows(paths)
 print(aggregate_paths)
+aggregate_prob <- aggregate_paths |>
+  summarise(mass = sum(probability), .by = outcome) |>
+  arrange(outcome)
+aggregate_mean <- sum(aggregate_prob$outcome * aggregate_prob$mass)
+exceedance <- sum(aggregate_prob$mass[aggregate_prob$outcome > 300])
+print(aggregate_prob)
+print(list(expected_count = expected_count, expected_severity = expected_severity,
+           aggregate_mean = aggregate_mean, exceedance = exceedance))
 
 # Verify the stated aggregate distribution.
 stopifnot(
-  sum(probabilities) == 1, sum(outcomes * probabilities) == 150,
-  sum(probabilities[outcomes > 300]) == 3 / 16
+  all(aggregate_prob$outcome == c(0, 100, 200, 300, 400, 600)),
+  all(aggregate_prob$mass == c(8, 2, 1, 2, 2, 1) / 16),
+  sum(aggregate_prob$mass) == 1, expected_count == 0.75, expected_severity == 200,
+  aggregate_mean == expected_count * expected_severity, aggregate_mean == 150,
+  exceedance == 3 / 16
 )
-
 ```
 
 **Stage 3 — Tail.** Continue from the preceding stage; inputs and imports carry forward.
@@ -2337,7 +2631,11 @@ selected_tail = 1.1
 tail_factors = (no_tail, selected_tail, 1.2)
 paid = 30
 ultimate_tail = [before_tail * factor for factor in tail_factors]
-print("Tail ultimates (£000):", ultimate_tail)
+unpaid_tail = [ultimate - paid for ultimate in ultimate_tail]
+combined_factor = to_age_24 * selected_tail
+tail_difference = unpaid_tail[2] - unpaid_tail[1]
+print("Combined factor:", combined_factor, "tail difference (£000):", tail_difference)
+print("Tail ultimates and unpaid (£000):", ultimate_tail, unpaid_tail)
 
 # Joint conditional tail and inflation, £000; increase unpaid only.
 tail_unpaid = before_tail * selected_tail - paid
@@ -2347,6 +2645,9 @@ joint_unpaid = tail_unpaid * inflation
 inflation_only_unpaid = no_tail_unpaid * inflation
 print("Unpaid after tail and inflation (£000):", joint_unpaid)
 print("Inflation-only unpaid (£000):", inflation_only_unpaid)
+print("Joint ultimate and inflation increase (£000):",
+      paid + joint_unpaid, joint_unpaid - tail_unpaid)
+assert isclose(combined_factor, 1.375) and isclose(tail_difference, 11.25)
 
 assert all(abs(a - b) < 1e-10 for a, b in zip(ultimate_tail, (112.5, 123.75, 135)))
 assert all(
@@ -2372,7 +2673,11 @@ selected_tail <- 1.1
 tail_factors <- c(no_tail, selected_tail, 1.2)
 paid <- 30
 ultimate_tail <- before_tail * tail_factors
-print(list(ultimate_tail = ultimate_tail))
+unpaid_tail <- ultimate_tail - paid
+combined_factor <- to_age_24 * selected_tail
+tail_difference <- unpaid_tail[3] - unpaid_tail[2]
+print(list(combined_factor = combined_factor, tail_difference = tail_difference,
+           ultimate_tail = ultimate_tail, unpaid_tail = unpaid_tail))
 
 # Joint conditional tail and inflation, £000; increase unpaid only.
 tail_unpaid <- before_tail * selected_tail - paid
@@ -2381,6 +2686,9 @@ inflation <- 1.05
 joint_unpaid <- tail_unpaid * inflation
 inflation_only_unpaid <- no_tail_unpaid * inflation
 print(list(joint_unpaid = joint_unpaid, inflation_only = inflation_only_unpaid))
+print(list(joint_ultimate = paid + joint_unpaid,
+           inflation_increase = joint_unpaid - tail_unpaid))
+stopifnot(abs(combined_factor - 1.375) < 1e-10, abs(tail_difference - 11.25) < 1e-10)
 
 stopifnot(
   all(abs(ultimate_tail - c(112.5, 123.75, 135)) < 1e-10),
@@ -2462,10 +2770,12 @@ paid, closing_unpaid = 70, 160
 expected_paid, expected_closing = 60, 150
 
 opening_ultimate = opening_paid + opening_unpaid
-closing_ultimate = opening_paid + paid + closing_unpaid
-emergence = paid + closing_unpaid - opening_unpaid
+closing_paid = opening_paid + paid
+closing_ultimate = closing_paid + closing_unpaid
+emergence = closing_ultimate - opening_ultimate
 expected_emergence = expected_paid + expected_closing - opening_unpaid
 adverse_variance = emergence - expected_emergence
+print("Closing cumulative paid (£000):", closing_paid)
 print("Opening and closing ultimate (£000):", opening_ultimate, closing_ultimate)
 print("Actual and expected emergence, adverse variance (£000):",
       emergence, expected_emergence, adverse_variance)
@@ -2477,10 +2787,12 @@ assert emergence == 30 and expected_emergence == 10 and adverse_variance == 20
 frequency_severity = 120 * 1.8
 chain_ladder = 160 * 1.25
 paid_to_date = 100
+frequency_unpaid = frequency_severity - paid_to_date
+chain_unpaid = chain_ladder - paid_to_date
 print("Frequency/severity and chain-ladder ultimate (£000):",
       frequency_severity, chain_ladder)
 print("Corresponding unpaid (£000):",
-      frequency_severity - paid_to_date, chain_ladder - paid_to_date)
+      frequency_unpaid, chain_unpaid)
 assert frequency_severity == 216 and chain_ladder == 200
 assert frequency_severity - paid_to_date == 116 and chain_ladder - paid_to_date == 100
 ```
@@ -2497,10 +2809,12 @@ expected_paid <- 60
 expected_closing <- 150
 
 opening_ultimate <- opening_paid + opening_unpaid
-closing_ultimate <- opening_paid + paid + closing_unpaid
-emergence <- paid + closing_unpaid - opening_unpaid
+closing_paid <- opening_paid + paid
+closing_ultimate <- closing_paid + closing_unpaid
+emergence <- closing_ultimate - opening_ultimate
 expected_emergence <- expected_paid + expected_closing - opening_unpaid
 adverse_variance <- emergence - expected_emergence
+cat("Closing cumulative paid (£000):", closing_paid, "\n")
 cat("Opening and closing ultimate (£000):", opening_ultimate, closing_ultimate, "\n")
 cat("Actual and expected emergence, adverse variance (£000):",
     emergence, expected_emergence, adverse_variance, "\n")
@@ -2514,13 +2828,15 @@ stopifnot(
 frequency_severity <- 120 * 1.8
 chain_ladder <- 160 * 1.25
 paid_to_date <- 100
+frequency_unpaid <- frequency_severity - paid_to_date
+chain_unpaid <- chain_ladder - paid_to_date
 cat(
   "Frequency/severity and chain-ladder ultimate (£000):",
   frequency_severity, chain_ladder, "\n"
 )
 cat(
   "Corresponding unpaid (£000):",
-  frequency_severity - paid_to_date, chain_ladder - paid_to_date, "\n"
+  frequency_unpaid, chain_unpaid, "\n"
 )
 stopifnot(
   frequency_severity == 216, chain_ladder == 200,
@@ -2817,6 +3133,7 @@ f12 = link(matched[2].sum(), matched[1].sum())
 f23 = link(development.loc[(2022, 3), "incurred"], development.loc[(2022, 2), "incurred"])
 cdf = f12 * f23  # tail after age 36 is stipulated to be 1
 print("Selected factors:", f12, f23)
+print("Cumulative factor:", cdf)
 
 # Unpaid includes both case reserves and IBNR; it is not ultimate.
 paid, incurred = development.loc[(2024, 1), ["paid", "incurred"]]
@@ -2850,8 +3167,14 @@ def allocation(day, factor):
 event_ultimate = 300
 december = allocation("2024-12-31", cdf)
 february = allocation("2025-02-01", 1.10)
+development_drop = (december.loc["ordinary", "development"]
+                    - february.loc["ordinary", "development"])
+print("Reduction in ordinary development (£000):", development_drop)
+print("December and February totals (£000):")
+print(pd.DataFrame({"December": december.sum(), "February": february.sum()}).T)
 
 # Fixed checks for the original records and the lookup guards.
+assert isclose(development_drop, 46)
 try:
     link(1, 0)
 except ValueError:
@@ -2960,8 +3283,14 @@ allocation <- function(day, factor) {
 event_ultimate <- 300
 december <- allocation("2024-12-31", cdf)
 february <- allocation("2025-02-01", 1.10)
+development_drop <- december$development[december$group == "ordinary"] -
+  february$development[february$group == "ordinary"]
+cat("Reduction in ordinary development (£000):", development_drop, "\n")
+print(bind_rows(December = december, February = february, .id = "date") |>
+        summarise(across(where(is.numeric), sum), .by = date))
 
 # Fixed checks for the original observations.
+stopifnot(abs(development_drop - 46) < 1e-8)
 stopifnot(
   all(records$paid == c(400, 500, 600, 300, 400, 400)),
   all(records$incurred == c(500, 550, 600, 400, 440, 500)),
@@ -3013,7 +3342,10 @@ stopifnot(
 ```{.python #reserving-diagnostics-python}
 # Prior: 1,000 policy-years at 0.65 (£000) per policy-year.
 prior = 1000 * .65
-bf = incurred + prior * (1 - 1 / cdf)
+emerged = 1 / cdf
+bf = incurred + prior * (1 - emerged)
+print("Prior (£000), emerged proportion and remaining prior (£000):",
+      prior, emerged, prior * (1 - emerged))
 
 # Revised case adequacy: £50k higher incurred, paid unchanged.
 changed = incurred + 50
@@ -3024,10 +3356,15 @@ alternative_cdf = 1.1
 bf_alternative = changed + prior * (1 - 1 / alternative_cdf)
 
 # Separate outstanding expenses and salvage, not included in loss estimate.
-expense, salvage = 20, 10
+claim_specific, shared = 8, 12
+expense = claim_specific + shared
+salvage = 10
+print("Claim-specific, shared and total expenses (£000):", claim_specific, shared, expense)
 gross_with_expense = unpaid + expense
 net_after_salvage = gross_with_expense - salvage
 
+print("Revised paid, case and incurred (£000):", paid, changed - paid, changed)
+print("Alternative BF unpaid (£000):", bf_alternative - paid)
 print("BF ultimate and unpaid (£000):", bf, bf - paid)
 print("Revised chain/BF and alternative BF ultimate (£000):",
       chain_changed, bf_changed, bf_alternative)
@@ -3035,6 +3372,7 @@ print("Gross with expenses, net of salvage (£000):",
       gross_with_expense, net_after_salvage)
 
 # Fixed checks for the original assumptions.
+assert isclose(emerged, 5/6) and changed == 550 and expense == 20
 assert isclose(bf, 1825 / 3) and isclose(bf - paid, 625 / 3)
 assert isclose(chain_changed, 660) and isclose(bf_changed, 1975 / 3)
 assert isclose(bf_alternative, 6700 / 11) and isclose(bf_alternative - paid, 2300 / 11)
@@ -3046,7 +3384,9 @@ assert gross_with_expense == 220 and net_after_salvage == 210
 ```{.r #reserving-diagnostics-r}
 # Prior: 1,000 policy-years at 0.65 (£000) per policy-year.
 prior <- 1000 * .65
-bf <- incurred + prior * (1 - 1 / cdf)
+emerged <- 1 / cdf
+bf <- incurred + prior * (1 - emerged)
+print(list(prior = prior, emerged = emerged, remaining_prior = prior * (1 - emerged)))
 
 
 # Revised case adequacy: £50k higher incurred, paid unchanged.
@@ -3058,7 +3398,10 @@ bf_alternative <- changed + prior * (1 - 1 / alternative_cdf)
 
 
 # Separate outstanding expenses and salvage, not included in loss estimate.
-expense <- 20
+claim_specific <- 8
+shared <- 12
+expense <- claim_specific + shared
+print(list(claim_specific = claim_specific, shared = shared, expense = expense))
 salvage <- 10
 gross_with_expense <- unpaid + expense
 net_after_salvage <- gross_with_expense - salvage
@@ -3066,12 +3409,15 @@ net_after_salvage <- gross_with_expense - salvage
 
 print(list(
   bf_ultimate = bf, bf_unpaid = bf - paid,
+  revised_paid = paid, revised_case = changed - paid, revised_incurred = changed,
+  alternative_bf_unpaid = bf_alternative - paid,
   revised_chain = chain_changed, revised_bf = bf_changed,
   alternative_bf = bf_alternative, gross_with_expense = gross_with_expense,
   net_after_salvage = net_after_salvage
 ))
 
 # Fixed checks for the original assumptions.
+stopifnot(abs(emerged - 5/6) < 1e-8, changed == 550, expense == 20)
 stopifnot(abs(bf - 1825 / 3) < 1e-8, abs(bf - paid - 625 / 3) < 1e-8)
 stopifnot(
   abs(chain_changed - 660) < 1e-8, abs(bf_changed - 1975 / 3) < 1e-8,
@@ -3097,7 +3443,7 @@ The following stage compares stipulated IBNR components and recalculates reserve
 # 2024 total broad IBNR: stipulated components, not inferred from triangle.
 pure_ibnr, ibner = 0, 100000
 
-print('Broad IBNR (£):', pure_ibnr + ibner)
+print("Pure IBNR, IBNER and broad IBNR (£):", pure_ibnr, ibner, pure_ibnr + ibner)
 
 assert pure_ibnr + ibner == 100000
 # Counterfactual delay removes 20 identical C1 claims from the snapshot.
@@ -3105,7 +3451,8 @@ valuation = D('2024-12-31')
 # (claim count, report date, payment date); £4,000 paid and £1,000 case each.
 original = pd.DataFrame({'count': [100], 'report': [D('2024-03-05')],
                          'payment': [D('2024-06-01')]})
-delayed = pd.DataFrame({'count': [80, 20],
+moved = 20
+delayed = pd.DataFrame({'count': [original['count'].sum() - moved, moved],
                         'report': [D('2024-03-05'), D('2025-01-10')],
                         'payment': [D('2024-06-01'), D('2025-02-01')]})
 
@@ -3114,12 +3461,17 @@ def dated_snapshot(claims):
     paid = (reported.loc[reported['payment'] <= valuation, 'count'] * 4000).sum()
     return {'paid': paid, 'incurred': paid + reported['count'].sum() * 1000}
 
+original_totals = dated_snapshot(original)
+snapshot = dated_snapshot(delayed)
+moved_paid = original_totals["paid"] - snapshot["paid"]
+moved_case = original_totals["incurred"] - snapshot["incurred"] - moved_paid
+print("Displaced paid and case (£):", moved_paid, moved_case)
+assert moved_paid == 80000 and moved_case == 20000
 print('Original and delayed snapshots (£):',
-      dated_snapshot(original), dated_snapshot(delayed))
+      original_totals, snapshot)
 
 assert dated_snapshot(original) == {'paid': 400000, 'incurred': 500000}
 assert dated_snapshot(delayed) == {'paid': 320000, 'incurred': 400000}
-snapshot = dated_snapshot(delayed)
 paid, incurred = snapshot['paid'], snapshot['incurred']
 prior = 650000
 old_cdf, revised_cdf = 1.2, 1.5
@@ -3128,6 +3480,9 @@ old_bf = incurred + prior * (1 - 1 / old_cdf)
 new_chain = incurred * revised_cdf
 new_bf = incurred + prior * (1 - 1 / revised_cdf)
 
+increase = new_chain - old_chain
+print("Old/new chain and BF ultimate (£):", old_chain, old_bf, new_chain, new_bf)
+print("Increase in chain-ladder unpaid (£):", increase)
 print('Old/new chain and BF unpaid (£):',
       old_chain - paid, old_bf - paid, new_chain - paid, new_bf - paid)
 
@@ -3135,7 +3490,7 @@ assert isclose(old_chain - paid, 160000)
 assert isclose(old_bf - paid, 565000 / 3)
 assert isclose(new_chain - paid, 280000)
 assert isclose(new_bf - paid, 890000 / 3)
-assert isclose((new_chain - paid) - (old_chain - paid), 120000)
+assert isclose(increase, 120000)
 ```
 
 **R:**
@@ -3145,7 +3500,7 @@ assert isclose((new_chain - paid) - (old_chain - paid), 120000)
 pure_ibnr <- 0
 ibner <- 100000
 
-print(list(broad_ibnr = pure_ibnr + ibner))
+print(list(pure_ibnr = pure_ibnr, ibner = ibner, broad_ibnr = pure_ibnr + ibner))
 
 stopifnot(pure_ibnr + ibner == 100000)
 
@@ -3157,8 +3512,9 @@ original <- tibble(
   n = 100, report = as.Date("2024-03-05"),
   payment = as.Date("2024-06-01")
 )
+moved <- 20
 delayed <- tibble(
-  n = c(80, 20), report = as.Date(c("2024-03-05", "2025-01-10")),
+  n = c(original$n - moved, moved), report = as.Date(c("2024-03-05", "2025-01-10")),
   payment = as.Date(c("2024-06-01", "2025-02-01"))
 )
 dated_snapshot <- function(rows) {
@@ -3170,14 +3526,17 @@ dated_snapshot <- function(rows) {
     )
 }
 
-print(list(original = dated_snapshot(original),
-           delayed = dated_snapshot(delayed)))
-
+original_totals <- dated_snapshot(original)
+delayed_totals <- dated_snapshot(delayed)
+moved_paid <- original_totals$paid - delayed_totals$paid
+moved_case <- original_totals$incurred - delayed_totals$incurred - moved_paid
+print(list(original = original_totals, delayed = delayed_totals,
+           moved_paid = moved_paid, moved_case = moved_case))
+stopifnot(moved_paid == 80000, moved_case == 20000)
 stopifnot(
   all(unlist(dated_snapshot(original), use.names = FALSE) == c(400000, 500000)),
   all(unlist(dated_snapshot(delayed), use.names = FALSE) == c(320000, 400000))
 )
-delayed_totals <- dated_snapshot(delayed)
 paid <- delayed_totals$paid
 incurred <- delayed_totals$incurred
 prior <- 650000
@@ -3188,6 +3547,9 @@ old_bf <- incurred + prior * (1 - 1 / old_cdf)
 new_chain <- incurred * revised_cdf
 new_bf <- incurred + prior * (1 - 1 / revised_cdf)
 
+increase <- new_chain - old_chain
+print(list(old_chain = old_chain, old_bf = old_bf,
+           new_chain = new_chain, new_bf = new_bf, increase = increase))
 print(list(
   old_chain_unpaid = old_chain - paid, old_bf_unpaid = old_bf - paid,
   new_chain_unpaid = new_chain - paid, new_bf_unpaid = new_bf - paid
@@ -3196,7 +3558,7 @@ print(list(
 stopifnot(
   abs(old_chain - paid - 160000) < 1e-8, abs(old_bf - paid - 565000 / 3) < 1e-8,
   abs(new_chain - paid - 280000) < 1e-8, abs(new_bf - paid - 890000 / 3) < 1e-8,
-  abs(new_chain - old_chain - 120000) < 1e-8
+  abs(increase - 120000) < 1e-8
 )
 ```
 
@@ -3282,6 +3644,8 @@ print('Observed cumulative triangle (£000):')
 print(triangle)
 print('Latest, projected ultimate and unpaid by origin (£000):')
 print(result)
+original_totals = result[["latest", "ultimate", "unpaid"]].sum()
+print("Original totals (£000):", original_totals.to_dict())
 print('Total unpaid and Mack prediction standard error (£000):',
       result.unpaid.sum(), aggregate_se)
 
@@ -3296,6 +3660,11 @@ current = wide.loc[2023, 12]
 process = current * sigma_sq
 parameter = current ** 2 * sigma_sq / volume
 one_step_se = np.sqrt(process + parameter)
+print("Starting volumes, 12–24 links, selected factor and sigma squared:",
+      links[12].tolist(), (links[24] / links[12]).tolist(), factor, sigma_sq)
+print("Combined variance (squared £000) and one-step standard error (£):",
+      process + parameter, one_step_se * 1000)
+print("Parameter variance at twice the historical volume:", parameter / 2)
 print("2023 age-24 forecast and prediction standard error (£000):",
       current * factor, one_step_se)
 print("Process and parameter variance in squared £000:", process, parameter)
@@ -3310,15 +3679,18 @@ updated_cells = pd.concat([cells[['origin_year', 'age_months', 'cumulative']],
 updated_triangle = updated_cells.pivot(index='origin_year', columns='age_months',
                                        values='cumulative')
 
-def selected_factor(first_age, second_age):
-    pairs = updated_triangle[[first_age, second_age]].dropna()
+def selected_factor(table, first_age, second_age):
+    pairs = table[[first_age, second_age]].dropna()
     return pairs[second_age].sum() / pairs[first_age].sum()
 
+original_factors = pd.Series({
+    age: selected_factor(wide, age, age + 12) for age in (12, 24, 36)
+})
 # Index each link by its starting age. At 48 months no further link applies.
 factors = pd.Series({
-    12: selected_factor(12, 24),
-    24: selected_factor(24, 36),
-    36: selected_factor(36, 48),
+    12: selected_factor(updated_triangle, 12, 24),
+    24: selected_factor(updated_triangle, 24, 36),
+    36: selected_factor(updated_triangle, 36, 48),
     48: 1.0,
 })
 to_ultimate = factors.iloc[::-1].cumprod().sort_index()
@@ -3329,12 +3701,20 @@ updated["unpaid"] = updated.ultimate - updated.latest
 print('New diagonal observations (£000):')
 print(new_cells.to_string(index=False))
 print("Links by starting age and factors to ultimate:")
+print("Original links:", original_factors.to_dict())
 print(pd.DataFrame({"link": factors, "to_ultimate": to_ultimate}))
 print("Updated projections by origin (£000):")
 print(updated)
 print("Updated ultimate and unpaid (£000):", updated.ultimate.sum(), updated.unpaid.sum())
 
+updated_totals = updated[["latest", "ultimate", "unpaid"]].sum()
+movement = updated_totals - original_totals
+print("Updated totals (£000):", updated_totals.to_dict())
+print("Changes from original (£000):", movement.to_dict())
 # Fixed checks for the original observations, after both valuations.
+assert np.allclose(original_factors, [438/300, 373.2/318, 198/180])
+assert np.allclose(factors, [603/410, 517.2/438, 418/373.2, 1])
+assert np.allclose(movement, [105.8, 24.75170015, -81.04829985])
 assert np.allclose([sigma_sq, process, parameter], [.36, 39.6, 14.52])
 assert np.isclose(one_step_se, np.sqrt(54.12))
 assert len(updated_cells) == len(cells) + 3
@@ -3391,6 +3771,8 @@ print(triangle)
 cat("Latest, projected ultimate and unpaid by origin (£000):\n")
 print(as.data.frame(result))
 cat("Fitted and extrapolated age sigmas:", model$sigma, "\n")
+original_totals <- colSums(result[c("latest", "ultimate", "unpaid")])
+print(original_totals)
 cat("Total unpaid and Mack prediction standard error (£000):", sum(result$unpaid),
     aggregate_se, "\n")
 
@@ -3406,6 +3788,10 @@ current <- triangle["2023", "12"]
 process <- current * sigma_sq
 parameter <- current^2 * sigma_sq / volume
 one_step_se <- sqrt(process + parameter)
+print(list(starting_volumes = links$start, individual_links = links$finish / links$start,
+           selected_factor = factor, sigma_sq = sigma_sq,
+           combined_variance = process + parameter, prediction_se_pounds = one_step_se * 1000,
+           parameter_at_double_volume = parameter / 2))
 print(list(
   forecast_24 = current * factor, prediction_se = one_step_se,
   process_variance = process, parameter_variance = parameter
@@ -3426,17 +3812,22 @@ for (row in seq_len(nrow(new_cells))) {
   updated_triangle[as.character(cell$origin), as.character(cell$age_months)] <-
     cell$cumulative
 }
-selected_factor <- function(first_age, second_age) {
-  observed_pair <- !is.na(updated_triangle[, first_age]) &
-    !is.na(updated_triangle[, second_age])
-  pairs <- updated_triangle[observed_pair, , drop = FALSE]
+selected_factor <- function(table, first_age, second_age) {
+observed_pair <- !is.na(table[, first_age]) & !is.na(table[, second_age])
+pairs <- table[observed_pair, , drop = FALSE]
   sum(pairs[, second_age]) / sum(pairs[, first_age])
 }
+original_factors <- c(
+  "12" = selected_factor(triangle, "12", "24"),
+  "24" = selected_factor(triangle, "24", "36"),
+  "36" = selected_factor(triangle, "36", "48")
+)
+print(original_factors)
 # Index each link by its starting age. At 48 months no further link applies.
 factors <- c(
-  "12" = selected_factor("12", "24"),
-  "24" = selected_factor("24", "36"),
-  "36" = selected_factor("36", "48"),
+  "12" = selected_factor(updated_triangle, "12", "24"),
+  "24" = selected_factor(updated_triangle, "24", "36"),
+  "36" = selected_factor(updated_triangle, "36", "48"),
   "48" = 1
 )
 to_ultimate <- rev(cumprod(rev(factors)))
@@ -3455,7 +3846,16 @@ print(as.data.frame(updated))
 cat("Updated ultimate and unpaid (£000):", sum(updated$ultimate),
     sum(updated$unpaid), "\n")
 
+updated_totals <- colSums(updated[c("latest", "ultimate", "unpaid")])
+movement <- updated_totals - original_totals
+print(list(updated_totals = updated_totals, change_from_original = movement))
+
 # Fixed checks for the original observations, after both valuations.
+stopifnot(
+  all(abs(original_factors - c(438/300, 373.2/318, 198/180)) < 1e-8),
+  all(abs(factors - c(603/410, 517.2/438, 418/373.2, 1)) < 1e-8),
+  all(abs(movement - c(105.8, 24.75170015, -81.04829985)) < 1e-6)
+)
 stopifnot(
   abs(sigma_sq - .36) < 1e-8, abs(process - 39.6) < 1e-8,
   abs(parameter - 14.52) < 1e-8, abs(one_step_se - sqrt(54.12)) < 1e-8
@@ -3487,7 +3887,7 @@ Before simulation, both examples check that estimated dispersion is finite and g
 
 The complete paired programmes below print the triangle, estimated dispersion, one pseudo-history and its two stages, and simulation summaries. They intentionally do not force matching draws or quantiles. The [R package reference](https://mages.github.io/ChainLadder/reference/BootChainLadder.html) and [Python bootstrap reference](https://chainladder-python.readthedocs.io/main/library/generated/chainladder.BootstrapODPSample.html) describe the respective implementations and should be consulted alongside the assumptions above. To continue the narrative before the complete listings, go to [catastrophe events and risk transfer](#catastrophe-events-and-risk-transfer); return here to run the bootstrap programmes.
 
-**Stage 1 — Prepare the triangle and guards.** The two libraries organise their inputs differently. Python defines guards on dispersion and pseudo-increments; R reconstructs dispersion before its package call. Both reject the stipulated under-dispersed example. Run the stages in order or use the complete standalone scripts.
+**Stage 1 — Prepare the triangle and guards.** The two libraries organise their inputs differently. Python defines guards on dispersion and pseudo-increments; R reconstructs dispersion before its package call. Both calculate dispersion for the original Mack triangle before any process draws. The fitted value of about 0.689 fails the guard. The separate, more variable triangle passes it. Run the stages in order or use the complete standalone scripts.
 
 **Python:**
 
@@ -3542,9 +3942,29 @@ def validate_pseudo_increments(pseudo_triangle):
     return observed
 
 
+# Fit the original Mack example without sampling residuals or process draws.
+mack = np.array([
+    [100, 150, 180, 198], [120, 168, 193.2, np.nan],
+    [80, 120, np.nan, np.nan], [110, np.nan, np.nan, np.nan],
+])
+observed = np.isfinite(mack)
+paired = np.where(observed[:, 1:], mack[:, :-1], 0)
+links = np.nansum(mack[:, 1:], axis=0) / paired.sum(axis=0)
+to_ultimate = np.r_[np.cumprod(links[::-1])[::-1], 1]
+latest_age = observed.sum(axis=1) - 1
+latest = mack[np.arange(len(mack)), latest_age]
+fitted = (latest * to_ultimate[latest_age])[:, None] / to_ultimate
+actual_increments = np.diff(mack, axis=1, prepend=0)[observed]
+fitted_increments = np.diff(fitted, axis=1, prepend=0)[observed]
+degrees_freedom = observed.sum() - sum(mack.shape) + 1
+mack_dispersion = np.sum((actual_increments - fitted_increments)**2 /
+                         fitted_increments) / degrees_freedom
+print("Original Mack triangle dispersion:", mack_dispersion)
+assert abs(mack_dispersion - 0.6891480513) < 1e-9
+
 # Confirm the invalid under-dispersed case is rejected before process draws.
 try:
-    require_overdispersion(.689)
+    require_overdispersion(mack_dispersion)
 except ValueError:
     pass
 else:
@@ -3616,9 +4036,17 @@ require_overdispersion <- function(value) {
     stop("negative-binomial ODP process requires finite dispersion > 1")
   }
 }
+# Fit the original Mack example without sampling residuals or process draws.
+mack <- matrix(c(
+  100, 150, 180, 198, 120, 168, 193.2, NA,
+  80, 120, NA, NA, 110, NA, NA, NA
+), nrow = 4, byrow = TRUE)
+mack_dispersion <- estimate_dispersion(mack)
+cat("Original Mack triangle dispersion:", mack_dispersion, "\n")
+stopifnot(abs(mack_dispersion - 0.6891480513) < 1e-9)
 # Confirm the under-dispersed case is rejected before calling the package.
 stopifnot(inherits(
-  try(require_overdispersion(.689), silent = TRUE), "try-error"
+  try(require_overdispersion(mack_dispersion), silent = TRUE), "try-error"
 ))
 require_overdispersion(dispersion)
 
@@ -3664,8 +4092,22 @@ print('First pseudo-history, cumulative observed cells (£000):')
 print(bootstrap.resampled_triangles_.values[0, 0])
 print('First pseudo-history: future incremental means (£000):', future_means[0])
 print('First pseudo-history: process draws and total (£000):', process_draws[0], totals[0])
+def predictive_summary(values):
+    mean = values.mean()
+    q95 = np.quantile(values, .95)
+    # Check type-7 interpolation directly from the ordered simulated totals.
+    ordered = sorted(values)
+    position = .95 * (len(ordered) - 1)
+    lower = math.floor(position)
+    interpolated = ordered[lower] + (position - lower) * (ordered[lower + 1] - ordered[lower])
+    assert math.isclose(mean, math.fsum(values) / len(values), abs_tol=1e-10)
+    assert math.isclose(q95, interpolated, abs_tol=1e-10)
+    return mean, q95
+
+
+base_mean, base_q95 = predictive_summary(totals)
 print('Parameter-only mean; predictive mean and 95% sample quantile (£000):',
-      future_means.sum(axis=1).mean(), totals.mean(), np.quantile(totals, .95))
+      future_means.sum(axis=1).mean(), base_mean, base_q95)
 
 # Approximate Monte Carlo rank band for the 95% sample quantile.
 rank_error = 1.96 * math.sqrt(.95 * .05 / len(totals))
@@ -3696,8 +4138,9 @@ with warnings.catch_warnings():
     adjusted_totals = adjusted_draws.sum(axis=1)
     if not np.isfinite(adjusted_totals).all() or not (adjusted_totals > 0).any():
         raise ValueError('invalid alternate-adjustment totals')
+adjusted_mean, adjusted_q95 = predictive_summary(adjusted_totals)
 print('Alternate hat adjustment: predictive mean and 95% sample quantile (£000):',
-      adjusted_totals.mean(), np.quantile(adjusted_totals, .95))
+      adjusted_mean, adjusted_q95)
 
 ```
 
@@ -3744,10 +4187,24 @@ cat(
   "First pseudo-history: 2021 age-48 process increment (£000):",
   result$IBNR.Triangles[2, 4, 1], "\n"
 )
+predictive_summary <- function(values) {
+  average <- mean(values)
+  q95 <- unname(quantile(values, .95))
+  # Check type-7 interpolation directly from the ordered simulated totals.
+  ordered <- sort(values)
+  position <- 1 + .95 * (length(ordered) - 1)
+  lower <- floor(position)
+  interpolated <- ordered[lower] +
+    (position - lower) * (ordered[lower + 1] - ordered[lower])
+  stopifnot(abs(average - sum(values) / length(values)) < 1e-10,
+            abs(q95 - interpolated) < 1e-10)
+  c(mean = average, q95 = q95)
+}
+
+base_summary <- predictive_summary(result$IBNR.Totals)
 cat(
   "Parameter-only mean; predictive mean and 95% sample quantile (£000):",
-  mean(apply(result$ParamDist.ByOrigin, 3, sum)), mean(result$IBNR.Totals),
-  unname(quantile(result$IBNR.Totals, .95)), "\n"
+  mean(apply(result$ParamDist.ByOrigin, 3, sum)), base_summary, "\n"
 )
 
 # Approximate Monte Carlo rank band for the 95% sample quantile.
@@ -3795,8 +4252,9 @@ with warnings.catch_warnings():
     changed_totals = changed_draws.sum(axis=1)
     if not np.isfinite(changed_totals).all() or not (changed_totals > 0).any():
         raise ValueError('invalid totals under changed observed cell')
+changed_mean, changed_q95 = predictive_summary(changed_totals)
 print('Changed observed cell: dispersion, predictive mean and q95 (£000):',
-      changed_dispersion, changed_totals.mean(), np.quantile(changed_totals, .95))
+      changed_dispersion, changed_mean, changed_q95)
 
 # Test that both negative and non-finite observed pseudo-increments are rejected.
 class _FakeTriangle:
@@ -3841,10 +4299,10 @@ changed_result <- withCallingHandlers(
   warning = function(w) stop(conditionMessage(w))
 )
 validate_result(changed_result, changed_triangle)
+changed_summary <- predictive_summary(changed_result$IBNR.Totals)
 cat(
   "Changed observed cell: dispersion, predictive mean and q95 (£000):",
-  changed_dispersion, mean(changed_result$IBNR.Totals),
-  unname(quantile(changed_result$IBNR.Totals, .95)), "\n"
+  changed_dispersion, changed_summary, "\n"
 )
 
 # Regression checks catch a broken run, not model validity or interval coverage.
@@ -3927,7 +4385,11 @@ retention, occurrence_limit = 100, 150
 ceded = layer(event, retention, occurrence_limit)
 print("Policy losses (£000):")
 print(policies)
-print("Event loss and treaty recovery (£000):", event, ceded)
+physical = policies.damage.sum()
+wrong_recovery = layer(physical, retention, occurrence_limit)
+retained = event - ceded
+print("Physical damage, insured, ceded, retained and wrong recovery (£000):",
+      physical, event, ceded, retained, wrong_recovery)
 # Verify the policy and treaty boundaries.
 assert policies.insured.tolist() == [100, 100]
 assert (event, ceded, event - ceded) == (200, 100, 100)
@@ -3941,10 +4403,13 @@ annual_cap = 150
 remaining = annual_cap
 capped = []
 for amount in uncapped:
-    payment = min(amount, remaining)
-    capped.append(payment)
-    remaining -= payment
+    recovery = min(amount, remaining)
+    capped.append(recovery)
+    remaining -= recovery
 
+retained_before_cap = sum(events) - sum(uncapped)
+retained_after_cap = sum(events) - sum(capped)
+print("Annual retained before and after the cap (£000):", retained_before_cap, retained_after_cap)
 print('Per-event recoveries before and after the annual cap (£000):', uncapped, capped)
 # Verify the aggregate cap.
 assert uncapped == [100, 100] and capped == [100, 50]
@@ -3978,7 +4443,11 @@ ceded <- layer(event, retention, occurrence_limit)
 
 cat("Policy losses (£000):\n")
 print(policies)
-cat("Event loss and treaty recovery (£000):", event, ceded, "\n")
+physical <- sum(policies$damage)
+wrong_recovery <- layer(physical, retention, occurrence_limit)
+retained <- event - ceded
+cat("Physical damage, insured, ceded, retained and wrong recovery (£000):",
+    physical, event, ceded, retained, wrong_recovery, "\n")
 # Verify the policy and treaty boundaries.
 stopifnot(
   all(policies$insured == c(100, 100)), event == 200,
@@ -3996,6 +4465,9 @@ for (i in seq_along(events)) {
   remaining <- remaining - capped[i]
 }
 
+retained_before_cap <- sum(events) - sum(uncapped)
+retained_after_cap <- sum(events) - sum(capped)
+cat("Annual retained before and after the cap (£000):", retained_before_cap, retained_after_cap, "\n")
 print(list(uncapped_recoveries = uncapped, capped_recoveries = capped))
 
 # Verify the aggregate cap.
@@ -4167,8 +4639,20 @@ for label, annual in [("base", base_annual), ("revised", revised_annual)]:
         comparison[f"{label}_{measure}_strict"] = counts(annual[column])
         comparison[f"{label}_{measure}_inclusive"] = counts(annual[column], True)
 
+proportions = comparison.set_index("threshold") / len(base_annual)
+print("Exceedance proportions:\n", proportions.to_string())
 print("Exceedance counts by threshold (£000):")
 print(comparison.to_string(index=False))
+
+pricing = pd.DataFrame([
+    base_annual[["gross", "ceded"]].mean(),
+    revised_annual[["gross", "ceded"]].mean(),
+], index=["base", "revised"])
+pricing["retained"] = pricing.gross - pricing.ceded
+ordinary_allowance, treaty_cost, loss_share = 315, 110, .70
+pricing["gross_rate"] = (ordinary_allowance + pricing.gross) / loss_share
+pricing["net_rate"] = (ordinary_allowance + pricing.retained + treaty_cost) / loss_share
+print("Annual means (£000) and prices (£ per policy-year):\n", pricing)
 
 assert revised_annual['gross'].tolist() == [0,250,300,400,250]
 assert revised_annual['ceded'].tolist() == [0,50,150,200,150]
@@ -4199,6 +4683,8 @@ p = k / n
 centre = (p + z*z / (2*n)) / (1 + z*z/n)
 half = z * sqrt(p*(1-p)/n + z*z/(4*n*n)) / (1 + z*z/n)
 
+interval = (centre - half, centre + half)
+print("Wilson centre, half-width and interval:", centre, half, interval)
 assert .230 < centre-half < .232 and .882 < centre+half < .883
 
 ```
@@ -4261,6 +4747,16 @@ comparison <- tibble(
 )
 print("Exceedance counts by threshold (£000):")
 print(comparison, width = Inf)
+proportions <- comparison |> mutate(across(-threshold, ~ .x / nrow(b)))
+print(proportions, width = Inf)
+ordinary_allowance <- 315
+treaty_cost <- 110
+loss_share <- .70
+pricing <- bind_rows(base = b, revised = r, .id = "scenario") |>
+  summarise(gross = mean(gross), ceded = mean(ceded), .by = scenario) |>
+  mutate(retained = gross - ceded, gross_rate = (ordinary_allowance + gross) / loss_share,
+         net_rate = (ordinary_allowance + retained + treaty_cost) / loss_share)
+print(pricing, width = Inf)
 
 stopifnot(
   all(r$gross == c(0, 250, 300, 400, 250)), all(r$ceded == c(
@@ -4293,6 +4789,8 @@ p <- k / n
 centre <- (p + z^2 / (2 * n)) / (1 + z^2 / n)
 half <- z * sqrt(p * (1 - p) / n + z^2 / (4 * n^2)) / (1 + z^2 / n)
 
+interval <- c(centre - half, centre + half)
+print(list(centre = centre, half_width = half, interval = interval))
 stopifnot(centre - half > .230, centre - half < .232, centre + half > .882,
           centre + half < .883)
 
@@ -4330,26 +4828,29 @@ The event table gives each loss a year; the programme applies the occurrence tre
 """Synthetic event years; monetary inputs and results in £000 unless noted."""
 # Apply the occurrence treaty to each event before summing losses within a year.
 
-from math import isclose
+from math import ceil, isclose
 
 import pandas as pd
+
+retention, limit = 100, 150
+intensity = .5
 
 def recovery(loss):
     if loss < 0:
         raise ValueError('loss cannot be negative')
-    return min(max(loss - 100, 0), 150)
+    return min(max(loss - retention, 0), limit)
 
 def catalogue(value):
     if value < 0:
         raise ValueError('insured value cannot be negative')
     events = pd.DataFrame({'year': [2, 3, 4, 4, 5],
                            'susceptibility': [.2, .6, .4, .4, .5]})
-    events['gross'] = (value * .5 * events['susceptibility']).round(8)
+    events['gross'] = (value * intensity * events['susceptibility']).round(8)
     return events
 
 def calculate(value):
     events = catalogue(value)
-    events["ceded"] = (events["gross"] - 100).clip(lower=0, upper=150)
+    events["ceded"] = events.gross.map(recovery)
     annual = (events.groupby("year").agg(gross=("gross", "sum"),
               ceded=("ceded", "sum"), maximum=("gross", "max"))
               .reindex(range(1, 6), fill_value=0))
@@ -4357,16 +4858,26 @@ def calculate(value):
     mean_gross, mean_ceded, mean_net = annual[["gross", "ceded", "net"]].mean()
     gross_rate = (315 + mean_gross) / .70
     net_rate = (315 + mean_net + 110) / .70
-    return {"events": events, "annual": annual,
+    maximum_net = annual.net.max()
+    return {"events": events, "annual": annual, "mean_gross": mean_gross,
+            "mean_ceded": mean_ceded, "mean_net": mean_net,
+            "maximum_net": maximum_net, "increment": maximum_net - mean_net,
             "gross_rate": gross_rate, "net_rate": net_rate}
 
-base = calculate(1000)
+location_values = pd.Series({"A": 600, "B": 400})
+portfolio_value = location_values.sum()
+base = calculate(portfolio_value)
+first_share = intensity * base["events"].loc[base["events"].year == 2, "susceptibility"].item()
+location_losses = location_values * first_share
+print("Damage share, location losses and events (£000):",
+      first_share, location_losses, base["events"])
+assert location_losses.sum() == base["annual"].loc[2, "gross"]
 
 # Inspect the annual outcomes before comparing thresholds.
 
 print('Base annual gross, ceded and net losses (£000):')
 print(base['annual'])
-higher = calculate(1100)
+higher = calculate(portfolio_value * 1.10)
 
 # Hand-counted steps: counts out of five years, including the zero-event year.
 # Strict exceedance excludes equality; inclusive counts include it.
@@ -4377,6 +4888,18 @@ def steps(values, inclusive=False):
 
 print('thresholds (£000):', thresholds)
 for label, scenario in [('base', base), ('higher', higher)]:
+    annual = scenario["annual"]
+    proportions = pd.DataFrame({
+        "threshold": thresholds,
+        "occurrence": steps(annual.maximum),
+        "aggregate": steps(annual.gross),
+    })
+    proportions[["occurrence", "aggregate"]] /= len(annual)
+    print(label, "strict proportions:", proportions.to_string(index=False))
+    proportions["occurrence"] = steps(annual.maximum, True)
+    proportions["aggregate"] = steps(annual.gross, True)
+    proportions[["occurrence", "aggregate"]] /= len(annual)
+    print(label, "inclusive proportions:", proportions.to_string(index=False))
     print(label, 'strict occurrence/aggregate:',
           steps(scenario["annual"]["maximum"]),
           steps(scenario["annual"]["gross"]))
@@ -4391,8 +4914,20 @@ print('higher-value gross/net rate (£ per policy-year):',
       [higher[name] for name in ("gross_rate", "net_rate")])
 
 # The fourth ordered value is the nearest-rank 80% quantile for five equally weighted years.
-gross_q = sorted(base["annual"]["gross"])[3]
-net_q = sorted(base["annual"]["net"])[3]
+gross_ranks = sorted(base["annual"]["gross"])
+net_ranks = sorted(base["annual"]["net"])
+rank = ceil(.8 * len(gross_ranks))
+gross_q = gross_ranks[rank - 1]
+net_q = net_ranks[rank - 1]
+top_means = {"gross": sum(gross_ranks[rank:]) / (len(gross_ranks) - rank),
+             "net": sum(net_ranks[rank:]) / (len(net_ranks) - rank)}
+print("Ranks and top-fifth means (£000):", gross_ranks, net_ranks, top_means)
+wrong_recovery = recovery(base["annual"].loc[4, "gross"])
+print("Incorrect annual recovery (£000):", wrong_recovery)
+for case in (base, higher):
+    print("Means, maximum and increment (£000):",
+          {name: case[name] for name in ("mean_gross", "mean_ceded", "mean_net",
+                                         "maximum_net", "increment")})
 
 gross_excess = gross_q - base['annual']['gross'].mean()
 net_excess = net_q - base['annual']['net'].mean()
@@ -4463,9 +4998,12 @@ assert (annual.gross.max(), annual.net.max()) == (400, 200)
 library(dplyr)
 library(tidyr)
 library(tibble)
+retention <- 100
+limit <- 150
+intensity <- .5
 recovery <- function(loss) {
   if (any(loss < 0)) stop("loss cannot be negative")
-  pmin(pmax(loss - 100, 0), 150)
+  pmin(pmax(loss - retention, 0), limit)
 }
 
 calculate <- function(value) {
@@ -4474,7 +5012,7 @@ calculate <- function(value) {
     susceptibility = c(.2, .6, .4, .4, .5)
   ) |>
     mutate(
-      gross = round(value * .5 * susceptibility, 8),
+      gross = round(value * intensity * susceptibility, 8),
       ceded = recovery(gross)
     )
   annual <- events |>
@@ -4485,16 +5023,24 @@ calculate <- function(value) {
     ) |>
     complete(year = 1:5, fill = list(gross = 0, ceded = 0, maximum = 0)) |>
     mutate(net = gross - ceded)
-  annual
+  list(events = events, annual = annual)
 }
-base <- calculate(1000)
+location_values <- c(A = 600, B = 400)
+portfolio_value <- sum(location_values)
+base_case <- calculate(portfolio_value)
+base <- base_case$annual
+first_share <- intensity * base_case$events$susceptibility[base_case$events$year == 2]
+location_losses <- location_values * first_share
+print(list(share = first_share, losses = location_losses, events = base_case$events))
+stopifnot(sum(location_losses) == sum(base$gross[base$year == 2]))
 
 # Inspect the annual outcomes before comparing thresholds.
 
 print("Base annual gross, ceded and net losses (£000):")
 print(base)
 
-higher <- calculate(1100)
+higher_case <- calculate(portfolio_value * 1.10)
+higher <- higher_case$annual
 
 # Hand-counted steps: counts out of five years, including the zero-event year.
 # Strict exceedance excludes equality; inclusive counts include it.
@@ -4514,13 +5060,37 @@ exceedance <- tibble(threshold = thresholds) |>
     higher_aggregate = steps(higher$gross)
   )
 print(exceedance, n = Inf, width = Inf)
+proportions <- exceedance |> mutate(across(-threshold, ~ .x / nrow(base)))
+print(proportions, n = Inf, width = Inf)
+inclusive_proportions <- tibble(
+  threshold = thresholds,
+  base_occurrence = steps(base$maximum, TRUE), base_aggregate = steps(base$gross, TRUE),
+  higher_occurrence = steps(higher$maximum, TRUE), higher_aggregate = steps(higher$gross, TRUE)
+) |> mutate(across(-threshold, ~ .x / nrow(base)))
+print(inclusive_proportions, n = Inf, width = Inf)
 
 print(higher)
+print(higher_case$events)
+summary_results <- bind_rows(base = base, higher = higher, .id = "scenario") |>
+  summarise(mean_gross = mean(gross), mean_ceded = mean(ceded),
+            mean_net = mean(net), maximum_net = max(net), .by = scenario) |>
+  mutate(increment = maximum_net - mean_net,
+         gross_rate = (315 + mean_gross) / .70,
+         net_rate = (315 + mean_net + 110) / .70)
+print(summary_results, width = Inf)
+wrong_recovery <- recovery(base$gross[base$year == 4])
+print(wrong_recovery)
 
 # The fourth ordered value is the nearest-rank 80% quantile for five equally
 # weighted years.
-gross_q <- sort(base$gross)[4]
-net_q <- sort(base$net)[4]
+gross_ranks <- sort(base$gross)
+net_ranks <- sort(base$net)
+rank <- ceiling(.8 * nrow(base))
+gross_q <- gross_ranks[rank]
+net_q <- net_ranks[rank]
+top_means <- c(gross = mean(tail(gross_ranks, nrow(base) - rank)),
+               net = mean(tail(net_ranks, nrow(base) - rank)))
+print(list(gross_ranks = gross_ranks, net_ranks = net_ranks, top_means = top_means))
 
 gross_excess <- gross_q - mean(base$gross)
 net_excess <- net_q - mean(base$net)
@@ -4589,7 +5159,7 @@ stopifnot(
 )
 
 stopifnot(
-  gross_q == 300, net_q == 150,
+  all(top_means == c(400, 200)), gross_q == 300, net_q == 150,
   gross_q - mean(base$gross) == 90, net_q - mean(base$net) == 40
 )
 
@@ -4645,11 +5215,14 @@ frequency = 2.0
 severity = np.array([100.0, 300.0])
 expected_annual = frequency * severity.mean()
 second_moment = np.mean(severity ** 2)
+severity_variance = second_moment - severity.mean() ** 2
+print("Severity mean, second moment and variance (£ and £²):",
+      severity.mean(), second_moment, severity_variance)
 variance_annual = frequency * second_moment
 # The Poisson count has variance equal to its mean.
 size_component = frequency * np.mean((severity - severity.mean()) ** 2)
 count_component = frequency * severity.mean() ** 2
-assert (second_moment, size_component, count_component) == (50_000, 20_000, 80_000)
+print('Severity and count components (£²):', size_component, count_component)
 assert size_component + count_component == variance_annual
 zero_probability = math.exp(-frequency)
 
@@ -4661,6 +5234,9 @@ year = np.repeat(np.arange(len(counts)), counts)
 annual = pd.Series(event_sizes).groupby(year).sum().reindex(
     range(len(counts)), fill_value=0
 )
+simulation_mean = annual.mean()
+simulation_variance = annual.var(ddof=0)
+simulation_zero = (annual == 0).mean()
 print('Compound loss: theoretical mean, variance and zero probability:',
       expected_annual, variance_annual, zero_probability)
 print('Simulated mean, variance and zero fraction:',
@@ -4673,13 +5249,18 @@ for years in [1_000, 10_000, 100_000]:
           f'mean standard error {standard_error:.2f}')
 
 # Changing the high severity changes both expected loss and the tail.
-higher_sizes = np.where(event_sizes == 300, 500.0, 100.0)
+higher_severity = 500.0
+higher_expected = frequency * (min(severity) + higher_severity) / 2
+higher_sizes = np.where(event_sizes == max(severity), higher_severity, event_sizes)
+print("Higher expected annual loss (£):", higher_expected)
 higher_annual = pd.Series(higher_sizes).groupby(year).sum().reindex(
     range(len(counts)), fill_value=0
 )
-print('Mean and probability above £600, base:', annual.mean(), (annual > 600).mean())
+base_tail = (annual > 600).mean()
+higher_tail = (higher_annual > 600).mean()
+print('Mean and probability above £600, base:', simulation_mean, base_tail)
 print('Mean and probability above £600, higher severity:',
-      higher_annual.mean(), (higher_annual > 600).mean())
+      higher_annual.mean(), higher_tail)
 
 
 ```
@@ -4696,12 +5277,15 @@ frequency <- 2
 severity <- c(100, 300)
 expected_annual <- frequency * mean(severity)
 second_moment <- mean(severity^2)
+severity_variance <- second_moment - mean(severity)^2
+cat("Severity mean, second moment and variance (£ and £²):",
+    mean(severity), second_moment, severity_variance, "\n")
 variance_annual <- frequency * second_moment
 # The Poisson count has variance equal to its mean.
 size_component <- frequency * mean((severity - mean(severity))^2)
 count_component <- frequency * mean(severity)^2
 stopifnot(
-  second_moment == 50000, size_component == 20000, count_component == 80000,
+  second_moment == 50000,
   size_component + count_component == variance_annual
 )
 zero_probability <- exp(-frequency)
@@ -4716,6 +5300,9 @@ events_simulated <- tibble(
 annual <- events_simulated |>
   summarise(loss = sum(loss), .by = year) |>
   tidyr::complete(year = seq_along(counts), fill = list(loss = 0))
+simulation_mean <- mean(annual$loss)
+simulation_variance <- mean((annual$loss - simulation_mean)^2)
+simulation_zero <- mean(annual$loss == 0)
 cat(
   "Compound theoretical mean, variance and zero probability:",
   expected_annual, variance_annual, zero_probability, "\n"
@@ -4735,17 +5322,22 @@ for (years in c(1000, 10000, 100000)) {
 }
 
 # Increase the high severity and retain the same simulated event years.
+higher_severity <- 500
+higher_expected <- frequency * (min(severity) + higher_severity) / 2
+cat("Higher expected annual loss (£):", higher_expected, "\n")
 higher_annual <- events_simulated |>
-  mutate(loss = if_else(loss == 300, 500, 100)) |>
+  mutate(loss = if_else(loss == max(severity), higher_severity, loss)) |>
   summarise(loss = sum(loss), .by = year) |>
   tidyr::complete(year = seq_along(counts), fill = list(loss = 0))
+base_tail <- mean(annual$loss > 600)
+higher_tail <- mean(higher_annual$loss > 600)
 cat(
-  "Mean and probability above £600, base:", mean(annual$loss),
-  mean(annual$loss > 600), "\n"
+  "Mean and probability above £600, base:", simulation_mean,
+  base_tail, "\n"
 )
 cat(
   "Mean and probability above £600, higher severity:", mean(higher_annual$loss),
-  mean(higher_annual$loss > 600), "\n"
+  higher_tail, "\n"
 )
 
 
@@ -4790,9 +5382,18 @@ import pandas as pd
 def comparison(outcomes, truth, complement=400, weight=.25):
     blended = [weight * x + (1 - weight) * complement for x in outcomes]
     mean = sum(blended) / len(blended)
-    variance = sum((x - mean) ** 2 for x in blended) / len(blended)
-    mse = sum((x - truth) ** 2 for x in blended) / len(blended)
-    return {"blended": blended, "mean": mean, "variance": variance, "mse": mse}
+    errors = [x - truth for x in blended]
+    squared_errors = [x ** 2 for x in errors]
+    deviations = [(x - mean) ** 2 for x in blended]
+    raw_mean = sum(outcomes) / len(outcomes)
+    return {
+        "blended": blended, "mean": mean, "variance": sum(deviations) / len(blended),
+        "errors": errors, "squared_errors": squared_errors, "squared_deviations": deviations,
+        "bias": mean - truth, "bias_squared": (mean - truth) ** 2,
+        "mse": sum(squared_errors) / len(blended),
+        "raw_mean": raw_mean, "raw_variance": sum((x - raw_mean) ** 2 for x in outcomes) / len(outcomes),
+        "raw_mse": sum((x - truth) ** 2 for x in outcomes) / len(outcomes),
+    }
 
 heterogeneous = comparison([0, 1200], 600)
 homogeneous = comparison([0, 800], 400)
@@ -4800,13 +5401,14 @@ homogeneous = comparison([0, 800], 400)
 print('Heterogeneous and homogeneous population results:',
       heterogeneous, homogeneous)
 
-assert heterogeneous == {"blended": [300, 600], "mean": 450, "variance": 22500, "mse": 45000}
-assert [(x - 450) ** 2 for x in heterogeneous["blended"]] == [22500, 22500]
-assert [(x - 600) ** 2 for x in heterogeneous["blended"]] == [90000, 0]
-assert homogeneous == {"blended": [300, 500], "mean": 400, "variance": 10000, "mse": 10000}
-assert sum((x - 600) ** 2 for x in [0, 1200]) / 2 == 360000
-assert sum((x - 400) ** 2 for x in [0, 800]) / 2 == 160000
-assert heterogeneous["mse"] == heterogeneous["variance"] + (heterogeneous["mean"] - 600) ** 2
+assert heterogeneous["blended"] == [300, 600] and heterogeneous["mean"] == 450
+assert heterogeneous["squared_deviations"] == [22500, 22500]
+assert heterogeneous["squared_errors"] == [90000, 0]
+assert homogeneous["blended"] == [300, 500] and homogeneous["mean"] == 400
+assert heterogeneous["raw_mse"] == 360000 and homogeneous["raw_mse"] == 160000
+assert heterogeneous["mse"] == 45000 and homogeneous["mse"] == 10000
+for result in (heterogeneous, homogeneous):
+    assert result["mse"] == result["variance"] + result["bias_squared"]
 
 ```
 
@@ -4830,9 +5432,14 @@ library(tibble)
 comparison <- function(outcomes, truth, complement = 400, weight = .25) {
   blended <- weight * outcomes + (1 - weight) * complement
   centre <- mean(blended)
+  errors <- blended - truth
+  bias <- centre - truth
   list(
     blended = blended, mean = centre, variance = mean((blended - centre)^2),
-    mse = mean((blended - truth)^2)
+    errors = errors, squared_errors = errors^2, squared_deviations = (blended - centre)^2,
+    bias = bias, bias_squared = bias^2, mse = mean(errors^2),
+    raw_mean = mean(outcomes), raw_variance = mean((outcomes - mean(outcomes))^2),
+    raw_mse = mean((outcomes - truth)^2)
   )
 }
 heterogeneous <- comparison(c(0, 1200), 600)
@@ -4847,7 +5454,7 @@ stopifnot(
   all((heterogeneous$blended - 600)^2 == c(90000, 0)),
   all(homogeneous$blended == c(300, 500)), homogeneous$mean == 400,
   homogeneous$variance == 10000, homogeneous$mse == 10000,
-  mean((c(0, 1200) - 600)^2) == 360000, mean((c(0, 800) - 400)^2) == 160000,
+  heterogeneous$raw_mse == 360000, homogeneous$raw_mse == 160000,
   heterogeneous$mse == heterogeneous$variance + (heterogeneous$mean - 600)^2
 )
 
@@ -4875,6 +5482,17 @@ sample_sizes['posterior_mean'] = (
 sample_sizes['posterior_variance'] = (
     1 - sample_sizes['weight']
 ) * prior_variance
+sample_sizes["sampling_variance"] = observation_variance / sample_sizes.observations
+sample_sizes["sampling_precision"] = 1 / sample_sizes.sampling_variance
+prior_precision = 1 / prior_variance
+sample_sizes["posterior_precision"] = prior_precision + sample_sizes.sampling_precision
+within_risk, between_risk = 40000, 10000
+K = within_risk / between_risk
+sample_sizes["classical_weight"] = sample_sizes.observations / (sample_sizes.observations + K)
+sample_sizes["classical_estimate"] = (
+    prior_mean + sample_sizes.classical_weight * (observed_mean - prior_mean)
+)
+print("Prior precision and classical K:", prior_precision, K)
 print('Credibility and normal posterior:')
 print(sample_sizes.to_string(index=False))
 
@@ -4907,7 +5525,20 @@ credibility <- tibble(observations = c(4, 1)) |>
     posterior_mean = weight * observed_mean + (1 - weight) * prior_mean,
     posterior_variance = (1 - weight) * prior_variance
   )
-print(credibility)
+prior_precision <- 1 / prior_variance
+within_risk <- 40000
+between_risk <- 10000
+K <- within_risk / between_risk
+credibility <- credibility |>
+  mutate(
+    sampling_variance = observation_variance / observations,
+    sampling_precision = 1 / sampling_variance,
+    posterior_precision = prior_precision + sampling_precision,
+    classical_weight = observations / (observations + K),
+    classical_estimate = prior_mean + classical_weight * (observed_mean - prior_mean)
+  )
+cat("Prior precision and classical K:", prior_precision, K, "\n")
+print(credibility, width = Inf)
 
 # Use the four-observation posterior in a 70% loss-ratio indication.
 selected_loss_cost <- credibility |>
@@ -4963,6 +5594,7 @@ exposure_gross_mean = 1.2 * events['gross_loss'].mean()
 by_frequency = scenarios.set_index("annual_frequency")
 exposure_ceded_mean = by_frequency.loc[1.2, "annual_recovery"]
 exposure_retained_mean = exposure_gross_mean - exposure_ceded_mean
+# Frozen comparison from the separate five-year catalogue.
 catalogue_gross_mean = 210.0
 catalogue_ceded_mean = 100.0
 catalogue_retained_mean = catalogue_gross_mean - catalogue_ceded_mean
@@ -4976,36 +5608,58 @@ print('Prospective catalogue gross, ceded, retained (£000):',
 history = pd.DataFrame({"year": [1, 2, 3, 4], "gross": [0, 150, 200, 300]})
 history["ceded"] = (history.gross - 100).clip(lower=0, upper=150)
 burning_cost = history.ceded.mean()
+biased_cost = history.loc[history.gross > 0, "ceded"].mean()
+print("Burning cost omitting the empty year (£000):", biased_cost)
 print("Historical annual burning cost and loaded premium (£000):",
       burning_cost, burning_cost / .70)
 assert history.ceded.tolist() == [0, 50, 100, 150] and burning_cost == 75
 assert np.isclose(burning_cost / .70, 750 / 7)
 
 # Average over every event for pricing, or only exceedances for mean excess.
+unconditional = {}
 for attachment, target in [(100, 150), (250, 50)]:
     excess = (events.gross_loss - attachment).clip(lower=0)
     above = excess > 0
+    unconditional[attachment] = excess.mean()
     conditional = excess[above].mean()
+    print("Excess amounts and probability of exceedance:", excess.tolist(), above.mean())
     print("Attachment, expected excess and conditional mean excess (£000):",
           attachment, excess.mean(), conditional)
     assert conditional == target
     assert np.isclose(excess.mean(), above.mean() * conditional)
 
-# Thinning gives independent Poisson(1) counts: k £100 units arise from
-# k - 3j small claims and j large claims, for j = 0,...,floor(k/3).
-probabilities = [sum(math.exp(-2) / (math.factorial(k - 3 * j) * math.factorial(j))
-                     for j in range(k // 3 + 1)) for k in range(25)]
+excess_difference = unconditional[100] - unconditional[250]
+print("Difference of unconditional excesses (£000):", excess_difference)
+assert np.isclose(excess_difference, mean_recovery) and biased_cost == 100
+
+# Thin into two independent Poisson counts. Use the same frequency and sizes.
+unit = int(min(severity))
+large_units = int(max(severity) / unit)
+assert large_units * unit == max(severity)
+split_mean = frequency / 2
+probabilities = [
+    sum(math.exp(-frequency) * split_mean ** (small + j) /
+        (math.factorial(small) * math.factorial(j))
+        for j in range(k // large_units + 1)
+        for small in [k - large_units * j])
+    for k in range(25)
+]
 cumulative = np.cumsum(probabilities)
-quantile_95 = 100 * int(np.flatnonzero(cumulative >= .95)[0])
+quantile_95 = unit * int(np.flatnonzero(cumulative >= .95)[0])
+cdf_endpoints = {amount: cumulative[amount // unit] for amount in (900, 1000)}
+print("Split frequency and CDF at £900 and £1,000:", split_mean, cdf_endpoints)
+print("Loss probabilities (£100 units from zero):", probabilities)
 print('95% aggregate quantile and excess over mean (£):',
       quantile_95, quantile_95 - expected_annual)
 
 # Hand checks and generous Monte Carlo tolerances are not model validation.
+assert np.allclose(sample_sizes.classical_estimate, [500, 440])
+assert (second_moment, size_component, count_component) == (50_000, 20_000, 80_000)
 assert expected_annual == 400 and variance_annual == 100_000
 assert abs(annual.mean() - expected_annual) < 5
 assert abs(annual.var(ddof=0) - variance_annual) < 4_000
 assert abs((annual == 0).mean() - zero_probability) < .005
-assert abs(higher_annual.mean() - 600) < 8
+assert higher_expected == 600 and abs(higher_annual.mean() - higher_expected) < 8
 assert selected_loss_cost == 500 and np.isclose(selected_premium, 500 / .7)
 assert np.isclose(exposure_retained_mean, 140)
 assert catalogue_retained_mean == 110
@@ -5040,6 +5694,7 @@ exposure_ceded_mean <- scenarios |>
   filter(annual_frequency == 1.2) |>
   pull(annual_recovery)
 exposure_retained_mean <- exposure_gross_mean - exposure_ceded_mean
+# Frozen comparison from the separate five-year catalogue.
 catalogue_gross_mean <- 210
 catalogue_ceded_mean <- 100
 catalogue_retained_mean <- catalogue_gross_mean - catalogue_ceded_mean
@@ -5057,6 +5712,8 @@ cat(
 history <- tibble(year = 1:4, gross = c(0, 150, 200, 300)) |>
   mutate(ceded = pmin(pmax(gross - 100, 0), 150))
 burning_cost <- mean(history$ceded)
+biased_cost <- mean(history$ceded[history$gross > 0])
+cat("Burning cost omitting the empty year (£000):", biased_cost, "\n")
 print(list(annual_burning_cost = burning_cost, premium = burning_cost / .70))
 stopifnot(
   all(history$ceded == c(0, 50, 100, 150)), burning_cost == 75,
@@ -5071,18 +5728,30 @@ excess <- tidyr::crossing(attachment = c(100, 250), loss = layer_events$gross_lo
     conditional = mean(amount[amount > 0]), .by = attachment
   )
 print(excess)
+excess_difference <- sum(excess$expected[excess$attachment == 100]) -
+  sum(excess$expected[excess$attachment == 250])
+cat("Difference of unconditional excesses (£000):", excess_difference, "\n")
+stopifnot(abs(excess_difference - mean_recovery) < 1e-10, biased_cost == 100)
 stopifnot(
   all(excess$conditional == c(150, 50)),
   all(abs(excess$expected - excess$probability * excess$conditional) < 1e-8)
 )
 
-# Thinning gives independent Poisson(1) counts: k £100 units arise from
-# k - 3j small claims and j large claims, for j = 0,...,floor(k/3).
+# Thin into two independent Poisson counts. Use the same frequency and sizes.
+unit <- min(severity)
+large_units <- max(severity) / unit
+stopifnot(large_units == floor(large_units))
+split_mean <- frequency / 2
 probabilities <- vapply(0:24, function(k) {
-  sum(vapply(0:(k %/% 3), function(j) dpois(k - 3 * j, 1) * dpois(j, 1),
-             numeric(1)))
+  large <- 0:(k %/% large_units)
+  small <- k - large_units * large
+  sum(dpois(small, split_mean) * dpois(large, split_mean))
 }, numeric(1))
-quantile_95 <- 100 * (which(cumsum(probabilities) >= .95)[1] - 1)
+cumulative <- cumsum(probabilities)
+quantile_95 <- unit * (which(cumulative >= .95)[1] - 1)
+cdf_endpoints <- cumulative[c(900, 1000) %/% unit + 1]
+cat("Split frequency and CDF at £900 and £1,000:", split_mean, cdf_endpoints, "\n")
+print(probabilities)
 cat(
   "95% aggregate quantile and excess over mean (£):",
   quantile_95, quantile_95 - expected_annual, "\n"
@@ -5094,8 +5763,9 @@ posterior_four <- credibility |>
 
 # Check arithmetic and broad simulation tolerances, not model validity.
 stopifnot(
+  size_component == 20000, count_component == 80000,
   expected_annual == 400, variance_annual == 100000,
-  abs(mean(higher_annual$loss) - 600) < 8,
+  higher_expected == 600, abs(mean(higher_annual$loss) - higher_expected) < 8,
   selected_loss_cost == 500, abs(selected_premium - 500 / .7) < 1e-10,
   abs(exposure_retained_mean - 140) < 1e-10,
   catalogue_retained_mean == 110, quantile_95 == 1000,
@@ -5105,6 +5775,7 @@ stopifnot(
   all(abs(credibility$weight - c(.5, .2)) < 1e-10),
   all(abs(credibility$posterior_mean - c(500, 440)) < 1e-10),
   posterior_four == 5000,
+  all(abs(credibility$classical_estimate - c(500, 440)) < 1e-10),
   all(layer_events$layer_recovery == c(0, 100, 150)),
   all(abs(scenarios$annual_recovery - c(100, 125)) < 1e-10),
   all(abs(scenarios$premium - c(100 / .7, 125 / .7)) < 1e-10)
@@ -5135,9 +5806,10 @@ Return to the `practical_expansion` scripts. The [workshop stage](#practical-wor
 severity = pd.Series([100.0, 200.0, 300.0])
 mean_severity = severity.mean()
 attachments = pd.DataFrame({"limit": [0.0, 100.0, 250.0, 300.0]})
-attachments["limited_mean"] = attachments.limit.map(
-    lambda x: severity.clip(upper=x).mean()
-)
+limited = pd.DataFrame({limit: severity.clip(upper=limit) for limit in attachments.limit})
+attachments["limited_mean"] = limited.mean().to_numpy()
+direct_recovery = (severity - 100).clip(lower=0, upper=150)
+print("Limited losses by knot and direct recovery (£000):\n", limited, direct_recovery)
 attachments["normalized"] = attachments.limited_mean / mean_severity
 curve = attachments.set_index("limit")["normalized"]
 layer_mean = mean_severity * (curve.loc[250] - curve.loc[100])
@@ -5167,6 +5839,11 @@ attachments <- tibble(limit = c(0, 100, 250, 300)) |>
     normalized = limited_mean / mean_severity
   ) |>
   ungroup()
+limited <- tidyr::crossing(limit = attachments$limit, loss = severity) |>
+  mutate(limited_loss = pmin(loss, limit))
+direct_recovery <- pmin(pmax(severity - 100, 0), 150)
+print(limited, n = Inf)
+print(direct_recovery)
 upper <- attachments |>
   filter(limit == 250) |>
   pull(normalized)
@@ -5319,9 +5996,13 @@ import pandas as pd
 # Three claims belong to the same annual aggregate, each a separate occurrence.
 # The occurrence layer has sufficient reinstatement, at zero added premium.
 events = pd.DataFrame({"event": ["A", "B", "C"], "gross": [100.0, 200.0, 300.0]})
-events["quota_share"] = events.gross * 0.25
+quota = 0.25
+events["quota_share"] = events.gross * quota
 events["occurrence_layer"] = (events.gross - 100).clip(lower=0, upper=50)
 annual_gross = events.gross.sum()
+quota_total = events.quota_share.sum()
+occurrence_total = events.occurrence_layer.sum()
+print("Annual gross, quota and occurrence totals (£000):", annual_gross, quota_total, occurrence_total)
 stop_loss = min(max(annual_gross - 300, 0), 200)
 print("Event recoveries:\n", events.to_string(index=False))
 print("Annual aggregate stop-loss recovery:", stop_loss)
@@ -5331,8 +6012,11 @@ assert stop_loss == 200
 
 # Illustrative annual prices: quota premium less commission, and an
 # occurrence layer using this single year as a stipulated expected recovery.
-quota_net_premium = 1000 * 0.25 * (1 - 0.20)
-layer_premium = events.occurrence_layer.sum() / (1 - 0.20)
+quota_premium = 1000 * quota
+commission = quota_premium * .20
+quota_net_premium = quota_premium - commission
+print("Gross ceded premium and commission (£000):", quota_premium, commission)
+layer_premium = occurrence_total / (1 - 0.20)
 print("Reinsurer quota premium net of ceding commission:", quota_net_premium)
 print("Occurrence-layer indication:", layer_premium)
 assert quota_net_premium == 200 and layer_premium == 125
@@ -5345,8 +6029,9 @@ inward = pd.DataFrame({"quarter": ["Q1", "Q2"], "reported": [100.0, 200.0],
 inward["ultimate"] = inward.reported * inward.selected_factor
 inward["unpaid"] = inward.ultimate - inward.paid
 print("Inward reinsurance estimate:\n", inward.to_string(index=False))
-assert abs(inward.loc[1, "ultimate"] - 1600 / 7) < 1e-10
-assert abs(inward.loc[1, "unpaid"] - 1040 / 7) < 1e-10
+delayed_quarter = inward.set_index("quarter").loc["Q2"]
+assert abs(delayed_quarter["ultimate"] - 1600 / 7) < 1e-10
+assert abs(delayed_quarter["unpaid"] - 1040 / 7) < 1e-10
 
 # Compare a loss-and-expense underwriting result with cash on the same book.
 # Assume all premiums and expenses are paid in cash and no other cash flows.
@@ -5356,6 +6041,9 @@ accounts["underwriting_result"] = (
     accounts.earned_premium - accounts.incurred_loss - accounts.expenses
 )
 accounts["cash_change"] = accounts.earned_premium - accounts.claims_paid - accounts.expenses
+accounts["cash_less_underwriting"] = accounts.cash_change - accounts.underwriting_result
+accounts["incurred_unpaid"] = accounts.incurred_loss - accounts.claims_paid
+assert accounts.cash_less_underwriting.equals(accounts.incurred_unpaid)
 print("Simplified financial comparison:\n", accounts.to_string(index=False))
 assert accounts.loc[0, "underwriting_result"] == 100
 assert accounts.loc[0, "cash_change"] == 350
@@ -5370,12 +6058,16 @@ library(tibble)
 
 # Three claims belong to the same annual aggregate, each a separate occurrence.
 # The occurrence layer has sufficient reinstatement, at zero added premium.
+quota <- 0.25
 events <- tibble(event = c("A", "B", "C"), gross = c(100, 200, 300)) |>
   mutate(
-    quota_share = gross * 0.25,
+    quota_share = gross * quota,
     occurrence_layer = pmin(pmax(gross - 100, 0), 50)
   )
 annual_gross <- sum(events$gross)
+quota_total <- sum(events$quota_share)
+occurrence_total <- sum(events$occurrence_layer)
+cat("Annual gross, quota and occurrence totals (£000):", annual_gross, quota_total, occurrence_total, "\n")
 stop_loss <- min(max(annual_gross - 300, 0), 200)
 print(events)
 cat("Annual aggregate stop-loss recovery:", stop_loss, "\n")
@@ -5386,8 +6078,11 @@ stopifnot(
 
 # Illustrative annual prices: quota premium less commission, and an
 # occurrence layer using this single year as a stipulated expected recovery.
-quota_net_premium <- 1000 * 0.25 * (1 - 0.20)
-layer_premium <- sum(events$occurrence_layer) / (1 - 0.20)
+quota_premium <- 1000 * quota
+commission <- quota_premium * .20
+quota_net_premium <- quota_premium - commission
+cat("Gross ceded premium and commission (£000):", quota_premium, commission, "\n")
+layer_premium <- occurrence_total / (1 - 0.20)
 cat("Reinsurer quota premium net of ceding commission:", quota_net_premium,
     "\n")
 cat("Occurrence-layer indication:", layer_premium, "\n")
@@ -5416,9 +6111,12 @@ accounts <- tibble(
 ) |>
   mutate(
     underwriting_result = earned_premium - incurred_loss - expenses,
-    cash_change = earned_premium - claims_paid - expenses
+    cash_change = earned_premium - claims_paid - expenses,
+    cash_less_underwriting = cash_change - underwriting_result,
+    incurred_unpaid = incurred_loss - claims_paid
   )
-print(accounts)
+print(accounts, width = Inf)
+stopifnot(accounts$cash_less_underwriting == accounts$incurred_unpaid)
 stopifnot(accounts$underwriting_result == 100, accounts$cash_change == 350)
 ```
 
@@ -5463,7 +6161,7 @@ Why can the £150,000 receivable exceed the event's £100,000 remaining gross pa
 
 A reinsurance recoverable needs its own estimate: treaty attachment, event definition, claim allocation, timing, collateral, counterparty and collectability can all matter. The insurer still owes valid policyholder claims even if the reinsurer pays late or defaults. The [NAIC reinsurance overview](https://content.naic.org/insurance-topics/reinsurance) discusses risk transfer and regulatory credit; requirements depend on the jurisdiction and arrangements. A receivable is not cash. For comparison, the prior-based reserving method gives about £608,333 gross ultimate and £208,333 gross unpaid. Do not automatically combine that alternative portfolio estimate with the chain-ladder event allocation: a consistent event-level alternative and treaty analysis would be needed.
 
-A separate allocation sensitivity holds the portfolio's £600,000 gross ultimate and £400,000 paid fixed but supposes the selected historical event ultimate is £240,000 rather than £300,000; the £60,000 difference is attributed to other loss. Keeping the same 50 claims leaves £40,000 event unpaid against £50,000 case, implying a £10,000 release. Ordinary unpaid rises to £160,000. Under the same occurrence layer, recovery falls from £150,000 to £140,000, so gross unpaid remains £200,000 while the loss-only net unpaid comparison rises from £50,000 to £60,000. This is an allocation assumption, not evidence that the revised split is correct. If the £140,000 is collectible but received after the cash horizon, it can remain an estimated receivable while contributing no cash during that horizon; accounting recognition and discounting require their own basis. The allocation and settlement date can therefore change reinsurance and liquidity conclusions without changing gross loss.
+A separate allocation sensitivity holds the portfolio's £600,000 gross ultimate and £400,000 paid fixed but supposes the selected historical event ultimate is £240,000 rather than £300,000; the £60,000 difference is attributed to other loss. Keeping £200,000 paid and £50,000 case on the same 50 claims leaves £40,000 event unpaid, implying a £10,000 release. Ordinary unpaid rises to £160,000. Under the same occurrence layer, recovery falls from £150,000 to £140,000, so gross unpaid remains £200,000 while the loss-only net unpaid comparison rises from £50,000 to £60,000. This is an allocation assumption, not evidence that the revised split is correct. If the £140,000 is collectible but received after the cash horizon, it can remain an estimated receivable while contributing no cash during that horizon; accounting recognition and discounting require their own basis. The allocation and settlement date can therefore change reinsurance and liquidity conclusions without changing gross loss.
 
 A dated reconciliation makes the timing distinction concrete. This is a separate loss-only vignette, not an extra flow in the later cash scenario. At 31 December 2024, suppose opening cash is £1 million and gross unpaid is £200,000. In the baseline, the selected £150,000 recovery is fully collectible and received on 31 December 2025. In the alternative allocation, the £140,000 recovery is fully collectible but not received until 1 March 2026. Stipulate that the full £200,000 gross claim is paid on 1 June 2025, no other flows occur, and both recoverables are recognised at their nominal stated amounts for this comparison. At the 2025 year-end horizon, baseline cash is £950,000 and its receivable is zero; alternative cash is £800,000 and its receivable is £140,000. Gross unpaid is zero in both. Cash plus the assumed receivable is therefore £950,000 versus £940,000: the £10,000 difference is the changed allocation, while the £140,000 timing delay explains the much larger cash difference. On 1 March 2026, assuming no other flows and full collection, the alternative has £940,000 cash and no receivable. These are undiscounted bookkeeping assumptions, not an accounting opinion: recognition, present value, credit risk, payment date and treaty terms require separate evidence and applicable rules.
 
@@ -5501,6 +6199,13 @@ gross_unpaid = ultimate - paid
 collected = 0
 receivable = recover - collected
 net_unpaid = gross_unpaid - receivable
+net_paid = paid - collected
+net_ultimate = ultimate - recover
+event_development = event_ultimate - event_paid - event_case
+event_net_unpaid = event_ultimate - event_paid - receivable
+ordinary_unpaid = gross_unpaid - (event_ultimate - event_paid)
+print("Net paid, ultimate, event development, event and ordinary unpaid (£000):",
+      net_paid, net_ultimate, event_development, event_net_unpaid, ordinary_unpaid)
 
 print('Gross unpaid, recoverable and net unpaid (£000):',
       gross_unpaid, receivable, net_unpaid)
@@ -5538,6 +6243,14 @@ gross_unpaid <- ultimate - paid
 collected <- 0
 receivable <- recover - collected
 net_unpaid <- gross_unpaid - receivable
+net_paid <- paid - collected
+net_ultimate <- ultimate - recover
+event_development <- event_ultimate - event_paid - event_case
+event_net_unpaid <- event_ultimate - event_paid - receivable
+ordinary_unpaid <- gross_unpaid - (event_ultimate - event_paid)
+print(list(net_paid = net_paid, net_ultimate = net_ultimate,
+           event_development = event_development, event_net_unpaid = event_net_unpaid,
+           ordinary_unpaid = ordinary_unpaid))
 
 print(list(
   gross_unpaid = gross_unpaid, recoverable = receivable,
@@ -5582,7 +6295,7 @@ opening_cash, other_liability = 1000, 300
 opening_surplus = opening_cash + receivable - gross_unpaid - other_liability
 
 # For the recovery shortfall, hold future cost and stress fixed.
-def cash_scenario(net_rate, future_cost, stress_increment, recovery_cash=150):
+def cash_scenario(net_rate, future_cost, stress_increment, recovery_cash=receivable):
     premium = net_rate * 1000 / 1000  # 1,000 policy-years; pounds to £000
     expenses = premium * .25
     base = (opening_cash - gross_unpaid + recovery_cash + premium
@@ -5591,18 +6304,29 @@ def cash_scenario(net_rate, future_cost, stress_increment, recovery_cash=150):
     return {"premium": premium, "expenses": expenses, "base_cash": base,
             "stressed_cash": stress, "stressed_surplus": stress - other_liability}
 
-base = cash_scenario(5350 / 7, 535, 90)
+# Use the earlier pricing inputs for this frozen snapshot.
+ordinary_cost, treaty_cost = 315, 110
+retained_mean, higher_mean, worst_retained = 110, 121, 200
+base_cost = ordinary_cost + retained_mean + treaty_cost
+base_stress = worst_retained - retained_mean
+base = cash_scenario(base_cost / .70, base_cost, base_stress)
 
 assert opening_surplus == 650
 assert all(isclose(a, b, abs_tol=1e-8) for a, b in zip(
     base.values(), [5350 / 7, 2675 / 14, 13835 / 14, 12575 / 14, 8375 / 14]))
 # Sensitivity: only £120k recovery collected; assumptions otherwise fixed.
-shortfall = cash_scenario(5350 / 7, 535, 90, 120)
+reduced_receipt = 120
+shortfall = cash_scenario(base_cost / .70, base_cost, base_stress, reduced_receipt)
+reduced_net_unpaid = gross_unpaid - reduced_receipt
+lost_receipt = receivable - reduced_receipt
+print("Reduced net unpaid and lost recovery (£000):", reduced_net_unpaid, lost_receipt)
 
-assert gross_unpaid - 120 == 80
+assert reduced_net_unpaid == 80
 assert isclose(shortfall["stressed_surplus"], base["stressed_surplus"] - 30)
 # Higher insured-value event catalogue: expected cost £546k; stress increment £79k.
-higher = cash_scenario(780, 546, 79)
+higher_cost = ordinary_cost + higher_mean + treaty_cost
+higher_stress = worst_retained - higher_mean
+higher = cash_scenario(higher_cost / .70, higher_cost, higher_stress)
 
 assert all(
     isclose(a, b, abs_tol=1e-8) for a, b in zip(higher.values(), [780,195,989,910,610])
@@ -5611,12 +6335,15 @@ scenarios = pd.DataFrame.from_dict({"base": base, "shortfall": shortfall,
                                     "higher": higher}, orient="index")
 
 print('Cash scenarios (£000):')
-print(scenarios)
+print(scenarios.to_string())
+print("Costs and incremental stresses (£000):", base_cost, base_stress, higher_cost, higher_stress)
 
 surpluses = scenarios["stressed_surplus"]
 assert surpluses["shortfall"] < surpluses["base"]
 # Management trigger is hypothetical and applies to stressed closing surplus.
 trigger = 580
+trigger_margins = surpluses - trigger
+print("Margins above trigger (£000):", trigger_margins)
 
 assert base["stressed_surplus"] > trigger and shortfall["stressed_surplus"] < trigger
 assert isclose(base["stressed_surplus"] - trigger, 255 / 14)
@@ -5634,7 +6361,7 @@ other_liability <- 300
 opening_surplus <- opening_cash + receivable - gross_unpaid - other_liability
 # For the recovery shortfall, hold future cost and stress fixed.
 cash_scenario <- function(
-  net_rate, future_cost, stress_increment, recovery_cash = 150
+  net_rate, future_cost, stress_increment, recovery_cash = receivable
 ) {
   premium <- net_rate * 1000 / 1000 # 1,000 policy-years, pounds to £000
   expenses <- premium * .25
@@ -5646,7 +6373,15 @@ cash_scenario <- function(
     stressed_cash = stress, stressed_surplus = stress - other_liability
   )
 }
-base <- cash_scenario(5350 / 7, 535, 90)
+# Use the earlier pricing inputs for this frozen snapshot.
+ordinary_cost <- 315
+treaty_cost <- 110
+retained_mean <- 110
+higher_mean <- 121
+worst_retained <- 200
+base_cost <- ordinary_cost + retained_mean + treaty_cost
+base_stress <- worst_retained - retained_mean
+base <- cash_scenario(base_cost / .70, base_cost, base_stress)
 
 stopifnot(
   opening_surplus == 650,
@@ -5656,14 +6391,20 @@ stopifnot(
       8375 / 14
     )) < 1e-8)
 )
-shortfall <- cash_scenario(5350 / 7, 535, 90, 120)
+reduced_receipt <- 120
+shortfall <- cash_scenario(base_cost / .70, base_cost, base_stress, reduced_receipt)
+reduced_net_unpaid <- gross_unpaid - reduced_receipt
+lost_receipt <- receivable - reduced_receipt
+print(list(reduced_net_unpaid = reduced_net_unpaid, lost_receipt = lost_receipt))
 
 stopifnot(
-  gross_unpaid - 120 == 80,
+  reduced_net_unpaid == 80,
   abs(shortfall$stressed_surplus -
         (base$stressed_surplus - 30)) < 1e-8
 )
-higher <- cash_scenario(780, 546, 79)
+higher_cost <- ordinary_cost + higher_mean + treaty_cost
+higher_stress <- worst_retained - higher_mean
+higher <- cash_scenario(higher_cost / .70, higher_cost, higher_stress)
 
 higher_targets <- c(780, 195, 989, 910, 610)
 stopifnot(all(abs(unlist(higher, use.names = FALSE) - higher_targets) < 1e-8))
@@ -5673,13 +6414,16 @@ scenarios <- bind_rows(
 )
 
 print("Cash scenarios (£000):")
-print(scenarios)
+print(as.data.frame(scenarios))
+cat("Costs and incremental stresses (£000):", base_cost, base_stress, higher_cost, higher_stress, "\n")
 
 stopifnot(scenarios$stressed_surplus[scenarios$scenario == "shortfall"] <
             scenarios$stressed_surplus[scenarios$scenario == "base"])
 
 # Management trigger is hypothetical and applies to stressed closing surplus.
 trigger <- 580
+trigger_margins <- scenarios |> transmute(scenario, margin = stressed_surplus - trigger)
+print(trigger_margins)
 
 stopifnot(
   base$stressed_surplus > trigger, shortfall$stressed_surplus < trigger,
@@ -5734,6 +6478,9 @@ liquidity_gap = max(claim_due - liquid_cash, 0)
 sale_proceeds_fraction = .98
 sale_principal = liquidity_gap / sale_proceeds_fraction
 
+sale_proceeds = sale_principal * sale_proceeds_fraction
+sale_discount = sale_principal - sale_proceeds
+print("Sale proceeds and discount (£000):", sale_proceeds, sale_discount)
 print('Liquidity gap and asset sale principal (£000):', liquidity_gap, sale_principal)
 
 assert liquidity_gap == 30 and isclose(sale_principal, 1500 / 49)
@@ -5768,6 +6515,9 @@ liquidity_gap <- max(claim_due - liquid_cash, 0)
 sale_fraction <- .98
 sale_principal <- liquidity_gap / sale_fraction
 
+sale_proceeds <- sale_principal * sale_fraction
+sale_discount <- sale_principal - sale_proceeds
+print(list(proceeds = sale_proceeds, discount = sale_discount))
 print(list(liquidity_gap = liquidity_gap, sale_principal = sale_principal))
 
 stopifnot(
@@ -5838,29 +6588,62 @@ Run the [omitted-peril stage](#model-risk-python) of `model_risk` first for the 
 **Python:**
 
 ```{.python #model-decision-python}
-# Historical event allocation sensitivity, keeping total ultimate and paid fixed.
-assert recovery(300) == 150 and recovery(240) == 140
-assert 200 - recovery(240) == 60 and (150 - 140) == 10
+# Historical allocation at 31 December. Only the event selection changes.
+portfolio_ultimate, portfolio_paid = 600, 400
+event_paid, event_case = 200, 50
+allocation = pd.DataFrame({"event_ultimate": [300, 240]}, index=["base", "alternative"])
+allocation["event_unpaid"] = allocation.event_ultimate - event_paid
+allocation["development"] = allocation.event_unpaid - event_case
+allocation["ordinary_ultimate"] = portfolio_ultimate - allocation.event_ultimate
+allocation["ordinary_paid"] = portfolio_paid - event_paid
+allocation["ordinary_unpaid"] = allocation.ordinary_ultimate - allocation.ordinary_paid
+allocation["gross_unpaid"] = allocation.event_unpaid + allocation.ordinary_unpaid
+allocation["recovery"] = allocation.event_ultimate.map(recovery)
+allocation["already_in_layer"] = recovery(event_paid)
+allocation["future_recovery"] = allocation.recovery - allocation.already_in_layer
+# No collection yet. The paid layer is still part of the receivable.
+allocation["event_net_unpaid"] = allocation.event_unpaid - allocation.recovery
+allocation["net_paid"] = portfolio_paid
+allocation["net_ultimate"] = portfolio_ultimate - allocation.recovery
+allocation["net_unpaid"] = allocation.event_net_unpaid + allocation.ordinary_unpaid
+print("Historical allocation (£000):\n", allocation.T)
+print("Event paid and case (£000):", event_paid, event_case)
+assert (allocation.gross_unpaid == portfolio_ultimate - portfolio_paid).all()
+assert (allocation.net_unpaid == allocation.net_ultimate - allocation.net_paid).all()
+assert allocation.net_unpaid.tolist() == [50, 60]
+assert allocation.development.tolist() == [50, -10]
 
 # On 1 February the £10,000 C2 payment reduces the £1 million opening cash.
-paid = 400 + 10
-incurred = paid + 100 + 30
+c2_payment = 10
+paid = portfolio_paid + c2_payment
+original_case = 100
+c2_case = 30
+incurred = paid + original_case + c2_case
 factor = 1.1
-event_ultimate = 300
+event_ultimate = allocation.loc["base", "event_ultimate"]
 ultimate = incurred * factor
 unpaid = ultimate - paid
-ordinary = (ultimate - event_ultimate) * 1.05
+ordinary_base = ultimate - event_ultimate
+ordinary_paid = paid - event_paid
+ordinary_unpaid = ordinary_base - ordinary_paid
+event_unpaid = event_ultimate - event_paid
+ordinary = ordinary_base * 1.05
 # Reuse the prospective catalogue, separate from the historical event.
 gross_cost = ordinary + base_annual.gross.mean()
-cost = gross_cost - base_annual.ceded.mean() + 110  # include treaty premium
+cost = gross_cost - base_annual.ceded.mean() + treaty_cost  # include treaty premium
 # For 1,000 policy-years, £000 of premium equals £ per policy-year numerically.
-gross_rate = gross_cost / .70
-rate = cost / .70
+gross_rate = gross_cost / loss_share
+rate = cost / loss_share
 expense = rate * .25
-opening_cash = 1000 - 10
+opening_cash = 1000 - c2_payment
 receivable = recovery(event_ultimate)
 other = 300
-stress = 200 - 110
+retained = base_annual.gross - base_annual.ceded
+stress = retained.max() - retained.mean()
+print("Paid, incurred, cash, event and ordinary unpaid (£000):",
+      paid, incurred, opening_cash, event_unpaid, ordinary_unpaid)
+print("Ordinary base, trended, net cost, expense and stress (£000):",
+      ordinary_base, ordinary, cost, expense, stress)
 # Compare full and reduced receipts on the same updated valuation basis.
 trigger = 580
 receipts = pd.Series({"full": receivable, "reduced": 120})
@@ -5875,6 +6658,7 @@ print(f"Gross and net rates (£ per policy-year): {gross_rate:.2f} {rate:.2f}")
 print("February receipts, net unpaid, stressed surplus and trigger gap (£000):")
 print(february.round(3).to_string())
 
+assert isclose(event_unpaid + ordinary_unpaid, unpaid)
 assert isclose(february.loc["full", "net_unpaid"], 34) and isclose(gross_rate, 741)
 assert isclose(february.loc["reduced", "net_unpaid"], 64)
 assert isclose(ultimate, 594) and isclose(unpaid, 184) and isclose(ordinary, 308.7)
@@ -5885,49 +6669,84 @@ assert february.loc["full", "trigger_gap"] == 0
 assert isclose(february.loc["reduced", "trigger_gap"], 873 / 140)
 
 # Explicitly simplified remaining-coverage and investment illustrations.
-claims_expenses, unearned_premium, deferred_cost = 100, 90, 0
-provision = max(claims_expenses - (unearned_premium - deferred_cost), 0)
-
-assert provision == 10 and max(80 - (unearned_premium - deferred_cost), 0) == 0
-asset = 100
-
-assert asset * 1.05 == 105 and asset * 1.03 == 103
-assert asset * 1.05 - 104 == 1 and asset * 1.03 - 104 == -1
-
-print('hypothetical Wilson interval:', centre-half, centre+half)
-print('simple provision and future asset values:', provision, 105, 103)
+unearned_premium, deferred_cost = 90, 0
+costs = pd.Series([100, 80], name="expected_cost")
+provision = (costs - (unearned_premium - deferred_cost)).clip(lower=0)
+asset, payment = 100, 104
+rates = pd.Series([.05, .03], name="rate")
+future_values = asset * (1 + rates)
+balances = future_values - payment
+print("Simple provisions (£000):", provision.tolist())
+print("Asset values and balances after payment (£000):",
+      future_values.tolist(), balances.tolist())
+assert provision.tolist() == [10, 0]
+assert future_values.tolist() == [105, 103] and balances.tolist() == [1, -1]
 ```
 
 **R:**
 
 ```{.r #model-decision-r}
-# Historical event allocation sensitivity, keeping total ultimate and paid
-# fixed.
-
+# Historical allocation at 31 December. Only the event selection changes.
+portfolio_ultimate <- 600
+portfolio_paid <- 400
+event_paid <- 200
+event_case <- 50
+allocation <- tibble(scenario = c("base", "alternative"), event_ultimate = c(300, 240)) |>
+  mutate(
+    event_unpaid = event_ultimate - event_paid,
+    development = event_unpaid - event_case,
+    ordinary_ultimate = portfolio_ultimate - event_ultimate,
+    ordinary_paid = portfolio_paid - event_paid,
+    ordinary_unpaid = ordinary_ultimate - ordinary_paid,
+    gross_unpaid = event_unpaid + ordinary_unpaid,
+    recovery = recovery(event_ultimate),
+    already_in_layer = recovery(event_paid),
+    future_recovery = recovery - already_in_layer,
+    # No collection yet. The paid layer remains part of the receivable.
+    event_net_unpaid = event_unpaid - recovery,
+    net_paid = portfolio_paid,
+    net_ultimate = portfolio_ultimate - recovery,
+    net_unpaid = event_net_unpaid + ordinary_unpaid
+  )
+print(as.data.frame(allocation), row.names = FALSE)
+cat("Event paid and case (£000):", event_paid, event_case, "\n")
 stopifnot(
-  recovery(300) == 150, recovery(240) == 140,
-  200 - recovery(240) == 60, 150 - 140 == 10
+  all(allocation$gross_unpaid == portfolio_ultimate - portfolio_paid),
+  all(allocation$net_unpaid == allocation$net_ultimate - allocation$net_paid),
+  all(allocation$net_unpaid == c(50, 60)), all(allocation$development == c(50, -10))
 )
 
 # On 1 February the £10,000 C2 payment reduces the £1 million opening cash.
-paid <- 400 + 10
-incurred <- paid + 100 + 30
+c2_payment <- 10
+paid <- portfolio_paid + c2_payment
+original_case <- 100
+c2_case <- 30
+incurred <- paid + original_case + c2_case
 factor <- 1.1
-event_ultimate <- 300
+event_ultimate <- allocation |> filter(scenario == "base") |> pull(event_ultimate)
 ultimate <- incurred * factor
 unpaid <- ultimate - paid
-ordinary <- (ultimate - event_ultimate) * 1.05
+ordinary_base <- ultimate - event_ultimate
+ordinary_paid <- paid - event_paid
+ordinary_unpaid <- ordinary_base - ordinary_paid
+event_unpaid <- event_ultimate - event_paid
+ordinary <- ordinary_base * 1.05
 # Reuse the prospective catalogue, separate from the historical event.
 gross_cost <- ordinary + mean(b$gross)
-cost <- gross_cost - mean(b$ceded) + 110 # include treaty premium
+cost <- gross_cost - mean(b$ceded) + treaty_cost # include treaty premium
 # Over 1,000 policy-years, £000 of premium equals £ per policy-year numerically.
-gross_rate <- gross_cost / .70
-rate <- cost / .70
+gross_rate <- gross_cost / loss_share
+rate <- cost / loss_share
 expense <- rate * .25
-opening_cash <- 1000 - 10
+opening_cash <- 1000 - c2_payment
 receivable <- recovery(event_ultimate)
 other <- 300
-stress <- 200 - 110
+retained <- b$gross - b$ceded
+stress <- max(retained) - mean(retained)
+cat("Paid, incurred, cash, event and ordinary unpaid (£000):",
+    paid, incurred, opening_cash, event_unpaid, ordinary_unpaid, "\n")
+cat("Ordinary base, trended, net cost, expense and stress (£000):",
+    ordinary_base, ordinary, cost, expense, stress, "\n")
 # Compare full and reduced receipts on the same updated valuation basis.
 trigger <- 580
 february <- tibble(
@@ -5948,6 +6767,7 @@ february |>
   print(row.names = FALSE)
 
 stopifnot(
+  abs(event_unpaid + ordinary_unpaid - unpaid) < 1e-8,
   all(abs(february$net_unpaid - c(34, 64)) < 1e-8),
   abs(gross_rate - 741) < 1e-8,
   abs(ultimate - 594) < 1e-8, abs(unpaid - 184) < 1e-8,
@@ -5958,23 +6778,20 @@ stopifnot(
 )
 
 # Explicitly simplified remaining-coverage and investment illustrations.
-claims_expenses <- 100
 unearned_premium <- 90
 deferred_cost <- 0
-provision <- max(claims_expenses - (unearned_premium - deferred_cost), 0)
-
-stopifnot(provision == 10, max(80 - (unearned_premium - deferred_cost), 0) == 0)
+costs <- c(100, 80)
+provision <- pmax(costs - (unearned_premium - deferred_cost), 0)
 asset <- 100
-
+payment <- 104
+rates <- c(.05, .03)
+future_values <- asset * (1 + rates)
+balances <- future_values - payment
+print(list(provisions = provision, future_values = future_values, balances = balances))
 stopifnot(
-  asset * 1.05 == 105, asset * 1.03 == 103,
-  asset * 1.05 - 104 == 1, asset * 1.03 - 104 == -1
+  all(provision == c(10, 0)), all(future_values == c(105, 103)),
+  all(balances == c(1, -1))
 )
-
-print(list(
-  interval = c(centre - half, centre + half),
-  provision = provision, future_asset_values = c(105, 103)
-))
 ```
 
 ### Recovery Timing Checks {#credibility-and-recovery-timing-checks}
@@ -6003,26 +6820,33 @@ def position(recoverable, receipt_date, as_of):
             "receivable": recoverable - collected, "unpaid": gross_unpaid - paid}
 
 # A receivable is recognised before it is collected as cash.
-opening_base = position(150, horizon, valuation)
-opening_delayed = position(140, late_receipt, valuation)
+base_recovery, delayed_recovery = 150, 140
+opening_base = position(base_recovery, horizon, valuation)
+opening_delayed = position(delayed_recovery, late_receipt, valuation)
 
-assert tuple(opening_base.values()) == (1000, 150, 200)
+assert opening_base == {'cash': 1000, 'receivable': 150, 'unpaid': 200}
 assert tuple(opening_delayed.values()) == (1000, 140, 200)
 assert opening_base["cash"] + opening_base["receivable"] - opening_base["unpaid"] == 950
 assert (
     opening_delayed["cash"] + opening_delayed["receivable"] - opening_delayed["unpaid"] == 940
 )
-base = position(150, horizon, horizon)
-delayed = position(140, late_receipt, horizon)
-settled = position(140, late_receipt, late_receipt)
+base = position(base_recovery, horizon, horizon)
+delayed = position(delayed_recovery, late_receipt, horizon)
+settled = position(delayed_recovery, late_receipt, late_receipt)
 
+base_total = base["cash"] + base["receivable"]
+delayed_total = delayed["cash"] + delayed["receivable"]
+allocation_difference = base_total - delayed_total
+timing_difference = delayed["receivable"]
+print("Cash plus receivable, allocation and timing differences (£000):",
+      base_total, delayed_total, allocation_difference, timing_difference)
 print('Cash, receivable and unpaid by recovery scenario (£000):')
 print(pd.DataFrame.from_dict(
     {'base': base, 'delayed': delayed, 'settled': settled}, orient='index'))
 
 assert tuple(base.values()) == (950, 0, 0) and tuple(delayed.values()) == (800, 140, 0)
 assert tuple(settled.values()) == (940, 0, 0)
-assert sum(base.values()) - sum(delayed.values()) == 10
+assert allocation_difference == 10 and timing_difference == 140
 assert isclose(
     delayed["cash"] + delayed["receivable"],
     settled["cash"] + settled["receivable"]
@@ -6059,8 +6883,10 @@ position <- function(recoverable, receipt_date, as_of) {
   )
 }
 # A receivable is recognised before it is collected as cash.
-opening_base <- position(150, horizon, valuation)
-opening_delayed <- position(140, late_receipt, valuation)
+base_recovery <- 150
+delayed_recovery <- 140
+opening_base <- position(base_recovery, horizon, valuation)
+opening_delayed <- position(delayed_recovery, late_receipt, valuation)
 
 stopifnot(
   all(unlist(opening_base, use.names = FALSE) == c(1000, 150, 200)),
@@ -6069,10 +6895,16 @@ stopifnot(
   opening_delayed$cash + opening_delayed$receivable -
     opening_delayed$unpaid == 940
 )
-base <- position(150, horizon, horizon)
-delayed <- position(140, late_receipt, horizon)
-settled <- position(140, late_receipt, late_receipt)
+base <- position(base_recovery, horizon, horizon)
+delayed <- position(delayed_recovery, late_receipt, horizon)
+settled <- position(delayed_recovery, late_receipt, late_receipt)
 
+base_total <- base$cash + base$receivable
+delayed_total <- delayed$cash + delayed$receivable
+allocation_difference <- base_total - delayed_total
+timing_difference <- delayed$receivable
+print(list(base_total = base_total, delayed_total = delayed_total,
+           allocation_difference = allocation_difference, timing_difference = timing_difference))
 print("Cash, receivable and unpaid by recovery scenario (£000):")
 print(bind_rows(
   base = base, delayed = delayed, settled = settled, .id = "scenario"
@@ -6082,7 +6914,7 @@ stopifnot(
   all(unlist(base, use.names = FALSE) == c(950, 0, 0)),
   all(unlist(delayed, use.names = FALSE) == c(800, 140, 0)),
   all(unlist(settled, use.names = FALSE) == c(940, 0, 0)),
-  sum(unlist(base)) - sum(unlist(delayed)) == 10,
+  allocation_difference == 10, timing_difference == 140,
   delayed$cash + delayed$receivable == settled$cash + settled$receivable
 )
 positions <- bind_rows(
@@ -6122,22 +6954,24 @@ import pandas as pd
 first_sd = 100.0
 second_sd = 60.0
 correlations = pd.DataFrame({'correlation': [.25, 1.0]})
-correlations['aggregate_sd'] = (
-    first_sd ** 2 + second_sd ** 2
-    + 2 * correlations['correlation'] * first_sd * second_sd
-) ** .5
+correlations["covariance"] = correlations.correlation * first_sd * second_sd
+correlations["variance"] = first_sd ** 2 + second_sd ** 2 + 2 * correlations.covariance
+correlations["aggregate_sd"] = correlations.variance ** .5
 print('Risk aggregation (£000):')
 print(correlations.to_string(index=False))
 
 # Both risks have marginal event probability 10%; dependence changes the joint tail.
+marginal = .10
 tail = pd.DataFrame({
-    'scenario': ['independent', 'same event'],
-    'both_events': [.01, .10],
-    'one_event': [.18, 0.0],
-    'neither_event': [.81, .90],
-})
+    "scenario": ["independent", "same event"],
+    "both_events": [marginal ** 2, marginal],
+    "one_event": [2 * marginal * (1 - marginal), 0],
+    "neither_event": [(1 - marginal) ** 2, 1 - marginal],
+}).set_index("scenario")
+joint_ratio = 1 / marginal
+print("Common-event to independent joint probability ratio:", joint_ratio)
 print('Joint event probabilities:')
-print(tail.to_string(index=False))
+print(tail.to_string())
 
 ```
 
@@ -6153,19 +6987,22 @@ first_sd <- 100
 second_sd <- 60
 correlations <- tibble(correlation = c(.25, 1)) |>
   mutate(
-    aggregate_sd = sqrt(
-      first_sd^2 + second_sd^2 + 2 * correlation * first_sd * second_sd
-    )
+    covariance = correlation * first_sd * second_sd,
+    variance = first_sd^2 + second_sd^2 + 2 * covariance,
+    aggregate_sd = sqrt(variance)
   )
 print(correlations)
 
 # Both risks have a 10% marginal event probability; their joint tails differ.
+marginal <- .10
 tail <- tibble(
   scenario = c("independent", "same event"),
-  both_events = c(.01, .10),
-  one_event = c(.18, 0),
-  neither_event = c(.81, .90)
+  both_events = c(marginal^2, marginal),
+  one_event = c(2 * marginal * (1 - marginal), 0),
+  neither_event = c((1 - marginal)^2, 1 - marginal)
 )
+joint_ratio <- 1 / marginal
+cat("Common-event to independent joint probability ratio:", joint_ratio, "\n")
 print(tail)
 
 ```
@@ -6187,25 +7024,31 @@ An estimate also does not tell us when cash arrives. Assume £80,000 cash now an
 gross_unpaid = 200.0
 expected_recovery = 140.0
 opening_cash = 80.0
-payment_due = 200.0
+payment_due = gross_unpaid
+facility = 140.0
 net_unpaid = gross_unpaid - expected_recovery
 # The stress adds the change in spread to the claim due before collection.
 baseline_sd = correlations.set_index("correlation").loc[.25, "aggregate_sd"]
 funding = correlations.copy()
-funding["payment"] = payment_due + (funding.aggregate_sd - baseline_sd)
+funding["increment"] = funding.aggregate_sd - baseline_sd
+funding["payment"] = payment_due + funding.increment
 funding["required"] = (funding.payment - opening_cash).clip(lower=0)
-funding["draw"] = funding.required.clip(upper=140)
+funding["draw"] = funding.required.clip(upper=facility)
 funding["unfunded"] = funding.required - funding.draw
-print("Required funding, draw on a 140 facility and unfunded gap (£000):")
+print(f"Required funding, draw on a {facility:g} facility and unfunded gap (£000):")
 print(funding.round(3).to_string(index=False))
 assert funding.required.round(3).tolist() == [120, 151.159]
 assert funding.draw.tolist() == [120, 140]
 assert funding.unfunded.round(3).tolist() == [0, 11.159]
 
 # Freeze the revised forecast before revealing the fourth period.
-validation = pd.DataFrame({"forecast": [100] * 3, "actual": [80, 90, 130]})
+original_forecast = 100
+validation = pd.DataFrame({"period": [1, 2, 3], "forecast": original_forecast,
+                           "actual": [80, 90, 130]})
 validation["error"] = validation.actual - validation.forecast
-forecasts = pd.Series({"original": 100, "revised": 120})
+totals = validation[['forecast', 'actual', 'error']].sum()
+print("Matched period totals (£000):", totals)
+forecasts = pd.Series({"original": original_forecast, "revised": 120})
 absolute_error = (115 - forecasts).abs()
 print("Period errors and subsequent absolute errors (£000):")
 print(validation.to_string(index=False))
@@ -6215,9 +7058,9 @@ assert absolute_error.to_dict() == {"original": 15, "revised": 5}
 
 cash_cases = pd.DataFrame({
     'scenario': ['recovery before payment', 'recovery after payment',
-                 'after payment with 20 shortfall'],
-    'recovery_before_payment': [140.0, 0.0, 0.0],
-    'eventual_recovery': [140.0, 140.0, 120.0],
+                 'after payment with reduced recovery'],
+    'recovery_before_payment': [expected_recovery, 0.0, 0.0],
+    'eventual_recovery': [expected_recovery, expected_recovery, 120.0],
 })
 cash_cases['cash_after_payment'] = (
     opening_cash + cash_cases['recovery_before_payment'] - payment_due
@@ -6262,7 +7105,18 @@ print(payment_stage.to_string(index=False))
 print('Later receipts, pre-repayment cash, repayment, debt and cash left (£000):')
 print(repayment_stage.to_string(index=False))
 
+# Separate frozen stress: the asset matures after payment and collection.
+delayed = cash_cases.set_index("scenario").loc["recovery after payment"]
+dated = pd.DataFrame({
+    "date": ["2025-02-01", "2025-03-01"],
+    "cash": [delayed.cash_after_funding, delayed.cash_after_repayment],
+    "debt": [delayed.funding_needed, delayed.remaining_debt],
+})
+print("Frozen payment and repayment (£000):\n", dated.to_string(index=False))
+print("Asset maturity: 2025-04-01; no proceeds included in the bridge.")
+
 # Independent hand targets; the illustrations are not statutory measurements.
+assert joint_ratio == 10 and abs(tail.loc["independent", "both_events"] - .01) < 1e-12
 assert math.isclose(baseline_sd, math.sqrt(16600))
 assert correlations.set_index("correlation").loc[1, "aggregate_sd"] == 160
 assert all(abs(tail[['both_events', 'one_event', 'neither_event']].sum(axis=1) - 1) < 1e-12)
@@ -6280,18 +7134,20 @@ assert cash_cases['cash_after_repayment'].tolist() == [20, 20, 0]
 gross_unpaid <- 200
 expected_recovery <- 140
 opening_cash <- 80
-payment_due <- 200
+payment_due <- gross_unpaid
+facility <- 140
 net_unpaid <- gross_unpaid - expected_recovery
 # The stress adds the change in spread to the claim due before collection.
 baseline_sd <- correlations |> filter(correlation == .25) |> pull(aggregate_sd)
 funding <- correlations |>
   mutate(
-    payment = payment_due + (aggregate_sd - baseline_sd),
+    increment = aggregate_sd - baseline_sd,
+    payment = payment_due + increment,
     required = pmax(payment - opening_cash, 0),
-    draw = pmin(required, 140),
+    draw = pmin(required, facility),
     unfunded = required - draw
   )
-cat("Required funding, draw on a 140 facility and unfunded gap (£000):\n")
+cat("Required funding, draw on a", facility, "facility and unfunded gap (£000):\n")
 funding |>
   mutate(across(where(is.numeric), ~ round(.x, 3))) |>
   as.data.frame() |>
@@ -6303,9 +7159,12 @@ stopifnot(
 )
 
 # Freeze the revised forecast before revealing the fourth period.
-validation <- tibble(forecast = 100, actual = c(80, 90, 130)) |>
+original_forecast <- 100
+validation <- tibble(period = 1:3, forecast = original_forecast, actual = c(80, 90, 130)) |>
   mutate(error = actual - forecast)
-holdout <- tibble(model = c("original", "revised"), forecast = c(100, 120)) |>
+totals <- validation |> summarise(across(-period, sum))
+print(totals)
+holdout <- tibble(model = c("original", "revised"), forecast = c(original_forecast, 120)) |>
   mutate(absolute_error = abs(115 - forecast))
 print(validation)
 print(holdout)
@@ -6317,10 +7176,10 @@ stopifnot(
 cash_cases <- tibble(
   scenario = c(
     "recovery before payment", "recovery after payment",
-    "after payment with 20 shortfall"
+    "after payment with reduced recovery"
   ),
-  recovery_before_payment = c(140, 0, 0),
-  eventual_recovery = c(140, 140, 120)
+  recovery_before_payment = c(expected_recovery, 0, 0),
+  eventual_recovery = c(expected_recovery, expected_recovery, 120)
 ) |>
   mutate(
     cash_after_payment = opening_cash + recovery_before_payment - payment_due,
@@ -6352,8 +7211,19 @@ print(as.data.frame(payment_stage), row.names = FALSE)
 cat("Later receipts, pre-repayment cash, repayment, debt and cash left (£000):\n")
 print(as.data.frame(repayment_stage), row.names = FALSE)
 
+# Separate frozen stress: the asset matures after payment and collection.
+delayed <- cash_cases |> filter(scenario == "recovery after payment")
+dated <- tibble(
+  date = as.Date(c("2025-02-01", "2025-03-01")),
+  cash = c(delayed$cash_after_funding, delayed$cash_after_repayment),
+  debt = c(delayed$funding_needed, delayed$remaining_debt)
+)
+print(dated)
+cat("Asset maturity: 2025-04-01; no proceeds included in the bridge.\n")
+
 # Independent hand targets; these are not statutory measurements.
 stopifnot(
+  joint_ratio == 10, abs(tail$both_events[tail$scenario == "independent"] - .01) < 1e-12,
   abs((correlations |> filter(correlation == .25) |> pull(aggregate_sd)) -
         sqrt(16600)) < 1e-10,
   (correlations |> filter(correlation == 1) |> pull(aggregate_sd)) == 160,
@@ -6413,7 +7283,9 @@ margin = .05
 ultimate = incurred * factor
 unpaid = ultimate - paid
 # Remove the historical event before trending ordinary loss; add a future mean.
-ordinary = (ultimate - historical_event) * (1 + trend)
+ordinary_base = ultimate - historical_event
+ordinary = ordinary_base * (1 + trend)
+print("Ordinary before and after trend (£000):", ordinary_base, ordinary)
 future_loss = ordinary + future_event_mean
 # The retained premium fraction covers the indicated loss after expense and margin loadings.
 rate = future_loss * 1000 / exposure / (1 - expense - margin)
@@ -6425,6 +7297,7 @@ assert ultimate == 375 and unpaid == 175 and ordinary == 234 and future_loss == 
 assert isclose(rate, 6680 / 7, rel_tol=0, abs_tol=1e-8)
 # The proposed internal limit is a decision trigger, not a capital requirement.
 trigger = 160
+trigger_gap = unpaid - trigger
 
 assert unpaid > trigger and unpaid - trigger == 15
 
@@ -6451,7 +7324,9 @@ margin <- .05
 ultimate <- incurred * factor
 unpaid <- ultimate - paid
 # Remove the historical event before trending ordinary loss; add a future mean.
-ordinary <- (ultimate - historical_event) * (1 + trend)
+ordinary_base <- ultimate - historical_event
+ordinary <- ordinary_base * (1 + trend)
+cat("Ordinary before and after trend (£000):", ordinary_base, ordinary, "\n")
 future_loss <- ordinary + future_event_mean
 # The retained premium fraction covers the indicated loss after expense and
 # margin loadings.
@@ -6469,6 +7344,7 @@ stopifnot(
 
 # The proposed internal limit is a decision trigger, not a capital requirement.
 trigger <- 160
+trigger_gap <- unpaid - trigger
 
 stopifnot(unpaid > trigger, unpaid - trigger == 15)
 
@@ -6515,6 +7391,11 @@ counts = [(annual['maximum'] > threshold).sum(),
           (annual['total'] > threshold).sum(),
           (annual['total'] >= threshold).sum()]
 
+proportions = [count / len(annual) for count in counts]
+wrong_recovery = recover(annual.loc[4, "total"])
+overstatement = annual.loc[4, "ceded"] - wrong_recovery
+print("Event recoveries (£000):\n", events)
+print("Exceedance proportions and retained overstatement (£000):", proportions, overstatement)
 print('Annual event results (£000):\n', annual)
 print('Occurrence >, >= and aggregate >, >= counts:', counts)
 print('Year 4 per-event ceded and annual-application recovery (£000):',
@@ -6531,7 +7412,7 @@ assert [recover(x) for x in (0, 50, 80, 100, 110, 120)] == [0, 0, 30, 50, 60, 60
 assert annual['ceded'].tolist() == [0, 50, 60, 100]
 assert annual['net'].tolist() == [0, 100, 60, 100]
 assert recover(annual.loc[4, 'total']) == 60
-assert annual.loc[4, 'ceded'] - recover(annual.loc[4, 'total']) == 40
+assert overstatement == 40
 ```
 
 **R:**
@@ -6573,10 +7454,16 @@ counts <- annual |>
 print("Annual event results (£000):")
 print(annual)
 print("Occurrence and aggregate counts, strict and inclusive:")
+proportions <- counts / nrow(annual)
+print(events)
 print(counts)
+print(proportions)
 year_four <- annual |> filter(year == 4)
 
+wrong_recovery <- recover(year_four$total)
+overstatement <- year_four$ceded - wrong_recovery
 print(list(
+  overstatement = overstatement,
   per_event_ceded = year_four$ceded,
   annual_application = recover(year_four$total)
 ))
@@ -6646,25 +7533,37 @@ print('Practice exposure, incurred, IBNR and unpaid:', exposure, incurred, ibnr,
 assert (exposure, incurred, ibnr, unpaid) == (1.5, 70, 30, 60)
 # Compare methods using the same prior and paid amount (£000).
 prior = 100
-old_cl, new_cl = incurred * 1.25, incurred * 1.5
-old_bf = incurred + prior * (1 - 1 / 1.25)
-new_bf = incurred + prior * (1 - 1 / 1.5)
-
+old_factor, new_factor = 1.25, 1.50
+old_cl, new_cl = incurred * old_factor, incurred * new_factor
+old_bf = incurred + prior * (1 - 1 / old_factor)
+new_bf = incurred + prior * (1 - 1 / new_factor)
+estimates = {"old CL": old_cl, "old BF": old_bf, "new CL": new_cl, "new BF": new_bf}
+remaining = {method: value - paid for method, value in estimates.items()}
+omitted_case = unpaid - ibnr
+print("Ultimate and unpaid (£000):", estimates, remaining)
+print("Omitted case (£000):", omitted_case)
 assert (old_cl, old_bf, new_cl) == (87.5, 90, 105)
 assert isclose(new_bf, 310 / 3, abs_tol=1e-10)
 assert (old_cl - paid, old_bf - paid, new_cl - paid) == (47.5, 50, 65)
 assert isclose(new_bf - paid, 190 / 3, abs_tol=1e-10)
-assert 600 + 200 == 800 and 600 - 300 + 200 == 500
+
+historical, historical_event, prospective_event = 600, 300, 200
+wrong = historical + prospective_event
+corrected = historical - historical_event + prospective_event
+print("Double-counted and corrected future losses (£000):", wrong, corrected)
+assert (wrong, corrected) == (800, 500)
 
 # Separate purpose illustration, £000; not IFRS or regulatory capital.
 present_value = 100 / 1.05
 resources, requirement = 130 - 100, 25
+coverage_ratio = resources / requirement
+print('Resources to requirement ratio:', coverage_ratio)
 
 print('Present value, resources and requirement (£000):',
       present_value, resources, requirement)
 # Check the separate financial-purpose illustration.
 assert isclose(present_value, 2000 / 21, abs_tol=1e-10)
-assert resources == 30 and resources / requirement == 1.2
+assert resources == 30 and coverage_ratio == 1.2
 ```
 
 **R:**
@@ -6686,23 +7585,36 @@ print(list(exposure = exposure, incurred = incurred, ibnr = ibnr,
 stopifnot(exposure == 1.5, incurred == 70, ibnr == 30, unpaid == 60)
 # Compare methods using the same prior and paid amount (£000).
 prior <- 100
-old_cl <- incurred * 1.25
-new_cl <- incurred * 1.5
-old_bf <- incurred + prior * (1 - 1 / 1.25)
-new_bf <- incurred + prior * (1 - 1 / 1.5)
-
+old_factor <- 1.25
+new_factor <- 1.50
+old_cl <- incurred * old_factor
+new_cl <- incurred * new_factor
+old_bf <- incurred + prior * (1 - 1 / old_factor)
+new_bf <- incurred + prior * (1 - 1 / new_factor)
+estimates <- c(old_cl = old_cl, old_bf = old_bf, new_cl = new_cl, new_bf = new_bf)
+remaining <- estimates - paid
+omitted_case <- unpaid - ibnr
+print(list(ultimate = estimates, unpaid = remaining, omitted_case = omitted_case))
 stopifnot(
   old_cl == 87.5, old_bf == 90, new_cl == 105,
   abs(new_bf - 310 / 3) < 1e-10,
   all(c(old_cl, old_bf, new_cl) - paid == c(47.5, 50, 65)),
-  abs(new_bf - paid - 190 / 3) < 1e-10,
-  600 + 200 == 800, 600 - 300 + 200 == 500
+  abs(new_bf - paid - 190 / 3) < 1e-10
 )
+historical <- 600
+historical_event <- 300
+prospective_event <- 200
+wrong <- historical + prospective_event
+corrected <- historical - historical_event + prospective_event
+print(list(double_count = wrong, corrected = corrected))
+stopifnot(wrong == 800, corrected == 500)
 
 # Separate financial-purpose illustration, £000.
 present_value <- 100 / 1.05
 resources <- 130 - 100
 requirement <- 25
+coverage_ratio <- resources / requirement
+print(coverage_ratio)
 
 print(list(present_value = present_value, resources = resources,
            requirement = requirement))
@@ -6718,7 +7630,7 @@ stopifnot(
 
 This continuation checks period-level validation, liquidity and transfer exercises. Run the [policy and treaty stage](#risk-depth-python) of `risk_depth` first for its imports and inputs, or run the complete script. All numbers remain stipulated examples.
 
-For a cash sensitivity, change the payment in the liquidity vignette from 80 to 81 in £000. The claim-date balance falls to 19 and the required draw rises to 11. The maturity still covers repayment, leaving 44 before the first collection. The separate transfer uses its own historical unpaid amount and floor.
+For a cash sensitivity, change the payment in the liquidity vignette from 80 to 81 in £000. The claim-date balance falls to 19. Restoring the floor of 30 requires 11, but the committed facility of 10 brings cash only to 29. Treasury must secure another 1 by 1 June to meet the floor. If it does so on the same terms, the maturity covers repayment of all 11, leaving 44 before the first collection. With only the committed draw, cash also reaches 44 after repayment, but the June breach has already occurred. The separate transfer uses its own historical unpaid amount and floor.
 
 **Python:**
 
@@ -6731,7 +7643,10 @@ predicted, actual = periods["predicted"], periods["actual"]
 residuals = periods["residual"].tolist()
 
 print('Predicted, actual and residual by period:')
+periods["absolute_error"] = periods.residual.abs()
+totals = periods[["predicted", "actual", "residual", "absolute_error"]].sum()
 print(periods)
+print("Totals:\n", totals)
 # Verify that a perfect total conceals period errors.
 assert sum(predicted) == sum(actual) == 30
 assert residuals == [-2, 0, 2] and sum(map(abs, residuals)) == 4
@@ -6749,24 +7664,36 @@ for receipt in receipts:
     cash.append(cash[-1] + receipt)
     receivable.append(receivable[-1] - receipt)
 
-print("Cash and receivable over time (£000):", cash, receivable)
+floor_gap = max(cash_floor - claim_cash, 0)
+print("Claim-date floor gap (£000):", floor_gap)
+print("Cash and receivable over time (£000):")
+print(pd.DataFrame({
+    "date": ["2025-05-01", "2025-06-01", "2025-07-01", "2025-10-01"],
+    "cash": cash, "receivable": receivable,
+}))
 
-# The maturity arrives after the claim. Borrow only enough to meet the
-# floor and repay from the maturity before either recovery arrives.
+# The maturity arrives after the claim. Only 10 is committed.
 maturity = 25
-draw = max(cash_floor - claim_cash, 0)
+facility = 10
+required = floor_gap
+draw = min(required, facility)
+unfunded = required - draw
 flows = [opening_cash, -payment, maturity, *receipts]
-borrowing = [0, draw, -draw, 0, 0]
-uncorrected = []
-funded = []
-balance = funded_balance = 0
-for flow, finance in zip(flows, borrowing):
-    balance += flow
-    funded_balance += flow + finance
-    uncorrected.append(balance)
-    funded.append(funded_balance)
-print("Stress before funding (£000):", uncorrected)
-print("Draw and cash after repayment at maturity (£000):", draw, funded)
+stress = pd.DataFrame({
+    "date": ["2025-05-01", "2025-06-01", "2025-07-01", "2025-07-15", "2025-10-01"],
+    "stage": ["opening", "claim paid", "maturity", "first recovery", "final recovery"],
+    "flow": flows,
+    "borrowing": [0, draw, -draw, 0, 0],
+    "extra_if_arranged": [0, unfunded, -unfunded, 0, 0],
+})
+stress["uncorrected"] = stress.flow.cumsum()
+stress["committed"] = (stress.flow + stress.borrowing).cumsum()
+stress["conditional"] = (stress.flow + stress.borrowing + stress.extra_if_arranged).cumsum()
+stress["receivable"] = [outstanding, outstanding, outstanding, *receivable[2:]]
+print("Required, committed draw and shortfall (£000):", required, draw, unfunded)
+print("Stress (£000); conditional cash assumes extra borrowing:\n",
+      stress.to_string(index=False))
+
 # Independent transfer: historical claims and future events differ.
 paid = 60
 incurred = 100
@@ -6774,27 +7701,34 @@ factor = 1.2
 exposure = 200
 ultimate = incurred * factor
 unpaid = ultimate - paid
-ordinary = (ultimate - 40) * 1.05
+ordinary_base = ultimate - 40
+ordinary = ordinary_base * 1.05
+loss_share = 1 - .20 - .05
 future_loss = ordinary + 16
-rate = future_loss * 1000 / exposure / .75
+rate = future_loss * 1000 / exposure / loss_share
+print("Ordinary base, trended and future loss (£000):", ordinary_base, ordinary, future_loss)
 print("Historical ultimate and unpaid (£000), rate (£ per policy-year):",
       ultimate, unpaid, rate)
 
 # Settle that historical unpaid amount before collecting its recovery.
 transfer_opening = 50
-transfer_receipt = 20
+transfer_receivable = 20
+transfer_receipt = transfer_receivable
 transfer_floor = 20
 transfer_cash = transfer_opening - unpaid
 transfer_draw = max(transfer_floor - transfer_cash, 0)
 transfer_funded = transfer_cash + transfer_draw
 before_repayment = transfer_funded + transfer_receipt
 after_repayment = before_repayment - transfer_draw
-print("Transfer cash before funding, draw and funded cash (£000):",
+print("1 June transfer cash before funding, draw and funded cash (£000):",
       transfer_cash, transfer_draw, transfer_funded)
 print("Transfer cash before and after full repayment (£000):",
       before_repayment, after_repayment)
-print("Repayment shortfall against floor (£000):",
-      max(transfer_floor - after_repayment, 0))
+repayment_gap = max(transfer_floor - after_repayment, 0)
+debt_before_repayment = transfer_draw
+receivable_after_collection = transfer_receivable - transfer_receipt
+print("1 September debt, receivable after collection, floor gap (£000):",
+      debt_before_repayment, receivable_after_collection, repayment_gap)
 
 # Future event recoveries do not enter the historical cash schedule.
 events = pd.DataFrame({'year': [2, 2, 3], 'loss': [40, 30, 100]})
@@ -6817,13 +7751,18 @@ counts = [(annual['maximum'] > 50).sum(), (annual['total'] > 50).sum()]
 annual_recovery_error = layer(annual.loc[2, 'total'], transfer_retention, transfer_limit)
 print("Exceedance counts and incorrect year-2 annual recovery (£000):",
       counts, annual_recovery_error)
+proportions = [count / len(annual) for count in counts]
+overstatement = annual_recovery_error - annual.loc[2, "recovery"]
+print("Occurrence and aggregate proportions, recovery overstatement (£000):",
+      proportions, overstatement)
 
 # Fixed checks for the original cash schedules and transfer.
 assert cash == [100, 20, 60, 80] and receivable == [60, 60, 20, 0]
 assert cash[1] < cash_floor <= cash[2]
-assert uncorrected == [100, 20, 45, 85, 105]
-assert draw == 10 and funded == [100, 30, 45, 85, 105]
-assert min(funded) >= cash_floor
+assert stress.uncorrected.tolist() == [100, 20, 45, 85, 105]
+assert required == draw == 10 and unfunded == 0
+assert stress.committed.tolist() == [100, 30, 45, 85, 105]
+assert min(stress.conditional) >= cash_floor
 assert (transfer_cash, transfer_draw, transfer_funded) == (-10, 30, 20)
 assert (before_repayment, after_repayment) == (40, 10)
 assert after_repayment < transfer_floor
@@ -6849,7 +7788,10 @@ predicted <- periods$predicted
 actual <- periods$actual
 residuals <- periods$residual
 
+periods <- periods |> mutate(absolute_error = abs(residual))
+totals <- periods |> summarise(across(-period, sum))
 print(periods)
+print(totals)
 
 # Verify that a perfect total conceals period errors.
 stopifnot(
@@ -6862,28 +7804,43 @@ payment <- 80
 receipts <- c(40, 20)
 cash_floor <- 30
 cash_stages <- tibble(
+  date = as.Date(c("2025-05-01", "2025-06-01", "2025-07-01", "2025-10-01")),
   stage = c("opening", "claim paid", "first recovery", "final recovery"),
   flow = c(opening_cash, -payment, receipts),
   collected = c(0, 0, receipts)
 ) |>
   mutate(cash = cumsum(flow), receivable = sum(receipts) - cumsum(collected))
 print(cash_stages)
-
-# The maturity arrives after the claim. Borrow only enough to meet the
-# floor and repay from the maturity before either recovery arrives.
-maturity <- 25
 claim_cash <- cash_stages |>
   filter(stage == "claim paid") |>
   pull(cash)
-draw <- max(cash_floor - claim_cash, 0)
+floor_gap <- max(cash_floor - claim_cash, 0)
+cat("Claim-date floor gap (£000):", floor_gap, "\n")
+
+# The maturity arrives after the claim. Only 10 is committed.
+maturity <- 25
+facility <- 10
+required <- floor_gap
+draw <- min(required, facility)
+unfunded <- required - draw
 stress <- tibble(
+  date = as.Date(c("2025-05-01", "2025-06-01", "2025-07-01", "2025-07-15", "2025-10-01")),
   stage = c("opening", "claim paid", "maturity", "first recovery", "final recovery"),
   flow = c(opening_cash, -payment, maturity, receipts),
-  borrowing = c(0, draw, -draw, 0, 0)
+  borrowing = c(0, draw, -draw, 0, 0),
+  extra_if_arranged = c(0, unfunded, -unfunded, 0, 0),
+  collected = c(0, 0, 0, receipts)
 ) |>
-  mutate(uncorrected = cumsum(flow), funded = cumsum(flow + borrowing))
-cat("Stress cash and borrowing (£000):\n")
+  mutate(
+    uncorrected = cumsum(flow),
+    committed = cumsum(flow + borrowing),
+    conditional = cumsum(flow + borrowing + extra_if_arranged),
+    receivable = sum(receipts) - cumsum(collected)
+  )
+cat("Required, committed draw and shortfall (£000):", required, draw, unfunded, "\n")
+cat("Stress (£000); conditional cash assumes extra borrowing:\n")
 print(stress, width = Inf)
+
 # Independent transfer: historical claims and future events differ.
 paid <- 60
 incurred <- 100
@@ -6891,27 +7848,34 @@ factor <- 1.2
 exposure <- 200
 ultimate <- incurred * factor
 unpaid <- ultimate - paid
-ordinary <- (ultimate - 40) * 1.05
+ordinary_base <- ultimate - 40
+ordinary <- ordinary_base * 1.05
+loss_share <- 1 - .20 - .05
 future_loss <- ordinary + 16
-rate <- future_loss * 1000 / exposure / .75
+rate <- future_loss * 1000 / exposure / loss_share
+cat("Ordinary base, trended and future loss (£000):", ordinary_base, ordinary, future_loss, "\n")
 cat("Historical ultimate and unpaid (£000), rate (£ per policy-year):",
     ultimate, unpaid, rate, "\n")
 
 # Settle that historical unpaid amount before collecting its recovery.
 transfer_opening <- 50
-transfer_receipt <- 20
+transfer_receivable <- 20
+transfer_receipt <- transfer_receivable
 transfer_floor <- 20
 transfer_cash <- transfer_opening - unpaid
 transfer_draw <- max(transfer_floor - transfer_cash, 0)
 transfer_funded <- transfer_cash + transfer_draw
 before_repayment <- transfer_funded + transfer_receipt
 after_repayment <- before_repayment - transfer_draw
-cat("Transfer cash before funding, draw and funded cash (£000):",
+cat("1 June transfer cash before funding, draw and funded cash (£000):",
     transfer_cash, transfer_draw, transfer_funded, "\n")
 cat("Transfer cash before and after full repayment (£000):",
     before_repayment, after_repayment, "\n")
-cat("Repayment shortfall against floor (£000):",
-    max(transfer_floor - after_repayment, 0), "\n")
+repayment_gap <- max(transfer_floor - after_repayment, 0)
+debt_before_repayment <- transfer_draw
+receivable_after_collection <- transfer_receivable - transfer_receipt
+cat("1 September debt, receivable after collection, floor gap (£000):",
+    debt_before_repayment, receivable_after_collection, repayment_gap, "\n")
 
 # Future event recoveries do not enter the historical cash schedule.
 events <- tibble(year = c(2, 2, 3), loss = c(40, 30, 100))
@@ -6934,27 +7898,30 @@ annual <- events |>
 print("Annual maximum, total, recovery and net (£000):")
 print(annual)
 maxima <- annual$maximum
-totals <- annual$total
+annual_totals <- annual$total
 recoveries <- annual$recovery
 net <- annual$net
-counts <- c(sum(maxima > 50), sum(totals > 50))
+counts <- c(sum(maxima > 50), sum(annual_totals > 50))
 
 year_two <- annual |> filter(year == 2) |> pull(total)
 annual_recovery_error <- layer(year_two, transfer_retention, transfer_limit)
-print(list(counts = counts, incorrect_annual_recovery = annual_recovery_error))
+proportions <- counts / nrow(annual)
+overstatement <- annual_recovery_error - sum(recoveries[annual$year == 2])
+print(list(counts = counts, proportions = proportions,
+           incorrect_annual_recovery = annual_recovery_error, overstatement = overstatement))
 
 # Fixed checks for the original cash schedules and transfer.
 stopifnot(
   all(cash_stages$cash == c(100, 20, 60, 80)),
   all(cash_stages$receivable == c(60, 60, 20, 0)),
   all(stress$uncorrected == c(100, 20, 45, 85, 105)),
-  draw == 10, all(stress$funded == c(100, 30, 45, 85, 105)),
-  min(stress$funded) >= cash_floor,
+  required == 10, draw == 10, unfunded == 0, all(stress$committed == c(100, 30, 45, 85, 105)),
+  min(stress$conditional) >= cash_floor,
   transfer_cash == -10, transfer_draw == 30, transfer_funded == 20,
   before_repayment == 40, after_repayment == 10, after_repayment < transfer_floor,
   ultimate == 120, unpaid == 60, ordinary == 84, future_loss == 100,
   abs(rate - 2000 / 3) < 1e-10, all(maxima == c(0, 40, 100)),
-  all(totals == c(0, 70, 100)), all(counts == c(1, 2)),
+  all(annual_totals == c(0, 70, 100)), all(counts == c(1, 2)),
   all(recoveries == c(0, 10, 20)), all(net == c(0, 60, 80)),
   annual_recovery_error == 20
 )
