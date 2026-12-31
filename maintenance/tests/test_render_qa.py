@@ -16,6 +16,28 @@ SPEC.loader.exec_module(MODULE)
 
 
 class RenderQATests(unittest.TestCase):
+    def test_pdf_edges_use_each_page_size_and_distinguish_crossing_from_proximity(self):
+        bounds = """<html xmlns="http://www.w3.org/1999/xhtml"><body><doc>
+        <page width="612" height="792">
+          <word xMin="12" yMin="50" xMax="100" yMax="60">normal</word>
+        </page>
+        <page width="400" height="300">
+          <word xMin="8" yMin="10" xMax="80" yMax="20">near</word>
+          <word xMin="300" yMin="100" xMax="403" yMax="120">clipped</word>
+        </page>
+        <page width="600" height="400">
+          <word xMin="100" yMin="350" xMax="230" yMax="395">footer</word>
+        </page>
+        <page width="612" height="792"/>
+        </doc></body></html>"""
+        self.assertEqual(MODULE.page_edge_findings(bounds, 4), [
+            "Page 2 (400 × 300 pt): beyond right edge, clearance -3.00 pt, word 'clipped'",
+            "Page 3 (600 × 400 pt): near bottom edge, clearance +5.00 pt, word 'footer'",
+            "Page 4: no extractable words",
+        ])
+        with self.assertRaisesRegex(ValueError, "Expected 5 pages"):
+            MODULE.page_edge_findings(bounds, 5)
+
     def test_heading_filter_preserves_shifted_tags_ids_and_numbering(self):
         pandoc = os.environ.get("PANDOC", "pandoc")
         if not shutil.which(pandoc):
