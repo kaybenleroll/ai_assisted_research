@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from primer_markdown import outside_fences
+from primer_markdown import clean_field, outside_fences
 
 
 ROUTE_TIERS = {"primary", "alternative", "reference-only"}
@@ -49,10 +49,6 @@ class Row:
         self.malformed = malformed
 
 
-def _clean(value: str) -> str:
-    return re.sub(r"\s+", " ", value.strip().strip("`"))
-
-
 def _is_placeholder(value: str) -> bool:
     return not value or bool(PLACEHOLDER_RE.search(value))
 
@@ -66,10 +62,10 @@ def _metadata(text: str, required: tuple[str, ...], errors: list[str], kind: str
             break
         match = re.match(r"^\s*-\s*([^:]+):\s*(.*?)\s*$", line)
         if match:
-            key = _clean(match.group(1))
+            key = clean_field(match.group(1))
             if key in found and (key in required or key == "Readiness decision"):
                 errors.append(f"{kind}:{number}: duplicate metadata '{key}'")
-            found[key] = _clean(match.group(2))
+            found[key] = clean_field(match.group(2))
             locations[key] = number
     metadata_start = min((locations[key] for key in required if key in locations), default=1)
     for field in required:
@@ -88,7 +84,7 @@ def _headings(text: str) -> set[str]:
 def _cells(line: str) -> list[str]:
     # Remove only the outer delimiters, preserving empty first and last cells.
     content = line.strip().removeprefix("|").removesuffix("|")
-    return [_clean(cell) for cell in content.split("|")]
+    return [clean_field(cell) for cell in content.split("|")]
 
 
 def _tables(text: str) -> list[tuple[int, list[str], list[Row]]]:

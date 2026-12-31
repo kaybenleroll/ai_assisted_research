@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from primer_markdown import outside_fences
+from primer_markdown import clean_field, outside_fences
 
 ROOT = Path(__file__).resolve().parents[3]
 NUMERICAL = runpy.run_path(str(Path(__file__).with_name("primer_numerical.py")))
@@ -44,7 +44,7 @@ def metadata(text: str, *, require_source: bool = False) -> dict[str, str]:
     for line in outside_fences(text).splitlines():
         match = METADATA_RE.match(line)
         if match:
-            key = match.group(1).strip()
+            key = clean_field(match.group(1))
             if require_source and key == "Source revision" and key in found:
                 raise ValueError("audit: duplicate Source revision")
             found[key] = match.group(2).strip().strip("`")

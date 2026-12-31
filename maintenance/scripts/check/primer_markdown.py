@@ -3,6 +3,11 @@
 import re
 
 
+def clean_field(value: str) -> str:
+    """Normalise whitespace and optional inline code delimiters in a field."""
+    return re.sub(r"\s+", " ", value.strip().strip("`"))
+
+
 def outside_fences(text: str) -> str:
     """Mask literal examples while preserving line numbers and character offsets."""
     lines = text.splitlines(keepends=True)

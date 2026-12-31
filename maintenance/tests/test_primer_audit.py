@@ -183,14 +183,21 @@ class PrimerAuditTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             audit = Path(temporary) / "audit.md"
             command = [sys.executable, "-I", str(SCRIPT), "--print-source-revision", str(audit)]
-            example = "~~~md\n- Source revision: deadbeef\n~~~\n"
+            example = "~~~md\n- Source revision: deadbeef\n- `Source  revision`: deadbeef\n~~~\n"
             actual = "- Source revision: `abcdef123`\n"
-            audit.write_text(example + actual, encoding="utf-8")
-            result = subprocess.run(command, capture_output=True, text=True)
-            self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertEqual(result.stdout, "abcdef123\n")
-            for text in (example, "- Source revision: HEAD\n", actual + actual,
-                         "- Source revision: $(echo abcdef123)\n"):
+            for key in ("Source revision", "Source  revision", "`Source revision`", "`Source  revision`"):
+                with self.subTest(key=key):
+                    field = f"- {key}: `abcdef123`\n"
+                    audit.write_text(example + field, encoding="utf-8")
+                    result = subprocess.run(command, capture_output=True, text=True)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(result.stdout, "abcdef123\n")
+                    audit.write_text(actual + field, encoding="utf-8")
+                    result = subprocess.run(command, capture_output=True, text=True)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertEqual(result.stdout, "")
+                    self.assertIn("duplicate Source revision", result.stderr)
+            for text in (example, "- Source revision: HEAD\n", "- `Source revision`: $(echo abcdef123)\n"):
                 with self.subTest(text=text):
                     audit.write_text(text, encoding="utf-8")
                     result = subprocess.run(command, capture_output=True, text=True)
