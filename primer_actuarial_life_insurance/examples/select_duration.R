@@ -25,7 +25,8 @@ experience <- experience |> mutate(observed_rate = observed_deaths / exposure)
 early <- filter(experience, duration == "early select")
 later <- filter(experience, duration == "later ultimate")
 slope <- later$reference_rate / early$reference_rate
-print(list(opening = sum(experience$exposure), expected = sum(experience$expected_deaths),
+print(list(opening = sum(experience$exposure),
+           expected = sum(experience$expected_deaths),
            observed = sum(experience$observed_deaths),
            adjusted = sum(experience$flat_adjusted_expected), slope = slope))
 print(as.data.frame(experience), digits = 9)
@@ -39,7 +40,8 @@ for (tolerance in c(0.05, 0.025)) {
   threshold <- (1.96 / tolerance)^2
   weight <- min(1, sqrt(expected_events / threshold))
   blend <- weight * local_rate + (1 - weight) * external_rate
-  print(list(tolerance = tolerance, threshold = threshold, weight = weight, blend = blend))
+  print(list(tolerance = tolerance, threshold = threshold,
+             weight = weight, blend = blend))
 }
 
 # Convert the illustrative central rate under a constant force.
@@ -67,7 +69,8 @@ print(list(observed_rate = observed_rate, expected_lapses = expected_lapses,
 # Independent hand benchmarks: 20/15, 10 - 20/3, and 10 - 40/3.
 stopifnot(abs(multiplier - 4 / 3) < 1e-12)
 stopifnot(slope == 2, all(experience$observed_rate == 0.02),
-          abs(threshold - 6146.56) < 1e-8, weight == 0.25, abs(blend - 0.0105) < 1e-12,
+          abs(threshold - 6146.56) < 1e-8, weight == 0.25,
+          abs(blend - 0.0105) < 1e-12,
           abs(survivors - 99004.9833749168) < 1e-8,
           expected_lapses == 32, actual_to_expected == 0.75)
 stopifnot(abs(early$observed_minus_adjusted - 10 / 3) < 1e-12)

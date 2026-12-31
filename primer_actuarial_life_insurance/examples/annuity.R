@@ -22,7 +22,8 @@ value_annuity <- function(q, certain_years) {
       cohort_income = entrants * expected_income,
       payment_pv = expected_income * discount
     ) |>
-    select(year, survival, payment_probability, discount, recipients, expected_income, cohort_income, payment_pv)
+    select(year, survival, payment_probability, discount, recipients,
+           expected_income, cohort_income, payment_pv)
 
   list(table = table, value = sum(table$payment_pv))
 }

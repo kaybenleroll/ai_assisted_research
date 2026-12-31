@@ -66,8 +66,10 @@ alternative_value <- guarantee * v - waived_premium
 waived_and_fee <- waived_premium + alteration_expense
 alternative_paid_up <- guarantee - waived_and_fee / v
 cat("Waived premium and alteration fee (£):", waived_and_fee, "\n")
-print(list(available = available, paid_up = paid_up, surrender_difference = surrender_difference,
-           alternative_value = alternative_value, alternative_paid_up = alternative_paid_up))
+print(list(available = available, paid_up = paid_up,
+           surrender_difference = surrender_difference,
+           alternative_value = alternative_value,
+           alternative_paid_up = alternative_paid_up))
 
 # A different fund: the unit price already allows for accrued expenses.
 fund_assets <- 2100000
@@ -79,7 +81,8 @@ net_assets <- fund_assets - accrued
 unit_price <- net_assets / outstanding
 holding_value <- held * unit_price
 expense_per_unit <- accrued / outstanding
-cat("Starting holding and accrued expense per unit (£):", holding_value, expense_per_unit, "\n")
+cat("Starting holding and accrued expense per unit (£):",
+    holding_value, expense_per_unit, "\n")
 cancelled <- policy_charge / unit_price
 remaining <- held - cancelled
 value <- remaining * unit_price
@@ -95,4 +98,5 @@ stopifnot(rising$payment == 1150, rising$gap == 50,
           falling$formula == 900, falling$payment == 1000,
           abs(paid_up - 957.90) < 1e-8, surrender_difference == 30,
           abs(alternative_paid_up - 986.70) < 1e-8,
-          remaining == 290, value == 580, double_charge == 560, double_expense == 550)
+          remaining == 290, value == 580,
+          double_charge == 560, double_expense == 550)

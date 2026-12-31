@@ -55,7 +55,8 @@ print("Permitted deviation (percentage points):", permitted_points)
 count = 400
 spread = normal_cutoff * math.sqrt(count)
 permitted = tolerance * count
-print("Count, approximate half-width and permitted deviation:", count, spread, permitted)
+print("Count, approximate half-width and permitted deviation:",
+      count, spread, permitted)
 print("Expected survivors under the constant force:", 100000 - expected_deaths)
 
 # Check independent identities and simple arithmetic benchmarks.

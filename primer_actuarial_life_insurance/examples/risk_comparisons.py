@@ -7,7 +7,9 @@ benefit = 100000
 interest = 0.03
 annual_expense = 20
 allowance = 10
-premium = policies * (benefit * issue_q / (1 + interest) + annual_expense + allowance)
+premium = policies * (
+    benefit * issue_q / (1 + interest) + annual_expense + allowance
+)
 claims = policies * issue_q * benefit
 shares = pd.DataFrame({"share": [0.0, 0.4, 0.6, 1.0]})
 shares["gross_premium"] = premium

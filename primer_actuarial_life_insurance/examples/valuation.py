@@ -55,7 +55,8 @@ matched_prospective = reserves[4] + allowance * sum((p * v) ** k for k in range(
 stress_increase = stress_reserve - reserves[5]
 matched_v5 = reserves[5] + allowance * sum((p * v) ** k for k in range(5))
 print(f"V5 increase={stress_increase:.6f}; matched prospective V5={matched_v5:.6f}")
-print(f"stress q={stress_q:.2%} fixed premium={premium:.6f} V5={stress_reserve:.6f}")
+print(f"stress q={stress_q:.2%} fixed premium={premium:.6f} "
+      f"V5={stress_reserve:.6f}")
 print(
     f"matched retrospective V4={retrospective:.6f} "
     f"prospective V4={matched_prospective:.6f}"
@@ -73,14 +74,16 @@ continuation = 1 - q - lapse
 lapse_reserves = {10: 0.0}
 for t in range(9, 3, -1):
     lapse_reserves[t] = (
-        (benefit * q + lapse * surrender_payment + continuation * lapse_reserves[t + 1]) * v
+        (benefit * q + lapse * surrender_payment
+         + continuation * lapse_reserves[t + 1]) * v
         - premium + expense
     )
 lapse_left = (lapse_reserves[4] + premium - expense) * (1 + i)
 continuing_value = continuation * lapse_reserves[5]
 lapse_right = benefit * q + lapse * surrender_payment + continuing_value
 print("Competing exits: continuation, V4, V5, continuing value and lapse payment:",
-      continuation, lapse_reserves[4], lapse_reserves[5], continuing_value, lapse * surrender_payment)
+      continuation, lapse_reserves[4], lapse_reserves[5],
+      continuing_value, lapse * surrender_payment)
 print("Competing-exit roll-forward (£):", lapse_left, lapse_right)
 print("No-lapse survivor contribution (£):", p * reserves[5])
 assert abs(lapse_left - lapse_right) < 1e-8

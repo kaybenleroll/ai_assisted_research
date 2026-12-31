@@ -47,7 +47,8 @@ for tolerance in (0.05, 0.025):
     threshold = (1.96 / tolerance) ** 2
     weight = min(1, (expected_events / threshold) ** 0.5)
     blend = weight * local_rate + (1 - weight) * external_rate
-    print("Tolerance, threshold, weight and blended rate:", tolerance, threshold, weight, blend)
+    print("Tolerance, threshold, weight and blended rate:",
+          tolerance, threshold, weight, blend)
 
 # Convert the illustrative central rate under a constant force.
 force, steps, lives = 0.01, 12, 100000
@@ -56,7 +57,8 @@ annual_survival = exp(-force)
 annual_death = 1 - annual_survival
 survivors = lives * annual_survival
 deaths = lives * annual_death
-print("Steps, approximate survival, limiting survival and annual death probability:", steps,
+print("Steps, approximate survival, limiting survival "
+      "and annual death probability:", steps,
       monthly_survival, annual_survival, annual_death)
 print("Expected deaths and survivors:", deaths, survivors)
 
@@ -75,5 +77,7 @@ assert abs(threshold - 6146.56) < 1e-8 and abs(weight - 0.25) < 1e-12
 assert abs(blend - 0.0105) < 1e-12
 assert abs(survivors - 99004.9833749168) < 1e-8
 assert expected_lapses == 32 and actual_to_expected == 0.75
-assert abs(by_duration.loc["early select", "observed_minus_adjusted"] - 10 / 3) < 1e-12
-assert abs(by_duration.loc["later ultimate", "observed_minus_adjusted"] + 10 / 3) < 1e-12
+assert abs(by_duration.loc["early select", "observed_minus_adjusted"]
+           - 10 / 3) < 1e-12
+assert abs(by_duration.loc["later ultimate", "observed_minus_adjusted"]
+           + 10 / 3) < 1e-12

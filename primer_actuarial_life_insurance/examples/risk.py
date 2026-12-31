@@ -44,7 +44,8 @@ first = ledger.set_index("year").loc[1]
 shortfall = first.recovery * failure_share
 actual_recovery = first.recovery - shortfall
 retained_cost = first.claims - actual_recovery
-print(f"Year-one actual recovery: {actual_recovery:.2f}; retained cost: {retained_cost:.2f}")
+print(f"Year-one actual recovery: {actual_recovery:.2f}; "
+      f"retained cost: {retained_cost:.2f}")
 print(f"Year-one recovery shortfall: {shortfall:.2f}")
 stressed_closing = first.closing - shortfall
 print(f"Stressed year-one closing assets: {stressed_closing:.2f}")
@@ -68,7 +69,8 @@ sleeve["net_flow"] = (
 )
 sleeve["cash_after_claims"] = 10000 + sleeve["net_flow"].cumsum()
 sleeve["opening_cash"] = sleeve.cash_after_claims.shift(fill_value=10000)
-columns = ["year", "policies", "opening_cash", "asset_maturity", "net_start", "retained_claims",
+columns = ["year", "policies", "opening_cash", "asset_maturity",
+           "net_start", "retained_claims",
            "net_flow", "cash_after_claims"]
 print(sleeve[columns].round(2).to_string(index=False))
 cash = sleeve.set_index("year").cash_after_claims
@@ -88,7 +90,8 @@ gap = stress_loss - resources
 margin = resources + extra - stress_loss
 print("Capital gap and margin after extra resources (£):", gap, margin)
 print("Ladder financing required (£):", max(0, -ladder.liquidity.min()))
-print("Ladder payments: assets and claims (£):", ladder.asset_cash.sum(), ladder.claim_cash.sum())
+print("Ladder payments: assets and claims (£):",
+      ladder.asset_cash.sum(), ladder.claim_cash.sum())
 # Fixed benchmarks for the original treaty, ladder and sleeve.
 assert (covered_recovery, retained, coverage_gap) == (360000, 640000, 40000)
 assert gap == 200000 and margin == 100000

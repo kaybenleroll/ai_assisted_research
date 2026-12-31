@@ -67,7 +67,8 @@ sleeve <- maturities |>
     opening_cash = lag(cash_after_claims, default = 10000)
   )
 print(sleeve |>
-        select(year, policies, opening_cash, asset_maturity, net_start, retained_claims,
+        select(year, policies, opening_cash, asset_maturity,
+               net_start, retained_claims,
                net_flow, cash_after_claims) |> as.data.frame(), digits = 10)
 
 # Separate coverage exclusion, with no counterparty failure.

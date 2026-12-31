@@ -71,7 +71,8 @@ print(
 )
 full_year_count = policies.termination_date.isna().sum()
 initial_proportion = initial / len(policies)
-print(f"Full years={full_year_count}; initial death proportion={initial_proportion:.2%}")
+print(f"Full years={full_year_count}; "
+      f"initial death proportion={initial_proportion:.2%}")
 observed_proportion = corrected / len(policies)
 print(f"corrected observed one-year death proportion={observed_proportion:.4%}")
 print(f"corrected central rate={corrected / person_years:.6f} per person-year")

@@ -61,7 +61,8 @@ for (t in 0:3) {
 matched_prospective <- reserves[5] + allowance * sum((p * v) ^ (0:5))
 stress_increase <- stress_reserve - reserves[6]
 matched_v5 <- reserves[6] + allowance * sum((p * v) ^ (0:4))
-cat(sprintf("V5 increase=%.6f; matched prospective V5=%.6f\n", stress_increase, matched_v5))
+cat(sprintf("V5 increase=%.6f; matched prospective V5=%.6f\n",
+            stress_increase, matched_v5))
 cat(sprintf("stress q=%.2f%% fixed premium=%.6f V5=%.6f\n",
             100 * stress_q, premium, stress_reserve))
 cat(sprintf(
@@ -92,7 +93,8 @@ continuing_value <- continuation * lapse_reserves[["5"]]
 lapse_right <- benefit * q + lapse * surrender_payment + continuing_value
 print(list(continuation = continuation, V4 = lapse_reserves[["4"]],
            V5 = lapse_reserves[["5"]], continuing_value = continuing_value,
-           lapse_payment = lapse * surrender_payment, left = lapse_left, right = lapse_right,
+           lapse_payment = lapse * surrender_payment,
+           left = lapse_left, right = lapse_right,
            no_lapse_survivor = p * reserves[6]))
 stopifnot(abs(lapse_left - lapse_right) < 1e-8,
           abs(lapse_reserves[["4"]] + 51.911839) < 1e-6,

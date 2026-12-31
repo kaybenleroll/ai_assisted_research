@@ -7,7 +7,8 @@ benefit <- 100000
 interest <- 0.03
 annual_expense <- 20
 allowance <- 10
-premium <- policies * (benefit * issue_q / (1 + interest) + annual_expense + allowance)
+premium <- policies * (benefit * issue_q / (1 + interest) +
+                       annual_expense + allowance)
 claims <- policies * issue_q * benefit
 shares <- tibble(share = c(0, 0.4, 0.6, 1)) |>
   mutate(

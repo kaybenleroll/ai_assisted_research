@@ -51,7 +51,8 @@ for floor in (100, 96):
 
     positions = pd.DataFrame({"issue": issue, "U": after_up, "D": after_down})
     print(f"Floor £{floor}")
-    print("Market and physical maturity expectations (£):", market_maturity, physical_maturity)
+    print("Market and physical maturity expectations (£):",
+          market_maturity, physical_maturity)
     print("Issue hedge after U and D (£):",
           issue["units"] * initial_fund * up + issue["cash"] * growth,
           issue["units"] * initial_fund * down + issue["cash"] * growth)

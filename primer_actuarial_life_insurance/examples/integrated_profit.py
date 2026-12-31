@@ -44,7 +44,8 @@ npv = initial + base["present_value"].sum()
 premium_factor = sum(discount)
 premium_increase = -npv / premium_factor
 required_premium = premium + premium_increase
-print("Premium factor and annual increase (£000):", premium_factor, premium_increase)
+print("Premium factor and annual increase (£000):",
+      premium_factor, premium_increase)
 print("Base (£000)")
 print(base.round(4).to_string())
 print(f"NPV: {npv:.2f}, break-even annual premium: {required_premium:.2f}")

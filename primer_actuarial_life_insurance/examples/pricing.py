@@ -2,7 +2,7 @@ import pandas as pd
 
 
 cohort_size = 1000
-# Separate three-policy extract. Count days from issue up to, but not including, exit.
+# Three-policy extract. Count days from issue up to, but excluding, exit.
 start = pd.Timestamp("2027-01-01")
 end = pd.Timestamp("2028-01-01")
 extract = pd.DataFrame({
@@ -20,7 +20,8 @@ print("Opening, deaths, lapses and closing:", len(extract),
 
 fragment_fraction = event_counts["death"] / len(extract)
 absent_records = cohort_size - len(extract)
-print("Fragment death fraction and absent records:", fragment_fraction, absent_records)
+print("Fragment death fraction and absent records:",
+      fragment_fraction, absent_records)
 
 # Same two rates, different population weights.
 mix = pd.DataFrame({"q": [0.005, 0.015], "portfolio": [200, 800]})

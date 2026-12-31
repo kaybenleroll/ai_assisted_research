@@ -34,6 +34,7 @@ targets <- tibble(
   expected_first = c(10300, -489700),
   expected_pv = c(84216.6113, -3920644.9488)
 )
-checks <- inner_join(results, targets, by = "mortality", relationship = "one-to-one")
+checks <- inner_join(results, targets, by = "mortality",
+                     relationship = "one-to-one")
 stopifnot(all(abs(checks$first_year - checks$expected_first) < 0.01))
 stopifnot(all(abs(checks$issue_date_pv - checks$expected_pv) < 0.01))

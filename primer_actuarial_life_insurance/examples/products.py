@@ -72,7 +72,8 @@ net_assets = fund_assets - accrued
 unit_price = net_assets / outstanding
 holding_value = held * unit_price
 expense_per_unit = accrued / outstanding
-print("Starting holding and accrued expense per unit (£):", holding_value, expense_per_unit)
+print("Starting holding and accrued expense per unit (£):",
+      holding_value, expense_per_unit)
 cancelled = policy_charge / unit_price
 remaining = held - cancelled
 value = remaining * unit_price
@@ -80,7 +81,8 @@ double_charge = value - policy_charge
 double_expense = value - held * expense_per_unit
 print("Fund transfer: net assets, price, cancelled, remaining and value:",
       net_assets, unit_price, cancelled, remaining, value)
-print("Double charge and double fund expense errors (£):", double_charge, double_expense)
+print("Double charge and double fund expense errors (£):",
+      double_charge, double_expense)
 
 by_index = index_cases.set_index("index")
 assert by_index.loc[230, "payment"] == 1150 and by_index.loc[230, "gap"] == 50

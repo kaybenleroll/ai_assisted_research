@@ -72,5 +72,6 @@ year_two_cash <- without_receipt + receivable
 cat("Year-two cash with recovery:", year_two_cash, "\n")
 cat("Year-two cash on default:", without_receipt, "\n")
 cat("Year-one backing without treaty or distribution (£000):",
-    opening_cash + bond_book + first_year$premium - stressed_claims - first_year$maintenance, "\n")
+    opening_cash + bond_book + first_year$premium -
+      stressed_claims - first_year$maintenance, "\n")
 stopifnot(eligible_backing + injection >= first_year$target)

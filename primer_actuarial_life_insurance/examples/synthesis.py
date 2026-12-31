@@ -41,5 +41,7 @@ assert claim_change.gross == 500000 and claim_change.retained == 300000
 
 # Hand checks for the three independent scenarios.
 assert by_fraction.total.to_dict() == {0.2: 620000, 0.6: 560000}
-assert bridge.set_index("adverse_change").loss.to_dict() == {30000: 0, 120000: 20000}
+assert bridge.set_index("adverse_change").loss.to_dict() == {
+    30000: 0, 120000: 20000
+}
 assert by_mortality.retained.to_dict() == {0.01: 600000, 0.015: 900000}

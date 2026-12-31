@@ -52,7 +52,8 @@ cat(sprintf("benefit=%.6f factor=%.6f\n", benefit_value, annuity_factor))
 cat(sprintf("net=%.6f gross=%.6f\n", net, premium))
 cat(sprintf("fixed-premium V5=%.6f survival10=%.9f\n", reserve, survival))
 cat(sprintf("tail_bound=%.6f\n", tail_bound))
-cat("Whole-life benefit EPV bounds (£):", benefit_value, benefit_value + tail_bound, "\n")
+cat("Whole-life benefit EPV bounds (£):",
+    benefit_value, benefit_value + tail_bound, "\n")
 stopifnot(abs(schedule$death[schedule$year == 2] - 0.995 * 0.006) < 1e-12)
 stopifnot(tail_bound >= 0, tail_bound <= benefit * v ^ 11)
 

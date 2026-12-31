@@ -56,7 +56,8 @@ print(f"benefit={benefit_value:.6f} factor={annuity_factor:.6f}")
 print(f"net={net:.6f} gross={premium:.6f}")
 print(f"fixed-premium V5={reserve:.6f} survival10={survival:.9f}")
 print(f"tail_bound={tail_bound:.6f}")
-print("Whole-life benefit EPV bounds (£):", benefit_value, benefit_value + tail_bound)
+print("Whole-life benefit EPV bounds (£):",
+      benefit_value, benefit_value + tail_bound)
 assert abs(schedule.set_index("year").loc[2, "death"] - 0.995 * 0.006) < 1e-12
 assert 0 <= tail_bound <= benefit * v ** 11
 

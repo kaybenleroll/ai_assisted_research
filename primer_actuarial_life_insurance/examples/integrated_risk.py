@@ -69,5 +69,6 @@ year_two_cash = without_receipt + receivable
 print("Year-two cash with recovery:", year_two_cash)
 print("Year-two cash on default:", without_receipt)
 print("Year-one backing without treaty or distribution (£000):",
-      opening_cash + bond_book + first.premium - stressed_claims - first.maintenance)
+      opening_cash + bond_book + first.premium
+      - stressed_claims - first.maintenance)
 assert eligible_backing + injection >= first.target

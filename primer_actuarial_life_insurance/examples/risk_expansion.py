@@ -31,7 +31,8 @@ payoff_at_average = max(expected_fund, floor)
 missed_top_up = expected_payout - payoff_at_average
 expected_top_up = expected_payout - expected_fund
 print("Expected top-up (£):", expected_top_up)
-print("Payoff at average fund and missed top-up (£):", payoff_at_average, missed_top_up)
+print("Payoff at average fund and missed top-up (£):",
+      payoff_at_average, missed_top_up)
 print('Expected fund and guaranteed payout:', expected_fund, expected_payout)
 wider = scenarios.copy()
 wider["fund"] = [60, 140]
@@ -54,7 +55,8 @@ revised_claims = revised_deaths * 100000
 revised_retained = revised_claims * (1 - cession)
 print("Recovery, uniform claims and understatement (£):",
       expected_recovery, uniform_claims, gross_claims - uniform_claims)
-print("Revised deaths, gross and retained claims:", revised_deaths, revised_claims, revised_retained)
+print("Revised deaths, gross and retained claims:",
+      revised_deaths, revised_claims, revised_retained)
 print('Expected deaths, gross claims, retained claims:',
       expected_deaths, gross_claims, retained_claims)
 # A simple reserve movement; all amounts are consistently in pounds.
@@ -113,7 +115,8 @@ assert post_tax_cash == 80
 # Discount cash available after the insurer's tax payment.
 discounted_post_tax = post_tax_cash / 1.05
 discounted_higher_tax = (pretax_cash - 30) / 1.05
-print("Higher-tax cash and value with tax omitted (£):", pretax_cash - 30, pretax_cash / 1.05)
+print("Higher-tax cash and value with tax omitted (£):",
+      pretax_cash - 30, pretax_cash / 1.05)
 print('Discounted post-tax cash:', discounted_post_tax,
       discounted_higher_tax)
 assert abs(discounted_post_tax - 76.19047619) < 1e-8

@@ -43,7 +43,8 @@ payoff_at_average <- max(expected_fund, floor)
 missed_top_up <- expected_payout - payoff_at_average
 expected_top_up <- expected_payout - expected_fund
 cat("Expected top-up (£):", expected_top_up, "\n")
-cat("Payoff at average fund and missed top-up (£):", payoff_at_average, missed_top_up, "\n")
+cat("Payoff at average fund and missed top-up (£):",
+    payoff_at_average, missed_top_up, "\n")
 print(c(expected_fund = expected_fund, expected_payout = expected_payout))
 wider <- scenarios |> mutate(fund = c(60, 140), payout = pmax(fund, floor))
 wider_average <- sum(wider$fund * wider$probability)
@@ -59,12 +60,14 @@ cession <- 0.4
 retained_claims <- gross_claims * (1 - cession)
 expected_recovery <- gross_claims * cession
 uniform_claims <- sum(classes$applicants) * 0.01 * 100000
-revised <- classes |> mutate(mortality = if_else(mortality == 0.05, 0.10, mortality))
+revised <- classes |>
+  mutate(mortality = if_else(mortality == 0.05, 0.10, mortality))
 revised_deaths <- sum(revised$applicants * revised$mortality)
 revised_claims <- revised_deaths * 100000
 revised_retained <- revised_claims * (1 - cession)
 print(list(expected_recovery = expected_recovery, uniform_claims = uniform_claims,
-           understatement = gross_claims - uniform_claims, revised_deaths = revised_deaths,
+           understatement = gross_claims - uniform_claims,
+           revised_deaths = revised_deaths,
            revised_claims = revised_claims, revised_retained = revised_retained))
 print(c(expected_deaths = expected_deaths,
         gross_claims = gross_claims, retained_claims = retained_claims))
@@ -124,7 +127,8 @@ stopifnot(post_tax_cash == 80)
 # Discount cash available after the insurer's tax payment.
 discounted_post_tax <- post_tax_cash / 1.05
 discounted_higher_tax <- (pretax_cash - 30) / 1.05
-print(list(higher_tax_cash = pretax_cash - 30, omitted_tax_value = pretax_cash / 1.05))
+print(list(higher_tax_cash = pretax_cash - 30,
+           omitted_tax_value = pretax_cash / 1.05))
 print(c(discounted_post_tax = discounted_post_tax,
         discounted_higher_tax = discounted_higher_tax))
 stopifnot(abs(discounted_post_tax - 76.19047619) < 1e-8,
@@ -167,5 +171,6 @@ stopifnot(missed_top_up == 10)
 stopifnot(surplus == 4, embedded_value == 145, new_business_value == 10)
 stopifnot(wider_average == 100, wider_payout == 120,
           abs(revised_deaths - 1.9) < 1e-10, revised_retained == 114000,
-          extreme_gap == 285, liquidity_gap == 45, lower_resources - unexpected_loss == -5,
+          extreme_gap == 285, liquidity_gap == 45,
+          lower_resources - unexpected_loss == -5,
           larger_recovery == 40000, larger_retained == 80000)
