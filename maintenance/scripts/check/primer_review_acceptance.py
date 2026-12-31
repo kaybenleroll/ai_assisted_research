@@ -100,7 +100,9 @@ def _historical_rows(root: Path, source: Path, brief: Path, audit: Path, revisio
     historical = audit.parent.parent == root and evidence.historical_pair(brief, audit, pair=tuple(old))
     data = source.read_bytes()
     legacy = historical and draft.approved_legacy(brief.relative_to(root).as_posix(), old[0], data)
-    errors = [] if legacy else draft.validate(old_brief, revision, data)
+    # Only concept rows can be retained. The current draft and audit must
+    # cover code afresh, including changed scripts at a new script revision.
+    errors = [] if legacy else draft.validate(old_brief, revision, data, check_code=False)
     metadata = evidence._metadata(outside_fences(old_audit), evidence.AUDIT_FIELDS, errors, "audit")
     if errors or any(metadata.get(key) != revision for key in ("Source revision", "Reviewed revision")):
         raise ValueError("retained review must use the same source revision and valid historical evidence")
@@ -122,14 +124,22 @@ def assignment_findings(root: Path, source: Path, brief: Path, audit: Path, revi
                         numerical: bool) -> list[str]:
     """Require current declarations for formal evidence, including carry-forward decisions."""
     if audit.parent.parent == root and evidence.historical_pair(brief, audit):
+        import primer_code_review as code
+        try:
+            code.scripts(source.parent, code.BASELINE)
+        except (ValueError, OSError, subprocess.CalledProcessError) as exc:
+            return [f"audit: historical example mismatch: {exc}"]
         return []
     text = audit.read_text(encoding="utf-8")
     records = _records(text)
     try:
         scopes, authors = _assignments(brief, revision, source, records)
-        concepts, rows = _rows(brief.read_text(encoding="utf-8"), text)
+        brief_text = brief.read_text(encoding="utf-8")
+        concepts, rows = _rows(brief_text, text)
         import primer_draft_check as draft
-        errors = draft.validate(brief.read_text(encoding="utf-8"), revision, source.read_bytes())
+        draft.check_source_path(brief_text, source.relative_to(root).as_posix())
+        errors = draft.validate(brief_text, revision, source.read_bytes(), project=brief.parent,
+                                source_path=source, audit=text, reviewers=scopes)
         retained = set()
         if records[RETAINED]:
             if len(records[RETAINED]) != 1:

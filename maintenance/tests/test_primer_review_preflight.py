@@ -299,6 +299,196 @@ class ReviewAcceptanceTests(ReviewFixture):
         lines = "".join(f"- Formal review assignment: {json.dumps(item)}\n" for item in bindings)
         return self.audit_text.replace("# Audit\n", "# Audit\n" + lines)
 
+    def test_m2_covers_each_listing_and_full_script_at_its_own_revision(self):
+        # The health primer splits one runnable script across several listings.
+        self.source.write_text(
+            "```{.r #ledger}\nclaims <- c(2, 4)\n```\n"
+            "~~~{#paid .r}\npaid <- sum(claims)\n~~~\n"
+            "```python\nnet = total - excess\n```\n"
+            "```text\noutput only\n```\n")
+        self.git("commit", "-qam", "publish listings")
+        self.revision = self.git("rev-parse", "HEAD")
+        examples = self.root / "examples"
+        examples.mkdir()
+        script = examples / "runoff.R"
+        script.write_text("claims <- c(2, 4)\npaid <- sum(claims)\nstopifnot(paid == 6)\n")
+        (examples / "net.py").write_text("total, excess = 10, 4\nnet = total - excess\n")
+        (examples / "manifest.toml").write_text(
+            'schema_version = 1\n[[examples]]\nid="ledger"\nscript="examples/runoff.R"\n'
+            'language="r"\nprofile="r"\n')
+        self.git("add", "examples")
+        self.git("commit", "-qm", "publish scripts")
+        scripts = self.git("rev-parse", "HEAD")
+        header = f"- Script revision: {scripts}\n"
+        r = "- M2 r | #ledger, #paid | examples/runoff.R | "
+        py = "- M2 python | L7 | examples/net.py | "
+        draft = (header + r + "revised | Split records from checks | Sum `claims` into `paid`\n"
+                 + py + "exception | Grouped inputs | `net` names the payout | Scalar excess is fixed\n")
+        for mutation, error in (
+                ("", "Script revision"),
+                (header, "missing M2"),
+                (draft.split(py)[0], "L7"),
+                (draft.replace("#ledger, #paid", "#ledger"), "#paid"),
+                (draft.replace("#paid", "#ledger"), "duplicate"),
+                (draft.replace("M2 r", "M2 python"), "mismatched"),
+                (draft.replace("L7", "L9"), "unknown"),
+                (draft.replace("examples/net.py", "-"), "examples/net.py"),
+                (draft.replace("Split records from checks", "OK"), "record layout"),
+                (draft.replace("`claims`", "`claim`"), "quote a code fragment from #ledger"),
+                (draft.replace(" | Scalar excess is fixed", ""), "reason"),
+                (draft.replace("Scalar excess is fixed", "TBD"), "rationale"),
+                (draft.replace("exception", "not-applicable"), "exception"),
+                (draft.replace(scripts, self.revision), "Script revision"),
+                ("~~~md\n" + draft + "~~~\n", "Script revision")):
+            with self.subTest(mutation=mutation):
+                self.write_brief(first=FIRST_DRAFT + mutation)
+                self.check(error)
+        for subcheck in ("code", "standalone"):
+            self.write_brief(first=FIRST_DRAFT.replace(
+                f"Subcheck {subcheck}: checked | Reviewed relevant material",
+                f"Subcheck {subcheck}: not-applicable | no examples") + draft)
+            self.check("require a checked")
+        self.write_brief(first=FIRST_DRAFT + draft)
+        binding = json.loads(self.check(scope=["*"], authors={"Sam": ["*"]}).splitlines()[-1])
+        self.audit_text = self.audit_text.replace(self.binding["source_revision"], self.revision).replace(
+            "Source read coverage: 1-5", "Source read coverage: 1-12")
+        audit = self.bound(binding) + "\n## Code readability\n\n"
+        self.assertIn("missing M2", self.findings(audit))
+        review = (r + "verified | Alex | The sum names `paid` separately from the input `claims`.\n"
+                  + py + "verified | Alex | `net` follows a single labelled subtraction.\n")
+        self.assertEqual(self.findings(audit + review), "")
+        for mutation, error in (
+                (review.split(py)[0], "L7"),
+                (review.replace("Alex", "Sam"), "unknown formal reviewer"),
+                (review.replace("`paid`", "paid").replace("`claims`", "claims"), "quote"),
+                ("~~~~md\n" + review + "~~~~\n", "missing M2")):
+            with self.subTest(mutation=mutation):
+                self.assertIn(error, self.findings(audit + mutation))
+        for status in ("gap", "not-checked"):
+            opened = audit + review.replace("verified", status)
+            self.assertEqual(self.findings(opened), "")
+            self.assertIn("unresolved M2", self.findings(opened.replace("not-ready", "ready")))
+        original = script.read_bytes()
+        script.write_bytes(original + b"# changed standalone check only\n")
+        self.check("differs from Script revision")
+        self.assertIn("differs from Script revision", self.findings(audit + review))
+        script.write_bytes(original)
+        (examples / "new.py").write_text("print(1)\n")
+        self.check("missing from Script revision")
+
+    def test_m2_scoped_cross_review_covers_each_declared_item(self):
+        self.source.write_text("source\n" * 5 + "```r\npaid <- 3\n```\n")
+        self.git("commit", "-qam", "publish listing")
+        self.revision = self.git("rev-parse", "HEAD")
+        self.audit_text = self.audit_text.replace(self.binding["source_revision"], self.revision).replace(
+            "Source read coverage: 1-5", "Source read coverage: 1-8").replace(
+            "Reviewer(s): Alex", "Reviewer(s): Alex, Sam").replace(
+            "concept-two | Alex", "concept-two | Sam")
+        authors = {"Alex": ["route-two"], "Sam": ["route-one", "lookup"]}
+        draft = "- M2 r | L6 | - | retain | Blank line splits groups | Name `paid` for claims\n"
+        review = "- M2 r | L6 | - | verified | Alex | Route two `paid` makes the result clear.\n"
+
+        def cross_review(extra, record=draft):
+            self.write_brief(first=FIRST_DRAFT + record + extra)
+            bindings = [json.loads(self.check(scope=scope, reviewer=name, authors=authors).splitlines()[-1])
+                        for name, scope in (("Alex", ["route-one", "lookup"]), ("Sam", ["route-two"]))]
+            return self.bound(*bindings) + "\n## Code readability\n\n"
+
+        self.assertIn("whole-primer", self.findings(cross_review("") + review))
+        mapped = cross_review("- Code scope: route-two/concept-two | L6\n")
+        self.assertIn("outside", self.findings(mapped + review))
+        self.assertEqual(self.findings(mapped + review.replace("Alex", "Sam")), "")
+        self.write_brief(first=FIRST_DRAFT + draft + "- Code scope: unknown | L6\n")
+        self.check("unknown")
+        self.write_brief(first=FIRST_DRAFT + draft + "- Code scope: route-two | L6, L6\n")
+        self.check("duplicate")
+        self.source.write_text(self.source.read_text() + "```r {#result}\nprint(paid)\n```\n")
+        examples = self.root / "examples"
+        examples.mkdir()
+        (examples / "runoff.R").write_text("paid <- 3\nprint(paid)\n")
+        self.git("add", "examples", "primer.md")
+        self.git("commit", "-qm", "publish shared script")
+        current = self.git("rev-parse", "HEAD")
+        self.audit_text = self.audit_text.replace(self.revision, current).replace(
+            "Source read coverage: 1-8", "Source read coverage: 1-11")
+        self.revision = current
+        group = "L6, #result | examples/runoff.R"
+        paired = f"- Script revision: {current}\n" + draft.replace("L6 | -", group)
+        finding = review.replace("L6 | -", group).replace("Alex", "Sam")
+        for extra, error in (("", "whole-primer"), ("- Code scope: route-one | examples/runoff.R\n", "outside"),
+                             ("- Code scope: route-two, route-one | examples/runoff.R\n", "outside")):
+            audit = cross_review("- Code scope: route-two | L6, #result\n" + extra, paired)
+            self.assertIn(error, self.findings(audit + finding))
+        audit = cross_review("- Code scope: route-two | L6, examples/runoff.R\n", paired)
+        self.assertIn("#result: require a whole-primer", self.findings(audit + finding))
+        audit = cross_review("- Code scope: route-two | L6, #result, examples/runoff.R\n", paired)
+        self.assertEqual(self.findings(audit + finding), "")
+
+    def test_m2_manifest_only_fences_and_companion_bytes(self):
+        examples = self.root / "examples"
+        examples.mkdir()
+        manifest = examples / "manifest.toml"
+        manifest.write_text('schema_version = 1\n[[examples]]\nid="q"\nlanguage="r"\nprofile="r"\n'
+                            'markdown="example.md"\nfence="q"\n')
+        companion = self.root / "example.md"
+        companion.write_text("```r {#q}\npaid <- 3\n```\n")
+        self.git("add", "examples", "example.md")
+        self.git("commit", "-qm", "companion fence")
+        header = f"- Script revision: {self.git('rev-parse', 'HEAD')}\n"
+        draft = FIRST_DRAFT.replace("standalone: checked", "standalone: not-applicable")
+        self.write_brief(first=draft.replace("code: checked", "code: not-applicable"))
+        self.check("Script revision")
+        self.write_brief(first=draft + header)
+        self.check("missing M2", "example.md#q")
+        record = "- M2 r | example.md#q | - | retain | Labelled payment | `paid` is the net amount\n"
+        self.write_brief(first=draft + header + record)
+        binding = json.loads(self.check(scope=["*"], authors={"Sam": ["*"]}).splitlines()[-1])
+        audit = self.bound(binding) + ("\n## Code readability\n\n- M2 r | example.md#q | - | verified | "
+                                       "Alex | `paid` names the result.\n")
+        self.assertEqual(self.findings(audit), "")
+        # A rebound brief cannot make the companion disappear from a direct Git audit.
+        original = self.brief.read_text()
+        self.brief.write_text(original.replace("Source path: primer.md", "Source path: example.md").replace(record, ""))
+        binding["brief_sha256"] = hashlib.sha256(self.brief.read_bytes()).hexdigest()
+        self.assertIn("recorded source path", self.findings(self.bound(binding)))
+        self.check("recorded source path")
+        self.brief.write_text(original)
+        companion.write_text(companion.read_text().replace("3", "8"))
+        self.check("example.md differs")
+        self.source.write_text("source\n" * 5 + companion.read_text())
+        manifest.write_text(manifest.read_text().replace("example.md", "primer.md"))
+        self.git("commit", "-qam", "move fence into main text")
+        self.revision = self.git("rev-parse", "HEAD")
+        record = record.replace("example.md#q", "#q")
+        self.write_brief(first=draft + record)
+        self.check("Script revision")
+        self.write_brief(first=draft + f"- Script revision: {self.revision}\n" + record)
+        self.check()
+        manifest.write_text(manifest.read_text() + "# revised manifest only\n")
+        self.check("manifest.toml differs")
+
+    def test_m2_hash_in_script_filename_does_not_create_a_companion_fence(self):
+        examples = self.root / "examples"
+        examples.mkdir()
+        (examples / "net#case.R").write_text("net <- 3\n")
+        (examples / "manifest.toml").write_text(
+            'schema_version = 1\n[[examples]]\nid="q"\nlanguage="r"\nprofile="r"\nscript="examples/net#case.R"\n')
+        self.git("add", "examples")
+        self.git("commit", "-qm", "publish script with hash in filename")
+        prefix = "- M2 r | - | examples/net#case.R | "
+        first = FIRST_DRAFT + f"- Script revision: {self.git('rev-parse', 'HEAD')}\n" + prefix + (
+            "retain | Single operation | `net` names the payout\n")
+        self.write_brief(first=first)
+        binding = json.loads(self.check(scope=["*"], authors={"Sam": ["*"]}).splitlines()[-1])
+        review = "\n## Code readability\n\n" + prefix + "verified | Alex | `net` labels the result.\n"
+        self.assertEqual(self.findings(self.bound(binding) + review), "")
+        self.write_brief(first=first.replace("standalone: checked", "standalone: not-applicable"))
+        self.check("require a checked standalone")
+        binding["brief_sha256"] = hashlib.sha256(self.brief.read_bytes()).hexdigest()
+        self.assertIn("require a checked standalone", self.findings(self.bound(binding) + review))
+        self.write_brief(first=first.replace("- | examples/net#case.R", "examples/net#case.R | -"))
+        self.check("M2 listing")
+
     def test_formal_assignment_is_mandatory_and_matches_current_rows(self):
         self.assertIn("missing Formal review assignment", self.findings(self.audit_text))
         valid = self.bound(self.binding)
@@ -365,6 +555,30 @@ class ReviewAcceptanceTests(ReviewFixture):
         self.assertIn("agree on disclosed authors", self.findings(valid.replace(json.dumps(sam), json.dumps(different))))
         self.assertIn("whole-primer", self.findings(valid.replace("# Audit\n", "# Audit\n- Numerical reviewer: Sam\n")))
         self.assertIn("route-one/concept-one", self.findings(valid.replace("concept-one | Alex", "concept-one | Sam")))
+
+    def test_retaining_concept_rows_requires_fresh_code_review_after_script_change(self):
+        script = self.root / "examples/net.py"
+        script.parent.mkdir()
+        script.write_text("net = 2\n")
+        self.git("add", "examples")
+        self.git("commit", "-qm", "publish script")
+
+        def review():
+            self.write_brief(first=FIRST_DRAFT + f"- Script revision: {self.git('rev-parse', 'HEAD')}\n"
+                             "- M2 python | - | examples/net.py | retain | Single operation | `net` names the payout\n")
+            binding = json.loads(self.check(scope=["*"], authors={"Sam": ["*"]}).splitlines()[-1])
+            return self.bound(binding) + "\n## Code readability\n\n"
+
+        record = "- M2 python | - | examples/net.py | verified | Alex | `net` names the result.\n"
+        self.audit.write_text(review() + record)
+        self.git("add", "primer.brief.md", "primer.audit.md")
+        self.git("commit", "-qm", "first code review")
+        previous = self.git("rev-parse", "HEAD")
+        script.write_text("net = 2  # payment after excess\n")
+        self.git("commit", "-qam", "explain payment")
+        current = review().replace("# Audit\n", f"# Audit\n- Retained review: {previous} | Alex\n")
+        self.assertIn("missing M2", self.findings(current))
+        self.assertEqual(self.findings(current + record.replace("names the result", "now explains the excess")), "")
 
     def test_retained_rows_need_unchanged_evidence_and_current_oversight(self):
         self.audit.write_text(self.bound(self.binding))

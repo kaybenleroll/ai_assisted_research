@@ -11,6 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from primer_markdown import outside_fences
+import primer_code_review as code
 
 LEGACY_BASELINE = {'primer_actuarial_general_insurance/primer_actuarial_general_insurance.brief.md': {'brief_sha256': '7b3b618a3644e7cf3e7ea16a7c4cde1b7aeea49f4e9e2ca175ddf5c954e929e9',
                                                                                     'source_sha256': '1947f1400ce26ff88a03e770f0674883eeb5b0a19693e075ae71d3362978f150'},
@@ -57,7 +58,10 @@ def meaningful(value: str) -> bool:
     return bool(value) and not PLACEHOLDER.fullmatch(value)
 
 
-def validate(text: str, expected_revision: str | None = None, source_bytes: bytes | None = None, allow_v1: bool = False) -> list[str]:
+def validate(text: str, expected_revision: str | None = None, source_bytes: bytes | None = None,
+             allow_v1: bool = False, *, project: Path | None = None, check_code: bool = True,
+             audit: str | None = None, reviewers: dict | None = None,
+             source_path: Path | None = None) -> list[str]:
     errors = []
     visible = outside_fences(text)
     headings = re.findall(r"^## First-draft reader checkpoint[ \t]*$", visible, re.M)
@@ -109,6 +113,15 @@ def validate(text: str, expected_revision: str | None = None, source_bytes: byte
                     errors.append(f"{name}: status must be checked or not-applicable")
                 if not meaningful(evidence):
                     errors.append(f"{name}: evidence or rationale required")
+        if source_bytes is not None and check_code:
+            try:
+                incomplete = code.check(section, subchecks, source_bytes, project, audit=audit,
+                                        reviewers=reviewers, brief=text, source_path=source_path)
+                if incomplete:
+                    from primer_audit import checklist_findings
+                    errors.extend(checklist_findings(audit, code_open=True))
+            except (ValueError, OSError, subprocess.CalledProcessError) as exc:
+                errors.append(f"M2: {exc}")
     lines = [line.strip() for line in section.splitlines() if line.strip().startswith("|")]
     if len(lines) < 2 or [x.strip().lower() for x in lines[0].strip('|').split('|')] != ['category', 'status', 'evidence or rationale']:
         return errors + ["expected checkpoint table: category | status | evidence or rationale"]
@@ -138,6 +151,13 @@ def validate(text: str, expected_revision: str | None = None, source_bytes: byte
     return errors
 
 
+def check_source_path(text: str, relative: str) -> None:
+    section = re.search(r"^## First-draft reader checkpoint[ \t]*$\n(.*?)(?=^##\s|\Z)", outside_fences(text), re.M | re.S)
+    paths = re.findall(r"^- Source path:[ \t]*(.*?)[ \t]*$", section.group(1), re.M) if section else []
+    if paths != [relative]:
+        raise ValueError("recorded source path does not match repository source")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("brief", type=Path)
@@ -151,22 +171,27 @@ def main() -> int:
         brief = args.brief.resolve()
         root = Path(subprocess.check_output(["git", "-C", str(brief.parent), "rev-parse", "--show-toplevel"], text=True).strip()).resolve()
         relative = source.relative_to(root).as_posix()
+        historical = False
         if args.audit_legacy_registry:
             registry = json.loads(args.audit_legacy_registry.read_text(encoding="utf-8"))
             if registry != LEGACY_BASELINE:
                 raise ValueError("legacy registry differs from fixed historical baseline")
             key = brief.relative_to(root).as_posix()
             if approved_legacy(key, brief.read_bytes(), source.read_bytes()):
+                code.scripts(brief.parent, code.BASELINE)
                 print("primer draft checkpoint: exact legacy baseline (checkpoint not assessed)")
                 return 0
+        audit = brief.with_name(brief.name.removesuffix(".brief.md") + ".audit.md")
+        if brief.parent.parent == root and audit.is_file():
+            historical = code.historical_pair(brief, audit)
+            if historical:
+                code.scripts(brief.parent, code.BASELINE)
+                print("primer draft checkpoint: exact historical pair (M2 not assessed)")
         justfile = brief.parent / "Justfile"
         configured = re.findall(r'^SOURCE_MD[ \t]*:=[ \t]*"([^"\n]+)"', justfile.read_text(encoding="utf-8"), re.M)
         if not brief.name.endswith(".brief.md") or len(configured) != 1 or source != (brief.parent / configured[0]).resolve():
             raise ValueError("source must be the brief's corresponding primer source")
-        section = re.search(r"^## First-draft reader checkpoint[ \t]*$\n(.*?)(?=^##\s|\Z)", outside_fences(text), re.M | re.S)
-        paths = re.findall(r"^- Source path:[ \t]*(.*?)[ \t]*$", section.group(1), re.M) if section else []
-        if paths != [relative]:
-            raise ValueError("recorded source path does not match repository source")
+        check_source_path(text, relative)
         data = source.read_bytes()
         subprocess.run(["git", "-C", str(root), "ls-files", "--error-unmatch", "--", relative], check=True, capture_output=True)
         if not re.fullmatch(r"[0-9a-f]{7,64}", args.source_revision):
@@ -176,7 +201,8 @@ def main() -> int:
             raise ValueError("source revision must identify a commit")
         committed = subprocess.check_output(["git", "-C", str(root), "show", f"{args.source_revision}:{relative}"], stderr=subprocess.PIPE)
         allow_v1 = approved_v1(brief.relative_to(root).as_posix(), brief.read_bytes(), data)
-        errors = validate(text, args.source_revision, data, allow_v1=allow_v1)
+        errors = validate(text, args.source_revision, data, allow_v1=allow_v1,
+                          project=brief.parent, source_path=source, check_code=not historical)
         if data != committed:
             errors.append("source bytes differ from declared commit")
     except (ValueError, subprocess.CalledProcessError) as exc:

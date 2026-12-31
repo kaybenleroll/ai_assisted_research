@@ -147,7 +147,7 @@ def load_manifest(primer: Path, repo_root: Path = REPO_ROOT) -> list[dict]:
                 raise ManifestError(f"{manifest}: {name}: invalid fence id")
             code = extract_fence(source, fence, language)
         result.append({"id": name, "language": language, "profile": profile, "source": source,
-                       "code": code, "timeout": timeout, "working_dir": working_dir})
+                       "code": code, "fence": entry.get("fence"), "timeout": timeout, "working_dir": working_dir})
     return result
 
 
