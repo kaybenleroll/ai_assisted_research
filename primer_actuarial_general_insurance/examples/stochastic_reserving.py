@@ -39,6 +39,8 @@ print('Observed cumulative triangle (£000):')
 print(triangle)
 print('Latest, projected ultimate and unpaid by origin (£000):')
 print(result)
+original_totals = result[["latest", "ultimate", "unpaid"]].sum()
+print("Original totals (£000):", original_totals.to_dict())
 print('Total unpaid and Mack prediction standard error (£000):',
       result.unpaid.sum(), aggregate_se)
 
@@ -53,6 +55,11 @@ current = wide.loc[2023, 12]
 process = current * sigma_sq
 parameter = current ** 2 * sigma_sq / volume
 one_step_se = np.sqrt(process + parameter)
+print("Starting volumes, 12–24 links, selected factor and sigma squared:",
+      links[12].tolist(), (links[24] / links[12]).tolist(), factor, sigma_sq)
+print("Combined variance (squared £000) and one-step standard error (£):",
+      process + parameter, one_step_se * 1000)
+print("Parameter variance at twice the historical volume:", parameter / 2)
 print("2023 age-24 forecast and prediction standard error (£000):",
       current * factor, one_step_se)
 print("Process and parameter variance in squared £000:", process, parameter)
@@ -67,15 +74,18 @@ updated_cells = pd.concat([cells[['origin_year', 'age_months', 'cumulative']],
 updated_triangle = updated_cells.pivot(index='origin_year', columns='age_months',
                                        values='cumulative')
 
-def selected_factor(first_age, second_age):
-    pairs = updated_triangle[[first_age, second_age]].dropna()
+def selected_factor(table, first_age, second_age):
+    pairs = table[[first_age, second_age]].dropna()
     return pairs[second_age].sum() / pairs[first_age].sum()
 
+original_factors = pd.Series({
+    age: selected_factor(wide, age, age + 12) for age in (12, 24, 36)
+})
 # Index each link by its starting age. At 48 months no further link applies.
 factors = pd.Series({
-    12: selected_factor(12, 24),
-    24: selected_factor(24, 36),
-    36: selected_factor(36, 48),
+    12: selected_factor(updated_triangle, 12, 24),
+    24: selected_factor(updated_triangle, 24, 36),
+    36: selected_factor(updated_triangle, 36, 48),
     48: 1.0,
 })
 to_ultimate = factors.iloc[::-1].cumprod().sort_index()
@@ -86,12 +96,20 @@ updated["unpaid"] = updated.ultimate - updated.latest
 print('New diagonal observations (£000):')
 print(new_cells.to_string(index=False))
 print("Links by starting age and factors to ultimate:")
+print("Original links:", original_factors.to_dict())
 print(pd.DataFrame({"link": factors, "to_ultimate": to_ultimate}))
 print("Updated projections by origin (£000):")
 print(updated)
 print("Updated ultimate and unpaid (£000):", updated.ultimate.sum(), updated.unpaid.sum())
 
+updated_totals = updated[["latest", "ultimate", "unpaid"]].sum()
+movement = updated_totals - original_totals
+print("Updated totals (£000):", updated_totals.to_dict())
+print("Changes from original (£000):", movement.to_dict())
 # Fixed checks for the original observations, after both valuations.
+assert np.allclose(original_factors, [438/300, 373.2/318, 198/180])
+assert np.allclose(factors, [603/410, 517.2/438, 418/373.2, 1])
+assert np.allclose(movement, [105.8, 24.75170015, -81.04829985])
 assert np.allclose([sigma_sq, process, parameter], [.36, 39.6, 14.52])
 assert np.isclose(one_step_se, np.sqrt(54.12))
 assert len(updated_cells) == len(cells) + 3

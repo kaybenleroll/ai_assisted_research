@@ -49,9 +49,29 @@ def validate_pseudo_increments(pseudo_triangle):
     return observed
 
 
+# Fit the original Mack example without sampling residuals or process draws.
+mack = np.array([
+    [100, 150, 180, 198], [120, 168, 193.2, np.nan],
+    [80, 120, np.nan, np.nan], [110, np.nan, np.nan, np.nan],
+])
+observed = np.isfinite(mack)
+paired = np.where(observed[:, 1:], mack[:, :-1], 0)
+links = np.nansum(mack[:, 1:], axis=0) / paired.sum(axis=0)
+to_ultimate = np.r_[np.cumprod(links[::-1])[::-1], 1]
+latest_age = observed.sum(axis=1) - 1
+latest = mack[np.arange(len(mack)), latest_age]
+fitted = (latest * to_ultimate[latest_age])[:, None] / to_ultimate
+actual_increments = np.diff(mack, axis=1, prepend=0)[observed]
+fitted_increments = np.diff(fitted, axis=1, prepend=0)[observed]
+degrees_freedom = observed.sum() - sum(mack.shape) + 1
+mack_dispersion = np.sum((actual_increments - fitted_increments)**2 /
+                         fitted_increments) / degrees_freedom
+print("Original Mack triangle dispersion:", mack_dispersion)
+assert abs(mack_dispersion - 0.6891480513) < 1e-9
+
 # Confirm the invalid under-dispersed case is rejected before process draws.
 try:
-    require_overdispersion(.689)
+    require_overdispersion(mack_dispersion)
 except ValueError:
     pass
 else:
@@ -94,8 +114,22 @@ print('First pseudo-history, cumulative observed cells (£000):')
 print(bootstrap.resampled_triangles_.values[0, 0])
 print('First pseudo-history: future incremental means (£000):', future_means[0])
 print('First pseudo-history: process draws and total (£000):', process_draws[0], totals[0])
+def predictive_summary(values):
+    mean = values.mean()
+    q95 = np.quantile(values, .95)
+    # Check type-7 interpolation directly from the ordered simulated totals.
+    ordered = sorted(values)
+    position = .95 * (len(ordered) - 1)
+    lower = math.floor(position)
+    interpolated = ordered[lower] + (position - lower) * (ordered[lower + 1] - ordered[lower])
+    assert math.isclose(mean, math.fsum(values) / len(values), abs_tol=1e-10)
+    assert math.isclose(q95, interpolated, abs_tol=1e-10)
+    return mean, q95
+
+
+base_mean, base_q95 = predictive_summary(totals)
 print('Parameter-only mean; predictive mean and 95% sample quantile (£000):',
-      future_means.sum(axis=1).mean(), totals.mean(), np.quantile(totals, .95))
+      future_means.sum(axis=1).mean(), base_mean, base_q95)
 
 # Approximate Monte Carlo rank band for the 95% sample quantile.
 rank_error = 1.96 * math.sqrt(.95 * .05 / len(totals))
@@ -126,8 +160,9 @@ with warnings.catch_warnings():
     adjusted_totals = adjusted_draws.sum(axis=1)
     if not np.isfinite(adjusted_totals).all() or not (adjusted_totals > 0).any():
         raise ValueError('invalid alternate-adjustment totals')
+adjusted_mean, adjusted_q95 = predictive_summary(adjusted_totals)
 print('Alternate hat adjustment: predictive mean and 95% sample quantile (£000):',
-      adjusted_totals.mean(), np.quantile(adjusted_totals, .95))
+      adjusted_mean, adjusted_q95)
 
 # sync:end odp-bootstrap-process
 # sync:begin odp-bootstrap-sensitivity
@@ -162,8 +197,9 @@ with warnings.catch_warnings():
     changed_totals = changed_draws.sum(axis=1)
     if not np.isfinite(changed_totals).all() or not (changed_totals > 0).any():
         raise ValueError('invalid totals under changed observed cell')
+changed_mean, changed_q95 = predictive_summary(changed_totals)
 print('Changed observed cell: dispersion, predictive mean and q95 (£000):',
-      changed_dispersion, changed_totals.mean(), np.quantile(changed_totals, .95))
+      changed_dispersion, changed_mean, changed_q95)
 
 # Test that both negative and non-finite observed pseudo-increments are rejected.
 class _FakeTriangle:

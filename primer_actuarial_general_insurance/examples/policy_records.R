@@ -69,6 +69,7 @@ print(list(december = december, february = february))
 
 # Use the December reports for both rates, including P3 in earned exposure.
 exposure <- sum(policies$exposure)
+cat("Earned policy-years:", exposure, "\n")
 frequency <- december$claims / exposure
 severity <- december$incurred / december$claims
 cat("December claims per policy-year:", frequency, "\n")
@@ -119,7 +120,9 @@ stopifnot(
   nrow(large_policies) == 300, nrow(large_claims) == 300
 )
 print(head(large_policies))
-print(head(large_claims))
+print(large_claims |>
+        select(policy_id, claim_id, occurred, reported, case) |>
+        head() |> as.data.frame())
 
 # sync:end policy-portfolio
 # sync:begin policy-pricing
@@ -135,8 +138,12 @@ large_policies <- large_policies |>
   )
 premium_totals <- large_policies |>
   summarise(written = sum(premium), earned = sum(earned), deferred = sum(deferred))
-print(as.list(premium_totals))
+cat(sprintf("Written, earned in 2024 and deferred to 2025 (£): %.2f %.2f %.2f\n",
+            premium_totals$written, premium_totals$earned, premium_totals$deferred))
 crossing_policy <- large_policies |> filter(policy_id == "P154")
+crossings <- sum(large_policies$end > end_of_year)
+cat("Policies extending into 2025:", crossings, "\n")
+print(as.data.frame(crossing_policy), digits = 10)
 
 observed <- large_claims |> filter(reported < end_of_year)
 experience <- large_policies |>
@@ -160,14 +167,14 @@ experience <- experience |>
     indicated_rate = pure_premium / 0.70
   )
 
-print(experience)
+print(as.data.frame(experience), digits = 10)
 
 # Fixed checks for the original policy and claim records.
 stopifnot(
   nrow(crossing_policy) == 1, crossing_policy$earned_days == 332,
   crossing_policy$duration == 334, round(crossing_policy$earned, 2) == 233.59,
   round(crossing_policy$deferred, 2) == 1.41,
-  sum(large_policies$end > end_of_year) == 26,
+  crossings == 26,
   premium_totals$written == 101790,
   round(premium_totals$earned, 2) == 101074.04,
   round(premium_totals$deferred, 2) == 715.96
@@ -191,10 +198,13 @@ stopifnot(
 # These are synthetic transaction histories, not forecasts or observed data.
 initial <- large_claims |>
   transmute(claim_id, date = reported, occurred, case, payment = 0)
+first_share <- 0.4
+remaining_share <- 1 - first_share
+stopifnot(first_share >= 0, first_share <= 1)
 first <- initial |>
-  mutate(date = date + 30, payment = case * 0.4, case = case * 0.6)
+  mutate(date = date + 30, payment = case * first_share, case = case * remaining_share)
 settlement <- initial |>
-  mutate(date = date + 90, payment = case * 0.6, case = 0)
+  mutate(date = date + 90, payment = case * remaining_share, case = 0)
 ledger <- bind_rows(initial, first, settlement)
 snapshot <- function(as_at) {
   ledger |>
@@ -203,6 +213,9 @@ snapshot <- function(as_at) {
     pull(paid)
 }
 valuation <- as.Date("2024-09-30")
+if (valuation != as.Date("2024-09-30")) {
+  stop("This triangle requires 30 September 2024 and the Q1 age-3 link.")
+}
 paid_june <- snapshot("2024-06-30")
 paid_september <- snapshot(valuation)
 cat("Paid by 30 June and 30 September (£):", paid_june, paid_september, "\n")
@@ -234,6 +247,7 @@ q2_latest <- triangle |>
   filter(origin == 2, age == 2) |>
   pull(cumulative)
 factor <- q1_age3 / q1_age2
+cat("Q1 age-2 to age-3 factor:", factor, "\n")
 q2_ultimate <- q2_latest * factor
 q2_unpaid <- q2_ultimate - q2_latest
 cat("Q2 projected ultimate and unpaid (£):", q2_ultimate, q2_unpaid, "\n")
@@ -251,14 +265,20 @@ later_paid <- q2 |>
   summarise(amount = sum(payment)) |>
   pull(amount)
 overestimate <- q2_unpaid - later_paid
+realised_factor <- sum(final$paid) / q2_latest
 print(list(
-  claims = nrow(final), last_settlement = max(final$settled),
+  claims = nrow(final), last_occurrence = max(q2$occurred),
+  last_report = max(final$reported), last_settlement = max(final$settled),
+  realised_factor = realised_factor,
   paid = sum(final$paid), later_paid = later_paid, overestimate = overestimate
 ))
 
 # Compare the frozen estimate and later settlement with the fixture.
 stopifnot(
   paid_june <= paid_september,
+  nrow(triangle) == 6,
+  (triangle |> filter(origin == 1, age == 1) |> pull(cumulative)) == 9996,
+  (triangle |> filter(origin == 2, age == 1) |> pull(cumulative)) == 24916,
   abs(q1_age2 - 178626) < 1e-8,
   abs(q1_age3 - 233790) < 1e-8,
   abs(q2_latest - 62290) < 1e-8
@@ -273,7 +293,7 @@ stopifnot(
   max(final$reported) == as.Date("2024-05-31"),
   nrow(final) == 50, max(final$settled) == as.Date("2024-08-29"),
   all(final$case == 0), sum(final$paid) == 62290,
-  later_paid == 0, round(overestimate) == 19237
+  realised_factor == 1, later_paid == 0, round(overestimate) == 19237
 )
 # sync:end policy-reserving
 
@@ -318,20 +338,25 @@ limited <- event_losses(limited_damage)
 # Gross claims fall due before the treaty recovery is received.
 opening_cash <- 1000
 claim_date_cash <- opening_cash - original$gross
-facility_draw <- max(-claim_date_cash, 0)
-after_recovery <- claim_date_cash + facility_draw + original$ceded - facility_draw
-short_recovery <- 250
-after_short_recovery <- claim_date_cash + facility_draw + short_recovery -
-  facility_draw
-cat(
-  "Facility draw, cash after full and short recoveries:",
-  facility_draw, after_recovery, after_short_recovery, "\n"
-)
+required_funding <- max(-claim_date_cash, 0)
+committed <- 200
+facility_draw <- min(required_funding, committed)
+unfunded <- required_funding - facility_draw
+cat("Required funding, committed draw, unfunded (£):",
+    required_funding, facility_draw, unfunded, "\n")
+cat("1 May cash with committed draw (£):", claim_date_cash + facility_draw, "\n")
 
+# Assume any shortfall is financed on the same terms before payment.
+short_recovery <- 250
+after_recovery <- claim_date_cash + original$ceded
+after_short_recovery <- claim_date_cash + short_recovery
+cat("1 July cash after full funding and repayment (£):",
+    "full recovery:", after_recovery, "short recovery:", after_short_recovery, "\n")
 # Fixed checks for both events and the original event's funding.
 stopifnot(
   original$gross == 1200, original$ceded == 500, original$retained == 700,
   limited$gross == 20300, limited$ceded == 500, limited$retained == 19800,
+  required_funding == 200, unfunded == 0,
   facility_draw == 200, after_recovery == 300, after_short_recovery == 50
 )
 # sync:end policy-catastrophe

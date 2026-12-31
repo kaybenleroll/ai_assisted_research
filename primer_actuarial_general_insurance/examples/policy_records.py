@@ -55,10 +55,12 @@ def claim_snapshot(valuation):
 
 december = claim_snapshot(pd.Timestamp("2024-12-31"))
 february = claim_snapshot(pd.Timestamp("2025-02-01"))
-print("December and February snapshots (£):", december, february)
+print("December snapshot (£):", december)
+print("February snapshot (£):", february)
 
 # Use the December reports for both rates, including P3 in earned exposure.
 exposure = policies.exposure.sum()
+print("Earned policy-years:", exposure)
 frequency = december["claims"] / exposure
 severity = december["incurred"] / december["claims"]
 print("December claims per policy-year:", frequency)
@@ -131,6 +133,9 @@ premium_totals = large_policies[["premium", "earned", "deferred"]].sum()
 print("Written, earned in 2024 and deferred to 2025 (£):")
 print(premium_totals.round(2))
 crossing = large_policies.set_index("policy_id").loc["P154"]
+crossings = (large_policies.end > end_of_year).sum()
+print("Policies extending into 2025:", crossings)
+print("P154:", crossing.to_dict())
 
 observed = large_claims.loc[large_claims.reported < end_of_year]
 experience = large_policies.groupby("deductible", as_index=False).agg(
@@ -154,7 +159,7 @@ print("Illustrative experience and indications:\n", experience.to_string(index=F
 # Fixed checks for the original policy and claim records.
 assert crossing.earned_days == 332 and crossing.duration == 334
 assert round(crossing.earned, 2) == 233.59 and round(crossing.deferred, 2) == 1.41
-assert (large_policies.end > end_of_year).sum() == 26
+assert crossings == 26
 assert premium_totals.round(2).tolist() == [101790, 101074.04, 715.96]
 assert experience.policies.sum() == 300 and experience.claims.sum() == len(observed)
 assert (large_policies.earned_days <= large_policies.duration).all()
@@ -171,13 +176,16 @@ assert all(abs(experience.exposure * 366 - [19314, 19077, 19138, 19199]) < 1e-8)
 initial = large_claims[["claim_id", "reported", "occurred", "case"]].copy()
 initial = initial.rename(columns={"reported": "date"})
 initial["payment"] = 0.0
+first_share = 0.4
+remaining_share = 1 - first_share
+assert 0 <= first_share <= 1
 first = initial.copy()
 first["date"] = first.date + pd.Timedelta(days=30)
-first["payment"] = first.case * 0.4
-first["case"] = first.case * 0.6
+first["payment"] = first.case * first_share
+first["case"] = first.case * remaining_share
 settlement = initial.copy()
 settlement["date"] = settlement.date + pd.Timedelta(days=90)
-settlement["payment"] = settlement.case * 0.6
+settlement["payment"] = settlement.case * remaining_share
 settlement["case"] = 0.0
 ledger = pd.concat([initial, first, settlement], ignore_index=True)
 
@@ -186,6 +194,8 @@ def snapshot(as_at):
     return known.groupby("claim_id")["payment"].sum().sum()
 
 valuation = pd.Timestamp("2024-09-30")
+if valuation != pd.Timestamp("2024-09-30"):
+    raise ValueError("This triangle requires 30 September 2024 and the Q1 age-3 link.")
 paid_june = snapshot("2024-06-30")
 paid_september = snapshot(valuation)
 print("Paid by 30 June and 30 September (£):", paid_june, paid_september)
@@ -208,6 +218,7 @@ print("Cumulative paid triangle (unobserved cells are blank):\n", triangle)
 
 # Only origin Q1 has an observed age-2 to age-3 link at this valuation.
 factor = triangle.loc[1, 3] / triangle.loc[1, 2]
+print("Q1 age-2 to age-3 factor:", factor)
 q2_latest = triangle.loc[2, 2]
 q2_ultimate = q2_latest * factor
 q2_unpaid = q2_ultimate - q2_latest
@@ -220,12 +231,17 @@ final = q2.sort_values("date").groupby("claim_id").agg(
 )
 later_paid = q2.loc[q2.date > valuation, "payment"].sum()
 overestimate = q2_unpaid - later_paid
-print("Q2 claims, last settlement and paid (£):",
-      len(final), final.settled.max().date(), final.paid.sum())
+last_report = q2.groupby("claim_id").date.min().max()
+realised_factor = final.paid.sum() / q2_latest
+print("Q2 claims:", len(final), "last occurrence:", q2.occurred.max().date(),
+      "last report:", last_report.date(), "last settlement:", final.settled.max().date())
+print("Q2 paid (£):", final.paid.sum(), "realised factor:", realised_factor)
 print("Later cash and unpaid overestimate (£):", later_paid, overestimate)
-
 # Compare the frozen estimate and later settlement with the fixture.
 assert paid_june <= paid_september
+assert abs(triangle.loc[1, 1] - 9996) < 1e-8
+assert abs(triangle.loc[2, 1] - 24916) < 1e-8
+assert triangle.isna().sum().sum() == 3
 assert abs(triangle.loc[1, 2] - 178626) < 1e-8
 assert abs(triangle.loc[1, 3] - 233790) < 1e-8
 assert abs(triangle.loc[2, 2] - 62290) < 1e-8
@@ -233,9 +249,10 @@ assert triangle.loc[3, 1] == 0
 assert abs(q2_ultimate - 81526.648416244) < 1e-6
 assert abs(q2_unpaid - 19236.648416244) < 1e-6
 assert q2.occurred.max() == pd.Timestamp("2024-04-29")
-assert q2.groupby("claim_id").date.min().max() == pd.Timestamp("2024-05-31")
+assert last_report == pd.Timestamp("2024-05-31")
 assert len(final) == 50 and final.settled.max() == pd.Timestamp("2024-08-29")
 assert (final.case == 0).all() and final.paid.sum() == 62290
+assert realised_factor == 1
 assert later_paid == 0 and round(overestimate) == 19237
 # sync:end policy-reserving
 
@@ -280,17 +297,25 @@ limited_gross, limited_ceded = event_losses(limited_damage)
 # Gross claims fall due before the treaty recovery is received.
 opening_cash = 1000
 claim_date_cash = opening_cash - gross
-facility_draw = max(-claim_date_cash, 0)
-after_recovery = claim_date_cash + facility_draw + ceded - facility_draw
-short_recovery = 250
-after_short_recovery = claim_date_cash + facility_draw + short_recovery - facility_draw
-print("Facility draw, cash after full and short recoveries:",
-      facility_draw, after_recovery, after_short_recovery)
+required_funding = max(-claim_date_cash, 0)
+committed = 200
+facility_draw = min(required_funding, committed)
+unfunded = required_funding - facility_draw
+print("Required funding, committed draw, unfunded (£):",
+      required_funding, facility_draw, unfunded)
+print("1 May cash with committed draw (£):", claim_date_cash + facility_draw)
 
+# Assume any shortfall is financed on the same terms before payment.
+short_recovery = 250
+after_recovery = claim_date_cash + ceded
+after_short_recovery = claim_date_cash + short_recovery
+print("1 July cash after full funding and repayment (£):",
+      "full recovery:", after_recovery, "short recovery:", after_short_recovery)
 # Fixed checks for both events and the original event's funding.
 assert (gross, ceded, gross - ceded) == (1200, 500, 700)
 assert (limited_gross, limited_ceded, limited_gross - limited_ceded) == (
     20300, 500, 19800
 )
+assert required_funding == 200 and unfunded == 0
 assert (facility_draw, after_recovery, after_short_recovery) == (200, 300, 50)
 # sync:end policy-catastrophe

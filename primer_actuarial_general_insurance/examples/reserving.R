@@ -170,8 +170,14 @@ allocation <- function(day, factor) {
 event_ultimate <- 300
 december <- allocation("2024-12-31", cdf)
 february <- allocation("2025-02-01", 1.10)
+development_drop <- december$development[december$group == "ordinary"] -
+  february$development[february$group == "ordinary"]
+cat("Reduction in ordinary development (£000):", development_drop, "\n")
+print(bind_rows(December = december, February = february, .id = "date") |>
+        summarise(across(where(is.numeric), sum), .by = date))
 
 # Fixed checks for the original observations.
+stopifnot(abs(development_drop - 46) < 1e-8)
 stopifnot(
   all(records$paid == c(400, 500, 600, 300, 400, 400)),
   all(records$incurred == c(500, 550, 600, 400, 440, 500)),
@@ -214,7 +220,9 @@ stopifnot(
 # sync:begin reserving-diagnostics
 # Prior: 1,000 policy-years at 0.65 (£000) per policy-year.
 prior <- 1000 * .65
-bf <- incurred + prior * (1 - 1 / cdf)
+emerged <- 1 / cdf
+bf <- incurred + prior * (1 - emerged)
+print(list(prior = prior, emerged = emerged, remaining_prior = prior * (1 - emerged)))
 
 
 # Revised case adequacy: £50k higher incurred, paid unchanged.
@@ -226,7 +234,10 @@ bf_alternative <- changed + prior * (1 - 1 / alternative_cdf)
 
 
 # Separate outstanding expenses and salvage, not included in loss estimate.
-expense <- 20
+claim_specific <- 8
+shared <- 12
+expense <- claim_specific + shared
+print(list(claim_specific = claim_specific, shared = shared, expense = expense))
 salvage <- 10
 gross_with_expense <- unpaid + expense
 net_after_salvage <- gross_with_expense - salvage
@@ -234,12 +245,15 @@ net_after_salvage <- gross_with_expense - salvage
 
 print(list(
   bf_ultimate = bf, bf_unpaid = bf - paid,
+  revised_paid = paid, revised_case = changed - paid, revised_incurred = changed,
+  alternative_bf_unpaid = bf_alternative - paid,
   revised_chain = chain_changed, revised_bf = bf_changed,
   alternative_bf = bf_alternative, gross_with_expense = gross_with_expense,
   net_after_salvage = net_after_salvage
 ))
 
 # Fixed checks for the original assumptions.
+stopifnot(abs(emerged - 5/6) < 1e-8, changed == 550, expense == 20)
 stopifnot(abs(bf - 1825 / 3) < 1e-8, abs(bf - paid - 625 / 3) < 1e-8)
 stopifnot(
   abs(chain_changed - 660) < 1e-8, abs(bf_changed - 1975 / 3) < 1e-8,

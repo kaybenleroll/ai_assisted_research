@@ -39,6 +39,8 @@ print(triangle)
 cat("Latest, projected ultimate and unpaid by origin (£000):\n")
 print(as.data.frame(result))
 cat("Fitted and extrapolated age sigmas:", model$sigma, "\n")
+original_totals <- colSums(result[c("latest", "ultimate", "unpaid")])
+print(original_totals)
 cat("Total unpaid and Mack prediction standard error (£000):", sum(result$unpaid),
     aggregate_se, "\n")
 
@@ -54,6 +56,10 @@ current <- triangle["2023", "12"]
 process <- current * sigma_sq
 parameter <- current^2 * sigma_sq / volume
 one_step_se <- sqrt(process + parameter)
+print(list(starting_volumes = links$start, individual_links = links$finish / links$start,
+           selected_factor = factor, sigma_sq = sigma_sq,
+           combined_variance = process + parameter, prediction_se_pounds = one_step_se * 1000,
+           parameter_at_double_volume = parameter / 2))
 print(list(
   forecast_24 = current * factor, prediction_se = one_step_se,
   process_variance = process, parameter_variance = parameter
@@ -74,17 +80,22 @@ for (row in seq_len(nrow(new_cells))) {
   updated_triangle[as.character(cell$origin), as.character(cell$age_months)] <-
     cell$cumulative
 }
-selected_factor <- function(first_age, second_age) {
-  observed_pair <- !is.na(updated_triangle[, first_age]) &
-    !is.na(updated_triangle[, second_age])
-  pairs <- updated_triangle[observed_pair, , drop = FALSE]
+selected_factor <- function(table, first_age, second_age) {
+observed_pair <- !is.na(table[, first_age]) & !is.na(table[, second_age])
+pairs <- table[observed_pair, , drop = FALSE]
   sum(pairs[, second_age]) / sum(pairs[, first_age])
 }
+original_factors <- c(
+  "12" = selected_factor(triangle, "12", "24"),
+  "24" = selected_factor(triangle, "24", "36"),
+  "36" = selected_factor(triangle, "36", "48")
+)
+print(original_factors)
 # Index each link by its starting age. At 48 months no further link applies.
 factors <- c(
-  "12" = selected_factor("12", "24"),
-  "24" = selected_factor("24", "36"),
-  "36" = selected_factor("36", "48"),
+  "12" = selected_factor(updated_triangle, "12", "24"),
+  "24" = selected_factor(updated_triangle, "24", "36"),
+  "36" = selected_factor(updated_triangle, "36", "48"),
   "48" = 1
 )
 to_ultimate <- rev(cumprod(rev(factors)))
@@ -103,7 +114,16 @@ print(as.data.frame(updated))
 cat("Updated ultimate and unpaid (£000):", sum(updated$ultimate),
     sum(updated$unpaid), "\n")
 
+updated_totals <- colSums(updated[c("latest", "ultimate", "unpaid")])
+movement <- updated_totals - original_totals
+print(list(updated_totals = updated_totals, change_from_original = movement))
+
 # Fixed checks for the original observations, after both valuations.
+stopifnot(
+  all(abs(original_factors - c(438/300, 373.2/318, 198/180)) < 1e-8),
+  all(abs(factors - c(603/410, 517.2/438, 418/373.2, 1)) < 1e-8),
+  all(abs(movement - c(105.8, 24.75170015, -81.04829985)) < 1e-6)
+)
 stopifnot(
   abs(sigma_sq - .36) < 1e-8, abs(process - 39.6) < 1e-8,
   abs(parameter - 14.52) < 1e-8, abs(one_step_se - sqrt(54.12)) < 1e-8

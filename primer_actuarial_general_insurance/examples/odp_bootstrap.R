@@ -56,9 +56,17 @@ require_overdispersion <- function(value) {
     stop("negative-binomial ODP process requires finite dispersion > 1")
   }
 }
+# Fit the original Mack example without sampling residuals or process draws.
+mack <- matrix(c(
+  100, 150, 180, 198, 120, 168, 193.2, NA,
+  80, 120, NA, NA, 110, NA, NA, NA
+), nrow = 4, byrow = TRUE)
+mack_dispersion <- estimate_dispersion(mack)
+cat("Original Mack triangle dispersion:", mack_dispersion, "\n")
+stopifnot(abs(mack_dispersion - 0.6891480513) < 1e-9)
 # Confirm the under-dispersed case is rejected before calling the package.
 stopifnot(inherits(
-  try(require_overdispersion(.689), silent = TRUE), "try-error"
+  try(require_overdispersion(mack_dispersion), silent = TRUE), "try-error"
 ))
 require_overdispersion(dispersion)
 
@@ -104,10 +112,24 @@ cat(
   "First pseudo-history: 2021 age-48 process increment (£000):",
   result$IBNR.Triangles[2, 4, 1], "\n"
 )
+predictive_summary <- function(values) {
+  average <- mean(values)
+  q95 <- unname(quantile(values, .95))
+  # Check type-7 interpolation directly from the ordered simulated totals.
+  ordered <- sort(values)
+  position <- 1 + .95 * (length(ordered) - 1)
+  lower <- floor(position)
+  interpolated <- ordered[lower] +
+    (position - lower) * (ordered[lower + 1] - ordered[lower])
+  stopifnot(abs(average - sum(values) / length(values)) < 1e-10,
+            abs(q95 - interpolated) < 1e-10)
+  c(mean = average, q95 = q95)
+}
+
+base_summary <- predictive_summary(result$IBNR.Totals)
 cat(
   "Parameter-only mean; predictive mean and 95% sample quantile (£000):",
-  mean(apply(result$ParamDist.ByOrigin, 3, sum)), mean(result$IBNR.Totals),
-  unname(quantile(result$IBNR.Totals, .95)), "\n"
+  mean(apply(result$ParamDist.ByOrigin, 3, sum)), base_summary, "\n"
 )
 
 # Approximate Monte Carlo rank band for the 95% sample quantile.
@@ -135,10 +157,10 @@ changed_result <- withCallingHandlers(
   warning = function(w) stop(conditionMessage(w))
 )
 validate_result(changed_result, changed_triangle)
+changed_summary <- predictive_summary(changed_result$IBNR.Totals)
 cat(
   "Changed observed cell: dispersion, predictive mean and q95 (£000):",
-  changed_dispersion, mean(changed_result$IBNR.Totals),
-  unname(quantile(changed_result$IBNR.Totals, .95)), "\n"
+  changed_dispersion, changed_summary, "\n"
 )
 
 # Regression checks catch a broken run, not model validity or interval coverage.
