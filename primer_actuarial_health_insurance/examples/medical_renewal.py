@@ -12,30 +12,40 @@ history = pd.DataFrame(
 print("Covered months and service counts in 2024")
 print(history.to_string(index=False))
 
-# These changes apply once over the whole interval to the 2026 renewal.
+# Only visit frequency changes within each group. The use and fee changes
+# apply once over the entire interval from 2024 to the 2026 renewal.
 terms = pd.DataFrame(
     [("visit", 100, 20, 1.10), ("admission", 2100, 100, 1.00)],
     columns=["service", "allowed", "excess", "use_factor"],
 )
+
+# Reapply the fixed excess to each fee. Increasing the old benefit by
+# 5% would also increase the excess and understate the new benefit.
 terms["new_allowed"] = terms.allowed * 1.05
-for charge, benefit in [("allowed", "old_benefit"), ("new_allowed", "new_benefit")]:
-    balance = (terms[charge] - terms.excess).clip(lower=0)
-    terms[benefit] = 0.80 * balance
+terms["old_benefit"] = 0.80 * (terms.allowed - terms.excess).clip(lower=0)
+terms["new_benefit"] = 0.80 * (terms.new_allowed - terms.excess).clip(lower=0)
 
 print("Fee, fixed excess and insurer benefit per service")
 print(terms.to_string(index=False))
 
-# Put each service on its own row. Never add exposure across these rows.
+# A group supplies the same exposure denominator for both services.
+# Summing these repeated member-months would count each person twice.
 rates = history.melt(
-    id_vars=["group", "member_months"], var_name="service", value_name="count"
+    id_vars=["group", "member_months"],
+    value_vars=["visit", "admission"],
+    var_name="service",
+    value_name="count",
 ).merge(terms, on="service", validate="many_to_one")
+
+# Frequency is services per member-month. Multiplying by the benefit
+# gives the historical cost in currency units per member-month.
 rates["frequency"] = rates["count"] / rates.member_months
 rates["cost_rate"] = rates.frequency * rates.old_benefit
 rates["new_frequency"] = rates.frequency * rates.use_factor
+
 print("Service frequency and historical benefit cost per member-month")
 print(rates[["group", "service", "frequency", "cost_rate", "new_frequency"]])
 
-# First vary membership alone. Next change use, then apply the revised fees.
 
 def project(membership, service_rates=rates):
     if membership.group.isna().any() or not membership.group.is_unique:
@@ -58,41 +68,56 @@ def project(membership, service_rates=rates):
     if rows[required_rates].isna().any().any():
         raise ValueError("Missing service rates for a renewal group")
 
+    # One renewal month gives one member-month per person. Apply each
+    # group's own historical frequency and benefit to the new membership.
     rows["mix_count"] = rows.members * rows.frequency
     rows["mix_cost"] = rows.mix_count * rows.old_benefit
+
+    # First vary use at old prices, then reprice all projected services.
+    # This order assigns the higher fee on extra visits to the fee step.
     rows["new_count"] = rows.members * rows.new_frequency
     rows["use_cost"] = rows.new_count * rows.old_benefit
     rows["new_cost"] = rows.new_count * rows.new_benefit
     return rows
 
 
-renewal = pd.DataFrame({"group": ["A", "B"], "members": [60, 40]})
-original = history[["group"]].copy()
-original["members"] = history.member_months / 12
+# Edit renewal for a different quote. Keep the 60/40 trial independent.
+trial_members = pd.DataFrame({"group": ["A", "B"], "members": [60, 40]})
+renewal = trial_members.copy()
+
+# Twelve months of cover per member recover the original group sizes.
+original = history[["group"]].assign(members=history.member_months / 12)
 base = project(renewal)
 alternative = project(original)
 
 print("Renewal month by group and service")
 print(base[["group", "service", "mix_count", "mix_cost", "new_count", "new_cost"]])
+
+# Compare the two memberships at identical renewal rates.
 for label, rows in [("Renewal", base), ("Original mix at new fees and use", alternative)]:
     print(f"{label}: monthly service counts and insurer costs")
     print(rows.groupby("service")[["new_count", "new_cost"]].sum())
 
+# Successive differences isolate the cost of each change. If the total
+# membership changes too, the first step includes the effect of size.
 steps = pd.Series({
     "2024 monthly average": (rates["count"] * rates.old_benefit).sum() / 12,
     "Change mix": base.mix_cost.sum(),
     "Change visit use": base.use_cost.sum(),
     "Change allowed fees": base.new_cost.sum(),
 })
-print("Monthly insurer cost and change from the preceding step")
 bridge = pd.DataFrame({"cost": steps, "increase": steps.diff()})
+
+print("Monthly insurer cost and change from the preceding step")
 print(bridge.to_string(na_rep="-"))
 
 # Of every unit of premium, only 0.90 remains for claims and administration.
-fixed, proportional = 6, 0.10
+fixed = 6            # Currency units per member-month.
+proportional = 0.10  # Share of premium income.
 
 
 def quote(rows, membership):
+    # Count members once, across groups, before adding fixed expense.
     claims = rows.new_cost.sum()
     per_member = claims / membership.members.sum()
     premium = (per_member + fixed) / (1 - proportional)
@@ -104,32 +129,39 @@ quotes = pd.DataFrame({
     "original_mix": quote(alternative, original),
 }).T
 quarter = 3 * quotes.loc["renewal", "monthly_claims"]
+
 print("Monthly claims, claims per member and premium per member")
 print(quotes.to_string(float_format=lambda x: f"{x:,.6f}"))
 print(f"Expected first-quarter benefits at renewal: {quarter:,.2f}")
+
 
 # Separate example in member-years. Both groups must count comparable visits.
 def blend(weight, comparable=True):
     if not comparable or not 0 <= weight <= 1:
         raise ValueError("Check visit definitions and the credibility weight")
-    return weight * (4 / 20) + (1 - weight) * (150 / 1000)
+    own_rate = 4 / 20
+    reference_rate = 150 / 1000
+    return weight * own_rate + (1 - weight) * reference_rate
 
 
 for weight in [0, 0.25, 1]:
     print(f"Own weight {weight:.0%}: {blend(weight):.4f} visits per member-year")
 
-# Keep the separate visit illustration at 60 A and 40 B, even for a B-only quote.
-trial_members = pd.DataFrame({"group": ["A", "B"], "members": [60, 40]})
+# In the fixed trial, lower the visit excess to 10 before changing use.
 trial = project(trial_members)
 new_fee = terms.set_index("service").loc["visit", "new_allowed"]
 generous_benefit = 0.80 * max(new_fee - 10, 0)
 trial_visits = trial.loc[trial.service == "visit"].set_index("group")
 same_use = trial_visits.new_count * generous_benefit
+
+# Hold the new benefit fixed to isolate the cost of one extra visit in A.
 extra_visit = trial_visits.new_count.copy()
 extra_visit.loc["A"] += 1
 higher_use = extra_visit * generous_benefit
+
 design_change = (same_use - trial_visits.new_cost).sum()
 use_change = (higher_use - same_use).sum()
+
 print("Separate visit illustration: 60 members in A and 40 in B")
 print(f"Benefit per visit with excess 10: {generous_benefit:.2f}")
 print(f"Additional monthly cost at unchanged use: {design_change:.2f}")
@@ -219,14 +251,24 @@ assert new_mix_increase > mix_increase
 # Attribute each monthly increase twice. The second change takes the interaction.
 def attribute(rows):
     mixed = rows.mix_cost.sum()
+    final = rows.new_cost.sum()
+    mix_change = mixed - alternative.mix_cost.sum()
+
+    # Each intermediate cost changes one assumption while holding the
+    # other fixed. Either order must produce the same final cost.
+    use_first = rows.use_cost.sum()
     fees_first = (rows.mix_count * rows.new_benefit).sum()
     extra_use = ((rows.new_count - rows.mix_count) * rows.new_benefit).sum()
-    check(fees_first + extra_use, rows.new_cost.sum())
-    return pd.DataFrame({
-        "mix": mixed - alternative.mix_cost.sum(),
-        "use": [rows.use_cost.sum() - mixed, extra_use],
-        "fees": [rows.new_cost.sum() - rows.use_cost.sum(), fees_first - mixed],
-    }, index=["Use first", "Fees first"])
+    check(fees_first + extra_use, final)
+
+    return pd.DataFrame.from_dict({
+        "Use first": {
+            "mix": mix_change, "use": use_first - mixed, "fees": final - use_first,
+        },
+        "Fees first": {
+            "mix": mix_change, "use": extra_use, "fees": fees_first - mixed,
+        },
+    }, orient="index")
 
 
 increases = attribute(trial)
@@ -241,6 +283,7 @@ check(increases.at["Use first", "fees"], 30.8 * 4 + 2.2 * 84)
 for increase in increases.sum(axis=1):
     check(4400 + increase, 5799.20)
 assert increases.idxmax(axis=1).eq("mix").all()
+
 # Without a transfer, fees dominate both orders.
 unchanged_mix = attribute(alternative)
 check(unchanged_mix.at["Fees first", "use"], 2.5 * 68)
@@ -251,8 +294,11 @@ assert unchanged_mix.idxmax(axis=1).eq("fees").all()
 annual_a = 180 * 64 + 9 * 1600
 annual_b = 120 * 64 + 12 * 1600
 check(steps["2024 monthly average"], (annual_a + annual_b) / 12)
+
 # Scale annual service counts directly, allowing an omitted group to have no members.
-a, b = renewal.set_index("group").members.reindex(["A", "B"], fill_value=0)
+by_group = renewal.set_index("group").members
+a = by_group.get("A", 0)
+b = by_group.get("B", 0)
 visits_before_trend = (180 * a / 75 + 120 * b / 25) / 12
 visits = visits_before_trend * 1.10
 admissions = (9 * a / 75 + 12 * b / 25) / 12
@@ -334,6 +380,7 @@ check(experience.at["reference", "increase"], 1 / 1000)
 assert experience.at["own", "increase"] > experience.at["reference", "increase"]
 
 
+# The limiting weights reproduce the reference and own rates.
 check(blend(0), 0.15)
 check(blend(0.25), 0.15 + (0.20 - 0.15) / 4)
 check(blend(1), 0.20)

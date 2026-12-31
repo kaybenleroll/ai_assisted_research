@@ -3,9 +3,14 @@ import math
 
 import pandas as pd
 
-# Place all 100 onsets on 1 January 2026. Exit before the month-end payment.
-exposed, onsets = 5000, 100
-deferred, benefit, interest = 2, 1200, 0.01
+# All onsets occur on 1 January 2026 among people initially at work.
+exposed = 5000
+onsets = 100
+
+# Assess exits before each payment. The first two month ends pay nothing.
+deferred = 2
+benefit = 1200
+interest = 0.01  # Effective monthly rate.
 month_ends = pd.date_range("2026-01-31", periods=5, freq="ME")
 exits = pd.DataFrame({
     "month": range(1, 6),
@@ -32,10 +37,13 @@ def duration(records, rate=interest):
     if rows.end.lt(0).any():
         raise ValueError("Exits exceed the starting risk set")
 
-    # Each conditional fraction applies only to those still disabled.
+    # Condition on spells still open at the start of this month. After
+    # exhaustion the ratio is undefined and the cumulative product is zero.
     rows["conditional"] = rows.end / rows.start.where(rows.start.gt(0))
-    # Once everyone has left, the conditional fraction is undefined.
     rows["from_onset"] = rows.conditional.fillna(1).cumprod()
+
+    # Cash covers the whole cohort. Value one original onset by weighting
+    # each payment by the probability of reaching that assessment.
     rows["payable"] = rows.month.gt(deferred) * benefit
     rows["cash"] = rows.end * rows.payable
     rows["expected"] = rows.from_onset * rows.payable
@@ -44,7 +52,9 @@ def duration(records, rate=interest):
 
 
 base = duration(exits)
+# Change recoveries after deferral, keeping deaths and payment dates fixed.
 slow = duration(exits.assign(recovered=[18, 18, 7, 7, 14]))
+
 print("Disability spells, exits and total cash by payment date")
 print(base[["due", "start", "recovered", "died", "end", "cash"]])
 print("Continuance, expected payment and present value per onset")
@@ -52,23 +62,34 @@ print(base[["month", "conditional", "from_onset", "expected", "pv"]])
 
 for name, rows in [("Base", base), ("Slower recovery", slow)]:
     cost = rows.pv.sum()
+    per_exposed = cost * onsets / exposed
     print(name, "disabled at month ends:", rows.end.tolist())
-    print(f"Per onset: {cost:.2f}   Per exposed person: {cost * onsets / exposed:.2f}")
+    print(f"Per onset: {cost:.2f}   Per exposed person: {per_exposed:.2f}")
 
 # Just after deferral, only the continuing claims need a valuation.
 at_deferral = base.loc[base.month.eq(deferred), "end"].item()
 later = base.loc[base.month.gt(deferred)]
-remaining = later.cash / (1 + interest) ** (later.month - deferred)
+months_ahead = later.month - deferred
+remaining = later.cash / (1 + interest) ** months_ahead
 conditional_value = remaining.sum() / at_deferral
 print(f"Per continuing claim at end of month two: {conditional_value:.2f}")
 
 # Separate ten-spell file. C was still disabled at its last assessment.
-follow_up = pd.DataFrame({
-    "spell": list("ABCDEFGHIJ"),
-    "last_month": [1, 1, 1, 1, 2, 2, 2, 2, 2, 2],
-    "status": ["recovered", "died", "censored", "recovered", "recovered",
-               "died", "open", "open", "open", "open"],
-})
+follow_up = pd.DataFrame(
+    [
+        ("A", 1, "recovered"),
+        ("B", 1, "died"),
+        ("C", 1, "censored"),
+        ("D", 1, "recovered"),
+        ("E", 2, "recovered"),
+        ("F", 2, "died"),
+        ("G", 2, "open"),
+        ("H", 2, "open"),
+        ("I", 2, "open"),
+        ("J", 2, "open"),
+    ],
+    columns=["spell", "last_month", "status"],
+)
 follow_up["last_seen"] = follow_up.last_month.map(exits.set_index("month").due)
 
 
@@ -85,13 +106,19 @@ def continuance(records):
     summary = pd.crosstab(records.last_seen, records.status).reindex(
         columns=statuses, fill_value=0
     )
-    summary["risk"] = len(records) - summary.sum(axis=1).cumsum().shift(fill_value=0)
+
+    # C counts as continuing in month one, then leaves observation before
+    # month two. Only recovery and death reduce this month's continuance.
+    last_observations = summary.sum(axis=1)
+    previously_ended = last_observations.cumsum().shift(fill_value=0)
+    summary["risk"] = len(records) - previously_ended
     summary["continuing"] = summary.risk - summary.recovered - summary.died
     summary["estimate"] = (summary.continuing / summary.risk).cumprod()
     return summary
 
 
-miscoded = follow_up.replace({"status": {"censored": "recovered"}})
+miscoded = follow_up.copy()
+miscoded.loc[miscoded.spell.eq("C"), "status"] = "recovered"
 month_two = exits.loc[exits.month.eq(2), "due"].item()
 wrong = continuance(miscoded).at[month_two, "estimate"]
 print(f"Incorrect month-two estimate on {month_two.date()}: {wrong:.1%}")
@@ -107,11 +134,14 @@ print("Present values of month-three receipt and month-five payment")
 print(timing.round(2))
 
 # Separate annual contracts. The numbers staying are scenario assumptions.
-renewal = pd.DataFrame({
-    "terms": ["guaranteed", "revised", "revised, equal retention"],
-    "retained": [90, 80, 90],
-    "price": [100, 120, 120],
-})
+renewal = pd.DataFrame(
+    [
+        ("guaranteed", 90, 100),
+        ("revised", 80, 120),
+        ("revised, equal retention", 90, 120),
+    ],
+    columns=["terms", "retained", "price"],
+)
 renewal["premium"] = renewal.retained * renewal.price
 renewal["claims"] = renewal.retained * 110
 renewal["balance"] = renewal.premium - renewal.claims
@@ -161,20 +191,25 @@ for name, rows in [("Base", base), ("Slower recovery", slow)]:
     print(name, "spells with zero, one, two and three payments:", counts)
     # Count terminations directly, including pre-payment exits in the first bin.
     exits_by_month = rows.recovered + rows.died
-    assert counts == [exits_by_month.iloc[:3].sum(), *exits_by_month.iloc[3:], rows.end.iloc[4]]
+    before_first_payment = exits_by_month[rows.month.le(3)].sum()
+    later_exits = exits_by_month[rows.month.gt(3)]
+    final_survivors = rows.loc[rows.month.eq(5), "end"].item()
+    assert counts == [before_first_payment, *later_exits, final_survivors]
     assert (rows.from_onset - rows.end / 100).abs().max() < 1e-9
     check(rows.pv.sum(), path_value(counts))
     check(rows.pv.sum() * onsets / exposed, path_value(counts) / 50)
 
 check(duration(exits, rate=0).pv.sum(), 1320)
 check(conditional_value, path_value(payment_counts(base)) * 100 * 1.01 ** 2 / 60)
+
+# Check the risk sets against the ten terminal observations.
 assert correct.risk.tolist() == [10, 6]
 check(wrong, 4 / 10)
 check(correct.at[month_two, "estimate"], 7 / 15)
+
 # Extending one open spell adds a later row without changing month two.
 extended = follow_up.copy()
-open_id = extended.index[extended.status.eq("open")][0]
-extended.loc[open_id, ["last_month", "last_seen", "status"]] = [
+extended.loc[extended.spell.eq("G"), ["last_month", "last_seen", "status"]] = [
     3, exits.loc[exits.month.eq(3), "due"].item(), "recovered"
 ]
 later = continuance(extended)
@@ -218,6 +253,8 @@ for row in timing.itertuples():
     check(row.asset * (1 + row.rate) ** 3, 1000)
     check(row.liability * (1 + row.rate) ** 5, 1000)
     check(row.asset / row.liability, (1 + row.rate) ** gap)
+
+# Compare retained members on the same claim cost per head.
 assert renewal.balance.tolist() == [-900, 800, 900]
 margin = renewal.balance / renewal.retained
 print("Year-two margin per retained member")

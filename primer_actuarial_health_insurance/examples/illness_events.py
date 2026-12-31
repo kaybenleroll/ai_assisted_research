@@ -3,20 +3,29 @@ import math
 
 import pandas as pd
 
-# Synthetic evidence flags represent assessor decisions, not diagnostic tests.
 entrants = pd.DataFrame({"person": range(1, 10001)})
-lump_sum, interest = 50000, 0.05
+lump_sum = 50000
+interest = 0.05  # Annual rate for payment at year end.
+
+# Assign synthetic assessment flags by ID to make the overlap explicit.
+# Of 40 reports, the first 35 pass the clinical test and the first 30 pass both.
 reports = pd.DataFrame({
     "person": range(1, 41),
     "report": range(101, 141),
     "event_day": 100,
-    "clinical": [True] * 35 + [False] * 5,
-    "biomarker": [True] * 30 + [False] * 10,
-    "last_alive": [119] * 3 + [130] * 37,
-    "death_day": [120] * 3 + [None] * 37,
 })
+reports["clinical"] = reports.person.le(35)
+reports["biomarker"] = reports.person.le(30)
 
-# One person can have two reports for the same event. Keep both report IDs.
+# Three of those meeting both criteria die before day 130. The others
+# have an observation of survival through the 30-day test.
+early = reports.person.le(3)
+reports["last_alive"] = 130
+reports.loc[early, "last_alive"] = 119
+reports["death_day"] = float("nan")
+reports.loc[early, "death_day"] = 120
+
+# Retain both reports in the register. Collapse only after checking agreement.
 repeat = reports.loc[reports.person.eq(4)].assign(report=141)
 register = pd.concat([reports, repeat], ignore_index=True)
 key = ["person", "event_day"]
@@ -31,6 +40,7 @@ def classify(records, days):
     if pd.isna(days) or not math.isfinite(days) or days < 0 or days % 1:
         raise ValueError("Survival days must be a non-negative whole number")
     result = records.copy()
+
     # Use one nullable representation for absent life and death observations.
     dates = result[["event_day", "last_alive", "death_day"]].astype("Float64")
     valid_days = dates.ge(0) & dates.mod(1).eq(0)
@@ -42,18 +52,20 @@ def classify(records, days):
     if before_event.fillna(False).any() or alive_after_death.fillna(False).any():
         raise ValueError("Inconsistent event, life or death dates")
 
-    result["test_day"] = result.event_day + days
-    # A missing assessment leaves the definition unresolved.
+    # Both assessments must pass. An unresolved flag can leave the case pending.
     definition = result.clinical.astype("boolean") & result.biomarker.astype("boolean")
-    # A missing death date does not itself establish survival.
+
+    # Death on the test day fails the clause. Missing death evidence alone
+    # cannot establish survival through that day.
+    result["test_day"] = result.event_day + days
     early_death = dates.death_day.le(result.test_day).fillna(False)
-    # A confirmed later death also establishes survival through the test day.
     survived = (
         dates.last_alive.ge(result.test_day) | dates.death_day.gt(result.test_day)
     ).fillna(False)
 
+    # A definite failure settles the case even if other evidence is missing.
+    # If both tests fail, report the failure to meet the definition.
     result["decision"] = "pending"
-    # A known early death rules out payment even if a flag is unresolved.
     result.loc[early_death, "decision"] = "survival failed"
     result.loc[~definition, "decision"] = "definition failed"
     result.loc[definition & survived & ~early_death, "decision"] = "payable"
@@ -64,11 +76,13 @@ def classify(records, days):
 def closed_year(days, candidates=None):
     if candidates is None:
         candidates = events
+
     # A left join alone would silently discard an unrecognised person.
     if entrants.person.isna().any() or not entrants.person.is_unique:
         raise ValueError("Check entrant IDs")
     if not candidates.person.isin(entrants.person).all():
         raise ValueError("Reconcile unmatched events before assigning no event")
+
     # The year-end ledger can use only survival evidence through day 365.
     year_end = 365
     known = candidates.copy()
@@ -77,6 +91,8 @@ def closed_year(days, candidates=None):
     decisions = classify(known, days)
     outside = ~decisions.event_day.between(1, year_end)
     decisions.loc[outside, "decision"] = "outside cover"
+
+    # Include everyone in the cost denominator, including those without events.
     ledger = entrants.merge(decisions, on="person", how="left", validate="one_to_one")
     ledger["decision"] = ledger.decision.fillna("no event")
     ledger["cash"] = ledger.decision.eq("payable") * lump_sum
@@ -104,32 +120,34 @@ qualifying_count = observed.eq("payable").sum()
 assert candidate_count > 0 and covered_count > 0
 
 candidates = 2 * candidate_count
-covered = candidates * (covered_count / candidate_count)
-qualifying = covered * (qualifying_count / covered_count)
+definition_rate = covered_count / candidate_count
+survival_rate = qualifying_count / covered_count
+covered = candidates * definition_rate
+qualifying = covered * survival_rate
 higher_cost = qualifying * lump_sum / len(entrants) / (1 + interest)
 print(f"Double incidence: {covered:g} meet definition, {qualifying:g} qualify")
 print(f"Discounted cost per entrant: {higher_cost:.2f}")
 
-# Separate follow-up scenarios. No settlement date is assumed after year end.
-late = pd.DataFrame({
-    "person": ["L", "L", "L"],
-    "event_day": 350,
-    "clinical": True,
-    "biomarker": True,
-    "last_alive": [365, 380, 369],
-    "death_day": [None, None, 370],
-})
+# One event on day 350. At year end only 15 days have elapsed. The other
+# rows show alternative later observations, with no assumed payment date.
+late = pd.DataFrame(
+    [(365, None), (380, None), (369, 370)],
+    columns=["last_alive", "death_day"],
+).assign(person="L", event_day=350, clinical=True, biomarker=True)
 updates = classify(late, 30)
 print("One pending record and two possible resolutions")
 columns = ["person", "last_alive", "death_day", "test_day", "decision"]
 print(updates[columns].to_string(index=False, na_rep="-"))
 
 # Only the accelerated rider uses part of a separate death benefit.
-cover = pd.DataFrame({
-    "arrangement": ["standalone", "additional", "accelerated"],
-    "illness": lump_sum,
-    "death_cover": [0, 100000, 100000],
-})
+cover = pd.DataFrame(
+    [
+        ("standalone", lump_sum, 0),
+        ("additional", lump_sum, 100000),
+        ("accelerated", lump_sum, 100000),
+    ],
+    columns=["arrangement", "illness", "death_cover"],
+)
 used = cover.illness.where(cover.arrangement.eq("accelerated"), 0)
 cover["remaining"] = cover.death_cover - used
 print("Death cover remaining after payment of the illness benefit")
@@ -180,6 +198,7 @@ assert doubled["candidates"] == 2 * len(events) == candidates
 check(doubled["covered"], covered)
 check(doubled["qualifying"], qualifying)
 check(higher_cost, 2 * base.cash.mean() / 1.05)
+
 # Losing one payable event removes two people from each projected count.
 fewer = closed_year(30, events.loc[events.person.ne(4)])
 assert doubled_counts(fewer) == {"candidates": 78, "covered": 58, "qualifying": 52}
@@ -203,6 +222,8 @@ print(f"10-day clause: {short_payees} payees, {extra_payees} more than under 30 
 assert short_payees == 30 and extra_payees == 3
 assert set(short.loc[short.cash.gt(base.cash), "person"]) == {1, 2, 3}
 check(short.cash.sum() - base.cash.sum(), extra_payees * lump_sum)
+
+# Compare a death on the test day with one a day later.
 assert updates.decision.tolist() == ["pending", "payable", "survival failed"]
 boundary = late.head(1).assign(death_day=380, last_alive=379)
 assert classify(boundary, 30).decision.item() == "survival failed"
@@ -238,6 +259,7 @@ for invalid in [
 ]:
     expect_invalid(invalid, 30)
 
+# Missing evidence can leave a case pending unless a test has already failed.
 missing_flag = late.loc[late.last_alive.eq(380)].assign(clinical=pd.NA)
 assert classify(missing_flag, 30).decision.item() == "pending"
 missing_biomarker = late.assign(biomarker=pd.NA)
@@ -246,7 +268,10 @@ assert classify(missing_biomarker, 30).decision.tolist() == [
 ]
 failed = boundary.assign(biomarker=False)
 assert classify(failed, 30).decision.item() == "definition failed"
-assert cover.remaining.tolist() == [0, 100000, 50000]
+
+assert cover.set_index("arrangement").remaining.to_dict() == {
+    "standalone": 0, "additional": 100000, "accelerated": 50000,
+}
 
 # A mistyped ID must not turn a payable event into an apparent non-claim.
 for unknown in [10001, pd.NA]:
@@ -261,26 +286,28 @@ for unknown in [10001, pd.NA]:
 assert closed_year(30, events.iloc[::-1]).cash.equals(base.cash)
 
 # Only the first event qualifies for the year-end payment.
-year_boundary = events.loc[events.person.isin([4, 5, 6])].assign(
-    event_day=[335, 350, 370], last_alive=[365, 380, 400]
-)
+year_boundary = pd.DataFrame(
+    [(4, 335, 365), (5, 350, 380), (6, 370, 400)],
+    columns=["person", "event_day", "last_alive"],
+).assign(clinical=True, biomarker=True, death_day=float("nan"))
 at_close = closed_year(30, year_boundary).set_index("person").loc[[4, 5, 6]]
 assert at_close.test_day.tolist() == [365, 380, 400]
 assert at_close.decision.tolist() == ["payable", "pending", "outside cover"]
 assert at_close.cash.tolist() == [50000, 0, 0]
-assert classify(year_boundary.iloc[[1]], 30).decision.item() == "payable"
+pending_at_close = year_boundary.loc[year_boundary.person.eq(5)]
+assert classify(pending_at_close, 30).decision.item() == "payable"
 
 # Later evidence alone cannot resolve an earlier snapshot.
+frozen_event = year_boundary.loc[year_boundary.person.eq(4)].copy()
 for evidence in [
-    year_boundary.iloc[[0]].assign(last_alive=366),
-    year_boundary.iloc[[0]].assign(last_alive=364, death_day=366),
+    frozen_event.assign(last_alive=366),
+    frozen_event.assign(last_alive=364, death_day=366),
 ]:
     at_close = closed_year(30, evidence).set_index("person").loc[4]
     assert at_close.decision == "pending" and at_close.cash == 0
     assert classify(evidence, 30).decision.item() == "payable"
 
 # Preserve the day-365 extract separately from a later follow-up observation.
-frozen_event = year_boundary.iloc[[0]].copy()
 frozen_decision = closed_year(30, frozen_event).set_index("person").loc[4, "decision"]
 later_event = frozen_event.assign(last_alive=380)
 assert classify(later_event, 30).decision.item() == "payable"

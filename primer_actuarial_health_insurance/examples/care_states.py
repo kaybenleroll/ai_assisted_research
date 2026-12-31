@@ -5,11 +5,12 @@ from numbers import Real
 
 import pandas as pd
 
-# Incomplete evidence must be resolved before assigning a living member's state.
-assessments = pd.DataFrame({
-    "bath_unaided": [False, False, False],
-    "dress_unaided": [True, False, None],
-})
+# Both activities must require help to trigger care. Missing evidence
+# postpones the decision even when help with bathing is established.
+assessments = pd.DataFrame(
+    [(False, True), (False, False), (False, None)],
+    columns=["bath_unaided", "dress_unaided"],
+)
 
 
 def assess(row):
@@ -26,16 +27,27 @@ print(assessments.to_string(index=False))
 
 # Each row starts in one state. Columns describe the next anniversary.
 states = ["independent", "care", "dead"]
-base = pd.DataFrame(
-    [[0.85, 0.10, 0.05], [0.20, 0.60, 0.20], [0, 0, 1]],
-    index=states, columns=states,
+base = pd.DataFrame.from_dict(
+    {
+        "independent": [0.85, 0.10, 0.05],
+        "care": [0.20, 0.60, 0.20],
+        "dead": [0, 0, 1],
+    },
+    orient="index",
+    columns=states,
 )
-invoice, growth, annual_cap, interest = 18000, 0.10, 20000, 0.05
+
+# The first year's invoice grows annually. The annual limit stays fixed.
+invoice = 18000
+growth = 0.10
+annual_cap = 20000
+interest = 0.05
 
 
 def validate(matrix):
     if list(matrix.index) != states or list(matrix.columns) != states:
         raise ValueError("Use independent, care, dead in both dimensions")
+
     # Nullable comparisons can omit missing entries when reduced with all().
     if matrix.isna().any().any() or not matrix.dtypes.map(
         pd.api.types.is_numeric_dtype
@@ -57,17 +69,25 @@ def project(matrix, cap=None):
         cap = annual_cap
     if not isinstance(cap, Real) or not isfinite(cap) or cap < 0:
         raise ValueError("The annual cap must be finite and non-negative")
-    current = pd.Series([1.0, 0.0, 0.0], index=states)
+
+    # Every entrant starts independent. Propagate the full distribution
+    # so that recovery and later re-entry both contribute to occupancy.
+    current = pd.Series({"independent": 1.0, "care": 0.0, "dead": 0.0})
     rows = []
     for year in range(1, 4):
-        # Assess after the transition. Cap the invoice before averaging.
         current = current @ matrix
+
+        # Each year has a fresh limit. Cap a claimant's bill before
+        # weighting by the chance of being in care at the anniversary.
         bill = invoice * (1 + growth) ** (year - 1)
         eligible = min(bill, cap)
         expected = current["care"] * eligible
         rows.append({
-            "year": year, **current.to_dict(),
-            "invoice": bill, "capped": eligible, "expected": expected,
+            "year": year,
+            **current.to_dict(),
+            "invoice": bill,
+            "capped": eligible,
+            "expected": expected,
             "pv": expected / (1 + interest) ** year,
         })
     return pd.DataFrame(rows)
@@ -106,6 +126,7 @@ print(f"Increase from lower recovery: {revised.pv.sum() - ordinary.pv.sum():,.2f
 
 # Independent check. Enumerate every sequence of three year-end states.
 def enumerate_paths(matrix):
+    capped_by_year = {1: 18000, 2: 19800, 3: 20000}
     rows = []
     for path in product(states, repeat=3):
         start, probability, value = "independent", 1.0, 0.0
@@ -113,7 +134,7 @@ def enumerate_paths(matrix):
             probability *= matrix.at[start, end]
             if end == "care":
                 # Hand-capped invoices use calendar year, even after re-entry.
-                value += {1: 18000, 2: 19800, 3: 20000}[year] / 1.05 ** year
+                value += capped_by_year[year] / 1.05 ** year
             start = end
         rows.append((*path, probability, value))
     return pd.DataFrame(rows, columns=["year1", "year2", "year3", "probability", "pv"])
@@ -124,8 +145,12 @@ for name, matrix in [("Base", base), ("Lower recovery", slow)]:
     final_care = paths.loc[paths.year3.eq("care") & paths.probability.gt(0)]
     print(name, "paths ending in care and their values before weighting")
     print(final_care.to_string(index=False))
+
+    # Earlier years can pay even if the member ends outside care.
     print(f"All paths weighted: {paths.probability.dot(paths.pv):,.2f}")
 # sync:end care-states
+
+from fractions import Fraction
 
 
 def check(actual, target):
@@ -161,8 +186,11 @@ for table, cash in [(ordinary, [1800, 2871, 3225]), (revised, [1800, 3069, 3635]
     assert (table.expected - cash).abs().max() < 1e-9
 assert ordinary.capped.tolist() == [18000, 19800, 20000]
 assert ordinary.invoice.gt(annual_cap).tolist() == [False, False, True]
-check(ordinary.invoice.iloc[-1] - annual_cap, 1780)
-check(revised.expected.iloc[-1] - ordinary.expected.iloc[-1], 410)
+
+by_year = ordinary.set_index("year", verify_integrity=True)
+lower_recovery = revised.set_index("year", verify_integrity=True)
+check(by_year.at[3, "invoice"] - annual_cap, 1780)
+check(lower_recovery.at[3, "expected"] - by_year.at[3, "expected"], 410)
 
 # Round to cents once. Rounding each row first changes the total.
 row_cents = (100 * ordinary.pv).round().astype(int)
@@ -173,8 +201,6 @@ print(f"Overstatement from adding rounded rows: {overstatement / 100:.2f}")
 
 # At 5% the exact one-year discount factor is 20/21. Rebuild cash in cents
 # from the three checked cash amounts, without using the projected PV column.
-from fractions import Fraction
-
 discounted = [
     100 * cash * Fraction(20, 21) ** year
     for year, cash in enumerate([1800, 2871, 3225], start=1)
@@ -184,12 +210,13 @@ assert total_cents == round(sum(discounted)) and overstatement == 1
 
 # Match the same anniversary in each scenario. Report absolute percentage points.
 occupancy = pd.concat({
-    "base": ordinary.set_index("year", verify_integrity=True).care,
-    "slower": revised.set_index("year", verify_integrity=True).care,
+    "base": by_year.care,
+    "slower": lower_recovery.care,
 }, axis=1).sort_index()
 occupancy["point_change"] = 100 * (occupancy.slower - occupancy.base)
 print("Care probabilities and change in percentage points")
 print(occupancy.round(5).to_string())
+
 # Year three inherits a different starting mix and a higher persistence rate.
 mix_effect = 0.01 * (0.60 - 0.10)
 persistence_effect = 0.155 * 0.10
@@ -215,7 +242,10 @@ for matrix, table in [(base, ordinary), (slow, revised)]:
     check(path.loc[("independent", "dead", "dead"), "pv"], 0)
 
 # Contrast a lifetime cap on the same recovery-and-return path.
-check(min(ordinary.invoice.iloc[-1], annual_cap - ordinary.capped.iloc[0]), 2000)
+remaining_limit = annual_cap - by_year.at[1, "capped"]
+check(min(by_year.at[3, "invoice"], remaining_limit), 2000)
+
+# An absorbing state cannot release a member back into the living states.
 invalid = base.copy()
 invalid.loc["dead"] = [0.1, 0, 0.9]
 try:

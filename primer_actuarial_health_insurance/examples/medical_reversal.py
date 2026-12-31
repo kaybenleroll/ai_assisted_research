@@ -2,7 +2,8 @@
 import numpy as np
 import pandas as pd
 
-# Separate from the claims ledger. Positive cents mean cash paid out.
+# A first instalment is paid, reversed and reissued for the same visit.
+# Keep the original posting. A reversal returns cash to the insurer.
 transactions = pd.DataFrame([
     ("T1", "V1", "2024-01-31", "transfer", None, 5120),
     ("T2", "V1", "2024-02-01", "reversal", "T1", -5120),
@@ -17,12 +18,14 @@ def net_cash(records, cutoff):
         raise ValueError("Expected a date-only cut-off")
     if cutoff != cutoff.normalize():
         raise ValueError("Expected a date-only cut-off")
+
     posted = records.posted
     if not pd.api.types.is_datetime64_any_dtype(posted) or posted.dt.tz is not None:
         raise ValueError("Expected date-only postings")
     if posted.isna().any() or not posted.eq(posted.dt.normalize()).all():
         raise ValueError("Missing or invalid posting date")
 
+    # Freeze the history first. A future correction cannot change today's cash.
     visible = records.loc[records.posted <= cutoff]
     if visible.id.isna().any() or not visible.id.is_unique:
         raise ValueError("Missing or duplicate transaction ID")
@@ -32,6 +35,7 @@ def net_cash(records, cutoff):
     if not visible.linked_to.isna().eq(visible.kind.eq("transfer")).all():
         raise ValueError("Only transfers may omit a link")
 
+    # Work in whole cents. Only reversals have negative cash flow here.
     cents = visible.cents
     if cents.dtype.kind not in "iuf" or cents.isna().any() or not np.isfinite(cents).all():
         raise ValueError("Expected finite amounts")
@@ -51,6 +55,9 @@ def net_cash(records, cutoff):
     )
     if links.id_prior.isna().any():
         raise ValueError("Orphan correction")
+
+    # Reverse a transfer, then reissue against its reversal. Each pair
+    # must cancel exactly and refer to the same service in date order.
     expected = links.kind.map({"reversal": "transfer", "reissue": "reversal"})
     valid = (
         links.kind_prior.eq(expected)
@@ -60,31 +67,39 @@ def net_cash(records, cutoff):
     )
     if not valid.all():
         raise ValueError("Inconsistent correction")
+
     return visible.cents.sum()
 
 
+# Compare the day before payment with each day on which a posting arrives.
 dates = pd.date_range("2024-01-30", "2024-02-02")
 snapshots = pd.DataFrame({"as_of": dates})
 snapshots["net_cents"] = [net_cash(transactions, date) for date in dates]
+
 print(transactions.to_string(index=False))
 print(snapshots.to_string(index=False))
 # sync:end medical-reversal
 
 # Deliberate error: count both positive postings but omit the reversal.
-posted = transactions.loc[transactions.posted.le(dates[-1])]
+as_of = snapshots.set_index("as_of", verify_integrity=True).net_cents
+transfer_day = transactions.loc[transactions.id.eq("T1"), "posted"].item()
+reissue_day = transactions.loc[transactions.id.eq("T3"), "posted"].item()
+posted = transactions.loc[transactions.posted.le(reissue_day)]
 wrong_gross = posted.loc[posted.cents.gt(0), "cents"].sum()
 reversal = posted.loc[posted.kind.eq("reversal"), "cents"].item()
-correct_net = snapshots.net_cents.iloc[-1]
+correct_net = as_of.at[reissue_day]
+
 print(f"Ignoring the reversal: {wrong_gross / 100:.2f}. Signed net: {correct_net / 100:.2f}")
 assert wrong_gross + reversal == correct_net
-assert wrong_gross == 2 * snapshots.net_cents.iloc[1]
+assert wrong_gross == 2 * as_of.at[transfer_day]
 
 # The reissue leaves one net first instalment. Add the two later instalments.
 assert snapshots.net_cents.tolist() == [0, 5120, 0, 5120]
 assert snapshots.net_cents.diff().dropna().tolist() == [5120, -5120, 5120]
-assert snapshots.net_cents.iloc[-1] + 960 + 320 == 6400
+assert correct_net + 960 + 320 == 6400
 
-def expect_invalid(records, message, cutoff=dates[-1]):
+
+def expect_invalid(records, message, cutoff=reissue_day):
     try:
         net_cash(records, cutoff)
     except ValueError as error:
@@ -95,15 +110,18 @@ def expect_invalid(records, message, cutoff=dates[-1]):
 
 # A missing original or a repeated ID must stop the calculation.
 orphan = transactions.loc[transactions.id.ne("T1")]
-duplicate = pd.concat([transactions, transactions.iloc[[0]]], ignore_index=True)
+original = transactions.loc[transactions.id.eq("T1")]
+duplicate = pd.concat([transactions, original], ignore_index=True)
 expect_invalid(orphan, "Orphan correction")
 expect_invalid(duplicate, "duplicate")
+
+# Exercise the amount and sign rules separately from the posting dates.
 for amount, message in [
     (pd.NA, "finite"), (np.inf, "finite"), (-np.inf, "finite"),
     (5120.5, "whole cents"), (0, "sign"),
 ]:
     invalid = transactions.astype({"cents": "Float64"})
-    invalid.loc[0, "cents"] = amount
+    invalid.loc[invalid.id.eq("T1"), "cents"] = amount
     expect_invalid(invalid, message)
 expect_invalid(transactions.assign(cents=-transactions.cents), "sign")
 
@@ -111,21 +129,22 @@ for date in [pd.NaT, pd.Timestamp("2024-02-02 12:00"), "2024-02-02"]:
     expect_invalid(transactions, "cut-off", date)
     expect_invalid(transactions.assign(posted=date), "posting")
 
-for field, index, value, message in [
-    ("kind", 0, None, "type"),
-    ("kind", 0, "refund", "type"),
-    ("linked_to", 0, "T2", "link"),
-    ("linked_to", 1, None, "link"),
-    ("linked_to", 2, "T1", "Repeated correction link"),
-    ("linked_to", 2, "T3", "Inconsistent"),
-    ("service", 1, "V2", "Inconsistent"),
+# Change one feature of a named posting at a time.
+for field, transaction, value, message in [
+    ("kind", "T1", None, "type"),
+    ("kind", "T1", "refund", "type"),
+    ("linked_to", "T1", "T2", "link"),
+    ("linked_to", "T2", None, "link"),
+    ("linked_to", "T3", "T1", "Repeated correction link"),
+    ("linked_to", "T3", "T3", "Inconsistent"),
+    ("service", "T2", "V2", "Inconsistent"),
 ]:
     invalid = transactions.copy()
-    invalid.loc[index, field] = value
+    invalid.loc[invalid.id.eq(transaction), field] = value
     expect_invalid(invalid, message)
 
 # A later transfer changes only the snapshots that include its posting date.
-future = transactions.iloc[[0]].assign(
+future = original.assign(
     id="T4", posted=pd.Timestamp("2024-02-29"), cents=960
 )
 extended = pd.concat([transactions, future], ignore_index=True)

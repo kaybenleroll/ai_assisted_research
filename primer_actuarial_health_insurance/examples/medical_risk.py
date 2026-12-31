@@ -4,17 +4,20 @@ import pandas as pd
 
 # Compare the forecast and completed quarter on the same exposure basis.
 member_months = 300
+# Per member-month, 90% of premium covers benefits and the fixed expense.
 premium = (57.992 + 6) / 0.90
 premium_income = premium * member_months
 percentage_expense = 0.10 * premium_income
 fixed_expense = 6 * member_months
 
+# Hold premium income fixed. First change claims, then the expense per month.
 quarter = pd.DataFrame(
-    {
-        "scenario": ["Expected", "Closed claims", "Higher fixed expense"],
-        "benefits": [17397.60, 18384.00, 18384.00],
-        "fixed_expense": [fixed_expense, fixed_expense, 6.30 * member_months],
-    }
+    [
+        ("Expected", 17397.60, fixed_expense),
+        ("Closed claims", 18384.00, fixed_expense),
+        ("Higher fixed expense", 18384.00, 6.30 * member_months),
+    ],
+    columns=["scenario", "benefits", "fixed_expense"],
 )
 
 
@@ -33,10 +36,11 @@ print("Quarterly underwriting comparison, currency units")
 print(quarter.to_string(index=False, float_format=lambda x: f"{x:,.2f}"))
 
 # Rebuild the forecast for a smaller quarter at the same price and mix.
-smaller = pd.DataFrame({
-    "group": ["A", "B"], "members": [54, 36],
-    "visit_rate": [0.20 * 1.10, 0.40 * 1.10], "admission_rate": [0.01, 0.04],
-})
+# Only visit frequency carries the 10% uplift. Both rates are monthly.
+smaller = pd.DataFrame(
+    [("A", 54, 0.20 * 1.10, 0.01), ("B", 36, 0.40 * 1.10, 0.04)],
+    columns=["group", "members", "visit_rate", "admission_rate"],
+)
 smaller["member_months"] = 3 * smaller.members
 smaller["visits"] = smaller.member_months * smaller.visit_rate
 smaller["admissions"] = smaller.member_months * smaller.admission_rate
@@ -52,13 +56,18 @@ print(f"Fixed expense: {6 * months:,.2f}")
 
 # A separate 1 October stress: the insurer pays the full covered claim first.
 gross_claim = 11000
-opening_cash = 7000
 ceded_fraction = 0.40
 recoverable = gross_claim * ceded_fraction
 retained = gross_claim - recoverable
+
+# The treaty creates a receivable. It supplies no cash on the claim date.
+opening_cash = 7000
 without_draw = opening_cash - gross_claim
+# Draw only enough to cover the immediate shortfall.
 facility = max(0, -without_draw)
 after_claim = opening_cash + facility - gross_claim
+
+# The lender collects the 1% fee with the principal at month end.
 fee = facility * 0.01
 repayment = facility + fee
 
@@ -68,9 +77,10 @@ second_ceded = second_claim * ceded_fraction
 second_retained = second_claim - second_ceded
 print(f"Separate claim: {second_claim} = {second_ceded:g} ceded + {second_retained:g} retained")
 
-# Receipts precede repayment on 31 October. A negative balance is a funding gap.
+
 def repayment_position(scenarios):
     rows = scenarios.copy()
+
     # Missing evidence is different from confirmation of a zero receipt.
     fractions = rows.get("fraction_received")
     if not isinstance(fractions, pd.Series) or fractions.dtype.kind not in "iuf":
@@ -79,17 +89,21 @@ def repayment_position(scenarios):
         raise ValueError("Supply complete, finite recovery fractions")
     if not fractions.between(0, 1).all():
         raise ValueError("Use a recovery fraction between zero and one")
-    rows["cash_received"] = recoverable * rows.fraction_received
+
+    # On 31 October count receipts before repaying the facility. A negative
+    # balance measures the gap before any additional funding arrives.
+    rows["cash_received"] = recoverable * fractions
     rows["before_repayment"] = after_claim + rows.cash_received
     rows["after_repayment"] = rows.before_repayment - repayment
     rows["additional_cash_needed"] = (-rows.after_repayment).clip(lower=0)
     return rows
 
 
-recovery = repayment_position(pd.DataFrame({
-    "scenario": ["Full", "Partial", "Delayed"],
-    "fraction_received": [1, 0.75, 0],
-}))
+receipts_due = pd.DataFrame(
+    [("Full", 1), ("Partial", 0.75), ("Delayed", 0)],
+    columns=["scenario", "fraction_received"],
+)
+recovery = repayment_position(receipts_due)
 print(f"Gross {gross_claim:,.2f} = ceded {recoverable:,.2f} + retained {retained:,.2f}")
 print(f"1 October: opening cash {opening_cash:,.2f}; without draw {without_draw:,.2f}")
 print(f"Draw {facility:,.2f}; after claim {after_claim:,.2f}")
@@ -133,6 +147,8 @@ assert retained * second_claim == second_retained * gross_claim
 assert gross_claim == recoverable + retained
 assert (recoverable, retained) == (4400, 6600)
 assert (second_ceded, second_retained) == (2000, 3000)
+
+# Keep a fixed half-payment check even if the reader changes the trial.
 half = repayment_position(pd.DataFrame({"fraction_received": [0.50]}))
 assert half.cash_received.item() == 2200
 assert half.after_repayment.item() == 7000 + 4000 - 11000 + 2200 - 4040
@@ -144,12 +160,14 @@ assert abs(trial.additional_cash_needed.item() - trial_gap) < 1e-8
 assert without_draw == 7000 - 11000
 assert facility == 4000 and after_claim == 7000 + 4000 - 11000
 assert fee == 40 and repayment == 4040
-receipts = [4400, 3300, 0]
-assert recovery.cash_received.tolist() == receipts
-assert recovery.before_repayment.tolist() == [7000 + 4000 - 11000 + cash for cash in receipts]
-balances = [7000 + 4000 - 11000 + cash - 4000 - 40 for cash in receipts]
-assert recovery.after_repayment.tolist() == balances == [360, -740, -4040]
-assert recovery.additional_cash_needed.tolist() == [0, 740, 4040]
+receipts = {"Full": 4400, "Partial": 3300, "Delayed": 0}
+balances = {"Full": 360, "Partial": -740, "Delayed": -4040}
+assert recovery.set_index("scenario").cash_received.to_dict() == receipts
+for row in recovery.itertuples():
+    available = 7000 + 4000 - 11000 + receipts[row.scenario]
+    assert row.before_repayment == available
+    assert row.after_repayment == available - 4000 - 40 == balances[row.scenario]
+    assert row.additional_cash_needed == max(0, -balances[row.scenario])
 
 # A quarter of 4,400 arrives before the principal and fee fall due.
 quarter_receipt = repayment_position(pd.DataFrame({
@@ -168,6 +186,7 @@ for invalid in [
     except ValueError:
         continue
     raise AssertionError("Invalid receipt fraction accepted")
+
 
 # Each quoted member contributes three months of cover.
 def quarter_exposure(members):
