@@ -17,9 +17,10 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from primer_markdown import outside_fences
 
 ROOT = Path(__file__).resolve().parents[3]
-# The repository runs this script in isolated mode, without sibling imports.
 NUMERICAL = runpy.run_path(str(Path(__file__).with_name("primer_numerical.py")))
 # Historical snapshots fixed in policy; removing a registry entry is allowed.
 LEGACY_BASELINE = {
@@ -40,7 +41,7 @@ HUNK_RE = re.compile(r"^@@ -\d+(?:,\d+)? \+(?P<start>\d+)(?:,(?P<count>\d+))? @@
 
 def metadata(text: str) -> dict[str, str]:
     found = {}
-    for line in text.splitlines():
+    for line in outside_fences(text).splitlines():
         match = METADATA_RE.match(line)
         if match:
             found[match.group(1).strip()] = match.group(2).strip().strip("`")
@@ -294,20 +295,9 @@ def checklist_findings(text: str, *, numerical_open: bool = False) -> list[str]:
     sections: list[list[str]] = []
     outlines: list[list[str]] = []
     current: list[str] | None = None
-    fence: tuple[str, int] | None = None
-    for line in text.splitlines():
-        marker = re.match(r"^ {0,3}(`{3,}|~{3,})", line)
-        if marker:
-            token = marker.group(1)
-            if fence is None:
-                if current is not None:
-                    current.append("")  # A fence interrupts a Markdown table.
-                fence = (token[0], len(token))
-            elif token[0] == fence[0] and len(token) >= fence[1] and not line[marker.end():].strip():
-                fence = None
-            continue
-        if fence is not None:
-            continue
+    # Masked fences leave blank lines, so they still interrupt a Markdown table.
+    lines = outside_fences(text).splitlines()
+    for line in lines:
         heading = re.match(r"^ {0,3}(#{1,6})[ \t]+(.*?)[ \t]*#*[ \t]*$", line)
         if heading:
             current = None
@@ -349,19 +339,10 @@ def checklist_findings(text: str, *, numerical_open: bool = False) -> list[str]:
         # A fenced example is not a decision, and whitespace must not hide a
         # duplicate or a conflicting ready declaration from this gate.
         fields = []
-        fence = None
-        for line in text.splitlines():
-            marker = re.match(r"^ {0,3}(`{3,}|~{3,})", line)
-            if marker:
-                token = marker.group(1)
-                if fence is None:
-                    fence = (token[0], len(token))
-                elif token[0] == fence[0] and len(token) >= fence[1] and not line[marker.end():].strip():
-                    fence = None
-            elif fence is None:
-                field = re.match(r"^\s*[-+*]\s*`*Readiness\s+decision`*\s*:\s*(.*?)\s*$", line, re.I)
-                if field:
-                    fields.append(field.group(1).strip("`* ").lower())
+        for line in lines:
+            field = re.match(r"^\s*[-+*]\s*`*Readiness\s+decision`*\s*:\s*(.*?)\s*$", line, re.I)
+            if field:
+                fields.append(field.group(1).strip("`* ").lower())
         if len(fields) != 1 or fields[0] != "not-ready":
             errors.append("audit: unresolved numerical evidence requires exactly one unfenced Readiness decision: not-ready")
         if decisions.get("Release readiness") == "ready":
@@ -426,18 +407,7 @@ def coverage_findings(text: str, source_bytes: bytes, *, legacy: bool = False) -
     all_schemas: list[str] = []
     in_metadata = True
     current: list[str] | None = None
-    fence: tuple[str, int] | None = None
-    for line in text.splitlines():
-        marker = re.match(r"^ {0,3}(`{3,}|~{3,})", line)
-        if marker:
-            token = marker.group(1)
-            if fence is None:
-                fence = (token[0], len(token))
-            elif token[0] == fence[0] and len(token) >= fence[1] and not line[marker.end():].strip():
-                fence = None
-            continue
-        if fence is not None:
-            continue
+    for line in outside_fences(text).splitlines():
         heading = re.match(r"^ {0,3}(#{1,6})[ \t]+(.*?)[ \t]*#*[ \t]*$", line)
         if heading:
             # A document title may precede its metadata.

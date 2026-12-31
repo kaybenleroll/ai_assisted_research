@@ -100,6 +100,24 @@ script = "examples/renewal.R"
         self.assertIn("unresolved numerical", "\n".join(AUDIT["checklist_findings"](bypass, numerical_open=True)))
         self.assertIn("missing result", self.check("~~~\n" + SUBTOTAL + "~~~\n" + CHANGE))
 
+    def test_fence_info_and_unfenced_records_use_the_same_rules(self):
+        rows = SUBTOTAL + CHANGE
+        invalid = "```markdown `example`\n"
+        for prefix in ("", invalid):
+            with self.subTest(prefix=prefix):
+                self.assertIn("unknown or duplicate result subtotal", self.check(rows + prefix + GAP))
+                self.assertIn("unresolved numerical", self.check(
+                    GAP + CHANGE, release="not-ready",
+                    metadata="not-ready\n" + prefix + "- Readiness decision: ready"))
+        for opener, closer in (("```markdown", "```"), ("  ~~~~text `example`", " ~~~~~")):
+            with self.subTest(opener=opener):
+                example = f"{opener}\n- Source revision: deadbeef\n- Readiness decision: ready\n{GAP}{closer}\n"
+                self.assertEqual(self.check(rows + example), "")
+                self.assertEqual(self.check(GAP + CHANGE, release="not-ready",
+                                            metadata="not-ready\n" + example), "")
+                self.assertEqual(self.check(rows, declaration=DECLARATION + example), "")
+        self.assertIn("revision", self.check(rows + "- Source revision: deadbeef\n"))
+
     def test_declared_evidence_is_required_but_ordinary_reviews_are_unchanged(self):
         self.assertIn("Numerical revision", self.check("", binding=""))
         self.assertIn("Numerical coverage", self.check(SUBTOTAL + CHANGE, declaration=""))

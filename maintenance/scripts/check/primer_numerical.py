@@ -5,7 +5,11 @@ from __future__ import annotations
 import re
 import runpy
 import subprocess
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from primer_markdown import outside_fences
 
 
 RECORD = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+Numerical (?:coverage|revision|result)\b", re.I)
@@ -21,19 +25,7 @@ def missing(value: str) -> bool:
 
 def records(text: str) -> list[str]:
     """A fenced illustration cannot fulfil a requirement."""
-    result = []
-    fence = None
-    for line in text.splitlines():
-        marker = re.match(r"^ {0,3}(`{3,}|~{3,})", line)
-        if marker:
-            token = marker.group(1)
-            if fence is None:
-                fence = (token[0], len(token))
-            elif token[0] == fence[0] and len(token) >= fence[1] and not line[marker.end():].strip():
-                fence = None
-        elif fence is None and RECORD.match(line):
-            result.append(line.strip())
-    return result
+    return [line.strip() for line in outside_fences(text).splitlines() if RECORD.match(line)]
 
 
 def identifiers(field: str) -> set[str]:
