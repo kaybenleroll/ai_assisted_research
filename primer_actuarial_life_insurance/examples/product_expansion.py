@@ -27,11 +27,29 @@ remaining_units = max(0, purchase_units - policy_charge / later_price)
 net_policy_value = remaining_units * later_price
 
 # Roll forward this illustrative asset share, not an individual account.
-asset_share = (1_000 + 200 - 40) * 1.05
-vested_benefit = (1_000 + 100) * 1.02
+balance = 1_000 + 200 - 40
+investment_return = balance * 0.05
+asset_share = balance + investment_return
+guaranteed = 1_000 + 100
+bonus = guaranteed * 0.02
+vested_benefit = guaranteed + bonus
+print("Investment return and compound bonus (£):", investment_return, bonus)
 final_bonus = 78
 maturity_payment = vested_benefit + final_bonus
 smoothing_difference = maturity_payment - asset_share
+
+print("Unit-linked fund and policy")
+print(fund.to_string())
+print(f"Units purchased: {purchase_units:.0f}")
+print(f"Later value: £{later_value:.2f}")
+print(f"Units after policy charge: {remaining_units:g}")
+print(f"Value after policy charge: £{net_policy_value:.2f}")
+
+print("\nWith-profits policy")
+print(f"Asset share: £{asset_share:.2f}")
+print(f"Vested maturity benefit: £{vested_benefit:.2f}")
+print(f"Maturity payment: £{maturity_payment:.2f}")
+print(f"Payment less asset share: £{smoothing_difference:.2f}")
 
 # Check independently stated results from the worked example.
 assert purchase_price == 2 and later_price == 1.8
@@ -41,15 +59,3 @@ assert abs(asset_share - 1218) < 1e-9
 assert abs(vested_benefit - 1122) < 1e-9
 assert abs(maturity_payment - 1200) < 1e-9
 assert abs(smoothing_difference + 18) < 1e-9
-
-print("Unit-linked fund and policy")
-print(fund.to_string())
-print(f"Units purchased: {purchase_units:.0f}")
-print(f"Later value: £{later_value:.2f}")
-print(f"Value after policy charge: £{net_policy_value:.2f}")
-
-print("\nWith-profits policy")
-print(f"Asset share: £{asset_share:.2f}")
-print(f"Vested maturity benefit: £{vested_benefit:.2f}")
-print(f"Maturity payment: £{maturity_payment:.2f}")
-print(f"Payment less asset share: £{smoothing_difference:.2f}")
