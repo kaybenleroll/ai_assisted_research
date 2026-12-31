@@ -282,6 +282,16 @@ different path does not verify the snippet.
 |---|---|---|---|
 | | | | |
 
+Where the issue requires generation and independent validation of every
+published calculation, reconcile the brief's declared inventory here using
+the [numerical evidence records](../primer-numerical-evidence-1074.md).
+Record the numerical commit, each family of named outputs, source lines,
+manifest IDs in each promised language, independent check, units, tolerance,
+rounding, changed input and outcome, and remaining gaps. Account for each
+published member of a family. A checked sample cannot close a universal
+requirement. Keep both readiness decisions `not-ready` while required work
+remains, and judge the content gate separately.
+
 ## Representative sampling
 
 Sampling supplements the whole-document pass. Record why each sample was

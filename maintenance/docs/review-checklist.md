@@ -27,6 +27,14 @@ figures, or equations. Record the scope and method of both passes. Sampling is
 not a substitute for whole-document review, and whole-document review does not
 replace visual inspection of representative rendered pages.
 
+### Numerical Acceptance
+
+Read the issue before choosing a sample. Use risk-selected technical checks unless the agreed scope requires wider coverage. Where every published calculation must be generated and independently validated, inventory the results from the publication before comparing them with the scripts. Include intermediate values, counterexamples and figures. Before closing the first-draft checkpoint, declare the result families and promised languages in the brief using the [numerical evidence procedure](primer-numerical-evidence-1074.md). Record remaining gaps explicitly.
+
+At audit, independently reconcile the publication with that inventory at the reviewed revision. Trace each result to named outputs in each promised language. Check units, tolerances and when rounding occurs. Compare with a separately derived method, identity or benchmark. A literal assertion or agreement between translations alone is insufficient. Vary an input that distinguishes plausible mistakes and follow the result through the reader's decision. Record observed and expected outcomes, outstanding work and its owner in the [audit](templates/primer-audit.md).
+
+An unmet explicit requirement blocks release even when the examples pass. Fail the content gate too if an unresolved gap prevents a promised primary or alternative reader action. The structural check covers declared records only. Reviewers remain responsible for finding omissions and assessing mathematical independence.
+
 ## Pass 2: Prose and Structure
 
 - Check that one coherent opening orientation block delivers the stated promise, explains scope and exclusions, states prerequisites, and gives the reader a route through the document. Do not accept separate top-level headings for each orientation item unless a documented navigation need justifies them.
