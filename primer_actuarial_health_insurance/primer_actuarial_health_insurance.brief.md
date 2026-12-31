@@ -98,7 +98,7 @@ The original checkpoint against source `c0c09ec` is preserved in health-draft-6 
 - Source revision: 44d330144d64db94fb37c78d02c2500fa485a7ca
 - Source path: primer_actuarial_health_insurance/primer_actuarial_health_insurance.md
 - Source SHA-256: ee6dfbd376ab515d8869c65f2278e023211ce0efee2d56b21a9f695c4dfc3216
-- Brief SHA-256: f3c05ec8e696a71922f40566795610827f468391386d022659e31270b75c3c78
+- Brief SHA-256: e00f870cc1bdd610f79b200115cd11411a8fe0786612fbb52ed86cc49ce9d3ef
 
 | Category | Status | Evidence or rationale |
 |---|---|---|
@@ -124,7 +124,7 @@ The rebuilt HTML SHA-256 is `665b81a64f6497ca2a00146ad7da243ef395355d5c582be44f5
 
 ## Post-draft teaching-depth checkpoint
 
-- Draft source revision: `c0c09ec51beb3667139f92b3aa6a26fd773fb9be`
+- Draft source revision: `44d330144d64db94fb37c78d02c2500fa485a7ca`
 - Brief revision reviewed: `health-plan-1` at `ebb47b0`, with its case contract, source map and worked-case traces. The source refresh at `c0c09ec` retains the route and concept IDs and the line numbers used below. The earlier route reviews carry forward for the unchanged passages. The sole change at `44d3301` falls within the R7 citation check recorded above. The independent review of that change remains open.
 
 Draft locators refer to lines in `primer_actuarial_health_insurance.md`. Trace numbers refer to lines in `maintenance/docs/plans/health-insurance-traces-1007.md`. Independent reviewers challenged the reader actions across the commission. Earlier route reviews included authors checking their own work. Later cross-reviews covered specific passages, calculations and changes. The numerical reviewer inspected the same example bytes as this commit but an earlier Markdown draft. The current listing comparison and final text checks supplement that review. The evidence does not establish an independent whole-source audit.
