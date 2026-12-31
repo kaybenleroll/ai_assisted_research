@@ -81,7 +81,7 @@ def _covers(scopes: dict[str, set[str]], reviewer: str, key: str) -> bool:
 
 
 def _historical_rows(root: Path, source: Path, brief: Path, audit: Path, revision: str,
-                     previous: str, concepts: dict, rows: dict) -> set[str]:
+                     previous: str, concepts: dict, rows: dict) -> tuple[set[str], dict[str, set[str]]]:
     """Carry forward only same-source, unchanged concept and audit rows."""
     if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", previous):
         raise ValueError("retained review requires a full commit ID")
@@ -107,13 +107,15 @@ def _historical_rows(root: Path, source: Path, brief: Path, audit: Path, revisio
     if re.search(r"\b(?:preliminary|self-review)\b", metadata["Reviewer(s)"], re.I):
         raise ValueError("preliminary or self-review evidence cannot supply retained formal rows")
     old_concepts, old_rows = _rows(old_brief, old_audit, historical=historical)
+    old_authors = {}
     if not historical:
-        scopes, _ = _assignments(brief, revision, source, _records(old_audit), brief_bytes=old[0])
+        scopes, old_authors = _assignments(brief, revision, source, _records(old_audit), brief_bytes=old[0])
         for key, (_, values) in old_rows.items():
             if not _covers(scopes, values["reviewer"], key):
                 raise ValueError(f"{key}: no matching historical formal assignment for {values['reviewer']}")
-    return {key for key, row in rows.items()
-            if old_rows.get(key) == row and key in concepts and old_concepts.get(key) == concepts[key]}
+    retained = {key for key, row in rows.items()
+                if old_rows.get(key) == row and key in concepts and old_concepts.get(key) == concepts[key]}
+    return retained, old_authors
 
 
 def assignment_findings(root: Path, source: Path, brief: Path, audit: Path, revision: str,
@@ -135,9 +137,16 @@ def assignment_findings(root: Path, source: Path, brief: Path, audit: Path, revi
             previous, separator, reviewer = records[RETAINED][0].partition(" | ")
             if not separator or "*" not in scopes.get(reviewer, set()):
                 raise ValueError("retained review requires a current whole-primer formal reviewer")
-            retained = _historical_rows(root, source, brief, audit, revision, previous, concepts, rows)
+            retained, old_authors = _historical_rows(root, source, brief, audit, revision, previous, concepts, rows)
             if not retained:
                 raise ValueError("no unchanged rows in retained review")
+            # The same source cannot lose an earlier disclosure just because
+            # the new declaration omits it. Check the whole assignment, including
+            # the reviewer accepting retained work and any freshly reviewed rows.
+            for name, assigned in scopes.items():
+                for authored in sorted(old_authors.get(name.casefold(), set())):
+                    if any(preflight._overlap(authored, target) for target in assigned):
+                        errors.append(f"{name} has historical declared authorship overlap at {authored}")
         if numerical or records[NUMERICAL]:
             names = records[NUMERICAL]
             if len(names) != 1 or "*" not in scopes.get(names[0], set()):

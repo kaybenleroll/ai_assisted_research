@@ -397,6 +397,28 @@ class ReviewAcceptanceTests(ReviewFixture):
         self.git("commit", "-qam", "preliminary review")
         self.assertIn("preliminary or self-review", self.findings(carried.replace(previous, self.git("rev-parse", "HEAD"))))
 
+    def test_prior_authorship_cannot_be_omitted_from_current_retention_review(self):
+        # The old reviewer checked all rows. FixtureReviewer authored only
+        # the first concept, and later revisited the second finding.
+        prior = json.loads(self.check(scope=["*"], authors={
+            "Sam": ["*"], "` FixtureReviewer `": ["route-one/concept-one"]}).splitlines()[-1])
+        self.audit.write_text(self.bound(prior))
+        self.git("add", "primer.brief.md", "primer.audit.md")
+        self.git("commit", "-qm", "historical review with disclosed authorship")
+        previous = self.git("rev-parse", "HEAD")
+
+        def carried(reviewer):
+            current = json.loads(self.check(reviewer=reviewer, scope=["*"],
+                                            authors={"Sam": ["*"]}).splitlines()[-1])
+            return self.bound(current).replace("Reviewer(s): Alex", f"Reviewer(s): {reviewer}").replace(
+                "# Audit\n", f"# Audit\n- Retained review: {previous} | {reviewer}\n").replace(
+                "concept-two | Alex", f"concept-two | {reviewer}").replace("Second finding", "New finding")
+
+        self.assertEqual(self.findings(carried("Lee")), "")
+        self.assertIn("FixtureReviewer has historical declared authorship overlap",
+                      self.findings(carried("FixtureReviewer")))
+        self.assertIn("historical declared authorship overlap", self.findings(carried("fixturereviewer")))
+
     def test_retained_assignment_must_validate_against_the_committed_pair(self):
         self.git("add", "primer.brief.md")
         for original, error in (
@@ -433,8 +455,10 @@ class ReviewAcceptanceTests(ReviewFixture):
                 subprocess.run(["git", "checkout", baseline, "--", *paths], cwd=checkout, check=True)
                 revision = primer_audit.metadata(audit.read_text(), require_source=True)["Source revision"]
                 concepts, reviews = acceptance._rows(brief.read_text(), audit.read_text(), historical=True)
-                retained = acceptance._historical_rows(checkout, source, brief, audit, revision, baseline, concepts, reviews)
+                retained, authors = acceptance._historical_rows(
+                    checkout, source, brief, audit, revision, baseline, concepts, reviews)
                 self.assertEqual(retained, reviews.keys())
+                self.assertEqual(authors, {})
                 if draft.approved_legacy(path, brief.read_bytes(), source.read_bytes()):
                     with self.assertRaisesRegex(ValueError, "valid historical evidence"):
                         acceptance._historical_rows(checkout, self.source, brief, audit, revision, baseline, concepts, reviews)
