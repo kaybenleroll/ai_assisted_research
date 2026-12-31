@@ -95,9 +95,17 @@ for days, ledger in [(30, base), (10, short)]:
     cost = ledger.cash.mean() / (1 + interest)
     print(f"{days}-day survival: {ledger.cash.sum():,.0f} paid, {cost:.2f} per entrant")
 
-candidates = 80
-covered = candidates * (30 / 40)
-qualifying = covered * (27 / 30)
+# Keep the observed definition and survival proportions when incidence doubles.
+# Events outside the policy year do not belong to this year's incidence.
+observed = base.decision
+candidate_count = observed.isin(["definition failed", "survival failed", "payable"]).sum()
+covered_count = observed.isin(["survival failed", "payable"]).sum()
+qualifying_count = observed.eq("payable").sum()
+assert candidate_count > 0 and covered_count > 0
+
+candidates = 2 * candidate_count
+covered = candidates * (covered_count / candidate_count)
+qualifying = covered * (qualifying_count / covered_count)
 higher_cost = qualifying * lump_sum / len(entrants) / (1 + interest)
 print(f"Double incidence: {covered:g} meet definition, {qualifying:g} qualify")
 print(f"Discounted cost per entrant: {higher_cost:.2f}")
