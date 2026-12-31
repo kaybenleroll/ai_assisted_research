@@ -28,8 +28,10 @@ TEMPLATE_COLUMNS = ("route_id", "brief trace or teaching device", "draft locator
                     "decision and rationale", "scope reduction and effect on reader promise")
 INCOMPLETE = re.compile(r"^(?:gap|pending|unresolved|not[- ]checked|not[- ]reviewed|missing|"
                         r"unknown|none|n/?a|[-–—])(?:\b|$)", re.I)
-BLOCKED = re.compile(r"\b(?:blocked|unverified|not[- ]verified|unsupported transition remains)\b", re.I)
-LOCATOR = re.compile(r"\b(?:lines?\s+|(?P<file>[\w.-]+\.md):)(?P<start>\d+)(?:\s*[-–—]\s*(?P<end>\d+))?", re.I)
+BLOCKED = re.compile(r"\b(?:block(?:ed|ing)?|unverified|not[- ](?:verified|ready)|"
+                     r"review outstanding|unsupported transition remains)\b", re.I)
+LOCATOR = re.compile(r"\b(?:(?P<trace>trace\s+)?lines?\s+|(?P<file>[\w.-]+\.md):)"
+                     r"(?P<start>\d+)(?:\s*[-–—]\s*(?P<end>\d+))?", re.I)
 LIFE_RANGE = re.compile(r"^(?P<start>\d+)\s*[-–—]\s*(?P<end>\d+)")
 
 
@@ -40,9 +42,12 @@ def _recorded(value: str) -> bool:
 def _has_locator(value: str, source: Path, line_count: int, life_format: bool) -> bool:
     # The compact life table begins with bare source ranges. A range in
     # prose could instead be a trace reference, date or numerical result.
-    matches = list(LOCATOR.finditer(value))
+    matches = [match for match in LOCATOR.finditer(value) if not match["trace"]]
     if life_format and (leading := LIFE_RANGE.match(value)):
-        matches.append(leading)
+        # A bare pair of plausible years is ambiguous. Require an explicit
+        # source label for such ranges, even in the compact table.
+        if not (1900 <= int(leading["start"]) <= int(leading["end"]) <= 2099):
+            matches.append(leading)
     for match in matches:
         filename = match.groupdict().get("file")
         if filename and filename != source.name:
@@ -104,9 +109,9 @@ def _checkpoint(text: str, revision: str, routes: dict[str, str], source: Path, 
         seen.add(route)
         for header in headers[1:]:
             value = row.values[header]
-            if header == headers[-1] and len(headers) == 5 and re.match(r"^none(?:[. ]|$)", value, re.I):
-                continue
-            if not _recorded(value) or BLOCKED.search(value):
+            no_reduction = (header == headers[-1] and len(headers) == 5
+                            and re.match(r"^none(?:[. ]|$)", value, re.I))
+            if BLOCKED.search(value) or (not no_reduction and not _recorded(value)):
                 errors.append(f"{location}: {route} requires completed '{header}'")
         locator_column = headers[1] if life_format else headers[2]
         if not _has_locator(row.values[locator_column], source, line_count, life_format):

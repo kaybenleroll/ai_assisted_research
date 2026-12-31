@@ -124,11 +124,14 @@ class PrimerReviewPreflightTests(unittest.TestCase):
         self.check("expected one route table")
 
     def test_blocked_decisions_and_non_source_numbers_are_not_evidence(self):
-        for decision in ("Blocked. Unsupported transition remains.", "Unverified.", "Retain. Still blocked."):
+        for decision in ("Blocked. Unsupported transition remains.", "Unverified.", "Retain. Still blocked.",
+                         "Not ready. Review outstanding.", "Block audit handoff pending evidence."):
             with self.subTest(decision=decision):
                 self.write_brief(post=POST_DRAFT.replace("Retain the example", decision))
                 self.check("decision and rationale")
-        for locator in ("Trace 9–12", "Unverified. See 2025–2026.", "Lines 6–7", "Lines 4–1",
+        self.write_brief(post=POST_DRAFT.replace("None |", "None. Blocked. |"))
+        self.check("scope reduction")
+        for locator in ("Trace 9–12", "Trace lines 1–3.", "Unverified. See 2025–2026.", "Lines 6–7", "Lines 4–1",
                         "another.md:3", "Lines 0–1"):
             with self.subTest(locator=locator):
                 self.write_brief(post=POST_DRAFT.replace("Lines 1–3 explain the outcome", locator))
@@ -180,6 +183,16 @@ class PrimerReviewPreflightTests(unittest.TestCase):
         self.check()
         self.write_brief(post=post.replace("4–5 compare alternatives", "pending"))
         self.check("Case and source evidence")
+        # Make the year numbers reachable in the source so this exercises
+        # ambiguity rather than the out-of-bounds check.
+        self.source.write_bytes(b"source\n" * 2026)
+        self.git("add", "primer.md")
+        self.git("commit", "-qm", "longer source")
+        self.revision = self.git("rev-parse", "HEAD")
+        self.write_brief(post=post.replace("4–5 compare alternatives", "2025–2026 renewal dates."))
+        self.check("needs a draft source locator")
+        self.write_brief(post=post.replace("4–5 compare alternatives", "Lines 2025–2026 compare alternatives."))
+        self.check()
 
 
 if __name__ == "__main__":
