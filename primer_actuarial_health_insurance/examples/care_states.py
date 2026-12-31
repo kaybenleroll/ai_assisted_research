@@ -26,6 +26,7 @@ print("Illustrative assessments of living members")
 print(assessments.to_string(index=False))
 
 # Each row starts in one state. Columns describe the next anniversary.
+# Each year the same probabilities apply to everyone in the same current state.
 states = ["independent", "care", "dead"]
 base = pd.DataFrame.from_dict(
     {

@@ -136,11 +136,20 @@ print(f"Expected first-quarter benefits at renewal: {quarter:,.2f}")
 
 
 # Separate example in member-years. Both groups must count comparable visits.
+# Keep the initial rates for comparison when we add one visit to each group.
+experience = pd.DataFrame.from_dict(
+    {"own": (4, 20), "reference": (150, 1000)},
+    orient="index",
+    columns=["visits", "member_years"],
+)
+experience["before"] = experience.visits / experience.member_years
+
+
 def blend(weight, comparable=True):
     if not comparable or not 0 <= weight <= 1:
         raise ValueError("Check visit definitions and the credibility weight")
-    own_rate = 4 / 20
-    reference_rate = 150 / 1000
+    own_rate = experience.at["own", "before"]
+    reference_rate = experience.at["reference", "before"]
     return weight * own_rate + (1 - weight) * reference_rate
 
 
@@ -365,10 +374,6 @@ expect_rejection(trial_members, rates.query("group != 'A' or service != 'visit'"
 print("Reversed groups and A only checked. Invalid membership and missing rates rejected.")
 
 # Recount the same experience with one more visit and unchanged exposure.
-experience = pd.DataFrame({
-    "visits": [4, 150], "member_years": [20, 1000],
-}, index=["own", "reference"])
-experience["before"] = experience.visits / experience.member_years
 experience["after"] = (experience.visits + 1) / experience.member_years
 experience["increase"] = experience.after - experience.before
 print("Effect of one extra visit on visits per member-year")

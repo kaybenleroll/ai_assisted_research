@@ -134,6 +134,9 @@ print("Present values of month-three receipt and month-five payment")
 print(timing.round(2))
 
 # Separate annual contracts. The numbers staying are scenario assumptions.
+# The last case retains 90 members, as under guaranteed terms, to isolate
+# the effect of the revised price on the year-two balance.
+annual_claims_per_retained_member = 110
 renewal = pd.DataFrame(
     [
         ("guaranteed", 90, 100),
@@ -143,7 +146,7 @@ renewal = pd.DataFrame(
     columns=["terms", "retained", "price"],
 )
 renewal["premium"] = renewal.retained * renewal.price
-renewal["claims"] = renewal.retained * 110
+renewal["claims"] = renewal.retained * annual_claims_per_retained_member
 renewal["balance"] = renewal.premium - renewal.claims
 print("Year two, from 100 members paying 100 each in year one")
 print(renewal.to_string(index=False))

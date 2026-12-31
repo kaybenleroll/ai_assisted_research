@@ -7,8 +7,9 @@ entrants = pd.DataFrame({"person": range(1, 10001)})
 lump_sum = 50000
 interest = 0.05  # Annual rate for payment at year end.
 
-# Assign synthetic assessment flags by ID to make the overlap explicit.
-# Of 40 reports, the first 35 pass the clinical test and the first 30 pass both.
+# These flags record synthetic assessor decisions about the policy criteria.
+# No diagnostic tests are performed. Of 40 initial reports, the first 35
+# meet the clinical criterion and the first 30 meet both criteria.
 reports = pd.DataFrame({
     "person": range(1, 41),
     "report": range(101, 141),

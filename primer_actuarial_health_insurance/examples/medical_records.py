@@ -209,7 +209,7 @@ bills["balance"] = bills.allowed - visit.excess
 bills["benefit"] = benefit(bills.allowed, visit.excess)
 bills["member"] = bills.allowed - bills.benefit
 print("Clinic bill of 150, historical and revised terms")
-print(bills.to_string(index=False))
+print(bills.to_string())
 
 original = bills.at["original", "benefit"]
 revised = bills.at["revised", "benefit"]
