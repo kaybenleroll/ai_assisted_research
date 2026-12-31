@@ -11,11 +11,14 @@ frequency = 2.0
 severity = np.array([100.0, 300.0])
 expected_annual = frequency * severity.mean()
 second_moment = np.mean(severity ** 2)
+severity_variance = second_moment - severity.mean() ** 2
+print("Severity mean, second moment and variance (£ and £²):",
+      severity.mean(), second_moment, severity_variance)
 variance_annual = frequency * second_moment
 # The Poisson count has variance equal to its mean.
 size_component = frequency * np.mean((severity - severity.mean()) ** 2)
 count_component = frequency * severity.mean() ** 2
-assert (second_moment, size_component, count_component) == (50_000, 20_000, 80_000)
+print('Severity and count components (£²):', size_component, count_component)
 assert size_component + count_component == variance_annual
 zero_probability = math.exp(-frequency)
 
@@ -27,6 +30,9 @@ year = np.repeat(np.arange(len(counts)), counts)
 annual = pd.Series(event_sizes).groupby(year).sum().reindex(
     range(len(counts)), fill_value=0
 )
+simulation_mean = annual.mean()
+simulation_variance = annual.var(ddof=0)
+simulation_zero = (annual == 0).mean()
 print('Compound loss: theoretical mean, variance and zero probability:',
       expected_annual, variance_annual, zero_probability)
 print('Simulated mean, variance and zero fraction:',
@@ -39,13 +45,18 @@ for years in [1_000, 10_000, 100_000]:
           f'mean standard error {standard_error:.2f}')
 
 # Changing the high severity changes both expected loss and the tail.
-higher_sizes = np.where(event_sizes == 300, 500.0, 100.0)
+higher_severity = 500.0
+higher_expected = frequency * (min(severity) + higher_severity) / 2
+higher_sizes = np.where(event_sizes == max(severity), higher_severity, event_sizes)
+print("Higher expected annual loss (£):", higher_expected)
 higher_annual = pd.Series(higher_sizes).groupby(year).sum().reindex(
     range(len(counts)), fill_value=0
 )
-print('Mean and probability above £600, base:', annual.mean(), (annual > 600).mean())
+base_tail = (annual > 600).mean()
+higher_tail = (higher_annual > 600).mean()
+print('Mean and probability above £600, base:', simulation_mean, base_tail)
 print('Mean and probability above £600, higher severity:',
-      higher_annual.mean(), (higher_annual > 600).mean())
+      higher_annual.mean(), higher_tail)
 
 
 # sync:end syllabus-foundations-compound
@@ -66,6 +77,17 @@ sample_sizes['posterior_mean'] = (
 sample_sizes['posterior_variance'] = (
     1 - sample_sizes['weight']
 ) * prior_variance
+sample_sizes["sampling_variance"] = observation_variance / sample_sizes.observations
+sample_sizes["sampling_precision"] = 1 / sample_sizes.sampling_variance
+prior_precision = 1 / prior_variance
+sample_sizes["posterior_precision"] = prior_precision + sample_sizes.sampling_precision
+within_risk, between_risk = 40000, 10000
+K = within_risk / between_risk
+sample_sizes["classical_weight"] = sample_sizes.observations / (sample_sizes.observations + K)
+sample_sizes["classical_estimate"] = (
+    prior_mean + sample_sizes.classical_weight * (observed_mean - prior_mean)
+)
+print("Prior precision and classical K:", prior_precision, K)
 print('Credibility and normal posterior:')
 print(sample_sizes.to_string(index=False))
 
@@ -96,6 +118,7 @@ exposure_gross_mean = 1.2 * events['gross_loss'].mean()
 by_frequency = scenarios.set_index("annual_frequency")
 exposure_ceded_mean = by_frequency.loc[1.2, "annual_recovery"]
 exposure_retained_mean = exposure_gross_mean - exposure_ceded_mean
+# Frozen comparison from the separate five-year catalogue.
 catalogue_gross_mean = 210.0
 catalogue_ceded_mean = 100.0
 catalogue_retained_mean = catalogue_gross_mean - catalogue_ceded_mean
@@ -109,36 +132,58 @@ print('Prospective catalogue gross, ceded, retained (£000):',
 history = pd.DataFrame({"year": [1, 2, 3, 4], "gross": [0, 150, 200, 300]})
 history["ceded"] = (history.gross - 100).clip(lower=0, upper=150)
 burning_cost = history.ceded.mean()
+biased_cost = history.loc[history.gross > 0, "ceded"].mean()
+print("Burning cost omitting the empty year (£000):", biased_cost)
 print("Historical annual burning cost and loaded premium (£000):",
       burning_cost, burning_cost / .70)
 assert history.ceded.tolist() == [0, 50, 100, 150] and burning_cost == 75
 assert np.isclose(burning_cost / .70, 750 / 7)
 
 # Average over every event for pricing, or only exceedances for mean excess.
+unconditional = {}
 for attachment, target in [(100, 150), (250, 50)]:
     excess = (events.gross_loss - attachment).clip(lower=0)
     above = excess > 0
+    unconditional[attachment] = excess.mean()
     conditional = excess[above].mean()
+    print("Excess amounts and probability of exceedance:", excess.tolist(), above.mean())
     print("Attachment, expected excess and conditional mean excess (£000):",
           attachment, excess.mean(), conditional)
     assert conditional == target
     assert np.isclose(excess.mean(), above.mean() * conditional)
 
-# Thinning gives independent Poisson(1) counts: k £100 units arise from
-# k - 3j small claims and j large claims, for j = 0,...,floor(k/3).
-probabilities = [sum(math.exp(-2) / (math.factorial(k - 3 * j) * math.factorial(j))
-                     for j in range(k // 3 + 1)) for k in range(25)]
+excess_difference = unconditional[100] - unconditional[250]
+print("Difference of unconditional excesses (£000):", excess_difference)
+assert np.isclose(excess_difference, mean_recovery) and biased_cost == 100
+
+# Thin into two independent Poisson counts. Use the same frequency and sizes.
+unit = int(min(severity))
+large_units = int(max(severity) / unit)
+assert large_units * unit == max(severity)
+split_mean = frequency / 2
+probabilities = [
+    sum(math.exp(-frequency) * split_mean ** (small + j) /
+        (math.factorial(small) * math.factorial(j))
+        for j in range(k // large_units + 1)
+        for small in [k - large_units * j])
+    for k in range(25)
+]
 cumulative = np.cumsum(probabilities)
-quantile_95 = 100 * int(np.flatnonzero(cumulative >= .95)[0])
+quantile_95 = unit * int(np.flatnonzero(cumulative >= .95)[0])
+cdf_endpoints = {amount: cumulative[amount // unit] for amount in (900, 1000)}
+print("Split frequency and CDF at £900 and £1,000:", split_mean, cdf_endpoints)
+print("Loss probabilities (£100 units from zero):", probabilities)
 print('95% aggregate quantile and excess over mean (£):',
       quantile_95, quantile_95 - expected_annual)
 
 # Hand checks and generous Monte Carlo tolerances are not model validation.
+assert np.allclose(sample_sizes.classical_estimate, [500, 440])
+assert (second_moment, size_component, count_component) == (50_000, 20_000, 80_000)
 assert expected_annual == 400 and variance_annual == 100_000
 assert abs(annual.mean() - expected_annual) < 5
 assert abs(annual.var(ddof=0) - variance_annual) < 4_000
 assert abs((annual == 0).mean() - zero_probability) < .005
-assert abs(higher_annual.mean() - 600) < 8
+assert higher_expected == 600 and abs(higher_annual.mean() - higher_expected) < 8
 assert selected_loss_cost == 500 and np.isclose(selected_premium, 500 / .7)
 assert np.isclose(exposure_retained_mean, 140)
 assert catalogue_retained_mean == 110

@@ -8,19 +8,22 @@ first_sd <- 100
 second_sd <- 60
 correlations <- tibble(correlation = c(.25, 1)) |>
   mutate(
-    aggregate_sd = sqrt(
-      first_sd^2 + second_sd^2 + 2 * correlation * first_sd * second_sd
-    )
+    covariance = correlation * first_sd * second_sd,
+    variance = first_sd^2 + second_sd^2 + 2 * covariance,
+    aggregate_sd = sqrt(variance)
   )
 print(correlations)
 
 # Both risks have a 10% marginal event probability; their joint tails differ.
+marginal <- .10
 tail <- tibble(
   scenario = c("independent", "same event"),
-  both_events = c(.01, .10),
-  one_event = c(.18, 0),
-  neither_event = c(.81, .90)
+  both_events = c(marginal^2, marginal),
+  one_event = c(2 * marginal * (1 - marginal), 0),
+  neither_event = c((1 - marginal)^2, 1 - marginal)
 )
+joint_ratio <- 1 / marginal
+cat("Common-event to independent joint probability ratio:", joint_ratio, "\n")
 print(tail)
 
 # sync:end capital-liquidity-dependence
@@ -29,18 +32,20 @@ print(tail)
 gross_unpaid <- 200
 expected_recovery <- 140
 opening_cash <- 80
-payment_due <- 200
+payment_due <- gross_unpaid
+facility <- 140
 net_unpaid <- gross_unpaid - expected_recovery
 # The stress adds the change in spread to the claim due before collection.
 baseline_sd <- correlations |> filter(correlation == .25) |> pull(aggregate_sd)
 funding <- correlations |>
   mutate(
-    payment = payment_due + (aggregate_sd - baseline_sd),
+    increment = aggregate_sd - baseline_sd,
+    payment = payment_due + increment,
     required = pmax(payment - opening_cash, 0),
-    draw = pmin(required, 140),
+    draw = pmin(required, facility),
     unfunded = required - draw
   )
-cat("Required funding, draw on a 140 facility and unfunded gap (£000):\n")
+cat("Required funding, draw on a", facility, "facility and unfunded gap (£000):\n")
 funding |>
   mutate(across(where(is.numeric), ~ round(.x, 3))) |>
   as.data.frame() |>
@@ -52,9 +57,12 @@ stopifnot(
 )
 
 # Freeze the revised forecast before revealing the fourth period.
-validation <- tibble(forecast = 100, actual = c(80, 90, 130)) |>
+original_forecast <- 100
+validation <- tibble(period = 1:3, forecast = original_forecast, actual = c(80, 90, 130)) |>
   mutate(error = actual - forecast)
-holdout <- tibble(model = c("original", "revised"), forecast = c(100, 120)) |>
+totals <- validation |> summarise(across(-period, sum))
+print(totals)
+holdout <- tibble(model = c("original", "revised"), forecast = c(original_forecast, 120)) |>
   mutate(absolute_error = abs(115 - forecast))
 print(validation)
 print(holdout)
@@ -66,10 +74,10 @@ stopifnot(
 cash_cases <- tibble(
   scenario = c(
     "recovery before payment", "recovery after payment",
-    "after payment with 20 shortfall"
+    "after payment with reduced recovery"
   ),
-  recovery_before_payment = c(140, 0, 0),
-  eventual_recovery = c(140, 140, 120)
+  recovery_before_payment = c(expected_recovery, 0, 0),
+  eventual_recovery = c(expected_recovery, expected_recovery, 120)
 ) |>
   mutate(
     cash_after_payment = opening_cash + recovery_before_payment - payment_due,
@@ -101,8 +109,19 @@ print(as.data.frame(payment_stage), row.names = FALSE)
 cat("Later receipts, pre-repayment cash, repayment, debt and cash left (£000):\n")
 print(as.data.frame(repayment_stage), row.names = FALSE)
 
+# Separate frozen stress: the asset matures after payment and collection.
+delayed <- cash_cases |> filter(scenario == "recovery after payment")
+dated <- tibble(
+  date = as.Date(c("2025-02-01", "2025-03-01")),
+  cash = c(delayed$cash_after_funding, delayed$cash_after_repayment),
+  debt = c(delayed$funding_needed, delayed$remaining_debt)
+)
+print(dated)
+cat("Asset maturity: 2025-04-01; no proceeds included in the bridge.\n")
+
 # Independent hand targets; these are not statutory measurements.
 stopifnot(
+  joint_ratio == 10, abs(tail$both_events[tail$scenario == "independent"] - .01) < 1e-12,
   abs((correlations |> filter(correlation == .25) |> pull(aggregate_sd)) -
         sqrt(16600)) < 1e-10,
   (correlations |> filter(correlation == 1) |> pull(aggregate_sd)) == 160,

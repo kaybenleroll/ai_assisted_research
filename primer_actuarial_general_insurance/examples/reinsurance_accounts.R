@@ -4,12 +4,16 @@ library(tibble)
 
 # Three claims belong to the same annual aggregate, each a separate occurrence.
 # The occurrence layer has sufficient reinstatement, at zero added premium.
+quota <- 0.25
 events <- tibble(event = c("A", "B", "C"), gross = c(100, 200, 300)) |>
   mutate(
-    quota_share = gross * 0.25,
+    quota_share = gross * quota,
     occurrence_layer = pmin(pmax(gross - 100, 0), 50)
   )
 annual_gross <- sum(events$gross)
+quota_total <- sum(events$quota_share)
+occurrence_total <- sum(events$occurrence_layer)
+cat("Annual gross, quota and occurrence totals (£000):", annual_gross, quota_total, occurrence_total, "\n")
 stop_loss <- min(max(annual_gross - 300, 0), 200)
 print(events)
 cat("Annual aggregate stop-loss recovery:", stop_loss, "\n")
@@ -20,8 +24,11 @@ stopifnot(
 
 # Illustrative annual prices: quota premium less commission, and an
 # occurrence layer using this single year as a stipulated expected recovery.
-quota_net_premium <- 1000 * 0.25 * (1 - 0.20)
-layer_premium <- sum(events$occurrence_layer) / (1 - 0.20)
+quota_premium <- 1000 * quota
+commission <- quota_premium * .20
+quota_net_premium <- quota_premium - commission
+cat("Gross ceded premium and commission (£000):", quota_premium, commission, "\n")
+layer_premium <- occurrence_total / (1 - 0.20)
 cat("Reinsurer quota premium net of ceding commission:", quota_net_premium,
     "\n")
 cat("Occurrence-layer indication:", layer_premium, "\n")
@@ -50,7 +57,10 @@ accounts <- tibble(
 ) |>
   mutate(
     underwriting_result = earned_premium - incurred_loss - expenses,
-    cash_change = earned_premium - claims_paid - expenses
+    cash_change = earned_premium - claims_paid - expenses,
+    cash_less_underwriting = cash_change - underwriting_result,
+    incurred_unpaid = incurred_loss - claims_paid
   )
-print(accounts)
+print(accounts, width = Inf)
+stopifnot(accounts$cash_less_underwriting == accounts$incurred_unpaid)
 stopifnot(accounts$underwriting_result == 100, accounts$cash_change == 350)

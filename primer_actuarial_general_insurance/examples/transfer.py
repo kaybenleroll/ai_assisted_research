@@ -16,7 +16,9 @@ margin = .05
 ultimate = incurred * factor
 unpaid = ultimate - paid
 # Remove the historical event before trending ordinary loss; add a future mean.
-ordinary = (ultimate - historical_event) * (1 + trend)
+ordinary_base = ultimate - historical_event
+ordinary = ordinary_base * (1 + trend)
+print("Ordinary before and after trend (£000):", ordinary_base, ordinary)
 future_loss = ordinary + future_event_mean
 # The retained premium fraction covers the indicated loss after expense and margin loadings.
 rate = future_loss * 1000 / exposure / (1 - expense - margin)
@@ -28,6 +30,7 @@ assert ultimate == 375 and unpaid == 175 and ordinary == 234 and future_loss == 
 assert isclose(rate, 6680 / 7, rel_tol=0, abs_tol=1e-8)
 # The proposed internal limit is a decision trigger, not a capital requirement.
 trigger = 160
+trigger_gap = unpaid - trigger
 
 assert unpaid > trigger and unpaid - trigger == 15
 

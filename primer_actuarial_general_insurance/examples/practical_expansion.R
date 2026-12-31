@@ -35,10 +35,18 @@ print(as.data.frame(indications))
 # Compare only the like-for-like renewal with the expiring premium.
 renewal <- indications |>
   filter(policy_id == "W001", scenario == "renewal")
-renewal_change <- (renewal$premium / 1600 - 1) * 100
-binding_payment <- min(max(150000 - renewal$deductible, 0), limit)
-cat("Renewal change (%) and capped payment (£):",
-    renewal_change, binding_payment, "\n")
+expiring_deductible <- 1000
+if (renewal$deductible == expiring_deductible) {
+  renewal_change <- (renewal$premium / 1600 - 1) * 100
+  cat("Like-for-like renewal change (%):", renewal_change, "\n")
+} else {
+  renewal_change <- NA_real_
+  cat("Deductible changed; no like-for-like comparison.\n")
+}
+
+before_limit <- max(150000 - renewal$deductible, 0)
+binding_payment <- min(before_limit, limit)
+cat("Payment before and after the limit (£):", before_limit, binding_payment, "\n")
 
 # Fixed checks for the original W001 terms.
 higher <- indications |>
@@ -60,10 +68,12 @@ expected_paid <- 60
 expected_closing <- 150
 
 opening_ultimate <- opening_paid + opening_unpaid
-closing_ultimate <- opening_paid + paid + closing_unpaid
-emergence <- paid + closing_unpaid - opening_unpaid
+closing_paid <- opening_paid + paid
+closing_ultimate <- closing_paid + closing_unpaid
+emergence <- closing_ultimate - opening_ultimate
 expected_emergence <- expected_paid + expected_closing - opening_unpaid
 adverse_variance <- emergence - expected_emergence
+cat("Closing cumulative paid (£000):", closing_paid, "\n")
 cat("Opening and closing ultimate (£000):", opening_ultimate, closing_ultimate, "\n")
 cat("Actual and expected emergence, adverse variance (£000):",
     emergence, expected_emergence, adverse_variance, "\n")
@@ -77,13 +87,15 @@ stopifnot(
 frequency_severity <- 120 * 1.8
 chain_ladder <- 160 * 1.25
 paid_to_date <- 100
+frequency_unpaid <- frequency_severity - paid_to_date
+chain_unpaid <- chain_ladder - paid_to_date
 cat(
   "Frequency/severity and chain-ladder ultimate (£000):",
   frequency_severity, chain_ladder, "\n"
 )
 cat(
   "Corresponding unpaid (£000):",
-  frequency_severity - paid_to_date, chain_ladder - paid_to_date, "\n"
+  frequency_unpaid, chain_unpaid, "\n"
 )
 stopifnot(
   frequency_severity == 216, chain_ladder == 200,
@@ -102,6 +114,11 @@ attachments <- tibble(limit = c(0, 100, 250, 300)) |>
     normalized = limited_mean / mean_severity
   ) |>
   ungroup()
+limited <- tidyr::crossing(limit = attachments$limit, loss = severity) |>
+  mutate(limited_loss = pmin(loss, limit))
+direct_recovery <- pmin(pmax(severity - 100, 0), 150)
+print(limited, n = Inf)
+print(direct_recovery)
 upper <- attachments |>
   filter(limit == 250) |>
   pull(normalized)
