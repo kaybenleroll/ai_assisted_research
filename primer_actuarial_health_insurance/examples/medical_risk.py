@@ -23,6 +23,24 @@ quarter["change_from_expected"] = quarter.result - quarter.loc[0, "result"]
 print("Quarterly underwriting comparison, currency units")
 print(quarter.to_string(index=False, float_format=lambda x: f"{x:,.2f}"))
 
+# Rebuild the forecast for a smaller quarter at the same price and mix.
+smaller = pd.DataFrame({
+    "group": ["A", "B"], "members": [54, 36],
+    "visit_rate": [0.20 * 1.10, 0.40 * 1.10], "admission_rate": [0.01, 0.04],
+})
+smaller["member_months"] = 3 * smaller.members
+smaller["visits"] = smaller.member_months * smaller.visit_rate
+smaller["admissions"] = smaller.member_months * smaller.admission_rate
+print("Smaller quarter: exposure and expected services by group")
+print(smaller.round(2).to_string(index=False))
+
+months = smaller.member_months.sum()
+income = months * premium
+cost = 68 * smaller.visits.sum() + 1684 * smaller.admissions.sum()
+print(f"Member-months: {months}. Expected benefits: {cost:,.2f}")
+print(f"Premium income: {income:,.2f}. Variable expense: {0.10 * income:,.2f}")
+print(f"Fixed expense: {6 * months:,.2f}")
+
 # A separate 1 October stress: the insurer pays the full covered claim first.
 gross_claim = 11000
 opening_cash = 7000
@@ -119,3 +137,11 @@ for invalid in [
     except ValueError:
         continue
     raise AssertionError("Invalid receipt fraction accepted")
+
+# Both groups shrink by 10%, so the four expected totals should fall together.
+assert months == 270
+assert abs(cost - 0.90 * 17397.60) < 1e-8
+assert abs(income - 19197.60) < 1e-8
+assert abs(0.10 * income - 1919.76) < 1e-8
+assert 6 * months == 1620
+assert abs(income - 0.10 * income - 6 * months - cost) < 1e-8

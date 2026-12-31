@@ -60,6 +60,13 @@ quarter_services <- function(reports) {
     mutate(month = format(service_date, "%Y-%m"))
 }
 
+check_cents <- function(values) {
+  stopifnot(
+    is.numeric(values), all(is.finite(values)),
+    all(values >= 0), all(values == floor(values))
+  )
+}
+
 snapshot <- function(reports, payments, cutoff) {
   stopifnot(
     inherits(cutoff, "Date"), length(cutoff) == 1, !is.na(cutoff),
@@ -70,10 +77,15 @@ snapshot <- function(reports, payments, cutoff) {
   # Report and cash dates are also the dates of first availability here.
   known <- reports |> filter(reported <= cutoff)
   visible <- payments |> filter(paid_on <= cutoff)
+  # Do not let two absent identifiers match, or omit an unknown benefit.
+  for (ids in list(known[["line_id"]], visible[["line_id"]], visible[["payment_id"]])) {
+    if (is.null(ids) || anyNA(ids) || any(trimws(ids) == ""))
+      stop("Missing or blank service or payment ID")
+  }
+  check_cents(known[["benefit"]])
+  check_cents(visible[["cents"]])
   stopifnot(
-    !anyNA(known$service_date), is.numeric(visible$cents),
-    all(is.finite(visible$cents)), all(visible$cents >= 0),
-    all(visible$cents == floor(visible$cents)),
+    !anyNA(known$service_date),
     !anyDuplicated(known$line_id), !anyDuplicated(visible$payment_id),
     all(visible$line_id %in% known$line_id),
     all(known$service_date <= known$reported)
@@ -134,7 +146,13 @@ basis <- frozen |>
 expected <- 3 * (30.8 * 68 + 2.2 * 1684)
 
 estimate <- function(data) {
-  stopifnot(all(data$completion > 0 & data$completion <= 1))
+  # The quarter must contain one completion fraction for each service month.
+  fractions <- data[["completion"]]
+  stopifnot(
+    identical(sort(data[["month"]], na.last = TRUE), service_months),
+    is.numeric(fractions), all(is.finite(fractions)),
+    all(fractions > 0 & fractions <= 1)
+  )
   result <- data |>
     mutate(
       ultimate = paid / completion,
@@ -441,3 +459,42 @@ for (invalid in list(NA_real_, NaN, Inf, -Inf)) {
   failure <- try(service_totals(missing_cost), silent = TRUE)
   stopifnot(inherits(failure, "try-error"), grepl("complete, finite", failure))
 }
+
+# A single missing ID can otherwise pass a uniqueness check.
+for (missing_id in list(NA_character_, "", "   ")) {
+  unnamed <- reports
+  unnamed$line_id[1] <- missing_id
+  expect_invalid_snapshot(unnamed, payments[0, ], cutoff)
+  for (field in c("line_id", "payment_id")) {
+    unnamed_cash <- payments
+    unnamed_cash[[field]][1] <- missing_id
+    expect_invalid_snapshot(reports, unnamed_cash, cutoff)
+  }
+}
+
+for (invalid in list(NA_real_, NaN, Inf, -Inf, -1, 0.5)) {
+  bad <- reports
+  bad$benefit[1] <- invalid
+  expect_invalid_snapshot(bad, payments[0, ], cutoff)
+}
+for (invalid in list(TRUE, "6800")) {
+  expect_invalid_snapshot(mutate(reports, benefit = invalid), payments, cutoff)
+}
+expect_invalid_snapshot(select(reports, -benefit), payments, cutoff)
+
+expect_invalid_completion <- function(data) {
+  stopifnot(inherits(try(estimate(data), silent = TRUE), "try-error"))
+}
+
+for (invalid in list(NA_real_, NaN, Inf, -Inf, -0.01, 1.01)) {
+  bad <- basis
+  bad$completion[bad$month == "2026-03"] <- invalid
+  expect_invalid_completion(bad)
+}
+expect_invalid_completion(slice(basis, 1:2))
+expect_invalid_completion(slice(basis, 1, 2, 2))
+expect_invalid_completion(mutate(basis, month = replace(month, 1, "2026-04")))
+expect_invalid_completion(bind_rows(basis, basis[1, ]))
+expect_invalid_completion(mutate(basis, completion = TRUE))
+# The service month travels with its completion, regardless of row order.
+check(sum(estimate(arrange(basis, desc(month)))$ultimate), 15597)

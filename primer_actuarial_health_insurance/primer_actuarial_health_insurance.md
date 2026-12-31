@@ -1020,7 +1020,7 @@ cat(sprintf("Further cost for one extra visit in A: %.2f\n", use_change))
 cat(sprintf("Combined increase: %.2f\n", design_change + use_change))
 ```
 
-The full scripts also check the bridge using a separate rescaling of the original counts and reverse the quoted premium to confirm that claims and expenses are funded. Try the alternative membership and compare the labelled results before changing the assumed fees. The projection starts from the requested membership and refuses a group without both service rates; it also rejects duplicate groups and invalid counts. Removing a known group is different from including an unknown one. Neither the checks nor the two language versions establish that the stipulated trend or the reference group is appropriate for a real portfolio.
+The full scripts also check the bridge using a separate rescaling of the original counts and reverse the quoted premium to confirm that claims and expenses are funded. Try the alternative membership and compare the labelled results. To explore a different fee assumption, change a copy of the displayed listing; the standalone scripts keep fixed benchmarks for the original case. The projection starts from the requested membership and refuses a group without both service rates; it also rejects duplicate groups and invalid counts. Removing a known group is different from including an unknown one. Neither the checks nor the two language versions establish that the stipulated trend or the reference group is appropriate for a real portfolio.
 
 ## From Claims to Liabilities and Decisions
 
@@ -1233,6 +1233,15 @@ def quarter_services(reports):
     return selected.assign(month=selected.service_date.dt.to_period("M"))
 
 
+def check_cents(values):
+    if not isinstance(values, pd.Series) or values.dtype.kind not in "iuf":
+        raise ValueError("Supply numeric amounts in cents")
+    if values.isna().any() or not np.isfinite(values).all():
+        raise ValueError("Missing or non-finite amount")
+    if values.lt(0).any() or not values.mod(1).eq(0).all():
+        raise ValueError("Use non-negative whole cents")
+
+
 def snapshot(reports, payments, cutoff):
     if not isinstance(cutoff, pd.Timestamp) or cutoff < period_start:
         raise ValueError("Expected a cut-off date on or after the start of the quarter")
@@ -1244,13 +1253,12 @@ def snapshot(reports, payments, cutoff):
     visible = payments.loc[payments.paid_on <= cutoff]
     if known.service_date.isna().any():
         raise ValueError("Missing service date on a visible report")
-    cents = visible.cents
-    if not pd.api.types.is_numeric_dtype(cents) or pd.api.types.is_bool_dtype(cents):
-        raise ValueError("Payments must be numeric")
-    if cents.isna().any() or not np.isfinite(cents).all():
-        raise ValueError("Missing or non-finite payment")
-    if cents.lt(0).any() or not cents.mod(1).eq(0).all():
-        raise ValueError("Payments must be non-negative whole cents")
+    # Do not let two absent identifiers match, or omit an unknown benefit.
+    for ids in [known.get("line_id"), visible.get("line_id"), visible.get("payment_id")]:
+        if ids is None or ids.isna().any() or ids.astype("string").str.strip().eq("").any():
+            raise ValueError("Missing or blank service or payment ID")
+    check_cents(known.get("benefit"))
+    check_cents(visible.get("cents"))
     if not known.line_id.is_unique or not visible.payment_id.is_unique:
         raise ValueError("Duplicate service or payment")
     if not visible.line_id.isin(known.line_id).all():
@@ -1306,7 +1314,18 @@ completion = pd.Series(ages, index=frozen.index).map(historical)
 expected = 3 * (30.8 * 68 + 2.2 * 1684)
 
 
+service_months = pd.period_range(period_start, period_end, freq="M")
+
+
 def estimate(fractions):
+    # A missing month could disappear when pandas totals the quarter.
+    if not isinstance(fractions, pd.Series) or fractions.dtype.kind not in "iuf":
+        raise ValueError("Supply numeric completion fractions indexed by service month")
+    for months in [frozen.index, fractions.index]:
+        if not months.sort_values().equals(service_months):
+            raise ValueError("Supply one row per quarter service month")
+    if fractions.isna().any() or not np.isfinite(fractions).all():
+        raise ValueError("Supply complete, finite fractions")
     if not fractions.between(0, 1, inclusive="right").all():
         raise ValueError("Completion must be positive and at most one")
     result = frozen.assign(completion=fractions)
@@ -1350,6 +1369,13 @@ quarter_services <- function(reports) {
     mutate(month = format(service_date, "%Y-%m"))
 }
 
+check_cents <- function(values) {
+  stopifnot(
+    is.numeric(values), all(is.finite(values)),
+    all(values >= 0), all(values == floor(values))
+  )
+}
+
 snapshot <- function(reports, payments, cutoff) {
   stopifnot(
     inherits(cutoff, "Date"), length(cutoff) == 1, !is.na(cutoff),
@@ -1360,10 +1386,15 @@ snapshot <- function(reports, payments, cutoff) {
   # Report and cash dates are also the dates of first availability here.
   known <- reports |> filter(reported <= cutoff)
   visible <- payments |> filter(paid_on <= cutoff)
+  # Do not let two absent identifiers match, or omit an unknown benefit.
+  for (ids in list(known[["line_id"]], visible[["line_id"]], visible[["payment_id"]])) {
+    if (is.null(ids) || anyNA(ids) || any(trimws(ids) == ""))
+      stop("Missing or blank service or payment ID")
+  }
+  check_cents(known[["benefit"]])
+  check_cents(visible[["cents"]])
   stopifnot(
-    !anyNA(known$service_date), is.numeric(visible$cents),
-    all(is.finite(visible$cents)), all(visible$cents >= 0),
-    all(visible$cents == floor(visible$cents)),
+    !anyNA(known$service_date),
     !anyDuplicated(known$line_id), !anyDuplicated(visible$payment_id),
     all(visible$line_id %in% known$line_id),
     all(known$service_date <= known$reported)
@@ -1424,7 +1455,13 @@ basis <- frozen |>
 expected <- 3 * (30.8 * 68 + 2.2 * 1684)
 
 estimate <- function(data) {
-  stopifnot(all(data$completion > 0 & data$completion <= 1))
+  # The quarter must contain one completion fraction for each service month.
+  fractions <- data[["completion"]]
+  stopifnot(
+    identical(sort(data[["month"]], na.last = TRUE), service_months),
+    is.numeric(fractions), all(is.finite(fractions)),
+    all(fractions > 0 & fractions <= 1)
+  )
   result <- data |>
     mutate(
       ultimate = paid / completion,
@@ -1717,6 +1754,12 @@ Change one more input. Suppose fixed administration costs were 6.30 rather than 
 
 A bridge identifies where to investigate, not necessarily why a difference happened. The detailed service records showed more visits and admissions than projected, but the records do not establish whether the causes were chance, a change in membership, treatment practice or another factor. A sustained repricing decision needs more periods and an assessment of those possibilities.
 
+**What if only 54 members in A and 36 in B were covered each month?** Build a separate forecast for the smaller quarter. Keep the original premium per member-month, service rates and benefits. Over three months A contributes 162 member-months and B contributes 108, giving 270 in all.
+
+For visits, multiply 162 by 0.22 and 108 by 0.44. The two groups together account for 83.16 expected visits. For admissions, use 0.01 and 0.04 respectively to obtain 5.94 expected admissions. At 68 per visit and 1,684 per admission the expected benefit is 15,657.84.
+
+At the unrounded premium, 270 member-months bring in 19,197.60. The expense linked to premium takes 1,919.76 and administration costs 270 × 6 = 1,620. That leaves 15,657.84 for benefits. Both groups shrank by 10%, so the fall in expected claims reflects fewer months of cover. Comparing the original quarter's 18,384 of closed claims with this smaller forecast would mix two different populations. To judge the smaller quarter, obtain the claims for those same 270 member-months.
+
 ### Transferring Part of a Loss
 
 A health insurer may buy **reinsurance**, insurance that transfers some of its own contractual risk to another insurer. It still owes its members the benefits promised by their policies. The reinsurance contract separately defines what the reinsurer pays, when and under what conditions. The [International Association of Insurance Supervisors](https://www.iais.org/uploads/2025/06/IAIS-ICPs-and-ComFrame-December-2024.pdf#page=153), in principle 13.5, discusses both the insurer's continuing obligation and liquidity risks when recoveries are delayed.
@@ -1759,13 +1802,13 @@ For the same stress, suppose that on 1 October the insurer has 7,000 available i
 
 Suppose a committed facility advances 4,000 before the claim payment. It charges 1% for the month, so 4,000 of principal and 40 of fees fall due on 31 October. Follow the three possible receipts across the table. Each column gives the cash balance in currency units after the stated event. A negative final balance shows how much extra money we must find before repayment.
 
-| Date in 2026 | Event | Full receipt | 75% received | Fully delayed |
+| Date in 2026 | Event | Full | 75% | Delayed |
 |---|---|---:|---:|---:|
 | 1 October | Opening cash | 7,000 | 7,000 | 7,000 |
 | 1 October | Draw 4,000 | 11,000 | 11,000 | 11,000 |
 | 1 October | Pay claim | 0 | 0 | 0 |
-| 31 October | Receive recovery due by repayment | 4,400 | 3,300 | 0 |
-| 31 October | Allow for repayment and fee | 360 | −740 | −4,040 |
+| 31 October | Recovery received | 4,400 | 3,300 | 0 |
+| 31 October | Repay with fee | 360 | −740 | −4,040 |
 
 What would you arrange for the middle column? Confirm that at least 740 of other cash can be released before repayment, or arrange further borrowing in advance and check its cost and due date. Without either source the insurer cannot repay in full on time. Investigate whether the missing part of the recovery will arrive later or has been lost. Even a full recovery arriving after the repayment deadline would leave a need for 4,040 at that deadline.
 
@@ -1805,6 +1848,24 @@ quarter["result"] = (
 quarter["change_from_expected"] = quarter.result - quarter.loc[0, "result"]
 print("Quarterly underwriting comparison, currency units")
 print(quarter.to_string(index=False, float_format=lambda x: f"{x:,.2f}"))
+
+# Rebuild the forecast for a smaller quarter at the same price and mix.
+smaller = pd.DataFrame({
+    "group": ["A", "B"], "members": [54, 36],
+    "visit_rate": [0.20 * 1.10, 0.40 * 1.10], "admission_rate": [0.01, 0.04],
+})
+smaller["member_months"] = 3 * smaller.members
+smaller["visits"] = smaller.member_months * smaller.visit_rate
+smaller["admissions"] = smaller.member_months * smaller.admission_rate
+print("Smaller quarter: exposure and expected services by group")
+print(smaller.round(2).to_string(index=False))
+
+months = smaller.member_months.sum()
+income = months * premium
+cost = 68 * smaller.visits.sum() + 1684 * smaller.admissions.sum()
+print(f"Member-months: {months}. Expected benefits: {cost:,.2f}")
+print(f"Premium income: {income:,.2f}. Variable expense: {0.10 * income:,.2f}")
+print(f"Fixed expense: {6 * months:,.2f}")
 
 # A separate 1 October stress: the insurer pays the full covered claim first.
 gross_claim = 11000
@@ -1887,6 +1948,26 @@ quarter |>
   mutate(across(where(is.numeric), ~ round(.x, 2))) |>
   as.data.frame() |>
   print(row.names = FALSE)
+
+# Rebuild the forecast for a smaller quarter at the same price and mix.
+smaller <- tibble(
+  group = c("A", "B"), members = c(54, 36),
+  visit_rate = c(0.20 * 1.10, 0.40 * 1.10), admission_rate = c(0.01, 0.04)
+) |>
+  mutate(
+    member_months = 3 * members,
+    visits = member_months * visit_rate,
+    admissions = member_months * admission_rate
+  )
+cat("Smaller quarter: exposure and expected services by group\n")
+print(as.data.frame(smaller), row.names = FALSE)
+
+months <- sum(smaller$member_months)
+income <- months * premium
+cost <- 68 * sum(smaller$visits) + 1684 * sum(smaller$admissions)
+cat(sprintf("Member-months: %d. Expected benefits: %.2f\n", months, cost))
+cat(sprintf("Premium income: %.2f. Variable expense: %.2f\n", income, 0.10 * income))
+cat(sprintf("Fixed expense: %.2f\n", 6 * months))
 
 # A separate 1 October stress: the insurer pays the full covered claim first.
 gross_claim <- 11000
@@ -3336,4 +3417,4 @@ print(as.data.frame(completion), row.names = FALSE)
 - [Actuarial Standards Board: Incurred Health and Disability Claims](https://www.actuarialstandardsboard.org/asops/incurred-health-and-disability-claims_186/) discusses US actuarial practice for claims estimates, data and methods. Check its scope and current status before applying it.
 - [Society of Actuaries and LIMRA: Group Long-Term Disability Terminations](https://www.soa.org/resources/experience-studies/2026/2015-2024-group-long-term-disability-term) provides an example of real experience research, including separate recovery and death outcomes; its populations and period need to fit any proposed use.
 - [IFRS Foundation: IFRS 17 Insurance Contracts](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-17-insurance-contracts/) links to the standard and implementation material for financial reporting. Jurisdiction and entity applicability must be checked.
-- [The life insurance primer](../primer_actuarial_life_insurance/primer_actuarial_life_insurance.html) develops life-contingent cash flows and death benefits, while the [accounting primer](../primer_accounting/primer_accounting.html) introduces financial statements and accruals.
+- [Life insurance](../primer_actuarial_life_insurance/primer_actuarial_life_insurance.html) develops life-contingent cash flows; [accounting](../primer_accounting/primer_accounting.html) introduces financial statements.

@@ -24,6 +24,26 @@ quarter |>
   as.data.frame() |>
   print(row.names = FALSE)
 
+# Rebuild the forecast for a smaller quarter at the same price and mix.
+smaller <- tibble(
+  group = c("A", "B"), members = c(54, 36),
+  visit_rate = c(0.20 * 1.10, 0.40 * 1.10), admission_rate = c(0.01, 0.04)
+) |>
+  mutate(
+    member_months = 3 * members,
+    visits = member_months * visit_rate,
+    admissions = member_months * admission_rate
+  )
+cat("Smaller quarter: exposure and expected services by group\n")
+print(as.data.frame(smaller), row.names = FALSE)
+
+months <- sum(smaller$member_months)
+income <- months * premium
+cost <- 68 * sum(smaller$visits) + 1684 * sum(smaller$admissions)
+cat(sprintf("Member-months: %d. Expected benefits: %.2f\n", months, cost))
+cat(sprintf("Premium income: %.2f. Variable expense: %.2f\n", income, 0.10 * income))
+cat(sprintf("Fixed expense: %.2f\n", 6 * months))
+
 # A separate 1 October stress: the insurer pays the full covered claim first.
 gross_claim <- 11000
 opening_cash <- 7000
@@ -119,3 +139,13 @@ for (invalid in list(TRUE, FALSE, c(0.25, NA_real_), NaN, Inf, -Inf, -0.01, 1.01
   failure <- try(repayment_position(tibble(fraction_received = invalid)), silent = TRUE)
   stopifnot(inherits(failure, "try-error"))
 }
+
+# Both groups shrink by 10%, so the four expected totals should fall together.
+stopifnot(
+  months == 270,
+  abs(cost - 0.90 * 17397.60) < 1e-8,
+  abs(income - 19197.60) < 1e-8,
+  abs(0.10 * income - 1919.76) < 1e-8,
+  6 * months == 1620,
+  abs(income - 0.10 * income - 6 * months - cost) < 1e-8
+)

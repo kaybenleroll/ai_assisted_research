@@ -61,6 +61,15 @@ def quarter_services(reports):
     return selected.assign(month=selected.service_date.dt.to_period("M"))
 
 
+def check_cents(values):
+    if not isinstance(values, pd.Series) or values.dtype.kind not in "iuf":
+        raise ValueError("Supply numeric amounts in cents")
+    if values.isna().any() or not np.isfinite(values).all():
+        raise ValueError("Missing or non-finite amount")
+    if values.lt(0).any() or not values.mod(1).eq(0).all():
+        raise ValueError("Use non-negative whole cents")
+
+
 def snapshot(reports, payments, cutoff):
     if not isinstance(cutoff, pd.Timestamp) or cutoff < period_start:
         raise ValueError("Expected a cut-off date on or after the start of the quarter")
@@ -72,13 +81,12 @@ def snapshot(reports, payments, cutoff):
     visible = payments.loc[payments.paid_on <= cutoff]
     if known.service_date.isna().any():
         raise ValueError("Missing service date on a visible report")
-    cents = visible.cents
-    if not pd.api.types.is_numeric_dtype(cents) or pd.api.types.is_bool_dtype(cents):
-        raise ValueError("Payments must be numeric")
-    if cents.isna().any() or not np.isfinite(cents).all():
-        raise ValueError("Missing or non-finite payment")
-    if cents.lt(0).any() or not cents.mod(1).eq(0).all():
-        raise ValueError("Payments must be non-negative whole cents")
+    # Do not let two absent identifiers match, or omit an unknown benefit.
+    for ids in [known.get("line_id"), visible.get("line_id"), visible.get("payment_id")]:
+        if ids is None or ids.isna().any() or ids.astype("string").str.strip().eq("").any():
+            raise ValueError("Missing or blank service or payment ID")
+    check_cents(known.get("benefit"))
+    check_cents(visible.get("cents"))
     if not known.line_id.is_unique or not visible.payment_id.is_unique:
         raise ValueError("Duplicate service or payment")
     if not visible.line_id.isin(known.line_id).all():
@@ -134,7 +142,18 @@ completion = pd.Series(ages, index=frozen.index).map(historical)
 expected = 3 * (30.8 * 68 + 2.2 * 1684)
 
 
+service_months = pd.period_range(period_start, period_end, freq="M")
+
+
 def estimate(fractions):
+    # A missing month could disappear when pandas totals the quarter.
+    if not isinstance(fractions, pd.Series) or fractions.dtype.kind not in "iuf":
+        raise ValueError("Supply numeric completion fractions indexed by service month")
+    for months in [frozen.index, fractions.index]:
+        if not months.sort_values().equals(service_months):
+            raise ValueError("Supply one row per quarter service month")
+    if fractions.isna().any() or not np.isfinite(fractions).all():
+        raise ValueError("Supply complete, finite fractions")
     if not fractions.between(0, 1, inclusive="right").all():
         raise ValueError("Completion must be positive and at most one")
     result = frozen.assign(completion=fractions)
@@ -438,3 +457,42 @@ for invalid in [pd.NA, np.nan, np.inf, -np.inf]:
         assert "complete, finite unit costs" in str(error)
     else:
         raise AssertionError("Invalid unit cost accepted for an unobserved service")
+
+# A single missing ID can otherwise pass a uniqueness check.
+for missing in [None, "", "   "]:
+    unnamed = reports.copy()
+    unnamed.loc[0, "line_id"] = missing
+    expect_invalid_snapshot(unnamed, payments.iloc[0:0], cutoff)
+    for field in ["line_id", "payment_id"]:
+        unnamed_cash = payments.copy()
+        unnamed_cash.loc[0, field] = missing
+        expect_invalid_snapshot(reports, unnamed_cash, cutoff)
+
+for invalid in [pd.NA, np.nan, np.inf, -np.inf, -1, 0.5]:
+    bad = reports.astype({"benefit": "Float64"})
+    bad.loc[0, "benefit"] = invalid
+    expect_invalid_snapshot(bad, payments.iloc[0:0], cutoff)
+for invalid in [True, "6800"]:
+    expect_invalid_snapshot(reports.assign(benefit=invalid), payments, cutoff)
+expect_invalid_snapshot(reports.drop(columns="benefit"), payments, cutoff)
+
+
+def expect_invalid_completion(fractions):
+    try:
+        estimate(fractions)
+    except ValueError:
+        return
+    raise AssertionError("Invalid quarterly completion data accepted")
+
+
+for invalid in [pd.NA, np.nan, np.inf, -np.inf, -0.01, 1.01]:
+    bad = completion.astype("Float64")
+    bad.loc["2026-03"] = invalid
+    expect_invalid_completion(bad)
+expect_invalid_completion(completion.iloc[:2])
+expect_invalid_completion(completion.iloc[[0, 1, 1]])
+expect_invalid_completion(completion.set_axis(service_months + 1))
+expect_invalid_completion(pd.concat([completion, completion.iloc[:1]]))
+expect_invalid_completion(completion.astype(bool))
+# Alignment is by service month, regardless of the order of the fractions.
+check(estimate(completion.iloc[::-1]).ultimate.sum(), 15597)
