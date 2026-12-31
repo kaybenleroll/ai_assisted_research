@@ -21,6 +21,7 @@ import shlex
 import subprocess
 import sys
 import tarfile
+from xml.etree import ElementTree
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -177,7 +178,41 @@ def run_container(args: list[str], capture=True) -> str:
     return result.stdout
 
 
-def pdf_probe(pdf: Path) -> tuple[str, str, list[str]]:
+def page_edge_findings(bbox: str, page_count: int) -> list[str]:
+    """Report each page's closest word to a physical edge, in points."""
+    pages = ElementTree.fromstring(bbox).findall(".//{*}page")
+    if not pages or len(pages) != page_count:
+        raise ValueError(f"Expected {page_count} pages in PDF word bounds, found {len(pages)}")
+    findings = []
+    for number, page in enumerate(pages, 1):
+        width, height = float(page.attrib["width"]), float(page.attrib["height"])
+        words = page.findall(".//{*}word")
+        if not words:
+            findings.append(f"Page {number}: no extractable words")
+            continue
+        closest = 12.0
+        for word in words:
+            distances = {
+                "left": float(word.attrib["xMin"]),
+                "top": float(word.attrib["yMin"]),
+                "right": width - float(word.attrib["xMax"]),
+                "bottom": height - float(word.attrib["yMax"]),
+            }
+            edge = min(distances, key=distances.get)
+            if distances[edge] < closest:
+                closest = distances[edge]
+                nearest_edge = edge
+                example = word.text
+        if closest < 12:
+            status = "beyond" if closest < 0 else "near"
+            findings.append(
+                f"Page {number} ({width:g} × {height:g} pt): {status} {nearest_edge} edge, "
+                f"clearance {closest:+.2f} pt, word {example!r}"
+            )
+    return findings
+
+
+def pdf_probe(pdf: Path) -> tuple[str, str, list[str], list[str]]:
     relative = pdf.relative_to(ROOT).as_posix()
     command = (
         "apk add --no-cache poppler-utils >/dev/null && "
@@ -186,15 +221,18 @@ def pdf_probe(pdf: Path) -> tuple[str, str, list[str]]:
         "printf '%s\\n' 'pdftotext:' && pdftotext -v 2>&1 | head -1 && "
         "printf '%s\\n' 'pdftoppm:' && pdftoppm -v 2>&1 | head -1 && "
         f"printf '\\n---PDFINFO---\\n' && pdfinfo {shlex.quote(relative)} && "
+        f"printf '\\n---BBOX---\\n' && pdftotext -bbox {shlex.quote(relative)} - && "
         f"printf '\\n---TEXT---\\n' && pdftotext -layout {shlex.quote(relative)} -"
     )
     output = run_container([command])
     versions, remainder = output.split("\n---PDFINFO---\n", 1)
-    metadata, text = remainder.split("\n---TEXT---\n", 1)
+    metadata, remainder = remainder.split("\n---BBOX---\n", 1)
+    bbox, text = remainder.split("\n---TEXT---\n", 1)
     pages_match = re.search(r"^Pages:\s+(\d+)", metadata, re.M)
     if not pages_match or int(pages_match.group(1)) < 1 or not text.strip():
         raise RuntimeError(f"PDF probe found no usable pages or text: {pdf.relative_to(ROOT)}")
-    return metadata, text, versions.splitlines()
+    findings = page_edge_findings(bbox, int(pages_match.group(1)))
+    return metadata, text, versions.splitlines(), findings
 
 
 def choose_pages(text: str) -> tuple[dict[str, int], dict[str, str]]:
@@ -378,16 +416,21 @@ def main() -> int:
         html_audits.append((html, parser_html, source_refs))
 
     pdf_audits = []
+    edge_reports = []
     all_versions = []
     for pdf in pdf_outputs:
         source = source_for_output(pdf)
         if not source.is_file():
             raise SystemExit(f"published output has no source: {pdf.relative_to(ROOT)} -> {source.relative_to(ROOT)}")
-        metadata, text, versions = pdf_probe(pdf)
+        metadata, text, versions, findings = pdf_probe(pdf)
         pages_match = re.search(r"^Pages:\s+(\d+)", metadata, re.M)
         page_count = int(pages_match.group(1)) if pages_match else len(text.split("\f"))
         pages, reasons = choose_pages(text)
         pdf_audits.append((pdf, page_count, pages, reasons))
+        edge_reports.append(f"- `{pdf.relative_to(ROOT)}` ({page_count} pages)")
+        edge_reports.extend(f"  - {finding}" for finding in findings)
+        if not findings:
+            edge_reports.append("  - No extracted word within 12 pt of a page edge.")
         all_versions.extend(versions)
 
     output = args.output or (ROOT / ".scratch" / "render-qa" / project.name)
@@ -430,6 +473,12 @@ def main() -> int:
             f"| `{html.relative_to(ROOT)}` | `{source_for_output(html).relative_to(ROOT)}` | {parser.title.strip()} | {len(parser.headings)} | {len(refs)} | {len(parser.images)} |"
             for html, parser, refs in html_audits
         ],
+        "",
+        "## PDF page edges",
+        "",
+        "Inspect each flagged page for clipping. The closest extracted word on each page within 12 pt of a physical edge is a candidate. Poppler can omit text entirely outside the page, and this check excludes graphics.",
+        "",
+        *edge_reports,
         "",
         "## Raster candidates",
         "",

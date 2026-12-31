@@ -41,10 +41,54 @@ class BrowserIntegration(unittest.TestCase):
         for name in ('sample.html', 'sample.mathjax.html', 'sample.mathml.html'):
             (self.folder / name).write_text(html)
 
-    def run_check(self, name):
+    def run_check(self, name, *groups):
         path = (self.folder / name).relative_to(ROOT).as_posix()
-        return subprocess.run(['python3', '-I', str(RUNNER), path], cwd=ROOT,
+        return subprocess.run(['python3', '-I', str(RUNNER), path, *groups], cwd=ROOT,
                               capture_output=True, text=True, env=os.environ.copy(), timeout=60)
+
+    def test_expected_language_group_must_match_the_rendered_blocks(self):
+        self.make_pages()
+        page = self.folder / 'sample.html'
+        pair = '''<p><strong>R:</strong></p><div class="sourceCode" id="r"><pre>1</pre></div>
+<p><strong>Python:</strong></p><div class="sourceCode" id="py"><pre>1</pre></div>
+<div class="sourceCode" id="other"><pre>2</pre></div>
+<script>
+const group = document.createElement('div');
+group.className = 'code-tabs';
+document.querySelector('main').append(group);
+for (const [id, language] of [['r', 'R'], ['py', 'Python']]) {
+  const button = document.createElement('button');
+  button.setAttribute('role', 'tab');
+  button.textContent = language;
+  button.setAttribute('aria-controls', id + '-panel');
+  const panel = document.createElement('div');
+  panel.setAttribute('role', 'tabpanel');
+  panel.id = id + '-panel';
+  panel.hidden = true;
+  panel.append(document.getElementById(id));
+  button.onclick = () => { panel.hidden = false; };
+  group.append(button, panel);
+}
+</script>'''
+        page.write_text(page.read_text().replace('</body>', pair + '</body>'))
+        result = self.run_check(page.name, '--group=r,py')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('PASS expected language group: r,py', result.stdout)
+        result = self.run_check(page.name, '--group=r,py', '--group=other,missing')
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('Expected language group missing: other,missing', result.stdout)
+        result = self.run_check(page.name, '--group=py,r')
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('Wrong language group membership: py,r', result.stdout)
+
+    def test_invalid_group_arguments_fail_before_launch(self):
+        self.make_pages()
+        for groups in [('--group=one',), ('--group=one,',), ('--group=one,one',),
+                       ('--group=one,two', '--group=two,three')]:
+            with self.subTest(groups=groups):
+                result = self.run_check('sample.html', *groups)
+                self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+                self.assertNotIn('Command:', result.stdout)
 
     def test_both_renderer_directions_and_provenance(self):
         self.make_pages()
