@@ -63,11 +63,11 @@ These are provisional, subject to qualitative structure review; a heading must c
 | R7 | alternative | Long-term care: trace care-needs states and benefit payments over time, value a bounded simplified promise and test persistence or cost inflation. |
 | R8 | primary | Map the medical case to financial reporting and solvency purposes, with a sourced IFRS 17 conceptual illustration and regional comparison; no complete standard calculation claimed. |
 
-## Worked-Case Trace
+## Worked-case trace
 
 Detailed per-route inputs, operations, handoffs, modes, checks, boundary and correction are recorded in `maintenance/docs/plans/health-insurance-traces-1007.md`; the initial independent review is complete and specific implementation inputs and claim-level verification remain open. A named route or an illustrative source alone is not evidence that the route teaches its promised action.
 
-## Optional Branches and Unresolved Concepts
+## Optional branches and unresolved concepts
 
 Regional comparisons explain how the same insurance need can be met differently; they displace an exhaustive country-by-country catalogue. Full GLM theory is cross-referenced rather than repeated, preserving room for practical assumptions and interpretation. Coverage gaps and scope decisions will be recorded after the independent source crosswalk.
 
@@ -77,7 +77,7 @@ Review the complete brief independently against practitioner tasks, authoritativ
 
 Planning used the `primer-plan` skill manually; catalogue availability alone is not evidence of automatic activation. Requested Astra/high for bounded source research and teaching-case design, Sol/high for workflow inventory; observed execution model and effort are not independently visible. Escalate unresolved specialist claims to a capable independent reviewer and primary sources; do not infer correctness from model selection.
 
-## First-Draft Reader Checkpoint
+## First-draft reader checkpoint
 
 - Checkpoint schema: 2
 - Subcheck coverage: not-checked | Draft exists; the revision-bound full checkpoint remains incomplete.
@@ -104,11 +104,11 @@ Planning used the `primer-plan` skill manually; catalogue availability alone is 
 | figures | not-checked | Draft exists; the revision-bound full checkpoint remains incomplete. |
 | issues | not-checked | Draft exists; the revision-bound full checkpoint remains incomplete. |
 
-## Post-Draft Teaching-Depth Checkpoint
+## Post-draft teaching-depth checkpoint
 
 A draft exists and route reviews were performed against revision 5b0d84d; corrections are in progress and the full revision-bound checkpoint is not complete.
 
-## Core-Concept Depth Matrix
+## Core-concept depth matrix
 
 The initial matrix below is provisional. Independent coverage review and route-level traces have been performed; implementation and challenge-case verification remain incomplete; a filled row is not evidence that the planned explanation will work.
 

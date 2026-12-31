@@ -1,6 +1,7 @@
 # sync:begin medical-renewal
 import math
 
+import numpy as np
 import pandas as pd
 
 # Completed 2024 records. Exposure includes members who made no claims.
@@ -37,13 +38,16 @@ print(rates[["group", "service", "frequency", "cost_rate", "new_frequency"]])
 # First vary membership alone. Next change use, then apply the revised fees.
 
 def project(membership, service_rates=rates):
-    if (
-        membership.group.isna().any()
-        or not membership.group.is_unique
-        or not membership.members.ge(0).all()
-        or membership.members.sum() <= 0
-    ):
-        raise ValueError("Check group labels and membership counts")
+    if membership.group.isna().any() or not membership.group.is_unique:
+        raise ValueError("Check group labels")
+
+    counts = membership.get("members")
+    if not isinstance(counts, pd.Series) or counts.dtype.kind not in "iuf":
+        raise ValueError("Supply numeric membership counts")
+    if counts.isna().any() or not np.isfinite(counts).all() or counts.lt(0).any():
+        raise ValueError("Membership counts must be finite and non-negative")
+    if not counts.gt(0).any():
+        raise ValueError("At least one group must have members")
 
     # Each enrolled group needs a rate for every service, even at zero use.
     required = membership.merge(terms[["service"]], how="cross")
@@ -114,16 +118,19 @@ def blend(weight, comparable=True):
 for weight in [0, 0.25, 1]:
     print(f"Own weight {weight:.0%}: {blend(weight):.4f} visits per member-year")
 
-# Separate illustration. Reprice the visits first, then add one visit in A.
+# Keep the separate visit illustration at 60 A and 40 B, even for a B-only quote.
+trial_members = pd.DataFrame({"group": ["A", "B"], "members": [60, 40]})
+trial = project(trial_members)
 new_fee = terms.set_index("service").loc["visit", "new_allowed"]
 generous_benefit = 0.80 * max(new_fee - 10, 0)
-trial_visits = base.loc[base.service == "visit"].set_index("group")
+trial_visits = trial.loc[trial.service == "visit"].set_index("group")
 same_use = trial_visits.new_count * generous_benefit
 extra_visit = trial_visits.new_count.copy()
 extra_visit.loc["A"] += 1
 higher_use = extra_visit * generous_benefit
 design_change = (same_use - trial_visits.new_cost).sum()
 use_change = (higher_use - same_use).sum()
+print("Separate visit illustration: 60 members in A and 40 in B")
 print(f"Benefit per visit with excess 10: {generous_benefit:.2f}")
 print(f"Additional monthly cost at unchanged use: {design_change:.2f}")
 print(f"Further cost for one extra visit in A: {use_change:.2f}")
@@ -140,13 +147,15 @@ def check(actual, expected):
 annual_a = 180 * 64 + 9 * 1600
 annual_b = 120 * 64 + 12 * 1600
 check(steps["2024 monthly average"], (annual_a + annual_b) / 12)
-check(steps["Change mix"], 60 * annual_a / 900 + 40 * annual_b / 300)
-check(steps["Change visit use"], 5312 + 2.8 * 64)
-check(steps["Change allowed fees"], 5491.2 + 30.8 * 4 + 2.2 * 84)
-
-# Scale the annual service counts directly to the new group sizes.
-visits = (180 * 60 / 75 + 120 * 40 / 25) * 1.10 / 12
-admissions = (9 * 60 / 75 + 12 * 40 / 25) / 12
+# Scale annual service counts directly, allowing an omitted group to have no members.
+a, b = renewal.set_index("group").members.reindex(["A", "B"], fill_value=0)
+visits_before_trend = (180 * a / 75 + 120 * b / 25) / 12
+visits = visits_before_trend * 1.10
+admissions = (9 * a / 75 + 12 * b / 25) / 12
+monthly_claims = visits * 68 + admissions * 1684
+check(steps["Change mix"], a * annual_a / 900 + b * annual_b / 300)
+check(steps["Change visit use"], visits * 64 + admissions * 1600)
+check(steps["Change allowed fees"], monthly_claims)
 counts = base.groupby("service").new_count.sum()
 check(counts["visit"], visits)
 check(counts["admission"], admissions)
@@ -155,19 +164,26 @@ check(quarter, 3 * (visits * 68 + admissions * 1684))
 # Unchanged inputs must reproduce 2024. Reprice the original mix separately.
 check(alternative.mix_cost.sum(), 4400)
 check(alternative.new_cost.sum(), (300 * 1.10 * 68 + 21 * 1684) / 12)
-for scenario, monthly in [("renewal", 5799.20), ("original_mix", 4817)]:
-    amount = quotes.loc[scenario, "premium"] * 100
-    check(amount - 0.10 * amount - 600, monthly)
-check(quotes.loc["renewal", "per_member"], 57.992)
+for scenario, lives, monthly in [("renewal", a + b, monthly_claims), ("original_mix", 100, 4817)]:
+    amount = quotes.loc[scenario, "premium"] * lives
+    check(amount - 0.10 * amount - 6 * lives, monthly)
+check(quotes.loc["renewal", "per_member"], monthly_claims / (a + b))
 check(quotes.loc["original_mix", "per_member"], 48.17)
 
 # The group order is immaterial. A group with no members may be omitted.
-reversed_groups = renewal.iloc[::-1]
+reversed_groups = trial_members.iloc[::-1]
 check(quote(project(reversed_groups), reversed_groups)["monthly_claims"], 5799.20)
 changed = pd.DataFrame({"group": ["B", "A"], "members": [50, 40]})
 check(quote(project(changed), changed)["monthly_claims"], 40 * 31.80 + 50 * 97.28)
 only_a = pd.DataFrame({"group": ["A"], "members": [90]})
 check(quote(project(only_a), only_a)["premium"], 42)
+only_b = pd.DataFrame({"group": ["B"], "members": [90]})
+zero_a = pd.DataFrame({"group": ["A", "B"], "members": [0, 90]})
+for membership in [only_b, zero_a]:
+    b_quote = quote(project(membership), membership)
+    check(b_quote["monthly_claims"], 90 * 97.28)
+    check(b_quote["premium"], (97.28 + 6) / 0.90)
+    check(use_change, 76)  # The separate exercise still adds one visit in A.
 
 
 def expect_rejection(membership, service_rates=rates):
@@ -181,7 +197,11 @@ def expect_rejection(membership, service_rates=rates):
 expect_rejection(pd.DataFrame({"group": ["A", "C"], "members": [90, 10]}))
 expect_rejection(pd.DataFrame({"group": ["A", "A"], "members": [90, 10]}))
 expect_rejection(pd.DataFrame({"group": ["A", "B"], "members": [90, -10]}))
-expect_rejection(renewal, rates.query("group != 'A' or service != 'visit'"))
+for invalid in [np.inf, -np.inf, np.nan, pd.NA, True, False, "40"]:
+    expect_rejection(only_b.assign(members=invalid))
+expect_rejection(zero_a.assign(members=0))
+expect_rejection(zero_a.assign(members=pd.Series([pd.NA, 90], dtype="Int64")))
+expect_rejection(trial_members, rates.query("group != 'A' or service != 'visit'"))
 print("Reversed groups and A only checked. Invalid membership and missing rates rejected.")
 
 check(blend(0), 0.15)
@@ -201,4 +221,6 @@ check(use_change, 76)
 check(extra_visit.loc["A"], 14.2)
 check(extra_visit.loc["B"], 17.6)
 check(design_change + use_change, 31.8 * 76 - 30.8 * 68)
-check(quarter, 17397.60)
+check(trial.new_cost.sum(), 5799.20)
+check(quote(trial, trial_members)["per_member"], 57.992)
+check(3 * trial.new_cost.sum(), 17397.60)

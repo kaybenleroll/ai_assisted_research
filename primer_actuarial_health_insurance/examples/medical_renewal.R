@@ -43,10 +43,12 @@ renewal <- tribble(~group, ~members, "A", 60, "B", 40)
 original <- history |> transmute(group, members = member_months / 12)
 
 project <- function(membership, service_rates = rates) {
-  stopifnot(
-    !anyNA(membership$group), !anyDuplicated(membership$group),
-    all(membership$members >= 0), sum(membership$members) > 0
-  )
+  stopifnot(!anyNA(membership$group), !anyDuplicated(membership$group))
+  counts <- membership[["members"]]
+  if (!is.numeric(counts) || !all(is.finite(counts)) || any(counts < 0))
+    stop("Membership counts must be finite and non-negative")
+  if (!any(counts > 0))
+    stop("At least one group must have members")
 
   # Each enrolled group needs a rate for every service, even at zero use.
   rows <- membership |>
@@ -126,10 +128,12 @@ sensitivity <- tibble(
 cat("Sensitivity of visit frequency to the weight on own experience\n")
 print(as.data.frame(sensitivity), row.names = FALSE)
 
-# Separate illustration. Reprice the visits first, then add one visit in A.
+# Keep the separate visit illustration at 60 A and 40 B, even for a B-only quote.
+trial_members <- tribble(~group, ~members, "A", 60, "B", 40)
+trial_rows <- project(trial_members)
 new_fee <- terms |> filter(service == "visit") |> pull(new_allowed)
 generous_benefit <- 0.80 * max(new_fee - 10, 0)
-trial <- base |>
+trial <- trial_rows |>
   filter(service == "visit") |>
   mutate(
     same_use = new_count * generous_benefit,
@@ -138,6 +142,7 @@ trial <- base |>
   )
 design_change <- sum(trial$same_use - trial$new_cost)
 use_change <- sum(trial$higher_use - trial$same_use)
+cat("Separate visit illustration: 60 members in A and 40 in B\n")
 cat(sprintf("Benefit per visit with excess 10: %.2f\n", generous_benefit))
 cat(sprintf("Additional monthly cost at unchanged use: %.2f\n", design_change))
 cat(sprintf("Further cost for one extra visit in A: %.2f\n", use_change))
@@ -149,16 +154,16 @@ check <- function(actual, expected) {
   stopifnot(length(actual) == length(expected), all(abs(actual - expected) < 1e-9))
 }
 
-# A change of 15 members moves the monthly cost by their rate difference.
+# Scale annual service counts directly, allowing an omitted group to have no members.
+a <- sum(renewal$members[renewal$group == "A"])
+b <- sum(renewal$members[renewal$group == "B"])
+visits <- (180 * a / 75 + 120 * b / 25) * 1.10 / 12
+admissions <- (9 * a / 75 + 12 * b / 25) / 12
 old_month <- (300 * 64 + 21 * 1600) / 12
-mix_month <- old_month + 15 * (89.60 - 28.80)
-use_month <- mix_month + 2.8 * 64
-fee_month <- use_month + 30.8 * 4 + 2.2 * 84
+mix_month <- a * 28.80 + b * 89.60
+use_month <- visits * 64 + admissions * 1600
+fee_month <- visits * 68 + admissions * 1684
 check(steps$cost, c(old_month, mix_month, use_month, fee_month))
-
-# Scale the annual service counts directly to the new group sizes.
-visits <- (180 * 60 / 75 + 120 * 40 / 25) * 1.10 / 12
-admissions <- (9 * 60 / 75 + 12 * 40 / 25) / 12
 check(by_service$count[by_service$service == "visit"], visits)
 check(by_service$count[by_service$service == "admission"], admissions)
 check(quarter, 3 * (visits * 68 + admissions * 1684))
@@ -166,19 +171,27 @@ check(quarter, 3 * (visits * 68 + admissions * 1684))
 # Reprice the original mix separately. Check each quote by balancing cash.
 check(sum(alternative$mix_cost), 4400)
 check(sum(alternative$new_cost), (300 * 1.10 * 68 + 21 * 1684) / 12)
-collected <- setNames(100 * quotes$premium, quotes$scenario)
-check(0.90 * collected["renewal"] - 600, 5799.20)
-check(0.90 * collected["original_mix"] - 600, 4817)
-check(quotes$per_member[quotes$scenario == "renewal"], 57.992)
+prices <- setNames(quotes$premium, quotes$scenario)
+check((0.90 * prices["renewal"] - 6) * (a + b), fee_month)
+check((0.90 * prices["original_mix"] - 6) * 100, 4817)
+check(quotes$per_member[quotes$scenario == "renewal"], fee_month / (a + b))
 check(quotes$per_member[quotes$scenario == "original_mix"], 48.17)
 
 # The group order is immaterial. A group with no members may be omitted.
-reversed_groups <- renewal |> arrange(desc(group))
+reversed_groups <- trial_members |> arrange(desc(group))
 check(quote_month(project(reversed_groups), reversed_groups)$monthly_claims, 5799.20)
 changed <- tribble(~group, ~members, "B", 50, "A", 40)
 check(quote_month(project(changed), changed)$monthly_claims, 40 * 31.80 + 50 * 97.28)
 only_a <- tibble(group = "A", members = 90)
 check(quote_month(project(only_a), only_a)$premium, 42)
+only_b <- tibble(group = "B", members = 90)
+zero_a <- tribble(~group, ~members, "A", 0, "B", 90)
+for (membership in list(only_b, zero_a)) {
+  b_quote <- quote_month(project(membership), membership)
+  check(b_quote$monthly_claims, 90 * 97.28)
+  check(b_quote$premium, (97.28 + 6) / 0.90)
+  check(use_change, 76)  # The separate exercise still adds one visit in A.
+}
 
 expect_rejection <- function(membership, service_rates = rates) {
   result <- try(project(membership, service_rates), silent = TRUE)
@@ -188,7 +201,12 @@ expect_rejection <- function(membership, service_rates = rates) {
 expect_rejection(tribble(~group, ~members, "A", 90, "C", 10))
 expect_rejection(tribble(~group, ~members, "A", 90, "A", 10))
 expect_rejection(tribble(~group, ~members, "A", 90, "B", -10))
-expect_rejection(renewal, filter(rates, group != "A" | service != "visit"))
+for (invalid in list(Inf, -Inf, NaN, NA_real_, TRUE, FALSE, "40")) {
+  expect_rejection(mutate(only_b, members = invalid))
+}
+expect_rejection(mutate(zero_a, members = 0))
+expect_rejection(mutate(zero_a, members = c(NA_real_, 90)))
+expect_rejection(trial_members, filter(rates, group != "A" | service != "visit"))
 cat("Reversed groups and A only checked. Invalid membership and missing rates rejected\n")
 
 check(blend(c(0, 0.25, 1)), c(0.15, 0.15 + (0.20 - 0.15) / 4, 0.20))
@@ -204,4 +222,6 @@ check(use_change, 76)
 check(trial$extra_visit[trial$group == "A"], 14.2)
 check(trial$extra_visit[trial$group == "B"], 17.6)
 check(design_change + use_change, 31.8 * 76 - 30.8 * 68)
-check(quarter, 17397.60)
+check(sum(trial_rows$new_cost), 5799.20)
+check(quote_month(trial_rows, trial_members)$per_member, 57.992)
+check(3 * sum(trial_rows$new_cost), 17397.60)

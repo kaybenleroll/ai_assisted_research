@@ -40,8 +40,9 @@ classify <- function(records, days) {
       test_day = event_day + days,
       decision = case_when(
         !clinical | !biomarker ~ "definition failed",
-        is.na(clinical) | is.na(biomarker) ~ "pending",
+        # A known early death rules out payment even if a flag is unresolved.
         death_day <= test_day ~ "survival failed",
+        is.na(clinical) | is.na(biomarker) ~ "pending",
         # A confirmed later death also establishes survival through the test day.
         last_alive >= test_day | death_day > test_day ~ "payable",
         .default = "pending"
@@ -145,7 +146,11 @@ nullable <- late |> mutate(across(c(last_alive, death_day), as.integer))
 unknown <- nullable |> slice(1) |> mutate(last_alive = NA_integer_)
 later_death <- boundary |> mutate(last_alive = 380, death_day = 381)
 missing_flag <- late |> slice(2) |> mutate(clinical = NA)
+missing_biomarker <- late |> mutate(biomarker = NA)
+failed <- boundary |> mutate(biomarker = FALSE)
 stopifnot(
+  identical(classify(missing_biomarker, 30)$decision, c("pending", "pending", "survival failed")),
+  classify(failed, 30)$decision == "definition failed",
   identical(updates$decision, c("pending", "payable", "survival failed")),
   identical(classify(nullable, 30)$decision, updates$decision),
   classify(unknown, 30)$decision == "pending",

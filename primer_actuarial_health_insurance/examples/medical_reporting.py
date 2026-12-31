@@ -4,21 +4,26 @@ import pandas as pd
 
 # The March snapshot is fixed. No later reports enter either scenario.
 paid = pd.Series({"January": 5408.00, "February": 5266.80, "March": 3716.00})
+approved = pd.Series({"January": 5408.00, "February": 5544.00, "March": 4116.00})
 completion = pd.Series({"January": 1.00, "February": 0.95, "March": 0.80})
 
 
 def unpaid(fractions, payments=paid):
     months = ["January", "February", "March"]
-    for values in (payments, fractions):
+    for values in (payments, approved, fractions):
         if values.index.tolist() != months:
             raise ValueError("Expected January, February and March in order")
         if values.dtype.kind not in "iuf" or values.isna().any() or not np.isfinite(values).all():
-            raise ValueError("Payments and completion fractions must be finite numbers")
-    if payments.lt(0).any():
-        raise ValueError("Payments cannot be negative")
+            raise ValueError("Amounts and completion fractions must be finite numbers")
+    if payments.lt(0).any() or payments.gt(approved).any():
+        raise ValueError("Payments must be between zero and the approved benefit")
     if not fractions.between(0, 1, inclusive="right").all():
         raise ValueError("Completion must be positive and at most one")
-    return (payments / fractions - payments).sum()
+    # Check each month before summing. One month's excess cannot offset another's gap.
+    ultimate = payments / fractions
+    if (ultimate < approved - 1e-8).any():
+        raise ValueError("Estimated ultimate below approved benefits")
+    return (ultimate - payments).sum()
 
 
 # These values have distinct dates, units and purposes; do not sum them.
@@ -60,8 +65,10 @@ for value in [pd.NA, np.nan, np.inf, -np.inf, -1]:
     bad_payment.loc["March"] = value
     expect_invalid(completion, bad_payment)
 
-for value in [0, 1.01]:
+for value in [0, 1.01, 1.00]:
     expect_invalid(completion.replace(0.80, value), paid)
+expect_invalid(completion.replace(0.95, 1.00), paid)
+assert abs(unpaid(paid / approved) - 677.20) < 1e-8
 expect_invalid(completion.iloc[:2], paid)
 expect_invalid(completion, paid.rename(index={"March": "February"}))
 expect_invalid(completion.iloc[::-1], paid.iloc[::-1])

@@ -743,6 +743,7 @@ Each standalone script starts from the same labelled 2024 group totals, so you c
 ```{.python #medical-renewal-python}
 import math
 
+import numpy as np
 import pandas as pd
 
 # Completed 2024 records. Exposure includes members who made no claims.
@@ -779,13 +780,16 @@ print(rates[["group", "service", "frequency", "cost_rate", "new_frequency"]])
 # First vary membership alone. Next change use, then apply the revised fees.
 
 def project(membership, service_rates=rates):
-    if (
-        membership.group.isna().any()
-        or not membership.group.is_unique
-        or not membership.members.ge(0).all()
-        or membership.members.sum() <= 0
-    ):
-        raise ValueError("Check group labels and membership counts")
+    if membership.group.isna().any() or not membership.group.is_unique:
+        raise ValueError("Check group labels")
+
+    counts = membership.get("members")
+    if not isinstance(counts, pd.Series) or counts.dtype.kind not in "iuf":
+        raise ValueError("Supply numeric membership counts")
+    if counts.isna().any() or not np.isfinite(counts).all() or counts.lt(0).any():
+        raise ValueError("Membership counts must be finite and non-negative")
+    if not counts.gt(0).any():
+        raise ValueError("At least one group must have members")
 
     # Each enrolled group needs a rate for every service, even at zero use.
     required = membership.merge(terms[["service"]], how="cross")
@@ -856,16 +860,19 @@ def blend(weight, comparable=True):
 for weight in [0, 0.25, 1]:
     print(f"Own weight {weight:.0%}: {blend(weight):.4f} visits per member-year")
 
-# Separate illustration. Reprice the visits first, then add one visit in A.
+# Keep the separate visit illustration at 60 A and 40 B, even for a B-only quote.
+trial_members = pd.DataFrame({"group": ["A", "B"], "members": [60, 40]})
+trial = project(trial_members)
 new_fee = terms.set_index("service").loc["visit", "new_allowed"]
 generous_benefit = 0.80 * max(new_fee - 10, 0)
-trial_visits = base.loc[base.service == "visit"].set_index("group")
+trial_visits = trial.loc[trial.service == "visit"].set_index("group")
 same_use = trial_visits.new_count * generous_benefit
 extra_visit = trial_visits.new_count.copy()
 extra_visit.loc["A"] += 1
 higher_use = extra_visit * generous_benefit
 design_change = (same_use - trial_visits.new_cost).sum()
 use_change = (higher_use - same_use).sum()
+print("Separate visit illustration: 60 members in A and 40 in B")
 print(f"Benefit per visit with excess 10: {generous_benefit:.2f}")
 print(f"Additional monthly cost at unchanged use: {design_change:.2f}")
 print(f"Further cost for one extra visit in A: {use_change:.2f}")
@@ -919,10 +926,12 @@ renewal <- tribble(~group, ~members, "A", 60, "B", 40)
 original <- history |> transmute(group, members = member_months / 12)
 
 project <- function(membership, service_rates = rates) {
-  stopifnot(
-    !anyNA(membership$group), !anyDuplicated(membership$group),
-    all(membership$members >= 0), sum(membership$members) > 0
-  )
+  stopifnot(!anyNA(membership$group), !anyDuplicated(membership$group))
+  counts <- membership[["members"]]
+  if (!is.numeric(counts) || !all(is.finite(counts)) || any(counts < 0))
+    stop("Membership counts must be finite and non-negative")
+  if (!any(counts > 0))
+    stop("At least one group must have members")
 
   # Each enrolled group needs a rate for every service, even at zero use.
   rows <- membership |>
@@ -1002,10 +1011,12 @@ sensitivity <- tibble(
 cat("Sensitivity of visit frequency to the weight on own experience\n")
 print(as.data.frame(sensitivity), row.names = FALSE)
 
-# Separate illustration. Reprice the visits first, then add one visit in A.
+# Keep the separate visit illustration at 60 A and 40 B, even for a B-only quote.
+trial_members <- tribble(~group, ~members, "A", 60, "B", 40)
+trial_rows <- project(trial_members)
 new_fee <- terms |> filter(service == "visit") |> pull(new_allowed)
 generous_benefit <- 0.80 * max(new_fee - 10, 0)
-trial <- base |>
+trial <- trial_rows |>
   filter(service == "visit") |>
   mutate(
     same_use = new_count * generous_benefit,
@@ -1014,6 +1025,7 @@ trial <- base |>
   )
 design_change <- sum(trial$same_use - trial$new_cost)
 use_change <- sum(trial$higher_use - trial$same_use)
+cat("Separate visit illustration: 60 members in A and 40 in B\n")
 cat(sprintf("Benefit per visit with excess 10: %.2f\n", generous_benefit))
 cat(sprintf("Additional monthly cost at unchanged use: %.2f\n", design_change))
 cat(sprintf("Further cost for one extra visit in A: %.2f\n", use_change))
@@ -1030,7 +1042,7 @@ On 31 March 2026 the insurer has paid 14,390.80 towards care provided in the fir
 
 Consider a hospital admission in March. Under our contract the insurer incurs the cost when the member receives the covered care. The hospital can send its bill later, and the insurer can pay in instalments. All those payments belong to March when we measure the cost of March care. Each belongs to its own payment month when we prepare the cash budget.
 
-Set **31 March 2026** as the **valuation date**, the date at which we want to measure the outstanding obligation. For this exercise we also stop collecting information at the close of that day. Save a copy of the records then available. A report received in April must stay outside that copy even if it gives a March service date. This reconstructs what the analyst knew on 31 March; it does not decide whether later evidence requires an adjustment to financial statements before authorisation. [IAS 10](https://www.ifrs.org/content/dam/ifrs/publications/html-standards/english/2026/issued/ias10.html) distinguishes relevant adjusting and non-adjusting events. A payment scheduled for April is still unpaid. If you rebuild the file later, check when each record first became available as well as the dates it describes.
+Set **31 March 2026** as the **valuation date**, the date at which we want to measure the outstanding obligation. For this exercise we also stop collecting information at the close of that day. Save a copy of the records then available. A report received in April must stay outside that copy even if it gives a March service date. This reconstructs what the analyst knew on 31 March; it does not decide whether later evidence requires an adjustment to financial statements before authorisation. [International Accounting Standard (IAS) 10](https://www.ifrs.org/content/dam/ifrs/publications/html-standards/english/2026/issued/ias10.html) distinguishes relevant adjusting and non-adjusting events. A payment scheduled for April is still unpaid. If you rebuild the file later, check when each record first became available as well as the dates it describes.
 
 Select services from January to March that the insurer has heard about by the cut-off. As in the historical example, assume it approves the full contractual benefit on receipt and never revises that amount. Total the payments available by the cut-off for each service before joining them to its report. Keep a reported service even if it has no payments. Group the results by the month of care.
 
@@ -1760,18 +1772,6 @@ For visits, multiply 162 by 0.22 and 108 by 0.44. The two groups together accoun
 
 At the unrounded premium, 270 member-months bring in 19,197.60. The expense linked to premium takes 1,919.76 and administration costs 270 × 6 = 1,620. That leaves 15,657.84 for benefits. Both groups shrank by 10%, so the fall in expected claims reflects fewer months of cover. Comparing the original quarter's 18,384 of closed claims with this smaller forecast would mix two different populations. To judge the smaller quarter, obtain the claims for those same 270 member-months.
 
-### Transferring Part of a Loss
-
-A health insurer may buy **reinsurance**, insurance that transfers some of its own contractual risk to another insurer. It still owes its members the benefits promised by their policies. The reinsurance contract separately defines what the reinsurer pays, when and under what conditions. The [International Association of Insurance Supervisors](https://www.iais.org/uploads/2025/06/IAIS-ICPs-and-ComFrame-December-2024.pdf#page=153), in principle 13.5, discusses both the insurer's continuing obligation and liquidity risks when recoveries are delayed.
-
-For a simple example, suppose a **quota-share** treaty pays 40% of an eligible gross claim. An eligible claim of 11,000 produces a reinsurance recovery of 4,400 and leaves a retained amount of 6,600. The gross amount is what the insurer owes before recovery; retained is what remains after a full recovery. Their reconciliation is 11,000 = 4,400 + 6,600.
-
-**Try a smaller claim.** On a separate eligible claim of 5,000 the reinsurer owes 40% of 5,000, or 2,000, and the insurer retains 3,000 if paid in full. The retained share stays at 60% as the claim grows. The insurer therefore still bears more loss in currency units on the larger claim. Use only the 11,000 claim for the cash exercise.
-
-The treaty does not make the loss disappear. The insurer would normally pay a reinsurance premium and the agreement might exclude some claims or apply limits. We omit those terms from this isolated calculation. If the reinsurer pays only part of its obligation, the insurer remains responsible for its members and bears the resulting shortfall. Comparing a treaty with retaining the risk requires both its price and the losses and services it covers, not just the percentage transferred.
-
-An employer that funds its own benefit plan may instead purchase **stop-loss cover** for claims above an agreed threshold. The employer's cover can help it meet its plan costs, while insurer reinsurance protects an insurer against risks it has accepted. Check who owes the original benefit, who buys the protection, the trigger, exclusions and recovery timing. A stop-loss payment does not automatically make the administrator the risk carrier, and a reinsurance treaty does not replace the insurer's obligation to its policyholders.
-
 ### Investigating the Result Before Repricing
 
 Suppose a manager proposes a sharp price increase for B because five of the quarter's seven admissions were in that group. How many had we expected there? For now assume the quoted 60 members in A and 40 in B were covered in each of the three months. Check this against enrolment before interpreting any difference as a change in use.
@@ -1795,6 +1795,18 @@ The four differences add to 986.40. Both groups contributed equally to the exces
 | A major hospital changes its terms or becomes unavailable | Estimate the share of services affected, alternatives and contractual notice. | Provider-contract and risk teams assess concentration and continuity of care before changing assumptions. |
 
 Document the source, valuation date, checks, decision and follow-up. If evidence remains insufficient, qualify the result or defer the change rather than presenting a causal explanation as established fact. A later period can test whether the original action worked; it should not rewrite the evidence available at the earlier decision.
+
+### Transferring Part of a Loss
+
+A health insurer may buy **reinsurance**, insurance that transfers some of its own contractual risk to another insurer. It still owes its members the benefits promised by their policies. The reinsurance contract separately defines what the reinsurer pays, when and under what conditions. The [International Association of Insurance Supervisors](https://www.iais.org/uploads/2025/06/IAIS-ICPs-and-ComFrame-December-2024.pdf#page=153), in principle 13.5, discusses both the insurer's continuing obligation and liquidity risks when recoveries are delayed.
+
+For a simple example, suppose a **quota-share** treaty pays 40% of an eligible gross claim. An eligible claim of 11,000 produces a reinsurance recovery of 4,400 and leaves a retained amount of 6,600. The gross amount is what the insurer owes before recovery; retained is what remains after a full recovery. Their reconciliation is 11,000 = 4,400 + 6,600.
+
+**Try a smaller claim.** On a separate eligible claim of 5,000 the reinsurer owes 40% of 5,000, or 2,000, and the insurer retains 3,000 if paid in full. The retained share stays at 60% as the claim grows. The insurer therefore still bears more loss in currency units on the larger claim. Use only the 11,000 claim for the cash exercise.
+
+The treaty does not make the loss disappear. The insurer would normally pay a reinsurance premium and the agreement might exclude some claims or apply limits. We omit those terms from this isolated calculation. If the reinsurer pays only part of its obligation, the insurer remains responsible for its members and bears the resulting shortfall. Comparing a treaty with retaining the risk requires both its price and the losses and services it covers, not just the percentage transferred.
+
+An employer that funds its own benefit plan may instead purchase **stop-loss cover** for claims above an agreed threshold. The employer's cover can help it meet its plan costs, while insurer reinsurance protects an insurer against risks it has accepted. Check who owes the original benefit, who buys the protection, the trigger, exclusions and recovery timing. A stop-loss payment does not automatically make the administrator the risk carrier, and a reinsurance treaty does not replace the insurer's obligation to its policyholders.
 
 ### Cash, Timing, and Capital
 
@@ -2555,8 +2567,9 @@ def classify(records, days):
     ).fillna(False)
 
     result["decision"] = "pending"
+    # A known early death rules out payment even if a flag is unresolved.
+    result.loc[early_death, "decision"] = "survival failed"
     result.loc[~definition, "decision"] = "definition failed"
-    result.loc[definition & early_death, "decision"] = "survival failed"
     result.loc[definition & survived & ~early_death, "decision"] = "payable"
     return result
 
@@ -2673,8 +2686,9 @@ classify <- function(records, days) {
       test_day = event_day + days,
       decision = case_when(
         !clinical | !biomarker ~ "definition failed",
-        is.na(clinical) | is.na(biomarker) ~ "pending",
+        # A known early death rules out payment even if a flag is unresolved.
         death_day <= test_day ~ "survival failed",
+        is.na(clinical) | is.na(biomarker) ~ "pending",
         # A confirmed later death also establishes survival through the test day.
         last_alive >= test_day | death_day > test_day ~ "payable",
         .default = "pending"
@@ -3224,7 +3238,7 @@ The following register keeps the dates, units and purpose visible. The final row
 | Cash need | Separate 1 October stress | 4,000 | What immediate funding gap arises before recovery? |
 | Future-service input | Stipulated at 31 March 2026 | 45,000 | What amount did we assume for this classification exercise? |
 
-Changing the completion assumption changes the unpaid estimate; it does not retroactively change the renewal quote or the separately stated October stress. Neither estimate uses the April reports or the April and May payments. The register does not turn the 45,000 into an IFRS 17 liability.
+Changing the completion assumption changes the unpaid estimate; it does not retroactively change the renewal quote or the separately stated October stress. Neither estimate uses the April reports or the April and May payments. The register does not turn the 45,000 into a liability under International Financial Reporting Standard (IFRS) 17.
 
 Suppose a report calls 1,206.20 the entire liability for future coverage and calls the 4,000 stress gap required regulatory capital. Both labels need correction. The first amount estimates unpaid benefits for past services; the insurer also has a future coverage promise. The second amount measures a particular timing shortfall in one assumed scenario; it does not apply the jurisdiction's capital rules. The 45,000 is a stipulated teaching input, not a way to repair the reported accounting number. Ask for the contract, valuation date, accounting basis and solvency requirements before putting a figure in a financial report.
 
@@ -3240,21 +3254,26 @@ import pandas as pd
 
 # The March snapshot is fixed. No later reports enter either scenario.
 paid = pd.Series({"January": 5408.00, "February": 5266.80, "March": 3716.00})
+approved = pd.Series({"January": 5408.00, "February": 5544.00, "March": 4116.00})
 completion = pd.Series({"January": 1.00, "February": 0.95, "March": 0.80})
 
 
 def unpaid(fractions, payments=paid):
     months = ["January", "February", "March"]
-    for values in (payments, fractions):
+    for values in (payments, approved, fractions):
         if values.index.tolist() != months:
             raise ValueError("Expected January, February and March in order")
         if values.dtype.kind not in "iuf" or values.isna().any() or not np.isfinite(values).all():
-            raise ValueError("Payments and completion fractions must be finite numbers")
-    if payments.lt(0).any():
-        raise ValueError("Payments cannot be negative")
+            raise ValueError("Amounts and completion fractions must be finite numbers")
+    if payments.lt(0).any() or payments.gt(approved).any():
+        raise ValueError("Payments must be between zero and the approved benefit")
     if not fractions.between(0, 1, inclusive="right").all():
         raise ValueError("Completion must be positive and at most one")
-    return (payments / fractions - payments).sum()
+    # Check each month before summing. One month's excess cannot offset another's gap.
+    ultimate = payments / fractions
+    if (ultimate < approved - 1e-8).any():
+        raise ValueError("Estimated ultimate below approved benefits")
+    return (ultimate - payments).sum()
 
 
 # These values have distinct dates, units and purposes; do not sum them.
@@ -3280,20 +3299,25 @@ library(tibble)
 paid <- tibble(
   month = c("January", "February", "March"),
   paid = c(5408.00, 5266.80, 3716.00),
+  approved = c(5408.00, 5544.00, 4116.00),
   completion = c(1.00, 0.95, 0.80)
 )
 
 unpaid <- function(rows) {
-  required <- c("month", "paid", "completion")
+  required <- c("month", "paid", "approved", "completion")
   stopifnot(is.data.frame(rows), !anyDuplicated(names(rows)), all(required %in% names(rows)))
   stopifnot(
     identical(rows$month, c("January", "February", "March")),
-    is.numeric(rows$paid), is.numeric(rows$completion),
+    is.numeric(rows$paid), is.numeric(rows$approved), is.numeric(rows$completion),
     all(is.finite(rows$paid)), all(rows$paid >= 0),
+    all(is.finite(rows$approved)), all(rows$paid <= rows$approved),
     all(is.finite(rows$completion)), all(rows$completion > 0),
     all(rows$completion <= 1)
   )
-  sum(rows$paid / rows$completion - rows$paid)
+  # Check each month before summing. One month's excess cannot offset another's gap.
+  ultimate <- rows$paid / rows$completion
+  if (any(ultimate < rows$approved - 1e-8)) stop("Estimated ultimate below approved benefits")
+  sum(ultimate - rows$paid)
 }
 
 # These values have distinct dates, units and purposes; do not sum them.
@@ -3321,7 +3345,7 @@ In this context, **fulfilment cash flows** are the model's estimates of the futu
 
 The **contract boundary** determines which future cash flows belong to an existing contract for this measurement. Do not automatically include a possible later renewal or exclude a premium merely because it has not yet been paid. Examine the actual rights and obligations under the standard. Our stipulated 2026 cover is a starting point for that question, not enough information to settle the boundary for a real group of contracts.
 
-Under the general model, IFRS 17 also uses a **contractual service margin** to represent unearned profit for future service, subject to the standard's conditions. An eligible group may instead use the **premium allocation approach**, a simplification for the remaining-coverage measurement. At inception, eligibility includes groups whose contracts have coverage periods of one year or less, including services arising from all premiums within the contract boundary at that date, or for which the simplification is expected not to differ materially from the general-model measurement of the liability for remaining coverage, subject to the standard's further conditions. It would be wrong to assume that every health policy uses that approach, or that a premium or our 45,000 teaching assumption equals the reported remaining-coverage balance. The [IFRS Foundation's key terms](https://www.ifrs.org/supporting-implementation/supporting-materials-by-ifrs-standards/ifrs-17/key-terms/) provide definitions and links to the standard.
+Under the general model, IFRS 17 also uses a **contractual service margin** to represent unearned profit for future service, subject to the standard's conditions. An eligible group may instead use the **premium allocation approach**, a simplification for the remaining-coverage measurement. At inception, eligibility includes groups whose contracts have coverage periods of one year or less, including services arising from all premiums within the contract boundary at that date, or for which the simplification is expected not to differ materially from the general-model measurement of the liability for remaining coverage, subject to the standard's further conditions. A one-year coverage period and payment within a year of incurrence are different tests. For example, a covered service in March 2026 might be paid in May 2027: the contract may meet the coverage-period condition, while that claim cash flow is not expected to settle within a year of incurrence. It would be wrong to assume that every health policy uses the approach, or that a premium or our 45,000 teaching assumption equals the reported remaining-coverage balance. See [IFRS 17 paragraphs 40, 53–54 and 59(b)](https://www.ifrs.org/content/dam/ifrs/publications/html-standards/english/2026/issued/ifrs17.html) for the applicable conditions. The [IFRS Foundation's key terms](https://www.ifrs.org/supporting-implementation/supporting-materials-by-ifrs-standards/ifrs-17/key-terms/) provide definitions and links to the standard.
 
 A financial statement and a solvency assessment can use different assumptions because they serve different purposes and may be governed by different rules. For one bounded example, [Solvency II Article 101](https://www.eiopa.europa.eu/rulebook/solvency-ii-single-rulebook/article-2188_en) defines a solvency capital requirement for insurers subject to that regime. The requirement concerns the capacity needed for specified risks; an assessment also considers the resources available against that requirement. It does not turn our 4,000 cash gap into the requirement or establish whether the insurer meets it. Reinsurance also creates separate contractual rights and obligations; the timing of a recovery cannot be assumed from the gross claim. Consult the reporting framework and regulator applicable to the insurer before comparing published amounts across entities or countries. The [accounting primer](../primer_accounting/primer_accounting.html) gives additional background on financial statements and accruals.
 
@@ -3355,7 +3379,7 @@ The examples show how to answer those questions on small synthetic records. Real
 
 ### Try an Unfamiliar Decision
 
-A small employer has 40 covered members for one month. Its insurer expects 8 eligible clinic visits and 0.5 admissions on average, with benefits of 68 per visit and 1,684 per admission. At the end of that month it has paid 800. The manager proposes a price cut because cash paid is well below the expected benefit. What would you recommend?
+A small employer has 40 covered members for one month. Its insurer expects 8 eligible clinic visits and 0.5 admissions on average, with benefits of 68 per visit and 1,684 per admission. At the end of that month it has paid 800. Compare a historical assumption that 80% of ultimate benefits are paid by this age with a separate delay scenario of 55%. The manager proposes a price cut because cash paid is well below the expected benefit. What would you recommend?
 
 The expected benefit is 8 × 68 + 0.5 × 1,684 = 1,386. If historical information suggests that 80% of ultimate benefits are paid by this age, the simple development estimate is 800 / 0.80 = 1,000. A separate delay scenario of 55% gives approximately 1,454.55. The same 800 of cash is compatible with an estimate below or above the forecast, depending on the payment assumption. Neither assumption is established merely by performing the calculation.
 

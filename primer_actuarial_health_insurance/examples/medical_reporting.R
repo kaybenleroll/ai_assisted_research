@@ -6,20 +6,25 @@ library(tibble)
 paid <- tibble(
   month = c("January", "February", "March"),
   paid = c(5408.00, 5266.80, 3716.00),
+  approved = c(5408.00, 5544.00, 4116.00),
   completion = c(1.00, 0.95, 0.80)
 )
 
 unpaid <- function(rows) {
-  required <- c("month", "paid", "completion")
+  required <- c("month", "paid", "approved", "completion")
   stopifnot(is.data.frame(rows), !anyDuplicated(names(rows)), all(required %in% names(rows)))
   stopifnot(
     identical(rows$month, c("January", "February", "March")),
-    is.numeric(rows$paid), is.numeric(rows$completion),
+    is.numeric(rows$paid), is.numeric(rows$approved), is.numeric(rows$completion),
     all(is.finite(rows$paid)), all(rows$paid >= 0),
+    all(is.finite(rows$approved)), all(rows$paid <= rows$approved),
     all(is.finite(rows$completion)), all(rows$completion > 0),
     all(rows$completion <= 1)
   )
-  sum(rows$paid / rows$completion - rows$paid)
+  # Check each month before summing. One month's excess cannot offset another's gap.
+  ultimate <- rows$paid / rows$completion
+  if (any(ultimate < rows$approved - 1e-8)) stop("Estimated ultimate below approved benefits")
+  sum(ultimate - rows$paid)
 }
 
 # These values have distinct dates, units and purposes; do not sum them.
@@ -51,7 +56,7 @@ expect_invalid <- function(rows) {
   stopifnot(inherits(result, "try-error"))
 }
 
-for (column in c("paid", "completion")) {
+for (column in c("paid", "approved", "completion")) {
   expect_invalid(paid |> select(-all_of(column)))
   expect_invalid(paid |> mutate(across(all_of(column), as.character)))
   for (value in c(NA_real_, NaN, Inf, -Inf, -1)) {
@@ -60,9 +65,12 @@ for (column in c("paid", "completion")) {
     expect_invalid(invalid)
   }
 }
-for (value in c(0, 1.01)) {
+for (value in c(0, 1.01, 1)) {
   expect_invalid(paid |> mutate(completion = if_else(month == "March", value, completion)))
 }
+expect_invalid(paid |> mutate(completion = if_else(month == "February", 1, completion)))
+at_minimum <- paid |> mutate(completion = paid / approved)
+stopifnot(abs(unpaid(at_minimum) - 677.20) < 1e-8)
 expect_invalid(paid |> select(-month))
 expect_invalid(paid |> slice(1:2))
 expect_invalid(paid |> mutate(month = c("January", "February", "February")))

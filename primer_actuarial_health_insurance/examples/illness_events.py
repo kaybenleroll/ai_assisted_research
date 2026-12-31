@@ -53,8 +53,9 @@ def classify(records, days):
     ).fillna(False)
 
     result["decision"] = "pending"
+    # A known early death rules out payment even if a flag is unresolved.
+    result.loc[early_death, "decision"] = "survival failed"
     result.loc[~definition, "decision"] = "definition failed"
-    result.loc[definition & early_death, "decision"] = "survival failed"
     result.loc[definition & survived & ~early_death, "decision"] = "payable"
     return result
 
@@ -186,6 +187,12 @@ for invalid in [
 
 missing_flag = late.loc[late.last_alive.eq(380)].assign(clinical=pd.NA)
 assert classify(missing_flag, 30).decision.item() == "pending"
+missing_biomarker = late.assign(biomarker=pd.NA)
+assert classify(missing_biomarker, 30).decision.tolist() == [
+    "pending", "pending", "survival failed"
+]
+failed = boundary.assign(biomarker=False)
+assert classify(failed, 30).decision.item() == "definition failed"
 assert cover.remaining.tolist() == [0, 100000, 50000]
 
 # A mistyped ID must not turn a payable event into an apparent non-claim.
