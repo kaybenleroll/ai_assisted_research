@@ -32,9 +32,17 @@ print(indications.to_string(index=False))
 # Compare only the like-for-like renewal with the expiring premium.
 by_scenario = indications.set_index(["policy_id", "scenario"])
 renewal = by_scenario.loc["W001", "renewal"]
-renewal_change = (renewal.premium / 1600 - 1) * 100
-binding_payment = min(max(150000 - renewal.deductible, 0), limit)
-print("Renewal change (%) and capped payment (£):", renewal_change, binding_payment)
+expiring_deductible = 1000
+if renewal.deductible == expiring_deductible:
+    renewal_change = (renewal.premium / 1600 - 1) * 100
+    print("Like-for-like renewal change (%):", renewal_change)
+else:
+    renewal_change = None
+    print("Deductible changed; no like-for-like comparison.")
+
+before_limit = max(150000 - renewal.deductible, 0)
+binding_payment = min(before_limit, limit)
+print("Payment before and after the limit (£):", before_limit, binding_payment)
 
 # Fixed checks for the original W001 terms.
 higher = by_scenario.loc["W001", "higher deductible"]
@@ -51,10 +59,12 @@ paid, closing_unpaid = 70, 160
 expected_paid, expected_closing = 60, 150
 
 opening_ultimate = opening_paid + opening_unpaid
-closing_ultimate = opening_paid + paid + closing_unpaid
-emergence = paid + closing_unpaid - opening_unpaid
+closing_paid = opening_paid + paid
+closing_ultimate = closing_paid + closing_unpaid
+emergence = closing_ultimate - opening_ultimate
 expected_emergence = expected_paid + expected_closing - opening_unpaid
 adverse_variance = emergence - expected_emergence
+print("Closing cumulative paid (£000):", closing_paid)
 print("Opening and closing ultimate (£000):", opening_ultimate, closing_ultimate)
 print("Actual and expected emergence, adverse variance (£000):",
       emergence, expected_emergence, adverse_variance)
@@ -66,10 +76,12 @@ assert emergence == 30 and expected_emergence == 10 and adverse_variance == 20
 frequency_severity = 120 * 1.8
 chain_ladder = 160 * 1.25
 paid_to_date = 100
+frequency_unpaid = frequency_severity - paid_to_date
+chain_unpaid = chain_ladder - paid_to_date
 print("Frequency/severity and chain-ladder ultimate (£000):",
       frequency_severity, chain_ladder)
 print("Corresponding unpaid (£000):",
-      frequency_severity - paid_to_date, chain_ladder - paid_to_date)
+      frequency_unpaid, chain_unpaid)
 assert frequency_severity == 216 and chain_ladder == 200
 assert frequency_severity - paid_to_date == 116 and chain_ladder - paid_to_date == 100
 # sync:end practical-reserve
@@ -79,9 +91,10 @@ assert frequency_severity - paid_to_date == 116 and chain_ladder - paid_to_date 
 severity = pd.Series([100.0, 200.0, 300.0])
 mean_severity = severity.mean()
 attachments = pd.DataFrame({"limit": [0.0, 100.0, 250.0, 300.0]})
-attachments["limited_mean"] = attachments.limit.map(
-    lambda x: severity.clip(upper=x).mean()
-)
+limited = pd.DataFrame({limit: severity.clip(upper=limit) for limit in attachments.limit})
+attachments["limited_mean"] = limited.mean().to_numpy()
+direct_recovery = (severity - 100).clip(lower=0, upper=150)
+print("Limited losses by knot and direct recovery (£000):\n", limited, direct_recovery)
 attachments["normalized"] = attachments.limited_mean / mean_severity
 curve = attachments.set_index("limit")["normalized"]
 layer_mean = mean_severity * (curve.loc[250] - curve.loc[100])

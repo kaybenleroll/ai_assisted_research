@@ -26,26 +26,34 @@ print(ledger, width = Inf)
 # This simple retrospective indication assumes future costs match the
 # adjusted past and allocates 30% of premium to expenses and margin.
 exposure <- 2 + 182 / 366
-net_cost <- sum(ledger$net_ultimate)
+totals <- ledger |> summarise(across(where(is.numeric), sum))
+print(totals, width = Inf)
+net_cost <- totals$net_ultimate
 indicated_rate <- net_cost / exposure / 0.70
 cat("Net cost (£) and indicative rate (£ per policy-year):", net_cost, indicated_rate, "\n")
 
 # On 1 May pay the event before its 1 July reinsurance recovery.
-# Exclude all other flows. The facility covers the gap to a zero floor.
+# Exclude all other flows. The facility has a committed cap.
 opening_cash <- 1000
+facility <- 200
 short_recovery <- 250
 claim_date_cash <- opening_cash - event_loss
-draw <- max(0, -claim_date_cash)
-funded_cash <- claim_date_cash + draw
-july_cash <- funded_cash + event_recovery - draw
-short_cash <- funded_cash + short_recovery - draw
-cat("1 May cash before funding, draw and funded cash (£):",
-    claim_date_cash, draw, funded_cash, "\n")
-cat("1 July cash after repayment, full/short recovery (£):",
-    july_cash, short_cash, "\n")
+required <- max(0, -claim_date_cash)
+draw <- min(required, facility)
+unfunded <- required - draw
+committed_cash <- claim_date_cash + draw
+cat("1 May (£): opening, before funding, required, committed draw, gap, balance:",
+    opening_cash, claim_date_cash, required, draw, unfunded, committed_cash, "\n")
+
+# Repayment assumes the extra borrowing is arranged if the cap falls short.
+funded_cash <- committed_cash + unfunded
+july_cash <- funded_cash + event_recovery - required
+short_cash <- funded_cash + short_recovery - required
+cat("Conditional on full funding (£): 1 May cash, 1 July full/short after repayment:",
+    funded_cash, july_cash, short_cash, "\n")
 
 # Fixed checks for the original ledger and funding scenario.
-stopifnot(draw == 200, funded_cash == 0)
+stopifnot(required == 200, unfunded == 0, draw == 200, funded_cash == 0)
 stopifnot(
   sum(ledger$gross_ultimate) == 1850, net_cost == 1350,
   sum(ledger$net_unpaid) == 550,

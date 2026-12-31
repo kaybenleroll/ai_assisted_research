@@ -8,12 +8,15 @@ frequency <- 2
 severity <- c(100, 300)
 expected_annual <- frequency * mean(severity)
 second_moment <- mean(severity^2)
+severity_variance <- second_moment - mean(severity)^2
+cat("Severity mean, second moment and variance (£ and £²):",
+    mean(severity), second_moment, severity_variance, "\n")
 variance_annual <- frequency * second_moment
 # The Poisson count has variance equal to its mean.
 size_component <- frequency * mean((severity - mean(severity))^2)
 count_component <- frequency * mean(severity)^2
 stopifnot(
-  second_moment == 50000, size_component == 20000, count_component == 80000,
+  second_moment == 50000,
   size_component + count_component == variance_annual
 )
 zero_probability <- exp(-frequency)
@@ -28,6 +31,9 @@ events_simulated <- tibble(
 annual <- events_simulated |>
   summarise(loss = sum(loss), .by = year) |>
   tidyr::complete(year = seq_along(counts), fill = list(loss = 0))
+simulation_mean <- mean(annual$loss)
+simulation_variance <- mean((annual$loss - simulation_mean)^2)
+simulation_zero <- mean(annual$loss == 0)
 cat(
   "Compound theoretical mean, variance and zero probability:",
   expected_annual, variance_annual, zero_probability, "\n"
@@ -47,17 +53,22 @@ for (years in c(1000, 10000, 100000)) {
 }
 
 # Increase the high severity and retain the same simulated event years.
+higher_severity <- 500
+higher_expected <- frequency * (min(severity) + higher_severity) / 2
+cat("Higher expected annual loss (£):", higher_expected, "\n")
 higher_annual <- events_simulated |>
-  mutate(loss = if_else(loss == 300, 500, 100)) |>
+  mutate(loss = if_else(loss == max(severity), higher_severity, loss)) |>
   summarise(loss = sum(loss), .by = year) |>
   tidyr::complete(year = seq_along(counts), fill = list(loss = 0))
+base_tail <- mean(annual$loss > 600)
+higher_tail <- mean(higher_annual$loss > 600)
 cat(
-  "Mean and probability above £600, base:", mean(annual$loss),
-  mean(annual$loss > 600), "\n"
+  "Mean and probability above £600, base:", simulation_mean,
+  base_tail, "\n"
 )
 cat(
   "Mean and probability above £600, higher severity:", mean(higher_annual$loss),
-  mean(higher_annual$loss > 600), "\n"
+  higher_tail, "\n"
 )
 
 
@@ -75,7 +86,20 @@ credibility <- tibble(observations = c(4, 1)) |>
     posterior_mean = weight * observed_mean + (1 - weight) * prior_mean,
     posterior_variance = (1 - weight) * prior_variance
   )
-print(credibility)
+prior_precision <- 1 / prior_variance
+within_risk <- 40000
+between_risk <- 10000
+K <- within_risk / between_risk
+credibility <- credibility |>
+  mutate(
+    sampling_variance = observation_variance / observations,
+    sampling_precision = 1 / sampling_variance,
+    posterior_precision = prior_precision + sampling_precision,
+    classical_weight = observations / (observations + K),
+    classical_estimate = prior_mean + classical_weight * (observed_mean - prior_mean)
+  )
+cat("Prior precision and classical K:", prior_precision, K, "\n")
+print(credibility, width = Inf)
 
 # Use the four-observation posterior in a 70% loss-ratio indication.
 selected_loss_cost <- credibility |>
@@ -108,6 +132,7 @@ exposure_ceded_mean <- scenarios |>
   filter(annual_frequency == 1.2) |>
   pull(annual_recovery)
 exposure_retained_mean <- exposure_gross_mean - exposure_ceded_mean
+# Frozen comparison from the separate five-year catalogue.
 catalogue_gross_mean <- 210
 catalogue_ceded_mean <- 100
 catalogue_retained_mean <- catalogue_gross_mean - catalogue_ceded_mean
@@ -125,6 +150,8 @@ cat(
 history <- tibble(year = 1:4, gross = c(0, 150, 200, 300)) |>
   mutate(ceded = pmin(pmax(gross - 100, 0), 150))
 burning_cost <- mean(history$ceded)
+biased_cost <- mean(history$ceded[history$gross > 0])
+cat("Burning cost omitting the empty year (£000):", biased_cost, "\n")
 print(list(annual_burning_cost = burning_cost, premium = burning_cost / .70))
 stopifnot(
   all(history$ceded == c(0, 50, 100, 150)), burning_cost == 75,
@@ -139,18 +166,30 @@ excess <- tidyr::crossing(attachment = c(100, 250), loss = layer_events$gross_lo
     conditional = mean(amount[amount > 0]), .by = attachment
   )
 print(excess)
+excess_difference <- sum(excess$expected[excess$attachment == 100]) -
+  sum(excess$expected[excess$attachment == 250])
+cat("Difference of unconditional excesses (£000):", excess_difference, "\n")
+stopifnot(abs(excess_difference - mean_recovery) < 1e-10, biased_cost == 100)
 stopifnot(
   all(excess$conditional == c(150, 50)),
   all(abs(excess$expected - excess$probability * excess$conditional) < 1e-8)
 )
 
-# Thinning gives independent Poisson(1) counts: k £100 units arise from
-# k - 3j small claims and j large claims, for j = 0,...,floor(k/3).
+# Thin into two independent Poisson counts. Use the same frequency and sizes.
+unit <- min(severity)
+large_units <- max(severity) / unit
+stopifnot(large_units == floor(large_units))
+split_mean <- frequency / 2
 probabilities <- vapply(0:24, function(k) {
-  sum(vapply(0:(k %/% 3), function(j) dpois(k - 3 * j, 1) * dpois(j, 1),
-             numeric(1)))
+  large <- 0:(k %/% large_units)
+  small <- k - large_units * large
+  sum(dpois(small, split_mean) * dpois(large, split_mean))
 }, numeric(1))
-quantile_95 <- 100 * (which(cumsum(probabilities) >= .95)[1] - 1)
+cumulative <- cumsum(probabilities)
+quantile_95 <- unit * (which(cumulative >= .95)[1] - 1)
+cdf_endpoints <- cumulative[c(900, 1000) %/% unit + 1]
+cat("Split frequency and CDF at £900 and £1,000:", split_mean, cdf_endpoints, "\n")
+print(probabilities)
 cat(
   "95% aggregate quantile and excess over mean (£):",
   quantile_95, quantile_95 - expected_annual, "\n"
@@ -162,8 +201,9 @@ posterior_four <- credibility |>
 
 # Check arithmetic and broad simulation tolerances, not model validity.
 stopifnot(
+  size_component == 20000, count_component == 80000,
   expected_annual == 400, variance_annual == 100000,
-  abs(mean(higher_annual$loss) - 600) < 8,
+  higher_expected == 600, abs(mean(higher_annual$loss) - higher_expected) < 8,
   selected_loss_cost == 500, abs(selected_premium - 500 / .7) < 1e-10,
   abs(exposure_retained_mean - 140) < 1e-10,
   catalogue_retained_mean == 110, quantile_95 == 1000,
@@ -173,6 +213,7 @@ stopifnot(
   all(abs(credibility$weight - c(.5, .2)) < 1e-10),
   all(abs(credibility$posterior_mean - c(500, 440)) < 1e-10),
   posterior_four == 5000,
+  all(abs(credibility$classical_estimate - c(500, 440)) < 1e-10),
   all(layer_events$layer_recovery == c(0, 100, 150)),
   all(abs(scenarios$annual_recovery - c(100, 125)) < 1e-10),
   all(abs(scenarios$premium - c(100 / .7, 125 / .7)) < 1e-10)
