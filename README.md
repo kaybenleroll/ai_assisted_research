@@ -16,9 +16,9 @@ These are the five most recently reviewed primary documents across the catalogue
 | Document | Category | Last reviewed |
 |----------|----------|---------------|
 | [Actuarial Health Insurance: A Practical Primer](primer_actuarial_health_insurance/primer_actuarial_health_insurance.html) · [PDF](primer_actuarial_health_insurance/primer_actuarial_health_insurance.pdf) | Quantitative Foundations | 2026-12-31 |
+| [An Actuarial Primer on Life Insurance](primer_actuarial_life_insurance/primer_actuarial_life_insurance.html) · [PDF](primer_actuarial_life_insurance/primer_actuarial_life_insurance.pdf) | Quantitative Foundations | 2026-12-31 |
 | [Python for Expert R Users](primer_python_for_r_users/primer_python_for_r_users.html) · [PDF](primer_python_for_r_users/primer_python_for_r_users.pdf) | Developer Tooling | 2026-12-31 |
 | [Accounting](primer_accounting/primer_accounting.html) · [PDF](primer_accounting/primer_accounting.pdf) | Quantitative Foundations | 2026-12-20 |
-| [An Actuarial Primer on Life Insurance](primer_actuarial_life_insurance/primer_actuarial_life_insurance.html) · [PDF](primer_actuarial_life_insurance/primer_actuarial_life_insurance.pdf) | Quantitative Foundations | 2026-12-19 |
 | [General Insurance Actuarial Practice](primer_actuarial_general_insurance/primer_actuarial_general_insurance.html) · [PDF](primer_actuarial_general_insurance/primer_actuarial_general_insurance.pdf) | Quantitative Foundations | 2026-12-19 |
 
 <!-- END RECENTLY UPDATED -->
@@ -65,7 +65,7 @@ These are the five most recently reviewed primary documents across the catalogue
 | [Accounting](primer_accounting/primer_accounting.html) · [PDF](primer_accounting/primer_accounting.pdf) | 2026-12-20 | Financial statements, double entry, management decisions, reporting frameworks and company accounts through worked cases |
 | [General Insurance Actuarial Practice](primer_actuarial_general_insurance/primer_actuarial_general_insurance.html) · [PDF](primer_actuarial_general_insurance/primer_actuarial_general_insurance.pdf) | 2026-12-19 | Insurance pricing, unpaid claims, catastrophe risk, reinsurance and portfolio decisions through a synthetic case |
 | [Actuarial Health Insurance: A Practical Primer](primer_actuarial_health_insurance/primer_actuarial_health_insurance.html) · [PDF](primer_actuarial_health_insurance/primer_actuarial_health_insurance.pdf) | 2026-12-31 | Medical insurance pricing, claims liabilities and monitoring, with income protection, critical illness and long-term care |
-| [An Actuarial Primer on Life Insurance](primer_actuarial_life_insurance/primer_actuarial_life_insurance.html) · [PDF](primer_actuarial_life_insurance/primer_actuarial_life_insurance.pdf) | 2026-12-19 | Life insurance products, pricing, valuation, experience and risk through practical actuarial cases |
+| [An Actuarial Primer on Life Insurance](primer_actuarial_life_insurance/primer_actuarial_life_insurance.html) · [PDF](primer_actuarial_life_insurance/primer_actuarial_life_insurance.pdf) | 2026-12-31 | Life insurance products, pricing, valuation, experience and risk through practical actuarial cases |
 | [Generalised Linear Models: How the Pieces Fit Together](primer_glm/primer_glm.html) · [PDF](primer_glm/primer_glm.pdf) | 2026-11-29 | GLM logic, inference, ecological models, and model extensions |
 | [Building Knowledge Graphs: From Sources to Verifiable Queries](primer_knowledge_graph/primer_knowledge_graph.html) · [PDF](primer_knowledge_graph/primer_knowledge_graph.pdf) | 2026-12-07 | Knowledge-graph construction from source records through modelling, evidence-backed queries, validation, and repeatable releases |
 | [Optimisation for Machine Learning](primer_ml_optimisation/primer_ml_optimisation.html) · [PDF](primer_ml_optimisation/primer_ml_optimisation.pdf) | 2026-12-07 | Objective formulation, gradients, convexity, numerical methods, neural-network training, and optimisation diagnostics |
@@ -121,7 +121,7 @@ Original material is released under the [MIT licence](LICENSE). Third-party mate
 |--------|----------|---------------|
 | [Accounting](primer_accounting/primer_accounting.html) · [PDF](primer_accounting/primer_accounting.pdf) | Quantitative Foundations | 2026-12-20 |
 | [Actuarial Health Insurance: A Practical Primer](primer_actuarial_health_insurance/primer_actuarial_health_insurance.html) · [PDF](primer_actuarial_health_insurance/primer_actuarial_health_insurance.pdf) | Quantitative Foundations | 2026-12-31 |
-| [An Actuarial Primer on Life Insurance](primer_actuarial_life_insurance/primer_actuarial_life_insurance.html) · [PDF](primer_actuarial_life_insurance/primer_actuarial_life_insurance.pdf) | Quantitative Foundations | 2026-12-19 |
+| [An Actuarial Primer on Life Insurance](primer_actuarial_life_insurance/primer_actuarial_life_insurance.html) · [PDF](primer_actuarial_life_insurance/primer_actuarial_life_insurance.pdf) | Quantitative Foundations | 2026-12-31 |
 | [Building Autonomous AI Agents](primer_building_ai_agents/primer_ai_agents_comprehensive.html) · [PDF](primer_building_ai_agents/primer_ai_agents_comprehensive.pdf) | AI Agents and Coding Tools | 2026-12-11 |
 | [Building Knowledge Graphs: From Sources to Verifiable Queries](primer_knowledge_graph/primer_knowledge_graph.html) · [PDF](primer_knowledge_graph/primer_knowledge_graph.pdf) | Quantitative Foundations | 2026-12-07 |
 | [Claude Code Alternatives](primer_claude_code_alternative/primer-claude-code-alternatives.html) · [PDF](primer_claude_code_alternative/primer-claude-code-alternatives.pdf) | AI Agents and Coding Tools | 2026-12-11 |
