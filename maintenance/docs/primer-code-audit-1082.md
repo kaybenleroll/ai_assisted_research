@@ -6,8 +6,10 @@ directories. The snapshot was `3b339f0b3c11692579834cd0f9726449722c688b`.
 All published material matched `e637a24`. The reviewers applied
 [Style Guide M2](../../STYLE_GUIDE.md#markup-mechanics) and the
 [review procedure](primer-production-procedure.md#code-readability-review)
-after [calibration](primer-code-review-1081.md). The health insurance draft
-has its own integration and review record.
+after [calibration](primer-code-review-1081.md). Health insurance was a draft
+outside this snapshot and has its own integration and review record. It was
+subsequently published in [#1099](https://github.com/kaybenleroll/ai_assisted_research/pull/1099);
+the 29-directory inventory and findings below remain bound to the snapshot.
 
 ## Coverage
 
