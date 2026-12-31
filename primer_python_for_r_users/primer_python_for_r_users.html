@@ -1268,8 +1268,9 @@ Python from first principles, survey every package, or replace package
 documentation and statistical texts. Use the examples as durable
 patterns and decision tests, not as a promise of one-to-one API
 equivalence.</p>
-<p><em>Verified against primary sources for all sections; unverified
-claims are flagged inline.</em></p>
+<p><em>Primary-source checks for this revision covered the retention,
+modelling, and evaluation examples. The executable fixtures and their
+limits are identified in the text.</em></p>
 <h2 data-number="1.2" role="heading" aria-level="3" id="why-python-feels-different-even-when-capability-is-similar"><span class="header-section-number">1.2</span> Why Python Feels Different Even
 When Capability Is Similar</h2>
 <p>R with tidyverse gives you an unusually coherent grammar. The verbs
@@ -1825,14 +1826,19 @@ run them through an explicit pipeline executor.</p>
 <span id="cb29-23"><a href="#cb29-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> cur</span>
 <span id="cb29-24"><a href="#cb29-24" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb29-25"><a href="#cb29-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-26"><a href="#cb29-26" aria-hidden="true" tabindex="-1"></a>clean <span class="op">=</span> run_pipeline(raw, [drop_invalid_rows, add_revenue_per_order, cap_extremes])</span></code></pre></div>
+<span id="cb29-26"><a href="#cb29-26" aria-hidden="true" tabindex="-1"></a>steps <span class="op">=</span> [drop_invalid_rows, add_revenue_per_order, cap_extremes]</span>
+<span id="cb29-27"><a href="#cb29-27" aria-hidden="true" tabindex="-1"></a>clean <span class="op">=</span> run_pipeline(raw, steps)</span></code></pre></div>
 <p>The pipeline drops rows without a customer ID before calculating
 revenue per order. The denominator floor of one is an explicit
-convention for zero orders. The output preserves the original count. For
-a customer with revenue 10 and zero orders, the reported value is 10. A
-true average over zero orders is undefined. This convention belongs to
-this transformation. The retention fixture requires one recorded order
-per key.</p>
+convention for zero orders. The transformation preserves the original
+count. A true average over zero orders is undefined. In the two-row test
+below, both customers have revenue 10 and their order counts are zero
+and two. The output of <code>add_revenue_per_order</code> is 10 and 5.
+The final step, <code>cap_extremes</code>, clips those values to the
+first and 99th percentiles. Linear interpolation gives 9.95 and 5.05 in
+<code>clean</code>. The two order counts remain zero and two. This
+convention belongs to this transformation. The retention fixture
+requires one recorded order per key.</p>
 <h2 data-number="4.10" role="heading" aria-level="3" id="partial-application-and-configurable-verb-families"><span class="header-section-number">4.10</span> Partial Application and
 Configurable Verb Families</h2>
 <p>In R, you may use closures and anonymous functions to specialise
@@ -2507,10 +2513,15 @@ usually improves readability and debugging, especially for teams sharing
 models across analyst and engineering roles.</p>
 <h2 data-number="6.5" role="heading" aria-level="3" id="glm-equivalent-binomial-poisson-and-beyond"><span class="header-section-number">6.5</span> <code>glm()</code> Equivalent:
 Binomial, Poisson, and Beyond</h2>
-<p>R logistic regression:</p>
+<p>The binomial fits below use the same complete rows, with churn coded
+as 0 or 1. Treat <code>segment</code> as a factor in R and a categorical
+predictor in Python. Use the same reference level and treatment
+contrasts, and compare the design columns before comparing
+coefficients.</p>
+<p><strong>R:</strong></p>
 <div class="sourceCode" id="cb49"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>fit_glm <span class="ot">&lt;-</span> <span class="fu">glm</span>(churned <span class="sc">~</span> orders <span class="sc">+</span> revenue <span class="sc">+</span> segment, <span class="at">data =</span> df, <span class="at">family =</span> <span class="fu">binomial</span>())</span>
 <span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_glm)</span></code></pre></div>
-<p>Python logistic GLM:</p>
+<p><strong>Python:</strong></p>
 <div class="sourceCode" id="cb50"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> statsmodels.api <span class="im">as</span> sm</span>
 <span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> statsmodels.formula.api <span class="im">as</span> smf</span>
 <span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -2814,12 +2825,15 @@ need:</p>
 </ul>
 <h2 data-number="7.2" role="heading" aria-level="3" id="side-by-side-examples-with-commentary"><span class="header-section-number">7.2</span> Side-by-Side Examples With
 Commentary</h2>
-<p>Scatter with grouping:</p>
+<p>Scatter with grouping. Treat cylinder counts as categories in both
+languages. If the colours must match, fix the category order and supply
+the same colour for each level in both plotting libraries.</p>
 <p><strong>R:</strong></p>
 <div class="sourceCode" id="cb67"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb67-1"><a href="#cb67-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(df, <span class="fu">aes</span>(mpg, hp, <span class="at">color =</span> <span class="fu">factor</span>(cyl))) <span class="sc">+</span></span>
 <span id="cb67-2"><a href="#cb67-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">2.5</span>, <span class="at">alpha =</span> <span class="fl">0.8</span>)</span></code></pre></div>
 <p><strong>Python:</strong></p>
-<div class="sourceCode" id="cb68"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a>sns.scatterplot(data<span class="op">=</span>df, x<span class="op">=</span><span class="st">&quot;mpg&quot;</span>, y<span class="op">=</span><span class="st">&quot;hp&quot;</span>, hue<span class="op">=</span><span class="st">&quot;cyl&quot;</span>, s<span class="op">=</span><span class="dv">55</span>, alpha<span class="op">=</span><span class="fl">0.8</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb68"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a>cars <span class="op">=</span> df.assign(cyl<span class="op">=</span>df[<span class="st">&quot;cyl&quot;</span>].astype(<span class="st">&quot;category&quot;</span>))</span>
+<span id="cb68-2"><a href="#cb68-2" aria-hidden="true" tabindex="-1"></a>sns.scatterplot(data<span class="op">=</span>cars, x<span class="op">=</span><span class="st">&quot;mpg&quot;</span>, y<span class="op">=</span><span class="st">&quot;hp&quot;</span>, hue<span class="op">=</span><span class="st">&quot;cyl&quot;</span>, s<span class="op">=</span><span class="dv">55</span>, alpha<span class="op">=</span><span class="fl">0.8</span>)</span></code></pre></div>
 <p>Faceted line chart: plot the mean of non-missing values for each
 region, group and date. Drop rows with missing keys or values; show no
 uncertainty band.</p>
@@ -2844,7 +2858,9 @@ uncertainty band.</p>
 <p>Aggregating explicitly makes repeated dates comparable and disables
 seaborn’s default estimation and confidence interval. If uncertainty
 matters, define and calculate it explicitly in both versions.</p>
-<p>Box plus jitter:</p>
+<p>Box plus jitter. Use the same category order in each implementation.
+Jitter shows individual observations, so the exact offsets can differ
+between runs.</p>
 <p><strong>R:</strong></p>
 <div class="sourceCode" id="cb71"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb71-1"><a href="#cb71-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(df, <span class="fu">aes</span>(group, value)) <span class="sc">+</span></span>
 <span id="cb71-2"><a href="#cb71-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>(<span class="at">outlier.shape =</span> <span class="cn">NA</span>) <span class="sc">+</span></span>
@@ -2948,11 +2964,14 @@ migration failure mode: adding concurrency to a workflow whose
 bottleneck was never identified.</p>
 <h2 data-number="8.1" role="heading" aria-level="3" id="profile-before-you-touch-code"><span class="header-section-number">8.1</span> Profile Before You Touch
 Code</h2>
+<p>Reuse <code>run_pipeline</code> and the ordered <code>steps</code>
+from the functional programming example. Here <code>df</code> has the
+same columns as <code>raw</code>.</p>
 <div class="sourceCode" id="cb79"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb79-1"><a href="#cb79-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> cProfile</span>
 <span id="cb79-2"><a href="#cb79-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pstats</span>
 <span id="cb79-3"><a href="#cb79-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb79-4"><a href="#cb79-4" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> cProfile.Profile() <span class="im">as</span> pr:</span>
-<span id="cb79-5"><a href="#cb79-5" aria-hidden="true" tabindex="-1"></a>    run_pipeline(df)</span>
+<span id="cb79-5"><a href="#cb79-5" aria-hidden="true" tabindex="-1"></a>    run_pipeline(df, steps)</span>
 <span id="cb79-6"><a href="#cb79-6" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb79-7"><a href="#cb79-7" aria-hidden="true" tabindex="-1"></a>pstats.Stats(pr).sort_stats(<span class="st">&quot;cumtime&quot;</span>).print_stats(<span class="dv">20</span>)</span></code></pre></div>
 <p>Use line-level profiling for hotspots and avoid broad unspecific
@@ -2988,8 +3007,8 @@ surface earlier because of intermediate object materialisation,
 especially during joins and wide reshapes. You can reduce this risk by
 introducing explicit memory checkpoints at major boundaries.</p>
 <div class="sourceCode" id="cb82"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb82-1"><a href="#cb82-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> memory_checkpoint(name, frame):</span>
-<span id="cb82-2"><a href="#cb82-2" aria-hidden="true" tabindex="-1"></a>    mb <span class="op">=</span> frame.memory_usage(deep<span class="op">=</span><span class="va">True</span>).<span class="bu">sum</span>() <span class="op">/</span> (<span class="dv">1024</span> <span class="op">**</span> <span class="dv">2</span>)</span>
-<span id="cb82-3"><a href="#cb82-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>mb<span class="sc">:.1f}</span><span class="ss"> MB&quot;</span>)</span>
+<span id="cb82-2"><a href="#cb82-2" aria-hidden="true" tabindex="-1"></a>    mib <span class="op">=</span> frame.memory_usage(deep<span class="op">=</span><span class="va">True</span>).<span class="bu">sum</span>() <span class="op">/</span> (<span class="dv">1024</span> <span class="op">**</span> <span class="dv">2</span>)</span>
+<span id="cb82-3"><a href="#cb82-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>mib<span class="sc">:.1f}</span><span class="ss"> MiB&quot;</span>)</span>
 <span id="cb82-4"><a href="#cb82-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb82-5"><a href="#cb82-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb82-6"><a href="#cb82-6" aria-hidden="true" tabindex="-1"></a>memory_checkpoint(<span class="st">&quot;post-join&quot;</span>, joined)</span></code></pre></div>
@@ -3455,7 +3474,9 @@ would leave that problem intact. A scores customers 5 and 6. The mean
 March risk for those two customers is about 0.50. The chart and printed
 report identify the February feature month, the two scored rows out of
 three eligible rows and the failed task <code>2025-03-01/B</code>. If
-every task fails, the script stops before writing the chart.</p>
+every task fails, the script stops before writing the chart. An older
+file at that path remains untouched. Use a fresh output directory for
+each run and share the chart only after confirming success.</p>
 <p>Change customer 5’s amount from 15 to 30. Revenue and average basket
 both rise to 30, and the order count stays at one. The fitted model uses
 orders and revenue. Customer 5’s risk rises from about 0.0035 to 0.9441,
@@ -3555,19 +3576,28 @@ active for a month. For a fixed event rate of 0.25 per active month,
 their expected counts are 1 and 0.25. Supply positive exposure for both
 the fitted and the prediction rows. With a log link, exposure adds its
 logarithm to the linear predictor.</p>
-<div class="sourceCode" id="cb96"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb96-1"><a href="#cb96-1" aria-hidden="true" tabindex="-1"></a>fit_freq <span class="op">=</span> smf.glm(</span>
-<span id="cb96-2"><a href="#cb96-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;events ~ tenure + engagement + C(segment)&quot;</span>,</span>
-<span id="cb96-3"><a href="#cb96-3" aria-hidden="true" tabindex="-1"></a>    data<span class="op">=</span>train_df,</span>
-<span id="cb96-4"><a href="#cb96-4" aria-hidden="true" tabindex="-1"></a>    family<span class="op">=</span>sm.families.Poisson(),</span>
-<span id="cb96-5"><a href="#cb96-5" aria-hidden="true" tabindex="-1"></a>    exposure<span class="op">=</span>train_df[<span class="st">&quot;active_months&quot;</span>],</span>
-<span id="cb96-6"><a href="#cb96-6" aria-hidden="true" tabindex="-1"></a>).fit()</span>
+<div class="sourceCode" id="cb96"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb96-1"><a href="#cb96-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> checked_exposure(frame):</span>
+<span id="cb96-2"><a href="#cb96-2" aria-hidden="true" tabindex="-1"></a>    months <span class="op">=</span> frame[<span class="st">&quot;active_months&quot;</span>]</span>
+<span id="cb96-3"><a href="#cb96-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> months.isna().<span class="bu">any</span>() <span class="kw">or</span> <span class="kw">not</span> (np.isfinite(months) <span class="op">&amp;</span> (months <span class="op">&gt;</span> <span class="dv">0</span>)).<span class="bu">all</span>():</span>
+<span id="cb96-4"><a href="#cb96-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;active months must be present, positive and finite&quot;</span>)</span>
+<span id="cb96-5"><a href="#cb96-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> months</span>
+<span id="cb96-6"><a href="#cb96-6" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb96-7"><a href="#cb96-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb96-8"><a href="#cb96-8" aria-hidden="true" tabindex="-1"></a>months <span class="op">=</span> test_df[<span class="st">&quot;active_months&quot;</span>]</span>
-<span id="cb96-9"><a href="#cb96-9" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="kw">not</span> (np.isfinite(months) <span class="op">&amp;</span> (months <span class="op">&gt;</span> <span class="dv">0</span>)).<span class="bu">all</span>():</span>
-<span id="cb96-10"><a href="#cb96-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;prediction exposure must be positive and finite&quot;</span>)</span>
-<span id="cb96-11"><a href="#cb96-11" aria-hidden="true" tabindex="-1"></a>expected_events <span class="op">=</span> fit_freq.predict(test_df, exposure<span class="op">=</span>months)</span>
-<span id="cb96-12"><a href="#cb96-12" aria-hidden="true" tabindex="-1"></a>events_per_active_month <span class="op">=</span> expected_events <span class="op">/</span> months</span></code></pre></div>
-<p>The <a href="https://www.statsmodels.org/stable/generated/statsmodels.genmod.generalized_linear_model.GLM.predict.html">prediction
+<span id="cb96-8"><a href="#cb96-8" aria-hidden="true" tabindex="-1"></a>train_months <span class="op">=</span> checked_exposure(train_df)</span>
+<span id="cb96-9"><a href="#cb96-9" aria-hidden="true" tabindex="-1"></a>months <span class="op">=</span> checked_exposure(test_df)</span>
+<span id="cb96-10"><a href="#cb96-10" aria-hidden="true" tabindex="-1"></a>fit_freq <span class="op">=</span> smf.glm(</span>
+<span id="cb96-11"><a href="#cb96-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;events ~ tenure + engagement + C(segment)&quot;</span>,</span>
+<span id="cb96-12"><a href="#cb96-12" aria-hidden="true" tabindex="-1"></a>    data<span class="op">=</span>train_df,</span>
+<span id="cb96-13"><a href="#cb96-13" aria-hidden="true" tabindex="-1"></a>    family<span class="op">=</span>sm.families.Poisson(),</span>
+<span id="cb96-14"><a href="#cb96-14" aria-hidden="true" tabindex="-1"></a>    exposure<span class="op">=</span>train_months,</span>
+<span id="cb96-15"><a href="#cb96-15" aria-hidden="true" tabindex="-1"></a>).fit()</span>
+<span id="cb96-16"><a href="#cb96-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb96-17"><a href="#cb96-17" aria-hidden="true" tabindex="-1"></a>expected_events <span class="op">=</span> fit_freq.predict(test_df, exposure<span class="op">=</span>months)</span>
+<span id="cb96-18"><a href="#cb96-18" aria-hidden="true" tabindex="-1"></a>events_per_active_month <span class="op">=</span> expected_events <span class="op">/</span> months</span></code></pre></div>
+<p>A missing duration leaves both the expected count and its
+corresponding rate undefined. Check missingness explicitly because a
+nullable comparison can produce a missing Boolean that
+<code>.all()</code> skips. The <a href="https://www.statsmodels.org/stable/generated/statsmodels.genmod.generalized_linear_model.GLM.predict.html">prediction
 interface</a> uses the supplied exposure for new predictors. The count
 belongs to each customer’s observation window. Dividing by active months
 gives a comparable rate. Compare identical predictors, dates and units
@@ -4090,11 +4120,17 @@ centralise plotting defaults as code, not human preference. In Python,
 this usually means one style module plus small helper functions per
 chart family.</p>
 <div class="sourceCode" id="cb107"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb107-1"><a href="#cb107-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> line_with_band(ax, data, x, y, lo, hi, title):</span>
-<span id="cb107-2"><a href="#cb107-2" aria-hidden="true" tabindex="-1"></a>    sns.lineplot(data<span class="op">=</span>data, x<span class="op">=</span>x, y<span class="op">=</span>y, ax<span class="op">=</span>ax, linewidth<span class="op">=</span><span class="fl">1.8</span>)</span>
-<span id="cb107-3"><a href="#cb107-3" aria-hidden="true" tabindex="-1"></a>    ax.fill_between(data[x], data[lo], data[hi], alpha<span class="op">=</span><span class="fl">0.2</span>)</span>
-<span id="cb107-4"><a href="#cb107-4" aria-hidden="true" tabindex="-1"></a>    ax.set_title(title)</span></code></pre></div>
-<p>Small helpers like this create consistency and reduce drift between
-analysts.</p>
+<span id="cb107-2"><a href="#cb107-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> data[x].isna().<span class="bu">any</span>() <span class="kw">or</span> data[x].duplicated().<span class="bu">any</span>():</span>
+<span id="cb107-3"><a href="#cb107-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;expected one row per x value&quot;</span>)</span>
+<span id="cb107-4"><a href="#cb107-4" aria-hidden="true" tabindex="-1"></a>    data <span class="op">=</span> data.sort_values(x)</span>
+<span id="cb107-5"><a href="#cb107-5" aria-hidden="true" tabindex="-1"></a>    sns.lineplot(data<span class="op">=</span>data, x<span class="op">=</span>x, y<span class="op">=</span>y, ax<span class="op">=</span>ax, linewidth<span class="op">=</span><span class="fl">1.8</span>,</span>
+<span id="cb107-6"><a href="#cb107-6" aria-hidden="true" tabindex="-1"></a>                 estimator<span class="op">=</span><span class="va">None</span>, errorbar<span class="op">=</span><span class="va">None</span>)</span>
+<span id="cb107-7"><a href="#cb107-7" aria-hidden="true" tabindex="-1"></a>    ax.fill_between(data[x], data[lo], data[hi], alpha<span class="op">=</span><span class="fl">0.2</span>)</span>
+<span id="cb107-8"><a href="#cb107-8" aria-hidden="true" tabindex="-1"></a>    ax.set_title(title)</span></code></pre></div>
+<p>The helper sorts the unique x values and plots the supplied series
+and interval endpoints in that order. Provide one series at a time and
+state how its interval was calculated. Disabling seaborn’s estimator and
+error bars keeps the line and ribbon on the same observations.</p>
 <p>If you need interactive outputs, add the same contract discipline
 there too. Altair can make interaction clean and maintainable, but
 interaction logic still needs clear intent: what filters, what linked
@@ -4866,10 +4902,14 @@ explanations are unclear.</p>
 friend. Use statsmodels outputs to provide familiar narratives about
 direction and magnitude of effects, confidence intervals, and
 significance context where appropriate.</p>
-<p>Then complement with practical outcome framing. Instead of saying,
-“coefficient for recency increased by 0.13”, translate: “customers
-inactive for longer are materially higher risk, controlling for orders
-and segment”.</p>
+<p>Suppose the fitted log-odds coefficient for recency is +0.13 per day.
+Holding the other predictors fixed, one additional day multiplies the
+estimated odds of churn by exp(0.13), about 1.14. The probability change
+depends on the starting probability. A coefficient change of +0.13 alone
+cannot tell you the direction of the association. For example, a move
+from −0.20 to −0.07 still gives lower estimated odds for each additional
+day. Assess practical importance using the uncertainty and the decision
+context.</p>
 <p>For prediction workflows, use model-agnostic explanation summaries
 where helpful, but keep them grounded in business variables, not only
 abstract importance charts.</p>
@@ -4905,11 +4945,11 @@ that people may forget to inspect.</p>
 where practical. This lets you test improvements without destabilising
 primary outputs.</p>
 <p>You can also keep a small “sentinel dataset” with known expected
-outputs and run it on every deployment. Sentinel tests are often the
-fastest way to catch gross breakages before full data processing
-begins.</p>
+outputs and run it on every deployment. For the earlier transformation
+pipeline, freeze the inputs and expected results with the same ordered
+<code>steps</code> used for the live run.</p>
 <div class="sourceCode" id="cb127"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb127-1"><a href="#cb127-1" aria-hidden="true" tabindex="-1"></a>sentinel_in <span class="op">=</span> pd.read_parquet(<span class="st">&quot;tests/sentinel_input.parquet&quot;</span>)</span>
-<span id="cb127-2"><a href="#cb127-2" aria-hidden="true" tabindex="-1"></a>sentinel_out <span class="op">=</span> run_pipeline(sentinel_in)</span>
+<span id="cb127-2"><a href="#cb127-2" aria-hidden="true" tabindex="-1"></a>sentinel_out <span class="op">=</span> run_pipeline(sentinel_in, steps)</span>
 <span id="cb127-3"><a href="#cb127-3" aria-hidden="true" tabindex="-1"></a>expected <span class="op">=</span> pd.read_parquet(<span class="st">&quot;tests/sentinel_expected.parquet&quot;</span>)</span>
 <span id="cb127-4"><a href="#cb127-4" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> sentinel_out.equals(expected)</span></code></pre></div>
 <p>As workflows grow, exact equality may be too strict for

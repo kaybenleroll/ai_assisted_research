@@ -36,7 +36,7 @@ Those standards transfer directly to Python. What changes is the shape of the to
 
 This primer covers the migration decisions that most affect analytical work: data frames and missing values, functional composition, parallel execution, statistical models, visualisation, performance, reliability, and team delivery. It assumes that you already know R syntax and core tidyverse, purrr, and furrr ideas. It does not teach Python from first principles, survey every package, or replace package documentation and statistical texts. Use the examples as durable patterns and decision tests, not as a promise of one-to-one API equivalence.
 
-*Verified against primary sources for all sections; unverified claims are flagged inline.*
+*Primary-source checks for this revision covered the retention, modelling, and evaluation examples. The executable fixtures and their limits are identified in the text.*
 
 ### Why Python Feels Different Even When Capability Is Similar
 
@@ -608,10 +608,11 @@ def run_pipeline(df, steps):
     return cur
 
 
-clean = run_pipeline(raw, [drop_invalid_rows, add_revenue_per_order, cap_extremes])
+steps = [drop_invalid_rows, add_revenue_per_order, cap_extremes]
+clean = run_pipeline(raw, steps)
 ```
 
-The pipeline drops rows without a customer ID before calculating revenue per order. The denominator floor of one is an explicit convention for zero orders. The output preserves the original count. For a customer with revenue 10 and zero orders, the reported value is 10. A true average over zero orders is undefined. This convention belongs to this transformation. The retention fixture requires one recorded order per key.
+The pipeline drops rows without a customer ID before calculating revenue per order. The denominator floor of one is an explicit convention for zero orders. The transformation preserves the original count. A true average over zero orders is undefined. In the two-row test below, both customers have revenue 10 and their order counts are zero and two. The output of `add_revenue_per_order` is 10 and 5. The final step, `cap_extremes`, clips those values to the first and 99th percentiles. Linear interpolation gives 9.95 and 5.05 in `clean`. The two order counts remain zero and two. This convention belongs to this transformation. The retention fixture requires one recorded order per key.
 
 ### Partial Application and Configurable Verb Families
 
@@ -1163,14 +1164,16 @@ When formulas become too contorted, stop early and move part of feature engineer
 
 ### `glm()` Equivalent: Binomial, Poisson, and Beyond
 
-R logistic regression:
+The binomial fits below use the same complete rows, with churn coded as 0 or 1. Treat `segment` as a factor in R and a categorical predictor in Python. Use the same reference level and treatment contrasts, and compare the design columns before comparing coefficients.
+
+**R:**
 
 ```r
 fit_glm <- glm(churned ~ orders + revenue + segment, data = df, family = binomial())
 summary(fit_glm)
 ```
 
-Python logistic GLM:
+**Python:**
 
 ```python
 import statsmodels.api as sm
@@ -1481,7 +1484,7 @@ Choose the plotting tool by the kind of chart and output you need:
 
 ### Side-by-Side Examples With Commentary
 
-Scatter with grouping:
+Scatter with grouping. Treat cylinder counts as categories in both languages. If the colours must match, fix the category order and supply the same colour for each level in both plotting libraries.
 
 **R:**
 
@@ -1493,7 +1496,8 @@ ggplot(df, aes(mpg, hp, color = factor(cyl))) +
 **Python:**
 
 ```python
-sns.scatterplot(data=df, x="mpg", y="hp", hue="cyl", s=55, alpha=0.8)
+cars = df.assign(cyl=df["cyl"].astype("category"))
+sns.scatterplot(data=cars, x="mpg", y="hp", hue="cyl", s=55, alpha=0.8)
 ```
 
 Faceted line chart: plot the mean of non-missing values for each region, group and date. Drop rows with missing keys or values; show no uncertainty band.
@@ -1526,7 +1530,7 @@ sns.relplot(
 
 Aggregating explicitly makes repeated dates comparable and disables seaborn’s default estimation and confidence interval. If uncertainty matters, define and calculate it explicitly in both versions.
 
-Box plus jitter:
+Box plus jitter. Use the same category order in each implementation. Jitter shows individual observations, so the exact offsets can differ between runs.
 
 **R:**
 
@@ -1645,12 +1649,14 @@ To make this chapter operational, use a repeated loop: profile, reshape work, re
 
 ### Profile Before You Touch Code
 
+Reuse `run_pipeline` and the ordered `steps` from the functional programming example. Here `df` has the same columns as `raw`.
+
 ```python
 import cProfile
 import pstats
 
 with cProfile.Profile() as pr:
-    run_pipeline(df)
+    run_pipeline(df, steps)
 
 pstats.Stats(pr).sort_stats("cumtime").print_stats(20)
 ```
@@ -1685,8 +1691,8 @@ R users are often used to workflows where memory pressure appears later in the p
 
 ```python
 def memory_checkpoint(name, frame):
-    mb = frame.memory_usage(deep=True).sum() / (1024 ** 2)
-    print(f"{name}: {mb:.1f} MB")
+    mib = frame.memory_usage(deep=True).sum() / (1024 ** 2)
+    print(f"{name}: {mib:.1f} MiB")
 
 
 memory_checkpoint("post-join", joined)
@@ -2082,7 +2088,7 @@ if __name__ == "__main__":
     baseline = main()
 ```
 
-December training gives A four rows with both outcomes. B has one row and only one outcome class. Its task fails, and retrying the same data would leave that problem intact. A scores customers 5 and 6. The mean March risk for those two customers is about 0.50. The chart and printed report identify the February feature month, the two scored rows out of three eligible rows and the failed task `2025-03-01/B`. If every task fails, the script stops before writing the chart.
+December training gives A four rows with both outcomes. B has one row and only one outcome class. Its task fails, and retrying the same data would leave that problem intact. A scores customers 5 and 6. The mean March risk for those two customers is about 0.50. The chart and printed report identify the February feature month, the two scored rows out of three eligible rows and the failed task `2025-03-01/B`. If every task fails, the script stops before writing the chart. An older file at that path remains untouched. Use a fresh output directory for each run and share the chart only after confirming success.
 
 Change customer 5's amount from 15 to 30. Revenue and average basket both rise to 30, and the order count stays at one. The fitted model uses orders and revenue. Customer 5's risk rises from about 0.0035 to 0.9441, while customer 6's stays near 0.9965. The mean rises to about 0.9703. The training data, failed task and coverage stay fixed. Move the same transaction to 28 February and the monthly features stay fixed. Moving it to 1 March instead breaks the key match and stops the run.
 
@@ -2167,21 +2173,27 @@ With [`ensemble=False`](https://scikit-learn.org/stable/modules/generated/sklear
 A customer active for four months has four times the exposure of one active for a month. For a fixed event rate of 0.25 per active month, their expected counts are 1 and 0.25. Supply positive exposure for both the fitted and the prediction rows. With a log link, exposure adds its logarithm to the linear predictor.
 
 ```python
+def checked_exposure(frame):
+    months = frame["active_months"]
+    if months.isna().any() or not (np.isfinite(months) & (months > 0)).all():
+        raise ValueError("active months must be present, positive and finite")
+    return months
+
+
+train_months = checked_exposure(train_df)
+months = checked_exposure(test_df)
 fit_freq = smf.glm(
     "events ~ tenure + engagement + C(segment)",
     data=train_df,
     family=sm.families.Poisson(),
-    exposure=train_df["active_months"],
+    exposure=train_months,
 ).fit()
 
-months = test_df["active_months"]
-if not (np.isfinite(months) & (months > 0)).all():
-    raise ValueError("prediction exposure must be positive and finite")
 expected_events = fit_freq.predict(test_df, exposure=months)
 events_per_active_month = expected_events / months
 ```
 
-The [prediction interface](https://www.statsmodels.org/stable/generated/statsmodels.genmod.generalized_linear_model.GLM.predict.html) uses the supplied exposure for new predictors. The count belongs to each customer's observation window. Dividing by active months gives a comparable rate. Compare identical predictors, dates and units before interpreting differences between implementations.
+A missing duration leaves both the expected count and its corresponding rate undefined. Check missingness explicitly because a nullable comparison can produce a missing Boolean that `.all()` skips. The [prediction interface](https://www.statsmodels.org/stable/generated/statsmodels.genmod.generalized_linear_model.GLM.predict.html) uses the supplied exposure for new predictors. The count belongs to each customer's observation window. Dividing by active months gives a comparable rate. Compare identical predictors, dates and units before interpreting differences between implementations.
 
 ### What These Variants Demonstrate Together
 
@@ -2610,12 +2622,16 @@ Another recommendation from teams that migrate successfully: centralise plotting
 
 ```python
 def line_with_band(ax, data, x, y, lo, hi, title):
-    sns.lineplot(data=data, x=x, y=y, ax=ax, linewidth=1.8)
+    if data[x].isna().any() or data[x].duplicated().any():
+        raise ValueError("expected one row per x value")
+    data = data.sort_values(x)
+    sns.lineplot(data=data, x=x, y=y, ax=ax, linewidth=1.8,
+                 estimator=None, errorbar=None)
     ax.fill_between(data[x], data[lo], data[hi], alpha=0.2)
     ax.set_title(title)
 ```
 
-Small helpers like this create consistency and reduce drift between analysts.
+The helper sorts the unique x values and plots the supplied series and interval endpoints in that order. Provide one series at a time and state how its interval was calculated. Disabling seaborn’s estimator and error bars keeps the line and ribbon on the same observations.
 
 If you need interactive outputs, add the same contract discipline there too. Altair can make interaction clean and maintainable, but interaction logic still needs clear intent: what filters, what linked views, what tooltip policy, what default selection state. Without this, interactivity can become novelty rather than insight.
 
@@ -3239,7 +3255,7 @@ Many migrations fail socially, not technically. A new Python model might be stat
 
 For inference-style communication, formula models are still your friend. Use statsmodels outputs to provide familiar narratives about direction and magnitude of effects, confidence intervals, and significance context where appropriate.
 
-Then complement with practical outcome framing. Instead of saying, "coefficient for recency increased by 0.13", translate: "customers inactive for longer are materially higher risk, controlling for orders and segment".
+Suppose the fitted log-odds coefficient for recency is +0.13 per day. Holding the other predictors fixed, one additional day multiplies the estimated odds of churn by exp(0.13), about 1.14. The probability change depends on the starting probability. A coefficient change of +0.13 alone cannot tell you the direction of the association. For example, a move from −0.20 to −0.07 still gives lower estimated odds for each additional day. Assess practical importance using the uncertainty and the decision context.
 
 For prediction workflows, use model-agnostic explanation summaries where helpful, but keep them grounded in business variables, not only abstract importance charts.
 
@@ -3269,11 +3285,11 @@ Build these checks into CI/CD and runtime jobs, not manual dashboards that peopl
 
 For model-serving workflows, keep champion/challenger capability where practical. This lets you test improvements without destabilising primary outputs.
 
-You can also keep a small "sentinel dataset" with known expected outputs and run it on every deployment. Sentinel tests are often the fastest way to catch gross breakages before full data processing begins.
+You can also keep a small "sentinel dataset" with known expected outputs and run it on every deployment. For the earlier transformation pipeline, freeze the inputs and expected results with the same ordered `steps` used for the live run.
 
 ```python
 sentinel_in = pd.read_parquet("tests/sentinel_input.parquet")
-sentinel_out = run_pipeline(sentinel_in)
+sentinel_out = run_pipeline(sentinel_in, steps)
 expected = pd.read_parquet("tests/sentinel_expected.parquet")
 assert sentinel_out.equals(expected)
 ```
