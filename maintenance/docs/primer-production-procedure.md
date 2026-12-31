@@ -160,7 +160,9 @@ records, assumptions and units, the technical reason for each stage, labelled
 outputs and whether verification obscures the teaching sequence. Prefer comments
 that explain decisions or limitations to narration of syntax. Correct weaknesses
 or record why a scalar calculation or stateful loop is clearer; do not impose a
-quota of tables, pipelines, blank lines or comments.
+quota of tables, pipelines, blank lines or comments. Plan the correspondence
+between each listing and its complete script before drafting, including
+illustrative listings and several stages that use one shared script.
 
 Do not approve a broad brief because it names all relevant technologies. Before
 drafting, classify each route as primary, alternative, or reference-only and
@@ -223,6 +225,67 @@ failure mode or limitation. Prefer a small hand-worked example before a larger
 real-world case. Keep code examples aligned with the repository's executable
 example policy: illustrative snippets are not silently presented as tested
 programs.
+
+### Code readability review
+
+Apply Style Guide M2 to each implementation in its own language. At the draft
+checkpoint, read every published listing in order and each complete standalone
+script, including setup and verification outside the published regions. Read
+the rendered code too when available. State which outputs were inspected and
+return to any missing ones during render QA. Check where whitespace divides
+stages and keeps comments beside the decisions they explain. Trace named
+inputs through idiomatic operations to named results and their interpretation.
+Explain the technical purpose, assumptions and units. Resolve material gaps
+before handoff. A passing run, matching bodies or M9 tabs cannot answer these
+questions.
+
+In the first-draft checkpoint, use one line per script and name every listing
+it covers. Use the lower-case language tag, comma-separated Pandoc IDs or
+`L` plus the opening line for an unlabelled fence, and the primer-relative
+script path. Use `-` for an absent counterpart and explain why it is absent.
+Use spaces around each ` | ` separator. Record the layout and comment finding,
+then the reasoning about names and operations. Use `retain` or `revised` for
+a completed decision. Use `exception` with a final reason field for a justified
+departure, including a helper outside the teaching path. Exceptions still
+identify the affected code. Mark genuinely absent code or scripts
+`not-applicable` with a reason in the corresponding subcheck.
+
+For example, a shared R script might produce the following draft record.
+
+```text
+- Script revision: <commit containing the scripts and manifest>
+- M2 r | #ledger, #paid | examples/runoff.R | revised | A blank line separates the ledger from settlement. The cut-off comment explains why later cash is excluded. | The join preserves `line_id` and the grouped sum names `paid_cents`.
+```
+
+The formal reviewer independently reconstructs the inventory, checks each
+listing, full script, exception and relevant rendered layout, then records
+their own findings in the audit. Include the assigned reviewer and the effect
+on the reader. For example, the reviewer could find a remaining problem.
+
+```text
+- M2 r | #ledger, #paid | examples/runoff.R | gap | Alex | The left join preserves `line_id`, but `paid_cents` runs straight into assertions. Separate the labelled result so readers can find it.
+```
+
+Use `verified`, `gap` or `not-checked`. Keep both readiness decisions
+`not-ready` for a gap or incomplete inspection. In both sets of records quote
+a distinctive identifier or exact fragment in backticks from each listing
+and script inspected. Different stages can have different anchors. For
+`not-checked` explain the missing inspection and what remains. Recheck changes
+to either form, including script-only changes. The formal assignment binds
+the entire brief, including its script commit, which can differ from the
+Markdown commit.
+
+The draft and Git-backed audit checks reconcile coverage, language, quotations
+and current bytes. They recognise top-level backtick and tilde fences with
+plain tags or Pandoc attributes. Raw blocks, output, diagrams, configuration
+and data formats such as `text`, `mermaid`, `yaml` and `json` are outside the
+automatic inventory. Scripts include manifest entries and Python, R, Julia,
+SQL, shell, JavaScript and TypeScript files below `examples/`. Inspect other
+forms and locations manually and document them in the prose findings. Check
+actual correspondence, authorship, reviewer scope, adequacy of the comments
+and whether the recorded decision is justified. The checks cannot establish
+any of those judgements. See the [health insurance replay](primer-code-review-1079.md)
+for coverage and limits.
 
 ### Post-draft teaching-depth checkpoint
 
@@ -315,6 +378,9 @@ the explanation or explicitly narrow or demote the route and record the effect
 on the reader promise before audit handoff.
 
 ## 5. Run the post-draft audit
+
+Repeat the [code readability review](#code-readability-review) independently
+before the verdict. Investigate omitted stages and challenge claimed exceptions.
 
 Before dispatching a formal review, prepare the [review declaration](agent-collaboration.md#primer-review-preflight)
 and run `just primer-review-preflight <brief> <source-revision> <source-path> <record>`.
@@ -547,8 +613,8 @@ requires and the destination's history. A squash creates a new commit and does
 not retain the feature commits as ancestors. Check the planned squash against
 the destination with `python3 -I maintenance/scripts/check/primer_audit.py
 --repo-root . --project <primer-directory> --squash-base <destination-ref>`;
-this guard checks whether the bound source commit is already an ancestor of the
-destination. A normal audit pass without this option does not establish that
+this guard checks the ancestry of source, script, numerical and retained
+review commits against the destination. A normal audit pass without this option does not establish that
 the commit will survive a squash. A shallow or incomplete history cannot prove
 reachability; obtain the needed history or report the result unverified.
 
@@ -576,6 +642,11 @@ reconciliation is outstanding work until its independent review and required
 CI pass; do not describe the first merge as a fully reconciled release.
 
 ### Versioned first-draft subchecks
+
+Exact brief and audit pairs at `3da972e` predate the M2 records. Their scripts
+and manifest must still match that snapshot. Unchanged legacy checkpoint
+exemptions continue under the existing registry. Neither exception credits a
+readability review. Changed evidence must supply current records.
 
 New and changed checkpoints use schema 2 and record every subcheck in the brief
 template as checked or not-applicable, with evidence or a reason. Missing, gap

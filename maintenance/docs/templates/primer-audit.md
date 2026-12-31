@@ -309,6 +309,16 @@ published member of a family. A checked sample cannot close a universal
 requirement. Keep both readiness decisions `not-ready` while required work
 remains, and judge the content gate separately.
 
+## Code readability
+
+Rebuild the listing and script inventory independently at the source and script
+revisions in the bound brief. Use the [M2 record format](../primer-production-procedure.md#code-readability-review)
+for each complete implementation. Address every stage of a shared script,
+separate execution and presentation evidence and explain any remaining gaps.
+Omit the record when there is no code.
+
+- M2 <language> | <#listing IDs or opening line> | <script path> | <verified, gap or not-checked> | <formal reviewer> | <independent finding with quoted code, exceptions and reader consequence>
+
 ## Representative sampling
 
 Sampling supplements the whole-document pass. Record why each sample was

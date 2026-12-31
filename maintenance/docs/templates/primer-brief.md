@@ -24,6 +24,8 @@
   each primary or alternative route>
 - Figures, tables, and equations: <planned items and purpose>
 - Languages and executable examples: <language/runtime and test intention>
+- Code readability plan: <map each listing and script by language, identify the named input,
+  key decisions and intended output, and justify illustrative material>
 - Evidence plan: <claims, primary sources, calculations, and freshness checks>
 - Open decisions: <question, options, and evidence needed>
 
@@ -111,7 +113,7 @@ record, not the quality or truth of the review.
 - Subcheck reader-depth: not-checked | <teaching depth evidence>
 - Subcheck data: not-checked | <practical data evidence>
 - Subcheck calculations: not-checked | <calculation evidence>
-- Subcheck code: not-checked | <language readability evidence>
+- Subcheck code: not-checked | <summarise M2 findings or explain absence of implementations>
 - Subcheck standalone: not-checked | <standalone correspondence and execution>
 - Subcheck language-presentation: not-checked | <rendered language groups>
 - Subcheck figure-coverage: not-checked | <visualisation coverage>
@@ -122,6 +124,15 @@ record, not the quality or truth of the review.
 - Source path: <repository-relative primer source path>
 - Source SHA-256: <SHA-256 of inspected source bytes>
 - Brief SHA-256: <SHA-256 of UTF-8 brief with this entire checkpoint section removed>
+
+Add one [M2 record](../primer-production-procedure.md#code-readability-review)
+per script and its listing IDs, or per standalone listing. Remove these
+placeholders if there is no code and omit the script revision without scripts.
+
+- Script revision: <commit containing the reviewed scripts and manifest>
+- M2 <language> | <#listing IDs or opening line> | <script path> | <retain, revised or exception> | <layout, whitespace and reasoning comments> | <named inputs, operations and results with quoted code>
+
+Summarise the checkpoint below.
 
 | Category | Status | Evidence or rationale |
 |---|---|---|
