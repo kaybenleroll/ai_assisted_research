@@ -297,6 +297,16 @@ check((0.90 * prices["original_mix"] - 6) * 100, 4817)
 check(quotes$per_member[quotes$scenario == "renewal"], fee_month / (a + b))
 check(quotes$per_member[quotes$scenario == "original_mix"], 48.17)
 
+# Wrong shortcut: adding 10% of cost ignores the expense on the addition itself.
+comparison <- quotes |>
+  mutate(required = per_member + fixed,
+         wrong_premium = required * (1 + proportional),
+         retained = wrong_premium * (1 - proportional))
+stopifnot(all(comparison$wrong_premium < comparison$premium),
+          all(comparison$retained < comparison$required))
+check(comparison$required - comparison$retained, comparison$required * proportional^2)
+cat("Adding 10% of cost leaves both quotes short after the premium expense.\n")
+
 # The group order is immaterial. A group with no members may be omitted.
 reversed_groups <- trial_members |> arrange(desc(group))
 check(quote_month(project(reversed_groups), reversed_groups)$monthly_claims, 5799.20)

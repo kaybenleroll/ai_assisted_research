@@ -211,6 +211,14 @@ cat(sprintf("March share of ultimate still unpaid on the historical basis: %.0f%
 check(unpaid_share, march_estimate$unpaid / march_estimate$ultimate)
 check(march_estimate$ultimate * march_estimate$completion, march_estimate$paid)
 
+# Wrong shortcut: applying the unpaid share to cash misses that share of unpaid costs.
+march_cases <- estimates |>
+  filter(month == "2026-03") |>
+  mutate(share = 1 - completion, wrong_ultimate = paid * (1 + share))
+stopifnot(nrow(march_cases) == 2, all(march_cases$wrong_ultimate < march_cases$ultimate))
+check(march_cases$ultimate - march_cases$wrong_ultimate, march_cases$unpaid * march_cases$share)
+cat("Adding the unpaid percentage of cash understates both March estimates.\n")
+
 # Group by payment month, independently of the service-month triangle.
 cash_month <- payments |>
   mutate(month = format(paid_on, "%Y-%m")) |>

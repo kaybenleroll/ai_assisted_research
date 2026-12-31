@@ -138,6 +138,22 @@ stopifnot(
   average == 44
 )
 
+# Count service lines before splitting benefits into payment instalments.
+monthly <- claims |>
+  mutate(month = format(service_date, "%Y-%m")) |>
+  summarise(visit = sum(service == "visit"), admission = sum(service == "admission"),
+            benefits = sum(insurer), .by = month)
+january_services <- filter(monthly, month == "2024-01")
+cat("January 2024 services and insurer benefits in currency units\n")
+print(january_services)
+# Group A has no October admission. Cross-check all months at the two unit costs.
+stopifnot(
+  nrow(january_services) == 1, january_services$visit == 15 + 10,
+  january_services$admission == 1 + 1, january_services$benefits == 4800,
+  identical(monthly$admission[monthly$month == "2024-10"], 1L),
+  all(monthly$benefits == monthly$visit * 64 + monthly$admission * 1600)
+)
+
 # The benefit is owed once, even though cash arrives in three instalments.
 # These percentages give exact minor units for each of the two benefits.
 parts <- tibble(lag = 0:2, percent = c(80, 15, 5))
@@ -318,6 +334,15 @@ cat("A066 joins on 16 January. Revised group experience\n")
 print(as.data.frame(late_annual), digits = 9, row.names = FALSE)
 cat(sprintf("Revised portfolio member-months: %.6f\n", late_months))
 cat(sprintf("Revised insurer cost per member-month: %.6f\n", late_average))
+
+# Reconcile the portfolio loss with the days excluded from A066's cover.
+lost_months <- sum(annual$months) - late_months
+original_start <- enrolment$start[enrolment$member == "A066"]
+new_start <- late$start[late$member == "A066"]
+excluded_days <- as.integer(new_start - original_start)
+january_days <- as.integer(month_ends[1] - months[1]) + 1L
+cat(sprintf("Lost exposure: %d/%d of a member-month\n", excluded_days, january_days))
+stopifnot(abs(lost_months - excluded_days / january_days) < 1e-10)
 
 # Independently count 16 days of January and 11 full months.
 changed_member <- late_members |> filter(member == "A066")

@@ -123,6 +123,19 @@ assert annual.insurer.sum() == 9 * 4800 + 3 * 3200 == 52800
 assert annual.insurer.sum() + annual.member_share.sum() == 300 * 100 + 21 * 2100
 assert average == 44
 
+# Count service lines before splitting benefits into payment instalments.
+service_month = claims.service_date.dt.to_period("M")
+monthly = claims.groupby([service_month, "service"]).size().unstack(fill_value=0)
+monthly["benefits"] = claims.groupby(service_month).insurer.sum()
+print("January 2024 services and insurer benefits in currency units")
+print(monthly.loc[["2024-01"]].to_string())
+assert monthly.loc["2024-01", "visit"] == 15 + 10
+assert monthly.loc["2024-01", "admission"] == 1 + 1
+assert monthly.loc["2024-01", "benefits"] == 4800
+# Group A has no October admission. Cross-check all months at the two unit costs.
+assert monthly.loc["2024-10", "admission"] == 1
+assert monthly.benefits.eq(monthly.visit * 64 + monthly.admission * 1600).all()
+
 # The benefit is owed once, even though cash arrives in three instalments.
 # These percentages give exact minor units for each of the two benefits.
 parts = pd.DataFrame({"lag": [0, 1, 2], "percent": [80, 15, 5]})
@@ -278,6 +291,15 @@ print("A066 joins on 16 January. Revised group experience")
 print(late_annual.to_string())
 print(f"Revised portfolio member-months: {late_months:.6f}")
 print(f"Revised insurer cost per member-month: {late_average:.6f}")
+
+# Reconcile the portfolio loss with the days excluded from A066's cover.
+lost_months = annual.months.sum() - late_months
+original_start = enrolment.loc[enrolment.member == "A066", "start"].item()
+new_start = late.loc[late.member == "A066", "start"].item()
+excluded_days = (new_start - original_start).days
+january_days = original_start.days_in_month
+print(f"Lost exposure: {excluded_days}/{january_days} of a member-month")
+assert abs(lost_months - excluded_days / january_days) < 1e-10
 
 # Independently count 16 days of January and 11 full months.
 assert abs(late_members.loc["A066", "months"] - (11 + 16 / 31)) < 1e-10
