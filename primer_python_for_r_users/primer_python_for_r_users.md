@@ -165,7 +165,7 @@ As you read these examples, resist the urge to score them by line count alone. S
 
 ### Example 1: Grouped Summary With Explicit Null Policy
 
-R:
+**R:**
 
 ```r
 summary_tbl <- sales %>%
@@ -179,7 +179,7 @@ summary_tbl <- sales %>%
   )
 ```
 
-Python:
+**Python:**
 
 ```python
 summary_tbl = (
@@ -201,7 +201,7 @@ For a check, use four rows with `region` values `a`, `a`, `a`, missing; `quarter
 
 ### Example 2: `case_when` Style Feature Engineering
 
-R:
+**R:**
 
 ```r
 scored <- scored %>%
@@ -215,7 +215,7 @@ scored <- scored %>%
   )
 ```
 
-Python:
+**Python:**
 
 ```python
 conditions = [
@@ -234,7 +234,7 @@ Both examples classify missing risk as `low`: R falls through to `TRUE`, while P
 
 ### Example 3: Grouped Lag and Rolling Features
 
-R:
+**R:**
 
 ```r
 features <- txns %>%
@@ -248,7 +248,7 @@ features <- txns %>%
   ungroup()
 ```
 
-Python:
+**Python:**
 
 ```python
 features = txns.sort_values(["customer_id", "txn_date"], kind="stable").copy()
@@ -265,7 +265,7 @@ Both versions treat missing customer IDs as one group, including mixed missing s
 
 ### Example 4: Pivot and Reshape Equivalents
 
-R:
+**R:**
 
 ```r
 wide <- long_tbl %>%
@@ -275,7 +275,7 @@ long2 <- wide %>%
   pivot_longer(cols = starts_with("kpi_"), names_to = "metric", values_to = "value")
 ```
 
-Python:
+**Python:**
 
 ```python
 wide = long_tbl.pivot(index="id", columns="metric", values="value").reset_index()
@@ -494,27 +494,33 @@ def timed(fn):
     return wrapped
 ```
 
-Retry decorator for flaky I/O:
+Use bounded retries for a read that is safe to repeat. Here the caller supplies the task ID on every attempt. Keep the attempt number separate so a subsequent failure still identifies the original task.
 
 ```python
 import time
+from functools import wraps
 
 
 def retry(max_attempts=3, delay=0.5):
+    if max_attempts < 1:
+        raise ValueError("at least one attempt required")
+
     def deco(fn):
         @wraps(fn)
-        def wrapped(*args, **kwargs):
-            last_err = None
-            for _ in range(max_attempts):
+        def wrapped(task_id, *args, **kwargs):
+            for attempt in range(1, max_attempts + 1):
                 try:
-                    return fn(*args, **kwargs)
-                except Exception as exc:
-                    last_err = exc
+                    return fn(task_id, *args, **kwargs)
+                except (TimeoutError, ConnectionError):
+                    if attempt == max_attempts:
+                        raise
+                    print(task_id, "retry after attempt", attempt)
                     time.sleep(delay)
-            raise last_err
         return wrapped
     return deco
 ```
+
+A deterministic input error propagates immediately. A timeout followed by success takes two attempts with one wait. There is no wait after the last failure. Do not retry a write unless you can guarantee that repeating it will not duplicate its effect.
 
 These patterns help move exploratory notebook code into services that handle failures explicitly.
 
@@ -605,7 +611,7 @@ def run_pipeline(df, steps):
 clean = run_pipeline(raw, [drop_invalid_rows, add_revenue_per_order, cap_extremes])
 ```
 
-This gives you the same cognitive shape as chained dplyr verbs, while preserving Python's preference for explicit named function boundaries.
+The pipeline drops rows without a customer ID before calculating revenue per order. The denominator floor of one is an explicit convention for zero orders. The output preserves the original count. For a customer with revenue 10 and zero orders, the reported value is 10. A true average over zero orders is undefined. This convention belongs to this transformation. The retention fixture requires one recorded order per key.
 
 ### Partial Application and Configurable Verb Families
 
@@ -632,10 +638,16 @@ When teams adopt this style intentionally, you get reusable building blocks that
 One migration anti-pattern is writing larger, stateful Python functions and then struggling to test them. If you keep transformation functions small and mostly pure, tests become straightforward and mirror how many R users mentally validate pipelines.
 
 ```python
-def test_add_revenue_per_order_handles_zero_orders(sample_df):
-    out = add_revenue_per_order(sample_df)
-    assert out["rev_per_order"].notna().all()
-    assert (out["orders"] >= 0).all()
+def test_add_revenue_per_order_handles_zero_orders():
+    sample = pd.DataFrame([
+        {"customer_id": 1, "orders": 0, "revenue": 10},
+        {"customer_id": 2, "orders": 2, "revenue": 10},
+    ])
+    original = sample.copy()
+    out = add_revenue_per_order(sample)
+    assert out["rev_per_order"].tolist() == [10, 5]
+    assert out["orders"].tolist() == [0, 2]
+    pd.testing.assert_frame_equal(sample, original)
 ```
 
 The deeper point is architectural: functional decomposition is not only style. It is the easiest path to reliable test coverage in production analytics code.
@@ -732,19 +744,34 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from tqdm.auto import tqdm
 
 
-def safe_heavy_transform(chunk):
+def safe_heavy_transform(task_id, chunk):
     try:
-        return {"ok": True, "data": heavy_transform(chunk), "err": None}
+        return {"task_id": task_id, "ok": True, "data": heavy_transform(chunk)}
     except Exception as exc:
-        return {"ok": False, "data": None, "err": str(exc)}
+        return {"task_id": task_id, "ok": False, "error": str(exc)}
 
 
-results = []
-with ProcessPoolExecutor(max_workers=8) as ex:
-    futs = [ex.submit(safe_heavy_transform, c) for c in chunks]
-    for fut in tqdm(as_completed(futs), total=len(futs)):
-        results.append(fut.result())
+if __name__ == "__main__":
+    # A single snapshot with nonmissing segment keys.
+    results = []
+    with ProcessPoolExecutor(max_workers=8) as ex:
+        pending = {}
+        for segment, chunk in df.groupby("segment"):
+            try:
+                future = ex.submit(safe_heavy_transform, segment, chunk)
+            except Exception as exc:
+                results.append({"task_id": segment, "ok": False, "error": str(exc)})
+            else:
+                pending[future] = segment
+        for future in tqdm(as_completed(pending), total=len(pending)):
+            try:
+                results.append(future.result())
+            except Exception as exc:
+                results.append({"task_id": pending[future], "ok": False,
+                                "error": str(exc)})
 ```
+
+The parent keeps the future-to-segment mapping because a process failure can prevent the worker from returning its own record. If B fails, its ID survives even when A finishes first. Load `df` inside the main guard and validate the segment keys before grouping.
 
 This allows:
 
@@ -786,17 +813,17 @@ Inspect `multiprocessing.get_start_method()` rather than inferring the method fr
 from joblib import Parallel, delayed
 
 
-def fit_one(seg_df):
+def fit_one(segment, seg_df):
     model = LogisticRegression(max_iter=200)
     x = seg_df[["x1", "x2"]]
     y = seg_df["y"]
     model.fit(x, y)
-    return model.coef_
+    return segment, model.coef_
 
 
-coefs = Parallel(n_jobs=8, backend="loky")(
-    delayed(fit_one)(g) for _, g in df.groupby("segment")
-)
+coefs = dict(Parallel(n_jobs=8, backend="loky")(
+    delayed(fit_one)(segment, group) for segment, group in df.groupby("segment")
+))
 ```
 
 joblib is often the fastest path from sequential loops to stable multicore behaviour in analytics code.
@@ -987,14 +1014,27 @@ Not all failures should be retried equally. Treating every exception as retryabl
 RETRYABLE = (TimeoutError, ConnectionError)
 
 
-def run_task_with_policy(task):
-    try:
-        return {"ok": True, "value": do_task(task), "error": None, "task": task}
-    except RETRYABLE as exc:
-        return {"ok": False, "value": None, "error": str(exc), "task": task, "retry": True}
-    except Exception as exc:
-        return {"ok": False, "value": None, "error": str(exc), "task": task, "retry": False}
+def run_task_with_policy(task_id, max_attempts=3):
+    if max_attempts < 1:
+        raise ValueError("at least one attempt required")
+
+    for attempt in range(1, max_attempts + 1):
+        try:
+            value = do_task(task_id)
+        except RETRYABLE as exc:
+            if attempt < max_attempts:
+                time.sleep(0.5 * attempt)
+                continue
+            return {"task_id": task_id, "ok": False, "payload": None,
+                    "error": str(exc), "retry": True, "attempts": attempt}
+        except Exception as exc:
+            return {"task_id": task_id, "ok": False, "payload": None,
+                    "error": str(exc), "retry": False, "attempts": attempt}
+        return {"task_id": task_id, "ok": True, "payload": value,
+                "error": None, "retry": False, "attempts": attempt}
 ```
+
+Here `do_task` is a repeatable read and `time` is imported. The flag identifies a transient final failure for investigation. The attempt budget still applies. A successful retry keeps the original ID, reports the number of attempts and sets `retry=False`.
 
 This lets you separate transient operational failures from deterministic logic/data failures and makes reruns much more efficient.
 
@@ -1054,14 +1094,14 @@ Quick chooser by question type:
 
 ### `lm()` Equivalent: OLS With Formula Notation
 
-R:
+**R:**
 
 ```r
 fit <- lm(y ~ x1 + x2 + group, data = df)
 summary(fit)
 ```
 
-Python (`statsmodels`):
+**Python (statsmodels):**
 
 ```python
 import statsmodels.formula.api as smf
@@ -1099,13 +1139,13 @@ Common formula translations:
 - remove intercept: `y ~ x1 + x2 - 1`
 - transformed terms: `I(x ** 2)` in Python formulas
 
-R:
+**R:**
 
 ```r
 fit2 <- lm(y ~ x1 * x2 + poly(age, 2), data = df)
 ```
 
-Python:
+**Python:**
 
 ```python
 fit2 = smf.ols("y ~ x1 * x2 + age + I(age ** 2)", data=df).fit()
@@ -1202,7 +1242,8 @@ clf = Pipeline([
 ])
 
 clf.fit(train_df[num_cols + cat_cols], train_df["churned"])
-p = clf.predict_proba(test_df[num_cols + cat_cols])[:, 1]
+churn = list(clf.classes_).index(1)
+p = clf.predict_proba(test_df[num_cols + cat_cols])[:, churn]
 ```
 
 This is where Python shines operationally: explicit preprocessing + model object + reproducible pipeline behaviour.
@@ -1211,14 +1252,14 @@ This is where Python shines operationally: explicit preprocessing + model object
 
 If you rely on mixed models in R, `statsmodels` has a mixed linear model implementation.
 
-R:
+**R:**
 
 ```r
 # lme4
 fit_mixed <- lmer(y ~ x1 + x2 + (1 | group_id), data = df)
 ```
 
-Python:
+**Python:**
 
 ```python
 fit_mixed = smf.mixedlm("y ~ x1 + x2", data=df, groups=df["group_id"]).fit()
@@ -1314,10 +1355,11 @@ from sklearn.calibration import CalibratedClassifierCV
 
 calibrated = CalibratedClassifierCV(clf, method="isotonic", cv=5)
 calibrated.fit(train_df[num_cols + cat_cols], train_df["churned"])
-p_cal = calibrated.predict_proba(test_df[num_cols + cat_cols])[:, 1]
+churn = list(calibrated.classes_).index(1)
+p_cal = calibrated.predict_proba(test_df[num_cols + cat_cols])[:, churn]
 ```
 
-Then define classification thresholds from business costs, not arbitrary defaults:
+The [isotonic calibration method](https://scikit-learn.org/stable/modules/calibration.html) fits a flexible monotone mapping. It can overfit a small sample and introduce ties. Here each fold comes from the training set. Reserve the test set for assessing the probabilities. Choose a threshold using business costs and capacity on separate validation evidence. The following threshold is illustrative.
 
 ```python
 threshold = 0.35
@@ -1374,14 +1416,15 @@ This is especially important when panel-like dependence structures exist. The mi
 Advanced modelling workflows should include segment-level error analysis rather than only global metrics.
 
 ```python
+import numpy as np
 from sklearn.metrics import classification_report
 
 
-print(classification_report(test_df["churned"], pred_label))
+print(classification_report(test_df["churned"], pred_label, zero_division=np.nan))
 
 segment_report = (
     test_df.assign(pred=pred_label)
-    .groupby("segment", as_index=False)
+    .groupby("segment", as_index=False, dropna=False, observed=True)
     .agg(
         base_rate=("churned", "mean"),
         pred_rate=("pred", "mean"),
@@ -1390,7 +1433,7 @@ segment_report = (
 )
 ```
 
-This preserves the spirit of careful subgroup diagnostics that many expert R practitioners already use.
+Here the predictions follow the same rows used to construct the report. If the rows have been reordered or saved separately, first match them by business key. The report retains missing segments. A class with no predicted positives has undefined precision. A class with no actual positives has undefined recall. The [classification report](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.classification_report.html) uses `NaN` for these cases when you set `zero_division=np.nan`.
 
 ### Time-Aware Validation for Sequential Data
 
@@ -1440,16 +1483,22 @@ Choose the plotting tool by the kind of chart and output you need:
 
 Scatter with grouping:
 
+**R:**
+
 ```r
 ggplot(df, aes(mpg, hp, color = factor(cyl))) +
   geom_point(size = 2.5, alpha = 0.8)
 ```
+
+**Python:**
 
 ```python
 sns.scatterplot(data=df, x="mpg", y="hp", hue="cyl", s=55, alpha=0.8)
 ```
 
 Faceted line chart: plot the mean of non-missing values for each region, group and date. Drop rows with missing keys or values; show no uncertainty band.
+
+**R:**
 
 ```r
 line_data <- df %>%
@@ -1460,6 +1509,8 @@ ggplot(line_data, aes(date, value, color = group)) +
   geom_line() +
   facet_wrap(~ region)
 ```
+
+**Python:**
 
 ```python
 line_data = (
@@ -1477,11 +1528,15 @@ Aggregating explicitly makes repeated dates comparable and disables seaborn’s 
 
 Box plus jitter:
 
+**R:**
+
 ```r
 ggplot(df, aes(group, value)) +
   geom_boxplot(outlier.shape = NA) +
   geom_jitter(width = 0.15, alpha = 0.4)
 ```
+
+**Python:**
 
 ```python
 ax = sns.boxplot(data=df, x="group", y="value", showfliers=False)
@@ -1490,6 +1545,8 @@ sns.stripplot(data=df, x="group", y="value", alpha=0.4, jitter=0.15, ax=ax)
 
 Heatmap of counts from raw observations: count rows for each observed pair of non-missing keys. Unobserved combinations are blank, rather than asserted to be zero.
 
+**R:**
+
 ```r
 df %>%
   filter(!is.na(row_key), !is.na(col_key)) %>%
@@ -1497,6 +1554,8 @@ df %>%
   ggplot(aes(col_key, row_key, fill = n)) +
   geom_tile()
 ```
+
+**Python:**
 
 ```python
 counts = (
@@ -1790,183 +1849,340 @@ A workflow is done only when all three layers pass. That standard is demanding, 
 
 ## End-to-End Case Study: Monthly Retention Pipeline
 
-This case connects feature construction, a dated outcome table, segment-level scoring, partial failure and a reporting chart. Save the following as `retention_case.py` and run it as a script; the top-level worker and main guard make the process pool portable. It needs pandas, scikit-learn and matplotlib. The small fixture is for tracing the mechanics, not estimating useful churn risk.
+A retention team wants to score customers on 1 March 2025. Which records could the team have used at that instant? The answer depends on when the transactions were available and when the team knew the outcomes. This small fixture lets you trace the decisions from input to chart.
 
-Each transaction occurs in the feature month; `churned` records the subsequent month’s outcome. December 2024 rows train the model using outcomes observed through January 2025; February rows are scored as of 1 February without their outcomes. The fixture assumes January outcomes are final and available at that scoring time. A production system must verify its actual label publication delay and use an independent, time-aware evaluation before deployment. The fixture gives segment B only one training class to exercise a real failure.
+Each feature month begins at midnight UTC on its first day and ends just before midnight UTC on the first day of the next month. The outcome `churned` records whether the customer left during the following month. Here, 1 means churn and 0 means the customer stayed. The fixture assumes the team has final transaction, segment and outcome records as soon as the relevant month closes.
 
-The R aggregation equivalent remains a useful starting point:
+| Purpose | Feature window | Outcome window | What the team knows on 1 March |
+|---|---|---|---|
+| Fit | 1 December 2024 to 1 January 2025 | 1 January to 1 February 2025 | December features and all five January outcomes |
+| Score | 1 February to 1 March 2025 | 1 March to 1 April 2025 | February features for three customers. March outcomes are still unknown. |
+
+Each window includes its start and excludes its end. A transaction on 28 February belongs to the scoring features. One on 1 March falls outside them. Scoring on 1 February would use a month of future activity. In production, check when the source actually became available. A late feed can invalidate a calendar-based cut even when every transaction date is correct.
+
+The fixture has one transaction per customer-month. Each transaction carries its own customer ID, date and amount in currency units. Each customer record carries an ID, feature month and segment. Only the training records have known outcomes. Keeping the key with each observation lets you reorder the two inputs independently.
+
+The two feature functions take the same transaction table. In R, load dplyr and lubridate and use `Date` values representing UTC calendar days. In Python, use pandas with UTC timestamps and the two-column `KEY` defined in the complete file below. Each function returns orders, revenue and average basket by customer and feature month. With one order, revenue and average basket both equal the transaction amount.
+
+**R:**
 
 ```r
-features <- txns %>%
-  mutate(month = floor_date(txn_date, "month")) %>%
-  group_by(customer_id, month) %>%
-  summarise(orders = n(), revenue = sum(amount, na.rm = TRUE),
-            avg_basket = mean(amount, na.rm = TRUE), .groups = "drop")
+aggregate_transactions <- function(txns) {
+  if (anyNA(txns[c("customer_id", "txn_date", "amount")])) {
+    stop("Missing transaction ID, date or amount")
+  }
+
+  dated <- txns |>
+    mutate(feature_month = floor_date(txn_date, "month"))
+  if (anyDuplicated(dated[c("customer_id", "feature_month")])) {
+    stop("Expected one transaction per customer-month")
+  }
+
+  dated |>
+    group_by(customer_id, feature_month) |>
+    summarise(
+      orders = n(),
+      revenue = sum(amount),
+      avg_basket = mean(amount),
+      .groups = "drop"
+    )
+}
 ```
 
-The Python path joins the dated segment and outcome table after aggregation, validates its cardinality and checks for unmatched rows. The worker returns a labelled success or failure record; it is itself a top-level function so it can cross a process boundary. Unlike a local closure, it can be submitted to a process pool.
+**Python:**
 
 ```python
-from concurrent.futures import ProcessPoolExecutor
+def aggregate_transactions(txns):
+    if txns[["customer_id", "txn_date", "amount"]].isna().any().any():
+        raise ValueError("missing transaction ID, date or amount")
+
+    month = pd.to_datetime(txns["txn_date"].dt.strftime("%Y-%m-01"), utc=True)
+    dated = txns.assign(feature_month=month)
+    if dated.duplicated(KEY).any():
+        raise ValueError("expected one transaction per customer-month")
+
+    return (
+        dated.groupby(KEY, as_index=False)
+        .agg(orders=("amount", "size"), revenue=("amount", "sum"),
+             avg_basket=("amount", "mean"))
+    )
+```
+
+Both functions reject absent values and repeated customer-months before grouping. In the Python file, `prepare` also checks the customer table. The outer join shows an unmatched key on either side. For example, deleting customer 5's transaction leaves a customer record without features. Dropping that customer would silently change the denominator from three to two. The [pandas merge documentation](https://pandas.pydata.org/docs/reference/api/pandas.merge.html) also explains why you need to reject missing keys before joining.
+
+Save the complete Python listing as `retention_case.py` and run it with pandas, scikit-learn and matplotlib. The process pool uses a top-level worker and a main guard. The parent records each task's scoring date and segment against its future, so an exception still has an identity. The worker selects the probability column for `CHURN` using [the fitted class labels](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html).
+
+```python
+import os
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from pathlib import Path
 from textwrap import fill
-import pandas as pd
+
 import matplotlib.pyplot as plt
+import pandas as pd
 from sklearn.linear_model import LogisticRegression
 
+KEY = ["customer_id", "feature_month"]
+PREDICTORS = ["orders", "revenue"]
+CHURN = 1
+SCORE_DATE = pd.Timestamp("2025-03-01", tz="UTC")
+SCORING_MONTH = SCORE_DATE - pd.offsets.MonthBegin(1)
+TRAINING_MONTH = pd.Timestamp("2024-12-01", tz="UTC")
 
-def score_segment(task):
-    segment, train, scoring = task
-    try:
-        if train["churned"].nunique() < 2:
-            raise ValueError("training needs both outcome classes")
-        model = LogisticRegression(max_iter=200, random_state=42)
-        columns = ["orders", "revenue"]
-        model.fit(train[columns], train["churned"])
-        result = scoring.copy()
-        result["churn_risk"] = model.predict_proba(scoring[columns])[:, 1]
-        return {"segment": segment, "ok": True, "result": result, "error": None}
-    except Exception as exc:
-        return {"segment": segment, "ok": False, "result": None,
-                "error": f"{type(exc).__name__}: {exc}"}
+
+def example_inputs():
+    # A missing outcome means the next month has yet to unfold.
+    customers = pd.DataFrame([
+        (1, "2024-12-01", "A", 0),
+        (2, "2024-12-01", "A", 1),
+        (3, "2024-12-01", "A", 0),
+        (4, "2024-12-01", "A", 1),
+        (5, "2025-02-01", "A", None),
+        (6, "2025-02-01", "A", None),
+        (7, "2024-12-01", "B", 0),
+        (8, "2025-02-01", "B", None),
+    ], columns=KEY + ["segment", "churned"])
+    customers["feature_month"] = pd.to_datetime(customers["feature_month"], utc=True)
+
+    # Each record carries the customer's ID, UTC date and amount in currency units.
+    txns = pd.DataFrame([
+        (1, "2024-12-01", 10.0),
+        (2, "2024-12-01", 30.0),
+        (3, "2024-12-01", 20.0),
+        (4, "2024-12-01", 40.0),
+        (5, "2025-02-01", 15.0),
+        (6, "2025-02-01", 35.0),
+        (7, "2024-12-01", 12.0),
+        (8, "2025-02-01", 22.0),
+    ], columns=["customer_id", "txn_date", "amount"])
+    txns["txn_date"] = pd.to_datetime(txns["txn_date"], utc=True)
+    return customers, txns
+
+
+def aggregate_transactions(txns):
+    if txns[["customer_id", "txn_date", "amount"]].isna().any().any():
+        raise ValueError("missing transaction ID, date or amount")
+
+    month = pd.to_datetime(txns["txn_date"].dt.strftime("%Y-%m-01"), utc=True)
+    dated = txns.assign(feature_month=month)
+    if dated.duplicated(KEY).any():
+        raise ValueError("expected one transaction per customer-month")
+
+    return (
+        dated.groupby(KEY, as_index=False)
+        .agg(orders=("amount", "size"), revenue=("amount", "sum"),
+             avg_basket=("amount", "mean"))
+    )
+
+
+def prepare(customers, txns):
+    if customers[KEY + ["segment"]].isna().any().any():
+        raise ValueError("missing customer ID, feature month or segment")
+    if customers.duplicated(KEY).any():
+        raise ValueError("duplicate customer-month")
+
+    features = aggregate_transactions(txns)
+    joined = customers.merge(features, on=KEY, how="outer",
+                             validate="one_to_one", indicator=True)
+    unmatched = joined.loc[joined["_merge"] != "both", KEY + ["_merge"]]
+    if not unmatched.empty:
+        raise ValueError(f"unmatched customer-months\n{unmatched.to_string(index=False)}")
+
+    # The fixture admits just two feature windows, each with a distinct job.
+    rows = joined.drop(columns="_merge")
+    train = rows.loc[rows["feature_month"] == TRAINING_MONTH].copy()
+    scoring = rows.loc[rows["feature_month"] == SCORING_MONTH].drop(columns="churned")
+    if len(train) + len(scoring) != len(rows) or scoring.empty:
+        raise ValueError("expected December training and February scoring rows")
+    if not train["churned"].isin([0, CHURN]).all():
+        raise ValueError("training requires observed binary outcomes")
+    return train, scoring
+
+
+def score_segment(train, scoring):
+    if train["churned"].nunique() != 2:
+        raise ValueError("training needs both outcome classes")
+
+    model = LogisticRegression(max_iter=200, random_state=42)
+    model.fit(train[PREDICTORS], train["churned"])
+    positive = list(model.classes_).index(CHURN)
+    risk = model.predict_proba(scoring[PREDICTORS])[:, positive]
+    return scoring.assign(churn_risk=risk)
+
+
+def run_tasks(train, scoring):
+    # Keep the identity in the parent even when a worker raises.
+    outcomes = {}
+    with ProcessPoolExecutor(max_workers=2) as pool:
+        pending = {}
+        for segment, group in scoring.groupby("segment"):
+            task_id = f"{SCORE_DATE.date()}/{segment}"
+            training = train.loc[train["segment"] == segment]
+            try:
+                future = pool.submit(score_segment, training, group)
+            except Exception as exc:
+                outcomes[task_id] = (None, f"{type(exc).__name__}: {exc}")
+            else:
+                pending[future] = task_id
+
+        for future in as_completed(pending):
+            task_id = pending[future]
+            try:
+                outcomes[task_id] = (future.result(), None)
+            except Exception as exc:
+                outcomes[task_id] = (None, f"{type(exc).__name__}: {exc}")
+    return outcomes
+
+
+def report(outcomes, eligible, output):
+    failed = []
+    successful = []
+    for task_id, (result, error) in sorted(outcomes.items()):
+        if error is None:
+            successful.append(result)
+            print(task_id, "scored", len(result))
+        else:
+            failed.append(task_id)
+            print(task_id, "failed", error)
+    if not successful:
+        raise RuntimeError("no segment was scored")
+
+    scored = pd.concat(successful, ignore_index=True)
+    monthly_kpi = (
+        scored.groupby("feature_month", as_index=False)
+        .agg(mean_risk=("churn_risk", "mean"), customers=("customer_id", "size"))
+    )
+    disclosure = (f"Scored {len(scored)} of {eligible} eligible customer-month rows. "
+                  f"Failed tasks: {', '.join(failed) or 'none'}.")
+    print(monthly_kpi.to_string(index=False))
+    print(disclosure)
+
+    ax = monthly_kpi.plot(x="feature_month", y="mean_risk", marker="o", legend=False)
+    ax.set(title=f"Predicted March churn risk on {SCORE_DATE.date()}",
+           xlabel="Feature month", ylabel="Mean risk among scored customers", ylim=(0, 1))
+    ax.figure.text(0.02, 0.02, fill(disclosure, width=75), fontsize=9)
+    ax.figure.tight_layout(rect=(0, 0.12, 1, 1))
+    ax.figure.savefig(output)
+    plt.close(ax.figure)
+    return scored, monthly_kpi, disclosure
 
 
 def main():
-    # Labels describe churn in the month following each feature month.
-    customers = pd.DataFrame({
-        "customer_id": range(1, 9),
-        "segment": ["A"] * 6 + ["B"] * 2,
-        "month": pd.to_datetime(["2024-12-01"] * 4 + ["2025-02-01"] * 2
-                                + ["2024-12-01", "2025-02-01"]),
-        "churned": [0, 1, 0, 1, 0, 1, 0, 1],
-    })
-    txns = pd.DataFrame({
-        "customer_id": range(1, 9),
-        "txn_date": customers["month"],
-        "amount": [10., 30., 20., 40., 15., 35., 12., 22.],
-    })
-    features = (
-        txns.assign(month=lambda d: d["txn_date"].dt.to_period("M").dt.to_timestamp())
-        .groupby(["customer_id", "month"], as_index=False)
-        .agg(orders=("amount", "size"), revenue=("amount", "sum"),
-             avg_basket=("amount", "mean"))
-        .merge(customers, on=["customer_id", "month"], how="left",
-               validate="one_to_one", indicator=True)
-    )
-    if not features["_merge"].eq("both").all():
-        raise ValueError("missing segment or outcome record")
-    features = features.drop(columns="_merge")
-    train = features.loc[features["month"] == "2024-12-01"]
-    scoring = features.loc[features["month"] == "2025-02-01"].drop(columns="churned")
-    tasks = [(segment, train.loc[train["segment"] == segment], group)
-             for segment, group in scoring.groupby("segment")]
-    with ProcessPoolExecutor(max_workers=2) as executor:
-        outcomes = list(executor.map(score_segment, tasks))
-    failed = [r for r in outcomes if not r["ok"]]
-    successful = [r["result"] for r in outcomes if r["ok"]]
-    print("Failures:", [(r["segment"], r["error"]) for r in failed])
-    if not successful:
-        raise RuntimeError("no segment was scored")
-    scored = pd.concat(successful, ignore_index=True)
-    monthly_kpi = (scored.groupby("month", as_index=False)
-                   .agg(mean_risk=("churn_risk", "mean"), customers=("customer_id", "size")))
-    print(monthly_kpi.to_string(index=False))
-    ax = monthly_kpi.plot(x="month", y="mean_risk", marker="o", legend=False)
-    ax.set(title="Mean predicted churn risk for scored customers",
-           ylabel="Mean risk", ylim=(0, 1))
-    failed_names = ", ".join(str(r["segment"]) for r in failed) or "none"
-    disclosure = (f"Scored {len(scored)} of {len(scoring)} eligible customer-month "
-                  f"rows. Failed segments: {failed_names}.")
-    ax.figure.text(0.02, 0.02, fill(disclosure, width=75), fontsize=9)
-    plt.tight_layout(rect=(0, 0.12, 1, 1))
-    plt.savefig("retention-risk.png")
+    customers, txns = example_inputs()
+    train, scoring = prepare(customers, txns)
+    outcomes = run_tasks(train, scoring)
+    output = Path(os.environ.get("EXAMPLE_OUT", ".")) / "retention-risk.png"
+    return report(outcomes, len(scoring), output)
 
 
 if __name__ == "__main__":
-    main()
+    baseline = main()
 ```
 
-The run prints a failure for B because its December training data has one outcome class. A still produces two February predictions and the chart summarises those predictions only. The saved chart itself reports the two scored customer-month rows out of three eligible rows and names failed segment B. This is partial coverage: retain that disclosure when sharing the chart, and do not interpret the mean as observed churn or a calibrated performance estimate. If all segments fail, the script stops instead of publishing an empty report. In production, classify failures before retrying, record stable task and input snapshot identifiers, and investigate deterministic data defects rather than retrying them indefinitely. The example uses one transaction per customer-month and complete values; define policies for missing amounts, customers with no transactions, changing segment membership and outcome availability before using real data. Preserve input snapshots, test joins and row counts, and compare against the agreed R baseline.
+December training gives A four rows with both outcomes. B has one row and only one outcome class. Its task fails, and retrying the same data would leave that problem intact. A scores customers 5 and 6. The mean March risk for those two customers is about 0.50. The chart and printed report identify the February feature month, the two scored rows out of three eligible rows and the failed task `2025-03-01/B`. If every task fails, the script stops before writing the chart.
+
+Change customer 5's amount from 15 to 30. Revenue and average basket both rise to 30, and the order count stays at one. The fitted model uses orders and revenue. Customer 5's risk rises from about 0.0035 to 0.9441, while customer 6's stays near 0.9965. The mean rises to about 0.9703. The training data, failed task and coverage stay fixed. Move the same transaction to 28 February and the monthly features stay fixed. Moving it to 1 March instead breaks the key match and stops the run.
+
+This fixture exercises the mechanics of a partial report. Its mean describes the scored subset. Assess the model separately on later, observed outcomes before using its scores to make retention decisions. For real data, define eligibility for customers with no transactions, multiple orders, missing amounts, changing segments and delayed labels before constructing the table.
 
 The following model variants illustrate separate modelling choices; they are not outputs of this fixture.
 
 ### Variant A: OLS Revenue Model With Formula Workflow
 
-Suppose a companion objective is estimating continuous customer revenue with interpretable coefficients.
+Suppose you want to explain next month's revenue using orders and average basket from a completed observation window, plus segment and region. Using the same month's average basket would put information about the target into the predictors. These illustrative formulas assume identical complete training rows, factor levels and contrasts. The examples require separate training and test tables, with the test outcomes available only for assessment.
 
-R:
+**R:**
 
 ```r
-fit_rev <- lm(revenue ~ orders + avg_basket + segment + region, data = model_df)
+fit_rev <- lm(revenue ~ orders + avg_basket + segment + region, data = train_df)
 summary(fit_rev)
+
+fitted_rev <- predict(fit_rev, newdata = train_df)
+held_out_rev <- predict(fit_rev, newdata = test_df)
+train_mae <- mean(abs(train_df$revenue - fitted_rev))
+test_mae <- mean(abs(test_df$revenue - held_out_rev))
 ```
 
-Python:
+**Python:**
 
 ```python
-fit_rev = smf.ols("revenue ~ orders + avg_basket + C(segment) + C(region)", data=model_df).fit()
+import statsmodels.formula.api as smf
+from sklearn.metrics import mean_absolute_error
+
+formula = "revenue ~ orders + avg_basket + C(segment) + C(region)"
+fit_rev = smf.ols(formula, data=train_df).fit()
 print(fit_rev.summary())
+
+fitted_rev = fit_rev.predict(train_df)
+held_out_rev = fit_rev.predict(test_df)
+train_mae = mean_absolute_error(train_df["revenue"], fitted_rev)
+test_mae = mean_absolute_error(test_df["revenue"], held_out_rev)
 ```
 
-Validation extension:
-
-```python
-pred_rev = fit_rev.predict(model_df)
-mae = mean_absolute_error(model_df["revenue"], pred_rev)
-```
-
-Why this variant matters: it demonstrates that inference-first linear workflows with familiar formula notation are straightforward to port.
+Both mean absolute errors (MAEs) use revenue units. The training MAE describes residuals on the rows that determined the coefficients. The held-out MAE measures prediction error on different rows. Compare like populations across languages. A changed training response may alter both errors even when the design matrix is fixed.
 
 ### Variant B: Logistic Churn Model With Calibration
 
-If your primary objective is churn probability for intervention ranking, add explicit calibration and threshold governance.
+The formula model below uses orders, revenue, recency in days and segment. The pipeline from the prediction section uses orders, revenue and segment. Changing only recency can change the formula prediction without changing any pipeline input. Keep the formula prediction labelled separately.
 
 ```python
+import numpy as np
+import statsmodels.api as sm
+
 fit_churn = smf.glm(
     "churned ~ orders + revenue + recency_days + C(segment)",
-    data=model_df,
+    data=train_df,
     family=sm.families.Binomial(),
 ).fit()
-
-p_raw = fit_churn.predict(model_df)
+formula_risk = fit_churn.predict(test_df)
 ```
 
-Then apply calibration in a predictive pipeline when needed:
+To isolate calibration, compare the raw and sigmoid-calibrated versions of the same pipeline on the same held-out rows. This example assumes independent observations with enough of each class for every fold. The small retention fixture cannot support five folds.
 
 ```python
-calibrated = CalibratedClassifierCV(clf, method="sigmoid", cv=5)
-calibrated.fit(train_df[num_cols + cat_cols], train_df["churned"])
-p_cal = calibrated.predict_proba(test_df[num_cols + cat_cols])[:, 1]
+from sklearn.calibration import CalibratedClassifierCV
+
+predictors = num_cols + cat_cols
+x_train = train_df[predictors]
+x_test = test_df[predictors]
+y_train = train_df["churned"]
+
+clf.fit(x_train, y_train)
+positive = list(clf.classes_).index(1)
+p_raw = clf.predict_proba(x_test)[:, positive]
+
+calibrated = CalibratedClassifierCV(clf, method="sigmoid", cv=5, ensemble=False)
+calibrated.fit(x_train, y_train)
+positive = list(calibrated.classes_).index(1)
+p_cal = calibrated.predict_proba(x_test)[:, positive]
 ```
 
-Why this variant matters: many migrations stop at fitting and forget the probability quality needed for downstream decisions.
+With [`ensemble=False`](https://scikit-learn.org/stable/modules/generated/sklearn.calibration.CalibratedClassifierCV.html), the calibrator learns from out-of-fold predictions on the training rows. The predictive model then uses the full training set. Compare the probabilities with observed frequencies on held-out data. The earlier isotonic example uses a different mapping. For time-dependent records, reserve a later calibration period within the training history and keep the final test period separate. A random fold can let a later outcome influence an earlier estimate.
 
 ### Variant C: Poisson Frequency Model With Exposure
 
-For event-count modelling (claims, incidents, contact frequency), exposure-aware GLM parity is critical.
+A customer active for four months has four times the exposure of one active for a month. For a fixed event rate of 0.25 per active month, their expected counts are 1 and 0.25. Supply positive exposure for both the fitted and the prediction rows. With a log link, exposure adds its logarithm to the linear predictor.
 
 ```python
 fit_freq = smf.glm(
     "events ~ tenure + engagement + C(segment)",
-    data=model_df,
+    data=train_df,
     family=sm.families.Poisson(),
-    exposure=model_df["active_months"],
+    exposure=train_df["active_months"],
 ).fit()
 
-pred_rate = fit_freq.predict(model_df)
+months = test_df["active_months"]
+if not (np.isfinite(months) & (months > 0)).all():
+    raise ValueError("prediction exposure must be positive and finite")
+expected_events = fit_freq.predict(test_df, exposure=months)
+events_per_active_month = expected_events / months
 ```
 
-Why this variant matters: it shows direct support for rate modelling patterns that are common in mature R analytical workflows.
+The [prediction interface](https://www.statsmodels.org/stable/generated/statsmodels.genmod.generalized_linear_model.GLM.predict.html) uses the supplied exposure for new predictors. The count belongs to each customer's observation window. Dividing by active months gives a comparable rate. Compare identical predictors, dates and units before interpreting differences between implementations.
 
 ### What These Variants Demonstrate Together
 
-Taken together, the three variants show that Python modelling can preserve the full lifecycle that expert R users care about:
-
-- formula-driven model specification
-- rigorous validation and diagnostics
-- operational prediction workflows
-- transparent reporting outputs
-
-In other words, this is not a "toy parity" migration. It is full workflow parity.
+Choose the comparison that answers the question. For revenue, separate training residuals from future prediction error. For churn, keep the predictor set and test rows fixed when comparing calibration. For counts, distinguish an expected total from a rate. These illustrative modelling fragments use separate datasets from the executable retention case.
 
 ## Migration Field Guide: Diagnosis, Contracts, and Delivery
 
@@ -2169,13 +2385,19 @@ def normalize_types(txns, dim):
     txns["txn_date"] = pd.to_datetime(txns["txn_date"], utc=True)
     txns["customer_id"] = txns["customer_id"].astype("Int64")
     dim["customer_id"] = dim["customer_id"].astype("Int64")
+    if txns[["customer_id", "txn_date", "amount"]].isna().any().any():
+        raise ValueError("missing transaction key, date or amount")
+    if dim["customer_id"].isna().any():
+        raise ValueError("missing dimension key")
     return txns, dim
 
 
 def build_features(txns):
     out = (
         txns
-        .assign(month=lambda d: d["txn_date"].dt.to_period("M").dt.to_timestamp())
+        .assign(month=lambda d: pd.to_datetime(
+            d["txn_date"].dt.strftime("%Y-%m-01"), utc=True
+        ))
         .groupby(["customer_id", "month"], as_index=False)
         .agg(
             orders=("amount", "size"),
@@ -2188,8 +2410,17 @@ def build_features(txns):
 
 
 def attach_dimensions(features, dim):
-    return features.merge(dim, on="customer_id", how="left", validate="many_to_one")
+    if features["customer_id"].isna().any() or dim["customer_id"].isna().any():
+        raise ValueError("missing customer ID")
+    joined = features.merge(dim, on="customer_id", how="left",
+                            validate="many_to_one", indicator=True)
+    missing = joined.loc[joined["_merge"] != "both", "customer_id"]
+    if not missing.empty:
+        raise ValueError(f"unmatched customers: {missing.tolist()}")
+    return joined.drop(columns="_merge")
 ```
+
+Call `normalize_types` before grouping or joining. Here naive timestamps are assumed to be UTC. At midnight UTC on 1 March a transaction moves from February to March. Reject missing amounts before summing, since an empty sum can look like zero revenue. A missing ID can disappear during grouping or match another missing ID in a join. The dimension table must have one row per customer and every feature row must match. Unused dimension rows are allowed.
 
 This style looks more verbose than a single long tidyverse pipeline. It also scales much better with team size. Each function can be tested and reviewed in isolation. In code reviews, reviewers can ask specific questions like:
 
@@ -2232,7 +2463,7 @@ For example, suppose your R process uses:
 - a business threshold tuned to call-centre capacity
 - monthly scorecard reporting by segment
 
-A Python migration with full parity should include all four pieces. You can start with formula parity:
+Compare the same design and population before interpreting changes in coefficients. This illustrative formula adds region to the earlier churn model. It also retains recency.
 
 ```python
 fit_formula = smf.glm(
@@ -2242,7 +2473,7 @@ fit_formula = smf.glm(
 ).fit()
 ```
 
-Then move to production pipeline parity:
+The predictive pipeline reuses `pre` from the prediction section. It selects orders, revenue and segment even when its input frame contains recency and region. To match the formula design, explicitly add both fields and check contrasts, the intercept and the penalty. A difference after changing region alone cannot establish a calibration effect.
 
 ```python
 clf = Pipeline([
@@ -2251,18 +2482,31 @@ clf = Pipeline([
 ])
 ```
 
-Then validate with business metrics, not only AUC:
+For a threshold decision, pass aligned one-dimensional arrays of observed binary labels and churn probabilities from the same held-out rows. Count the outcomes before computing precision and recall.
 
 ```python
 def evaluate_threshold(y_true, p, threshold):
-    y_hat = (p >= threshold).astype(int)
-    tp = ((y_true == 1) & (y_hat == 1)).sum()
-    fp = ((y_true == 0) & (y_hat == 1)).sum()
-    fn = ((y_true == 1) & (y_hat == 0)).sum()
-    precision = tp / max(tp + fp, 1)
-    recall = tp / max(tp + fn, 1)
-    return {"threshold": threshold, "precision": precision, "recall": recall}
+    y_true = np.asarray(y_true)
+    p = np.asarray(p)
+    if y_true.ndim != 1 or p.shape != y_true.shape or not len(p):
+        raise ValueError("supply equally sized, nonempty vectors")
+    if not np.isin(y_true, [0, 1]).all() or not ((0 <= p) & (p <= 1)).all():
+        raise ValueError("expected binary labels and finite probabilities")
+
+    predicted = p >= threshold
+    positive = y_true == 1
+    tp = int((positive & predicted).sum())
+    fp = int((~positive & predicted).sum())
+    fn = int((positive & ~predicted).sum())
+    tn = int((~positive & ~predicted).sum())
+
+    precision = tp / (tp + fp) if tp + fp else np.nan
+    recall = tp / (tp + fn) if tp + fn else np.nan
+    return {"threshold": threshold, "tp": tp, "fp": fp, "fn": fn, "tn": tn,
+            "precision": precision, "recall": recall}
 ```
+
+With outcomes 0, 1, 1 and scores 0.1, 0.2, 0.3, the threshold 0.2 selects both positives. Moving it to 0.4 leaves no predicted positives, so precision is undefined. Recall is zero because both actual positives were missed. With no actual positives, recall is undefined. Keep the counts so readers can distinguish a measured zero from an absent denominator.
 
 Another important discussion point is feature governance. R teams often carry implicit feature assumptions in analyst notes or old scripts. During migration, formalise those assumptions as code-level checks:
 
@@ -2275,10 +2519,12 @@ assert train_df["segment"].notna().all()
 Finally, include explainability outputs that stakeholders already understand. If your current audience expects odds-ratio style interpretation from logistic models, preserve that framing:
 
 ```python
-or_tbl = np.exp(fit_formula.params).rename("odds_ratio").to_frame()
+coefficients = fit_formula.params
+baseline_odds = np.exp(coefficients["Intercept"])
+or_tbl = np.exp(coefficients.drop("Intercept")).rename("odds_ratio").to_frame()
 ```
 
-Do not force stakeholders to adopt new interpretation conventions unless there is a strong reason. Migration should reduce risk and confusion, not create it.
+The intercept gives baseline odds at zero numeric predictors and the reference categories. A coefficient of zero gives an odds ratio of one for a unit change, holding the other predictors fixed. Check that the baseline is meaningful before reporting it.
 
 #### Playbook 3: Multicore and Parallel Migration Without the Usual Failure Spiral {.unnumbered}
 
@@ -2304,23 +2550,28 @@ You may find that writing partitions once and processing by file path is materia
 A second practical recommendation is to design for partial success from the beginning. Mature furrr users often do this conceptually with `safely` patterns. In Python, make it first-class in your result schema:
 
 ```python
-def task_result(task_id, ok, payload=None, error=None, retry=False):
+def task_result(task_id, ok, payload=None, error=None, retry=False, attempts=1):
     return {
         "task_id": task_id,
         "ok": ok,
         "payload": payload,
         "error": error,
         "retry": retry,
+        "attempts": attempts,
     }
 ```
 
 Then aggregate outcomes by class:
 
 ```python
-summary = pd.DataFrame(results).groupby(["ok", "retry"], as_index=False).size()
+tasks = pd.DataFrame(results)
+if tasks["task_id"].isna().any() or tasks["task_id"].duplicated().any():
+    raise ValueError("expected one final record per task")
+summary = tasks.groupby(["ok", "retry"], as_index=False, dropna=False).size()
+assert summary["size"].sum() == len(tasks)
 ```
 
-This gives operators immediate clarity: what succeeded, what failed, and what is worth retrying.
+With one success and one failed task, the report must account for two tasks even if the successful task took two attempts. Keep the individual records for diagnosis. Compare their IDs with those submitted to catch a completely absent task. The grouped counts alone cannot reveal an omitted ID.
 
 Another multicore migration issue worth calling out is observability debt. Teams often add parallel execution and forget that debugging parallel failures without structured logs is painful. Add structured stage logs early. At minimum include:
 
@@ -2438,9 +2689,13 @@ def load_transactions(path):
 
 
 def build_monthly_features(df):
+    if df[["customer_id", "txn_date", "amount"]].isna().any().any():
+        raise ValueError("missing transaction key, date or amount")
     out = (
         df
-        .assign(month=lambda d: d["txn_date"].dt.to_period("M").dt.to_timestamp())
+        .assign(month=lambda d: pd.to_datetime(
+            d["txn_date"].dt.strftime("%Y-%m-01"), utc=True
+        ))
         .groupby(["customer_id", "month"], as_index=False)
         .agg(revenue=("amount", "sum"), orders=("amount", "size"))
     )
@@ -2468,7 +2723,7 @@ Another tip that pays off quickly: add one "trace mode" argument to key pipeline
 def build_monthly_features(df, trace=False):
     if trace:
         print(f"input rows={len(df)}")
-    out = ...
+    out = ...  # Insert the aggregation above here.
     if trace:
         print(f"output rows={len(out)}")
         print(out[["revenue", "orders"]].isna().mean())
@@ -2497,8 +2752,13 @@ Example feature module pattern:
 def feature_recency_days(df, as_of_col="as_of_date", event_col="txn_date"):
     """Days since most recent event per entity relative to as_of_date.
 
-    Assumes both columns are timezone-aware timestamps in UTC.
+    Supply one already selected latest event per customer and scoring instant.
+    Both timestamp columns must use UTC. Count complete elapsed days.
     """
+    if df[[as_of_col, event_col]].isna().any().any():
+        raise ValueError("missing scoring instant or event date")
+    if (df[event_col] > df[as_of_col]).any():
+        raise ValueError("event after scoring instant")
     out = df.copy()
     out["recency_days"] = (out[as_of_col] - out[event_col]).dt.days
     return out
@@ -2536,22 +2796,30 @@ def assert_feature_close(py, r, keys, col, atol=1e-9, rtol=0.0):
         indicator=True, suffixes=("_py", "_r"),
     )
     if not matched["_merge"].eq("both").all():
-        raise AssertionError("business key sets differ")
+        disputed = matched.loc[matched["_merge"] != "both", keys + ["_merge"]]
+        raise AssertionError(f"unmatched keys: {disputed.head(1).to_dict('records')}")
     left = matched[col + "_py"].to_numpy(dtype=float, na_value=np.nan)
     right = matched[col + "_r"].to_numpy(dtype=float, na_value=np.nan)
-    if not np.array_equal(np.isnan(left), np.isnan(right)):
-        raise AssertionError(f"feature {col} missingness differs")
+    mismatched = np.isnan(left) != np.isnan(right)
+    if mismatched.any():
+        key = matched.loc[mismatched, keys].head(1).to_dict("records")
+        raise AssertionError(f"feature {col} missingness differs at {key}")
     present = ~np.isnan(left)
     if not (np.isfinite(left[present]).all() and np.isfinite(right[present]).all()):
         raise AssertionError(f"feature {col} contains infinity")
-    np.testing.assert_allclose(left[present], right[present], atol=atol, rtol=rtol)
+    differs = present & ~np.isclose(left, right, atol=atol, rtol=rtol)
+    if differs.any():
+        key = matched.loc[differs, keys].head(1).to_dict("records")
+        raise AssertionError(f"feature {col} outside tolerance at {key}")
 
 
 assert_feature_close(python_features, r_baseline, ["customer_id", "as_of_date"],
                      "monthly_revenue", atol=1e-9)
 ```
 
-The example expects the same nonmissing, unique key types and floating-point feature columns of at most 64 bits on both sides; normalise representations deliberately before calling it. It checks key sets and missingness before comparing finite values with absolute tolerance `1e-9` and zero relative tolerance. Matching all-missing features pass the value check; decide separately whether that is acceptable for the feature. Compare categorical or exact integer features with an appropriate exact check instead. For example, `[1.0, missing]` versus `[1.0, 99.0]` fails on missingness, and a missing or extra business key fails even if the remaining values agree.
+The recency helper subtracts dates after selection. It cannot identify the latest eligible event by itself. Select that event using the scoring cut and the data availability rule before calling it.
+
+The comparison expects the same nonmissing, unique key types and floating-point feature columns of at most 64 bits on both sides; normalise representations deliberately before calling it. It checks key sets and missingness before comparing finite values with absolute tolerance `1e-9` and zero relative tolerance. Matching all-missing features pass the value check; decide separately whether that is acceptable for the feature. Compare categorical or exact integer features with an appropriate exact check instead. For example, `[1.0, missing]` versus `[1.0, 99.0]` fails on missingness, and a missing or extra business key fails even if the remaining values agree.
 
 Another high-value strategy is to separate "raw feature columns" from "model-ready feature columns". In many legacy R pipelines, these phases blur together. In Python migrations, making the separation explicit improves reuse and debugging. Raw features are often stable across many downstream models. Model-ready transformations (scaling, encoding, clipping) may vary by model family and should be versioned independently.
 
@@ -2619,18 +2887,93 @@ This gives you direct handles for cases where a small subset of rows dominates p
 
 For GLMs and classification, calibration and subgroup behaviour are often more important operationally than global summary metrics. A model with good global AUC can still underperform materially on specific segments that matter to the business.
 
-A useful pattern is to compute metrics by segment and by score bands. This can reveal threshold brittleness quickly.
+Start with a single held-out population. The key combines the customer and the UTC scoring instant because one customer can appear in more than one period. The split assigns equality to the test set. At evaluation time, the future outcome must have become observable for every test row. Check label availability separately when constructing the training data.
+
+For a fitted classifier, call `score_holdout(model, test, predictors)` with the feature columns used for fitting. Keep the keys beside each prediction. In the replay below, a frozen score table exercises exact boundaries independently of any particular fitted model. The same join checks both sources of scores. Equal lengths alone cannot detect a missing key replaced by a different one.
 
 ```python
-eval_df = test_df.assign(score=p_cal)
-eval_df["band"] = pd.cut(eval_df["score"], bins=[0, 0.2, 0.4, 0.6, 0.8, 1.0])
+import numpy as np
+import pandas as pd
+from sklearn.metrics import roc_auc_score
 
-segment_band = (
-    eval_df
-    .groupby(["segment", "band"], as_index=False)
-    .agg(rate=("churned", "mean"), n=("churned", "size"))
-)
+KEY = ["customer_id", "as_of_date"]
+CUT = pd.Timestamp("2025-01-01", tz="UTC")
+BANDS = ["[0, 0.2]", "(0.2, 0.4]", "(0.4, 0.6]", "(0.6, 0.8]", "(0.8, 1]"]
+
+
+def require_keys(frame):
+    if frame[KEY].isna().any().any() or frame.duplicated(KEY).any():
+        raise ValueError("customer and scoring instant must identify each row")
+    if str(frame["as_of_date"].dt.tz) != "UTC":
+        raise ValueError("use UTC scoring instants")
+
+
+def split(model_df):
+    require_keys(model_df)
+    train = model_df.loc[model_df["as_of_date"] < CUT].copy()
+    test = model_df.loc[model_df["as_of_date"] >= CUT].copy()
+    if test.empty or not test["churned"].isin([0, 1]).all():
+        raise ValueError("evaluation needs observed binary outcomes")
+    return train, test
+
+
+def score_holdout(model, test, predictors):
+    # The fitted model receives only the predictors for these held-out keys.
+    churn = list(model.classes_).index(1)
+    scores = model.predict_proba(test[predictors])[:, churn]
+    return test[KEY].assign(score=scores)
+
+
+def align_scores(test, scores):
+    require_keys(scores)
+    if len(test) != len(scores):
+        raise ValueError("score count differs from test population")
+    if not scores["score"].between(0, 1).fillna(False).all():
+        raise ValueError("scores must be finite probabilities")
+
+    joined = test.merge(scores[KEY + ["score"]], on=KEY, how="outer",
+                        validate="one_to_one", indicator=True)
+    unmatched = joined.loc[joined["_merge"] != "both", KEY + ["_merge"]]
+    if not unmatched.empty:
+        raise ValueError(f"unmatched evaluation keys\n{unmatched.to_string(index=False)}")
+    return joined.drop(columns="_merge")
+
+
+def segment_bands(evaluation):
+    bands = pd.cut(evaluation["score"], bins=[0, 0.2, 0.4, 0.6, 0.8, 1],
+                   labels=BANDS, include_lowest=True)
+    grouped = evaluation.assign(band=bands).groupby(
+        ["segment", "band"], observed=True, dropna=False, as_index=False
+    )
+    report = grouped.agg(rate=("churned", "mean"), n=("churned", "size"))
+    if report["n"].sum() != len(evaluation):
+        raise ValueError("segment counts do not reconcile")
+    return report
+
+
+def monthly_auc(evaluation):
+    months = evaluation["as_of_date"].dt.strftime("%Y-%m")
+    rows = []
+    for month, group in evaluation.groupby(months):
+        positive = int(group["churned"].sum())
+        negative = len(group) - positive
+        if positive and negative:
+            auc = roc_auc_score(group["churned"], group["score"])
+            reason = "both classes"
+        else:
+            auc = np.nan
+            reason = "no positives" if not positive else "no negatives"
+        rows.append({"month": month, "n": len(group), "positive": positive,
+                     "negative": negative, "auc": auc, "reason": reason})
+    report = pd.DataFrame(rows)
+    if report["n"].sum() != len(evaluation):
+        raise ValueError("monthly counts do not reconcile")
+    return report
 ```
+
+The [score intervals](https://pandas.pydata.org/docs/reference/api/pandas.cut.html) include zero and close on the right, so 0 and 0.20 both fall in the first band. With [grouping](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.groupby.html), `observed=True` reports occupied combinations and `dropna=False` retains customers with a missing segment. A missing segment is visible here because we are auditing an existing population. In the retention pipeline a segment is required to select the model.
+
+The monthly report counts positives and negatives before calling [the AUC metric](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.roc_auc_score.html). AUC measures the proportion of positive–negative pairs ranked correctly, with half credit for a tie. A month with only one class has no such pairs. The report marks its AUC as undefined and names the absent class. Both reports account for the same rows.
 
 Another practical diagnostic for migration projects is "R-versus-Python disagreement analysis". Instead of only comparing aggregate metrics, identify rows where model outputs differ materially and inspect feature-level causes.
 
@@ -2655,27 +2998,42 @@ Time-aware modelling is where migrations often accidentally overstate gains. It 
 
 In R, many teams have hard-earned intuition for this. Keep that discipline and make it explicit in Python code.
 
-First principle: split policy belongs to the problem, not the model API. Define temporal cut rules in one place and reuse them across model variants.
+The split above uses 1 January 2025 at midnight UTC. A feature must have been available at its scoring instant, and any training outcome must have been available by the training cut. If a label takes a month to mature, an earlier scoring date alone cannot establish that the label was ready. Allow for that delay when selecting training rows.
+
+Run this replay after the preceding definitions. The seven dated observations and six frozen scores are synthetic. They test evaluation mechanics. The single pre-cut row would be insufficient to train a classifier. The complete executable experiment is `examples/temporal_evaluation.py`.
 
 ```python
-cut = pd.Timestamp("2025-01-01", tz="UTC")
-train = model_df.loc[model_df["as_of_date"] < cut].copy()
-test = model_df.loc[model_df["as_of_date"] >= cut].copy()
+model_df = pd.DataFrame([
+    (10, "2024-12-31T23:59:59Z", "A", 0),
+    (11, "2025-01-01T00:00:00Z", "A", 0),
+    (12, "2025-01-15T00:00:00Z", "A", 1),
+    (13, "2025-01-31T00:00:00Z", None, 1),
+    (14, "2025-02-01T00:00:00Z", "A", 1),
+    (15, "2025-02-02T00:00:00Z", "B", 1),
+    (16, "2025-02-10T00:00:00Z", "A", 1),
+], columns=KEY + ["segment", "churned"])
+scores = pd.DataFrame([
+    (11, "2025-01-01T00:00:00Z", 0.0),
+    (12, "2025-01-15T00:00:00Z", 0.2),
+    (13, "2025-01-31T00:00:00Z", 0.4),
+    (14, "2025-02-01T00:00:00Z", 0.6),
+    (15, "2025-02-02T00:00:00Z", 0.8),
+    (16, "2025-02-10T00:00:00Z", 1.0),
+], columns=KEY + ["score"])
+for frame in (model_df, scores):
+    frame["as_of_date"] = pd.to_datetime(frame["as_of_date"], utc=True)
+
+train, test = split(model_df)
+evaluation = align_scores(test, scores)
+bands = segment_bands(evaluation)
+months = monthly_auc(evaluation)
+print(bands.to_string(index=False, na_rep="missing"))
+print(months.to_string(index=False, na_rep="undefined"))
 ```
 
-Second principle: feature computation windows must respect scoring timestamp. If a feature uses future information, performance will look great and fail in production.
+Customer 10 precedes the cut. Customer 11 falls exactly on it and enters the test set. Of the six held-out rows, two are in segment A's first band. One churned, so its observed rate is 0.5. Customer 13 has no segment and remains visible in the second band. Increasing customer 12's score from 0.20 to 0.21 moves that positive outcome to the second band, leaving a rate of zero in A's first band. Both reports still account for six observations.
 
-A helpful code review question is: "Could this feature be computed at scoring time with only available data?" If the answer is unclear, document the availability assumption in code comments or feature metadata.
-
-Third principle: evaluate drift by period, not only overall. Migration outputs can look stable in aggregate and still drift month-by-month.
-
-```python
-monthly_auc = (
-    test.assign(score=p_cal)
-    .groupby(test["as_of_date"].dt.to_period("M").astype(str), as_index=False)
-    .apply(lambda d: roc_auc_score(d["churned"], d["score"]))
-)
-```
+In January both positives score above the sole negative, so AUC is 1. If the negative's score rises to 0.20, one pair ties and the other stays correctly ordered. AUC falls to 0.75. February has three positives and no negatives, so its AUC is undefined. With only negatives the reason becomes "no positives". These toy counts illustrate the calculation and its boundary. They provide no assurance of calibration or stability.
 
 A final temporal recommendation: keep one frozen "simulation replay" dataset for regression testing. Whenever feature logic changes, rerun the same historical windows and verify metric movement is expected. This is incredibly useful for avoiding accidental regressions while still allowing iterative improvement.
 
