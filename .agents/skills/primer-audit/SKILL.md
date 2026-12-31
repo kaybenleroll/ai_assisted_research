@@ -349,8 +349,13 @@ Independently apply Style Guide M2 to every listing and complete standalone
 script in each language, including single-language examples. Reconstruct the
 inventory from the reviewed code. Check how stage layout, whitespace, comments,
 named inputs and results and idiomatic operations help the reader follow each
-decision. Inspect the published layout, challenge exceptions and record the
-actual findings, reviewer and disposition using the procedure's M2 records.
+decision. Use the prose to predict the effect of a changed input and what
+should stay fixed. Trace both through the code. Challenge nested R calls
+where a native pipe would reveal the order, Python chains that hide a
+decision and Julia expressions that hide dimensions or mutation. Retain
+clear direct expressions and intentional teaching contrasts. Inspect the
+published layout, challenge exceptions and record the actual findings,
+reviewer and disposition using the procedure's M2 records.
 Revisit affected material after script-only changes too. Counts, matching
 fragments, passing runs and working tabs cannot establish readability.
 

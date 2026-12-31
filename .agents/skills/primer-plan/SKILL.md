@@ -65,8 +65,13 @@ languages, evidence plan, and open decisions. Explain why the proposed
 structure solves the reader's problem.
 
 Plan Style Guide M2 review even for a single language. Map every intended
-listing to its standalone script or explain its illustrative role. Before
-handoff, read each complete implementation independently, including shared
+listing to its standalone script or explain its illustrative role. Choose a
+change the reader can trace to a named result and an invariant. Plan an R
+native pipe for a clear sequence on one object, Python names or a readable
+method chain for decisions, and Julia expressions that expose relevant
+dimensions and mutation. Preserve direct calls and teaching contrasts where
+they serve the task. Before handoff, read each complete implementation
+independently, including shared
 scripts with several published stages. Check stage boundaries and whitespace,
 comments explaining assumptions and units, named inputs and results, and
 idiomatic data operations. Record concrete observations, revisions, decisions

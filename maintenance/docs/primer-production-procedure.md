@@ -145,8 +145,11 @@ the reader see a pattern or make a decision. Record the intended question and
 the decision to plot or use another teaching device; do not use a figure quota.
 Check that plots use the worked data, explain their message and limits, and have
 an accessible textual or tabular alternative. Review the actual rendered plots.
-For tabular examples, plan tidyverse R and pandas or polars Python by default,
-record reasoned exceptions, and plan pinned runnable dependencies and equivalent
+For each material example, plan a reader task under Style Guide M2. Identify
+an input the reader could change, the decision it tests, the result to
+interpret and what should stay fixed. For tabular examples, plan tidyverse R
+and pandas or polars Python by default, record reasoned exceptions, and plan
+pinned runnable dependencies and equivalent
 standalone examples in both languages when promised. Independently review each
 material data example in each language as a reader: trace the source table
 through each transformation to a named output and its interpretation, in both
@@ -228,8 +231,9 @@ programs.
 
 ### Code readability review
 
-Apply Style Guide M2 to each implementation in its own language. At the draft
-checkpoint, read every published listing in order and each complete standalone
+Apply [Style Guide M2](../../STYLE_GUIDE.md#markup-mechanics) to each
+implementation in its own language. At the draft checkpoint, read every
+published listing in order and each complete standalone
 script, including setup and verification outside the published regions. Read
 the rendered code too when available. State which outputs were inspected and
 return to any missing ones during render QA. Check where whitespace divides
@@ -238,6 +242,23 @@ inputs through idiomatic operations to named results and their interpretation.
 Explain the technical purpose, assumptions and units. Resolve material gaps
 before handoff. A passing run, matching bodies or M9 tabs cannot answer these
 questions.
+
+Read the surrounding explanation first. Choose a change that tests the
+example's purpose, such as moving one payment past a cut-off. Predict the
+named result and an invariant, then trace the code to check both. In this
+case the eligible total falls by the payment amount while the original ledger
+stays intact. Check that the reader can find the cut-off, its units and the
+reason for excluding later payments. For a syntax comparison, trace the same
+input through both forms and identify where their behaviour diverges.
+
+Follow the flow of one object through an R pipe, the decisions exposed by
+Python names or a method chain, or the dimensions and state of a Julia
+calculation. Check where splitting an expression would clarify a choice and
+where it would obscure a familiar formula. Record the concrete observation
+and its consequence in the existing M2 finding or adjacent prose. Keep
+execution, correspondence and rendered observations distinct from that
+judgement. For retrospective reviews, record the same trace at the inspected
+revision and identify unreviewed items and the disposition of each finding.
 
 In the first-draft checkpoint, use one line per script and name every listing
 it covers. Use the lower-case language tag, comma-separated Pandoc IDs or
