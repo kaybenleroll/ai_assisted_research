@@ -206,16 +206,22 @@ example execution run without network access.
 
 The opt-in `r-graph` profile is tagged
 `localhost/primers-r-graph-runtime:4.5.3` by default. It is derived from the
-minimal R runtime and adds pinned `igraph`, `tidygraph`, `ggraph`, and `dplyr`
-packages plus the native libraries needed by the plotting stack. Build and
-probe it with `just build-r-graph-runtime probe-r-graph-runtime`. Its purpose is
-to keep graph examples reproducible without enlarging every other R example
-environment. The probe imports the packages, checks their versions, constructs
-a Laplacian, mutates a tidy graph, and verifies the graph plotting stack with
-networking disabled.
-Tabular R examples may reuse this profile for dplyr, tidyr and ggplot2; its
-graph packages are extra dependencies. The build may need network access or a
-populated cache, while the probe and examples run offline.
+minimal R runtime and adds `igraph`, `tidygraph`, `ggraph`, `dplyr` and
+`lubridate` 1.9.5. The [direct package lock](../build/runtime/r-graph/packages.lock)
+records the expected versions. The inherited P3M snapshot of 23 April 2026
+supplies these packages and their transitive dependencies.
+
+Build and probe the profile with `just probe-r-graph-runtime`. Set
+`R_GRAPH_RUNTIME_IMAGE` to use a separate image tag. The build may need network
+access or a populated cache. The offline probe checks package versions,
+constructs a Laplacian and mutates a tidy graph. It also checks that
+`lubridate::floor_date` and `dplyr` group transactions on 1 and 28 February
+2025 together and count the 1 March transaction separately.
+
+Tabular R examples may reuse this profile for dplyr, lubridate, tidyr and
+ggplot2. After changing a pin, rebuild and probe the dependent `r-chain` image
+with `just build-r-chain-runtime probe-r-chain-runtime` and run
+`just examples-all` with the required profiles available.
 
 ### Julia Runtime
 
