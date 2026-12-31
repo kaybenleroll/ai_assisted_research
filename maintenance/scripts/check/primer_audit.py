@@ -221,10 +221,18 @@ def revision_findings(root: Path, source: Path, brief: Path, audit: Path) -> tup
 
 
 def squash_base_findings(root: Path, audit: Path, base: str) -> list[str]:
-    """Check whether source, numerical and retained review commits survive a squash."""
+    """Check whether source, scripts, numerical and retained review commits survive a squash."""
     try:
         text = audit.read_text(encoding="utf-8")
         revisions = {"source": resolve_revision(root, metadata(text, require_source=True)["Source revision"])}
+        brief = audit.with_name(audit.name.removesuffix(".audit.md") + ".brief.md")
+        if brief.is_file():
+            section = re.search(r"^## First-draft reader checkpoint[ \t]*$\n(.*?)(?=^##\s|\Z)",
+                                outside_fences(brief.read_text(encoding="utf-8")), re.M | re.S)
+            if section:
+                revision = re.search(r"^- Script revision:[ \t]*(\S+)[ \t]*$", section[1], re.M)
+                if revision:
+                    revisions["scripts"] = resolve_revision(root, revision[1])
         for line in NUMERICAL["records"](text):
             if line.startswith("- Numerical revision: "):
                 revisions["numerical"] = resolve_revision(root, line.split(":", 1)[1].strip())
@@ -302,7 +310,7 @@ def project_paths(root: Path, project: str) -> tuple[Path, Path, Path]:
     return source, brief, audit
 
 
-def checklist_findings(text: str, *, numerical_open: bool = False) -> list[str]:
+def checklist_findings(text: str, *, numerical_open: bool = False, code_open: bool = False) -> list[str]:
     """Validate decisions in the single current checklist section."""
     sections: list[list[str]] = []
     outlines: list[list[str]] = []
@@ -347,7 +355,8 @@ def checklist_findings(text: str, *, numerical_open: bool = False) -> list[str]:
             errors.append(f"audit: malformed {name} entry in checklist")
         else:
             decisions[name] = match.group(1)
-    if numerical_open:
+    if numerical_open or code_open:
+        subject = "numerical" if numerical_open else "M2"
         # A fenced example is not a decision, and whitespace must not hide a
         # duplicate or a conflicting ready declaration from this gate.
         fields = []
@@ -356,9 +365,9 @@ def checklist_findings(text: str, *, numerical_open: bool = False) -> list[str]:
             if field:
                 fields.append(field.group(1).strip("`* ").lower())
         if len(fields) != 1 or fields[0] != "not-ready":
-            errors.append("audit: unresolved numerical evidence requires exactly one unfenced Readiness decision: not-ready")
+            errors.append(f"audit: unresolved {subject} evidence requires exactly one unfenced Readiness decision: not-ready")
         if decisions.get("Release readiness") == "ready":
-            errors.append("audit: unresolved numerical evidence prevents ready status")
+            errors.append(f"audit: unresolved {subject} evidence prevents ready status")
     if decisions.get("Content gate") == "fail" and decisions.get("Release readiness") == "ready":
         errors.append("audit: Release readiness cannot be ready when Content gate is fail")
     if decisions.get("Structural gate") in ("fail", "not-checked") and decisions.get("Release readiness") == "ready":

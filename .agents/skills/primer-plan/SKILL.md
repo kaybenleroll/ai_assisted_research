@@ -64,6 +64,15 @@ exclusions, dependency-led route, qualitative depth, examples, cases, figures,
 languages, evidence plan, and open decisions. Explain why the proposed
 structure solves the reader's problem.
 
+Plan Style Guide M2 review even for a single language. Map every intended
+listing to its standalone script or explain its illustrative role. Before
+handoff, read each complete implementation independently, including shared
+scripts with several published stages. Check stage boundaries and whitespace,
+comments explaining assumptions and units, named inputs and results, and
+idiomatic data operations. Record concrete observations, revisions, decisions
+and reasoned exceptions in the brief using the production procedure's M2
+records. Keep execution and rendered presentation evidence separate.
+
 For equivalent implementations in multiple languages, plan their HTML pairing
 under Style Guide M9, with explicit language labels and all complete examples
 available without JavaScript and in print/PDF. Include primer-specific rendered

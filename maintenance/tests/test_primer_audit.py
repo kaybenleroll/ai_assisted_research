@@ -298,12 +298,16 @@ class PrimerAuditTests(unittest.TestCase):
             source = root / "primer.md"
             source.write_text("source\n")
             base = self.commit(root, "source")
-            audit = root / "audit.md"
+            audit = root / "primer.audit.md"
             audit.write_text(f"- Source revision: {base}\n")
             review = self.commit(root, "review")
             audit.write_text(f"- Source revision: {base}\n- Retained review: {review} | Alex\n")
             self.assertEqual(MODULE.squash_base_findings(root, audit, review), [])
+            (root / "primer.brief.md").write_text(
+                f"## First-draft reader checkpoint\n- Script revision: {review}\n"
+                f"## Earlier evidence\n- Script revision: {base}\n")
             errors = MODULE.squash_base_findings(root, audit, base)
+            self.assertTrue(any("scripts" in issue and review in issue for issue in errors))
             self.assertTrue(any("retained review" in issue and review in issue for issue in errors))
 
     def test_squash_guard_reports_shallow_ancestry_as_unverified(self):
@@ -625,7 +629,7 @@ class PrimerAuditTests(unittest.TestCase):
                 path.write_text(path.read_text().replace(old_revision, revision), encoding="utf-8")
             fixture_digest = hashlib.sha256(audit.read_bytes()).hexdigest()
             checker = root / "maintenance/scripts/check/primer_audit.py"
-            for helper in ("primer_numerical.py", "primer_markdown.py"):
+            for helper in ("primer_numerical.py", "primer_markdown.py", "primer_code_review.py"):
                 shutil.copyfile(SCRIPT.with_name(helper), checker.with_name(helper))
             checker.write_text(SCRIPT.read_text().replace(original_digest, fixture_digest), encoding="utf-8")
             # Pin the rebound fixture pair only in this temporary checkout.
@@ -646,7 +650,8 @@ class PrimerAuditTests(unittest.TestCase):
                 return subprocess.run(["python3", "-I", str(checker), "--repo-root", str(root),
                                        "--project", name], text=True, capture_output=True)
             name = "primer_pi_coding_agent"
-            self.assertEqual(project(name).returncode, 0)
+            result = project(name)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             base = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, check=True,
                                   text=True, capture_output=True).stdout.strip()
             # Exercise the actual changed-discovery recipe with a genuine legacy project.

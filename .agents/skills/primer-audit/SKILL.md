@@ -345,6 +345,15 @@ Record what was inventoried, independently verified or sampled, with exact
 locations and limits; an inventory is not verification of every claim.
 For code, map published snippets to tests or state that they are illustrative;
 check fixtures, dependencies, ordering conventions, and expected results.
+Independently apply Style Guide M2 to every listing and complete standalone
+script in each language, including single-language examples. Reconstruct the
+inventory from the reviewed code. Check how stage layout, whitespace, comments,
+named inputs and results and idiomatic operations help the reader follow each
+decision. Inspect the published layout, challenge exceptions and record the
+actual findings, reviewer and disposition using the procedure's M2 records.
+Revisit affected material after script-only changes too. Counts, matching
+fragments, passing runs and working tabs cannot establish readability.
+
 Inventory each intended equivalent-language group against Style Guide M9:
 check consecutive fences, explicit language labels, intervening prose and
 preserved fragment IDs, then inspect the actual rendered grouping and behaviour.
