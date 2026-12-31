@@ -41,6 +41,10 @@ check-codex-routing-hook-tests:
 check-new-primer-tests:
   python3 -m unittest discover -s maintenance/tests -p test_new_primer.py
 
+# Check brief metadata and the concept matrix before audit handoff.
+check-primer-brief brief:
+  python3 -I maintenance/scripts/check/primer_evidence.py --brief-only "{{brief}}"
+
 # Validate a tracked brief and its revision-bound audit.  This is structural only.
 check-primer-evidence brief audit:
   python3 -I maintenance/scripts/check/primer_evidence.py "{{brief}}" "{{audit}}"
@@ -49,8 +53,13 @@ check-primer-evidence brief audit:
 primer-draft-check brief revision source:
   python3 -I maintenance/scripts/check/primer_draft_check.py "{{brief}}" --source-revision "{{revision}}" --source "{{source}}"
 
+# Check a proposed review assignment before dispatch.
+primer-review-preflight brief revision source record:
+  python3 -I maintenance/scripts/check/primer_review_preflight.py "{{brief}}" "{{revision}}" "{{source}}" "{{record}}"
+
 check-primer-draft-check-tests:
   python3 -I -m unittest discover -s maintenance/tests -p 'test_primer_draft_check.py'
+  python3 -I -m unittest discover -s maintenance/tests -p 'test_primer_review_preflight.py'
 
 # Run the repeatable checks for one primer; optionally override its complete build recipe.
 primer-audit project $build_recipe="":
@@ -64,8 +73,7 @@ primer-audit project $build_recipe="":
   source_name="$(sed -n 's/^SOURCE_MD[[:space:]]*:=[[:space:]]*"\([^"]*\)"/\1/p' "$root/{{project}}/Justfile")"
   source_rel="{{project}}/$source_name"
   source="$root/$source_rel"
-  audit_revision="$(sed -n 's/^- Source revision: //p' "$audit" | head -n 1)"
-  audit_revision="${audit_revision//\`/}"
+  audit_revision="$(python3 -I "$root/maintenance/scripts/check/primer_audit.py" --print-source-revision "$audit")"
   python3 -I maintenance/scripts/check/primer_draft_check.py "$brief" --source "$source" --source-revision "$audit_revision" --audit-legacy-registry "$root/maintenance/docs/primer-draft-check-legacy.json"
   python3 -I maintenance/scripts/check/primer_evidence.py "$brief" "$audit"
   python3 -I maintenance/scripts/check/primer_audit.py --repo-root "$root" --project "{{project}}"
@@ -193,8 +201,7 @@ check-primer-evidence-changed:
         exit 1
       fi
       source_name="$(sed -n 's/^SOURCE_MD[[:space:]]*:=[[:space:]]*"\([^"]*\)"/\1/p' "$root/$project/Justfile")"
-      audit_revision="$(sed -n 's/^- Source revision: //p' "$root/$audit" | head -n 1)"
-      audit_revision="${audit_revision//\`/}"
+      audit_revision="$(python3 -I "$root/maintenance/scripts/check/primer_audit.py" --print-source-revision "$root/$audit")"
       python3 -I "$root/maintenance/scripts/check/primer_draft_check.py" "$root/$brief" --source "$root/$project/$source_name" --source-revision "$audit_revision" --audit-legacy-registry "$root/maintenance/docs/primer-draft-check-legacy.json"
       python3 -I "$root/maintenance/scripts/check/primer_evidence.py" "$root/$brief" "$root/$audit"
       python3 -I "$root/maintenance/scripts/check/primer_audit.py" --repo-root "$root" --project "$project"
@@ -279,6 +286,7 @@ lint-prose *FILES:
 # Assert each House rule's passing and failing fixture
 lint-prose-test:
   bash maintenance/scripts/lint.sh --prose-test
+  python3 -I -m unittest discover -s maintenance/tests -p test_lint_prose_report.py
 
 # Check changed Markdown and the full offline link baseline
 lint-changed:

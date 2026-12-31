@@ -46,6 +46,9 @@ class CheckpointTests(unittest.TestCase):
             check.mkdir(parents=True)
             shutil.copytree(repository / 'maintenance/build', root / 'maintenance/build')
             shutil.copy(PATH, check / PATH.name)
+            shutil.copy(PATH.with_name("primer_markdown.py"), check)
+            for helper in ("primer_audit.py", "primer_numerical.py"):
+                shutil.copy(PATH.with_name(helper), check)
             shutil.copy(repository / 'maintenance/scripts/check/primer_minor_waiver.py', check)
             docs = root / 'maintenance/docs'
             docs.mkdir(parents=True)
@@ -68,13 +71,18 @@ class CheckpointTests(unittest.TestCase):
             subprocess.run(['git', '-C', directory, 'commit', '-qm', 'source'], check=True)
             revision = subprocess.check_output(['git', '-C', directory, 'rev-parse', 'HEAD'], text=True).strip()
             (project / 'primer_test.brief.md').write_text(BASE.replace('abcdef123', revision).replace('- Source SHA-256:', '- Source path: primer_test/primer_test.md\n- Source SHA-256:'))
-            (project / 'primer_test.audit.md').write_text(f'- Source revision: `{revision}`\n')
+            audit = project / 'primer_test.audit.md'
+            audit.write_text(f'```md\n- Source revision: deadbeef\n```\n- Source revision: `{revision}`\n')
             (check / 'primer_evidence.py').write_text('import sys\nprint("REACHED EVIDENCE")\nsys.exit(7)\n')
             accepted = subprocess.run(['just', '--justfile', str(root / 'Justfile'), 'primer-audit', 'primer_test'], cwd=root, capture_output=True, text=True, env=env)
             self.assertIn('REACHED EVIDENCE', accepted.stdout, accepted.stderr)
+            changed_env = dict(env, BASE_REF=revision)
+            subprocess.run(['git', '-C', directory, 'add', str(project / 'primer_test.brief.md'), str(audit)], check=True)
+            changed = subprocess.run(['just', '--justfile', str(root / 'Justfile'), 'check-primer-evidence-changed'],
+                                     cwd=root, capture_output=True, text=True, env=changed_env)
+            self.assertIn('REACHED EVIDENCE', changed.stdout, changed.stderr)
             (project / 'primer_test.brief.md').write_text('# Changed scope\n\n' + (project / 'primer_test.brief.md').read_text())
             subprocess.run(['git', '-C', directory, 'add', str(project / 'primer_test.brief.md'), str(project / 'primer_test.audit.md')], check=True)
-            changed_env = dict(env, BASE_REF=revision)
             changed = subprocess.run(['just', '--justfile', str(root / 'Justfile'), 'check-primer-evidence-changed'], cwd=root, capture_output=True, text=True, env=changed_env)
             self.assertNotEqual(changed.returncode, 0)
             self.assertIn('Brief SHA-256 does not match', changed.stdout, changed.stderr)
@@ -230,6 +238,22 @@ class CheckpointTests(unittest.TestCase):
         self.assertTrue(module.validate(BASE, 'abcdef123', b'dirty source'))
         self.assertTrue(module.validate(BASE.replace('- Source SHA-256:', '- Missing SHA-256:'), 'abcdef123', b'source'))
 
+    def test_fence_examples_cannot_supply_checkpoint_or_subchecks(self):
+        for marker in ('```', '~~~'):
+            with self.subTest(marker=marker):
+                opening = marker + 'markdown\n'
+                closing = marker + '\n'
+                fenced = opening + BASE.replace(hashlib.sha256(b'').hexdigest(),
+                                                hashlib.sha256(opening.encode()).hexdigest()) + closing
+                self.assertIn('expected exactly one First-draft reader checkpoint section',
+                              module.validate(fenced, 'abcdef123', b'source'))
+                subchecks = SUBCHECK_RECORDS.split('\n', 1)[1]
+                hidden = BASE.replace(subchecks, opening + subchecks + closing)
+                self.assertTrue(any('missing subcheck' in error for error in module.validate(hidden)))
+                example = opening + '## First-draft reader checkpoint\n- Source revision: deadbeef\n' + closing
+                genuine = BASE.replace(hashlib.sha256(b'').hexdigest(), hashlib.sha256(example.encode()).hexdigest())
+                self.assertEqual(module.validate(example + genuine, 'abcdef123', b'source'), [])
+
     def test_v1_baselines_are_exact_and_still_validated(self):
         root = PATH.parents[3]
         for path in module.V1_BASELINE:
@@ -350,6 +374,7 @@ class CheckpointTests(unittest.TestCase):
             lines[baseline.lineno - 1:baseline.end_lineno] = ['LEGACY_BASELINE = ' + registry.read_text() + '\n']
             script = root / 'checker.py'
             script.write_text(''.join(lines))
+            shutil.copy(PATH.with_name("primer_markdown.py"), root)
             legacy = ['python3', '-I', str(script), str(brief), '--source-revision', revision, '--source', str(source), '--audit-legacy-registry', str(registry)]
             self.assertEqual(subprocess.run(legacy, capture_output=True).returncode, 0)
             registry.write_text('{}')

@@ -6,7 +6,11 @@ import hashlib
 import json
 import re
 import subprocess
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from primer_markdown import outside_fences
 
 LEGACY_BASELINE = {'primer_actuarial_general_insurance/primer_actuarial_general_insurance.brief.md': {'brief_sha256': '7b3b618a3644e7cf3e7ea16a7c4cde1b7aeea49f4e9e2ca175ddf5c954e929e9',
                                                                                     'source_sha256': '1947f1400ce26ff88a03e770f0674883eeb5b0a19693e075ae71d3362978f150'},
@@ -48,10 +52,11 @@ def meaningful(value: str) -> bool:
 
 def validate(text: str, expected_revision: str | None = None, source_bytes: bytes | None = None, allow_v1: bool = False) -> list[str]:
     errors = []
-    headings = re.findall(r"^## First-draft reader checkpoint[ \t]*$", text, re.M)
+    visible = outside_fences(text)
+    headings = re.findall(r"^## First-draft reader checkpoint[ \t]*$", visible, re.M)
     if len(headings) != 1:
         return ["expected exactly one First-draft reader checkpoint section"]
-    match = re.search(r"^## First-draft reader checkpoint\s*$\n(.*?)(?=^##\s|\Z)", text, re.M | re.S)
+    match = re.search(r"^## First-draft reader checkpoint\s*$\n(.*?)(?=^##\s|\Z)", visible, re.M | re.S)
     if not match:
         return ["missing First-draft reader checkpoint section"]
     section = match.group(1)
@@ -153,7 +158,7 @@ def main() -> int:
         configured = re.findall(r'^SOURCE_MD[ \t]*:=[ \t]*"([^"\n]+)"', justfile.read_text(encoding="utf-8"), re.M)
         if not brief.name.endswith(".brief.md") or len(configured) != 1 or source != (brief.parent / configured[0]).resolve():
             raise ValueError("source must be the brief's corresponding primer source")
-        section = re.search(r"^## First-draft reader checkpoint[ \t]*$\n(.*?)(?=^##\s|\Z)", text, re.M | re.S)
+        section = re.search(r"^## First-draft reader checkpoint[ \t]*$\n(.*?)(?=^##\s|\Z)", outside_fences(text), re.M | re.S)
         paths = re.findall(r"^- Source path:[ \t]*(.*?)[ \t]*$", section.group(1), re.M) if section else []
         if paths != [relative]:
             raise ValueError("recorded source path does not match repository source")

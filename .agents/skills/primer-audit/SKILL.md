@@ -21,6 +21,11 @@ Read `maintenance/docs/primer-production-procedure.md`,
 `STYLE_GUIDE.md`. Record the reviewed source revision and brief revision, not
 only a branch name; the audit itself is a tracked artefact.
 
+Before formal review, verify the assignment and run the primer review preflight
+in `maintenance/docs/agent-collaboration.md` against the proposed source and
+brief. Resolve failures before proceeding. Label preliminary or self-review
+work accordingly.
+
 Apply the production procedure's model routing from the outset. Recommend the
 highest available reasoning capability permitted for the work, at high effort,
 for independent substantive content review, including a standalone audit. Use

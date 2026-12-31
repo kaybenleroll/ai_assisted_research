@@ -138,6 +138,33 @@ class PrimerAuditTests(unittest.TestCase):
                 ["audit:2: locator line 3 exceeds primer.md (2 lines)"],
             )
 
+    def test_fenced_heading_does_not_hide_later_live_locator(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "primer.md").write_text("one\ntwo\n", encoding="utf-8")
+            audit = root / "audit.md"
+            audit.write_text(
+                "## Adversarial depth gate\nprimer.md:1\n"
+                "```markdown\n## Example heading\n```\n"
+                "primer.md:999999\n## Next section\nabsent.md:1\n", encoding="utf-8")
+            self.assertEqual(MODULE.locator_findings(root, audit),
+                             ["audit:6: locator line 999999 exceeds primer.md (2 lines)"])
+
+    def test_fenced_locators_are_ignored_but_unfenced_locators_are_checked(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "primer.md").write_text("one\ntwo\n", encoding="utf-8")
+            audit = root / "audit.md"
+            audit.write_text(
+                "~~~md\n## Adversarial depth gate\nabsent.md:1\n~~~\n"
+                "## Adversarial depth gate\n```md\nabsent.md:1 primer.md:2\n```\n"
+                "primer.md:2\n", encoding="utf-8")
+            self.assertEqual(MODULE.locator_findings(root, audit), [])
+            self.assertEqual(MODULE.impacted_locators(root, audit, [(2, 2)]), ["audit:9: primer.md:2"])
+            audit.write_text(audit.read_text(encoding="utf-8") + "absent.md:1\n", encoding="utf-8")
+            self.assertEqual(MODULE.locator_findings(root, audit),
+                             ["audit:10: locator file does not exist: absent.md"])
+
     def git_repo(self, root):
         registry = root / "maintenance/docs/primer-audit-legacy.json"
         registry.parent.mkdir(parents=True, exist_ok=True)
@@ -151,6 +178,32 @@ class PrimerAuditTests(unittest.TestCase):
         subprocess.run(["git", "commit", "-qm", message], cwd=root, check=True)
         return subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, text=True,
                               capture_output=True, check=True).stdout.strip()
+
+    def test_source_revision_cli_requires_one_unfenced_commit_like_field(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            audit = Path(temporary) / "audit.md"
+            command = [sys.executable, "-I", str(SCRIPT), "--print-source-revision", str(audit)]
+            example = "~~~md\n- Source revision: deadbeef\n- `Source  revision`: deadbeef\n~~~\n"
+            actual = "- Source revision: `abcdef123`\n"
+            for key in ("Source revision", "Source  revision", "`Source revision`", "`Source  revision`"):
+                with self.subTest(key=key):
+                    field = f"- {key}: `abcdef123`\n"
+                    audit.write_text(example + field, encoding="utf-8")
+                    result = subprocess.run(command, capture_output=True, text=True)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(result.stdout, "abcdef123\n")
+                    audit.write_text(actual + field, encoding="utf-8")
+                    result = subprocess.run(command, capture_output=True, text=True)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertEqual(result.stdout, "")
+                    self.assertIn("duplicate Source revision", result.stderr)
+            for text in (example, "- Source revision: HEAD\n", "- `Source revision`: $(echo abcdef123)\n"):
+                with self.subTest(text=text):
+                    audit.write_text(text, encoding="utf-8")
+                    result = subprocess.run(command, capture_output=True, text=True)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertEqual(result.stdout, "")
+                    self.assertIn("Source revision", result.stderr)
 
     def test_revision_and_source_content_are_bound_to_git(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -280,6 +333,11 @@ class PrimerAuditTests(unittest.TestCase):
             (root / "example.jl").write_text("one\ntwo\n", encoding="utf-8")
             write(locator="primer.md:1 and example.jl:1–2")
             self.assertEqual(MODULE.case_findings(root, source, case), [])
+            write(locator="primer.md:1\n```md\n- Current source revision: deadbeef\n"
+                          "<!-- current locators: end -->\nabsent.md:1\n```\nprimer.md:2")
+            self.assertEqual(MODULE.case_findings(root, source, case), [])
+            write(locator="~~~\nprimer.md:1\n~~~")
+            self.assertTrue(MODULE.case_findings(root, source, case))
             for kwargs in ({"rev": "abcdef123456789"}, {"sha": "0" * 64},
                            {"locator": "missing.md:1"}, {"locator": "primer.md:0"},
                            {"locator": "primer.md:1–3"}, {"locator": "primer.md:2–1"},
@@ -405,6 +463,8 @@ class PrimerAuditTests(unittest.TestCase):
             registry = root / "maintenance/docs/primer-audit-legacy.json"
             test_script = root / "maintenance/scripts/check/checker.py"
             test_script.parent.mkdir(parents=True, exist_ok=True)
+            for helper in ("primer_numerical.py", "primer_markdown.py"):
+                shutil.copyfile(SCRIPT.with_name(helper), test_script.with_name(helper))
             def run(target=audit):
                 return subprocess.run(["python3", "-I", str(test_script), "--repo-root", str(root),
                                        "--source", str(source), "--brief", str(brief),
@@ -550,6 +610,8 @@ class PrimerAuditTests(unittest.TestCase):
                 path.write_text(path.read_text().replace(old_revision, revision), encoding="utf-8")
             fixture_digest = hashlib.sha256(audit.read_bytes()).hexdigest()
             checker = root / "maintenance/scripts/check/primer_audit.py"
+            for helper in ("primer_numerical.py", "primer_markdown.py"):
+                shutil.copyfile(SCRIPT.with_name(helper), checker.with_name(helper))
             checker.write_text(SCRIPT.read_text().replace(original_digest, fixture_digest), encoding="utf-8")
             registry = root / "maintenance/docs/primer-audit-legacy.json"
             registry.write_text((repository / "maintenance/docs/primer-audit-legacy.json").read_text().replace(
