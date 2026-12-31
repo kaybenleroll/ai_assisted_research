@@ -25,7 +25,7 @@
 - Figures, tables, and equations: <planned items and purpose>
 - Languages and executable examples: <language/runtime and test intention>
 - Code readability plan: <map each listing and script by language, identify the named input,
-  key decisions and intended output, and justify illustrative material>
+  key decisions, a changed input, expected result and invariant, and justify illustrative material>
 - Evidence plan: <claims, primary sources, calculations, and freshness checks>
 - Open decisions: <question, options, and evidence needed>
 
