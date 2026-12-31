@@ -1,8 +1,8 @@
 # Primer Brief: Actuarial Health Insurance
 
 - Issue and milestone: #1007 (planning); related #1008 (integration), #1016 (medical pricing), #1017 (liabilities and monitoring), #1018 (other health products), #1009 (independent audit).
-- Brief revision: health-draft-3, reader checkpoint on 31 December 2026.
-- Draft source: `c0c09ec51beb3667139f92b3aa6a26fd773fb9be`. The original planning baseline was `7314bd24bfe976c70e08d64f8973ab0b7d1c76de`.
+- Brief revision: health-draft-4, source metadata corrected on 31 December 2026. The original planning baseline was `7314bd24bfe976c70e08d64f8973ab0b7d1c76de`.
+- Source revision: c0c09ec51beb3667139f92b3aa6a26fd773fb9be
 - Tracked path: `primer_actuarial_health_insurance/primer_actuarial_health_insurance.brief.md`.
 - Reader: the project owner, with general technical literacy and no assumed actuarial or healthcare expertise. The issue records the reader and preference for a substantial practical introduction rather than an exam guide.
 - Prerequisites: arithmetic and basic comfort with tables; explain probability, rates, exposure, discounting and conditional survival as needed. Familiarity with Python or R helps reproduce examples, but neither is needed to follow the reasoning. The user's actuarial background is not assumed.
@@ -96,7 +96,7 @@ On 31 December 2026 the team reviewed the draft against the reader promise and t
 - Source revision: c0c09ec51beb3667139f92b3aa6a26fd773fb9be
 - Source path: primer_actuarial_health_insurance/primer_actuarial_health_insurance.md
 - Source SHA-256: fe93251fb5c73790c524450d7b4f560ba9e352e6284064b328838550c5bf4d9b
-- Brief SHA-256: 368aa5cb2ec6a6cee041c5b17c26b7c5716ab66e61522039176bd263999c13a7
+- Brief SHA-256: f831a2f3ab40846615fd2be8ca726921e54833fc1db308667a14b7d5ef61df41
 
 | Category | Status | Evidence or rationale |
 |---|---|---|

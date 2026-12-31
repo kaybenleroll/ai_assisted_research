@@ -1,16 +1,17 @@
 # Primer audit: Actuarial Health Insurance
 
 - Issue and milestone: #1009 (independent audit and release) following #1007 (plan), #1008 (integration), #1016 (medical pricing), #1017 (claims and monitoring) and #1018 (longer-term products).
-- Audit revision: health-review-4
+- Audit revision: health-review-5
 - Audit schema: 2
 - Source revision: c0c09ec51beb3667139f92b3aa6a26fd773fb9be
 - Tracked path: `primer_actuarial_health_insurance/primer_actuarial_health_insurance.audit.md`
 - Starting branch: `feature/1008-actuarial-health-integration`
-- Reviewer(s): Codex health_independent_audit, independent of primer and example authorship.
+- Reviewer(s): Codex health_independent_audit, independent of primer and example authorship, through health-review-4. Codex health_reconcile prepared the metadata correction only.
 - Date: 2026-12-31
 - Reviewed revision: c0c09ec51beb3667139f92b3aa6a26fd773fb9be
 - Brief reviewed: `primer_actuarial_health_insurance/primer_actuarial_health_insurance.brief.md`, health-draft-3 at `7c95193c575d2a369a4aba9b557aa89261980d07`. Canonical checkpoint SHA-256 `368aa5cb2ec6a6cee041c5b17c26b7c5716ab66e61522039176bd263999c13a7`.
-- Review boundary: whole-source review at `ebb47b0` followed by a brief correction and a scoped second audit of the revised passages, dependencies, evidence and published pair. All locator roles were checked at `c0c09ec`. The latest review covers the standalone example changes at `8bd031f8de837f19af1f7f211a6eb527713d2b44`. The coordinated commands were repeated at `07f0ef9` after these changes and the checkpoint update.
+- Current brief: health-draft-4 at the same path. Canonical checkpoint SHA-256 `f831a2f3ab40846615fd2be8ca726921e54833fc1db308667a14b7d5ef61df41`. Independent review of the revised binding is pending.
+- Review boundary: health-review-4 at `0e68dcc` records the whole-source review at `ebb47b0` followed by a brief correction and a scoped second audit of the revised passages, dependencies, evidence and published pair. All locator roles were checked at `c0c09ec`. The last independent review covers the standalone example changes at `8bd031f8de837f19af1f7f211a6eb527713d2b44`. The coordinated commands were repeated at `07f0ef9` after these changes and the checkpoint update.
 - Teaching-case contract: `primer_actuarial_health_insurance/case-contract.md` at the source revision, including the proposed inputs and transfer cases.
 - Core-concept depth matrix: brief lines 157–181 at `7c95193`, R1–R8 and H01–H25.
 
@@ -218,6 +219,7 @@ On 31 December 2026 health_independent_audit compared the example changes from h
 | 17f18f3 to 8bd031f | medical_risk 172–180 and 175–186 | R4 H25 and H15 at 1774–1786, 1790–1801 | I checked reductions of 18/180 and 12/120 against the fall from 17,397.60 to 15,657.84. Changing the allocation while keeping 270 months failed both checks as intended | The smaller forecast still requires matching actual exposure |
 | 17f18f3 to 8bd031f | income_duration 216–223 and 235–242 | R5 H24 at 2198–2209 and the distinction from H16 | With 100 initial members the two leaver counts differ by 10. I checked this against 1,100 of claims difference at 110 each and reversed the direction under changed retention | No inference about the cause of leaving or payments for an existing spell |
 | 61be0d8 to 7c95193 | Brief 88, 90, 93, 106, 109–111 only | R1–R5 repairs above and retained R1–R8 coverage | I compared the complete brief diff. B109–111 agrees with my independent script snapshots and altered-input results. B90 distinguishes the earlier complete run from the ten changed entries. The published source, all 25 obligations now at B157–181 and their 100 locator roles retain the same meaning | The checkpoint records a separate figure comparison, without a new visual inspection by this reviewer |
+| 7c95193 to health-draft-4 | Brief 4–5 and 99 | The header and checkpoint identify the source for R1–R8 and H01–H25 | On 31 December 2026 health_reconcile compared the two briefs line by line. Only the revision label, planning baseline placement, source field and canonical digest changed. The source, HTML and PDF match the Git blobs at `c0c09ec` | Independent review of the binding and retained evidence is pending. No new numerical or teaching checks |
 
 | Evidence and affected rows | Retained or newly reviewed/executed | Revision, method, result and reason for retention | Limits or outstanding checks |
 |---|---|---|---|
@@ -259,7 +261,7 @@ A reader can answer the opening question, reproduce the medical estimate without
 
 | Gate | Decision | Required evidence or limitation |
 |---|---|---|
-| Brief and audit binding | pass | Current source, outputs and brief digests matched. The revised matrix retains every route |
+| Brief and audit binding | pending | The last independent comparison covered health-draft-3. Check health-draft-4 against that baseline and confirm the retained evidence before release |
 | Route/concept gate | pass | All eight routes and 25 concepts verified for their promised actions |
 | Structure | pass | Both contents lists, all top-level boundaries and child purposes examined |
 | Locator validity | pass | Human semantic review and standalone Git-backed validation complete. The combined command passed at `07f0ef9` |
@@ -268,11 +270,11 @@ A reader can answer the opening question, reproduce the medical estimate without
 | Accessibility | sampled | Structured tables, labelled code, figure alternatives, retained browser evidence and visual sample. No accessibility certification |
 | Sources | partial | The scoped note and revised citations are supported. See the limits in B23 and B113 |
 | Links | not-checked comprehensively | Scoped offline links passed at `07f0ef9`. Scoped online evidence outstanding |
-| Revision review | affected scope reviewed | Any subsequent relevant change needs review |
+| Revision review | pending | The independent reviewer must assess the metadata correction and any further changes under #1071 (numerical reconciliation) |
 | Handoff | not-ready | Coordinator owns the remaining release work |
 
-- Content gate: **pass**
-- Structural gate: **pass**
+- Content gate: **pass** at health-review-4 against health-draft-3.
+- Structural gate: **pass** at health-review-4 against health-draft-3.
 - Release readiness: **not-ready**
 
 ## Execution and render evidence
