@@ -100,7 +100,9 @@ def _historical_rows(root: Path, source: Path, brief: Path, audit: Path, revisio
     historical = audit.parent.parent == root and evidence.historical_pair(brief, audit, pair=tuple(old))
     data = source.read_bytes()
     legacy = historical and draft.approved_legacy(brief.relative_to(root).as_posix(), old[0], data)
-    errors = [] if legacy else draft.validate(old_brief, revision, data, historical=historical, project=source.parent)
+    # Only concept rows can be retained. The current draft and audit must
+    # cover code afresh, including changed scripts at a new script revision.
+    errors = [] if legacy else draft.validate(old_brief, revision, data, check_code=False)
     metadata = evidence._metadata(outside_fences(old_audit), evidence.AUDIT_FIELDS, errors, "audit")
     if errors or any(metadata.get(key) != revision for key in ("Source revision", "Reviewed revision")):
         raise ValueError("retained review must use the same source revision and valid historical evidence")

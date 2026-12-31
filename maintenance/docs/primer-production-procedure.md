@@ -257,6 +257,24 @@ For example, a shared R script might produce the following draft record.
 - M2 r | #ledger, #paid | examples/runoff.R | revised | A blank line separates the ledger from settlement. The cut-off comment explains why later cash is excluded. | The join preserves `line_id` and the grouped sum names `paid_cents`.
 ```
 
+Record a script revision whenever there is a script or an example manifest,
+even if the manifest runs only Markdown fences. For a registered fence in a
+companion document use its primer-relative path and fragment, such as
+`notes.md#settlement`, in the listing field. The script revision binds that
+companion file and the manifest. For a fence in the main Markdown continue
+to use its ID, with its body bound by the source revision.
+
+An item without a scope mapping requires a formal reviewer assigned the whole
+primer. For a narrower assignment, map every listing and script to its routes
+or concepts in the first-draft checkpoint before dispatch. For example, use
+`- Code scope: R3, R4/H09 | #ledger, #paid, examples/runoff.R` when all three
+items serve both scopes. Use separate records for different scopes and name
+each item only once. The assigned reviewer must cover every declared scope
+for every item in their finding. Preflight excludes overlapping disclosed
+authorship. Reviewers must check that the declarations describe the actual
+work, including shared stages and dependencies. A check can compare declared
+IDs but cannot establish whether a mapping is true or complete.
+
 The formal reviewer independently reconstructs the inventory, checks each
 listing, full script, exception and relevant rendered layout, then records
 their own findings in the audit. Include the assigned reviewer and the effect
@@ -273,7 +291,8 @@ and script inspected. Different stages can have different anchors. For
 `not-checked` explain the missing inspection and what remains. Recheck changes
 to either form, including script-only changes. The formal assignment binds
 the entire brief, including its script commit, which can differ from the
-Markdown commit.
+Markdown commit. Retaining unchanged concept rows does not carry forward
+M2 findings. Record current code review even when the prose is unchanged.
 
 The draft and Git-backed audit checks reconcile coverage, language, quotations
 and current bytes. They recognise top-level backtick and tilde fences with

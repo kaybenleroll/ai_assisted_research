@@ -303,7 +303,9 @@ class PrimerAuditTests(unittest.TestCase):
             review = self.commit(root, "review")
             audit.write_text(f"- Source revision: {base}\n- Retained review: {review} | Alex\n")
             self.assertEqual(MODULE.squash_base_findings(root, audit, review), [])
-            (root / "primer.brief.md").write_text(f"- Script revision: {review}\n")
+            (root / "primer.brief.md").write_text(
+                f"## First-draft reader checkpoint\n- Script revision: {review}\n"
+                f"## Earlier evidence\n- Script revision: {base}\n")
             errors = MODULE.squash_base_findings(root, audit, base)
             self.assertTrue(any("scripts" in issue and review in issue for issue in errors))
             self.assertTrue(any("retained review" in issue and review in issue for issue in errors))

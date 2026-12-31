@@ -40,7 +40,7 @@ def listings(text: str) -> dict[str, tuple[str, str]]:
     for start, end, info in fenced_blocks(lines):
         if end is None:
             raise ValueError(f"unclosed fence at L{start + 1}")
-        fields = info.strip("{}").split()
+        fields = [part.strip("{}") for part in info.split()]
         if info.startswith("{"):
             tags = [field[1:] for field in fields if field.startswith(".")
                     and field not in {".numberLines", ".number-lines", ".lineAnchors"}]
@@ -61,8 +61,8 @@ def listings(text: str) -> dict[str, tuple[str, str]]:
     return result
 
 
-def scripts(project: Path, revision: str | None) -> dict[str, tuple[str, str]]:
-    """Include unregistered scripts and registered scripts outside examples/."""
+def scripts(project: Path, revision: str | None, source_name: str | None = None) -> dict[str, tuple[str, str]]:
+    """Bind the manifest, standalone scripts and executable companion fences."""
     def git(*args):
         return subprocess.check_output(["git", "-C", str(project), *args], stderr=subprocess.PIPE)
 
@@ -71,16 +71,24 @@ def scripts(project: Path, revision: str | None) -> dict[str, tuple[str, str]]:
                 if name == MANIFEST or Path(name).suffix.lower() in SCRIPT_TYPES}
 
     paths = candidates(git("ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "examples"))
+    result = {}
+    companions = set()
     if (project / MANIFEST).is_file():
         runner = Path(__file__).resolve().parents[2] / "build/examples/run.py"
         root = Path(git("rev-parse", "--show-toplevel").decode().strip())
         entries = runpy.run_path(str(runner))["load_manifest"](project, root)
         paths.add(MANIFEST)
-        paths.update(entry["source"].relative_to(project.resolve()).as_posix()
-                     for entry in entries if entry["code"] is None)
+        for entry in entries:
+            name = entry["source"].relative_to(project.resolve()).as_posix()
+            if entry["code"] is None:
+                paths.add(name)
+            elif name != source_name:
+                paths.add(name)
+                companions.add(name)
+                result[f"{name}#{entry['fence']}"] = entry["language"], entry["code"]
     if revision is None:
-        if paths - {MANIFEST}:
-            raise ValueError("standalone scripts require a Script revision")
+        if paths:
+            raise ValueError("standalone scripts and manifests require a Script revision")
         return {}
     try:
         if not re.fullmatch("[0-9a-f]{7,64}", revision) or git("cat-file", "-t", revision) != b"commit\n":
@@ -88,7 +96,6 @@ def scripts(project: Path, revision: str | None) -> dict[str, tuple[str, str]]:
     except subprocess.CalledProcessError:
         raise ValueError(f"unknown Script revision {revision}") from None
     old = candidates(git("ls-tree", "-r", "--name-only", "-z", revision, "--", "examples"))
-    result = {}
     for name in sorted(paths | old):
         path = project / name
         if not path.is_file() or path.resolve() != path.absolute():
@@ -100,7 +107,7 @@ def scripts(project: Path, revision: str | None) -> dict[str, tuple[str, str]]:
             raise ValueError(f"{name} missing from Script revision {revision}") from None
         if data != committed:
             raise ValueError(f"{name} differs from Script revision {revision}")
-        if name != MANIFEST:
+        if name != MANIFEST and name not in companions:
             result[name] = SCRIPT_TYPES[path.suffix.lower()], data.decode()
     return result
 
@@ -111,7 +118,35 @@ def _observation(value: str) -> bool:
     return bool(prose) and not MISSING.fullmatch(prose)
 
 
-def _records(text: str, expected: dict, *, reviewers: dict | None = None) -> bool:
+def _scope_map(section: str, expected: dict, brief: str) -> dict[str, set[str]]:
+    """Optional item scopes are part of the brief bound to each assignment."""
+    records = re.findall(r"^[ \t]*(?:[-*+]|\d+[.)])[ \t]+Code scope\b.*$", section, re.M | re.I)
+    if not records:
+        return {}
+    import primer_evidence as evidence
+    errors = []
+    _, concepts = evidence._validate_brief(outside_fences(brief), errors)
+    if errors:
+        raise ValueError("cannot map code scopes without a valid brief: " + "; ".join(errors))
+    known = {route for route, _ in concepts} | {f"{route}/{concept}" for route, concept in concepts}
+    result = {}
+    for record in records:
+        match = re.fullmatch(r"- Code scope: ([^|]+) \| ([^|]+)", record)
+        if not match:
+            raise ValueError(f"malformed Code scope: {record}")
+        scopes = {key.strip() for key in match[1].split(",")}
+        if scopes - known:
+            raise ValueError(f"unknown Code scope: {sorted(scopes - known)}")
+        for item in match[2].split(","):
+            name = item.strip()
+            if name in result or name not in expected:
+                raise ValueError(f"duplicate or unknown Code scope item {name}")
+            result[name] = scopes
+    return result
+
+
+def _records(text: str, expected: dict, *, reviewers: dict | None = None,
+             scopes: dict | None = None) -> bool:
     """Require exact, unambiguous coverage. Return whether audit work remains."""
     seen = set()
     incomplete = False
@@ -123,7 +158,7 @@ def _records(text: str, expected: dict, *, reviewers: dict | None = None) -> boo
             raise ValueError(f"malformed M2 record: {line}")
         language, ids, path, status, first, second, *reason = cells
         names = [] if ids == "-" else [name.strip() for name in ids.split(",")]
-        if any(not re.fullmatch(r"#[^ ,]+|L[1-9]\d*", name) for name in names):
+        if any(not re.fullmatch(r"[^#,]*#[^ ,]+|L[1-9]\d*", name) for name in names):
             raise ValueError("M2 listing must be a Pandoc ID or opening line")
         if path != "-":
             if Path(path).suffix.lower() not in SCRIPT_TYPES:
@@ -150,6 +185,13 @@ def _records(text: str, expected: dict, *, reviewers: dict | None = None) -> boo
             if name in seen or name not in expected or expected[name][0] != language:
                 raise ValueError(f"{label}: duplicate, unknown or mismatched item {name}")
             seen.add(name)
+            if reviewers is not None and "*" not in reviewers[first]:
+                # Preflight already rejects authorship overlap for every assigned scope.
+                if not scopes or name not in scopes:
+                    raise ValueError(f"{name}: require a whole-primer reviewer or a Code scope declaration")
+                for key in scopes[name]:
+                    if not reviewers[first].intersection({key, key.partition("/")[0]}):
+                        raise ValueError(f"{name}: {key} outside {first}'s formal review scope")
             if status != "not-checked" and not any(
                     re.search(r"(?<!\w)" + re.escape(value) + r"(?!\w)", expected[name][1])
                     if value.isidentifier() else value in expected[name][1] for value in anchors):
@@ -161,7 +203,7 @@ def _records(text: str, expected: dict, *, reviewers: dict | None = None) -> boo
 
 
 def check(section: str, subchecks: dict, source: bytes, project: Path | None, *,
-          audit: str | None = None, reviewers: dict | None = None) -> bool:
+          audit: str | None = None, reviewers: dict | None = None, brief: str = "") -> bool:
     """Check the draft and, when supplied, independent audit against the same inventory."""
     expected = listings(source.decode())
     records = re.findall(r"^[ \t]*(?:[-*+]|\d+[.)])[ \t]+Script revision\b.*$", section, re.M | re.I)
@@ -169,13 +211,15 @@ def check(section: str, subchecks: dict, source: bytes, project: Path | None, *,
     if len(revisions) > 1 or len(records) != len(revisions):
         raise ValueError("malformed or duplicate Script revision")
     if project is not None:
-        files = scripts(project, revisions[0] if revisions else None)
-        if files and subchecks.get("standalone", ("",))[0] != "checked":
+        path = re.search(r"^- Source path:[ \t]*(.+?)\s*$", section, re.M)
+        files = scripts(project, revisions[0] if revisions else None, Path(path[1]).name if path else None)
+        if any("#" not in name for name in files) and subchecks.get("standalone", ("",))[0] != "checked":
             raise ValueError("standalone scripts require a checked standalone subcheck")
         expected.update(files)
     if expected and subchecks.get("code", ("",))[0] != "checked":
         raise ValueError("code listings or scripts require a checked code subcheck")
+    scopes = _scope_map(section, expected, brief)
     _records(section, expected)
     if audit is not None:
-        return _records(outside_fences(audit), expected, reviewers=reviewers)
+        return _records(outside_fences(audit), expected, reviewers=reviewers, scopes=scopes)
     return False

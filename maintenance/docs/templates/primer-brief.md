@@ -127,9 +127,13 @@ record, not the quality or truth of the review.
 
 Add one [M2 record](../primer-production-procedure.md#code-readability-review)
 per script and its listing IDs, or per standalone listing. Remove these
-placeholders if there is no code and omit the script revision without scripts.
+placeholders if there is no code. Keep the script revision for a manifest
+even without standalone scripts. For scoped assignments bind every affected
+item here before dispatch, for example
+`- Code scope: R2 | #claim, examples/claim.R`. Use a whole-primer reviewer
+for every unmapped item.
 
-- Script revision: <commit containing the reviewed scripts and manifest>
+- Script revision: <commit containing the scripts, manifest and registered companion Markdown>
 - M2 <language> | <#listing IDs or opening line> | <script path> | <retain, revised or exception> | <layout, whitespace and reasoning comments> | <named inputs, operations and results with quoted code>
 
 Summarise the checkpoint below.

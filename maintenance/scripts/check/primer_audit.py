@@ -227,9 +227,12 @@ def squash_base_findings(root: Path, audit: Path, base: str) -> list[str]:
         revisions = {"source": resolve_revision(root, metadata(text, require_source=True)["Source revision"])}
         brief = audit.with_name(audit.name.removesuffix(".audit.md") + ".brief.md")
         if brief.is_file():
-            for revision in re.findall(r"^- Script revision:[ \t]*(\S+)[ \t]*$",
-                                       outside_fences(brief.read_text(encoding="utf-8")), re.M):
-                revisions["scripts"] = resolve_revision(root, revision)
+            section = re.search(r"^## First-draft reader checkpoint[ \t]*$\n(.*?)(?=^##\s|\Z)",
+                                outside_fences(brief.read_text(encoding="utf-8")), re.M | re.S)
+            if section:
+                revision = re.search(r"^- Script revision:[ \t]*(\S+)[ \t]*$", section[1], re.M)
+                if revision:
+                    revisions["scripts"] = resolve_revision(root, revision[1])
         for line in NUMERICAL["records"](text):
             if line.startswith("- Numerical revision: "):
                 revisions["numerical"] = resolve_revision(root, line.split(":", 1)[1].strip())

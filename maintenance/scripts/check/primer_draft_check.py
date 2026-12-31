@@ -59,7 +59,7 @@ def meaningful(value: str) -> bool:
 
 
 def validate(text: str, expected_revision: str | None = None, source_bytes: bytes | None = None,
-             allow_v1: bool = False, *, project: Path | None = None, historical: bool = False,
+             allow_v1: bool = False, *, project: Path | None = None, check_code: bool = True,
              audit: str | None = None, reviewers: dict | None = None) -> list[str]:
     errors = []
     visible = outside_fences(text)
@@ -112,9 +112,10 @@ def validate(text: str, expected_revision: str | None = None, source_bytes: byte
                     errors.append(f"{name}: status must be checked or not-applicable")
                 if not meaningful(evidence):
                     errors.append(f"{name}: evidence or rationale required")
-        if source_bytes is not None and not historical:
+        if source_bytes is not None and check_code:
             try:
-                incomplete = code.check(section, subchecks, source_bytes, project, audit=audit, reviewers=reviewers)
+                incomplete = code.check(section, subchecks, source_bytes, project, audit=audit,
+                                        reviewers=reviewers, brief=text)
                 if incomplete:
                     from primer_audit import checklist_findings
                     errors.extend(checklist_findings(audit, code_open=True))
@@ -196,7 +197,7 @@ def main() -> int:
         committed = subprocess.check_output(["git", "-C", str(root), "show", f"{args.source_revision}:{relative}"], stderr=subprocess.PIPE)
         allow_v1 = approved_v1(brief.relative_to(root).as_posix(), brief.read_bytes(), data)
         errors = validate(text, args.source_revision, data, allow_v1=allow_v1,
-                          project=brief.parent, historical=historical)
+                          project=brief.parent, check_code=not historical)
         if data != committed:
             errors.append("source bytes differ from declared commit")
     except (ValueError, subprocess.CalledProcessError) as exc:
