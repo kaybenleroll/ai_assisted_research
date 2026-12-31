@@ -39,12 +39,17 @@ LOCATOR_RE = re.compile(
 HUNK_RE = re.compile(r"^@@ -\d+(?:,\d+)? \+(?P<start>\d+)(?:,(?P<count>\d+))? @@")
 
 
-def metadata(text: str) -> dict[str, str]:
+def metadata(text: str, *, require_source: bool = False) -> dict[str, str]:
     found = {}
     for line in outside_fences(text).splitlines():
         match = METADATA_RE.match(line)
         if match:
-            found[match.group(1).strip()] = match.group(2).strip().strip("`")
+            key = match.group(1).strip()
+            if require_source and key == "Source revision" and key in found:
+                raise ValueError("audit: duplicate Source revision")
+            found[key] = match.group(2).strip().strip("`")
+    if require_source and not REVISION_RE.fullmatch(found.get("Source revision", "")):
+        raise ValueError("audit: expected one commit-like Source revision")
     return found
 
 
@@ -181,11 +186,14 @@ def case_findings(root: Path, source: Path, case: Path) -> list[str]:
 def revision_findings(root: Path, source: Path, brief: Path, audit: Path) -> tuple[list[str], str, str]:
     errors = []
     brief_meta = metadata(brief.read_text(encoding="utf-8"))
-    audit_meta = metadata(audit.read_text(encoding="utf-8"))
-    source_revision = audit_meta.get("Source revision", "")
+    try:
+        audit_meta = metadata(audit.read_text(encoding="utf-8"), require_source=True)
+    except ValueError as exc:
+        return [str(exc)], "", ""
+    source_revision = audit_meta["Source revision"]
     reviewed_revision = audit_meta.get("Reviewed revision", "")
     brief_revision = brief_meta.get("Source revision", "")
-    if not source_revision or not reviewed_revision:
+    if not reviewed_revision:
         return ["audit: Source revision and Reviewed revision are required"], "", ""
     try:
         resolved_source = resolve_revision(root, source_revision)
@@ -216,7 +224,7 @@ def squash_base_findings(root: Path, audit: Path, base: str) -> list[str]:
     """Check whether source and numerical evidence commits survive a squash."""
     try:
         text = audit.read_text(encoding="utf-8")
-        revisions = {"source": resolve_revision(root, metadata(text).get("Source revision", ""))}
+        revisions = {"source": resolve_revision(root, metadata(text, require_source=True)["Source revision"])}
         for line in NUMERICAL["records"](text):
             if line.startswith("- Numerical revision: "):
                 revisions["numerical"] = resolve_revision(root, line.split(":", 1)[1].strip())
@@ -552,11 +560,19 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--source", type=Path)
     parser.add_argument("--brief", type=Path)
     parser.add_argument("--audit", type=Path)
+    parser.add_argument("--print-source-revision", type=Path, metavar="AUDIT",
+                        help="print the single unfenced audit source revision for the draft checkpoint")
     parser.add_argument("--impact-from", type=str, help="report audit locators in source lines changed since this revision")
     parser.add_argument("--squash-base", type=str, help="check evidence ancestry against a proposed squash destination")
     args = parser.parse_args(argv)
     root = args.repo_root.resolve()
     try:
+        if args.print_source_revision is not None:
+            if any((args.project, args.source, args.brief, args.audit, args.impact_from, args.squash_base)):
+                parser.error("--print-source-revision is a standalone operation")
+            text = args.print_source_revision.read_text(encoding="utf-8")
+            print(metadata(text, require_source=True)["Source revision"])
+            return 0
         if args.project:
             source, brief, audit = project_paths(root, args.project)
         elif args.source and args.brief and args.audit:

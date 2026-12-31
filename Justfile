@@ -73,8 +73,7 @@ primer-audit project $build_recipe="":
   source_name="$(sed -n 's/^SOURCE_MD[[:space:]]*:=[[:space:]]*"\([^"]*\)"/\1/p' "$root/{{project}}/Justfile")"
   source_rel="{{project}}/$source_name"
   source="$root/$source_rel"
-  audit_revision="$(sed -n 's/^- Source revision: //p' "$audit" | head -n 1)"
-  audit_revision="${audit_revision//\`/}"
+  audit_revision="$(python3 -I "$root/maintenance/scripts/check/primer_audit.py" --print-source-revision "$audit")"
   python3 -I maintenance/scripts/check/primer_draft_check.py "$brief" --source "$source" --source-revision "$audit_revision" --audit-legacy-registry "$root/maintenance/docs/primer-draft-check-legacy.json"
   python3 -I maintenance/scripts/check/primer_evidence.py "$brief" "$audit"
   python3 -I maintenance/scripts/check/primer_audit.py --repo-root "$root" --project "{{project}}"
@@ -202,8 +201,7 @@ check-primer-evidence-changed:
         exit 1
       fi
       source_name="$(sed -n 's/^SOURCE_MD[[:space:]]*:=[[:space:]]*"\([^"]*\)"/\1/p' "$root/$project/Justfile")"
-      audit_revision="$(sed -n 's/^- Source revision: //p' "$root/$audit" | head -n 1)"
-      audit_revision="${audit_revision//\`/}"
+      audit_revision="$(python3 -I "$root/maintenance/scripts/check/primer_audit.py" --print-source-revision "$root/$audit")"
       python3 -I "$root/maintenance/scripts/check/primer_draft_check.py" "$root/$brief" --source "$root/$project/$source_name" --source-revision "$audit_revision" --audit-legacy-registry "$root/maintenance/docs/primer-draft-check-legacy.json"
       python3 -I "$root/maintenance/scripts/check/primer_evidence.py" "$root/$brief" "$root/$audit"
       python3 -I "$root/maintenance/scripts/check/primer_audit.py" --repo-root "$root" --project "$project"

@@ -179,6 +179,25 @@ class PrimerAuditTests(unittest.TestCase):
         return subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, text=True,
                               capture_output=True, check=True).stdout.strip()
 
+    def test_source_revision_cli_requires_one_unfenced_commit_like_field(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            audit = Path(temporary) / "audit.md"
+            command = [sys.executable, "-I", str(SCRIPT), "--print-source-revision", str(audit)]
+            example = "~~~md\n- Source revision: deadbeef\n~~~\n"
+            actual = "- Source revision: `abcdef123`\n"
+            audit.write_text(example + actual, encoding="utf-8")
+            result = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout, "abcdef123\n")
+            for text in (example, "- Source revision: HEAD\n", actual + actual,
+                         "- Source revision: $(echo abcdef123)\n"):
+                with self.subTest(text=text):
+                    audit.write_text(text, encoding="utf-8")
+                    result = subprocess.run(command, capture_output=True, text=True)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertEqual(result.stdout, "")
+                    self.assertIn("Source revision", result.stderr)
+
     def test_revision_and_source_content_are_bound_to_git(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
