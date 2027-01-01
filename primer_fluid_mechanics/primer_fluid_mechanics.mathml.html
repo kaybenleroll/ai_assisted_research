@@ -861,7 +861,7 @@ font-size: .85rem;
 to Verified Flow Models</span>
     <button id="contents-toggle" class="contents-toggle" type="button" aria-controls="contents-sidebar" aria-expanded="false" hidden>Contents</button>
 
-    <span class="navbar-meta">11 December 2026</span>
+    <span class="navbar-meta">1 January 2027</span>
     <span class="navbar-meta">Mick Cooney</span>
 
   </header>
@@ -5082,13 +5082,21 @@ absolute tolerance so its small value receives the stated relative
 check. The other Python nominal-output assertions retain NumPy’s default
 absolute tolerance. The scripts do not require identical syntax or
 formatting.</p>
-<p>For the channel case, useful additional scaling checks are
-straightforward. If mean speed is zero, the pressure drop is zero. If
-viscosity or length doubles with all other inputs fixed, the pressure
-drop doubles. If the gap doubles at fixed mean speed, pressure drop
-decreases by a factor of four in the plane-channel relation. The
-registered scripts assert the nominal case; they do not run these
-perturbation checks.</p>
+<p>For a scaling check, change only <code>mu</code> to
+<code>2.0e-3</code>. Keep the gap <code>h</code> at one millimetre even
+though its numerical value in metres matches the original viscosity in
+pascal seconds. At fixed mean speed the pressure drop doubles to 96 Pa
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><msub><mi>e</mi><mi>h</mi></msub></mrow><annotation encoding="application/x-tex">Re_h</annotation></semantics></math>
+halves to 10. The flow rate stays at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4.0</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>7</mn></mrow></msup><mspace width="0.167em"></mspace><mrow><msup><mi mathvariant="normal">m</mi><mn mathvariant="normal">3</mn></msup><mspace width="0.167em"></mspace><msup><mi mathvariant="normal">s</mi><mrow><mi mathvariant="normal">−</mi><mn mathvariant="normal">1</mn></mrow></msup></mrow></mrow><annotation encoding="application/x-tex">4.0\times10^{-7}\,\mathrm{m^3\,s^{-1}}</annotation></semantics></math>.
+The velocity profile also stays fixed because the pressure gradient
+doubles with viscosity. Run through the printed result before the
+original-case assertions, which still expect 48 Pa and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><msub><mi>e</mi><mi>h</mi></msub><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">Re_h=20</annotation></semantics></math>.</p>
+<p>At zero mean speed the pressure drop vanishes. Doubling
+<code>channel_length</code> alone doubles the pressure drop. Doubling
+the gap at fixed mean speed reduces it by a factor of four.</p>
 <p>Python is convenient for the numerical-analysis example because array
 operations and plotting are widely familiar. R is useful for tabular
 analysis and statistical comparison with measurements. Julia gives a
@@ -5110,34 +5118,76 @@ fact that the scripts exit successfully.</p>
 Examples</h2>
 <p>The five scripts registered in <a href="examples/manifest.toml">the
 example manifest</a> run offline in the repository’s Python base, R, and
-Julia profiles. The table records their delivered inputs and assertions;
-the listings are abbreviated teaching fragments.</p>
-<p>The analytical channel calculation is intentionally small enough to
-translate without changing the mathematics. Each version computes the
-same Reynolds number, pressure drop, and volumetric flow rate
-independently. The scripts in <code>examples/</code> add assertions; the
-abbreviated listing shows the language-neutral structure.</p>
+Julia profiles. The three channel listings reproduce the complete
+scripts. Each names the six SI inputs once, then computes the Reynolds
+number, pressure drop and volumetric flow rate. Python also samples the
+profile across the gap. The later advection listings isolate a single
+update from the larger refinement study.</p>
+<div class="code-group">
 <p><strong>Python:</strong></p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>h, width, length <span class="op">=</span> <span class="fl">1.0e-3</span>, <span class="fl">20.0e-3</span>, <span class="fl">0.20</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>mu, rho, mean_speed <span class="op">=</span> <span class="fl">1.0e-3</span>, <span class="fl">1000.0</span>, <span class="fl">0.020</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>re <span class="op">=</span> rho <span class="op">*</span> mean_speed <span class="op">*</span> h <span class="op">/</span> mu</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>pressure_drop <span class="op">=</span> <span class="fl">12.0</span> <span class="op">*</span> mu <span class="op">*</span> length <span class="op">*</span> mean_speed <span class="op">/</span> h<span class="op">**</span><span class="dv">2</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>flow_rate <span class="op">=</span> mean_speed <span class="op">*</span> width <span class="op">*</span> h</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">abs</span>(pressure_drop <span class="op">-</span> <span class="fl">48.0</span>) <span class="op">&lt;</span> <span class="fl">1e-10</span></span></code></pre></div>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">&quot;&quot;&quot;Analytical plane-channel baseline used by the primer.&quot;&quot;&quot;</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>h <span class="op">=</span> <span class="fl">1.0e-3</span>             <span class="co"># gap (m)</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>width <span class="op">=</span> <span class="fl">20.0e-3</span>        <span class="co"># width (m)</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>channel_length <span class="op">=</span> <span class="fl">0.20</span>  <span class="co"># length (m)</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>mu <span class="op">=</span> <span class="fl">1.0e-3</span>            <span class="co"># dynamic viscosity (Pa s)</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>rho <span class="op">=</span> <span class="fl">1000.0</span>           <span class="co"># density (kg/m³)</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>mean_speed <span class="op">=</span> <span class="fl">0.020</span>     <span class="co"># mean speed (m/s)</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>re <span class="op">=</span> rho <span class="op">*</span> mean_speed <span class="op">*</span> h <span class="op">/</span> mu</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>pressure_drop <span class="op">=</span> <span class="fl">12.0</span> <span class="op">*</span> mu <span class="op">*</span> channel_length <span class="op">*</span> mean_speed <span class="op">/</span> h<span class="op">**</span><span class="dv">2</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>flow_rate <span class="op">=</span> mean_speed <span class="op">*</span> width <span class="op">*</span> h</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> np.linspace(<span class="op">-</span>h <span class="op">/</span> <span class="fl">2.0</span>, h <span class="op">/</span> <span class="fl">2.0</span>, <span class="dv">101</span>)</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>profile <span class="op">=</span> <span class="fl">1.5</span> <span class="op">*</span> mean_speed <span class="op">*</span> (<span class="fl">1.0</span> <span class="op">-</span> (<span class="fl">2.0</span> <span class="op">*</span> y <span class="op">/</span> h) <span class="op">**</span> <span class="dv">2</span>)</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Re_h=</span><span class="sc">{</span>re<span class="sc">:.12g}</span><span class="ss"> pressure_drop_pa=</span><span class="sc">{</span>pressure_drop<span class="sc">:.12g}</span><span class="ss"> &quot;</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f&quot;flow_rate_m3_s=</span><span class="sc">{</span>flow_rate<span class="sc">:.12g}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="co"># Check the original channel and the sampled profile.</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> np.isclose(re, <span class="fl">20.0</span>, rtol<span class="op">=</span><span class="fl">1e-12</span>)</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> np.isclose(pressure_drop, <span class="fl">48.0</span>, rtol<span class="op">=</span><span class="fl">1e-12</span>)</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> np.isclose(flow_rate, <span class="fl">4.0e-7</span>, rtol<span class="op">=</span><span class="fl">1e-12</span>, atol<span class="op">=</span><span class="fl">0.0</span>)</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> np.isclose(profile[<span class="dv">0</span>], <span class="fl">0.0</span>, atol<span class="op">=</span><span class="fl">1e-14</span>)</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> np.isclose(profile[<span class="op">-</span><span class="dv">1</span>], <span class="fl">0.0</span>, atol<span class="op">=</span><span class="fl">1e-14</span>)</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> np.isclose(np.trapezoid(profile, y) <span class="op">/</span> h, mean_speed, rtol<span class="op">=</span><span class="fl">2e-4</span>)</span></code></pre></div>
 <p><strong>R:</strong></p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>h <span class="ot">&lt;-</span> <span class="fl">1.0e-3</span>; width <span class="ot">&lt;-</span> <span class="fl">20.0e-3</span>; length <span class="ot">&lt;-</span> <span class="fl">0.20</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>mu <span class="ot">&lt;-</span> <span class="fl">1.0e-3</span>; rho <span class="ot">&lt;-</span> <span class="fl">1000.0</span>; mean_speed <span class="ot">&lt;-</span> <span class="fl">0.020</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>re <span class="ot">&lt;-</span> rho <span class="sc">*</span> mean_speed <span class="sc">*</span> h <span class="sc">/</span> mu</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>pressure_drop <span class="ot">&lt;-</span> <span class="dv">12</span> <span class="sc">*</span> mu <span class="sc">*</span> length <span class="sc">*</span> mean_speed <span class="sc">/</span> h<span class="sc">^</span><span class="dv">2</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>flow_rate <span class="ot">&lt;-</span> mean_speed <span class="sc">*</span> width <span class="sc">*</span> h</span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(pressure_drop <span class="sc">-</span> <span class="dv">48</span>) <span class="sc">&lt;</span> <span class="fl">1e-10</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>h <span class="ot">&lt;-</span> <span class="fl">1.0e-3</span>             <span class="co"># gap (m)</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>width <span class="ot">&lt;-</span> <span class="fl">20.0e-3</span>        <span class="co"># width (m)</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>channel_length <span class="ot">&lt;-</span> <span class="fl">0.20</span>  <span class="co"># length (m)</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>mu <span class="ot">&lt;-</span> <span class="fl">1.0e-3</span>            <span class="co"># dynamic viscosity (Pa s)</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>rho <span class="ot">&lt;-</span> <span class="fl">1000.0</span>           <span class="co"># density (kg/m³)</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>mean_speed <span class="ot">&lt;-</span> <span class="fl">0.020</span>     <span class="co"># mean speed (m/s)</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>re <span class="ot">&lt;-</span> rho <span class="sc">*</span> mean_speed <span class="sc">*</span> h <span class="sc">/</span> mu</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>pressure_drop <span class="ot">&lt;-</span> <span class="dv">12</span> <span class="sc">*</span> mu <span class="sc">*</span> channel_length <span class="sc">*</span> mean_speed <span class="sc">/</span> h<span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>flow_rate <span class="ot">&lt;-</span> mean_speed <span class="sc">*</span> width <span class="sc">*</span> h</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Re_h=%.12g pressure_drop_pa=%.12g flow_rate_m3_s=%.12g</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>            re, pressure_drop, flow_rate))</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Check the original channel.</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">isTRUE</span>(<span class="fu">all.equal</span>(re, <span class="dv">20</span>, <span class="at">tolerance =</span> <span class="fl">1e-12</span>)))</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">isTRUE</span>(<span class="fu">all.equal</span>(pressure_drop, <span class="dv">48</span>, <span class="at">tolerance =</span> <span class="fl">1e-12</span>)))</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">isTRUE</span>(<span class="fu">all.equal</span>(flow_rate, <span class="fl">4.0e-7</span>, <span class="at">tolerance =</span> <span class="fl">1e-12</span>)))</span></code></pre></div>
 <p><strong>Julia:</strong></p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode julia"><code class="sourceCode julia"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>h, width, length <span class="op">=</span> <span class="fl">1.0e-3</span>, <span class="fl">20.0e-3</span>, <span class="fl">0.20</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>mu, rho, mean_speed <span class="op">=</span> <span class="fl">1.0e-3</span>, <span class="fl">1000.0</span>, <span class="fl">0.020</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>re <span class="op">=</span> rho <span class="op">*</span> mean_speed <span class="op">*</span> h <span class="op">/</span> mu</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>pressure_drop <span class="op">=</span> <span class="fl">12.0</span> <span class="op">*</span> mu <span class="op">*</span> length <span class="op">*</span> mean_speed <span class="op">/</span> h<span class="op">^</span><span class="fl">2</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>flow_rate <span class="op">=</span> mean_speed <span class="op">*</span> width <span class="op">*</span> h</span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="pp">@assert</span> <span class="fu">abs</span>(pressure_drop <span class="op">-</span> <span class="fl">48.0</span>) <span class="op">&lt;</span> <span class="fl">1e-10</span></span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode julia"><code class="sourceCode julia"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>h <span class="op">=</span> <span class="fl">1.0e-3</span>             <span class="co"># gap (m)</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>width <span class="op">=</span> <span class="fl">20.0e-3</span>        <span class="co"># width (m)</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>channel_length <span class="op">=</span> <span class="fl">0.20</span>  <span class="co"># length (m)</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>mu <span class="op">=</span> <span class="fl">1.0e-3</span>            <span class="co"># dynamic viscosity (Pa s)</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>rho <span class="op">=</span> <span class="fl">1000.0</span>           <span class="co"># density (kg/m³)</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>mean_speed <span class="op">=</span> <span class="fl">0.020</span>     <span class="co"># mean speed (m/s)</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>re <span class="op">=</span> rho <span class="op">*</span> mean_speed <span class="op">*</span> h <span class="op">/</span> mu</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>pressure_drop <span class="op">=</span> <span class="fl">12.0</span> <span class="op">*</span> mu <span class="op">*</span> channel_length <span class="op">*</span> mean_speed <span class="op">/</span> h<span class="op">^</span><span class="fl">2</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>flow_rate <span class="op">=</span> mean_speed <span class="op">*</span> width <span class="op">*</span> h</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;Re_h=</span><span class="sc">$</span>(re)<span class="st"> pressure_drop_pa=</span><span class="sc">$</span>(pressure_drop)<span class="st"> &quot;</span>,</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;flow_rate_m3_s=</span><span class="sc">$</span>(flow_rate)<span class="st">&quot;</span>)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Check the original channel.</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="pp">@assert</span> <span class="fu">isapprox</span>(re, <span class="fl">20.0</span>; rtol<span class="op">=</span><span class="fl">1e-12</span>)</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="pp">@assert</span> <span class="fu">isapprox</span>(pressure_drop, <span class="fl">48.0</span>; rtol<span class="op">=</span><span class="fl">1e-12</span>)</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="pp">@assert</span> <span class="fu">isapprox</span>(flow_rate, <span class="fl">4.0e-7</span>; rtol<span class="op">=</span><span class="fl">1e-12</span>)</span></code></pre></div>
+</div>
 <p>The registered scripts have the following contracts:</p>
 <table>
 <colgroup>
@@ -5242,12 +5292,20 @@ contains no incompressible CFD solver.</p>
 <h2 data-number="17.5" role="heading" aria-level="3" id="finite-volume-code-in-three-languages"><span class="header-section-number">17.5</span> Finite-Volume Code in Three
 Languages</h2>
 <p>The following snippets show the core periodic upwind update in three
-languages. They intentionally use plain arrays and explicit loops so
-that the face pairing is visible. They are teaching fragments rather
-than replacements for the registered script, which also computes the
-exact translated solution and refinement diagnostics. The common
-contract is a periodic domain, positive constant speed, cell-centred
-values, and one shared flux per face.</p>
+languages. The registered Python script also computes the exact
+translated solution and refinement diagnostics. The common contract is a
+periodic domain, positive constant speed, cell averages and one shared
+flux per face.</p>
+<p>Use four unit-width cells, speed one and a time step of one half, so
+the CFL number is 0.5. The update averages each cell with its
+predecessor. The first cell receives the last cell’s contribution,
+giving
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><mn>8</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>2</mn><mo>=</mo><mn>4.5</mn></mrow><annotation encoding="application/x-tex">(1+8)/2=4.5</annotation></semantics></math>.
+The full result is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>4.5</mn><mo>,</mo><mn>1.5</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>6</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(4.5,1.5,3,6)</annotation></semantics></math>,
+whose sum is still 15. With unit cell widths this sum is the discrete
+integral. A constant field stays constant.</p>
+<div class="code-group">
 <p><strong>Python:</strong></p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -5258,15 +5316,15 @@ values, and one shared flux per face.</p>
 <span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> run(q, speed, dt, dx, steps):</span>
 <span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(steps):</span>
 <span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>        q <span class="op">=</span> upwind_step(q, speed, dt, dx)</span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> q</span></code></pre></div>
-<p>The <code>roll</code> operation makes the periodic neighbour
-explicit: the flux leaving the previous cell enters the current cell.
-The function does not silently clip values or repair a CFL violation;
-the caller should check
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>u</mi><mi mathvariant="normal">Δ</mi><mi>t</mi><mi>/</mi><mi mathvariant="normal">Δ</mi><mi>x</mi><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0\leq u\Delta t/\Delta x\leq1</annotation></semantics></math>
-before calling it. For a negative velocity, the upwind face state
-changes and the implementation must use the opposite neighbour rather
-than relying on a sign-insensitive formula.</p>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> q</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>q <span class="op">=</span> np.array([<span class="fl">1.0</span>, <span class="fl">2.0</span>, <span class="fl">4.0</span>, <span class="fl">8.0</span>])</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>speed, dt, dx <span class="op">=</span> <span class="fl">1.0</span>, <span class="fl">0.5</span>, <span class="fl">1.0</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>updated <span class="op">=</span> run(q, speed, dt, dx, steps<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;New state:&quot;</span>, updated, <span class="st">&quot;sum:&quot;</span>, updated.<span class="bu">sum</span>())</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> np.array_equal(updated, [<span class="fl">4.5</span>, <span class="fl">1.5</span>, <span class="fl">3.0</span>, <span class="fl">6.0</span>])</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> updated.<span class="bu">sum</span>() <span class="op">==</span> q.<span class="bu">sum</span>() <span class="op">==</span> <span class="dv">15</span></span></code></pre></div>
 <p><strong>R:</strong></p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>upwind_step <span class="ot">&lt;-</span> <span class="cf">function</span>(q, speed, dt, dx) {</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  n <span class="ot">&lt;-</span> <span class="fu">length</span>(q)</span>
@@ -5280,14 +5338,16 @@ than relying on a sign-insensitive formula.</p>
 <span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    q <span class="ot">&lt;-</span> <span class="fu">upwind_step</span>(q, speed, dt, dx)</span>
 <span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  }</span>
 <span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  q</span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
-<p>R’s vector construction places the final face flux before the
-remaining fluxes, implementing the same periodic pairing as
-<code>np.roll</code>. The returned vector is a new state, so the old
-state remains available for diagnostics if required. A production R
-implementation should make the indexing convention and cell ordering
-part of its test fixture rather than relying on a reader to infer
-them.</p>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>q <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">8</span>)</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>speed <span class="ot">&lt;-</span> <span class="dv">1</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>dt <span class="ot">&lt;-</span> <span class="fl">0.5</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>dx <span class="ot">&lt;-</span> <span class="dv">1</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>updated <span class="ot">&lt;-</span> <span class="fu">run</span>(q, speed, dt, dx, <span class="at">steps =</span> <span class="dv">1</span>)</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;New state:&quot;</span>, updated, <span class="st">&quot;sum:&quot;</span>, <span class="fu">sum</span>(updated), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(updated <span class="sc">==</span> <span class="fu">c</span>(<span class="fl">4.5</span>, <span class="fl">1.5</span>, <span class="dv">3</span>, <span class="dv">6</span>)), <span class="fu">sum</span>(updated) <span class="sc">==</span> <span class="fu">sum</span>(q), <span class="fu">sum</span>(q) <span class="sc">==</span> <span class="dv">15</span>)</span></code></pre></div>
 <p><strong>Julia:</strong></p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode julia"><code class="sourceCode julia"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">upwind_step</span>(q, speed, dt, dx)</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="fu">length</span>(q)</span>
@@ -5305,14 +5365,28 @@ them.</p>
 <span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>        q <span class="op">=</span> <span class="fu">upwind_step</span>(q, speed, dt, dx)</span>
 <span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
 <span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>    q</span>
-<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div>
-<p>Julia’s one-based indexing makes the periodic wrap explicit in the
-conditional. The three fragments should agree on a small vector before
-they are used with a smooth wave. A useful unit test is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>8</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q=(1,2,4,8)</annotation></semantics></math>
-with one selected CFL value, for which the expected result can be
-calculated by hand. A second test should use a constant vector: every
-update must return the same constant vector to round-off.</p>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>q <span class="op">=</span> [<span class="fl">1.0</span>, <span class="fl">2.0</span>, <span class="fl">4.0</span>, <span class="fl">8.0</span>]  <span class="co"># similar(q) must be able to store fractions</span></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>speed, dt, dx <span class="op">=</span> <span class="fl">1.0</span>, <span class="fl">0.5</span>, <span class="fl">1.0</span></span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>updated <span class="op">=</span> <span class="fu">run</span>(q, speed, dt, dx, <span class="fl">1</span>)</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;New state: &quot;</span>, updated, <span class="st">&quot; sum: &quot;</span>, <span class="fu">sum</span>(updated))</span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a><span class="pp">@assert</span> updated <span class="op">==</span> [<span class="fl">4.5</span>, <span class="fl">1.5</span>, <span class="fl">3.0</span>, <span class="fl">6.0</span>]</span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a><span class="pp">@assert</span> <span class="fu">sum</span>(updated) <span class="op">==</span> <span class="fu">sum</span>(q) <span class="op">==</span> <span class="fl">15</span></span></code></pre></div>
+</div>
+<p>Python’s <code>roll</code> and R’s <code>previous</code> vector put
+the last face flux first. Julia uses the same wrap through its one-based
+conditional. Its <code>similar(q)</code> preserves the element type, so
+the example starts with floating-point values to hold fractional
+updates. The channel’s <code>channel_length</code> leaves
+<code>length(q)</code> available when the examples run in order. Each
+update returns a new state, preserving the old one for comparison.</p>
+<p>Check
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>u</mi><mi mathvariant="normal">Δ</mi><mi>t</mi><mi>/</mi><mi mathvariant="normal">Δ</mi><mi>x</mi><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0\leq u\Delta t/\Delta x\leq1</annotation></semantics></math>
+before calling the step function. For negative speed the upwind face
+uses the opposite neighbour. These fragments assume positive speed and
+leave the CFL check to the caller.</p>
 <h2 data-number="17.6" role="heading" aria-level="3" id="code-review-questions"><span class="header-section-number">17.6</span> Code Review Questions</h2>
 <p>Review a numerical example by asking where the physical state is
 stored, where each face flux is computed, which sign represents outward
