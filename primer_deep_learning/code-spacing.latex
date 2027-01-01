@@ -1,2 +1,4 @@
 % Restore separation above code blocks in this primer after the shared compact margin.
 \BeforeBeginEnvironment{Shaded}{\vspace{0.8em}}
+% Keep an introduction with the model definition that follows it.
+\newcommand{\Needspace}[1]{\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<#1\newpage\fi}
