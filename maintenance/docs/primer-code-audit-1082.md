@@ -67,7 +67,7 @@ review found no material change warranted for the inspected reader tasks.
 |---|---|---|---|---|---|
 | Actuarial General Insurance | 45/45/0 | 21/23/0 | 14–15 | Changing 165 to 166 at 3099/3188 changes a factor but leaves both projected totals fixed. Derive latest values and projections from the updated triangle. | [#1083](https://github.com/kaybenleroll/ai_assisted_research/issues/1083) |
 | Actuarial Life Insurance | 21/21/0 | 21/29/0 | 13–14 | At 1128/1209 changing mortality leaves survival fixed. At 2434/2508 the sleeve repeats treaty assumptions. Use one cohort and separate the benchmark branches. | [#1084](https://github.com/kaybenleroll/ai_assisted_research/issues/1084) |
-| Digital Signal Processing | 15/15/0 | 0/1/0 | 31–32 | The R endpoint at 705 halves the last bin for an odd FFT length. At 1611/1624 the output rate does not govern the grid. Key the band checks by name. | [#1085](https://github.com/kaybenleroll/ai_assisted_research/issues/1085) |
+| Digital Signal Processing | 15/15/0 | 0/1/0 | 31–32 | The R endpoint at 705 halves the last bin for an odd FFT length. At 1611/1624 the output rate does not govern the grid. Key the band checks by name. At 1116 and 1154, distinguish the fixed startup deadline from the filter length. | [#1085](https://github.com/kaybenleroll/ai_assisted_research/issues/1085), [#1125](https://github.com/kaybenleroll/ai_assisted_research/issues/1125) |
 | Numerical Analysis | 18/28/22 | 2/2/2 | 96 | A changed step at 1972/2008/2046 changes the final time without changing the reference. The R interior slice repeats endpoints at one panel. Rename the Julia fit at 2558. | [#1086](https://github.com/kaybenleroll/ai_assisted_research/issues/1086) |
 | Fluid Mechanics | 2/2/2 | 1/3/1 | 98 | The R channel script repeats 0.001 for two physical inputs. Julia binds length at 1372 and calls it at 1444. Preserve fractional periodic updates. | [#1087](https://github.com/kaybenleroll/ai_assisted_research/issues/1087) |
 | Python for R Users | 14/116/0 | 0/0/0 | 10, 50 | The February features at 1795–1886 reach beyond the scoring date. Zero scores disappear at 2626. Key the data, name exposure and show undefined monthly metrics. | [#1088](https://github.com/kaybenleroll/ai_assisted_research/issues/1088) |
@@ -111,7 +111,7 @@ readiness and the wider technical claims remain separate decisions.
 
 ## Release verification
 
-On 1 January 2027, 16 corrections had reached `main` at `f861edb`. Each final PR head passed `checks`, `examples`, and `pr-body`. Fresh checkouts of `main` matched the tested trees. Formal reviews retained the source and audit history. Scoped reviews verified the exact files covered by each minor-change waiver. The links give the destination checks for each release.
+On 1 January 2027, 17 corrections across 16 primers had reached `main` at `55fd6d8`. Each final PR head passed `checks`, `examples`, and `pr-body`. Fresh checkouts of `main` matched the tested trees. Formal reviews retained the source and audit history. Scoped reviews verified the exact files covered by each minor-change waiver. The links give the destination checks for each release.
 
 | Primer and release evidence | Merge | Review | Verified result |
 |---|---|---|---|
@@ -131,7 +131,10 @@ On 1 January 2027, 16 corrections had reached `main` at `f861edb`. Each final PR
 | [Evaluation Loop](https://github.com/kaybenleroll/ai_assisted_research/pull/1128#issuecomment-8271559555) | `99eaceb` | Scoped | Insufficient evidence leaves the named-open case unscored. The other three decisions stand. |
 | [Pi Coding Agent](https://github.com/kaybenleroll/ai_assisted_research/pull/1131#issuecomment-8271958990) | `73d1757` | Formal | All 22 independent offline RPC cases passed, including completion, timeout and cleanup. |
 | [Deep Learning](https://github.com/kaybenleroll/ai_assisted_research/pull/1132#issuecomment-8272155757) | `f861edb` | Formal | Six PyTorch examples ran with varied inputs. All 15 published listings matched the reviewed code. |
+| [Digital Signal Processing, FIR settling](https://github.com/kaybenleroll/ai_assisted_research/pull/1133#issuecomment-8272356520) | `55fd6d8` | Scoped | Both languages pass at 181 taps. At 193 taps the response settles at index 191 and misses the deadline at 180. Full support starts at 192. |
 
-The DSP release excluded the separate [FIR settling deadline](https://github.com/kaybenleroll/ai_assisted_research/issues/1125). Numerical Analysis used a stand-in for unavailable optional Julia libraries. The GLM package comparison, retrieval pseudocode and Pi RPC client remain illustrative. The approval and RPC checks used synthetic data. Some offline MathJax checks required the MathML fallback. Visual checks were sampled, and the PDFs remain untagged.
+The final comparison matched each corrected project to its verified release. The second DSP correction changed only the FIR pair and its explanation in the source. The other 28 listings were identical. The four retained projects and the nine with no applicable code matched the original snapshot.
+
+Numerical Analysis used a stand-in for unavailable optional Julia libraries. The GLM package comparison, retrieval pseudocode and Pi RPC client remain illustrative. The approval and RPC checks used synthetic data. Some offline MathJax checks required the MathML fallback. Visual checks were sampled, and the PDFs remain untagged.
 
 The Deep Learning review traced Keras and Flax shapes against their documentation and used stubs for model and tokeniser selection. Only the PyTorch examples ran in their framework. The rebuilt recurrent-network diagram differed slightly in the HTML editions and on PDF page 33. Visual comparison confirmed the same labels, paths and geometry.
