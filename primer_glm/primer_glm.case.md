@@ -26,7 +26,7 @@ The author ran the combined R fit and fixed-input R/Python/Julia prediction chec
 | Model and diagnostic | primer_glm/primer_glm.md:1233 and primer_glm/primer_glm.md:1237: Poisson, NB, site and smooth fits; training residual bins, zero, tail and site-total checks | executable; author ran; independent prose review | site-total result does not identify site dependence; checks are plug-in and finite simulation |
 | Repair and re-evaluation | primer_glm/primer_glm.md:1249 and primer_glm/primer_glm.md:1257: inspect patterns, compare candidates and scores for the same held-out new sites | executable; author ran | one split; test reuse and model-selection limits |
 | Prediction | primer_glm/primer_glm.md:1275–1279: integrate one shared site effect; compare means, [0,6] predictive interval and joint score | executable fixed-input R/Python/Julia; independent fixed-fixture integration | fitted-parameter and smoothing uncertainty omitted; no Python/Julia refit |
-| Boundary | primer_glm/primer_glm.md:1283: evaluate remaining discrepancy and observation process | illustrative review | detection, causation and biological zero states not identified |
+| Boundary | primer_glm/primer_glm.md:1283 and primer_glm/primer_glm.md:1615: evaluate remaining discrepancy and observation process | illustrative review | detection, causation and biological zero states not identified |
 
 <!-- current locators: end -->
 
