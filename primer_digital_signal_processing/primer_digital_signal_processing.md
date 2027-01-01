@@ -655,11 +655,11 @@ $$
 
 It is 1 Hz for this rectangular record and 1.5 Hz for the periodic Hann. Multiplying an isolated on-bin tone's Hann centre PSD by $B_w$ gives its RMS-squared amplitude. Multiplying every PSD bin by $B_w$ and summing does not conserve total power: overlapping lobes would be counted repeatedly. A density integrates with frequency-grid spacing; an amplitude-calibrated squared spectrum uses a different normalisation.
 
-This implementation separates actual window length from FFT length, handles odd and even endpoint conventions, and checks the exact weighted-record Parseval identity.
+Apply the Hann window before padding. The FFT length sets the grid, but the window sums set the scales. NumPy returns nonnegative bins directly. R keeps bins zero through $\lfloor N_{\mathrm{FFT}}/2\rfloor$ of the full transform.
 
-The equivalent R version uses `fft`, whose forward transform has the same
-unnormalised convention as NumPy's forward FFT. The slice keeps the
-nonnegative frequencies for this real-valued record:
+The 50 Hz tone occupies bin 200 at length 4,000. At 4,001 its coordinate is 200.05, so the nearest bin gives about 0.79992 V. Check 0.8 V only on the grid.
+
+Add an alternating 0.6 V component. At length 4,000 the last bin is Nyquist and its amplitude is 0.6 V. At 4,001 the last bin and its partner contribute 0.11758 V$^2$ together. Counting only one loses 0.05879 V$^2$. Both grids must give the same total weighted mean square of 0.72 V$^2$.
 
 ::: {.code-group}
 
@@ -672,21 +672,51 @@ from scipy import signal
 fs = 1000.0
 N = 1000
 n = np.arange(N)
-x = 0.2 + 0.8 * np.cos(2 * np.pi * 50 * n / fs)
+tone_hz = 50
+tone_amplitude = 0.8
+x = 0.2 + tone_amplitude * np.cos(2 * np.pi * tone_hz * n / fs)
 w = signal.windows.hann(N, sym=False)
 nfft = 4000
-Xw = np.fft.rfft(w * x, n=nfft)
-f = np.fft.rfftfreq(nfft, d=1 / fs)
-fold = np.full(len(Xw), 2.0)
-fold[0] = 1.0
-if nfft % 2 == 0:
-    fold[-1] = 1.0
-peak_amplitude = fold * np.abs(Xw) / w.sum()
-psd = fold * np.abs(Xw)**2 / (fs * np.sum(w**2))
-df = fs / nfft
-weighted_mean_square = np.sum((w * x)**2) / np.sum(w**2)
-assert np.isclose(psd.sum() * df, weighted_mean_square)
-assert np.isclose(peak_amplitude[np.argmin(abs(f - 50))], 0.8)
+
+def one_sided(x, w, fs, nfft):
+    # Window the record first. Padding only changes the frequency grid.
+    Xw = np.fft.rfft(w * x, n=nfft)
+    f = np.fft.rfftfreq(nfft, d=1 / fs)
+
+    # DC stands alone. Only an even FFT also has a Nyquist bin.
+    fold = np.full(len(Xw), 2.0)
+    fold[0] = 1.0
+    if nfft % 2 == 0:
+        fold[-1] = 1.0
+
+    peak_amplitude = fold * np.abs(Xw) / w.sum()
+    psd = fold * np.abs(Xw)**2 / (fs * np.sum(w**2))
+    return f, peak_amplitude, psd
+
+# Calibrate the isolated tone only on a grid that contains it.
+f, peak_amplitude, psd = one_sided(x, w, fs, nfft)
+nearest = np.argmin(abs(f - tone_hz))
+print("Nearest frequency (Hz) and amplitude (V):", f[nearest],
+      peak_amplitude[nearest])
+if f[nearest] == tone_hz:
+    assert np.isclose(peak_amplitude[nearest], tone_amplitude, atol=1e-12,
+                      rtol=0)
+
+# Keep the same samples for both grids, including the alternating voltage.
+nyquist_amplitude = 0.6
+test = x + nyquist_amplitude * (-1)**n
+for size in (nfft, nfft + 1):
+    f, peak_amplitude, psd = one_sided(test, w, fs, size)
+    df = fs / size
+    power = psd.sum() * df
+    print("FFT length, last bin (Hz), last and total power (V²):",
+          size, f[-1], psd[-1] * df, power)
+
+    weighted_mean_square = np.sum((w * test)**2) / np.sum(w**2)
+    assert np.isclose(power, weighted_mean_square, atol=1e-12, rtol=0)
+    if size % 2 == 0:
+        assert np.isclose(peak_amplitude[-1], nyquist_amplitude,
+                          atol=1e-12, rtol=0)
 ```
 
 **R:**
@@ -695,20 +725,57 @@ assert np.isclose(peak_amplitude[np.argmin(abs(f - 50))], 0.8)
 fs <- 1000.0
 N <- 1000
 n <- 0:(N - 1)
-x <- 0.2 + 0.8 * cos(2 * pi * 50 * n / fs)
+tone_hz <- 50
+tone_amplitude <- 0.8
+x <- 0.2 + tone_amplitude * cos(2 * pi * tone_hz * n / fs)
 w <- 0.5 * (1 - cos(2 * pi * n / N))  # periodic Hann
 nfft <- 4000
-Xw <- fft(c(w * x, rep(0, nfft - N)))[1:(nfft / 2 + 1)]
-f <- (0:(nfft / 2)) * fs / nfft
-fold <- rep(2.0, length(Xw))
-fold[1] <- 1.0
-fold[length(fold)] <- 1.0  # even-length FFT: Nyquist is self-conjugate
-peak_amplitude <- fold * Mod(Xw) / sum(w)
-psd <- fold * Mod(Xw)^2 / (fs * sum(w^2))
-df <- fs / nfft
-weighted_mean_square <- sum((w * x)^2) / sum(w^2)
-stopifnot(abs(sum(psd) * df - weighted_mean_square) < 1e-12)
-stopifnot(abs(peak_amplitude[which.min(abs(f - 50))] - 0.8) < 1e-12)
+
+one_sided <- function(x, w, fs, nfft) {
+  # Window the record first. Padding only changes the frequency grid.
+  padded <- c(w * x, rep(0, nfft - length(x)))
+  bins <- 0:(nfft %/% 2)
+  Xw <- fft(padded)[bins + 1]
+  f <- bins * fs / nfft
+
+  # DC stands alone. Only an even FFT also has a Nyquist bin.
+  fold <- rep(2.0, length(Xw))
+  fold[1] <- 1.0
+  if (nfft %% 2 == 0) {
+    fold[length(fold)] <- 1.0
+  }
+
+  peak_amplitude <- fold * Mod(Xw) / sum(w)
+  psd <- fold * Mod(Xw)^2 / (fs * sum(w^2))
+  list(f = f, peak_amplitude = peak_amplitude, psd = psd)
+}
+
+# Calibrate the isolated tone only on a grid that contains it.
+tone <- one_sided(x, w, fs, nfft)
+nearest <- which.min(abs(tone$f - tone_hz))
+cat("Nearest frequency (Hz) and amplitude (V):", tone$f[nearest],
+    tone$peak_amplitude[nearest], "\n")
+if (tone$f[nearest] == tone_hz) {
+  stopifnot(abs(tone$peak_amplitude[nearest] - tone_amplitude) < 1e-12)
+}
+
+# Keep the same samples for both grids, including the alternating voltage.
+nyquist_amplitude <- 0.6
+test <- x + nyquist_amplitude * (-1)^n
+for (size in c(nfft, nfft + 1)) {
+  spectrum <- one_sided(test, w, fs, size)
+  last <- length(spectrum$f)
+  df <- fs / size
+  power <- sum(spectrum$psd) * df
+  cat("FFT length, last bin (Hz), last and total power (V²):",
+      size, spectrum$f[last], spectrum$psd[last] * df, power, "\n")
+
+  weighted_mean_square <- sum((w * test)^2) / sum(w^2)
+  stopifnot(abs(power - weighted_mean_square) < 1e-12)
+  if (size %% 2 == 0) {
+    stopifnot(abs(spectrum$peak_amplitude[last] - nyquist_amplitude) < 1e-12)
+  }
+}
 ```
 
 :::
@@ -1598,33 +1665,39 @@ This timing view also explains why a resampler needs a low-pass prototype even w
 
 For 48 kHz to 44.1 kHz, use $\frac{L}{M}=\frac{147}{160}$. A direct implementation at the 7.056 MHz intermediate rate is wasteful; polyphase conversion performs roughly the necessary work at the input/output rates. In practice, a library such as `scipy.signal.resample_poly` designs or accepts an FIR window and applies the polyphase structure.
 
-This base R reference makes the anti-alias step visible before changing the
-time grid, then uses linear interpolation. It is deliberately not an optimised
-polyphase implementation and does not reproduce Python's filter response or
-boundary handling. Production code should use a tested polyphase routine and
-inspect its boundary convention and response.
+Both examples use whole-number rates in hertz and a one-second input. Output times start at zero and run up to, but exclude, the end of the record. Change only `fs_out` to 32,000 Hz to get 32,000 samples instead of 44,100. The Python ratio then reduces to $2/3$, and R places output samples 1.5 input sample intervals apart. The R reference filters before linear interpolation. Its short filter and endpoint extension differ from Python's polyphase filter and padding. Compare the grids separately from the signal values.
 
 ::: {.code-group}
 
 **Python:**
 
 ```python
+from math import gcd
+
 import numpy as np
 from scipy import signal
 
-fs_in = 48_000.0
-fs_out = 44_100.0
-x = np.zeros(48_000)  # one second of illustrative input at fs_in
-# 48 kHz -> 44.1 kHz. The output length is approximately len(x) * 147 / 160.
-y = signal.resample_poly(x, up=147, down=160, window=("kaiser", 8.6))
+fs_in = 48_000
+fs_out = 44_100
+x = np.zeros(fs_in)  # one second
+
+common = gcd(fs_in, fs_out)
+up = fs_out // common
+down = fs_in // common
+y = signal.resample_poly(x, up, down, window=("kaiser", 8.6))
+
+# Count output instants in the half-open record, rounding up if necessary.
+expected = (len(x) * up + down - 1) // down
+print("Ratio, output rate (Hz) and samples:", up / down, fs_out, len(y))
+assert len(y) == expected
 ```
 
 **R:**
 
 ```r
-fs_in <- 48000.0
-fs_out <- 44100.0
-x <- numeric(fs_in)  # one second of illustrative input at fs_in
+fs_in <- 48000
+fs_out <- 44100
+x <- numeric(fs_in)  # one second
 
 # A short reference low-pass at the lower Nyquist frequency.
 numtaps <- 161
@@ -1637,12 +1710,14 @@ h <- 2 * cutoff / fs_in * sinc(2 * cutoff / fs_in * m) *
 h <- h / sum(h)
 x_filtered <- as.numeric(filter(x, h, sides = 2))
 
-# 48 kHz -> 44.1 kHz. The output length is approximately 48,000 * 147 / 160.
-t_in <- 0:(length(x) - 1)
-t_out <- seq(0, length(x) - 1, by = 160 / 147)
+# Express the output grid in input sample intervals.
+expected <- ceiling(length(x) * fs_out / fs_in)
+t_in <- seq_along(x) - 1
+t_out <- (seq_len(expected) - 1) * fs_in / fs_out
 valid <- !is.na(x_filtered)
 y <- approx(t_in[valid], x_filtered[valid], xout = t_out, rule = 2)$y
-stopifnot(length(y) %in% c(44100, 44101))
+cat("Output rate (Hz) and samples:", fs_out, length(y), "\n")
+stopifnot(length(y) == expected, tail(t_out, 1) < length(x))
 ```
 
 :::
@@ -2146,7 +2221,7 @@ $$
 D[q]=w^2[n]+w^2\left[n+\frac{N}{2}\right],
 $$
 
-which is not constant. For $N=8$, the window values are approximately $[0,0.1464,0.5,0.8536,1,0.8536,0.5,0.1464]$. The squared overlap sum is $1$ at one phase, $0.75$ at the next, $0.5$ at the middle, and then mirrors back to $0.75$. Raw overlap-add therefore imposes a periodic amplitude modulation. A library using the same Hann window on both sides can still reconstruct by dividing by this squared-window sum, or by selecting a synthesis dual window whose product sum is constant. Test the actual convention rather than assuming “Hann plus 50%” uniquely specifies the answer.
+which is not constant. For $N=8$, the window rises from zero through $0.1464$, $0.5$, and $0.8536$ to one, then falls through $0.8536$, $0.5$, and $0.1464$ (rounded). The squared overlap sum is $1$ at one phase, $0.75$ at the next, $0.5$ at the middle, and then mirrors back to $0.75$. Raw overlap-add therefore imposes a periodic amplitude modulation. A library using the same Hann window on both sides can still reconstruct by dividing by this squared-window sum, or by selecting a synthesis dual window whose product sum is constant. Test the actual convention rather than assuming “Hann plus 50%” uniquely specifies the answer.
 
 Frame location is another part of reconstruction. With left-aligned frames, frame $m$ covers samples $s_m,\ldots,s_m+N-1$ and its geometric centre is $s_m+\frac{N-1}{2}$. With a centred convention, a frame labelled by time $\frac{mR}{f_s}$ may start at $mR-\left\lfloor\frac{N}{2}\right\rfloor$, which requires padding before the first real sample and introduces about half a window of lookahead in a live system. An impulse at sample zero consequently appears in a different frame, and possibly at a different displayed time, under the two conventions. At the record boundaries there are fewer contributing windows, so $D[q]$ changes unless the implementation pads the signal. Zero, reflected, and constant extension produce different edge samples; trimming a half-window at each end may be the intended policy. Record the hop, frame origin, padding rule, and whether timestamps refer to starts or centres alongside the spectrogram.
 
@@ -2425,12 +2500,12 @@ fs = 12_000.0
 duration = 8.0
 t = np.arange(0.0, duration, 1.0 / fs)
 
-# A wanted vibration tone, an interference tone, and broadband noise.
-x = (
-    0.8 * np.sin(2 * np.pi * 730.0 * t)
-    + 0.25 * np.sin(2 * np.pi * 2_400.0 * t + 0.4)
-    + 0.08 * rng.normal(size=t.size)
-)
+# Reuse this tone definition when moving the interference frequency.
+def interference_tone(frequency):
+    return 0.25 * np.sin(2 * np.pi * frequency * t + 0.4)
+
+background = 0.8 * np.sin(2 * np.pi * 730.0 * t) + 0.08 * rng.normal(size=t.size)
+x = background + interference_tone(2_400.0)
 ```
 
 **R:**
@@ -2441,10 +2516,13 @@ fs <- 12000.0
 duration <- 8.0
 t <- seq(0.0, duration - 1.0 / fs, by = 1.0 / fs)
 
-# A wanted vibration tone, an interference tone, and broadband noise.
-x <- 0.8 * sin(2 * pi * 730.0 * t) +
-  0.25 * sin(2 * pi * 2400.0 * t + 0.4) +
-  0.08 * rnorm(length(t))
+# Reuse this tone definition when moving the interference frequency.
+interference_tone <- function(frequency) {
+  0.25 * sin(2 * pi * frequency * t + 0.4)
+}
+
+background <- 0.8 * sin(2 * pi * 730.0 * t) + 0.08 * rnorm(length(t))
+x <- background + interference_tone(2400.0)
 ```
 
 :::
@@ -2528,8 +2606,9 @@ def band_power(frequency, density, lo, hi):
     # Whole-bin-centre convention; density is already one-sided.
     return density[mask].sum() * (frequency[1] - frequency[0])
 
-print("730-Hz band power:", band_power(f, pxx, 700, 760))
-print("2.4-kHz band power:", band_power(f, pxx, 2_350, 2_450))
+bands = {"wanted": (700, 760), "interference": (2_350, 2_450)}
+for name, (lo, hi) in bands.items():
+    print(name, "band power:", band_power(f, pxx, lo, hi))
 print("total estimated mean square:", pxx.sum() * (f[1] - f[0]))
 print("time-domain variance:", np.var(y))
 ```
@@ -2546,8 +2625,11 @@ band_power <- function(frequency, density, lo, hi) {
   sum(density[mask]) * (frequency[2] - frequency[1])
 }
 
-cat("730-Hz band power:", band_power(f, pxx, 700, 760), "\n")
-cat("2.4-kHz band power:", band_power(f, pxx, 2350, 2450), "\n")
+bands <- list(wanted = c(700, 760), interference = c(2350, 2450))
+for (name in names(bands)) {
+  band <- bands[[name]]
+  cat(name, "band power:", band_power(f, pxx, band[1], band[2]), "\n")
+}
 cat("total estimated mean square:", sum(pxx) * (f[2] - f[1]), "\n")
 cat("time-domain variance:", var(y), "\n")
 ```
@@ -2558,77 +2640,81 @@ The bin-summed Welch PSD and time-domain variance should be close, subject to se
 
 ### Compare Noisy Before and After Bands
 
-Make an explicit trial decision for this synthetic example: require at least
-20 dB reduction in integrated 2,350–2,450 Hz power and no more than 0.4 dB
-change in 700–760 Hz power, for interference at both 2,400 and 2,405 Hz.
-The 20 dB target means a 100-fold power reduction; the 0.4 dB limit admits
-the R path's known gain. These are demonstration criteria, not sensor or
-regulatory limits. Use the same seeded noise in each frequency trial, remove
-one second from each end after offline filtering, and compare the same interior
-samples before filtering. The Welch settings and whole-bin convention remain
-as above. Power is in squared input units, and the ratio uses $10\log_{10}$.
+For both 2,400 and 2,405 Hz interference, require at least 20 dB reduction in 2,350–2,450 Hz power and at most 0.4 dB change in 700–760 Hz power. The first limit means a hundredfold reduction. The second admits the R path's gain. These are demonstration criteria. Compare the same six-second interior before and after filtering, dropping one second at each end. Use the same seeded background, Welch settings, and whole-bin convention in each trial. Power is in squared input units and the ratio uses $10\log_{10}$.
+
+Reverse the band order to test the named limits. The wanted band still uses the absolute change and the interference band still requires at most −20 dB. R starts each pass at zero. Carrying the forward state into the reverse pass would change the transient at the end of the record. Reverse the second output to restore time order.
 
 ::: {.code-group}
 
 **Python:**
 
 ```python
-for interference_hz in (2_400.0, 2_405.0):
-    trial = (x - 0.25 * np.sin(2 * np.pi * 2_400 * t + 0.4)
-             + 0.25 * np.sin(2 * np.pi * interference_hz * t + 0.4))
+wanted_limit_db = 0.4
+interference_limit_db = -20
+interior = slice(int(fs), -int(fs))
+
+for interference_hz in (f0, 2_405.0):
+    trial = background + interference_tone(interference_hz)
     filtered = signal.sosfiltfilt(sos, trial)
-    interior = slice(int(fs), -int(fs))
+
     f, before = signal.welch(trial[interior], fs=fs, window="hann",
                              nperseg=16_384, noverlap=8_192,
                              detrend="constant", scaling="density")
     _, after = signal.welch(filtered[interior], fs=fs, window="hann",
                             nperseg=16_384, noverlap=8_192,
                             detrend="constant", scaling="density")
-    changes = []
-    for lo, hi in ((700, 760), (2_350, 2_450)):
+
+    changes_db = {}
+    for name, (lo, hi) in bands.items():
         pre = band_power(f, before, lo, hi)
         post = band_power(f, after, lo, hi)
-        change_db = 10 * np.log10(post / pre)
-        changes.append(change_db)
-        print(interference_hz, lo, pre, post, change_db)
-    assert abs(changes[0]) <= 0.4 and changes[1] <= -20
+        changes_db[name] = 10 * np.log10(post / pre)
+        print(f"{interference_hz:g} Hz, {name} ({lo}–{hi} Hz): "
+              f"power {pre:.6g} to {post:.6g}, change {changes_db[name]:+.3f} dB")
+
+    assert abs(changes_db["wanted"]) <= wanted_limit_db
+    assert changes_db["interference"] <= interference_limit_db
 ```
 
 **R:**
 
 ```r
-for (interference_hz in c(2400, 2405)) {
-  trial <- x - 0.25 * sin(2 * pi * 2400 * t + 0.4) +
-    0.25 * sin(2 * pi * interference_hz * t + 0.4)
-  filtered <- rev(iir_filter(rev(iir_filter(trial, b, a)$y), b, a)$y)
-  interior <- (as.integer(fs) + 1):(length(trial) - as.integer(fs))
+wanted_limit_db <- 0.4
+interference_limit_db <- -20
+interior <- (as.integer(fs) + 1):(length(x) - as.integer(fs))
+
+for (interference_hz in c(f0, 2405)) {
+  trial <- background + interference_tone(interference_hz)
+
+  # Each call starts from zero, including the pass on reversed samples.
+  forward <- iir_filter(trial, b, a)$y
+  backward <- iir_filter(rev(forward), b, a)$y
+  filtered <- rev(backward)
+
   before <- welch_psd(trial[interior], fs, 16384, 8192)
   after <- welch_psd(filtered[interior], fs, 16384, 8192)
-  changes <- numeric(2)
-  bands <- list(c(700, 760), c(2350, 2450))
-  for (i in seq_along(bands)) {
-    band <- bands[[i]]
+
+  changes_db <- numeric()
+  for (name in names(bands)) {
+    band <- bands[[name]]
     pre <- band_power(before$f, before$psd, band[1], band[2])
     post <- band_power(after$f, after$psd, band[1], band[2])
-    changes[i] <- 10 * log10(post / pre)
-    cat(interference_hz, band[1], pre, post, changes[i], "\n")
+    changes_db[name] <- 10 * log10(post / pre)
+    cat(sprintf("%g Hz, %s (%g–%g Hz): power %.6g to %.6g, change %+.3f dB\n",
+                interference_hz, name, band[1], band[2], pre, post,
+                changes_db[name]))
   }
-  stopifnot(abs(changes[1]) <= 0.4, changes[2] <= -20)
+
+  stopifnot(abs(changes_db["wanted"]) <= wanted_limit_db,
+            changes_db["interference"] <= interference_limit_db)
 }
 ```
 
 :::
 
-With these seeds, the Python wanted-band powers are approximately 0.32030
-before and 0.32023 after, and R gives 0.32006 and 0.34369. The 2,400 Hz
-interference-band powers are 0.03159 to 0.0000166 in Python and 0.03124 to
-0.0000184 in R; at 2,405 Hz they are 0.03160 to 0.0000302 and 0.03138 to
-0.0000325. Both pass these trial limits, but the detuned residual is larger.
-The two generators use different noise samples. These bands include broadband
-noise and leakage, not just tone power; neither a 5 Hz test nor one noise
-realisation establishes performance over a drift range, other noise levels,
-or finite-record edges. Test those conditions and the actual calibrated
-sensor requirements before deployment.
+The wanted band changes from 0.32030 to 0.32023 in Python and from 0.32006 to 0.34369 in R. At 2,400 Hz, interference-band power falls from 0.03159 to 0.0000166 in Python and from 0.03124 to 0.0000184 in R. At 2,405 Hz the respective pairs are 0.03160 to 0.0000302 and 0.03138 to 0.0000325.
+
+Both trials pass, but detuning leaves more residual power. Each generator produces different noise. The bands include broadband noise and leakage alongside the tones. Before deployment, test the full drift range, other noise levels, and record edges against the calibrated sensor requirements.
 
 ### Validate Against a Causal Block Path
 

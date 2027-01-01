@@ -1,0 +1,4 @@
+# Direct dependencies for the numerical comparisons, from the base R snapshot.
+glmnet|4.1-10
+nleqslv|3.3.7
+deSolve|1.42
