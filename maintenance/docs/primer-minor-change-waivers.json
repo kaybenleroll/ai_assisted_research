@@ -370,5 +370,45 @@
         "after_sha256": "a4921e6f9fafa23b79bd60ebc816032f0242e0de495f90ed2bddbb8ccd857e54"
       }
     }
+  },
+  {
+    "path": "primer_ml_optimisation/primer_ml_optimisation.md",
+    "before_sha256": "dd91ae3e8dcfff6d1c3cd03e3516058b2b3dfb1a9b0e4c522c1953a49ce30a36",
+    "after_sha256": "7e9dd0bf2416b1e3bbebfee3f2491d05f06f536589a47869b879cf49ff6c9f45",
+    "rationale": "Issue #1092 (optimisation diagnostics) makes the existing logistic and quadratic traces explicit, checks the advertised validation metrics separately from training, derives the displayed split and conditioning from the inputs, and clarifies the derivative products and their precision. It retains the same reader tasks, models, algorithms, teaching cases and registered examples. The two companion scripts, local PDF spacing, review date and regenerated editions support these bounded corrections.",
+    "assets": {
+      "primer_ml_optimisation/Justfile": {
+        "before_sha256": "1f0a4b5297659b5783aacbf382ed532396d4699ae1c0892ceede69c4bd793249",
+        "after_sha256": "5c9501168e4b2f735b153e5f222171da569c470cecc8255a53f670a5830a2fd7"
+      },
+      "primer_ml_optimisation/code-spacing.latex": {
+        "before_sha256": "63099e2f12f0129de7847c58cbd693c599a3d1e038bc55939c6afc53e991997f",
+        "after_sha256": "d4148c30ffa10f385a3808caccb2154069fdccf3dddf7bc8e87bf2c693ca6b1e"
+      },
+      "primer_ml_optimisation/examples/logistic_ad.jl": {
+        "before_sha256": "47aa752cb15de2b9cf5a875ca4be280ca10703f7d0c89417a30da1d7e5dfc04e",
+        "after_sha256": "e491c55f0387cdc5a952c4b0336b9d5b35c823dfe04918461c2e058b7166b0cc"
+      },
+      "primer_ml_optimisation/examples/regularised_logistic.py": {
+        "before_sha256": "7493d885a52b7416d7b0fbe119b9b7d7b066f605069a0323d1d1052f53d171a9",
+        "after_sha256": "d87e33298129aaa601567346bff814866fe7b940de984ac098a5aadd67b73d41"
+      },
+      "primer_ml_optimisation/primer_ml_optimisation.html": {
+        "before_sha256": "886de461ab027adabb73e349e015e3f2b32eb2cbd1ad5b6469c1bb8ca49051cc",
+        "after_sha256": "405201edf92023ff3ebabba58afd311856aae0da1843120d56a27e6c839375c5"
+      },
+      "primer_ml_optimisation/primer_ml_optimisation.mathjax.html": {
+        "before_sha256": "d8bb5338e32cf601993fe201780d800f08c297de813c2f738419e52cbe192b82",
+        "after_sha256": "22477d8a3571e55163b63d746ce63fc5cfbd08ad41580c9f86a53e06f1f08f66"
+      },
+      "primer_ml_optimisation/primer_ml_optimisation.mathml.html": {
+        "before_sha256": "eec6f95b87cde3edb340fdcb060bfa81b06452a75c1c29445516db8a9371e065",
+        "after_sha256": "4e9151666da9cf9e965e605bc9ce9e6f523f89872ed02c40f535a7201fd0d668"
+      },
+      "primer_ml_optimisation/primer_ml_optimisation.pdf": {
+        "before_sha256": "82c8bf2ee494f7cfe243bd8df4e1a4e01843111b80854978b24bfac01f7f822a",
+        "after_sha256": "9ed470110a7b989190cd42cb6a0e9bbb88cdbca1dc06d2978c9e675e0ebf5f31"
+      }
+    }
   }
 ]
