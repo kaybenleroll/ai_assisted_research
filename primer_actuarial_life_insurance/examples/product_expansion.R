@@ -25,11 +25,29 @@ remaining_units <- max(0, purchase_units - policy_charge / later_price)
 net_policy_value <- remaining_units * later_price
 
 # Roll forward this illustrative asset share, not an individual account.
-asset_share <- (1000 + 200 - 40) * 1.05
-vested_benefit <- (1000 + 100) * 1.02
+balance <- 1000 + 200 - 40
+investment_return <- balance * 0.05
+asset_share <- balance + investment_return
+guaranteed <- 1000 + 100
+bonus <- guaranteed * 0.02
+vested_benefit <- guaranteed + bonus
+cat("Investment return and compound bonus (£):", investment_return, bonus, "\n")
 final_bonus <- 78
 maturity_payment <- vested_benefit + final_bonus
 smoothing_difference <- maturity_payment - asset_share
+
+cat("Unit-linked fund and policy\n")
+print(fund)
+cat(sprintf("Units purchased: %.0f\n", purchase_units))
+cat(sprintf("Later value: £%.2f\n", later_value))
+cat(sprintf("Units after policy charge: %g\n", remaining_units))
+cat(sprintf("Value after policy charge: £%.2f\n", net_policy_value))
+
+cat("\nWith-profits policy\n")
+cat(sprintf("Asset share: £%.2f\n", asset_share))
+cat(sprintf("Vested maturity benefit: £%.2f\n", vested_benefit))
+cat(sprintf("Maturity payment: £%.2f\n", maturity_payment))
+cat(sprintf("Payment less asset share: £%.2f\n", smoothing_difference))
 
 # Check independently stated results from the worked example.
 stopifnot(purchase_price == 2, later_price == 1.8)
@@ -39,15 +57,3 @@ stopifnot(isTRUE(all.equal(asset_share, 1218)))
 stopifnot(isTRUE(all.equal(vested_benefit, 1122)))
 stopifnot(isTRUE(all.equal(maturity_payment, 1200)))
 stopifnot(isTRUE(all.equal(smoothing_difference, -18)))
-
-cat("Unit-linked fund and policy\n")
-print(fund)
-cat(sprintf("Units purchased: %.0f\n", purchase_units))
-cat(sprintf("Later value: £%.2f\n", later_value))
-cat(sprintf("Value after policy charge: £%.2f\n", net_policy_value))
-
-cat("\nWith-profits policy\n")
-cat(sprintf("Asset share: £%.2f\n", asset_share))
-cat(sprintf("Vested maturity benefit: £%.2f\n", vested_benefit))
-cat(sprintf("Maturity payment: £%.2f\n", maturity_payment))
-cat(sprintf("Payment less asset share: £%.2f\n", smoothing_difference))

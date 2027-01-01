@@ -48,14 +48,20 @@ for (guarantee in c(100, 96)) {
   # Check replication against a separate weighted sum of terminal payoffs.
   values <- outcomes |>
     summarise(
-      market_value = sum(market * top_up) / growth^2,
-      physical_value = sum(physical * top_up) / growth^2
+      market_maturity = sum(market * top_up),
+      physical_maturity = sum(physical * top_up),
+      market_value = market_maturity / growth^2,
+      physical_value = physical_maturity / growth^2
     )
   stopifnot(abs(issue$value - values$market_value) < 1e-8)
 
   positions <- bind_rows(issue = issue, U = after_up, D = after_down,
                          .id = "node")
   cat("Floor (£):", guarantee, "\n")
+  print(values)
+  cat("Issue hedge after U and D (£):",
+      issue$units * initial_fund * up + issue$cash * growth,
+      issue$units * initial_fund * down + issue$cash * growth, "\n")
   print(outcomes)
   print(as.data.frame(positions), digits = 7)
   cat(sprintf("Market value £%.4f, discounted physical expectation £%.4f\n",

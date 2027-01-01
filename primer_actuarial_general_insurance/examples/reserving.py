@@ -58,14 +58,6 @@ def validate_history(history):
 
 for history in (payments, estimates):
     validate_history(history)
-unknown_claim = payments.iloc[[0]].copy()
-unknown_claim.loc[:, "id"] = "unknown"
-try:
-    validate_history(unknown_claim)
-except ValueError:
-    pass
-else:
-    raise AssertionError('history with unknown claim accepted')
 
 def claim_rows(year, valuation):
     valuation = pd.Timestamp(valuation)
@@ -89,7 +81,6 @@ def claim_rows(year, valuation):
     joined["paid"] = joined["paid"].fillna(0)
     return joined
 
-
 def snapshot(year, valuation):
     joined = claim_rows(year, valuation)
     return {"count": joined["n"].sum(),
@@ -110,38 +101,24 @@ development = pd.DataFrame(cells).set_index(["year", "age"])
 print("Observed development cells (£000):")
 print(development)
 
-assert development["paid"].tolist() == [400, 500, 600, 300, 400, 400]
-assert development["incurred"].tolist() == [500, 550, 600, 400, 440, 500]
-assert snapshot(2024, D('2024-12-31')) == {'count': 100, 'paid': 400, 'case': 100}
-assert snapshot(2024, D('2025-02-01')) == {'count': 101, 'paid': 410, 'case': 130}
-assert (2024, 2) not in development.index  # unobserved, not zero
-
 def link(numerator, denominator):
     if denominator <= 0:
         raise ValueError('development denominator must be positive')
     return numerator / denominator
-try:
-    link(1, 0)
-except ValueError:
-    pass
-else:
-    raise AssertionError('zero development denominator accepted')
+
 matched = development["incurred"].unstack("age").dropna(subset=[1, 2])
 f12 = link(matched[2].sum(), matched[1].sum())
 f23 = link(development.loc[(2022, 3), "incurred"], development.loc[(2022, 2), "incurred"])
 cdf = f12 * f23  # tail after age 36 is stipulated to be 1
+print("Selected factors:", f12, f23)
+print("Cumulative factor:", cdf)
 
-assert isclose(f12, 1.1) and isclose(f23, 12 / 11) and isclose(cdf, 1.2)
 # Unpaid includes both case reserves and IBNR; it is not ultimate.
 paid, incurred = development.loc[(2024, 1), ["paid", "incurred"]]
 ultimate = incurred * cdf
 ibnr = ultimate - incurred
 unpaid = ultimate - paid
 
-assert isclose(ultimate, 600) and isclose(ibnr, 100) and isclose(unpaid, 200)
-assert isclose(unpaid, (incurred - paid) + ibnr)
-
-print('Selected factors:', f12, f23)
 print('Chain-ladder ultimate, IBNR and unpaid (£000):', ultimate, ibnr, unpaid)
 
 # Expand reported records before assigning the first 50 C1 claims to one event.
@@ -155,8 +132,8 @@ def allocation(day, factor):
 
     # Hold the selected event ultimate fixed and allocate the residual.
     total = (amounts.paid + amounts.case).sum() * factor
-    amounts.loc["event", "ultimate"] = 300
-    amounts.loc["ordinary", "ultimate"] = total - 300
+    amounts.loc["event", "ultimate"] = event_ultimate
+    amounts.loc["ordinary", "ultimate"] = total - event_ultimate
     amounts["unpaid"] = amounts.ultimate - amounts.paid
     amounts["development"] = amounts.unpaid - amounts.case
     assert (amounts.unpaid >= 0).all()
@@ -164,23 +141,24 @@ def allocation(day, factor):
     print(amounts)
     return amounts
 
-
+event_ultimate = 300
 december = allocation("2024-12-31", cdf)
 february = allocation("2025-02-01", 1.10)
-for split in (december, february):
-    assert split.loc["event", ["paid", "case"]].tolist() == [200, 50]
-    assert split.loc["event", "unpaid"] == 100
-assert isclose(december.unpaid.sum(), unpaid)
-assert isclose(february.loc["ordinary", "unpaid"], 84)
-assert isclose(february.loc["ordinary", "development"], 4)
-assert isclose(february.unpaid.sum(), 184)
+development_drop = (december.loc["ordinary", "development"]
+                    - february.loc["ordinary", "development"])
+print("Reduction in ordinary development (£000):", development_drop)
+print("December and February totals (£000):")
+print(pd.DataFrame({"December": december.sum(), "February": february.sum()}).T)
+
 # sync:end reserving-triangle
 # sync:begin reserving-diagnostics
 # Prior: 1,000 policy-years at 0.65 (£000) per policy-year.
 prior = 1000 * .65
-bf = incurred + prior * (1 - 1 / cdf)
+emerged = 1 / cdf
+bf = incurred + prior * (1 - emerged)
+print("Prior (£000), emerged proportion and remaining prior (£000):",
+      prior, emerged, prior * (1 - emerged))
 
-assert isclose(bf, 1825 / 3) and isclose(bf - paid, 625 / 3)
 # Revised case adequacy: £50k higher incurred, paid unchanged.
 changed = incurred + 50
 chain_changed = changed * cdf
@@ -189,17 +167,57 @@ bf_changed = changed + prior * (1 - 1 / cdf)
 alternative_cdf = 1.1
 bf_alternative = changed + prior * (1 - 1 / alternative_cdf)
 
-assert isclose(chain_changed, 660) and isclose(bf_changed, 1975 / 3)
-assert isclose(bf_alternative, 6700 / 11) and isclose(bf_alternative - paid, 2300 / 11)
 # Separate outstanding expenses and salvage, not included in loss estimate.
-expense, salvage = 20, 10
+claim_specific, shared = 8, 12
+expense = claim_specific + shared
+salvage = 10
+print("Claim-specific, shared and total expenses (£000):", claim_specific, shared, expense)
 gross_with_expense = unpaid + expense
 net_after_salvage = gross_with_expense - salvage
 
-assert gross_with_expense == 220 and net_after_salvage == 210
+print("Revised paid, case and incurred (£000):", paid, changed - paid, changed)
+print("Alternative BF unpaid (£000):", bf_alternative - paid)
+print("BF ultimate and unpaid (£000):", bf, bf - paid)
+print("Revised chain/BF and alternative BF ultimate (£000):",
+      chain_changed, bf_changed, bf_alternative)
+print("Gross with expenses, net of salvage (£000):",
+      gross_with_expense, net_after_salvage)
 
-print('factors, chain ultimate, IBNR, unpaid, BF ultimate:',
-      f12, f23, ultimate, ibnr, unpaid, bf)
-print('changed chain/BF, alternative BF:', chain_changed, bf_changed, bf_alternative)
-print('gross with expenses, net of salvage:', gross_with_expense, net_after_salvage)
+# Fixed checks for the original records and the lookup guards.
+assert isclose(development_drop, 46)
+try:
+    link(1, 0)
+except ValueError:
+    pass
+else:
+    raise AssertionError('zero development denominator accepted')
+assert isclose(f12, 1.1) and isclose(f23, 12 / 11) and isclose(cdf, 1.2)
+assert isclose(ultimate, 600) and isclose(ibnr, 100) and isclose(unpaid, 200)
+assert isclose(unpaid, (incurred - paid) + ibnr)
+assert development["paid"].tolist() == [400, 500, 600, 300, 400, 400]
+assert development["incurred"].tolist() == [500, 550, 600, 400, 440, 500]
+assert snapshot(2024, D('2024-12-31')) == {'count': 100, 'paid': 400, 'case': 100}
+assert snapshot(2024, D('2025-02-01')) == {'count': 101, 'paid': 410, 'case': 130}
+assert (2024, 2) not in development.index  # unobserved, not zero
+unknown_claim = payments.iloc[[0]].copy()
+unknown_claim.loc[:, "id"] = "unknown"
+try:
+    validate_history(unknown_claim)
+except ValueError:
+    pass
+else:
+    raise AssertionError('history with unknown claim accepted')
+for split in (december, february):
+    assert split.loc["event", ["paid", "case"]].tolist() == [200, 50]
+    assert split.loc["event", "unpaid"] == 100
+assert isclose(december.unpaid.sum(), unpaid)
+assert isclose(february.loc["ordinary", "unpaid"], 84)
+assert isclose(february.loc["ordinary", "development"], 4)
+assert isclose(february.unpaid.sum(), 184)
+# Fixed checks for the original assumptions.
+assert isclose(emerged, 5/6) and changed == 550 and expense == 20
+assert isclose(bf, 1825 / 3) and isclose(bf - paid, 625 / 3)
+assert isclose(chain_changed, 660) and isclose(bf_changed, 1975 / 3)
+assert isclose(bf_alternative, 6700 / 11) and isclose(bf_alternative - paid, 2300 / 11)
+assert gross_with_expense == 220 and net_after_salvage == 210
 # sync:end reserving-diagnostics

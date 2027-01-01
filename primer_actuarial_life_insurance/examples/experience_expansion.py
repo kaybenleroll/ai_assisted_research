@@ -46,7 +46,18 @@ tolerance = 0.05
 full_credibility = (normal_cutoff / tolerance) ** 2
 expected_claims = 384.16  # Separate stipulated study size.
 weight = min(1, math.sqrt(expected_claims / full_credibility))
-weighted_rate = weight * 0.012 + (1 - weight) * 0.01
+reference_rate = 0.01
+weighted_rate = weight * 0.012 + (1 - weight) * reference_rate
+permitted_points = 100 * reference_rate * tolerance
+print("Permitted deviation (percentage points):", permitted_points)
+
+# Illustrate the normal approximation at a separate count of 400.
+count = 400
+spread = normal_cutoff * math.sqrt(count)
+permitted = tolerance * count
+print("Count, approximate half-width and permitted deviation:",
+      count, spread, permitted)
+print("Expected survivors under the constant force:", 100000 - expected_deaths)
 
 # Check independent identities and simple arithmetic benchmarks.
 pooled_rate = table.deaths.sum() / table.exposure.sum()
@@ -58,9 +69,9 @@ assert math.isclose(investment_variance, 10000)
 print(f"Lapses: {observed_lapse_rate:.1%}, "
       f"A/E {lapse_actual_to_expected:.0%}")
 print(f"Maintenance: £{expense_per_year:.2f} per policy-year; "
-      f"adverse £{expense_variance:,.0f}")
+      f"actual less expected (£): {expense_variance:+,.0f}")
 print(f"Investment: {investment_return:.1%}; "
-      f"favourable £{investment_variance:,.0f}")
+      f"actual less expected (£): {investment_variance:+,.0f}")
 print(table.to_string(index=False))
 print(f"Smoothed central rate {smoothed_rate:.3%}; "
       f"q {annual_probability:.5%}; deaths {expected_deaths:.2f}")

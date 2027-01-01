@@ -15,7 +15,9 @@ margin <- .05
 ultimate <- incurred * factor
 unpaid <- ultimate - paid
 # Remove the historical event before trending ordinary loss; add a future mean.
-ordinary <- (ultimate - historical_event) * (1 + trend)
+ordinary_base <- ultimate - historical_event
+ordinary <- ordinary_base * (1 + trend)
+cat("Ordinary before and after trend (£000):", ordinary_base, ordinary, "\n")
 future_loss <- ordinary + future_event_mean
 # The retained premium fraction covers the indicated loss after expense and
 # margin loadings.
@@ -26,14 +28,14 @@ print(list(
   gross_rate = rate
 ))
 
+# The proposed internal limit is a decision trigger, not a capital requirement.
+trigger <- 160
+trigger_gap <- unpaid - trigger
+
+print(list(unpaid_excess_over_trigger = trigger_gap))
+
 stopifnot(
   ultimate == 375, unpaid == 175, ordinary == 234, future_loss == 334,
   abs(rate - 6680 / 7) < 1e-8
 )
-
-# The proposed internal limit is a decision trigger, not a capital requirement.
-trigger <- 160
-
-stopifnot(unpaid > trigger, unpaid - trigger == 15)
-
-print(list(unpaid_excess_over_trigger = unpaid - trigger))
+stopifnot(trigger_gap == 15)

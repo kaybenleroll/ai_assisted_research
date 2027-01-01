@@ -13,18 +13,22 @@ years = pd.DataFrame({
     "reserve_close": [50.0, 0.0],
     "capital_close": [70.0, 0.0],
     "treaty_premium": [18.0, 26.0],
-}).set_index("year")
+}).set_index("year").sort_index()
 years["policy_net"] = years.premium - years.claims - years.maintenance
 years["target"] = years.reserve_close + years.capital_close
 years["expected_recovery"] = ceded_share * years.claims
+years["treaty_loading"] = years.treaty_premium - years.expected_recovery
 print(years.to_string())
 
 # The unreinsured base releases assets above target each year.
 first = years.loc[1]
 second = years.loc[2]
-base_assets = opening_cash + bond_book + first.policy_net
-print("Base year-one release:", base_assets - first.target)
-print("Base year-two release:", first.target + second.policy_net - second.target)
+base = years[["policy_net", "target"]].copy()
+base["opening"] = base.target.shift(fill_value=opening_cash + bond_book)
+base["before_release"] = base.opening + base.policy_net
+base["release"] = base.before_release - base.target
+print("Unreinsured base (£000):")
+print(base.to_string())
 
 # Value the fixed cash flows separately from the book balances.
 for rate in (0.03, 0.02):
@@ -41,6 +45,7 @@ year_one_cash = (
     - first.maintenance - first.treaty_premium
 )
 receivable = stressed_claims * ceded_share
+print("Delayed recovery (£000):", receivable)
 eligible_backing = year_one_cash + bond_book
 nominal_assets = eligible_backing + receivable
 market_assets = year_one_cash + (bond_book + receivable) / 1.03
@@ -55,6 +60,7 @@ print("Injection for management target:", injection)
 
 # The bond matures at book amount. Count the delayed receipt exactly once.
 cash_after_injection = year_one_cash + injection
+print("Year-one cash after injection:", cash_after_injection)
 without_receipt = (
     cash_after_injection + bond_book + second.policy_net
     - second.treaty_premium + second.expected_recovery
@@ -62,4 +68,7 @@ without_receipt = (
 year_two_cash = without_receipt + receivable
 print("Year-two cash with recovery:", year_two_cash)
 print("Year-two cash on default:", without_receipt)
+print("Year-one backing without treaty or distribution (£000):",
+      opening_cash + bond_book + first.premium
+      - stressed_claims - first.maintenance)
 assert eligible_backing + injection >= first.target

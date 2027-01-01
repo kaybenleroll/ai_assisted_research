@@ -1,26 +1,29 @@
 """Synthetic event years; monetary inputs and results in £000 unless noted."""
 # Apply the occurrence treaty to each event before summing losses within a year.
 
-from math import isclose
+from math import ceil, isclose
 
 import pandas as pd
+
+retention, limit = 100, 150
+intensity = .5
 
 def recovery(loss):
     if loss < 0:
         raise ValueError('loss cannot be negative')
-    return min(max(loss - 100, 0), 150)
+    return min(max(loss - retention, 0), limit)
 
 def catalogue(value):
     if value < 0:
         raise ValueError('insured value cannot be negative')
     events = pd.DataFrame({'year': [2, 3, 4, 4, 5],
                            'susceptibility': [.2, .6, .4, .4, .5]})
-    events['gross'] = (value * .5 * events['susceptibility']).round(8)
+    events['gross'] = (value * intensity * events['susceptibility']).round(8)
     return events
 
 def calculate(value):
     events = catalogue(value)
-    events["ceded"] = (events["gross"] - 100).clip(lower=0, upper=150)
+    events["ceded"] = events.gross.map(recovery)
     annual = (events.groupby("year").agg(gross=("gross", "sum"),
               ceded=("ceded", "sum"), maximum=("gross", "max"))
               .reindex(range(1, 6), fill_value=0))
@@ -28,16 +31,26 @@ def calculate(value):
     mean_gross, mean_ceded, mean_net = annual[["gross", "ceded", "net"]].mean()
     gross_rate = (315 + mean_gross) / .70
     net_rate = (315 + mean_net + 110) / .70
-    return {"events": events, "annual": annual,
+    maximum_net = annual.net.max()
+    return {"events": events, "annual": annual, "mean_gross": mean_gross,
+            "mean_ceded": mean_ceded, "mean_net": mean_net,
+            "maximum_net": maximum_net, "increment": maximum_net - mean_net,
             "gross_rate": gross_rate, "net_rate": net_rate}
 
-base = calculate(1000)
+location_values = pd.Series({"A": 600, "B": 400})
+portfolio_value = location_values.sum()
+base = calculate(portfolio_value)
+first_share = intensity * base["events"].loc[base["events"].year == 2, "susceptibility"].item()
+location_losses = location_values * first_share
+print("Damage share, location losses and events (£000):",
+      first_share, location_losses, base["events"])
+assert isclose(location_losses.sum(), base["annual"].loc[2, "gross"], abs_tol=1e-8)
 
 # Inspect the annual outcomes before comparing thresholds.
 
 print('Base annual gross, ceded and net losses (£000):')
 print(base['annual'])
-higher = calculate(1100)
+higher = calculate(portfolio_value * 1.10)
 
 # Hand-counted steps: counts out of five years, including the zero-event year.
 # Strict exceedance excludes equality; inclusive counts include it.
@@ -48,6 +61,18 @@ def steps(values, inclusive=False):
 
 print('thresholds (£000):', thresholds)
 for label, scenario in [('base', base), ('higher', higher)]:
+    annual = scenario["annual"]
+    proportions = pd.DataFrame({
+        "threshold": thresholds,
+        "occurrence": steps(annual.maximum),
+        "aggregate": steps(annual.gross),
+    })
+    proportions[["occurrence", "aggregate"]] /= len(annual)
+    print(label, "strict proportions:", proportions.to_string(index=False))
+    proportions["occurrence"] = steps(annual.maximum, True)
+    proportions["aggregate"] = steps(annual.gross, True)
+    proportions[["occurrence", "aggregate"]] /= len(annual)
+    print(label, "inclusive proportions:", proportions.to_string(index=False))
     print(label, 'strict occurrence/aggregate:',
           steps(scenario["annual"]["maximum"]),
           steps(scenario["annual"]["gross"]))
@@ -62,13 +87,34 @@ print('higher-value gross/net rate (£ per policy-year):',
       [higher[name] for name in ("gross_rate", "net_rate")])
 
 # The fourth ordered value is the nearest-rank 80% quantile for five equally weighted years.
-gross_q = sorted(base["annual"]["gross"])[3]
-net_q = sorted(base["annual"]["net"])[3]
+gross_ranks = sorted(base["annual"]["gross"])
+net_ranks = sorted(base["annual"]["net"])
+rank = ceil(.8 * len(gross_ranks))
+gross_q = gross_ranks[rank - 1]
+net_q = net_ranks[rank - 1]
+top_means = {"gross": sum(gross_ranks[rank:]) / (len(gross_ranks) - rank),
+             "net": sum(net_ranks[rank:]) / (len(net_ranks) - rank)}
+print("Ranks and top-fifth means (£000):", gross_ranks, net_ranks, top_means)
+wrong_recovery = recovery(base["annual"].loc[4, "gross"])
+print("Incorrect annual recovery (£000):", wrong_recovery)
+for case in (base, higher):
+    print("Means, maximum and increment (£000):",
+          {name: case[name] for name in ("mean_gross", "mean_ceded", "mean_net",
+                                         "maximum_net", "increment")})
 
 gross_excess = gross_q - base['annual']['gross'].mean()
 net_excess = net_q - base['annual']['net'].mean()
 print('80% gross/net quantile and excess over mean:',
       gross_q, net_q, gross_excess, net_excess)
+
+# Compare two buffers against the same funded mean, in £000.
+annual = base["annual"]
+funded = annual.net.mean() + 35
+required = net_q - annual.net.mean()
+gap = max(net_q - funded, 0)
+worst_gap = annual.net.max() - (annual.net.mean() + required)
+print("Funded, quantile gap, required buffer and revised worst gap (£000):",
+      funded, gap, required, worst_gap)
 
 # Verify event, annual, exceedance and quantile results against hand values.
 occ, agg = base["annual"]["maximum"], base["annual"]["gross"]
@@ -108,13 +154,5 @@ assert (gross_q, net_q) == (300, 150)
 assert (gross_q - sum(base["annual"]["gross"]) / 5,
         net_q - sum(base["annual"]["net"]) / 5) == (90, 40)
 
-# Compare two buffers against the same funded mean, in £000.
-annual = base["annual"]
-funded = annual.net.mean() + 35
-required = net_q - annual.net.mean()
-gap = max(net_q - funded, 0)
-worst_gap = annual.net.max() - (annual.net.mean() + required)
-print("Funding, quantile gap, worst gap after increasing the buffer (£000):",
-      funded, gap, worst_gap)
 assert (funded, gap, required, worst_gap) == (145, 5, 40, 50)
 assert (annual.gross.max(), annual.net.max()) == (400, 200)
