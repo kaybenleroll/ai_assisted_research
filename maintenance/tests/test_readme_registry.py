@@ -103,7 +103,7 @@ class ReadmeRegistryTests(unittest.TestCase):
         with patch.object(registry, "DOCUMENTS", (doc,)):
             result = registry.generate_catalogue({doc: (date(2026, 12, 1), "2026-12")})
         self.assertIn('Title &lt;script&gt; &amp; &quot;quotes&quot;', result)
-        self.assertIn('&lt;img src=x onerror=alert(1)&gt; &amp; companion', result)
+        self.assertIn('&lt;img src=x onerror=alert(1)&gt; &amp; <a href="./primer_knowledge_graph/primer_knowledge_graph.html">companion</a>', result)
         self.assertIn('href="./primer_example/%22%26%3Cname%3E.html"', result)
         self.assertNotIn('<img src=x', result)
         self.assertIn('<time datetime="2026-12">2026-12</time>', result)
@@ -168,7 +168,15 @@ class ReadmeRegistryTests(unittest.TestCase):
                 table = registry.generate_category(category, dates)
                 self.assertEqual(sum(f"({doc.html})" in line.split(" | ")[0] for line in table.splitlines()), int(category in categories))
         rag = next(doc for doc in registry.DOCUMENTS if doc.title.startswith("Information Retrieval,"))
-        self.assertIn('(primer_knowledge_graph/primer_knowledge_graph.html)', registry.generate_category(rag.category, dates))
+        kg_link = '(primer_knowledge_graph/primer_knowledge_graph.html)'
+        for category in rag.memberships():
+            row = next(line for line in registry.generate_category(category, dates).splitlines()
+                       if f"({rag.html})" in line.split(" | ")[0])
+            self.assertIn(kg_link, row)
+        parser = CatalogueParser()
+        parser.feed(registry.generate_catalogue(dates))
+        rag_row = next(row for row in parser.rows if row["title"] == rag.title)
+        self.assertIn('./primer_knowledge_graph/primer_knowledge_graph.html', rag_row['links'])
 
     def test_registry_rejects_invalid_memberships_and_description_links(self):
         doc = registry.DOCUMENTS[0]

@@ -77,7 +77,7 @@ These are the five most recently reviewed primary documents across the catalogue
 
 | Document | Last reviewed | Description |
 |----------|---------------|-------------|
-| [Information Retrieval, Embeddings, and Retrieval-Augmented Generation](primer_retrieval_rag/primer_retrieval_rag.html) · [PDF](primer_retrieval_rag/primer_retrieval_rag.pdf) | 2027-01-01 | Implement retrieval and RAG pipelines, including evaluation, provenance, and freshness. |
+| [Information Retrieval, Embeddings, and Retrieval-Augmented Generation](primer_retrieval_rag/primer_retrieval_rag.html) · [PDF](primer_retrieval_rag/primer_retrieval_rag.pdf) | 2027-01-01 | Implement retrieval and RAG pipelines, including evaluation, provenance, and freshness. Related: [Knowledge Graphs](primer_knowledge_graph/primer_knowledge_graph.html) |
 | [Running LLMs Locally](primer_research_local_llms/primer-running-llms-locally.html) · [PDF](primer_research_local_llms/primer-running-llms-locally.pdf) | 2026-12-11 | Choose and deploy language models on local hardware. |
 | [Containerisation: Docker, Podman, and How Kubernetes Fits In](primer_containerization/primer_containerization.html) · [PDF](primer_containerization/primer_containerization.pdf) | 2026-12-07 | Container fundamentals and the OCI spec, Docker's daemon architecture versus Podman's daemonless model, and how Kubernetes orchestrates it all |
 | [Linux, Git, and Reproducible Developer Workflows](primer_linux_git_workflows/primer_linux_git_workflows.html) · [PDF](primer_linux_git_workflows/primer_linux_git_workflows.pdf) | 2026-12-05 | Processes, shell execution, Git history and recovery, reproducible environments, CI, and artefact validation |

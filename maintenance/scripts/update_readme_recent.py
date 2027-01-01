@@ -56,7 +56,7 @@ DOCUMENTS = (
     Document("Claude Code Alternatives", AGENTS, "Survey of AI coding agents, October 2026 refresh", "primer_claude_code_alternative/primer-claude-code-alternatives.html", "primer_claude_code_alternative/primer-claude-code-alternatives.pdf", "primer_claude_code_alternative/Justfile"),
     Document("Codex for Claude Code Users", AGENTS, "Practical guide to running Codex alongside Claude Code in one repository", "primer_codex_for_claude_code_users/primer-codex-for-claude-code-users.html", "primer_codex_for_claude_code_users/primer-codex-for-claude-code-users.pdf", "primer_codex_for_claude_code_users/Justfile"),
     Document("The Evaluation Loop", ML, "Turning subjective AI task quality into numeric evals: verifiable rewards, RLHF/DSPy, and Goodhart failure modes", "primer_evaluation_loop/primer_evaluation_loop.html", "primer_evaluation_loop/primer_evaluation_loop.pdf", "primer_evaluation_loop/Justfile", secondary=((AGENTS, "Design and assess evaluations for agent tasks, rewards, and failure modes."),)),
-    Document("Information Retrieval, Embeddings, and Retrieval-Augmented Generation", ML, "Retrieval pipelines, lexical and dense search, embeddings, RAG evaluation, provenance, freshness, and production boundaries. Related: [Knowledge Graphs](primer_knowledge_graph/primer_knowledge_graph.html)", "primer_retrieval_rag/primer_retrieval_rag.html", "primer_retrieval_rag/primer_retrieval_rag.pdf", "primer_retrieval_rag/Justfile", secondary=((PROGRAMMING, "Implement retrieval and RAG pipelines, including evaluation, provenance, and freshness."),)),
+    Document("Information Retrieval, Embeddings, and Retrieval-Augmented Generation", ML, "Retrieval pipelines, lexical and dense search, embeddings, RAG evaluation, provenance, freshness, and production boundaries. Related: [Knowledge Graphs](primer_knowledge_graph/primer_knowledge_graph.html)", "primer_retrieval_rag/primer_retrieval_rag.html", "primer_retrieval_rag/primer_retrieval_rag.pdf", "primer_retrieval_rag/Justfile", secondary=((PROGRAMMING, "Implement retrieval and RAG pipelines, including evaluation, provenance, and freshness. Related: [Knowledge Graphs](primer_knowledge_graph/primer_knowledge_graph.html)"),)),
     Document("Hermes Agent Server", AGENTS, "Guide to the Hermes Server framework", "primer_hermes_server/primer_hermes_server.html", "primer_hermes_server/primer_hermes_server.pdf", "primer_hermes_server/Justfile"),
     Document("OpenClaw", AGENTS, "Podman-first guide to the OpenClaw framework", "primer_openclaw/primer_openclaw.html", "primer_openclaw/primer_openclaw.pdf", "primer_openclaw/Justfile"),
     Document("Pi Coding Agent", AGENTS, "Practical primer on Pi’s architecture, local and hosted models, web research, extensions, and coding-agent comparisons", "primer_pi_coding_agent/primer_pi_coding_agent.html", "primer_pi_coding_agent/primer_pi_coding_agent.pdf", "primer_pi_coding_agent/Justfile"),
@@ -201,8 +201,16 @@ def html_href(path: str) -> str:
 
 
 def html_description(description: str) -> str:
-    # Display the readable labels of the registry's inline Markdown links.
-    return escape(re.sub(r"\[([^\]\n]+)\]\([^)\n]+\)", r"\1", description))
+    """Render validated local links and escape all other text."""
+    pieces = []
+    position = 0
+    for match in re.finditer(r"\[([^\]\n]+)\]\(([^)\n]+)\)", description):
+        pieces.append(escape(description[position:match.start()]))
+        checked_path(match.group(2))
+        pieces.append(f'<a href="{html_href(match.group(2))}">{escape(match.group(1))}</a>')
+        position = match.end()
+    pieces.append(escape(description[position:]))
+    return "".join(pieces)
 
 
 def generate_catalogue(dates: dict[Document, tuple[date, str]]) -> str:

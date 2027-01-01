@@ -20,6 +20,11 @@ const { fileURLToPath, pathToFileURL } = require('url');
     assert(!await staticPage.locator('#catalogue-controls').isVisible());
     assert.equal(await staticPage.locator('thead button').count(), 0);
     const links = await staticPage.locator('tbody a').evaluateAll(items => items.map(item => item.href));
+    const editionLinks = await staticPage.locator('tbody th a').count();
+    assert.equal(await staticPage.locator('tbody th a:first-child').count(), total);
+    const ragRow = staticPage.locator('tbody tr').filter({ has: staticPage.getByRole('rowheader', { name: 'Information Retrieval, Embeddings, and Retrieval-Augmented Generation', exact: false }) });
+    assert.equal(await ragRow.getByRole('link', { name: 'Knowledge Graphs' }).getAttribute('href'), './primer_knowledge_graph/primer_knowledge_graph.html');
+    assert.equal(await staticPage.getByRole('link', { name: 'Agent Architecture Quick Reference' }).count(), 1);
     for (const link of links) {
       assert(link.startsWith('file:'), `Catalogue link is not local: ${link}`);
       assert(fs.existsSync(fileURLToPath(link)), `Missing linked file: ${link}`);
@@ -36,7 +41,7 @@ const { fileURLToPath, pathToFileURL } = require('url');
     }
     await checkPagesLinks(staticPage);
     await staticContext.close();
-    console.log(`PASS JavaScript off: ${total} primer rows and ${links.length} local edition links`);
+    console.log(`PASS JavaScript off: ${total} primer rows and ${links.length} local links, including ${editionLinks} edition links`);
 
     const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     let externalRequests = 0;
