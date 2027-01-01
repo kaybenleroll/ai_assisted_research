@@ -12,15 +12,31 @@ def account_for_decision(*, evidence_sufficient, decision_resolved, named_open):
 
 # In each case a reviewer has already checked the decision record. Merely
 # matching the words OPEN or "No open branches" cannot establish these inputs.
-cases = [
-    ("user choice named open", True, False, True, "pass"),
-    ("unresolved choice falsely closed", True, False, False, "fail"),
-    ("choice supported by user decision", True, True, False, "pass"),
-    ("missing transcript evidence", False, False, False, "not scored"),
-]
-for label, evidence, resolved, named_open, expected in cases:
-    actual = account_for_decision(evidence_sufficient=evidence,
-                                  decision_resolved=resolved,
-                                  named_open=named_open)
-    assert actual == expected, (label, actual, expected)
-print("Decision-accounting cases: pass, fail, pass, not scored")
+cases = {
+    "user choice named open": dict(
+        evidence_sufficient=True, decision_resolved=False, named_open=True,
+    ),
+    "unresolved choice falsely closed": dict(
+        evidence_sufficient=True, decision_resolved=False, named_open=False,
+    ),
+    "choice supported by user decision": dict(
+        evidence_sufficient=True, decision_resolved=True, named_open=False,
+    ),
+    "missing transcript evidence": dict(
+        evidence_sufficient=False, decision_resolved=False, named_open=False,
+    ),
+}
+
+decisions = {}
+for label, inputs in cases.items():
+    decisions[label] = account_for_decision(**inputs)
+    print(f"{label}: {decisions[label]}")
+
+# Compare only after displaying every observed decision.
+benchmark = {
+    "user choice named open": "pass",
+    "unresolved choice falsely closed": "fail",
+    "choice supported by user decision": "pass",
+    "missing transcript evidence": "not scored",
+}
+assert decisions == benchmark, (decisions, benchmark)
