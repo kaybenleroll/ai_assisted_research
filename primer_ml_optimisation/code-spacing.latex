@@ -1,4 +1,6 @@
 % Restore space before code and trace blocks in this primer.
 % The shared compact-code fragment applies a negative 0.55em adjustment.
 \usepackage{etoolbox}
-\BeforeBeginEnvironment{Shaded}{\vspace{0.9em}}
+% Keep a language label with the opening lines of the listing.
+\BeforeBeginEnvironment{Shaded}{\nopagebreak[4]\vspace{0.9em}\nopagebreak[4]}
+\AfterEndEnvironment{Shaded}{\vspace{0.9em}}

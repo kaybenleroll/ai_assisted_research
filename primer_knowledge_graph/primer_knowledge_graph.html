@@ -795,7 +795,7 @@ font-size: .85rem;
 to Verifiable Queries</span>
     <button id="contents-toggle" class="contents-toggle" type="button" aria-controls="contents-sidebar" aria-expanded="false" hidden>Contents</button>
 
-    <span class="navbar-meta">7 December 2026</span>
+    <span class="navbar-meta">1 January 2027</span>
     <span class="navbar-meta">Mick Cooney</span>
 
   </header>
@@ -2529,9 +2529,12 @@ answer display. Verification must return to the span.</p>
 <p>Use the smallest discriminator that separates causes. A 15 March
 <code>supported</code> result may arise because extraction dropped
 <code>c5</code>, selection filtered negatives, classification put the
-minutes outside, policy ignored conflict, or presentation lost a
-citation. Inspect the span, candidates, assertions, selection,
-classifications, policy trace, then rendered result.</p>
+minutes outside, or policy ignored conflict. If the policy recorded
+disagreement but the display says <code>supported</code>, inspect how
+the display converts the policy result to text. A missing minutes
+citation alone leaves the disagreement intact and the evidence list
+incomplete. Inspect the span, candidates, assertions, selection,
+classifications, policy trace, and rendered result in that order.</p>
 <p>Work three representative failures in that order before using the
 compact reference below. Each starts from an observable symptom and
 chooses a test that can distinguish the cause. Applying the same repair
@@ -3126,8 +3129,9 @@ Resolve differing interpretations against retained text and record the
 decision. Useful pitfalls include no in-scope evidence, malformed rows,
 unknown ends, required negatives, exclusive boundaries, and repeated
 upstream sources. Include Q1 at 29 February and 1 March, Q4 at 15 and 16
-March, C, and the downstream path. Keep related source families out of
-both development and evaluation.</p>
+March, C, and the downstream path. Assign all records from one source
+family to the same partition. A family used for development must stay
+out of evaluation.</p>
 <p>When a denominator is zero, report it and leave the ratio undefined.
 Deduplicate repeated <code>c1</code> returns before counting. Retire or
 version an item when its source revision changes.</p>
@@ -3638,16 +3642,18 @@ passage were absent, the citation path alone could not supply the
 estimate.</p>
 <p>The choice of unit also affects a synthesis beyond this lookup. A
 study can publish multiple analyses with different windows or
-populations, and a cohort can appear in multiple studies. Grouping
-everything by work would overcount publications when versions are
-revised. Grouping everything by study can still double-count
-participants when analyses overlap, as <code>SA</code> and
-<code>SC</code> show. Grouping by cohort prevents a claim of independent
-cohorts in this small example, but it does not automatically produce a
-valid pooled effect. A synthesis would need to determine whether
-analyses use the same participants, outcome definitions, and follow-up,
-and then choose a method appropriate to the dependence. The source
-excerpts do not provide enough information for that calculation.</p>
+populations, and a cohort can appear in multiple studies. Counting each
+version as a publication would count <code>C@1</code> and
+<code>C@2</code> twice. Group by work to count one publication,
+<code>C</code>, across both texts. Grouping everything by study can
+still double-count participants when analyses overlap, as
+<code>SA</code> and <code>SC</code> show. Grouping by cohort prevents a
+claim of independent cohorts in this small example, but it does not
+automatically produce a valid pooled effect. A synthesis would need to
+determine whether analyses use the same participants, outcome
+definitions, and follow-up, and then choose a method appropriate to the
+dependence. The source excerpts do not provide enough information for
+that calculation.</p>
 <p>A result can also fail a filter for a reason that is unknown rather
 than explicitly false. Here all necessary fields appear in the supplied
 excerpts, so each exclusion has a stated reason. If a report omitted the
@@ -4412,11 +4418,15 @@ declared edges and eight vertices. In <code>igraph</code>, the edge
 table supplies the endpoint IDs and the separate vertex table preserves
 the isolates. The analysis follows outgoing edges for the path and
 ignores direction for weak components. A <code>tidygraph</code> view
-selects the node table when adding degree and component membership so
-the resulting fields describe vertices. The R companion baseline uses
-igraph 2.3.0 and tidygraph 1.3.1, as of November 2026. The paper
-calculation here supplies the expected results and their interpretation.
-<a href="https://r.igraph.org/reference/graph_from_data_frame.html">igraph
+selects the node table when adding degree and component membership. The
+membership vector follows graph vertex order, which the node table
+preserves. The script checks the names against that order and sums the
+traversed edge weights into <code>path_cost</code>. Raising the version
+1 → Atlas weight to two raises the path cost from two to three. The
+route, degrees and three weak components stay fixed. The R companion
+baseline uses igraph 2.3.0 and tidygraph 1.3.1, as of November 2026. The
+paper calculation here supplies the expected results and their
+interpretation. <a href="https://r.igraph.org/reference/graph_from_data_frame.html">igraph
 graph construction</a> and <a href="https://tidygraph.data-imaginist.com/reference/activate.html">tidygraph
 table selection</a>.</p>
 <h1 data-number="11" role="heading" aria-level="2" id="practise-the-reasoning"><span class="header-section-number">11</span> Practise the Reasoning</h1>
@@ -4786,16 +4796,30 @@ baseline is Python 3.12.15 with DuckDB 1.4.3, as of November 2026. <a href="http
 Python database interface</a>.</p>
 <p>The companion constructs <code>c1</code>, <code>c4</code>, and
 <code>c5</code> from synthetic excerpts and combines them with curated
-rows. Its bounded correction run omits the negative candidate, restores
-it, and rebuilds after the hypothetical changed register end. The
-complete Q2 answer, the audience views, and the transfer cases are
-hand-worked in this primer. The R companion reads a precomputed positive
-projection. It does not receive the changed source and its rebuilt
-assertions, so using R for a dated analysis after a correction would
-require constructing the new, explicitly scoped projection first. The
-examples demonstrate those bounded operations. Durable release
-publication, live access enforcement, and service migration require
-designs and tests beyond the companions.</p>
+rows. Source IDs select the register and minutes for the identity
+decisions. Claim IDs select the validation targets. Reordering those
+records preserves the decisions. For each requested day, read the named
+<code>polarity</code> and <code>temporal_status</code> fields beside the
+answer. On 15 March both claims apply and their polarities conflict. On
+16 March <code>c1</code> still applies and the minutes become
+indeterminate, so the policy abstains on temporal scope. On 15 April
+<code>c1</code> is outside and <code>c5</code> remains indeterminate.
+The path helper uses <code>c1</code> from the chosen register and
+<code>c3</code> from D1. It defaults to R1. Select
+<code>s-register-r2</code> for the corrected database. An outside hop
+takes priority over an indeterminate hop. Both hops must apply for the
+path to apply. Its bounded correction run uses the checked-in snapshots.
+It omits the negative candidate, restores it, and rebuilds after the
+hypothetical changed register end. A separate edit to the end date in
+the main graph leaves this comparison fixed. The complete Q2 answer, the
+audience views, and the transfer cases are hand-worked in this primer.
+The R companion reads a precomputed positive projection. It does not
+receive the changed source and its rebuilt assertions, so using R for a
+dated analysis after a correction would require constructing the new,
+explicitly scoped projection first. The examples demonstrate those
+bounded operations. Durable release publication, live access
+enforcement, and service migration require designs and tests beyond the
+companions.</p>
 <p>To implement the worked route, use its answer records as acceptance
 criteria. First compare selected assertion IDs, source revisions, and
 time classifications; then compare policy results and authorised
