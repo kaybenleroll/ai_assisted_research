@@ -1,6 +1,8 @@
 """Container integration tests for the browser QA recipe (run explicitly)."""
 import hashlib
+import json
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import tempfile
@@ -45,6 +47,49 @@ class BrowserIntegration(unittest.TestCase):
         path = (self.folder / name).relative_to(ROOT).as_posix()
         return subprocess.run(['python3', '-I', str(RUNNER), path, *groups], cwd=ROOT,
                               capture_output=True, text=True, env=os.environ.copy(), timeout=60)
+
+    def test_section_capture_and_failures(self):
+        self.make_pages()
+        page = self.folder / 'sample.mathml.html'
+        text = page.read_text().replace('<main id=', '<style>html { scroll-behavior: smooth }</style><div style="height:2000px"></div><main id=').replace('</main>',
+            '<h2 id="child">Child</h2><div style="height:1800px"></div>'
+            '<p style="width:200px;overflow-x:auto"><math display="block" style="width:500px"><mi>x</mi></math></p>'
+            '<pre id="wide-code" style="width:100px;overflow-x:auto"><code style="display:block;width:500px">wide code</code></pre>'
+            '<h1 id="next">Next</h1></main>')
+        page.write_text(text)
+        result = self.run_check(page.name, '--capture=intro')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        evidence = Path(next(line.split('Capture evidence: ', 1)[1] for line in result.stdout.splitlines()
+                             if line.startswith('Capture evidence: ')))
+        self.addCleanup(lambda: shutil.rmtree(evidence, ignore_errors=True))
+        manifest = json.loads((evidence / 'manifest.json').read_text())
+        self.assertEqual(manifest['sha256'], hashlib.sha256(page.read_bytes()).hexdigest())
+        self.assertEqual([run['viewport']['width'] for run in manifest['runs']], [390, 1440])
+        for run in manifest['runs']:
+            self.assertEqual(run['nextHeading'], 'Next')
+            self.assertEqual(len(run['equations']), 1)
+            self.assertTrue(run['equations'][0]['regions'])
+            self.assertTrue(any(item['id'] == 'wide-code' for item in run['localOverflow']))
+            self.assertLessEqual(run['tiles'][0]['top'], run['startY'])
+            self.assertLessEqual(run['startY'] - run['tiles'][0]['top'], 101)
+            self.assertGreaterEqual(run['tiles'][-1]['bottom'], run['endY'])
+            for previous, following in zip(run['tiles'], run['tiles'][1:]):
+                self.assertGreaterEqual(previous['bottom'] - following['top'], 100)
+            self.assertTrue(all((evidence / tile['path']).is_file() for tile in run['tiles']))
+        missing = self.run_check(page.name, '--capture=absent')
+        self.assertNotEqual(missing.returncode, 0, missing.stdout + missing.stderr)
+        self.assertIn('Heading not found: absent', missing.stdout + missing.stderr)
+        failure_path = Path(next(line.split('Capture evidence: ', 1)[1] for line in missing.stdout.splitlines()
+                                 if line.startswith('Capture evidence: ')))
+        self.addCleanup(lambda: shutil.rmtree(failure_path, ignore_errors=True))
+        self.assertIn('Heading not found', json.loads((failure_path / 'manifest.json').read_text())['error'])
+        page.write_text(page.read_text().replace('</body>', '<script>window.MathJax={startup:{promise:Promise.reject(Error("startup failed"))}};</script></body>'))
+        broken = self.run_check(page.name, '--capture=intro')
+        self.assertNotEqual(broken.returncode, 0, broken.stdout + broken.stderr)
+        self.assertIn('startup failed', broken.stdout + broken.stderr)
+        broken_path = Path(next(line.split('Capture evidence: ', 1)[1] for line in broken.stdout.splitlines()
+                                if line.startswith('Capture evidence: ')))
+        self.addCleanup(lambda: shutil.rmtree(broken_path, ignore_errors=True))
 
     def test_expected_language_group_must_match_the_rendered_blocks(self):
         self.make_pages()

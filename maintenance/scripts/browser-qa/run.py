@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[3]
 IMAGE = os.environ.get('BROWSER_QA_IMAGE', 'localhost/primers-browser-qa:1.61.1')
@@ -35,7 +36,11 @@ def main(paths):
         raise ValueError('Select one or more repository-relative HTML output paths')
     selected = []
     groups = []
+    captures = []
     for item in paths:
+        if item.startswith('--capture='):
+            captures.append(item.removeprefix('--capture='))
+            continue
         if item.startswith('--group='):
             group = item.removeprefix('--group=').split(',')
             if len(group) < 2 or any(not name or any(c.isspace() for c in name) for name in group):
@@ -48,6 +53,9 @@ def main(paths):
         selected.append(file.relative_to(ROOT).as_posix())
     if not selected or (groups and len(selected) != 1):
         raise ValueError('Expected groups apply to exactly one selected HTML output')
+    if captures and (len(captures) != 1 or len(selected) != 1 or not captures[0] or
+                     any(c.isspace() for c in captures[0])):
+        raise ValueError('Capture requires one non-empty heading ID and exactly one HTML output')
     group_ids = [name for group in groups for name in group]
     if len(group_ids) != len(set(group_ids)):
         raise ValueError('Expected group fragment IDs must be unique')
@@ -57,6 +65,8 @@ def main(paths):
     print('Image:', IMAGE, command(OCI, 'image', 'inspect', IMAGE, '--format', '{{.Id}}'), flush=True)
     for evidence_file in ('maintenance/scripts/browser-qa/run.py', 'maintenance/scripts/browser-qa/check.cjs'):
         describe_file(ROOT / evidence_file)
+    if captures:
+        describe_file(ROOT / 'maintenance/scripts/browser-qa/capture.cjs')
     for name in selected:
         describe_file(ROOT / name)
         filename = (ROOT / name).name
@@ -68,12 +78,27 @@ def main(paths):
     args = [OCI, 'run', '--rm', '--network', 'none', '-v', mount, IMAGE, *selected,
             *('--group=' + ','.join(group) for group in groups)]
     print('Command:', subprocess.list2cmdline(args), flush=True)
-    return subprocess.run(args, cwd=ROOT, check=False).returncode
+    status = subprocess.run(args, cwd=ROOT, check=False).returncode
+    if captures:
+        scratch = ROOT / '.scratch'
+        scratch.mkdir(exist_ok=True)
+        output = Path(tempfile.mkdtemp(prefix='browser-section-', dir=scratch))
+        out_mount = f'{output}:/evidence:rw' + (',z' if OCI == 'podman' else '')
+        capture_args = [OCI, 'run', '--rm', '--network', 'none', '-v', mount, '-v', out_mount,
+                        '--entrypoint', 'node', IMAGE, '/repo/maintenance/scripts/browser-qa/capture.cjs',
+                        selected[0], captures[0]]
+        print('Capture evidence:', output, flush=True)
+        print('Capture command:', subprocess.list2cmdline(capture_args), flush=True)
+        capture_status = subprocess.run(capture_args, cwd=ROOT, check=False, timeout=180).returncode
+        if capture_status:
+            print('Capture failed:', capture_status, flush=True)
+        return status or capture_status
+    return status
 
 
 if __name__ == '__main__':
     try:
         sys.exit(main(sys.argv[1:]))
-    except (ValueError, OSError, subprocess.CalledProcessError) as error:
+    except (ValueError, OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
         print(f'ERROR: {error}', file=sys.stderr)
         sys.exit(2)
