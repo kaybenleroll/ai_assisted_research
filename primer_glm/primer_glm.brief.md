@@ -1,10 +1,10 @@
 # Primer brief: Generalised linear models and their extensions
 
 - Issue and milestone: #1089 GLM design rows, model decisions and companion checks. Original work under #468 primer and #467 planning.
-- Brief revision: glm-brief-v17
-- Source revision: da03ac183a791ed5856227732cd402f30c88ae6f
-- Source SHA-256: a1918188a96746f5d288371f42827406cc7b1d46c6cb001cbf168ddc23654218
-- Reviewed revision: da03ac183a791ed5856227732cd402f30c88ae6f
+- Brief revision: glm-brief-v18
+- Source revision: 4ef6770046cf3e44c159fae866e08b58da5e3c6c
+- Source SHA-256: 54174179bf86c7c1ec46c26613f033c097bd4f34b4f9c50b3e88bf86f2047173
+- Reviewed revision: 4ef6770046cf3e44c159fae866e08b58da5e3c6c
 - Tracked path: primer_glm/primer_glm.brief.md
 - Reader: quantitatively literate ecological researcher or analyst who can read basic R.
 - Prerequisites: algebra, logarithms, elementary probability, derivatives, vectors and basic regression.
@@ -18,14 +18,14 @@
 - Real-world cases: Palmer penguins and package-derived Salamanders; `primer_glm/data/README.txt` records provenance and observational limits.
 - Teaching-case contract: primer_glm/primer_glm.case.md, glm-case-v7.
 - Worked-case trace: route-keyed table below and combined/Gamma case contract.
-- Core-concept depth matrix: this brief, glm-brief-v17.
+- Core-concept depth matrix: this brief, glm-brief-v18.
 - Route classification and teaching spines: primary, alternative and reference-only as listed below.
-- Figures, tables and equations: nine figures, design tables, derivations and numerical examples. The author inspected all nine figure pages and the affected code pages in the 108-page PDF.
+- Figures, tables and equations: nine figures, design tables, derivations and numerical examples. The author checked all figure and code pages in the revised 108-page PDF, including the corrected density caption.
 - Languages: R primary; core, fixed-dispersion NB, fixed-penalty spline, real-data analyses and conjugate count example have bounded R/Python/Julia counterparts. Combined case is R fit with matched fixed-input Python/Julia predictions, not refit parity; specialised demonstrations are R-only.
-- Evidence: the first-draft checkpoint records the scoped author review, changed-input probes, registered examples and rendering checks. Earlier independent reviews retain their original scope in Git.
+- Evidence: the first-draft checkpoint records the original author checks and the follow-up calculations, script runs, and render inspection. Independent review of the revised material remains pending.
 - Release assessment: author checks complete. Independent reader and technical review, audit reconciliation and release checks remain pending.
 
-The prior source binding was `2a7a50c` for #663, the concrete report and categorical and Bayesian practice. The current review covers the prediction design, contrasts and model decisions in #1089. It includes all displayed listings and executable scripts. The earlier independent readings cover the revisions stated in the historical record below.
+The previous author checkpoint for #1089 (GLM design rows and model decisions) is glm-brief-v17 at `3225c276a24c4c9b56a661a843eb20798ca17fc6`. Its source and scripts are at `da03ac183a791ed5856227732cd402f30c88ae6f`. The earlier binding at `2a7a50c` concerned #663 (the concrete report and categorical and Bayesian practice). The earlier independent readings cover the revisions stated in the historical record below.
 
 The earlier binding was source `ea93f6d`, SHA-256 `df737b7e02b6d00b94c58edff15cd67c21e357bbb01af1067c59f71e85a1682e`. Its complete-case discussion at primer_glm/primer_glm.md:566–574 was independently reviewed for the conditional assumption, population-average counterexample and MAR caveats. The audit records the fresh reviewer-reported source coverage and its limitations. Other evidence is carried forward from the historical reviews within their recorded scope; content and structural decisions passed within the recorded scope, and CI passed at `c024979`. Those checks preceded the correction at `190d12d`; the later scoped review and CI at `82bed7d` are recorded in the audit.
 
@@ -98,21 +98,21 @@ These teaching cases link inputs to operations, results, interpretations and bou
 
 - Checkpoint schema: 2
 - Subcheck coverage: checked | Traced the revised examples through the existing routes for response choice, estimation, prediction and model revision. The original 26 concepts remain in the matrix.
-- Subcheck reader-depth: checked | Followed one design row through analytic and simulated probabilities, then compared habitat differences and their joint covariance. The reader can change one input and identify which results move.
+- Subcheck reader-depth: checked | Traced a predictor increase at fixed coefficients, compared model-specific AIC penalties, and followed the held-site score to its per-visit denominator. The design row and habitat contrasts remain as in the original author checks.
 - Subcheck data: checked | Checked the frozen input hashes, 342 mass records, 333 records with sex and 92 GP visits. The separate synthetic survey retains 54 training sites and 18 held-out sites.
-- Subcheck calculations: checked | Compared both prediction rows to normal quantiles, the habitat contrasts to observed proportions and their variance to four reciprocal cell counts. Checked hurdle normalisation and the shifted site effect.
-- Subcheck code: checked | Read all 18 R listings and 23 companion scripts, including setup and fixture checks. See the M2 records below for the author judgement.
-- Subcheck standalone: checked | Each of the 23 manifest entries passed in its pinned runtime. Separate probes exercised the displayed code except the illustrative package example.
+- Subcheck calculations: checked | Verified both density peaks, the two Poisson AIC calculations, the separation counts, the two Beta updates, and the site integration. The earlier checks cover the unchanged simulation, covariance and hurdle calculations.
+- Subcheck code: checked | Carried forward the author reading for 18 identical R listings and 21 unchanged scripts. Rechecked both changed R scripts and tested the species prediction rows in Python and Julia. See the M2 records below.
+- Subcheck standalone: checked | Reran the two amended manifest entries in pinned R. Retained the earlier pinned passes for 21 unchanged entries and the probes of 17 unchanged listings. The package illustration remains unexecuted.
 - Subcheck language-presentation: checked | All three HTML variants displayed the 18 R listings with scripting on and off and in print media. The PDF preserves their order. The source has single-language listings and no tab groups.
-- Subcheck figure-coverage: checked | The nine figures distinguish observed masses, model distributions, basis terms, zero mechanisms and Bayesian updates. The two-success Beta figure is separate from the seven-detection example.
-- Subcheck figure-presentation: checked | Inspected the nine final figure pages, all listing pages and the opening, table, code and figure candidates. The four split listings continue in order.
-- Subcheck issue-progress: checked | Reproduced the original simulation and row-order defects, checked the corrected cases and verified the shared zero convention and the three-language prediction checks.
-- Subcheck acceptance-criteria: checked | Reconciled the scoped author work with #1089. Independent review, the revised audit and release validation remain separate.
-- Source revision: da03ac183a791ed5856227732cd402f30c88ae6f
+- Subcheck figure-coverage: checked | Figure 4 places the lognormal peak near 1.95 and the Gamma peak at 2. Figure 8 uses two detections and the following predictive example returns to seven. The other seven figures retain their original purpose.
+- Subcheck figure-presentation: checked | Inspected all nine figure pages, all listing pages, both sides of each affected break, and the opening, table, code, and figure candidates. Checked the revised caption and accessible label in all three HTML editions.
+- Subcheck issue-progress: checked | Retained the original design and contrast checks. Corrected the predictor interpretation, density caption, AIC counts, separation example, site scores, and species prediction trace raised in review.
+- Subcheck acceptance-criteria: checked | The author corrections address #1089 (GLM design rows and model decisions). Independent review, the revised audit, and release validation remain separate.
+- Source revision: 4ef6770046cf3e44c159fae866e08b58da5e3c6c
 - Source path: primer_glm/primer_glm.md
-- Source SHA-256: a1918188a96746f5d288371f42827406cc7b1d46c6cb001cbf168ddc23654218
-- Brief SHA-256: 3ddf00a974676ab1c35f99e69530c10345eb50e9e609bb7c87f70acd60388d32
-- Script revision: da03ac183a791ed5856227732cd402f30c88ae6f
+- Source SHA-256: 54174179bf86c7c1ec46c26613f033c097bd4f34b4f9c50b3e88bf86f2047173
+- Brief SHA-256: 9b79ad13c8fe2e39d9559fa38d5e73e424f70d0557ec525f11c177e49e46505f
+- Script revision: 4ef6770046cf3e44c159fae866e08b58da5e3c6c
 
 The 18 R listings are teaching extracts. No listing is a registered standalone script. The eight-site calculation and the intercept-only zero fits match contiguous regions of `examples/extensions.R`. The held-out zero fit shares the two likelihood helpers. Other companion scripts add setup, validation or separate teaching cases. The R fit supplies the combined fixture. Python and Julia evaluate those inputs without refitting. The M2 records distinguish a reading trace from an executed probe.
 
@@ -144,11 +144,11 @@ The 18 R listings are teaching extracts. No listing is a registered standalone s
 - M2 python | - | examples/gam.py | revised | The same design function builds training and prediction rows. The score and numerical checks follow the result. | Moving the first `test_x` to 0.7 raises its mean to 3.58026. The second mean and penalty stay fixed.
 - M2 julia | - | examples/gam.jl | revised | Elementwise powers build the basis. The Newton update and final score are separate operations. | Moving the first `test_x` to 0.7 makes the truncated cubic 0.343. The fitted coefficients stay fixed.
 - M2 r | - | examples/real_cases.R | revised | The separate complete-case subsets and model calls precede prediction. The split loop reports overlap and scores by target. | Changing from rows to site blocks in `split` removes overlap. Each test set contains 24 visits.
-- M2 python | - | examples/real_cases.py | revised | Named indicators expose the factor levels and the comment explains row scaling. Predictions precede the sample comparison. | Changing the active `gentoo` indicator changes the species mean from 3701 g to 5076 g at the reference island. The mass sample stays at 342.
-- M2 julia | - | examples/real_cases.jl | revised | The pinned-field caveat precedes parsing. Named indicators and the weighted design make the solve traceable. | Switching the `chinstrap` indicator changes the species mean from 3701 g to 3733 g. The design rank stays five.
-- M2 r | - | examples/core-repairs.R | revised | The habitat contrast has its own selector. The bootstrap comment places the future draw after refitting. | Reordering `cells` preserves the difference of differences at 0.10. The link contrast variance remains 0.1201.
+- M2 python | - | examples/real_cases.py | revised | Named species indicators form the three columns of `X`. The two island designs serve separate rank checks. | Changing the first row of `P` from (1, 0, 0) to (1, 0, 1) changes both fitted predictions from 3700.66 to 5076.02 g. The 342 training rows stay fixed.
+- M2 julia | - | examples/real_cases.jl | revised | The pinned-field caveat precedes parsing. The three-column species design `X` supplies both fits. | Changing the first row of `P` from (1, 0, 0) to (1, 1, 0) changes both fitted predictions from 3700.66 to 3733.09 g. The 342 training rows stay fixed. Both separate island designs retain rank five.
+- M2 r | - | examples/core-repairs.R | revised | The selector fixes the habitat direction. The separation comment distinguishes the 20-row sample from the four-row hand update. | Reordering `cells` preserves the fitted difference of differences at 0.10. The link contrast variance remains 0.1201.
 - M2 r | - | examples/extensions.R | revised | The shared-intercept integral precedes the two zero laws. The posterior grid has a separate resolution check. | Raising `successes` from seven to eight raises the posterior mean from 9/14 to 10/14. Trials stay at ten.
-- M2 r | - | examples/extensions-bayes-repairs.R | revised | A shared site effect precedes independent future draws. The common-rate and site-specific predictive simulations have separate comments. | Raising `threshold` from five to six reduces the observed tail from four to two. The 33 zeros and held-out likelihood stay fixed.
+- M2 r | - | examples/extensions-bayes-repairs.R | revised | The simulation prints separate named Poisson and NB2 quantile tables before the log scores. | Raising `threshold` from five to six reduces the observed tail from four to two. The 33 zeros and held-out likelihood stay fixed.
 - M2 r | - | examples/ordinal-repair.R | revised | The sign adjustment follows the two cumulative fits. A distinct loop compares the generating and fitted probabilities. | Moving `value` from −0.8 to 0.8 raises the upper category probability. The three probabilities still total one.
 - M2 r | - | examples/prepare_data.R | retain | The three input hashes precede field checks and summaries. The data preparation remains a separate manifest entry. | A changed input fails `check_sha256` before any population is selected. The expected hash stays fixed.
 - M2 r | - | examples/combined.R | revised | Model fitting and training checks precede the held-site loop. The CDF comment identifies the zero position and the fixture follows the interval. | Setting `conditional_b` to zero lowers the first conditional mean to 1.25173. The joint score and integrated mean stay fixed.
@@ -164,7 +164,11 @@ The original simulation at x = 1 retained the x = 2 quantiles. The revised analy
 
 The R, Python and Julia checks double the first new exposure, move the first spline prediction through its knot, set the conditional site effect to zero and add one count. The first conditional mean becomes 1.25173 while the new-site integrated mean stays 1.32543. The joint log score remains −5.200794 and the predictive interval remains 0–6. The original and changed common-rate calculations use rate 13.
 
-The pinned runs covered the 23 manifest entries and separate R probes of 17 listings. The glmmTMB illustration remains a reading trace. The final smooth comparison uses four equal-width bins spanning the observed gradient. The author inspected PDF figure pages 11, 13, 17, 22, 48, 61, 70, 86 and 95. The code breaks at 35–36, 44–45, 49–50 and 55–56 preserve the calculations. Chromium showed all 18 listings in each variant in screen and print media. The PDF is untagged. Screen-reader checks and live external links remain untested.
+At the previous checkpoint the pinned runs covered 23 manifest entries and separate R probes of 17 listings. The glmmTMB illustration remains a reading trace. The smooth comparison uses four equal-width bins spanning the observed gradient. The follow-up checked that all 18 listings, the manifest, and 21 scripts were unchanged. Both revised R scripts passed in R 4.5.3. The simulation labels survived the threshold change. Python 3.12.15 and Julia 1.12.7 gave the species means above after changing only the first prediction row. The rank of the fitted design was three in each case.
+
+The follow-up R checks located the lognormal peak at 1.94856 and the Gamma peak at 2.00000 and reproduced AIC 203.670 for the two-coefficient linear fit and 187.660 for the three-coefficient quadratic fit. For counts (0, 3, 4), zero-effect means (2, 2, 3), NB2 shape 2, and a shared normal intercept with mean zero and standard deviation 0.55, the joint log probability was −6.06505. Marginalising visits separately gave −5.95484. Splitting those visits into sites of sizes one and two gave negative log scores of 1.96304 per visit and 2.94456 per site. The practice values at line 1603 remain invented. The separate Poisson interval runs from 1 to 8. The two Beta examples gave predictive probabilities 4/14 and 9/14.
+
+The revised PDF has 108 pages. The author inspected figure pages 11, 13, 17, 22, 48, 61, 70, 86, and 95 and all code pages. The breaks at 35–36, 44–45, 49–50, and 55–56 preserve the calculations. The text changes fall on pages 19–20, 22, 29, 38–39, 87–88, and 106. The adjoining pages retain the order of the explanations and exercises. Chromium showed all 18 listings in screen and print media in each variant. The PDF is untagged. Screen-reader checks and live external links remain untested.
 
 | Category | Status | Evidence or rationale |
 |---|---|---|
@@ -176,21 +180,21 @@ The pinned runs covered the 23 manifest entries and separate R probes of 17 list
 
 ## Post-draft teaching-depth checkpoint
 
-- Draft source revision: da03ac183a791ed5856227732cd402f30c88ae6f
-- Brief revision reviewed: glm-brief-v17
+- Draft source revision: 4ef6770046cf3e44c159fae866e08b58da5e3c6c
+- Brief revision reviewed: glm-brief-v18
 
-The author traced each route through the current source. The active table preserves the lower-case route keys and the earlier R01–R11 identities. The earlier review below keeps its own source revision.
+The current author check revisits the affected routes and retains the previous author findings for unchanged steps. The active table preserves the lower-case route keys and the earlier R01–R11 identities. The earlier review below keeps its own source revision.
 
 | route_id | brief trace or teaching device | draft locators and transition findings | decision and rationale | scope reduction and effect on reader promise |
 |---|---|---|---|---|
 | r01 | Penguin species and island design | Lines 113–145 connect complete records, rank and the two intervals in grams. Lines 616–620 explain why a conditional mean may survive selection while the population average changes. | Retain. A new bird adds individual variance, and adding sex changes the sample. | None. The reader can separate prediction from generalisation. |
-| r02 | Family, link and scoring step | Lines 153–184 explain the predictor. Lines 350–394 connect the score, weights and one update. Lines 420–434 expose the penalty in the objective. | Retain. The reader can follow a single update and identify why finite iterations need checking. | None. The example uses a bounded design. |
+| r02 | Family, link and scoring step | Lines 153–184 explain the predictor. Lines 350–394 connect the score, weights and one update. Lines 415–434 show quasi-complete separation in a larger sample and expose the penalty in the objective. | Retain. The reader can follow a single update and identify why finite iterations need checking. | None. The example uses a bounded design. |
 | r03 | Trial denominators, exposure and interactions | Lines 202–223 retain visits and failures. Lines 239–264 distinguish the hourly rate and expected count. Lines 520–551 fix the direction of the habitat comparison and keep the covariance. | Retain. Reordering labelled cells preserves the two contrasts. Doubling a new visit's effort doubles its expected count. | None. Applying the interaction calculation to count rates requires transfer. |
-| r04 | Prediction uncertainty and held-out revision | Lines 488–518 use one row for both probability intervals. Lines 630–665 compare Gamma fits, held-out coverage and bootstrap targets. | Retain. The reader can distinguish the uncertainty in a fitted mean from future outcome variation and challenge the remaining undercoverage. | None. The bootstrap depends on the fitted model. |
+| r04 | Prediction uncertainty and held-out revision | Lines 282–317 link a predictor increase to a mean ratio and distinguish two density peaks. Lines 488–518 use one row for both probability intervals. Line 600 pairs each AIC with its coefficient count. Lines 630–665 compare Gamma fits, held-out coverage and bootstrap targets. | Retain. The reader can distinguish the uncertainty in a fitted mean from future outcome variation and challenge the remaining undercoverage. | None. The bootstrap depends on the fitted model. |
 | r05 | Dispersion and predictive checks | Lines 760–787 compare fit summaries and zero simulations. Lines 795–807 link a higher held-out log score to an unresolved upper-tail discrepancy. | Retain. Quasi likelihood supplies a scale adjustment. A predictive simulation also needs a count distribution. | None. The separate GP example retains its site dependence caveat. |
-| r06 | Shared site intercept and group prediction | Lines 868–925 integrate a shared effect and compare zero-effect and marginal means. Lines 1274–1280 extend this distinction to one held-out site. | Retain. The site score integrates the product of visit probabilities over one common effect. | None. The eight-site case and combined survey remain separate. |
+| r06 | Shared site intercept and group prediction | Lines 868–925 integrate a shared effect and compare zero-effect and marginal means. Lines 1274–1280 extend this distinction to one held-out site. At line 1603 only B integrates a common effect. Dividing by all held-out visits gives a score per visit. | Retain. The site score integrates the product of visit probabilities over one common effect. | None. The eight-site case and combined survey remain separate. |
 | r07 | Mixture and hurdle likelihoods | Lines 1086–1099 compare observable masses. Lines 1105–1150 separate the zero branch, positive normalisation and fitted means. Lines 1160–1188 distinguish component predictions and detection. | Retain. The same observable law can arise under two mechanisms. The hurdle zero probability is one minus the positive probability. | None. The package-specific illustration remains illustrative. |
-| r08 | Conjugate update and Bayesian workflow | Lines 1395–1411 distinguish one common rate from separate survey rates. Lines 1423–1441 compare a grid with four chains. Lines 1467–1489 explain pooling through a shared hypermean. | Retain. The posterior mean and future count answer different questions. Batch estimates quantify simulation error for one summary. | None. The grid and sampler remain bounded examples. |
+| r08 | Conjugate update and Bayesian workflow | Lines 1381–1391 separate the two detection samples before predicting one more visit. Lines 1395–1411 distinguish one common rate from separate survey rates. Lines 1423–1441 compare a grid with four chains. Lines 1467–1489 explain pooling through a shared hypermean. | Retain. The posterior mean and future count answer different questions. Batch estimates quantify simulation error for one summary. | None. The grid and sampler remain bounded examples. |
 | r09 | Specialist boundaries | Lines 1529–1546 use the outcome and design to identify when other response distributions or dependence models are needed. | Retain the reference-only route. The reader can identify a suitable referral from the design. | None. The route promises recognition and referral. |
 | r10 | Smooth shape and basis choice | Lines 987–1025 compare two basis sizes and residual means across observed gradient bins. Lines 1030–1041 distinguish a separate concurvity example and a held-out check. | Retain. Changing the prediction level shifts the mean while keeping the fitted smooth fixed. The basis check alone can miss a restriction. | None. The fixed-knot demonstration remains a separate calculation. |
 | r11 | Ordered and unordered categories | Lines 1316–1320 normalise category weights. Lines 1341–1359 connect the cumulative slope to prediction. Lines 1361–1363 compare held-out performance under unequal generating slopes. | Retain. The reader can compare probabilities and identify when the common slope restriction fails. | None. The ordinal fit and the counterexample use different data. |
