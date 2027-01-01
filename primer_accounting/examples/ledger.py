@@ -27,6 +27,7 @@ def pairs_to_lines(pairs):
         id_vars=["source_id", "posting", "posting_date", "cash_flow", "amount"],
         value_vars=["debit", "credit"], var_name="side", value_name="account",
     )
+    # A negative adjustment reverses the original debit and credit.
     lines["side"] = lines["side"].where(
         lines["amount"] >= 0, lines["side"].map({"debit": "credit", "credit": "debit"}),
     )
@@ -263,9 +264,10 @@ def error_exercises(data, results):
     repaired = pd.concat([broken, suspense,
                           suspense.assign(signed=5000, side="debit", source_id="FIX-SUSPENSE"),
                           export.loc[missing].assign(source_id="FIX-SUSPENSE")])
-    assert trial_balance(repaired).loc["Suspense", "balance"] == 0
-    assert trial_balance(repaired).loc["Gross receivables", "balance"] == 16000
-    assert trial_balance(repaired).loc["Bank", "balance"] == 40000
+    repaired_tb = trial_balance(repaired)
+    assert repaired_tb.loc["Suspense", "balance"] == 0
+    assert repaired_tb.loc["Gross receivables", "balance"] == 16000
+    assert repaired_tb.loc["Bank", "balance"] == 40000
 
     # A balanced duplicate passes the trial balance and fails the bank tie.
     duplicate = february["journal"].loc[february["journal"]["source_id"] == "R20"]
