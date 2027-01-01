@@ -23,8 +23,36 @@ JULIA_SOLVERS = {
     "inverse": "result = optimize(obj, [0.5], LBFGS())",
 }
 
+DEEP_LEARNING = {
+    "tensorflow": {
+        "tensorflow-cnn": 'layers.Conv2D(32, 3, padding="same", activation="relu")',
+        "tensorflow-lstm": "layers.LSTM(64)",
+        "tensorflow-attention": "class SelfAttention(layers.Layer):",
+        "tensorflow-classifier": "model = keras.Sequential([",
+    },
+    "flax": {
+        "flax-cnn": "x = jnp.ones((8, 28, 28, 1))",
+        "flax-lstm": "x = jnp.ones((8, 20, 16))",
+        "flax-attention": "x = jnp.ones((8, 10, 32))",
+        "flax-classifier": "model = TwoLayerNet(hidden=256, num_classes=10)",
+    },
+    "transformers": {
+        "transformers-bert": 'checkpoint = "bert-base-uncased"',
+    },
+    "torch": {
+        "torch-cnn": "self.classifier = nn.Linear(64 * 7 * 7, num_classes)",
+        "torch-lstm": "self.lstm = nn.LSTM(input_size, hidden_size, batch_first=True)",
+        "torch-attention": "attn = SelfAttention(d_model=32, d_k=16)",
+        "torch-classifier": "model = TwoLayerNet(784, 256, 10)",
+    },
+}
+
 PROBES = {
     "julia-solvers": ("numerical_analysis", "julia-solvers/probe.jl", JULIA_SOLVERS, ()),
+    **{
+        f"python-{name}": ("deep_learning", "python/deep-probe.py", anchors, ("--profile", name))
+        for name, anchors in DEEP_LEARNING.items()
+    },
 }
 
 

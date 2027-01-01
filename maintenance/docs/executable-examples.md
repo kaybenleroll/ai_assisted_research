@@ -93,9 +93,15 @@ timeout_seconds = 30
 `id` is unique within the primer and is the selector accepted by `just
 examples`. `language` is one of `python`, `r`, or `julia`. Each entry uses
 exactly one of `script` or `markdown` plus `fence`; these are paths contained
-by the primer directory. `profile` must be `python-base`, `python-data`, `python-torch`,
-`python-duckdb`, `python-chain`, `r`, `r-graph`, `r-chain`, `r-solvers`, or
-`julia` or `julia-solvers`, and must match the language. `timeout_seconds` is an optional
+by the primer directory. The profile must match the language.
+
+- Python profiles include `python-base`, `python-data`, `python-torch`,
+  `python-duckdb`, `python-chain`, `python-tensorflow`, `python-flax` and
+  `python-transformers`.
+- R profiles include `r`, `r-graph`, `r-chain` and `r-solvers`.
+- Julia profiles include `julia` and `julia-solvers`.
+
+`timeout_seconds` is an optional
 integer from 1 to 600. Unknown keys, duplicate IDs, unsupported
 language/profile pairs, invalid timeouts, and paths that escape the primer
 directory fail closed. `working_dir` is an optional directory within the primer
@@ -261,6 +267,42 @@ and record cold-build time and image size before adopting a new version. The
 initial clean local build took 75 seconds and produced an image of
 1,315,152,893 bytes on x86_64; this is a planning measurement, not a CI
 guarantee.
+
+### Deep learning CPU comparisons
+
+The four CPU probes run the published CNN, LSTM, self-attention and
+two-layer classifier in PyTorch, TensorFlow/Keras and JAX/Flax. Each checks
+output shape and finiteness, then changes the batch size and, for sequence
+models, the sequence length. Separate images keep TensorFlow and JAX
+independent. Transformers uses the existing CPU PyTorch base.
+
+| Profile | Direct packages | Image override | Default image |
+|---|---|---|---|
+| `python-tensorflow` | TensorFlow CPU 2.20.0, Keras 3.12.0 | `PYTHON_TENSORFLOW_RUNTIME_IMAGE` | `localhost/primers-python-tensorflow:2.20.0` |
+| `python-flax` | JAX and jaxlib 0.8.1, Flax 0.12.2 | `PYTHON_FLAX_RUNTIME_IMAGE` | `localhost/primers-python-flax:0.12.2` |
+| `python-transformers` | Transformers 4.57.3, PyTorch 2.14.1+cpu | `PYTHON_TRANSFORMERS_RUNTIME_IMAGE` | `localhost/primers-python-transformers:4.57.3` |
+
+Build the images with network access. The Transformers build also builds
+the CPU PyTorch image. The probes run offline.
+
+```sh
+just build-python-tensorflow-runtime build-python-flax-runtime build-python-transformers-runtime
+just probe-python-tensorflow-runtime probe-python-flax-runtime probe-python-torch-listings probe-python-transformers-runtime
+```
+
+The loader probe creates a small seeded BERT classifier and matching
+vocabulary in temporary storage, then runs the published loader. It
+compares token IDs, attention masks and logits with the local reference.
+It needs no pretrained download. The VAE and diffusion fragments require
+surrounding model and training state and remain illustrative.
+
+The three additional locks in [the Python runtime directory](../build/runtime/python/)
+pin the extra Linux x86-64 wheels by version and SHA-256. For updates,
+resolve against the corresponding pinned base, check wheel availability
+for Python 3.12.15, regenerate the affected lock as a set and verify the
+hashes. Rebuild without cache, check `pip check` and the offline probes,
+then record size and elapsed time. The base locks retain their own
+version-pinning policy.
 
 ### Julia numerical comparisons
 
