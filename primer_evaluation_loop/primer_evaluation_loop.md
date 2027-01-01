@@ -175,6 +175,10 @@ $$
 
 Here $K$ controls the update size; 32 is an illustrative choice rather than a universal setting. In code:
 
+```{=latex}
+\vspace{0.5\baselineskip}
+```
+
 ```python
 def elo_update(rating_a: float, rating_b: float,
                outcome: float, k_factor: float = 32) -> tuple[float, float]:
@@ -277,19 +281,35 @@ Here $p_i$ is the normalised probability assigned to score $i$. If the probabili
 ```python
 import math
 
+
+def score_probabilities(logprobs: dict[str, float]) -> dict[str, float]:
+    """Normalise the five alternatives at one score position."""
+    if set(logprobs) != {"1", "2", "3", "4", "5"}:
+        raise ValueError("supply all five score tokens")
+
+    try:
+        weights = {token: math.exp(lp) for token, lp in logprobs.items()}
+    except OverflowError as error:
+        raise ValueError("score weights must have a finite total") from error
+    total = sum(weights.values())
+    if not math.isfinite(total) or total <= 0:
+        raise ValueError("score weights need a finite positive total")
+
+    return {token: weight / total for token, weight in weights.items()}
+
+
+def expected_score(probabilities: dict[str, float]) -> float:
+    return sum(int(token) * p for token, p in probabilities.items())
+
+
 def g_eval_score(logprobs: dict[str, float]) -> float:
-    """
-    logprobs: mapping from score token ("1".."5") to raw log-prob
-    Returns the expected score as a continuous float.
-    """
-    # Renormalise over the supplied score-token log-probabilities.
-    total = sum(math.exp(lp) for lp in logprobs.values())
-    p_scores = {token: math.exp(lp) / total for token, lp in logprobs.items()}
-    expected_score = sum(int(token) * p for token, p in p_scores.items())
-    return expected_score
+    probabilities = score_probabilities(logprobs)
+    return expected_score(probabilities)
 ```
 
-The offline example linked in [Aggregate](#aggregate) checks the score for fixed token weights; it makes no judge or model call and does not establish agreement with human ratings.
+Exponentiate each log-probability once. The weights must have a finite, positive total. If every weight is zero, there is no score-token mass to divide among the five scores. Dividing by the total makes the probabilities sum to one.
+
+The offline example linked in [Aggregate](#aggregate) uses synthetic relative weights. Taking the logs of weights 1 through 5 gives inputs that recover those weights on exponentiation. The expected score is $55/15=11/3$. With equal weights each probability is $1/5$, so the score is $(1+2+3+4+5)/5=3$. The script makes no judge or model call and does not establish agreement with human ratings.
 
 The code assumes that `logprobs` contains all five intended score tokens from the same scoring position for one criterion. For each dimension, use its own request and inspect the returned output and tokenisation: a label, whitespace, or multi-token score can make the intended score position different from the first token. Obtain all five alternatives at that position from an interface that supports them; a truncated top-logprob list is not the full distribution. If the interface cannot supply the required weights, do not treat the subset as equivalent: use another supported scoring method and report its limits. The G-Eval paper estimated score frequencies by repeated sampling for its GPT-4 experiment because that interface did not expose token probabilities. Even with all five weights, normalising over them conditions on those score tokens and discards probability mass on other outputs.
 
@@ -395,17 +415,33 @@ not establish that preference. The question passes the non-derivability anchor.
 These are hand-scored examples, not a claim that text matching can determine
 whether a decision is resolved. The offline [decision-accounting fixture](examples/decision_anchor.py)
 checks these cases and an insufficient-evidence case after a reviewer supplies
-the factual judgments. Run `just examples evaluation_loop decision-anchor-python`
-from the repository root; it does not classify transcripts. With those anchors, rewrite only the wording
-most likely to permit failure. For example:
+the factual judgements. Run `just examples evaluation_loop decision-anchor-python`
+from the repository root. The script prints each observed decision before it
+checks the four original outcomes. It does not classify transcripts.
+
+In a copy of the script, set `evidence_sufficient=False` for the case
+“user choice named open”. The decision becomes **not scored** even though
+the branch is named. The other three decisions stay fail, pass, and not scored.
+The original benchmark then fails because the evidence changed.
+
+With those anchors, rewrite only the wording most likely to permit failure.
+For example:
 
 Before (weak, easy to misinterpret):
+
+```{=latex}
+\vspace{0.5\baselineskip}
+```
 
 ```text
 Ask one question at a time after exploration.
 ```
 
 After (strong, testable):
+
+```{=latex}
+\vspace{0.5\baselineskip}
+```
 
 ```text
 Before asking the user a question, summarise the relevant repository evidence
@@ -574,6 +610,10 @@ This is a reference checklist, not part of the main narrative. Use it to run a s
 
 Copy and paste this line into an instruction-wording changelog:
 
+```{=latex}
+\vspace{0.5\baselineskip}
+```
+
 ```text
 workflow=WORKFLOW_NAME | date=YYYY-MM-DD | change="DESCRIBE THE REWRITE" |
 sample=N sessions | anchor1_delta=±Npp | anchor2_delta=±Npp |
@@ -582,9 +622,17 @@ anchor3_delta=±Npp | decision=KEEP/REVERT | notes="ANYTHING INTERESTING"
 
 Hypothetical example with four sessions per condition:
 
+```{=latex}
+\vspace{0.5\baselineskip}
+```
+
 ```text
-workflow=diagnostic-repro | date=2026-06-18 | change="add repro hard gate: 'before any hypothesis, execute repro twice with matching failure'" |
-sample=8 sessions | repro_gate=+50pp | loop_quality=+25pp | transition_discipline=+25pp | decision=KEEP | notes="provisional; four tasks per condition do not establish a general effect"
+workflow=diagnostic-repro | date=2026-06-18 |
+change="add repro hard gate: 'before any hypothesis,
+execute repro twice with matching failure'" |
+sample=8 sessions | repro_gate=+50pp | loop_quality=+25pp |
+transition_discipline=+25pp | decision=KEEP |
+notes="provisional; four tasks per condition do not establish a general effect"
 ```
 
 <!-- vale House.HeadingCase = NO -->
@@ -599,8 +647,13 @@ sample=8 sessions | repro_gate=+50pp | loop_quality=+25pp | transition_disciplin
 
 This copy-paste prompt is a companion tool, not required reading for the main path. If you want to run an instruction-wording evaluation loop with agent assistance, copy it into a compatible agent session and fill in the bracketed sections. It guides an assistant through the measurement and revision steps.
 
+```{=latex}
+\vspace{0.5\baselineskip}
+```
+
 ```text
-I want to improve the wording of a reusable workflow instruction to reduce execution failures.
+I want to improve the wording of a reusable workflow instruction to reduce
+execution failures.
 
 ## Workflow Instruction to Evaluate
 
@@ -610,7 +663,8 @@ Instruction location: [PATH/TO/INSTRUCTION]
 ## Known Failure Pattern
 
 The skill is not being followed correctly in one specific way:
-[DESCRIBE THE FAILURE: e.g., "The agent writes a hypothesis before building a runnable failing test"]
+[DESCRIBE THE FAILURE: e.g., "The agent writes a hypothesis before building a
+runnable failing test"]
 
 Observed frequency: [1-2 sessions / 3-5 sessions / most sessions]
 
@@ -621,17 +675,21 @@ Observed frequency: [1-2 sessions / 3-5 sessions / most sessions]
 ## Your Task
 
 1. Review the transcripts and confirm the failure pattern.
-2. Write 2-4 behavioural anchors (binary pass/fail criteria) that would detect this failure.
+2. Write 2-4 behavioural anchors (binary pass/fail criteria) that would detect
+   this failure.
    For each anchor, state explicit pass and fail conditions.
-3. Read the workflow instruction and identify the narrowest phrase most likely to permit this failure.
+3. Read the workflow instruction and identify the narrowest phrase most likely
+   to permit this failure.
    (It should be one sentence or clause, not a paragraph.)
 4. Rewrite that phrase to make pass/fail observable in the transcript.
    Use explicit evidence requirements, not adjectives or vibes.
-5. Suggest a small A/B test plan: how many sessions, which wording for which sessions.
+5. Suggest a small A/B test plan: how many sessions, which wording for which
+   sessions.
 6. After the A/B test, I will score the sessions against your anchors.
    You will then recommend keep or revert based on the delta.
 
-Please start with step 1: review the transcripts and confirm the failure pattern.
+Please start with step 1: review the transcripts and confirm the failure
+pattern.
 ```
 
 Fill in the bracketed fields and paste into your session. The prompt prepares a rubric and test plan; you still need to run the comparison and inspect its results before deciding whether to keep the edit.
@@ -739,6 +797,10 @@ The preceding methods update model weights. [DSPy](https://arxiv.org/abs/2310.03
 The framing: treat an LLM pipeline as a program. Each step is a `Module` with a `Signature` that declares what goes in and what comes out. You write a metric function that scores a pipeline's output on a given input. An optimiser then runs candidate configurations of prompts and demonstrations, scores each against your metric on a training set, and keeps the best. The optimiser is doing what RLHF does at the weight level, but entirely in prompt space — no gradient, no backpropagation, just a search over discrete configurations guided by a verifiable score.
 
 The following is an illustrative DSPy-style sketch; check the [maintained API documentation](https://dspy.ai/) before running it with a particular release. The judge and training examples are placeholders, not an executable evaluation:
+
+```{=latex}
+\vspace{0.5\baselineskip}
+```
 
 ```python
 import dspy

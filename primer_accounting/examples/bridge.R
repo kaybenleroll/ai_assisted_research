@@ -49,6 +49,7 @@ statements <- function(results) {
 
   # The reduction in inventory includes the shortage. The change in net
   # receivables includes credit loss. Neither expense needs a second add-back.
+  # In the bridge these columns are signed cash effects, not balances.
   movement <- function(stock) stock - lag(stock, default = 0)
   bridge <- summary |>
     transmute(
@@ -81,7 +82,9 @@ check_controls <- function(summary) {
 }
 
 if (sys.nframe() == 0L) {
-  result <- statements(close_case(inputs()))
+  records <- inputs()
+  closes <- close_case(records)
+  result <- statements(closes)
   cat("Comparative statements (£)\n")
   print(pivot_longer(result$summary, -month, names_to = "measure") |>
           pivot_wider(names_from = month), n = Inf)

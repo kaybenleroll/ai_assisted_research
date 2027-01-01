@@ -861,7 +861,7 @@ font-size: .85rem;
 Decision Frameworks</span>
     <button id="contents-toggle" class="contents-toggle" type="button" aria-controls="contents-sidebar" aria-expanded="false" hidden>Contents</button>
 
-    <span class="navbar-meta">11 December 2026</span>
+    <span class="navbar-meta">1 January 2027</span>
     <span class="navbar-meta">Mick Cooney</span>
 
   </header>
@@ -1015,12 +1015,15 @@ reduces hallucination when tools ground claims <strong>Cons:</strong>
 Sequential by default, can be verbose, requires a clean action space</p>
 <p>Do not depend on exposing hidden chain-of-thought. Log tool calls,
 arguments, observations, outcomes, and concise decision summaries.</p>
-<p><strong>Code Pattern:</strong></p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>agent_loop:</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  thought <span class="op">=</span> llm.think(context)</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  action <span class="op">=</span> llm.select_action(thought)</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  observation <span class="op">=</span> execute(action)</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  context.append(observation)</span></code></pre></div>
+<p><strong>Python-style pseudocode.</strong> The application stops when
+there is no further action or the step budget runs out. Its handler
+validates and authorises each request before execution.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> step <span class="kw">in</span> <span class="bu">range</span>(step_limit):</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    action <span class="op">=</span> llm.select_action(context)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> action <span class="kw">is</span> <span class="va">None</span>:</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">break</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    observation <span class="op">=</span> execute_tool_sync(action)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    context.append(observation)</span></code></pre></div>
 <hr />
 <h2 role="heading" aria-level="3" id="tool-use-loop-agentic-loop">Tool-Use Loop (Agentic Loop)</h2>
 <p><strong>When to use:</strong></p>
@@ -1042,13 +1045,19 @@ integration guide</a>.</p>
 scenarios <strong>Cons:</strong> Can hit maximum iterations, hard to
 reason about long-term outcomes, requires explicit authorisation around
 side effects</p>
-<p><strong>Code Pattern (Pydantic AI):</strong></p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="at">@agent.tool</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> search(query: <span class="bu">str</span>) <span class="op">-&gt;</span> <span class="bu">str</span>:</span>
+<p><strong>Pydantic AI example.</strong> Assume a configured agent and
+an asynchronous search client. The <a href="https://pydantic.dev/docs/ai/tools-toolsets/tools/">plain tool
+decorator</a> fits a function that takes no agent context. Calling
+<code>search_async(query)</code> returns a coroutine. Await it to obtain
+a string.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="at">@agent.tool_plain</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> search_async(query: <span class="bu">str</span>) <span class="op">-&gt;</span> <span class="bu">str</span>:</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;Search for information.&quot;&quot;&quot;</span></span>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="cf">await</span> api.search(query)</span>
 <span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>result <span class="op">=</span> <span class="cf">await</span> agent.run(<span class="st">&quot;Find info about X&quot;</span>, deps<span class="op">=</span>deps)</span></code></pre></div>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> research():</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="cf">await</span> agent.run(<span class="st">&quot;Find info about X&quot;</span>)</span></code></pre></div>
 <hr />
 <h2 role="heading" aria-level="3" id="hierarchical-planning-llmp">Hierarchical Planning (LLM+P)</h2>
 <p><strong>When to use:</strong></p>
@@ -1133,58 +1142,70 @@ decision and cannot authorise an action outside the agent’s permitted
 scope. Reject and escalate such requests to a separately authorised
 process.</p>
 <h2 role="heading" aria-level="3" id="synchronous-tool-execution">Synchronous Tool Execution</h2>
-<p>This illustrative loop is for application-executed function calls; a
-provider-hosted call may already have run before the response
-arrives.</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Simple: one tool call at a time</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>tools_results <span class="op">=</span> []</span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> tool_call <span class="kw">in</span> response.tool_calls:</span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    result <span class="op">=</span> execute_tool(tool_call)</span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    tools_results.append(result)</span></code></pre></div>
+<p>These two Python patterns assume application handlers that validate
+the arguments and enforce the caller’s permissions and tenant boundary.
+A provider-hosted tool may already have run. The synchronous handler
+returns a result directly, so the loop finishes each call before
+starting the next.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> run_in_order(response):</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    results <span class="op">=</span> []</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> tool_call <span class="kw">in</span> response.tool_calls:</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>        result <span class="op">=</span> execute_tool_sync(tool_call)</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>        results.append(result)</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> results</span></code></pre></div>
 <p><strong>Pros:</strong> Simple, deterministic order
 <strong>Cons:</strong> Slow for independent tools</p>
 <hr />
 <h2 role="heading" aria-level="3" id="parallel-tool-execution">Parallel
 Tool Execution</h2>
-<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Faster: concurrent execution</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> asyncio</span>
+<p>Use a separate asynchronous handler for independent reads. Each call
+to <code>execute_tool_async</code> returns an awaitable. Passing the
+synchronous results above to <a href="https://docs.python.org/3.12/library/asyncio-task.html#asyncio.gather"><code>asyncio.gather</code></a>
+would run the handlers while building the list and leave no awaitables
+to schedule.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> asyncio</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>results <span class="op">=</span> <span class="cf">await</span> asyncio.gather(</span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">*</span>[execute_tool(tc) <span class="cf">for</span> tc <span class="kw">in</span> response.tool_calls]</span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
-<p><strong>Pros:</strong> Fast for independent tools
-<strong>Cons:</strong> Non-deterministic completion order, harder to
-debug; never parallelize calls with ordering or shared-state
-dependencies</p>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> run_independent_reads(response):</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    pending <span class="op">=</span> [execute_tool_async(call) <span class="cf">for</span> call <span class="kw">in</span> response.tool_calls]</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="cf">await</span> asyncio.gather(<span class="op">*</span>pending)</span></code></pre></div>
+<p><strong>Pros:</strong> Independent reads can overlap. Successful
+results retain input order.</p>
+<p><strong>Cons:</strong> Completion order can vary. Keep dependent
+calls sequential, including those that share mutable state.</p>
 <hr />
 <h2 role="heading" aria-level="3" id="tool-validation-retry">Tool
 Validation &amp; Retry</h2>
-<p><code>max_retries</code> counts corrections after the initial
-attempt: zero permits one attempt, and two permits at most three. Only
-schema validation failures are retried; a tool error returns
-immediately. Validation must occur before any side effect. A timeout
-after a write leaves its outcome unknown: reconcile it or retry only
-with effective deduplication, rather than assuming it failed.</p>
+<p><code>max_retries</code> counts argument corrections after the first
+attempt. Zero permits one attempt and two permit at most three. In this
+sketch the model can revise only the arguments. The application selects
+the schema for the original tool and checks every revision. Before any
+side effect the asynchronous handler must recheck the authenticated
+tenant, authority, and any required approval of the exact action.</p>
 <div class="sourceCode" id="cb10"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> execute_tool_with_retry(tool_call, max_retries<span class="op">=</span><span class="dv">2</span>):</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> max_retries <span class="op">&lt;</span> <span class="dv">0</span>:</span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;max_retries must be non-negative&quot;</span>)</span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> attempt <span class="kw">in</span> <span class="bu">range</span>(max_retries <span class="op">+</span> <span class="dv">1</span>):</span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">try</span>:</span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>            <span class="co"># Validate arguments before execution</span></span>
-<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>            validated_args <span class="op">=</span> validate_schema(tool_call.args)</span>
-<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">except</span> ValidationError <span class="im">as</span> error:</span>
-<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> attempt <span class="op">&lt;</span> max_retries:</span>
-<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>                <span class="co"># Ask LLM to fix arguments</span></span>
-<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>                corrected <span class="op">=</span> <span class="cf">await</span> llm.correct_tool_args(tool_call, error)</span>
-<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>                tool_call <span class="op">=</span> corrected</span>
-<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>            <span class="cf">else</span>:</span>
-<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>                <span class="cf">return</span> {<span class="st">&quot;success&quot;</span>: <span class="va">False</span>, <span class="st">&quot;error&quot;</span>: <span class="bu">str</span>(error)}</span>
-<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>            <span class="cf">continue</span></span>
-<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">try</span>:</span>
-<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>            result <span class="op">=</span> <span class="cf">await</span> execute(tool_call.name, validated_args)</span>
-<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> {<span class="st">&quot;success&quot;</span>: <span class="va">True</span>, <span class="st">&quot;result&quot;</span>: result}</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    tool_name <span class="op">=</span> tool_call.name</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    args <span class="op">=</span> tool_call.args</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> attempt <span class="kw">in</span> <span class="bu">range</span>(max_retries <span class="op">+</span> <span class="dv">1</span>):</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">try</span>:</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>            validated_args <span class="op">=</span> validate_schema(tool_name, args)</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">except</span> ValidationError <span class="im">as</span> error:</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> attempt <span class="op">==</span> max_retries:</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>                <span class="cf">return</span> {<span class="st">&quot;success&quot;</span>: <span class="va">False</span>, <span class="st">&quot;error&quot;</span>: <span class="bu">str</span>(error)}</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>            args <span class="op">=</span> <span class="cf">await</span> llm.correct_tool_args(tool_name, args, error)</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>            <span class="cf">continue</span></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>        <span class="co"># A tool failure must not trigger another argument correction.</span></span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">try</span>:</span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>            result <span class="op">=</span> <span class="cf">await</span> execute_validated_async(tool_name, validated_args)</span>
 <span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>        <span class="cf">except</span> ToolError <span class="im">as</span> error:</span>
-<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> {<span class="st">&quot;success&quot;</span>: <span class="va">False</span>, <span class="st">&quot;error&quot;</span>: <span class="bu">str</span>(error)}</span></code></pre></div>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> {<span class="st">&quot;success&quot;</span>: <span class="va">False</span>, <span class="st">&quot;error&quot;</span>: <span class="bu">str</span>(error)}</span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> {<span class="st">&quot;success&quot;</span>: <span class="va">True</span>, <span class="st">&quot;result&quot;</span>: result}</span></code></pre></div>
+<p>A tool error ends this loop. A write that times out may already have
+succeeded. Reconcile its outcome or retry only with effective
+deduplication.</p>
 <hr />
 <h1 role="heading" aria-level="2" id="memory-architecture-patterns">Memory Architecture Patterns</h1>
 <h2 role="heading" aria-level="3" id="short-term-context-window">Short-Term: Context Window</h2>
@@ -1589,16 +1610,25 @@ If saving 500 tokens per task:
 <h1 role="heading" aria-level="2" id="testing-strategy">Testing
 Strategy</h1>
 <h2 role="heading" aria-level="3" id="unit-tests">Unit Tests</h2>
-<div class="sourceCode" id="cb29"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Test individual tools</span></span>
-<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_search_tool():</span>
-<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>    result <span class="op">=</span> search(<span class="st">&quot;Python agents&quot;</span>)</span>
-<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="bu">len</span>(result) <span class="op">&gt;</span> <span class="dv">0</span></span>
-<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="st">&quot;relevance_score&quot;</span> <span class="kw">in</span> result[<span class="dv">0</span>]</span>
-<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Test error handling</span></span>
-<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> test_tool_timeout():</span>
-<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> pytest.raises(<span class="pp">TimeoutError</span>):</span>
-<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">await</span> asyncio.wait_for(slow_tool(), timeout<span class="op">=</span><span class="dv">1</span>)</span></code></pre></div>
+<p>The synchronous stub returns a list of records with a fixed score.
+This checks the fixture’s shape only. To test the earlier asynchronous
+tool, await <code>search_async(query)</code> with a fake client and
+check the returned text. The separate timeout example assumes
+<code>asyncio</code>, pytest, an asynchronous test runner, and a
+<code>slow_tool</code> coroutine that exceeds one second.</p>
+<div class="sourceCode" id="cb29"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> search_stub(query):</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> [{<span class="st">&quot;title&quot;</span>: query, <span class="st">&quot;relevance_score&quot;</span>: <span class="fl">0.9</span>}]</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_search_stub():</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>    records <span class="op">=</span> search_stub(<span class="st">&quot;Python agents&quot;</span>)</span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> records[<span class="dv">0</span>][<span class="st">&quot;relevance_score&quot;</span>] <span class="op">==</span> <span class="fl">0.9</span></span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Exercise timeout handling independently of the search stub.</span></span>
+<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> test_tool_timeout():</span>
+<span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> pytest.raises(<span class="pp">TimeoutError</span>):</span>
+<span id="cb29-13"><a href="#cb29-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">await</span> asyncio.wait_for(slow_tool(), timeout<span class="op">=</span><span class="dv">1</span>)</span></code></pre></div>
 <p><code>asyncio.wait_for</code> raises <code>TimeoutError</code> here;
 it does not return an error result. Cancellation of the local task does
 not prove that a remote write was cancelled. Test reconciliation and
@@ -1736,7 +1766,7 @@ receiving service enforces deduplication for that key</p>
 <p><strong>Durable execution:</strong> Persisted workflow execution that
 can survive failure, pause for input, and resume from saved state</p>
 <hr />
-<p><em>Last updated: 11 December 2026. Companion to the comprehensive
+<p><em>Last updated: 1 January 2027. Companion to the comprehensive
 primer’s September 2026 framework and product snapshot.</em></p>
         <footer class="doc-disclosure">Drafted with AI assistance and reviewed by the author. The document date is that of its last substantive review.</footer>
       </div>

@@ -866,7 +866,8 @@ If you need a short operating principle: summarise early, summarise often, and n
 ```text
 Single LLM call: typically milliseconds-to-seconds, depending on model and context size
 Multi-step agent task: often seconds-to-minutes, depending on tool latency and retries
-Cost profile: fractions of a cent to multiple cents per step, so all-day agents can accumulate meaningful spend
+Cost profile: fractions of a cent to multiple cents per step,
+              so all-day agents can accumulate meaningful spend
 ```
 
 If you need exact numbers for planning, measure your own stack early with real prompts and real tools. Published list pricing is a weak proxy for end-to-end task cost.
@@ -1083,17 +1084,19 @@ Your goal is decision quality under stress, not just successful code execution.
 
 Require approval of the exact proposed shipment, outgoing message or in-scope refund before execution. Escalate fraud-pattern signals, legal/compliance keywords and refunds above $50; the agent cannot execute an out-of-scope action even if a reviewer approves its proposal. On resume, recheck identity, authority, policy and current state. Approval is a workflow decision; authorisation is the service's independent enforcement of what this agent may do.
 
-The runnable [approval and resume example](https://github.com/kaybenleroll/ai_assisted_research/blob/main/primer_building_ai_agents/examples/approval_resume.py) traces one in-scope integer-dollar refund using a fake service. From a repository checkout, run:
+The runnable [approval and resume example](https://github.com/kaybenleroll/ai_assisted_research/blob/main/primer_building_ai_agents/examples/approval_resume.py) uses a fake service. Run it from a repository checkout with Python 3 (tested with 3.12.15).
 
 ```bash
 python3 primer_building_ai_agents/examples/approval_resume.py
 ```
 
-A proposal records the operation ID and exact action. Approval copies that action; rejection prevents execution. On resume, the example checks that the action is unchanged, the caller remains authorised, the order is open and the amount remains within policy. It marks the action executing before dispatch and records a confirmed result. A failure known to occur before dispatch permits a retry using the same operation ID; a lost response leaves the outcome unknown. Reconciliation checks the fake service's record and completes only on an exact match; absence or conflict requires review. An executing checkpoint after a simulated crash is also reconciled before any retry.
+Approval binds an operation ID to one order and amount. Rejection prevents execution. On restart, the worker checks the ID and action against that approval. It also requires current authority, an open order, and a whole-dollar amount from $1 to $50. Changing the approved amount from $25 to $30 blocks execution even though both amounts are within policy.
 
-The script exercises approval and restart, rejection, a known-before-dispatch retry, a lost response, a crash before local result recording, and an edited action. Its state and service are in-memory fakes: copying a dictionary simulates a checkpoint but does not persist it. The booleans stand in for identity, authority and current-order checks; they do not implement them. Production needs transactional durable storage, authenticated reviewers, independent service authorisation, concurrency control, an authoritative reconciliation source, and verified idempotency scope and retention. In particular, do not infer that a real timeout proves non-dispatch or that an absent record proves failure.
+The worker records `executing` before dispatch. A known failure before dispatch permits a retry with the same ID. The service uses that ID to recognise a repeat and refuses a different action under the same ID. A lost response leaves the worker in `unknown`. After a crash it may still show `executing`. In either case, reconcile by looking up the ID. Only a matching record confirms completion. Absence or conflict requires review.
 
-This is how you can test the workflow boundary without pretending the agent is flawless.
+The six cases print the local status and the requested, approved, and recorded amounts in US dollars before checking the results. Look for `recorded_usd=25` while the response is missing. Reconciliation confirms that refund without sending another request. In the edited case, `recorded_usd=None` means the fake service has no record for that ID.
+
+The example uses in-memory fakes. Copying a dictionary simulates a checkpoint without persisting it. Boolean inputs stand in for identity, authority, and current-order checks. Production needs transactional durable storage, authenticated reviewers, independent service authorisation, concurrency control, an authoritative reconciliation source, and verified idempotency scope and retention. In particular, do not infer that a real timeout proves non-dispatch or that an absent record proves failure.
 
 ### Path Step 8: Roll Out Gradually
 
@@ -1202,4 +1205,4 @@ If you remember one practical takeaway, make it this: treat agent development li
 
 ---
 
-*Created: 20 May 2026. Last updated: 11 December 2026. Framework and product snapshot: September 2026.*
+*Created: 20 May 2026. Last updated: 1 January 2027. Framework and product snapshot: September 2026.*

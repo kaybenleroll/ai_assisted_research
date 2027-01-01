@@ -1,10 +1,10 @@
 # Primer brief: Deep Learning and Generative AI revision
 
-- Issue and milestone: #482; dependency #476 was completed in PR #516, and PR #522 merged the revision. Post-integration evidence reconciliation: #695.
-- Brief revision: `768-brief-v1`.
-- Source revision: `743df0bcf1e3704c0a95b18a4634f9dcfc404eda`
+- Issue and milestone: #1096 (framework shapes and training boundaries) follows #482; dependency #476 was completed in PR #516, and PR #522 merged the revision. Post-integration evidence reconciliation: #695.
+- Brief revision: `1096-brief-v2`.
+- Source revision: `c8457d72eeb8aeb70d5bc303b882dcfa95497cbc`
 - Historical baseline: `bda64e7666f2c228de6f12b87c9beeaa36831076`
-- Reviewed revision: `743df0bcf1e3704c0a95b18a4634f9dcfc404eda`
+- Historical review at `743df0bcf1e3704c0a95b18a4634f9dcfc404eda` under `768-brief-v1`.
 - Tracked path: `primer_deep_learning/primer_deep_learning.brief.md`.
 - Reader: A practitioner familiar with classical ML but new to neural networks.
 - Prerequisites: Classical ML, basic matrix multiplication and derivatives.
@@ -21,13 +21,13 @@
 - Core-concept depth matrix: Below. Stable identifiers remain unchanged after edits.
 - Route classification and teaching spines: Each route below is primary; no architecture is silently demoted.
 - Figures, tables, and equations: Preserve existing figures and tables; add only equations or tables necessary for the worked calculations and decision case.
-- Languages and executable examples: Existing PyTorch, TensorFlow and JAX snippets remain illustrative unless separately executed; independently check small arithmetic with disposable scripts.
+- Languages and executable examples: The Python listings remain illustrative. Check PyTorch in the pinned runtime and trace the TensorFlow and JAX shapes separately when those packages are unavailable. Inspect checkpoint routing without downloading a model.
 - Evidence plan: Primary architecture papers, official framework documentation, analytical derivations and independently checked arithmetic. Review time-sensitive claims and qualify uncertainty.
 - Boundary decision: The audit records the reviewed child-heading decisions and preserved notation fragment; no word or heading quota applies.
 
-## #967 reachable revision reconciliation
+## Historical #967 reachable revision reconciliation
 
-The refresh was reviewed at `55dcf732cbc077e8103ff2f661ced8abe2edb097` and squash-merged as `743df0bcf1e3704c0a95b18a4634f9dcfc404eda`. The latter is the reachable source binding above. `git diff --exit-code 55dcf732cbc077e8103ff2f661ced8abe2edb097 743df0bcf1e3704c0a95b18a4634f9dcfc404eda -- primer_deep_learning/primer_deep_learning.md primer_deep_learning/primer_deep_learning.html primer_deep_learning/primer_deep_learning.mathjax.html primer_deep_learning/primer_deep_learning.mathml.html primer_deep_learning/primer_deep_learning.pdf` reports no differences. The original source, route and visual reviews retain their stated revisions and reviewers; this comparison carries those observations to identical merged artefacts, not to a newly executed review.
+The refresh was reviewed at `55dcf732cbc077e8103ff2f661ced8abe2edb097` and squash-merged as `743df0bcf1e3704c0a95b18a4634f9dcfc404eda`. The latter was the reachable source binding for that review. `git diff --exit-code 55dcf732cbc077e8103ff2f661ced8abe2edb097 743df0bcf1e3704c0a95b18a4634f9dcfc404eda -- primer_deep_learning/primer_deep_learning.md primer_deep_learning/primer_deep_learning.html primer_deep_learning/primer_deep_learning.mathjax.html primer_deep_learning/primer_deep_learning.mathml.html primer_deep_learning/primer_deep_learning.pdf` reports no differences. The original source, route and visual reviews retain their stated revisions and reviewers; this comparison carries those observations to identical merged artefacts, not to a newly executed review.
 
 ## #960 accepted refresh plan
 
@@ -88,7 +88,7 @@ Use primary papers for algorithms and their reported experimental conditions; of
 
 Before handoff to independent audit, the drafting owner records source revision, exact locators and route-by-route transitions from inputs through operation, output, interpretation and limitations; unresolved gaps block the content handoff. #964 independently reviews those transitions, the full outline and sources, revised brief/audit IDs and metadata, and the final rendered outputs. Run the evidence checker, relevant repository checks and pinned-container builds; inspect representative HTML and PDF pages and report unperformed interactive accessibility checks and the untagged PDF. Source and required generated outputs ship together. Check required CI against the final PR revision; report each limitation rather than treating a passing mechanical check as a content review.
 
-## #961 drafting-owner post-draft checkpoint
+## Historical #961 drafting-owner post-draft checkpoint
 
 Candidate source and outputs: `daf3244`, based on `d109658`; brief: `960-plan-v1`. This is a drafting review, not independent review or a release decision. Line numbers below are in `primer_deep_learning/primer_deep_learning.md` at that candidate. Retained baseline route evidence was reviewed for continuity; full source-claim verification and semantic audit remain independent follow-up.
 
@@ -134,6 +134,24 @@ The LLaDA explanation distinguishes the discrete token/mask state from predicted
 
 The early-stopping paragraph qualifies validation-curve interpretation, checkpoint selection and test-set limits. Stable reader routes and IDs are unchanged; the audit records the scoped correction and remaining findings.
 
+## #1096 framework examples and reader trace
+
+The twelve architecture examples compare dimensions. The two training fragments isolate the forward pass, loss and backward pass. The checkpoint loader connects the language route to task adaptation. These local devices supplement the existing reader trace. The inspection case at 1518–1520 still takes a split by production batch through validation, provisional choice and the need for a separate test. The hypothetical generative comparison at 1324–1333 remains distinct.
+
+The author checked the framework-specific assumptions against the [Keras LSTM reference](https://keras.io/api/layers/recurrent_layers/lstm/), [Flax sequence wrapper](https://flax-linen.readthedocs.io/en/latest/api_reference/flax.linen/layers.html) and [Transformers model-loading documentation](https://huggingface.co/docs/transformers/main/en/main_classes/model). The three frameworks have independent inputs and initialisations. Shape checks support the declared dimensions only.
+
+### Response to the Independent Review
+
+The initial source at `0840c236781c7f7e0d3f2f473d5eefbf63db5a3f` and brief `1096-brief-v1` at `6d1700468c58b6d9c9af9dc0079c0f282d8c0603` remain historical. That review found the framework listings sound but identified wider content and structure gaps. This author checkpoint addresses those findings and retains every primary route, concept ID, example, and heading destination. The current attention lookup ends at 744. Earlier planning and audit locators refer to their own revisions.
+
+The sources pass on 1 January 2027 checked selected historical results, mathematical assumptions, and framework claims against the papers and API references linked in the source. The scoped verification note at 54 follows the orientation. The opening notation at 25–40 distinguishes weights from attention projections and names the earlier recurrent use of the indexed input. The bridge at 102 separates representation from training. The dated tool comparison at 1393–1403 flags untested runtime, hardware, and deployment assumptions. No production benchmark or general product ranking is claimed.
+
+In the offline PyTorch 2.14.1 CPU probe, the example at 317 produced incoming gradients 3 and 6 with unequal outgoing weights, then 2 and 2 when those weights matched. Constant and varying batches gave normalised variance 0 and approximately 0.9091 at stabiliser 0.1. The schedule at 353–357 gave peak, midpoint, and minimum at steps 20, 60, and 100. The convolution at 418 gave 64 maps of 224 by 224 from 1,792 parameters. The activation gradient at 1345 was absent by default and became 3 after retention, while the leaf gradient stayed 12.
+
+For the ELBO, a separate two-state check used prior probabilities 0.4 and 0.6 and observation likelihoods 0.8 and 0.2. The log evidence stayed at approximately −0.821. Replacing the prior approximation by the posterior closed the gap from 0.234 to zero. The JS calculation at 1171 gave 0.63715, below log two, and the one-sided slopes of the distance at zero were −1 and 1. These are checks on local reasoning. They do not measure trained model quality.
+
+The revised 85-page PDF keeps the convolution examples on pages 31–32, the LSTM definition and invocation across 37–38, and attention on 47–48. The BPE trace fits on 50, VAE on 61, diffusion on 68, and the checkpoint and classifier examples on 78–80. The HTML variants preserve earlier IDs, including `#huggingface`. Browser checks sampled contents navigation, renderer switches, and screen and print code with JavaScript on and off. Full keyboard traversal, screen readers, and external runtime execution remain unchecked. The PDF is untagged. Independent review remains separate.
+
 ## Review plan
 
 - Whole-document checks: Source, headings, route transitions, sources, claims, outputs and accessibility; compare with `issue-482-review-proposal.md`.
@@ -143,6 +161,25 @@ The early-stopping paragraph qualifies validation-curve interpretation, checkpoi
 - Post-draft checkpoint: Re-review changed passages, dependent transitions and exact locators, then record results in a revision-bound audit; no mechanical check replaces that judgement.
 - Case acceptance: Trace declared inputs, computations or decisions, results, interpretations and failure conditions.
 - Scope acceptance: Preserve all existing major families and substantive cases; optional details may not displace the primary route.
+
+## Post-draft teaching-depth checkpoint
+
+- Draft source revision: c8457d72eeb8aeb70d5bc303b882dcfa95497cbc
+- Brief revision reviewed: 1096-brief-v2
+
+This author pass follows the nine teaching devices at the revised source. The earlier reviews remain historical. The comparison covers the transitions and limits of each route. Execution and the limits of the framework probes are recorded separately.
+
+| route_id | brief trace or teaching device | draft locators and transition findings | decision and rationale | scope reduction and effect on reader promise |
+|---|---|---|---|---|
+| foundations | Scalar network update | Lines 226–267 start with a prediction and target, use the chain rule to obtain four gradients and update the parameters together. The new prediction of 0.85 gives loss 0.21125. The decrease concerns this input and rate. At 1167 a rate of 1 raises the loss to 11.28125. Lines 315–369 distinguish symmetry, scale, and schedule checks from a diagnosis based on curves alone. | Retain the explicit update as the basis for separating backward passes from optimiser steps. | None |
+| spatial | Shared kernel and classifier | Lines 379–418 take a five-by-five input and three-by-three kernel to a three-by-three map and count shared parameters. Lines 466–542 preserve one classifier row per image across channel conventions. Pooling explains the seven-by-seven spatial dimensions. The 64-map comparison at 416–418 counts parameters for different output shapes. | Retain the shape and parameter comparison. The transfer discussion at 442–452 limits the conclusion to a candidate architecture. | None |
+| recurrent | Scalar state, gated path and final classifier input | Lines 584–624 connect the scalar state trajectory to the gated path and its 0.81 direct factor. Lines 651–716 then map one state per sequence to logits. The equal-length condition explains why the final array position works. Lines 641–643 separate fixed state memory from throughput on a given device. | Retain the last-state comparison with its padding boundary. The direct gate path alone does not determine the full gradient. | None |
+| attention | Weighted lookup and three single-head implementations | Lines 728–744 take scalar keys and values through softmax to the weighted outputs 8 and 6 at 744. Lines 786–797 distinguish encoder keys and values from decoder queries. Lines 821–912 distinguish causal prediction from the unmasked examples. The last axis indexes keys, so each query combines values using its own weights. | Retain separate projection declarations and application. The numerical lookup explains the mechanism without claiming that weights explain model behaviour. | None |
+| language | Tokenisation, learning objectives and task adaptation | Lines 919–962 move from text to IDs and distinguish prediction from corruption. Lines 972–1032 connect adaptation to its training signal and measurement limits. Lines 1381–1389 share one vocabulary source between loaders and distinguish base weights from a trained task head. | Retain the checkpoint handoff as an illustration of adaptation, with no inference claim. | None |
+| variational | Jensen bound and sampled decoder loss | Lines 1058–1094 derive the bound and its KL gap. Lines 1096–1128 move through a fixed noise draw to a reconstruction and sum the two loss terms. The fixed decoder variance fixes their relative scale. | Lines 1000–1004 define the log ratio, and 1072–1088 distinguish the prior penalty from the posterior gap. Retain the explicit sign change from maximising the bound to minimising its negative. Posterior collapse at 1139 limits the interpretation. | None |
+| adversarial | Unit-mass critic and sampled penalty | Lines 1169–1185 compare unit masses using the Lipschitz constraint and the constant critic. The distance is one, while a sampled norm-one penalty can penalise a constant critic that meets the constraint. | At 1163–1173 a logit derivative alone cannot certify a useful gradient, small overlap differs from perfect separation, and moving point masses illustrate a corner in the distance. Retain the counterexample. Finite critic optimisation does not certify the distance. | None |
+| diffusion | Corruption, noise prediction and score | Lines 1201–1254 connect the schedule and sampled noise to a noisy image, average the squared prediction errors and relate conditional expectation to the score. The fixed-size reduction changes the loss scale. | Retain the per-image broadcast and explicit mean. The finite predictor approximates the conditional quantity. Lines 1296–1306 compare revision and streaming by workload. | None |
+| selection | Inspection campaign and hypothetical generator budget | Lines 1324–1333 compare the declared generator settings against the quality threshold. Lines 1518–1524 split images by batch and compare recall, alarms and latency. The compressed candidate reaches 90 percent recall within both operational limits. | At 1337–1403 the framework comparison now ties gradient inspection to leaf status, output rank, and tracing. Retain the provisional decision and the separate test requirement. Neither illustrative comparison establishes measured performance. | None |
 
 ## Core-concept depth matrix
 
@@ -157,3 +194,48 @@ The early-stopping paragraph qualifies validation-curve interpretation, checkpoi
 | adversarial | primary | wasserstein | GANs and Wasserstein critic | Explain critic constraint and trade-offs | Minimax objective, Lipschitz bound and sampled penalty | Distinguishes theory from training | Counterexample and constrained objective | Existing GAN examples plus constant critic | Interpret approximate distance | Penalty does not prove global constraint | Compare generative models | WGAN and WGAN-GP papers |
 | diffusion | primary | score | Diffusion and score estimation | Relate noise prediction to score | Gaussian corruption, conditional score and expectation | Explains reverse denoising | Derivation and sampler comparison | Existing forward process and added score bridge | Interpret noise and reverse movement | Model and sampler approximation | Choose conditioning and sampler | DDPM and score-matching primary papers |
 | selection | primary | model_choice | Applied model selection | Choose and evaluate a baseline | Data, constraints, split, metric and model comparison | Makes architecture advice actionable | End-to-end scenario | Declared image task and hypothetical outcomes | Justify choice and next test | Domain shift, costs and uncertainty | Real project design | Document assumptions and source claims |
+
+## First-draft reader checkpoint
+
+- Checkpoint schema: 2
+- Source path: primer_deep_learning/primer_deep_learning.md
+- Source revision: c8457d72eeb8aeb70d5bc303b882dcfa95497cbc
+- Source SHA-256: ee809403ccfe17d84ec4a253470564b1d1676059f1cd1e144ba116ffc5caccca
+- Brief SHA-256: 0e03fc7ab27ba52665ac9ce72037749a3033a360da33d45f5ececd1eea65af75
+- Subcheck coverage: checked | The nine original primary routes and four framework comparisons remain. The revision revisits training, spatial comparisons, recurrent baselines, attention, language, variational and adversarial objectives, diffusion choices, and framework selection. Existing scope exclusions still apply.
+- Subcheck reader-depth: checked | The scalar update at 226–267, convolution at 379–418, state traces at 584 and 624, attention at 744, language objectives at 946–962, Jensen bound at 1058–1088, critic at 1169–1185, score at 1252–1254 and inspection decision at 1518–1520 retain their local purpose. The changed examples identify where a shape or objective can be interpreted and where it cannot. Independent review remains separate.
+- Subcheck data: checked | The inputs are synthetic tensors with declared dimensions. The named BERT checkpoint is an external example. The inspection and generation cases are hypothetical and make no empirical performance claim.
+- Subcheck calculations: checked | At 466–542 a batch of three yields 3136 features per image and three rows of ten logits. At 653–716 twelve steps retain eight rows of five logits. At 833–912 width eight yields ten keys for each query and eight output features. At 1407–1468 width 128 retains 32 rows of ten logits. The direct training probes below check sums, means and masks independently of the shape traces.
+- Subcheck code: checked | Bound all fifteen unchanged Python fences to the earlier tested bytes, read the revised explanations, and checked all three HTML editions and the PDF. The earlier tests executed four PyTorch models and both training fragments with disposable inputs in PyTorch 2.14.1+cpu. The other eight framework listings were parsed and traced by dimension. The loader was checked by argument inspection. TensorFlow, Keras, JAX, Flax and Transformers were unavailable in the pinned image.
+- Subcheck standalone: not-applicable | These are inline demonstrations and schematic fragments. The primer has no separate scripts or registered example manifest.
+- Subcheck language-presentation: checked | All examples are Python. The three framework alternatives appear in sequence with their own explanations, not as language tabs. Checked each block in screen and print media with JavaScript on and off.
+- Subcheck figure-coverage: checked | The four existing figures explain the feed-forward network, kernel, recurrent state and encoder–decoder attention. Each has a distinct text alternative. The framework comparisons need no new figure.
+- Subcheck figure-presentation: checked | Inspected the diagrams and adjoining prose, including the redrawn transformer on PDF page 44. Its two branches make the queries, keys, and values legible at the same width as the earlier figure. All four labelled images loaded in the three HTML editions.
+- Subcheck issue-progress: checked | The scoped draft addresses #1096 (framework shapes and training boundaries). The earlier refresh reviews remain historical. Independent review, evidence renewal and publication remain with the coordinator.
+- Subcheck acceptance-criteria: checked | The revised explanations distinguish the last valid time step, unmasked attention, the loss reductions and the optimiser boundary. The base checkpoint does not supply a trained classification head. All editions were rebuilt and the affected page breaks inspected.
+
+The prior probes on the unchanged training fragments use explicitly supplied inputs. In a two-by-three test with zero means, unit noise and an identity decoder, changing log-variance from zero to log four doubles the standard deviation. The summed reconstruction rises from 6 to 24 and the KL term from zero to about 4.8411. Changing only the first diffusion index from zero to two changes its noisy image and leaves the target noise and other images fixed. The mean of squared differences matches the reported loss. Both backward passes produced gradients. Neither fixture trains a model. The shape and checkpoint traces establish no framework parity or prediction quality.
+
+- M2 python | L466 | - | retain | The class separates the feature stack from the classifier and the final comment names the batch. | The two pools leave 64 by 7 by 7 features. With three images, `flatten(1)` preserves three rows and the classifier gives three by ten logits.
+- M2 python | L495 | - | retain | The sequential stack shows both pooling stages and labels the class count. | With three channels-last images `Flatten` preserves the batch after pooling to seven by seven by 64. The ten logits per row remain fixed.
+- M2 python | L520 | - | retain | The reshape comment identifies the per-example boundary and the parameter tree is separated from application. | With three images `x.shape[0]` preserves three rows through the reshape. The final layer still emits ten features per row.
+- M2 python | L653 | - | retain | The input comment names the sequence axis and the return comment distinguishes layer from time. | At twelve steps `h_n[-1]` selects the last layer's final state, preserving eight rows and five logits for equal-length inputs.
+- M2 python | L679 | - | retain | The input declaration and final-state comment make implicit indexing visible. | Shortening the input and declared shape to twelve steps leaves `LSTM` returning eight final states of width 64. The head retains five logits.
+- M2 python | L696 | - | retain | The output-shape comment precedes the final-step slice and the parameter calls remain distinct. | At twelve steps `out[:, -1]` selects the last time position across eight unpadded sequences. The head gives eight by five logits.
+- M2 python | L833 | - | retain | The projection, score and value operations follow the formula and the comments identify both output shapes. | At width eight `K.transpose` swaps the last two axes. The score matrix stays ten by ten per sequence and the output width becomes eight.
+- M2 python | L864 | - | retain | The constructor declares projections and the separate call applies them. The corrected lead-in identifies both stages. | With width eight `transpose_b=True` aligns keys with queries. Softmax still spans ten keys per query and the output is eight by ten by eight.
+- M2 python | L890 | - | retain | The three dense calls expose the separate projections and the later statements isolate initialisation. | With width eight `swapaxes` exchanges the last two key axes. The score shape remains eight by ten by ten and the weighted values have width eight.
+- M2 python | L1116 | - | revised | The caption and blank lines separate forward computation, loss and backward pass. | Changing `logvar` from zero to log four doubles the standard deviation. With fixed noise the sample shape stays fixed and both positive loss terms change.
+- M2 python | L1231 | - | revised | The index and broadcast comments explain the forward pass. Blank lines isolate the explicitly averaged loss. | Changing one timestep changes that image's coefficients through `shape` and leaves the other images, target noise and batch dimensions fixed.
+- M2 python | L1383 | - | revised | The single checkpoint assignment precedes the paired loading calls. | Changing `checkpoint` changes the argument to both loaders while retaining the sequence classification class. The base weights require task adaptation.
+- M2 python | L1407 | - | retain | The two linear layers and nested activation give the decision path directly. The final comment identifies the output. | At hidden width 128 `fc2` still maps each of the 32 rows to ten logits.
+- M2 python | L1432 | - | retain | The declarative stack puts the activation with its layer and identifies the final logits. | Changing the first `Dense` width to 128 changes the intermediate shape only. The output remains 32 by ten.
+- M2 python | L1448 | - | retain | The key split separates input generation from parameter initialisation and the final comment names the logits. | At hidden width 128 `init_key` still initialises the parameter tree independently of the input key. Application yields 32 by ten logits.
+
+| Category | Status | Evidence or rationale |
+|---|---|---|
+| coverage-depth | checked | The four framework triples support the existing nine routes and have explicit assumptions and limits. |
+| practical-data | checked | Synthetic input dimensions, fixed-noise probes and the hypothetical decision cases retain their stated provenance. |
+| languages | checked | Fifteen inline Python examples inspected. Prior checks on the identical bytes cover six PyTorch executions, eight static traces, and one checkpoint argument inspection. |
+| figures | checked | Four explanatory diagrams with distinct alternatives and rendered visual samples. |
+| issues | checked | The author pass covers #1096 (framework shapes and training boundaries). Independent review and publication remain separate. |
