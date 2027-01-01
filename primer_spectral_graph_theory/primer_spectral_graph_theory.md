@@ -103,7 +103,7 @@ The resulting edge sets and diagnostics are as follows. Here an edge such as $13
 | Rule | Undirected Edges | Degree Sequence in Vertex Order | Components | $\lambda_2$ |
 |---|---|---|---|---|
 | Radius $1.1$ | $12,23,45$ | $(1,2,1,1,1,0)$ | 3 | $0$ |
-| Union two-nearest-neighbour | $12,13,23,34,35,45,46,56$ | $(2,2,4,3,3,2)$ | 1 | $0.763932$ |
+| Union two-nearest-neighbour | $12,13,23,34$, $35,45,46,56$ | $(2,2,4,3,3,2)$ | 1 | $0.763932$ |
 | Mutual two-nearest-neighbour | $12,13,23,45$ | $(2,2,2,1,1,0)$ | 3 | $0$ |
 
 For example, vertex 6 selects vertices 5 and 4 because their distances are 4 and 5. Neither selects vertex 6: each has two nearer candidates. Union therefore connects the outlying observation; mutual leaves it isolated. Vertex 3 acquires degree four under union because selections from the sparse region add edges to its own choices. A fixed outgoing-neighbour count has not produced a regular undirected graph. The union graph's positive second eigenvalue records its connectedness; it does not certify that the long edges describe a meaningful relationship.
@@ -1923,13 +1923,6 @@ An example output table should include vertex count, edge count, component count
 
 The same construction can be expressed idiomatically in R without hiding the aggregation rule. The fixture is comma-separated, so the example uses base R's `read.csv()` and the file's named `source_airport` and `destination_airport` columns. This reader is available in the pinned runtime without adding a package dependency. The important step is to canonicalise endpoint order only for the undirected variants; the raw directional-looking rows remain available for an audit. Run from the primer directory so the fixture's relative path resolves.
 
-```{=latex}
-% Separate the route example from its lead-in.
-\begingroup
-\csdef{@beforebegin@Shaded@hook}{}
-\vspace{0.8\baselineskip}
-```
-
 ```r {#openflights-r-companion}
 library(dplyr)
 library(igraph)
@@ -1991,10 +1984,6 @@ stopifnot(
 message("R route companion passed: 27 rows, 10 vertices, 17 undirected edges")
 ```
 
-```{=latex}
-\endgroup
-```
-
 The two graph objects share the same vertex universe and differ only in the weight rule. That makes the subsequent comparison interpretable. The assertions check the fixture inventory, vertex order, connectivity, aggregated weights, and node annotations. The [example manifest](examples/manifest.toml) registers this exact published block as `openflights-r-companion` in the pinned `r-graph` runtime; run it from the repository root with `just examples spectral_graph_theory openflights-r-companion`. The Python case supplies the spectral diagnostics and sweep-cut checks, while this R companion verifies graph construction and annotation against the same offline fixture. A `tidygraph` mutation can add a spectral coordinate after the operator has been calculated, while `ggraph(count_graph, layout = "stress")` can inspect labels and components. If the intended figure is a spectral embedding, calculate two eigenvectors and pass a layout data frame in the same vertex order; a stress layout should not be labelled as spectral.
 
 The comparison should be reported as a small table rather than only as two coloured plots. Include the aggregation rule, vertex and edge counts, components, isolates, total volume, $\lambda_2$, the normalised gap, selected threshold, and conductance. Then explain which differences are mathematical consequences of the weight rule and which would require external evidence about aviation. This turns an attractive route-network example into a reproducible lesson about graph construction.
@@ -2016,13 +2005,6 @@ The external affiliation vector is the mapping documented in the [NetworkX datas
 The first operator is the symmetric normalised Laplacian. Degrees range from 1 to 17, so comparing boundary weight relative to incident volume is a meaningful alternative to comparing cardinalities alone. We cluster the row-normalised first two eigenvectors, including the stationary zero direction, using two-means with a fixed seed and fifty starts. Separately, we sweep the degree-corrected second eigenvector and select the lowest-conductance prefix. We also compare ordinary two-means on the first two combinatorial eigenvectors, without row normalisation, as an explicitly different relaxation. No affiliation labels select the operator, threshold, or random restart.
 
 The following complete R companion snippet constructs the data, fits both operators, evaluates cuts, joins results to a `tidygraph` by vertex name, and supplies calculated coordinates to `ggraph`. The seeded starts use numerical member order, then the labels return to matrix order. Each cut uses the named partition and the binary adjacency. This Karate Club snippet is illustrative and is not registered in the example manifest; the earlier route-case R companion is registered as `openflights-r-companion` and is executable. This snippet needs the `r-graph` package set described above, but no objects from earlier snippets. Its dense matrices and exhaustive prefix scoring are intended for this small graph.
-
-```{=latex}
-% Keep the shared compact-code hook from overlapping this paragraph.
-\begingroup
-\csdef{@beforebegin@Shaded@hook}{}
-\vspace{0.8\baselineskip}
-```
 
 ```r
 library(igraph)
@@ -2125,10 +2107,6 @@ plot_case <- ggraph(tg_case, layout = "manual", x = sx, y = sy) +
 print(plot_case)
 ```
 
-```{=latex}
-\endgroup
-```
-
 The display uses the second and third symmetric eigenvectors as two nonconstant coordinates. The two-means fit uses a different, declared object: the row-normalised first and second eigenvectors. Colour and shape show that fit's labels on the display; the picture is not a claim that two-means was applied to the displayed plane. A zero symmetric mode is proportional to square-root degree, whereas the combinatorial zero mode is constant. Retaining the correct zero direction is part of each algorithm. The [ggraph manual-layout documentation](https://ggraph.data-imaginist.com/reference/layout_tbl_graph_manual.html) requires coordinates to follow node order; the keyed join and index assertions enforce that condition.
 
 In the checked R 4.5.3 graph runtime, the first four normalised eigenvalues are approximately $0$, $0.132272$, $0.287049$, and $0.387313$. The maximum residual among the first three eigenpairs is below $10^{-12}$. Evaluating each proposed partition directly on the original unit-weight adjacency gives the following results; group sizes are unordered, and agreement allows a global swap of the two labels.
@@ -2143,12 +2121,6 @@ In the checked R 4.5.3 graph runtime, the first four normalised eigenvalues are 
 The normalised two-means group containing member 1 excludes members 3 and 9 from that member's external affiliation group. The sweep includes member 3 and still excludes member 9. Its boundary has the same ten edges as a count, but its smaller-side volume is 76 rather than 66; this accounts for the lower conductance. The external grouping has eleven crossing edges and a different volume balance. There is no contradiction: affiliation agreement, conductance, and within-embedding squared distance are different objectives. The combinatorial result also demonstrates that an accurate eigensolve need not reproduce the normalised partition.
 
 A weight sensitivity check retains every observed edge but assigns $w_{ij}=1/\sqrt{d_i d_j}$ using the original binary degrees. This is a modelling alternative that discounts edges incident to high-degree members; the new numbers are not measured tie strengths. It also exercises the same workflow on a connected graph with nonuniform positive weights. Run the following continuation after the complete snippet.
-
-```{=latex}
-\begingroup
-\csdef{@beforebegin@Shaded@hook}{}
-\vspace{0.8\baselineskip}
-```
 
 ```r
 g_weighted <- g_case
@@ -2165,10 +2137,6 @@ print(scores)
 same_membership <- all(outer(fit$group, fit$group, "==") ==
                        outer(partition, partition, "=="))
 print(c(same_membership = same_membership))
-```
-
-```{=latex}
-\endgroup
 ```
 
 For this check the normalised two-means membership is unchanged up to relabelling. Its conductance in the reweighted graph is about $0.100733$; rescoring on the binary graph returns $0.151515$. The first number does not establish an improved community fit, because the scoring graph changed. The unchanged membership is evidence of stability under this particular declared reweighting. It supplies no guarantee for other weights, missing edges, or a different number of groups.
@@ -2264,7 +2232,7 @@ The checked runtime produces the following root mean squared errors on the same 
 | Fit | Four-Neighbour Graph, 110 Edges | Eight-Neighbour Graph, 206 Edges |
 |---|---|---|
 | Hard-observation harmonic extension | $7.8874$ | $9.3015$ |
-| Soft fit, $\tau=0.1$ | $8.7449$ | $11.3494$ |
+| Soft fit, $\tau=0.1$ | $8.7449$ | $11.3495$ |
 | Soft fit, $\tau=1$ | $14.0720$ | $17.9993$ |
 | Soft fit, $\tau=10$ | $21.5679$ | $22.8842$ |
 

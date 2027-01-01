@@ -1,0 +1,4 @@
+% Restore clearance around listings after the shared compact-code adjustments.
+\usepackage{etoolbox}
+\BeforeBeginEnvironment{Shaded}{\vspace{1.15em}}
+\AfterEndEnvironment{Shaded}{\vspace{0.9em}}
