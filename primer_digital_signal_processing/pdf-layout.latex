@@ -1,0 +1,21 @@
+% Leave room for two-digit section and subsection numbers in the contents.
+\makeatletter
+\renewcommand*{\l@section}{\@dottedtocline{1}{1.5em}{2.5em}}
+\renewcommand*{\l@subsection}{\@dottedtocline{2}{4em}{3.5em}}
+\makeatother
+
+% Keep each language label with its listing. Offset the shared -0.55em
+% adjustment so the label clears the code.
+\usepackage{etoolbox}
+% Offer a break before the label when five lines won't fit. Cancel the
+% temporary glue when TeX can keep the start of the listing on this page.
+\newcommand{\ListingStart}{%
+  \par
+  \vskip 0pt plus 5\baselineskip
+  \penalty -100
+  \vskip 0pt plus -5\baselineskip
+  \vskip 5\baselineskip
+  \penalty 9999
+  \vskip -5\baselineskip
+  \vskip 0pt}
+\BeforeBeginEnvironment{Shaded}{\vspace{1em}}
