@@ -342,5 +342,37 @@
         "after_sha256": "84a567ac53fee53a0d014230401ee19381cb51b16734c1faad5986e86998ac52"
       }
     }
+  },
+  {
+    "path": "primer_retrieval_rag/primer_retrieval_rag.md",
+    "before_sha256": "e722106cd0af0401fad07b548ecf3e3c361f1275c87d08d9946fa472ac7b5003",
+    "after_sha256": "009e3bdd3cabec5928c6ac66a21b9b035a0d64cff5573956c13678146c91cd97",
+    "rationale": "Issue #1090 corrects order-dependent identifiers and duplicated scoring in the existing synthetic retrieval exercise. The same five passages, callers, date boundaries, questions, ranking methods and expected scores remain. Named access fields, SQL bindings and question records make the existing permission and evidence rules inspectable. The replay skeleton remains illustrative. The review date and three HTML editions follow the source, and a primer-local PDF header separates prose from listings. The correction adds no new teaching route, prerequisite or deployment claim.",
+    "assets": {
+      "primer_retrieval_rag/Justfile": {
+        "before_sha256": "1a1b0adaac6f31e70a3fc8c026c5a7285b976f8c01896659a19d09e8cbd335b2",
+        "after_sha256": "1404ed5356a1a61b78429947746d8f55e6c9e60712ad7589e0ac1f5161458f85"
+      },
+      "primer_retrieval_rag/code-spacing.latex": {
+        "before_sha256": null,
+        "after_sha256": "7ea572a4cf269d3fc2a32042e22d880dd1711114284ea99b8986e4ffcc457447"
+      },
+      "primer_retrieval_rag/primer_retrieval_rag.html": {
+        "before_sha256": "86e70122d950a01520fa71e481f7f660bc214086f38b3975066cc8b686262420",
+        "after_sha256": "e9af2734597d4b981e008c87a98afab135a573d60810208c542fe8e7af622e83"
+      },
+      "primer_retrieval_rag/primer_retrieval_rag.mathjax.html": {
+        "before_sha256": "86dfb8b3178fdea76725b29d905f90b044278602d69929724b34d868df8ebabb",
+        "after_sha256": "461eb7335db4bb198f8114b5a8244f6ddfe7d6f06fea2b570cc2547c3c5dcf19"
+      },
+      "primer_retrieval_rag/primer_retrieval_rag.mathml.html": {
+        "before_sha256": "6487c7751a46e4bcdb57bcf2facce4668db0a68a125f9501f542b273f2c74d4b",
+        "after_sha256": "6467713bf38c22ab60933fdb19d6e3074874e9280c00675e496f32e8089d02a4"
+      },
+      "primer_retrieval_rag/primer_retrieval_rag.pdf": {
+        "before_sha256": "ad339f1af663a8b848d95c9368698d71ea9f7e6c6e6c3f4c6170584a4b77746e",
+        "after_sha256": "9369d4a0342f7028f765580cb217caab1d5075545f4552575515179cd701c9d9"
+      }
+    }
   }
 ]
