@@ -1,0 +1,12 @@
+ARG BASE_IMAGE=localhost/primers-r-runtime:4.5.3
+FROM ${BASE_IMAGE}
+
+USER root
+COPY r-graph/install.R /tmp/install.R
+COPY r-solvers/packages.lock /tmp/packages.lock
+RUN Rscript /tmp/install.R /tmp/packages.lock \
+    && rm /tmp/packages.lock /tmp/install.R \
+    && rm -rf /tmp/Rtmp* /root/.cache
+
+COPY r-solvers/probe.R /usr/local/bin/primer-r-solvers-probe.R
+ENTRYPOINT ["Rscript", "/usr/local/bin/primer-r-solvers-probe.R"]

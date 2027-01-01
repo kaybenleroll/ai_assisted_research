@@ -1,4 +1,4 @@
-lock <- readLines("/tmp/graph-packages.lock", warn = FALSE)
+lock <- readLines(commandArgs(trailingOnly = TRUE)[[1]], warn = FALSE)
 lock <- lock[!grepl("^\\s*(#|$)", lock)]
 fields <- strsplit(lock, "\\|", fixed = FALSE)
 packages <- vapply(fields, `[[`, character(1), 1)
@@ -11,7 +11,7 @@ options(timeout = 600)
 options(repos = c(CRAN = repository))
 
 for (i in seq_along(packages)) {
-  message(sprintf("Installing graph dependency %s %s from %s", packages[[i]], versions[[i]], repository))
+  message(sprintf("Installing %s %s from %s", packages[[i]], versions[[i]], repository))
   install.packages(packages[[i]], lib = library_path, repos = repository)
 }
 
@@ -20,5 +20,5 @@ for (i in seq_along(packages)) {
   actual <- installed[packages[[i]], "Version"]
   stopifnot(actual == versions[[i]])
 }
-message("Installed graph packages:")
+message("Installed packages:")
 print(installed[packages, "Version", drop = FALSE])
