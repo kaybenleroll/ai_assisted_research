@@ -93,7 +93,9 @@ def check_controls(summary):
 
 
 if __name__ == "__main__":
-    summary, bridge = statements(close_case(inputs()))
+    records = inputs()
+    closes = close_case(records)
+    summary, bridge = statements(closes)
     print("Comparative statements (£)\n", summary.T.to_string())
     print("\nIndirect cash reconciliation (£)\n", bridge.T.to_string())
     check_controls(summary)
