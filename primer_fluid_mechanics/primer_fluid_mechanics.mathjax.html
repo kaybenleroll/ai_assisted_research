@@ -4523,7 +4523,7 @@ Examples</h2>
 example manifest</a> run offline in the repository’s Python base, R, and
 Julia profiles. The three channel listings reproduce the complete
 scripts. Each names the six SI inputs once, then computes the Reynolds
-number, pressure drop and volumetric flow rate. Python also samples the
+number, pressure drop, and volumetric flow rate. Python also samples the
 profile across the gap. The later advection listings isolate a single
 update from the larger refinement study.</p>
 <div class="code-group">
@@ -4678,9 +4678,9 @@ Languages</h2>
 <p>The following snippets show the core periodic upwind update in three
 languages. The registered Python script also computes the exact
 translated solution and refinement diagnostics. The common contract is a
-periodic domain, positive constant speed, cell averages and one shared
+periodic domain, positive constant speed, cell averages, and one shared
 flux per face.</p>
-<p>Use four unit-width cells, speed one and a time step of one half, so
+<p>Use four unit-width cells, speed one, and a time step of one half, so
 the CFL number is 0.5. The update averages each cell with its
 predecessor. The first cell receives the last cell’s contribution,
 giving <span class="math inline">\((1+8)/2=4.5\)</span>. The full result

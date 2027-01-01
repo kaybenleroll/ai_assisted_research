@@ -1342,7 +1342,17 @@ The executable examples verify their own stated calculations. They do not establ
 
 ### Delivered Executable Examples
 
-The five scripts registered in [the example manifest](examples/manifest.toml) run offline in the repository's Python base, R, and Julia profiles. The three channel listings reproduce the complete scripts. Each names the six SI inputs once, then computes the Reynolds number, pressure drop and volumetric flow rate. Python also samples the profile across the gap. The later advection listings isolate a single update from the larger refinement study.
+The five scripts registered in [the example manifest](examples/manifest.toml) run offline in the repository's Python base, R, and Julia profiles. The three channel listings reproduce the complete scripts. Each names the six SI inputs once, then computes the Reynolds number, pressure drop, and volumetric flow rate. Python also samples the profile across the gap. The later advection listings isolate a single update from the larger refinement study.
+
+```{=latex}
+% Move some space from above each channel label to below it.
+\newlength{\ChannelLabelShift}
+\begingroup
+\setlength{\ChannelLabelShift}{0.4em}
+\vspace{-\ChannelLabelShift}
+\BeforeBeginEnvironment{Shaded}{\vspace{\ChannelLabelShift}}
+\AfterEndEnvironment{Shaded}{\vspace{-\ChannelLabelShift}}
+```
 
 ::: {.code-group}
 
@@ -1423,6 +1433,11 @@ println("Re_h=$(re) pressure_drop_pa=$(pressure_drop) ",
 
 :::
 
+```{=latex}
+\vspace{\ChannelLabelShift}
+\endgroup
+```
+
 The registered scripts have the following contracts:
 
 | ID | Language and purpose | Inputs | Assertions |
@@ -1437,9 +1452,9 @@ The parity case tests agreement on the three nominal outputs rather than scaling
 
 ### Finite-Volume Code in Three Languages
 
-The following snippets show the core periodic upwind update in three languages. The registered Python script also computes the exact translated solution and refinement diagnostics. The common contract is a periodic domain, positive constant speed, cell averages and one shared flux per face.
+The following snippets show the core periodic upwind update in three languages. The registered Python script also computes the exact translated solution and refinement diagnostics. The common contract is a periodic domain, positive constant speed, cell averages, and one shared flux per face.
 
-Use four unit-width cells, speed one and a time step of one half, so the CFL number is 0.5. The update averages each cell with its predecessor. The first cell receives the last cell's contribution, giving $(1+8)/2=4.5$. The full result is $(4.5,1.5,3,6)$, whose sum is still 15. With unit cell widths this sum is the discrete integral. A constant field stays constant.
+Use four unit-width cells, speed one, and a time step of one half, so the CFL number is 0.5. The update averages each cell with its predecessor. The first cell receives the last cell's contribution, giving $(1+8)/2=4.5$. The full result is $(4.5,1.5,3,6)$, whose sum is still 15. With unit cell widths this sum is the discrete integral. A constant field stays constant.
 
 ```{=latex}
 \begingroup
