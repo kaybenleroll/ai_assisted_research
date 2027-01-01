@@ -1169,98 +1169,178 @@ For example, a linear-phase FIR candidate with delay $80$ samples has delay $\fr
 
 Magnitude and phase are separate requirements. A filter can have an excellent magnitude response and unacceptable waveform distortion. Conversely, an all-pole IIR may meet a magnitude specification at a fraction of the FIR cost while adding frequency-dependent delay. The correct choice follows the signal's meaning: a detection system may care about matched response and timing, a measurement system may need calibrated amplitude and phase, and a monitoring display may accept substantial delay.
 
-Complete the 4 kHz/6 kHz example with a candidate you can actually accept. Use 181 taps, a 5 kHz midpoint cutoff, and a Kaiser window with $\beta=9$. The 90-sample delay is 1.875 ms, below the 2 ms limit. Define the passband level tolerance as $-0.05$ to $+0.05$ dB in addition to the 0.10 dB peak-to-peak ripple requirement; ripple alone would accept a perfectly flat response at the wrong gain. For startup, require a constant input to settle to its final output within $10^{-12}$ in normalised floating-point units after 180 samples, with zero prehistory. This is a finite-support settling test, not an assertion that every waveform is undistorted.
+Complete the 4 kHz/6 kHz example with a candidate you can actually accept. Use 181 taps, a 5 kHz midpoint cutoff, and a Kaiser window with $\beta=9$. The 90-sample delay is 1.875 ms, below the 2 ms limit. Define the passband level tolerance as $-0.05$ to $+0.05$ dB in addition to the 0.10 dB peak-to-peak ripple requirement; ripple alone would accept a perfectly flat response at the wrong gain. For startup, require a unit step with zero prehistory to settle within $10^{-12}$ of unity after 180 samples.
 
-This base R version constructs the same windowed-sinc candidate directly,
-then evaluates its response on a dense grid. For a symmetric FIR, the group
-delay is known from its length; measuring it from the unwrapped phase is also
-appropriate when the production coefficients are not exactly symmetric.
+For a unit step starting at index zero, the output at index $n$ sums the taps
+through $n$ or the last tap, whichever comes first. The cumulative sums
+therefore give the whole startup response. At index 180 and every later
+index, the absolute error must be at most $10^{-12}$. Full support begins
+at index $N-1$ for $N$ taps, when every tap has seen the step. The two
+indices coincide for 181 taps. In R, index $n$ occupies position $n+1$.
+
+Both versions check symmetry before using the exact nominal delay of
+$(N-1)/2$ samples. At 48 kHz the 2 ms limit is 96 samples. Python also
+measures the delay across the passband. The separate comparison with the
+nominal value allows for numerical roundoff in this measurement without
+relaxing the delay limit. R uses the analytic delay, constant throughout
+the passband for this symmetric filter.
 
 ::: {.code-group}
 
 **Python:**
 
+```{=latex}
+\vspace{0.5\baselineskip}
+```
+
 ```python
 import numpy as np
 from scipy import signal
 
-fs_design = 48_000.0
+fs_hz = 48_000
+numtaps = 181
+cutoff_hz = 5_000
+beta = 9.0
+pass_hz, stop_hz = 4_000, 6_000
+limit_ms = 2.0
+deadline = 180  # fixed sample index
+tolerance = 1e-12  # normalised output units
+
 h_design = signal.firwin(
-    181, 5_000.0, window=("kaiser", 9.0), fs=fs_design, scale=True
+    numtaps, cutoff_hz, window=("kaiser", beta), fs=fs_hz, scale=True
 )
 # Include both specified edges and Nyquist explicitly.
-f_grid = np.unique(np.r_[np.linspace(0, fs_design / 2, 262_145),
-                         4_000.0, 6_000.0])
-_, response = signal.freqz(h_design, worN=f_grid, fs=fs_design)
+grid_hz = np.linspace(0, fs_hz / 2, 262_145)
+grid_hz = np.unique(np.r_[grid_hz, pass_hz, stop_hz])
+_, response = signal.freqz(h_design, worN=grid_hz, fs=fs_hz)
 db = 20 * np.log10(np.maximum(np.abs(response), np.finfo(float).tiny))
-pass_db = db[f_grid <= 4_000.0]
-stop_db = db[f_grid >= 6_000.0]
+pass_db = db[grid_hz <= pass_hz]
+stop_db = db[grid_hz >= stop_hz]
 ripple_db = np.ptp(pass_db)
 attenuation_db = -stop_db.max()
-f_delay = np.linspace(0, 4_000.0, 8_193)
-_, delay_samples = signal.group_delay(
-    (h_design, [1.0]), w=f_delay, fs=fs_design
-)
-delay_ms = 1_000 * delay_samples / fs_design
 
+support = numtaps - 1
+nominal_samples = support / 2
+delay_ms = 1_000 * nominal_samples / fs_hz
+delay_hz = np.linspace(0, pass_hz, 8_193)
+_, measured = signal.group_delay(
+    (h_design, [1.0]), w=delay_hz, fs=fs_hz
+)
+variation_ms = 1_000 * np.ptp(measured) / fs_hz
+
+# After the last tap, the step stays at the sum of all taps.
+step = np.cumsum(h_design)
+error = np.abs(step - 1.0)
+support_error = error[support]
+deadline_error = error[min(deadline, support):].max()
+
+print("Passband minimum (dB):", pass_db.min())
+print("Passband maximum (dB):", pass_db.max())
+print("Ripple (dB):", ripple_db)
+print("Attenuation (dB):", attenuation_db)
+print("Nominal delay (ms):", delay_ms)
+print("Delay variation (ms):", variation_ms)
+print("Full support (sample index):", support)
+print("Error at full support:", support_error)
+print("Deadline (sample index):", deadline)
+print("Maximum error from deadline:", deadline_error)
+print("Settled by deadline:", deadline_error <= tolerance)
+
+# Check the specification after reporting the measurements.
 assert pass_db.min() >= -0.05 and pass_db.max() <= 0.05
-assert ripple_db <= 0.10
-assert attenuation_db >= 80.0
-assert delay_ms.max() <= 2.0
-assert np.ptp(delay_ms) <= 0.05
+assert ripple_db <= 0.10 and attenuation_db >= 80.0
 np.testing.assert_allclose(h_design, h_design[::-1], atol=1e-15, rtol=0)
 np.testing.assert_allclose(h_design.sum(), 1.0, atol=1e-14, rtol=0)
-step = signal.lfilter(h_design, [1.0], np.ones(1_000))
-np.testing.assert_allclose(step[180:], 1.0, atol=1e-12, rtol=0)
-print(pass_db.min(), pass_db.max(), ripple_db, attenuation_db,
-      delay_ms.min(), delay_ms.max())
+assert nominal_samples <= limit_ms * fs_hz / 1_000
+np.testing.assert_allclose(measured, nominal_samples, atol=1e-10, rtol=0)
+assert variation_ms <= 0.05
+assert support_error <= tolerance
+assert deadline_error <= tolerance
 ```
 
 **R:**
 
-```r
-fs_design <- 48000.0
-numtaps <- 181
-n <- 0:(numtaps - 1)
-m <- n - (numtaps - 1) / 2
-sinc <- function(z) ifelse(abs(z) < 1e-14, 1, sin(pi * z) / (pi * z))
+```{=latex}
+\vspace{0.5\baselineskip}
+```
 
-fc <- 5000.0 / fs_design
-kaiser <- besselI(9.0 * sqrt(pmax(0, 1 - ((2 * n / (numtaps - 1)) - 1)^2)), 0) /
-  besselI(9.0, 0)
+```r
+fs_hz <- 48000
+numtaps <- 181
+cutoff_hz <- 5000
+beta <- 9
+pass_hz <- 4000
+stop_hz <- 6000
+limit_ms <- 2
+deadline <- 180  # fixed sample index
+tolerance <- 1e-12  # normalised output units
+
+support <- numtaps - 1
+n <- 0:support
+m <- n - support / 2
+sinc <- function(z) ifelse(abs(z) < 1e-14, 1, sin(pi * z) / (pi * z))
+fc <- cutoff_hz / fs_hz
+radius <- 2 * m / support
+kaiser <- besselI(beta * sqrt(1 - radius^2), 0) / besselI(beta, 0)
 h_design <- 2 * fc * sinc(2 * fc * m) * kaiser
 h_design <- h_design / sum(h_design)
 
-f_grid <- sort(unique(c(seq(0, fs_design / 2, length.out = 32769),
-                        4000.0, 6000.0)))
-response_at <- function(freq) {
-  vapply(freq, function(frequency) {
-    sum(h_design * exp(-2i * pi * frequency * n / fs_design))
-  }, complex(1))
-}
-response <- response_at(f_grid)
+# Include both specified edges and Nyquist explicitly.
+grid_hz <- seq(0, fs_hz / 2, length.out = 32769)
+grid_hz <- sort(unique(c(grid_hz, pass_hz, stop_hz)))
+response <- vapply(grid_hz, function(freq) {
+  sum(h_design * exp(-2i * pi * freq * n / fs_hz))
+}, complex(1))
 db <- 20 * log10(pmax(Mod(response), .Machine$double.xmin))
-pass_db <- db[f_grid <= 4000.0]
-stop_db <- db[f_grid >= 6000.0]
+pass_db <- db[grid_hz <= pass_hz]
+stop_db <- db[grid_hz >= stop_hz]
 ripple_db <- diff(range(pass_db))
 attenuation_db <- -max(stop_db)
-delay_ms <- 1000 * (numtaps - 1) / 2 / fs_design
 
+nominal_samples <- support / 2
+delay_ms <- 1000 * nominal_samples / fs_hz
+# R position 1 represents sample zero.
+step <- cumsum(h_design)
+error <- abs(step - 1)
+support_error <- error[support + 1]
+first <- min(deadline, support) + 1
+deadline_error <- max(error[first:numtaps])
+
+cat("Passband minimum (dB):", min(pass_db), "\n")
+cat("Passband maximum (dB):", max(pass_db), "\n")
+cat("Ripple (dB):", ripple_db, "\n")
+cat("Attenuation (dB):", attenuation_db, "\n")
+cat("Nominal delay (ms):", delay_ms, "\n")
+cat("Full support (sample index):", support, "\n")
+cat("Error at full support:", support_error, "\n")
+cat("Deadline (sample index):", deadline, "\n")
+cat("Maximum error from deadline:", deadline_error, "\n")
+cat("Settled by deadline:", deadline_error <= tolerance, "\n")
+
+# Check the specification after reporting the measurements.
 stopifnot(min(pass_db) >= -0.05, max(pass_db) <= 0.05)
-stopifnot(ripple_db <= 0.10, attenuation_db >= 80.0)
-stopifnot(delay_ms <= 2.0)
+stopifnot(ripple_db <= 0.10, attenuation_db >= 80)
 stopifnot(max(abs(h_design - rev(h_design))) < 1e-14)
-stopifnot(abs(sum(h_design) - 1.0) < 1e-14)
-step <- filter(rep(1, 1000), h_design, sides = 1)
-stopifnot(max(abs(step[181:1000] - 1.0)) < 1e-12)
-print(c(min(pass_db), max(pass_db), ripple_db, attenuation_db, delay_ms))
+stopifnot(abs(sum(h_design) - 1) < 1e-14)
+stopifnot(nominal_samples <= limit_ms * fs_hz / 1000)
+stopifnot(support_error <= tolerance)
+stopifnot(deadline_error <= tolerance)
 ```
 
 :::
 
 The rounded measured passband extrema are approximately $-0.000177$ and $+0.000184$ dB; peak-to-peak ripple is 0.00036 dB, worst stopband attenuation is about 92.2 dB, and group delay is 1.875 ms throughout the passband within numerical precision. Every stated magnitude and delay criterion passes. A dense grid is a numerical acceptance check, not a symbolic bound between grid points; refine local extrema if a candidate approaches a limit. This candidate has enough margin that small grid refinement does not decide acceptance. Do not infer an optimal tap count from this result: the window design buys comfortable margin at a known computational cost.
 
-To test the implementation rather than just its coefficients, filter 3 kHz and 7 kHz sinusoids separately, discard the first 180 outputs, and fit sine and cosine components at each known frequency. Their fitted gains should match direct evaluation of $H$ to the selected numeric tolerance. The 7 kHz test avoids mistaking startup energy for stopband leakage, while a test at 6 kHz exercises the actual specified edge. For the FIR, an impulse returns the coefficients and the last nonzero output is at index 180. That predicts both the startup horizon and how many zeros a finite-record implementation must append to emit the full tail. A live application normally returns one output per input and preserves the tail in state until later samples arrive.
+Change only `numtaps` to 193. The delay becomes 96 samples, exactly 2 ms,
+but full support moves to index 192. The maximum absolute error from index
+180 onward is about $4.89\times10^{-5}$, so the final check fails even though
+the full-support error is within tolerance. The deadline error includes the
+largest excursion after index 180, since a single early crossing of the final
+level would not establish settling. For a shorter filter the step has already
+reached its constant value by the deadline, so the code uses the last
+cumulative sum for all later outputs.
+
+To test the implementation rather than just its coefficients, filter 3 kHz and 7 kHz sinusoids separately, discard the first 180 outputs for the 181-tap filter, and fit sine and cosine components at each known frequency. Their fitted gains should match direct evaluation of $H$ to the selected numeric tolerance. The 7 kHz test avoids mistaking startup energy for stopband leakage, while a test at 6 kHz exercises the actual specified edge. For the 181-tap FIR, an impulse returns the coefficients and the last nonzero output is at index 180. That predicts both the startup horizon and how many zeros a finite-record implementation must append to emit the full tail. A live application normally returns one output per input and preserves the tail in state until later samples arrive.
 
 This acceptance applies to the stated floating-point FIR. If production rounds coefficients, recompute the same measurements and test the actual arithmetic. Its absolute coefficient sum is about 1.942, so $|x[n]|\le1$ guarantees only $|y[n]|\le1.942$, despite unity DC gain. Reserve headroom or lower the input bound if the destination saturates at one. A gain-normalised filter can still overshoot, and a final saturation step would invalidate the linear response assumptions used by the acceptance code.
 

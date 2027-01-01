@@ -268,10 +268,13 @@ The distinction between print and JSON matters for automation. Print yields the 
 
 RPC keeps a Pi subprocess alive and accepts one JSON object per input line. Its `prompt` response reports acceptance, queuing, or handling, not task completion; `agent_end` can precede retry, recovery, or queued work. For a run that starts, wait for `agent_settled` and inspect the final assistant message. A `handled` prompt may start no run, so do not wait for settlement in that case. The [RPC reference](https://docs.pi.dev/latest/rpc) documents the lifecycle and framing.
 
-This illustrative Python client starts a fresh process for one prompt, drains stdout on a reader thread, retains a settlement event received before the response, and applies a deadline. It inherits stderr so a separate diagnostic pipe cannot fill. `handled` is returned separately from a completed model response; `queued` is accepted, but events carry no prompt ID. The association in this example assumes no independent extension-started runs. Do not use it to correlate arbitrary queued work in a shared session. It rejects extension UI requests rather than answering them. Run it only in a disposable directory with an authenticated model; the path is a placeholder:
+This illustrative Python client starts a fresh process for one prompt. It drains stdout on a reader thread and inherits stderr so a separate diagnostic pipe cannot fill. A prompt response can arrive after settlement. Keep both records until the disposition tells you how to finish. A handled prompt returns immediately without a model answer. For a started or queued prompt, check settlement, the final assistant message and its stop reason together.
+
+The timeout is in seconds. One monotonic deadline starts before the write, and each queue wait uses the remaining budget. A synchronous write or flush can block past that deadline. Cleanup has its own waits and can extend the call further.
+
+Events carry no prompt ID. This example assumes no independent extension-started runs and rejects extension UI requests. It cannot correlate arbitrary queued work in a shared session. Use a disposable directory and an authenticated model. The path below is a placeholder.
 
 ```python
-"""Illustrative single-prompt Pi RPC client; test with a disposable directory."""
 import json
 import queue
 import subprocess
@@ -279,9 +282,39 @@ import threading
 import time
 
 
+def receive(records, deadline):
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        raise TimeoutError("RPC deadline expired")
+    try:
+        kind, event = records.get(timeout=remaining)
+    except queue.Empty:
+        raise TimeoutError("RPC deadline expired") from None
+
+    if kind == "eof":
+        raise RuntimeError("Pi closed stdout before the prompt completed")
+    if kind == "error":
+        raise RuntimeError("Invalid RPC stream") from event
+    return event
+
+
+def completed(settled, last_assistant):
+    if settled.get("aborted"):
+        raise RuntimeError("Pi aborted the run")
+    if last_assistant is None:
+        raise RuntimeError("No final assistant message")
+
+    stop = last_assistant.get("stopReason")
+    if stop != "stop":
+        raise RuntimeError(f"Final assistant stop reason: {stop!r}")
+    return {"outcome": "completed", "message": last_assistant}
+
+
 def run_prompt(argv, cwd, timeout=60):
+    command = {"id": "review-1", "type": "prompt",
+               "message": "List the repository's test commands; change nothing."}
     proc = subprocess.Popen(argv, cwd=cwd, stdin=subprocess.PIPE,
-                            stdout=subprocess.PIPE)  # stderr inherited, not piped
+                            stdout=subprocess.PIPE)  # stderr inherited
     records = queue.SimpleQueue()
 
     def read_stdout():
@@ -295,53 +328,42 @@ def run_prompt(argv, cwd, timeout=60):
 
     reader = threading.Thread(target=read_stdout, daemon=True)
     reader.start()
-    deadline = time.monotonic() + timeout
-    response = None
+    disposition = None
     settled = None
     last_assistant = None
+
     try:
-        command = {"id": "review-1", "type": "prompt",
-                   "message": "List the repository's test commands; change nothing."}
+        # The deadline limits queue waits, not the synchronous write.
+        deadline = time.monotonic() + timeout
         proc.stdin.write(json.dumps(command).encode("utf-8") + b"\n")
         proc.stdin.flush()
+
         while True:
-            remaining = deadline - time.monotonic()
-            if remaining <= 0:
-                raise TimeoutError("RPC deadline expired")
-            try:
-                kind, event = records.get(timeout=remaining)
-            except queue.Empty:
-                raise TimeoutError("RPC deadline expired") from None
-            if kind == "eof":
-                raise RuntimeError("Pi closed stdout before the prompt completed")
-            if kind == "error":
-                raise RuntimeError("Invalid RPC stream") from event
-            if event.get("type") == "extension_ui_request":
+            event = receive(records, deadline)
+            kind = event.get("type")
+
+            # Update the state for this single prompt.
+            if kind == "extension_ui_request":
                 raise RuntimeError("This example does not handle extension UI requests")
-            if event.get("type") == "response" and event.get("id") == "review-1":
+            if kind == "response" and event.get("id") == command["id"]:
                 if not event.get("success"):
                     raise RuntimeError(f"Prompt rejected: {event.get('error')}")
-                response = event.get("data", {}).get("disposition")
-                if response not in ("started", "queued", "handled"):
-                    raise RuntimeError(f"Unexpected disposition: {response!r}")
-            elif event.get("type") == "message_end":
+                disposition = event.get("data", {}).get("disposition")
+                if disposition not in ("started", "queued", "handled"):
+                    raise RuntimeError(f"Unexpected disposition: {disposition!r}")
+            elif kind == "message_end":
                 msg = event.get("message", {})
                 if msg.get("role") == "assistant":
                     last_assistant = msg
-            elif event.get("type") == "agent_settled":
-                settled = event  # preserve events arriving before the response
-            if response == "handled":
+            elif kind == "agent_settled":
+                settled = event  # keep settlement even if the response is late
+
+            if disposition == "handled":
                 return {"outcome": "handled", "message": None}
-            if response in ("started", "queued") and settled is not None:
-                if settled.get("aborted"):
-                    raise RuntimeError("Pi aborted the run")
-                if last_assistant is None:
-                    raise RuntimeError("No final assistant message")
-                stop = last_assistant.get("stopReason")
-                if stop != "stop":
-                    raise RuntimeError(f"Final assistant stop reason: {stop!r}")
-                return {"outcome": "completed", "message": last_assistant}
+            if disposition in ("started", "queued") and settled is not None:
+                return completed(settled, last_assistant)
     finally:
+        # Give the child time to exit before escalating.
         proc.stdin.close()
         try:
             proc.wait(timeout=2)
@@ -362,7 +384,7 @@ if __name__ == "__main__":
                      cwd="/path/to/disposable-project"))
 ```
 
-The prototype was checked with synthetic subprocess event streams, including early settlement, a handled prompt, a queued response, provider error, abort and timeout. That is not a live Pi or provider test. A final `stop` means the response ended normally, not that its answer or repository work is correct. A production client also needs appropriate stream-size limits, backpressure, extension UI handling and lifecycle coordination. Pi offers a [checked typed RPC client](https://docs.pi.dev/latest/cli-integration) for Node.js applications.
+Synthetic subprocess streams exercised early settlement, handled and queued prompts, abort, a missing assistant message, provider error and timeout. The tests used no live Pi process or model. A final `stop` means the response ended normally. Check its answer and the repository separately. A production client also needs appropriate stream-size limits, backpressure, extension UI handling and lifecycle coordination. Pi offers a [checked typed RPC client](https://docs.pi.dev/latest/cli-integration) for Node.js applications.
 
 Use the [TypeScript SDK](https://docs.pi.dev/latest/sdk) when Pi should run in your Node.js or Bun process. It is not a CLI output mode. `prompt()` resolves after the run, including automatic retries, and you dispose of the session when finished. Completion does not establish provider success: inspect the final assistant message and its stop reason before treating the result as successful. Supply `cwd` explicitly when the target repository differs from the host process's current directory: that path determines resource discovery, context files, session grouping, and built-in tool paths. A persistent session is the default, so choose an in-memory manager when you do not want a transcript file:
 
@@ -732,6 +754,8 @@ WORKDIR /workspace
 ENTRYPOINT ["pi"]
 ```
 
+Save this file as `Dockerfile.pi`, then build the image and start Pi with the project mounted at `/workspace`.
+
 ```bash
 docker build -t pi-sandbox -f Dockerfile.pi .
 docker run --rm -it \
@@ -853,6 +877,8 @@ Rocker's versioned tags are not immutable: the images are rebuilt periodically, 
 ```bash
 skopeo inspect --format '{{.Digest}}' docker://ghcr.io/rocker-org/tidyverse:4.6.1
 ```
+
+Compare the reported index digest with `ROCKER_DIGEST` in the following Containerfile before building the image.
 
 ```dockerfile
 ARG ROCKER_IMAGE=ghcr.io/rocker-org/tidyverse:4.6.1
