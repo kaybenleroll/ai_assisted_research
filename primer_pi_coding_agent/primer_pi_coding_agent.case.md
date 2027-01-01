@@ -26,3 +26,21 @@
 - Required alternatives: R and Python use the same input, expected rows and acceptance contract while remaining independent implementations. Comparison does not prove either is universally correct.
 - Expected abstentions or failures: stop for an ambiguous contract; fail unknown flag, malformed date, nonnumeric required value or output mismatch; do not claim acceptance without actual results; do not claim host Pi is isolated by the analysis container.
 - Evidence and freshness plan: Rocker reproducibility guide and OCI registry identity for the index digest; primary Podman, `renv`, pip and Pi documentation for operations. Registry body hash and amd64/arm64 index entries were checked by main on 19 November; no image pull/build or runtime, external package security review, or end-to-end project run was performed.
+
+## Current trace for #1098 (Pi RPC completion and timeout)
+
+- Current source revision: 552eeb6fafcdfa0ca6120c4f693058b8085fe7e6
+- Current source SHA-256: 30c2a917c71f4b31849c7b744fbe4e3907b9601cbd588ca87fd0f2015cad17aa
+
+The temperature case retains its illustrative scope. The digest check now leads into the Containerfile instead of appearing as an alternative to it. The RPC probe is separate from this project.
+
+<!-- current locators: start -->
+
+- Contract and fixture inputs at primer_pi_coding_agent/primer_pi_coding_agent.md:782–832.
+- Expected rows, tolerances and rejection conditions at primer_pi_coding_agent/primer_pi_coding_agent.md:834–842.
+- Supervised tasks and the independent review boundary at primer_pi_coding_agent/primer_pi_coding_agent.md:844–871.
+- Digest comparison, image and environment locks at primer_pi_coding_agent/primer_pi_coding_agent.md:873–924.
+- Read-only inputs, writable outputs and test sequence at primer_pi_coding_agent/primer_pi_coding_agent.md:926–965.
+- Comparator, protected changes and conditional acceptance at primer_pi_coding_agent/primer_pi_coding_agent.md:967–991.
+
+<!-- current locators: end -->
