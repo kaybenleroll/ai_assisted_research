@@ -15,11 +15,11 @@ These are the five most recently reviewed primary documents across the catalogue
 
 | Document | Category | Last reviewed |
 |----------|----------|---------------|
+| [Numerical Analysis](primer_numerical_analysis/primer_numerical_analysis.html) · [PDF](primer_numerical_analysis/primer_numerical_analysis.pdf) | Quantitative Foundations | 2027-01-01 |
 | [Actuarial Health Insurance: A Practical Primer](primer_actuarial_health_insurance/primer_actuarial_health_insurance.html) · [PDF](primer_actuarial_health_insurance/primer_actuarial_health_insurance.pdf) | Quantitative Foundations | 2026-12-31 |
 | [An Actuarial Primer on Life Insurance](primer_actuarial_life_insurance/primer_actuarial_life_insurance.html) · [PDF](primer_actuarial_life_insurance/primer_actuarial_life_insurance.pdf) | Quantitative Foundations | 2026-12-31 |
 | [Digital Signal Processing](primer_digital_signal_processing/primer_digital_signal_processing.html) · [PDF](primer_digital_signal_processing/primer_digital_signal_processing.pdf) | Quantitative Foundations | 2026-12-31 |
 | [General Insurance Actuarial Practice](primer_actuarial_general_insurance/primer_actuarial_general_insurance.html) · [PDF](primer_actuarial_general_insurance/primer_actuarial_general_insurance.pdf) | Quantitative Foundations | 2026-12-31 |
-| [Python for Expert R Users](primer_python_for_r_users/primer_python_for_r_users.html) · [PDF](primer_python_for_r_users/primer_python_for_r_users.pdf) | Developer Tooling | 2026-12-31 |
 
 <!-- END RECENTLY UPDATED -->
 
@@ -58,7 +58,7 @@ These are the five most recently reviewed primary documents across the catalogue
 | [Deep Learning and Generative AI](primer_deep_learning/primer_deep_learning.html) · [PDF](primer_deep_learning/primer_deep_learning.pdf) | 2026-12-11 | Neural networks, transformers, LLMs, and generative AI — architecture, training, and practical use |
 | [Digital Signal Processing](primer_digital_signal_processing/primer_digital_signal_processing.html) · [PDF](primer_digital_signal_processing/primer_digital_signal_processing.pdf) | 2026-12-31 | Sampling, Fourier analysis, filtering, spectral estimation, multirate systems, and practical DSP workflows |
 | [Complex Analysis](primer_complex_analysis/primer_complex_analysis.html) · [PDF](primer_complex_analysis/primer_complex_analysis.pdf) | 2026-12-06 | Holomorphic functions, contour integration, residues, conformal maps, harmonic functions, applications, and computation |
-| [Numerical Analysis](primer_numerical_analysis/primer_numerical_analysis.html) · [PDF](primer_numerical_analysis/primer_numerical_analysis.pdf) | 2026-12-11 | Floating-point arithmetic, linear algebra, root finding, ODEs, optimisation, eigenvalues, AD, and regularisation |
+| [Numerical Analysis](primer_numerical_analysis/primer_numerical_analysis.html) · [PDF](primer_numerical_analysis/primer_numerical_analysis.pdf) | 2027-01-01 | Floating-point arithmetic, linear algebra, root finding, ODEs, optimisation, eigenvalues, AD, and regularisation |
 | [Fluid Mechanics](primer_fluid_mechanics/primer_fluid_mechanics.html) · [PDF](primer_fluid_mechanics/primer_fluid_mechanics.pdf) | 2026-12-11 | Continuum models, conservation laws, viscous and compressible flow, introductory CFD, and verified computational examples |
 | [Spectral Graph Theory: Connectivity, Diffusion, and Computation](primer_spectral_graph_theory/primer_spectral_graph_theory.html) · [PDF](primer_spectral_graph_theory/primer_spectral_graph_theory.pdf) | 2026-12-11 | Spectral graph theory, connectivity, diffusion, and computation |
 | [Information Theory](primer_information_theory/primer_information_theory.html) · [PDF](primer_information_theory/primer_information_theory.pdf) | 2026-12-06 | Surprise, entropy, compression, mutual information, noisy channels, capacity, error correction, and rate–distortion |
@@ -140,7 +140,7 @@ Original material is released under the [MIT licence](LICENSE). Third-party mate
 | [Information Theory](primer_information_theory/primer_information_theory.html) · [PDF](primer_information_theory/primer_information_theory.pdf) | Quantitative Foundations | 2026-12-06 |
 | [Linux, Git, and Reproducible Developer Workflows](primer_linux_git_workflows/primer_linux_git_workflows.html) · [PDF](primer_linux_git_workflows/primer_linux_git_workflows.pdf) | Developer Tooling | 2026-12-05 |
 | [Military Organisation, Ranks, and Doctrine](primer_military_structure/primer_military_structure.html) · [PDF](primer_military_structure/primer_military_structure.pdf) | Society and Institutions | 2026-12-07 |
-| [Numerical Analysis](primer_numerical_analysis/primer_numerical_analysis.html) · [PDF](primer_numerical_analysis/primer_numerical_analysis.pdf) | Quantitative Foundations | 2026-12-11 |
+| [Numerical Analysis](primer_numerical_analysis/primer_numerical_analysis.html) · [PDF](primer_numerical_analysis/primer_numerical_analysis.pdf) | Quantitative Foundations | 2027-01-01 |
 | [Oh My Zsh: A Practical Guide](primer_ohmyzsh/primer_ohmyzsh.html) · [PDF](primer_ohmyzsh/primer_ohmyzsh.pdf) | Developer Tooling | 2026-12-06 |
 | [OpenClaw](primer_openclaw/primer_openclaw.html) · [PDF](primer_openclaw/primer_openclaw.pdf) | AI Agents and Coding Tools | 2026-12-07 |
 | [Optimisation for Machine Learning](primer_ml_optimisation/primer_ml_optimisation.html) · [PDF](primer_ml_optimisation/primer_ml_optimisation.pdf) | Quantitative Foundations | 2026-12-07 |
