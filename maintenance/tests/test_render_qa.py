@@ -30,13 +30,39 @@ class RenderQATests(unittest.TestCase):
         </page>
         <page width="612" height="792"/>
         </doc></body></html>"""
-        self.assertEqual(MODULE.page_edge_findings(bounds, 4), [
+        edges, labels = MODULE.pdf_word_findings(bounds, 4)
+        self.assertEqual(labels, [])
+        self.assertEqual(edges, [
             "Page 2 (400 × 300 pt): beyond right edge, clearance -3.00 pt, word 'clipped'",
             "Page 3 (600 × 400 pt): near bottom edge, clearance +5.00 pt, word 'footer'",
             "Page 4: no extractable words",
         ])
         with self.assertRaisesRegex(ValueError, "Expected 5 pages"):
-            MODULE.page_edge_findings(bounds, 5)
+            MODULE.pdf_word_findings(bounds, 5)
+
+    def test_pdf_label_overlap_is_separate_from_page_edges(self):
+        bounds = """<html xmlns="http://www.w3.org/1999/xhtml"><body><doc>
+        <page width="612" height="792">
+          <word xMin="86.4" yMin="152.846" xMax="118.876" yMax="163.755">Julia:</word>
+          <word xMin="86.4" yMin="163.175" xMax="91.523" yMax="171.685">h</word>
+          <word xMin="86.4" yMin="182" xMax="94" yMax="192">R:</word>
+          <word xMin="86.4" yMin="192" xMax="91" yMax="202">x</word>
+        </page>
+        <page width="612" height="792">
+          <word xMin="86" yMin="80" xMax="128" yMax="91">Python:</word>
+          <word xMin="140" yMin="90" xMax="220" yMax="101">elsewhere</word>
+          <word xMin="86" yMin="96" xMax="101" yMax="106">clear</word>
+          <word xMin="86" yMin="120" xMax="118" yMax="131">Julia:</word>
+          <word xMin="123" yMin="120" xMax="150" yMax="131">inline</word>
+          <word xMin="86" yMin="130" xMax="111" yMax="140">text</word>
+        </page>
+        </doc></body></html>"""
+        edges, labels = MODULE.pdf_word_findings(bounds, 2)
+        self.assertEqual(edges, [])
+        self.assertEqual(labels, [
+            "Page 1: Julia: above 'h', clearance -0.58 pt",
+            "Page 1: R: above 'x', clearance +0.00 pt",
+        ])
 
     def test_heading_filter_preserves_shifted_tags_ids_and_numbering(self):
         pandoc = os.environ.get("PANDOC", "pandoc")
