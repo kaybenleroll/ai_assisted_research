@@ -111,7 +111,7 @@ readiness and the wider technical claims remain separate decisions.
 
 ## Release verification
 
-On 1 January 2027, 11 corrections had reached `main` at `4248f49`. Each final PR head passed `checks`, `examples`, and `pr-body`. Fresh checkouts of `main` matched the tested trees. Formal reviews retained the source and audit history. Scoped reviews verified the exact files covered by each minor-change waiver. The links give the destination checks for each release.
+On 1 January 2027, 16 corrections had reached `main` at `f861edb`. Each final PR head passed `checks`, `examples`, and `pr-body`. Fresh checkouts of `main` matched the tested trees. Formal reviews retained the source and audit history. Scoped reviews verified the exact files covered by each minor-change waiver. The links give the destination checks for each release.
 
 | Primer and release evidence | Merge | Review | Verified result |
 |---|---|---|---|
@@ -126,5 +126,12 @@ On 1 January 2027, 11 corrections had reached `main` at `4248f49`. Each final PR
 | [ML Optimisation](https://github.com/kaybenleroll/ai_assisted_research/pull/1122#issuecomment-8270594667) | `defc335` | Scoped | Doubling the direction doubles the Hessian-vector product and preserves the gradient. |
 | [Retrieval RAG](https://github.com/kaybenleroll/ai_assisted_research/pull/1123#issuecomment-8270797782) | `e1da0a1` | Scoped | All 984 reordering checks passed. The Q3 change raises hybrid macro recall to one. |
 | [Spectral Graph Theory](https://github.com/kaybenleroll/ai_assisted_research/pull/1124#issuecomment-8271044374) | `4248f49` | Scoped | Node diagnostics survive reordering. Reweighting changes conductance for a fixed partition. |
+| [Accounting](https://github.com/kaybenleroll/ai_assisted_research/pull/1126#issuecomment-8271241441) | `5e5a519` | Formal | Moving PAY-P2 to March raises February unpaid claims to £1,500 and leaves February expense at £700. |
+| [Building AI Agents](https://github.com/kaybenleroll/ai_assisted_research/pull/1127#issuecomment-8271399844) | `243cf1d` | Scoped | For all 50 whole-dollar proposals, changing the amount required fresh approval. |
+| [Evaluation Loop](https://github.com/kaybenleroll/ai_assisted_research/pull/1128#issuecomment-8271559555) | `99eaceb` | Scoped | Insufficient evidence leaves the named-open case unscored. The other three decisions stand. |
+| [Pi Coding Agent](https://github.com/kaybenleroll/ai_assisted_research/pull/1131#issuecomment-8271958990) | `73d1757` | Formal | All 22 independent offline RPC cases passed, including completion, timeout and cleanup. |
+| [Deep Learning](https://github.com/kaybenleroll/ai_assisted_research/pull/1132#issuecomment-8272155757) | `f861edb` | Formal | Six PyTorch examples ran with varied inputs. All 15 published listings matched the reviewed code. |
 
-The DSP release excluded the separate [FIR settling deadline](https://github.com/kaybenleroll/ai_assisted_research/issues/1125). Numerical Analysis used a stand-in for unavailable optional Julia libraries. The GLM package comparison and retrieval pseudocode remain illustrative. Some offline MathJax checks required the MathML fallback. Visual checks were sampled, and the PDFs remain untagged.
+The DSP release excluded the separate [FIR settling deadline](https://github.com/kaybenleroll/ai_assisted_research/issues/1125). Numerical Analysis used a stand-in for unavailable optional Julia libraries. The GLM package comparison, retrieval pseudocode and Pi RPC client remain illustrative. The approval and RPC checks used synthetic data. Some offline MathJax checks required the MathML fallback. Visual checks were sampled, and the PDFs remain untagged.
+
+The Deep Learning review traced Keras and Flax shapes against their documentation and used stubs for model and tokeniser selection. Only the PyTorch examples ran in their framework. The rebuilt recurrent-network diagram differed slightly in the HTML editions and on PDF page 33. Visual comparison confirmed the same labels, paths and geometry.
