@@ -450,5 +450,41 @@
         "after_sha256": "b8cb266f301c40bac8cbebf4ef74c9093d5862fa8454434e349422d3e7d2abe4"
       }
     }
+  },
+  {
+    "path": "primer_evaluation_loop/primer_evaluation_loop.md",
+    "before_sha256": "c4ea3fef24c001f1d2037b21b0aa558b3ccc85b986b3eb4ea044673c2df4acbd",
+    "after_sha256": "50b11f62029b2dc8a7750610342774b9add9895d19d7a860df12270d168cd9ee",
+    "rationale": "Issue #1097 (evaluation loop decisions) separates four existing reviewer-supplied cases from their fixed benchmark and prints each actual outcome before checking it. The original Elo update, five-token expectation and separate criterion results remain intact. Named weights and the uniform case expose the denominator and show what the existing score measures. No new evaluation method, judge, data source, reader route or paper result is introduced. The other changes cover the review date, local spacing and line wrapping for print, and regenerated HTML and PDF editions.",
+    "assets": {
+      "primer_evaluation_loop/Justfile": {
+        "before_sha256": "8647ee96949073921c8591f2e309eaa579315cdbf3b6b1e201b1178de7a36996",
+        "after_sha256": "91cf9d788402cd1e7d678ac2effcfcdde1d735e23b9708760aa5484c21a81120"
+      },
+      "primer_evaluation_loop/examples/decision_anchor.py": {
+        "before_sha256": "fbb11ca4647f812b263217a3f023e54345e5b3a4da2c1eb7a719b1da0965ffc4",
+        "after_sha256": "c03d935e3d4ed6d33e46edc3e1f1c7e5444d84b2e2ab7ced188ca031f0c6f041"
+      },
+      "primer_evaluation_loop/examples/elo_and_score.py": {
+        "before_sha256": "acbd29c39820c4ccf85692454783c81adbf8bcd0cd7d0e084da45fd9a9edb099",
+        "after_sha256": "aaab2e5c381673d4bbbbba4cf284e6ad98051de54597b2f9843e680da9d6ed45"
+      },
+      "primer_evaluation_loop/primer_evaluation_loop.html": {
+        "before_sha256": "a627395d0569bf22f45aa49d5543040bbafd8a85511e659ed1f565abb21bdc2c",
+        "after_sha256": "14f84872e6c7b4afc100e5ac99fc35757d7bc1ff2bd9c3ba0cacd0df508e5094"
+      },
+      "primer_evaluation_loop/primer_evaluation_loop.mathjax.html": {
+        "before_sha256": "b5f1f421f31e45feb79018de745565debaef28ca6d5c11ab85744d56e0cb6cec",
+        "after_sha256": "90d4ea84f66c229d70e1b1b32a37215b1792b8abdb25887389857f5941e05c9f"
+      },
+      "primer_evaluation_loop/primer_evaluation_loop.mathml.html": {
+        "before_sha256": "23acf73969845082c57b1e1d52fb43b48bc6fbdb2fb92efab408b0348704398f",
+        "after_sha256": "172ec5661eb59d9fccda9c7295f64c99c80ce836480edd9fc7b7158dab80fd2a"
+      },
+      "primer_evaluation_loop/primer_evaluation_loop.pdf": {
+        "before_sha256": "ecd1f3670c8c70e9d74e337da958b2341bd312b33fe9e8732606147182a3d1c3",
+        "after_sha256": "adef492e3edc79ddd56b91d852a5b571229e2ad5bb603475c65564b7dafe2fc2"
+      }
+    }
   }
 ]
