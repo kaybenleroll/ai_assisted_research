@@ -839,7 +839,11 @@ font-size: .85rem;
     // and re-render the maths primers. A version mismatch is not checked in
     // CI; MathJax's runtime checkVersion warns in the browser console on drift.
     // The MathML variants ignore this block.
+    // The embedded component has no script URL from which to locate SRE.
+    // Keep these paths in step with the embedded MathJax and boldsymbol version.
+    var mathJaxSre = 'https://cdn.jsdelivr.net/npm/mathjax@4.1.3/sre';
     window.MathJax = {
+      options: { worker: { path: mathJaxSre, maps: mathJaxSre + '/mathmaps' } },
       tex: { packages: { '[+]': ['boldsymbol'] } },
       startup: { ready() {
 // BEGIN vendored MathJax boldsymbol extension
