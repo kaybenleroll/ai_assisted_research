@@ -178,15 +178,43 @@ def run_container(args: list[str], capture=True) -> str:
     return result.stdout
 
 
-def page_edge_findings(bbox: str, page_count: int) -> list[str]:
-    """Report each page's closest word to a physical edge, in points."""
+def label_overlaps(words: list[ElementTree.Element]) -> list[str]:
+    """Find standalone language labels whose bounds touch a word below."""
+    findings = []
+    for label in words:
+        if label.text not in {"Python:", "R:", "Julia:"}:
+            continue
+        top = float(label.attrib["yMin"])
+        bottom = float(label.attrib["yMax"])
+        left = float(label.attrib["xMin"])
+        right = float(label.attrib["xMax"])
+        # Skip inline labels. Poppler can order adjacent columns independently.
+        if any(abs(float(word.attrib["yMin"]) - top) < 1
+               for word in words if word is not label):
+            continue
+        for word in words:
+            word_top = float(word.attrib["yMin"])
+            if not top < word_top <= bottom:
+                continue
+            if float(word.attrib["xMin"]) < right and float(word.attrib["xMax"]) > left:
+                findings.append(
+                    f"{label.text} above {word.text!r}, clearance {word_top - bottom:+.2f} pt"
+                )
+                break
+    return findings
+
+
+def pdf_word_findings(bbox: str, page_count: int) -> tuple[list[str], list[str]]:
+    """Report physical edge proximity and possible label collisions separately."""
     pages = ElementTree.fromstring(bbox).findall(".//{*}page")
     if not pages or len(pages) != page_count:
         raise ValueError(f"Expected {page_count} pages in PDF word bounds, found {len(pages)}")
     findings = []
+    labels = []
     for number, page in enumerate(pages, 1):
         width, height = float(page.attrib["width"]), float(page.attrib["height"])
         words = page.findall(".//{*}word")
+        labels.extend(f"Page {number}: {finding}" for finding in label_overlaps(words))
         if not words:
             findings.append(f"Page {number}: no extractable words")
             continue
@@ -209,10 +237,10 @@ def page_edge_findings(bbox: str, page_count: int) -> list[str]:
                 f"Page {number} ({width:g} × {height:g} pt): {status} {nearest_edge} edge, "
                 f"clearance {closest:+.2f} pt, word {example!r}"
             )
-    return findings
+    return findings, labels
 
 
-def pdf_probe(pdf: Path) -> tuple[str, str, list[str], list[str]]:
+def pdf_probe(pdf: Path) -> tuple[str, str, list[str], list[str], list[str]]:
     relative = pdf.relative_to(ROOT).as_posix()
     command = (
         "apk add --no-cache poppler-utils >/dev/null && "
@@ -231,8 +259,8 @@ def pdf_probe(pdf: Path) -> tuple[str, str, list[str], list[str]]:
     pages_match = re.search(r"^Pages:\s+(\d+)", metadata, re.M)
     if not pages_match or int(pages_match.group(1)) < 1 or not text.strip():
         raise RuntimeError(f"PDF probe found no usable pages or text: {pdf.relative_to(ROOT)}")
-    findings = page_edge_findings(bbox, int(pages_match.group(1)))
-    return metadata, text, versions.splitlines(), findings
+    edges, labels = pdf_word_findings(bbox, int(pages_match.group(1)))
+    return metadata, text, versions.splitlines(), edges, labels
 
 
 def choose_pages(text: str) -> tuple[dict[str, int], dict[str, str]]:
@@ -417,12 +445,13 @@ def main() -> int:
 
     pdf_audits = []
     edge_reports = []
+    label_reports = []
     all_versions = []
     for pdf in pdf_outputs:
         source = source_for_output(pdf)
         if not source.is_file():
             raise SystemExit(f"published output has no source: {pdf.relative_to(ROOT)} -> {source.relative_to(ROOT)}")
-        metadata, text, versions, findings = pdf_probe(pdf)
+        metadata, text, versions, findings, labels = pdf_probe(pdf)
         pages_match = re.search(r"^Pages:\s+(\d+)", metadata, re.M)
         page_count = int(pages_match.group(1)) if pages_match else len(text.split("\f"))
         pages, reasons = choose_pages(text)
@@ -431,6 +460,10 @@ def main() -> int:
         edge_reports.extend(f"  - {finding}" for finding in findings)
         if not findings:
             edge_reports.append("  - No extracted word within 12 pt of a page edge.")
+        label_reports.append(f"- `{pdf.relative_to(ROOT)}` ({page_count} pages)")
+        label_reports.extend(f"  - {finding}" for finding in labels)
+        if not labels:
+            label_reports.append("  - No candidate overlaps for standalone Python, R or Julia labels.")
         all_versions.extend(versions)
 
     output = args.output or (ROOT / ".scratch" / "render-qa" / project.name)
@@ -479,6 +512,12 @@ def main() -> int:
         "Inspect each flagged page for clipping. The closest extracted word on each page within 12 pt of a physical edge is a candidate. Poppler can omit text entirely outside the page, and this check excludes graphics.",
         "",
         *edge_reports,
+        "",
+        "## PDF language labels",
+        "",
+        "Inspect each candidate in a raster. A standalone Python, R or Julia label has a word box that touches or overlaps the box of a word below it. The clearance measures the vertical gap in points. Word boxes can differ from visible ink, and extraction can omit words. This check covers simple labels only.",
+        "",
+        *label_reports,
         "",
         "## Raster candidates",
         "",
