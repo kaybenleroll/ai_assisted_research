@@ -4,7 +4,7 @@ TITLE       := "Digital Signal Processing: A Technical Primer"
 AUTHOR      := "Mick Cooney"
 DATE        := "1 January 2027"
 HTML_EXTRA  := "--mathjax --metadata mathrenderer=mathjax --number-sections --shift-heading-level-by=-1 --metadata mathvariants=true"
-PDF_EXTRA   := "--number-sections --shift-heading-level-by=-1"
+PDF_EXTRA   := "--number-sections --shift-heading-level-by=-1 --include-in-header=pdf-layout.latex --lua-filter=listing-start.lua"
 
 plots:
   {{OCI}} run --rm {{OCI_FLAGS}} \

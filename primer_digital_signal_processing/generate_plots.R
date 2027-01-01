@@ -22,7 +22,7 @@ muted <- "#5B6570"
 save_png <- function(filename, width, height, draw) {
   path <- file.path(figure_dir, filename)
   grDevices::png(path, width = width, height = height, res = 200,
-                 pointsize = 10, type = "cairo-png", bg = "white")
+                 pointsize = 12, type = "cairo-png", bg = "white")
   tryCatch(draw(), finally = grDevices::dev.off())
   size <- file.info(path)$size
   if (is.na(size) || size <= 0) stop("PNG was not written: ", path)
@@ -31,9 +31,9 @@ save_png <- function(filename, width, height, draw) {
 }
 
 expected_pngs <- list(
-  sampling_aliasing.png = c(width = 800L, height = 560L),
-  dft_windowing.png = c(width = 800L, height = 580L),
-  stft_tradeoff.png = c(width = 800L, height = 760L)
+  sampling_aliasing.png = c(width = 1200L, height = 760L),
+  dft_windowing.png = c(width = 1200L, height = 1100L),
+  stft_tradeoff.png = c(width = 1200L, height = 1100L)
 )
 
 read_be32 <- function(bytes, start) {
@@ -84,7 +84,7 @@ panel_title <- function(main, sub = NULL) {
 # 1. Sampling and aliasing: two analogue candidates, one observed sequence.
 # A cosine is used so f and (fs - f) have exactly the same samples.
 # -----------------------------------------------------------------------------
-save_png("sampling_aliasing.png", 800, 560, function() {
+save_png("sampling_aliasing.png", 1200, 760, function() {
   old_par <- par(no.readonly = TRUE)
   on.exit(par(old_par), add = TRUE)
   par(mfrow = c(1, 3), mar = c(4.0, 3.7, 3.2, 1.0),
@@ -112,13 +112,11 @@ save_png("sampling_aliasing.png", 800, 560, function() {
   }
 
   plot_candidate(3000, blue, "10 kHz sample markers")
-  text(0.8, 1.02, "sample values", col = ink, cex = 0.75)
   plot_candidate(7000, orange, "same sample markers")
-  text(0.8, 1.02, "same samples", col = ink, cex = 0.75)
 
   plot(NA, xlim = c(0, 10), ylim = c(0, 1.28), xlab = "analogue frequency (kHz)",
        ylab = "", axes = FALSE)
-  axis(1, at = 0:10, col = muted, col.axis = ink)
+  axis(1, at = seq(0, 10, 2), col = muted, col.axis = ink)
   box(col = muted)
   abline(v = 5, lty = 2, col = muted)
   # Keep the Nyquist guide from running through the annotation text.
@@ -156,11 +154,12 @@ one_sided_amplitude <- function(signal, window) {
   a
 }
 
-save_png("dft_windowing.png", 800, 580, function() {
+save_png("dft_windowing.png", 1200, 1100, function() {
   old_par <- par(no.readonly = TRUE)
   on.exit(par(old_par), add = TRUE)
-  par(mfrow = c(1, 3), mar = c(4.1, 3.8, 3.3, 1.0),
-      oma = c(0, 0, 2.0, 0), mgp = c(2.1, 0.65, 0), las = 1)
+  layout(matrix(c(1, 1, 2, 3), nrow = 2, byrow = TRUE))
+  par(mar = c(4.0, 4.4, 3.0, 1.0),
+      oma = c(0, 0, 2.0, 0), mgp = c(2.5, 0.7, 0), las = 1)
 
   fs <- 1000
   N <- 1000
@@ -185,10 +184,9 @@ save_png("dft_windowing.png", 800, 580, function() {
   segments(t[N] * 1000, signal[N], 1000, signal[1],
            col = red, lty = 2, lwd = 1.8)
   abline(v = c(t[N] * 1000, 1000), col = red, lty = 3)
-  text(939, 1.55, sprintf("wrap jump = %.2f", abs(signal[N] - signal[1])),
-       col = red, cex = 0.75)
-  text(939, 1.25, "x[N−1] → x[0]", col = red, cex = 0.75)
-  panel_title("record tail + wrap", "DFT periodic-boundary mismatch")
+  text(915, 1.55, "Continuation: x[N] = 0.25; x[0] = 1.75",
+       col = red, cex = 0.82)
+  panel_title("record tail + wrap")
 
   # Both spectral panels use amplitude 1 as the common 0 dB reference.  Do
   # not renormalise each curve to its own peak: that would hide the fact that
@@ -204,13 +202,8 @@ save_png("dft_windowing.png", 800, 580, function() {
   box(col = muted)
   abline(v = 50, col = blue, lty = 2)
   abline(v = 50.5, col = orange, lty = 2)
-  text(50, -13, "50 Hz\n(on bin)", col = blue, cex = 0.72)
-  text(53.8, -28, "50.5 Hz\n(off bin)", col = orange, cex = 0.72)
-  arrows(50, -84, 51, -84, length = 0.08, angle = 18,
-         code = 3, col = red, lwd = 1.4)
-  text(50.5, -74, "Δf = 1 Hz\n(bin spacing, not resolution)",
-       col = red, cex = 0.7)
-  panel_title("rectangular DFT", "50 Hz + 50.5 Hz")
+
+  panel_title("rectangular DFT: both tones")
 
   off_bin <- cos(2 * pi * 50.5 * t)
   off_rect_db <- db(one_sided_amplitude(off_bin, rect_window))
@@ -218,16 +211,13 @@ save_png("dft_windowing.png", 800, 580, function() {
   plot(freq, off_rect_db, type = "l", col = blue, lwd = 1.25,
        xlim = c(35, 66), ylim = c(-90, 5), xlab = "frequency (Hz)",
        ylab = "amplitude (dB re 1)", axes = FALSE)
-  lines(freq, off_hann_db, col = orange, lwd = 1.25)
+  lines(freq, off_hann_db, col = orange, lwd = 1.7, lty = 2)
   abline(h = seq(-80, 0, 20), col = grid_gray, lty = 3)
   axis(1, at = seq(35, 65, 5), col = muted, col.axis = ink)
   axis(2, at = seq(-80, 0, 20), col = muted, col.axis = ink)
   box(col = muted)
   abline(v = 50.5, col = red, lty = 2)
-  legend("topright", legend = c("rectangular", "periodic Hann"),
-         col = c(blue, orange), lwd = 1.4, bty = "n", cex = 0.73)
-  text(50.5, -15, "tone = 50.5 Hz", col = red, cex = 0.73)
-  panel_title("window leakage", "off-bin tone, dB scale")
+  panel_title("50.5 Hz alone: window comparison\nsolid rectangular; dashed Hann")
   mtext("N = 1000, fs = 1000 Hz; both spectra share 0 dB = amplitude 1",
         outer = TRUE, line = 0.43, cex = 0.73, font = 2, col = ink)
 })
@@ -253,11 +243,11 @@ stft <- function(signal, fs, window_length, hop, nfft) {
   list(time = frame_time, freq = freq, amplitude = amplitude, window = window)
 }
 
-save_png("stft_tradeoff.png", 800, 760, function() {
+save_png("stft_tradeoff.png", 1200, 1100, function() {
   old_par <- par(no.readonly = TRUE)
   on.exit(par(old_par), add = TRUE)
-  par(mfrow = c(2, 2), mar = c(3.5, 3.7, 3.1, 1.0),
-      oma = c(0, 0, 3.0, 0), mgp = c(2.0, 0.6, 0), las = 1)
+  par(mfrow = c(2, 2), mar = c(4.0, 4.9, 3.4, 1.0),
+      oma = c(0, 0, 3.0, 0), mgp = c(2.8, 0.7, 0), las = 1)
 
   fs <- 16000
   duration <- 1
@@ -280,12 +270,10 @@ save_png("stft_tradeoff.png", 800, 760, function() {
           xlim = c(0.35, 0.65), ylim = c(0, 1200),
           xlab = "time (s)", ylab = "frequency (Hz)", axes = FALSE)
     axis(1, at = seq(0.35, 0.65, 0.05), col = muted, col.axis = ink)
-    axis(2, at = seq(0, 1200, 200), col = muted, col.axis = ink)
+    axis(2, at = seq(0, 1200, 400), col = muted, col.axis = ink)
     box(col = muted)
     abline(v = c(0.45, 0.55), col = "white", lty = 2, lwd = 1.1)
     abline(h = c(500, 600), col = "white", lty = 2, lwd = 0.8)
-    text(0.59, 1130, "shared scale\n−80 to 0 dB", col = ink, cex = 0.62,
-         adj = c(1, 1))
     panel_title(title_text)
   }
 
@@ -297,15 +285,14 @@ save_png("stft_tradeoff.png", 800, 760, function() {
   axis(2, at = c(-2, -1, 0, 1, 2), col = muted, col.axis = ink)
   box(col = muted)
   abline(v = c(0.45, 0.55), col = red, lty = 2, lwd = 1.1)
-  text(0.50, 1.55, "500 + 600 Hz burst", col = red, cex = 0.82)
   text(0.45, -1.72, "onset", col = red, cex = 0.67, pos = 2)
   text(0.55, -1.72, "offset", col = red, cex = 0.67, pos = 4)
   panel_title("waveform: 0.45–0.55 s burst")
 
   draw_spectrogram(short, short_db,
-                   "short: 256 samples (16 ms)\ntime focus (~125 Hz)")
+                   "256 samples (16 ms), hop 32\nfirst-null offset 125 Hz")
   draw_spectrogram(long, long_db,
-                   "long: 1024 samples (64 ms)\nfrequency focus (~31 Hz)")
+                   "1024 samples (64 ms), hop 128\nfirst-null offset 31.25 Hz")
 
   short_frame <- which.min(abs(short$time - 0.50))
   long_frame <- which.min(abs(long$time - 0.50))
@@ -316,21 +303,17 @@ save_png("stft_tradeoff.png", 800, 760, function() {
   plot(short$freq[keep_short], short_frame_db[keep_short], type = "l",
        col = blue, lwd = 1.3, xlim = c(350, 750), ylim = c(-80, 2),
        xlab = "frequency (Hz)", ylab = "amplitude (dB re common peak)", axes = FALSE)
-  lines(long$freq[keep_long], long_frame_db[keep_long], col = orange, lwd = 1.3)
+  lines(long$freq[keep_long], long_frame_db[keep_long], col = orange, lwd = 1.7, lty = 2)
   abline(h = seq(-80, 0, 20), col = grid_gray, lty = 3)
   axis(1, at = seq(350, 750, 50), col = muted, col.axis = ink)
   axis(2, at = seq(-80, 0, 20), col = muted, col.axis = ink)
   box(col = muted)
   abline(v = c(500, 600), col = red, lty = 2)
-  legend("topright", legend = c("256 samples", "1024 samples"),
-         col = c(blue, orange), lwd = 1.4, bty = "n", cex = 0.72)
-  text(500, -15, "500", col = red, cex = 0.68)
-  text(600, -15, "600", col = red, cex = 0.68)
-  panel_title("frame spectra near 0.50 s")
+  panel_title("frame spectra near 0.50 s\nsolid 256; dashed 1024 samples")
 
   mtext("STFT time-frequency trade-off",
         outer = TRUE, line = 1.45, cex = 0.9, font = 2, col = ink)
-  mtext("short windows localise time; long windows separate frequency",
+  mtext("Shared colour and spectrum scale: −80 to 0 dB relative to common peak",
         outer = TRUE, line = 0.43, cex = 0.78, col = muted)
 })
 
