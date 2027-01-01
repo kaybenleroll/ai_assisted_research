@@ -110,7 +110,7 @@ $options
         <thead>
           <tr>
             <th scope="col">Primer</th>
-            <th scope="col">Category</th>
+            <th scope="col">Categories</th>
             <th scope="col">Last reviewed</th>
             <th scope="col">Description</th>
           </tr>
@@ -175,7 +175,7 @@ $rows
         for (const row of rows) {
           const text = Array.from(row.cells, cell => cell.textContent).join(' ').toLocaleLowerCase('en-GB');
           const matches = terms.every(term => text.includes(term)) &&
-            (!category.value || row.cells[1].textContent === category.value);
+            (!category.value || row.cells[1].dataset.categories.split(' | ').includes(category.value));
           row.hidden = !matches;
           if (matches) visible++;
         }

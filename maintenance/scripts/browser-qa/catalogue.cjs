@@ -65,7 +65,7 @@ const { fileURLToPath, pathToFileURL } = require('url');
     await category.selectOption('AI Agents and Coding Tools');
     assert.equal(await visible.count(), 0);
     assert.match(await count.innerText(), /No matching primers/);
-    await category.selectOption('Quantitative Foundations');
+    await category.selectOption('Mathematics, Statistics and Engineering');
     assert(matches >= await visible.count());
     assert((await visible.allTextContents()).some(text => text.includes('Digital Signal Processing')));
     await page.keyboard.press('Tab');
@@ -78,15 +78,28 @@ const { fileURLToPath, pathToFileURL } = require('url');
       const value = await option.getAttribute('value');
       await category.selectOption(value);
       assert(await visible.count() > 0);
-      assert((await visible.locator('td:nth-child(2)').allTextContents()).every(text => text === value));
+      assert((await visible.locator('td:nth-child(2)').allTextContents()).every(text => text.split(' · ').includes(value)));
+    }
+    const secondary = [
+      ['The Evaluation Loop', 'Machine Learning and AI Systems', 'AI Agents and Coding Tools'],
+      ['Information Retrieval, Embeddings, and Retrieval-Augmented Generation', 'Machine Learning and AI Systems', 'Programming and Developer Tools'],
+      ['Running LLMs Locally', 'Machine Learning and AI Systems', 'Programming and Developer Tools'],
+      ['Building Knowledge Graphs: From Sources to Verifiable Queries', 'Programming and Developer Tools', 'Machine Learning and AI Systems'],
+      ['Optimisation for Machine Learning', 'Machine Learning and AI Systems', 'Mathematics, Statistics and Engineering'],
+    ];
+    for (const [title, ...subjects] of secondary) {
+      for (const subject of subjects) {
+        await category.selectOption(subject);
+        assert.equal(await visible.filter({ has: page.getByRole('rowheader', { name: title, exact: false }) }).count(), 1);
+      }
     }
     await clear.click();
     console.log('PASS keyboard search, combined filters, result status and reset');
 
-    await search.fill('graph');
+    await search.fill('comput');
     await page.keyboard.press('Tab');
     assert(await category.evaluate(element => element === document.activeElement));
-    await category.selectOption('Quantitative Foundations');
+    await category.selectOption('Mathematics, Statistics and Engineering');
     const matchingTitles = (await visible.locator('th').allTextContents()).sort();
     assert(matchingTitles.length > 1, 'Expected multiple matching primers to exercise sorting');
     assert.equal(await count.innerText(), `${matchingTitles.length} of ${total} primers`);
@@ -101,8 +114,8 @@ const { fileURLToPath, pathToFileURL } = require('url');
       assert(await reviewButton.evaluate(element => element === document.activeElement));
       await page.keyboard.press('Enter');
       assert.equal(await reviewHeading.getAttribute('aria-sort'), direction);
-      assert.equal(await search.inputValue(), 'graph');
-      assert.equal(await category.inputValue(), 'Quantitative Foundations');
+      assert.equal(await search.inputValue(), 'comput');
+      assert.equal(await category.inputValue(), 'Mathematics, Statistics and Engineering');
       const titles = await visible.locator('th').allTextContents();
       assert.deepEqual([...titles].sort(), matchingTitles);
       assert.equal(await count.innerText(), `${matchingTitles.length} of ${total} primers`);
@@ -118,7 +131,7 @@ const { fileURLToPath, pathToFileURL } = require('url');
 
     const sortState = await page.locator('thead th').evaluateAll(headers => headers.map(h => h.getAttribute('aria-sort')));
     assert.deepEqual(sortState, ['ascending', null, null, null]);
-    for (const heading of ['Primer', 'Category', 'Last reviewed', 'Description']) {
+    for (const heading of ['Primer', 'Categories', 'Last reviewed', 'Description']) {
       const header = page.getByRole('columnheader', { name: heading });
       const button = header.getByRole('button');
       const directions = new Set();
