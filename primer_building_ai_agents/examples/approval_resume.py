@@ -175,9 +175,12 @@ def demo():
 
     edited = propose("op-5", "order-5", amount)
     decide(edited, True)
-    edited["action"]["amount"] = 30
+    # Keep both amounts in policy so only the mismatch blocks the refund.
+    edited_amount = amount + 5 if amount <= MAX_REFUND_DOLLARS - 5 else amount - 5
+    edited["action"]["amount"] = edited_amount
     resume(edited, service, authorised=True, order_open=True)
     report("edited amount", edited, service)
+    assert 1 <= edited_amount <= MAX_REFUND_DOLLARS and edited_amount != amount
     assert edited["status"] == "blocked" and service.lookup("op-5") is None
 
     # Four distinct refunds and one attempt that never reached dispatch.
