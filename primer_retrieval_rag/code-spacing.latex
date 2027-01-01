@@ -1,0 +1,13 @@
+% Separate highlighted listings and plain evidence excerpts from preceding prose.
+% The shared compact-code header subtracts 0.55em before Shaded.
+\usepackage{etoolbox}
+\widowpenalty=10000
+\clubpenalty=10000
+% Keep the first few lines together when a listing starts near a page break.
+\newcommand{\ListingStart}{%
+  \par\ifdim\pagetotal<\pagegoal
+    \ifdim\dimexpr\pagegoal-\pagetotal\relax<3\baselineskip\newpage\fi
+  \fi
+  \vspace{0.9em}}
+\BeforeBeginEnvironment{Shaded}{\ListingStart}
+\BeforeBeginEnvironment{verbatim}{\vspace{0.9em}}
