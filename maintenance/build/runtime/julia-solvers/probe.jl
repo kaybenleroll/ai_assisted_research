@@ -16,9 +16,9 @@ import LsqFit, NLsolve, Optim, QuadGK, Roots
 
 const listings = only(ARGS)
 
-# Isolate each published block. Only the regularisation comparison needs
-# external data. The Roots comparison reuses the earlier bisection block.
-function check(validate, name; inputs=nothing, prerequisite=nothing)
+# Isolate each published block. The regularisation and optimiser comparisons
+# need external inputs. The Roots comparison reuses the earlier bisection block.
+function check(validate, name; inputs=nothing, prerequisite=nothing, mapexpr=identity)
     println("Checking ", name)
     scope = Module(gensym(name))
     if inputs !== nothing
@@ -27,7 +27,7 @@ function check(validate, name; inputs=nothing, prerequisite=nothing)
     if prerequisite !== nothing
         Base.include(scope, joinpath(listings, "$prerequisite.jl"))
     end
-    Base.include(scope, joinpath(listings, "$name.jl"))
+    Base.include(mapexpr, scope, joinpath(listings, "$name.jl"))
     # Julia 1.12 makes the included bindings visible to the latest world only.
     Base.invokelatest(validate, scope)
 end
@@ -79,6 +79,36 @@ check(:decay) do m
         DifferentialEquations.Tsit5(); reltol=1e-8, abstol=1e-10)
     @assert DifferentialEquations.SciMLBase.successful_retcode(sol)
     @assert sol.t[end] == 0.5 && abs(only(sol.u[end]) - 3exp(-1)) < 1e-8
+end
+
+# The two published assignments use the same name. Keep each result as
+# it is produced so both optimisers can be checked against Hx = b.
+let results = []
+    function capture(expr)
+        if expr isa Expr && expr.head == :(=) && expr.args[1] == :result
+            return :($expr; push!($results, result))
+        end
+        return expr
+    end
+    inputs = quote
+        using LinearAlgebra
+        H = [4.0 1.0; 1.0 2.0]
+        b = [2.0, -3.0]
+        f(x) = dot(x, H * x) / 2 - dot(b, x)
+        grad_f!(g, x) = (g .= H * x - b)
+        x0 = [0.0, 0.0]
+    end
+    check(:optim; inputs, mapexpr=capture) do m
+        @assert length(results) == 2
+        @assert results[1].method isa Optim.BFGS
+        @assert results[2].method isa Optim.LBFGS
+        expected = m.H \ m.b
+        for result in results
+            @assert Optim.converged(result)
+            @assert Optim.minimizer(result) ≈ expected
+            @assert Optim.minimum(result) ≈ -dot(m.b, expected) / 2
+        end
+    end
 end
 
 check(:lsqfit) do m
