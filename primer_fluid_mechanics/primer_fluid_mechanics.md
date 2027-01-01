@@ -1330,7 +1330,9 @@ Use the cell-average exact solution when the numerical state is a cell average. 
 
 The R and Julia channel scripts are not separate scientific models. They are independent implementations of the same dimensional calculation, chosen to demonstrate that a short formula can be reproduced without hidden language-specific state. The registered parity checks fix the nominal input values, equations, output names, and expected Reynolds number, pressure drop, and flow rate in SI units. Each script uses a relative-tolerance parameter of $10^{-12}$ for those three values; the Python flow-rate assertion sets zero absolute tolerance so its small value receives the stated relative check. The other Python nominal-output assertions retain NumPy's default absolute tolerance. The scripts do not require identical syntax or formatting.
 
-For the channel case, useful additional scaling checks are straightforward. If mean speed is zero, the pressure drop is zero. If viscosity or length doubles with all other inputs fixed, the pressure drop doubles. If the gap doubles at fixed mean speed, pressure drop decreases by a factor of four in the plane-channel relation. The registered scripts assert the nominal case; they do not run these perturbation checks.
+For a scaling check, change only `mu` to `2.0e-3`. Keep the gap `h` at one millimetre even though its numerical value in metres matches the original viscosity in pascal seconds. At fixed mean speed the pressure drop doubles to 96 Pa and $Re_h$ halves to 10. The flow rate stays at $4.0\times10^{-7}\,\mathrm{m^3\,s^{-1}}$. The velocity profile also stays fixed because the pressure gradient doubles with viscosity. Run through the printed result before the original-case assertions, which still expect 48 Pa and $Re_h=20$.
+
+At zero mean speed the pressure drop vanishes. Doubling `channel_length` alone doubles the pressure drop. Doubling the gap at fixed mean speed reduces it by a factor of four.
 
 Python is convenient for the numerical-analysis example because array operations and plotting are widely familiar. R is useful for tabular analysis and statistical comparison with measurements. Julia gives a compact route to compiled numerical loops and multiple dispatch. The language choice does not change the physics. A fourth language is not needed for this primer unless the repository already has a supported runtime and the additional example tests a genuinely different capability.
 
@@ -1340,41 +1342,100 @@ The executable examples verify their own stated calculations. They do not establ
 
 ### Delivered Executable Examples
 
-The five scripts registered in [the example manifest](examples/manifest.toml) run offline in the repository's Python base, R, and Julia profiles. The table records their delivered inputs and assertions; the listings are abbreviated teaching fragments.
+The five scripts registered in [the example manifest](examples/manifest.toml) run offline in the repository's Python base, R, and Julia profiles. The three channel listings reproduce the complete scripts. Each names the six SI inputs once, then computes the Reynolds number, pressure drop, and volumetric flow rate. Python also samples the profile across the gap. The later advection listings isolate a single update from the larger refinement study.
 
-The analytical channel calculation is intentionally small enough to translate without changing the mathematics. Each version computes the same Reynolds number, pressure drop, and volumetric flow rate independently. The scripts in `examples/` add assertions; the abbreviated listing shows the language-neutral structure.
+```{=latex}
+% Move some space from above each channel label to below it.
+\newlength{\ChannelLabelShift}
+\begingroup
+\setlength{\ChannelLabelShift}{0.4em}
+\vspace{-\ChannelLabelShift}
+\BeforeBeginEnvironment{Shaded}{\vspace{\ChannelLabelShift}}
+\AfterEndEnvironment{Shaded}{\vspace{-\ChannelLabelShift}}
+```
+
+::: {.code-group}
 
 **Python:**
 
 ```python
-h, width, length = 1.0e-3, 20.0e-3, 0.20
-mu, rho, mean_speed = 1.0e-3, 1000.0, 0.020
+"""Analytical plane-channel baseline used by the primer."""
+import numpy as np
+
+h = 1.0e-3             # gap (m)
+width = 20.0e-3        # width (m)
+channel_length = 0.20  # length (m)
+mu = 1.0e-3            # dynamic viscosity (Pa s)
+rho = 1000.0           # density (kg/m³)
+mean_speed = 0.020     # mean speed (m/s)
+
 re = rho * mean_speed * h / mu
-pressure_drop = 12.0 * mu * length * mean_speed / h**2
+pressure_drop = 12.0 * mu * channel_length * mean_speed / h**2
 flow_rate = mean_speed * width * h
-assert abs(pressure_drop - 48.0) < 1e-10
+
+y = np.linspace(-h / 2.0, h / 2.0, 101)
+profile = 1.5 * mean_speed * (1.0 - (2.0 * y / h) ** 2)
+print(f"Re_h={re:.12g} pressure_drop_pa={pressure_drop:.12g} "
+      f"flow_rate_m3_s={flow_rate:.12g}")
+
+# Check the original channel and the sampled profile.
+assert np.isclose(re, 20.0, rtol=1e-12)
+assert np.isclose(pressure_drop, 48.0, rtol=1e-12)
+assert np.isclose(flow_rate, 4.0e-7, rtol=1e-12, atol=0.0)
+assert np.isclose(profile[0], 0.0, atol=1e-14)
+assert np.isclose(profile[-1], 0.0, atol=1e-14)
+assert np.isclose(np.trapezoid(profile, y) / h, mean_speed, rtol=2e-4)
 ```
 
 **R:**
 
 ```r
-h <- 1.0e-3; width <- 20.0e-3; length <- 0.20
-mu <- 1.0e-3; rho <- 1000.0; mean_speed <- 0.020
+h <- 1.0e-3             # gap (m)
+width <- 20.0e-3        # width (m)
+channel_length <- 0.20  # length (m)
+mu <- 1.0e-3            # dynamic viscosity (Pa s)
+rho <- 1000.0           # density (kg/m³)
+mean_speed <- 0.020     # mean speed (m/s)
+
 re <- rho * mean_speed * h / mu
-pressure_drop <- 12 * mu * length * mean_speed / h^2
+pressure_drop <- 12 * mu * channel_length * mean_speed / h^2
 flow_rate <- mean_speed * width * h
-stopifnot(abs(pressure_drop - 48) < 1e-10)
+cat(sprintf("Re_h=%.12g pressure_drop_pa=%.12g flow_rate_m3_s=%.12g\n",
+            re, pressure_drop, flow_rate))
+
+# Check the original channel.
+stopifnot(isTRUE(all.equal(re, 20, tolerance = 1e-12)))
+stopifnot(isTRUE(all.equal(pressure_drop, 48, tolerance = 1e-12)))
+stopifnot(isTRUE(all.equal(flow_rate, 4.0e-7, tolerance = 1e-12)))
 ```
 
 **Julia:**
 
 ```julia
-h, width, length = 1.0e-3, 20.0e-3, 0.20
-mu, rho, mean_speed = 1.0e-3, 1000.0, 0.020
+h = 1.0e-3             # gap (m)
+width = 20.0e-3        # width (m)
+channel_length = 0.20  # length (m)
+mu = 1.0e-3            # dynamic viscosity (Pa s)
+rho = 1000.0           # density (kg/m³)
+mean_speed = 0.020     # mean speed (m/s)
+
 re = rho * mean_speed * h / mu
-pressure_drop = 12.0 * mu * length * mean_speed / h^2
+pressure_drop = 12.0 * mu * channel_length * mean_speed / h^2
 flow_rate = mean_speed * width * h
-@assert abs(pressure_drop - 48.0) < 1e-10
+println("Re_h=$(re) pressure_drop_pa=$(pressure_drop) ",
+        "flow_rate_m3_s=$(flow_rate)")
+
+# Check the original channel.
+@assert isapprox(re, 20.0; rtol=1e-12)
+@assert isapprox(pressure_drop, 48.0; rtol=1e-12)
+@assert isapprox(flow_rate, 4.0e-7; rtol=1e-12)
+```
+
+:::
+
+```{=latex}
+\vspace{\ChannelLabelShift}
+\endgroup
 ```
 
 The registered scripts have the following contracts:
@@ -1391,7 +1452,9 @@ The parity case tests agreement on the three nominal outputs rather than scaling
 
 ### Finite-Volume Code in Three Languages
 
-The following snippets show the core periodic upwind update in three languages. They intentionally use plain arrays and explicit loops so that the face pairing is visible. They are teaching fragments rather than replacements for the registered script, which also computes the exact translated solution and refinement diagnostics. The common contract is a periodic domain, positive constant speed, cell-centred values, and one shared flux per face.
+The following snippets show the core periodic upwind update in three languages. The registered Python script also computes the exact translated solution and refinement diagnostics. The common contract is a periodic domain, positive constant speed, cell averages, and one shared flux per face.
+
+Use four unit-width cells, speed one, and a time step of one half, so the CFL number is 0.5. The update averages each cell with its predecessor. The first cell receives the last cell's contribution, giving $(1+8)/2=4.5$. The full result is $(4.5,1.5,3,6)$, whose sum is still 15. With unit cell widths this sum is the discrete integral. A constant field stays constant.
 
 ```{=latex}
 \begingroup
@@ -1399,6 +1462,8 @@ The following snippets show the core periodic upwind update in three languages. 
 \BeforeBeginEnvironment{Shaded}{\vspace{0.55em}}
 \AfterEndEnvironment{Shaded}{\vspace{0.55em}}
 ```
+
+::: {.code-group}
 
 **Python:**
 
@@ -1413,9 +1478,15 @@ def run(q, speed, dt, dx, steps):
     for _ in range(steps):
         q = upwind_step(q, speed, dt, dx)
     return q
-```
 
-The `roll` operation makes the periodic neighbour explicit: the flux leaving the previous cell enters the current cell. The function does not silently clip values or repair a CFL violation; the caller should check $0\leq u\Delta t/\Delta x\leq1$ before calling it. For a negative velocity, the upwind face state changes and the implementation must use the opposite neighbour rather than relying on a sign-insensitive formula.
+q = np.array([1.0, 2.0, 4.0, 8.0])
+speed, dt, dx = 1.0, 0.5, 1.0
+updated = run(q, speed, dt, dx, steps=1)
+print("New state:", updated, "sum:", updated.sum())
+
+assert np.array_equal(updated, [4.5, 1.5, 3.0, 6.0])
+assert updated.sum() == q.sum() == 15
+```
 
 **R:**
 
@@ -1433,9 +1504,16 @@ run <- function(q, speed, dt, dx, steps) {
   }
   q
 }
-```
 
-R's vector construction places the final face flux before the remaining fluxes, implementing the same periodic pairing as `np.roll`. The returned vector is a new state, so the old state remains available for diagnostics if required. A production R implementation should make the indexing convention and cell ordering part of its test fixture rather than relying on a reader to infer them.
+q <- c(1, 2, 4, 8)
+speed <- 1
+dt <- 0.5
+dx <- 1
+updated <- run(q, speed, dt, dx, steps = 1)
+cat("New state:", updated, "sum:", sum(updated), "\n")
+
+stopifnot(all(updated == c(4.5, 1.5, 3, 6)), sum(updated) == sum(q), sum(q) == 15)
+```
 
 **Julia:**
 
@@ -1457,9 +1535,21 @@ function run(q, speed, dt, dx, steps)
     end
     q
 end
+
+q = [1.0, 2.0, 4.0, 8.0]  # similar(q) must be able to store fractions
+speed, dt, dx = 1.0, 0.5, 1.0
+updated = run(q, speed, dt, dx, 1)
+println("New state: ", updated, " sum: ", sum(updated))
+
+@assert updated == [4.5, 1.5, 3.0, 6.0]
+@assert sum(updated) == sum(q) == 15
 ```
 
-Julia's one-based indexing makes the periodic wrap explicit in the conditional. The three fragments should agree on a small vector before they are used with a smooth wave. A useful unit test is $q=(1,2,4,8)$ with one selected CFL value, for which the expected result can be calculated by hand. A second test should use a constant vector: every update must return the same constant vector to round-off.
+:::
+
+Python's `roll` and R's `previous` vector put the last face flux first. Julia uses the same wrap through its one-based conditional. Its `similar(q)` preserves the element type, so the example starts with floating-point values to hold fractional updates. The channel's `channel_length` leaves `length(q)` available when the examples run in order. Each update returns a new state, preserving the old one for comparison.
+
+Check $0\leq u\Delta t/\Delta x\leq1$ before calling the step function. For negative speed the upwind face uses the opposite neighbour. These fragments assume positive speed and leave the CFL check to the caller.
 
 ```{=latex}
 \endgroup

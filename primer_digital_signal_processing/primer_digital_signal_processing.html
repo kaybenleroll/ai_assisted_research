@@ -870,7 +870,7 @@ font-size: .85rem;
 Primer</span>
     <button id="contents-toggle" class="contents-toggle" type="button" aria-controls="contents-sidebar" aria-expanded="false" hidden>Contents</button>
 
-    <span class="navbar-meta">7 December 2026</span>
+    <span class="navbar-meta">31 December 2026</span>
     <span class="navbar-meta">Mick Cooney</span>
 
   </header>
@@ -2328,13 +2328,18 @@ and summing does not conserve total power: overlapping lobes would be
 counted repeatedly. A density integrates with frequency-grid spacing; an
 amplitude-calibrated squared spectrum uses a different
 normalisation.</p>
-<p>This implementation separates actual window length from FFT length,
-handles odd and even endpoint conventions, and checks the exact
-weighted-record Parseval identity.</p>
-<p>The equivalent R version uses <code>fft</code>, whose forward
-transform has the same unnormalised convention as NumPy’s forward FFT.
-The slice keeps the nonnegative frequencies for this real-valued
-record:</p>
+<p>Apply the Hann window before padding. The FFT length sets the grid,
+but the window sums set the scales. NumPy returns nonnegative bins
+directly. R keeps bins zero through <span class="math inline">\(\lfloor
+N_{\mathrm{FFT}}/2\rfloor\)</span> of the full transform.</p>
+<p>The 50 Hz tone occupies bin 200 at length 4,000. At 4,001 its
+coordinate is 200.05, so the nearest bin gives about 0.79992 V. Check
+0.8 V only on the grid.</p>
+<p>Add an alternating 0.6 V component. At length 4,000 the last bin is
+Nyquist and its amplitude is 0.6 V. At 4,001 the last bin and its
+partner contribute 0.11758 V<span class="math inline">\(^2\)</span>
+together. Counting only one loses 0.05879 V<span class="math inline">\(^2\)</span>. Both grids must give the same total
+weighted mean square of 0.72 V<span class="math inline">\(^2\)</span>.</p>
 <div class="code-group">
 <p><strong>Python:</strong></p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -2343,39 +2348,106 @@ record:</p>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>fs <span class="op">=</span> <span class="fl">1000.0</span></span>
 <span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>N <span class="op">=</span> <span class="dv">1000</span></span>
 <span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> np.arange(N)</span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> <span class="fl">0.2</span> <span class="op">+</span> <span class="fl">0.8</span> <span class="op">*</span> np.cos(<span class="dv">2</span> <span class="op">*</span> np.pi <span class="op">*</span> <span class="dv">50</span> <span class="op">*</span> n <span class="op">/</span> fs)</span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>w <span class="op">=</span> signal.windows.hann(N, sym<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>nfft <span class="op">=</span> <span class="dv">4000</span></span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>Xw <span class="op">=</span> np.fft.rfft(w <span class="op">*</span> x, n<span class="op">=</span>nfft)</span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>f <span class="op">=</span> np.fft.rfftfreq(nfft, d<span class="op">=</span><span class="dv">1</span> <span class="op">/</span> fs)</span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>fold <span class="op">=</span> np.full(<span class="bu">len</span>(Xw), <span class="fl">2.0</span>)</span>
-<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>fold[<span class="dv">0</span>] <span class="op">=</span> <span class="fl">1.0</span></span>
-<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> nfft <span class="op">%</span> <span class="dv">2</span> <span class="op">==</span> <span class="dv">0</span>:</span>
-<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    fold[<span class="op">-</span><span class="dv">1</span>] <span class="op">=</span> <span class="fl">1.0</span></span>
-<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>peak_amplitude <span class="op">=</span> fold <span class="op">*</span> np.<span class="bu">abs</span>(Xw) <span class="op">/</span> w.<span class="bu">sum</span>()</span>
-<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>psd <span class="op">=</span> fold <span class="op">*</span> np.<span class="bu">abs</span>(Xw)<span class="op">**</span><span class="dv">2</span> <span class="op">/</span> (fs <span class="op">*</span> np.<span class="bu">sum</span>(w<span class="op">**</span><span class="dv">2</span>))</span>
-<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> fs <span class="op">/</span> nfft</span>
-<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>weighted_mean_square <span class="op">=</span> np.<span class="bu">sum</span>((w <span class="op">*</span> x)<span class="op">**</span><span class="dv">2</span>) <span class="op">/</span> np.<span class="bu">sum</span>(w<span class="op">**</span><span class="dv">2</span>)</span>
-<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> np.isclose(psd.<span class="bu">sum</span>() <span class="op">*</span> df, weighted_mean_square)</span>
-<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> np.isclose(peak_amplitude[np.argmin(<span class="bu">abs</span>(f <span class="op">-</span> <span class="dv">50</span>))], <span class="fl">0.8</span>)</span></code></pre></div>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>tone_hz <span class="op">=</span> <span class="dv">50</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>tone_amplitude <span class="op">=</span> <span class="fl">0.8</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> <span class="fl">0.2</span> <span class="op">+</span> tone_amplitude <span class="op">*</span> np.cos(<span class="dv">2</span> <span class="op">*</span> np.pi <span class="op">*</span> tone_hz <span class="op">*</span> n <span class="op">/</span> fs)</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>w <span class="op">=</span> signal.windows.hann(N, sym<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>nfft <span class="op">=</span> <span class="dv">4000</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> one_sided(x, w, fs, nfft):</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Window the record first. Padding only changes the frequency grid.</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    Xw <span class="op">=</span> np.fft.rfft(w <span class="op">*</span> x, n<span class="op">=</span>nfft)</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    f <span class="op">=</span> np.fft.rfftfreq(nfft, d<span class="op">=</span><span class="dv">1</span> <span class="op">/</span> fs)</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    <span class="co"># DC stands alone. Only an even FFT also has a Nyquist bin.</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>    fold <span class="op">=</span> np.full(<span class="bu">len</span>(Xw), <span class="fl">2.0</span>)</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    fold[<span class="dv">0</span>] <span class="op">=</span> <span class="fl">1.0</span></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> nfft <span class="op">%</span> <span class="dv">2</span> <span class="op">==</span> <span class="dv">0</span>:</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>        fold[<span class="op">-</span><span class="dv">1</span>] <span class="op">=</span> <span class="fl">1.0</span></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>    peak_amplitude <span class="op">=</span> fold <span class="op">*</span> np.<span class="bu">abs</span>(Xw) <span class="op">/</span> w.<span class="bu">sum</span>()</span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>    psd <span class="op">=</span> fold <span class="op">*</span> np.<span class="bu">abs</span>(Xw)<span class="op">**</span><span class="dv">2</span> <span class="op">/</span> (fs <span class="op">*</span> np.<span class="bu">sum</span>(w<span class="op">**</span><span class="dv">2</span>))</span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> f, peak_amplitude, psd</span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a><span class="co"># Calibrate the isolated tone only on a grid that contains it.</span></span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>f, peak_amplitude, psd <span class="op">=</span> one_sided(x, w, fs, nfft)</span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>nearest <span class="op">=</span> np.argmin(<span class="bu">abs</span>(f <span class="op">-</span> tone_hz))</span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Nearest frequency (Hz) and amplitude (V):&quot;</span>, f[nearest],</span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>      peak_amplitude[nearest])</span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> f[nearest] <span class="op">==</span> tone_hz:</span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> np.isclose(peak_amplitude[nearest], tone_amplitude, atol<span class="op">=</span><span class="fl">1e-12</span>,</span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>                      rtol<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a><span class="co"># Keep the same samples for both grids, including the alternating voltage.</span></span>
+<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a>nyquist_amplitude <span class="op">=</span> <span class="fl">0.6</span></span>
+<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a>test <span class="op">=</span> x <span class="op">+</span> nyquist_amplitude <span class="op">*</span> (<span class="op">-</span><span class="dv">1</span>)<span class="op">**</span>n</span>
+<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> size <span class="kw">in</span> (nfft, nfft <span class="op">+</span> <span class="dv">1</span>):</span>
+<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a>    f, peak_amplitude, psd <span class="op">=</span> one_sided(test, w, fs, size)</span>
+<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a>    df <span class="op">=</span> fs <span class="op">/</span> size</span>
+<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a>    power <span class="op">=</span> psd.<span class="bu">sum</span>() <span class="op">*</span> df</span>
+<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">&quot;FFT length, last bin (Hz), last and total power (V²):&quot;</span>,</span>
+<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1"></a>          size, f[<span class="op">-</span><span class="dv">1</span>], psd[<span class="op">-</span><span class="dv">1</span>] <span class="op">*</span> df, power)</span>
+<span id="cb4-46"><a href="#cb4-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-47"><a href="#cb4-47" aria-hidden="true" tabindex="-1"></a>    weighted_mean_square <span class="op">=</span> np.<span class="bu">sum</span>((w <span class="op">*</span> test)<span class="op">**</span><span class="dv">2</span>) <span class="op">/</span> np.<span class="bu">sum</span>(w<span class="op">**</span><span class="dv">2</span>)</span>
+<span id="cb4-48"><a href="#cb4-48" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> np.isclose(power, weighted_mean_square, atol<span class="op">=</span><span class="fl">1e-12</span>, rtol<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb4-49"><a href="#cb4-49" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> size <span class="op">%</span> <span class="dv">2</span> <span class="op">==</span> <span class="dv">0</span>:</span>
+<span id="cb4-50"><a href="#cb4-50" aria-hidden="true" tabindex="-1"></a>        <span class="cf">assert</span> np.isclose(peak_amplitude[<span class="op">-</span><span class="dv">1</span>], nyquist_amplitude,</span>
+<span id="cb4-51"><a href="#cb4-51" aria-hidden="true" tabindex="-1"></a>                          atol<span class="op">=</span><span class="fl">1e-12</span>, rtol<span class="op">=</span><span class="dv">0</span>)</span></code></pre></div>
 <p><strong>R:</strong></p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>fs <span class="ot">&lt;-</span> <span class="fl">1000.0</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>N <span class="ot">&lt;-</span> <span class="dv">1000</span></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">0</span><span class="sc">:</span>(N <span class="sc">-</span> <span class="dv">1</span>)</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fl">0.2</span> <span class="sc">+</span> <span class="fl">0.8</span> <span class="sc">*</span> <span class="fu">cos</span>(<span class="dv">2</span> <span class="sc">*</span> pi <span class="sc">*</span> <span class="dv">50</span> <span class="sc">*</span> n <span class="sc">/</span> fs)</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>w <span class="ot">&lt;-</span> <span class="fl">0.5</span> <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fu">cos</span>(<span class="dv">2</span> <span class="sc">*</span> pi <span class="sc">*</span> n <span class="sc">/</span> N))  <span class="co"># periodic Hann</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>nfft <span class="ot">&lt;-</span> <span class="dv">4000</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>Xw <span class="ot">&lt;-</span> <span class="fu">fft</span>(<span class="fu">c</span>(w <span class="sc">*</span> x, <span class="fu">rep</span>(<span class="dv">0</span>, nfft <span class="sc">-</span> N)))[<span class="dv">1</span><span class="sc">:</span>(nfft <span class="sc">/</span> <span class="dv">2</span> <span class="sc">+</span> <span class="dv">1</span>)]</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> (<span class="dv">0</span><span class="sc">:</span>(nfft <span class="sc">/</span> <span class="dv">2</span>)) <span class="sc">*</span> fs <span class="sc">/</span> nfft</span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>fold <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="fl">2.0</span>, <span class="fu">length</span>(Xw))</span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>fold[<span class="dv">1</span>] <span class="ot">&lt;-</span> <span class="fl">1.0</span></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>fold[<span class="fu">length</span>(fold)] <span class="ot">&lt;-</span> <span class="fl">1.0</span>  <span class="co"># even-length FFT: Nyquist is self-conjugate</span></span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>peak_amplitude <span class="ot">&lt;-</span> fold <span class="sc">*</span> <span class="fu">Mod</span>(Xw) <span class="sc">/</span> <span class="fu">sum</span>(w)</span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>psd <span class="ot">&lt;-</span> fold <span class="sc">*</span> <span class="fu">Mod</span>(Xw)<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> (fs <span class="sc">*</span> <span class="fu">sum</span>(w<span class="sc">^</span><span class="dv">2</span>))</span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> fs <span class="sc">/</span> nfft</span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>weighted_mean_square <span class="ot">&lt;-</span> <span class="fu">sum</span>((w <span class="sc">*</span> x)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> <span class="fu">sum</span>(w<span class="sc">^</span><span class="dv">2</span>)</span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(<span class="fu">sum</span>(psd) <span class="sc">*</span> df <span class="sc">-</span> weighted_mean_square) <span class="sc">&lt;</span> <span class="fl">1e-12</span>)</span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">abs</span>(peak_amplitude[<span class="fu">which.min</span>(<span class="fu">abs</span>(f <span class="sc">-</span> <span class="dv">50</span>))] <span class="sc">-</span> <span class="fl">0.8</span>) <span class="sc">&lt;</span> <span class="fl">1e-12</span>)</span></code></pre></div>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>tone_hz <span class="ot">&lt;-</span> <span class="dv">50</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>tone_amplitude <span class="ot">&lt;-</span> <span class="fl">0.8</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fl">0.2</span> <span class="sc">+</span> tone_amplitude <span class="sc">*</span> <span class="fu">cos</span>(<span class="dv">2</span> <span class="sc">*</span> pi <span class="sc">*</span> tone_hz <span class="sc">*</span> n <span class="sc">/</span> fs)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>w <span class="ot">&lt;-</span> <span class="fl">0.5</span> <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fu">cos</span>(<span class="dv">2</span> <span class="sc">*</span> pi <span class="sc">*</span> n <span class="sc">/</span> N))  <span class="co"># periodic Hann</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>nfft <span class="ot">&lt;-</span> <span class="dv">4000</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>one_sided <span class="ot">&lt;-</span> <span class="cf">function</span>(x, w, fs, nfft) {</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Window the record first. Padding only changes the frequency grid.</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  padded <span class="ot">&lt;-</span> <span class="fu">c</span>(w <span class="sc">*</span> x, <span class="fu">rep</span>(<span class="dv">0</span>, nfft <span class="sc">-</span> <span class="fu">length</span>(x)))</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  bins <span class="ot">&lt;-</span> <span class="dv">0</span><span class="sc">:</span>(nfft <span class="sc">%/%</span> <span class="dv">2</span>)</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>  Xw <span class="ot">&lt;-</span> <span class="fu">fft</span>(padded)[bins <span class="sc">+</span> <span class="dv">1</span>]</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>  f <span class="ot">&lt;-</span> bins <span class="sc">*</span> fs <span class="sc">/</span> nfft</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>  <span class="co"># DC stands alone. Only an even FFT also has a Nyquist bin.</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>  fold <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="fl">2.0</span>, <span class="fu">length</span>(Xw))</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>  fold[<span class="dv">1</span>] <span class="ot">&lt;-</span> <span class="fl">1.0</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (nfft <span class="sc">%%</span> <span class="dv">2</span> <span class="sc">==</span> <span class="dv">0</span>) {</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    fold[<span class="fu">length</span>(fold)] <span class="ot">&lt;-</span> <span class="fl">1.0</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>  peak_amplitude <span class="ot">&lt;-</span> fold <span class="sc">*</span> <span class="fu">Mod</span>(Xw) <span class="sc">/</span> <span class="fu">sum</span>(w)</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>  psd <span class="ot">&lt;-</span> fold <span class="sc">*</span> <span class="fu">Mod</span>(Xw)<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> (fs <span class="sc">*</span> <span class="fu">sum</span>(w<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">f =</span> f, <span class="at">peak_amplitude =</span> peak_amplitude, <span class="at">psd =</span> psd)</span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a><span class="co"># Calibrate the isolated tone only on a grid that contains it.</span></span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>tone <span class="ot">&lt;-</span> <span class="fu">one_sided</span>(x, w, fs, nfft)</span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>nearest <span class="ot">&lt;-</span> <span class="fu">which.min</span>(<span class="fu">abs</span>(tone<span class="sc">$</span>f <span class="sc">-</span> tone_hz))</span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Nearest frequency (Hz) and amplitude (V):&quot;</span>, tone<span class="sc">$</span>f[nearest],</span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>    tone<span class="sc">$</span>peak_amplitude[nearest], <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (tone<span class="sc">$</span>f[nearest] <span class="sc">==</span> tone_hz) {</span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="fu">abs</span>(tone<span class="sc">$</span>peak_amplitude[nearest] <span class="sc">-</span> tone_amplitude) <span class="sc">&lt;</span> <span class="fl">1e-12</span>)</span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a><span class="co"># Keep the same samples for both grids, including the alternating voltage.</span></span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a>nyquist_amplitude <span class="ot">&lt;-</span> <span class="fl">0.6</span></span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a>test <span class="ot">&lt;-</span> x <span class="sc">+</span> nyquist_amplitude <span class="sc">*</span> (<span class="sc">-</span><span class="dv">1</span>)<span class="sc">^</span>n</span>
+<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (size <span class="cf">in</span> <span class="fu">c</span>(nfft, nfft <span class="sc">+</span> <span class="dv">1</span>)) {</span>
+<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a>  spectrum <span class="ot">&lt;-</span> <span class="fu">one_sided</span>(test, w, fs, size)</span>
+<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a>  last <span class="ot">&lt;-</span> <span class="fu">length</span>(spectrum<span class="sc">$</span>f)</span>
+<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a>  df <span class="ot">&lt;-</span> fs <span class="sc">/</span> size</span>
+<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a>  power <span class="ot">&lt;-</span> <span class="fu">sum</span>(spectrum<span class="sc">$</span>psd) <span class="sc">*</span> df</span>
+<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&quot;FFT length, last bin (Hz), last and total power (V²):&quot;</span>,</span>
+<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a>      size, spectrum<span class="sc">$</span>f[last], spectrum<span class="sc">$</span>psd[last] <span class="sc">*</span> df, power, <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a>  weighted_mean_square <span class="ot">&lt;-</span> <span class="fu">sum</span>((w <span class="sc">*</span> test)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> <span class="fu">sum</span>(w<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="fu">abs</span>(power <span class="sc">-</span> weighted_mean_square) <span class="sc">&lt;</span> <span class="fl">1e-12</span>)</span>
+<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (size <span class="sc">%%</span> <span class="dv">2</span> <span class="sc">==</span> <span class="dv">0</span>) {</span>
+<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a>    <span class="fu">stopifnot</span>(<span class="fu">abs</span>(spectrum<span class="sc">$</span>peak_amplitude[last] <span class="sc">-</span> nyquist_amplitude) <span class="sc">&lt;</span> <span class="fl">1e-12</span>)</span>
+<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
 </div>
 <p>The exact discrete identity uses <span class="math inline">\(\sum_k\hat S[k]\Delta f\)</span>. Trapezoidal
 integration halves endpoint contributions and can differ substantially
@@ -3740,26 +3812,38 @@ conversion performs roughly the necessary work at the input/output
 rates. In practice, a library such as
 <code>scipy.signal.resample_poly</code> designs or accepts an FIR window
 and applies the polyphase structure.</p>
-<p>This base R reference makes the anti-alias step visible before
-changing the time grid, then uses linear interpolation. It is
-deliberately not an optimised polyphase implementation and does not
-reproduce Python’s filter response or boundary handling. Production code
-should use a tested polyphase routine and inspect its boundary
-convention and response.</p>
+<p>Both examples use whole-number rates in hertz and a one-second input.
+Output times start at zero and run up to, but exclude, the end of the
+record. Change only <code>fs_out</code> to 32,000 Hz to get 32,000
+samples instead of 44,100. The Python ratio then reduces to <span class="math inline">\(2/3\)</span>, and R places output samples 1.5
+input sample intervals apart. The R reference filters before linear
+interpolation. Its short filter and endpoint extension differ from
+Python’s polyphase filter and padding. Compare the grids separately from
+the signal values.</p>
 <div class="code-group">
 <p><strong>Python:</strong></p>
-<div class="sourceCode" id="cb14"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy <span class="im">import</span> signal</span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>fs_in <span class="op">=</span> <span class="fl">48_000.0</span></span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>fs_out <span class="op">=</span> <span class="fl">44_100.0</span></span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> np.zeros(<span class="dv">48_000</span>)  <span class="co"># one second of illustrative input at fs_in</span></span>
-<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="co"># 48 kHz -&gt; 44.1 kHz. The output length is approximately len(x) * 147 / 160.</span></span>
-<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> signal.resample_poly(x, up<span class="op">=</span><span class="dv">147</span>, down<span class="op">=</span><span class="dv">160</span>, window<span class="op">=</span>(<span class="st">&quot;kaiser&quot;</span>, <span class="fl">8.6</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> math <span class="im">import</span> gcd</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy <span class="im">import</span> signal</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>fs_in <span class="op">=</span> <span class="dv">48_000</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>fs_out <span class="op">=</span> <span class="dv">44_100</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> np.zeros(fs_in)  <span class="co"># one second</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>common <span class="op">=</span> gcd(fs_in, fs_out)</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>up <span class="op">=</span> fs_out <span class="op">//</span> common</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>down <span class="op">=</span> fs_in <span class="op">//</span> common</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> signal.resample_poly(x, up, down, window<span class="op">=</span>(<span class="st">&quot;kaiser&quot;</span>, <span class="fl">8.6</span>))</span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Count output instants in the half-open record, rounding up if necessary.</span></span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>expected <span class="op">=</span> (<span class="bu">len</span>(x) <span class="op">*</span> up <span class="op">+</span> down <span class="op">-</span> <span class="dv">1</span>) <span class="op">//</span> down</span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Ratio, output rate (Hz) and samples:&quot;</span>, up <span class="op">/</span> down, fs_out, <span class="bu">len</span>(y))</span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">len</span>(y) <span class="op">==</span> expected</span></code></pre></div>
 <p><strong>R:</strong></p>
-<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>fs_in <span class="ot">&lt;-</span> <span class="fl">48000.0</span></span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>fs_out <span class="ot">&lt;-</span> <span class="fl">44100.0</span></span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">numeric</span>(fs_in)  <span class="co"># one second of illustrative input at fs_in</span></span>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>fs_in <span class="ot">&lt;-</span> <span class="dv">48000</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>fs_out <span class="ot">&lt;-</span> <span class="dv">44100</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">numeric</span>(fs_in)  <span class="co"># one second</span></span>
 <span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="co"># A short reference low-pass at the lower Nyquist frequency.</span></span>
 <span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>numtaps <span class="ot">&lt;-</span> <span class="dv">161</span></span>
@@ -3772,12 +3856,14 @@ convention and response.</p>
 <span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>h <span class="ot">&lt;-</span> h <span class="sc">/</span> <span class="fu">sum</span>(h)</span>
 <span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>x_filtered <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">filter</span>(x, h, <span class="at">sides =</span> <span class="dv">2</span>))</span>
 <span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a><span class="co"># 48 kHz -&gt; 44.1 kHz. The output length is approximately 48,000 * 147 / 160.</span></span>
-<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>t_in <span class="ot">&lt;-</span> <span class="dv">0</span><span class="sc">:</span>(<span class="fu">length</span>(x) <span class="sc">-</span> <span class="dv">1</span>)</span>
-<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>t_out <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="fu">length</span>(x) <span class="sc">-</span> <span class="dv">1</span>, <span class="at">by =</span> <span class="dv">160</span> <span class="sc">/</span> <span class="dv">147</span>)</span>
-<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>valid <span class="ot">&lt;-</span> <span class="sc">!</span><span class="fu">is.na</span>(x_filtered)</span>
-<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">approx</span>(t_in[valid], x_filtered[valid], <span class="at">xout =</span> t_out, <span class="at">rule =</span> <span class="dv">2</span>)<span class="sc">$</span>y</span>
-<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">length</span>(y) <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">44100</span>, <span class="dv">44101</span>))</span></code></pre></div>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Express the output grid in input sample intervals.</span></span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>expected <span class="ot">&lt;-</span> <span class="fu">ceiling</span>(<span class="fu">length</span>(x) <span class="sc">*</span> fs_out <span class="sc">/</span> fs_in)</span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>t_in <span class="ot">&lt;-</span> <span class="fu">seq_along</span>(x) <span class="sc">-</span> <span class="dv">1</span></span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>t_out <span class="ot">&lt;-</span> (<span class="fu">seq_len</span>(expected) <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> fs_in <span class="sc">/</span> fs_out</span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a>valid <span class="ot">&lt;-</span> <span class="sc">!</span><span class="fu">is.na</span>(x_filtered)</span>
+<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">approx</span>(t_in[valid], x_filtered[valid], <span class="at">xout =</span> t_out, <span class="at">rule =</span> <span class="dv">2</span>)<span class="sc">$</span>y</span>
+<span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Output rate (Hz) and samples:&quot;</span>, fs_out, <span class="fu">length</span>(y), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb15-23"><a href="#cb15-23" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">length</span>(y) <span class="sc">==</span> expected, <span class="fu">tail</span>(t_out, <span class="dv">1</span>) <span class="sc">&lt;</span> <span class="fu">length</span>(x))</span></code></pre></div>
 </div>
 <p>The conversion filter’s passband and stopband must be specified
 relative to the lower of the two relevant Nyquist limits. Inspect the
@@ -4687,9 +4773,8 @@ Hann window again during synthesis changes the product: with <span class="math i
 D[q]=w^2[n]+w^2\left[n+\frac{N}{2}\right],
 \]</span></p>
 <p>which is not constant. For <span class="math inline">\(N=8\)</span>,
-the window values are approximately <span class="math inline">\([0,0.1464,0.5,0.8536,1,0.8536,0.5,0.1464]\)</span>.
-The squared overlap sum is <span class="math inline">\(1\)</span> at one
-phase, <span class="math inline">\(0.75\)</span> at the next, <span class="math inline">\(0.5\)</span> at the middle, and then mirrors back
+the window rises from zero through <span class="math inline">\(0.1464\)</span>, <span class="math inline">\(0.5\)</span>, and <span class="math inline">\(0.8536\)</span> to one, then falls through <span class="math inline">\(0.8536\)</span>, <span class="math inline">\(0.5\)</span>, and <span class="math inline">\(0.1464\)</span> (rounded). The squared overlap sum
+is <span class="math inline">\(1\)</span> at one phase, <span class="math inline">\(0.75\)</span> at the next, <span class="math inline">\(0.5\)</span> at the middle, and then mirrors back
 to <span class="math inline">\(0.75\)</span>. Raw overlap-add therefore
 imposes a periodic amplitude modulation. A library using the same Hann
 window on both sides can still reconstruct by dividing by this
@@ -5181,22 +5266,25 @@ shared seed.</p>
 <span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>duration <span class="op">=</span> <span class="fl">8.0</span></span>
 <span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>t <span class="op">=</span> np.arange(<span class="fl">0.0</span>, duration, <span class="fl">1.0</span> <span class="op">/</span> fs)</span>
 <span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a><span class="co"># A wanted vibration tone, an interference tone, and broadband noise.</span></span>
-<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> (</span>
-<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>    <span class="fl">0.8</span> <span class="op">*</span> np.sin(<span class="dv">2</span> <span class="op">*</span> np.pi <span class="op">*</span> <span class="fl">730.0</span> <span class="op">*</span> t)</span>
-<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">+</span> <span class="fl">0.25</span> <span class="op">*</span> np.sin(<span class="dv">2</span> <span class="op">*</span> np.pi <span class="op">*</span> <span class="fl">2_400.0</span> <span class="op">*</span> t <span class="op">+</span> <span class="fl">0.4</span>)</span>
-<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">+</span> <span class="fl">0.08</span> <span class="op">*</span> rng.normal(size<span class="op">=</span>t.size)</span>
-<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Reuse this tone definition when moving the interference frequency.</span></span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> interference_tone(frequency):</span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="fl">0.25</span> <span class="op">*</span> np.sin(<span class="dv">2</span> <span class="op">*</span> np.pi <span class="op">*</span> frequency <span class="op">*</span> t <span class="op">+</span> <span class="fl">0.4</span>)</span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a>background <span class="op">=</span> <span class="fl">0.8</span> <span class="op">*</span> np.sin(<span class="dv">2</span> <span class="op">*</span> np.pi <span class="op">*</span> <span class="fl">730.0</span> <span class="op">*</span> t) <span class="op">+</span> <span class="fl">0.08</span> <span class="op">*</span> rng.normal(size<span class="op">=</span>t.size)</span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> background <span class="op">+</span> interference_tone(<span class="fl">2_400.0</span>)</span></code></pre></div>
 <p><strong>R:</strong></p>
 <div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
 <span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>fs <span class="ot">&lt;-</span> <span class="fl">12000.0</span></span>
 <span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>duration <span class="ot">&lt;-</span> <span class="fl">8.0</span></span>
 <span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>t <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="fl">0.0</span>, duration <span class="sc">-</span> <span class="fl">1.0</span> <span class="sc">/</span> fs, <span class="at">by =</span> <span class="fl">1.0</span> <span class="sc">/</span> fs)</span>
 <span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a><span class="co"># A wanted vibration tone, an interference tone, and broadband noise.</span></span>
-<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fl">0.8</span> <span class="sc">*</span> <span class="fu">sin</span>(<span class="dv">2</span> <span class="sc">*</span> pi <span class="sc">*</span> <span class="fl">730.0</span> <span class="sc">*</span> t) <span class="sc">+</span></span>
-<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>  <span class="fl">0.25</span> <span class="sc">*</span> <span class="fu">sin</span>(<span class="dv">2</span> <span class="sc">*</span> pi <span class="sc">*</span> <span class="fl">2400.0</span> <span class="sc">*</span> t <span class="sc">+</span> <span class="fl">0.4</span>) <span class="sc">+</span></span>
-<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>  <span class="fl">0.08</span> <span class="sc">*</span> <span class="fu">rnorm</span>(<span class="fu">length</span>(t))</span></code></pre></div>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Reuse this tone definition when moving the interference frequency.</span></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>interference_tone <span class="ot">&lt;-</span> <span class="cf">function</span>(frequency) {</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>  <span class="fl">0.25</span> <span class="sc">*</span> <span class="fu">sin</span>(<span class="dv">2</span> <span class="sc">*</span> pi <span class="sc">*</span> frequency <span class="sc">*</span> t <span class="sc">+</span> <span class="fl">0.4</span>)</span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>background <span class="ot">&lt;-</span> <span class="fl">0.8</span> <span class="sc">*</span> <span class="fu">sin</span>(<span class="dv">2</span> <span class="sc">*</span> pi <span class="sc">*</span> <span class="fl">730.0</span> <span class="sc">*</span> t) <span class="sc">+</span> <span class="fl">0.08</span> <span class="sc">*</span> <span class="fu">rnorm</span>(<span class="fu">length</span>(t))</span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> background <span class="sc">+</span> <span class="fu">interference_tone</span>(<span class="fl">2400.0</span>)</span></code></pre></div>
 </div>
 <p>The test has known truth: 730 Hz and 2.4 kHz tones, plus noise with
 known variance. It is deliberately not an integer number of cycles in
@@ -5268,10 +5356,11 @@ the R calculation:</p>
 <span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Whole-bin-centre convention; density is already one-sided.</span></span>
 <span id="cb24-14"><a href="#cb24-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> density[mask].<span class="bu">sum</span>() <span class="op">*</span> (frequency[<span class="dv">1</span>] <span class="op">-</span> frequency[<span class="dv">0</span>])</span>
 <span id="cb24-15"><a href="#cb24-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-16"><a href="#cb24-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;730-Hz band power:&quot;</span>, band_power(f, pxx, <span class="dv">700</span>, <span class="dv">760</span>))</span>
-<span id="cb24-17"><a href="#cb24-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;2.4-kHz band power:&quot;</span>, band_power(f, pxx, <span class="dv">2_350</span>, <span class="dv">2_450</span>))</span>
-<span id="cb24-18"><a href="#cb24-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;total estimated mean square:&quot;</span>, pxx.<span class="bu">sum</span>() <span class="op">*</span> (f[<span class="dv">1</span>] <span class="op">-</span> f[<span class="dv">0</span>]))</span>
-<span id="cb24-19"><a href="#cb24-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;time-domain variance:&quot;</span>, np.var(y))</span></code></pre></div>
+<span id="cb24-16"><a href="#cb24-16" aria-hidden="true" tabindex="-1"></a>bands <span class="op">=</span> {<span class="st">&quot;wanted&quot;</span>: (<span class="dv">700</span>, <span class="dv">760</span>), <span class="st">&quot;interference&quot;</span>: (<span class="dv">2_350</span>, <span class="dv">2_450</span>)}</span>
+<span id="cb24-17"><a href="#cb24-17" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, (lo, hi) <span class="kw">in</span> bands.items():</span>
+<span id="cb24-18"><a href="#cb24-18" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(name, <span class="st">&quot;band power:&quot;</span>, band_power(f, pxx, lo, hi))</span>
+<span id="cb24-19"><a href="#cb24-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;total estimated mean square:&quot;</span>, pxx.<span class="bu">sum</span>() <span class="op">*</span> (f[<span class="dv">1</span>] <span class="op">-</span> f[<span class="dv">0</span>]))</span>
+<span id="cb24-20"><a href="#cb24-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;time-domain variance:&quot;</span>, np.var(y))</span></code></pre></div>
 <p><strong>R:</strong></p>
 <div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>estimate <span class="ot">&lt;-</span> <span class="fu">welch_psd</span>(y, fs, <span class="at">nperseg =</span> <span class="dv">16384</span>, <span class="at">noverlap =</span> <span class="dv">8192</span>)</span>
 <span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> estimate<span class="sc">$</span>f</span>
@@ -5282,10 +5371,13 @@ the R calculation:</p>
 <span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sum</span>(density[mask]) <span class="sc">*</span> (frequency[<span class="dv">2</span>] <span class="sc">-</span> frequency[<span class="dv">1</span>])</span>
 <span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>}</span>
 <span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;730-Hz band power:&quot;</span>, <span class="fu">band_power</span>(f, pxx, <span class="dv">700</span>, <span class="dv">760</span>), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
-<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;2.4-kHz band power:&quot;</span>, <span class="fu">band_power</span>(f, pxx, <span class="dv">2350</span>, <span class="dv">2450</span>), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
-<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;total estimated mean square:&quot;</span>, <span class="fu">sum</span>(pxx) <span class="sc">*</span> (f[<span class="dv">2</span>] <span class="sc">-</span> f[<span class="dv">1</span>]), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
-<span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;time-domain variance:&quot;</span>, <span class="fu">var</span>(y), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a>bands <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">wanted =</span> <span class="fu">c</span>(<span class="dv">700</span>, <span class="dv">760</span>), <span class="at">interference =</span> <span class="fu">c</span>(<span class="dv">2350</span>, <span class="dv">2450</span>))</span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (name <span class="cf">in</span> <span class="fu">names</span>(bands)) {</span>
+<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a>  band <span class="ot">&lt;-</span> bands[[name]]</span>
+<span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(name, <span class="st">&quot;band power:&quot;</span>, <span class="fu">band_power</span>(f, pxx, band[<span class="dv">1</span>], band[<span class="dv">2</span>]), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb25-14"><a href="#cb25-14" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb25-15"><a href="#cb25-15" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;total estimated mean square:&quot;</span>, <span class="fu">sum</span>(pxx) <span class="sc">*</span> (f[<span class="dv">2</span>] <span class="sc">-</span> f[<span class="dv">1</span>]), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb25-16"><a href="#cb25-16" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;time-domain variance:&quot;</span>, <span class="fu">var</span>(y), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
 </div>
 <p>The bin-summed Welch PSD and time-domain variance should be close,
 subject to segment detrending, window weighting, and the fact that
@@ -5298,68 +5390,87 @@ convention includes a whole bin if its centre falls within the stated
 band, so changing FFT length can move a boundary bin in or out.</p>
 <h2 data-number="13.10" role="heading" aria-level="3" id="compare-noisy-before-and-after-bands"><span class="header-section-number">13.10</span> Compare Noisy Before and
 After Bands</h2>
-<p>Make an explicit trial decision for this synthetic example: require
-at least 20 dB reduction in integrated 2,350–2,450 Hz power and no more
-than 0.4 dB change in 700–760 Hz power, for interference at both 2,400
-and 2,405 Hz. The 20 dB target means a 100-fold power reduction; the 0.4
-dB limit admits the R path’s known gain. These are demonstration
-criteria, not sensor or regulatory limits. Use the same seeded noise in
-each frequency trial, remove one second from each end after offline
-filtering, and compare the same interior samples before filtering. The
-Welch settings and whole-bin convention remain as above. Power is in
-squared input units, and the ratio uses <span class="math inline">\(10\log_{10}\)</span>.</p>
+<p>For both 2,400 and 2,405 Hz interference, require at least 20 dB
+reduction in 2,350–2,450 Hz power and at most 0.4 dB change in 700–760
+Hz power. The first limit means a hundredfold reduction. The second
+admits the R path’s gain. These are demonstration criteria. Compare the
+same six-second interior before and after filtering, dropping one second
+at each end. Use the same seeded background, Welch settings, and
+whole-bin convention in each trial. Power is in squared input units and
+the ratio uses <span class="math inline">\(10\log_{10}\)</span>.</p>
+<p>Reverse the band order to test the named limits. The wanted band
+still uses the absolute change and the interference band still requires
+at most −20 dB. R starts each pass at zero. Carrying the forward state
+into the reverse pass would change the transient at the end of the
+record. Reverse the second output to restore time order.</p>
 <div class="code-group">
 <p><strong>Python:</strong></p>
-<div class="sourceCode" id="cb26"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> interference_hz <span class="kw">in</span> (<span class="fl">2_400.0</span>, <span class="fl">2_405.0</span>):</span>
-<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>    trial <span class="op">=</span> (x <span class="op">-</span> <span class="fl">0.25</span> <span class="op">*</span> np.sin(<span class="dv">2</span> <span class="op">*</span> np.pi <span class="op">*</span> <span class="dv">2_400</span> <span class="op">*</span> t <span class="op">+</span> <span class="fl">0.4</span>)</span>
-<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>             <span class="op">+</span> <span class="fl">0.25</span> <span class="op">*</span> np.sin(<span class="dv">2</span> <span class="op">*</span> np.pi <span class="op">*</span> interference_hz <span class="op">*</span> t <span class="op">+</span> <span class="fl">0.4</span>))</span>
-<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>    filtered <span class="op">=</span> signal.sosfiltfilt(sos, trial)</span>
-<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>    interior <span class="op">=</span> <span class="bu">slice</span>(<span class="bu">int</span>(fs), <span class="op">-</span><span class="bu">int</span>(fs))</span>
-<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>    f, before <span class="op">=</span> signal.welch(trial[interior], fs<span class="op">=</span>fs, window<span class="op">=</span><span class="st">&quot;hann&quot;</span>,</span>
-<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>                             nperseg<span class="op">=</span><span class="dv">16_384</span>, noverlap<span class="op">=</span><span class="dv">8_192</span>,</span>
-<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>                             detrend<span class="op">=</span><span class="st">&quot;constant&quot;</span>, scaling<span class="op">=</span><span class="st">&quot;density&quot;</span>)</span>
-<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>    _, after <span class="op">=</span> signal.welch(filtered[interior], fs<span class="op">=</span>fs, window<span class="op">=</span><span class="st">&quot;hann&quot;</span>,</span>
-<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a>                            nperseg<span class="op">=</span><span class="dv">16_384</span>, noverlap<span class="op">=</span><span class="dv">8_192</span>,</span>
-<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a>                            detrend<span class="op">=</span><span class="st">&quot;constant&quot;</span>, scaling<span class="op">=</span><span class="st">&quot;density&quot;</span>)</span>
-<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a>    changes <span class="op">=</span> []</span>
-<span id="cb26-13"><a href="#cb26-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> lo, hi <span class="kw">in</span> ((<span class="dv">700</span>, <span class="dv">760</span>), (<span class="dv">2_350</span>, <span class="dv">2_450</span>)):</span>
-<span id="cb26-14"><a href="#cb26-14" aria-hidden="true" tabindex="-1"></a>        pre <span class="op">=</span> band_power(f, before, lo, hi)</span>
-<span id="cb26-15"><a href="#cb26-15" aria-hidden="true" tabindex="-1"></a>        post <span class="op">=</span> band_power(f, after, lo, hi)</span>
-<span id="cb26-16"><a href="#cb26-16" aria-hidden="true" tabindex="-1"></a>        change_db <span class="op">=</span> <span class="dv">10</span> <span class="op">*</span> np.log10(post <span class="op">/</span> pre)</span>
-<span id="cb26-17"><a href="#cb26-17" aria-hidden="true" tabindex="-1"></a>        changes.append(change_db)</span>
-<span id="cb26-18"><a href="#cb26-18" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(interference_hz, lo, pre, post, change_db)</span>
-<span id="cb26-19"><a href="#cb26-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="bu">abs</span>(changes[<span class="dv">0</span>]) <span class="op">&lt;=</span> <span class="fl">0.4</span> <span class="kw">and</span> changes[<span class="dv">1</span>] <span class="op">&lt;=</span> <span class="op">-</span><span class="dv">20</span></span></code></pre></div>
+<div class="sourceCode" id="cb26"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>wanted_limit_db <span class="op">=</span> <span class="fl">0.4</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>interference_limit_db <span class="op">=</span> <span class="op">-</span><span class="dv">20</span></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>interior <span class="op">=</span> <span class="bu">slice</span>(<span class="bu">int</span>(fs), <span class="op">-</span><span class="bu">int</span>(fs))</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> interference_hz <span class="kw">in</span> (f0, <span class="fl">2_405.0</span>):</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>    trial <span class="op">=</span> background <span class="op">+</span> interference_tone(interference_hz)</span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>    filtered <span class="op">=</span> signal.sosfiltfilt(sos, trial)</span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>    f, before <span class="op">=</span> signal.welch(trial[interior], fs<span class="op">=</span>fs, window<span class="op">=</span><span class="st">&quot;hann&quot;</span>,</span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a>                             nperseg<span class="op">=</span><span class="dv">16_384</span>, noverlap<span class="op">=</span><span class="dv">8_192</span>,</span>
+<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a>                             detrend<span class="op">=</span><span class="st">&quot;constant&quot;</span>, scaling<span class="op">=</span><span class="st">&quot;density&quot;</span>)</span>
+<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a>    _, after <span class="op">=</span> signal.welch(filtered[interior], fs<span class="op">=</span>fs, window<span class="op">=</span><span class="st">&quot;hann&quot;</span>,</span>
+<span id="cb26-13"><a href="#cb26-13" aria-hidden="true" tabindex="-1"></a>                            nperseg<span class="op">=</span><span class="dv">16_384</span>, noverlap<span class="op">=</span><span class="dv">8_192</span>,</span>
+<span id="cb26-14"><a href="#cb26-14" aria-hidden="true" tabindex="-1"></a>                            detrend<span class="op">=</span><span class="st">&quot;constant&quot;</span>, scaling<span class="op">=</span><span class="st">&quot;density&quot;</span>)</span>
+<span id="cb26-15"><a href="#cb26-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-16"><a href="#cb26-16" aria-hidden="true" tabindex="-1"></a>    changes_db <span class="op">=</span> {}</span>
+<span id="cb26-17"><a href="#cb26-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> name, (lo, hi) <span class="kw">in</span> bands.items():</span>
+<span id="cb26-18"><a href="#cb26-18" aria-hidden="true" tabindex="-1"></a>        pre <span class="op">=</span> band_power(f, before, lo, hi)</span>
+<span id="cb26-19"><a href="#cb26-19" aria-hidden="true" tabindex="-1"></a>        post <span class="op">=</span> band_power(f, after, lo, hi)</span>
+<span id="cb26-20"><a href="#cb26-20" aria-hidden="true" tabindex="-1"></a>        changes_db[name] <span class="op">=</span> <span class="dv">10</span> <span class="op">*</span> np.log10(post <span class="op">/</span> pre)</span>
+<span id="cb26-21"><a href="#cb26-21" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f&quot;</span><span class="sc">{</span>interference_hz<span class="sc">:g}</span><span class="ss"> Hz, </span><span class="sc">{</span>name<span class="sc">}</span><span class="ss"> (</span><span class="sc">{</span>lo<span class="sc">}</span><span class="ss">–</span><span class="sc">{</span>hi<span class="sc">}</span><span class="ss"> Hz): &quot;</span></span>
+<span id="cb26-22"><a href="#cb26-22" aria-hidden="true" tabindex="-1"></a>              <span class="ss">f&quot;power </span><span class="sc">{</span>pre<span class="sc">:.6g}</span><span class="ss"> to </span><span class="sc">{</span>post<span class="sc">:.6g}</span><span class="ss">, change </span><span class="sc">{</span>changes_db[name]<span class="sc">:+.3f}</span><span class="ss"> dB&quot;</span>)</span>
+<span id="cb26-23"><a href="#cb26-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-24"><a href="#cb26-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="bu">abs</span>(changes_db[<span class="st">&quot;wanted&quot;</span>]) <span class="op">&lt;=</span> wanted_limit_db</span>
+<span id="cb26-25"><a href="#cb26-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> changes_db[<span class="st">&quot;interference&quot;</span>] <span class="op">&lt;=</span> interference_limit_db</span></code></pre></div>
 <p><strong>R:</strong></p>
-<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (interference_hz <span class="cf">in</span> <span class="fu">c</span>(<span class="dv">2400</span>, <span class="dv">2405</span>)) {</span>
-<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>  trial <span class="ot">&lt;-</span> x <span class="sc">-</span> <span class="fl">0.25</span> <span class="sc">*</span> <span class="fu">sin</span>(<span class="dv">2</span> <span class="sc">*</span> pi <span class="sc">*</span> <span class="dv">2400</span> <span class="sc">*</span> t <span class="sc">+</span> <span class="fl">0.4</span>) <span class="sc">+</span></span>
-<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>    <span class="fl">0.25</span> <span class="sc">*</span> <span class="fu">sin</span>(<span class="dv">2</span> <span class="sc">*</span> pi <span class="sc">*</span> interference_hz <span class="sc">*</span> t <span class="sc">+</span> <span class="fl">0.4</span>)</span>
-<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>  filtered <span class="ot">&lt;-</span> <span class="fu">rev</span>(<span class="fu">iir_filter</span>(<span class="fu">rev</span>(<span class="fu">iir_filter</span>(trial, b, a)<span class="sc">$</span>y), b, a)<span class="sc">$</span>y)</span>
-<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>  interior <span class="ot">&lt;-</span> (<span class="fu">as.integer</span>(fs) <span class="sc">+</span> <span class="dv">1</span>)<span class="sc">:</span>(<span class="fu">length</span>(trial) <span class="sc">-</span> <span class="fu">as.integer</span>(fs))</span>
-<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>  before <span class="ot">&lt;-</span> <span class="fu">welch_psd</span>(trial[interior], fs, <span class="dv">16384</span>, <span class="dv">8192</span>)</span>
-<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>  after <span class="ot">&lt;-</span> <span class="fu">welch_psd</span>(filtered[interior], fs, <span class="dv">16384</span>, <span class="dv">8192</span>)</span>
-<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>  changes <span class="ot">&lt;-</span> <span class="fu">numeric</span>(<span class="dv">2</span>)</span>
-<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>  bands <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="fu">c</span>(<span class="dv">700</span>, <span class="dv">760</span>), <span class="fu">c</span>(<span class="dv">2350</span>, <span class="dv">2450</span>))</span>
-<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">seq_along</span>(bands)) {</span>
-<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a>    band <span class="ot">&lt;-</span> bands[[i]]</span>
-<span id="cb27-12"><a href="#cb27-12" aria-hidden="true" tabindex="-1"></a>    pre <span class="ot">&lt;-</span> <span class="fu">band_power</span>(before<span class="sc">$</span>f, before<span class="sc">$</span>psd, band[<span class="dv">1</span>], band[<span class="dv">2</span>])</span>
-<span id="cb27-13"><a href="#cb27-13" aria-hidden="true" tabindex="-1"></a>    post <span class="ot">&lt;-</span> <span class="fu">band_power</span>(after<span class="sc">$</span>f, after<span class="sc">$</span>psd, band[<span class="dv">1</span>], band[<span class="dv">2</span>])</span>
-<span id="cb27-14"><a href="#cb27-14" aria-hidden="true" tabindex="-1"></a>    changes[i] <span class="ot">&lt;-</span> <span class="dv">10</span> <span class="sc">*</span> <span class="fu">log10</span>(post <span class="sc">/</span> pre)</span>
-<span id="cb27-15"><a href="#cb27-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">cat</span>(interference_hz, band[<span class="dv">1</span>], pre, post, changes[i], <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
-<span id="cb27-16"><a href="#cb27-16" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb27-17"><a href="#cb27-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="fu">abs</span>(changes[<span class="dv">1</span>]) <span class="sc">&lt;=</span> <span class="fl">0.4</span>, changes[<span class="dv">2</span>] <span class="sc">&lt;=</span> <span class="sc">-</span><span class="dv">20</span>)</span>
-<span id="cb27-18"><a href="#cb27-18" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>wanted_limit_db <span class="ot">&lt;-</span> <span class="fl">0.4</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>interference_limit_db <span class="ot">&lt;-</span> <span class="sc">-</span><span class="dv">20</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>interior <span class="ot">&lt;-</span> (<span class="fu">as.integer</span>(fs) <span class="sc">+</span> <span class="dv">1</span>)<span class="sc">:</span>(<span class="fu">length</span>(x) <span class="sc">-</span> <span class="fu">as.integer</span>(fs))</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (interference_hz <span class="cf">in</span> <span class="fu">c</span>(f0, <span class="dv">2405</span>)) {</span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>  trial <span class="ot">&lt;-</span> background <span class="sc">+</span> <span class="fu">interference_tone</span>(interference_hz)</span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Each call starts from zero, including the pass on reversed samples.</span></span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>  forward <span class="ot">&lt;-</span> <span class="fu">iir_filter</span>(trial, b, a)<span class="sc">$</span>y</span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>  backward <span class="ot">&lt;-</span> <span class="fu">iir_filter</span>(<span class="fu">rev</span>(forward), b, a)<span class="sc">$</span>y</span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a>  filtered <span class="ot">&lt;-</span> <span class="fu">rev</span>(backward)</span>
+<span id="cb27-12"><a href="#cb27-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-13"><a href="#cb27-13" aria-hidden="true" tabindex="-1"></a>  before <span class="ot">&lt;-</span> <span class="fu">welch_psd</span>(trial[interior], fs, <span class="dv">16384</span>, <span class="dv">8192</span>)</span>
+<span id="cb27-14"><a href="#cb27-14" aria-hidden="true" tabindex="-1"></a>  after <span class="ot">&lt;-</span> <span class="fu">welch_psd</span>(filtered[interior], fs, <span class="dv">16384</span>, <span class="dv">8192</span>)</span>
+<span id="cb27-15"><a href="#cb27-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-16"><a href="#cb27-16" aria-hidden="true" tabindex="-1"></a>  changes_db <span class="ot">&lt;-</span> <span class="fu">numeric</span>()</span>
+<span id="cb27-17"><a href="#cb27-17" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (name <span class="cf">in</span> <span class="fu">names</span>(bands)) {</span>
+<span id="cb27-18"><a href="#cb27-18" aria-hidden="true" tabindex="-1"></a>    band <span class="ot">&lt;-</span> bands[[name]]</span>
+<span id="cb27-19"><a href="#cb27-19" aria-hidden="true" tabindex="-1"></a>    pre <span class="ot">&lt;-</span> <span class="fu">band_power</span>(before<span class="sc">$</span>f, before<span class="sc">$</span>psd, band[<span class="dv">1</span>], band[<span class="dv">2</span>])</span>
+<span id="cb27-20"><a href="#cb27-20" aria-hidden="true" tabindex="-1"></a>    post <span class="ot">&lt;-</span> <span class="fu">band_power</span>(after<span class="sc">$</span>f, after<span class="sc">$</span>psd, band[<span class="dv">1</span>], band[<span class="dv">2</span>])</span>
+<span id="cb27-21"><a href="#cb27-21" aria-hidden="true" tabindex="-1"></a>    changes_db[name] <span class="ot">&lt;-</span> <span class="dv">10</span> <span class="sc">*</span> <span class="fu">log10</span>(post <span class="sc">/</span> pre)</span>
+<span id="cb27-22"><a href="#cb27-22" aria-hidden="true" tabindex="-1"></a>    <span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;%g Hz, %s (%g–%g Hz): power %.6g to %.6g, change %+.3f dB</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb27-23"><a href="#cb27-23" aria-hidden="true" tabindex="-1"></a>                interference_hz, name, band[<span class="dv">1</span>], band[<span class="dv">2</span>], pre, post,</span>
+<span id="cb27-24"><a href="#cb27-24" aria-hidden="true" tabindex="-1"></a>                changes_db[name]))</span>
+<span id="cb27-25"><a href="#cb27-25" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb27-26"><a href="#cb27-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-27"><a href="#cb27-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="fu">abs</span>(changes_db[<span class="st">&quot;wanted&quot;</span>]) <span class="sc">&lt;=</span> wanted_limit_db,</span>
+<span id="cb27-28"><a href="#cb27-28" aria-hidden="true" tabindex="-1"></a>            changes_db[<span class="st">&quot;interference&quot;</span>] <span class="sc">&lt;=</span> interference_limit_db)</span>
+<span id="cb27-29"><a href="#cb27-29" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
 </div>
-<p>With these seeds, the Python wanted-band powers are approximately
-0.32030 before and 0.32023 after, and R gives 0.32006 and 0.34369. The
-2,400 Hz interference-band powers are 0.03159 to 0.0000166 in Python and
-0.03124 to 0.0000184 in R; at 2,405 Hz they are 0.03160 to 0.0000302 and
-0.03138 to 0.0000325. Both pass these trial limits, but the detuned
-residual is larger. The two generators use different noise samples.
-These bands include broadband noise and leakage, not just tone power;
-neither a 5 Hz test nor one noise realisation establishes performance
-over a drift range, other noise levels, or finite-record edges. Test
-those conditions and the actual calibrated sensor requirements before
-deployment.</p>
+<p>The wanted band changes from 0.32030 to 0.32023 in Python and from
+0.32006 to 0.34369 in R. At 2,400 Hz, interference-band power falls from
+0.03159 to 0.0000166 in Python and from 0.03124 to 0.0000184 in R. At
+2,405 Hz the respective pairs are 0.03160 to 0.0000302 and 0.03138 to
+0.0000325.</p>
+<p>Both trials pass, but detuning leaves more residual power. Each
+generator produces different noise. The bands include broadband noise
+and leakage alongside the tones. Before deployment, test the full drift
+range, other noise levels, and record edges against the calibrated
+sensor requirements.</p>
 <h2 data-number="13.11" role="heading" aria-level="3" id="validate-against-a-causal-block-path"><span class="header-section-number">13.11</span> Validate Against a Causal
 Block Path</h2>
 <p>The R streaming check uses the same recurrence and carries its two
