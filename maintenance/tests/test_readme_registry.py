@@ -75,7 +75,7 @@ class ReadmeRegistryTests(unittest.TestCase):
             key=lambda doc: (doc.catalogue_title or doc.title).casefold(),
         )
         self.assertEqual(len(parser.rows), len(expected))
-        self.assertEqual(set(parser.categories), {doc.category for doc in expected})
+        self.assertEqual(set(parser.categories), {category for doc in expected for category in doc.memberships()})
         readme = registry.README.read_text(encoding="utf-8")
         block = readme.split(registry.markers("PRIMER CATALOGUE")[0], 1)[1]
         block = block.split(registry.markers("PRIMER CATALOGUE")[1], 1)[0]
@@ -83,9 +83,11 @@ class ReadmeRegistryTests(unittest.TestCase):
         for row, doc in zip(parser.rows, expected):
             with self.subTest(primer=doc.title):
                 self.assertEqual(row["title"], doc.catalogue_title or doc.title)
-                self.assertEqual(row["links"], ["./" + doc.html] + (["./" + doc.pdf] if doc.pdf else []))
+                self.assertEqual(row["links"][:2], ["./" + doc.html] + (["./" + doc.pdf] if doc.pdf else []))
                 self.assertEqual(row["date"], dates[doc][1])
-                self.assertIn(doc.category, row["text"])
+                for category in doc.memberships():
+                    self.assertIn(category, row["text"])
+                    self.assertIn(category, next(line for line in block.splitlines() if f"({doc.html})" in line))
                 self.assertIn(f"({doc.html})", block)
         self.assertNotIn("workbook_catmodel_elt_documents", block)
         self.assertNotIn("gaming_silo_rpg", block)
@@ -96,12 +98,12 @@ class ReadmeRegistryTests(unittest.TestCase):
         doc = replace(registry.DOCUMENTS[0],
                       title='Title <script> & "quotes"',
                       catalogue_title=None,
-                      description='An <img src=x onerror=alert(1)> & [companion](relative.html)',
+                      description='An <img src=x onerror=alert(1)> & [companion](primer_knowledge_graph/primer_knowledge_graph.html)',
                       html='primer_example/"&<name>.html', pdf=None)
         with patch.object(registry, "DOCUMENTS", (doc,)):
             result = registry.generate_catalogue({doc: (date(2026, 12, 1), "2026-12")})
         self.assertIn('Title &lt;script&gt; &amp; &quot;quotes&quot;', result)
-        self.assertIn('&lt;img src=x onerror=alert(1)&gt; &amp; companion', result)
+        self.assertIn('&lt;img src=x onerror=alert(1)&gt; &amp; <a href="./primer_knowledge_graph/primer_knowledge_graph.html">companion</a>', result)
         self.assertIn('href="./primer_example/%22%26%3Cname%3E.html"', result)
         self.assertNotIn('<img src=x', result)
         self.assertIn('<time datetime="2026-12">2026-12</time>', result)
@@ -140,6 +142,54 @@ class ReadmeRegistryTests(unittest.TestCase):
         with patch.object(registry, "DOCUMENTS", (first, duplicate, *rest)):
             with self.assertRaisesRegex(ValueError, "Duplicate registry catalogue title"):
                 registry.validate_document_registry()
+
+    def test_subject_navigation_links_match_headings(self):
+        import re
+        readme = registry.README.read_text(encoding="utf-8")
+        navigation = readme.split("## Browse by subject\n\n", 1)[1].split("\n", 1)[0]
+        for category in registry.CATEGORIES:
+            anchor = re.sub(r"[^\w -]", "", category.lower()).replace(" ", "-")
+            self.assertIn(f"](#{anchor})", navigation)
+            self.assertIn(f"## {category}\n", readme)
+
+    def test_secondary_memberships_render_once_in_both_subjects(self):
+        expected = {
+            "The Evaluation Loop": (registry.ML, registry.AGENTS),
+            "Information Retrieval, Embeddings, and Retrieval-Augmented Generation": (registry.ML, registry.PROGRAMMING),
+            "Running LLMs Locally": (registry.ML, registry.PROGRAMMING),
+            "Building Knowledge Graphs: From Sources to Verifiable Queries": (registry.PROGRAMMING, registry.ML),
+            "Optimisation for Machine Learning": (registry.ML, registry.MATHS),
+        }
+        dates = registry.registry_dates()
+        for title, categories in expected.items():
+            doc = next(doc for doc in registry.DOCUMENTS if doc.title == title)
+            self.assertEqual(doc.memberships(), categories)
+            for category in registry.CATEGORIES:
+                table = registry.generate_category(category, dates)
+                self.assertEqual(sum(f"({doc.html})" in line.split(" | ")[0] for line in table.splitlines()), int(category in categories))
+        rag = next(doc for doc in registry.DOCUMENTS if doc.title.startswith("Information Retrieval,"))
+        kg_link = '(primer_knowledge_graph/primer_knowledge_graph.html)'
+        for category in rag.memberships():
+            row = next(line for line in registry.generate_category(category, dates).splitlines()
+                       if f"({rag.html})" in line.split(" | ")[0])
+            self.assertIn(kg_link, row)
+        parser = CatalogueParser()
+        parser.feed(registry.generate_catalogue(dates))
+        rag_row = next(row for row in parser.rows if row["title"] == rag.title)
+        self.assertIn('./primer_knowledge_graph/primer_knowledge_graph.html', rag_row['links'])
+
+    def test_registry_rejects_invalid_memberships_and_description_links(self):
+        doc = registry.DOCUMENTS[0]
+        for secondary, error in [
+            (((doc.category, "duplicate"),), "Duplicate category"),
+            ((("unknown", "description"),), "Unknown category"),
+            (((registry.ML, ""),), "Empty secondary description"),
+            (((registry.ML, "bad | cell"),), "unescaped pipe"),
+            (((registry.ML, "[bad](../outside.html)"),), "escapes repository"),
+        ]:
+            with self.subTest(secondary=secondary), patch.object(registry, "DOCUMENTS", (replace(doc, secondary=secondary),)):
+                with self.assertRaisesRegex(ValueError, error):
+                    registry.validate_document_registry()
 
     def test_generation_rejects_reversed_marker_pair(self):
         begin, end = registry.markers("PRIMER CATALOGUE")
