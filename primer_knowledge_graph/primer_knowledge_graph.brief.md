@@ -1,16 +1,11 @@
 # Primer brief: Building Knowledge Graphs: From Sources to Verifiable Queries
 
-- Issue and milestone: #398; related #397
-- Brief revision: `kg-398-brief-r15`
-- Source revision: `debadbcb3246e77a1212fe3dfc6bb9bda43baa7a`
-- Revision state: #781 reconciles retained excerpts and offsets at the source revision above; the prior structural review on 12 November 2026 compares source
-  `9ceb2d2` with `5924434`; brief r12 becomes r13 and audit r15 becomes r16.
-  All route tiers, 14 concept IDs and explicit anchors are retained.
-- Output baseline: #781 regenerated HTML/PDF from `debadbcb`; audit r21
-  records the 7 December build, visual sample and current whole-document review.
-  #421 interactive checks were completed on 20 November for the earlier
-  heading and ARIA change; their scope and the current output limitation are
-  recorded in the audit. The PDF remains an untagged print companion.
+- Issue and milestone: #1091 named knowledge graph evidence. Original primer #398 and related planning #397.
+- Brief revision: kg-398-brief-r16
+- Source revision: d18e61739dea7e826ebd697a9d727459502d8c48
+- Source SHA-256: e2124c6037f5d5d21f6e97fbab9cdde0b3e9de22671e0afebfc35c1b7ad4eb7a
+- Revision state: The author review covers the named source and SQL evidence, ordered path rules, replay and projection. The earlier #781 excerpt reconciliation and #920 knowledge graph review cover the former source at `debadbcb`. They remain historical.
+- Output baseline: The 1 January 2027 build includes the revised companion notes, HTML and PDF. The independent review and audit reconciliation remain outstanding.
 - Tracked path: `primer_knowledge_graph/primer_knowledge_graph.brief.md`
 - Reader: Software or data practitioners new to graph modelling, evidence
   qualification, or graph-database trade-offs.
@@ -99,7 +94,7 @@
   ledger → release regression cycle. A focused relation/schema/validation/
   inference comparison uses the same claims rather than introducing a second
   miniature system. Labels and alt text convey the stages without depending on
-  colour. Current HTML/PDF presentation needs review after drafting.
+  colour. The author inspected the figure, relevant tables and affected page breaks in the current HTML and PDF.
   Retained-excerpt, mention-decision, span-to-assertion, and ledger tables
   supply the detailed hand replay beneath the opening flow. Three worked
   failures develop symptom, diagnosis, test, and change; a compact table
@@ -123,16 +118,16 @@
   correction, rebuild, and re-evaluation. The published explanation supplies
   the worked reasoning and states each interchange boundary and the semantics
   discarded.
-- Evidence plan: The scoped source review verified the DuckDB 1.4.3 interface,
+- Evidence plan: The historical source review verified the DuckDB 1.4.3 interface,
   RDF 1.1, SPARQL 1.1, SHACL, PROV-O, Neo4j 5 MATCH, and the pinned R API
   claims against authoritative documentation on 11 November 2026 at source
   `1ee9f80`, as recorded in the tracked audit. This historical review does not
   cover the new RDFS bridge. Retain the exact sources and access boundary in
-  the current audit; do not generalise this to a service integration or a
+  the subsequent audit; do not generalise this to a service integration or a
   latest-version claim.
 - Open decisions:
   - Opening and Northbridge consolidation is implemented at `e60c339`.
-    The checkpoint below follows the retained source, identity, temporal,
+    The historical checkpoint below follows the retained source, identity, temporal,
     policy, disclosure, evaluation, and correction records through the new
     headings.
   - The bounded schema/semantics bridge and labelled central evidence graph
@@ -230,11 +225,66 @@ Reference-only material does not carry a continuous teaching spine.
 No missing reader-facing transition was identified in this scoped checkpoint.
 The schema, validation, and inference bridge expands the existing
 `kg-rdf`/`kg-claims` boundary; it adds no route or replacement concept ID.
-Audit r21 records a fresh content judgement. Earlier standards and
+Audit r21 recorded an earlier content judgement. Earlier standards and
 interactive checks retain their historical provenance; release readiness
 remains a separate decision.
 
 ## Post-draft teaching-depth checkpoint
+
+- Draft source revision: d18e61739dea7e826ebd697a9d727459502d8c48
+- Brief revision reviewed: kg-398-brief-r16
+
+The author checked each route against the current source and the case contract. The original route tiers and all fourteen concept IDs remain in place.
+
+| route_id | brief trace or teaching device | draft locators and transition findings | decision and rationale | scope reduction and effect on reader promise |
+|---|---|---|---|---|
+| route-python-duckdb | Source-to-answer chain and correction | Lines 45–115 introduce the complete question. Lines 121–155 bind source roles and answer contracts. Lines 161–257 connect names, retained spans and assertions. Lines 263–356 classify evidence and test the path. Lines 358–431 distinguish admission repair from a changed source. Lines 432–555 govern release and evaluation. Lines 558–754 apply the method to literature and dependencies. Lines 881–885 map the companion to the hand calculation. | Retain. A reader can compare both March assertions, find a missing denial, restore it, and explain why the revised register leaves one applicable denial. The audience boundary governs disclosure. | None. The primary route remains standalone. Companion checks cover the synthetic case and leave access enforcement to a separate design. |
+| route-r-projection | Positive relation projection | Lines 755–776 reduce positive assertions to five edges. Lines 777–798 work the directed path, degrees and weak components. Lines 800–806 show why the date-specific answer changes even when topology stays fixed. | Retain. Raising the first edge cost changes the sum from two to three. Vertex IDs still determine the same groups and degrees. | None. The alternative route keeps the precomputed undated fixture and the explicit return to evidence. |
+| route-graph-storage | Representation and serving choice | Lines 834–877 contrast schema, inference, validation and qualified mappings. Lines 879–885 describe the persistence and exchange boundary. | Retain the reference-only route. The reader can compare what a representation preserves and test a workload before selecting a store. | None. No service migration or benchmark is promised. |
+
+## First-draft reader checkpoint
+
+- Checkpoint schema: 2
+- Subcheck coverage: checked | Compared all three route tiers and fourteen concept IDs with the case contract and current source.
+- Subcheck reader-depth: checked | Traced the rule from original Q4 through the lost denial, restored conflict and revised register. The R path supplies a separate topology question.
+- Subcheck data: checked | Compared three retained source rows, three extracted spans and seven ledger rows with the synthetic inputs. The directory, register and minutes supply distinct evidence.
+- Subcheck calculations: checked | Counted six positive claims and five distinct edges. Checked total degree three for Atlas, the two-edge route and three weak components. The single changed weight raises cost to three.
+- Subcheck code: checked | Read the imported teaching module and both registered scripts, including extraction, verification and the independent projection. The M2 records below capture the reader traces.
+- Subcheck standalone: checked | Both registered examples passed. The Python probe also imported the construction module and tested reordered sources, claims and decisions.
+- Subcheck language-presentation: checked | The primer publishes companion prose and tables. All code lives in separate files. There are no language fences or tabs to inspect.
+- Subcheck figure-coverage: checked | The Q4 diagram connects the two dated assertions to a shared proposition and the cross-source answer. The caption and prose carry the same evidence.
+- Subcheck figure-presentation: checked | Inspected the diagram and caption on PDF page 9, the source tables and the affected projection and companion page breaks.
+- Subcheck issue-progress: checked | Reproduced the positional failures and checked that named evidence, reordered inputs and the separate correction replay preserve the intended outcomes.
+- Subcheck acceptance-criteria: checked | Compared the author changes with #1091. Independent review, the revised audit and release validation remain separate.
+- Source revision: d18e61739dea7e826ebd697a9d727459502d8c48
+- Source path: primer_knowledge_graph/primer_knowledge_graph.md
+- Source SHA-256: e2124c6037f5d5d21f6e97fbab9cdde0b3e9de22671e0afebfc35c1b7ad4eb7a
+- Brief SHA-256: 9e5d60248b2eb41fb078b919ae644d64aa05f7fbd6cd4fcf8d4c0a33053020b5
+- Script revision: d18e61739dea7e826ebd697a9d727459502d8c48
+
+The complete implementations have no published listing counterparts. The Python construction module is imported by the registered DuckDB example. The separate runtime probe checks environment versions and a join. It has no reader-facing teaching role.
+
+- M2 python | - | examples/python/construction.py | revised | The sentence forms carry their temporal kinds. A separate identity step selects the register and minutes by source ID and the checks follow the decisions. | Reordering records leaves `m-morgan` accepted and `m-alex` unresolved. Changing the register end to 1 March changes the span and end of `c1` while preserving its start, polarity and the minutes.
+- M2 python | - | examples/python/knowledge_graph.py | revised | Loading, queries, repair and correction have distinct functions. The persistence check follows reopening and the evidence rows precede each dated answer. | On 15 March `polarity` conflicts across two applicable records. On 16 March the minutes have indeterminate `temporal_status`. The policy still abstains for a different reason. The undated path remains available.
+- M2 r | - | examples/r/knowledge_graph.R | revised | The membership comment explains vertex order before the node mutation. A separate path call precedes the named cost and the checks follow the printed summary. | Raising the first edge weight to two raises `path_cost` from two to three. The vertices, degrees and three weak components stay fixed. The positive projection has no date or denial.
+
+### Author Execution and Inspection
+
+The pinned Python 3.12.15 and DuckDB 1.4.3 run reproduced the original source-order failure and the broken interval check on reversed claims. The corrected run preserved the identity decisions and the same dated evidence under reversed sources, reversed fixture tables and both changes together. The original answer abstains on conflict. Omitting the denial gives supported. Restoring it gives conflict again. Revising the register leaves the positive row outside and the denial applicable, giving refuted. The original remains replayable. The main-graph date edit is separate from the checked-in replay.
+
+The R 4.5.3 run with igraph 2.3.0, tidygraph 1.3.1 and dplyr 1.2.1 returned the version 1 → Atlas → Northbridge path at cost two. Reversing the vertex and edge rows and raising the first weight to two preserved the component partition by vertex ID and raised cost to three. The numerical labels of components can change with vertex order.
+
+The 82-page PDF retains the diagram on page 9 and the source and span tables across pages 14–15 and 22–23. The two revised passages remain legible across pages 72–73 and 81–82. Chromium showed all three retained sources and worked spans in screen and print media with scripting on and off. The PDF remains untagged. Screen-reader checks, live external links and production integrations were outside this sample.
+
+| Category | Status | Evidence or rationale |
+|---|---|---|
+| coverage-depth | checked | The current trace retains all stages from evidence to interpretation, repair and re-evaluation. |
+| practical-data | checked | The synthetic fixture and published excerpts agree. The scope excludes real identity and policy decisions. |
+| languages | checked | Both registered scripts and the imported module were exercised. The source has no language listings. |
+| figures | checked | The Q4 diagram, caption and surrounding explanation remain together. |
+| issues | checked | The author verified the named inputs, SQL results and R cost and membership changes in #1091. |
+
+## Historical Teaching-Depth Evidence
 
 The 12 November review compares `9ceb2d2` with `5924434`, brief r12 with
 r13, and audit r15 with r16. The source references below are Markdown lines
@@ -253,7 +303,7 @@ and answering questions share one H2. Literature and installed dependencies
 are separate H2 chapters. Projection and practice remain. Explicit source
 anchors are preserved, including the former query and transfer anchors.
 Audit r16 recorded the depth judgement and concept locators for that revision;
-audit r21 revisits the current source and retains separate release decisions.
+audit r21 revisited the earlier source and retained separate release decisions.
 
 ## Core-concept depth matrix
 
