@@ -541,7 +541,7 @@ println("Solution: ", result.zero)
 
 Swap the two starting coordinates to seek the other positive root. The equations are symmetric, so the solutions near $(0.518, 1.932)$ and $(1.932, 0.518)$ have the same residual. All three examples check the Euclidean norm of the two residuals against $10^{-8}$ as a separate test. The status alone can reflect a small step.
 
-[SciPy's `fsolve`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.fsolve.html) reports success with status 1. [R's `nleqslv`](https://cran.r-project.org/web/packages/nleqslv/refman/nleqslv.html) uses code 1 for small function values and 2 for a small step. The latter requires particular care with the residual. [`NLsolve.jl`](https://github.com/JuliaNLSolvers/NLsolve.jl#fine-tunings) exposes `converged(result)`. The examples use a MINPACK hybrid solver in Python, Broyden with a double-dogleg trust region in R and a trust-region method in Julia. The R and Julia solvers can estimate the Jacobian numerically.
+[SciPy's `fsolve`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.fsolve.html) reports success with status 1. [R's `nleqslv`](https://cran.r-project.org/web/packages/nleqslv/refman/nleqslv.html) uses code 1 for small function values and 2 for a small step. The latter requires particular care with the residual. [`NLsolve.jl`](https://github.com/JuliaNLSolvers/NLsolve.jl#fine-tunings) exposes `converged(result)`. The examples use a MINPACK hybrid solver in Python, Broyden with a double-dogleg trust region in R, and a trust-region method in Julia. The R and Julia solvers can estimate the Jacobian numerically.
 
 ### Shared Example: Find Root of $f(x)=\cos(x)-x$
 
@@ -1927,7 +1927,7 @@ Both methods have the same scaled stiffness coefficient $2/h^2=8$, but their exa
 
 **Finite volume pointer.** FVM integrates $-u''=f$ over each control volume $[x_{i-1/2},x_{i+1/2}]$ and balances fluxes at its faces. On a uniform mesh, approximating the face derivatives by centred differences and dividing by the cell width produces the FDM left-hand stencil. The right-hand side is the cell average $h^{-1}\int_{x_{i-1/2}}^{x_{i+1/2}}f(x)\,dx$; it becomes the pointwise FDM value when the source integral is approximated by the midpoint rule. In the example above the exact average over $[1/4,3/4]$ is $13/48$, again distinct from $1/4$. Matching stencils therefore do not by themselves establish identical systems. The FVM perspective becomes indispensable when the PDE is in conservation form — advection, compressible flow, hyperbolic systems — where flux conservation between cells is a physical constraint, not just a mathematical convenience.
 
-**Python code: FDM for 1D Poisson.**
+**Python (FDM for 1D Poisson):**
 
 ```python
 import numpy as np
@@ -1960,7 +1960,7 @@ plt.title("1D Poisson: FDM solution")
 plt.savefig("figures/poisson_fdm.png", dpi=120, bbox_inches="tight")
 ```
 
-**Julia code: FDM for 1D Poisson.**
+**Julia (FDM for 1D Poisson):**
 
 ```julia
 using SparseArrays, LinearAlgebra
@@ -1995,6 +1995,7 @@ y'=-2y, \quad y(0)=1, \quad y(1)=e^{-2}
 $$
 
 Euler and classical fourth-order Runge–Kutta (RK4) are worth comparing because they represent two different philosophies. Euler uses one slope evaluation per step and is first-order accurate globally, so errors shrink linearly with $h$. Classical RK4 uses four carefully weighted slope evaluations per step; those weights are chosen so low-order truncation terms cancel, giving fourth-order global accuracy on smooth problems. In practice, RK4 usually delivers far smaller error at the same step size, while Euler is mainly useful as a baseline and for intuition.
+
 Choose a positive upper bound on the step size, then divide the interval into equal steps that reach the target. For a limit of 0.26, the interval from zero to one needs four steps of 0.25. Three steps of 0.26 would stop at 0.78 and four would reach 1.04. Comparing either value with $e^{-2}$ mixes the endpoint error with the method error.
 
 **Python:**
@@ -2115,7 +2116,7 @@ println("RK4  : ", y_rk4, " error: ", abs(y_rk4 - y_true))
 
 ### Shared Example B: Use Ecosystem Solver With Adaptivity
 
-Check completion before reading the value at one. With these settings Python and Julia save the initial point and each accepted step. In R the eleven rows are requested output times. LSODA takes its own internal steps and interpolates to those times. The three examples compare the endpoint with $e^{-2}$ using absolute error. See the [SciPy solver](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html), [LSODA output](https://cran.r-project.org/web/packages/deSolve/refman/deSolve.html#lsoda) and [SciML solution status](https://docs.sciml.ai/SciMLBase/stable/interfaces/Solutions/).
+Check completion before reading the value at one. With these settings Python and Julia save the initial point and each accepted step. In R the eleven rows are requested output times. LSODA takes its own internal steps and interpolates to those times. The three examples compare the endpoint with $e^{-2}$ using absolute error. See the [SciPy solver](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html), [LSODA output](https://cran.r-project.org/web/packages/deSolve/refman/deSolve.html#lsoda), and [SciML solution status](https://docs.sciml.ai/SciMLBase/stable/interfaces/Solutions/).
 
 **Python (SciPy):**
 ```python
@@ -2549,7 +2550,7 @@ The **discrepancy principle** is appropriate when you have a reliable estimate o
 
 ### Code
 
-These package examples assume the same matrix `A` with $n$ rows, a vector `b` of $n$ observations and a positive `mu`. Fix the intercept at zero and use the original predictor scales. For a Gaussian loss divided by $2n$, the ridge penalty is $\mu/n$ when it multiplies half the squared norm. The LASSO penalty is $\mu/(2n)$ when it multiplies the absolute-value sum. Quadrupling $\mu$ doubles the LSQR damping and quadruples both converted penalties at fixed $n$.
+Use the same matrix `A` with $n$ rows, a vector `b` of $n$ observations, and a positive `mu`. Fix the intercept at zero and retain the predictor scales. Dividing the loss by $2n$ gives ridge weight $\mu/n$ on half the squared norm and LASSO weight $\mu/(2n)$ on the absolute-value sum. Quadrupling $\mu$ doubles LSQR damping and quadruples both weights at fixed $n$.
 
 **Python:**
 
@@ -2584,20 +2585,28 @@ print("LASSO coefficients:", x_lasso)
 library(glmnet)
 
 n <- nrow(A)
+response_rms <- sqrt(mean(b^2))
+stopifnot(length(b) == n, is.finite(response_rms), response_rms > 0)
+
+# Fit each requested penalty directly, without path interpolation.
 ridge_lambda <- mu / n
 lasso_lambda <- mu / (2 * n)
+fit_ridge <- glmnet(A, b / response_rms, alpha = 0, lambda = ridge_lambda,
+                    intercept = FALSE, standardize = FALSE)
+fit_lasso <- glmnet(A, b, alpha = 1, lambda = lasso_lambda,
+                    intercept = FALSE, standardize = FALSE)
 
-# Drop the fixed intercept row when extracting predictor coefficients.
-fit_ridge <- glmnet(A, b, alpha = 0, intercept = FALSE, standardize = FALSE)
-fit_lasso <- glmnet(A, b, alpha = 1, intercept = FALSE, standardize = FALSE)
-x_ridge <- as.vector(coef(fit_ridge, s = ridge_lambda))[-1]
-x_lasso <- as.vector(coef(fit_lasso, s = lasso_lambda))[-1]
+# Drop the fixed intercept row and restore the ridge response scale.
+x_ridge <- response_rms * as.vector(coef(fit_ridge))[-1]
+x_lasso <- as.vector(coef(fit_lasso))[-1]
 cat("Rows, ridge and LASSO penalties:", n, ridge_lambda, lasso_lambda, "\n")
 cat("Ridge coefficients:", x_ridge, "\n")
 cat("LASSO coefficients:", x_lasso, "\n")
 
-# Cross-validation selects a separate penalty from the data.
-cv_fit <- cv.glmnet(A, b, alpha = 1, intercept = FALSE, standardize = FALSE)
+# Select a separate LASSO penalty by cross-validation.
+stopifnot(n >= 3)
+cv_fit <- cv.glmnet(A, b, alpha = 1, intercept = FALSE, standardize = FALSE,
+                    nfolds = min(10, n), grouped = FALSE)
 best_mu <- 2 * n * cv_fit$lambda.min
 x_lasso_cv <- as.vector(coef(cv_fit, s = "lambda.min"))[-1]
 cat("Cross-validated mu:", best_mu, "\n")
@@ -2629,11 +2638,11 @@ println("Rows and requested penalty: ", (n, requested_lambda))
 println("Coefficients at the requested penalty: ", x_lasso)
 ```
 
-The [glmnet vignette](https://cran.r-project.org/web/packages/glmnet/vignettes/glmnet.html) gives the Gaussian scaling above. Here the two paths supply coefficients at the requested penalties. Cross-validation makes a separate choice on the LASSO path.
+With equal weights and no intercept, [glmnet](https://cran.r-project.org/web/packages/glmnet/vignettes/glmnet.html) 4.1-10 scales the Gaussian response by its root mean square $s=\sqrt{\sum_i b_i^2/n}$ even when `standardize = FALSE` leaves predictors alone. For ridge, fitting $b/s$ with coefficients $\mathbf{x}/s$ divides both squared terms by $s^2$. Restore the coefficients by multiplying by $s$, which must be finite and positive. LASSO uses the original response because its penalty is linear in coefficient magnitude.
 
 Compare the two squared-norm fits at the same $\mu$. [LSQR](https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.linalg.lsqr.html) squares its damping parameter. [Ridge](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.Ridge.html) uses $\mu$ directly. [LASSO](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.Lasso.html) scales its loss by $1/(2n)$ and penalises absolute values, so its coefficients can differ.
 
-`coef` includes an intercept row even when the intercept is fixed at zero; the example drops that row. Path interpolation applies when a requested value falls between fitted values; a value outside the fitted range is clamped to an endpoint. Check that the requested penalty is within the fitted range, verify convergence and refit on an explicit grid when accuracy at a particular value matters. Cross-validation requires enough observations and appropriate folds; its selected value is data-dependent. Standardisation changes the effective coordinate penalties, so do not compare coefficients as if it were absent.
+Supply each R penalty directly. A default path can interpolate or return a boundary value outside its range. Drop the zero intercept row from `coef`. [Cross-validation](https://cran.r-project.org/web/packages/glmnet/refman/glmnet.html#cv.glmnet) selects a separate LASSO penalty. Use at least three folds, adequate data, and nonzero response scale in each training set. Four rows give one observation per fold, useful for tracing the code but weak evidence of predictive performance.
 
 The [Lasso.jl documentation](https://juliastats.org/Lasso.jl/stable/lasso/) describes the normalised Gaussian loss and the descending default penalty path. Compare the single-value coefficients with the other LASSO fits at the requested penalty. The largest path value depends on the data. Check convergence and the package version when reproducing the comparison.
 

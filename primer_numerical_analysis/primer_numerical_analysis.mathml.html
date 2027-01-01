@@ -861,7 +861,7 @@ font-size: .85rem;
 Detailed, and Friendly</span>
     <button id="contents-toggle" class="contents-toggle" type="button" aria-controls="contents-sidebar" aria-expanded="false" hidden>Contents</button>
 
-    <span class="navbar-meta">31 December 2026</span>
+    <span class="navbar-meta">1 January 2027</span>
     <span class="navbar-meta">Mick Cooney</span>
 
   </header>
@@ -2365,7 +2365,7 @@ as a separate test. The status alone can reflect a small step.</p>
 <code>nleqslv</code></a> uses code 1 for small function values and 2 for
 a small step. The latter requires particular care with the residual. <a href="https://github.com/JuliaNLSolvers/NLsolve.jl#fine-tunings"><code>NLsolve.jl</code></a>
 exposes <code>converged(result)</code>. The examples use a MINPACK
-hybrid solver in Python, Broyden with a double-dogleg trust region in R
+hybrid solver in Python, Broyden with a double-dogleg trust region in R,
 and a trust-region method in Julia. The R and Julia solvers can estimate
 the Jacobian numerically.</p>
 <h2 data-number="5.7" role="heading" aria-level="3" id="shared-example-find-root-of-fxcosx-x"><span class="header-section-number">5.7</span> Shared Example: Find Root of
@@ -5038,7 +5038,7 @@ systems. The FVM perspective becomes indispensable when the PDE is in
 conservation form — advection, compressible flow, hyperbolic systems —
 where flux conservation between cells is a physical constraint, not just
 a mathematical convenience.</p>
-<p><strong>Python code: FDM for 1D Poisson.</strong></p>
+<p><strong>Python (FDM for 1D Poisson):</strong></p>
 <div class="sourceCode" id="cb39"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> scipy.sparse <span class="im">as</span> sp</span>
 <span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> scipy.sparse.linalg <span class="im">as</span> spla</span>
@@ -5067,7 +5067,7 @@ a mathematical convenience.</p>
 <span id="cb39-26"><a href="#cb39-26" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">&quot;u(x)&quot;</span>)</span>
 <span id="cb39-27"><a href="#cb39-27" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">&quot;1D Poisson: FDM solution&quot;</span>)</span>
 <span id="cb39-28"><a href="#cb39-28" aria-hidden="true" tabindex="-1"></a>plt.savefig(<span class="st">&quot;figures/poisson_fdm.png&quot;</span>, dpi<span class="op">=</span><span class="dv">120</span>, bbox_inches<span class="op">=</span><span class="st">&quot;tight&quot;</span>)</span></code></pre></div>
-<p><strong>Julia code: FDM for 1D Poisson.</strong></p>
+<p><strong>Julia (FDM for 1D Poisson):</strong></p>
 <div class="sourceCode" id="cb40"><pre class="sourceCode julia"><code class="sourceCode julia"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">SparseArrays</span>, <span class="bu">LinearAlgebra</span></span>
 <span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> <span class="bu">Plots</span></span>
 <span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -5117,11 +5117,12 @@ Classical RK4 uses four carefully weighted slope evaluations per step;
 those weights are chosen so low-order truncation terms cancel, giving
 fourth-order global accuracy on smooth problems. In practice, RK4
 usually delivers far smaller error at the same step size, while Euler is
-mainly useful as a baseline and for intuition. Choose a positive upper
-bound on the step size, then divide the interval into equal steps that
-reach the target. For a limit of 0.26, the interval from zero to one
-needs four steps of 0.25. Three steps of 0.26 would stop at 0.78 and
-four would reach 1.04. Comparing either value with
+mainly useful as a baseline and for intuition.</p>
+<p>Choose a positive upper bound on the step size, then divide the
+interval into equal steps that reach the target. For a limit of 0.26,
+the interval from zero to one needs four steps of 0.25. Three steps of
+0.26 would stop at 0.78 and four would reach 1.04. Comparing either
+value with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mrow><mi>−</mi><mn>2</mn></mrow></msup><annotation encoding="application/x-tex">e^{-2}</annotation></semantics></math>
 mixes the endpoint error with the method error.</p>
 <p><strong>Python:</strong></p>
@@ -5241,7 +5242,7 @@ endpoint with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mrow><mi>−</mi><mn>2</mn></mrow></msup><annotation encoding="application/x-tex">e^{-2}</annotation></semantics></math>
 using absolute error. See the <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html">SciPy
 solver</a>, <a href="https://cran.r-project.org/web/packages/deSolve/refman/deSolve.html#lsoda">LSODA
-output</a> and <a href="https://docs.sciml.ai/SciMLBase/stable/interfaces/Solutions/">SciML
+output</a>, and <a href="https://docs.sciml.ai/SciMLBase/stable/interfaces/Solutions/">SciML
 solution status</a>.</p>
 <p><strong>Python (SciPy):</strong></p>
 <div class="sourceCode" id="cb44"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -6197,21 +6198,20 @@ overfit regardless of how small the regularisation looks: you are
 modelling noise, not signal. The discrepancy principle enforces this
 boundary directly.</p>
 <h2 data-number="13.6" role="heading" aria-level="3" id="code-3"><span class="header-section-number">13.6</span> Code</h2>
-<p>These package examples assume the same matrix <code>A</code> with
+<p>Use the same matrix <code>A</code> with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
 rows, a vector <code>b</code> of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
-observations and a positive <code>mu</code>. Fix the intercept at zero
-and use the original predictor scales. For a Gaussian loss divided by
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>n</mi></mrow><annotation encoding="application/x-tex">2n</annotation></semantics></math>,
-the ridge penalty is
+observations, and a positive <code>mu</code>. Fix the intercept at zero
+and retain the predictor scales. Dividing the loss by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>n</mi></mrow><annotation encoding="application/x-tex">2n</annotation></semantics></math>
+gives ridge weight
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">\mu/n</annotation></semantics></math>
-when it multiplies half the squared norm. The LASSO penalty is
+on half the squared norm and LASSO weight
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mu/(2n)</annotation></semantics></math>
-when it multiplies the absolute-value sum. Quadrupling
+on the absolute-value sum. Quadrupling
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>
-doubles the LSQR damping and quadruples both converted penalties at
-fixed
+doubles LSQR damping and quadruples both weights at fixed
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>.</p>
 <p><strong>Python:</strong></p>
 <div class="sourceCode" id="cb58"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -6240,24 +6240,32 @@ fixed
 <div class="sourceCode" id="cb59"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(glmnet)</span>
 <span id="cb59-2"><a href="#cb59-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb59-3"><a href="#cb59-3" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="fu">nrow</span>(A)</span>
-<span id="cb59-4"><a href="#cb59-4" aria-hidden="true" tabindex="-1"></a>ridge_lambda <span class="ot">&lt;-</span> mu <span class="sc">/</span> n</span>
-<span id="cb59-5"><a href="#cb59-5" aria-hidden="true" tabindex="-1"></a>lasso_lambda <span class="ot">&lt;-</span> mu <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">*</span> n)</span>
+<span id="cb59-4"><a href="#cb59-4" aria-hidden="true" tabindex="-1"></a>response_rms <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">mean</span>(b<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb59-5"><a href="#cb59-5" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">length</span>(b) <span class="sc">==</span> n, <span class="fu">is.finite</span>(response_rms), response_rms <span class="sc">&gt;</span> <span class="dv">0</span>)</span>
 <span id="cb59-6"><a href="#cb59-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb59-7"><a href="#cb59-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Drop the fixed intercept row when extracting predictor coefficients.</span></span>
-<span id="cb59-8"><a href="#cb59-8" aria-hidden="true" tabindex="-1"></a>fit_ridge <span class="ot">&lt;-</span> <span class="fu">glmnet</span>(A, b, <span class="at">alpha =</span> <span class="dv">0</span>, <span class="at">intercept =</span> <span class="cn">FALSE</span>, <span class="at">standardize =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb59-9"><a href="#cb59-9" aria-hidden="true" tabindex="-1"></a>fit_lasso <span class="ot">&lt;-</span> <span class="fu">glmnet</span>(A, b, <span class="at">alpha =</span> <span class="dv">1</span>, <span class="at">intercept =</span> <span class="cn">FALSE</span>, <span class="at">standardize =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb59-10"><a href="#cb59-10" aria-hidden="true" tabindex="-1"></a>x_ridge <span class="ot">&lt;-</span> <span class="fu">as.vector</span>(<span class="fu">coef</span>(fit_ridge, <span class="at">s =</span> ridge_lambda))[<span class="sc">-</span><span class="dv">1</span>]</span>
-<span id="cb59-11"><a href="#cb59-11" aria-hidden="true" tabindex="-1"></a>x_lasso <span class="ot">&lt;-</span> <span class="fu">as.vector</span>(<span class="fu">coef</span>(fit_lasso, <span class="at">s =</span> lasso_lambda))[<span class="sc">-</span><span class="dv">1</span>]</span>
-<span id="cb59-12"><a href="#cb59-12" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Rows, ridge and LASSO penalties:&quot;</span>, n, ridge_lambda, lasso_lambda, <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
-<span id="cb59-13"><a href="#cb59-13" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Ridge coefficients:&quot;</span>, x_ridge, <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
-<span id="cb59-14"><a href="#cb59-14" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;LASSO coefficients:&quot;</span>, x_lasso, <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
-<span id="cb59-15"><a href="#cb59-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb59-16"><a href="#cb59-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Cross-validation selects a separate penalty from the data.</span></span>
-<span id="cb59-17"><a href="#cb59-17" aria-hidden="true" tabindex="-1"></a>cv_fit <span class="ot">&lt;-</span> <span class="fu">cv.glmnet</span>(A, b, <span class="at">alpha =</span> <span class="dv">1</span>, <span class="at">intercept =</span> <span class="cn">FALSE</span>, <span class="at">standardize =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb59-18"><a href="#cb59-18" aria-hidden="true" tabindex="-1"></a>best_mu <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> n <span class="sc">*</span> cv_fit<span class="sc">$</span>lambda.min</span>
-<span id="cb59-19"><a href="#cb59-19" aria-hidden="true" tabindex="-1"></a>x_lasso_cv <span class="ot">&lt;-</span> <span class="fu">as.vector</span>(<span class="fu">coef</span>(cv_fit, <span class="at">s =</span> <span class="st">&quot;lambda.min&quot;</span>))[<span class="sc">-</span><span class="dv">1</span>]</span>
-<span id="cb59-20"><a href="#cb59-20" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Cross-validated mu:&quot;</span>, best_mu, <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
-<span id="cb59-21"><a href="#cb59-21" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Cross-validated LASSO coefficients:&quot;</span>, x_lasso_cv, <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
+<span id="cb59-7"><a href="#cb59-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Fit each requested penalty directly, without path interpolation.</span></span>
+<span id="cb59-8"><a href="#cb59-8" aria-hidden="true" tabindex="-1"></a>ridge_lambda <span class="ot">&lt;-</span> mu <span class="sc">/</span> n</span>
+<span id="cb59-9"><a href="#cb59-9" aria-hidden="true" tabindex="-1"></a>lasso_lambda <span class="ot">&lt;-</span> mu <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">*</span> n)</span>
+<span id="cb59-10"><a href="#cb59-10" aria-hidden="true" tabindex="-1"></a>fit_ridge <span class="ot">&lt;-</span> <span class="fu">glmnet</span>(A, b <span class="sc">/</span> response_rms, <span class="at">alpha =</span> <span class="dv">0</span>, <span class="at">lambda =</span> ridge_lambda,</span>
+<span id="cb59-11"><a href="#cb59-11" aria-hidden="true" tabindex="-1"></a>                    <span class="at">intercept =</span> <span class="cn">FALSE</span>, <span class="at">standardize =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb59-12"><a href="#cb59-12" aria-hidden="true" tabindex="-1"></a>fit_lasso <span class="ot">&lt;-</span> <span class="fu">glmnet</span>(A, b, <span class="at">alpha =</span> <span class="dv">1</span>, <span class="at">lambda =</span> lasso_lambda,</span>
+<span id="cb59-13"><a href="#cb59-13" aria-hidden="true" tabindex="-1"></a>                    <span class="at">intercept =</span> <span class="cn">FALSE</span>, <span class="at">standardize =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb59-14"><a href="#cb59-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb59-15"><a href="#cb59-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Drop the fixed intercept row and restore the ridge response scale.</span></span>
+<span id="cb59-16"><a href="#cb59-16" aria-hidden="true" tabindex="-1"></a>x_ridge <span class="ot">&lt;-</span> response_rms <span class="sc">*</span> <span class="fu">as.vector</span>(<span class="fu">coef</span>(fit_ridge))[<span class="sc">-</span><span class="dv">1</span>]</span>
+<span id="cb59-17"><a href="#cb59-17" aria-hidden="true" tabindex="-1"></a>x_lasso <span class="ot">&lt;-</span> <span class="fu">as.vector</span>(<span class="fu">coef</span>(fit_lasso))[<span class="sc">-</span><span class="dv">1</span>]</span>
+<span id="cb59-18"><a href="#cb59-18" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Rows, ridge and LASSO penalties:&quot;</span>, n, ridge_lambda, lasso_lambda, <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb59-19"><a href="#cb59-19" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Ridge coefficients:&quot;</span>, x_ridge, <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb59-20"><a href="#cb59-20" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;LASSO coefficients:&quot;</span>, x_lasso, <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb59-21"><a href="#cb59-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb59-22"><a href="#cb59-22" aria-hidden="true" tabindex="-1"></a><span class="co"># Select a separate LASSO penalty by cross-validation.</span></span>
+<span id="cb59-23"><a href="#cb59-23" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(n <span class="sc">&gt;=</span> <span class="dv">3</span>)</span>
+<span id="cb59-24"><a href="#cb59-24" aria-hidden="true" tabindex="-1"></a>cv_fit <span class="ot">&lt;-</span> <span class="fu">cv.glmnet</span>(A, b, <span class="at">alpha =</span> <span class="dv">1</span>, <span class="at">intercept =</span> <span class="cn">FALSE</span>, <span class="at">standardize =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb59-25"><a href="#cb59-25" aria-hidden="true" tabindex="-1"></a>                    <span class="at">nfolds =</span> <span class="fu">min</span>(<span class="dv">10</span>, n), <span class="at">grouped =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb59-26"><a href="#cb59-26" aria-hidden="true" tabindex="-1"></a>best_mu <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> n <span class="sc">*</span> cv_fit<span class="sc">$</span>lambda.min</span>
+<span id="cb59-27"><a href="#cb59-27" aria-hidden="true" tabindex="-1"></a>x_lasso_cv <span class="ot">&lt;-</span> <span class="fu">as.vector</span>(<span class="fu">coef</span>(cv_fit, <span class="at">s =</span> <span class="st">&quot;lambda.min&quot;</span>))[<span class="sc">-</span><span class="dv">1</span>]</span>
+<span id="cb59-28"><a href="#cb59-28" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Cross-validated mu:&quot;</span>, best_mu, <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb59-29"><a href="#cb59-29" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Cross-validated LASSO coefficients:&quot;</span>, x_lasso_cv, <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
 <p><strong>Julia:</strong></p>
 <div class="sourceCode" id="cb60"><pre class="sourceCode julia"><code class="sourceCode julia"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">Lasso</span>, <span class="bu">GLM</span></span>
 <span id="cb60-2"><a href="#cb60-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -6279,10 +6287,20 @@ fixed
 <span id="cb60-18"><a href="#cb60-18" aria-hidden="true" tabindex="-1"></a>x_lasso <span class="op">=</span> <span class="fu">coef</span>(fit_single; select<span class="op">=</span><span class="fu">AllSeg</span>())[<span class="op">:</span>, <span class="fl">1</span>]</span>
 <span id="cb60-19"><a href="#cb60-19" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;Rows and requested penalty: &quot;</span>, (n, requested_lambda))</span>
 <span id="cb60-20"><a href="#cb60-20" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;Coefficients at the requested penalty: &quot;</span>, x_lasso)</span></code></pre></div>
-<p>The <a href="https://cran.r-project.org/web/packages/glmnet/vignettes/glmnet.html">glmnet
-vignette</a> gives the Gaussian scaling above. Here the two paths supply
-coefficients at the requested penalties. Cross-validation makes a
-separate choice on the LASSO path.</p>
+<p>With equal weights and no intercept, <a href="https://cran.r-project.org/web/packages/glmnet/vignettes/glmnet.html">glmnet</a>
+4.1-10 scales the Gaussian response by its root mean square
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><msqrt><mrow><msub><mo>∑</mo><mi>i</mi></msub><msubsup><mi>b</mi><mi>i</mi><mn>2</mn></msubsup><mi>/</mi><mi>n</mi></mrow></msqrt></mrow><annotation encoding="application/x-tex">s=\sqrt{\sum_i b_i^2/n}</annotation></semantics></math>
+even when <code>standardize = FALSE</code> leaves predictors alone. For
+ridge, fitting
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mi>/</mi><mi>s</mi></mrow><annotation encoding="application/x-tex">b/s</annotation></semantics></math>
+with coefficients
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒙</mi><mi>/</mi><mi>s</mi></mrow><annotation encoding="application/x-tex">\mathbf{x}/s</annotation></semantics></math>
+divides both squared terms by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>s</mi><mn>2</mn></msup><annotation encoding="application/x-tex">s^2</annotation></semantics></math>.
+Restore the coefficients by multiplying by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>,
+which must be finite and positive. LASSO uses the original response
+because its penalty is linear in coefficient magnitude.</p>
 <p>Compare the two squared-norm fits at the same
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>.
 <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.linalg.lsqr.html">LSQR</a>
@@ -6293,15 +6311,13 @@ directly. <a href="https://scikit-learn.org/stable/modules/generated/sklearn.lin
 scales its loss by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1/(2n)</annotation></semantics></math>
 and penalises absolute values, so its coefficients can differ.</p>
-<p><code>coef</code> includes an intercept row even when the intercept
-is fixed at zero; the example drops that row. Path interpolation applies
-when a requested value falls between fitted values; a value outside the
-fitted range is clamped to an endpoint. Check that the requested penalty
-is within the fitted range, verify convergence and refit on an explicit
-grid when accuracy at a particular value matters. Cross-validation
-requires enough observations and appropriate folds; its selected value
-is data-dependent. Standardisation changes the effective coordinate
-penalties, so do not compare coefficients as if it were absent.</p>
+<p>Supply each R penalty directly. A default path can interpolate or
+return a boundary value outside its range. Drop the zero intercept row
+from <code>coef</code>. <a href="https://cran.r-project.org/web/packages/glmnet/refman/glmnet.html#cv.glmnet">Cross-validation</a>
+selects a separate LASSO penalty. Use at least three folds, adequate
+data, and nonzero response scale in each training set. Four rows give
+one observation per fold, useful for tracing the code but weak evidence
+of predictive performance.</p>
 <p>The <a href="https://juliastats.org/Lasso.jl/stable/lasso/">Lasso.jl
 documentation</a> describes the normalised Gaussian loss and the
 descending default penalty path. Compare the single-value coefficients
