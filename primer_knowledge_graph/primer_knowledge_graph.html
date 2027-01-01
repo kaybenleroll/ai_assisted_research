@@ -2529,9 +2529,12 @@ answer display. Verification must return to the span.</p>
 <p>Use the smallest discriminator that separates causes. A 15 March
 <code>supported</code> result may arise because extraction dropped
 <code>c5</code>, selection filtered negatives, classification put the
-minutes outside, policy ignored conflict, or presentation lost a
-citation. Inspect the span, candidates, assertions, selection,
-classifications, policy trace, then rendered result.</p>
+minutes outside, or policy ignored conflict. If the policy recorded
+disagreement but the display says <code>supported</code>, inspect how
+the display converts the policy result to text. A missing minutes
+citation alone leaves the disagreement intact and the evidence list
+incomplete. Inspect the span, candidates, assertions, selection,
+classifications, policy trace, and rendered result in that order.</p>
 <p>Work three representative failures in that order before using the
 compact reference below. Each starts from an observable symptom and
 chooses a test that can distinguish the cause. Applying the same repair
@@ -3126,8 +3129,9 @@ Resolve differing interpretations against retained text and record the
 decision. Useful pitfalls include no in-scope evidence, malformed rows,
 unknown ends, required negatives, exclusive boundaries, and repeated
 upstream sources. Include Q1 at 29 February and 1 March, Q4 at 15 and 16
-March, C, and the downstream path. Keep related source families out of
-both development and evaluation.</p>
+March, C, and the downstream path. Assign all records from one source
+family to the same partition. A family used for development must stay
+out of evaluation.</p>
 <p>When a denominator is zero, report it and leave the ratio undefined.
 Deduplicate repeated <code>c1</code> returns before counting. Retire or
 version an item when its source revision changes.</p>
@@ -3638,16 +3642,18 @@ passage were absent, the citation path alone could not supply the
 estimate.</p>
 <p>The choice of unit also affects a synthesis beyond this lookup. A
 study can publish multiple analyses with different windows or
-populations, and a cohort can appear in multiple studies. Grouping
-everything by work would overcount publications when versions are
-revised. Grouping everything by study can still double-count
-participants when analyses overlap, as <code>SA</code> and
-<code>SC</code> show. Grouping by cohort prevents a claim of independent
-cohorts in this small example, but it does not automatically produce a
-valid pooled effect. A synthesis would need to determine whether
-analyses use the same participants, outcome definitions, and follow-up,
-and then choose a method appropriate to the dependence. The source
-excerpts do not provide enough information for that calculation.</p>
+populations, and a cohort can appear in multiple studies. Counting each
+version as a publication would count <code>C@1</code> and
+<code>C@2</code> twice. Group by work to count one publication,
+<code>C</code>, across both texts. Grouping everything by study can
+still double-count participants when analyses overlap, as
+<code>SA</code> and <code>SC</code> show. Grouping by cohort prevents a
+claim of independent cohorts in this small example, but it does not
+automatically produce a valid pooled effect. A synthesis would need to
+determine whether analyses use the same participants, outcome
+definitions, and follow-up, and then choose a method appropriate to the
+dependence. The source excerpts do not provide enough information for
+that calculation.</p>
 <p>A result can also fail a filter for a reason that is unknown rather
 than explicitly false. Here all necessary fields appear in the supplied
 excerpts, so each exclusion has a stated reason. If a report omitted the
@@ -4795,11 +4801,15 @@ decisions. Claim IDs select the validation targets. Reordering those
 records preserves the decisions. For each requested day, read the named
 <code>polarity</code> and <code>temporal_status</code> fields beside the
 answer. On 15 March both claims apply and their polarities conflict. On
-16 March the minutes become indeterminate, so the policy still abstains
-for a different reason. For the two-hop path, an outside hop takes
-priority over an indeterminate hop. Both hops must apply for the path to
-apply. Its bounded correction run uses the checked-in snapshots. It
-omits the negative candidate, restores it, and rebuilds after the
+16 March <code>c1</code> still applies and the minutes become
+indeterminate, so the policy abstains on temporal scope. On 15 April
+<code>c1</code> is outside and <code>c5</code> remains indeterminate.
+The path helper uses <code>c1</code> from the chosen register and
+<code>c3</code> from D1. It defaults to R1. Select
+<code>s-register-r2</code> for the corrected database. An outside hop
+takes priority over an indeterminate hop. Both hops must apply for the
+path to apply. Its bounded correction run uses the checked-in snapshots.
+It omits the negative candidate, restores it, and rebuilds after the
 hypothetical changed register end. A separate edit to the end date in
 the main graph leaves this comparison fixed. The complete Q2 answer, the
 audience views, and the transfer cases are hand-worked in this primer.

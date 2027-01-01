@@ -221,12 +221,15 @@ def answer_rows(rows):
     return "supported" if True in polarities else "refuted"
 
 
-def path_status(db, day):
+def path_status(db, day, register_id="s-register"):
+    """Classify the fixed c1/c3 path for the selected register and D1 directory."""
     # Both required hops must apply on the same day. Outside takes precedence
     # over indeterminate, which in turn takes precedence over applicable.
-    register = evidence_on(db, day, source="s-register")
+    register = evidence_on(db, day, source=register_id)
     directory = evidence_on(db, day, "project:atlas", "belongs_to", "org:northbridge", source="s-directory")
     hops = {row["id"]: row["temporal_status"] for row in register + directory}
+    if not {"c1", "c3"} <= hops.keys():
+        raise ValueError("the path requires c1 from the selected register and c3 from D1")
     required = {hops["c1"], hops["c3"]}
     if "outside" in required:
         return "outside"
@@ -453,6 +456,10 @@ def verify_correction(directory, original, changed, fixture, repaired, claims, d
     assert r1["locator"] == original_register["locator"]
     assert original_register["text"][r1["start"]:r1["end"]] == r1["text"]
     with duckdb.connect(str(directory / "corrected.duckdb"), read_only=True) as db:
+        # The correction changes the first hop, not the directory evidence.
+        register_id = register["source"]
+        assert path_status(db, "2024-01-01", register_id) == "applicable"
+        assert path_status(db, "2024-03-01", register_id) == "outside"
         revised = query(db, """SELECT c.id, c.source, s.locator AS source_locator,
             e.locator AS evidence_locator, e.span_start, e.span_end, e.span_text
             FROM claims c JOIN sources s ON c.source = s.id
@@ -536,7 +543,8 @@ def main():
         print("Undated direct topology:", direct)
         print("Undated two-hop topology:", two_hop)
         print("Provenance:", provenance)
-        for day in ("2024-03-15", "2024-04-15"):
+        # Keep the one-day change in the minutes visible beside the policy result.
+        for day in ("2024-03-15", "2024-03-16", "2024-04-15"):
             rows = evidence_on(db, day)
             print(day, "evidence:", rows)
             print(day, "answer:", answer_rows(rows))
