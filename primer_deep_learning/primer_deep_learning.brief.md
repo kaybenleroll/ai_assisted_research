@@ -150,6 +150,25 @@ The author checked the framework-specific assumptions against the [Keras LSTM re
 - Case acceptance: Trace declared inputs, computations or decisions, results, interpretations and failure conditions.
 - Scope acceptance: Preserve all existing major families and substantive cases; optional details may not displace the primary route.
 
+## Post-draft teaching-depth checkpoint
+
+- Draft source revision: 0840c236781c7f7e0d3f2f473d5eefbf63db5a3f
+- Brief revision reviewed: 1096-brief-v1
+
+This author pass follows the nine teaching devices at the revised source. The earlier reviews remain historical. The comparison covers the transitions and limits of each route. Execution and the limits of the framework probes are recorded separately.
+
+| route_id | brief trace or teaching device | draft locators and transition findings | decision and rationale | scope reduction and effect on reader promise |
+|---|---|---|---|---|
+| foundations | Scalar network update | Lines 222–263 start with a prediction and target, use the chain rule to obtain four gradients and update the parameters together. The new prediction of 0.85 gives loss 0.21125. The decrease concerns this one input. | Retain the explicit update as the basis for separating backward passes from optimiser steps. | None |
+| spatial | Shared kernel and classifier | Lines 371–408 take a five-by-five input and three-by-three kernel to a three-by-three map and count shared parameters. Lines 452–524 preserve one classifier row per image across channel conventions. Pooling explains the seven-by-seven spatial dimensions. | Retain the shape and parameter comparison. The transfer discussion at 432–442 limits the conclusion to a candidate architecture. | None |
+| recurrent | Scalar state, gated path and final classifier input | Lines 566–606 connect the scalar state trajectory to the gated path and its 0.81 direct factor. Lines 629–694 then map one state per sequence to logits. The equal-length condition explains why the final array position works. | Retain the last-state comparison with its padding boundary. The direct gate path alone does not determine the full gradient. | None |
+| attention | Weighted lookup and three single-head implementations | Lines 706–718 take scalar keys and values through softmax to the weighted outputs. Lines 817–904 distinguish causal prediction from the unmasked examples. The last axis indexes keys, so each query combines values using its own weights. | Retain separate projection declarations and application. The numerical lookup explains the mechanism without claiming that weights explain model behaviour. | None |
+| language | Tokenisation, learning objectives and task adaptation | Lines 911–950 move from text to IDs and distinguish prediction from corruption. Lines 960–1016 connect adaptation to its training signal and measurement limits. Lines 1343–1351 share one vocabulary source between loaders and distinguish base weights from a trained task head. | Retain the checkpoint handoff as an illustration of adaptation, with no inference claim. | None |
+| variational | Jensen bound and sampled decoder loss | Lines 1042–1066 derive the bound and its KL gap. Lines 1068–1096 move through a fixed noise draw to a reconstruction and sum the two loss terms. The fixed decoder variance fixes their relative scale. | Retain the explicit sign change from maximising the bound to minimising its negative. Posterior collapse at 1107 limits the interpretation. | None |
+| adversarial | Unit-mass critic and sampled penalty | Lines 1137–1153 compare unit masses using the Lipschitz constraint and the constant critic. The distance is one, while a sampled norm-one penalty can penalise a constant critic that meets the constraint. | Retain the counterexample. Finite critic optimisation does not certify the distance. | None |
+| diffusion | Corruption, noise prediction and score | Lines 1169–1222 connect the schedule and sampled noise to a noisy image, average the squared prediction errors and relate conditional expectation to the score. The fixed-size reduction changes the loss scale. | Retain the per-image broadcast and explicit mean. The finite predictor and reverse sampler approximate the ideal conditional quantity. | None |
+| selection | Inspection campaign and hypothetical generator budget | Lines 1292–1301 compare the declared generator settings against the quality threshold. Lines 1480–1486 split images by batch and compare recall, alarms and latency. The compressed candidate reaches 90 percent recall within both operational limits. | Retain the provisional decision and the separate test requirement. Neither illustrative comparison establishes measured performance. | None |
+
 ## Core-concept depth matrix
 
 | route_id | route tier | concept_id | concept | reader action | mechanism or reasoning | significance | teaching device | worked evidence | interpretation | limitations | downstream use | Evidence/source plan |
@@ -170,7 +189,7 @@ The author checked the framework-specific assumptions against the [Keras LSTM re
 - Source path: primer_deep_learning/primer_deep_learning.md
 - Source revision: 0840c236781c7f7e0d3f2f473d5eefbf63db5a3f
 - Source SHA-256: 249bd72285639b691e25ff8b20581f09cc6ec6fead80654a22bd2d96ff0f90c7
-- Brief SHA-256: d516daa5a880435be08ceb6c56e06627bfa4950db9aa078cd223e67f11c8ec86
+- Brief SHA-256: 815ae2c55b0fadb696fba9d01f367b8ee5193abe18565ee02685712d4194f6d0
 - Subcheck coverage: checked | The nine original primary routes and four framework comparisons remain. The revisions concern the spatial, recurrent, attention, language, variational, diffusion and selection routes. Existing scope exclusions still apply.
 - Subcheck reader-depth: checked | The scalar update at 222–263, convolution at 371–408, state traces at 566 and 606, attention at 718, language objectives at 934–950, Jensen bound at 1042–1056, critic at 1137–1153, score at 1220–1222 and inspection decision at 1480–1482 retain their local purpose. The changed examples identify where a shape or objective can be interpreted and where it cannot. Independent review remains separate.
 - Subcheck data: checked | The inputs are synthetic tensors with declared dimensions. The named BERT checkpoint is an external example. The inspection and generation cases are hypothetical and make no empirical performance claim.
