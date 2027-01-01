@@ -342,5 +342,45 @@
         "after_sha256": "84a567ac53fee53a0d014230401ee19381cb51b16734c1faad5986e86998ac52"
       }
     }
+  },
+  {
+    "path": "primer_numerical_analysis/primer_numerical_analysis.md",
+    "before_sha256": "d3238e148d0ce6b10fa35e40ef9df79e08349733e530d2d7ec7fc0aa040b51d2",
+    "after_sha256": "da9c030bc52172d0c57f8b9ee2c773de201194f5dc2c95bf0696d25c602c479f",
+    "rationale": "Issue #1086 (numerical solver comparisons) corrects existing examples of solver status, one-panel integration, ODE endpoints and penalty scaling. The same reader tasks, numerical methods, prerequisites and registered teaching cases remain. Three existing root scripts follow the corrected listings. The other changes cover two code labels, the review date and regenerated editions. This bounded correction leaves the primer’s route and scope unchanged.",
+    "assets": {
+      "primer_numerical_analysis/Justfile": {
+        "before_sha256": "67a57acac6075c2f7dcee4f506bac4875a4a51fb7eeb4ddc5327b6d90ef078ae",
+        "after_sha256": "229784244a08865987039db67318694e09d8c605cd4ad018a8652da7fc31e81b"
+      },
+      "primer_numerical_analysis/examples/root_solvers.R": {
+        "before_sha256": "5c9aa132c8a991ecb57d09c6c50287ff9fd8b780550a56044ed1a9ae13db6404",
+        "after_sha256": "25b48aea505022c64f4dd23a74427e56c3237148b321d617eb526678a9f02ab5"
+      },
+      "primer_numerical_analysis/examples/root_solvers.jl": {
+        "before_sha256": "bd9bad54acd4af86a6a0a9b89b70ebe3015891f06860d921b0f29116507cd084",
+        "after_sha256": "ba9616218e388dbde1e0bab6e0a546db390a8fa7de2c8da07cae9f2287fdb260"
+      },
+      "primer_numerical_analysis/examples/root_solvers.py": {
+        "before_sha256": "4e1c6d65f519a835f0f904cebb58dedca348c85ba98e8905deb89152f70b95bd",
+        "after_sha256": "b3a750974448bd7b45bf748677077193941acdb53a83c7b089ddc4a73b0e98e5"
+      },
+      "primer_numerical_analysis/primer_numerical_analysis.html": {
+        "before_sha256": "abadcda0013dadf8f3e80fb5714c02aeffcc7ecc24bcdef61e2ecfd476810026",
+        "after_sha256": "2332d62979e6651191d84d3d0361a92bce07626f64b1444178263076d5d48d15"
+      },
+      "primer_numerical_analysis/primer_numerical_analysis.mathjax.html": {
+        "before_sha256": "abadcda0013dadf8f3e80fb5714c02aeffcc7ecc24bcdef61e2ecfd476810026",
+        "after_sha256": "2332d62979e6651191d84d3d0361a92bce07626f64b1444178263076d5d48d15"
+      },
+      "primer_numerical_analysis/primer_numerical_analysis.mathml.html": {
+        "before_sha256": "92e87785acbcb93b419e7b1216f5dd321a1594659267e600aa1fc45159cabf4b",
+        "after_sha256": "66aaa3f364cfe4388b1fdb9a0ee849db2153571c9ee29521850cc6d14408ab7c"
+      },
+      "primer_numerical_analysis/primer_numerical_analysis.pdf": {
+        "before_sha256": "25b9d4c358ffbfe3158cf0eca382a8f9ee76c42351cf3ff14e7ad8cf7c700c1f",
+        "after_sha256": "52a345deff51185944adc6c0e82aef0ccbe5159980a84fed6524af9241a760dd"
+      }
+    }
   }
 ]
