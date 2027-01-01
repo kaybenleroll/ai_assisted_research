@@ -93,8 +93,9 @@ timeout_seconds = 30
 `id` is unique within the primer and is the selector accepted by `just
 examples`. `language` is one of `python`, `r`, or `julia`. Each entry uses
 exactly one of `script` or `markdown` plus `fence`; these are paths contained
-by the primer directory. `profile` must be `python-base`, `python-data`, `python-torch`, `python-duckdb`, `r`,
-`r-graph`, or `julia`, and must match the language. `timeout_seconds` is an optional
+by the primer directory. `profile` must be `python-base`, `python-data`, `python-torch`,
+`python-duckdb`, `python-chain`, `r`, `r-graph`, `r-chain`, `r-solvers`, or
+`julia`, and must match the language. `timeout_seconds` is an optional
 integer from 1 to 600. Unknown keys, duplicate IDs, unsupported
 language/profile pairs, invalid timeouts, and paths that escape the primer
 directory fail closed. `working_dir` is an optional directory within the primer
@@ -222,6 +223,22 @@ Tabular R examples may reuse this profile for dplyr, lubridate, tidyr and
 ggplot2. After changing a pin, rebuild and probe the dependent `r-chain` image
 with `just build-r-chain-runtime probe-r-chain-runtime` and run
 `just examples-all` with the required profiles available.
+
+### Numerical Solver R Runtime
+
+The opt-in `r-solvers` profile adds `glmnet` 4.1-10, `nleqslv` 3.3.7 and
+`deSolve` 1.42 to the shared R runtime. The [direct package lock](../build/runtime/r-solvers/packages.lock)
+records the expected versions. The base image supplies the dated P3M snapshot
+for direct and transitive dependencies. Set `R_SOLVERS_RUNTIME_IMAGE` to
+override `localhost/primers-r-solvers:4.5.3`.
+
+Run `just build-r-runtime` if the base image is missing, then run
+`just build-r-solvers-runtime probe-r-solvers-runtime`. The build may need
+network access. The offline probe checks versions, a ridge fit against the
+normal equations for a response with non-unit root mean square, a root solve
+that reaches its iteration limit and the LSODA endpoint for exponential decay.
+These checks cover the stated fixtures. A primer must still declare and check
+its own executable examples in the manifest.
 
 ### Julia Runtime
 

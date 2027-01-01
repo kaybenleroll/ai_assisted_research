@@ -20,7 +20,7 @@ RUN apt-get update \
 
 COPY packages.lock /tmp/graph-packages.lock
 COPY install.R /tmp/install-graph.R
-RUN Rscript /tmp/install-graph.R \
+RUN Rscript /tmp/install-graph.R /tmp/graph-packages.lock \
     && rm /tmp/graph-packages.lock /tmp/install-graph.R \
     && rm -rf /tmp/Rtmp* /root/.cache
 

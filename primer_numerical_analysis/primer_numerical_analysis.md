@@ -483,14 +483,20 @@ $$F_1(x_1, x_2) = x_1^2 + x_2^2 - 4, \qquad F_2(x_1, x_2) = x_1 x_2 - 1$$
 import numpy as np
 from scipy.optimize import fsolve
 
+
 def F(x):
     return [x[0]**2 + x[1]**2 - 4,
             x[0] * x[1] - 1]
 
+
 x0 = [1.0, 1.5]
-sol = fsolve(F, x0, full_output=True)
-print("solution:", sol[0])
-print("residual norm:", np.linalg.norm(F(sol[0])))
+point, diagnostics, status, message = fsolve(F, x0, full_output=True)
+residual = np.linalg.norm(diagnostics["fvec"], ord=2)
+print("Status:", status, message)
+print("Residual 2-norm:", residual)
+if status != 1 or not np.isfinite(residual) or residual > 1e-8:
+    raise RuntimeError("Root check failed")
+print("Solution:", point)
 ```
 
 **R:**
@@ -502,26 +508,40 @@ F <- function(x) {
     x[1] * x[2] - 1)
 }
 
-sol <- nleqslv(c(1.0, 1.5), F)
-cat("solution:", sol$x, "\n")
-cat("residual norm:", sqrt(sum(F(sol$x)^2)), "\n")
+x0 <- c(1.0, 1.5)
+sol <- nleqslv(x0, F)
+residual <- sqrt(sum(sol$fvec^2))
+cat("Status:", sol$termcd, sol$message, "\n")
+cat("Residual 2-norm:", residual, "\n")
+if (!(sol$termcd %in% c(1, 2)) || !is.finite(residual) || residual > 1e-8) {
+  stop("Root check failed")
+}
+cat("Solution:", sol$x, "\n")
 ```
 
 **Julia:**
 ```julia
-using NLsolve
+using LinearAlgebra, NLsolve
 
 function F!(res, x)
     res[1] = x[1]^2 + x[2]^2 - 4
     res[2] = x[1] * x[2] - 1
 end
 
-result = nlsolve(F!, [1.0, 1.5])
-println("solution: ", result.zero)
-println("residual norm: ", result.residual_norm)
+x0 = [1.0, 1.5]
+result = nlsolve(F!, x0)
+values = similar(x0)
+F!(values, result.zero)
+residual = norm(values, 2)
+println("Converged: ", converged(result))
+println("Residual 2-norm: ", residual)
+converged(result) && residual <= 1e-8 || error("Root check failed")
+println("Solution: ", result.zero)
 ```
 
-The system has solutions near $(0.518, 1.932)$ and $(1.932, 0.518)$; compare each returned point and residual with these candidates and inspect the solver’s convergence status. `scipy.optimize.fsolve` uses a MINPACK hybrid solver with step controls. [R’s `nleqslv`](https://cran.r-project.org/web/packages/nleqslv/refman/nleqslv.html) defaults to Broyden’s method with a double-dogleg trust-region strategy, while [`NLsolve.jl`](https://github.com/JuliaNLSolvers/NLsolve.jl#fine-tunings) defaults to a trust-region method. Both can estimate the Jacobian numerically when one is not supplied.
+Swap the two starting coordinates to seek the other positive root. The equations are symmetric, so the solutions near $(0.518, 1.932)$ and $(1.932, 0.518)$ have the same residual. All three examples check the Euclidean norm of the two residuals against $10^{-8}$ as a separate test. The status alone can reflect a small step.
+
+[SciPy's `fsolve`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.fsolve.html) reports success with status 1. [R's `nleqslv`](https://cran.r-project.org/web/packages/nleqslv/refman/nleqslv.html) uses code 1 for small function values and 2 for a small step. The latter requires particular care with the residual. [`NLsolve.jl`](https://github.com/JuliaNLSolvers/NLsolve.jl#fine-tunings) exposes `converged(result)`. The examples use a MINPACK hybrid solver in Python, Broyden with a double-dogleg trust region in R, and a trust-region method in Julia. The R and Julia solvers can estimate the Jacobian numerically.
 
 ### Shared Example: Find Root of $f(x)=\cos(x)-x$
 
@@ -549,7 +569,9 @@ def bisection(f, a, b, tol=1e-12, max_iter=200):
         c = a / 2 + b / 2
         fc = f(c)
         if not isfinite(fc): raise ValueError("non-finite function value")
-        if fc == 0 or b / 2 - a / 2 <= tol: return c
+        half_width = b / 2 - a / 2
+        if fc == 0 or half_width <= tol:
+            return c
         if c == a or c == b: raise RuntimeError("bisection stagnated")
         if (fa < 0) != (fc < 0):
             b = c
@@ -573,7 +595,9 @@ def newton(f, df, x0, tol=1e-12, max_iter=50):
         if not isfinite(x_new): raise ValueError("non-finite iterate")
         f_new = f(x_new)
         if not isfinite(f_new): raise ValueError("non-finite function value")
-        if f_new == 0 or (abs(x_new - x) < tol * (1 + abs(x_new)) and abs(f_new) < tol):
+        small_step = abs(x_new - x) < tol * (1 + abs(x_new))
+        small_residual = abs(f_new) < tol
+        if f_new == 0 or (small_step and small_residual):
             return x_new
         x = x_new
     raise RuntimeError("Newton's method did not converge")
@@ -600,7 +624,8 @@ bisection <- function(f, a, b, tol = 1e-12, max_iter = 200) {
     mid <- a / 2 + b / 2
     fm <- f(mid)
     if (!is.finite(fm)) stop("non-finite function value")
-    if (fm == 0 || b / 2 - a / 2 <= tol) return(mid)
+    half_width <- b / 2 - a / 2
+    if (fm == 0 || half_width <= tol) return(mid)
     if (mid == a || mid == b) stop("bisection stagnated")
     if ((fa < 0) != (fm < 0)) b <- mid else { a <- mid; fa <- fm }
   }
@@ -622,7 +647,9 @@ newton <- function(f, df, x0, tol = 1e-12, max_iter = 50) {
     if (!is.finite(x_new)) stop("non-finite iterate")
     f_new <- f(x_new)
     if (!is.finite(f_new)) stop("non-finite function value")
-    if (f_new == 0 || (abs(x_new - x) < tol * (1 + abs(x_new)) && abs(f_new) < tol))
+    small_step <- abs(x_new - x) < tol * (1 + abs(x_new))
+    small_residual <- abs(f_new) < tol
+    if (f_new == 0 || (small_step && small_residual))
       return(x_new)
     x <- x_new
   }
@@ -635,15 +662,12 @@ cat("bisection:", bisection(f, 0, 1), "\n")
 cat("newton:", newton(f, df, 0.5), "\n")
 ```
 
-```{=latex}
-\newpage
-```
-
 **Julia:**
 ```julia
 function bisection(f, a, b; tol=1e-12, max_iter=200)
     (isfinite(a) && isfinite(b) && a < b && isfinite(tol) && tol > 0 &&
-     max_iter isa Integer && max_iter > 0) || error("invalid bracket, tolerance or iteration limit")
+     max_iter isa Integer && max_iter > 0) ||
+        error("invalid bracket, tolerance or iteration limit")
     fa, fb = f(a), f(b)
     (isfinite(fa) && isfinite(fb)) || error("non-finite function value")
     fa == 0 && return a
@@ -653,7 +677,8 @@ function bisection(f, a, b; tol=1e-12, max_iter=200)
         mid = a / 2 + b / 2
         fm = f(mid)
         isfinite(fm) || error("non-finite function value")
-        (fm == 0 || b / 2 - a / 2 <= tol) && return mid
+        half_width = b / 2 - a / 2
+        (fm == 0 || half_width <= tol) && return mid
         (mid == a || mid == b) && error("bisection stagnated")
         if (fa < 0) != (fm < 0)
             b = mid
@@ -678,7 +703,9 @@ function newton(f, df, x0; tol=1e-12, max_iter=50)
         isfinite(x_new) || error("non-finite iterate")
         f_new = f(x_new)
         isfinite(f_new) || error("non-finite function value")
-        (f_new == 0 || (abs(x_new - x) < tol * (1 + abs(x_new)) && abs(f_new) < tol)) && return x_new
+        small_step = abs(x_new - x) < tol * (1 + abs(x_new))
+        small_residual = abs(f_new) < tol
+        (f_new == 0 || (small_step && small_residual)) && return x_new
         x = x_new
     end
     error("Newton's method did not converge")
@@ -1483,7 +1510,7 @@ end
 
 ### Shared Example B: Integrate $\exp(-x^2)$ on $[0,1]$
 
-No elementary antiderivative, ideal for quadrature demo.
+The integrand has no elementary antiderivative. Use a positive integer panel count. One panel has no interior samples, so its estimate is $(1+e^{-1})/2$. In R, `seq_len(n - 1)` is empty for one panel, whereas `2:n` would count backwards from 2 to 1 and add both endpoints again.
 
 **Python:**
 ```python
@@ -1509,7 +1536,8 @@ trapezoid <- function(f, a, b, n) {
   x <- seq(a, b, length.out = n + 1)
   y <- f(x)
   h <- (b - a) / n
-  h * (0.5 * y[1] + sum(y[2:n]) + 0.5 * y[n + 1])
+  interior <- seq_len(n - 1) + 1
+  h * (0.5 * y[1] + sum(y[interior]) + 0.5 * y[n + 1])
 }
 
 f <- function(t) exp(-t^2)
@@ -1899,7 +1927,7 @@ Both methods have the same scaled stiffness coefficient $2/h^2=8$, but their exa
 
 **Finite volume pointer.** FVM integrates $-u''=f$ over each control volume $[x_{i-1/2},x_{i+1/2}]$ and balances fluxes at its faces. On a uniform mesh, approximating the face derivatives by centred differences and dividing by the cell width produces the FDM left-hand stencil. The right-hand side is the cell average $h^{-1}\int_{x_{i-1/2}}^{x_{i+1/2}}f(x)\,dx$; it becomes the pointwise FDM value when the source integral is approximated by the midpoint rule. In the example above the exact average over $[1/4,3/4]$ is $13/48$, again distinct from $1/4$. Matching stencils therefore do not by themselves establish identical systems. The FVM perspective becomes indispensable when the PDE is in conservation form — advection, compressible flow, hyperbolic systems — where flux conservation between cells is a physical constraint, not just a mathematical convenience.
 
-**Python code: FDM for 1D Poisson.**
+**Python (FDM for 1D Poisson):**
 
 ```python
 import numpy as np
@@ -1932,7 +1960,7 @@ plt.title("1D Poisson: FDM solution")
 plt.savefig("figures/poisson_fdm.png", dpi=120, bbox_inches="tight")
 ```
 
-**Julia code: FDM for 1D Poisson.**
+**Julia (FDM for 1D Poisson):**
 
 ```julia
 using SparseArrays, LinearAlgebra
@@ -1968,6 +1996,8 @@ $$
 
 Euler and classical fourth-order Runge–Kutta (RK4) are worth comparing because they represent two different philosophies. Euler uses one slope evaluation per step and is first-order accurate globally, so errors shrink linearly with $h$. Classical RK4 uses four carefully weighted slope evaluations per step; those weights are chosen so low-order truncation terms cancel, giving fourth-order global accuracy on smooth problems. In practice, RK4 usually delivers far smaller error at the same step size, while Euler is mainly useful as a baseline and for intuition.
 
+Choose a positive upper bound on the step size, then divide the interval into equal steps that reach the target. For a limit of 0.26, the interval from zero to one needs four steps of 0.25. Three steps of 0.26 would stop at 0.78 and four would reach 1.04. Comparing either value with $e^{-2}$ mixes the endpoint error with the method error.
+
 **Python:**
 ```python
 import math
@@ -1993,8 +2023,10 @@ def rk4(f, t0, y0, h, n_steps):
     return y
 
 f = lambda t, y: -2.0 * y
-h = 0.1
-n = int(1.0 / h)
+max_step = 0.1
+n = math.ceil(1.0 / max_step)
+h = 1.0 / n
+print("Steps, step size and endpoint:", n, h, n * h)
 
 y_euler = euler(f, 0.0, 1.0, h, n)
 y_rk4 = rk4(f, 0.0, 1.0, h, n)
@@ -2031,8 +2063,10 @@ rk4 <- function(f, t0, y0, h, n_steps) {
 }
 
 f <- function(t, y) -2 * y
-h <- 0.1
-n <- as.integer(1 / h)
+max_step <- 0.1
+n <- ceiling(1 / max_step)
+h <- 1 / n
+cat("Steps, step size and endpoint:", n, h, n * h, "\n")
 
 y_euler <- euler(f, 0, 1, h, n)
 y_rk4 <- rk4(f, 0, 1, h, n)
@@ -2067,8 +2101,10 @@ function rk4(f, t0, y0, h, n_steps)
 end
 
 f(t, y) = -2.0 * y
-h = 0.1
-n = Int(round(1 / h))
+max_step = 0.1
+n = ceil(Int, 1.0 / max_step)
+h = 1.0 / n
+println("Steps, step size and endpoint: ", (n, h, n * h))
 
 y_euler = euler(f, 0.0, 1.0, h, n)
 y_rk4 = rk4(f, 0.0, 1.0, h, n)
@@ -2080,7 +2116,7 @@ println("RK4  : ", y_rk4, " error: ", abs(y_rk4 - y_true))
 
 ### Shared Example B: Use Ecosystem Solver With Adaptivity
 
-This is where idiomatic language differences shine.
+Check completion before reading the value at one. With these settings Python and Julia save the initial point and each accepted step. In R the eleven rows are requested output times. LSODA takes its own internal steps and interpolates to those times. The three examples compare the endpoint with $e^{-2}$ using absolute error. See the [SciPy solver](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html), [LSODA output](https://cran.r-project.org/web/packages/deSolve/refman/deSolve.html#lsoda), and [SciML solution status](https://docs.sciml.ai/SciMLBase/stable/interfaces/Solutions/).
 
 **Python (SciPy):**
 ```python
@@ -2092,8 +2128,12 @@ def f(t, y):
     return -2.0 * y
 
 sol = solve_ivp(f, (0.0, 1.0), [1.0], method="RK45", rtol=1e-8, atol=1e-10)
-print("y(1) ~", sol.y[0, -1])
-print("steps:", len(sol.t) - 1)
+print("Status:", sol.status, sol.message)
+if not sol.success or sol.status != 0 or sol.t[-1] != 1.0:
+    raise RuntimeError("Integration did not reach t = 1")
+endpoint = sol.y[0, -1]
+print("Accepted steps:", len(sol.t) - 1)
+print("y(1):", endpoint, "absolute error:", abs(endpoint - np.exp(-2)))
 ```
 
 **R (deSolve):**
@@ -2107,7 +2147,15 @@ rhs <- function(t, y, parms) {
 times <- seq(0, 1, by = 0.1)
 out <- ode(y = c(y = 1), times = times, func = rhs, parms = NULL,
            method = "lsoda", rtol = 1e-8, atol = 1e-10)
+status <- attr(out, "istate")[1]
+cat("LSODA status:", status, "\n")
+if (!isTRUE(status == 2) || !isTRUE(all.equal(out[, "time"], times))) {
+  stop("Incomplete integration")
+}
 print(out)
+endpoint <- out[nrow(out), "y"]
+cat("Requested output times:", length(times), "\n")
+cat("y(1):", endpoint, "absolute error:", abs(endpoint - exp(-2)), "\n")
 ```
 
 **Julia (DifferentialEquations.jl):**
@@ -2121,8 +2169,13 @@ tspan = (0.0, 1.0)
 prob = ODEProblem(f!, u0, tspan)
 sol = solve(prob, Tsit5(); reltol=1e-8, abstol=1e-10)
 
-println("y(1) ~ ", sol(1.0)[1])
-println("accepted steps: ", length(sol.t) - 1)
+println("Status: ", sol.retcode)
+DifferentialEquations.SciMLBase.successful_retcode(sol) ||
+    error("Integration failed")
+sol.t[end] == tspan[2] || error("Incomplete integration")
+endpoint = sol.u[end][1]
+println("Accepted steps: ", length(sol.t) - 1)
+println("y(1): ", endpoint, " absolute error: ", abs(endpoint - exp(-2)))
 ```
 
 ---
@@ -2497,6 +2550,8 @@ The **discrepancy principle** is appropriate when you have a reliable estimate o
 
 ### Code
 
+Use the same matrix `A` with $n$ rows, a vector `b` of $n$ observations, and a positive `mu`. Fix the intercept at zero and retain the predictor scales. Dividing the loss by $2n$ gives ridge weight $\mu/n$ on half the squared norm and LASSO weight $\mu/(2n)$ on the absolute-value sum. Quadrupling $\mu$ doubles LSQR damping and quadruples both weights at fixed $n$.
+
 **Python:**
 
 ```python
@@ -2504,67 +2559,92 @@ import numpy as np
 from scipy.sparse.linalg import lsqr
 from sklearn.linear_model import Ridge, Lasso
 
-# Tikhonov via scipy — 'damp' is the sqrt of the mu coefficient
-# (scipy minimises ||Ax - b||^2 + damp^2 ||x||^2)
-result = lsqr(A, b, damp=np.sqrt(mu))
+n = A.shape[0]
+damping = np.sqrt(mu)
+lasso_alpha = mu / (2 * n)
+
+# LSQR and ridge use the same squared-norm penalty.
+result = lsqr(A, b, damp=damping)
 x_tikhonov = result[0]
+ridge = Ridge(alpha=mu, fit_intercept=False).fit(A, b)
+x_ridge = ridge.coef_
 
-# Ridge via sklearn — equivalent for dense problems
-ridge = Ridge(alpha=mu, fit_intercept=False)
-ridge.fit(A, b)
+lasso = Lasso(alpha=lasso_alpha, fit_intercept=False).fit(A, b)
+x_lasso = lasso.coef_
 
-# LASSO
-lasso = Lasso(alpha=mu / (2 * len(b)), fit_intercept=False)
-lasso.fit(A, b)
+print("Rows, damping and LASSO alpha:", n, damping, lasso_alpha)
+print("LSQR stop code:", result[1])
+print("LSQR coefficients:", x_tikhonov)
+print("Ridge coefficients:", x_ridge)
+print("LASSO coefficients:", x_lasso)
 ```
-
-Note the factor convention: `scipy.sparse.linalg.lsqr` uses `damp` as $\sqrt{\mu}$ in the objective $\|\mathbf{A}\mathbf{x} - \mathbf{b}\|_2^2 + \text{damp}^2\|\mathbf{x}\|_2^2$, and `sklearn.linear_model.Lasso` uses a slightly different scaling by default — check the docstring before assuming parameters are comparable across libraries.
 
 **R:**
-
-The `glmnet` package fits ridge and LASSO paths and can select a path value by cross-validation. The following uses no intercept or predictor standardisation, matching the displayed objectives. For $n$ observations its Gaussian objective has a $1/(2n)$ loss factor and penalties $\lambda\|x\|_2^2/2$ for ridge and $\lambda\|x\|_1$ for LASSO: use $\lambda=\mu/n$ and $\lambda=\mu/(2n)$ respectively to match the two objectives above. See the [glmnet vignette](https://cran.r-project.org/web/packages/glmnet/vignettes/glmnet.html).
-
-```{=latex}
-\vspace{0.5\baselineskip}
-```
 
 ```r
 library(glmnet)
 
-# Fit ridge (alpha=0) or LASSO (alpha=1) across a path of lambda values
-# Select the equivalent penalty on each path, without standardisation
-fit_ridge <- glmnet(A, b, alpha = 0, intercept = FALSE, standardize = FALSE)
-fit_lasso <- glmnet(A, b, alpha = 1, intercept = FALSE, standardize = FALSE)
-x_ridge <- as.vector(coef(fit_ridge, s = mu / nrow(A)))[-1]
-x_lasso <- as.vector(coef(fit_lasso, s = mu / (2 * nrow(A))))[-1]
+n <- nrow(A)
+response_rms <- sqrt(mean(b^2))
+stopifnot(length(b) == n, is.finite(response_rms), response_rms > 0)
 
-# Cross-validated mu selection
-cv_fit <- cv.glmnet(A, b, alpha = 1, intercept = FALSE, standardize = FALSE)
-best_mu <- 2 * nrow(A) * cv_fit$lambda.min
+# Fit each requested penalty directly, without path interpolation.
+ridge_lambda <- mu / n
+lasso_lambda <- mu / (2 * n)
+fit_ridge <- glmnet(A, b / response_rms, alpha = 0, lambda = ridge_lambda,
+                    intercept = FALSE, standardize = FALSE)
+fit_lasso <- glmnet(A, b, alpha = 1, lambda = lasso_lambda,
+                    intercept = FALSE, standardize = FALSE)
+
+# Drop the fixed intercept row and restore the ridge response scale.
+x_ridge <- response_rms * as.vector(coef(fit_ridge))[-1]
+x_lasso <- as.vector(coef(fit_lasso))[-1]
+cat("Rows, ridge and LASSO penalties:", n, ridge_lambda, lasso_lambda, "\n")
+cat("Ridge coefficients:", x_ridge, "\n")
+cat("LASSO coefficients:", x_lasso, "\n")
+
+# Select a separate LASSO penalty by cross-validation.
+stopifnot(n >= 3)
+cv_fit <- cv.glmnet(A, b, alpha = 1, intercept = FALSE, standardize = FALSE,
+                    nfolds = min(10, n), grouped = FALSE)
+best_mu <- 2 * n * cv_fit$lambda.min
 x_lasso_cv <- as.vector(coef(cv_fit, s = "lambda.min"))[-1]
+cat("Cross-validated mu:", best_mu, "\n")
+cat("Cross-validated LASSO coefficients:", x_lasso_cv, "\n")
 ```
-
-`coef` includes an intercept row even when the intercept is fixed at zero; the example drops that row. Path interpolation applies when a requested value falls between fitted values; a value outside the fitted range is clamped to an endpoint. Check that the requested penalty is within the fitted range, verify convergence and refit on an explicit grid when accuracy at a particular value matters. Cross-validation requires enough observations and appropriate folds; its selected value is data-dependent. Standardisation changes the effective coordinate penalties, so do not compare coefficients as if it were absent.
 
 **Julia:**
 
 ```julia
 using Lasso, GLM
 
-# LASSO path — returns coefficients at multiple penalty values
 X = Matrix(A)
 y = vec(b)
+n = size(X, 1)
+requested_lambda = mu / (2 * n)
 
-fit = fit(LassoPath, X, y, intercept=false, standardize=false)
-# Select a specific penalty strength from the path
-coef(fit; select=AllSeg())[:, 1]   # first path point has the largest penalty
+# The first column belongs to the largest penalty on the default path.
+path = fit(LassoPath, X, y, intercept=false, standardize=false)
+largest_lambda = path.λ[1]
+largest_coefficients = coef(path; select=AllSeg())[:, 1]
+println("Largest path penalty: ", largest_lambda)
+println("Coefficients at that penalty: ", largest_coefficients)
 
-# Or specify a single lambda value
-fit_single = fit(LassoPath, X, y, λ=[mu / (2 * length(y))],
+# Fit the requested penalty explicitly, leaving fit available as a function.
+fit_single = fit(LassoPath, X, y, λ=[requested_lambda],
                  intercept=false, standardize=false)
+x_lasso = coef(fit_single; select=AllSeg())[:, 1]
+println("Rows and requested penalty: ", (n, requested_lambda))
+println("Coefficients at the requested penalty: ", x_lasso)
 ```
 
-The [Lasso.jl documentation](https://juliastats.org/Lasso.jl/stable/lasso/) defines the normalised Gaussian loss and a descending default penalty path; the single-value conversion above matches the unnormalised $\ell_1$ objective. Check convergence and the package version when reproducing it.
+With equal weights and no intercept, [glmnet](https://cran.r-project.org/web/packages/glmnet/vignettes/glmnet.html) 4.1-10 scales the Gaussian response by its root mean square $s=\sqrt{\sum_i b_i^2/n}$ even when `standardize = FALSE` leaves predictors alone. For ridge, fitting $b/s$ with coefficients $\mathbf{x}/s$ divides both squared terms by $s^2$. Restore the coefficients by multiplying by $s$, which must be finite and positive. LASSO uses the original response because its penalty is linear in coefficient magnitude.
+
+Compare the two squared-norm fits at the same $\mu$. [LSQR](https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.linalg.lsqr.html) squares its damping parameter. [Ridge](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.Ridge.html) uses $\mu$ directly. [LASSO](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.Lasso.html) scales its loss by $1/(2n)$ and penalises absolute values, so its coefficients can differ.
+
+Supply each R penalty directly. A default path can interpolate or return a boundary value outside its range. Drop the zero intercept row from `coef`. [Cross-validation](https://cran.r-project.org/web/packages/glmnet/refman/glmnet.html#cv.glmnet) selects a separate LASSO penalty. Use at least three folds, adequate data, and nonzero response scale in each training set. Four rows give one observation per fold, useful for tracing the code but weak evidence of predictive performance.
+
+The [Lasso.jl documentation](https://juliastats.org/Lasso.jl/stable/lasso/) describes the normalised Gaussian loss and the descending default penalty path. Compare the single-value coefficients with the other LASSO fits at the requested penalty. The largest path value depends on the data. Check convergence and the package version when reproducing the comparison.
 
 For ridge regression in Julia, `GLM.jl` does not natively support ridge, but [MultivariateStats.jl](https://juliastats.org/MultivariateStats.jl/dev/lreg/) provides `ridge(X, y, mu; bias=false)` for the no-intercept objective, and Tikhonov can always be computed manually by augmenting the system: stack $\sqrt{\mu}\mathbf{I}$ below $\mathbf{A}$ and zeros below $\mathbf{b}$, then solve with the ordinary least-squares solver.
 
@@ -2740,12 +2820,6 @@ print(f"\nRichardson extrapolation: {T_rich:.15f}")
 print(f"Richardson difference:    {abs(T_rich - reference):.3e}")
 ```
 
-The ratio column should converge towards 4, confirming second-order convergence. Richardson extrapolation takes two consecutive estimates $T(h)$ and $T(h/2)$ and cancels the leading $O(h^2)$ error term:
-
-$$T^* = T(h/2) + \frac{T(h/2) - T(h)}{3}$$
-
-The factor of 3 comes from the fact that halving $h$ reduces the leading error term by 4, so $T(h/2) = I + c(h/2)^2 + \cdots$ and $T(h) = I + ch^2 + \cdots$, giving $T^* = T(h/2) + (T(h/2) - T(h))/3 = I + O(h^4)$. Richardson extrapolation cancels the second-order error term, giving a fourth-order estimate from two second-order estimates for this smooth integrand, until rounding and reference uncertainty dominate.
-
 **R:**
 
 ```r
@@ -2753,7 +2827,8 @@ trapezoid <- function(f, a, b, n) {
   x <- seq(a, b, length.out = n + 1)
   y <- f(x)
   h <- (b - a) / n
-  h * (y[1]/2 + sum(y[2:n]) + y[n+1]/2)
+  interior <- seq_len(n - 1) + 1
+  h * (y[1]/2 + sum(y[interior]) + y[n+1]/2)
 }
 
 f <- function(x) exp(-x^2)
@@ -2824,6 +2899,12 @@ function run_study()
 end
 run_study()
 ```
+
+Ratios approaching 4 support second-order convergence. Richardson extrapolation takes two consecutive estimates $T(h)$ and $T(h/2)$ and cancels the leading $O(h^2)$ error term:
+
+$$T^* = T(h/2) + \frac{T(h/2) - T(h)}{3}$$
+
+The factor of 3 comes from the fact that halving $h$ reduces the leading error term by 4, so $T(h/2) = I + c(h/2)^2 + \cdots$ and $T(h) = I + ch^2 + \cdots$, giving $T^* = T(h/2) + (T(h/2) - T(h))/3 = I + O(h^4)$. Richardson extrapolation cancels the second-order error term, giving a fourth-order estimate from two second-order estimates for this smooth integrand, until rounding and reference uncertainty dominate.
 
 The tables should agree up to rounding and the reference integrators’ uncertainty. Ratios near 4 support second-order convergence over these grids; they do not prove it for every grid. Compare the Richardson difference with the displayed reference error estimate and floating-point precision before interpreting its last digits. For example, one Python run gives a Richardson difference of $8.9\times 10^{-16}$ against a reference error estimate of $8.3\times 10^{-15}$; the difference is too small to establish the true error. Results can vary between languages and runtimes.
 
@@ -2943,7 +3024,7 @@ print("fitted trajectory tolerance change:",
 
 ### R
 
-The integration status and optimiser convergence code give separate checks.
+The R helper checks the integration status and the requested time grid before returning any trajectory. The optimiser has its own convergence code.
 
 ```r
 library(deSolve)
@@ -2957,14 +3038,24 @@ rhs <- function(t, y, parms) {
 }
 
 obs_t <- seq(0, 4, by = 0.5)
-out_true <- ode(y = c(y = 2), times = obs_t, func = rhs, parms = list(k = true_k))
+trajectory <- function(k, ...) {
+  out <- ode(y = c(y = 2), times = obs_t, func = rhs,
+             parms = list(k = k), ...)
+  if (!isTRUE(attr(out, "istate")[1] == 2) ||
+      !isTRUE(all.equal(out[, "time"], obs_t))) {
+    stop("Incomplete integration")
+  }
+  out
+}
+
+out_true <- trajectory(true_k)
 cat("forward integration status:", attr(out_true, "istate")[1], "(2 means success)\n")
 y_clean <- out_true[, "y"]
 cat("forward maximum error:", max(abs(y_clean - 2 * exp(-true_k * obs_t))), "\n")
 y_obs <- y_clean + rnorm(length(y_clean), mean = 0, sd = 0.03)
 
 objective <- function(k) {
-  out <- ode(y = c(y = 2), times = obs_t, func = rhs, parms = list(k = k))
+  out <- trajectory(k)
   pred <- out[, "y"]
   sum((pred - y_obs)^2)
 }
@@ -2973,9 +3064,8 @@ fit <- optim(par = 0.5, fn = objective, method = "L-BFGS-B", lower = 0)
 cat("true k:", true_k, "\n")
 cat("estimated k:", fit$par, "\n")
 cat("fit convergence code:", fit$convergence, "(0 means success)\n")
-fitted <- ode(y = c(y = 2), times = obs_t, func = rhs, parms = list(k = fit$par))[, "y"]
-tight <- ode(y = c(y = 2), times = obs_t, func = rhs, parms = list(k = fit$par),
-             rtol = 1e-9, atol = 1e-11)[, "y"]
+fitted <- trajectory(fit$par)[, "y"]
+tight <- trajectory(fit$par, rtol = 1e-9, atol = 1e-11)[, "y"]
 cat("residual RMS:", sqrt(mean((fitted - y_obs)^2)), "\n")
 cat("fitted trajectory tolerance change:", max(abs(tight - fitted)), "\n")
 ```

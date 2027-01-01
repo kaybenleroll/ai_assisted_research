@@ -871,7 +871,7 @@ font-size: .85rem;
 Detailed, and Friendly</span>
     <button id="contents-toggle" class="contents-toggle" type="button" aria-controls="contents-sidebar" aria-expanded="false" hidden>Contents</button>
 
-    <span class="navbar-meta">11 December 2026</span>
+    <span class="navbar-meta">1 January 2027</span>
     <span class="navbar-meta">Mick Cooney</span>
 
   </header>
@@ -2204,14 +2204,20 @@ cost per step is much lower when Jacobian evaluations are expensive.</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.optimize <span class="im">import</span> fsolve</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> F(x):</span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> [x[<span class="dv">0</span>]<span class="op">**</span><span class="dv">2</span> <span class="op">+</span> x[<span class="dv">1</span>]<span class="op">**</span><span class="dv">2</span> <span class="op">-</span> <span class="dv">4</span>,</span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>            x[<span class="dv">0</span>] <span class="op">*</span> x[<span class="dv">1</span>] <span class="op">-</span> <span class="dv">1</span>]</span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>x0 <span class="op">=</span> [<span class="fl">1.0</span>, <span class="fl">1.5</span>]</span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>sol <span class="op">=</span> fsolve(F, x0, full_output<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;solution:&quot;</span>, sol[<span class="dv">0</span>])</span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;residual norm:&quot;</span>, np.linalg.norm(F(sol[<span class="dv">0</span>])))</span></code></pre></div>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> F(x):</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> [x[<span class="dv">0</span>]<span class="op">**</span><span class="dv">2</span> <span class="op">+</span> x[<span class="dv">1</span>]<span class="op">**</span><span class="dv">2</span> <span class="op">-</span> <span class="dv">4</span>,</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>            x[<span class="dv">0</span>] <span class="op">*</span> x[<span class="dv">1</span>] <span class="op">-</span> <span class="dv">1</span>]</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>x0 <span class="op">=</span> [<span class="fl">1.0</span>, <span class="fl">1.5</span>]</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>point, diagnostics, status, message <span class="op">=</span> fsolve(F, x0, full_output<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>residual <span class="op">=</span> np.linalg.norm(diagnostics[<span class="st">&quot;fvec&quot;</span>], <span class="bu">ord</span><span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Status:&quot;</span>, status, message)</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Residual 2-norm:&quot;</span>, residual)</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> status <span class="op">!=</span> <span class="dv">1</span> <span class="kw">or</span> <span class="kw">not</span> np.isfinite(residual) <span class="kw">or</span> residual <span class="op">&gt;</span> <span class="fl">1e-8</span>:</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">raise</span> <span class="pp">RuntimeError</span>(<span class="st">&quot;Root check failed&quot;</span>)</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Solution:&quot;</span>, point)</span></code></pre></div>
 <p><strong>R:</strong></p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(nleqslv)</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -2220,30 +2226,45 @@ cost per step is much lower when Jacobian evaluations are expensive.</p>
 <span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    x[<span class="dv">1</span>] <span class="sc">*</span> x[<span class="dv">2</span>] <span class="sc">-</span> <span class="dv">1</span>)</span>
 <span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>}</span>
 <span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>sol <span class="ot">&lt;-</span> <span class="fu">nleqslv</span>(<span class="fu">c</span>(<span class="fl">1.0</span>, <span class="fl">1.5</span>), F)</span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;solution:&quot;</span>, sol<span class="sc">$</span>x, <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
-<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;residual norm:&quot;</span>, <span class="fu">sqrt</span>(<span class="fu">sum</span>(<span class="fu">F</span>(sol<span class="sc">$</span>x)<span class="sc">^</span><span class="dv">2</span>)), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>x0 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">1.0</span>, <span class="fl">1.5</span>)</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>sol <span class="ot">&lt;-</span> <span class="fu">nleqslv</span>(x0, F)</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>residual <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>(sol<span class="sc">$</span>fvec<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Status:&quot;</span>, sol<span class="sc">$</span>termcd, sol<span class="sc">$</span>message, <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Residual 2-norm:&quot;</span>, residual, <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span>(sol<span class="sc">$</span>termcd <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>)) <span class="sc">||</span> <span class="sc">!</span><span class="fu">is.finite</span>(residual) <span class="sc">||</span> residual <span class="sc">&gt;</span> <span class="fl">1e-8</span>) {</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stop</span>(<span class="st">&quot;Root check failed&quot;</span>)</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Solution:&quot;</span>, sol<span class="sc">$</span>x, <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
 <p><strong>Julia:</strong></p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode julia"><code class="sourceCode julia"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">NLsolve</span></span>
+<div class="sourceCode" id="cb9"><pre class="sourceCode julia"><code class="sourceCode julia"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">LinearAlgebra</span>, <span class="bu">NLsolve</span></span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">F!</span>(res, x)</span>
 <span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    res[<span class="fl">1</span>] <span class="op">=</span> x[<span class="fl">1</span>]<span class="op">^</span><span class="fl">2</span> <span class="op">+</span> x[<span class="fl">2</span>]<span class="op">^</span><span class="fl">2</span> <span class="op">-</span> <span class="fl">4</span></span>
 <span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    res[<span class="fl">2</span>] <span class="op">=</span> x[<span class="fl">1</span>] <span class="op">*</span> x[<span class="fl">2</span>] <span class="op">-</span> <span class="fl">1</span></span>
 <span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
 <span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>result <span class="op">=</span> <span class="fu">nlsolve</span>(F!, [<span class="fl">1.0</span>, <span class="fl">1.5</span>])</span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;solution: &quot;</span>, result.zero)</span>
-<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;residual norm: &quot;</span>, result.residual_norm)</span></code></pre></div>
-<p>The system has solutions near <span class="math inline">\((0.518,
-1.932)\)</span> and <span class="math inline">\((1.932, 0.518)\)</span>;
-compare each returned point and residual with these candidates and
-inspect the solver’s convergence status.
-<code>scipy.optimize.fsolve</code> uses a MINPACK hybrid solver with
-step controls. <a href="https://cran.r-project.org/web/packages/nleqslv/refman/nleqslv.html">R’s
-<code>nleqslv</code></a> defaults to Broyden’s method with a
-double-dogleg trust-region strategy, while <a href="https://github.com/JuliaNLSolvers/NLsolve.jl#fine-tunings"><code>NLsolve.jl</code></a>
-defaults to a trust-region method. Both can estimate the Jacobian
-numerically when one is not supplied.</p>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>x0 <span class="op">=</span> [<span class="fl">1.0</span>, <span class="fl">1.5</span>]</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>result <span class="op">=</span> <span class="fu">nlsolve</span>(F!, x0)</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>values <span class="op">=</span> <span class="fu">similar</span>(x0)</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="fu">F!</span>(values, result.zero)</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>residual <span class="op">=</span> <span class="fu">norm</span>(values, <span class="fl">2</span>)</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;Converged: &quot;</span>, <span class="fu">converged</span>(result))</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;Residual 2-norm: &quot;</span>, residual)</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a><span class="fu">converged</span>(result) <span class="op">&amp;&amp;</span> residual <span class="op">&lt;=</span> <span class="fl">1e-8</span> <span class="op">||</span> <span class="fu">error</span>(<span class="st">&quot;Root check failed&quot;</span>)</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;Solution: &quot;</span>, result.zero)</span></code></pre></div>
+<p>Swap the two starting coordinates to seek the other positive root.
+The equations are symmetric, so the solutions near <span class="math inline">\((0.518, 1.932)\)</span> and <span class="math inline">\((1.932, 0.518)\)</span> have the same residual.
+All three examples check the Euclidean norm of the two residuals against
+<span class="math inline">\(10^{-8}\)</span> as a separate test. The
+status alone can reflect a small step.</p>
+<p><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.fsolve.html">SciPy’s
+<code>fsolve</code></a> reports success with status 1. <a href="https://cran.r-project.org/web/packages/nleqslv/refman/nleqslv.html">R’s
+<code>nleqslv</code></a> uses code 1 for small function values and 2 for
+a small step. The latter requires particular care with the residual. <a href="https://github.com/JuliaNLSolvers/NLsolve.jl#fine-tunings"><code>NLsolve.jl</code></a>
+exposes <code>converged(result)</code>. The examples use a MINPACK
+hybrid solver in Python, Broyden with a double-dogleg trust region in R,
+and a trust-region method in Julia. The R and Julia solvers can estimate
+the Jacobian numerically.</p>
 <h2 data-number="5.7" role="heading" aria-level="3" id="shared-example-find-root-of-fxcosx-x"><span class="header-section-number">5.7</span> Shared Example: Find Root of
 <span class="math inline">\(f(x)=\cos(x)-x\)</span></h2>
 <p>This function has a root near <span class="math inline">\(0.739085...\)</span></p>
@@ -2274,40 +2295,44 @@ needed for the bisection guarantee.</p>
 <span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>        c <span class="op">=</span> a <span class="op">/</span> <span class="dv">2</span> <span class="op">+</span> b <span class="op">/</span> <span class="dv">2</span></span>
 <span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>        fc <span class="op">=</span> f(c)</span>
 <span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="kw">not</span> isfinite(fc): <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;non-finite function value&quot;</span>)</span>
-<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> fc <span class="op">==</span> <span class="dv">0</span> <span class="kw">or</span> b <span class="op">/</span> <span class="dv">2</span> <span class="op">-</span> a <span class="op">/</span> <span class="dv">2</span> <span class="op">&lt;=</span> tol: <span class="cf">return</span> c</span>
-<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> c <span class="op">==</span> a <span class="kw">or</span> c <span class="op">==</span> b: <span class="cf">raise</span> <span class="pp">RuntimeError</span>(<span class="st">&quot;bisection stagnated&quot;</span>)</span>
-<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> (fa <span class="op">&lt;</span> <span class="dv">0</span>) <span class="op">!=</span> (fc <span class="op">&lt;</span> <span class="dv">0</span>):</span>
-<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a>            b <span class="op">=</span> c</span>
-<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span>:</span>
-<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a>            a, fa <span class="op">=</span> c, fc</span>
-<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">raise</span> <span class="pp">RuntimeError</span>(<span class="st">&quot;bisection did not converge&quot;</span>)</span>
-<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-28"><a href="#cb10-28" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> newton(f, df, x0, tol<span class="op">=</span><span class="fl">1e-12</span>, max_iter<span class="op">=</span><span class="dv">50</span>):</span>
-<span id="cb10-29"><a href="#cb10-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> (isfinite(x0) <span class="kw">and</span> isfinite(tol) <span class="kw">and</span> tol <span class="op">&gt;</span> <span class="dv">0</span> <span class="kw">and</span></span>
-<span id="cb10-30"><a href="#cb10-30" aria-hidden="true" tabindex="-1"></a>            <span class="bu">isinstance</span>(max_iter, <span class="bu">int</span>) <span class="kw">and</span> max_iter <span class="op">&gt;</span> <span class="dv">0</span>):</span>
-<span id="cb10-31"><a href="#cb10-31" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;invalid starting point, tolerance or iteration limit&quot;</span>)</span>
-<span id="cb10-32"><a href="#cb10-32" aria-hidden="true" tabindex="-1"></a>    x <span class="op">=</span> x0</span>
-<span id="cb10-33"><a href="#cb10-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(max_iter):</span>
-<span id="cb10-34"><a href="#cb10-34" aria-hidden="true" tabindex="-1"></a>        fx <span class="op">=</span> f(x)</span>
-<span id="cb10-35"><a href="#cb10-35" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="kw">not</span> isfinite(fx): <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;non-finite function value&quot;</span>)</span>
-<span id="cb10-36"><a href="#cb10-36" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> fx <span class="op">==</span> <span class="dv">0</span>: <span class="cf">return</span> x</span>
-<span id="cb10-37"><a href="#cb10-37" aria-hidden="true" tabindex="-1"></a>        dfx <span class="op">=</span> df(x)</span>
-<span id="cb10-38"><a href="#cb10-38" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="kw">not</span> isfinite(dfx) <span class="kw">or</span> dfx <span class="op">==</span> <span class="dv">0</span>: <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;invalid derivative&quot;</span>)</span>
-<span id="cb10-39"><a href="#cb10-39" aria-hidden="true" tabindex="-1"></a>        x_new <span class="op">=</span> x <span class="op">-</span> fx <span class="op">/</span> dfx</span>
-<span id="cb10-40"><a href="#cb10-40" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="kw">not</span> isfinite(x_new): <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;non-finite iterate&quot;</span>)</span>
-<span id="cb10-41"><a href="#cb10-41" aria-hidden="true" tabindex="-1"></a>        f_new <span class="op">=</span> f(x_new)</span>
-<span id="cb10-42"><a href="#cb10-42" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="kw">not</span> isfinite(f_new): <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;non-finite function value&quot;</span>)</span>
-<span id="cb10-43"><a href="#cb10-43" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> f_new <span class="op">==</span> <span class="dv">0</span> <span class="kw">or</span> (<span class="bu">abs</span>(x_new <span class="op">-</span> x) <span class="op">&lt;</span> tol <span class="op">*</span> (<span class="dv">1</span> <span class="op">+</span> <span class="bu">abs</span>(x_new)) <span class="kw">and</span> <span class="bu">abs</span>(f_new) <span class="op">&lt;</span> tol):</span>
-<span id="cb10-44"><a href="#cb10-44" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> x_new</span>
-<span id="cb10-45"><a href="#cb10-45" aria-hidden="true" tabindex="-1"></a>        x <span class="op">=</span> x_new</span>
-<span id="cb10-46"><a href="#cb10-46" aria-hidden="true" tabindex="-1"></a>    <span class="cf">raise</span> <span class="pp">RuntimeError</span>(<span class="st">&quot;Newton&#39;s method did not converge&quot;</span>)</span>
-<span id="cb10-47"><a href="#cb10-47" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-48"><a href="#cb10-48" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-49"><a href="#cb10-49" aria-hidden="true" tabindex="-1"></a>f <span class="op">=</span> <span class="kw">lambda</span> x: cos(x) <span class="op">-</span> x</span>
-<span id="cb10-50"><a href="#cb10-50" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> <span class="kw">lambda</span> x: <span class="op">-</span>sin(x) <span class="op">-</span> <span class="dv">1</span></span>
-<span id="cb10-51"><a href="#cb10-51" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;bisection:&quot;</span>, bisection(f, <span class="fl">0.0</span>, <span class="fl">1.0</span>))</span>
-<span id="cb10-52"><a href="#cb10-52" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;newton:&quot;</span>, newton(f, df, <span class="fl">0.5</span>))</span></code></pre></div>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>        half_width <span class="op">=</span> b <span class="op">/</span> <span class="dv">2</span> <span class="op">-</span> a <span class="op">/</span> <span class="dv">2</span></span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> fc <span class="op">==</span> <span class="dv">0</span> <span class="kw">or</span> half_width <span class="op">&lt;=</span> tol:</span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> c</span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> c <span class="op">==</span> a <span class="kw">or</span> c <span class="op">==</span> b: <span class="cf">raise</span> <span class="pp">RuntimeError</span>(<span class="st">&quot;bisection stagnated&quot;</span>)</span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> (fa <span class="op">&lt;</span> <span class="dv">0</span>) <span class="op">!=</span> (fc <span class="op">&lt;</span> <span class="dv">0</span>):</span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a>            b <span class="op">=</span> c</span>
+<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span>:</span>
+<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a>            a, fa <span class="op">=</span> c, fc</span>
+<span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">raise</span> <span class="pp">RuntimeError</span>(<span class="st">&quot;bisection did not converge&quot;</span>)</span>
+<span id="cb10-28"><a href="#cb10-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-29"><a href="#cb10-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-30"><a href="#cb10-30" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> newton(f, df, x0, tol<span class="op">=</span><span class="fl">1e-12</span>, max_iter<span class="op">=</span><span class="dv">50</span>):</span>
+<span id="cb10-31"><a href="#cb10-31" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> (isfinite(x0) <span class="kw">and</span> isfinite(tol) <span class="kw">and</span> tol <span class="op">&gt;</span> <span class="dv">0</span> <span class="kw">and</span></span>
+<span id="cb10-32"><a href="#cb10-32" aria-hidden="true" tabindex="-1"></a>            <span class="bu">isinstance</span>(max_iter, <span class="bu">int</span>) <span class="kw">and</span> max_iter <span class="op">&gt;</span> <span class="dv">0</span>):</span>
+<span id="cb10-33"><a href="#cb10-33" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;invalid starting point, tolerance or iteration limit&quot;</span>)</span>
+<span id="cb10-34"><a href="#cb10-34" aria-hidden="true" tabindex="-1"></a>    x <span class="op">=</span> x0</span>
+<span id="cb10-35"><a href="#cb10-35" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(max_iter):</span>
+<span id="cb10-36"><a href="#cb10-36" aria-hidden="true" tabindex="-1"></a>        fx <span class="op">=</span> f(x)</span>
+<span id="cb10-37"><a href="#cb10-37" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="kw">not</span> isfinite(fx): <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;non-finite function value&quot;</span>)</span>
+<span id="cb10-38"><a href="#cb10-38" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> fx <span class="op">==</span> <span class="dv">0</span>: <span class="cf">return</span> x</span>
+<span id="cb10-39"><a href="#cb10-39" aria-hidden="true" tabindex="-1"></a>        dfx <span class="op">=</span> df(x)</span>
+<span id="cb10-40"><a href="#cb10-40" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="kw">not</span> isfinite(dfx) <span class="kw">or</span> dfx <span class="op">==</span> <span class="dv">0</span>: <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;invalid derivative&quot;</span>)</span>
+<span id="cb10-41"><a href="#cb10-41" aria-hidden="true" tabindex="-1"></a>        x_new <span class="op">=</span> x <span class="op">-</span> fx <span class="op">/</span> dfx</span>
+<span id="cb10-42"><a href="#cb10-42" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="kw">not</span> isfinite(x_new): <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;non-finite iterate&quot;</span>)</span>
+<span id="cb10-43"><a href="#cb10-43" aria-hidden="true" tabindex="-1"></a>        f_new <span class="op">=</span> f(x_new)</span>
+<span id="cb10-44"><a href="#cb10-44" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="kw">not</span> isfinite(f_new): <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;non-finite function value&quot;</span>)</span>
+<span id="cb10-45"><a href="#cb10-45" aria-hidden="true" tabindex="-1"></a>        small_step <span class="op">=</span> <span class="bu">abs</span>(x_new <span class="op">-</span> x) <span class="op">&lt;</span> tol <span class="op">*</span> (<span class="dv">1</span> <span class="op">+</span> <span class="bu">abs</span>(x_new))</span>
+<span id="cb10-46"><a href="#cb10-46" aria-hidden="true" tabindex="-1"></a>        small_residual <span class="op">=</span> <span class="bu">abs</span>(f_new) <span class="op">&lt;</span> tol</span>
+<span id="cb10-47"><a href="#cb10-47" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> f_new <span class="op">==</span> <span class="dv">0</span> <span class="kw">or</span> (small_step <span class="kw">and</span> small_residual):</span>
+<span id="cb10-48"><a href="#cb10-48" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> x_new</span>
+<span id="cb10-49"><a href="#cb10-49" aria-hidden="true" tabindex="-1"></a>        x <span class="op">=</span> x_new</span>
+<span id="cb10-50"><a href="#cb10-50" aria-hidden="true" tabindex="-1"></a>    <span class="cf">raise</span> <span class="pp">RuntimeError</span>(<span class="st">&quot;Newton&#39;s method did not converge&quot;</span>)</span>
+<span id="cb10-51"><a href="#cb10-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-52"><a href="#cb10-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-53"><a href="#cb10-53" aria-hidden="true" tabindex="-1"></a>f <span class="op">=</span> <span class="kw">lambda</span> x: cos(x) <span class="op">-</span> x</span>
+<span id="cb10-54"><a href="#cb10-54" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> <span class="kw">lambda</span> x: <span class="op">-</span>sin(x) <span class="op">-</span> <span class="dv">1</span></span>
+<span id="cb10-55"><a href="#cb10-55" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;bisection:&quot;</span>, bisection(f, <span class="fl">0.0</span>, <span class="fl">1.0</span>))</span>
+<span id="cb10-56"><a href="#cb10-56" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;newton:&quot;</span>, newton(f, df, <span class="fl">0.5</span>))</span></code></pre></div>
 <p><strong>R:</strong></p>
 <div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>bisection <span class="ot">&lt;-</span> <span class="cf">function</span>(f, a, b, <span class="at">tol =</span> <span class="fl">1e-12</span>, <span class="at">max_iter =</span> <span class="dv">200</span>) {</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.finite</span>(a) <span class="sc">||</span> <span class="sc">!</span><span class="fu">is.finite</span>(b) <span class="sc">||</span> a <span class="sc">&gt;=</span> b <span class="sc">||</span> <span class="sc">!</span><span class="fu">is.finite</span>(tol) <span class="sc">||</span> tol <span class="sc">&lt;=</span> <span class="dv">0</span> <span class="sc">||</span></span>
@@ -2322,87 +2347,94 @@ needed for the bisection guarantee.</p>
 <span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    mid <span class="ot">&lt;-</span> a <span class="sc">/</span> <span class="dv">2</span> <span class="sc">+</span> b <span class="sc">/</span> <span class="dv">2</span></span>
 <span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>    fm <span class="ot">&lt;-</span> <span class="fu">f</span>(mid)</span>
 <span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.finite</span>(fm)) <span class="fu">stop</span>(<span class="st">&quot;non-finite function value&quot;</span>)</span>
-<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (fm <span class="sc">==</span> <span class="dv">0</span> <span class="sc">||</span> b <span class="sc">/</span> <span class="dv">2</span> <span class="sc">-</span> a <span class="sc">/</span> <span class="dv">2</span> <span class="sc">&lt;=</span> tol) <span class="fu">return</span>(mid)</span>
-<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (mid <span class="sc">==</span> a <span class="sc">||</span> mid <span class="sc">==</span> b) <span class="fu">stop</span>(<span class="st">&quot;bisection stagnated&quot;</span>)</span>
-<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> ((fa <span class="sc">&lt;</span> <span class="dv">0</span>) <span class="sc">!=</span> (fm <span class="sc">&lt;</span> <span class="dv">0</span>)) b <span class="ot">&lt;-</span> mid <span class="cf">else</span> { a <span class="ot">&lt;-</span> mid; fa <span class="ot">&lt;-</span> fm }</span>
-<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stop</span>(<span class="st">&quot;bisection did not converge&quot;</span>)</span>
-<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>newton <span class="ot">&lt;-</span> <span class="cf">function</span>(f, df, x0, <span class="at">tol =</span> <span class="fl">1e-12</span>, <span class="at">max_iter =</span> <span class="dv">50</span>) {</span>
-<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.finite</span>(x0) <span class="sc">||</span> <span class="sc">!</span><span class="fu">is.finite</span>(tol) <span class="sc">||</span> tol <span class="sc">&lt;=</span> <span class="dv">0</span> <span class="sc">||</span> <span class="sc">!</span><span class="fu">is.finite</span>(max_iter) <span class="sc">||</span></span>
-<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>      max_iter <span class="sc">&lt;</span> <span class="dv">1</span> <span class="sc">||</span> max_iter <span class="sc">!=</span> <span class="fu">floor</span>(max_iter))</span>
-<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>    <span class="fu">stop</span>(<span class="st">&quot;invalid starting point, tolerance or iteration limit&quot;</span>)</span>
-<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a>  x <span class="ot">&lt;-</span> x0</span>
-<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">seq_len</span>(max_iter)) {</span>
-<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>    fx <span class="ot">&lt;-</span> <span class="fu">f</span>(x)</span>
-<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.finite</span>(fx)) <span class="fu">stop</span>(<span class="st">&quot;non-finite function value&quot;</span>)</span>
-<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (fx <span class="sc">==</span> <span class="dv">0</span>) <span class="fu">return</span>(x)</span>
-<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a>    dfx <span class="ot">&lt;-</span> <span class="fu">df</span>(x)</span>
-<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.finite</span>(dfx) <span class="sc">||</span> dfx <span class="sc">==</span> <span class="dv">0</span>) <span class="fu">stop</span>(<span class="st">&quot;invalid derivative&quot;</span>)</span>
-<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a>    x_new <span class="ot">&lt;-</span> x <span class="sc">-</span> fx <span class="sc">/</span> dfx</span>
-<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.finite</span>(x_new)) <span class="fu">stop</span>(<span class="st">&quot;non-finite iterate&quot;</span>)</span>
-<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a>    f_new <span class="ot">&lt;-</span> <span class="fu">f</span>(x_new)</span>
-<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.finite</span>(f_new)) <span class="fu">stop</span>(<span class="st">&quot;non-finite function value&quot;</span>)</span>
-<span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (f_new <span class="sc">==</span> <span class="dv">0</span> <span class="sc">||</span> (<span class="fu">abs</span>(x_new <span class="sc">-</span> x) <span class="sc">&lt;</span> tol <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">+</span> <span class="fu">abs</span>(x_new)) <span class="sc">&amp;&amp;</span> <span class="fu">abs</span>(f_new) <span class="sc">&lt;</span> tol))</span>
-<span id="cb11-37"><a href="#cb11-37" aria-hidden="true" tabindex="-1"></a>      <span class="fu">return</span>(x_new)</span>
-<span id="cb11-38"><a href="#cb11-38" aria-hidden="true" tabindex="-1"></a>    x <span class="ot">&lt;-</span> x_new</span>
-<span id="cb11-39"><a href="#cb11-39" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb11-40"><a href="#cb11-40" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stop</span>(<span class="st">&quot;Newton&#39;s method did not converge&quot;</span>)</span>
-<span id="cb11-41"><a href="#cb11-41" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb11-42"><a href="#cb11-42" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-43"><a href="#cb11-43" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="cf">function</span>(x) <span class="fu">cos</span>(x) <span class="sc">-</span> x</span>
-<span id="cb11-44"><a href="#cb11-44" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="cf">function</span>(x) <span class="sc">-</span><span class="fu">sin</span>(x) <span class="sc">-</span> <span class="dv">1</span></span>
-<span id="cb11-45"><a href="#cb11-45" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;bisection:&quot;</span>, <span class="fu">bisection</span>(f, <span class="dv">0</span>, <span class="dv">1</span>), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
-<span id="cb11-46"><a href="#cb11-46" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;newton:&quot;</span>, <span class="fu">newton</span>(f, df, <span class="fl">0.5</span>), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>    half_width <span class="ot">&lt;-</span> b <span class="sc">/</span> <span class="dv">2</span> <span class="sc">-</span> a <span class="sc">/</span> <span class="dv">2</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (fm <span class="sc">==</span> <span class="dv">0</span> <span class="sc">||</span> half_width <span class="sc">&lt;=</span> tol) <span class="fu">return</span>(mid)</span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (mid <span class="sc">==</span> a <span class="sc">||</span> mid <span class="sc">==</span> b) <span class="fu">stop</span>(<span class="st">&quot;bisection stagnated&quot;</span>)</span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> ((fa <span class="sc">&lt;</span> <span class="dv">0</span>) <span class="sc">!=</span> (fm <span class="sc">&lt;</span> <span class="dv">0</span>)) b <span class="ot">&lt;-</span> mid <span class="cf">else</span> { a <span class="ot">&lt;-</span> mid; fa <span class="ot">&lt;-</span> fm }</span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stop</span>(<span class="st">&quot;bisection did not converge&quot;</span>)</span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>newton <span class="ot">&lt;-</span> <span class="cf">function</span>(f, df, x0, <span class="at">tol =</span> <span class="fl">1e-12</span>, <span class="at">max_iter =</span> <span class="dv">50</span>) {</span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.finite</span>(x0) <span class="sc">||</span> <span class="sc">!</span><span class="fu">is.finite</span>(tol) <span class="sc">||</span> tol <span class="sc">&lt;=</span> <span class="dv">0</span> <span class="sc">||</span> <span class="sc">!</span><span class="fu">is.finite</span>(max_iter) <span class="sc">||</span></span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>      max_iter <span class="sc">&lt;</span> <span class="dv">1</span> <span class="sc">||</span> max_iter <span class="sc">!=</span> <span class="fu">floor</span>(max_iter))</span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a>    <span class="fu">stop</span>(<span class="st">&quot;invalid starting point, tolerance or iteration limit&quot;</span>)</span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a>  x <span class="ot">&lt;-</span> x0</span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">seq_len</span>(max_iter)) {</span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>    fx <span class="ot">&lt;-</span> <span class="fu">f</span>(x)</span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.finite</span>(fx)) <span class="fu">stop</span>(<span class="st">&quot;non-finite function value&quot;</span>)</span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (fx <span class="sc">==</span> <span class="dv">0</span>) <span class="fu">return</span>(x)</span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>    dfx <span class="ot">&lt;-</span> <span class="fu">df</span>(x)</span>
+<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.finite</span>(dfx) <span class="sc">||</span> dfx <span class="sc">==</span> <span class="dv">0</span>) <span class="fu">stop</span>(<span class="st">&quot;invalid derivative&quot;</span>)</span>
+<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a>    x_new <span class="ot">&lt;-</span> x <span class="sc">-</span> fx <span class="sc">/</span> dfx</span>
+<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.finite</span>(x_new)) <span class="fu">stop</span>(<span class="st">&quot;non-finite iterate&quot;</span>)</span>
+<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a>    f_new <span class="ot">&lt;-</span> <span class="fu">f</span>(x_new)</span>
+<span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.finite</span>(f_new)) <span class="fu">stop</span>(<span class="st">&quot;non-finite function value&quot;</span>)</span>
+<span id="cb11-37"><a href="#cb11-37" aria-hidden="true" tabindex="-1"></a>    small_step <span class="ot">&lt;-</span> <span class="fu">abs</span>(x_new <span class="sc">-</span> x) <span class="sc">&lt;</span> tol <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">+</span> <span class="fu">abs</span>(x_new))</span>
+<span id="cb11-38"><a href="#cb11-38" aria-hidden="true" tabindex="-1"></a>    small_residual <span class="ot">&lt;-</span> <span class="fu">abs</span>(f_new) <span class="sc">&lt;</span> tol</span>
+<span id="cb11-39"><a href="#cb11-39" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (f_new <span class="sc">==</span> <span class="dv">0</span> <span class="sc">||</span> (small_step <span class="sc">&amp;&amp;</span> small_residual))</span>
+<span id="cb11-40"><a href="#cb11-40" aria-hidden="true" tabindex="-1"></a>      <span class="fu">return</span>(x_new)</span>
+<span id="cb11-41"><a href="#cb11-41" aria-hidden="true" tabindex="-1"></a>    x <span class="ot">&lt;-</span> x_new</span>
+<span id="cb11-42"><a href="#cb11-42" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb11-43"><a href="#cb11-43" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stop</span>(<span class="st">&quot;Newton&#39;s method did not converge&quot;</span>)</span>
+<span id="cb11-44"><a href="#cb11-44" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb11-45"><a href="#cb11-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-46"><a href="#cb11-46" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="cf">function</span>(x) <span class="fu">cos</span>(x) <span class="sc">-</span> x</span>
+<span id="cb11-47"><a href="#cb11-47" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="cf">function</span>(x) <span class="sc">-</span><span class="fu">sin</span>(x) <span class="sc">-</span> <span class="dv">1</span></span>
+<span id="cb11-48"><a href="#cb11-48" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;bisection:&quot;</span>, <span class="fu">bisection</span>(f, <span class="dv">0</span>, <span class="dv">1</span>), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb11-49"><a href="#cb11-49" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;newton:&quot;</span>, <span class="fu">newton</span>(f, df, <span class="fl">0.5</span>), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
 <p><strong>Julia:</strong></p>
 <div class="sourceCode" id="cb12"><pre class="sourceCode julia"><code class="sourceCode julia"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">bisection</span>(f, a, b; tol<span class="op">=</span><span class="fl">1e-12</span>, max_iter<span class="op">=</span><span class="fl">200</span>)</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    (<span class="fu">isfinite</span>(a) <span class="op">&amp;&amp;</span> <span class="fu">isfinite</span>(b) <span class="op">&amp;&amp;</span> a <span class="op">&lt;</span> b <span class="op">&amp;&amp;</span> <span class="fu">isfinite</span>(tol) <span class="op">&amp;&amp;</span> tol <span class="op">&gt;</span> <span class="fl">0</span> <span class="op">&amp;&amp;</span></span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>     max_iter isa <span class="dt">Integer</span> <span class="op">&amp;&amp;</span> max_iter <span class="op">&gt;</span> <span class="fl">0</span>) <span class="op">||</span> <span class="fu">error</span>(<span class="st">&quot;invalid bracket, tolerance or iteration limit&quot;</span>)</span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    fa, fb <span class="op">=</span> <span class="fu">f</span>(a), <span class="fu">f</span>(b)</span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    (<span class="fu">isfinite</span>(fa) <span class="op">&amp;&amp;</span> <span class="fu">isfinite</span>(fb)) <span class="op">||</span> <span class="fu">error</span>(<span class="st">&quot;non-finite function value&quot;</span>)</span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    fa <span class="op">==</span> <span class="fl">0</span> <span class="op">&amp;&amp;</span> <span class="cf">return</span> a</span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    fb <span class="op">==</span> <span class="fl">0</span> <span class="op">&amp;&amp;</span> <span class="cf">return</span> b</span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>    (fa <span class="op">&lt;</span> <span class="fl">0</span>) <span class="op">!=</span> (fb <span class="op">&lt;</span> <span class="fl">0</span>) <span class="op">||</span> <span class="fu">error</span>(<span class="st">&quot;endpoints must have opposite signs&quot;</span>)</span>
-<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span>max_iter</span>
-<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>        mid <span class="op">=</span> a <span class="op">/</span> <span class="fl">2</span> <span class="op">+</span> b <span class="op">/</span> <span class="fl">2</span></span>
-<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>        fm <span class="op">=</span> <span class="fu">f</span>(mid)</span>
-<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>        <span class="fu">isfinite</span>(fm) <span class="op">||</span> <span class="fu">error</span>(<span class="st">&quot;non-finite function value&quot;</span>)</span>
-<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>        (fm <span class="op">==</span> <span class="fl">0</span> <span class="op">||</span> b <span class="op">/</span> <span class="fl">2</span> <span class="op">-</span> a <span class="op">/</span> <span class="fl">2</span> <span class="op">&lt;=</span> tol) <span class="op">&amp;&amp;</span> <span class="cf">return</span> mid</span>
-<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>        (mid <span class="op">==</span> a <span class="op">||</span> mid <span class="op">==</span> b) <span class="op">&amp;&amp;</span> <span class="fu">error</span>(<span class="st">&quot;bisection stagnated&quot;</span>)</span>
-<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> (fa <span class="op">&lt;</span> <span class="fl">0</span>) <span class="op">!=</span> (fm <span class="op">&lt;</span> <span class="fl">0</span>)</span>
-<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>            b <span class="op">=</span> mid</span>
-<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span></span>
-<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>            a, fa <span class="op">=</span> mid, fm</span>
-<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>        <span class="cf">end</span></span>
-<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
-<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a>    <span class="fu">error</span>(<span class="st">&quot;bisection did not converge&quot;</span>)</span>
-<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
-<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">newton</span>(f, df, x0; tol<span class="op">=</span><span class="fl">1e-12</span>, max_iter<span class="op">=</span><span class="fl">50</span>)</span>
-<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a>    (<span class="fu">isfinite</span>(x0) <span class="op">&amp;&amp;</span> <span class="fu">isfinite</span>(tol) <span class="op">&amp;&amp;</span> tol <span class="op">&gt;</span> <span class="fl">0</span> <span class="op">&amp;&amp;</span> max_iter isa <span class="dt">Integer</span> <span class="op">&amp;&amp;</span> max_iter <span class="op">&gt;</span> <span class="fl">0</span>) <span class="op">||</span></span>
-<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a>        <span class="fu">error</span>(<span class="st">&quot;invalid starting point, tolerance or iteration limit&quot;</span>)</span>
-<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a>    x <span class="op">=</span> x0</span>
-<span id="cb12-28"><a href="#cb12-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span>max_iter</span>
-<span id="cb12-29"><a href="#cb12-29" aria-hidden="true" tabindex="-1"></a>        fx <span class="op">=</span> <span class="fu">f</span>(x)</span>
-<span id="cb12-30"><a href="#cb12-30" aria-hidden="true" tabindex="-1"></a>        <span class="fu">isfinite</span>(fx) <span class="op">||</span> <span class="fu">error</span>(<span class="st">&quot;non-finite function value&quot;</span>)</span>
-<span id="cb12-31"><a href="#cb12-31" aria-hidden="true" tabindex="-1"></a>        fx <span class="op">==</span> <span class="fl">0</span> <span class="op">&amp;&amp;</span> <span class="cf">return</span> x</span>
-<span id="cb12-32"><a href="#cb12-32" aria-hidden="true" tabindex="-1"></a>        dfx <span class="op">=</span> <span class="fu">df</span>(x)</span>
-<span id="cb12-33"><a href="#cb12-33" aria-hidden="true" tabindex="-1"></a>        (<span class="fu">isfinite</span>(dfx) <span class="op">&amp;&amp;</span> dfx <span class="op">!=</span> <span class="fl">0</span>) <span class="op">||</span> <span class="fu">error</span>(<span class="st">&quot;invalid derivative&quot;</span>)</span>
-<span id="cb12-34"><a href="#cb12-34" aria-hidden="true" tabindex="-1"></a>        x_new <span class="op">=</span> x <span class="op">-</span> fx <span class="op">/</span> dfx</span>
-<span id="cb12-35"><a href="#cb12-35" aria-hidden="true" tabindex="-1"></a>        <span class="fu">isfinite</span>(x_new) <span class="op">||</span> <span class="fu">error</span>(<span class="st">&quot;non-finite iterate&quot;</span>)</span>
-<span id="cb12-36"><a href="#cb12-36" aria-hidden="true" tabindex="-1"></a>        f_new <span class="op">=</span> <span class="fu">f</span>(x_new)</span>
-<span id="cb12-37"><a href="#cb12-37" aria-hidden="true" tabindex="-1"></a>        <span class="fu">isfinite</span>(f_new) <span class="op">||</span> <span class="fu">error</span>(<span class="st">&quot;non-finite function value&quot;</span>)</span>
-<span id="cb12-38"><a href="#cb12-38" aria-hidden="true" tabindex="-1"></a>        (f_new <span class="op">==</span> <span class="fl">0</span> <span class="op">||</span> (<span class="fu">abs</span>(x_new <span class="op">-</span> x) <span class="op">&lt;</span> tol <span class="op">*</span> (<span class="fl">1</span> <span class="op">+</span> <span class="fu">abs</span>(x_new)) <span class="op">&amp;&amp;</span> <span class="fu">abs</span>(f_new) <span class="op">&lt;</span> tol)) <span class="op">&amp;&amp;</span> <span class="cf">return</span> x_new</span>
-<span id="cb12-39"><a href="#cb12-39" aria-hidden="true" tabindex="-1"></a>        x <span class="op">=</span> x_new</span>
-<span id="cb12-40"><a href="#cb12-40" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
-<span id="cb12-41"><a href="#cb12-41" aria-hidden="true" tabindex="-1"></a>    <span class="fu">error</span>(<span class="st">&quot;Newton&#39;s method did not converge&quot;</span>)</span>
-<span id="cb12-42"><a href="#cb12-42" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
-<span id="cb12-43"><a href="#cb12-43" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-44"><a href="#cb12-44" aria-hidden="true" tabindex="-1"></a><span class="fu">f</span>(x) <span class="op">=</span> <span class="fu">cos</span>(x) <span class="op">-</span> x</span>
-<span id="cb12-45"><a href="#cb12-45" aria-hidden="true" tabindex="-1"></a><span class="fu">df</span>(x) <span class="op">=</span> <span class="fu">-sin</span>(x) <span class="op">-</span> <span class="fl">1</span></span>
-<span id="cb12-46"><a href="#cb12-46" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;bisection: &quot;</span>, <span class="fu">bisection</span>(f, <span class="fl">0.0</span>, <span class="fl">1.0</span>))</span>
-<span id="cb12-47"><a href="#cb12-47" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;newton: &quot;</span>, <span class="fu">newton</span>(f, df, <span class="fl">0.5</span>))</span></code></pre></div>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>     max_iter isa <span class="dt">Integer</span> <span class="op">&amp;&amp;</span> max_iter <span class="op">&gt;</span> <span class="fl">0</span>) <span class="op">||</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>        <span class="fu">error</span>(<span class="st">&quot;invalid bracket, tolerance or iteration limit&quot;</span>)</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    fa, fb <span class="op">=</span> <span class="fu">f</span>(a), <span class="fu">f</span>(b)</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    (<span class="fu">isfinite</span>(fa) <span class="op">&amp;&amp;</span> <span class="fu">isfinite</span>(fb)) <span class="op">||</span> <span class="fu">error</span>(<span class="st">&quot;non-finite function value&quot;</span>)</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    fa <span class="op">==</span> <span class="fl">0</span> <span class="op">&amp;&amp;</span> <span class="cf">return</span> a</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>    fb <span class="op">==</span> <span class="fl">0</span> <span class="op">&amp;&amp;</span> <span class="cf">return</span> b</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>    (fa <span class="op">&lt;</span> <span class="fl">0</span>) <span class="op">!=</span> (fb <span class="op">&lt;</span> <span class="fl">0</span>) <span class="op">||</span> <span class="fu">error</span>(<span class="st">&quot;endpoints must have opposite signs&quot;</span>)</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span>max_iter</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>        mid <span class="op">=</span> a <span class="op">/</span> <span class="fl">2</span> <span class="op">+</span> b <span class="op">/</span> <span class="fl">2</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>        fm <span class="op">=</span> <span class="fu">f</span>(mid)</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>        <span class="fu">isfinite</span>(fm) <span class="op">||</span> <span class="fu">error</span>(<span class="st">&quot;non-finite function value&quot;</span>)</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>        half_width <span class="op">=</span> b <span class="op">/</span> <span class="fl">2</span> <span class="op">-</span> a <span class="op">/</span> <span class="fl">2</span></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>        (fm <span class="op">==</span> <span class="fl">0</span> <span class="op">||</span> half_width <span class="op">&lt;=</span> tol) <span class="op">&amp;&amp;</span> <span class="cf">return</span> mid</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>        (mid <span class="op">==</span> a <span class="op">||</span> mid <span class="op">==</span> b) <span class="op">&amp;&amp;</span> <span class="fu">error</span>(<span class="st">&quot;bisection stagnated&quot;</span>)</span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> (fa <span class="op">&lt;</span> <span class="fl">0</span>) <span class="op">!=</span> (fm <span class="op">&lt;</span> <span class="fl">0</span>)</span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>            b <span class="op">=</span> mid</span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span></span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>            a, fa <span class="op">=</span> mid, fm</span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a>        <span class="cf">end</span></span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a>    <span class="fu">error</span>(<span class="st">&quot;bisection did not converge&quot;</span>)</span>
+<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">newton</span>(f, df, x0; tol<span class="op">=</span><span class="fl">1e-12</span>, max_iter<span class="op">=</span><span class="fl">50</span>)</span>
+<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a>    (<span class="fu">isfinite</span>(x0) <span class="op">&amp;&amp;</span> <span class="fu">isfinite</span>(tol) <span class="op">&amp;&amp;</span> tol <span class="op">&gt;</span> <span class="fl">0</span> <span class="op">&amp;&amp;</span> max_iter isa <span class="dt">Integer</span> <span class="op">&amp;&amp;</span> max_iter <span class="op">&gt;</span> <span class="fl">0</span>) <span class="op">||</span></span>
+<span id="cb12-28"><a href="#cb12-28" aria-hidden="true" tabindex="-1"></a>        <span class="fu">error</span>(<span class="st">&quot;invalid starting point, tolerance or iteration limit&quot;</span>)</span>
+<span id="cb12-29"><a href="#cb12-29" aria-hidden="true" tabindex="-1"></a>    x <span class="op">=</span> x0</span>
+<span id="cb12-30"><a href="#cb12-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span>max_iter</span>
+<span id="cb12-31"><a href="#cb12-31" aria-hidden="true" tabindex="-1"></a>        fx <span class="op">=</span> <span class="fu">f</span>(x)</span>
+<span id="cb12-32"><a href="#cb12-32" aria-hidden="true" tabindex="-1"></a>        <span class="fu">isfinite</span>(fx) <span class="op">||</span> <span class="fu">error</span>(<span class="st">&quot;non-finite function value&quot;</span>)</span>
+<span id="cb12-33"><a href="#cb12-33" aria-hidden="true" tabindex="-1"></a>        fx <span class="op">==</span> <span class="fl">0</span> <span class="op">&amp;&amp;</span> <span class="cf">return</span> x</span>
+<span id="cb12-34"><a href="#cb12-34" aria-hidden="true" tabindex="-1"></a>        dfx <span class="op">=</span> <span class="fu">df</span>(x)</span>
+<span id="cb12-35"><a href="#cb12-35" aria-hidden="true" tabindex="-1"></a>        (<span class="fu">isfinite</span>(dfx) <span class="op">&amp;&amp;</span> dfx <span class="op">!=</span> <span class="fl">0</span>) <span class="op">||</span> <span class="fu">error</span>(<span class="st">&quot;invalid derivative&quot;</span>)</span>
+<span id="cb12-36"><a href="#cb12-36" aria-hidden="true" tabindex="-1"></a>        x_new <span class="op">=</span> x <span class="op">-</span> fx <span class="op">/</span> dfx</span>
+<span id="cb12-37"><a href="#cb12-37" aria-hidden="true" tabindex="-1"></a>        <span class="fu">isfinite</span>(x_new) <span class="op">||</span> <span class="fu">error</span>(<span class="st">&quot;non-finite iterate&quot;</span>)</span>
+<span id="cb12-38"><a href="#cb12-38" aria-hidden="true" tabindex="-1"></a>        f_new <span class="op">=</span> <span class="fu">f</span>(x_new)</span>
+<span id="cb12-39"><a href="#cb12-39" aria-hidden="true" tabindex="-1"></a>        <span class="fu">isfinite</span>(f_new) <span class="op">||</span> <span class="fu">error</span>(<span class="st">&quot;non-finite function value&quot;</span>)</span>
+<span id="cb12-40"><a href="#cb12-40" aria-hidden="true" tabindex="-1"></a>        small_step <span class="op">=</span> <span class="fu">abs</span>(x_new <span class="op">-</span> x) <span class="op">&lt;</span> tol <span class="op">*</span> (<span class="fl">1</span> <span class="op">+</span> <span class="fu">abs</span>(x_new))</span>
+<span id="cb12-41"><a href="#cb12-41" aria-hidden="true" tabindex="-1"></a>        small_residual <span class="op">=</span> <span class="fu">abs</span>(f_new) <span class="op">&lt;</span> tol</span>
+<span id="cb12-42"><a href="#cb12-42" aria-hidden="true" tabindex="-1"></a>        (f_new <span class="op">==</span> <span class="fl">0</span> <span class="op">||</span> (small_step <span class="op">&amp;&amp;</span> small_residual)) <span class="op">&amp;&amp;</span> <span class="cf">return</span> x_new</span>
+<span id="cb12-43"><a href="#cb12-43" aria-hidden="true" tabindex="-1"></a>        x <span class="op">=</span> x_new</span>
+<span id="cb12-44"><a href="#cb12-44" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb12-45"><a href="#cb12-45" aria-hidden="true" tabindex="-1"></a>    <span class="fu">error</span>(<span class="st">&quot;Newton&#39;s method did not converge&quot;</span>)</span>
+<span id="cb12-46"><a href="#cb12-46" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb12-47"><a href="#cb12-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-48"><a href="#cb12-48" aria-hidden="true" tabindex="-1"></a><span class="fu">f</span>(x) <span class="op">=</span> <span class="fu">cos</span>(x) <span class="op">-</span> x</span>
+<span id="cb12-49"><a href="#cb12-49" aria-hidden="true" tabindex="-1"></a><span class="fu">df</span>(x) <span class="op">=</span> <span class="fu">-sin</span>(x) <span class="op">-</span> <span class="fl">1</span></span>
+<span id="cb12-50"><a href="#cb12-50" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;bisection: &quot;</span>, <span class="fu">bisection</span>(f, <span class="fl">0.0</span>, <span class="fl">1.0</span>))</span>
+<span id="cb12-51"><a href="#cb12-51" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;newton: &quot;</span>, <span class="fu">newton</span>(f, df, <span class="fl">0.5</span>))</span></code></pre></div>
 <hr />
 <h1 data-number="6" role="heading" aria-level="2" id="numerical-linear-algebra-the-centre-of-gravity"><span class="header-section-number">6</span> Numerical Linear Algebra: The
 Centre of Gravity</h1>
@@ -3716,7 +3748,12 @@ Difference Derivative of <span class="math inline">\(\exp(x)\)</span> at
 <span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
 <h2 data-number="9.5" role="heading" aria-level="3" id="shared-example-b-integrate-exp-x2-on-01"><span class="header-section-number">9.5</span> Shared Example B: Integrate
 <span class="math inline">\(\exp(-x^2)\)</span> on <span class="math inline">\([0,1]\)</span></h2>
-<p>No elementary antiderivative, ideal for quadrature demo.</p>
+<p>The integrand has no elementary antiderivative. Use a positive
+integer panel count. One panel has no interior samples, so its estimate
+is <span class="math inline">\((1+e^{-1})/2\)</span>. In R,
+<code>seq_len(n - 1)</code> is empty for one panel, whereas
+<code>2:n</code> would count backwards from 2 to 1 and add both
+endpoints again.</p>
 <p><strong>Python:</strong></p>
 <div class="sourceCode" id="cb32"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> math</span>
 <span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.integrate <span class="im">import</span> quad</span>
@@ -3737,13 +3774,14 @@ Difference Derivative of <span class="math inline">\(\exp(x)\)</span> at
 <span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>  x <span class="ot">&lt;-</span> <span class="fu">seq</span>(a, b, <span class="at">length.out =</span> n <span class="sc">+</span> <span class="dv">1</span>)</span>
 <span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>  y <span class="ot">&lt;-</span> <span class="fu">f</span>(x)</span>
 <span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>  h <span class="ot">&lt;-</span> (b <span class="sc">-</span> a) <span class="sc">/</span> n</span>
-<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>  h <span class="sc">*</span> (<span class="fl">0.5</span> <span class="sc">*</span> y[<span class="dv">1</span>] <span class="sc">+</span> <span class="fu">sum</span>(y[<span class="dv">2</span><span class="sc">:</span>n]) <span class="sc">+</span> <span class="fl">0.5</span> <span class="sc">*</span> y[n <span class="sc">+</span> <span class="dv">1</span>])</span>
-<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="cf">function</span>(t) <span class="fu">exp</span>(<span class="sc">-</span>t<span class="sc">^</span><span class="dv">2</span>)</span>
-<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb33-10"><a href="#cb33-10" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;trapezoid n=1000:&quot;</span>, <span class="fu">trapezoid</span>(f, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1000</span>), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
-<span id="cb33-11"><a href="#cb33-11" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;integrate():&quot;</span>, <span class="fu">integrate</span>(f, <span class="at">lower =</span> <span class="dv">0</span>, <span class="at">upper =</span> <span class="dv">1</span>)<span class="sc">$</span>value, <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>  interior <span class="ot">&lt;-</span> <span class="fu">seq_len</span>(n <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">+</span> <span class="dv">1</span></span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>  h <span class="sc">*</span> (<span class="fl">0.5</span> <span class="sc">*</span> y[<span class="dv">1</span>] <span class="sc">+</span> <span class="fu">sum</span>(y[interior]) <span class="sc">+</span> <span class="fl">0.5</span> <span class="sc">*</span> y[n <span class="sc">+</span> <span class="dv">1</span>])</span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="cf">function</span>(t) <span class="fu">exp</span>(<span class="sc">-</span>t<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb33-10"><a href="#cb33-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-11"><a href="#cb33-11" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;trapezoid n=1000:&quot;</span>, <span class="fu">trapezoid</span>(f, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1000</span>), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb33-12"><a href="#cb33-12" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;integrate():&quot;</span>, <span class="fu">integrate</span>(f, <span class="at">lower =</span> <span class="dv">0</span>, <span class="at">upper =</span> <span class="dv">1</span>)<span class="sc">$</span>value, <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
 <p><strong>Julia:</strong></p>
 <div class="sourceCode" id="cb34"><pre class="sourceCode julia"><code class="sourceCode julia"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">QuadGK</span></span>
 <span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -4406,7 +4444,7 @@ by themselves establish identical systems. The FVM perspective becomes
 indispensable when the PDE is in conservation form — advection,
 compressible flow, hyperbolic systems — where flux conservation between
 cells is a physical constraint, not just a mathematical convenience.</p>
-<p><strong>Python code: FDM for 1D Poisson.</strong></p>
+<p><strong>Python (FDM for 1D Poisson):</strong></p>
 <div class="sourceCode" id="cb39"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> scipy.sparse <span class="im">as</span> sp</span>
 <span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> scipy.sparse.linalg <span class="im">as</span> spla</span>
@@ -4435,7 +4473,7 @@ cells is a physical constraint, not just a mathematical convenience.</p>
 <span id="cb39-26"><a href="#cb39-26" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">&quot;u(x)&quot;</span>)</span>
 <span id="cb39-27"><a href="#cb39-27" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">&quot;1D Poisson: FDM solution&quot;</span>)</span>
 <span id="cb39-28"><a href="#cb39-28" aria-hidden="true" tabindex="-1"></a>plt.savefig(<span class="st">&quot;figures/poisson_fdm.png&quot;</span>, dpi<span class="op">=</span><span class="dv">120</span>, bbox_inches<span class="op">=</span><span class="st">&quot;tight&quot;</span>)</span></code></pre></div>
-<p><strong>Julia code: FDM for 1D Poisson.</strong></p>
+<p><strong>Julia (FDM for 1D Poisson):</strong></p>
 <div class="sourceCode" id="cb40"><pre class="sourceCode julia"><code class="sourceCode julia"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">SparseArrays</span>, <span class="bu">LinearAlgebra</span></span>
 <span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> <span class="bu">Plots</span></span>
 <span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -4476,6 +4514,12 @@ those weights are chosen so low-order truncation terms cancel, giving
 fourth-order global accuracy on smooth problems. In practice, RK4
 usually delivers far smaller error at the same step size, while Euler is
 mainly useful as a baseline and for intuition.</p>
+<p>Choose a positive upper bound on the step size, then divide the
+interval into equal steps that reach the target. For a limit of 0.26,
+the interval from zero to one needs four steps of 0.25. Three steps of
+0.26 would stop at 0.78 and four would reach 1.04. Comparing either
+value with <span class="math inline">\(e^{-2}\)</span> mixes the
+endpoint error with the method error.</p>
 <p><strong>Python:</strong></p>
 <div class="sourceCode" id="cb41"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> math</span>
 <span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -4500,15 +4544,17 @@ mainly useful as a baseline and for intuition.</p>
 <span id="cb41-21"><a href="#cb41-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> y</span>
 <span id="cb41-22"><a href="#cb41-22" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb41-23"><a href="#cb41-23" aria-hidden="true" tabindex="-1"></a>f <span class="op">=</span> <span class="kw">lambda</span> t, y: <span class="op">-</span><span class="fl">2.0</span> <span class="op">*</span> y</span>
-<span id="cb41-24"><a href="#cb41-24" aria-hidden="true" tabindex="-1"></a>h <span class="op">=</span> <span class="fl">0.1</span></span>
-<span id="cb41-25"><a href="#cb41-25" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="bu">int</span>(<span class="fl">1.0</span> <span class="op">/</span> h)</span>
-<span id="cb41-26"><a href="#cb41-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-27"><a href="#cb41-27" aria-hidden="true" tabindex="-1"></a>y_euler <span class="op">=</span> euler(f, <span class="fl">0.0</span>, <span class="fl">1.0</span>, h, n)</span>
-<span id="cb41-28"><a href="#cb41-28" aria-hidden="true" tabindex="-1"></a>y_rk4 <span class="op">=</span> rk4(f, <span class="fl">0.0</span>, <span class="fl">1.0</span>, h, n)</span>
-<span id="cb41-29"><a href="#cb41-29" aria-hidden="true" tabindex="-1"></a>y_true <span class="op">=</span> math.exp(<span class="op">-</span><span class="fl">2.0</span>)</span>
-<span id="cb41-30"><a href="#cb41-30" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-31"><a href="#cb41-31" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Euler:&quot;</span>, y_euler, <span class="st">&quot;error:&quot;</span>, <span class="bu">abs</span>(y_euler <span class="op">-</span> y_true))</span>
-<span id="cb41-32"><a href="#cb41-32" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;RK4  :&quot;</span>, y_rk4, <span class="st">&quot;error:&quot;</span>, <span class="bu">abs</span>(y_rk4 <span class="op">-</span> y_true))</span></code></pre></div>
+<span id="cb41-24"><a href="#cb41-24" aria-hidden="true" tabindex="-1"></a>max_step <span class="op">=</span> <span class="fl">0.1</span></span>
+<span id="cb41-25"><a href="#cb41-25" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> math.ceil(<span class="fl">1.0</span> <span class="op">/</span> max_step)</span>
+<span id="cb41-26"><a href="#cb41-26" aria-hidden="true" tabindex="-1"></a>h <span class="op">=</span> <span class="fl">1.0</span> <span class="op">/</span> n</span>
+<span id="cb41-27"><a href="#cb41-27" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Steps, step size and endpoint:&quot;</span>, n, h, n <span class="op">*</span> h)</span>
+<span id="cb41-28"><a href="#cb41-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-29"><a href="#cb41-29" aria-hidden="true" tabindex="-1"></a>y_euler <span class="op">=</span> euler(f, <span class="fl">0.0</span>, <span class="fl">1.0</span>, h, n)</span>
+<span id="cb41-30"><a href="#cb41-30" aria-hidden="true" tabindex="-1"></a>y_rk4 <span class="op">=</span> rk4(f, <span class="fl">0.0</span>, <span class="fl">1.0</span>, h, n)</span>
+<span id="cb41-31"><a href="#cb41-31" aria-hidden="true" tabindex="-1"></a>y_true <span class="op">=</span> math.exp(<span class="op">-</span><span class="fl">2.0</span>)</span>
+<span id="cb41-32"><a href="#cb41-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-33"><a href="#cb41-33" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Euler:&quot;</span>, y_euler, <span class="st">&quot;error:&quot;</span>, <span class="bu">abs</span>(y_euler <span class="op">-</span> y_true))</span>
+<span id="cb41-34"><a href="#cb41-34" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;RK4  :&quot;</span>, y_rk4, <span class="st">&quot;error:&quot;</span>, <span class="bu">abs</span>(y_rk4 <span class="op">-</span> y_true))</span></code></pre></div>
 <p><strong>R:</strong></p>
 <div class="sourceCode" id="cb42"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>euler <span class="ot">&lt;-</span> <span class="cf">function</span>(f, t0, y0, h, n_steps) {</span>
 <span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>  t <span class="ot">&lt;-</span> t0</span>
@@ -4535,15 +4581,17 @@ mainly useful as a baseline and for intuition.</p>
 <span id="cb42-23"><a href="#cb42-23" aria-hidden="true" tabindex="-1"></a>}</span>
 <span id="cb42-24"><a href="#cb42-24" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb42-25"><a href="#cb42-25" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="cf">function</span>(t, y) <span class="sc">-</span><span class="dv">2</span> <span class="sc">*</span> y</span>
-<span id="cb42-26"><a href="#cb42-26" aria-hidden="true" tabindex="-1"></a>h <span class="ot">&lt;-</span> <span class="fl">0.1</span></span>
-<span id="cb42-27"><a href="#cb42-27" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="fu">as.integer</span>(<span class="dv">1</span> <span class="sc">/</span> h)</span>
-<span id="cb42-28"><a href="#cb42-28" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb42-29"><a href="#cb42-29" aria-hidden="true" tabindex="-1"></a>y_euler <span class="ot">&lt;-</span> <span class="fu">euler</span>(f, <span class="dv">0</span>, <span class="dv">1</span>, h, n)</span>
-<span id="cb42-30"><a href="#cb42-30" aria-hidden="true" tabindex="-1"></a>y_rk4 <span class="ot">&lt;-</span> <span class="fu">rk4</span>(f, <span class="dv">0</span>, <span class="dv">1</span>, h, n)</span>
-<span id="cb42-31"><a href="#cb42-31" aria-hidden="true" tabindex="-1"></a>y_true <span class="ot">&lt;-</span> <span class="fu">exp</span>(<span class="sc">-</span><span class="dv">2</span>)</span>
-<span id="cb42-32"><a href="#cb42-32" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb42-33"><a href="#cb42-33" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Euler:&quot;</span>, y_euler, <span class="st">&quot;error:&quot;</span>, <span class="fu">abs</span>(y_euler <span class="sc">-</span> y_true), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
-<span id="cb42-34"><a href="#cb42-34" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;RK4  :&quot;</span>, y_rk4, <span class="st">&quot;error:&quot;</span>, <span class="fu">abs</span>(y_rk4 <span class="sc">-</span> y_true), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
+<span id="cb42-26"><a href="#cb42-26" aria-hidden="true" tabindex="-1"></a>max_step <span class="ot">&lt;-</span> <span class="fl">0.1</span></span>
+<span id="cb42-27"><a href="#cb42-27" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="fu">ceiling</span>(<span class="dv">1</span> <span class="sc">/</span> max_step)</span>
+<span id="cb42-28"><a href="#cb42-28" aria-hidden="true" tabindex="-1"></a>h <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">/</span> n</span>
+<span id="cb42-29"><a href="#cb42-29" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Steps, step size and endpoint:&quot;</span>, n, h, n <span class="sc">*</span> h, <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb42-30"><a href="#cb42-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-31"><a href="#cb42-31" aria-hidden="true" tabindex="-1"></a>y_euler <span class="ot">&lt;-</span> <span class="fu">euler</span>(f, <span class="dv">0</span>, <span class="dv">1</span>, h, n)</span>
+<span id="cb42-32"><a href="#cb42-32" aria-hidden="true" tabindex="-1"></a>y_rk4 <span class="ot">&lt;-</span> <span class="fu">rk4</span>(f, <span class="dv">0</span>, <span class="dv">1</span>, h, n)</span>
+<span id="cb42-33"><a href="#cb42-33" aria-hidden="true" tabindex="-1"></a>y_true <span class="ot">&lt;-</span> <span class="fu">exp</span>(<span class="sc">-</span><span class="dv">2</span>)</span>
+<span id="cb42-34"><a href="#cb42-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-35"><a href="#cb42-35" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Euler:&quot;</span>, y_euler, <span class="st">&quot;error:&quot;</span>, <span class="fu">abs</span>(y_euler <span class="sc">-</span> y_true), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb42-36"><a href="#cb42-36" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;RK4  :&quot;</span>, y_rk4, <span class="st">&quot;error:&quot;</span>, <span class="fu">abs</span>(y_rk4 <span class="sc">-</span> y_true), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
 <p><strong>Julia:</strong></p>
 <div class="sourceCode" id="cb43"><pre class="sourceCode julia"><code class="sourceCode julia"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">euler</span>(f, t0, y0, h, n_steps)</span>
 <span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>    t, y <span class="op">=</span> t0, y0</span>
@@ -4568,18 +4616,28 @@ mainly useful as a baseline and for intuition.</p>
 <span id="cb43-21"><a href="#cb43-21" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
 <span id="cb43-22"><a href="#cb43-22" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb43-23"><a href="#cb43-23" aria-hidden="true" tabindex="-1"></a><span class="fu">f</span>(t, y) <span class="op">=</span> <span class="op">-</span><span class="fl">2.0</span> <span class="op">*</span> y</span>
-<span id="cb43-24"><a href="#cb43-24" aria-hidden="true" tabindex="-1"></a>h <span class="op">=</span> <span class="fl">0.1</span></span>
-<span id="cb43-25"><a href="#cb43-25" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="fu">Int</span>(<span class="fu">round</span>(<span class="fl">1</span> <span class="op">/</span> h))</span>
-<span id="cb43-26"><a href="#cb43-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb43-27"><a href="#cb43-27" aria-hidden="true" tabindex="-1"></a>y_euler <span class="op">=</span> <span class="fu">euler</span>(f, <span class="fl">0.0</span>, <span class="fl">1.0</span>, h, n)</span>
-<span id="cb43-28"><a href="#cb43-28" aria-hidden="true" tabindex="-1"></a>y_rk4 <span class="op">=</span> <span class="fu">rk4</span>(f, <span class="fl">0.0</span>, <span class="fl">1.0</span>, h, n)</span>
-<span id="cb43-29"><a href="#cb43-29" aria-hidden="true" tabindex="-1"></a>y_true <span class="op">=</span> <span class="fu">exp</span>(<span class="op">-</span><span class="fl">2.0</span>)</span>
-<span id="cb43-30"><a href="#cb43-30" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb43-31"><a href="#cb43-31" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;Euler: &quot;</span>, y_euler, <span class="st">&quot; error: &quot;</span>, <span class="fu">abs</span>(y_euler <span class="op">-</span> y_true))</span>
-<span id="cb43-32"><a href="#cb43-32" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;RK4  : &quot;</span>, y_rk4, <span class="st">&quot; error: &quot;</span>, <span class="fu">abs</span>(y_rk4 <span class="op">-</span> y_true))</span></code></pre></div>
+<span id="cb43-24"><a href="#cb43-24" aria-hidden="true" tabindex="-1"></a>max_step <span class="op">=</span> <span class="fl">0.1</span></span>
+<span id="cb43-25"><a href="#cb43-25" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="fu">ceil</span>(<span class="dt">Int</span>, <span class="fl">1.0</span> <span class="op">/</span> max_step)</span>
+<span id="cb43-26"><a href="#cb43-26" aria-hidden="true" tabindex="-1"></a>h <span class="op">=</span> <span class="fl">1.0</span> <span class="op">/</span> n</span>
+<span id="cb43-27"><a href="#cb43-27" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;Steps, step size and endpoint: &quot;</span>, (n, h, n <span class="op">*</span> h))</span>
+<span id="cb43-28"><a href="#cb43-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-29"><a href="#cb43-29" aria-hidden="true" tabindex="-1"></a>y_euler <span class="op">=</span> <span class="fu">euler</span>(f, <span class="fl">0.0</span>, <span class="fl">1.0</span>, h, n)</span>
+<span id="cb43-30"><a href="#cb43-30" aria-hidden="true" tabindex="-1"></a>y_rk4 <span class="op">=</span> <span class="fu">rk4</span>(f, <span class="fl">0.0</span>, <span class="fl">1.0</span>, h, n)</span>
+<span id="cb43-31"><a href="#cb43-31" aria-hidden="true" tabindex="-1"></a>y_true <span class="op">=</span> <span class="fu">exp</span>(<span class="op">-</span><span class="fl">2.0</span>)</span>
+<span id="cb43-32"><a href="#cb43-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-33"><a href="#cb43-33" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;Euler: &quot;</span>, y_euler, <span class="st">&quot; error: &quot;</span>, <span class="fu">abs</span>(y_euler <span class="op">-</span> y_true))</span>
+<span id="cb43-34"><a href="#cb43-34" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;RK4  : &quot;</span>, y_rk4, <span class="st">&quot; error: &quot;</span>, <span class="fu">abs</span>(y_rk4 <span class="op">-</span> y_true))</span></code></pre></div>
 <h2 data-number="11.6" role="heading" aria-level="3" id="shared-example-b-use-ecosystem-solver-with-adaptivity"><span class="header-section-number">11.6</span> Shared Example B: Use
 Ecosystem Solver With Adaptivity</h2>
-<p>This is where idiomatic language differences shine.</p>
+<p>Check completion before reading the value at one. With these settings
+Python and Julia save the initial point and each accepted step. In R the
+eleven rows are requested output times. LSODA takes its own internal
+steps and interpolates to those times. The three examples compare the
+endpoint with <span class="math inline">\(e^{-2}\)</span> using absolute
+error. See the <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html">SciPy
+solver</a>, <a href="https://cran.r-project.org/web/packages/deSolve/refman/deSolve.html#lsoda">LSODA
+output</a>, and <a href="https://docs.sciml.ai/SciMLBase/stable/interfaces/Solutions/">SciML
+solution status</a>.</p>
 <p><strong>Python (SciPy):</strong></p>
 <div class="sourceCode" id="cb44"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.integrate <span class="im">import</span> solve_ivp</span>
@@ -4589,8 +4647,12 @@ Ecosystem Solver With Adaptivity</h2>
 <span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">-</span><span class="fl">2.0</span> <span class="op">*</span> y</span>
 <span id="cb44-7"><a href="#cb44-7" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb44-8"><a href="#cb44-8" aria-hidden="true" tabindex="-1"></a>sol <span class="op">=</span> solve_ivp(f, (<span class="fl">0.0</span>, <span class="fl">1.0</span>), [<span class="fl">1.0</span>], method<span class="op">=</span><span class="st">&quot;RK45&quot;</span>, rtol<span class="op">=</span><span class="fl">1e-8</span>, atol<span class="op">=</span><span class="fl">1e-10</span>)</span>
-<span id="cb44-9"><a href="#cb44-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;y(1) ~&quot;</span>, sol.y[<span class="dv">0</span>, <span class="op">-</span><span class="dv">1</span>])</span>
-<span id="cb44-10"><a href="#cb44-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;steps:&quot;</span>, <span class="bu">len</span>(sol.t) <span class="op">-</span> <span class="dv">1</span>)</span></code></pre></div>
+<span id="cb44-9"><a href="#cb44-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Status:&quot;</span>, sol.status, sol.message)</span>
+<span id="cb44-10"><a href="#cb44-10" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="kw">not</span> sol.success <span class="kw">or</span> sol.status <span class="op">!=</span> <span class="dv">0</span> <span class="kw">or</span> sol.t[<span class="op">-</span><span class="dv">1</span>] <span class="op">!=</span> <span class="fl">1.0</span>:</span>
+<span id="cb44-11"><a href="#cb44-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">raise</span> <span class="pp">RuntimeError</span>(<span class="st">&quot;Integration did not reach t = 1&quot;</span>)</span>
+<span id="cb44-12"><a href="#cb44-12" aria-hidden="true" tabindex="-1"></a>endpoint <span class="op">=</span> sol.y[<span class="dv">0</span>, <span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb44-13"><a href="#cb44-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Accepted steps:&quot;</span>, <span class="bu">len</span>(sol.t) <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb44-14"><a href="#cb44-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;y(1):&quot;</span>, endpoint, <span class="st">&quot;absolute error:&quot;</span>, <span class="bu">abs</span>(endpoint <span class="op">-</span> np.exp(<span class="op">-</span><span class="dv">2</span>)))</span></code></pre></div>
 <p><strong>R (deSolve):</strong></p>
 <div class="sourceCode" id="cb45"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(deSolve)</span>
 <span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -4601,7 +4663,15 @@ Ecosystem Solver With Adaptivity</h2>
 <span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a>times <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="at">by =</span> <span class="fl">0.1</span>)</span>
 <span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a>out <span class="ot">&lt;-</span> <span class="fu">ode</span>(<span class="at">y =</span> <span class="fu">c</span>(<span class="at">y =</span> <span class="dv">1</span>), <span class="at">times =</span> times, <span class="at">func =</span> rhs, <span class="at">parms =</span> <span class="cn">NULL</span>,</span>
 <span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a>           <span class="at">method =</span> <span class="st">&quot;lsoda&quot;</span>, <span class="at">rtol =</span> <span class="fl">1e-8</span>, <span class="at">atol =</span> <span class="fl">1e-10</span>)</span>
-<span id="cb45-10"><a href="#cb45-10" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(out)</span></code></pre></div>
+<span id="cb45-10"><a href="#cb45-10" aria-hidden="true" tabindex="-1"></a>status <span class="ot">&lt;-</span> <span class="fu">attr</span>(out, <span class="st">&quot;istate&quot;</span>)[<span class="dv">1</span>]</span>
+<span id="cb45-11"><a href="#cb45-11" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;LSODA status:&quot;</span>, status, <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb45-12"><a href="#cb45-12" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">isTRUE</span>(status <span class="sc">==</span> <span class="dv">2</span>) <span class="sc">||</span> <span class="sc">!</span><span class="fu">isTRUE</span>(<span class="fu">all.equal</span>(out[, <span class="st">&quot;time&quot;</span>], times))) {</span>
+<span id="cb45-13"><a href="#cb45-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stop</span>(<span class="st">&quot;Incomplete integration&quot;</span>)</span>
+<span id="cb45-14"><a href="#cb45-14" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb45-15"><a href="#cb45-15" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(out)</span>
+<span id="cb45-16"><a href="#cb45-16" aria-hidden="true" tabindex="-1"></a>endpoint <span class="ot">&lt;-</span> out[<span class="fu">nrow</span>(out), <span class="st">&quot;y&quot;</span>]</span>
+<span id="cb45-17"><a href="#cb45-17" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Requested output times:&quot;</span>, <span class="fu">length</span>(times), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb45-18"><a href="#cb45-18" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;y(1):&quot;</span>, endpoint, <span class="st">&quot;absolute error:&quot;</span>, <span class="fu">abs</span>(endpoint <span class="sc">-</span> <span class="fu">exp</span>(<span class="sc">-</span><span class="dv">2</span>)), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
 <p><strong>Julia (DifferentialEquations.jl):</strong></p>
 <div class="sourceCode" id="cb46"><pre class="sourceCode julia"><code class="sourceCode julia"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">DifferentialEquations</span></span>
 <span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -4612,8 +4682,13 @@ Ecosystem Solver With Adaptivity</h2>
 <span id="cb46-7"><a href="#cb46-7" aria-hidden="true" tabindex="-1"></a>prob <span class="op">=</span> <span class="fu">ODEProblem</span>(f!, u0, tspan)</span>
 <span id="cb46-8"><a href="#cb46-8" aria-hidden="true" tabindex="-1"></a>sol <span class="op">=</span> <span class="fu">solve</span>(prob, <span class="fu">Tsit5</span>(); reltol<span class="op">=</span><span class="fl">1e-8</span>, abstol<span class="op">=</span><span class="fl">1e-10</span>)</span>
 <span id="cb46-9"><a href="#cb46-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb46-10"><a href="#cb46-10" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;y(1) ~ &quot;</span>, <span class="fu">sol</span>(<span class="fl">1.0</span>)[<span class="fl">1</span>])</span>
-<span id="cb46-11"><a href="#cb46-11" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;accepted steps: &quot;</span>, <span class="fu">length</span>(sol.t) <span class="op">-</span> <span class="fl">1</span>)</span></code></pre></div>
+<span id="cb46-10"><a href="#cb46-10" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;Status: &quot;</span>, sol.retcode)</span>
+<span id="cb46-11"><a href="#cb46-11" aria-hidden="true" tabindex="-1"></a>DifferentialEquations.SciMLBase.<span class="fu">successful_retcode</span>(sol) <span class="op">||</span></span>
+<span id="cb46-12"><a href="#cb46-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">error</span>(<span class="st">&quot;Integration failed&quot;</span>)</span>
+<span id="cb46-13"><a href="#cb46-13" aria-hidden="true" tabindex="-1"></a>sol.t[<span class="kw">end</span>] <span class="op">==</span> tspan[<span class="fl">2</span>] <span class="op">||</span> <span class="fu">error</span>(<span class="st">&quot;Incomplete integration&quot;</span>)</span>
+<span id="cb46-14"><a href="#cb46-14" aria-hidden="true" tabindex="-1"></a>endpoint <span class="op">=</span> sol.u[<span class="kw">end</span>][<span class="fl">1</span>]</span>
+<span id="cb46-15"><a href="#cb46-15" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;Accepted steps: &quot;</span>, <span class="fu">length</span>(sol.t) <span class="op">-</span> <span class="fl">1</span>)</span>
+<span id="cb46-16"><a href="#cb46-16" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;y(1): &quot;</span>, endpoint, <span class="st">&quot; absolute error: &quot;</span>, <span class="fu">abs</span>(endpoint <span class="op">-</span> <span class="fu">exp</span>(<span class="op">-</span><span class="fl">2</span>)))</span></code></pre></div>
 <hr />
 <h1 data-number="12" role="heading" aria-level="2" id="optimisation-finding-good-decisions-numerically"><span class="header-section-number">12</span> Optimisation: Finding Good
 Decisions Numerically</h1>
@@ -5305,81 +5380,113 @@ below the noise level is overfit regardless of how small the
 regularisation looks: you are modelling noise, not signal. The
 discrepancy principle enforces this boundary directly.</p>
 <h2 data-number="13.6" role="heading" aria-level="3" id="code-3"><span class="header-section-number">13.6</span> Code</h2>
+<p>Use the same matrix <code>A</code> with <span class="math inline">\(n\)</span> rows, a vector <code>b</code> of <span class="math inline">\(n\)</span> observations, and a positive
+<code>mu</code>. Fix the intercept at zero and retain the predictor
+scales. Dividing the loss by <span class="math inline">\(2n\)</span>
+gives ridge weight <span class="math inline">\(\mu/n\)</span> on half
+the squared norm and LASSO weight <span class="math inline">\(\mu/(2n)\)</span> on the absolute-value sum.
+Quadrupling <span class="math inline">\(\mu\)</span> doubles LSQR
+damping and quadruples both weights at fixed <span class="math inline">\(n\)</span>.</p>
 <p><strong>Python:</strong></p>
 <div class="sourceCode" id="cb58"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb58-2"><a href="#cb58-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.sparse.linalg <span class="im">import</span> lsqr</span>
 <span id="cb58-3"><a href="#cb58-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> Ridge, Lasso</span>
 <span id="cb58-4"><a href="#cb58-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb58-5"><a href="#cb58-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Tikhonov via scipy — &#39;damp&#39; is the sqrt of the mu coefficient</span></span>
-<span id="cb58-6"><a href="#cb58-6" aria-hidden="true" tabindex="-1"></a><span class="co"># (scipy minimises ||Ax - b||^2 + damp^2 ||x||^2)</span></span>
-<span id="cb58-7"><a href="#cb58-7" aria-hidden="true" tabindex="-1"></a>result <span class="op">=</span> lsqr(A, b, damp<span class="op">=</span>np.sqrt(mu))</span>
-<span id="cb58-8"><a href="#cb58-8" aria-hidden="true" tabindex="-1"></a>x_tikhonov <span class="op">=</span> result[<span class="dv">0</span>]</span>
-<span id="cb58-9"><a href="#cb58-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb58-10"><a href="#cb58-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Ridge via sklearn — equivalent for dense problems</span></span>
-<span id="cb58-11"><a href="#cb58-11" aria-hidden="true" tabindex="-1"></a>ridge <span class="op">=</span> Ridge(alpha<span class="op">=</span>mu, fit_intercept<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb58-12"><a href="#cb58-12" aria-hidden="true" tabindex="-1"></a>ridge.fit(A, b)</span>
-<span id="cb58-13"><a href="#cb58-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb58-14"><a href="#cb58-14" aria-hidden="true" tabindex="-1"></a><span class="co"># LASSO</span></span>
-<span id="cb58-15"><a href="#cb58-15" aria-hidden="true" tabindex="-1"></a>lasso <span class="op">=</span> Lasso(alpha<span class="op">=</span>mu <span class="op">/</span> (<span class="dv">2</span> <span class="op">*</span> <span class="bu">len</span>(b)), fit_intercept<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb58-16"><a href="#cb58-16" aria-hidden="true" tabindex="-1"></a>lasso.fit(A, b)</span></code></pre></div>
-<p>Note the factor convention: <code>scipy.sparse.linalg.lsqr</code>
-uses <code>damp</code> as <span class="math inline">\(\sqrt{\mu}\)</span> in the objective <span class="math inline">\(\|\mathbf{A}\mathbf{x} - \mathbf{b}\|_2^2 +
-\text{damp}^2\|\mathbf{x}\|_2^2\)</span>, and
-<code>sklearn.linear_model.Lasso</code> uses a slightly different
-scaling by default — check the docstring before assuming parameters are
-comparable across libraries.</p>
+<span id="cb58-5"><a href="#cb58-5" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> A.shape[<span class="dv">0</span>]</span>
+<span id="cb58-6"><a href="#cb58-6" aria-hidden="true" tabindex="-1"></a>damping <span class="op">=</span> np.sqrt(mu)</span>
+<span id="cb58-7"><a href="#cb58-7" aria-hidden="true" tabindex="-1"></a>lasso_alpha <span class="op">=</span> mu <span class="op">/</span> (<span class="dv">2</span> <span class="op">*</span> n)</span>
+<span id="cb58-8"><a href="#cb58-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb58-9"><a href="#cb58-9" aria-hidden="true" tabindex="-1"></a><span class="co"># LSQR and ridge use the same squared-norm penalty.</span></span>
+<span id="cb58-10"><a href="#cb58-10" aria-hidden="true" tabindex="-1"></a>result <span class="op">=</span> lsqr(A, b, damp<span class="op">=</span>damping)</span>
+<span id="cb58-11"><a href="#cb58-11" aria-hidden="true" tabindex="-1"></a>x_tikhonov <span class="op">=</span> result[<span class="dv">0</span>]</span>
+<span id="cb58-12"><a href="#cb58-12" aria-hidden="true" tabindex="-1"></a>ridge <span class="op">=</span> Ridge(alpha<span class="op">=</span>mu, fit_intercept<span class="op">=</span><span class="va">False</span>).fit(A, b)</span>
+<span id="cb58-13"><a href="#cb58-13" aria-hidden="true" tabindex="-1"></a>x_ridge <span class="op">=</span> ridge.coef_</span>
+<span id="cb58-14"><a href="#cb58-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb58-15"><a href="#cb58-15" aria-hidden="true" tabindex="-1"></a>lasso <span class="op">=</span> Lasso(alpha<span class="op">=</span>lasso_alpha, fit_intercept<span class="op">=</span><span class="va">False</span>).fit(A, b)</span>
+<span id="cb58-16"><a href="#cb58-16" aria-hidden="true" tabindex="-1"></a>x_lasso <span class="op">=</span> lasso.coef_</span>
+<span id="cb58-17"><a href="#cb58-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb58-18"><a href="#cb58-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Rows, damping and LASSO alpha:&quot;</span>, n, damping, lasso_alpha)</span>
+<span id="cb58-19"><a href="#cb58-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;LSQR stop code:&quot;</span>, result[<span class="dv">1</span>])</span>
+<span id="cb58-20"><a href="#cb58-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;LSQR coefficients:&quot;</span>, x_tikhonov)</span>
+<span id="cb58-21"><a href="#cb58-21" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Ridge coefficients:&quot;</span>, x_ridge)</span>
+<span id="cb58-22"><a href="#cb58-22" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;LASSO coefficients:&quot;</span>, x_lasso)</span></code></pre></div>
 <p><strong>R:</strong></p>
-<p>The <code>glmnet</code> package fits ridge and LASSO paths and can
-select a path value by cross-validation. The following uses no intercept
-or predictor standardisation, matching the displayed objectives. For
-<span class="math inline">\(n\)</span> observations its Gaussian
-objective has a <span class="math inline">\(1/(2n)\)</span> loss factor
-and penalties <span class="math inline">\(\lambda\|x\|_2^2/2\)</span>
-for ridge and <span class="math inline">\(\lambda\|x\|_1\)</span> for
-LASSO: use <span class="math inline">\(\lambda=\mu/n\)</span> and <span class="math inline">\(\lambda=\mu/(2n)\)</span> respectively to match
-the two objectives above. See the <a href="https://cran.r-project.org/web/packages/glmnet/vignettes/glmnet.html">glmnet
-vignette</a>.</p>
 <div class="sourceCode" id="cb59"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(glmnet)</span>
 <span id="cb59-2"><a href="#cb59-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb59-3"><a href="#cb59-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Fit ridge (alpha=0) or LASSO (alpha=1) across a path of lambda values</span></span>
-<span id="cb59-4"><a href="#cb59-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Select the equivalent penalty on each path, without standardisation</span></span>
-<span id="cb59-5"><a href="#cb59-5" aria-hidden="true" tabindex="-1"></a>fit_ridge <span class="ot">&lt;-</span> <span class="fu">glmnet</span>(A, b, <span class="at">alpha =</span> <span class="dv">0</span>, <span class="at">intercept =</span> <span class="cn">FALSE</span>, <span class="at">standardize =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb59-6"><a href="#cb59-6" aria-hidden="true" tabindex="-1"></a>fit_lasso <span class="ot">&lt;-</span> <span class="fu">glmnet</span>(A, b, <span class="at">alpha =</span> <span class="dv">1</span>, <span class="at">intercept =</span> <span class="cn">FALSE</span>, <span class="at">standardize =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb59-7"><a href="#cb59-7" aria-hidden="true" tabindex="-1"></a>x_ridge <span class="ot">&lt;-</span> <span class="fu">as.vector</span>(<span class="fu">coef</span>(fit_ridge, <span class="at">s =</span> mu <span class="sc">/</span> <span class="fu">nrow</span>(A)))[<span class="sc">-</span><span class="dv">1</span>]</span>
-<span id="cb59-8"><a href="#cb59-8" aria-hidden="true" tabindex="-1"></a>x_lasso <span class="ot">&lt;-</span> <span class="fu">as.vector</span>(<span class="fu">coef</span>(fit_lasso, <span class="at">s =</span> mu <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">*</span> <span class="fu">nrow</span>(A))))[<span class="sc">-</span><span class="dv">1</span>]</span>
-<span id="cb59-9"><a href="#cb59-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb59-10"><a href="#cb59-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Cross-validated mu selection</span></span>
-<span id="cb59-11"><a href="#cb59-11" aria-hidden="true" tabindex="-1"></a>cv_fit <span class="ot">&lt;-</span> <span class="fu">cv.glmnet</span>(A, b, <span class="at">alpha =</span> <span class="dv">1</span>, <span class="at">intercept =</span> <span class="cn">FALSE</span>, <span class="at">standardize =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb59-12"><a href="#cb59-12" aria-hidden="true" tabindex="-1"></a>best_mu <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">nrow</span>(A) <span class="sc">*</span> cv_fit<span class="sc">$</span>lambda.min</span>
-<span id="cb59-13"><a href="#cb59-13" aria-hidden="true" tabindex="-1"></a>x_lasso_cv <span class="ot">&lt;-</span> <span class="fu">as.vector</span>(<span class="fu">coef</span>(cv_fit, <span class="at">s =</span> <span class="st">&quot;lambda.min&quot;</span>))[<span class="sc">-</span><span class="dv">1</span>]</span></code></pre></div>
-<p><code>coef</code> includes an intercept row even when the intercept
-is fixed at zero; the example drops that row. Path interpolation applies
-when a requested value falls between fitted values; a value outside the
-fitted range is clamped to an endpoint. Check that the requested penalty
-is within the fitted range, verify convergence and refit on an explicit
-grid when accuracy at a particular value matters. Cross-validation
-requires enough observations and appropriate folds; its selected value
-is data-dependent. Standardisation changes the effective coordinate
-penalties, so do not compare coefficients as if it were absent.</p>
+<span id="cb59-3"><a href="#cb59-3" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="fu">nrow</span>(A)</span>
+<span id="cb59-4"><a href="#cb59-4" aria-hidden="true" tabindex="-1"></a>response_rms <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">mean</span>(b<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb59-5"><a href="#cb59-5" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">length</span>(b) <span class="sc">==</span> n, <span class="fu">is.finite</span>(response_rms), response_rms <span class="sc">&gt;</span> <span class="dv">0</span>)</span>
+<span id="cb59-6"><a href="#cb59-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb59-7"><a href="#cb59-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Fit each requested penalty directly, without path interpolation.</span></span>
+<span id="cb59-8"><a href="#cb59-8" aria-hidden="true" tabindex="-1"></a>ridge_lambda <span class="ot">&lt;-</span> mu <span class="sc">/</span> n</span>
+<span id="cb59-9"><a href="#cb59-9" aria-hidden="true" tabindex="-1"></a>lasso_lambda <span class="ot">&lt;-</span> mu <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">*</span> n)</span>
+<span id="cb59-10"><a href="#cb59-10" aria-hidden="true" tabindex="-1"></a>fit_ridge <span class="ot">&lt;-</span> <span class="fu">glmnet</span>(A, b <span class="sc">/</span> response_rms, <span class="at">alpha =</span> <span class="dv">0</span>, <span class="at">lambda =</span> ridge_lambda,</span>
+<span id="cb59-11"><a href="#cb59-11" aria-hidden="true" tabindex="-1"></a>                    <span class="at">intercept =</span> <span class="cn">FALSE</span>, <span class="at">standardize =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb59-12"><a href="#cb59-12" aria-hidden="true" tabindex="-1"></a>fit_lasso <span class="ot">&lt;-</span> <span class="fu">glmnet</span>(A, b, <span class="at">alpha =</span> <span class="dv">1</span>, <span class="at">lambda =</span> lasso_lambda,</span>
+<span id="cb59-13"><a href="#cb59-13" aria-hidden="true" tabindex="-1"></a>                    <span class="at">intercept =</span> <span class="cn">FALSE</span>, <span class="at">standardize =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb59-14"><a href="#cb59-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb59-15"><a href="#cb59-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Drop the fixed intercept row and restore the ridge response scale.</span></span>
+<span id="cb59-16"><a href="#cb59-16" aria-hidden="true" tabindex="-1"></a>x_ridge <span class="ot">&lt;-</span> response_rms <span class="sc">*</span> <span class="fu">as.vector</span>(<span class="fu">coef</span>(fit_ridge))[<span class="sc">-</span><span class="dv">1</span>]</span>
+<span id="cb59-17"><a href="#cb59-17" aria-hidden="true" tabindex="-1"></a>x_lasso <span class="ot">&lt;-</span> <span class="fu">as.vector</span>(<span class="fu">coef</span>(fit_lasso))[<span class="sc">-</span><span class="dv">1</span>]</span>
+<span id="cb59-18"><a href="#cb59-18" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Rows, ridge and LASSO penalties:&quot;</span>, n, ridge_lambda, lasso_lambda, <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb59-19"><a href="#cb59-19" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Ridge coefficients:&quot;</span>, x_ridge, <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb59-20"><a href="#cb59-20" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;LASSO coefficients:&quot;</span>, x_lasso, <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb59-21"><a href="#cb59-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb59-22"><a href="#cb59-22" aria-hidden="true" tabindex="-1"></a><span class="co"># Select a separate LASSO penalty by cross-validation.</span></span>
+<span id="cb59-23"><a href="#cb59-23" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(n <span class="sc">&gt;=</span> <span class="dv">3</span>)</span>
+<span id="cb59-24"><a href="#cb59-24" aria-hidden="true" tabindex="-1"></a>cv_fit <span class="ot">&lt;-</span> <span class="fu">cv.glmnet</span>(A, b, <span class="at">alpha =</span> <span class="dv">1</span>, <span class="at">intercept =</span> <span class="cn">FALSE</span>, <span class="at">standardize =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb59-25"><a href="#cb59-25" aria-hidden="true" tabindex="-1"></a>                    <span class="at">nfolds =</span> <span class="fu">min</span>(<span class="dv">10</span>, n), <span class="at">grouped =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb59-26"><a href="#cb59-26" aria-hidden="true" tabindex="-1"></a>best_mu <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> n <span class="sc">*</span> cv_fit<span class="sc">$</span>lambda.min</span>
+<span id="cb59-27"><a href="#cb59-27" aria-hidden="true" tabindex="-1"></a>x_lasso_cv <span class="ot">&lt;-</span> <span class="fu">as.vector</span>(<span class="fu">coef</span>(cv_fit, <span class="at">s =</span> <span class="st">&quot;lambda.min&quot;</span>))[<span class="sc">-</span><span class="dv">1</span>]</span>
+<span id="cb59-28"><a href="#cb59-28" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Cross-validated mu:&quot;</span>, best_mu, <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb59-29"><a href="#cb59-29" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Cross-validated LASSO coefficients:&quot;</span>, x_lasso_cv, <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
 <p><strong>Julia:</strong></p>
 <div class="sourceCode" id="cb60"><pre class="sourceCode julia"><code class="sourceCode julia"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">Lasso</span>, <span class="bu">GLM</span></span>
 <span id="cb60-2"><a href="#cb60-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb60-3"><a href="#cb60-3" aria-hidden="true" tabindex="-1"></a><span class="co"># LASSO path — returns coefficients at multiple penalty values</span></span>
-<span id="cb60-4"><a href="#cb60-4" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> <span class="fu">Matrix</span>(A)</span>
-<span id="cb60-5"><a href="#cb60-5" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> <span class="fu">vec</span>(b)</span>
-<span id="cb60-6"><a href="#cb60-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb60-7"><a href="#cb60-7" aria-hidden="true" tabindex="-1"></a>fit <span class="op">=</span> <span class="fu">fit</span>(LassoPath, X, y, intercept<span class="op">=</span><span class="cn">false</span>, standardize<span class="op">=</span><span class="cn">false</span>)</span>
-<span id="cb60-8"><a href="#cb60-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Select a specific penalty strength from the path</span></span>
-<span id="cb60-9"><a href="#cb60-9" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(fit; select<span class="op">=</span><span class="fu">AllSeg</span>())[<span class="op">:</span>, <span class="fl">1</span>]   <span class="co"># first path point has the largest penalty</span></span>
-<span id="cb60-10"><a href="#cb60-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb60-11"><a href="#cb60-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Or specify a single lambda value</span></span>
-<span id="cb60-12"><a href="#cb60-12" aria-hidden="true" tabindex="-1"></a>fit_single <span class="op">=</span> <span class="fu">fit</span>(LassoPath, X, y, λ<span class="op">=</span>[mu <span class="op">/</span> (<span class="fl">2</span> <span class="op">*</span> <span class="fu">length</span>(y))],</span>
-<span id="cb60-13"><a href="#cb60-13" aria-hidden="true" tabindex="-1"></a>                 intercept<span class="op">=</span><span class="cn">false</span>, standardize<span class="op">=</span><span class="cn">false</span>)</span></code></pre></div>
+<span id="cb60-3"><a href="#cb60-3" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> <span class="fu">Matrix</span>(A)</span>
+<span id="cb60-4"><a href="#cb60-4" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> <span class="fu">vec</span>(b)</span>
+<span id="cb60-5"><a href="#cb60-5" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="fu">size</span>(X, <span class="fl">1</span>)</span>
+<span id="cb60-6"><a href="#cb60-6" aria-hidden="true" tabindex="-1"></a>requested_lambda <span class="op">=</span> mu <span class="op">/</span> (<span class="fl">2</span> <span class="op">*</span> n)</span>
+<span id="cb60-7"><a href="#cb60-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb60-8"><a href="#cb60-8" aria-hidden="true" tabindex="-1"></a><span class="co"># The first column belongs to the largest penalty on the default path.</span></span>
+<span id="cb60-9"><a href="#cb60-9" aria-hidden="true" tabindex="-1"></a>path <span class="op">=</span> <span class="fu">fit</span>(LassoPath, X, y, intercept<span class="op">=</span><span class="cn">false</span>, standardize<span class="op">=</span><span class="cn">false</span>)</span>
+<span id="cb60-10"><a href="#cb60-10" aria-hidden="true" tabindex="-1"></a>largest_lambda <span class="op">=</span> path.λ[<span class="fl">1</span>]</span>
+<span id="cb60-11"><a href="#cb60-11" aria-hidden="true" tabindex="-1"></a>largest_coefficients <span class="op">=</span> <span class="fu">coef</span>(path; select<span class="op">=</span><span class="fu">AllSeg</span>())[<span class="op">:</span>, <span class="fl">1</span>]</span>
+<span id="cb60-12"><a href="#cb60-12" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;Largest path penalty: &quot;</span>, largest_lambda)</span>
+<span id="cb60-13"><a href="#cb60-13" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;Coefficients at that penalty: &quot;</span>, largest_coefficients)</span>
+<span id="cb60-14"><a href="#cb60-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb60-15"><a href="#cb60-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Fit the requested penalty explicitly, leaving fit available as a function.</span></span>
+<span id="cb60-16"><a href="#cb60-16" aria-hidden="true" tabindex="-1"></a>fit_single <span class="op">=</span> <span class="fu">fit</span>(LassoPath, X, y, λ<span class="op">=</span>[requested_lambda],</span>
+<span id="cb60-17"><a href="#cb60-17" aria-hidden="true" tabindex="-1"></a>                 intercept<span class="op">=</span><span class="cn">false</span>, standardize<span class="op">=</span><span class="cn">false</span>)</span>
+<span id="cb60-18"><a href="#cb60-18" aria-hidden="true" tabindex="-1"></a>x_lasso <span class="op">=</span> <span class="fu">coef</span>(fit_single; select<span class="op">=</span><span class="fu">AllSeg</span>())[<span class="op">:</span>, <span class="fl">1</span>]</span>
+<span id="cb60-19"><a href="#cb60-19" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;Rows and requested penalty: &quot;</span>, (n, requested_lambda))</span>
+<span id="cb60-20"><a href="#cb60-20" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;Coefficients at the requested penalty: &quot;</span>, x_lasso)</span></code></pre></div>
+<p>With equal weights and no intercept, <a href="https://cran.r-project.org/web/packages/glmnet/vignettes/glmnet.html">glmnet</a>
+4.1-10 scales the Gaussian response by its root mean square <span class="math inline">\(s=\sqrt{\sum_i b_i^2/n}\)</span> even when
+<code>standardize = FALSE</code> leaves predictors alone. For ridge,
+fitting <span class="math inline">\(b/s\)</span> with coefficients <span class="math inline">\(\mathbf{x}/s\)</span> divides both squared terms
+by <span class="math inline">\(s^2\)</span>. Restore the coefficients by
+multiplying by <span class="math inline">\(s\)</span>, which must be
+finite and positive. LASSO uses the original response because its
+penalty is linear in coefficient magnitude.</p>
+<p>Compare the two squared-norm fits at the same <span class="math inline">\(\mu\)</span>. <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.linalg.lsqr.html">LSQR</a>
+squares its damping parameter. <a href="https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.Ridge.html">Ridge</a>
+uses <span class="math inline">\(\mu\)</span> directly. <a href="https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.Lasso.html">LASSO</a>
+scales its loss by <span class="math inline">\(1/(2n)\)</span> and
+penalises absolute values, so its coefficients can differ.</p>
+<p>Supply each R penalty directly. A default path can interpolate or
+return a boundary value outside its range. Drop the zero intercept row
+from <code>coef</code>. <a href="https://cran.r-project.org/web/packages/glmnet/refman/glmnet.html#cv.glmnet">Cross-validation</a>
+selects a separate LASSO penalty. Use at least three folds, adequate
+data, and nonzero response scale in each training set. Four rows give
+one observation per fold, useful for tracing the code but weak evidence
+of predictive performance.</p>
 <p>The <a href="https://juliastats.org/Lasso.jl/stable/lasso/">Lasso.jl
-documentation</a> defines the normalised Gaussian loss and a descending
-default penalty path; the single-value conversion above matches the
-unnormalised <span class="math inline">\(\ell_1\)</span> objective.
-Check convergence and the package version when reproducing it.</p>
+documentation</a> describes the normalised Gaussian loss and the
+descending default penalty path. Compare the single-value coefficients
+with the other LASSO fits at the requested penalty. The largest path
+value depends on the data. Check convergence and the package version
+when reproducing the comparison.</p>
 <p>For ridge regression in Julia, <code>GLM.jl</code> does not natively
 support ridge, but <a href="https://juliastats.org/MultivariateStats.jl/dev/lreg/">MultivariateStats.jl</a>
 provides <code>ridge(X, y, mu; bias=false)</code> for the no-intercept
@@ -5646,51 +5753,39 @@ floating-point rounding, are not reliable error measurements.</p>
 <span id="cb64-27"><a href="#cb64-27" aria-hidden="true" tabindex="-1"></a>T_rich <span class="op">=</span> T_prev <span class="op">+</span> (T_prev <span class="op">-</span> T_prev2) <span class="op">/</span> <span class="dv">3</span></span>
 <span id="cb64-28"><a href="#cb64-28" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;</span><span class="ch">\n</span><span class="ss">Richardson extrapolation: </span><span class="sc">{</span>T_rich<span class="sc">:.15f}</span><span class="ss">&quot;</span>)</span>
 <span id="cb64-29"><a href="#cb64-29" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Richardson difference:    </span><span class="sc">{</span><span class="bu">abs</span>(T_rich <span class="op">-</span> reference)<span class="sc">:.3e}</span><span class="ss">&quot;</span>)</span></code></pre></div>
-<p>The ratio column should converge towards 4, confirming second-order
-convergence. Richardson extrapolation takes two consecutive estimates
-<span class="math inline">\(T(h)\)</span> and <span class="math inline">\(T(h/2)\)</span> and cancels the leading <span class="math inline">\(O(h^2)\)</span> error term:</p>
-<p><span class="math display">\[T^* = T(h/2) + \frac{T(h/2) -
-T(h)}{3}\]</span></p>
-<p>The factor of 3 comes from the fact that halving <span class="math inline">\(h\)</span> reduces the leading error term by 4, so
-<span class="math inline">\(T(h/2) = I + c(h/2)^2 + \cdots\)</span> and
-<span class="math inline">\(T(h) = I + ch^2 + \cdots\)</span>, giving
-<span class="math inline">\(T^* = T(h/2) + (T(h/2) - T(h))/3 = I +
-O(h^4)\)</span>. Richardson extrapolation cancels the second-order error
-term, giving a fourth-order estimate from two second-order estimates for
-this smooth integrand, until rounding and reference uncertainty
-dominate.</p>
 <p><strong>R:</strong></p>
 <div class="sourceCode" id="cb65"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb65-1"><a href="#cb65-1" aria-hidden="true" tabindex="-1"></a>trapezoid <span class="ot">&lt;-</span> <span class="cf">function</span>(f, a, b, n) {</span>
 <span id="cb65-2"><a href="#cb65-2" aria-hidden="true" tabindex="-1"></a>  x <span class="ot">&lt;-</span> <span class="fu">seq</span>(a, b, <span class="at">length.out =</span> n <span class="sc">+</span> <span class="dv">1</span>)</span>
 <span id="cb65-3"><a href="#cb65-3" aria-hidden="true" tabindex="-1"></a>  y <span class="ot">&lt;-</span> <span class="fu">f</span>(x)</span>
 <span id="cb65-4"><a href="#cb65-4" aria-hidden="true" tabindex="-1"></a>  h <span class="ot">&lt;-</span> (b <span class="sc">-</span> a) <span class="sc">/</span> n</span>
-<span id="cb65-5"><a href="#cb65-5" aria-hidden="true" tabindex="-1"></a>  h <span class="sc">*</span> (y[<span class="dv">1</span>]<span class="sc">/</span><span class="dv">2</span> <span class="sc">+</span> <span class="fu">sum</span>(y[<span class="dv">2</span><span class="sc">:</span>n]) <span class="sc">+</span> y[n<span class="sc">+</span><span class="dv">1</span>]<span class="sc">/</span><span class="dv">2</span>)</span>
-<span id="cb65-6"><a href="#cb65-6" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb65-7"><a href="#cb65-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb65-8"><a href="#cb65-8" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="cf">function</span>(x) <span class="fu">exp</span>(<span class="sc">-</span>x<span class="sc">^</span><span class="dv">2</span>)</span>
-<span id="cb65-9"><a href="#cb65-9" aria-hidden="true" tabindex="-1"></a>ref <span class="ot">&lt;-</span> <span class="fu">integrate</span>(f, <span class="dv">0</span>, <span class="dv">1</span>, <span class="at">rel.tol =</span> <span class="fl">1e-13</span>, <span class="at">abs.tol =</span> <span class="fl">1e-13</span>)</span>
-<span id="cb65-10"><a href="#cb65-10" aria-hidden="true" tabindex="-1"></a>reference <span class="ot">&lt;-</span> ref<span class="sc">$</span>value</span>
-<span id="cb65-11"><a href="#cb65-11" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Reference: %.15f; estimated absolute error: %.3e</span><span class="sc">\n</span><span class="st">&quot;</span>, reference, ref<span class="sc">$</span>abs.error))</span>
-<span id="cb65-12"><a href="#cb65-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb65-13"><a href="#cb65-13" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;%10s  %18s  %12s  %8s</span><span class="sc">\n</span><span class="st">&quot;</span>, <span class="st">&quot;h&quot;</span>, <span class="st">&quot;T(h)&quot;</span>, <span class="st">&quot;Error&quot;</span>, <span class="st">&quot;Ratio&quot;</span>))</span>
-<span id="cb65-14"><a href="#cb65-14" aria-hidden="true" tabindex="-1"></a>prev_err <span class="ot">&lt;-</span> <span class="cn">NULL</span></span>
-<span id="cb65-15"><a href="#cb65-15" aria-hidden="true" tabindex="-1"></a>T_prev <span class="ot">&lt;-</span> <span class="cn">NULL</span></span>
-<span id="cb65-16"><a href="#cb65-16" aria-hidden="true" tabindex="-1"></a>T_prev2 <span class="ot">&lt;-</span> <span class="cn">NULL</span></span>
-<span id="cb65-17"><a href="#cb65-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb65-18"><a href="#cb65-18" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (k <span class="cf">in</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">4</span>)) {</span>
-<span id="cb65-19"><a href="#cb65-19" aria-hidden="true" tabindex="-1"></a>  n <span class="ot">&lt;-</span> <span class="dv">100</span> <span class="sc">*</span> <span class="dv">2</span><span class="sc">^</span>k</span>
-<span id="cb65-20"><a href="#cb65-20" aria-hidden="true" tabindex="-1"></a>  T <span class="ot">&lt;-</span> <span class="fu">trapezoid</span>(f, <span class="dv">0</span>, <span class="dv">1</span>, n)</span>
-<span id="cb65-21"><a href="#cb65-21" aria-hidden="true" tabindex="-1"></a>  err <span class="ot">&lt;-</span> <span class="fu">abs</span>(T <span class="sc">-</span> reference)</span>
-<span id="cb65-22"><a href="#cb65-22" aria-hidden="true" tabindex="-1"></a>  ratio <span class="ot">&lt;-</span> <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(prev_err)) prev_err <span class="sc">/</span> err <span class="cf">else</span> <span class="cn">NaN</span></span>
-<span id="cb65-23"><a href="#cb65-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;%10.5f  %18.15f  %12.3e  %8.2f</span><span class="sc">\n</span><span class="st">&quot;</span>, <span class="dv">1</span><span class="sc">/</span>n, T, err, ratio))</span>
-<span id="cb65-24"><a href="#cb65-24" aria-hidden="true" tabindex="-1"></a>  prev_err <span class="ot">&lt;-</span> err</span>
-<span id="cb65-25"><a href="#cb65-25" aria-hidden="true" tabindex="-1"></a>  T_prev2 <span class="ot">&lt;-</span> T_prev</span>
-<span id="cb65-26"><a href="#cb65-26" aria-hidden="true" tabindex="-1"></a>  T_prev <span class="ot">&lt;-</span> T</span>
-<span id="cb65-27"><a href="#cb65-27" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb65-28"><a href="#cb65-28" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb65-29"><a href="#cb65-29" aria-hidden="true" tabindex="-1"></a>T_rich <span class="ot">&lt;-</span> T_prev <span class="sc">+</span> (T_prev <span class="sc">-</span> T_prev2) <span class="sc">/</span> <span class="dv">3</span></span>
-<span id="cb65-30"><a href="#cb65-30" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">Richardson extrapolation: %.15f</span><span class="sc">\n</span><span class="st">&quot;</span>, T_rich))</span>
-<span id="cb65-31"><a href="#cb65-31" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Richardson difference:    %.3e</span><span class="sc">\n</span><span class="st">&quot;</span>, <span class="fu">abs</span>(T_rich <span class="sc">-</span> reference)))</span></code></pre></div>
+<span id="cb65-5"><a href="#cb65-5" aria-hidden="true" tabindex="-1"></a>  interior <span class="ot">&lt;-</span> <span class="fu">seq_len</span>(n <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">+</span> <span class="dv">1</span></span>
+<span id="cb65-6"><a href="#cb65-6" aria-hidden="true" tabindex="-1"></a>  h <span class="sc">*</span> (y[<span class="dv">1</span>]<span class="sc">/</span><span class="dv">2</span> <span class="sc">+</span> <span class="fu">sum</span>(y[interior]) <span class="sc">+</span> y[n<span class="sc">+</span><span class="dv">1</span>]<span class="sc">/</span><span class="dv">2</span>)</span>
+<span id="cb65-7"><a href="#cb65-7" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb65-8"><a href="#cb65-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb65-9"><a href="#cb65-9" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="cf">function</span>(x) <span class="fu">exp</span>(<span class="sc">-</span>x<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb65-10"><a href="#cb65-10" aria-hidden="true" tabindex="-1"></a>ref <span class="ot">&lt;-</span> <span class="fu">integrate</span>(f, <span class="dv">0</span>, <span class="dv">1</span>, <span class="at">rel.tol =</span> <span class="fl">1e-13</span>, <span class="at">abs.tol =</span> <span class="fl">1e-13</span>)</span>
+<span id="cb65-11"><a href="#cb65-11" aria-hidden="true" tabindex="-1"></a>reference <span class="ot">&lt;-</span> ref<span class="sc">$</span>value</span>
+<span id="cb65-12"><a href="#cb65-12" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Reference: %.15f; estimated absolute error: %.3e</span><span class="sc">\n</span><span class="st">&quot;</span>, reference, ref<span class="sc">$</span>abs.error))</span>
+<span id="cb65-13"><a href="#cb65-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb65-14"><a href="#cb65-14" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;%10s  %18s  %12s  %8s</span><span class="sc">\n</span><span class="st">&quot;</span>, <span class="st">&quot;h&quot;</span>, <span class="st">&quot;T(h)&quot;</span>, <span class="st">&quot;Error&quot;</span>, <span class="st">&quot;Ratio&quot;</span>))</span>
+<span id="cb65-15"><a href="#cb65-15" aria-hidden="true" tabindex="-1"></a>prev_err <span class="ot">&lt;-</span> <span class="cn">NULL</span></span>
+<span id="cb65-16"><a href="#cb65-16" aria-hidden="true" tabindex="-1"></a>T_prev <span class="ot">&lt;-</span> <span class="cn">NULL</span></span>
+<span id="cb65-17"><a href="#cb65-17" aria-hidden="true" tabindex="-1"></a>T_prev2 <span class="ot">&lt;-</span> <span class="cn">NULL</span></span>
+<span id="cb65-18"><a href="#cb65-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb65-19"><a href="#cb65-19" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (k <span class="cf">in</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">4</span>)) {</span>
+<span id="cb65-20"><a href="#cb65-20" aria-hidden="true" tabindex="-1"></a>  n <span class="ot">&lt;-</span> <span class="dv">100</span> <span class="sc">*</span> <span class="dv">2</span><span class="sc">^</span>k</span>
+<span id="cb65-21"><a href="#cb65-21" aria-hidden="true" tabindex="-1"></a>  T <span class="ot">&lt;-</span> <span class="fu">trapezoid</span>(f, <span class="dv">0</span>, <span class="dv">1</span>, n)</span>
+<span id="cb65-22"><a href="#cb65-22" aria-hidden="true" tabindex="-1"></a>  err <span class="ot">&lt;-</span> <span class="fu">abs</span>(T <span class="sc">-</span> reference)</span>
+<span id="cb65-23"><a href="#cb65-23" aria-hidden="true" tabindex="-1"></a>  ratio <span class="ot">&lt;-</span> <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(prev_err)) prev_err <span class="sc">/</span> err <span class="cf">else</span> <span class="cn">NaN</span></span>
+<span id="cb65-24"><a href="#cb65-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;%10.5f  %18.15f  %12.3e  %8.2f</span><span class="sc">\n</span><span class="st">&quot;</span>, <span class="dv">1</span><span class="sc">/</span>n, T, err, ratio))</span>
+<span id="cb65-25"><a href="#cb65-25" aria-hidden="true" tabindex="-1"></a>  prev_err <span class="ot">&lt;-</span> err</span>
+<span id="cb65-26"><a href="#cb65-26" aria-hidden="true" tabindex="-1"></a>  T_prev2 <span class="ot">&lt;-</span> T_prev</span>
+<span id="cb65-27"><a href="#cb65-27" aria-hidden="true" tabindex="-1"></a>  T_prev <span class="ot">&lt;-</span> T</span>
+<span id="cb65-28"><a href="#cb65-28" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb65-29"><a href="#cb65-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb65-30"><a href="#cb65-30" aria-hidden="true" tabindex="-1"></a>T_rich <span class="ot">&lt;-</span> T_prev <span class="sc">+</span> (T_prev <span class="sc">-</span> T_prev2) <span class="sc">/</span> <span class="dv">3</span></span>
+<span id="cb65-31"><a href="#cb65-31" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">Richardson extrapolation: %.15f</span><span class="sc">\n</span><span class="st">&quot;</span>, T_rich))</span>
+<span id="cb65-32"><a href="#cb65-32" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Richardson difference:    %.3e</span><span class="sc">\n</span><span class="st">&quot;</span>, <span class="fu">abs</span>(T_rich <span class="sc">-</span> reference)))</span></code></pre></div>
 <p><strong>Julia:</strong></p>
 <div class="sourceCode" id="cb66"><pre class="sourceCode julia"><code class="sourceCode julia"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">QuadGK</span></span>
 <span id="cb66-2"><a href="#cb66-2" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">Printf</span></span>
@@ -5730,6 +5825,18 @@ dominate.</p>
 <span id="cb66-36"><a href="#cb66-36" aria-hidden="true" tabindex="-1"></a>    <span class="pp">@printf</span>(<span class="st">&quot;Richardson difference:    %.3e</span><span class="sc">\n</span><span class="st">&quot;</span>, <span class="fu">abs</span>(T_rich <span class="op">-</span> reference))</span>
 <span id="cb66-37"><a href="#cb66-37" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
 <span id="cb66-38"><a href="#cb66-38" aria-hidden="true" tabindex="-1"></a><span class="fu">run_study</span>()</span></code></pre></div>
+<p>Ratios approaching 4 support second-order convergence. Richardson
+extrapolation takes two consecutive estimates <span class="math inline">\(T(h)\)</span> and <span class="math inline">\(T(h/2)\)</span> and cancels the leading <span class="math inline">\(O(h^2)\)</span> error term:</p>
+<p><span class="math display">\[T^* = T(h/2) + \frac{T(h/2) -
+T(h)}{3}\]</span></p>
+<p>The factor of 3 comes from the fact that halving <span class="math inline">\(h\)</span> reduces the leading error term by 4, so
+<span class="math inline">\(T(h/2) = I + c(h/2)^2 + \cdots\)</span> and
+<span class="math inline">\(T(h) = I + ch^2 + \cdots\)</span>, giving
+<span class="math inline">\(T^* = T(h/2) + (T(h/2) - T(h))/3 = I +
+O(h^4)\)</span>. Richardson extrapolation cancels the second-order error
+term, giving a fourth-order estimate from two second-order estimates for
+this smooth integrand, until rounding and reference uncertainty
+dominate.</p>
 <p>The tables should agree up to rounding and the reference integrators’
 uncertainty. Ratios near 4 support second-order convergence over these
 grids; they do not prove it for every grid. Compare the Richardson
@@ -5882,8 +5989,9 @@ parameter.</p>
 <span id="cb67-38"><a href="#cb67-38" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;fitted trajectory tolerance change:&quot;</span>,</span>
 <span id="cb67-39"><a href="#cb67-39" aria-hidden="true" tabindex="-1"></a>      np.<span class="bu">max</span>(np.<span class="bu">abs</span>(tight.y[<span class="dv">0</span>] <span class="op">-</span> (fit.fun <span class="op">+</span> y_obs))))</span></code></pre></div>
 <h2 data-number="18.3" role="heading" aria-level="3" id="r"><span class="header-section-number">18.3</span> R</h2>
-<p>The integration status and optimiser convergence code give separate
-checks.</p>
+<p>The R helper checks the integration status and the requested time
+grid before returning any trajectory. The optimiser has its own
+convergence code.</p>
 <div class="sourceCode" id="cb68"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(deSolve)</span>
 <span id="cb68-2"><a href="#cb68-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb68-3"><a href="#cb68-3" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
@@ -5895,27 +6003,36 @@ checks.</p>
 <span id="cb68-9"><a href="#cb68-9" aria-hidden="true" tabindex="-1"></a>}</span>
 <span id="cb68-10"><a href="#cb68-10" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb68-11"><a href="#cb68-11" aria-hidden="true" tabindex="-1"></a>obs_t <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">4</span>, <span class="at">by =</span> <span class="fl">0.5</span>)</span>
-<span id="cb68-12"><a href="#cb68-12" aria-hidden="true" tabindex="-1"></a>out_true <span class="ot">&lt;-</span> <span class="fu">ode</span>(<span class="at">y =</span> <span class="fu">c</span>(<span class="at">y =</span> <span class="dv">2</span>), <span class="at">times =</span> obs_t, <span class="at">func =</span> rhs, <span class="at">parms =</span> <span class="fu">list</span>(<span class="at">k =</span> true_k))</span>
-<span id="cb68-13"><a href="#cb68-13" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;forward integration status:&quot;</span>, <span class="fu">attr</span>(out_true, <span class="st">&quot;istate&quot;</span>)[<span class="dv">1</span>], <span class="st">&quot;(2 means success)</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
-<span id="cb68-14"><a href="#cb68-14" aria-hidden="true" tabindex="-1"></a>y_clean <span class="ot">&lt;-</span> out_true[, <span class="st">&quot;y&quot;</span>]</span>
-<span id="cb68-15"><a href="#cb68-15" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;forward maximum error:&quot;</span>, <span class="fu">max</span>(<span class="fu">abs</span>(y_clean <span class="sc">-</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">exp</span>(<span class="sc">-</span>true_k <span class="sc">*</span> obs_t))), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
-<span id="cb68-16"><a href="#cb68-16" aria-hidden="true" tabindex="-1"></a>y_obs <span class="ot">&lt;-</span> y_clean <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="fu">length</span>(y_clean), <span class="at">mean =</span> <span class="dv">0</span>, <span class="at">sd =</span> <span class="fl">0.03</span>)</span>
-<span id="cb68-17"><a href="#cb68-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb68-18"><a href="#cb68-18" aria-hidden="true" tabindex="-1"></a>objective <span class="ot">&lt;-</span> <span class="cf">function</span>(k) {</span>
-<span id="cb68-19"><a href="#cb68-19" aria-hidden="true" tabindex="-1"></a>  out <span class="ot">&lt;-</span> <span class="fu">ode</span>(<span class="at">y =</span> <span class="fu">c</span>(<span class="at">y =</span> <span class="dv">2</span>), <span class="at">times =</span> obs_t, <span class="at">func =</span> rhs, <span class="at">parms =</span> <span class="fu">list</span>(<span class="at">k =</span> k))</span>
-<span id="cb68-20"><a href="#cb68-20" aria-hidden="true" tabindex="-1"></a>  pred <span class="ot">&lt;-</span> out[, <span class="st">&quot;y&quot;</span>]</span>
-<span id="cb68-21"><a href="#cb68-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sum</span>((pred <span class="sc">-</span> y_obs)<span class="sc">^</span><span class="dv">2</span>)</span>
-<span id="cb68-22"><a href="#cb68-22" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb68-23"><a href="#cb68-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb68-24"><a href="#cb68-24" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">optim</span>(<span class="at">par =</span> <span class="fl">0.5</span>, <span class="at">fn =</span> objective, <span class="at">method =</span> <span class="st">&quot;L-BFGS-B&quot;</span>, <span class="at">lower =</span> <span class="dv">0</span>)</span>
-<span id="cb68-25"><a href="#cb68-25" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;true k:&quot;</span>, true_k, <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
-<span id="cb68-26"><a href="#cb68-26" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;estimated k:&quot;</span>, fit<span class="sc">$</span>par, <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
-<span id="cb68-27"><a href="#cb68-27" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;fit convergence code:&quot;</span>, fit<span class="sc">$</span>convergence, <span class="st">&quot;(0 means success)</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
-<span id="cb68-28"><a href="#cb68-28" aria-hidden="true" tabindex="-1"></a>fitted <span class="ot">&lt;-</span> <span class="fu">ode</span>(<span class="at">y =</span> <span class="fu">c</span>(<span class="at">y =</span> <span class="dv">2</span>), <span class="at">times =</span> obs_t, <span class="at">func =</span> rhs, <span class="at">parms =</span> <span class="fu">list</span>(<span class="at">k =</span> fit<span class="sc">$</span>par))[, <span class="st">&quot;y&quot;</span>]</span>
-<span id="cb68-29"><a href="#cb68-29" aria-hidden="true" tabindex="-1"></a>tight <span class="ot">&lt;-</span> <span class="fu">ode</span>(<span class="at">y =</span> <span class="fu">c</span>(<span class="at">y =</span> <span class="dv">2</span>), <span class="at">times =</span> obs_t, <span class="at">func =</span> rhs, <span class="at">parms =</span> <span class="fu">list</span>(<span class="at">k =</span> fit<span class="sc">$</span>par),</span>
-<span id="cb68-30"><a href="#cb68-30" aria-hidden="true" tabindex="-1"></a>             <span class="at">rtol =</span> <span class="fl">1e-9</span>, <span class="at">atol =</span> <span class="fl">1e-11</span>)[, <span class="st">&quot;y&quot;</span>]</span>
-<span id="cb68-31"><a href="#cb68-31" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;residual RMS:&quot;</span>, <span class="fu">sqrt</span>(<span class="fu">mean</span>((fitted <span class="sc">-</span> y_obs)<span class="sc">^</span><span class="dv">2</span>)), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
-<span id="cb68-32"><a href="#cb68-32" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;fitted trajectory tolerance change:&quot;</span>, <span class="fu">max</span>(<span class="fu">abs</span>(tight <span class="sc">-</span> fitted)), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
+<span id="cb68-12"><a href="#cb68-12" aria-hidden="true" tabindex="-1"></a>trajectory <span class="ot">&lt;-</span> <span class="cf">function</span>(k, ...) {</span>
+<span id="cb68-13"><a href="#cb68-13" aria-hidden="true" tabindex="-1"></a>  out <span class="ot">&lt;-</span> <span class="fu">ode</span>(<span class="at">y =</span> <span class="fu">c</span>(<span class="at">y =</span> <span class="dv">2</span>), <span class="at">times =</span> obs_t, <span class="at">func =</span> rhs,</span>
+<span id="cb68-14"><a href="#cb68-14" aria-hidden="true" tabindex="-1"></a>             <span class="at">parms =</span> <span class="fu">list</span>(<span class="at">k =</span> k), ...)</span>
+<span id="cb68-15"><a href="#cb68-15" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span><span class="fu">isTRUE</span>(<span class="fu">attr</span>(out, <span class="st">&quot;istate&quot;</span>)[<span class="dv">1</span>] <span class="sc">==</span> <span class="dv">2</span>) <span class="sc">||</span></span>
+<span id="cb68-16"><a href="#cb68-16" aria-hidden="true" tabindex="-1"></a>      <span class="sc">!</span><span class="fu">isTRUE</span>(<span class="fu">all.equal</span>(out[, <span class="st">&quot;time&quot;</span>], obs_t))) {</span>
+<span id="cb68-17"><a href="#cb68-17" aria-hidden="true" tabindex="-1"></a>    <span class="fu">stop</span>(<span class="st">&quot;Incomplete integration&quot;</span>)</span>
+<span id="cb68-18"><a href="#cb68-18" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb68-19"><a href="#cb68-19" aria-hidden="true" tabindex="-1"></a>  out</span>
+<span id="cb68-20"><a href="#cb68-20" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb68-21"><a href="#cb68-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb68-22"><a href="#cb68-22" aria-hidden="true" tabindex="-1"></a>out_true <span class="ot">&lt;-</span> <span class="fu">trajectory</span>(true_k)</span>
+<span id="cb68-23"><a href="#cb68-23" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;forward integration status:&quot;</span>, <span class="fu">attr</span>(out_true, <span class="st">&quot;istate&quot;</span>)[<span class="dv">1</span>], <span class="st">&quot;(2 means success)</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb68-24"><a href="#cb68-24" aria-hidden="true" tabindex="-1"></a>y_clean <span class="ot">&lt;-</span> out_true[, <span class="st">&quot;y&quot;</span>]</span>
+<span id="cb68-25"><a href="#cb68-25" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;forward maximum error:&quot;</span>, <span class="fu">max</span>(<span class="fu">abs</span>(y_clean <span class="sc">-</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">exp</span>(<span class="sc">-</span>true_k <span class="sc">*</span> obs_t))), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb68-26"><a href="#cb68-26" aria-hidden="true" tabindex="-1"></a>y_obs <span class="ot">&lt;-</span> y_clean <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="fu">length</span>(y_clean), <span class="at">mean =</span> <span class="dv">0</span>, <span class="at">sd =</span> <span class="fl">0.03</span>)</span>
+<span id="cb68-27"><a href="#cb68-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb68-28"><a href="#cb68-28" aria-hidden="true" tabindex="-1"></a>objective <span class="ot">&lt;-</span> <span class="cf">function</span>(k) {</span>
+<span id="cb68-29"><a href="#cb68-29" aria-hidden="true" tabindex="-1"></a>  out <span class="ot">&lt;-</span> <span class="fu">trajectory</span>(k)</span>
+<span id="cb68-30"><a href="#cb68-30" aria-hidden="true" tabindex="-1"></a>  pred <span class="ot">&lt;-</span> out[, <span class="st">&quot;y&quot;</span>]</span>
+<span id="cb68-31"><a href="#cb68-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sum</span>((pred <span class="sc">-</span> y_obs)<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb68-32"><a href="#cb68-32" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb68-33"><a href="#cb68-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb68-34"><a href="#cb68-34" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">optim</span>(<span class="at">par =</span> <span class="fl">0.5</span>, <span class="at">fn =</span> objective, <span class="at">method =</span> <span class="st">&quot;L-BFGS-B&quot;</span>, <span class="at">lower =</span> <span class="dv">0</span>)</span>
+<span id="cb68-35"><a href="#cb68-35" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;true k:&quot;</span>, true_k, <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb68-36"><a href="#cb68-36" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;estimated k:&quot;</span>, fit<span class="sc">$</span>par, <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb68-37"><a href="#cb68-37" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;fit convergence code:&quot;</span>, fit<span class="sc">$</span>convergence, <span class="st">&quot;(0 means success)</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb68-38"><a href="#cb68-38" aria-hidden="true" tabindex="-1"></a>fitted <span class="ot">&lt;-</span> <span class="fu">trajectory</span>(fit<span class="sc">$</span>par)[, <span class="st">&quot;y&quot;</span>]</span>
+<span id="cb68-39"><a href="#cb68-39" aria-hidden="true" tabindex="-1"></a>tight <span class="ot">&lt;-</span> <span class="fu">trajectory</span>(fit<span class="sc">$</span>par, <span class="at">rtol =</span> <span class="fl">1e-9</span>, <span class="at">atol =</span> <span class="fl">1e-11</span>)[, <span class="st">&quot;y&quot;</span>]</span>
+<span id="cb68-40"><a href="#cb68-40" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;residual RMS:&quot;</span>, <span class="fu">sqrt</span>(<span class="fu">mean</span>((fitted <span class="sc">-</span> y_obs)<span class="sc">^</span><span class="dv">2</span>)), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb68-41"><a href="#cb68-41" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;fitted trajectory tolerance change:&quot;</span>, <span class="fu">max</span>(<span class="fu">abs</span>(tight <span class="sc">-</span> fitted)), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
 <h2 data-number="18.4" role="heading" aria-level="3" id="julia"><span class="header-section-number">18.4</span> Julia</h2>
 <p>The forward helper rejects an unsuccessful integration before fitting
 continues.</p>
