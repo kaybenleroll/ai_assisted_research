@@ -25,6 +25,11 @@ counts = [(annual['maximum'] > threshold).sum(),
           (annual['total'] > threshold).sum(),
           (annual['total'] >= threshold).sum()]
 
+proportions = [count / len(annual) for count in counts]
+wrong_recovery = recover(annual.loc[4, "total"])
+overstatement = annual.loc[4, "ceded"] - wrong_recovery
+print("Event recoveries (£000):\n", events)
+print("Exceedance proportions and retained overstatement (£000):", proportions, overstatement)
 print('Annual event results (£000):\n', annual)
 print('Occurrence >, >= and aggregate >, >= counts:', counts)
 print('Year 4 per-event ceded and annual-application recovery (£000):',
@@ -41,4 +46,4 @@ assert [recover(x) for x in (0, 50, 80, 100, 110, 120)] == [0, 0, 30, 50, 60, 60
 assert annual['ceded'].tolist() == [0, 50, 60, 100]
 assert annual['net'].tolist() == [0, 100, 60, 100]
 assert recover(annual.loc[4, 'total']) == 60
-assert annual.loc[4, 'ceded'] - recover(annual.loc[4, 'total']) == 40
+assert overstatement == 40

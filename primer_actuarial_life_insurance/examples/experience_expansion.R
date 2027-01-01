@@ -43,7 +43,17 @@ tolerance <- 0.05
 full_credibility <- (normal_cutoff / tolerance)^2
 expected_claims <- 384.16  # Separate stipulated study size.
 weight <- min(1, sqrt(expected_claims / full_credibility))
-weighted_rate <- weight * 0.012 + (1 - weight) * 0.01
+reference_rate <- 0.01
+weighted_rate <- weight * 0.012 + (1 - weight) * reference_rate
+permitted_points <- 100 * reference_rate * tolerance
+cat("Permitted deviation (percentage points):", permitted_points, "\n")
+
+# Illustrate the normal approximation at a separate count of 400.
+count <- 400
+spread <- normal_cutoff * sqrt(count)
+permitted <- tolerance * count
+print(list(count = count, spread = spread, permitted = permitted,
+           survivors = 100000 - expected_deaths))
 
 # Check independent identities and simple arithmetic benchmarks.
 pooled_rate <- sum(table$deaths) / sum(table$exposure)
@@ -54,9 +64,9 @@ stopifnot(isTRUE(all.equal(investment_variance, 10000)))
 
 cat(sprintf("Lapses: %.1f%%, A/E %.0f%%\n",
             100 * observed_lapse_rate, 100 * lapse_actual_to_expected))
-cat(sprintf("Maintenance: £%.2f per policy-year; adverse £%.0f\n",
+cat(sprintf("Maintenance: £%.2f per policy-year; actual less expected (£): %+.0f\n",
             expense_per_year, expense_variance))
-cat(sprintf("Investment: %.1f%%; favourable £%.0f\n",
+cat(sprintf("Investment: %.1f%%; actual less expected (£): %+.0f\n",
             100 * investment_return, investment_variance))
 print(table)
 cat(sprintf("Smoothed rate %.3f%%; q %.5f%%; deaths %.2f\n",

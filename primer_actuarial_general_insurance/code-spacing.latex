@@ -3,6 +3,10 @@
 \BeforeBeginEnvironment{Shaded}{\vspace{0.85em}}
 \AfterEndEnvironment{Shaded}{\vspace{0.85em}}
 
+% Fit the widest listing within the page. Limit the adjustment to highlighted
+% code, retaining the shared line spacing and the prose font size.
+\AtBeginEnvironment{Highlighting}{\fontsize{7.5pt}{9pt}\selectfont}
+
 % Keep illustrations at their explanatory location.
 \usepackage{float}
 \floatplacement{figure}{H}
