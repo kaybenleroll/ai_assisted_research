@@ -1,7 +1,7 @@
 # Primer brief: Generalised linear models and their extensions
 
 - Issue and milestone: #1089 GLM design rows, model decisions and companion checks. Original work under #468 primer and #467 planning.
-- Brief revision: glm-brief-v16
+- Brief revision: glm-brief-v17
 - Source revision: da03ac183a791ed5856227732cd402f30c88ae6f
 - Source SHA-256: a1918188a96746f5d288371f42827406cc7b1d46c6cb001cbf168ddc23654218
 - Reviewed revision: da03ac183a791ed5856227732cd402f30c88ae6f
@@ -18,7 +18,7 @@
 - Real-world cases: Palmer penguins and package-derived Salamanders; `primer_glm/data/README.txt` records provenance and observational limits.
 - Teaching-case contract: primer_glm/primer_glm.case.md, glm-case-v7.
 - Worked-case trace: route-keyed table below and combined/Gamma case contract.
-- Core-concept depth matrix: this brief, glm-brief-v16.
+- Core-concept depth matrix: this brief, glm-brief-v17.
 - Route classification and teaching spines: primary, alternative and reference-only as listed below.
 - Figures, tables and equations: nine figures, design tables, derivations and numerical examples. The author inspected all nine figure pages and the affected code pages in the 108-page PDF.
 - Languages: R primary; core, fixed-dispersion NB, fixed-penalty spline, real-data analyses and conjugate count example have bounded R/Python/Julia counterparts. Combined case is R fit with matched fixed-input Python/Julia predictions, not refit parity; specialised demonstrations are R-only.
@@ -111,7 +111,7 @@ These teaching cases link inputs to operations, results, interpretations and bou
 - Source revision: da03ac183a791ed5856227732cd402f30c88ae6f
 - Source path: primer_glm/primer_glm.md
 - Source SHA-256: a1918188a96746f5d288371f42827406cc7b1d46c6cb001cbf168ddc23654218
-- Brief SHA-256: 433deadcc610918d0ca628adf63f7aa4f9a9b126f34d13b94b2e6be32221b0f4
+- Brief SHA-256: 3ddf00a974676ab1c35f99e69530c10345eb50e9e609bb7c87f70acd60388d32
 - Script revision: da03ac183a791ed5856227732cd402f30c88ae6f
 
 The 18 R listings are teaching extracts. No listing is a registered standalone script. The eight-site calculation and the intercept-only zero fits match contiguous regions of `examples/extensions.R`. The held-out zero fit shares the two likelihood helpers. Other companion scripts add setup, validation or separate teaching cases. The R fit supplies the combined fixture. Python and Julia evaluate those inputs without refitting. The M2 records distinguish a reading trace from an executed probe.
@@ -176,6 +176,27 @@ The pinned runs covered the 23 manifest entries and separate R probes of 17 list
 
 ## Post-draft teaching-depth checkpoint
 
+- Draft source revision: da03ac183a791ed5856227732cd402f30c88ae6f
+- Brief revision reviewed: glm-brief-v17
+
+The author traced each route through the current source. The active table preserves the lower-case route keys and the earlier R01–R11 identities. The earlier review below keeps its own source revision.
+
+| route_id | brief trace or teaching device | draft locators and transition findings | decision and rationale | scope reduction and effect on reader promise |
+|---|---|---|---|---|
+| r01 | Penguin species and island design | Lines 113–145 connect complete records, rank and the two intervals in grams. Lines 616–620 explain why a conditional mean may survive selection while the population average changes. | Retain. A new bird adds individual variance, and adding sex changes the sample. | None. The reader can separate prediction from generalisation. |
+| r02 | Family, link and scoring step | Lines 153–184 explain the predictor. Lines 350–394 connect the score, weights and one update. Lines 420–434 expose the penalty in the objective. | Retain. The reader can follow a single update and identify why finite iterations need checking. | None. The example uses a bounded design. |
+| r03 | Trial denominators, exposure and interactions | Lines 202–223 retain visits and failures. Lines 239–264 distinguish the hourly rate and expected count. Lines 520–551 fix the direction of the habitat comparison and keep the covariance. | Retain. Reordering labelled cells preserves the two contrasts. Doubling a new visit's effort doubles its expected count. | None. Applying the interaction calculation to count rates requires transfer. |
+| r04 | Prediction uncertainty and held-out revision | Lines 488–518 use one row for both probability intervals. Lines 630–665 compare Gamma fits, held-out coverage and bootstrap targets. | Retain. The reader can distinguish the uncertainty in a fitted mean from future outcome variation and challenge the remaining undercoverage. | None. The bootstrap depends on the fitted model. |
+| r05 | Dispersion and predictive checks | Lines 760–787 compare fit summaries and zero simulations. Lines 795–807 link a higher held-out log score to an unresolved upper-tail discrepancy. | Retain. Quasi likelihood supplies a scale adjustment. A predictive simulation also needs a count distribution. | None. The separate GP example retains its site dependence caveat. |
+| r06 | Shared site intercept and group prediction | Lines 868–925 integrate a shared effect and compare zero-effect and marginal means. Lines 1274–1280 extend this distinction to one held-out site. | Retain. The site score integrates the product of visit probabilities over one common effect. | None. The eight-site case and combined survey remain separate. |
+| r07 | Mixture and hurdle likelihoods | Lines 1086–1099 compare observable masses. Lines 1105–1150 separate the zero branch, positive normalisation and fitted means. Lines 1160–1188 distinguish component predictions and detection. | Retain. The same observable law can arise under two mechanisms. The hurdle zero probability is one minus the positive probability. | None. The package-specific illustration remains illustrative. |
+| r08 | Conjugate update and Bayesian workflow | Lines 1395–1411 distinguish one common rate from separate survey rates. Lines 1423–1441 compare a grid with four chains. Lines 1467–1489 explain pooling through a shared hypermean. | Retain. The posterior mean and future count answer different questions. Batch estimates quantify simulation error for one summary. | None. The grid and sampler remain bounded examples. |
+| r09 | Specialist boundaries | Lines 1529–1546 use the outcome and design to identify when other response distributions or dependence models are needed. | Retain the reference-only route. The reader can identify a suitable referral from the design. | None. The route promises recognition and referral. |
+| r10 | Smooth shape and basis choice | Lines 987–1025 compare two basis sizes and residual means across observed gradient bins. Lines 1030–1041 distinguish a separate concurvity example and a held-out check. | Retain. Changing the prediction level shifts the mean while keeping the fitted smooth fixed. The basis check alone can miss a restriction. | None. The fixed-knot demonstration remains a separate calculation. |
+| r11 | Ordered and unordered categories | Lines 1316–1320 normalise category weights. Lines 1341–1359 connect the cumulative slope to prediction. Lines 1361–1363 compare held-out performance under unequal generating slopes. | Retain. The reader can compare probabilities and identify when the common slope restriction fails. | None. The ordinal fit and the counterexample use different data. |
+
+## Historical teaching-depth evidence
+
 - Draft source revision: 46bcfa4ada0d763e9851a20b9910b57fb549bda4
 - Source SHA-256: 29e0923b94c1e824412b6d51541d1b6d8de419b43f4aae8d86f5dbcb7a6cd5d3
 - Brief revision reviewed: glm-brief-v11 for targeted trace-cell and r03 reader-path reviews; glm-brief-v12 for the scoped semantic locator corrections described above; historical whole-content review predates both
@@ -196,7 +217,7 @@ Independent reviewer read the whole preceding source and repaired combined trace
 | r08 | prior and count likelihood | primer_glm/primer_glm.md:1265–1277 count update and check; primer_glm/primer_glm.md:1285, primer_glm/primer_glm.md:1293, primer_glm/primer_glm.md:1301–1309 and primer_glm/primer_glm.md:1331 separate logistic grid, chains and predictive check | retain: separate examples; continuity across cases not asserted | none | R08 |
 | r09 | specialist boundaries | primer_glm/primer_glm.md:1385 input; mechanism and result not applicable (reference-only); primer_glm/primer_glm.md:1389 specialist referral; primer_glm/primer_glm.md:1387 boundary | retain: reference-only boundaries independently read; no fitting route or execution promised | none | R09 |
 
-All locators in the historical checkpoint table above refer to `46bcfa4`. The worked-case table above is separately rebound to `ea93f6d`. At `8f7f012`, the r03 design-to-revision synthesis is at
+The historical checkpoint table above retains its original locators. The worked-case table at that time was separately rebound to `ea93f6d`. At `8f7f012`, the r03 design-to-revision synthesis is at
 primer_glm/primer_glm.md:1383–1389. For reference-only r09, the recognition
 input is at primer_glm/primer_glm.md:1399, referrals at
 primer_glm/primer_glm.md:1401–1408, the missing-design boundary at
