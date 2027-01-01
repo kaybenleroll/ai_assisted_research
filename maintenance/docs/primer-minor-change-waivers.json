@@ -410,5 +410,29 @@
         "after_sha256": "52a345deff51185944adc6c0e82aef0ccbe5159980a84fed6524af9241a760dd"
       }
     }
+  },
+  {
+    "path": "primer_spectral_graph_theory/primer_spectral_graph_theory.md",
+    "before_sha256": "3b8d72ef2272ed3e005e28bc91b671e3f04e2131dad3cbcaef8dcc94b97ede27",
+    "after_sha256": "38e424bddce9e5fd1caa2b1bbfeaedf0ee1a866042f6f80f7f8c8a3c779d6072",
+    "rationale": "Issue #1093 (spectral graph diagnostics) corrects the existing R examples by attaching one diagnostic row per named vertex, separating the fitted and plotted modes, and scoring the same partition on the two stated graphs. The original path, isolate, Karate Club and held-out grid cases retain their inputs and learning goals. The grid table corrects one rounded error. The Justfile updates the review date and includes a primer-local spacing file to separate prose from listings in print. The edge table wraps without changing its values. Rebuilt HTML and PDF carry these corrections. Independent checks covered vertex reordering, direct edge scores, masked predictions, all 15 listings and the affected page breaks. The reader route, data sources, registered examples and shared build rules are unchanged.",
+    "assets": {
+      "primer_spectral_graph_theory/Justfile": {
+        "before_sha256": "c5803f7bf212576402e3968e5005eb32065fb54f281203f72182b9ceeb325568",
+        "after_sha256": "9ad0a67feddf84583922f3ca5e6cc26c5d5111778f7bf9a6c7a9164f4207bf34"
+      },
+      "primer_spectral_graph_theory/code-spacing.latex": {
+        "before_sha256": null,
+        "after_sha256": "1c02dd9a2dd23ec572746051fd98ab31a6a814e7c8e5d31f712ba4668e343346"
+      },
+      "primer_spectral_graph_theory/primer_spectral_graph_theory.html": {
+        "before_sha256": "84a567ac53fee53a0d014230401ee19381cb51b16734c1faad5986e86998ac52",
+        "after_sha256": "36b4773036dfd3acad8af9da3832739907e0f4b7ba2e69b2f75e0160556d3b13"
+      },
+      "primer_spectral_graph_theory/primer_spectral_graph_theory.pdf": {
+        "before_sha256": "eb41bb8fba022f101308ba3410001ec4dc36063aae870247ce9e2f1c83c0e423",
+        "after_sha256": "bea01fe1eeb9a75aa5952c34718c4893469ad8ac9c0ced8622a9d2ec6297c06c"
+      }
+    }
   }
 ]
