@@ -871,7 +871,7 @@ font-size: .85rem;
 Objectives, Algorithms, and Diagnostics</span>
     <button id="contents-toggle" class="contents-toggle" type="button" aria-controls="contents-sidebar" aria-expanded="false" hidden>Contents</button>
 
-    <span class="navbar-meta">7 December 2026</span>
+    <span class="navbar-meta">1 January 2027</span>
     <span class="navbar-meta">Mick Cooney</span>
 
   </header>
@@ -2797,7 +2797,7 @@ value underflows to zero.</p>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>dtype <span class="ot">&lt;-</span> <span class="fu">torch_float64</span>()</span>
 <span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>X <span class="ot">&lt;-</span> <span class="fu">torch_tensor</span>(<span class="fu">rbind</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>), <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>), <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>), <span class="fu">c</span>(<span class="dv">1</span>, <span class="sc">-</span><span class="dv">1</span>)), <span class="at">dtype =</span> dtype)</span>
 <span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">torch_tensor</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>), <span class="at">dtype =</span> dtype)</span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>lam <span class="ot">&lt;-</span> <span class="fl">0.1</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>lam <span class="ot">&lt;-</span> <span class="fu">torch_tensor</span>(<span class="fl">0.1</span>, <span class="at">dtype =</span> dtype)</span>
 <span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>theta <span class="ot">&lt;-</span> <span class="fu">torch_tensor</span>(<span class="fu">c</span>(<span class="fl">0.2</span>, <span class="sc">-</span><span class="fl">0.3</span>), <span class="at">dtype =</span> dtype, <span class="at">requires_grad =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>v <span class="ot">&lt;-</span> <span class="fu">torch_tensor</span>(<span class="fu">c</span>(<span class="fl">0.4</span>, <span class="sc">-</span><span class="fl">0.2</span>), <span class="at">dtype =</span> dtype)</span>
 <span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a></span>

@@ -1177,7 +1177,7 @@ library(torch)
 dtype <- torch_float64()
 X <- torch_tensor(rbind(c(1, 0), c(1, 1), c(1, 2), c(1, -1)), dtype = dtype)
 y <- torch_tensor(c(0, 1, 1, 0), dtype = dtype)
-lam <- 0.1
+lam <- torch_tensor(0.1, dtype = dtype)
 theta <- torch_tensor(c(0.2, -0.3), dtype = dtype, requires_grad = TRUE)
 v <- torch_tensor(c(0.4, -0.2), dtype = dtype)
 
