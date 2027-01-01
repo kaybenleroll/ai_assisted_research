@@ -180,6 +180,18 @@ class CheckpointTests(unittest.TestCase):
             self.assertNotEqual(subprocess.run(['just', '--justfile', str(root / 'Justfile'), 'check-primer-evidence-changed'], cwd=root, capture_output=True, text=True, env=legacy_env).returncode, 0)
             subprocess.run(['git', '-C', directory, 'add', str(docs / 'primer-minor-change-waivers.json')], check=True)
             self.assertEqual(subprocess.run(['just', '--justfile', str(root / 'Justfile'), 'check-primer-evidence-changed'], cwd=root, capture_output=True, text=True, env=legacy_env).returncode, 0)
+            # A second publication can have the same source hashes as the first.
+            registry = docs / 'primer-minor-change-waivers.json'
+            previous = dict(rename_waiver[0], assets={
+                'primer_legacy/old.png': {'before_sha256': same, 'after_sha256': figure_hash}
+            })
+            for records, expected in (([previous], False), ([previous, *rename_waiver], True),
+                                      (rename_waiver * 2, False)):
+                registry.write_text(json.dumps(records))
+                subprocess.run(['git', '-C', directory, 'add', str(registry)], check=True)
+                result = subprocess.run(['just', 'check-primer-evidence-changed'], cwd=root,
+                                        capture_output=True, text=True, env=legacy_env)
+                self.assertEqual(result.returncode == 0, expected, result.stderr)
             subprocess.run(['git', '-C', directory, 'reset', '-q', '--hard', legacy_base], check=True)
             legacy_source.write_text('staged change')
             subprocess.run(['git', '-C', directory, 'add', str(legacy_source)], check=True)

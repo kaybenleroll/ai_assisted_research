@@ -29,8 +29,17 @@ def main():
         before = subprocess.check_output(['git', '-C', str(root), 'show', f'{base}:{path}'], stderr=subprocess.PIPE)
         after = (root / path).read_bytes()
         old_hash, new_hash = (hashlib.sha256(data).hexdigest() for data in (before, after))
-        matches = [r for r in records if isinstance(r, dict) and r.get('path') == path and r.get('before_sha256') == old_hash and r.get('after_sha256') == new_hash and isinstance(r.get('rationale'), str) and len(r['rationale'].strip()) >= 20 and not re.search(r'(?i)\b(todo|tbd)\b|[<>]', r['rationale'])]
-        if len(matches) != 1:
+        candidates = [
+            record for record in records
+            if isinstance(record, dict)
+            and record.get('path') == path
+            and record.get('before_sha256') == old_hash
+            and record.get('after_sha256') == new_hash
+            and isinstance(record.get('rationale'), str)
+            and len(record['rationale'].strip()) >= 20
+            and not re.search(r'(?i)\b(todo|tbd)\b|[<>]', record['rationale'])
+        ]
+        if not candidates:
             return 1
         project = path.split('/')[0]
         changed = Path(sys.argv[4]).read_bytes().split(b'\0')
@@ -61,7 +70,10 @@ def main():
                     return 1
                 new_value = None
             expected[name] = {'before_sha256': old_value, 'after_sha256': new_value}
-        return 0 if matches[0].get('assets', {}) == expected else 1
+        # Successive HTML rebuilds can share source hashes. Only the complete
+        # asset transition identifies the reviewed publication.
+        matches = [record for record in candidates if record.get('assets', {}) == expected]
+        return 0 if len(matches) == 1 else 1
     except (OSError, ValueError, subprocess.CalledProcessError):
         return 1
 
