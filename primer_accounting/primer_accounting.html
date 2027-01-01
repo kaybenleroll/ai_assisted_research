@@ -859,7 +859,7 @@ font-size: .85rem;
     <span class="navbar-brand">Accounting</span>
     <button id="contents-toggle" class="contents-toggle" type="button" aria-controls="contents-sidebar" aria-expanded="false" hidden>Contents</button>
 
-    <span class="navbar-meta">20 December 2026</span>
+    <span class="navbar-meta">1 January 2027</span>
     <span class="navbar-meta">Mick Cooney</span>
 
   </header>
@@ -4489,10 +4489,10 @@ consequence without treating a promised payment as available cash.</p>
 <p><strong>Optional calculation.</strong> The following equivalent
 programs allocate the source receipts to the credit invoices shown
 above. Run them from the <code>primer_accounting</code> directory with
-the accompanying <code>examples/events.csv</code>; the complete scripts
-are <code>examples/listing_ledger.R</code> and
-<code>examples/listing_ledger.py</code>. They should report J17
-outstanding £10,000 and F24 £32,000. The total check alone does not
+the accompanying <code>examples/events.csv</code>; use
+<code>examples/listing_ledger.R</code> for R or
+<code>examples/listing_ledger.py</code> for Python. They should report
+J17 outstanding £10,000 and F24 £32,000. The total check alone does not
 detect a payment assigned to the wrong customer, as the counterexample
 above explains. If you’re working by hand, continue with <a href="#connecting-profit-equity-and-cash">the February
 statements</a>.</p>
@@ -4522,7 +4522,9 @@ statements</a>.</p>
 <span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Customer ledger at 28 February 2026 (£)</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
 <span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(open_items)</span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">sum</span>(open_items<span class="sc">$</span>outstanding) <span class="sc">==</span> <span class="dv">42000</span>)</span></code></pre></div>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="co"># Check the original fixture after reporting the result.</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">sum</span>(open_items<span class="sc">$</span>outstanding) <span class="sc">==</span> <span class="dv">42000</span>)</span></code></pre></div>
 <p><strong>Python:</strong></p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -4536,16 +4538,19 @@ statements</a>.</p>
 <span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>receipts <span class="op">=</span> posted.loc[posted[<span class="st">&quot;event_type&quot;</span>] <span class="op">==</span> <span class="st">&quot;receipt&quot;</span>]</span>
 <span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>paid <span class="op">=</span> receipts.groupby(<span class="st">&quot;settles&quot;</span>)[<span class="st">&quot;amount&quot;</span>].<span class="bu">sum</span>().rename(<span class="st">&quot;paid&quot;</span>)</span>
 <span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>open_items <span class="op">=</span> invoices.rename(columns<span class="op">=</span>{<span class="st">&quot;source_id&quot;</span>: <span class="st">&quot;invoice&quot;</span>, <span class="st">&quot;amount&quot;</span>: <span class="st">&quot;billed&quot;</span>}).merge(</span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    paid, left_on<span class="op">=</span><span class="st">&quot;invoice&quot;</span>, right_index<span class="op">=</span><span class="va">True</span>, how<span class="op">=</span><span class="st">&quot;left&quot;</span>, validate<span class="op">=</span><span class="st">&quot;one_to_one&quot;</span>,</span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>open_items[<span class="st">&quot;paid&quot;</span>] <span class="op">=</span> open_items[<span class="st">&quot;paid&quot;</span>].fillna(<span class="dv">0</span>).astype(<span class="bu">int</span>)</span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>open_items[<span class="st">&quot;outstanding&quot;</span>] <span class="op">=</span> open_items[<span class="st">&quot;billed&quot;</span>] <span class="op">-</span> open_items[<span class="st">&quot;paid&quot;</span>]</span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>open_items[<span class="st">&quot;days_overdue&quot;</span>] <span class="op">=</span> (close <span class="op">-</span> open_items[<span class="st">&quot;due_date&quot;</span>]).dt.days.clip(lower<span class="op">=</span><span class="dv">0</span>)</span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Customer ledger at 28 February 2026 (£)&quot;</span>)</span>
-<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(open_items.to_string(index<span class="op">=</span><span class="va">False</span>))</span>
-<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> open_items[<span class="st">&quot;outstanding&quot;</span>].<span class="bu">sum</span>() <span class="op">==</span> <span class="dv">42000</span></span></code></pre></div>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>invoices <span class="op">=</span> invoices.rename(columns<span class="op">=</span>{<span class="st">&quot;source_id&quot;</span>: <span class="st">&quot;invoice&quot;</span>, <span class="st">&quot;amount&quot;</span>: <span class="st">&quot;billed&quot;</span>})</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>open_items <span class="op">=</span> invoices.merge(</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    paid, left_on<span class="op">=</span><span class="st">&quot;invoice&quot;</span>, right_index<span class="op">=</span><span class="va">True</span>, how<span class="op">=</span><span class="st">&quot;left&quot;</span>, validate<span class="op">=</span><span class="st">&quot;one_to_one&quot;</span>,</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>open_items[<span class="st">&quot;paid&quot;</span>] <span class="op">=</span> open_items[<span class="st">&quot;paid&quot;</span>].fillna(<span class="dv">0</span>).astype(<span class="bu">int</span>)</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>open_items[<span class="st">&quot;outstanding&quot;</span>] <span class="op">=</span> open_items[<span class="st">&quot;billed&quot;</span>] <span class="op">-</span> open_items[<span class="st">&quot;paid&quot;</span>]</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>open_items[<span class="st">&quot;days_overdue&quot;</span>] <span class="op">=</span> (close <span class="op">-</span> open_items[<span class="st">&quot;due_date&quot;</span>]).dt.days.clip(lower<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Customer ledger at 28 February 2026 (£)&quot;</span>)</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(open_items.to_string(index<span class="op">=</span><span class="va">False</span>))</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a><span class="co"># Check the original fixture after reporting the result.</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> open_items[<span class="st">&quot;outstanding&quot;</span>].<span class="bu">sum</span>() <span class="op">==</span> <span class="dv">42000</span></span></code></pre></div>
 <h2 data-number="5.3" role="heading" aria-level="3" id="connecting-profit-equity-and-cash"><span class="header-section-number">5.3</span> Connecting Profit, Equity, and
 Cash</h2>
 <p>The count and customer reviews have identified £1,000 of February
@@ -5563,43 +5568,65 @@ and comma-separated value (CSV) files. Both approaches should produce an
 operating outflow of £16,700. A balance changing for an acquisition or
 foreign currency translation would require additional analysis. To
 continue by hand, return to <a href="#the-decision-the-accounts-support">the order decision</a>.</p>
+<p>Read the records with <code>inputs()</code>. The
+<code>close_case</code> loop posts each month, reconciles the bank and
+invoice balances, and transfers the result to retained earnings.
+<code>statements</code> then compares the two closes. Subtract January
+from February to get the movements. An increase in an operating asset
+uses cash, while an increase in an operating liability preserves it. A
+decrease reverses the sign. Use net receivables and inventory so the
+allowance and shortage enter once.</p>
 <p><strong>R:</strong></p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">&quot;examples/bridge.R&quot;</span>)</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Rebuild the comparative statements from the dated source records.</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>summary <span class="ot">&lt;-</span> <span class="fu">statements</span>(<span class="fu">close_case</span>(<span class="fu">inputs</span>()))<span class="sc">$</span>summary</span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>january <span class="ot">&lt;-</span> summary <span class="sc">|&gt;</span> <span class="fu">filter</span>(month <span class="sc">==</span> <span class="st">&quot;2026-01&quot;</span>)</span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>february <span class="ot">&lt;-</span> summary <span class="sc">|&gt;</span> <span class="fu">filter</span>(month <span class="sc">==</span> <span class="st">&quot;2026-02&quot;</span>)</span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Each movement has its own cash sign. Depreciation is non-cash.</span></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>operating_cash <span class="ot">&lt;-</span> <span class="fu">with</span>(february, operating_profit <span class="sc">+</span> depreciation <span class="sc">-</span></span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  (net_receivables <span class="sc">-</span> january<span class="sc">$</span>net_receivables) <span class="sc">-</span></span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  (inventory <span class="sc">-</span> january<span class="sc">$</span>inventory) <span class="sc">-</span></span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  (prepayments <span class="sc">-</span> january<span class="sc">$</span>prepayments) <span class="sc">+</span></span>
-<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>  (payables <span class="sc">-</span> january<span class="sc">$</span>payables) <span class="sc">+</span></span>
-<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>  (utilities_due <span class="sc">-</span> january<span class="sc">$</span>utilities_due))</span>
-<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;February indirect operating cash (£)&quot;</span>, operating_cash, <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
-<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;February direct operating cash (£)&quot;</span>, february<span class="sc">$</span>operating_cash, <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
-<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(operating_cash <span class="sc">==</span> february<span class="sc">$</span>operating_cash, operating_cash <span class="sc">==</span> <span class="sc">-</span><span class="dv">16700</span>)</span></code></pre></div>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>records <span class="ot">&lt;-</span> <span class="fu">inputs</span>()</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>closes <span class="ot">&lt;-</span> <span class="fu">close_case</span>(records)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>comparison <span class="ot">&lt;-</span> <span class="fu">statements</span>(closes)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>summary <span class="ot">&lt;-</span> comparison<span class="sc">$</span>summary</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>january <span class="ot">&lt;-</span> summary <span class="sc">|&gt;</span> <span class="fu">filter</span>(month <span class="sc">==</span> <span class="st">&quot;2026-01&quot;</span>)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>february <span class="ot">&lt;-</span> summary <span class="sc">|&gt;</span> <span class="fu">filter</span>(month <span class="sc">==</span> <span class="st">&quot;2026-02&quot;</span>)</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Subtract increases in operating assets and add increases in liabilities.</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Add back depreciation because it used no cash.</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>operating_cash <span class="ot">&lt;-</span> <span class="fu">with</span>(february, operating_profit <span class="sc">+</span> depreciation <span class="sc">-</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>  (net_receivables <span class="sc">-</span> january<span class="sc">$</span>net_receivables) <span class="sc">-</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>  (inventory <span class="sc">-</span> january<span class="sc">$</span>inventory) <span class="sc">-</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>  (prepayments <span class="sc">-</span> january<span class="sc">$</span>prepayments) <span class="sc">+</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>  (payables <span class="sc">-</span> january<span class="sc">$</span>payables) <span class="sc">+</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>  (utilities_due <span class="sc">-</span> january<span class="sc">$</span>utilities_due))</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;February indirect operating cash (£)&quot;</span>, operating_cash, <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;February direct operating cash (£)&quot;</span>, february<span class="sc">$</span>operating_cash, <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a><span class="co"># Check the original fixture after reporting the result.</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(operating_cash <span class="sc">==</span> february<span class="sc">$</span>operating_cash, operating_cash <span class="sc">==</span> <span class="sc">-</span><span class="dv">16700</span>)</span></code></pre></div>
 <p><strong>Python:</strong></p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> bridge <span class="im">import</span> statements</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> ledger <span class="im">import</span> close_case, inputs</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Rebuild the comparative statements from the source records.</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>summary, _ <span class="op">=</span> statements(close_case(inputs()))</span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>change <span class="op">=</span> summary.loc[<span class="st">&quot;2026-02&quot;</span>] <span class="op">-</span> summary.loc[<span class="st">&quot;2026-01&quot;</span>]</span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>february <span class="op">=</span> summary.loc[<span class="st">&quot;2026-02&quot;</span>]</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>records <span class="op">=</span> inputs()</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>closes <span class="op">=</span> close_case(records)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>summary, bridge <span class="op">=</span> statements(closes)</span>
 <span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Net receivables and inventory already reflect the closing estimates.</span></span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>operating_cash <span class="op">=</span> (</span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    february[<span class="st">&quot;operating_profit&quot;</span>] <span class="op">+</span> february[<span class="st">&quot;depreciation&quot;</span>]</span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">-</span> change[<span class="st">&quot;net_receivables&quot;</span>] <span class="op">-</span> change[<span class="st">&quot;inventory&quot;</span>] <span class="op">-</span> change[<span class="st">&quot;prepayments&quot;</span>]</span>
-<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">+</span> change[<span class="st">&quot;payables&quot;</span>] <span class="op">+</span> change[<span class="st">&quot;utilities_due&quot;</span>]</span>
-<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;February indirect operating cash (£): </span><span class="sc">{</span>operating_cash<span class="sc">:,.0f}</span><span class="ss">&quot;</span>)</span>
-<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;February direct operating cash (£): </span><span class="sc">{</span>february[<span class="st">&#39;operating_cash&#39;</span>]<span class="sc">:,.0f}</span><span class="ss">&quot;</span>)</span>
-<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> operating_cash <span class="op">==</span> february[<span class="st">&quot;operating_cash&quot;</span>] <span class="op">==</span> <span class="op">-</span><span class="dv">16700</span></span></code></pre></div>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>change <span class="op">=</span> summary.loc[<span class="st">&quot;2026-02&quot;</span>] <span class="op">-</span> summary.loc[<span class="st">&quot;2026-01&quot;</span>]</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>february <span class="op">=</span> summary.loc[<span class="st">&quot;2026-02&quot;</span>]</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Subtract increases in operating assets and add increases in liabilities.</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Net receivables and inventory already reflect the closing estimates.</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>operating_cash <span class="op">=</span> (</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    february[<span class="st">&quot;operating_profit&quot;</span>] <span class="op">+</span> february[<span class="st">&quot;depreciation&quot;</span>]</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    <span class="op">-</span> change[<span class="st">&quot;net_receivables&quot;</span>] <span class="op">-</span> change[<span class="st">&quot;inventory&quot;</span>] <span class="op">-</span> change[<span class="st">&quot;prepayments&quot;</span>]</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>    <span class="op">+</span> change[<span class="st">&quot;payables&quot;</span>] <span class="op">+</span> change[<span class="st">&quot;utilities_due&quot;</span>]</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;February indirect operating cash (£): </span><span class="sc">{</span>operating_cash<span class="sc">:,.0f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;February direct operating cash (£): </span><span class="sc">{</span>february[<span class="st">&#39;operating_cash&#39;</span>]<span class="sc">:,.0f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a><span class="co"># Check the original fixture after reporting the result.</span></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> operating_cash <span class="op">==</span> february[<span class="st">&quot;operating_cash&quot;</span>] <span class="op">==</span> <span class="op">-</span><span class="dv">16700</span></span></code></pre></div>
 <h3 data-number="5.3.5" role="heading" aria-level="4" id="the-decision-the-accounts-support"><span class="header-section-number">5.3.5</span> The Decision the Accounts
 Support</h3>
 <p>Put the statements beside the original question. Harbour has £23,200
@@ -6944,60 +6971,87 @@ the 6 March funding and crew-capacity tests to the source records. With
 J17 unpaid, A lacks purchase funds and B passes. If you’re working by
 hand, continue with <a href="#investing-in-a-handling-machine">the
 proposed machine investment</a>.</p>
-<p>Run <code>Rscript examples/listing_decision.R</code> or
-<code>python examples/listing_decision.py</code> from the
-<code>primer_accounting</code> directory with the accompanying CSV files
-and ledger and bridge modules. The full <code>decision</code> scripts
-also check later payments and the option of declining both orders.</p>
+<p>Use the CSV files and the ledger and bridge modules. From the primer
+directory, run <code>Rscript examples/listing_decision.R</code> for R.
+For Python, run <code>python examples/listing_decision.py</code>. The
+full <code>decision</code> scripts also check later payments and the
+option of declining both orders.</p>
+<p>The same records, closes, and statements give the February bank
+balance. Add the signed commitments through 6 March before testing
+either purchase. The contribution calculation measures the gain from the
+order. The cash and crew tests decide whether Harbour can take it. Even
+a positive contribution cannot fund the purchase before the customer
+pays.</p>
 <p><strong>R:</strong></p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">&quot;examples/bridge.R&quot;</span>)</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>summary <span class="ot">&lt;-</span> <span class="fu">statements</span>(<span class="fu">close_case</span>(<span class="fu">inputs</span>()))<span class="sc">$</span>summary</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>february <span class="ot">&lt;-</span> summary <span class="sc">|&gt;</span> <span class="fu">filter</span>(month <span class="sc">==</span> <span class="st">&quot;2026-02&quot;</span>)</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">nrow</span>(february) <span class="sc">==</span> <span class="dv">1</span>)</span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>cash <span class="ot">&lt;-</span> february<span class="sc">$</span>cash</span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>commitments <span class="ot">&lt;-</span> <span class="fu">read_table</span>(<span class="st">&quot;march_commitments&quot;</span>, <span class="st">&quot;date&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(date <span class="sc">&lt;=</span> <span class="fu">as.Date</span>(<span class="st">&quot;2026-03-06&quot;</span>))</span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>available <span class="ot">&lt;-</span> cash <span class="sc">+</span> <span class="fu">sum</span>(commitments<span class="sc">$</span>amount)</span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Screen funding at the 6 March purchase and check crew capacity.</span></span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Later receipts and outlays belong to the full dated cash calendar.</span></span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>offers <span class="ot">&lt;-</span> <span class="fu">read_table</span>(<span class="st">&quot;offers&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">purchase =</span> units <span class="sc">*</span> unit_cost,</span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">contribution =</span> units <span class="sc">*</span> (price <span class="sc">-</span> unit_cost <span class="sc">-</span> unit_power) <span class="sc">-</span> freight,</span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">cash_after_purchase =</span> available <span class="sc">-</span> purchase,</span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">passes_screen =</span> cash_after_purchase <span class="sc">&gt;=</span> <span class="dv">0</span> <span class="sc">&amp;</span> crew_hours <span class="sc">&lt;=</span> <span class="dv">8</span></span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>screened <span class="ot">&lt;-</span> offers <span class="sc">|&gt;</span> <span class="fu">filter</span>(passes_screen)</span>
-<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;6 March purchase funding and capacity screen, J17 unpaid (£, hours)</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
-<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">select</span>(offers, offer, contribution, cash_after_purchase, crew_hours, passes_screen))</span>
-<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Check subsequent dated payments and the decline option before choosing.</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
-<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(screened<span class="sc">$</span>offer, <span class="st">&quot;B&quot;</span>))</span></code></pre></div>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>records <span class="ot">&lt;-</span> <span class="fu">inputs</span>()</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>closes <span class="ot">&lt;-</span> <span class="fu">close_case</span>(records)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>comparison <span class="ot">&lt;-</span> <span class="fu">statements</span>(closes)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>summary <span class="ot">&lt;-</span> comparison<span class="sc">$</span>summary</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>february <span class="ot">&lt;-</span> summary <span class="sc">|&gt;</span> <span class="fu">filter</span>(month <span class="sc">==</span> <span class="st">&quot;2026-02&quot;</span>)</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">nrow</span>(february) <span class="sc">==</span> <span class="dv">1</span>)</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>cash <span class="ot">&lt;-</span> february<span class="sc">$</span>cash</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>commitments <span class="ot">&lt;-</span> <span class="fu">read_table</span>(<span class="st">&quot;march_commitments&quot;</span>, <span class="st">&quot;date&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(date <span class="sc">&lt;=</span> <span class="fu">as.Date</span>(<span class="st">&quot;2026-03-06&quot;</span>))</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>available <span class="ot">&lt;-</span> cash <span class="sc">+</span> <span class="fu">sum</span>(commitments<span class="sc">$</span>amount)</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Contribution measures the gain. Cash and crew determine feasibility.</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Later receipts and outlays belong to the full dated cash calendar.</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>offers <span class="ot">&lt;-</span> <span class="fu">read_table</span>(<span class="st">&quot;offers&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">purchase =</span> units <span class="sc">*</span> unit_cost,</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">contribution =</span> units <span class="sc">*</span> (price <span class="sc">-</span> unit_cost <span class="sc">-</span> unit_power) <span class="sc">-</span> freight,</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">cash_after_purchase =</span> available <span class="sc">-</span> purchase,</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">passes_screen =</span> cash_after_purchase <span class="sc">&gt;=</span> <span class="dv">0</span> <span class="sc">&amp;</span> crew_hours <span class="sc">&lt;=</span> <span class="dv">8</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>screened <span class="ot">&lt;-</span> offers <span class="sc">|&gt;</span> <span class="fu">filter</span>(passes_screen)</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;6 March purchase funding and capacity screen, J17 unpaid (£, hours)</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>offers <span class="sc">|&gt;</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(offer, contribution, cash_after_purchase, crew_hours, passes_screen) <span class="sc">|&gt;</span></span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>()</span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Check subsequent dated payments and the decline option before choosing.</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a><span class="co"># Check the original fixture after reporting the result.</span></span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(screened<span class="sc">$</span>offer, <span class="st">&quot;B&quot;</span>))</span></code></pre></div>
 <p><strong>Python:</strong></p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> bridge <span class="im">import</span> statements</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> ledger <span class="im">import</span> close_case, inputs, read</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>summary, _ <span class="op">=</span> statements(close_case(inputs()))</span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>cash <span class="op">=</span> summary.loc[<span class="st">&quot;2026-02&quot;</span>, <span class="st">&quot;cash&quot;</span>]</span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>commitments <span class="op">=</span> read(<span class="st">&quot;march_commitments&quot;</span>, [<span class="st">&quot;date&quot;</span>])</span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>available <span class="op">=</span> cash <span class="op">+</span> commitments.loc[commitments[<span class="st">&quot;date&quot;</span>] <span class="op">&lt;=</span> <span class="st">&quot;2026-03-06&quot;</span>, <span class="st">&quot;amount&quot;</span>].<span class="bu">sum</span>()</span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Screen funding at the 6 March purchase and check crew capacity.</span></span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Later receipts and outlays belong to the full dated cash calendar.</span></span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>offers <span class="op">=</span> read(<span class="st">&quot;offers&quot;</span>).assign(</span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    purchase<span class="op">=</span><span class="kw">lambda</span> t: t[<span class="st">&quot;units&quot;</span>] <span class="op">*</span> t[<span class="st">&quot;unit_cost&quot;</span>],</span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    contribution<span class="op">=</span><span class="kw">lambda</span> t: t[<span class="st">&quot;units&quot;</span>] <span class="op">*</span> (t[<span class="st">&quot;price&quot;</span>] <span class="op">-</span> t[<span class="st">&quot;unit_cost&quot;</span>] <span class="op">-</span> t[<span class="st">&quot;unit_power&quot;</span>])</span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    <span class="op">-</span> t[<span class="st">&quot;freight&quot;</span>],</span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    cash_after_purchase<span class="op">=</span><span class="kw">lambda</span> t: available <span class="op">-</span> t[<span class="st">&quot;purchase&quot;</span>],</span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>    passes_screen<span class="op">=</span><span class="kw">lambda</span> t: (t[<span class="st">&quot;cash_after_purchase&quot;</span>] <span class="op">&gt;=</span> <span class="dv">0</span>) <span class="op">&amp;</span> (t[<span class="st">&quot;crew_hours&quot;</span>] <span class="op">&lt;=</span> <span class="dv">8</span>),</span>
-<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>screened <span class="op">=</span> offers.loc[offers[<span class="st">&quot;passes_screen&quot;</span>]]</span>
-<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;6 March purchase funding and capacity screen, J17 unpaid (£, hours)&quot;</span>)</span>
-<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(offers[[<span class="st">&quot;offer&quot;</span>, <span class="st">&quot;contribution&quot;</span>, <span class="st">&quot;cash_after_purchase&quot;</span>, <span class="st">&quot;crew_hours&quot;</span>,</span>
-<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>              <span class="st">&quot;passes_screen&quot;</span>]].to_string(index<span class="op">=</span><span class="va">False</span>))</span>
-<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Check subsequent dated payments and the decline option before choosing.&quot;</span>)</span>
-<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> screened[<span class="st">&quot;offer&quot;</span>].tolist() <span class="op">==</span> [<span class="st">&quot;B&quot;</span>]</span></code></pre></div>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>records <span class="op">=</span> inputs()</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>closes <span class="op">=</span> close_case(records)</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>summary, bridge <span class="op">=</span> statements(closes)</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>cash <span class="op">=</span> summary.loc[<span class="st">&quot;2026-02&quot;</span>, <span class="st">&quot;cash&quot;</span>]</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>commitments <span class="op">=</span> read(<span class="st">&quot;march_commitments&quot;</span>, [<span class="st">&quot;date&quot;</span>])</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>due <span class="op">=</span> commitments.loc[commitments[<span class="st">&quot;date&quot;</span>] <span class="op">&lt;=</span> <span class="st">&quot;2026-03-06&quot;</span>]</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>available <span class="op">=</span> cash <span class="op">+</span> due[<span class="st">&quot;amount&quot;</span>].<span class="bu">sum</span>()</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Contribution measures the gain. Cash and crew determine feasibility.</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Later receipts and outlays belong to the full dated cash calendar.</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>offers <span class="op">=</span> read(<span class="st">&quot;offers&quot;</span>)</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>offers <span class="op">=</span> offers.assign(</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>    purchase<span class="op">=</span><span class="kw">lambda</span> offer: offer[<span class="st">&quot;units&quot;</span>] <span class="op">*</span> offer[<span class="st">&quot;unit_cost&quot;</span>],</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>    contribution<span class="op">=</span><span class="kw">lambda</span> offer: (</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>        offer[<span class="st">&quot;units&quot;</span>] <span class="op">*</span> (offer[<span class="st">&quot;price&quot;</span>] <span class="op">-</span> offer[<span class="st">&quot;unit_cost&quot;</span>] <span class="op">-</span> offer[<span class="st">&quot;unit_power&quot;</span>])</span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>        <span class="op">-</span> offer[<span class="st">&quot;freight&quot;</span>]</span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>    cash_after_purchase<span class="op">=</span><span class="kw">lambda</span> offer: available <span class="op">-</span> offer[<span class="st">&quot;purchase&quot;</span>],</span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>    passes_screen<span class="op">=</span><span class="kw">lambda</span> offer: (</span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>        (offer[<span class="st">&quot;cash_after_purchase&quot;</span>] <span class="op">&gt;=</span> <span class="dv">0</span>) <span class="op">&amp;</span> (offer[<span class="st">&quot;crew_hours&quot;</span>] <span class="op">&lt;=</span> <span class="dv">8</span>)</span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>screened <span class="op">=</span> offers.loc[offers[<span class="st">&quot;passes_screen&quot;</span>]]</span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;6 March purchase funding and capacity screen, J17 unpaid (£, hours)&quot;</span>)</span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(offers[[<span class="st">&quot;offer&quot;</span>, <span class="st">&quot;contribution&quot;</span>, <span class="st">&quot;cash_after_purchase&quot;</span>, <span class="st">&quot;crew_hours&quot;</span>,</span>
+<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a>              <span class="st">&quot;passes_screen&quot;</span>]].to_string(index<span class="op">=</span><span class="va">False</span>))</span>
+<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Check subsequent dated payments and the decline option before choosing.&quot;</span>)</span>
+<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1"></a><span class="co"># Check the original fixture after reporting the result.</span></span>
+<span id="cb6-35"><a href="#cb6-35" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> screened[<span class="st">&quot;offer&quot;</span>].tolist() <span class="op">==</span> [<span class="st">&quot;B&quot;</span>]</span></code></pre></div>
 <h2 data-number="8.4" role="heading" aria-level="3" id="investing-in-a-handling-machine"><span class="header-section-number">8.4</span> Investing in a Handling
 Machine</h2>
 <p>For either order, Harbour expects to collect the proceeds within
@@ -7306,33 +7360,37 @@ much revenue Beacon recorded</a>.</p>
 <span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">revenue =</span> price <span class="sc">%/%</span> beacon<span class="sc">$</span>months <span class="sc">+</span></span>
 <span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>    (<span class="fu">seq_along</span>(service_months) <span class="sc">&lt;=</span> price <span class="sc">%%</span> beacon<span class="sc">$</span>months)</span>
 <span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>schedule <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">month =</span> months) <span class="sc">|&gt;</span></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>schedule_pence <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">month =</span> months) <span class="sc">|&gt;</span></span>
 <span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(service, <span class="at">by =</span> <span class="st">&quot;month&quot;</span>, <span class="at">relationship =</span> <span class="st">&quot;one-to-one&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">cash_receipt =</span> <span class="fu">if_else</span>(month <span class="sc">==</span> receipt_month, price, <span class="dv">0</span>),</span>
-<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>         <span class="at">revenue =</span> <span class="fu">coalesce</span>(revenue, <span class="dv">0</span>),</span>
-<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>         <span class="at">remaining_service =</span> <span class="fu">cumsum</span>(cash_receipt <span class="sc">-</span> revenue))</span>
-<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">nrow</span>(schedule) <span class="sc">==</span> <span class="fu">length</span>(months),</span>
-<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>          <span class="fu">sum</span>(schedule<span class="sc">$</span>cash_receipt) <span class="sc">==</span> price, <span class="fu">sum</span>(schedule<span class="sc">$</span>revenue) <span class="sc">==</span> price,</span>
-<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>          <span class="fu">last</span>(schedule<span class="sc">$</span>remaining_service) <span class="sc">==</span> <span class="dv">0</span>)</span>
-<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a><span class="co"># Check the worked January-start cases in pence, without fixing other inputs.</span></span>
-<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (beacon<span class="sc">$</span>start_date <span class="sc">==</span> <span class="fu">as.Date</span>(<span class="st">&quot;2026-01-01&quot;</span>) <span class="sc">&amp;&amp;</span> beacon<span class="sc">$</span>months <span class="sc">==</span> <span class="dv">12</span>) {</span>
-<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>  february <span class="ot">&lt;-</span> <span class="fu">filter</span>(schedule, month <span class="sc">==</span> <span class="fu">as.Date</span>(<span class="st">&quot;2026-02-01&quot;</span>))</span>
-<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="fu">nrow</span>(february) <span class="sc">==</span> <span class="dv">1</span>)</span>
-<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (price <span class="sc">==</span> <span class="dv">120000</span> <span class="sc">&amp;&amp;</span> beacon<span class="sc">$</span>receipt_date <span class="sc">==</span> <span class="fu">as.Date</span>(<span class="st">&quot;2026-01-01&quot;</span>)) {</span>
-<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a>    <span class="fu">stopifnot</span>(<span class="fu">nrow</span>(schedule) <span class="sc">==</span> <span class="dv">12</span>, february<span class="sc">$</span>remaining_service <span class="sc">==</span> <span class="dv">100000</span>)</span>
-<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (price <span class="sc">==</span> <span class="dv">120601</span> <span class="sc">&amp;&amp;</span> beacon<span class="sc">$</span>receipt_date <span class="sc">==</span> <span class="fu">as.Date</span>(<span class="st">&quot;2025-12-31&quot;</span>)) {</span>
-<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a>    <span class="fu">stopifnot</span>(<span class="fu">nrow</span>(schedule) <span class="sc">==</span> <span class="dv">13</span>, <span class="fu">first</span>(schedule<span class="sc">$</span>cash_receipt) <span class="sc">==</span> <span class="dv">120601</span>,</span>
-<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a>              <span class="fu">all</span>(schedule<span class="sc">$</span>revenue <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">10051</span>, <span class="fu">rep</span>(<span class="dv">10050</span>, <span class="dv">11</span>))),</span>
-<span id="cb7-39"><a href="#cb7-39" aria-hidden="true" tabindex="-1"></a>              february<span class="sc">$</span>remaining_service <span class="sc">==</span> <span class="dv">100500</span>)</span>
-<span id="cb7-40"><a href="#cb7-40" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb7-41"><a href="#cb7-41" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb7-42"><a href="#cb7-42" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-43"><a href="#cb7-43" aria-hidden="true" tabindex="-1"></a><span class="co"># The receipt belongs to its calendar month; the liability is a closing balance.</span></span>
-<span id="cb7-44"><a href="#cb7-44" aria-hidden="true" tabindex="-1"></a>schedule <span class="ot">&lt;-</span> schedule <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="sc">-</span>month, <span class="sc">~</span> .x <span class="sc">/</span> <span class="dv">100</span>))</span>
-<span id="cb7-45"><a href="#cb7-45" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Beacon subscription schedule (£)</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
-<span id="cb7-46"><a href="#cb7-46" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">mutate</span>(schedule, <span class="fu">across</span>(<span class="sc">-</span>month, <span class="sc">~</span> <span class="fu">sprintf</span>(<span class="st">&quot;%.2f&quot;</span>, .x))), <span class="at">n =</span> <span class="cn">Inf</span>)</span></code></pre></div>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">cash_receipt =</span> <span class="fu">if_else</span>(month <span class="sc">==</span> receipt_month, price, <span class="dv">0</span>),</span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">revenue =</span> <span class="fu">coalesce</span>(revenue, <span class="dv">0</span>),</span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>    <span class="at">remaining_service =</span> <span class="fu">cumsum</span>(cash_receipt <span class="sc">-</span> revenue)</span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a><span class="co"># The receipt belongs to its calendar month; the liability is a closing balance.</span></span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>schedule <span class="ot">&lt;-</span> schedule_pence <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="sc">-</span>month, <span class="sc">~</span> .x <span class="sc">/</span> <span class="dv">100</span>))</span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Beacon subscription schedule (£)</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">mutate</span>(schedule, <span class="fu">across</span>(<span class="sc">-</span>month, <span class="sc">~</span> <span class="fu">sprintf</span>(<span class="st">&quot;%.2f&quot;</span>, .x))), <span class="at">n =</span> <span class="cn">Inf</span>)</span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a><span class="co"># Check the original pence amounts, independent of display rounding.</span></span>
+<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">nrow</span>(schedule_pence) <span class="sc">==</span> <span class="fu">length</span>(months),</span>
+<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a>          <span class="fu">sum</span>(schedule_pence<span class="sc">$</span>cash_receipt) <span class="sc">==</span> price, <span class="fu">sum</span>(schedule_pence<span class="sc">$</span>revenue) <span class="sc">==</span> price,</span>
+<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a>          <span class="fu">last</span>(schedule_pence<span class="sc">$</span>remaining_service) <span class="sc">==</span> <span class="dv">0</span>)</span>
+<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a><span class="co"># Check the worked January-start cases in pence, without fixing other inputs.</span></span>
+<span id="cb7-39"><a href="#cb7-39" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (beacon<span class="sc">$</span>start_date <span class="sc">==</span> <span class="fu">as.Date</span>(<span class="st">&quot;2026-01-01&quot;</span>) <span class="sc">&amp;&amp;</span> beacon<span class="sc">$</span>months <span class="sc">==</span> <span class="dv">12</span>) {</span>
+<span id="cb7-40"><a href="#cb7-40" aria-hidden="true" tabindex="-1"></a>  february <span class="ot">&lt;-</span> <span class="fu">filter</span>(schedule_pence, month <span class="sc">==</span> <span class="fu">as.Date</span>(<span class="st">&quot;2026-02-01&quot;</span>))</span>
+<span id="cb7-41"><a href="#cb7-41" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="fu">nrow</span>(february) <span class="sc">==</span> <span class="dv">1</span>)</span>
+<span id="cb7-42"><a href="#cb7-42" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (price <span class="sc">==</span> <span class="dv">120000</span> <span class="sc">&amp;&amp;</span> beacon<span class="sc">$</span>receipt_date <span class="sc">==</span> <span class="fu">as.Date</span>(<span class="st">&quot;2026-01-01&quot;</span>)) {</span>
+<span id="cb7-43"><a href="#cb7-43" aria-hidden="true" tabindex="-1"></a>    <span class="fu">stopifnot</span>(<span class="fu">nrow</span>(schedule_pence) <span class="sc">==</span> <span class="dv">12</span>, february<span class="sc">$</span>remaining_service <span class="sc">==</span> <span class="dv">100000</span>)</span>
+<span id="cb7-44"><a href="#cb7-44" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb7-45"><a href="#cb7-45" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (price <span class="sc">==</span> <span class="dv">120601</span> <span class="sc">&amp;&amp;</span> beacon<span class="sc">$</span>receipt_date <span class="sc">==</span> <span class="fu">as.Date</span>(<span class="st">&quot;2025-12-31&quot;</span>)) {</span>
+<span id="cb7-46"><a href="#cb7-46" aria-hidden="true" tabindex="-1"></a>    <span class="fu">stopifnot</span>(<span class="fu">nrow</span>(schedule_pence) <span class="sc">==</span> <span class="dv">13</span>, <span class="fu">first</span>(schedule_pence<span class="sc">$</span>cash_receipt) <span class="sc">==</span> <span class="dv">120601</span>,</span>
+<span id="cb7-47"><a href="#cb7-47" aria-hidden="true" tabindex="-1"></a>              <span class="fu">all</span>(schedule_pence<span class="sc">$</span>revenue <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">10051</span>, <span class="fu">rep</span>(<span class="dv">10050</span>, <span class="dv">11</span>))),</span>
+<span id="cb7-48"><a href="#cb7-48" aria-hidden="true" tabindex="-1"></a>              february<span class="sc">$</span>remaining_service <span class="sc">==</span> <span class="dv">100500</span>)</span>
+<span id="cb7-49"><a href="#cb7-49" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb7-50"><a href="#cb7-50" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
 <p><strong>Python:</strong></p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -7352,28 +7410,32 @@ much revenue Beacon recorded</a>.</p>
 <span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>base, spare <span class="op">=</span> <span class="bu">divmod</span>(price, <span class="bu">len</span>(service_months))</span>
 <span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>earned <span class="op">=</span> pd.Series(base, index<span class="op">=</span>service_months)</span>
 <span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>earned.iloc[:spare] <span class="op">+=</span> <span class="dv">1</span></span>
-<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>schedule <span class="op">=</span> pd.DataFrame(index<span class="op">=</span>months.rename(<span class="st">&quot;month&quot;</span>))</span>
-<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>schedule[<span class="st">&quot;cash_receipt&quot;</span>] <span class="op">=</span> (months <span class="op">==</span> receipt_month) <span class="op">*</span> price</span>
-<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>schedule[<span class="st">&quot;revenue&quot;</span>] <span class="op">=</span> earned.reindex(months, fill_value<span class="op">=</span><span class="dv">0</span>)</span>
-<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>schedule[<span class="st">&quot;remaining_service&quot;</span>] <span class="op">=</span> (schedule[<span class="st">&quot;cash_receipt&quot;</span>] <span class="op">-</span> schedule[<span class="st">&quot;revenue&quot;</span>]).cumsum()</span>
-<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">len</span>(schedule) <span class="op">==</span> <span class="bu">len</span>(months)</span>
-<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> schedule[<span class="st">&quot;cash_receipt&quot;</span>].<span class="bu">sum</span>() <span class="op">==</span> schedule[<span class="st">&quot;revenue&quot;</span>].<span class="bu">sum</span>() <span class="op">==</span> price</span>
-<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> schedule[<span class="st">&quot;remaining_service&quot;</span>].iloc[<span class="op">-</span><span class="dv">1</span>] <span class="op">==</span> <span class="dv">0</span></span>
-<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a><span class="co"># Check the worked January-start cases in pence, without fixing other inputs.</span></span>
-<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> beacon[<span class="st">&quot;start_date&quot;</span>] <span class="op">==</span> pd.Timestamp(<span class="st">&quot;2026-01-01&quot;</span>) <span class="kw">and</span> beacon[<span class="st">&quot;months&quot;</span>] <span class="op">==</span> <span class="dv">12</span>:</span>
-<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>    february <span class="op">=</span> schedule.loc[<span class="st">&quot;2026-02-01&quot;</span>, <span class="st">&quot;remaining_service&quot;</span>]</span>
-<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> price <span class="op">==</span> <span class="dv">120000</span> <span class="kw">and</span> beacon[<span class="st">&quot;receipt_date&quot;</span>] <span class="op">==</span> pd.Timestamp(<span class="st">&quot;2026-01-01&quot;</span>):</span>
-<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a>        <span class="cf">assert</span> <span class="bu">len</span>(schedule) <span class="op">==</span> <span class="dv">12</span> <span class="kw">and</span> february <span class="op">==</span> <span class="dv">100000</span></span>
-<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> price <span class="op">==</span> <span class="dv">120601</span> <span class="kw">and</span> beacon[<span class="st">&quot;receipt_date&quot;</span>] <span class="op">==</span> pd.Timestamp(<span class="st">&quot;2025-12-31&quot;</span>):</span>
-<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a>        <span class="cf">assert</span> <span class="bu">len</span>(schedule) <span class="op">==</span> <span class="dv">13</span> <span class="kw">and</span> schedule[<span class="st">&quot;cash_receipt&quot;</span>].iloc[<span class="dv">0</span>] <span class="op">==</span> <span class="dv">120601</span></span>
-<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a>        <span class="cf">assert</span> schedule[<span class="st">&quot;revenue&quot;</span>].tolist() <span class="op">==</span> [<span class="dv">0</span>, <span class="dv">10051</span>] <span class="op">+</span> [<span class="dv">10050</span>] <span class="op">*</span> <span class="dv">11</span></span>
-<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a>        <span class="cf">assert</span> february <span class="op">==</span> <span class="dv">100500</span></span>
-<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a><span class="co"># The receipt belongs to its calendar month; the liability is a closing balance.</span></span>
-<span id="cb8-38"><a href="#cb8-38" aria-hidden="true" tabindex="-1"></a>schedule <span class="op">=</span> schedule <span class="op">/</span> <span class="dv">100</span></span>
-<span id="cb8-39"><a href="#cb8-39" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Beacon subscription schedule (£)&quot;</span>)</span>
-<span id="cb8-40"><a href="#cb8-40" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(schedule.to_string(float_format<span class="op">=</span><span class="st">&quot;</span><span class="sc">{:.2f}</span><span class="st">&quot;</span>.<span class="bu">format</span>))</span></code></pre></div>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>schedule_pence <span class="op">=</span> pd.DataFrame(index<span class="op">=</span>months.rename(<span class="st">&quot;month&quot;</span>))</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>schedule_pence[<span class="st">&quot;cash_receipt&quot;</span>] <span class="op">=</span> (months <span class="op">==</span> receipt_month) <span class="op">*</span> price</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>schedule_pence[<span class="st">&quot;revenue&quot;</span>] <span class="op">=</span> earned.reindex(months, fill_value<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>movement <span class="op">=</span> schedule_pence[<span class="st">&quot;cash_receipt&quot;</span>] <span class="op">-</span> schedule_pence[<span class="st">&quot;revenue&quot;</span>]</span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>schedule_pence[<span class="st">&quot;remaining_service&quot;</span>] <span class="op">=</span> movement.cumsum()</span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a><span class="co"># The receipt belongs to its calendar month; the liability is a closing balance.</span></span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>schedule <span class="op">=</span> schedule_pence <span class="op">/</span> <span class="dv">100</span></span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Beacon subscription schedule (£)&quot;</span>)</span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(schedule.to_string(float_format<span class="op">=</span><span class="st">&quot;</span><span class="sc">{:.2f}</span><span class="st">&quot;</span>.<span class="bu">format</span>))</span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a><span class="co"># Check the original pence amounts, independent of display rounding.</span></span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">len</span>(schedule_pence) <span class="op">==</span> <span class="bu">len</span>(months)</span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> schedule_pence[<span class="st">&quot;cash_receipt&quot;</span>].<span class="bu">sum</span>() <span class="op">==</span> schedule_pence[<span class="st">&quot;revenue&quot;</span>].<span class="bu">sum</span>() <span class="op">==</span> price</span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> schedule_pence[<span class="st">&quot;remaining_service&quot;</span>].iloc[<span class="op">-</span><span class="dv">1</span>] <span class="op">==</span> <span class="dv">0</span></span>
+<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a><span class="co"># Check the worked January-start cases in pence, without fixing other inputs.</span></span>
+<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> beacon[<span class="st">&quot;start_date&quot;</span>] <span class="op">==</span> pd.Timestamp(<span class="st">&quot;2026-01-01&quot;</span>) <span class="kw">and</span> beacon[<span class="st">&quot;months&quot;</span>] <span class="op">==</span> <span class="dv">12</span>:</span>
+<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a>    february <span class="op">=</span> schedule_pence.loc[<span class="st">&quot;2026-02-01&quot;</span>, <span class="st">&quot;remaining_service&quot;</span>]</span>
+<span id="cb8-38"><a href="#cb8-38" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> price <span class="op">==</span> <span class="dv">120000</span> <span class="kw">and</span> beacon[<span class="st">&quot;receipt_date&quot;</span>] <span class="op">==</span> pd.Timestamp(<span class="st">&quot;2026-01-01&quot;</span>):</span>
+<span id="cb8-39"><a href="#cb8-39" aria-hidden="true" tabindex="-1"></a>        <span class="cf">assert</span> <span class="bu">len</span>(schedule_pence) <span class="op">==</span> <span class="dv">12</span> <span class="kw">and</span> february <span class="op">==</span> <span class="dv">100000</span></span>
+<span id="cb8-40"><a href="#cb8-40" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> price <span class="op">==</span> <span class="dv">120601</span> <span class="kw">and</span> beacon[<span class="st">&quot;receipt_date&quot;</span>] <span class="op">==</span> pd.Timestamp(<span class="st">&quot;2025-12-31&quot;</span>):</span>
+<span id="cb8-41"><a href="#cb8-41" aria-hidden="true" tabindex="-1"></a>        <span class="cf">assert</span> <span class="bu">len</span>(schedule_pence) <span class="op">==</span> <span class="dv">13</span></span>
+<span id="cb8-42"><a href="#cb8-42" aria-hidden="true" tabindex="-1"></a>        <span class="cf">assert</span> schedule_pence[<span class="st">&quot;cash_receipt&quot;</span>].iloc[<span class="dv">0</span>] <span class="op">==</span> <span class="dv">120601</span></span>
+<span id="cb8-43"><a href="#cb8-43" aria-hidden="true" tabindex="-1"></a>        <span class="cf">assert</span> schedule_pence[<span class="st">&quot;revenue&quot;</span>].tolist() <span class="op">==</span> [<span class="dv">0</span>, <span class="dv">10051</span>] <span class="op">+</span> [<span class="dv">10050</span>] <span class="op">*</span> <span class="dv">11</span></span>
+<span id="cb8-44"><a href="#cb8-44" aria-hidden="true" tabindex="-1"></a>        <span class="cf">assert</span> february <span class="op">==</span> <span class="dv">100500</span></span></code></pre></div>
 <h2 data-number="9.2" role="heading" aria-level="3" id="checking-the-revenue-entry-and-the-service-promises"><span class="header-section-number">9.2</span> Checking the Revenue Entry and
 the Service Promises</h2>
 <p>Return to the original £1,200 received on 1 January for access
@@ -7689,12 +7751,24 @@ exact amounts.</p>
 Quay’s simplified claims schedule from the case records. If you’re
 working by hand, take the £1,200 February balance into the <a href="#testing-the-claims-estimate-and-payment-dates">review of the
 claims estimate</a>.</p>
-<p>Run <code>Rscript examples/listing_contracts.R</code> or
-<code>python examples/listing_contracts.py</code> from the primer
-directory, with <code>examples/claims.csv</code>. The February balance
-should be £1,200. The full scripts also follow payments and revisions
-after cover ends. Neither program is a complete IFRS 17 measurement
-model.</p>
+<p>From the primer directory, run
+<code>Rscript examples/listing_contracts.R</code> or, for Python,
+<code>python examples/listing_contracts.py</code>. These listings use
+<code>examples/claims.csv</code>. For settlements after cover ends, run
+<code>Rscript examples/contracts.R</code> or
+<code>python examples/contracts.py</code>. Both also read
+<code>examples/claims_runoff.csv</code>. The schedules simplify IFRS 17
+measurement.</p>
+<p>The 12 January fire starts the settlement timing test. Group estimate
+changes and payments by record month. Add those movements in date order
+so each close reflects only what Quay knew and paid by then.</p>
+<p>Copy <code>examples</code>. In its <code>claims.csv</code>, change
+only <code>record_date</code> on <code>PAY-P2</code> from
+<code>2026-02-10</code> to <code>2026-03-10</code>. Run either listing
+from the parent of the copy. January still closes at £800. February
+expense stays at £700, but the £300 payment now falls in March. February
+unpaid rises to £1,500. The March payment reduces it to £1,200 without
+another expense.</p>
 <p><strong>R:</strong></p>
 <div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyr)</span>
@@ -7702,31 +7776,57 @@ model.</p>
 <span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>claims <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;examples/claims.csv&quot;</span>) <span class="sc">|&gt;</span></span>
 <span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">month =</span> <span class="fu">format</span>(<span class="fu">as.Date</span>(record_date), <span class="st">&quot;%Y-%m&quot;</span>))</span>
 <span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Estimate changes raise incurred claims; payments settle recognisable debts.</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Group by record month. A payment reduces the liability, not the expense.</span></span>
 <span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>monthly <span class="ot">&lt;-</span> claims <span class="sc">|&gt;</span></span>
 <span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">amount =</span> <span class="fu">sum</span>(amount), <span class="at">.by =</span> <span class="fu">c</span>(month, kind)) <span class="sc">|&gt;</span></span>
 <span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> kind, <span class="at">values_from =</span> amount, <span class="at">values_fill =</span> <span class="dv">0</span>) <span class="sc">|&gt;</span></span>
-<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(month) <span class="sc">|&gt;</span></span>
-<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">incurred_claims =</span> <span class="fu">cumsum</span>(estimate_change <span class="sc">-</span> payment))</span>
-<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Quay incurred claims roll-forward (£)</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
-<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(monthly)</span>
-<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>february <span class="ot">&lt;-</span> <span class="fu">filter</span>(monthly, month <span class="sc">==</span> <span class="st">&quot;2026-02&quot;</span>)</span>
-<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">nrow</span>(february) <span class="sc">==</span> <span class="dv">1</span>, february<span class="sc">$</span>incurred_claims <span class="sc">==</span> <span class="dv">1200</span>)</span></code></pre></div>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Carry the balance forward in chronological order.</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(month) <span class="sc">|&gt;</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">incurred_claims =</span> <span class="fu">cumsum</span>(estimate_change <span class="sc">-</span> payment))</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Quay incurred claims roll-forward (£)</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(monthly)</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a><span class="co"># Check the original schedule or the March settlement exercise.</span></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>january <span class="ot">&lt;-</span> <span class="fu">filter</span>(monthly, month <span class="sc">==</span> <span class="st">&quot;2026-01&quot;</span>)</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>february <span class="ot">&lt;-</span> <span class="fu">filter</span>(monthly, month <span class="sc">==</span> <span class="st">&quot;2026-02&quot;</span>)</span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>settlement <span class="ot">&lt;-</span> <span class="fu">filter</span>(claims, record_id <span class="sc">==</span> <span class="st">&quot;PAY-P2&quot;</span>)</span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">nrow</span>(january) <span class="sc">==</span> <span class="dv">1</span>, <span class="fu">nrow</span>(february) <span class="sc">==</span> <span class="dv">1</span>, <span class="fu">nrow</span>(settlement) <span class="sc">==</span> <span class="dv">1</span>,</span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>          january<span class="sc">$</span>incurred_claims <span class="sc">==</span> <span class="dv">800</span>, february<span class="sc">$</span>estimate_change <span class="sc">==</span> <span class="dv">700</span>)</span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (settlement<span class="sc">$</span>month <span class="sc">==</span> <span class="st">&quot;2026-03&quot;</span>) {</span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(february<span class="sc">$</span>incurred_claims <span class="sc">==</span> <span class="dv">1500</span>)</span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(february<span class="sc">$</span>incurred_claims <span class="sc">==</span> <span class="dv">1200</span>)</span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
 <p><strong>Python:</strong></p>
 <div class="sourceCode" id="cb10"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>claims <span class="op">=</span> pd.read_csv(<span class="st">&quot;examples/claims.csv&quot;</span>, parse_dates<span class="op">=</span>[<span class="st">&quot;record_date&quot;</span>])</span>
 <span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>claims[<span class="st">&quot;month&quot;</span>] <span class="op">=</span> claims[<span class="st">&quot;record_date&quot;</span>].dt.to_period(<span class="st">&quot;M&quot;</span>)</span>
 <span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="co"># The estimates are changes in incurred losses, not payments.</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Group by record month. A payment reduces the liability, not the expense.</span></span>
 <span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>monthly <span class="op">=</span> claims.pivot_table(</span>
 <span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>    index<span class="op">=</span><span class="st">&quot;month&quot;</span>, columns<span class="op">=</span><span class="st">&quot;kind&quot;</span>, values<span class="op">=</span><span class="st">&quot;amount&quot;</span>,</span>
 <span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    aggfunc<span class="op">=</span><span class="st">&quot;sum&quot;</span>, fill_value<span class="op">=</span><span class="dv">0</span>,</span>
 <span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>monthly[<span class="st">&quot;incurred_claims&quot;</span>] <span class="op">=</span> (monthly[<span class="st">&quot;estimate_change&quot;</span>] <span class="op">-</span> monthly[<span class="st">&quot;payment&quot;</span>]).cumsum()</span>
-<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Quay incurred claims roll-forward (£)&quot;</span>)</span>
-<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(monthly.to_string())</span>
-<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> monthly.loc[pd.Period(<span class="st">&quot;2026-02&quot;</span>), <span class="st">&quot;incurred_claims&quot;</span>] <span class="op">==</span> <span class="dv">1200</span></span></code></pre></div>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Carry the balance forward in chronological order.</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>monthly <span class="op">=</span> monthly.sort_index()</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>movement <span class="op">=</span> monthly[<span class="st">&quot;estimate_change&quot;</span>] <span class="op">-</span> monthly[<span class="st">&quot;payment&quot;</span>]</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>monthly[<span class="st">&quot;incurred_claims&quot;</span>] <span class="op">=</span> movement.cumsum()</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Quay incurred claims roll-forward (£)&quot;</span>)</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(monthly.to_string())</span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a><span class="co"># Check the original schedule or the March settlement exercise.</span></span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>january <span class="op">=</span> monthly.loc[pd.Period(<span class="st">&quot;2026-01&quot;</span>)]</span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>february <span class="op">=</span> monthly.loc[pd.Period(<span class="st">&quot;2026-02&quot;</span>)]</span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a>settlement <span class="op">=</span> claims.set_index(<span class="st">&quot;record_id&quot;</span>, verify_integrity<span class="op">=</span><span class="va">True</span>).loc[<span class="st">&quot;PAY-P2&quot;</span>]</span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> january[<span class="st">&quot;incurred_claims&quot;</span>] <span class="op">==</span> <span class="dv">800</span></span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> february[<span class="st">&quot;estimate_change&quot;</span>] <span class="op">==</span> <span class="dv">700</span></span>
+<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> settlement[<span class="st">&quot;month&quot;</span>] <span class="op">==</span> pd.Period(<span class="st">&quot;2026-03&quot;</span>):</span>
+<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> february[<span class="st">&quot;incurred_claims&quot;</span>] <span class="op">==</span> <span class="dv">1500</span></span>
+<span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a><span class="cf">else</span>:</span>
+<span id="cb10-28"><a href="#cb10-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> february[<span class="st">&quot;incurred_claims&quot;</span>] <span class="op">==</span> <span class="dv">1200</span></span></code></pre></div>
 <h2 data-number="10.3" role="heading" aria-level="3" id="testing-the-claims-estimate-and-payment-dates"><span class="header-section-number">10.3</span> Testing the Claims Estimate
 and Payment Dates</h2>
 <p>Of the £1,200 still to pay, £500 relates to claims nobody has yet
