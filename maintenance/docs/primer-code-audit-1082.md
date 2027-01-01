@@ -26,10 +26,10 @@ Containerisation, Hermes Server, Linux and Git Workflows, Military Structure,
 Oh My Zsh, OpenClaw and Political Systems.
 
 Reviewers read the 484 listings with their surrounding explanations and
-154 complete teaching scripts, including setup and verification. The
-`examples/` inventory also contains eight life insurance figure generators
-and two general insurance synchronisation tools. The accounting figure
-generator was classified as production support. Other figure sources,
+153 complete teaching scripts, including setup and verification. The
+`examples/` inventory contains 164 scripts in total. The 11 production
+helpers are eight life insurance figure generators, two general insurance
+synchronisation tools and the accounting figure generator. Other figure sources,
 runtime probes and build helpers were classified outside the reader task.
 The Python call embedded in the RAG container command supplies a password to
 the shell example. It is not a separate Python lesson.
@@ -58,7 +58,7 @@ could change one quantity but leave another copy behind. The evidence below
 reports the most consequential cases. Locations are opening lines in the
 principal Markdown unless otherwise indicated.
 
-Counts are in R, Python, Julia order. Script counts include the ten helpers
+Counts are in R, Python, Julia order. Script counts include the 11 helpers
 under `examples/`. PDF positions are one-based samples. A linked issue
 owns the coordinated correction and its verification. Retain means the
 review found no material change warranted for the inspected reader tasks.
