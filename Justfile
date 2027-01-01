@@ -315,6 +315,10 @@ build-browser-qa-image:
 browser-qa +FILES:
   OCI={{OCI}} python3 -I maintenance/scripts/browser-qa/run.py {{FILES}}
 
+# Capture the pinned speech dependencies, then test startup and recovery offline
+check-mathjax-speech:
+  OCI={{OCI}} IMAGE={{IMAGE}} maintenance/scripts/browser-qa/mathjax-speech.sh
+
 # Exercise browser QA fixtures, the published RAG recovery path and the primer catalogue
 check-browser-qa:
   OCI={{OCI}} python3 -I -m unittest discover -s maintenance/tests -p 'test_browser_qa.py'
