@@ -375,6 +375,13 @@ build-r-graph-runtime: build-r-runtime
 probe-r-graph-runtime: build-r-graph-runtime
   {{OCI}} run --rm --network=none {{R_GRAPH_RUNTIME_IMAGE}}
 
+# Build the opt-in numerical solver profile on the shared R runtime.
+build-r-solvers-runtime:
+  {{OCI}} build --build-arg BASE_IMAGE={{R_RUNTIME_IMAGE}} -t {{R_SOLVERS_RUNTIME_IMAGE}} -f maintenance/build/runtime/r-solvers/Containerfile maintenance/build/runtime/
+
+probe-r-solvers-runtime:
+  {{OCI}} run --rm --network=none {{R_SOLVERS_RUNTIME_IMAGE}}
+
 # Build the Julia runtime used by executable examples
 build-julia-runtime:
   {{OCI}} build -t {{JULIA_RUNTIME_IMAGE}} -f maintenance/build/runtime/julia/Containerfile maintenance/build/runtime/julia/
