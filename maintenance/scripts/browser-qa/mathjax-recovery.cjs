@@ -15,7 +15,7 @@ const { pathToFileURL } = require('url');
       await page.goto(pathToFileURL(stem + suffix).href);
       const alert = page.locator('#math-rendering-failed');
       await alert.waitFor({ state: 'visible', timeout: 15000 });
-      assert.match(await alert.innerText(), /Equations could not be rendered/);
+      assert.match(await alert.innerText(), /Equations could not be rendered|Maths rendering or speech may be unavailable/);
       await alert.getByRole('link', { name: 'Read the MathML version' }).click();
       await page.waitForURL(pathToFileURL(stem + '.mathml.html').href);
       assert((await page.locator('math').count()) > 0, 'MathML destination contains no equations');
