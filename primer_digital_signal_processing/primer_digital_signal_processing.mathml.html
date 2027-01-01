@@ -1979,9 +1979,9 @@ replaces
 in the transform sum by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ω</mi><mo>−</mo><msub><mi>ω</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">\omega-\omega_0</annotation></semantics></math>.
 Multiplication by a real cosine creates two shifted copies at half
-weight. Convolution in time multiplies the spectrum by the pulse
-response. These properties let you predict a filter’s output before
-simulating it.</p>
+weight. Convolution with a filter’s impulse response multiplies the
+input spectrum by the filter’s frequency response. These properties let
+you predict a filter’s output before simulating it.</p>
 <h2 data-number="3.5" role="heading" aria-level="3" id="differentiation-and-integration"><span class="header-section-number">3.5</span> Differentiation and
 Integration</h2>
 <p>The backward difference filter has
@@ -2718,18 +2718,29 @@ between
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">N-1</annotation></semantics></math>,
 this gives
-<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⟨</mo><msub><mi>b</mi><mi>k</mi></msub><mo>,</mo><msub><mi>b</mi><mi>r</mi></msub><mo stretchy="false" form="postfix">⟩</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></munderover><msubsup><mi>b</mi><mi>k</mi><mo>*</mo></msubsup><mo stretchy="false" form="prefix">[</mo><mi>n</mi><mo stretchy="false" form="postfix">]</mo><msub><mi>b</mi><mi>r</mi></msub><mo stretchy="false" form="prefix">[</mo><mi>n</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></munderover><msup><mi>e</mi><mrow><mi>j</mi><mfrac><mrow><mn>2</mn><mi>π</mi><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo>−</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo><mi>n</mi></mrow><mi>N</mi></mfrac></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⟨</mo><msub><mi>b</mi><mi>k</mi></msub><mo>,</mo><msub><mi>b</mi><mi>r</mi></msub><mo stretchy="false" form="postfix">⟩</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></munderover><msubsup><mi>b</mi><mi>k</mi><mo>*</mo></msubsup><mo stretchy="false" form="prefix">[</mo><mi>n</mi><mo stretchy="false" form="postfix">]</mo><msub><mi>b</mi><mi>r</mi></msub><mo stretchy="false" form="prefix">[</mo><mi>n</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></munderover><msup><mi>e</mi><mrow><mi>j</mi><mfrac><mrow><mn>2</mn><mi>π</mi><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo>−</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo><mi>n</mi></mrow><mi>N</mi></mfrac></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
 \langle b_k,b_r\rangle=\sum_{n=0}^{N-1}b_k^*[n]b_r[n]
-=\sum_{n=0}^{N-1}e^{j\frac{2\pi(k-r)n}{N}}.
+=\sum_{n=0}^{N-1}e^{j\frac{2\pi(r-k)n}{N}}.
 </annotation></semantics></math></p>
-<p>If
+<p>Check one term before summing. For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">N=4</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">k=0</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">r=1</annotation></semantics></math>,
+the product at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n=1</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>1</mn><mo>*</mo></msup><msubsup><mi>W</mi><mn>4</mn><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mo>=</mo><mi>j</mi></mrow><annotation encoding="application/x-tex">1^* W_4^{-1}=j</annotation></semantics></math>.
+Reversing the sign gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>j</mi></mrow><annotation encoding="application/x-tex">-j</annotation></semantics></math>
+but leaves the sum zero. If
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">r=k</annotation></semantics></math>,
 the sum is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>.
 If
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>≠</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">r\ne k</annotation></semantics></math>,
 it is a finite geometric series whose numerator is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mi>j</mi><mn>2</mn><mi>π</mi><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo>−</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">1-e^{j2\pi(k-r)}=0</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mi>j</mi><mn>2</mn><mi>π</mi><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo>−</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">1-e^{j2\pi(r-k)}=0</annotation></semantics></math>
 while the denominator is nonzero, so the sum is zero. The DFT
 coefficient
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo stretchy="false" form="prefix">[</mo><mi>k</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mo stretchy="false" form="prefix">⟨</mo><msub><mi>b</mi><mi>k</mi></msub><mo>,</mo><mi>x</mi><mo stretchy="false" form="postfix">⟩</mo></mrow><annotation encoding="application/x-tex">X[k]=\langle b_k,x\rangle</annotation></semantics></math>
@@ -4449,12 +4460,11 @@ The prewarped analogue frequency is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><msub><mi mathvariant="normal">Ω</mi><mi>p</mi></msub><mrow><mn>2</mn><mi>π</mi></mrow></mfrac><mo>≈</mo><mn>4</mn><mo>,</mo><mn>094</mn></mrow><annotation encoding="application/x-tex">\frac{\Omega_p}{2\pi}\approx4{,}094</annotation></semantics></math>
 Hz in ordinary analogue frequency units. If the 6 kHz stopband edge is
 also used in an order calculation, its prewarped value is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>96</mn><mo>,</mo><mn>000</mn><mrow><mi mathvariant="normal">tan</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mfrac><mi>π</mi><mn>8</mn></mfrac><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mn>39</mn><mo>,</mo><mn>764</mn></mrow><annotation encoding="application/x-tex">96{,}000\tan(\frac{\pi}{8})\approx39{,}764</annotation></semantics></math>
-rad/s, or about 6,330 Hz. The analogue prototype therefore sees 4,094
-and 6,330 Hz, not 4,000 and 6,000 Hz. Applying the inverse bilinear
-mapping sends those prewarped edges back to exactly 4 and 6 kHz in the
-ideal floating-point design; measure again after coefficient
-quantisation.</p>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>96</mn><mo>,</mo><mn>000</mn><mrow><mi mathvariant="normal">tan</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mfrac><mi>π</mi><mn>8</mn></mfrac><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mn>39</mn><mo>,</mo><mn>765</mn></mrow><annotation encoding="application/x-tex">96{,}000\tan(\frac{\pi}{8})\approx39{,}765</annotation></semantics></math>
+rad/s, or about 6,329 Hz. The analogue prototype therefore sees
+approximately 4,094 and 6,329 Hz. Applying the inverse mapping to the
+unrounded values returns exactly 4 and 6 kHz in ideal arithmetic.
+Measure again after coefficient quantisation.</p>
 <p>Impulse invariance maps analogue impulse-response samples into the
 digital filter. It preserves time-domain samples but replicates the
 analogue spectrum, so high-frequency analogue content aliases. It is
@@ -7768,9 +7778,9 @@ the DFT, filter design, and the FFT.</li>
 OpenCourseWare: Signals and Systems, 6.003</a> — useful foundations for
 continuous-time Fourier analysis, sampling, modulation, and the
 relationship between continuous and discrete representations.</li>
-<li><a href="https://www.pearson.com/en-us/subject-catalog/p/discrete-time-signal-processing/P200000003355">Oppenheim,
-Schafer, and Buck, <em>Discrete-Time Signal Processing</em></a> — the
-main reference for classical discrete-time DSP.</li>
+<li><a href="https://ocw.mit.edu/courses/res-6-dtsp-discrete-time-signal-processing/resources/mitres_6-dtsp_s26_secondedition_pdf/">Oppenheim,
+Schafer, and Buck, <em>Discrete-Time Signal Processing</em>, second
+edition</a> — the main reference for classical discrete-time DSP.</li>
 <li><a href="https://dspguide.com/">Smith, <em>The Scientist and
 Engineer’s Guide to Digital Signal Processing</em></a> — an accessible
 companion for intuition and practical examples; use a formal text for

@@ -1761,9 +1761,10 @@ all-pass in magnitude. For a noninteger delay, the ideal response is
 <span class="math inline">\(e^{-j\omega D}\)</span>, but a finite causal
 filter can only approximate it over a specified band.</p>
 <p>Modulation and convolution form a dual pair. Multiplication by <span class="math inline">\(e^{j\omega_0 n}\)</span> replaces <span class="math inline">\(\omega\)</span> in the transform sum by <span class="math inline">\(\omega-\omega_0\)</span>. Multiplication by a real
-cosine creates two shifted copies at half weight. Convolution in time
-multiplies the spectrum by the pulse response. These properties let you
-predict a filter’s output before simulating it.</p>
+cosine creates two shifted copies at half weight. Convolution with a
+filter’s impulse response multiplies the input spectrum by the filter’s
+frequency response. These properties let you predict a filter’s output
+before simulating it.</p>
 <h2 data-number="3.5" role="heading" aria-level="3" id="differentiation-and-integration"><span class="header-section-number">3.5</span> Differentiation and
 Integration</h2>
 <p>The backward difference filter has <span class="math display">\[
@@ -2323,10 +2324,11 @@ synthesis vector for bin <span class="math inline">\(k\)</span> has
 entries <span class="math inline">\(b_k[n]=W_N^{-kn}\)</span>. To test
 two such vectors we conjugate the first. For indices <span class="math inline">\(k,r\)</span> between <span class="math inline">\(0\)</span> and <span class="math inline">\(N-1\)</span>, this gives <span class="math display">\[
 \langle b_k,b_r\rangle=\sum_{n=0}^{N-1}b_k^*[n]b_r[n]
-=\sum_{n=0}^{N-1}e^{j\frac{2\pi(k-r)n}{N}}.
+=\sum_{n=0}^{N-1}e^{j\frac{2\pi(r-k)n}{N}}.
 \]</span></p>
-<p>If <span class="math inline">\(r=k\)</span>, the sum is <span class="math inline">\(N\)</span>. If <span class="math inline">\(r\ne
-k\)</span>, it is a finite geometric series whose numerator is <span class="math inline">\(1-e^{j2\pi(k-r)}=0\)</span> while the denominator
+<p>Check one term before summing. For <span class="math inline">\(N=4\)</span>, <span class="math inline">\(k=0\)</span> and <span class="math inline">\(r=1\)</span>, the product at <span class="math inline">\(n=1\)</span> is <span class="math inline">\(1^*
+W_4^{-1}=j\)</span>. Reversing the sign gives <span class="math inline">\(-j\)</span> but leaves the sum zero. If <span class="math inline">\(r=k\)</span>, the sum is <span class="math inline">\(N\)</span>. If <span class="math inline">\(r\ne
+k\)</span>, it is a finite geometric series whose numerator is <span class="math inline">\(1-e^{j2\pi(r-k)}=0\)</span> while the denominator
 is nonzero, so the sum is zero. The DFT coefficient <span class="math inline">\(X[k]=\langle b_k,x\rangle\)</span> measures
 alignment. Divide by the squared length <span class="math inline">\(\langle b_k,b_k\rangle=N\)</span> to obtain the
 weight of <span class="math inline">\(b_k\)</span> in the
@@ -3600,12 +3602,11 @@ The prewarped analogue frequency is <span class="math display">\[
 \]</span></p>
 <p>which is <span class="math inline">\(\frac{\Omega_p}{2\pi}\approx4{,}094\)</span> Hz in
 ordinary analogue frequency units. If the 6 kHz stopband edge is also
-used in an order calculation, its prewarped value is <span class="math inline">\(96{,}000\tan(\frac{\pi}{8})\approx39{,}764\)</span>
-rad/s, or about 6,330 Hz. The analogue prototype therefore sees 4,094
-and 6,330 Hz, not 4,000 and 6,000 Hz. Applying the inverse bilinear
-mapping sends those prewarped edges back to exactly 4 and 6 kHz in the
-ideal floating-point design; measure again after coefficient
-quantisation.</p>
+used in an order calculation, its prewarped value is <span class="math inline">\(96{,}000\tan(\frac{\pi}{8})\approx39{,}765\)</span>
+rad/s, or about 6,329 Hz. The analogue prototype therefore sees
+approximately 4,094 and 6,329 Hz. Applying the inverse mapping to the
+unrounded values returns exactly 4 and 6 kHz in ideal arithmetic.
+Measure again after coefficient quantisation.</p>
 <p>Impulse invariance maps analogue impulse-response samples into the
 digital filter. It preserves time-domain samples but replicates the
 analogue spectrum, so high-frequency analogue content aliases. It is
@@ -6209,9 +6210,9 @@ design, and the FFT.</li>
 OpenCourseWare: Signals and Systems, 6.003</a> — useful foundations for
 continuous-time Fourier analysis, sampling, modulation, and the
 relationship between continuous and discrete representations.</li>
-<li><a href="https://www.pearson.com/en-us/subject-catalog/p/discrete-time-signal-processing/P200000003355">Oppenheim,
-Schafer, and Buck, <em>Discrete-Time Signal Processing</em></a> — the
-main reference for classical discrete-time DSP.</li>
+<li><a href="https://ocw.mit.edu/courses/res-6-dtsp-discrete-time-signal-processing/resources/mitres_6-dtsp_s26_secondedition_pdf/">Oppenheim,
+Schafer, and Buck, <em>Discrete-Time Signal Processing</em>, second
+edition</a> — the main reference for classical discrete-time DSP.</li>
 <li><a href="https://dspguide.com/">Smith, <em>The Scientist and
 Engineer’s Guide to Digital Signal Processing</em></a> — an accessible
 companion for intuition and practical examples; use a formal text for

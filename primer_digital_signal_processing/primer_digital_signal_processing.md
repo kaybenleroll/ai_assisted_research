@@ -329,7 +329,7 @@ $$
 
 The magnitude is unchanged; the phase gains a linear term. This is why delay can be measured from phase slope, and why a pure delay is all-pass in magnitude. For a noninteger delay, the ideal response is $e^{-j\omega D}$, but a finite causal filter can only approximate it over a specified band.
 
-Modulation and convolution form a dual pair. Multiplication by $e^{j\omega_0 n}$ replaces $\omega$ in the transform sum by $\omega-\omega_0$. Multiplication by a real cosine creates two shifted copies at half weight. Convolution in time multiplies the spectrum by the pulse response. These properties let you predict a filter's output before simulating it.
+Modulation and convolution form a dual pair. Multiplication by $e^{j\omega_0 n}$ replaces $\omega$ in the transform sum by $\omega-\omega_0$. Multiplication by a real cosine creates two shifted copies at half weight. Convolution with a filter's impulse response multiplies the input spectrum by the filter's frequency response. These properties let you predict a filter's output before simulating it.
 
 ### Differentiation and Integration
 
@@ -618,10 +618,10 @@ The DTFT is continuous in frequency; real programs operate on finite records. Th
 Let $W_N=e^{-j2\pi/N}$. The synthesis vector for bin $k$ has entries $b_k[n]=W_N^{-kn}$. To test two such vectors we conjugate the first. For indices $k,r$ between $0$ and $N-1$, this gives
 $$
 \langle b_k,b_r\rangle=\sum_{n=0}^{N-1}b_k^*[n]b_r[n]
-=\sum_{n=0}^{N-1}e^{j\frac{2\pi(k-r)n}{N}}.
+=\sum_{n=0}^{N-1}e^{j\frac{2\pi(r-k)n}{N}}.
 $$
 
-If $r=k$, the sum is $N$. If $r\ne k$, it is a finite geometric series whose numerator is $1-e^{j2\pi(k-r)}=0$ while the denominator is nonzero, so the sum is zero. The DFT coefficient $X[k]=\langle b_k,x\rangle$ measures alignment. Divide by the squared length $\langle b_k,b_k\rangle=N$ to obtain the weight of $b_k$ in the reconstruction.
+Check one term before summing. For $N=4$, $k=0$ and $r=1$, the product at $n=1$ is $1^* W_4^{-1}=j$. Reversing the sign gives $-j$ but leaves the sum zero. If $r=k$, the sum is $N$. If $r\ne k$, it is a finite geometric series whose numerator is $1-e^{j2\pi(r-k)}=0$ while the denominator is nonzero, so the sum is zero. The DFT coefficient $X[k]=\langle b_k,x\rangle$ measures alignment. Divide by the squared length $\langle b_k,b_k\rangle=N$ to obtain the weight of $b_k$ in the reconstruction.
 
 This explains exact bin alignment. A bin-centred complex exponential occupies one synthesis basis direction; a real sinusoid occupies a conjugate pair, except at DC and Nyquist. It is orthogonal to the remaining directions over the record. An off-bin sinusoid does not fit that grid, so its coefficients are distributed across it. Leakage is a geometry problem before it is a window problem.
 
@@ -1529,7 +1529,7 @@ $$
  \approx25{,}723\ \mathrm{rad/s},
 $$
 
-which is $\frac{\Omega_p}{2\pi}\approx4{,}094$ Hz in ordinary analogue frequency units. If the 6 kHz stopband edge is also used in an order calculation, its prewarped value is $96{,}000\tan(\frac{\pi}{8})\approx39{,}764$ rad/s, or about 6,330 Hz. The analogue prototype therefore sees 4,094 and 6,330 Hz, not 4,000 and 6,000 Hz. Applying the inverse bilinear mapping sends those prewarped edges back to exactly 4 and 6 kHz in the ideal floating-point design; measure again after coefficient quantisation.
+which is $\frac{\Omega_p}{2\pi}\approx4{,}094$ Hz in ordinary analogue frequency units. If the 6 kHz stopband edge is also used in an order calculation, its prewarped value is $96{,}000\tan(\frac{\pi}{8})\approx39{,}765$ rad/s, or about 6,329 Hz. The analogue prototype therefore sees approximately 4,094 and 6,329 Hz. Applying the inverse mapping to the unrounded values returns exactly 4 and 6 kHz in ideal arithmetic. Measure again after coefficient quantisation.
 
 Impulse invariance maps analogue impulse-response samples into the digital filter. It preserves time-domain samples but replicates the analogue spectrum, so high-frequency analogue content aliases. It is attractive for low-pass designs well below Nyquist and unsafe when the analogue prototype has meaningful energy near or above half the sampling rate.
 
@@ -3207,7 +3207,7 @@ The following references cover the subject more fully and provide the derivation
 
 - [MIT OpenCourseWare: Digital Signal Processing, RES.6-008](https://ocw.mit.edu/courses/res-6-008-digital-signal-processing-spring-2011/) — a compact graduate-level sequence covering discrete-time systems, convolution, the $z$-transform, the DFT, filter design, and the FFT.
 - [MIT OpenCourseWare: Signals and Systems, 6.003](https://ocw.mit.edu/courses/6-003-signals-and-systems-fall-2011/) — useful foundations for continuous-time Fourier analysis, sampling, modulation, and the relationship between continuous and discrete representations.
-- [Oppenheim, Schafer, and Buck, *Discrete-Time Signal Processing*](https://www.pearson.com/en-us/subject-catalog/p/discrete-time-signal-processing/P200000003355) — the main reference for classical discrete-time DSP.
+- [Oppenheim, Schafer, and Buck, *Discrete-Time Signal Processing*, second edition](https://ocw.mit.edu/courses/res-6-dtsp-discrete-time-signal-processing/resources/mitres_6-dtsp_s26_secondedition_pdf/) — the main reference for classical discrete-time DSP.
 - [Smith, *The Scientist and Engineer's Guide to Digital Signal Processing*](https://dspguide.com/) — an accessible companion for intuition and practical examples; use a formal text for proofs and exact specifications.
 - [Smith, *Spectral Audio Signal Processing*](https://dsprelated.com/freebooks/sasp/) — especially useful for windows, spectral measurement, and STFT analysis/synthesis.
 - [Cooley and Tukey, “An algorithm for the machine calculation of complex Fourier series”](https://doi.org/10.1090/S0025-5718-1965-0178586-1) — the classic FFT paper. The FFT computes the DFT; it does not define a new transform.
