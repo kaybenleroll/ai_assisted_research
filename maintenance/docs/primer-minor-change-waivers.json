@@ -452,6 +452,102 @@
     }
   },
   {
+    "path": "primer_ml_optimisation/primer_ml_optimisation.md",
+    "before_sha256": "dd91ae3e8dcfff6d1c3cd03e3516058b2b3dfb1a9b0e4c522c1953a49ce30a36",
+    "after_sha256": "7e9dd0bf2416b1e3bbebfee3f2491d05f06f536589a47869b879cf49ff6c9f45",
+    "rationale": "Issue #1092 (optimisation diagnostics) makes the existing logistic and quadratic traces explicit, checks the advertised validation metrics separately from training, derives the displayed split and conditioning from the inputs, and clarifies the derivative products and their precision. It retains the same reader tasks, models, algorithms, teaching cases and registered examples. The two companion scripts, local PDF spacing, review date and regenerated editions support these bounded corrections.",
+    "assets": {
+      "primer_ml_optimisation/Justfile": {
+        "before_sha256": "1f0a4b5297659b5783aacbf382ed532396d4699ae1c0892ceede69c4bd793249",
+        "after_sha256": "5c9501168e4b2f735b153e5f222171da569c470cecc8255a53f670a5830a2fd7"
+      },
+      "primer_ml_optimisation/code-spacing.latex": {
+        "before_sha256": "63099e2f12f0129de7847c58cbd693c599a3d1e038bc55939c6afc53e991997f",
+        "after_sha256": "d4148c30ffa10f385a3808caccb2154069fdccf3dddf7bc8e87bf2c693ca6b1e"
+      },
+      "primer_ml_optimisation/examples/logistic_ad.jl": {
+        "before_sha256": "47aa752cb15de2b9cf5a875ca4be280ca10703f7d0c89417a30da1d7e5dfc04e",
+        "after_sha256": "e491c55f0387cdc5a952c4b0336b9d5b35c823dfe04918461c2e058b7166b0cc"
+      },
+      "primer_ml_optimisation/examples/regularised_logistic.py": {
+        "before_sha256": "7493d885a52b7416d7b0fbe119b9b7d7b066f605069a0323d1d1052f53d171a9",
+        "after_sha256": "d87e33298129aaa601567346bff814866fe7b940de984ac098a5aadd67b73d41"
+      },
+      "primer_ml_optimisation/primer_ml_optimisation.html": {
+        "before_sha256": "886de461ab027adabb73e349e015e3f2b32eb2cbd1ad5b6469c1bb8ca49051cc",
+        "after_sha256": "405201edf92023ff3ebabba58afd311856aae0da1843120d56a27e6c839375c5"
+      },
+      "primer_ml_optimisation/primer_ml_optimisation.mathjax.html": {
+        "before_sha256": "d8bb5338e32cf601993fe201780d800f08c297de813c2f738419e52cbe192b82",
+        "after_sha256": "22477d8a3571e55163b63d746ce63fc5cfbd08ad41580c9f86a53e06f1f08f66"
+      },
+      "primer_ml_optimisation/primer_ml_optimisation.mathml.html": {
+        "before_sha256": "eec6f95b87cde3edb340fdcb060bfa81b06452a75c1c29445516db8a9371e065",
+        "after_sha256": "4e9151666da9cf9e965e605bc9ce9e6f523f89872ed02c40f535a7201fd0d668"
+      },
+      "primer_ml_optimisation/primer_ml_optimisation.pdf": {
+        "before_sha256": "82c8bf2ee494f7cfe243bd8df4e1a4e01843111b80854978b24bfac01f7f822a",
+        "after_sha256": "9ed470110a7b989190cd42cb6a0e9bbb88cdbca1dc06d2978c9e675e0ebf5f31"
+      }
+    }
+  },
+  {
+    "path": "primer_retrieval_rag/primer_retrieval_rag.md",
+    "before_sha256": "e722106cd0af0401fad07b548ecf3e3c361f1275c87d08d9946fa472ac7b5003",
+    "after_sha256": "009e3bdd3cabec5928c6ac66a21b9b035a0d64cff5573956c13678146c91cd97",
+    "rationale": "Issue #1090 corrects order-dependent identifiers and duplicated scoring in the existing synthetic retrieval exercise. The same five passages, callers, date boundaries, questions, ranking methods and expected scores remain. Named access fields, SQL bindings and question records make the existing permission and evidence rules inspectable. The replay skeleton remains illustrative. The review date and three HTML editions follow the source, and a primer-local PDF header separates prose from listings. The correction adds no new teaching route, prerequisite or deployment claim.",
+    "assets": {
+      "primer_retrieval_rag/Justfile": {
+        "before_sha256": "1a1b0adaac6f31e70a3fc8c026c5a7285b976f8c01896659a19d09e8cbd335b2",
+        "after_sha256": "1404ed5356a1a61b78429947746d8f55e6c9e60712ad7589e0ac1f5161458f85"
+      },
+      "primer_retrieval_rag/code-spacing.latex": {
+        "before_sha256": null,
+        "after_sha256": "7ea572a4cf269d3fc2a32042e22d880dd1711114284ea99b8986e4ffcc457447"
+      },
+      "primer_retrieval_rag/primer_retrieval_rag.html": {
+        "before_sha256": "86e70122d950a01520fa71e481f7f660bc214086f38b3975066cc8b686262420",
+        "after_sha256": "e9af2734597d4b981e008c87a98afab135a573d60810208c542fe8e7af622e83"
+      },
+      "primer_retrieval_rag/primer_retrieval_rag.mathjax.html": {
+        "before_sha256": "86dfb8b3178fdea76725b29d905f90b044278602d69929724b34d868df8ebabb",
+        "after_sha256": "461eb7335db4bb198f8114b5a8244f6ddfe7d6f06fea2b570cc2547c3c5dcf19"
+      },
+      "primer_retrieval_rag/primer_retrieval_rag.mathml.html": {
+        "before_sha256": "6487c7751a46e4bcdb57bcf2facce4668db0a68a125f9501f542b273f2c74d4b",
+        "after_sha256": "6467713bf38c22ab60933fdb19d6e3074874e9280c00675e496f32e8089d02a4"
+      },
+      "primer_retrieval_rag/primer_retrieval_rag.pdf": {
+        "before_sha256": "ad339f1af663a8b848d95c9368698d71ea9f7e6c6e6c3f4c6170584a4b77746e",
+        "after_sha256": "9369d4a0342f7028f765580cb217caab1d5075545f4552575515179cd701c9d9"
+      }
+    }
+  },
+  {
+    "path": "primer_spectral_graph_theory/primer_spectral_graph_theory.md",
+    "before_sha256": "3b8d72ef2272ed3e005e28bc91b671e3f04e2131dad3cbcaef8dcc94b97ede27",
+    "after_sha256": "38e424bddce9e5fd1caa2b1bbfeaedf0ee1a866042f6f80f7f8c8a3c779d6072",
+    "rationale": "Issue #1093 (spectral graph diagnostics) corrects the existing R examples by attaching one diagnostic row per named vertex, separating the fitted and plotted modes, and scoring the same partition on the two stated graphs. The original path, isolate, Karate Club and held-out grid cases retain their inputs and learning goals. The grid table corrects one rounded error. The Justfile updates the review date and includes a primer-local spacing file to separate prose from listings in print. The edge table wraps without changing its values. Rebuilt HTML and PDF carry these corrections. Independent checks covered vertex reordering, direct edge scores, masked predictions, all 15 listings and the affected page breaks. The reader route, data sources, registered examples and shared build rules are unchanged.",
+    "assets": {
+      "primer_spectral_graph_theory/Justfile": {
+        "before_sha256": "c5803f7bf212576402e3968e5005eb32065fb54f281203f72182b9ceeb325568",
+        "after_sha256": "9ad0a67feddf84583922f3ca5e6cc26c5d5111778f7bf9a6c7a9164f4207bf34"
+      },
+      "primer_spectral_graph_theory/code-spacing.latex": {
+        "before_sha256": null,
+        "after_sha256": "1c02dd9a2dd23ec572746051fd98ab31a6a814e7c8e5d31f712ba4668e343346"
+      },
+      "primer_spectral_graph_theory/primer_spectral_graph_theory.html": {
+        "before_sha256": "84a567ac53fee53a0d014230401ee19381cb51b16734c1faad5986e86998ac52",
+        "after_sha256": "36b4773036dfd3acad8af9da3832739907e0f4b7ba2e69b2f75e0160556d3b13"
+      },
+      "primer_spectral_graph_theory/primer_spectral_graph_theory.pdf": {
+        "before_sha256": "eb41bb8fba022f101308ba3410001ec4dc36063aae870247ce9e2f1c83c0e423",
+        "after_sha256": "bea01fe1eeb9a75aa5952c34718c4893469ad8ac9c0ced8622a9d2ec6297c06c"
+      }
+    }
+  },
+  {
     "path": "primer_building_ai_agents/primer_ai_agents_comprehensive.md",
     "before_sha256": "bc8410007842eab3cb1b421110c144f3e4566a3f1471de4addd8137fb58c80e7",
     "after_sha256": "87f02d95bcb5c2e28d9d0651e62547db734c3262bcda95c19150f6f73ee19087",

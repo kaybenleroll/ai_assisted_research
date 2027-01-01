@@ -871,7 +871,7 @@ font-size: .85rem;
 Retrieval-Augmented Generation</span>
     <button id="contents-toggle" class="contents-toggle" type="button" aria-controls="contents-sidebar" aria-expanded="false" hidden>Contents</button>
 
-    <span class="navbar-meta">29 November 2026</span>
+    <span class="navbar-meta">1 January 2027</span>
     <span class="navbar-meta">Mick Cooney</span>
 
   </header>
@@ -1278,8 +1278,9 @@ analyser. It is neither a byte nor necessarily a language-model token.
 Logarithms in the BM25 calculation are natural logarithms. Source dates
 are ISO strings in code and metadata; prose dates use the repository’s
 date convention.</p>
-<p>Run the Python blocks in source order using a runtime with SQLite
-FTS5 and <code>zip(..., strict=True)</code> support. They use
+<p>Run the executable Python blocks in source order using a runtime with
+SQLite FTS5 and <code>zip(..., strict=True)</code> support. Skip the
+pipeline pseudocode in the scale example. The runnable blocks use
 standard-library modules, an in-memory database, and no network calls.
 The executable examples verify fixture mechanics and arithmetic; they do
 not run a trained embedding model, reranker, or generator.</p>
@@ -1394,48 +1395,68 @@ substitute persisted identities.</p>
 <p>The following code is the canonical machine-readable fixture. Its
 bodies are complete; titles, identifiers, and metadata are separate
 fields. Short labels A–E appear in explanation, calculation tables, and
-Python variables whose values are the complete IDs. Persist the full
-passage IDs in citations, candidate lists, and evaluation labels.</p>
+Python variables whose values are the complete IDs. Each row uses its
+full ID as the key. Reordering the rows leaves the labels, bodies, and
+digests paired. Persist the full passage IDs in citations, candidate
+lists, and evaluation labels.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> hashlib <span class="im">import</span> sha256</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>SOURCES <span class="op">=</span> {</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="co"># parent: kind, state, eligible_from, eligible_until, allowed groups</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;policy-2026-01&quot;</span>: (</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;policy&quot;</span>, <span class="st">&quot;approved&quot;</span>, <span class="st">&quot;2026-01-01&quot;</span>, <span class="va">None</span>, {<span class="st">&quot;all-staff&quot;</span>}),</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;policy-2025-06&quot;</span>: (</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;policy&quot;</span>, <span class="st">&quot;approved&quot;</span>, <span class="st">&quot;2025-06-01&quot;</span>, <span class="st">&quot;2026-01-01&quot;</span>, {<span class="st">&quot;all-staff&quot;</span>}),</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;minutes-2026-02&quot;</span>: (</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;minutes&quot;</span>, <span class="st">&quot;approved&quot;</span>, <span class="st">&quot;2026-02-18&quot;</span>, <span class="va">None</span>, {<span class="st">&quot;all-staff&quot;</span>}),</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;draft-legal&quot;</span>: (</span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;proposal&quot;</span>, <span class="st">&quot;draft&quot;</span>, <span class="st">&quot;2026-02-20&quot;</span>, <span class="va">None</span>, {<span class="st">&quot;legal&quot;</span>}),</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>ROWS <span class="op">=</span> [</span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    (<span class="st">&quot;policy-2026-01#retention&quot;</span>, <span class="st">&quot;policy-2026-01&quot;</span>, <span class="st">&quot;Retention&quot;</span>,</span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>     <span class="st">&quot;Incident logs must be retained for seven years from closure. &quot;</span></span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>     <span class="st">&quot;Records under legal hold are excluded from ordinary deletion &quot;</span></span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>     <span class="st">&quot;and remain subject to the hold.&quot;</span>),</span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    (<span class="st">&quot;policy-2026-01#legal-hold&quot;</span>, <span class="st">&quot;policy-2026-01&quot;</span>, <span class="st">&quot;Legal hold&quot;</span>,</span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>     <span class="st">&quot;When Legal places a hold, preserve the identified incident records &quot;</span></span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>     <span class="st">&quot;until Legal releases it. The hold overrides the ordinary seven-year &quot;</span></span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>     <span class="st">&quot;deletion schedule.&quot;</span>),</span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>    (<span class="st">&quot;policy-2025-06#retention&quot;</span>, <span class="st">&quot;policy-2025-06&quot;</span>, <span class="st">&quot;Retention&quot;</span>,</span>
-<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>     <span class="st">&quot;Incident logs must be retained for five years from closure. &quot;</span></span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>     <span class="st">&quot;This version was superseded by Policy v3 on 1 January 2026.&quot;</span>),</span>
-<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    (<span class="st">&quot;minutes-2026-02#decision&quot;</span>, <span class="st">&quot;minutes-2026-02&quot;</span>, <span class="st">&quot;Decisions&quot;</span>,</span>
-<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>     <span class="st">&quot;The February meeting confirmed seven years for incident logs &quot;</span></span>
-<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>     <span class="st">&quot;and asked Legal to document the legal-hold exception.&quot;</span>),</span>
-<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>    (<span class="st">&quot;draft-legal#exception&quot;</span>, <span class="st">&quot;draft-legal&quot;</span>, <span class="st">&quot;Exception&quot;</span>,</span>
-<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>     <span class="st">&quot;Draft proposal: regional teams may retain incident logs indefinitely &quot;</span></span>
-<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>     <span class="st">&quot;when a manager approves an exception.&quot;</span>),</span>
-<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>]</span>
-<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>PASSAGES <span class="op">=</span> [</span>
-<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>    {<span class="st">&quot;chunk_id&quot;</span>: cid, <span class="st">&quot;parent_id&quot;</span>: parent, <span class="st">&quot;heading&quot;</span>: heading,</span>
-<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>     <span class="st">&quot;body&quot;</span>: body, <span class="st">&quot;text_sha256&quot;</span>: sha256(body.encode(<span class="st">&quot;utf-8&quot;</span>)).hexdigest()}</span>
-<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> cid, parent, heading, body <span class="kw">in</span> ROWS</span>
-<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>]</span>
-<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>A, B, C, D, E <span class="op">=</span> [p[<span class="st">&quot;chunk_id&quot;</span>] <span class="cf">for</span> p <span class="kw">in</span> PASSAGES]</span></code></pre></div>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> typing <span class="im">import</span> NamedTuple</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Source(NamedTuple):</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    kind: <span class="bu">str</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    state: <span class="bu">str</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    eligible_from: <span class="bu">str</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    eligible_until: <span class="bu">str</span> <span class="op">|</span> <span class="va">None</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    allowed_groups: <span class="bu">set</span>[<span class="bu">str</span>]</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>SOURCES <span class="op">=</span> {</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;policy-2026-01&quot;</span>: Source(</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;policy&quot;</span>, <span class="st">&quot;approved&quot;</span>, <span class="st">&quot;2026-01-01&quot;</span>, <span class="va">None</span>, {<span class="st">&quot;all-staff&quot;</span>}),</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;policy-2025-06&quot;</span>: Source(</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;policy&quot;</span>, <span class="st">&quot;approved&quot;</span>, <span class="st">&quot;2025-06-01&quot;</span>, <span class="st">&quot;2026-01-01&quot;</span>, {<span class="st">&quot;all-staff&quot;</span>}),</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;minutes-2026-02&quot;</span>: Source(</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;minutes&quot;</span>, <span class="st">&quot;approved&quot;</span>, <span class="st">&quot;2026-02-18&quot;</span>, <span class="va">None</span>, {<span class="st">&quot;all-staff&quot;</span>}),</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;draft-legal&quot;</span>: Source(</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;proposal&quot;</span>, <span class="st">&quot;draft&quot;</span>, <span class="st">&quot;2026-02-20&quot;</span>, <span class="va">None</span>, {<span class="st">&quot;legal&quot;</span>}),</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> <span class="st">&quot;policy-2026-01#retention&quot;</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>B <span class="op">=</span> <span class="st">&quot;policy-2026-01#legal-hold&quot;</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>C <span class="op">=</span> <span class="st">&quot;policy-2025-06#retention&quot;</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>D <span class="op">=</span> <span class="st">&quot;minutes-2026-02#decision&quot;</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>E <span class="op">=</span> <span class="st">&quot;draft-legal#exception&quot;</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>ROWS <span class="op">=</span> {</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>    A: (<span class="st">&quot;policy-2026-01&quot;</span>, <span class="st">&quot;Retention&quot;</span>,</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;Incident logs must be retained for seven years from closure. &quot;</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;Records under legal hold are excluded from ordinary deletion &quot;</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;and remain subject to the hold.&quot;</span>),</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>    B: (<span class="st">&quot;policy-2026-01&quot;</span>, <span class="st">&quot;Legal hold&quot;</span>,</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;When Legal places a hold, preserve the identified incident records &quot;</span></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;until Legal releases it. The hold overrides the ordinary seven-year &quot;</span></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;deletion schedule.&quot;</span>),</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>    C: (<span class="st">&quot;policy-2025-06&quot;</span>, <span class="st">&quot;Retention&quot;</span>,</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;Incident logs must be retained for five years from closure. &quot;</span></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;This version was superseded by Policy v3 on 1 January 2026.&quot;</span>),</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>    D: (<span class="st">&quot;minutes-2026-02&quot;</span>, <span class="st">&quot;Decisions&quot;</span>,</span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;The February meeting confirmed seven years for incident logs &quot;</span></span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;and asked Legal to document the legal-hold exception.&quot;</span>),</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>    E: (<span class="st">&quot;draft-legal&quot;</span>, <span class="st">&quot;Exception&quot;</span>,</span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;Draft proposal: regional teams may retain incident logs indefinitely &quot;</span></span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;when a manager approves an exception.&quot;</span>),</span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>PASSAGES <span class="op">=</span> {</span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>    cid: {</span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;parent_id&quot;</span>: parent,</span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;heading&quot;</span>: heading,</span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;body&quot;</span>: body,</span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;text_sha256&quot;</span>: sha256(body.encode(<span class="st">&quot;utf-8&quot;</span>)).hexdigest(),</span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> cid, (parent, heading, body) <span class="kw">in</span> ROWS.items()</span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
 <p>For an approved-policy answer on the default date, A and B are
 eligible. C answers a question within its historical interval. D
 corroborates a meeting decision but does not acquire the authority of A
@@ -1608,7 +1629,7 @@ small windows expose the problem without pretending that 12 tokens is a
 sensible production target. Punctuation remains attached in this
 chunking demonstration; the later lexical analyser has a different
 explicit contract.</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>words <span class="op">=</span> PASSAGES[<span class="dv">0</span>][<span class="st">&quot;body&quot;</span>].split()</span>
+<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>words <span class="op">=</span> PASSAGES[A][<span class="st">&quot;body&quot;</span>].split()</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>fixed <span class="op">=</span> [<span class="st">&quot; &quot;</span>.join(words[start:start <span class="op">+</span> <span class="dv">12</span>])</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>         <span class="cf">for</span> start <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">0</span>, <span class="bu">len</span>(words), <span class="dv">12</span>)]</span>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(fixed)</span></code></pre></div>
@@ -1703,36 +1724,40 @@ identity and permission service.</p>
 structured intent rather than deriving authority from words in the
 question.</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> eligible(parent_id, groups, day, kinds<span class="op">=</span><span class="va">None</span>, approved_only<span class="op">=</span><span class="va">False</span>):</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    kind, state, start, end, allowed <span class="op">=</span> SOURCES[parent_id]</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    source <span class="op">=</span> SOURCES[parent_id]</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>        <span class="bu">bool</span>(groups <span class="op">&amp;</span> allowed)</span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>        <span class="kw">and</span> start <span class="op">&lt;=</span> day</span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>        <span class="kw">and</span> (end <span class="kw">is</span> <span class="va">None</span> <span class="kw">or</span> day <span class="op">&lt;</span> end)</span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>        <span class="kw">and</span> (kinds <span class="kw">is</span> <span class="va">None</span> <span class="kw">or</span> kind <span class="kw">in</span> kinds)</span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>        <span class="kw">and</span> (<span class="kw">not</span> approved_only <span class="kw">or</span> state <span class="op">==</span> <span class="st">&quot;approved&quot;</span>)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>        <span class="bu">bool</span>(groups <span class="op">&amp;</span> source.allowed_groups)</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>        <span class="kw">and</span> source.eligible_from <span class="op">&lt;=</span> day</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>        <span class="kw">and</span> (source.eligible_until <span class="kw">is</span> <span class="va">None</span> <span class="kw">or</span> day <span class="op">&lt;</span> source.eligible_until)</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>        <span class="kw">and</span> (kinds <span class="kw">is</span> <span class="va">None</span> <span class="kw">or</span> source.kind <span class="kw">in</span> kinds)</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>        <span class="kw">and</span> (<span class="kw">not</span> approved_only <span class="kw">or</span> source.state <span class="op">==</span> <span class="st">&quot;approved&quot;</span>)</span>
 <span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    )</span>
 <span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> eligible_ids(groups, day, kinds<span class="op">=</span><span class="va">None</span>, approved_only<span class="op">=</span><span class="va">False</span>):</span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {</span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>        p[<span class="st">&quot;chunk_id&quot;</span>] <span class="cf">for</span> p <span class="kw">in</span> PASSAGES</span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> eligible(p[<span class="st">&quot;parent_id&quot;</span>], groups, day, kinds, approved_only)</span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    }</span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>current_policy <span class="op">=</span> eligible_ids(</span>
-<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>    {<span class="st">&quot;all-staff&quot;</span>}, <span class="st">&quot;2026-02-28&quot;</span>, {<span class="st">&quot;policy&quot;</span>}, approved_only<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>historical_policy <span class="op">=</span> eligible_ids(</span>
-<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>    {<span class="st">&quot;all-staff&quot;</span>}, <span class="st">&quot;2025-06-30&quot;</span>, {<span class="st">&quot;policy&quot;</span>}, approved_only<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>legal_available <span class="op">=</span> eligible_ids(</span>
-<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>    {<span class="st">&quot;all-staff&quot;</span>, <span class="st">&quot;legal&quot;</span>}, <span class="st">&quot;2026-02-28&quot;</span>)</span>
-<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> current_policy <span class="op">==</span> {A, B}</span>
-<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> historical_policy <span class="op">==</span> {C}</span>
-<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> E <span class="kw">not</span> <span class="kw">in</span> eligible_ids({<span class="st">&quot;all-staff&quot;</span>}, <span class="st">&quot;2026-02-28&quot;</span>)</span>
-<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> E <span class="kw">in</span> legal_available</span>
-<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> E <span class="kw">not</span> <span class="kw">in</span> eligible_ids(</span>
-<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>    {<span class="st">&quot;all-staff&quot;</span>, <span class="st">&quot;legal&quot;</span>}, <span class="st">&quot;2026-02-28&quot;</span>, {<span class="st">&quot;policy&quot;</span>}, <span class="va">True</span>)</span>
-<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> eligible_ids(</span>
-<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a>    {<span class="st">&quot;all-staff&quot;</span>}, <span class="st">&quot;2026-01-01&quot;</span>, {<span class="st">&quot;policy&quot;</span>}, <span class="va">True</span>) <span class="op">==</span> {A, B}</span></code></pre></div>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> eligible_ids(groups, day, kinds<span class="op">=</span><span class="va">None</span>, approved_only<span class="op">=</span><span class="va">False</span>):</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>        cid <span class="cf">for</span> cid, passage <span class="kw">in</span> PASSAGES.items()</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> eligible(passage[<span class="st">&quot;parent_id&quot;</span>], groups, day, kinds, approved_only)</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>current_policy <span class="op">=</span> eligible_ids(</span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>    {<span class="st">&quot;all-staff&quot;</span>}, <span class="st">&quot;2026-02-28&quot;</span>, {<span class="st">&quot;policy&quot;</span>}, approved_only<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>historical_policy <span class="op">=</span> eligible_ids(</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>    {<span class="st">&quot;all-staff&quot;</span>}, <span class="st">&quot;2025-06-30&quot;</span>, {<span class="st">&quot;policy&quot;</span>}, approved_only<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>legal_available <span class="op">=</span> eligible_ids(</span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>    {<span class="st">&quot;all-staff&quot;</span>, <span class="st">&quot;legal&quot;</span>}, <span class="st">&quot;2026-02-28&quot;</span>)</span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> current_policy <span class="op">==</span> {A, B}</span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> historical_policy <span class="op">==</span> {C}</span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> E <span class="kw">not</span> <span class="kw">in</span> eligible_ids({<span class="st">&quot;all-staff&quot;</span>}, <span class="st">&quot;2026-02-28&quot;</span>)</span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> E <span class="kw">in</span> legal_available</span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> E <span class="kw">not</span> <span class="kw">in</span> eligible_ids(</span>
+<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a>    {<span class="st">&quot;all-staff&quot;</span>, <span class="st">&quot;legal&quot;</span>}, <span class="st">&quot;2026-02-28&quot;</span>, {<span class="st">&quot;policy&quot;</span>}, <span class="va">True</span>)</span>
+<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> eligible_ids(</span>
+<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a>    {<span class="st">&quot;all-staff&quot;</span>}, <span class="st">&quot;2025-12-31&quot;</span>, {<span class="st">&quot;policy&quot;</span>}, <span class="va">True</span>) <span class="op">==</span> {C}</span>
+<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> eligible_ids(</span>
+<span id="cb6-35"><a href="#cb6-35" aria-hidden="true" tabindex="-1"></a>    {<span class="st">&quot;all-staff&quot;</span>}, <span class="st">&quot;2026-01-01&quot;</span>, {<span class="st">&quot;policy&quot;</span>}, <span class="va">True</span>) <span class="op">==</span> {A, B}</span></code></pre></div>
 <p>These checks make the end-exclusive boundary visible. On 31 December
 2025, C can establish the ordinary policy. On 1 January 2026, A and B
 replace it for effective-policy questions. No ranking model decides this
@@ -1816,11 +1841,14 @@ identifiers from scored text.</p>
 <span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> analyse(text):</span>
 <span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> re.findall(<span class="vs">r&quot;</span><span class="pp">[a-z0-9]</span><span class="op">+</span><span class="vs">&quot;</span>, text.casefold())</span>
 <span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>COUNTS <span class="op">=</span> {p[<span class="st">&quot;chunk_id&quot;</span>]: Counter(analyse(p[<span class="st">&quot;body&quot;</span>])) <span class="cf">for</span> p <span class="kw">in</span> PASSAGES}</span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>POSTINGS <span class="op">=</span> defaultdict(<span class="bu">dict</span>)</span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> chunk_id, counts <span class="kw">in</span> COUNTS.items():</span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> term, frequency <span class="kw">in</span> counts.items():</span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>        POSTINGS[term][chunk_id] <span class="op">=</span> frequency</span></code></pre></div>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>COUNTS <span class="op">=</span> {</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    cid: Counter(analyse(passage[<span class="st">&quot;body&quot;</span>]))</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> cid, passage <span class="kw">in</span> PASSAGES.items()</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>POSTINGS <span class="op">=</span> defaultdict(<span class="bu">dict</span>)</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> chunk_id, counts <span class="kw">in</span> COUNTS.items():</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> term, frequency <span class="kw">in</span> counts.items():</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>        POSTINGS[term][chunk_id] <span class="op">=</span> frequency</span></code></pre></div>
 <p>These selected postings can be checked directly against the
 fixture.</p>
 <table>
@@ -2037,15 +2065,19 @@ statistics.</p>
 <span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>        score <span class="op">+=</span> idf <span class="op">*</span> tf <span class="op">*</span> (k1 <span class="op">+</span> <span class="dv">1</span>) <span class="op">/</span> (tf <span class="op">+</span> adjustment)</span>
 <span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> score</span>
 <span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>ranking <span class="op">=</span> <span class="bu">sorted</span>(COUNTS, key<span class="op">=</span><span class="kw">lambda</span> cid: (<span class="op">-</span>bm25(cid, <span class="st">&quot;legal hold&quot;</span>), cid))</span>
-<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> cid <span class="kw">in</span> ranking:</span>
-<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(cid, <span class="bu">round</span>(bm25(cid, <span class="st">&quot;legal hold&quot;</span>), <span class="dv">4</span>))</span></code></pre></div>
-<p>The last two passages score zero and are ordered by full ID to make
-the tie reproducible. A serving retriever would ordinarily exclude
-zero-match candidates. Scores are neither probabilities nor calibrated
-measures of support. Changing the indexed collection changes frequencies
-and average length, even when a particular passage’s text stays
-fixed.</p>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>query <span class="op">=</span> <span class="st">&quot;legal hold&quot;</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>scores <span class="op">=</span> {cid: bm25(cid, query) <span class="cf">for</span> cid <span class="kw">in</span> COUNTS}</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>ranking <span class="op">=</span> <span class="bu">sorted</span>(scores, key<span class="op">=</span><span class="kw">lambda</span> cid: (<span class="op">-</span>scores[cid], cid))</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> cid <span class="kw">in</span> ranking:</span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(cid, <span class="bu">round</span>(scores[cid], <span class="dv">4</span>))</span></code></pre></div>
+<p>Change <code>query</code> once to rerun both ranking and display. The
+order uses full-precision scores. For “legal hold”, the last two
+passages score zero and are ordered by full ID to make the tie
+reproducible. A serving retriever would ordinarily exclude zero-match
+candidates. Scores are neither probabilities nor calibrated measures of
+support. Changing the indexed collection changes frequencies and average
+length, even when a particular passage’s text stays fixed.</p>
 <h2 data-number="3.3" role="heading" aria-level="3" id="python-and-sql-an-authorised-lexical-baseline"><span class="header-section-number">3.3</span> Python and SQL: An Authorised
 Lexical Baseline</h2>
 <p>SQLite’s FTS5 extension provides full-text search, including phrases
@@ -2063,46 +2095,71 @@ application. Run after the fixture definition.</p>
 <div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sqlite3</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>caller_groups <span class="op">=</span> {<span class="st">&quot;all-staff&quot;</span>}</span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>visible <span class="op">=</span> {parent: meta <span class="cf">for</span> parent, meta <span class="kw">in</span> SOURCES.items()</span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>           <span class="cf">if</span> caller_groups.intersection(meta[<span class="dv">4</span>])}</span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>db <span class="op">=</span> sqlite3.<span class="ex">connect</span>(<span class="st">&quot;:memory:&quot;</span>)</span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>db.executescript(<span class="st">&quot;&quot;&quot;</span></span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="st">CREATE TABLE source_meta (</span></span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="st">    parent_id TEXT PRIMARY KEY, kind TEXT, state TEXT,</span></span>
-<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="st">    eligible_from TEXT, eligible_until TEXT</span></span>
-<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="st">);</span></span>
-<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a><span class="st">CREATE VIRTUAL TABLE chunks USING fts5(</span></span>
-<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="st">    chunk_id UNINDEXED, parent_id UNINDEXED, body, tokenize=&#39;ascii&#39;</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>visible <span class="op">=</span> {</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    parent: source <span class="cf">for</span> parent, source <span class="kw">in</span> SOURCES.items()</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> caller_groups <span class="op">&amp;</span> source.allowed_groups</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>db <span class="op">=</span> sqlite3.<span class="ex">connect</span>(<span class="st">&quot;:memory:&quot;</span>)</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>db.executescript(<span class="st">&quot;&quot;&quot;</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="st">CREATE TABLE source_meta (</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a><span class="st">    parent_id TEXT PRIMARY KEY, kind TEXT, state TEXT,</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="st">    eligible_from TEXT, eligible_until TEXT</span></span>
 <span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a><span class="st">);</span></span>
-<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;&quot;&quot;</span>)</span>
-<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>db.executemany(<span class="st">&quot;INSERT INTO source_meta VALUES (?, ?, ?, ?, ?)&quot;</span>,</span>
-<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>               [(parent, <span class="op">*</span>meta[:<span class="dv">4</span>]) <span class="cf">for</span> parent, meta <span class="kw">in</span> visible.items()])</span>
-<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>db.executemany(<span class="st">&quot;INSERT INTO chunks VALUES (?, ?, ?)&quot;</span>,</span>
-<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>               [(p[<span class="st">&quot;chunk_id&quot;</span>], p[<span class="st">&quot;parent_id&quot;</span>], p[<span class="st">&quot;body&quot;</span>])</span>
-<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>                <span class="cf">for</span> p <span class="kw">in</span> PASSAGES <span class="cf">if</span> p[<span class="st">&quot;parent_id&quot;</span>] <span class="kw">in</span> visible])</span>
-<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>SQL <span class="op">=</span> <span class="st">&quot;&quot;&quot;</span></span>
-<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a><span class="st">SELECT chunks.chunk_id, bm25(chunks) AS score</span></span>
-<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a><span class="st">FROM chunks JOIN source_meta USING (parent_id)</span></span>
-<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a><span class="st">WHERE chunks MATCH ?</span></span>
-<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a><span class="st">  AND source_meta.kind = &#39;policy&#39;</span></span>
-<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a><span class="st">  AND source_meta.state = &#39;approved&#39;</span></span>
-<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a><span class="st">  AND source_meta.eligible_from &lt;= ?</span></span>
-<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a><span class="st">  AND (source_meta.eligible_until IS NULL</span></span>
-<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a><span class="st">       OR ? &lt; source_meta.eligible_until)</span></span>
-<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a><span class="st">ORDER BY score, chunks.chunk_id</span></span>
-<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a><span class="st">LIMIT ?</span></span>
-<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;&quot;&quot;</span></span>
-<span id="cb9-34"><a href="#cb9-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-35"><a href="#cb9-35" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> day <span class="kw">in</span> (<span class="st">&quot;2026-02-28&quot;</span>, <span class="st">&quot;2025-06-15&quot;</span>):</span>
-<span id="cb9-36"><a href="#cb9-36" aria-hidden="true" tabindex="-1"></a>    results <span class="op">=</span> db.execute(SQL, (<span class="st">&quot;incident OR logs&quot;</span>, day, day, <span class="dv">5</span>)).fetchall()</span>
-<span id="cb9-37"><a href="#cb9-37" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(day, [cid <span class="cf">for</span> cid, score <span class="kw">in</span> results])</span></code></pre></div>
-<p>The current-date result is A followed by B; the historical-date
-result is C alone. B matches <code>incident</code> although it does not
-contain <code>logs</code>. D is visible but excluded because it is
-minutes. E never enters this caller’s index. The result for 1 January
-2026 belongs to the new policy because the historical interval ends
-exclusively at that date.</p>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a><span class="st">CREATE VIRTUAL TABLE chunks USING fts5(</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a><span class="st">    chunk_id UNINDEXED, parent_id UNINDEXED, body, tokenize=&#39;ascii&#39;</span></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a><span class="st">);</span></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;&quot;&quot;</span>)</span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>db.executemany(<span class="st">&quot;&quot;&quot;</span></span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a><span class="st">    INSERT INTO source_meta</span></span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a><span class="st">        (parent_id, kind, state, eligible_from, eligible_until)</span></span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a><span class="st">    VALUES (:parent_id, :kind, :state, :eligible_from, :eligible_until)</span></span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;&quot;&quot;</span>, [</span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>    {<span class="st">&quot;parent_id&quot;</span>: parent, <span class="op">**</span>source._asdict()}</span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> parent, source <span class="kw">in</span> visible.items()</span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>])</span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a>db.executemany(<span class="st">&quot;&quot;&quot;</span></span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a><span class="st">    INSERT INTO chunks (chunk_id, parent_id, body)</span></span>
+<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a><span class="st">    VALUES (:chunk_id, :parent_id, :body)</span></span>
+<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;&quot;&quot;</span>, [</span>
+<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a>    {<span class="st">&quot;chunk_id&quot;</span>: cid, <span class="op">**</span>passage}</span>
+<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> cid, passage <span class="kw">in</span> PASSAGES.items()</span>
+<span id="cb9-34"><a href="#cb9-34" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> passage[<span class="st">&quot;parent_id&quot;</span>] <span class="kw">in</span> visible</span>
+<span id="cb9-35"><a href="#cb9-35" aria-hidden="true" tabindex="-1"></a>])</span>
+<span id="cb9-36"><a href="#cb9-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-37"><a href="#cb9-37" aria-hidden="true" tabindex="-1"></a><span class="co"># Check the index directly, before policy filters can hide a leak.</span></span>
+<span id="cb9-38"><a href="#cb9-38" aria-hidden="true" tabindex="-1"></a>indexed <span class="op">=</span> {cid <span class="cf">for</span> cid, <span class="kw">in</span> db.execute(<span class="st">&quot;SELECT chunk_id FROM chunks&quot;</span>)}</span>
+<span id="cb9-39"><a href="#cb9-39" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> indexed <span class="op">==</span> {A, B, C, D}</span>
+<span id="cb9-40"><a href="#cb9-40" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> E <span class="kw">not</span> <span class="kw">in</span> indexed</span>
+<span id="cb9-41"><a href="#cb9-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-42"><a href="#cb9-42" aria-hidden="true" tabindex="-1"></a>SQL <span class="op">=</span> <span class="st">&quot;&quot;&quot;</span></span>
+<span id="cb9-43"><a href="#cb9-43" aria-hidden="true" tabindex="-1"></a><span class="st">SELECT chunks.chunk_id, bm25(chunks) AS score</span></span>
+<span id="cb9-44"><a href="#cb9-44" aria-hidden="true" tabindex="-1"></a><span class="st">FROM chunks JOIN source_meta USING (parent_id)</span></span>
+<span id="cb9-45"><a href="#cb9-45" aria-hidden="true" tabindex="-1"></a><span class="st">WHERE chunks MATCH :query</span></span>
+<span id="cb9-46"><a href="#cb9-46" aria-hidden="true" tabindex="-1"></a><span class="st">  AND source_meta.kind = &#39;policy&#39;</span></span>
+<span id="cb9-47"><a href="#cb9-47" aria-hidden="true" tabindex="-1"></a><span class="st">  AND source_meta.state = &#39;approved&#39;</span></span>
+<span id="cb9-48"><a href="#cb9-48" aria-hidden="true" tabindex="-1"></a><span class="st">  AND source_meta.eligible_from &lt;= :day</span></span>
+<span id="cb9-49"><a href="#cb9-49" aria-hidden="true" tabindex="-1"></a><span class="st">  AND (source_meta.eligible_until IS NULL</span></span>
+<span id="cb9-50"><a href="#cb9-50" aria-hidden="true" tabindex="-1"></a><span class="st">       OR :day &lt; source_meta.eligible_until)</span></span>
+<span id="cb9-51"><a href="#cb9-51" aria-hidden="true" tabindex="-1"></a><span class="st">ORDER BY score, chunks.chunk_id</span></span>
+<span id="cb9-52"><a href="#cb9-52" aria-hidden="true" tabindex="-1"></a><span class="st">LIMIT :limit</span></span>
+<span id="cb9-53"><a href="#cb9-53" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;&quot;&quot;</span></span>
+<span id="cb9-54"><a href="#cb9-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-55"><a href="#cb9-55" aria-hidden="true" tabindex="-1"></a>expression <span class="op">=</span> <span class="st">&quot;incident OR logs&quot;</span></span>
+<span id="cb9-56"><a href="#cb9-56" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> day <span class="kw">in</span> (<span class="st">&quot;2026-02-28&quot;</span>, <span class="st">&quot;2025-06-15&quot;</span>):</span>
+<span id="cb9-57"><a href="#cb9-57" aria-hidden="true" tabindex="-1"></a>    params <span class="op">=</span> {<span class="st">&quot;query&quot;</span>: expression, <span class="st">&quot;day&quot;</span>: day, <span class="st">&quot;limit&quot;</span>: <span class="dv">5</span>}</span>
+<span id="cb9-58"><a href="#cb9-58" aria-hidden="true" tabindex="-1"></a>    results <span class="op">=</span> db.execute(SQL, params).fetchall()</span>
+<span id="cb9-59"><a href="#cb9-59" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(day, [cid <span class="cf">for</span> cid, score <span class="kw">in</span> results])</span></code></pre></div>
+<p>The named SQL columns bind each value to its field. Both date
+predicates use the same <code>:day</code>. The current-date result is A
+followed by B; the historical-date result is C alone. B matches
+<code>incident</code> although it does not contain <code>logs</code>. D
+is visible but excluded because it is minutes. The index check reads
+every stored ID. A policy-only query could hide E even if the draft had
+been indexed, so the search results alone cannot establish that E stayed
+out. The result for 1 January 2026 belongs to the new policy because the
+historical interval ends exclusively at that date.</p>
 <p>The FTS index contains four passages, including the historical one,
 so its collection statistics differ from the five-passage arithmetic
 example. Date and kind predicates filter eligible rows without
@@ -3591,38 +3648,67 @@ claim about a model. If these rankings were produced by a live pipeline,
 derive them in code and retain the inputs alongside the output.</p>
 <div class="sourceCode" id="cb23"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> statistics <span class="im">import</span> mean</span>
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="co"># A–E are full-ID variables defined with the canonical fixture above.</span></span>
-<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>labels <span class="op">=</span> [{A}, {B}, {A, B}, {C}, {D}, {E}]</span>
-<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>lexical <span class="op">=</span> [[A, D, B], [D, B, A], [A, D, B], [C],</span>
-<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>           [D, A, B], [E, A, B]]</span>
-<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>dense <span class="op">=</span> [[D, A, B], [A, B, D], [D, A, B], [],</span>
-<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>         [D, B, A], [A, B, D]]</span>
-<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>hybrid <span class="op">=</span> [[A, D, B], [A, B, D], [A, D, B], [C],</span>
-<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>          [D, A, B], [A, E, B]]</span>
-<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>reranked <span class="op">=</span> [[A, D, B], [B, A, D], [A, B, D], [C],</span>
-<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a>            [D, A, B], [E, A, B]]</span>
-<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-15"><a href="#cb23-15" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> metrics(ranked, relevant, k<span class="op">=</span><span class="dv">2</span>):</span>
-<span id="cb23-16"><a href="#cb23-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> relevant:</span>
-<span id="cb23-17"><a href="#cb23-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;score no-answer queries separately&quot;</span>)</span>
-<span id="cb23-18"><a href="#cb23-18" aria-hidden="true" tabindex="-1"></a>    top <span class="op">=</span> <span class="bu">list</span>(<span class="bu">dict</span>.fromkeys(ranked))[:k]</span>
-<span id="cb23-19"><a href="#cb23-19" aria-hidden="true" tabindex="-1"></a>    recall <span class="op">=</span> <span class="bu">len</span>(<span class="bu">set</span>(top) <span class="op">&amp;</span> relevant) <span class="op">/</span> <span class="bu">len</span>(relevant)</span>
-<span id="cb23-20"><a href="#cb23-20" aria-hidden="true" tabindex="-1"></a>    rr <span class="op">=</span> <span class="bu">next</span>((<span class="dv">1</span> <span class="op">/</span> rank <span class="cf">for</span> rank, item <span class="kw">in</span> <span class="bu">enumerate</span>(top, <span class="dv">1</span>)</span>
-<span id="cb23-21"><a href="#cb23-21" aria-hidden="true" tabindex="-1"></a>               <span class="cf">if</span> item <span class="kw">in</span> relevant), <span class="fl">0.0</span>)</span>
-<span id="cb23-22"><a href="#cb23-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> recall, rr</span>
-<span id="cb23-23"><a href="#cb23-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-24"><a href="#cb23-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-25"><a href="#cb23-25" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, rankings <span class="kw">in</span> [(<span class="st">&quot;lexical&quot;</span>, lexical), (<span class="st">&quot;dense&quot;</span>, dense),</span>
-<span id="cb23-26"><a href="#cb23-26" aria-hidden="true" tabindex="-1"></a>                       (<span class="st">&quot;hybrid&quot;</span>, hybrid), (<span class="st">&quot;reranked&quot;</span>, reranked)]:</span>
-<span id="cb23-27"><a href="#cb23-27" aria-hidden="true" tabindex="-1"></a>    scores <span class="op">=</span> [metrics(rank, label)</span>
-<span id="cb23-28"><a href="#cb23-28" aria-hidden="true" tabindex="-1"></a>              <span class="cf">for</span> rank, label <span class="kw">in</span> <span class="bu">zip</span>(rankings, labels, strict<span class="op">=</span><span class="va">True</span>)]</span>
-<span id="cb23-29"><a href="#cb23-29" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(name, <span class="ss">f&quot;recall=</span><span class="sc">{</span>mean(s[<span class="dv">0</span>] <span class="cf">for</span> s <span class="kw">in</span> scores)<span class="sc">:.4f}</span><span class="ss">&quot;</span>,</span>
-<span id="cb23-30"><a href="#cb23-30" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f&quot;MRR=</span><span class="sc">{</span>mean(s[<span class="dv">1</span>] <span class="cf">for</span> s <span class="kw">in</span> scores)<span class="sc">:.4f}</span><span class="ss">&quot;</span>)</span>
-<span id="cb23-31"><a href="#cb23-31" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-32"><a href="#cb23-32" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> query, (ranked, relevant) <span class="kw">in</span> <span class="bu">enumerate</span>(<span class="bu">zip</span>(hybrid, labels, strict<span class="op">=</span><span class="va">True</span>), <span class="dv">1</span>):</span>
-<span id="cb23-33"><a href="#cb23-33" aria-hidden="true" tabindex="-1"></a>    recall, rr <span class="op">=</span> metrics(ranked, relevant)</span>
-<span id="cb23-34"><a href="#cb23-34" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;Q</span><span class="sc">{</span>query<span class="sc">}</span><span class="ss">: recall=</span><span class="sc">{</span>recall<span class="sc">:.4f}</span><span class="ss">, RR=</span><span class="sc">{</span>rr<span class="sc">:.4f}</span><span class="ss">&quot;</span>)</span></code></pre></div>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Each question carries its own evidence requirement and rankings.</span></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>cases <span class="op">=</span> {</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Q1&quot;</span>: {</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;required&quot;</span>: {A},</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;lexical&quot;</span>: [A, D, B], <span class="st">&quot;dense&quot;</span>: [D, A, B],</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;hybrid&quot;</span>: [A, D, B], <span class="st">&quot;reranked&quot;</span>: [A, D, B],</span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>    },</span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Q2&quot;</span>: {</span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;required&quot;</span>: {B},</span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;lexical&quot;</span>: [D, B, A], <span class="st">&quot;dense&quot;</span>: [A, B, D],</span>
+<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;hybrid&quot;</span>: [A, B, D], <span class="st">&quot;reranked&quot;</span>: [B, A, D],</span>
+<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a>    },</span>
+<span id="cb23-15"><a href="#cb23-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Q3&quot;</span>: {</span>
+<span id="cb23-16"><a href="#cb23-16" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;required&quot;</span>: {A, B},</span>
+<span id="cb23-17"><a href="#cb23-17" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;lexical&quot;</span>: [A, D, B], <span class="st">&quot;dense&quot;</span>: [D, A, B],</span>
+<span id="cb23-18"><a href="#cb23-18" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;hybrid&quot;</span>: [A, D, B], <span class="st">&quot;reranked&quot;</span>: [A, B, D],</span>
+<span id="cb23-19"><a href="#cb23-19" aria-hidden="true" tabindex="-1"></a>    },</span>
+<span id="cb23-20"><a href="#cb23-20" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Q4&quot;</span>: {</span>
+<span id="cb23-21"><a href="#cb23-21" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;required&quot;</span>: {C},</span>
+<span id="cb23-22"><a href="#cb23-22" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;lexical&quot;</span>: [C], <span class="st">&quot;dense&quot;</span>: [],</span>
+<span id="cb23-23"><a href="#cb23-23" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;hybrid&quot;</span>: [C], <span class="st">&quot;reranked&quot;</span>: [C],</span>
+<span id="cb23-24"><a href="#cb23-24" aria-hidden="true" tabindex="-1"></a>    },</span>
+<span id="cb23-25"><a href="#cb23-25" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Q5&quot;</span>: {</span>
+<span id="cb23-26"><a href="#cb23-26" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;required&quot;</span>: {D},</span>
+<span id="cb23-27"><a href="#cb23-27" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;lexical&quot;</span>: [D, A, B], <span class="st">&quot;dense&quot;</span>: [D, B, A],</span>
+<span id="cb23-28"><a href="#cb23-28" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;hybrid&quot;</span>: [D, A, B], <span class="st">&quot;reranked&quot;</span>: [D, A, B],</span>
+<span id="cb23-29"><a href="#cb23-29" aria-hidden="true" tabindex="-1"></a>    },</span>
+<span id="cb23-30"><a href="#cb23-30" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Q6&quot;</span>: {</span>
+<span id="cb23-31"><a href="#cb23-31" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;required&quot;</span>: {E},</span>
+<span id="cb23-32"><a href="#cb23-32" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;lexical&quot;</span>: [E, A, B], <span class="st">&quot;dense&quot;</span>: [A, B, D],</span>
+<span id="cb23-33"><a href="#cb23-33" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;hybrid&quot;</span>: [A, E, B], <span class="st">&quot;reranked&quot;</span>: [E, A, B],</span>
+<span id="cb23-34"><a href="#cb23-34" aria-hidden="true" tabindex="-1"></a>    },</span>
+<span id="cb23-35"><a href="#cb23-35" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb23-36"><a href="#cb23-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-37"><a href="#cb23-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-38"><a href="#cb23-38" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> metrics(ranked, relevant, k<span class="op">=</span><span class="dv">2</span>):</span>
+<span id="cb23-39"><a href="#cb23-39" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> relevant:</span>
+<span id="cb23-40"><a href="#cb23-40" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;score no-answer queries separately&quot;</span>)</span>
+<span id="cb23-41"><a href="#cb23-41" aria-hidden="true" tabindex="-1"></a>    top <span class="op">=</span> <span class="bu">list</span>(<span class="bu">dict</span>.fromkeys(ranked))[:k]</span>
+<span id="cb23-42"><a href="#cb23-42" aria-hidden="true" tabindex="-1"></a>    recall <span class="op">=</span> <span class="bu">len</span>(<span class="bu">set</span>(top) <span class="op">&amp;</span> relevant) <span class="op">/</span> <span class="bu">len</span>(relevant)</span>
+<span id="cb23-43"><a href="#cb23-43" aria-hidden="true" tabindex="-1"></a>    rr <span class="op">=</span> <span class="bu">next</span>((<span class="dv">1</span> <span class="op">/</span> rank <span class="cf">for</span> rank, item <span class="kw">in</span> <span class="bu">enumerate</span>(top, <span class="dv">1</span>)</span>
+<span id="cb23-44"><a href="#cb23-44" aria-hidden="true" tabindex="-1"></a>               <span class="cf">if</span> item <span class="kw">in</span> relevant), <span class="fl">0.0</span>)</span>
+<span id="cb23-45"><a href="#cb23-45" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> recall, rr</span>
+<span id="cb23-46"><a href="#cb23-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-47"><a href="#cb23-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-48"><a href="#cb23-48" aria-hidden="true" tabindex="-1"></a>paths <span class="op">=</span> (<span class="st">&quot;lexical&quot;</span>, <span class="st">&quot;dense&quot;</span>, <span class="st">&quot;hybrid&quot;</span>, <span class="st">&quot;reranked&quot;</span>)</span>
+<span id="cb23-49"><a href="#cb23-49" aria-hidden="true" tabindex="-1"></a>results_by_path <span class="op">=</span> {</span>
+<span id="cb23-50"><a href="#cb23-50" aria-hidden="true" tabindex="-1"></a>    path: {</span>
+<span id="cb23-51"><a href="#cb23-51" aria-hidden="true" tabindex="-1"></a>        query_id: metrics(case[path], case[<span class="st">&quot;required&quot;</span>])</span>
+<span id="cb23-52"><a href="#cb23-52" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> query_id, case <span class="kw">in</span> cases.items()</span>
+<span id="cb23-53"><a href="#cb23-53" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb23-54"><a href="#cb23-54" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> path <span class="kw">in</span> paths</span>
+<span id="cb23-55"><a href="#cb23-55" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb23-56"><a href="#cb23-56" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-57"><a href="#cb23-57" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> path, results <span class="kw">in</span> results_by_path.items():</span>
+<span id="cb23-58"><a href="#cb23-58" aria-hidden="true" tabindex="-1"></a>    macro_recall <span class="op">=</span> mean(recall <span class="cf">for</span> recall, rr <span class="kw">in</span> results.values())</span>
+<span id="cb23-59"><a href="#cb23-59" aria-hidden="true" tabindex="-1"></a>    mrr <span class="op">=</span> mean(rr <span class="cf">for</span> recall, rr <span class="kw">in</span> results.values())</span>
+<span id="cb23-60"><a href="#cb23-60" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(path, <span class="ss">f&quot;recall=</span><span class="sc">{</span>macro_recall<span class="sc">:.4f}</span><span class="ss">&quot;</span>, <span class="ss">f&quot;MRR=</span><span class="sc">{</span>mrr<span class="sc">:.4f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb23-61"><a href="#cb23-61" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-62"><a href="#cb23-62" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> query_id, (recall, rr) <span class="kw">in</span> results_by_path[<span class="st">&quot;hybrid&quot;</span>].items():</span>
+<span id="cb23-63"><a href="#cb23-63" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;</span><span class="sc">{</span>query_id<span class="sc">}</span><span class="ss">: recall=</span><span class="sc">{</span>recall<span class="sc">:.4f}</span><span class="ss">, RR=</span><span class="sc">{</span>rr<span class="sc">:.4f}</span><span class="ss">&quot;</span>)</span></code></pre></div>
 <p>The deterministic fixture output is:</p>
 <pre class="text"><code>lexical recall=0.9167 MRR=0.9167
 dense recall=0.5833 MRR=0.4167
@@ -3634,10 +3720,16 @@ Q3: recall=0.5000, RR=1.0000
 Q4: recall=1.0000, RR=1.0000
 Q5: recall=1.0000, RR=1.0000
 Q6: recall=1.0000, RR=0.5000</code></pre>
-<p>In this fixture, hybrid ranking does not improve recall over lexical
-retrieval and lowers MRR. Reranking improves Q3 only because B was
-retained at candidate rank three. If both first stages were cut to two
-candidates, their Q3 union would contain only A and D; no reordering
+<p>Reorder the question records and each score still follows its query
+ID. Now change only Q3’s hybrid order to A, B, D. Its recall rises from
+<span class="math inline">\(1/2\)</span> to 1, so hybrid macro recall
+rises from <span class="math inline">\(11/12\)</span> to 1. A remains
+first, so Q3’s RR stays at 1 and hybrid MRR stays at <span class="math inline">\(5/6\)</span>. The package now contains both IDs.
+Check the actual text before judging answer support.</p>
+<p>In the original fixture, hybrid ranking does not improve recall over
+lexical retrieval and lowers MRR. Reranking improves Q3 only because B
+was retained at candidate rank three. If both first stages were cut to
+two candidates, their Q3 union would contain only A and D; no reordering
 could recover B. That counterfactual identifies candidate depth as a
 separate intervention from reranking quality.</p>
 <p>For a real ablation, remove one stage at a time and record the
@@ -3748,9 +3840,11 @@ empty list of alternatives as an answerable task.</p>
 <span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>    packed <span class="op">=</span> <span class="bu">set</span>(packed_ids)</span>
 <span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">any</span>(option <span class="op">&lt;=</span> packed <span class="cf">for</span> option <span class="kw">in</span> alternatives)</span>
 <span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> sufficient_ids([A, B], [{A, B}])</span>
-<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="kw">not</span> sufficient_ids([A, D], [{A, B}])</span>
-<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> sufficient_ids([B], [{A}, {B}])</span></code></pre></div>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>q3 <span class="op">=</span> cases[<span class="st">&quot;Q3&quot;</span>]</span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> sufficient_ids(q3[<span class="st">&quot;reranked&quot;</span>][:<span class="dv">2</span>], [q3[<span class="st">&quot;required&quot;</span>]])</span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="kw">not</span> sufficient_ids([A, D], [q3[<span class="st">&quot;required&quot;</span>]])</span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> sufficient_ids([A], [{A}, {B}])</span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> sufficient_ids([B], [{A}, {B}])</span></code></pre></div>
 <p>This checks identity coverage only. A packed A whose exception has
 been clipped still passes an ID check, so span-level or claim-level
 review is necessary. Keep the source text, excerpt offsets, and

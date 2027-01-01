@@ -64,7 +64,7 @@ The following symbols fix the conventions for scoring and evaluation. Each deriv
 
 A lexical token here is an occurrence produced by the stated analyser. It is neither a byte nor necessarily a language-model token. Logarithms in the BM25 calculation are natural logarithms. Source dates are ISO strings in code and metadata; prose dates use the repository's date convention.
 
-Run the Python blocks in source order using a runtime with SQLite FTS5 and `zip(..., strict=True)` support. They use standard-library modules, an in-memory database, and no network calls. The executable examples verify fixture mechanics and arithmetic; they do not run a trained embedding model, reranker, or generator.
+Run the executable Python blocks in source order using a runtime with SQLite FTS5 and `zip(..., strict=True)` support. Skip the pipeline pseudocode in the scale example. The runnable blocks use standard-library modules, an in-memory database, and no network calls. The executable examples verify fixture mechanics and arithmetic; they do not run a trained embedding model, reranker, or generator.
 
 ## From Source Documents to a Searchable Corpus
 
@@ -91,49 +91,67 @@ The following display labels are the only aliases used throughout the primer. Th
 | D | `minutes-2026-02#decision` | Meeting confirmation and documentation request |
 | E | `draft-legal#exception` | Restricted proposal, not effective policy |
 
-The following code is the canonical machine-readable fixture. Its bodies are complete; titles, identifiers, and metadata are separate fields. Short labels A–E appear in explanation, calculation tables, and Python variables whose values are the complete IDs. Persist the full passage IDs in citations, candidate lists, and evaluation labels.
+The following code is the canonical machine-readable fixture. Its bodies are complete; titles, identifiers, and metadata are separate fields. Short labels A–E appear in explanation, calculation tables, and Python variables whose values are the complete IDs. Each row uses its full ID as the key. Reordering the rows leaves the labels, bodies, and digests paired. Persist the full passage IDs in citations, candidate lists, and evaluation labels.
 
 ```python
 from hashlib import sha256
+from typing import NamedTuple
+
+
+class Source(NamedTuple):
+    kind: str
+    state: str
+    eligible_from: str
+    eligible_until: str | None
+    allowed_groups: set[str]
+
 
 SOURCES = {
-    # parent: kind, state, eligible_from, eligible_until, allowed groups
-    "policy-2026-01": (
+    "policy-2026-01": Source(
         "policy", "approved", "2026-01-01", None, {"all-staff"}),
-    "policy-2025-06": (
+    "policy-2025-06": Source(
         "policy", "approved", "2025-06-01", "2026-01-01", {"all-staff"}),
-    "minutes-2026-02": (
+    "minutes-2026-02": Source(
         "minutes", "approved", "2026-02-18", None, {"all-staff"}),
-    "draft-legal": (
+    "draft-legal": Source(
         "proposal", "draft", "2026-02-20", None, {"legal"}),
 }
 
-ROWS = [
-    ("policy-2026-01#retention", "policy-2026-01", "Retention",
-     "Incident logs must be retained for seven years from closure. "
-     "Records under legal hold are excluded from ordinary deletion "
-     "and remain subject to the hold."),
-    ("policy-2026-01#legal-hold", "policy-2026-01", "Legal hold",
-     "When Legal places a hold, preserve the identified incident records "
-     "until Legal releases it. The hold overrides the ordinary seven-year "
-     "deletion schedule."),
-    ("policy-2025-06#retention", "policy-2025-06", "Retention",
-     "Incident logs must be retained for five years from closure. "
-     "This version was superseded by Policy v3 on 1 January 2026."),
-    ("minutes-2026-02#decision", "minutes-2026-02", "Decisions",
-     "The February meeting confirmed seven years for incident logs "
-     "and asked Legal to document the legal-hold exception."),
-    ("draft-legal#exception", "draft-legal", "Exception",
-     "Draft proposal: regional teams may retain incident logs indefinitely "
-     "when a manager approves an exception."),
-]
+A = "policy-2026-01#retention"
+B = "policy-2026-01#legal-hold"
+C = "policy-2025-06#retention"
+D = "minutes-2026-02#decision"
+E = "draft-legal#exception"
 
-PASSAGES = [
-    {"chunk_id": cid, "parent_id": parent, "heading": heading,
-     "body": body, "text_sha256": sha256(body.encode("utf-8")).hexdigest()}
-    for cid, parent, heading, body in ROWS
-]
-A, B, C, D, E = [p["chunk_id"] for p in PASSAGES]
+ROWS = {
+    A: ("policy-2026-01", "Retention",
+        "Incident logs must be retained for seven years from closure. "
+        "Records under legal hold are excluded from ordinary deletion "
+        "and remain subject to the hold."),
+    B: ("policy-2026-01", "Legal hold",
+        "When Legal places a hold, preserve the identified incident records "
+        "until Legal releases it. The hold overrides the ordinary seven-year "
+        "deletion schedule."),
+    C: ("policy-2025-06", "Retention",
+        "Incident logs must be retained for five years from closure. "
+        "This version was superseded by Policy v3 on 1 January 2026."),
+    D: ("minutes-2026-02", "Decisions",
+        "The February meeting confirmed seven years for incident logs "
+        "and asked Legal to document the legal-hold exception."),
+    E: ("draft-legal", "Exception",
+        "Draft proposal: regional teams may retain incident logs indefinitely "
+        "when a manager approves an exception."),
+}
+
+PASSAGES = {
+    cid: {
+        "parent_id": parent,
+        "heading": heading,
+        "body": body,
+        "text_sha256": sha256(body.encode("utf-8")).hexdigest(),
+    }
+    for cid, (parent, heading, body) in ROWS.items()
+}
 ```
 
 For an approved-policy answer on the default date, A and B are eligible. C answers a question within its historical interval. D corroborates a meeting decision but does not acquire the authority of A through a better text score. E is unavailable to the default caller and remains a proposal even for a legal caller. Asking about Legal never changes the caller's groups.
@@ -204,7 +222,7 @@ A chunk is a retrieval unit, not an independent source of authority. Its boundar
 A has 25 whitespace-separated tokens. The following deliberately small windows expose the problem without pretending that 12 tokens is a sensible production target. Punctuation remains attached in this chunking demonstration; the later lexical analyser has a different explicit contract.
 
 ```python
-words = PASSAGES[0]["body"].split()
+words = PASSAGES[A]["body"].split()
 fixed = [" ".join(words[start:start + 12])
          for start in range(0, len(words), 12)]
 print(fixed)
@@ -247,20 +265,22 @@ Run the following after the canonical fixture definition. It accepts structured 
 
 ```python
 def eligible(parent_id, groups, day, kinds=None, approved_only=False):
-    kind, state, start, end, allowed = SOURCES[parent_id]
+    source = SOURCES[parent_id]
     return (
-        bool(groups & allowed)
-        and start <= day
-        and (end is None or day < end)
-        and (kinds is None or kind in kinds)
-        and (not approved_only or state == "approved")
+        bool(groups & source.allowed_groups)
+        and source.eligible_from <= day
+        and (source.eligible_until is None or day < source.eligible_until)
+        and (kinds is None or source.kind in kinds)
+        and (not approved_only or source.state == "approved")
     )
+
 
 def eligible_ids(groups, day, kinds=None, approved_only=False):
     return {
-        p["chunk_id"] for p in PASSAGES
-        if eligible(p["parent_id"], groups, day, kinds, approved_only)
+        cid for cid, passage in PASSAGES.items()
+        if eligible(passage["parent_id"], groups, day, kinds, approved_only)
     }
+
 
 current_policy = eligible_ids(
     {"all-staff"}, "2026-02-28", {"policy"}, approved_only=True)
@@ -275,6 +295,8 @@ assert E not in eligible_ids({"all-staff"}, "2026-02-28")
 assert E in legal_available
 assert E not in eligible_ids(
     {"all-staff", "legal"}, "2026-02-28", {"policy"}, True)
+assert eligible_ids(
+    {"all-staff"}, "2025-12-31", {"policy"}, True) == {C}
 assert eligible_ids(
     {"all-staff"}, "2026-01-01", {"policy"}, True) == {A, B}
 ```
@@ -316,7 +338,10 @@ import re
 def analyse(text):
     return re.findall(r"[a-z0-9]+", text.casefold())
 
-COUNTS = {p["chunk_id"]: Counter(analyse(p["body"])) for p in PASSAGES}
+COUNTS = {
+    cid: Counter(analyse(passage["body"]))
+    for cid, passage in PASSAGES.items()
+}
 POSTINGS = defaultdict(dict)
 for chunk_id, counts in COUNTS.items():
     for term, frequency in counts.items():
@@ -412,12 +437,15 @@ def bm25(chunk_id, query, k1=1.2, b=0.75):
         score += idf * tf * (k1 + 1) / (tf + adjustment)
     return score
 
-ranking = sorted(COUNTS, key=lambda cid: (-bm25(cid, "legal hold"), cid))
+query = "legal hold"
+scores = {cid: bm25(cid, query) for cid in COUNTS}
+ranking = sorted(scores, key=lambda cid: (-scores[cid], cid))
+
 for cid in ranking:
-    print(cid, round(bm25(cid, "legal hold"), 4))
+    print(cid, round(scores[cid], 4))
 ```
 
-The last two passages score zero and are ordered by full ID to make the tie reproducible. A serving retriever would ordinarily exclude zero-match candidates. Scores are neither probabilities nor calibrated measures of support. Changing the indexed collection changes frequencies and average length, even when a particular passage's text stays fixed.
+Change `query` once to rerun both ranking and display. The order uses full-precision scores. For “legal hold”, the last two passages score zero and are ordered by full ID to make the tie reproducible. A serving retriever would ordinarily exclude zero-match candidates. Scores are neither probabilities nor calibrated measures of support. Changing the indexed collection changes frequencies and average length, even when a particular passage's text stays fixed.
 
 ### Python and SQL: An Authorised Lexical Baseline
 
@@ -433,8 +461,11 @@ This executable teaching baseline materialises only sources visible to the defau
 import sqlite3
 
 caller_groups = {"all-staff"}
-visible = {parent: meta for parent, meta in SOURCES.items()
-           if caller_groups.intersection(meta[4])}
+visible = {
+    parent: source for parent, source in SOURCES.items()
+    if caller_groups & source.allowed_groups
+}
+
 db = sqlite3.connect(":memory:")
 db.executescript("""
 CREATE TABLE source_meta (
@@ -445,31 +476,50 @@ CREATE VIRTUAL TABLE chunks USING fts5(
     chunk_id UNINDEXED, parent_id UNINDEXED, body, tokenize='ascii'
 );
 """)
-db.executemany("INSERT INTO source_meta VALUES (?, ?, ?, ?, ?)",
-               [(parent, *meta[:4]) for parent, meta in visible.items()])
-db.executemany("INSERT INTO chunks VALUES (?, ?, ?)",
-               [(p["chunk_id"], p["parent_id"], p["body"])
-                for p in PASSAGES if p["parent_id"] in visible])
+db.executemany("""
+    INSERT INTO source_meta
+        (parent_id, kind, state, eligible_from, eligible_until)
+    VALUES (:parent_id, :kind, :state, :eligible_from, :eligible_until)
+""", [
+    {"parent_id": parent, **source._asdict()}
+    for parent, source in visible.items()
+])
+
+db.executemany("""
+    INSERT INTO chunks (chunk_id, parent_id, body)
+    VALUES (:chunk_id, :parent_id, :body)
+""", [
+    {"chunk_id": cid, **passage}
+    for cid, passage in PASSAGES.items()
+    if passage["parent_id"] in visible
+])
+
+# Check the index directly, before policy filters can hide a leak.
+indexed = {cid for cid, in db.execute("SELECT chunk_id FROM chunks")}
+assert indexed == {A, B, C, D}
+assert E not in indexed
 
 SQL = """
 SELECT chunks.chunk_id, bm25(chunks) AS score
 FROM chunks JOIN source_meta USING (parent_id)
-WHERE chunks MATCH ?
+WHERE chunks MATCH :query
   AND source_meta.kind = 'policy'
   AND source_meta.state = 'approved'
-  AND source_meta.eligible_from <= ?
+  AND source_meta.eligible_from <= :day
   AND (source_meta.eligible_until IS NULL
-       OR ? < source_meta.eligible_until)
+       OR :day < source_meta.eligible_until)
 ORDER BY score, chunks.chunk_id
-LIMIT ?
+LIMIT :limit
 """
 
+expression = "incident OR logs"
 for day in ("2026-02-28", "2025-06-15"):
-    results = db.execute(SQL, ("incident OR logs", day, day, 5)).fetchall()
+    params = {"query": expression, "day": day, "limit": 5}
+    results = db.execute(SQL, params).fetchall()
     print(day, [cid for cid, score in results])
 ```
 
-The current-date result is A followed by B; the historical-date result is C alone. B matches `incident` although it does not contain `logs`. D is visible but excluded because it is minutes. E never enters this caller's index. The result for 1 January 2026 belongs to the new policy because the historical interval ends exclusively at that date.
+The named SQL columns bind each value to its field. Both date predicates use the same `:day`. The current-date result is A followed by B; the historical-date result is C alone. B matches `incident` although it does not contain `logs`. D is visible but excluded because it is minutes. The index check reads every stored ID. A policy-only query could hide E even if the draft had been indexed, so the search results alone cannot establish that E stayed out. The result for 1 January 2026 belongs to the new policy because the historical interval ends exclusively at that date.
 
 The FTS index contains four passages, including the historical one, so its collection statistics differ from the five-passage arithmetic example. Date and kind predicates filter eligible rows without recomputing those statistics. The ASCII tokeniser agrees with our regular expression on these fixture bodies; it does not establish agreement on accented text or other scripts. Record the runtime SQLite version and analyser configuration before comparing real rankings.
 
@@ -1080,16 +1130,39 @@ Use a controlled comparison: the same snapshot, callers, temporal rules, two-pas
 ```python
 from statistics import mean
 
-# A–E are full-ID variables defined with the canonical fixture above.
-labels = [{A}, {B}, {A, B}, {C}, {D}, {E}]
-lexical = [[A, D, B], [D, B, A], [A, D, B], [C],
-           [D, A, B], [E, A, B]]
-dense = [[D, A, B], [A, B, D], [D, A, B], [],
-         [D, B, A], [A, B, D]]
-hybrid = [[A, D, B], [A, B, D], [A, D, B], [C],
-          [D, A, B], [A, E, B]]
-reranked = [[A, D, B], [B, A, D], [A, B, D], [C],
-            [D, A, B], [E, A, B]]
+# Each question carries its own evidence requirement and rankings.
+cases = {
+    "Q1": {
+        "required": {A},
+        "lexical": [A, D, B], "dense": [D, A, B],
+        "hybrid": [A, D, B], "reranked": [A, D, B],
+    },
+    "Q2": {
+        "required": {B},
+        "lexical": [D, B, A], "dense": [A, B, D],
+        "hybrid": [A, B, D], "reranked": [B, A, D],
+    },
+    "Q3": {
+        "required": {A, B},
+        "lexical": [A, D, B], "dense": [D, A, B],
+        "hybrid": [A, D, B], "reranked": [A, B, D],
+    },
+    "Q4": {
+        "required": {C},
+        "lexical": [C], "dense": [],
+        "hybrid": [C], "reranked": [C],
+    },
+    "Q5": {
+        "required": {D},
+        "lexical": [D, A, B], "dense": [D, B, A],
+        "hybrid": [D, A, B], "reranked": [D, A, B],
+    },
+    "Q6": {
+        "required": {E},
+        "lexical": [E, A, B], "dense": [A, B, D],
+        "hybrid": [A, E, B], "reranked": [E, A, B],
+    },
+}
 
 
 def metrics(ranked, relevant, k=2):
@@ -1102,16 +1175,22 @@ def metrics(ranked, relevant, k=2):
     return recall, rr
 
 
-for name, rankings in [("lexical", lexical), ("dense", dense),
-                       ("hybrid", hybrid), ("reranked", reranked)]:
-    scores = [metrics(rank, label)
-              for rank, label in zip(rankings, labels, strict=True)]
-    print(name, f"recall={mean(s[0] for s in scores):.4f}",
-          f"MRR={mean(s[1] for s in scores):.4f}")
+paths = ("lexical", "dense", "hybrid", "reranked")
+results_by_path = {
+    path: {
+        query_id: metrics(case[path], case["required"])
+        for query_id, case in cases.items()
+    }
+    for path in paths
+}
 
-for query, (ranked, relevant) in enumerate(zip(hybrid, labels, strict=True), 1):
-    recall, rr = metrics(ranked, relevant)
-    print(f"Q{query}: recall={recall:.4f}, RR={rr:.4f}")
+for path, results in results_by_path.items():
+    macro_recall = mean(recall for recall, rr in results.values())
+    mrr = mean(rr for recall, rr in results.values())
+    print(path, f"recall={macro_recall:.4f}", f"MRR={mrr:.4f}")
+
+for query_id, (recall, rr) in results_by_path["hybrid"].items():
+    print(f"{query_id}: recall={recall:.4f}, RR={rr:.4f}")
 ```
 
 The deterministic fixture output is:
@@ -1129,7 +1208,9 @@ Q5: recall=1.0000, RR=1.0000
 Q6: recall=1.0000, RR=0.5000
 ```
 
-In this fixture, hybrid ranking does not improve recall over lexical retrieval and lowers MRR. Reranking improves Q3 only because B was retained at candidate rank three. If both first stages were cut to two candidates, their Q3 union would contain only A and D; no reordering could recover B. That counterfactual identifies candidate depth as a separate intervention from reranking quality.
+Reorder the question records and each score still follows its query ID. Now change only Q3’s hybrid order to A, B, D. Its recall rises from $1/2$ to 1, so hybrid macro recall rises from $11/12$ to 1. A remains first, so Q3’s RR stays at 1 and hybrid MRR stays at $5/6$. The package now contains both IDs. Check the actual text before judging answer support.
+
+In the original fixture, hybrid ranking does not improve recall over lexical retrieval and lowers MRR. Reranking improves Q3 only because B was retained at candidate rank three. If both first stages were cut to two candidates, their Q3 union would contain only A and D; no reordering could recover B. That counterfactual identifies candidate depth as a separate intervention from reranking quality.
 
 For a real ablation, remove one stage at a time and record the resulting evidence packages before generation. Compare lexical-only, dense-only, hybrid, and hybrid with reranking. Then hold retrieval fixed while removing compression or changing context packing. A compression test might retain A's seven-year sentence while accidentally dropping its hold exclusion: ranking recall is unchanged, but the usable support changes. Measure stage latency, token use, and failures under representative concurrency; do not attach invented milliseconds to these fixtures.
 
@@ -1168,8 +1249,10 @@ def sufficient_ids(packed_ids, alternatives):
     packed = set(packed_ids)
     return any(option <= packed for option in alternatives)
 
-assert sufficient_ids([A, B], [{A, B}])
-assert not sufficient_ids([A, D], [{A, B}])
+q3 = cases["Q3"]
+assert sufficient_ids(q3["reranked"][:2], [q3["required"]])
+assert not sufficient_ids([A, D], [q3["required"]])
+assert sufficient_ids([A], [{A}, {B}])
 assert sufficient_ids([B], [{A}, {B}])
 ```
 
