@@ -372,6 +372,86 @@
     }
   },
   {
+    "path": "primer_numerical_analysis/primer_numerical_analysis.md",
+    "before_sha256": "d3238e148d0ce6b10fa35e40ef9df79e08349733e530d2d7ec7fc0aa040b51d2",
+    "after_sha256": "da9c030bc52172d0c57f8b9ee2c773de201194f5dc2c95bf0696d25c602c479f",
+    "rationale": "Issue #1086 (numerical solver comparisons) corrects existing examples of solver status, one-panel integration, ODE endpoints and penalty scaling. The same reader tasks, numerical methods, prerequisites and registered teaching cases remain. Three existing root scripts follow the corrected listings. The other changes cover two code labels, the review date and regenerated editions. This bounded correction leaves the primer’s route and scope unchanged.",
+    "assets": {
+      "primer_numerical_analysis/Justfile": {
+        "before_sha256": "67a57acac6075c2f7dcee4f506bac4875a4a51fb7eeb4ddc5327b6d90ef078ae",
+        "after_sha256": "229784244a08865987039db67318694e09d8c605cd4ad018a8652da7fc31e81b"
+      },
+      "primer_numerical_analysis/examples/root_solvers.R": {
+        "before_sha256": "5c9aa132c8a991ecb57d09c6c50287ff9fd8b780550a56044ed1a9ae13db6404",
+        "after_sha256": "25b48aea505022c64f4dd23a74427e56c3237148b321d617eb526678a9f02ab5"
+      },
+      "primer_numerical_analysis/examples/root_solvers.jl": {
+        "before_sha256": "bd9bad54acd4af86a6a0a9b89b70ebe3015891f06860d921b0f29116507cd084",
+        "after_sha256": "ba9616218e388dbde1e0bab6e0a546db390a8fa7de2c8da07cae9f2287fdb260"
+      },
+      "primer_numerical_analysis/examples/root_solvers.py": {
+        "before_sha256": "4e1c6d65f519a835f0f904cebb58dedca348c85ba98e8905deb89152f70b95bd",
+        "after_sha256": "b3a750974448bd7b45bf748677077193941acdb53a83c7b089ddc4a73b0e98e5"
+      },
+      "primer_numerical_analysis/primer_numerical_analysis.html": {
+        "before_sha256": "abadcda0013dadf8f3e80fb5714c02aeffcc7ecc24bcdef61e2ecfd476810026",
+        "after_sha256": "2332d62979e6651191d84d3d0361a92bce07626f64b1444178263076d5d48d15"
+      },
+      "primer_numerical_analysis/primer_numerical_analysis.mathjax.html": {
+        "before_sha256": "abadcda0013dadf8f3e80fb5714c02aeffcc7ecc24bcdef61e2ecfd476810026",
+        "after_sha256": "2332d62979e6651191d84d3d0361a92bce07626f64b1444178263076d5d48d15"
+      },
+      "primer_numerical_analysis/primer_numerical_analysis.mathml.html": {
+        "before_sha256": "92e87785acbcb93b419e7b1216f5dd321a1594659267e600aa1fc45159cabf4b",
+        "after_sha256": "66aaa3f364cfe4388b1fdb9a0ee849db2153571c9ee29521850cc6d14408ab7c"
+      },
+      "primer_numerical_analysis/primer_numerical_analysis.pdf": {
+        "before_sha256": "25b9d4c358ffbfe3158cf0eca382a8f9ee76c42351cf3ff14e7ad8cf7c700c1f",
+        "after_sha256": "52a345deff51185944adc6c0e82aef0ccbe5159980a84fed6524af9241a760dd"
+      }
+    }
+  },
+  {
+    "path": "primer_fluid_mechanics/primer_fluid_mechanics.md",
+    "before_sha256": "c4dae64f3520999bbd0c9e8fcc774f819c86d9c6068f53bceb484d68c4d56b96",
+    "after_sha256": "37989117bb18c94d382520c0357d2ee61edba5ad524a85547acf98d2e2be4dd5",
+    "rationale": "Issue #1087 (fluid mechanics inputs) separates the existing channel geometry and viscosity inputs, keeps Julia’s length function available, and makes the existing periodic update reproducible with fractional values. The same plane-channel assumptions, verification criteria, physical models, reader route and registered cases remain. The three channel scripts match their listings. The other changes cover the review date, local label spacing, punctuation and regenerated editions.",
+    "assets": {
+      "primer_fluid_mechanics/Justfile": {
+        "before_sha256": "bb2a0a822cf6f410ed20991fca70f39103ebe14baf1632602155f890180ae39e",
+        "after_sha256": "c9f0565f863e89e992370c40a6b5498fb7b0ebb29ce2fdb969e0a81e508f7ef7"
+      },
+      "primer_fluid_mechanics/examples/channel_poiseuille.R": {
+        "before_sha256": "bd79cff6e1c13a6eab82d84fb381b6f0cf6b8b43dba206ca64fbab2120859064",
+        "after_sha256": "e9c4b0269c89d6b785b737110a620598c6596813a02ab5dd9d0b1a0e80c7f6a2"
+      },
+      "primer_fluid_mechanics/examples/channel_poiseuille.jl": {
+        "before_sha256": "b99ec4da969093cccf0891137404ba2d7477ba0745c02a98fea9e05724b4f8a2",
+        "after_sha256": "381a1ac08cb876a3bf0b8d501e61e84f962cc8255a43ca348b5002708b55f44c"
+      },
+      "primer_fluid_mechanics/examples/channel_poiseuille.py": {
+        "before_sha256": "6621fe87c3124ff202ad65e25b118799ff30e03ba638def2fea53e34e5b79ba8",
+        "after_sha256": "c42a8c91ea374c137f835d107ea4ad5389c81b58f940282eb6b84496c9775ab7"
+      },
+      "primer_fluid_mechanics/primer_fluid_mechanics.html": {
+        "before_sha256": "9594752964bbf5f69dc0c853cbdfdd66e4e8a1530f190e52daf06a4ebc9b498b",
+        "after_sha256": "71f5d53e5e84863c362874138081f396bd048174b7c10c02432d4d2bc0fb215d"
+      },
+      "primer_fluid_mechanics/primer_fluid_mechanics.mathjax.html": {
+        "before_sha256": "9594752964bbf5f69dc0c853cbdfdd66e4e8a1530f190e52daf06a4ebc9b498b",
+        "after_sha256": "71f5d53e5e84863c362874138081f396bd048174b7c10c02432d4d2bc0fb215d"
+      },
+      "primer_fluid_mechanics/primer_fluid_mechanics.mathml.html": {
+        "before_sha256": "fa8a25b398bc43e33ad2fa86d1adecbabc17ca64859e1525d96fd0d67c85d835",
+        "after_sha256": "9035290dca8a39211ed3a56bb84c30e1736a73393328e2a317a42dfe369bf5f0"
+      },
+      "primer_fluid_mechanics/primer_fluid_mechanics.pdf": {
+        "before_sha256": "eb2f6f2ca183962b6eb06432fd9ee96985a26355e8754f7b43c9e61e74487207",
+        "after_sha256": "b8cb266f301c40bac8cbebf4ef74c9093d5862fa8454434e349422d3e7d2abe4"
+      }
+    }
+  },
+  {
     "path": "primer_ml_optimisation/primer_ml_optimisation.md",
     "before_sha256": "dd91ae3e8dcfff6d1c3cd03e3516058b2b3dfb1a9b0e4c522c1953a49ce30a36",
     "after_sha256": "7e9dd0bf2416b1e3bbebfee3f2491d05f06f536589a47869b879cf49ff6c9f45",
