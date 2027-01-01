@@ -1,8 +1,8 @@
 # Digital Signal Processing: Current Baseline
 
 - Issue and milestone: #1142 (DSP mathematics and layout), one substantive editorial pass.
-- Brief revision: dsp-current-2027-01-01-v2
-- Source revision: e666f75af73ed9bc27bd7e31dbaccab093c5699d
+- Brief revision: dsp-current-2027-01-01-v3
+- Source revision: 310440ebf18d2be3851a777a0696ae0fc1b794c5
 - Tracked path: primer_digital_signal_processing/primer_digital_signal_processing.brief.md
 - Reader: Project owner following the existing signals and systems introduction.
 - Prerequisites: Algebra, functions, complex numbers, elementary calculus, vectors and matrices, with introductory probability helpful for noise.
@@ -28,7 +28,7 @@ Retain the complete range from system models to spatial processing and the paire
 
 ## Outline and Teaching Decisions
 
-Preserve the following sequence and child tasks from the starting outline. The introduction will bring the notation lookup forward before the first derivation. Its short scope, exclusions, prerequisites and signal-chain model remain useful entry points. Keeping notation there gives the reader the conventions as soon as the measurement problem is clear.
+Preserve the following sequence and child tasks from the starting outline. The introduction will bring the notation lookup forward before the first derivation. Its short scope, exclusions, prerequisites and signal-chain model remain useful entry points. Keeping notation there gives the reader the conventions once the measurement problem is clear.
 
 | Section after the introduction | Relationship of the children and reason for the boundary |
 |---|---|
@@ -114,18 +114,29 @@ Requested planning and drafting settings were `gpt-6.3-astra` at high effort for
 
 ## Post-draft teaching-depth checkpoint
 
-- Draft source revision: e666f75af73ed9bc27bd7e31dbaccab093c5699d
+- Draft source revision: 310440ebf18d2be3851a777a0696ae0fc1b794c5
 - Brief revision reviewed: dsp-current-2027-01-01-v1
 
-The plan at `6fb413038d5402ab0a1ed6da28e19c1cea2dd82c` precedes the draft. The v2 record adds explicit metadata and these checkpoints without changing the decisions, tiers, IDs or scope. The following locators refer to the revised Markdown. Earlier outline and evidence locators refer to the starting revision.
+The plan at `6fb413038d5402ab0a1ed6da28e19c1cea2dd82c` precedes the draft. The v2 record added explicit metadata and these checkpoints without changing the decisions, tiers, IDs or scope. The following locators refer to the revised Markdown. Earlier outline and evidence locators refer to the starting revision.
 
 | route_id | brief trace or teaching device | draft locators and transition findings | decision and rationale | scope reduction and effect on reader promise |
 |---|---|---|---|---|
-| chain | Vibration rejection and smaller calibration cases | Lines 207–220 establish which signal is conjugated and how lag is read. Lines 251–269 use a complex tone to separate frequency response from input. Lines 495–611 relate amplitude cells and slope errors to physical limits. Lines 645–856 and 1023–1055 carry phase and scaling from finite sums to bins. Lines 1215–1411 distinguish an accepted delay from a missed settling deadline. Lines 1764–1856 and 1996–2073 preserve sample times and integrate a density. Lines 2669–2768 specify the two seeded signals and the different offline filters. Lines 2769–2902 turn bin-centre sums into named pass and rejection tests on the same interior. Detuning changes the residual. Lines 2903–3065 compare the causal output only against an identically initialised causal batch, then recover the independent 0.35125 power and check the response after warm-up. | Retain. A reader can explain why a power check, an amplitude check and a sample-by-sample comparison answer different questions. Passing at two frequencies leaves the rest of the drift interval open. | None |
+| chain | Vibration rejection and smaller calibration cases | Lines 207–220 establish which signal is conjugated and how lag is read. Lines 251–269 use a complex tone to separate frequency response from input. Line 332 applies that factor to an input spectrum. Lines 495–611 relate amplitude cells and slope errors to physical limits. Lines 618–624 check the sign on one basis product before summing. Lines 645–856 and 1023–1055 carry phase and scaling from finite sums to bins. Lines 1215–1411 distinguish an accepted delay from a missed settling deadline. Lines 1523–1532 carry the unrounded analogue edges back to the specified digital frequencies. Lines 1764–1856 and 1996–2073 preserve sample times and integrate a density. Lines 2669–2768 specify the two seeded signals and the different offline filters. Lines 2769–2902 turn bin-centre sums into named pass and rejection tests on the same interior. Detuning changes the residual. Lines 2903–3065 compare the causal output only against an identically initialised causal batch, then recover the independent 0.35125 power and check the response after warm-up. | Retain. A reader can explain why a power check, an amplitude check and a sample-by-sample comparison answer different questions. Passing at two frequencies leaves the rest of the drift interval open. | None |
 | inference | Projection, recovery and adaptive cancellation | Lines 2104–2159 connect orthogonality and covariance weighting to a conjugated template. Lines 2160–2183 and 2268–2287 show what weak excitation or a small gain does to inversion and why a penalty changes the solution. Lines 2184–2267 take the observed mixture and independent reference through subtraction, cost and a random coefficient update. The mean gives 0.4 then 0.64. Squaring the error update accounts for the fourth moment, so even with zero wanted variance the first residual power is 2.72. A step of 0.2 contracts the mean but grows the second moment. Returning to 0.1 restores contraction under the stated assumptions. | Retain. The reader can reject the frozen-weight prediction of 1.44 and identify which independence and distribution assumptions must be checked before transfer. | None |
 | applications | Distortion, burst reconstruction and transfer to other domains | Lines 2288–2354 separate a physical 200 Hz product from later folding. Lines 2355–2432 compare a 16 ms view of the burst with 64 ms and use local frames to derive the product sum. The two Hann factors give a varying divisor. Lines 2433–2488 check coverage on the retained interval before division. With a full-window hop the Hann zeros block recovery. Padding and a half-window hop restore a positive divisor there. Lines 2489–2571 contrast phase at an amplitude zero, mixer images and spatial aliases with the information retained by those frames. | Retain. The reader can choose a view, recover supported unmodified samples and explain why an edited magnitude alone cannot certify a waveform. | None |
 
 The reference-only `lookup` route at lines 3066–3220 keeps the same ripple and frequency definitions as the introduction. Its level conversion distinguishes doubling power from doubling amplitude. The specialist reading list remains a guide to further work.
+
+### Corrections After Independent Review
+
+The independent review of `e666f75af73ed9bc27bd7e31dbaccab093c5699d` against the v2 checkpoint at `c1410408b0c403f7eb7725c59ce6fe8c092d21d1` exposed a sign error that survived the summed identity. The v3 source keeps the same scope and line numbering. Rechecked the affected passages and their transitions against the adopted plan.
+
+- At lines 618–624 the synthesis vector has positive phase. Conjugating the first vector leaves the second index minus the first in the exponential and geometric numerator. For four samples, indices 0 and 1 give +j at sample 1. Reversing the sign changes this term while both sums vanish. Comparing each product with the revised expression for lengths 1 through 17 gave agreement for all 23,409 terms to within 10⁻¹².
+- Line 332 explains multiplication by the frequency response. Direct convolution and spectral multiplication agreed for a complex input at three angular frequencies. At line 1532 the stop edge rounds to 39,765 rad/s or 6,329 Hz, alongside the 4,094 Hz pass edge. Inverting the unrounded values recovered 4 and 6 kHz.
+- Line 3210 now points to the second edition of Oppenheim, Schafer and Buck on MIT OpenCourseWare. The coordinating session verified the title page. The author checked the resource page and the destination in all three HTML editions.
+- Regenerated all four editions. Comparing every PDF page at 76 dpi showed differences only on pages 17–19, 30–31, 59 and 115. Inspected pages 16–20, 29–32, 58–60 and 114–116 including both neighbouring breaks. The revised explanation and sign test stay with the relevant mathematics. All four automated raster candidates matched the earlier inspected images byte for byte. Browser checks again covered all 15 language groups in each edition and the MathML recovery links.
+
+The code, manifest, generator and figures are unchanged. The execution results below carry forward from v2 after checking that every listing body and locator is identical. The revised source and outputs require independent re-evaluation before release.
 
 ## First-draft reader checkpoint
 
@@ -133,24 +144,24 @@ The reference-only `lookup` route at lines 3066–3220 keeps the same ripple and
 - Subcheck coverage: checked | Read the entire source, including the appendix and reading list, against all 20 matrix rows. Retained all four route IDs and all published fragment IDs.
 - Subcheck reader-depth: checked | Traced the three taught routes above and used the four-point DFT as the comparison for substitutions, intermediate quantities, interpretation and limitations.
 - Subcheck data: checked | Reconstructed durations, grids, units and seeded mixtures. The two random generators need separate results. The deterministic one-second record isolates normalisation and gain from random variation.
-- Subcheck calculations: checked | Direct sums and NumPy inner products agreed at +j and again at −5−2j for a changed complex pair. Reversal conjugated both results. Rechecked lag, weighting, cell signs and overload, ADC and jitter budgets, ripple and order, Gaussian moments by quadrature, two-tone spectra at two amplitudes and Hann overlap. These are selected checks of the derivations.
+- Subcheck calculations: checked | Direct sums and NumPy inner products agreed at +j and again at −5−2j for a changed complex pair. Reversal conjugated both results. Rechecked the individual basis products, prewarping, lag, weighting, cell signs and overload, ADC and jitter budgets, ripple and order, Gaussian moments by quadrature, two-tone spectra at two amplitudes and Hann overlap. These are selected checks of the derivations.
 - Subcheck code: checked | Read all 15 pairs in order and executed both sequences. All bodies match the starting revision. Replayed odd-grid calibration, 32 kHz output, reversed band order and the deliberately failing 193-tap deadline in both languages.
 - Subcheck standalone: checked | Read the complete manifest example and ran `just examples digital_signal_processing`. The Python script checks a separate real-vector identity. The 30 unlabelled teaching listings have no script counterparts. The plot generator is build machinery, exercised by the specialist full build.
 - Subcheck language-presentation: checked | All 15 pairs passed the expected-group browser checks in every HTML edition. Inspected PDF code samples and all 30 label starts in rasters. The label boxes flagged by Poppler have visible clearance.
 - Subcheck figure-coverage: checked | The three retained plots compare alias candidates, leakage and burst resolution. Exact signed errors and nonlinear components benefit from directly comparable table entries.
 - Subcheck figure-presentation: checked | All HTML editions contain three figures. PDF pages 23, 39 and 91 hold complete figures with captions. Read the adjoining pages and the reconstruction lead-in on 92. Small annotations remain in the original artwork.
 - Subcheck issue-progress: checked | The complex counterexample, first-use notation, rate and ripple distinctions, signed table, substitutions and broken transitions in #1142 (DSP mathematics and layout) are addressed. The previous FFT, sampling, band-order and deadline tests are retained.
-- Subcheck acceptance-criteria: checked | Reconciled the source review, calculations, pinned runs and four rendered editions with the issue. The independent whole-primer audit and release decision follow separately. Offline MathJax still needs the recovery link on this browser.
-- Source revision: e666f75af73ed9bc27bd7e31dbaccab093c5699d
+- Subcheck acceptance-criteria: checked | Reconciled the source review, calculations, pinned runs and four rendered editions with the issue. Independent findings and the corresponding repairs are recorded above. Final audit and release decisions follow separately. Offline MathJax still needs the recovery link on this browser.
+- Source revision: 310440ebf18d2be3851a777a0696ae0fc1b794c5
 - Source path: primer_digital_signal_processing/primer_digital_signal_processing.md
-- Source SHA-256: fc3e6252ab3918c3254434720d9f0db6cbbc56a8db2dc3e986950f932d7d6ce4
-- Brief SHA-256: fdbd212cd339d889795cf86235ae1c39c8a0e9964dbde4c8a88e1379da6062b1
+- Source SHA-256: f11c153e3f702cd9696b41d3bc3ac6a49006d678625203410705c35e2a254fdb
+- Brief SHA-256: bd6389673385cf7cea077191575bd47572552abc8fcf41927bd3eb1390bf3ba2
 
-### Code observations
+### Code Observations
 
 The following changes are reading tests. The execution subset is identified above. Each fence implements a local example or a step of the shared interactive calculation. The separate script has no corresponding fence.
 
-- Script revision: e666f75af73ed9bc27bd7e31dbaccab093c5699d
+- Script revision: 310440ebf18d2be3851a777a0696ae0fc1b794c5
 - M2 python | L451 | - | retain | The blank after imports leaves one comparison. The rounding comment belongs on the print line. | Changing both divisors to 12000 moves the 7 kHz alias to 5 kHz. The maximum difference between `x_7k` and `x_3k` becomes nonzero on the same twelve indices.
 - M2 r | L462 | - | retain | The two cosine lines align directly. The final comment identifies the original numerical expectation. | At 12 kHz sampling, the maximum absolute difference between `x_7k` and `x_3k` becomes positive. Both still start at unity on `n`.
 - M2 python | L740 | - | retain | Blank lines separate the transform, folding and two calibrations. The parity comment precedes the branch. | With `nfft` set to 4001 the last `fold` multiplier is two and the last bin contributes about 0.117575 V². Integrating `psd` still gives 0.72 V² on the alternating test.
