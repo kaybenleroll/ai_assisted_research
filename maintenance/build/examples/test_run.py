@@ -2,6 +2,7 @@
 
 import importlib.util
 from pathlib import Path
+import runpy
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -15,6 +16,34 @@ FIXTURE = Path(__file__).parent / "fixtures/primer_runner"
 
 
 class RunnerTests(unittest.TestCase):
+    def test_probe_extracts_only_unique_labelled_fences(self):
+        probe = runpy.run_path(str(MODULE.with_name("probe.py")))
+        extract = probe["extract_listings"]
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "sample.md"
+            source.write_text("answer = 42\n~~~python\nanswer = 42\n~~~\n~~~julia\nanswer = 42\n~~~\n")
+            anchors = {"answer": "answer = 42"}
+            self.assertEqual(extract(source, "julia", anchors), {"answer": "answer = 42\n"})
+            with self.assertRaisesRegex(ValueError, "found 0"):
+                extract(source, "julia", {"other": "answer = 0"})
+            source.write_text(source.read_text() + "~~~julia\nanswer = 42\n~~~\n")
+            with self.assertRaisesRegex(ValueError, "found 2"):
+                extract(source, "julia", anchors)
+
+    def test_probe_supplies_listings_only_in_temporary_output(self):
+        entry = runner.load_manifest(FIXTURE)[2]
+        entry.update(profile="julia-solvers", listings={"case": "println(42)\n"})
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            command = runner.container_command("docker", FIXTURE, entry, output)
+            self.assertIn("localhost/primers-julia-solvers:1.12.7", command)
+            self.assertIn("--network=none", command)
+            self.assertEqual(command[-1], "/out")
+            self.assertEqual((output / "case.jl").read_text(), "println(42)\n")
+            entry["listings"] = {"../escape": "println(42)\n"}
+            with self.assertRaises(runner.ManifestError):
+                runner.container_command("docker", FIXTURE, entry, output)
+
     def test_python_data_profile_command_and_manifest(self):
         with tempfile.TemporaryDirectory(dir=runner.REPO_ROOT) as directory:
             primer = Path(directory)

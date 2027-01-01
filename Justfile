@@ -390,6 +390,13 @@ build-julia-runtime:
 probe-julia-runtime: build-julia-runtime
   {{OCI}} run --rm --network=none {{JULIA_RUNTIME_IMAGE}}
 
+# Build the separate numerical solver environment and check the published Julia examples.
+build-julia-solvers-runtime:
+  {{OCI}} build -t {{JULIA_SOLVERS_RUNTIME_IMAGE}} -f maintenance/build/runtime/julia-solvers/Containerfile maintenance/build/runtime/julia-solvers/
+
+probe-julia-solvers-runtime:
+  python3 -I maintenance/build/examples/probe.py julia-solvers
+
 # Configure hooks and fetch the two images used by primer builds
 setup:
   git config core.hooksPath .githooks

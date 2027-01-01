@@ -10,6 +10,7 @@ R_RUNTIME_IMAGE := env_var_or_default("R_RUNTIME_IMAGE", "localhost/primers-r-ru
 R_GRAPH_RUNTIME_IMAGE := env_var_or_default("R_GRAPH_RUNTIME_IMAGE", "localhost/primers-r-graph-runtime:4.5.3")
 R_SOLVERS_RUNTIME_IMAGE := env_var_or_default("R_SOLVERS_RUNTIME_IMAGE", "localhost/primers-r-solvers:4.5.3")
 JULIA_RUNTIME_IMAGE := env_var_or_default("JULIA_RUNTIME_IMAGE", "localhost/primers-julia-runtime:1.12.7")
+JULIA_SOLVERS_RUNTIME_IMAGE := env_var_or_default("JULIA_SOLVERS_RUNTIME_IMAGE", "localhost/primers-julia-solvers:1.12.7")
 LINT_IMAGE := env_var_or_default("LINT_IMAGE", "localhost/primers-lint:1.51.1")
 
 PYTHON_CHAIN_RUNTIME_IMAGE := env_var_or_default("PYTHON_CHAIN_RUNTIME_IMAGE", "localhost/primers-python-chain:0.10.1")
