@@ -1,0 +1,49 @@
+name: Published runtime probes
+
+on:
+  pull_request:
+    paths:
+      - 'primer_numerical_analysis/primer_numerical_analysis.md'
+      - 'primer_deep_learning/primer_deep_learning.md'
+      - 'maintenance/build/runtime/julia-solvers/**'
+      - 'maintenance/build/runtime/python/**'
+      - 'maintenance/build/examples/**'
+      - 'maintenance/build/images.just'
+      - 'maintenance/scripts/check/primer_markdown.py'
+      - 'Justfile'
+      - '.github/workflows/runtime-probes.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  julia-solvers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      OCI: docker
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 1
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
+      - run: just build-julia-solvers-runtime
+      - run: just probe-julia-solvers-runtime
+
+  deep-learning:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      OCI: docker
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 1
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
+      - run: just build-python-tensorflow-runtime build-python-flax-runtime build-python-transformers-runtime
+      - run: just probe-python-tensorflow-runtime probe-python-flax-runtime probe-python-torch-listings probe-python-transformers-runtime

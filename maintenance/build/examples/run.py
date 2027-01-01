@@ -24,10 +24,14 @@ PROFILES = {
     "python-data": ("python", "PYTHON_DATA_RUNTIME_IMAGE", "localhost/primers-python-data:2.3.3", "python", ".py"),
     "python-duckdb": ("python", "PYTHON_DUCKDB_RUNTIME_IMAGE", "localhost/knowledge-graph-python:1.4.3", "python", ".py"),
     "python-torch": ("python", "PYTHON_TORCH_IMAGE", "localhost/primers-python-torch:2.14.1", "python", ".py"),
+    "python-tensorflow": ("python", "PYTHON_TENSORFLOW_RUNTIME_IMAGE", "localhost/primers-python-tensorflow:2.20.0", "python", ".py"),
+    "python-flax": ("python", "PYTHON_FLAX_RUNTIME_IMAGE", "localhost/primers-python-flax:0.12.2", "python", ".py"),
+    "python-transformers": ("python", "PYTHON_TRANSFORMERS_RUNTIME_IMAGE", "localhost/primers-python-transformers:4.57.3", "python", ".py"),
     "r": ("r", "R_RUNTIME_IMAGE", "localhost/primers-r-runtime:4.5.3", "Rscript", ".R"),
     "r-graph": ("r", "R_GRAPH_RUNTIME_IMAGE", "localhost/primers-r-graph-runtime:4.5.3", "Rscript", ".R"),
     "r-solvers": ("r", "R_SOLVERS_RUNTIME_IMAGE", "localhost/primers-r-solvers:4.5.3", "Rscript", ".R"),
     "julia": ("julia", "JULIA_RUNTIME_IMAGE", "localhost/primers-julia-runtime:1.12.7", "julia", ".jl"),
+    "julia-solvers": ("julia", "JULIA_SOLVERS_RUNTIME_IMAGE", "localhost/primers-julia-solvers:1.12.7", "julia", ".jl"),
 }
 ROOT_FIELDS = {"schema_version", "examples"}
 EXAMPLE_FIELDS = {"id", "language", "profile", "script", "markdown", "fence", "working_dir", "timeout_seconds"}
@@ -187,6 +191,13 @@ def container_command(oci: str, primer: Path, entry: dict, output: Path, repo_ro
     if language == "julia":
         command.append("--project=/opt/primer-julia")
     command.append(container_source)
+    if "listings" in entry:
+        # Only the specialised probes supply this field. Manifest entries cannot.
+        for name, body in entry["listings"].items():
+            if not IDENTIFIER.fullmatch(name):
+                raise ManifestError(f"invalid probe listing name: {name!r}")
+            (output / (name + suffix)).write_text(body, encoding="utf-8")
+        command.extend(["/out", *entry.get("probe_args", ())])
     return command
 
 
@@ -214,8 +225,17 @@ def run_example(oci: str, primer: Path, entry: dict, repo_root: Path = REPO_ROOT
             if completed.stderr:
                 print("stderr:\n" + completed.stderr, file=sys.stderr)
             return False
+        if "listings" in entry and completed.stdout:
+            print(completed.stdout, end="")
         print(f"PASS {entry['id']}")
         return True
+
+
+def container_runtime() -> str:
+    oci = os.environ.get("OCI") or ("podman" if shutil.which("podman") else "docker")
+    if oci not in ("podman", "docker") or not shutil.which(oci):
+        raise ManifestError(f"container runtime unavailable: {oci}")
+    return oci
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -240,9 +260,7 @@ def main(argv: list[str] | None = None) -> int:
             if primer_arg is None:
                 parser.error("a primer directory is required, or use --all")
             primers = [(primer_arg if primer_arg.is_absolute() else repo_root / primer_arg).resolve()]
-        oci = os.environ.get("OCI") or ("podman" if shutil.which("podman") else "docker")
-        if oci not in ("podman", "docker") or not shutil.which(oci):
-            raise ManifestError(f"container runtime unavailable: {oci}")
+        oci = container_runtime()
         for primer in primers:
             entries = load_manifest(primer, repo_root)
             requested = args.example + args.example_pos

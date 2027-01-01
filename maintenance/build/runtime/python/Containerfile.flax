@@ -1,0 +1,15 @@
+ARG BASE_IMAGE=localhost/primers-python-runtime:3.12.15
+FROM ${BASE_IMAGE}
+
+ENV OMP_NUM_THREADS=1 \
+    OPENBLAS_NUM_THREADS=1 \
+    JAX_PLATFORMS=cpu
+
+COPY flax-requirements.lock /tmp/requirements.lock
+RUN python -m pip install --no-cache-dir --only-binary=:all: --require-hashes --no-deps \
+        -r /tmp/requirements.lock \
+    && python -m pip check \
+    && rm /tmp/requirements.lock
+
+COPY deep-probe.py /usr/local/bin/primer-python-flax-probe
+ENTRYPOINT ["python", "/usr/local/bin/primer-python-flax-probe", "--profile", "flax"]
