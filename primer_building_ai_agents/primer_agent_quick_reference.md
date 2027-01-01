@@ -46,13 +46,15 @@ Decision summary → Action → Observation → (loop)
 Do not depend on exposing hidden chain-of-thought. Log tool calls, arguments,
 observations, outcomes, and concise decision summaries.
 
-**Code Pattern:**
+**Python-style pseudocode.** The application stops when there is no further action or the step budget runs out. Its handler validates and authorises each request before execution.
+
 ```python
-agent_loop:
-  thought = llm.think(context)
-  action = llm.select_action(thought)
-  observation = execute(action)
-  context.append(observation)
+for step in range(step_limit):
+    action = llm.select_action(context)
+    if action is None:
+        break
+    observation = execute_tool_sync(action)
+    context.append(observation)
 ```
 
 ---
@@ -75,14 +77,17 @@ LLM → Tool Requests → Execution by the configured component → Results → 
 **Cons:** Can hit maximum iterations, hard to reason about long-term outcomes,
 requires explicit authorisation around side effects
 
-**Code Pattern (Pydantic AI):**
+**Pydantic AI example.** Assume a configured agent and an asynchronous search client. The [plain tool decorator](https://pydantic.dev/docs/ai/tools-toolsets/tools/) fits a function that takes no agent context. Calling `search_async(query)` returns a coroutine. Await it to obtain a string.
+
 ```python
-@agent.tool
-async def search(query: str) -> str:
+@agent.tool_plain
+async def search_async(query: str) -> str:
     """Search for information."""
     return await api.search(query)
 
-result = await agent.run("Find info about X", deps=deps)
+
+async def research():
+    return await agent.run("Find info about X")
 ```
 
 ---
@@ -158,13 +163,15 @@ to a separately authorised process.
 
 ### Synchronous Tool Execution
 
-This illustrative loop is for application-executed function calls; a provider-hosted call may already have run before the response arrives.
+These two Python patterns assume application handlers that validate the arguments and enforce the caller’s permissions and tenant boundary. A provider-hosted tool may already have run. The synchronous handler returns a result directly, so the loop finishes each call before starting the next.
+
 ```python
-# Simple: one tool call at a time
-tools_results = []
-for tool_call in response.tool_calls:
-    result = execute_tool(tool_call)
-    tools_results.append(result)
+def run_in_order(response):
+    results = []
+    for tool_call in response.tool_calls:
+        result = execute_tool_sync(tool_call)
+        results.append(result)
+    return results
 ```
 
 **Pros:** Simple, deterministic order
@@ -173,49 +180,53 @@ for tool_call in response.tool_calls:
 ---
 
 ### Parallel Tool Execution
+
+Use a separate asynchronous handler for independent reads. Each call to `execute_tool_async` returns an awaitable. Passing the synchronous results above to [`asyncio.gather`](https://docs.python.org/3.12/library/asyncio-task.html#asyncio.gather) would run the handlers while building the list and leave no awaitables to schedule.
+
 ```python
-# Faster: concurrent execution
 import asyncio
 
-results = await asyncio.gather(
-    *[execute_tool(tc) for tc in response.tool_calls]
-)
+
+async def run_independent_reads(response):
+    pending = [execute_tool_async(call) for call in response.tool_calls]
+    return await asyncio.gather(*pending)
 ```
 
-**Pros:** Fast for independent tools
-**Cons:** Non-deterministic completion order, harder to debug; never parallelize calls with ordering or shared-state dependencies
+**Pros:** Independent reads can overlap. Successful results retain input order.
+
+**Cons:** Completion order can vary. Keep dependent calls sequential, including those that share mutable state.
 
 ---
 
 ### Tool Validation & Retry
 
-`max_retries` counts corrections after the initial attempt: zero permits one
-attempt, and two permits at most three. Only schema validation failures are
-retried; a tool error returns immediately. Validation must occur before any
-side effect. A timeout after a write leaves its outcome unknown: reconcile it
-or retry only with effective deduplication, rather than assuming it failed.
+`max_retries` counts argument corrections after the first attempt. Zero permits one attempt and two permit at most three. In this sketch the model can revise only the arguments. The application selects the schema for the original tool and checks every revision. Before any side effect the asynchronous handler must recheck the authenticated tenant, authority, and any required approval of the exact action.
+
 ```python
 async def execute_tool_with_retry(tool_call, max_retries=2):
     if max_retries < 0:
         raise ValueError("max_retries must be non-negative")
+
+    tool_name = tool_call.name
+    args = tool_call.args
     for attempt in range(max_retries + 1):
         try:
-            # Validate arguments before execution
-            validated_args = validate_schema(tool_call.args)
+            validated_args = validate_schema(tool_name, args)
         except ValidationError as error:
-            if attempt < max_retries:
-                # Ask LLM to fix arguments
-                corrected = await llm.correct_tool_args(tool_call, error)
-                tool_call = corrected
-            else:
+            if attempt == max_retries:
                 return {"success": False, "error": str(error)}
+            args = await llm.correct_tool_args(tool_name, args, error)
             continue
+
+        # A tool failure must not trigger another argument correction.
         try:
-            result = await execute(tool_call.name, validated_args)
-            return {"success": True, "result": result}
+            result = await execute_validated_async(tool_name, validated_args)
         except ToolError as error:
             return {"success": False, "error": str(error)}
+        return {"success": True, "result": result}
 ```
+
+A tool error ends this loop. A write that times out may already have succeeded. Reconcile its outcome or retry only with effective deduplication.
 
 ---
 
@@ -564,14 +575,20 @@ If saving 500 tokens per task:
 ## Testing Strategy
 
 ### Unit Tests
-```python
-# Test individual tools
-def test_search_tool():
-    result = search("Python agents")
-    assert len(result) > 0
-    assert "relevance_score" in result[0]
 
-# Test error handling
+The synchronous stub returns a list of records with a fixed score. This checks the fixture’s shape only. To test the earlier asynchronous tool, await `search_async(query)` with a fake client and check the returned text. The separate timeout example assumes `asyncio`, pytest, an asynchronous test runner, and a `slow_tool` coroutine that exceeds one second.
+
+```python
+def search_stub(query):
+    return [{"title": query, "relevance_score": 0.9}]
+
+
+def test_search_stub():
+    records = search_stub("Python agents")
+    assert records[0]["relevance_score"] == 0.9
+
+
+# Exercise timeout handling independently of the search stub.
 async def test_tool_timeout():
     with pytest.raises(TimeoutError):
         await asyncio.wait_for(slow_tool(), timeout=1)
@@ -702,4 +719,4 @@ Pass/fail: Average rating >= 4/5
 
 ---
 
-*Last updated: 11 December 2026. Companion to the comprehensive primer's September 2026 framework and product snapshot.*
+*Last updated: 1 January 2027. Companion to the comprehensive primer's September 2026 framework and product snapshot.*
