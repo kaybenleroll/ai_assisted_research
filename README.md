@@ -19,7 +19,7 @@ These are the five most recently reviewed primary documents across the catalogue
 | [Fluid Mechanics](primer_fluid_mechanics/primer_fluid_mechanics.html) · [PDF](primer_fluid_mechanics/primer_fluid_mechanics.pdf) | Quantitative Foundations | 2027-01-01 |
 | [Generalised Linear Models: How the Pieces Fit Together](primer_glm/primer_glm.html) · [PDF](primer_glm/primer_glm.pdf) | Quantitative Foundations | 2027-01-01 |
 | [Numerical Analysis](primer_numerical_analysis/primer_numerical_analysis.html) · [PDF](primer_numerical_analysis/primer_numerical_analysis.pdf) | Quantitative Foundations | 2027-01-01 |
-| [Actuarial Health Insurance: A Practical Primer](primer_actuarial_health_insurance/primer_actuarial_health_insurance.html) · [PDF](primer_actuarial_health_insurance/primer_actuarial_health_insurance.pdf) | Quantitative Foundations | 2026-12-31 |
+| [Optimisation for Machine Learning](primer_ml_optimisation/primer_ml_optimisation.html) · [PDF](primer_ml_optimisation/primer_ml_optimisation.pdf) | Quantitative Foundations | 2027-01-01 |
 
 <!-- END RECENTLY UPDATED -->
 
@@ -68,7 +68,7 @@ These are the five most recently reviewed primary documents across the catalogue
 | [An Actuarial Primer on Life Insurance](primer_actuarial_life_insurance/primer_actuarial_life_insurance.html) · [PDF](primer_actuarial_life_insurance/primer_actuarial_life_insurance.pdf) | 2026-12-31 | Life insurance products, pricing, valuation, experience and risk through practical actuarial cases |
 | [Generalised Linear Models: How the Pieces Fit Together](primer_glm/primer_glm.html) · [PDF](primer_glm/primer_glm.pdf) | 2027-01-01 | GLM logic, inference, ecological models, and model extensions |
 | [Building Knowledge Graphs: From Sources to Verifiable Queries](primer_knowledge_graph/primer_knowledge_graph.html) · [PDF](primer_knowledge_graph/primer_knowledge_graph.pdf) | 2027-01-01 | Knowledge-graph construction from source records through modelling, evidence-backed queries, validation, and repeatable releases |
-| [Optimisation for Machine Learning](primer_ml_optimisation/primer_ml_optimisation.html) · [PDF](primer_ml_optimisation/primer_ml_optimisation.pdf) | 2026-12-07 | Objective formulation, gradients, convexity, numerical methods, neural-network training, and optimisation diagnostics |
+| [Optimisation for Machine Learning](primer_ml_optimisation/primer_ml_optimisation.html) · [PDF](primer_ml_optimisation/primer_ml_optimisation.pdf) | 2027-01-01 | Objective formulation, gradients, convexity, numerical methods, neural-network training, and optimisation diagnostics |
 
 ## Society and Institutions
 
@@ -143,7 +143,7 @@ Original material is released under the [MIT licence](LICENSE). Third-party mate
 | [Numerical Analysis](primer_numerical_analysis/primer_numerical_analysis.html) · [PDF](primer_numerical_analysis/primer_numerical_analysis.pdf) | Quantitative Foundations | 2027-01-01 |
 | [Oh My Zsh: A Practical Guide](primer_ohmyzsh/primer_ohmyzsh.html) · [PDF](primer_ohmyzsh/primer_ohmyzsh.pdf) | Developer Tooling | 2026-12-06 |
 | [OpenClaw](primer_openclaw/primer_openclaw.html) · [PDF](primer_openclaw/primer_openclaw.pdf) | AI Agents and Coding Tools | 2026-12-07 |
-| [Optimisation for Machine Learning](primer_ml_optimisation/primer_ml_optimisation.html) · [PDF](primer_ml_optimisation/primer_ml_optimisation.pdf) | Quantitative Foundations | 2026-12-07 |
+| [Optimisation for Machine Learning](primer_ml_optimisation/primer_ml_optimisation.html) · [PDF](primer_ml_optimisation/primer_ml_optimisation.pdf) | Quantitative Foundations | 2027-01-01 |
 | [Pi Coding Agent](primer_pi_coding_agent/primer_pi_coding_agent.html) · [PDF](primer_pi_coding_agent/primer_pi_coding_agent.pdf) | AI Agents and Coding Tools | 2026-12-07 |
 | [Python for Expert R Users](primer_python_for_r_users/primer_python_for_r_users.html) · [PDF](primer_python_for_r_users/primer_python_for_r_users.pdf) | Developer Tooling | 2026-12-31 |
 | [Running LLMs Locally](primer_research_local_llms/primer-running-llms-locally.html) · [PDF](primer_research_local_llms/primer-running-llms-locally.pdf) | AI Agents and Coding Tools | 2026-12-11 |
