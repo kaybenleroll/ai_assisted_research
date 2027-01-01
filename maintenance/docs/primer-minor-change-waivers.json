@@ -522,5 +522,33 @@
         "after_sha256": "9369d4a0342f7028f765580cb217caab1d5075545f4552575515179cd701c9d9"
       }
     }
+  },
+  {
+    "path": "primer_digital_signal_processing/primer_digital_signal_processing.md",
+    "before_sha256": "f9109c546d9b399e3d18d7c56dcd3910e51ff0fd5ca7bdae0dbd2be5ca39d0f9",
+    "after_sha256": "8d0888d9e2a1a26440d212ba48d209d2df7689e04c4a3bce1919d1c8711585f9",
+    "rationale": "Issue #1125 (DSP FIR settling) corrects the startup test and labels the measurements in one existing Python and R filter comparison. The tap count determines when every tap has seen the step. The acceptance deadline stays at sample index 180. Testing 193 taps exercises that distinction at the existing 2 ms limit. The design method, reader task, specifications, prerequisites, figures, scripts, and other 14 language pairs are unchanged. The review date, local print spacing, three HTML editions, and PDF accompany this example. Independent review verified both languages and the published pair.",
+    "assets": {
+      "primer_digital_signal_processing/Justfile": {
+        "before_sha256": "5bc7e0a6c98438dc2d7e7c74fdc48c0c54d2b6d177d461f85e81bdd5a2d9b4d8",
+        "after_sha256": "ee927d2a94943811c25fbc449560c6f22555d14ecd3e72fce244cf4ae948c263"
+      },
+      "primer_digital_signal_processing/primer_digital_signal_processing.html": {
+        "before_sha256": "498303f98ce13102f1c5751e8c93b724e88b3c658df25f920f1f5cd6a34a6143",
+        "after_sha256": "8ba3e1041cedead6b7e912dc8e95fed5ada388f222653255f0c93bcf15ecbde5"
+      },
+      "primer_digital_signal_processing/primer_digital_signal_processing.mathjax.html": {
+        "before_sha256": "51b8b92e26492d10f74c1183b5317278df45ea511e2b013f168cc8a85491b702",
+        "after_sha256": "60efdb600d2389413106ac528aa1fdb60e2b29e6f3d428b308451cb9e111c172"
+      },
+      "primer_digital_signal_processing/primer_digital_signal_processing.mathml.html": {
+        "before_sha256": "bc5cae2b575dac8d6e3dcff480570fca24a58ed62274b31ea808670c04f62b68",
+        "after_sha256": "30fef73e97eb1d7d1e0b99d6a93e02345d5faae7e626b89d6570d79f4bba58f7"
+      },
+      "primer_digital_signal_processing/primer_digital_signal_processing.pdf": {
+        "before_sha256": "a4921e6f9fafa23b79bd60ebc816032f0242e0de495f90ed2bddbb8ccd857e54",
+        "after_sha256": "67b5192cadcbd03a668d525ac819a2b1e66f83b746a1011c96434838c78d6654"
+      }
+    }
   }
 ]
