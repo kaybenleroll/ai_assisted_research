@@ -640,21 +640,29 @@ set.seed(2026)
 truth <- rep(1:2, each = 20)
 draw <- matrix(runif(40^2), 40, 40)
 for (pq in list(c(0.45, 0.05), c(0.25, 0.20), c(0.25, 0.25))) {
-  prob <- ifelse(outer(truth, truth, "=="), pq[1], pq[2])
+  within <- pq[1]
+  between <- pq[2]
+  prob <- ifelse(outer(truth, truth, "=="), within, between)
   A <- 1 * (draw < prob) * upper.tri(draw)
   A <- A + t(A)
+
+  # Check eligibility before building the normalised operator.
   degree <- rowSums(A)
   stopifnot(all(degree > 0))
   M <- (diag(degree) - A) / sqrt(outer(degree, degree))
   es <- eigen(M, symmetric = TRUE)
   ix <- order(es$values)
   stopifnot(sum(abs(es$values) < 1e-10) == 1L)
+
+  # Embed the rows, then cluster without the truth labels.
   U <- es$vectors[, ix[1:2], drop = FALSE]
   U <- U / sqrt(rowSums(U^2))
   set.seed(2026)
   z <- kmeans(U, centers = 2, nstart = 50)$cluster
+
+  # Allow a global swap only when comparing with the assigned labels.
   matched <- max(sum(z == truth), sum((3L - z) == truth))
-  print(c(p = pq[1], q = pq[2], edges = sum(A) / 2,
+  print(c(p = within, q = between, edges = sum(A) / 2,
           lambda2 = es$values[ix[2]], matched = matched))
 }
 ```
@@ -1387,8 +1395,11 @@ Lsym <- laplacian_matrix(
 
 stopifnot(max(abs(L - t(L))) < 1e-12)
 stopifnot(max(abs(L %*% rep(1, vcount(g)))) < 1e-12)
-eigen(L, symmetric = TRUE, only.values = TRUE)$values
-eigen(Lsym, symmetric = TRUE, only.values = TRUE)$values
+combinatorial <- eigen(L, symmetric = TRUE, only.values = TRUE)$values
+normalised <- eigen(Lsym, symmetric = TRUE, only.values = TRUE)$values
+isolate <- which(strength(g, weights = E(g)$weight) == 0)
+print(list(combinatorial = combinatorial, normalised = normalised,
+           isolate_diagonal = diag(Lsym)[isolate]))
 ```
 
 This example is intentionally dense and small. It contains an isolate, so the package's convention for the symmetric normalised operator must be checked before interpreting the zero eigenvalues. As of November 2026, the [`igraph` Laplacian documentation](https://r.igraph.org/reference/laplacian_matrix.html) describes the symmetric normalisation as $I-D^{-1/2}AD^{-1/2}$, while this primer defines the isolated diagonal through the pseudoinverse convention. For positive-degree vertices the formulas agree; for isolates, state which convention was used and test it rather than assuming that two libraries count null vectors in the same way. The `sparse = FALSE` argument is also deliberate: base R's `eigen()` expects a dense matrix, and converting a large graph this way defeats sparse storage.
@@ -1744,13 +1755,10 @@ ordered <- order(spec$values)
 nonzero <- ordered[spec$values[ordered] > 1e-10]
 mode <- nonzero[1]
 
-tg <- tg |>
-  activate(nodes) |>
-  mutate(
-    spectral_value = spec$vectors[, mode],
-    residual = as.numeric(abs(L %*% spec$vectors[, mode] -
-                              spec$values[mode] * spec$vectors[, mode]))
-  )
+# Fix the arbitrary sign by the value at vertex 1 for this path.
+z <- spec$vectors[, mode]
+if (z[match("1", V(g)$name)] < 0) z <- -z
+residual <- as.numeric(abs(L %*% z - spec$values[mode] * z))
 ```
 
 This R eigenvector selection is connected-example-only: it assumes that `g` is connected and has positive degree at every vertex, so the first eigenvalue above the teaching tolerance is the Fiedler eigenvalue. In production, compute components first, select the declared positive-degree target component, remove or explicitly handle isolates according to the operator policy, and then select the first positive eigenvalue above a scale-aware tolerance within that component. If the target is a fixed component-level Fiedler vector, request the second-smallest eigenpair of that connected component rather than taking a global column by position.
@@ -1761,7 +1769,7 @@ The reliable R workflow is therefore short but strict: construct the graph with 
 
 It is useful to separate three objects in an analysis script. The first is the graph object, which owns vertex identifiers, edge weights, and metadata. The second is the numerical operator, whose row and column order must be explicitly tied to the graph's vertex order. The third is a result table, with one row per vertex and columns for component membership, degree, eigenvector coordinates, residuals, and any downstream labels. Keeping these objects distinct makes it harder for a join or a tidy transformation to reorder a matrix silently.
 
-For example, after calculating an eigenvector in the order returned by `igraph`, attach it only after checking the names or an explicit integer index. A defensible result table can carry both `name` and `matrix_index`, then join diagnostics back to a `tbl_graph` by `name`. Never assume that the order of a filtered or arranged tidy table is still the order used by `laplacian_matrix()`. This is a mundane point, but vertex-order corruption can produce a visually convincing plot with mathematically meaningless coordinates.
+Continue from the five-vertex path above. The first block computes the coordinate and its residual once. The next block attaches both in a single keyed join. The sign convention uses vertex 1, whose coordinate is nonzero on this path. Without it, an equally valid eigenvector can reverse all signs when vertex order changes. A defensible result table can carry both `name` and `matrix_index`, then join diagnostics back to a `tbl_graph` by `name`. Never assume that the order of a filtered or arranged tidy table is still the order used by `laplacian_matrix()`. This is a mundane point, but vertex-order corruption can produce a visually convincing plot with mathematically meaningless coordinates.
 
 ```r
 vertex_index <- tibble::tibble(
@@ -1770,17 +1778,17 @@ vertex_index <- tibble::tibble(
 )
 
 mode_table <- vertex_index |>
-  dplyr::mutate(
-    value = spec$vectors[matrix_index, mode],
-    residual = as.numeric(abs(
-      (L %*% spec$vectors[, mode] - spec$values[mode] *
-         spec$vectors[, mode])[matrix_index]
-    ))
-  )
+  mutate(spectral_value = z[matrix_index],
+         residual = residual[matrix_index])
 
 tg <- tg |>
   activate(nodes) |>
   left_join(mode_table, by = "name")
+node_diagnostics <- as_tibble(tg)
+stopifnot(identical(node_diagnostics$name, V(g)$name),
+          identical(node_diagnostics$matrix_index, seq_len(vcount(g))),
+          max(node_diagnostics$residual) < 1e-10)
+print(node_diagnostics)
 ```
 
 The plot should then be a diagnostic view of a declared result. If the aim is to show the spectral coordinate, pass `x` and `y` explicitly from two calculated modes or construct a layout matrix with the correct row order. If the aim is to inspect the original graph, use a stress or Fruchterman–Reingold layout and say so in the caption. These figures answer different questions and should not share a caption that calls both of them “the graph structure”.
@@ -1789,7 +1797,7 @@ The same separation helps with sparse computation. `igraph` can build a graph fr
 
 Numerical output should be stored with its contract. At minimum, record the vertex order, graph-construction parameters, operator name, normalisation and isolate policy, requested tolerance, solver, number of iterations or convergence status, eigenvalue residuals, and the downstream thresholding rule. A serialised vector without this information is difficult to audit and easy to misinterpret. For a reproducible primer example, the local manifest and deterministic fixture provide this context; for an applied analysis, the same information belongs in the analysis artefact rather than only in a notebook cell.
 
-The following small R pattern makes a spectral sweep explicit. It is intentionally written for a small graph so that each intermediate quantity can be inspected; a production implementation should update boundary weights incrementally rather than recomputing them for every prefix.
+The following small R pattern makes a spectral sweep explicit. Each row scores a prefix of the ordered vertices on the original weighted path. It is intentionally written for a small graph so that each intermediate quantity can be inspected; a production implementation should update boundary weights incrementally rather than recomputing them for every prefix.
 
 ```r
 Lsym <- as.matrix(laplacian_matrix(
@@ -1814,7 +1822,9 @@ conductance <- vapply(prefixes, function(side) {
   boundary / min(sum(degree[side]), sum(degree[outside]))
 }, numeric(1))
 
-data.frame(threshold = seq_len(vcount(g) - 1L), conductance)
+sweep_scores <- data.frame(prefix_size = seq_len(vcount(g) - 1L),
+                           conductance = conductance)
+print(sweep_scores)
 ```
 
 The code is a teaching pattern rather than a general sparse implementation. It is connected-example-only: it uses a tolerance only for the small, unit-scale example, does not define how an isolate should be handled, and selects the smallest positive eigenvalue as the desired mode. In a disconnected graph, compute components first, choose the positive-degree target component explicitly, and apply the same component-level Fiedler policy before forming the sweep coordinate. The value of the snippet is that it exposes the transformation from the symmetric eigenvector to the degree-corrected sweep coordinate instead of hiding it inside a convenience function.
@@ -1913,6 +1923,13 @@ An example output table should include vertex count, edge count, component count
 
 The same construction can be expressed idiomatically in R without hiding the aggregation rule. The fixture is comma-separated, so the example uses base R's `read.csv()` and the file's named `source_airport` and `destination_airport` columns. This reader is available in the pinned runtime without adding a package dependency. The important step is to canonicalise endpoint order only for the undirected variants; the raw directional-looking rows remain available for an audit. Run from the primer directory so the fixture's relative path resolves.
 
+```{=latex}
+% Separate the route example from its lead-in.
+\begingroup
+\csdef{@beforebegin@Shaded@hook}{}
+\vspace{0.8\baselineskip}
+```
+
 ```r {#openflights-r-companion}
 library(dplyr)
 library(igraph)
@@ -1974,6 +1991,10 @@ stopifnot(
 message("R route companion passed: 27 rows, 10 vertices, 17 undirected edges")
 ```
 
+```{=latex}
+\endgroup
+```
+
 The two graph objects share the same vertex universe and differ only in the weight rule. That makes the subsequent comparison interpretable. The assertions check the fixture inventory, vertex order, connectivity, aggregated weights, and node annotations. The [example manifest](examples/manifest.toml) registers this exact published block as `openflights-r-companion` in the pinned `r-graph` runtime; run it from the repository root with `just examples spectral_graph_theory openflights-r-companion`. The Python case supplies the spectral diagnostics and sweep-cut checks, while this R companion verifies graph construction and annotation against the same offline fixture. A `tidygraph` mutation can add a spectral coordinate after the operator has been calculated, while `ggraph(count_graph, layout = "stress")` can inspect labels and components. If the intended figure is a spectral embedding, calculate two eigenvectors and pass a layout data frame in the same vertex order; a stress layout should not be labelled as spectral.
 
 The comparison should be reported as a small table rather than only as two coloured plots. Include the aggregation rule, vertex and edge counts, components, isolates, total volume, $\lambda_2$, the normalised gap, selected threshold, and conductance. Then explain which differences are mathematical consequences of the weight rule and which would require external evidence about aviation. This turns an attractive route-network example into a reproducible lesson about graph construction.
@@ -1994,7 +2015,7 @@ The external affiliation vector is the mapping documented in the [NetworkX datas
 
 The first operator is the symmetric normalised Laplacian. Degrees range from 1 to 17, so comparing boundary weight relative to incident volume is a meaningful alternative to comparing cardinalities alone. We cluster the row-normalised first two eigenvectors, including the stationary zero direction, using two-means with a fixed seed and fifty starts. Separately, we sweep the degree-corrected second eigenvector and select the lowest-conductance prefix. We also compare ordinary two-means on the first two combinatorial eigenvectors, without row normalisation, as an explicitly different relaxation. No affiliation labels select the operator, threshold, or random restart.
 
-The following complete R companion snippet constructs the data, fits both operators, evaluates cuts, joins results to a `tidygraph` by vertex name, and supplies calculated coordinates to `ggraph`. This Karate Club snippet is illustrative and is not registered in the example manifest; the earlier route-case R companion is registered as `openflights-r-companion` and is executable. This snippet needs the `r-graph` package set described above, but no objects from earlier snippets. Its dense matrices and exhaustive prefix scoring are intended for this small graph.
+The following complete R companion snippet constructs the data, fits both operators, evaluates cuts, joins results to a `tidygraph` by vertex name, and supplies calculated coordinates to `ggraph`. The seeded starts use numerical member order, then the labels return to matrix order. Each cut uses the named partition and the binary adjacency. This Karate Club snippet is illustrative and is not registered in the example manifest; the earlier route-case R companion is registered as `openflights-r-companion` and is executable. This snippet needs the `r-graph` package set described above, but no objects from earlier snippets. Its dense matrices and exhaustive prefix scoring are intended for this small graph.
 
 ```{=latex}
 % Keep the shared compact-code hook from overlapping this paragraph.
@@ -2010,6 +2031,8 @@ library(dplyr)
 library(ggraph)
 
 cut_stats <- function(A, group) {
+  stopifnot(!anyDuplicated(names(group)), setequal(rownames(A), names(group)))
+  group <- group[rownames(A)]
   side <- group == group[1]
   d <- rowSums(A)
   boundary <- sum(A[side, !side, drop = FALSE])
@@ -2034,19 +2057,28 @@ spectral_fit <- function(g, normalised = TRUE) {
   Q <- es$vectors[, ix, drop = FALSE]
   tol <- 100 * .Machine$double.eps * max(1, norm(M, "2"))
   stopifnot(sum(abs(values) < tol) == 1L)
+  # Fit in modes 1 and 2, including the zero mode.
   U <- Q[, 1:2, drop = FALSE]
   if (normalised) U <- U / sqrt(rowSums(U^2))
+  # Give the seeded starts a stable member order, then restore matrix order.
+  members <- V(g)$name
+  by_name <- order(as.integer(members))
   set.seed(2026)
-  group <- kmeans(U, centers = 2, nstart = 50)$cluster
+  clustered <- kmeans(U[by_name, , drop = FALSE], centers = 2, nstart = 50)
+  group <- setNames(clustered$cluster, members[by_name])[members]
+
+  # Sweep the second mode independently of the two-means fit.
   f <- if (normalised) Q[, 2] / sqrt(d) else Q[, 2]
-  ord <- order(f, V(g)$name)
+  ord <- order(f, members)
   phi <- vapply(seq_len(vcount(g) - 1L), function(j) {
-    z <- rep(2L, vcount(g))
+    z <- setNames(rep(2L, vcount(g)), members)
     z[ord[seq_len(j)]] <- 1L
     unname(cut_stats(A, z)["conductance"])
   }, numeric(1))
-  best <- rep(2L, vcount(g))
+  best <- setNames(rep(2L, vcount(g)), members)
   best[ord[seq_len(which.min(phi))]] <- 1L
+
+  # Validate the first three eigenpairs before using the fitted labels.
   residual <- max(sqrt(colSums((M %*% Q[, 1:3] -
     sweep(Q[, 1:3], 2, values[1:3], "*"))^2)))
   stopifnot(residual < 1e-10 * max(1, norm(M, "2")))
@@ -2061,18 +2093,22 @@ stopifnot(vcount(g_case) == 34L, ecount(g_case) == 78L)
 fit <- spectral_fit(g_case)
 other <- spectral_fit(g_case, normalised = FALSE)
 hi <- c(1:9, 11:14, 17:18, 20, 22)
-external <- ifelse(seq_len(34) %in% hi, 1L, 2L)
+members <- V(g_case)$name
+external <- setNames(ifelse(as.integer(members) %in% hi, 1L, 2L), members)
+binary_adjacency <- fit$A
 assignments <- list(normalised = fit$group, sweep = fit$best,
                     combinatorial = other$group, external = external)
 for (method in names(assignments)) {
-  z <- assignments[[method]]
+  z <- assignments[[method]][members]
   matched <- max(sum(z == external), sum((3L - z) == external))
-  print(list(method = method, sizes = table(z), matched = matched,
-             cut = cut_stats(fit$A, z)))
+  print(list(method = method, scoring_graph = "binary",
+             sizes = table(z), matched = matched,
+             cut = cut_stats(binary_adjacency, z)))
 }
 print(list(eigenvalues = fit$values[1:4], residual = fit$residual))
 
-result <- tibble(name = V(g_case)$name,
+# Plot modes 2 and 3. Colour and shape use the fit from modes 1 and 2.
+result <- tibble(name = members,
                  matrix_index = seq_len(vcount(g_case)),
                  sx = fit$Q[, 2], sy = fit$Q[, 3],
                  cluster = factor(fit$group))
@@ -2098,7 +2134,7 @@ The display uses the second and third symmetric eigenvectors as two nonconstant 
 In the checked R 4.5.3 graph runtime, the first four normalised eigenvalues are approximately $0$, $0.132272$, $0.287049$, and $0.387313$. The maximum residual among the first three eigenpairs is below $10^{-12}$. Evaluating each proposed partition directly on the original unit-weight adjacency gives the following results; group sizes are unordered, and agreement allows a global swap of the two labels.
 
 | Method | Group Sizes | Crossing Edges | Conductance | Normalised Cut | Affiliation Matches |
-|---|---|---|---|---|---|
+|---------------------------|------------|---------------|----------------------|----------------------|-------------------|
 | Normalised row embedding and two-means | 15 and 19 | 10 | $0.151515$ | $0.262626$ | 32 of 34 |
 | Normalised Fiedler sweep | 16 and 18 | 10 | $0.131579$ | $0.256579$ | 33 of 34 |
 | Combinatorial embedding and two-means | 10 and 24 | 11 | $0.282051$ | $0.376068$ | 27 of 34 |
@@ -2108,16 +2144,31 @@ The normalised two-means group containing member 1 excludes members 3 and 9 from
 
 A weight sensitivity check retains every observed edge but assigns $w_{ij}=1/\sqrt{d_i d_j}$ using the original binary degrees. This is a modelling alternative that discounts edges incident to high-degree members; the new numbers are not measured tie strengths. It also exercises the same workflow on a connected graph with nonuniform positive weights. Run the following continuation after the complete snippet.
 
+```{=latex}
+\begingroup
+\csdef{@beforebegin@Shaded@hook}{}
+\vspace{0.8\baselineskip}
+```
+
 ```r
 g_weighted <- g_case
 ep <- ends(g_weighted, E(g_weighted), names = FALSE)
-d_binary <- rowSums(fit$A)
+d_binary <- rowSums(binary_adjacency)
 E(g_weighted)$weight <- 1 / sqrt(d_binary[ep[, 1]] * d_binary[ep[, 2]])
 weighted_fit <- spectral_fit(g_weighted)
-print(cut_stats(weighted_fit$A, weighted_fit$group))
-print(cut_stats(fit$A, weighted_fit$group))
-print(all(outer(fit$group, fit$group, "==") ==
-          outer(weighted_fit$group, weighted_fit$group, "==")))
+# Hold the partition fixed while changing the scoring graph.
+partition <- weighted_fit$group
+scores <- rbind(degree_reweighted = cut_stats(weighted_fit$A, partition),
+                binary = cut_stats(binary_adjacency, partition))
+print(scores)
+
+same_membership <- all(outer(fit$group, fit$group, "==") ==
+                       outer(partition, partition, "=="))
+print(c(same_membership = same_membership))
+```
+
+```{=latex}
+\endgroup
 ```
 
 For this check the normalised two-means membership is unchanged up to relabelling. Its conductance in the reweighted graph is about $0.100733$; rescoring on the binary graph returns $0.151515$. The first number does not establish an improved community fit, because the scoring graph changed. The unchanged membership is evidence of stability under this particular declared reweighting. It supplies no guarantee for other weights, missing edges, or a different number of groups.
@@ -2186,9 +2237,10 @@ fit_grid <- function(A, tau = NULL) {
 }
 
 mean_pred <- rep(mean(y[observed]), length(y))
-nearest <- which(observed)[apply(
-  distance[held, observed, drop = FALSE], 1, which.min
-)]
+# Ties go to the first observed vertex in matrix order.
+observed_rows <- which(observed)
+nearest_observed <- apply(distance[held, observed, drop = FALSE], 1, which.min)
+nearest <- observed_rows[nearest_observed]
 nearest_pred <- numeric(length(y))
 nearest_pred[held] <- y[nearest]
 print(c(mean_rmse = rmse(mean_pred), nearest_rmse = rmse(nearest_pred)))

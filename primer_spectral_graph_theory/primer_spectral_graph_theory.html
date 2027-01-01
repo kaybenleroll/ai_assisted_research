@@ -861,7 +861,7 @@ font-size: .85rem;
 Diffusion, and Computation</span>
     <button id="contents-toggle" class="contents-toggle" type="button" aria-controls="contents-sidebar" aria-expanded="false" hidden>Contents</button>
 
-    <span class="navbar-meta">11 December 2026</span>
+    <span class="navbar-meta">1 January 2027</span>
     <span class="navbar-meta">Mick Cooney</span>
 
   </header>
@@ -3191,23 +3191,31 @@ the probabilities requires reviewing that policy.</p>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>truth <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="at">each =</span> <span class="dv">20</span>)</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>draw <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">runif</span>(<span class="dv">40</span><span class="sc">^</span><span class="dv">2</span>), <span class="dv">40</span>, <span class="dv">40</span>)</span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (pq <span class="cf">in</span> <span class="fu">list</span>(<span class="fu">c</span>(<span class="fl">0.45</span>, <span class="fl">0.05</span>), <span class="fu">c</span>(<span class="fl">0.25</span>, <span class="fl">0.20</span>), <span class="fu">c</span>(<span class="fl">0.25</span>, <span class="fl">0.25</span>))) {</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  prob <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(<span class="fu">outer</span>(truth, truth, <span class="st">&quot;==&quot;</span>), pq[<span class="dv">1</span>], pq[<span class="dv">2</span>])</span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  A <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">*</span> (draw <span class="sc">&lt;</span> prob) <span class="sc">*</span> <span class="fu">upper.tri</span>(draw)</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  A <span class="ot">&lt;-</span> A <span class="sc">+</span> <span class="fu">t</span>(A)</span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  degree <span class="ot">&lt;-</span> <span class="fu">rowSums</span>(A)</span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="fu">all</span>(degree <span class="sc">&gt;</span> <span class="dv">0</span>))</span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  M <span class="ot">&lt;-</span> (<span class="fu">diag</span>(degree) <span class="sc">-</span> A) <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="fu">outer</span>(degree, degree))</span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  es <span class="ot">&lt;-</span> <span class="fu">eigen</span>(M, <span class="at">symmetric =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  ix <span class="ot">&lt;-</span> <span class="fu">order</span>(es<span class="sc">$</span>values)</span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="fu">sum</span>(<span class="fu">abs</span>(es<span class="sc">$</span>values) <span class="sc">&lt;</span> <span class="fl">1e-10</span>) <span class="sc">==</span> <span class="dv">1</span><span class="dt">L</span>)</span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  U <span class="ot">&lt;-</span> es<span class="sc">$</span>vectors[, ix[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>], drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  U <span class="ot">&lt;-</span> U <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="fu">rowSums</span>(U<span class="sc">^</span><span class="dv">2</span>))</span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>  z <span class="ot">&lt;-</span> <span class="fu">kmeans</span>(U, <span class="at">centers =</span> <span class="dv">2</span>, <span class="at">nstart =</span> <span class="dv">50</span>)<span class="sc">$</span>cluster</span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>  matched <span class="ot">&lt;-</span> <span class="fu">max</span>(<span class="fu">sum</span>(z <span class="sc">==</span> truth), <span class="fu">sum</span>((<span class="dv">3</span><span class="dt">L</span> <span class="sc">-</span> z) <span class="sc">==</span> truth))</span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="fu">c</span>(<span class="at">p =</span> pq[<span class="dv">1</span>], <span class="at">q =</span> pq[<span class="dv">2</span>], <span class="at">edges =</span> <span class="fu">sum</span>(A) <span class="sc">/</span> <span class="dv">2</span>,</span>
-<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>          <span class="at">lambda2 =</span> es<span class="sc">$</span>values[ix[<span class="dv">2</span>]], <span class="at">matched =</span> matched))</span>
-<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  within <span class="ot">&lt;-</span> pq[<span class="dv">1</span>]</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  between <span class="ot">&lt;-</span> pq[<span class="dv">2</span>]</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  prob <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(<span class="fu">outer</span>(truth, truth, <span class="st">&quot;==&quot;</span>), within, between)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  A <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">*</span> (draw <span class="sc">&lt;</span> prob) <span class="sc">*</span> <span class="fu">upper.tri</span>(draw)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  A <span class="ot">&lt;-</span> A <span class="sc">+</span> <span class="fu">t</span>(A)</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Check eligibility before building the normalised operator.</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  degree <span class="ot">&lt;-</span> <span class="fu">rowSums</span>(A)</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="fu">all</span>(degree <span class="sc">&gt;</span> <span class="dv">0</span>))</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  M <span class="ot">&lt;-</span> (<span class="fu">diag</span>(degree) <span class="sc">-</span> A) <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="fu">outer</span>(degree, degree))</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  es <span class="ot">&lt;-</span> <span class="fu">eigen</span>(M, <span class="at">symmetric =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  ix <span class="ot">&lt;-</span> <span class="fu">order</span>(es<span class="sc">$</span>values)</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="fu">sum</span>(<span class="fu">abs</span>(es<span class="sc">$</span>values) <span class="sc">&lt;</span> <span class="fl">1e-10</span>) <span class="sc">==</span> <span class="dv">1</span><span class="dt">L</span>)</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Embed the rows, then cluster without the truth labels.</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>  U <span class="ot">&lt;-</span> es<span class="sc">$</span>vectors[, ix[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>], drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>  U <span class="ot">&lt;-</span> U <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="fu">rowSums</span>(U<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>  z <span class="ot">&lt;-</span> <span class="fu">kmeans</span>(U, <span class="at">centers =</span> <span class="dv">2</span>, <span class="at">nstart =</span> <span class="dv">50</span>)<span class="sc">$</span>cluster</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Allow a global swap only when comparing with the assigned labels.</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>  matched <span class="ot">&lt;-</span> <span class="fu">max</span>(<span class="fu">sum</span>(z <span class="sc">==</span> truth), <span class="fu">sum</span>((<span class="dv">3</span><span class="dt">L</span> <span class="sc">-</span> z) <span class="sc">==</span> truth))</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="fu">c</span>(<span class="at">p =</span> within, <span class="at">q =</span> between, <span class="at">edges =</span> <span class="fu">sum</span>(A) <span class="sc">/</span> <span class="dv">2</span>,</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>          <span class="at">lambda2 =</span> es<span class="sc">$</span>values[ix[<span class="dv">2</span>]], <span class="at">matched =</span> matched))</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
 <p>In the checked R runtime these single draws have 183, 167, and 190
 edges, and the recovered labels match 40, 25, and 21 of the forty
 assigned labels after allowing a global label swap. The three realised
@@ -5185,8 +5193,11 @@ that is invisible in a report.</p>
 <span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">max</span>(<span class="fu">abs</span>(L <span class="sc">-</span> <span class="fu">t</span>(L))) <span class="sc">&lt;</span> <span class="fl">1e-12</span>)</span>
 <span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">max</span>(<span class="fu">abs</span>(L <span class="sc">%*%</span> <span class="fu">rep</span>(<span class="dv">1</span>, <span class="fu">vcount</span>(g)))) <span class="sc">&lt;</span> <span class="fl">1e-12</span>)</span>
-<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a><span class="fu">eigen</span>(L, <span class="at">symmetric =</span> <span class="cn">TRUE</span>, <span class="at">only.values =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>values</span>
-<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a><span class="fu">eigen</span>(Lsym, <span class="at">symmetric =</span> <span class="cn">TRUE</span>, <span class="at">only.values =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>values</span></code></pre></div>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>combinatorial <span class="ot">&lt;-</span> <span class="fu">eigen</span>(L, <span class="at">symmetric =</span> <span class="cn">TRUE</span>, <span class="at">only.values =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>values</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>normalised <span class="ot">&lt;-</span> <span class="fu">eigen</span>(Lsym, <span class="at">symmetric =</span> <span class="cn">TRUE</span>, <span class="at">only.values =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>values</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>isolate <span class="ot">&lt;-</span> <span class="fu">which</span>(<span class="fu">strength</span>(g, <span class="at">weights =</span> <span class="fu">E</span>(g)<span class="sc">$</span>weight) <span class="sc">==</span> <span class="dv">0</span>)</span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">list</span>(<span class="at">combinatorial =</span> combinatorial, <span class="at">normalised =</span> normalised,</span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>           <span class="at">isolate_diagonal =</span> <span class="fu">diag</span>(Lsym)[isolate]))</span></code></pre></div>
 <p>This example is intentionally dense and small. It contains an
 isolate, so the package’s convention for the symmetric normalised
 operator must be checked before interpreting the zero eigenvalues. As of
@@ -6381,13 +6392,10 @@ operator choice:</p>
 <span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>nonzero <span class="ot">&lt;-</span> ordered[spec<span class="sc">$</span>values[ordered] <span class="sc">&gt;</span> <span class="fl">1e-10</span>]</span>
 <span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>mode <span class="ot">&lt;-</span> nonzero[<span class="dv">1</span>]</span>
 <span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>tg <span class="ot">&lt;-</span> tg <span class="sc">|&gt;</span></span>
-<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">activate</span>(nodes) <span class="sc">|&gt;</span></span>
-<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">spectral_value =</span> spec<span class="sc">$</span>vectors[, mode],</span>
-<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">residual =</span> <span class="fu">as.numeric</span>(<span class="fu">abs</span>(L <span class="sc">%*%</span> spec<span class="sc">$</span>vectors[, mode] <span class="sc">-</span></span>
-<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>                              spec<span class="sc">$</span>values[mode] <span class="sc">*</span> spec<span class="sc">$</span>vectors[, mode]))</span>
-<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Fix the arbitrary sign by the value at vertex 1 for this path.</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>z <span class="ot">&lt;-</span> spec<span class="sc">$</span>vectors[, mode]</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (z[<span class="fu">match</span>(<span class="st">&quot;1&quot;</span>, <span class="fu">V</span>(g)<span class="sc">$</span>name)] <span class="sc">&lt;</span> <span class="dv">0</span>) z <span class="ot">&lt;-</span> <span class="sc">-</span>z</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>residual <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">abs</span>(L <span class="sc">%*%</span> z <span class="sc">-</span> spec<span class="sc">$</span>values[mode] <span class="sc">*</span> z))</span></code></pre></div>
 <p>This R eigenvector selection is connected-example-only: it assumes
 that <code>g</code> is connected and has positive degree at every
 vertex, so the first eigenvalue above the teaching tolerance is the
@@ -6429,32 +6437,34 @@ a result table, with one row per vertex and columns for component
 membership, degree, eigenvector coordinates, residuals, and any
 downstream labels. Keeping these objects distinct makes it harder for a
 join or a tidy transformation to reorder a matrix silently.</p>
-<p>For example, after calculating an eigenvector in the order returned
-by <code>igraph</code>, attach it only after checking the names or an
-explicit integer index. A defensible result table can carry both
-<code>name</code> and <code>matrix_index</code>, then join diagnostics
-back to a <code>tbl_graph</code> by <code>name</code>. Never assume that
-the order of a filtered or arranged tidy table is still the order used
-by <code>laplacian_matrix()</code>. This is a mundane point, but
-vertex-order corruption can produce a visually convincing plot with
-mathematically meaningless coordinates.</p>
+<p>Continue from the five-vertex path above. The first block computes
+the coordinate and its residual once. The next block attaches both in a
+single keyed join. The sign convention uses vertex 1, whose coordinate
+is nonzero on this path. Without it, an equally valid eigenvector can
+reverse all signs when vertex order changes. A defensible result table
+can carry both <code>name</code> and <code>matrix_index</code>, then
+join diagnostics back to a <code>tbl_graph</code> by <code>name</code>.
+Never assume that the order of a filtered or arranged tidy table is
+still the order used by <code>laplacian_matrix()</code>. This is a
+mundane point, but vertex-order corruption can produce a visually
+convincing plot with mathematically meaningless coordinates.</p>
 <div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>vertex_index <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tibble</span>(</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">name =</span> <span class="fu">V</span>(g)<span class="sc">$</span>name,</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">matrix_index =</span> <span class="fu">seq_len</span>(<span class="fu">vcount</span>(g))</span>
 <span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>mode_table <span class="ot">&lt;-</span> vertex_index <span class="sc">|&gt;</span></span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(</span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">value =</span> spec<span class="sc">$</span>vectors[matrix_index, mode],</span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">residual =</span> <span class="fu">as.numeric</span>(<span class="fu">abs</span>(</span>
-<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>      (L <span class="sc">%*%</span> spec<span class="sc">$</span>vectors[, mode] <span class="sc">-</span> spec<span class="sc">$</span>values[mode] <span class="sc">*</span></span>
-<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>         spec<span class="sc">$</span>vectors[, mode])[matrix_index]</span>
-<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    ))</span>
-<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>tg <span class="ot">&lt;-</span> tg <span class="sc">|&gt;</span></span>
-<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">activate</span>(nodes) <span class="sc">|&gt;</span></span>
-<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(mode_table, <span class="at">by =</span> <span class="st">&quot;name&quot;</span>)</span></code></pre></div>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">spectral_value =</span> z[matrix_index],</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>         <span class="at">residual =</span> residual[matrix_index])</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>tg <span class="ot">&lt;-</span> tg <span class="sc">|&gt;</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">activate</span>(nodes) <span class="sc">|&gt;</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(mode_table, <span class="at">by =</span> <span class="st">&quot;name&quot;</span>)</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>node_diagnostics <span class="ot">&lt;-</span> <span class="fu">as_tibble</span>(tg)</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(node_diagnostics<span class="sc">$</span>name, <span class="fu">V</span>(g)<span class="sc">$</span>name),</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>          <span class="fu">identical</span>(node_diagnostics<span class="sc">$</span>matrix_index, <span class="fu">seq_len</span>(<span class="fu">vcount</span>(g))),</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>          <span class="fu">max</span>(node_diagnostics<span class="sc">$</span>residual) <span class="sc">&lt;</span> <span class="fl">1e-10</span>)</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(node_diagnostics)</span></code></pre></div>
 <p>The plot should then be a diagnostic view of a declared result. If
 the aim is to show the spectral coordinate, pass <code>x</code> and
 <code>y</code> explicitly from two calculated modes or construct a
@@ -6482,11 +6492,12 @@ reproducible primer example, the local manifest and deterministic
 fixture provide this context; for an applied analysis, the same
 information belongs in the analysis artefact rather than only in a
 notebook cell.</p>
-<p>The following small R pattern makes a spectral sweep explicit. It is
-intentionally written for a small graph so that each intermediate
-quantity can be inspected; a production implementation should update
-boundary weights incrementally rather than recomputing them for every
-prefix.</p>
+<p>The following small R pattern makes a spectral sweep explicit. Each
+row scores a prefix of the ordered vertices on the original weighted
+path. It is intentionally written for a small graph so that each
+intermediate quantity can be inspected; a production implementation
+should update boundary weights incrementally rather than recomputing
+them for every prefix.</p>
 <div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>Lsym <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(<span class="fu">laplacian_matrix</span>(</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  g, <span class="at">weights =</span> <span class="fu">E</span>(g)<span class="sc">$</span>weight, <span class="at">normalization =</span> <span class="st">&quot;symmetric&quot;</span>, <span class="at">sparse =</span> <span class="cn">FALSE</span></span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>))</span>
@@ -6509,7 +6520,9 @@ prefix.</p>
 <span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>  boundary <span class="sc">/</span> <span class="fu">min</span>(<span class="fu">sum</span>(degree[side]), <span class="fu">sum</span>(degree[outside]))</span>
 <span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>}, <span class="fu">numeric</span>(<span class="dv">1</span>))</span>
 <span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">threshold =</span> <span class="fu">seq_len</span>(<span class="fu">vcount</span>(g) <span class="sc">-</span> <span class="dv">1</span><span class="dt">L</span>), conductance)</span></code></pre></div>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a>sweep_scores <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">prefix_size =</span> <span class="fu">seq_len</span>(<span class="fu">vcount</span>(g) <span class="sc">-</span> <span class="dv">1</span><span class="dt">L</span>),</span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a>                           <span class="at">conductance =</span> conductance)</span>
+<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(sweep_scores)</span></code></pre></div>
 <p>The code is a teaching pattern rather than a general sparse
 implementation. It is connected-example-only: it uses a tolerance only
 for the small, unit-scale example, does not define how an isolate should
@@ -6863,7 +6876,9 @@ operator, threshold, or random restart.</p>
 <p>The following complete R companion snippet constructs the data, fits
 both operators, evaluates cuts, joins results to a
 <code>tidygraph</code> by vertex name, and supplies calculated
-coordinates to <code>ggraph</code>. This Karate Club snippet is
+coordinates to <code>ggraph</code>. The seeded starts use numerical
+member order, then the labels return to matrix order. Each cut uses the
+named partition and the binary adjacency. This Karate Club snippet is
 illustrative and is not registered in the example manifest; the earlier
 route-case R companion is registered as
 <code>openflights-r-companion</code> and is executable. This snippet
@@ -6876,83 +6891,98 @@ scoring are intended for this small graph.</p>
 <span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggraph)</span>
 <span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>cut_stats <span class="ot">&lt;-</span> <span class="cf">function</span>(A, group) {</span>
-<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>  side <span class="ot">&lt;-</span> group <span class="sc">==</span> group[<span class="dv">1</span>]</span>
-<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>  d <span class="ot">&lt;-</span> <span class="fu">rowSums</span>(A)</span>
-<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>  boundary <span class="ot">&lt;-</span> <span class="fu">sum</span>(A[side, <span class="sc">!</span>side, <span class="at">drop =</span> <span class="cn">FALSE</span>])</span>
-<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>  volumes <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">sum</span>(d[side]), <span class="fu">sum</span>(d[<span class="sc">!</span>side]))</span>
-<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="fu">all</span>(volumes <span class="sc">&gt;</span> <span class="dv">0</span>))</span>
-<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">boundary =</span> boundary, <span class="at">conductance =</span> boundary <span class="sc">/</span> <span class="fu">min</span>(volumes),</span>
-<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">ncut =</span> <span class="fu">sum</span>(boundary <span class="sc">/</span> volumes))</span>
-<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>spectral_fit <span class="ot">&lt;-</span> <span class="cf">function</span>(g, <span class="at">normalised =</span> <span class="cn">TRUE</span>) {</span>
-<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="fu">is_connected</span>(g), <span class="fu">is_simple</span>(g), <span class="sc">!</span><span class="fu">is_directed</span>(g),</span>
-<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a>            <span class="fu">vcount</span>(g) <span class="sc">&gt;=</span> <span class="dv">3</span><span class="dt">L</span>, <span class="fu">length</span>(<span class="fu">V</span>(g)<span class="sc">$</span>name) <span class="sc">==</span> <span class="fu">vcount</span>(g),</span>
-<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>            <span class="sc">!</span><span class="fu">anyDuplicated</span>(<span class="fu">V</span>(g)<span class="sc">$</span>name), <span class="fu">all</span>(<span class="fu">E</span>(g)<span class="sc">$</span>weight <span class="sc">&gt;</span> <span class="dv">0</span>))</span>
-<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a>  A <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(<span class="fu">as_adjacency_matrix</span>(g, <span class="at">attr =</span> <span class="st">&quot;weight&quot;</span>, <span class="at">sparse =</span> <span class="cn">FALSE</span>))</span>
-<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a>  d <span class="ot">&lt;-</span> <span class="fu">rowSums</span>(A)</span>
-<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="fu">all</span>(d <span class="sc">&gt;</span> <span class="dv">0</span>), <span class="fu">all</span>(<span class="fu">is.finite</span>(A)), <span class="fu">all</span>(A <span class="sc">&gt;=</span> <span class="dv">0</span>))</span>
-<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a>  L <span class="ot">&lt;-</span> <span class="fu">diag</span>(d) <span class="sc">-</span> A</span>
-<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a>  M <span class="ot">&lt;-</span> <span class="cf">if</span> (normalised) L <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="fu">outer</span>(d, d)) <span class="cf">else</span> L</span>
-<span id="cb13-25"><a href="#cb13-25" aria-hidden="true" tabindex="-1"></a>  es <span class="ot">&lt;-</span> <span class="fu">eigen</span>(M, <span class="at">symmetric =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb13-26"><a href="#cb13-26" aria-hidden="true" tabindex="-1"></a>  ix <span class="ot">&lt;-</span> <span class="fu">order</span>(es<span class="sc">$</span>values)</span>
-<span id="cb13-27"><a href="#cb13-27" aria-hidden="true" tabindex="-1"></a>  values <span class="ot">&lt;-</span> es<span class="sc">$</span>values[ix]</span>
-<span id="cb13-28"><a href="#cb13-28" aria-hidden="true" tabindex="-1"></a>  Q <span class="ot">&lt;-</span> es<span class="sc">$</span>vectors[, ix, drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
-<span id="cb13-29"><a href="#cb13-29" aria-hidden="true" tabindex="-1"></a>  tol <span class="ot">&lt;-</span> <span class="dv">100</span> <span class="sc">*</span> .Machine<span class="sc">$</span>double.eps <span class="sc">*</span> <span class="fu">max</span>(<span class="dv">1</span>, <span class="fu">norm</span>(M, <span class="st">&quot;2&quot;</span>))</span>
-<span id="cb13-30"><a href="#cb13-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="fu">sum</span>(<span class="fu">abs</span>(values) <span class="sc">&lt;</span> tol) <span class="sc">==</span> <span class="dv">1</span><span class="dt">L</span>)</span>
-<span id="cb13-31"><a href="#cb13-31" aria-hidden="true" tabindex="-1"></a>  U <span class="ot">&lt;-</span> Q[, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
-<span id="cb13-32"><a href="#cb13-32" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (normalised) U <span class="ot">&lt;-</span> U <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="fu">rowSums</span>(U<span class="sc">^</span><span class="dv">2</span>))</span>
-<span id="cb13-33"><a href="#cb13-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
-<span id="cb13-34"><a href="#cb13-34" aria-hidden="true" tabindex="-1"></a>  group <span class="ot">&lt;-</span> <span class="fu">kmeans</span>(U, <span class="at">centers =</span> <span class="dv">2</span>, <span class="at">nstart =</span> <span class="dv">50</span>)<span class="sc">$</span>cluster</span>
-<span id="cb13-35"><a href="#cb13-35" aria-hidden="true" tabindex="-1"></a>  f <span class="ot">&lt;-</span> <span class="cf">if</span> (normalised) Q[, <span class="dv">2</span>] <span class="sc">/</span> <span class="fu">sqrt</span>(d) <span class="cf">else</span> Q[, <span class="dv">2</span>]</span>
-<span id="cb13-36"><a href="#cb13-36" aria-hidden="true" tabindex="-1"></a>  ord <span class="ot">&lt;-</span> <span class="fu">order</span>(f, <span class="fu">V</span>(g)<span class="sc">$</span>name)</span>
-<span id="cb13-37"><a href="#cb13-37" aria-hidden="true" tabindex="-1"></a>  phi <span class="ot">&lt;-</span> <span class="fu">vapply</span>(<span class="fu">seq_len</span>(<span class="fu">vcount</span>(g) <span class="sc">-</span> <span class="dv">1</span><span class="dt">L</span>), <span class="cf">function</span>(j) {</span>
-<span id="cb13-38"><a href="#cb13-38" aria-hidden="true" tabindex="-1"></a>    z <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="dv">2</span><span class="dt">L</span>, <span class="fu">vcount</span>(g))</span>
-<span id="cb13-39"><a href="#cb13-39" aria-hidden="true" tabindex="-1"></a>    z[ord[<span class="fu">seq_len</span>(j)]] <span class="ot">&lt;-</span> <span class="dv">1</span><span class="dt">L</span></span>
-<span id="cb13-40"><a href="#cb13-40" aria-hidden="true" tabindex="-1"></a>    <span class="fu">unname</span>(<span class="fu">cut_stats</span>(A, z)[<span class="st">&quot;conductance&quot;</span>])</span>
-<span id="cb13-41"><a href="#cb13-41" aria-hidden="true" tabindex="-1"></a>  }, <span class="fu">numeric</span>(<span class="dv">1</span>))</span>
-<span id="cb13-42"><a href="#cb13-42" aria-hidden="true" tabindex="-1"></a>  best <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="dv">2</span><span class="dt">L</span>, <span class="fu">vcount</span>(g))</span>
-<span id="cb13-43"><a href="#cb13-43" aria-hidden="true" tabindex="-1"></a>  best[ord[<span class="fu">seq_len</span>(<span class="fu">which.min</span>(phi))]] <span class="ot">&lt;-</span> <span class="dv">1</span><span class="dt">L</span></span>
-<span id="cb13-44"><a href="#cb13-44" aria-hidden="true" tabindex="-1"></a>  residual <span class="ot">&lt;-</span> <span class="fu">max</span>(<span class="fu">sqrt</span>(<span class="fu">colSums</span>((M <span class="sc">%*%</span> Q[, <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>] <span class="sc">-</span></span>
-<span id="cb13-45"><a href="#cb13-45" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sweep</span>(Q[, <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>], <span class="dv">2</span>, values[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>], <span class="st">&quot;*&quot;</span>))<span class="sc">^</span><span class="dv">2</span>)))</span>
-<span id="cb13-46"><a href="#cb13-46" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(residual <span class="sc">&lt;</span> <span class="fl">1e-10</span> <span class="sc">*</span> <span class="fu">max</span>(<span class="dv">1</span>, <span class="fu">norm</span>(M, <span class="st">&quot;2&quot;</span>)))</span>
-<span id="cb13-47"><a href="#cb13-47" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">A =</span> A, <span class="at">Q =</span> Q, <span class="at">values =</span> values, <span class="at">group =</span> group, <span class="at">best =</span> best,</span>
-<span id="cb13-48"><a href="#cb13-48" aria-hidden="true" tabindex="-1"></a>       <span class="at">residual =</span> residual, <span class="at">sweep_conductance =</span> phi)</span>
-<span id="cb13-49"><a href="#cb13-49" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb13-50"><a href="#cb13-50" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-51"><a href="#cb13-51" aria-hidden="true" tabindex="-1"></a>g_case <span class="ot">&lt;-</span> <span class="fu">make_graph</span>(<span class="st">&quot;Zachary&quot;</span>)</span>
-<span id="cb13-52"><a href="#cb13-52" aria-hidden="true" tabindex="-1"></a><span class="fu">V</span>(g_case)<span class="sc">$</span>name <span class="ot">&lt;-</span> <span class="fu">as.character</span>(<span class="fu">seq_len</span>(<span class="fu">vcount</span>(g_case)))</span>
-<span id="cb13-53"><a href="#cb13-53" aria-hidden="true" tabindex="-1"></a><span class="fu">E</span>(g_case)<span class="sc">$</span>weight <span class="ot">&lt;-</span> <span class="dv">1</span></span>
-<span id="cb13-54"><a href="#cb13-54" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">vcount</span>(g_case) <span class="sc">==</span> <span class="dv">34</span><span class="dt">L</span>, <span class="fu">ecount</span>(g_case) <span class="sc">==</span> <span class="dv">78</span><span class="dt">L</span>)</span>
-<span id="cb13-55"><a href="#cb13-55" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">spectral_fit</span>(g_case)</span>
-<span id="cb13-56"><a href="#cb13-56" aria-hidden="true" tabindex="-1"></a>other <span class="ot">&lt;-</span> <span class="fu">spectral_fit</span>(g_case, <span class="at">normalised =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb13-57"><a href="#cb13-57" aria-hidden="true" tabindex="-1"></a>hi <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">9</span>, <span class="dv">11</span><span class="sc">:</span><span class="dv">14</span>, <span class="dv">17</span><span class="sc">:</span><span class="dv">18</span>, <span class="dv">20</span>, <span class="dv">22</span>)</span>
-<span id="cb13-58"><a href="#cb13-58" aria-hidden="true" tabindex="-1"></a>external <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(<span class="fu">seq_len</span>(<span class="dv">34</span>) <span class="sc">%in%</span> hi, <span class="dv">1</span><span class="dt">L</span>, <span class="dv">2</span><span class="dt">L</span>)</span>
-<span id="cb13-59"><a href="#cb13-59" aria-hidden="true" tabindex="-1"></a>assignments <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">normalised =</span> fit<span class="sc">$</span>group, <span class="at">sweep =</span> fit<span class="sc">$</span>best,</span>
-<span id="cb13-60"><a href="#cb13-60" aria-hidden="true" tabindex="-1"></a>                    <span class="at">combinatorial =</span> other<span class="sc">$</span>group, <span class="at">external =</span> external)</span>
-<span id="cb13-61"><a href="#cb13-61" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (method <span class="cf">in</span> <span class="fu">names</span>(assignments)) {</span>
-<span id="cb13-62"><a href="#cb13-62" aria-hidden="true" tabindex="-1"></a>  z <span class="ot">&lt;-</span> assignments[[method]]</span>
-<span id="cb13-63"><a href="#cb13-63" aria-hidden="true" tabindex="-1"></a>  matched <span class="ot">&lt;-</span> <span class="fu">max</span>(<span class="fu">sum</span>(z <span class="sc">==</span> external), <span class="fu">sum</span>((<span class="dv">3</span><span class="dt">L</span> <span class="sc">-</span> z) <span class="sc">==</span> external))</span>
-<span id="cb13-64"><a href="#cb13-64" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="fu">list</span>(<span class="at">method =</span> method, <span class="at">sizes =</span> <span class="fu">table</span>(z), <span class="at">matched =</span> matched,</span>
-<span id="cb13-65"><a href="#cb13-65" aria-hidden="true" tabindex="-1"></a>             <span class="at">cut =</span> <span class="fu">cut_stats</span>(fit<span class="sc">$</span>A, z)))</span>
-<span id="cb13-66"><a href="#cb13-66" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb13-67"><a href="#cb13-67" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">list</span>(<span class="at">eigenvalues =</span> fit<span class="sc">$</span>values[<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>], <span class="at">residual =</span> fit<span class="sc">$</span>residual))</span>
-<span id="cb13-68"><a href="#cb13-68" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-69"><a href="#cb13-69" aria-hidden="true" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">name =</span> <span class="fu">V</span>(g_case)<span class="sc">$</span>name,</span>
-<span id="cb13-70"><a href="#cb13-70" aria-hidden="true" tabindex="-1"></a>                 <span class="at">matrix_index =</span> <span class="fu">seq_len</span>(<span class="fu">vcount</span>(g_case)),</span>
-<span id="cb13-71"><a href="#cb13-71" aria-hidden="true" tabindex="-1"></a>                 <span class="at">sx =</span> fit<span class="sc">$</span>Q[, <span class="dv">2</span>], <span class="at">sy =</span> fit<span class="sc">$</span>Q[, <span class="dv">3</span>],</span>
-<span id="cb13-72"><a href="#cb13-72" aria-hidden="true" tabindex="-1"></a>                 <span class="at">cluster =</span> <span class="fu">factor</span>(fit<span class="sc">$</span>group))</span>
-<span id="cb13-73"><a href="#cb13-73" aria-hidden="true" tabindex="-1"></a>tg_case <span class="ot">&lt;-</span> <span class="fu">as_tbl_graph</span>(g_case) <span class="sc">|&gt;</span></span>
-<span id="cb13-74"><a href="#cb13-74" aria-hidden="true" tabindex="-1"></a>  <span class="fu">activate</span>(nodes) <span class="sc">|&gt;</span></span>
-<span id="cb13-75"><a href="#cb13-75" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(result, <span class="at">by =</span> <span class="st">&quot;name&quot;</span>)</span>
-<span id="cb13-76"><a href="#cb13-76" aria-hidden="true" tabindex="-1"></a>node_order <span class="ot">&lt;-</span> <span class="fu">as_tibble</span>(tg_case)</span>
-<span id="cb13-77"><a href="#cb13-77" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(node_order<span class="sc">$</span>name, <span class="fu">V</span>(g_case)<span class="sc">$</span>name),</span>
-<span id="cb13-78"><a href="#cb13-78" aria-hidden="true" tabindex="-1"></a>          <span class="fu">identical</span>(node_order<span class="sc">$</span>matrix_index, <span class="fu">seq_len</span>(<span class="fu">vcount</span>(g_case))))</span>
-<span id="cb13-79"><a href="#cb13-79" aria-hidden="true" tabindex="-1"></a>plot_case <span class="ot">&lt;-</span> <span class="fu">ggraph</span>(tg_case, <span class="at">layout =</span> <span class="st">&quot;manual&quot;</span>, <span class="at">x =</span> sx, <span class="at">y =</span> sy) <span class="sc">+</span></span>
-<span id="cb13-80"><a href="#cb13-80" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_edge_link</span>(<span class="at">alpha =</span> <span class="fl">0.25</span>) <span class="sc">+</span></span>
-<span id="cb13-81"><a href="#cb13-81" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_node_point</span>(<span class="fu">aes</span>(<span class="at">colour =</span> cluster, <span class="at">shape =</span> cluster), <span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
-<span id="cb13-82"><a href="#cb13-82" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_graph</span>(<span class="at">base_family =</span> <span class="st">&quot;sans&quot;</span>)</span>
-<span id="cb13-83"><a href="#cb13-83" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(plot_case)</span></code></pre></div>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="sc">!</span><span class="fu">anyDuplicated</span>(<span class="fu">names</span>(group)), <span class="fu">setequal</span>(<span class="fu">rownames</span>(A), <span class="fu">names</span>(group)))</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>  group <span class="ot">&lt;-</span> group[<span class="fu">rownames</span>(A)]</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>  side <span class="ot">&lt;-</span> group <span class="sc">==</span> group[<span class="dv">1</span>]</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>  d <span class="ot">&lt;-</span> <span class="fu">rowSums</span>(A)</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>  boundary <span class="ot">&lt;-</span> <span class="fu">sum</span>(A[side, <span class="sc">!</span>side, <span class="at">drop =</span> <span class="cn">FALSE</span>])</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>  volumes <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">sum</span>(d[side]), <span class="fu">sum</span>(d[<span class="sc">!</span>side]))</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="fu">all</span>(volumes <span class="sc">&gt;</span> <span class="dv">0</span>))</span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">boundary =</span> boundary, <span class="at">conductance =</span> boundary <span class="sc">/</span> <span class="fu">min</span>(volumes),</span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">ncut =</span> <span class="fu">sum</span>(boundary <span class="sc">/</span> volumes))</span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a>spectral_fit <span class="ot">&lt;-</span> <span class="cf">function</span>(g, <span class="at">normalised =</span> <span class="cn">TRUE</span>) {</span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="fu">is_connected</span>(g), <span class="fu">is_simple</span>(g), <span class="sc">!</span><span class="fu">is_directed</span>(g),</span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a>            <span class="fu">vcount</span>(g) <span class="sc">&gt;=</span> <span class="dv">3</span><span class="dt">L</span>, <span class="fu">length</span>(<span class="fu">V</span>(g)<span class="sc">$</span>name) <span class="sc">==</span> <span class="fu">vcount</span>(g),</span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a>            <span class="sc">!</span><span class="fu">anyDuplicated</span>(<span class="fu">V</span>(g)<span class="sc">$</span>name), <span class="fu">all</span>(<span class="fu">E</span>(g)<span class="sc">$</span>weight <span class="sc">&gt;</span> <span class="dv">0</span>))</span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a>  A <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(<span class="fu">as_adjacency_matrix</span>(g, <span class="at">attr =</span> <span class="st">&quot;weight&quot;</span>, <span class="at">sparse =</span> <span class="cn">FALSE</span>))</span>
+<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a>  d <span class="ot">&lt;-</span> <span class="fu">rowSums</span>(A)</span>
+<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="fu">all</span>(d <span class="sc">&gt;</span> <span class="dv">0</span>), <span class="fu">all</span>(<span class="fu">is.finite</span>(A)), <span class="fu">all</span>(A <span class="sc">&gt;=</span> <span class="dv">0</span>))</span>
+<span id="cb13-25"><a href="#cb13-25" aria-hidden="true" tabindex="-1"></a>  L <span class="ot">&lt;-</span> <span class="fu">diag</span>(d) <span class="sc">-</span> A</span>
+<span id="cb13-26"><a href="#cb13-26" aria-hidden="true" tabindex="-1"></a>  M <span class="ot">&lt;-</span> <span class="cf">if</span> (normalised) L <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="fu">outer</span>(d, d)) <span class="cf">else</span> L</span>
+<span id="cb13-27"><a href="#cb13-27" aria-hidden="true" tabindex="-1"></a>  es <span class="ot">&lt;-</span> <span class="fu">eigen</span>(M, <span class="at">symmetric =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb13-28"><a href="#cb13-28" aria-hidden="true" tabindex="-1"></a>  ix <span class="ot">&lt;-</span> <span class="fu">order</span>(es<span class="sc">$</span>values)</span>
+<span id="cb13-29"><a href="#cb13-29" aria-hidden="true" tabindex="-1"></a>  values <span class="ot">&lt;-</span> es<span class="sc">$</span>values[ix]</span>
+<span id="cb13-30"><a href="#cb13-30" aria-hidden="true" tabindex="-1"></a>  Q <span class="ot">&lt;-</span> es<span class="sc">$</span>vectors[, ix, drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
+<span id="cb13-31"><a href="#cb13-31" aria-hidden="true" tabindex="-1"></a>  tol <span class="ot">&lt;-</span> <span class="dv">100</span> <span class="sc">*</span> .Machine<span class="sc">$</span>double.eps <span class="sc">*</span> <span class="fu">max</span>(<span class="dv">1</span>, <span class="fu">norm</span>(M, <span class="st">&quot;2&quot;</span>))</span>
+<span id="cb13-32"><a href="#cb13-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="fu">sum</span>(<span class="fu">abs</span>(values) <span class="sc">&lt;</span> tol) <span class="sc">==</span> <span class="dv">1</span><span class="dt">L</span>)</span>
+<span id="cb13-33"><a href="#cb13-33" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Fit in modes 1 and 2, including the zero mode.</span></span>
+<span id="cb13-34"><a href="#cb13-34" aria-hidden="true" tabindex="-1"></a>  U <span class="ot">&lt;-</span> Q[, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
+<span id="cb13-35"><a href="#cb13-35" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (normalised) U <span class="ot">&lt;-</span> U <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="fu">rowSums</span>(U<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb13-36"><a href="#cb13-36" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Give the seeded starts a stable member order, then restore matrix order.</span></span>
+<span id="cb13-37"><a href="#cb13-37" aria-hidden="true" tabindex="-1"></a>  members <span class="ot">&lt;-</span> <span class="fu">V</span>(g)<span class="sc">$</span>name</span>
+<span id="cb13-38"><a href="#cb13-38" aria-hidden="true" tabindex="-1"></a>  by_name <span class="ot">&lt;-</span> <span class="fu">order</span>(<span class="fu">as.integer</span>(members))</span>
+<span id="cb13-39"><a href="#cb13-39" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb13-40"><a href="#cb13-40" aria-hidden="true" tabindex="-1"></a>  clustered <span class="ot">&lt;-</span> <span class="fu">kmeans</span>(U[by_name, , <span class="at">drop =</span> <span class="cn">FALSE</span>], <span class="at">centers =</span> <span class="dv">2</span>, <span class="at">nstart =</span> <span class="dv">50</span>)</span>
+<span id="cb13-41"><a href="#cb13-41" aria-hidden="true" tabindex="-1"></a>  group <span class="ot">&lt;-</span> <span class="fu">setNames</span>(clustered<span class="sc">$</span>cluster, members[by_name])[members]</span>
+<span id="cb13-42"><a href="#cb13-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-43"><a href="#cb13-43" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Sweep the second mode independently of the two-means fit.</span></span>
+<span id="cb13-44"><a href="#cb13-44" aria-hidden="true" tabindex="-1"></a>  f <span class="ot">&lt;-</span> <span class="cf">if</span> (normalised) Q[, <span class="dv">2</span>] <span class="sc">/</span> <span class="fu">sqrt</span>(d) <span class="cf">else</span> Q[, <span class="dv">2</span>]</span>
+<span id="cb13-45"><a href="#cb13-45" aria-hidden="true" tabindex="-1"></a>  ord <span class="ot">&lt;-</span> <span class="fu">order</span>(f, members)</span>
+<span id="cb13-46"><a href="#cb13-46" aria-hidden="true" tabindex="-1"></a>  phi <span class="ot">&lt;-</span> <span class="fu">vapply</span>(<span class="fu">seq_len</span>(<span class="fu">vcount</span>(g) <span class="sc">-</span> <span class="dv">1</span><span class="dt">L</span>), <span class="cf">function</span>(j) {</span>
+<span id="cb13-47"><a href="#cb13-47" aria-hidden="true" tabindex="-1"></a>    z <span class="ot">&lt;-</span> <span class="fu">setNames</span>(<span class="fu">rep</span>(<span class="dv">2</span><span class="dt">L</span>, <span class="fu">vcount</span>(g)), members)</span>
+<span id="cb13-48"><a href="#cb13-48" aria-hidden="true" tabindex="-1"></a>    z[ord[<span class="fu">seq_len</span>(j)]] <span class="ot">&lt;-</span> <span class="dv">1</span><span class="dt">L</span></span>
+<span id="cb13-49"><a href="#cb13-49" aria-hidden="true" tabindex="-1"></a>    <span class="fu">unname</span>(<span class="fu">cut_stats</span>(A, z)[<span class="st">&quot;conductance&quot;</span>])</span>
+<span id="cb13-50"><a href="#cb13-50" aria-hidden="true" tabindex="-1"></a>  }, <span class="fu">numeric</span>(<span class="dv">1</span>))</span>
+<span id="cb13-51"><a href="#cb13-51" aria-hidden="true" tabindex="-1"></a>  best <span class="ot">&lt;-</span> <span class="fu">setNames</span>(<span class="fu">rep</span>(<span class="dv">2</span><span class="dt">L</span>, <span class="fu">vcount</span>(g)), members)</span>
+<span id="cb13-52"><a href="#cb13-52" aria-hidden="true" tabindex="-1"></a>  best[ord[<span class="fu">seq_len</span>(<span class="fu">which.min</span>(phi))]] <span class="ot">&lt;-</span> <span class="dv">1</span><span class="dt">L</span></span>
+<span id="cb13-53"><a href="#cb13-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-54"><a href="#cb13-54" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Validate the first three eigenpairs before using the fitted labels.</span></span>
+<span id="cb13-55"><a href="#cb13-55" aria-hidden="true" tabindex="-1"></a>  residual <span class="ot">&lt;-</span> <span class="fu">max</span>(<span class="fu">sqrt</span>(<span class="fu">colSums</span>((M <span class="sc">%*%</span> Q[, <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>] <span class="sc">-</span></span>
+<span id="cb13-56"><a href="#cb13-56" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sweep</span>(Q[, <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>], <span class="dv">2</span>, values[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>], <span class="st">&quot;*&quot;</span>))<span class="sc">^</span><span class="dv">2</span>)))</span>
+<span id="cb13-57"><a href="#cb13-57" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(residual <span class="sc">&lt;</span> <span class="fl">1e-10</span> <span class="sc">*</span> <span class="fu">max</span>(<span class="dv">1</span>, <span class="fu">norm</span>(M, <span class="st">&quot;2&quot;</span>)))</span>
+<span id="cb13-58"><a href="#cb13-58" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">A =</span> A, <span class="at">Q =</span> Q, <span class="at">values =</span> values, <span class="at">group =</span> group, <span class="at">best =</span> best,</span>
+<span id="cb13-59"><a href="#cb13-59" aria-hidden="true" tabindex="-1"></a>       <span class="at">residual =</span> residual, <span class="at">sweep_conductance =</span> phi)</span>
+<span id="cb13-60"><a href="#cb13-60" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb13-61"><a href="#cb13-61" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-62"><a href="#cb13-62" aria-hidden="true" tabindex="-1"></a>g_case <span class="ot">&lt;-</span> <span class="fu">make_graph</span>(<span class="st">&quot;Zachary&quot;</span>)</span>
+<span id="cb13-63"><a href="#cb13-63" aria-hidden="true" tabindex="-1"></a><span class="fu">V</span>(g_case)<span class="sc">$</span>name <span class="ot">&lt;-</span> <span class="fu">as.character</span>(<span class="fu">seq_len</span>(<span class="fu">vcount</span>(g_case)))</span>
+<span id="cb13-64"><a href="#cb13-64" aria-hidden="true" tabindex="-1"></a><span class="fu">E</span>(g_case)<span class="sc">$</span>weight <span class="ot">&lt;-</span> <span class="dv">1</span></span>
+<span id="cb13-65"><a href="#cb13-65" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">vcount</span>(g_case) <span class="sc">==</span> <span class="dv">34</span><span class="dt">L</span>, <span class="fu">ecount</span>(g_case) <span class="sc">==</span> <span class="dv">78</span><span class="dt">L</span>)</span>
+<span id="cb13-66"><a href="#cb13-66" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">spectral_fit</span>(g_case)</span>
+<span id="cb13-67"><a href="#cb13-67" aria-hidden="true" tabindex="-1"></a>other <span class="ot">&lt;-</span> <span class="fu">spectral_fit</span>(g_case, <span class="at">normalised =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb13-68"><a href="#cb13-68" aria-hidden="true" tabindex="-1"></a>hi <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">9</span>, <span class="dv">11</span><span class="sc">:</span><span class="dv">14</span>, <span class="dv">17</span><span class="sc">:</span><span class="dv">18</span>, <span class="dv">20</span>, <span class="dv">22</span>)</span>
+<span id="cb13-69"><a href="#cb13-69" aria-hidden="true" tabindex="-1"></a>members <span class="ot">&lt;-</span> <span class="fu">V</span>(g_case)<span class="sc">$</span>name</span>
+<span id="cb13-70"><a href="#cb13-70" aria-hidden="true" tabindex="-1"></a>external <span class="ot">&lt;-</span> <span class="fu">setNames</span>(<span class="fu">ifelse</span>(<span class="fu">as.integer</span>(members) <span class="sc">%in%</span> hi, <span class="dv">1</span><span class="dt">L</span>, <span class="dv">2</span><span class="dt">L</span>), members)</span>
+<span id="cb13-71"><a href="#cb13-71" aria-hidden="true" tabindex="-1"></a>binary_adjacency <span class="ot">&lt;-</span> fit<span class="sc">$</span>A</span>
+<span id="cb13-72"><a href="#cb13-72" aria-hidden="true" tabindex="-1"></a>assignments <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">normalised =</span> fit<span class="sc">$</span>group, <span class="at">sweep =</span> fit<span class="sc">$</span>best,</span>
+<span id="cb13-73"><a href="#cb13-73" aria-hidden="true" tabindex="-1"></a>                    <span class="at">combinatorial =</span> other<span class="sc">$</span>group, <span class="at">external =</span> external)</span>
+<span id="cb13-74"><a href="#cb13-74" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (method <span class="cf">in</span> <span class="fu">names</span>(assignments)) {</span>
+<span id="cb13-75"><a href="#cb13-75" aria-hidden="true" tabindex="-1"></a>  z <span class="ot">&lt;-</span> assignments[[method]][members]</span>
+<span id="cb13-76"><a href="#cb13-76" aria-hidden="true" tabindex="-1"></a>  matched <span class="ot">&lt;-</span> <span class="fu">max</span>(<span class="fu">sum</span>(z <span class="sc">==</span> external), <span class="fu">sum</span>((<span class="dv">3</span><span class="dt">L</span> <span class="sc">-</span> z) <span class="sc">==</span> external))</span>
+<span id="cb13-77"><a href="#cb13-77" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="fu">list</span>(<span class="at">method =</span> method, <span class="at">scoring_graph =</span> <span class="st">&quot;binary&quot;</span>,</span>
+<span id="cb13-78"><a href="#cb13-78" aria-hidden="true" tabindex="-1"></a>             <span class="at">sizes =</span> <span class="fu">table</span>(z), <span class="at">matched =</span> matched,</span>
+<span id="cb13-79"><a href="#cb13-79" aria-hidden="true" tabindex="-1"></a>             <span class="at">cut =</span> <span class="fu">cut_stats</span>(binary_adjacency, z)))</span>
+<span id="cb13-80"><a href="#cb13-80" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb13-81"><a href="#cb13-81" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">list</span>(<span class="at">eigenvalues =</span> fit<span class="sc">$</span>values[<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>], <span class="at">residual =</span> fit<span class="sc">$</span>residual))</span>
+<span id="cb13-82"><a href="#cb13-82" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-83"><a href="#cb13-83" aria-hidden="true" tabindex="-1"></a><span class="co"># Plot modes 2 and 3. Colour and shape use the fit from modes 1 and 2.</span></span>
+<span id="cb13-84"><a href="#cb13-84" aria-hidden="true" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">name =</span> members,</span>
+<span id="cb13-85"><a href="#cb13-85" aria-hidden="true" tabindex="-1"></a>                 <span class="at">matrix_index =</span> <span class="fu">seq_len</span>(<span class="fu">vcount</span>(g_case)),</span>
+<span id="cb13-86"><a href="#cb13-86" aria-hidden="true" tabindex="-1"></a>                 <span class="at">sx =</span> fit<span class="sc">$</span>Q[, <span class="dv">2</span>], <span class="at">sy =</span> fit<span class="sc">$</span>Q[, <span class="dv">3</span>],</span>
+<span id="cb13-87"><a href="#cb13-87" aria-hidden="true" tabindex="-1"></a>                 <span class="at">cluster =</span> <span class="fu">factor</span>(fit<span class="sc">$</span>group))</span>
+<span id="cb13-88"><a href="#cb13-88" aria-hidden="true" tabindex="-1"></a>tg_case <span class="ot">&lt;-</span> <span class="fu">as_tbl_graph</span>(g_case) <span class="sc">|&gt;</span></span>
+<span id="cb13-89"><a href="#cb13-89" aria-hidden="true" tabindex="-1"></a>  <span class="fu">activate</span>(nodes) <span class="sc">|&gt;</span></span>
+<span id="cb13-90"><a href="#cb13-90" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(result, <span class="at">by =</span> <span class="st">&quot;name&quot;</span>)</span>
+<span id="cb13-91"><a href="#cb13-91" aria-hidden="true" tabindex="-1"></a>node_order <span class="ot">&lt;-</span> <span class="fu">as_tibble</span>(tg_case)</span>
+<span id="cb13-92"><a href="#cb13-92" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(node_order<span class="sc">$</span>name, <span class="fu">V</span>(g_case)<span class="sc">$</span>name),</span>
+<span id="cb13-93"><a href="#cb13-93" aria-hidden="true" tabindex="-1"></a>          <span class="fu">identical</span>(node_order<span class="sc">$</span>matrix_index, <span class="fu">seq_len</span>(<span class="fu">vcount</span>(g_case))))</span>
+<span id="cb13-94"><a href="#cb13-94" aria-hidden="true" tabindex="-1"></a>plot_case <span class="ot">&lt;-</span> <span class="fu">ggraph</span>(tg_case, <span class="at">layout =</span> <span class="st">&quot;manual&quot;</span>, <span class="at">x =</span> sx, <span class="at">y =</span> sy) <span class="sc">+</span></span>
+<span id="cb13-95"><a href="#cb13-95" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_edge_link</span>(<span class="at">alpha =</span> <span class="fl">0.25</span>) <span class="sc">+</span></span>
+<span id="cb13-96"><a href="#cb13-96" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_node_point</span>(<span class="fu">aes</span>(<span class="at">colour =</span> cluster, <span class="at">shape =</span> cluster), <span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
+<span id="cb13-97"><a href="#cb13-97" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_graph</span>(<span class="at">base_family =</span> <span class="st">&quot;sans&quot;</span>)</span>
+<span id="cb13-98"><a href="#cb13-98" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(plot_case)</span></code></pre></div>
 <p>The display uses the second and third symmetric eigenvectors as two
 nonconstant coordinates. The two-means fit uses a different, declared
 object: the row-normalised first and second eigenvectors. Colour and
@@ -6975,13 +7005,13 @@ The maximum residual among the first three eigenpairs is below
 Evaluating each proposed partition directly on the original unit-weight
 adjacency gives the following results; group sizes are unordered, and
 agreement allows a global swap of the two labels.</p>
-<table style="width:100%;">
+<table>
 <colgroup>
-<col style="width: 16%" />
-<col style="width: 16%" />
-<col style="width: 16%" />
-<col style="width: 16%" />
-<col style="width: 16%" />
+<col style="width: 23%" />
+<col style="width: 10%" />
+<col style="width: 12%" />
+<col style="width: 18%" />
+<col style="width: 18%" />
 <col style="width: 16%" />
 </colgroup>
 <thead>
@@ -7048,13 +7078,18 @@ connected graph with nonuniform positive weights. Run the following
 continuation after the complete snippet.</p>
 <div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>g_weighted <span class="ot">&lt;-</span> g_case</span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>ep <span class="ot">&lt;-</span> <span class="fu">ends</span>(g_weighted, <span class="fu">E</span>(g_weighted), <span class="at">names =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>d_binary <span class="ot">&lt;-</span> <span class="fu">rowSums</span>(fit<span class="sc">$</span>A)</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>d_binary <span class="ot">&lt;-</span> <span class="fu">rowSums</span>(binary_adjacency)</span>
 <span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="fu">E</span>(g_weighted)<span class="sc">$</span>weight <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">/</span> <span class="fu">sqrt</span>(d_binary[ep[, <span class="dv">1</span>]] <span class="sc">*</span> d_binary[ep[, <span class="dv">2</span>]])</span>
 <span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>weighted_fit <span class="ot">&lt;-</span> <span class="fu">spectral_fit</span>(g_weighted)</span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">cut_stats</span>(weighted_fit<span class="sc">$</span>A, weighted_fit<span class="sc">$</span>group))</span>
-<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">cut_stats</span>(fit<span class="sc">$</span>A, weighted_fit<span class="sc">$</span>group))</span>
-<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">all</span>(<span class="fu">outer</span>(fit<span class="sc">$</span>group, fit<span class="sc">$</span>group, <span class="st">&quot;==&quot;</span>) <span class="sc">==</span></span>
-<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>          <span class="fu">outer</span>(weighted_fit<span class="sc">$</span>group, weighted_fit<span class="sc">$</span>group, <span class="st">&quot;==&quot;</span>)))</span></code></pre></div>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Hold the partition fixed while changing the scoring graph.</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>partition <span class="ot">&lt;-</span> weighted_fit<span class="sc">$</span>group</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>scores <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="at">degree_reweighted =</span> <span class="fu">cut_stats</span>(weighted_fit<span class="sc">$</span>A, partition),</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>                <span class="at">binary =</span> <span class="fu">cut_stats</span>(binary_adjacency, partition))</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(scores)</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>same_membership <span class="ot">&lt;-</span> <span class="fu">all</span>(<span class="fu">outer</span>(fit<span class="sc">$</span>group, fit<span class="sc">$</span>group, <span class="st">&quot;==&quot;</span>) <span class="sc">==</span></span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>                       <span class="fu">outer</span>(partition, partition, <span class="st">&quot;==&quot;</span>))</span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">c</span>(<span class="at">same_membership =</span> same_membership))</span></code></pre></div>
 <p>For this check the normalised two-means membership is unchanged up to
 relabelling. Its conductance in the reweighted graph is about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.100733</mn><annotation encoding="application/x-tex">0.100733</annotation></semantics></math>;
@@ -7204,23 +7239,24 @@ without changing the solution because
 <span id="cb15-36"><a href="#cb15-36" aria-hidden="true" tabindex="-1"></a>}</span>
 <span id="cb15-37"><a href="#cb15-37" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb15-38"><a href="#cb15-38" aria-hidden="true" tabindex="-1"></a>mean_pred <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="fu">mean</span>(y[observed]), <span class="fu">length</span>(y))</span>
-<span id="cb15-39"><a href="#cb15-39" aria-hidden="true" tabindex="-1"></a>nearest <span class="ot">&lt;-</span> <span class="fu">which</span>(observed)[<span class="fu">apply</span>(</span>
-<span id="cb15-40"><a href="#cb15-40" aria-hidden="true" tabindex="-1"></a>  distance[held, observed, <span class="at">drop =</span> <span class="cn">FALSE</span>], <span class="dv">1</span>, which.min</span>
-<span id="cb15-41"><a href="#cb15-41" aria-hidden="true" tabindex="-1"></a>)]</span>
-<span id="cb15-42"><a href="#cb15-42" aria-hidden="true" tabindex="-1"></a>nearest_pred <span class="ot">&lt;-</span> <span class="fu">numeric</span>(<span class="fu">length</span>(y))</span>
-<span id="cb15-43"><a href="#cb15-43" aria-hidden="true" tabindex="-1"></a>nearest_pred[held] <span class="ot">&lt;-</span> y[nearest]</span>
-<span id="cb15-44"><a href="#cb15-44" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">c</span>(<span class="at">mean_rmse =</span> <span class="fu">rmse</span>(mean_pred), <span class="at">nearest_rmse =</span> <span class="fu">rmse</span>(nearest_pred)))</span>
-<span id="cb15-45"><a href="#cb15-45" aria-hidden="true" tabindex="-1"></a>graphs <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">four_neighbours =</span> A4, <span class="at">eight_neighbours =</span> A8)</span>
-<span id="cb15-46"><a href="#cb15-46" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (rule <span class="cf">in</span> <span class="fu">names</span>(graphs)) {</span>
-<span id="cb15-47"><a href="#cb15-47" aria-hidden="true" tabindex="-1"></a>  A <span class="ot">&lt;-</span> graphs[[rule]]</span>
-<span id="cb15-48"><a href="#cb15-48" aria-hidden="true" tabindex="-1"></a>  hard <span class="ot">&lt;-</span> <span class="fu">fit_grid</span>(A)</span>
-<span id="cb15-49"><a href="#cb15-49" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="fu">c</span>(<span class="at">rule =</span> rule, <span class="at">edges =</span> <span class="fu">sum</span>(A <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="sc">/</span> <span class="dv">2</span>,</span>
-<span id="cb15-50"><a href="#cb15-50" aria-hidden="true" tabindex="-1"></a>          <span class="at">harmonic_rmse =</span> hard<span class="sc">$</span>rmse, <span class="at">residual =</span> hard<span class="sc">$</span>residual))</span>
-<span id="cb15-51"><a href="#cb15-51" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (tau <span class="cf">in</span> <span class="fu">c</span>(<span class="fl">0.1</span>, <span class="dv">1</span>, <span class="dv">10</span>)) {</span>
-<span id="cb15-52"><a href="#cb15-52" aria-hidden="true" tabindex="-1"></a>    soft <span class="ot">&lt;-</span> <span class="fu">fit_grid</span>(A, tau)</span>
-<span id="cb15-53"><a href="#cb15-53" aria-hidden="true" tabindex="-1"></a>    <span class="fu">print</span>(<span class="fu">c</span>(<span class="at">tau =</span> tau, <span class="at">rmse =</span> soft<span class="sc">$</span>rmse, <span class="at">energy =</span> soft<span class="sc">$</span>energy))</span>
-<span id="cb15-54"><a href="#cb15-54" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb15-55"><a href="#cb15-55" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<span id="cb15-39"><a href="#cb15-39" aria-hidden="true" tabindex="-1"></a><span class="co"># Ties go to the first observed vertex in matrix order.</span></span>
+<span id="cb15-40"><a href="#cb15-40" aria-hidden="true" tabindex="-1"></a>observed_rows <span class="ot">&lt;-</span> <span class="fu">which</span>(observed)</span>
+<span id="cb15-41"><a href="#cb15-41" aria-hidden="true" tabindex="-1"></a>nearest_observed <span class="ot">&lt;-</span> <span class="fu">apply</span>(distance[held, observed, <span class="at">drop =</span> <span class="cn">FALSE</span>], <span class="dv">1</span>, which.min)</span>
+<span id="cb15-42"><a href="#cb15-42" aria-hidden="true" tabindex="-1"></a>nearest <span class="ot">&lt;-</span> observed_rows[nearest_observed]</span>
+<span id="cb15-43"><a href="#cb15-43" aria-hidden="true" tabindex="-1"></a>nearest_pred <span class="ot">&lt;-</span> <span class="fu">numeric</span>(<span class="fu">length</span>(y))</span>
+<span id="cb15-44"><a href="#cb15-44" aria-hidden="true" tabindex="-1"></a>nearest_pred[held] <span class="ot">&lt;-</span> y[nearest]</span>
+<span id="cb15-45"><a href="#cb15-45" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">c</span>(<span class="at">mean_rmse =</span> <span class="fu">rmse</span>(mean_pred), <span class="at">nearest_rmse =</span> <span class="fu">rmse</span>(nearest_pred)))</span>
+<span id="cb15-46"><a href="#cb15-46" aria-hidden="true" tabindex="-1"></a>graphs <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">four_neighbours =</span> A4, <span class="at">eight_neighbours =</span> A8)</span>
+<span id="cb15-47"><a href="#cb15-47" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (rule <span class="cf">in</span> <span class="fu">names</span>(graphs)) {</span>
+<span id="cb15-48"><a href="#cb15-48" aria-hidden="true" tabindex="-1"></a>  A <span class="ot">&lt;-</span> graphs[[rule]]</span>
+<span id="cb15-49"><a href="#cb15-49" aria-hidden="true" tabindex="-1"></a>  hard <span class="ot">&lt;-</span> <span class="fu">fit_grid</span>(A)</span>
+<span id="cb15-50"><a href="#cb15-50" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="fu">c</span>(<span class="at">rule =</span> rule, <span class="at">edges =</span> <span class="fu">sum</span>(A <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="sc">/</span> <span class="dv">2</span>,</span>
+<span id="cb15-51"><a href="#cb15-51" aria-hidden="true" tabindex="-1"></a>          <span class="at">harmonic_rmse =</span> hard<span class="sc">$</span>rmse, <span class="at">residual =</span> hard<span class="sc">$</span>residual))</span>
+<span id="cb15-52"><a href="#cb15-52" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (tau <span class="cf">in</span> <span class="fu">c</span>(<span class="fl">0.1</span>, <span class="dv">1</span>, <span class="dv">10</span>)) {</span>
+<span id="cb15-53"><a href="#cb15-53" aria-hidden="true" tabindex="-1"></a>    soft <span class="ot">&lt;-</span> <span class="fu">fit_grid</span>(A, tau)</span>
+<span id="cb15-54"><a href="#cb15-54" aria-hidden="true" tabindex="-1"></a>    <span class="fu">print</span>(<span class="fu">c</span>(<span class="at">tau =</span> tau, <span class="at">rmse =</span> soft<span class="sc">$</span>rmse, <span class="at">energy =</span> soft<span class="sc">$</span>energy))</span>
+<span id="cb15-55"><a href="#cb15-55" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb15-56"><a href="#cb15-56" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
 <p>The nearest-observation baseline uses coordinate distance and breaks
 equal-distance ties by the first observed vertex in the declared matrix
 order. It copies only the selected training height. That rule matters on
