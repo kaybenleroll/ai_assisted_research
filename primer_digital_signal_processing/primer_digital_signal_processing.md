@@ -4,13 +4,13 @@
 
 Digital signal processing (DSP) is often introduced as a bag of transforms: take a Fourier transform, multiply by a filter response, and transform back. That description is mathematically correct and practically incomplete. Real DSP is the discipline of turning a physical measurement into a sequence of numbers, deciding what information matters, transforming or estimating that information, and producing an output whose timing, phase, noise, and numerical error are acceptable. The Fourier transform is one of its most useful coordinate systems, not the whole subject.
 
-This primer builds a working model from first principles. It starts with what a signal and a system mean, derives the consequences of sampling, and then develops convolution, Fourier and $z$-domain analysis, digital filter design, multirate processing, spectral estimation, and common adaptive and time-frequency methods. It connects the mathematics to implementation details: finite records, windows, latency, state, floating-point arithmetic, fixed-point overflow, and the difference between an attractive plot and a correct measurement.
+This primer builds a working model from first principles. It starts with what a signal and a system mean, uses convolution and Fourier analysis to explain sampling, and then develops finite transforms, the z-transform, digital filter design, multirate processing, spectral estimation, and common adaptive and time-frequency methods. It connects the mathematics to implementation details: finite records, windows, latency, state, floating-point arithmetic, fixed-point overflow, and the difference between an attractive plot and a correct measurement.
 
 ### What This Primer Covers
 
-You will learn how a continuous-time waveform becomes a discrete-time sequence; why the Nyquist rate is a statement about bandwidth rather than a magic property of a device; how linear time-invariant systems are completely described by an impulse response; and why convolution in time becomes multiplication in frequency. You will derive the discrete Fourier transform (DFT), see why the fast Fourier transform (FFT) is an algorithm rather than a different transform, and use the $z$-transform to reason about poles, zeros, causality, and stability.
+You will learn how a continuous-time waveform becomes a discrete-time sequence; why the Nyquist rate is a statement about bandwidth rather than a magic property of a device; how linear time-invariant systems are completely described by an impulse response; and why convolution in time becomes multiplication in frequency. You will derive the discrete Fourier transform (DFT), see why the fast Fourier transform (FFT) is an algorithm rather than a different transform, and use the z-transform to reason about poles, zeros, causality, and stability.
 
-The filter sections cover finite impulse response (FIR) and infinite impulse response (IIR) structures, design from frequency specifications, phase and group delay, bilinear-transform frequency warping, numerical implementation with second-order sections, and the choices involved in real-time versus offline filtering. Later sections cover decimation and interpolation, power spectral density, Welch estimation, matched and adaptive filtering, analytic signals, short-time Fourier analysis, image processing, and an end-to-end Python workflow using NumPy and SciPy.
+The filter sections cover finite impulse response (FIR) and infinite impulse response (IIR) structures, design from frequency specifications, phase and group delay, bilinear-transform frequency warping, numerical implementation with second-order sections, and the choices involved in real-time versus offline filtering. Later sections cover decimation and interpolation, power spectral density, Welch estimation, matched and adaptive filtering, analytic signals, short-time Fourier analysis, image processing, and an end-to-end workflow in Python (NumPy and SciPy) and R.
 
 ### What This Primer Is Not
 
@@ -18,7 +18,37 @@ This is not a replacement for a signals-and-systems or DSP textbook. It does not
 
 ### Assumed Background
 
-You should be comfortable with algebra, complex numbers, functions, and basic calculus. You need to know what a vector and matrix are, but not to have taken an electrical-engineering course. The text introduces the notation it uses. A small amount of probability helps for the sections on noise and spectral estimation. The code examples use Python with NumPy and SciPy; the concepts apply equally to MATLAB, R, Julia, C, and embedded DSP libraries.
+You should be comfortable with algebra, complex numbers, functions, and basic calculus. You need to know what a vector and matrix are, but not to have taken an electrical-engineering course. The text introduces the notation it uses. A small amount of probability helps for the sections on noise and spectral estimation. The examples pair Python with base R. Follow one language through the vibration case, reusing the filtering and power estimation helpers introduced earlier. The mathematical ideas carry over to MATLAB, Julia, C, and embedded libraries.
+
+```{=latex}
+\newpage
+```
+
+### Notation
+
+Read each frequency with its units. This table gives the conventions for the signal chain and points to their first applications.
+
+| Symbol | Meaning | First use |
+|---|---|---|
+| $x(t),x[n]$ | Input at time $t$ in seconds or sample index $n$ | Signals |
+| $y[n],h[n]$ | Output and impulse response | Systems |
+| $j,\ j^2=-1$ | Imaginary unit | Correlation |
+| $x^*,\ \mathbf{x}^H$ | Complex conjugate and conjugate transpose | Correlation |
+| $f_s,\ T_s=1/f_s$ | Sample rate in Hz and interval in seconds | Fourier analysis |
+| $f,\ \Omega=2\pi f$ | Cycles and radians per second | Fourier analysis |
+| $\omega=\Omega T_s$ | Radians per sample | Fourier analysis |
+| $H(e^{j\omega})$ | Frequency response | Eigenfunctions |
+| $X(e^{j\omega})$ | Discrete-time Fourier transform | Fourier analysis |
+| $z$ | Complex transform variable | Poles and stability |
+| $\varepsilon_n$ | Signed timing error in seconds | Clock jitter |
+| $f_p,\ f_{\mathrm{stop}}$ | Passband and stopband edges in hertz | Filter design |
+| $R_p,\ A_s$ | Peak-to-peak ripple and minimum stopband attenuation in decibels | Filter design |
+| $R_{\mathrm{dec}},R_{\mathrm{hop}}$ | Rate reduction factor and frame advance in samples | Rate conversion and local spectra |
+| $R_{xx}[\ell]$ | Autocorrelation at lag $\ell$ | Random signals |
+| $\mathbf{R}$ | Noise covariance matrix | Matched filtering |
+| $\varepsilon$ | Positive offset in the energy denominator | Adaptive filtering |
+
+For the full measurement chain, follow the sections in order. To check a spectrum, start with the four-point DFT and continue to spectral measurement. For a live filter, compare the specification, state and deadline checks with the causal path in the final example. The reference appendix collects unit conversions and diagnostics.
 
 ### A Mental Model: DSP as Controlled Information Flow
 
@@ -49,7 +79,6 @@ Start with the objects DSP operates on: sequences, systems, impulses, recurrence
 A signal is a quantity that varies over an independent variable and carries information. For a microphone, the independent variable is time and the signal may be acoustic pressure or voltage. For an image, the independent variables are two spatial coordinates. For a sensor network, the signal may be indexed by time and sensor number. DSP usually denotes a continuous-time signal by $x(t)$ and a discrete-time sequence by $x[n]$, where $n$ is an integer sample index.
 
 The distinction is important. A discrete-time signal is indexed only at integer positions; it is not automatically quantised in amplitude. A sequence such as
-
 $$
 x[n] = \sin(0.2\pi n)
 $$
@@ -57,19 +86,17 @@ $$
 has discrete time but real-valued amplitude. A digital signal normally has both discrete time and finite-precision amplitude because a computer or converter stores a finite representation. Keeping time discretisation and amplitude discretisation separate prevents many sloppy explanations of sampling.
 
 Signals can be classified along several axes. A deterministic signal is specified by a rule or known record; a stochastic process is described by probability distributions and statistical properties. A periodic sequence repeats exactly, while an aperiodic sequence does not. An energy signal has finite total energy,
-
 $$
 E_x = \sum_{n=-\infty}^{\infty} |x[n]|^2 < \infty,
 $$
 
 whereas a power signal has finite nonzero average power,
-
 $$
 P_x = \lim_{N\to\infty}\frac{1}{2N+1}
 \sum_{n=-N}^{N}|x[n]|^2.
 $$
 
-The categories overlap imperfectly in practical finite records. A finite audio clip is an energy signal in the mathematical model; a stationary noise process is usually discussed through its power spectral density. The classification tells you which normalisation and convergence ideas are appropriate.
+The categories overlap imperfectly in practical finite records. A finite audio clip is an energy signal in the mathematical model; a stationary noise process is usually discussed through its power spectral density (PSD). The classification tells you which normalisation and convergence ideas are appropriate.
 
 ### Common Discrete-Time Operations
 
@@ -79,8 +106,8 @@ The basic operations are simple but form the vocabulary of every later derivatio
 - **Reversal:** $x[-n]$ reflects the sequence around $n=0$.
 - **Scaling:** $A x[n]$ changes amplitude; $x[Mn]$ keeps every $M$th sample and is decimation without anti-alias filtering.
 - **Expansion:** $x[\frac{n}{L}]$ when $n$ is a multiple of $L$, with zeros elsewhere, is upsampling by $L$.
-- **Difference:** $x[n]-x[n-1]$ emphasises changes and approximates a derivative after scaling by the sample interval.
-- **Running sum:** $\sum_{k=-\infty}^{n}x[k]$ approximates integration and is the discrete-time accumulator.
+- **Difference:** $x[n]-x[n-1]$ emphasises changes and approximates a derivative after division by the sample interval.
+- **Running sum:** $\sum_{k=-\infty}^{n}x[k]$ is the accumulator when the sum converges. Multiply by the sample interval to approximate a time integral.
 
 The notation $x[2n]$ does not mean “make the signal twice as fast” in isolation. It selects an even-indexed subsequence and changes the sampling rate's interpretation only when a physical sample interval is attached to the sequence.
 
@@ -103,24 +130,22 @@ Causality is a comparison between inputs with the same past. Let $a=[1,2,3]$ and
 
 Time invariance needs the same boundary model in both experiments. Delaying $[1,2,0]$ by one sample gives $[0,1,2,0]$, and the causal rule returns $[0,2,3,-2]$ plus the appropriate tail: the original output delayed by one sample. If a block filter uses reflected padding at the beginning of each array, shifting the array can change the artificial past and spoil this comparison. The operation may be LTI in the interior while the finite-record wrapper is not. Test the wrapper separately rather than blaming the recurrence.
 
-For stability, the same two-tap rule gives $|y[n]|\le3A$ whenever $|x[n]|\le A$, because its absolute coefficient sum is three. An accumulator fed the bounded sequence $x[n]=1$ gives $y[n]=n+1$, so it fails BIBO stability. The distinction matters for sensors: removing high-frequency noise with a stable filter is different from integrating a small constant bias into a displacement estimate that grows without bound.
+For stability, the same two-tap rule gives $|y[n]|\le3A$ whenever $|x[n]|\le A$, because its absolute coefficient sum is three. An accumulator starting at zero and fed $x[n]=1$ from $n=0$ gives $y[n]=n+1$, so it fails BIBO stability. The distinction matters for sensors: removing high-frequency noise with a stable filter is different from integrating a small constant bias into a displacement estimate that grows without bound.
 
 Now replace the rule by $y[n]=x^2[n]$. With scalar inputs 1 and 2, the separate outputs sum to $1+4=5$, whereas the output of their sum is 9. Squaring fails superposition even though it remains causal and time-invariant. The rule $y[n]=n x[n]$ passes superposition but fails time invariance: a unit impulse at zero produces zero, while delaying that input to index three produces an output of 3 there. These examples separate properties that are often mistakenly bundled together.
 
 Causality and stability are independent. The centred average above is noncausal but stable because $|x[n]|\le A$ implies $|y[n]|\le A$. The accumulator is causal but unstable. A finite record never literally reaches infinity; increasing record lengths exposes the lack of any duration-independent output bound.
 
-For an absolutely summable impulse response, the triangle inequality gives the useful engineering bound
-
+For a filter that weights past inputs by coefficients $h[k]$, each term $h[k]x[n-k]$ has magnitude at most $|h[k]|\|x\|_\infty$, where $\|x\|_\infty$ is the supremum of the input magnitudes. If the absolute coefficients have a finite sum, the triangle inequality gives
 $$
 |y[n]|\le \|x\|_\infty\sum_k|h[k]|.
 $$
 
-This bound measures worst-case amplitude gain, rather than the gain at DC. The FIR $h=[1,-2,1]$ has zero DC gain but an absolute-coefficient sum of 4. At a chosen output instant, an input history with signs $[1,-1,1]$ produces output 4 while every input sample has magnitude one. A DC test alone would completely miss this internal-range requirement. For a finite FIR, selecting input signs to align with its coefficients makes the bound attainable at an instant; for a general IIR, a long sign-aligned history can approach it when the absolute sum converges.
+This bound measures worst-case amplitude gain, rather than the gain at zero frequency (direct current, or DC). The FIR $h=[1,-2,1]$ has zero DC gain but an absolute-coefficient sum of 4. At a chosen output instant, an input history with signs $[1,-1,1]$ produces output 4 while every input sample has magnitude one. A DC test alone would completely miss this internal-range requirement. For real FIR coefficients, selecting input signs to align with its coefficients makes the bound attainable at an instant; for a general IIR, a long sign-aligned history can approach it when the absolute sum converges.
 
 ### The Unit Impulse and the Impulse Response
 
 The discrete-time unit impulse is
-
 $$
 \delta[n] =
 \begin{cases}
@@ -130,13 +155,11 @@ $$
 $$
 
 Every sequence can be decomposed into shifted, scaled impulses:
-
 $$
 x[n] = \sum_{k=-\infty}^{\infty}x[k]\delta[n-k].
 $$
 
 If an LTI system's response to $\delta[n]$ is $h[n]$, linearity and time invariance give its response to $x[n]$:
-
 $$
 y[n] = x[n]*h[n]
      = \sum_{k=-\infty}^{\infty} x[k]h[n-k].
@@ -145,13 +168,11 @@ $$
 The sequence $h[n]$ is the impulse response. This is not merely a convenient formula. It says that an LTI system is completely characterised by how it responds to one impulse, provided the relevant sums converge. A short $h[n]$ gives a finite impulse response filter; an impulse response that continues forever gives an infinite impulse response filter.
 
 For a causal filter, $h[n]=0$ for $n<0$, and the convolution can be evaluated online as
-
 $$
 y[n] = \sum_{k=0}^{\infty} h[k]x[n-k].
 $$
 
 If $h[n]$ is absolutely summable,
-
 $$
 \sum_{n=-\infty}^{\infty}|h[n]| < \infty,
 $$
@@ -160,26 +181,23 @@ the filter is BIBO stable. A practical FIR is automatically stable; an IIR requi
 
 ### Convolution as a Sliding Weighted Sum
 
-For a finite impulse response $h[0],\ldots,h[M]$, convolution is a dot product between the current input window and the reversed coefficient vector:
-
+For a finite impulse response with $M$ taps $h[0],\ldots,h[M-1]$, convolution multiplies each coefficient by a delayed input without conjugation:
 $$
-y[n] = h[0]x[n] + h[1]x[n-1]+\cdots+h[M]x[n-M].
+y[n] = h[0]x[n] + h[1]x[n-1]+\cdots+h[M-1]x[n-M+1].
 $$
 
 The coefficients are not “the frequencies to keep”. They are time-domain weights whose collective response determines the frequency behaviour. A moving average with $M$ taps,
-
 $$
 h[k]=\frac{1}{M},\qquad 0\le k<M,
 $$
 
-reduces rapid variation because neighbouring samples are averaged. It also delays the signal by approximately $\frac{M-1}{2}$ samples if interpreted as a linear-phase FIR, attenuates some frequencies, and introduces a frequency response with sidelobes. The smoothing is never free.
+reduces rapid variation because neighbouring samples are averaged. It also has a group delay of $\frac{M-1}{2}$ samples wherever its phase is defined, attenuates some frequencies, and introduces a frequency response with sidelobes. The smoothing is never free.
 
 **Concrete example.** Let the three-tap filter be $h=[\frac14,\frac12,\frac14]$, and suppose the input begins $x=[2,4,8,6]$ with zero samples before the record. The first outputs are $y[0]=0.5$, $y[1]=2.0$, $y[2]=4.5$, and $y[3]=6.5$. For example, $y[2]=\frac14 8+\frac12 4+\frac14 2=4.5$. Each output is a weighted view of the current and previous samples; no frequency-domain operation is required to run the filter.
 
 If the input returns to zero after its fourth sample, the complete linear convolution is $[0.5,2,4.5,6.5,5,1.5]$. The final two values are the filter tail, not extra measurements. Their inclusion makes another identity visible: $\sum_n y[n]=(\sum_nx[n])(\sum_nh[n])=20$. Returning only four values gives a legitimate same-length streaming prefix, but its sum is 13.5 because the tail has not yet been emitted. When checking conservation or comparing libraries, distinguish the full convolution, its causal prefix, and a centred crop. They differ in support and time origin even with identical coefficients.
 
-Convolution is commutative and associative where the sums exist:
-
+Convolution is commutative and associative for finite sequences or absolutely convergent sums:
 $$
 x*h=h*x,\qquad (x*h)*g=x*(h*g).
 $$
@@ -188,38 +206,41 @@ This lets you combine cascaded LTI filters into one equivalent impulse response.
 
 ### Correlation and Matched Similarity
 
-Correlation compares one sequence with shifted versions of another. A common convention for cross-correlation is
+Suppose the template $x$ occurs in a recording $y$. How late does it arrive? In electrical engineering we write $j$ for the imaginary unit, $j^2=-1$, to leave $i$ available for current. For a complex value $a+jb$ with real $a,b$, the conjugate is $a-jb$. Conjugating every entry of a column vector $\mathbf{x}$ and transposing it gives the row $\mathbf{x}^H=(\mathbf{x}^*)^{\top}$. We conjugate the **first** argument of an inner product, so $\langle x,y\rangle=\mathbf{x}^H\mathbf{y}$.
 
+Cross-correlation takes this product with shifted data. At lag $\ell$ we calculate
 $$
 r_{xy}[\ell] = \sum_n x^*[n]y[n+\ell],
 $$
 
-where $^*$ denotes complex conjugation. Autocorrelation sets $x=y$ and measures similarity with shifted copies of the same signal. Correlation is closely related to convolution: cross-correlation is convolution with a time-reversed conjugated sequence.
+where the star denotes conjugation. Take $x=[1,j]$ and $y=[0,1,j]$, with zeros outside each record. At lag zero the score is $1\cdot0-j\cdot1=-j$. At lag one it is $1\cdot1-j\cdot j=2$, the template energy. The positive lag locates a copy delayed by one sample. Conjugation converts each aligned product to squared magnitude. Without it the two contributions at perfect alignment would cancel.
 
-This distinction matters in detection. A matched filter uses a time-reversed, conjugated copy of the expected waveform, so the output peaks when the waveform is aligned. Calling every correlation a convolution produces the wrong phase and often the wrong lag sign.
+Setting $x=y$ gives autocorrelation. For a finite template of length $M$, convolution with $h[n]=x^*[M-1-n]$ produces the same score at output index $\ell+M-1$. The extra $M-1$ makes the reversed template causal.
+
+In a recording with unknown phase, look for a large score magnitude. Noise, competing copies and the number of lags searched all affect whether a peak justifies reporting a detection.
 
 ### Difference Equations
 
 Many digital filters are described by a linear constant-coefficient difference equation:
-
 $$
-y[n]+a_1y[n-1]+\cdots+a_Ny[n-N]
-=b_0x[n]+b_1x[n-1]+\cdots+b_Mx[n-M].
+\begin{aligned}
+y[n]+a_1y[n-1]+\cdots+a_Ny[n-N]\\
+{}=b_0x[n]+b_1x[n-1]+\cdots+b_Mx[n-M].
+\end{aligned}
 $$
 
-The $b_k$ coefficients form the feed-forward path and the $a_k$ coefficients form feedback. If all feedback coefficients are zero, the filter is FIR. If feedback is present, the impulse response generally continues indefinitely and the filter is IIR.
+Here $M$ and $N$ are the largest input and output delays. The $b_k$ coefficients form the feed-forward path and the $a_k$ coefficients form feedback. If all feedback coefficients are zero, the filter is FIR. If feedback is present, the impulse response generally continues indefinitely and the filter is IIR.
 
 The equation is a computational specification only after initial conditions are defined. For a stream, the previous input and output states come from the preceding block. For a finite record, setting all states to zero creates a startup transient; setting them to a steady-state value can reduce the transient for particular inputs. A block implementation that silently resets state at every block is not equivalent to one continuous stream.
 
 ### Causality, Stability, and Poles in the Time Domain
 
 An IIR recurrence can look harmless and still be unstable. The first-order system
-
 $$
 y[n]=0.99y[n-1]+x[n]
 $$
 
-is a stable smoother; replacing $0.99$ with $1.01$ causes the homogeneous response to grow as $1.01^n$. The distinction is visible directly from the pole location: the pole is at $z=0.99$ or $z=1.01$.
+is stable but has DC gain $1/(1-0.99)=100$. Multiplying the input by $0.01$ gives a unity-gain smoother; replacing $0.99$ with $1.01$ causes the homogeneous response to grow as $1.01^n$. The distinction is visible directly from the pole location: the pole is at $z=0.99$ or $z=1.01$.
 
 In a finite-precision implementation, a pole theoretically inside the unit circle can still behave badly if coefficient quantisation moves it outside, if internal states overflow, or if denormal values cause unacceptable performance. Stability analysis must cover both the mathematical transfer function and the chosen realisation.
 
@@ -229,35 +250,40 @@ Once the time-domain model is in place, Fourier representations provide a second
 
 ### Complex Exponentials Are Eigenfunctions of LTI Systems
 
-For an LTI system with frequency response $H(e^{j\omega})$, a complex exponential input $x[n]=e^{j\omega n}$ produces
-
+How does a filter change a single tone? A sinusoid at $f$ hertz advances by $\Omega=2\pi f$ radians per second. Sampling every $T_s=1/f_s$ seconds makes its phase increment per sample
 $$
-y[n]=\sum_k h[k]e^{j\omega(n-k)}
-=e^{j\omega n}\sum_k h[k]e^{-j\omega k}
-=H(e^{j\omega})e^{j\omega n}.
+\omega=\Omega T_s=\frac{2\pi f}{f_s}.
 $$
 
-The system changes only amplitude and phase; it does not create new frequencies. This is why frequency response is so useful. A real sinusoid is the sum of positive- and negative-frequency complex exponentials, and real filters preserve the conjugate symmetry needed to produce a real output.
+At 2 kHz with an 8 kHz sample rate, $\omega=\pi/2$ radians per sample. By Euler's identity $e^{j\theta}=\cos\theta+j\sin\theta$, where $j^2=-1$. The sequence $e^{j\omega n}$ therefore cycles through $1,j,-1,-j$. Its real part is the sampled cosine.
+
+A delay of $k$ samples multiplies this sequence by $e^{-j\omega k}$. For an absolutely summable impulse response $h$ and an input present for all integer $n$, we can factor the common oscillation out of the convolution sum.
+$$
+\begin{aligned}
+y[n]&=\sum_k h[k]e^{j\omega(n-k)}\\
+&=e^{j\omega n}\sum_k h[k]e^{-j\omega k}\\
+&=H(e^{j\omega})e^{j\omega n}.
+\end{aligned}
+$$
+
+The remaining sum defines the frequency response $H(e^{j\omega})$. Its magnitude multiplies the input amplitude and its argument adds to the phase wherever the gain is nonzero. The sequence is an eigenfunction because the output is a scalar multiple of the input. Switching a tone on at a finite time can add a transient. A real cosine combines two oppositely rotating exponentials with equal weights, and real coefficients give the conjugate responses needed for a real output.
 
 ### The Discrete-Time Fourier Transform
 
-The discrete-time Fourier transform (DTFT) of $x[n]$ is
-
+For an absolutely summable sequence $x[n]$, the discrete-time Fourier transform (DTFT) is
 $$
 X(e^{j\omega})=\sum_{n=-\infty}^{\infty}x[n]e^{-j\omega n},
 $$
 
 with inverse
-
 $$
 x[n]=\frac{1}{2\pi}\int_{-\pi}^{\pi}
 X(e^{j\omega})e^{j\omega n}\,d\omega.
 $$
 
-The DTFT is continuous in $\omega$ but periodic with period $2\pi$. Normalised frequency $\omega$ is radians per sample. If the sample rate is $f_s$, physical frequency is $f=\frac{\omega f_s}{2\pi}$, and the interval $[-\pi,\pi)$ corresponds to $[-\frac{f_s}{2},\frac{f_s}{2})$.
+Under that summability condition the DTFT is continuous in $\omega$ but periodic with period $2\pi$. Normalised frequency $\omega$ is radians per sample. If the sample rate is $f_s$, physical frequency is $f=\frac{\omega f_s}{2\pi}$, and the interval $[-\pi,\pi)$ corresponds to $[-\frac{f_s}{2},\frac{f_s}{2})$.
 
 For an LTI system,
-
 $$
 y[n]=x[n]*h[n]
 \quad\Longleftrightarrow\quad
@@ -268,20 +294,20 @@ The convolution theorem is the mathematical basis for filtering in the frequency
 
 ### Fourier Series and the Continuous-Time Transform
 
-The Fourier series represents a periodic continuous-time signal as harmonics of its fundamental frequency:
-
+For a piecewise smooth periodic waveform with period $T_0$ seconds, let $\Omega_0=2\pi/T_0$ radians per second. The Fourier series combines harmonics of this frequency. Integrating over one period picks out each coefficient. At points of continuity we have
 $$
-x(t)=\sum_{k=-\infty}^{\infty}c_ke^{jk\omega_0t},
-\qquad
-c_k=\frac{1}{T_0}\int_{T_0}x(t)e^{-jk\omega_0t}\,dt.
+\begin{aligned}
+x(t)&=\sum_{k=-\infty}^{\infty}c_ke^{jk\Omega_0t},\\
+c_k&=\frac{1}{T_0}\int_0^{T_0}x(t)e^{-jk\Omega_0t}\,dt.
+\end{aligned}
 $$
 
-The continuous-time Fourier transform (CTFT) generalises this to aperiodic signals:
-
+The continuous-time Fourier transform (CTFT) uses a continuum of frequencies in hertz. For example, when both signal and transform are absolutely integrable, at continuity points the transform pair is
 $$
-X(f)=\int_{-\infty}^{\infty}x(t)e^{-j2\pi ft}\,dt,
-\qquad
-x(t)=\int_{-\infty}^{\infty}X(f)e^{j2\pi ft}\,df.
+\begin{aligned}
+X(f)&=\int_{-\infty}^{\infty}x(t)e^{-j2\pi ft}\,dt,\\
+x(t)&=\int_{-\infty}^{\infty}X(f)e^{j2\pi ft}\,df.
+\end{aligned}
 $$
 
 The four Fourier representations differ in what is discrete, periodic, finite, or continuous. The table compares their domains and periodicity; confusing these distinctions causes unit and scaling errors:
@@ -295,8 +321,7 @@ The four Fourier representations differ in what is discrete, periodic, finite, o
 
 ### Time and Frequency Shifts
 
-The DTFT shift property follows directly:
-
+The DTFT shift property follows by setting $m=n-n_0$ in the sum. The factor $e^{-j\omega(m+n_0)}$ separates into the original kernel and a phase factor, giving
 $$
 x[n-n_0]\quad\Longleftrightarrow\quad
 e^{-j\omega n_0}X(e^{j\omega}).
@@ -304,30 +329,30 @@ $$
 
 The magnitude is unchanged; the phase gains a linear term. This is why delay can be measured from phase slope, and why a pure delay is all-pass in magnitude. For a noninteger delay, the ideal response is $e^{-j\omega D}$, but a finite causal filter can only approximate it over a specified band.
 
-Modulation and convolution form a dual pair. Multiplying a signal by a sinusoid shifts its spectrum; convolving in time with a short pulse smooths or shapes the spectrum according to the pulse's transform. These properties let you predict a filter's output before simulating it.
+Modulation and convolution form a dual pair. Multiplication by $e^{j\omega_0 n}$ replaces $\omega$ in the transform sum by $\omega-\omega_0$. Multiplication by a real cosine creates two shifted copies at half weight. Convolution in time multiplies the spectrum by the pulse response. These properties let you predict a filter's output before simulating it.
 
 ### Differentiation and Integration
 
 The backward difference filter has
-
 $$
 H(e^{j\omega})=1-e^{-j\omega}
  =2j e^{-j\frac{\omega}{2}}\sin\left(\frac{\omega}{2}\right).
 $$
 
-At low frequencies its magnitude is approximately $|\omega|$, so it approximates a derivative. At high frequencies it amplifies relative high-frequency content and has a zero at DC. The accumulator has a pole at $z=1$, so it integrates but is not BIBO stable: a bounded nonzero-mean input can produce an unbounded ramp.
+At low frequencies its magnitude is approximately $|\omega|$, and its phase approaches that of $j\omega$. Dividing the difference by $T_s$ gives a derivative in input units per second at low frequencies. The filter rejects DC and gives high frequencies greater relative weight. The accumulator has a pole at $z=1$, so it integrates but is not BIBO stable: a bounded nonzero-mean input can produce an unbounded ramp.
 
-In numerical work, differentiation amplifies measurement noise and integration accumulates bias. A high-pass filter or detrending may be needed before differentiation; leakage control, drift removal, or a physical reference may be needed before integration. Choosing a discrete approximation without considering the noise spectrum is a common source of false dynamics.
+In numerical work, differentiation amplifies measurement noise and integration accumulates bias. Low-pass smoothing can limit high-frequency noise before differentiation. In contrast, leakage control, drift removal, or a physical reference may be needed before integration. Choosing a discrete approximation without considering the noise spectrum is a common source of false dynamics.
 
 ### Why the Moving Average Is Not an Ideal Filter
 
 For a length-$M$ moving average,
-
 $$
 H(e^{j\omega})=\frac{1}{M}\sum_{k=0}^{M-1}e^{-j\omega k}
  =e^{-j\frac{\omega(M-1)}{2}}
 \frac{\sin\left(\frac{M\omega}{2}\right)}{M\sin\left(\frac{\omega}{2}\right)}.
 $$
+
+At DC the sine ratio looks like $0/0$. The original sum gives $M/M=1$. At $\omega=2\pi/M$ for $M>1$, only the numerator vanishes. A four-point average therefore rejects the 2 kHz cosine sampled at 8 kHz. A frequency halfway to that first zero still passes with gain $\sin(\pi/2)/(4\sin(\pi/8))\approx0.653$.
 
 The magnitude has a main lobe and sidelobes. It attenuates high frequencies but also passes some stopband frequencies through sidelobes. Increasing $M$ narrows the main lobe and increases delay. This one formula is a useful antidote to the phrase “averaging removes noise”: averaging suppresses components according to a known response, and the response has trade-offs.
 
@@ -337,29 +362,26 @@ Sampling is where the physical signal chain meets discrete-time mathematics. Thi
 
 ### Sampling Is Multiplication by an Impulse Train
 
-Suppose a continuous signal $x(t)$ is sampled every $T$ seconds, at sampling frequency $f_s=\frac{1}{T}$. An idealised sampled signal is
-
+Suppose a continuous signal $x(t)$ is sampled every $T_s$ seconds, at sampling frequency $f_s=\frac{1}{T_s}$. An idealised sampled signal is
 $$
-x_s(t)=x(t)\sum_{n=-\infty}^{\infty}\delta(t-nT)
-       =\sum_{n=-\infty}^{\infty}x(nT)\delta(t-nT).
+x_s(t)=x(t)\sum_{n=-\infty}^{\infty}\delta(t-nT_s)
+       =\sum_{n=-\infty}^{\infty}x(nT_s)\delta(t-nT_s).
 $$
 
-The discrete sequence is $x[n]=x(nT)$. A physical ADC is not an ideal impulse-train multiplier: it includes a sample-and-hold, finite aperture, analogue front-end, clock jitter, and quantisation. The ideal model isolates the fundamental question: can the original band-limited signal be reconstructed from its samples?
+The discrete sequence is $x[n]=x(nT_s)$. A physical ADC is not an ideal impulse-train multiplier: it includes a sample-and-hold, finite aperture, analogue front-end, clock jitter, and quantisation. The ideal model isolates the fundamental question: can the original band-limited signal be reconstructed from its samples?
 
 ### What Sampling Does in Frequency
 
 Multiplication in time becomes convolution in frequency. The Fourier transform of the impulse train is another impulse train, so sampling replicates the continuous-time spectrum every $f_s$:
-
 $$
-X_s(f)=\frac{1}{T}\sum_{k=-\infty}^{\infty}X(f-kf_s).
+X_s(f)=\frac{1}{T_s}\sum_{k=-\infty}^{\infty}X(f-kf_s).
 $$
 
 If the replicas do not overlap, an analogue low-pass reconstruction filter can select the central copy. If they overlap, the sum in the overlap is irreversible: different continuous-time frequencies have produced the same samples. This is aliasing.
 
 The same fact appears for a sampled sinusoid. Since
-
 $$
-\cos(2\pi f_0 nT)=\cos\left(2\pi\frac{f_0}{f_s}n\right),
+\cos(2\pi f_0 nT_s)=\cos\left(2\pi\frac{f_0}{f_s}n\right),
 $$
 
 frequencies that differ by integer multiples of $f_s$ produce identical discrete-time sequences. Also, $f_0$ and $-f_0$ produce the same real cosine. Discrete-time frequency is periodic modulo $2\pi$ radians per sample.
@@ -368,23 +390,21 @@ It helps to separate the frequency of interest from the sampling frequency. Supp
 
 The same example shows why “sample at twice the signal frequency” is not a useful specification when the signal contains more than one component. If the requirement is to measure everything through 3 kHz, $f_s=10$ kHz leaves a 2 kHz transition region between the passband edge and Nyquist. A concrete analogue anti-alias requirement might be: passband $0$--$3$ kHz with gain ripple no more than $0.1$ dB, and attenuation at least $80$ dB from $5$ kHz through the analogue front-end bandwidth. The 7 kHz interferer then reaches the ADC at least 80 dB lower, while the 3 kHz measurement remains within its gain tolerance. The exact edges and attenuation belong to the measurement's error budget; “add an anti-alias filter” is not enough without numbers.
 
-There is a second, independent acquisition choice in a zero-order hold. If a DAC holds each sample for $T=\frac{1}{f_s}$, its frequency response contains
-
+There is a second, independent acquisition choice in a zero-order hold. If a digital-to-analogue converter (DAC) holds each sample for $T_s=\frac{1}{f_s}$, its frequency response contains
 $$
-H_{\mathrm{ZOH}}(f)=T\,\operatorname{sinc}(fT)e^{-j\pi fT},
-\qquad \operatorname{sinc}(u)=\frac{\sin(\pi u)}{\pi u}.
+H_{\mathrm{ZOH}}(f)=T_s\,\operatorname{sinc}(fT_s)e^{-j\pi fT_s},
+\qquad \operatorname{sinc}(u)=\frac{\sin(\pi u)}{\pi u}\ \ (u\ne0).
 $$
 
-The phase term is a delay of half a sample and the sinc term causes passband droop. At 3 kHz with $f_s=10$ kHz, the magnitude factor is $\operatorname{sinc}(0.3)\approx0.858$, or about $-1.33$ dB. A reconstruction filter or digital equaliser can compensate some of this droop, but the compensation must not amplify noise or images near Nyquist. The hold response does not cause the 7 kHz aliasing example; that ambiguity was created earlier, at the ADC sampling operation.
+By continuity $\operatorname{sinc}(0)=1$. Relative to the DC gain $T_s$, the phase term is a delay of half a sample and the sinc term causes passband droop. At 3 kHz with $f_s=10$ kHz, the magnitude factor is $\operatorname{sinc}(0.3)\approx0.858$, or about $-1.33$ dB. A reconstruction filter or digital equaliser can compensate some of this droop, but the compensation must not amplify noise or images near Nyquist. The hold response does not cause the 7 kHz aliasing example; that ambiguity was created earlier, at the ADC sampling operation.
 
 ### The Sampling Theorem, Precisely Enough
 
 If $x(t)$ is strictly band-limited to $|f|<B$ and sampled at $f_s>2B$, ideal sinc interpolation reconstructs it exactly:
-
 $$
 x(t)=\sum_{n=-\infty}^{\infty}x[n]
-\operatorname{sinc}\left(\frac{t-nT}{T}\right),
-\qquad \operatorname{sinc}(u)=\frac{\sin(\pi u)}{\pi u}.
+\operatorname{sinc}\left(\frac{t-nT_s}{T_s}\right),
+\qquad \operatorname{sinc}(u)=\frac{\sin(\pi u)}{\pi u}\ \ (u\ne0).
 $$
 
 The inequality is strict in practical systems because real filters have finite transition bands and real signals are not perfectly band-limited. “Nyquist frequency” means $\frac{f_s}{2}$, the boundary of the principal frequency interval for a real baseband sampled system; “Nyquist rate” conventionally means twice the highest occupied frequency for a low-pass signal. They are not the same phrase. A bandpass signal can admit lower sampling rates under additional support constraints, so do not turn the low-pass rule into a universal statement about occupied bandwidth.
@@ -392,26 +412,24 @@ The inequality is strict in practical systems because real filters have finite t
 The theorem is about representation, not about the quality of a reconstruction filter or the absence of noise. It does not say that sampling at just over twice a vaguely defined centre frequency is safe. For a bandpass signal, bandpass sampling can use a lower rate if the spectral replicas are deliberately arranged not to overlap, but the allowable bands and analogue filtering must be engineered.
 
 Take a real signal known to occupy only the positive-frequency band $[f_L,f_H]=[70,90]$ kHz and its negative-frequency mirror. Its occupied positive bandwidth is 20 kHz. For an integer zone index $m\ge2$, one ideal nonoverlap interval is
-
 $$
 \frac{2f_H}{m}\le f_s\le\frac{2f_L}{m-1}.
 $$
 
 The index must give a nonempty interval; strict margins are needed for a real filter. With $m=3$, the allowable ideal interval is 60--70 kHz. Choose 64 kHz. Frequencies from 70 to 90 kHz map, after subtracting one sampling frequency, to 6--26 kHz. The negative band maps to its mirror, and neither reaches the 32 kHz Nyquist boundary. A reconstruction algorithm that knows the original band can recover that bandpass interpretation. A baseband reconstruction would instead produce a 6--26 kHz interpretation of the same samples. The band constraint supplies information the samples alone do not contain.
 
-The condition $f_s>2(f_H-f_L)$ is necessary in this real-band model but is not sufficient. At 50 kHz, 70--90 kHz maps through 20--40 kHz, crosses the 25 kHz folding boundary, and overlaps its reflected copy. An arbitrary band waveform cannot be recovered even though 50 kHz exceeds twice the bandwidth. Also track spectral orientation: a band entirely in an even-numbered Nyquist zone folds with its frequency order reversed. For example, at 60 kHz a band from 40 to 50 kHz becomes 20 down to 10 kHz. Tone labels, quadrature phase, and modulation interpretation must account for that reversal.
+The condition $f_s>2(f_H-f_L)$ is necessary to leave a positive guard in this real-band model but is not sufficient. At 50 kHz, 70--90 kHz maps through 20--40 kHz, crosses the 25 kHz folding boundary, and overlaps its reflected copy. An arbitrary band waveform cannot be recovered even though 50 kHz exceeds twice the bandwidth. Also track spectral orientation: a band entirely in an even-numbered Nyquist zone folds with its frequency order reversed. For example, at 60 kHz a band from 40 to 50 kHz becomes 20 down to 10 kHz. Tone labels, quadrature phase, and modulation interpretation must account for that reversal.
 
 Bandpass sampling requires an analogue **bandpass** acquisition filter that isolates the intended band and rejects all other bands that land in the same digital frequencies. A low-pass filter below 32 kHz would remove the wanted 70--90 kHz signal. The ADC's analogue input bandwidth must reach 90 kHz despite its 64 kHz sample rate, and its clock quality must be evaluated at the original analogue frequency. Undersampling changes the digital frequency label; it does not reduce the slope of the voltage arriving at the sampling aperture.
 
 For a real signal supported only in $[f_L,f_H]$ and its negative-frequency mirror, an ideal undersampling interval for $m\ge2$ is
-
 $$
 \frac{2f_H}{m}\le f_s\le\frac{2f_L}{m-1},
 \qquad
 2\le m\le\left\lfloor\frac{f_H}{f_H-f_L}\right\rfloor.
 $$
 
-The ordinary low-pass case is separate: choose $f_s\ge2f_H$ when the band begins at DC. These intervals arrange the positive and negative spectral copies without overlap. Equality leaves no guard for filter transitions, frequency drift, or energy at a band edge; choose an interior operating point in hardware. A rate merely above twice the occupied bandwidth is necessary for this ideal real-band model but does not guarantee that the copies fit at that particular rate.
+The ordinary low-pass case is separate: choose $f_s\ge2f_H$ when the band begins at DC. These intervals arrange the positive and negative spectral copies without overlap. Equality leaves no guard for filter transitions, frequency drift, or energy at a band edge; choose an interior operating point in hardware. The upper bound on $m$ follows by requiring the lower rate bound to be no larger than the upper one. A positive guard requires a strict gap between them.
 
 Suppose a receiver has isolated the analogue band 70--90 MHz. Its occupied bandwidth is 20 MHz. Choosing $m=4$ gives $45\le f_s\le46.667$ MHz, so 46 MHz is a candidate even though it is much smaller than 180 MHz. The positive band maps, after subtracting 92 MHz, to -22 through -2 MHz. Its negative mirror maps to +2 through +22 MHz inside the principal interval -23 through +23 MHz. There is a 2 MHz guard on each side of DC (4 MHz total gap) and a 1 MHz guard at each Nyquist boundary. The frequency order is reversed when interpreted as a positive-frequency real band: an 80 MHz cosine appears at $|80-92|=12$ MHz. This spectral inversion must be included in demodulation and frequency labelling.
 
@@ -452,9 +470,7 @@ print(max(abs(x_7k - x_3k)))  # approximately 0
 
 The two analogue explanations produce the same real-valued sequence. Once the ADC has emitted those numbers, no digital filter can choose the correct explanation.
 
-![Aliasing: 3 kHz and 7 kHz yield identical samples at 10 kHz](figures/sampling_aliasing.png)
-
-*Figure: Unit-amplitude 3 kHz and 7 kHz analogue cosine candidates sampled at 10 kHz. Each candidate passes through the same sample values; they are alternative analogue interpretations, not simultaneous reconstructions of one baseband signal. The frequency view shows spectral folding across the 5 kHz Nyquist boundary. An acquisition chain must suppress the unwanted candidate before sampling because the digital samples alone cannot distinguish them.*
+![The unit-amplitude 3 kHz and 7 kHz cosines pass through the same samples at 10 kHz. Folding about 5 kHz makes these alternative inputs indistinguishable. Reject the unwanted candidate before sampling.](figures/sampling_aliasing.png)
 
 The anti-aliasing filter must therefore be analogue, or must occur before the sampling operation at an earlier, faster sampling rate. In a practical acquisition chain:
 
@@ -466,7 +482,7 @@ The anti-aliasing filter must therefore be analogue, or must occur before the sa
 
 Oversampling makes the analogue filter easier: a larger gap between the signal band and Nyquist frequency permits a gentler transition. It does not make aliasing impossible; it moves the engineering boundary.
 
-Turn the attenuation requirement into an amplitude budget. If the wanted 3 kHz component is 10 mV RMS and the 7 kHz blocker is 1 V RMS, requiring its alias to be below 1% of the wanted amplitude means reducing it below 0.1 mV RMS. The necessary attenuation is $20\log_{10}\left(\frac{1}{10^{-4}}\right)=80$ dB. A 60 dB filter leaves 1 mV RMS, a 10% contaminant. If both components are coherent after folding, their phases can produce constructive or destructive amplitude error; adding their powers as though they were independent noise is wrong.
+Turn the attenuation requirement into an amplitude budget. If the wanted 3 kHz component is 10 mV root mean square (RMS) and the 7 kHz blocker is 1 V RMS, requiring its alias to be at most 1% of the wanted amplitude means reducing it to at most 0.1 mV RMS. The necessary attenuation is $20\log_{10}\left(\frac{1}{10^{-4}}\right)=80$ dB. A 60 dB filter leaves 1 mV RMS, a 10% contaminant. If both components are coherent after folding, their phases can produce constructive or destructive amplitude error; adding their powers as though they were independent noise is wrong.
 
 For a measurement retaining only 0--3 kHz at a 10 kHz rate, the first out-of-band frequencies that fold directly into that retained interval begin at 7 kHz. Attenuation from 5 kHz onward is a conservative requirement when the entire principal interval must be clean. A design can instead exploit an unused 3--5 kHz guard band, provided it models all aliases and discards that digital guard band later. In either case, the analogue front end must avoid overload before filtering: a clipped amplifier creates in-band products that an otherwise adequate anti-alias filter cannot remove.
 
@@ -480,26 +496,62 @@ When DSP documentation says “the output is a 1 kHz sine”, ask whether it mea
 
 An ideal $B$-bit uniform quantiser maps an amplitude range into $2^B$ levels with step size $\Delta$. The error $e[n]=x_q[n]-x[n]$ is bounded approximately by $\pm\frac{\Delta}{2}$ when the input is not overloaded. Under common assumptions—error uncorrelated with the signal and approximately uniform—the error power is $\frac{\Delta^2}{12}$.
 
-For a full-scale sine wave into an ideal $B$-bit ADC, the familiar approximation is
-
+To find the ideal signal-to-noise ratio (SNR), take the limiting full-scale peak $A=2^{B-1}\Delta$ with no clipping. A sine has RMS amplitude $A/\sqrt{2}$, so the power ratio expressed in decibels is
 $$
-\mathrm{SNR}_{\mathrm{q}}\approx 6.02B+1.76\ \mathrm{dB}.
+\begin{aligned}
+\mathrm{SNR}_{\mathrm{q}}
+&=10\log_{10}\left(\frac{A^2/2}{\Delta^2/12}\right)\\
+&=10\log_{10}\left(\tfrac32\,2^{2B}\right)\\
+&\approx (6.02B+1.76)\,\mathrm{dB}.
+\end{aligned}
 $$
 
 This is a reference, not a guarantee. Missing codes, nonlinearity, thermal noise, clock jitter, reference noise, and analogue distortion reduce real effective number of bits (ENOB). A low-amplitude signal also uses fewer quantisation levels and therefore has worse signal-to-quantisation-noise ratio relative to its own amplitude. Dither can decorrelate quantisation error from the signal, replacing deterministic distortion with noise whose statistics are easier to model.
 
 **Small quantiser example.** Take a 3-bit mid-rise quantiser whose input range is $[-1,1)$, so there are eight codes and $\Delta=\frac{2}{8}=0.25$. The reconstruction levels are
-
 $$
 -0.875,-0.625,-0.375,-0.125,
 0.125,0.375,0.625,0.875.
 $$
 
-The inputs $[-0.90,-0.62,-0.10,0.12]$ map approximately to $[-0.875,-0.625,-0.125,0.125]$. Taking error to mean reconstructed value minus input, the errors are $[0.025,-0.005,-0.025,0.005]$. An input of $0.75$ lies exactly on a decision boundary: depending on the endpoint convention it maps to $0.625$ or $0.875$, with error $-0.125$ or $+0.125$. Values at or beyond the range need a specified overload rule, usually clipping or saturation. Once overloaded, the error is no longer bounded by $\frac{\Delta}{2}$, and the distortion is signal-dependent rather than well modelled as independent white noise.
+```{=latex}
+\begin{samepage}
+```
 
-The same scale issue appears in fixed-point arithmetic. In signed Q1.3 notation, the stored integer $q$ represents $q\,2^{-3}$, so $0.75$ is stored as $6$ and $0.625$ as $5$. Their exact product is represented by the integer product $6\cdot5=30$ on a scale of $2^{-6}$, which equals $0.46875$. To return to Q1.3, divide by $2^3$ and round: $\frac{30}{8}=3.75$ becomes stored integer $4$, or $0.5$. The $0.03125$ rounding error is one-quarter of a Q1.3 LSB, visible in this tiny example. A real multiply therefore needs a wider accumulator, a rounding policy, and a rule for values outside the destination range; “use fixed point” does not specify those choices. Dither can make repeated truncation less correlated with the signal, but it cannot recover bits discarded by an overloaded or poorly scaled operation.
+Each code represents the midpoint of a cell. For example, $-0.62$ falls between $-0.75$ and $-0.50$, so it reconstructs as $-0.625$. Subtract the input from the reconstruction in each row to check the error sign.
 
-For a less toy-like budget, take a 12-bit ADC spanning -1 to +1 V. Its step is $\frac{2}{4096}=488.3$ $\mu$V and ideal quantisation-noise RMS is $\frac{\Delta}{\sqrt{12}}=141.0$ $\mu$V. A near-full-scale 1 V peak sine has RMS $0.7071$ V and ideal quantisation SNR about 74.0 dB. A 10 mV peak sine has RMS 7.071 mV and only about 34.0 dB relative to the same noise floor. Amplifying the small signal before conversion can use more codes, but the amplifier's noise, gain uncertainty, and overload margin then enter the budget. Digital gain afterwards scales the signal and the already acquired errors together.
+| Input $x$ | Reconstruction $x_q$ | Error $x_q-x$ |
+|---:|---:|---:|
+| $-0.90$ | $-0.875$ | $+0.025$ |
+| $-0.62$ | $-0.625$ | $-0.005$ |
+| $-0.10$ | $-0.125$ | $-0.025$ |
+| $+0.12$ | $+0.125$ | $+0.005$ |
+
+All four errors have magnitude below $\Delta/2=0.125$. At the boundary $0.75$, rounding to the lower or upper midpoint gives $0.625$ or $0.875$, hence an error of $-0.125$ or $+0.125$. Specify a tie rule and an overload rule. For example, saturating an input of $1.1$ at $0.875$ gives an error of $-0.225$. That exceeds half a step and depends directly on the input.
+
+```{=latex}
+\end{samepage}
+```
+
+The same scale issue appears in fixed-point arithmetic. In signed Q1.3 notation, the stored integer $q$ represents $q\,2^{-3}$, so $0.75$ is stored as $6$ and $0.625$ as $5$. Their exact product is represented by the integer product $6\cdot5=30$ on a scale of $2^{-6}$, which equals $0.46875$. To return to Q1.3, divide by $2^3$ and round: $\frac{30}{8}=3.75$ becomes stored integer $4$, or $0.5$. The $0.03125$ rounding error is one-quarter of a Q1.3 least significant bit (LSB), visible in this tiny example. A real multiply therefore needs a wider accumulator, a rounding policy, and a rule for values outside the destination range; “use fixed point” does not specify those choices. Dither can make repeated truncation less correlated with the signal, but it cannot recover bits discarded by an overloaded or poorly scaled operation.
+
+Now consider a 12-bit ADC spanning $-1$ to $+1$ V. Under the uniform-error model the step and RMS noise are
+$$
+\begin{aligned}
+\Delta&=\frac{2\,\mathrm{V}}{4096}\approx488.3\,\mu\mathrm{V},\\
+\sigma_q&=\frac{\Delta}{\sqrt{12}}\approx141.0\,\mu\mathrm{V}.
+\end{aligned}
+$$
+
+To compare two input levels, divide each sine's peak by $\sqrt{2}$ and use the same noise denominator in both ratios.
+$$
+\begin{aligned}
+20\log_{10}\frac{0.7071\,\mathrm{V}}{141.0\,\mu\mathrm{V}}&\approx74.0\,\mathrm{dB},\\
+20\log_{10}\frac{7.071\,\mathrm{mV}}{141.0\,\mu\mathrm{V}}&\approx34.0\,\mathrm{dB}.
+\end{aligned}
+$$
+
+Reducing the peak from 1 V to 10 mV costs 40 dB. Amplifying the small signal before conversion can use more codes, but the amplifier's noise, gain uncertainty, and overload margin then enter the budget. Digital gain afterwards scales the signal and the already acquired errors together.
 
 If uncorrelated front-end noise contributes 100 $\mu$V RMS, combining it with the ideal quantisation noise gives $\sqrt{141^2+100^2}=172.9$ $\mu$V RMS. This root-sum-square addition applies to independent or uncorrelated random errors. It does not justify combining deterministic spurs, calibration bias, or coherent interference in the same way. Integrating a measured noise density over the actual analogue bandwidth is preferable to borrowing a quoted RMS noise measured in an unspecified bandwidth.
 
@@ -515,27 +567,43 @@ Subtractive dither is different: add a known dither before quantisation and subt
 
 ### Clock Jitter and Aperture Effects
 
-Sampling time errors matter more at high frequency and high slew rate. If the intended sample time is $t_n=nT$ but the actual time is $t_n+\varepsilon_n$, then to first order
-
+Sampling time errors matter more at high frequency and high slew rate. If the intended sample time is $t_n=nT_s$ but the actual time is $t_n+\varepsilon_n$, then to first order
 $$
 x(t_n+\varepsilon_n)\approx x(t_n)+\varepsilon_n x'(t_n).
 $$
 
-For a sinusoid, timing jitter creates amplitude error proportional to frequency. A useful approximate jitter-limited signal-to-noise ratio is
-
+For a sine with peak amplitude $A$ and frequency $f_{\mathrm{in}}$ hertz, the slope has RMS value $2\pi f_{\mathrm{in}}A/\sqrt{2}$ over full cycles. Suppose the sampling phases represent that cycle and the zero-mean timing error is independent of phase, with RMS value $\sigma_t$ seconds. Multiplying the RMS slope by $\sigma_t$ estimates the RMS voltage error. Dividing by the signal RMS $A/\sqrt{2}$ cancels the amplitude. In decibels the signal-to-noise ratio is therefore
 $$
-\mathrm{SNR}_{\mathrm{jitter}}\approx -20\log_{10}(2\pi f_{\mathrm{in}}\sigma_t),
+\mathrm{SNR}_{\mathrm{jitter}}\approx -20\log_{10}(2\pi f_{\mathrm{in}}\sigma_t)\,\mathrm{dB},
 $$
 
-where $\sigma_t$ is the RMS timing uncertainty. This is why a converter can have enough nominal bits but still fail at radio frequencies: the clock may be the limiting component.
+provided $2\pi f_{\mathrm{in}}\sigma_t\ll1$. The argument of the logarithm is dimensionless. With $\sigma_t=1$ ps, or $10^{-12}$ s, the error-to-signal ratios are
+$$
+\begin{aligned}
+2\pi(3\times10^3)(10^{-12})&\approx1.88\times10^{-8},\\
+2\pi(70\times10^6)(10^{-12})&\approx4.40\times10^{-4}.
+\end{aligned}
+$$
 
-For $\sigma_t=1$ ps, a 3 kHz sine has a jitter limit of about 154.5 dB, usually far below other acquisition errors. At 70 MHz the same uncertainty limits SNR to about 67.1 dB, or roughly 10.9 bits if jitter were the only SINAD contribution. A 90 dB jitter target at 70 MHz requires $\sigma_t\le\frac{10^{-\frac{90}{20}}}{2\pi\,70\times10^6}\approx72$ femtoseconds. If independent clock jitter is 800 fs RMS and ADC aperture jitter is 600 fs RMS, their combined uncertainty is $\sqrt{800^2+600^2}=1000$ fs RMS. Add independent error **powers**, rather than adding their SNR values in decibels. Correlated timing errors require a covariance model, and periodic jitter can produce sidebands rather than a white noise floor.
+At 3 kHz the jitter limit is about 154.5 dB, so other errors usually dominate. At 70 MHz it falls to 67.1 dB, equivalent to about 10.9 bits if jitter alone limited SINAD. To reach 90 dB at that frequency, solve for the maximum RMS jitter.
+$$
+\sigma_t\le\frac{10^{-90/20}}{2\pi(70\times10^6\,\mathrm{Hz})}
+\approx7.19\times10^{-14}\,\mathrm{s}\approx72\,\mathrm{fs}.
+$$
+
+Independent clock and aperture contributions of 800 fs and 600 fs RMS give $\sqrt{800^2+600^2}=1{,}000$ fs RMS, well over budget. Add independent error powers before converting to decibels. Correlated errors require a covariance model, and periodic jitter can produce sidebands.
 
 A fixed aperture delay shifts the effective sample time and may be calibrated; random variation of that time is aperture jitter. Aperture duration describes the interval over which the circuit acquires the voltage and can cause a deterministic bandwidth response. [Analog Devices' aperture tutorial](https://www.analog.com/media/en/training-seminars/tutorials/mt-007.pdf) distinguishes these timing quantities. They require separate error-budget entries even when a data sheet groups them under sampling specifications.
 
 These errors interact with the analogue filter. If an unwanted sine is 1 V peak and the allowed aliased contribution is 100 microvolts peak, the filter needs at least 80 dB attenuation at that sine's original frequency. If several interferers alias into the same bin with stable phase, their amplitudes can add; independent broadband contributions add in power. A quoted attenuation at Nyquist alone does not certify rejection at every frequency that folds into the retained measurement band. Test the entire analogue input range relevant to the sensor and interference environment.
 
-With $\sigma_t=1$ ps RMS, the jitter limit is about 104 dB for a 1 MHz input and 64 dB for a 100 MHz input. Achieving 80 dB at 100 MHz requires $\sigma_t\le\frac{10^{-\frac{80}{20}}}{2\pi10^8}=159$ fs RMS in the relevant jitter bandwidth. Undersampling that input does not replace $f_{\mathrm{in}}$ by its low digital alias in this equation: the timing error acts on the analogue waveform's slope before folding. Independent clock and aperture jitter contributions can be combined in quadrature; periodic timing modulation produces spurs rather than a flat noise floor.
+The same 1 ps uncertainty gives about 104 dB at 1 MHz and 64 dB at 100 MHz. Raising the target at 100 MHz to 80 dB requires
+$$
+\sigma_t\le\frac{10^{-80/20}}{2\pi(10^8\,\mathrm{Hz})}
+\approx1.59\times10^{-13}\,\mathrm{s}=159\,\mathrm{fs}.
+$$
+
+Use the relevant jitter bandwidth and the original analogue input frequency. Undersampling can make the displayed alias frequency small, yet the timing error still acts on the full analogue slope before folding.
 
 A finite averaging aperture is a different effect. In an ideal rectangular-aperture model of width $\tau_a$, the sampled value is an average over that interval, with amplitude response $\operatorname{sinc}(f\tau_a)$ and a timing phase determined by whether the aperture is centred or begins at the stated sample time. At 100 MHz, a 1 ns aperture gives $\operatorname{sinc}(0.1)=0.9836$, about -0.143 dB. A deterministic aperture droop can be calibrated within a usable band; random jitter cannot be undone from the sample sequence alone. Real track-and-hold circuits are not necessarily rectangular averagers, so use this model to distinguish effects and measure the actual response.
 
@@ -547,28 +615,25 @@ The DTFT is continuous in frequency; real programs operate on finite records. Th
 
 ### Orthogonality of the DFT Basis
 
-Let $W_N=e^{-j\frac{2\pi}{N}}$. The DFT basis vector for bin $k$ has entries $W_N^{kn}$. For bins $k$ and $r$,
-
+Let $W_N=e^{-j2\pi/N}$. The synthesis vector for bin $k$ has entries $b_k[n]=W_N^{-kn}$. To test two such vectors we conjugate the first. For indices $k,r$ between $0$ and $N-1$, this gives
 $$
-\sum_{n=0}^{N-1}W_N^{kn}(W_N^{rn})^*
-=\sum_{n=0}^{N-1}e^{j\frac{2\pi(r-k)n}{N}}.
+\langle b_k,b_r\rangle=\sum_{n=0}^{N-1}b_k^*[n]b_r[n]
+=\sum_{n=0}^{N-1}e^{j\frac{2\pi(k-r)n}{N}}.
 $$
 
-If $r=k$, the sum is $N$. If $r\ne k$, it is a finite geometric series whose numerator is $1-e^{j2\pi(r-k)}=0$ while the denominator is nonzero, so the sum is zero. The DFT coefficient is the projection of the data onto one of these orthogonal basis vectors.
+If $r=k$, the sum is $N$. If $r\ne k$, it is a finite geometric series whose numerator is $1-e^{j2\pi(k-r)}=0$ while the denominator is nonzero, so the sum is zero. The DFT coefficient $X[k]=\langle b_k,x\rangle$ measures alignment. Divide by the squared length $\langle b_k,b_k\rangle=N$ to obtain the weight of $b_k$ in the reconstruction.
 
 This explains exact bin alignment. A bin-centred complex exponential occupies one synthesis basis direction; a real sinusoid occupies a conjugate pair, except at DC and Nyquist. It is orthogonal to the remaining directions over the record. An off-bin sinusoid does not fit that grid, so its coefficients are distributed across it. Leakage is a geometry problem before it is a window problem.
 
 ### The DFT
 
 For a length-$N$ sequence, the DFT is
-
 $$
 X[k]=\sum_{n=0}^{N-1}x[n]e^{-j\frac{2\pi kn}{N}},
 \qquad k=0,\ldots,N-1,
 $$
 
 with inverse
-
 $$
 x[n]=\frac{1}{N}\sum_{k=0}^{N-1}X[k]e^{j\frac{2\pi kn}{N}}.
 $$
@@ -580,7 +645,6 @@ The bin spacing is $\Delta f=\frac{f_s}{N}$. This is the spacing between evaluat
 ### A Complete Four-Point DFT
 
 Take $x=[1,2,3,4]$ and use the unnormalised forward convention above. The four basis angles are $0$, $\frac{\pi}{2}$, $\pi$, and $\frac{3\pi}{2}$. The coefficients are
-
 $$
 \begin{aligned}
 X[0]&=1+2+3+4=10,\\
@@ -593,7 +657,6 @@ $$
 The DC coefficient is the sum, so the average value is $\frac{X[0]}{N}=2.5$. The other coefficients describe departures from that average in the basis directions. If the sample rate is $f_s=8$ kHz, bin $k$ is evaluated at $f_k=\frac{kf_s}{N}$: the bins are $0$, $2$ kHz, $4$ kHz, and $6$ kHz. For a real sequence, the last bin is conventionally read as $-2$ kHz because $6$ kHz and $-2$ kHz differ by the sampling rate. Thus the complex pair $X[1]$ and $X[3]$ describes a 2 kHz oscillatory component with a phase determined by the coefficient angle, while $X[2]$ is the Nyquist component.
 
 The inverse transform makes the scaling visible. For example,
-
 $$
 x[0]=\frac14\left(10+(-2+2j)+(-2)+(-2-2j)\right)=1,
 $$
@@ -601,13 +664,11 @@ $$
 and the same $\frac{1}{4}$ factor combines all four coefficients to recover each other sample. The forward transform has no $\frac{1}{N}$ factor, so the inverse must have it. A library that places the factor elsewhere can be equally valid, but the product of the forward and inverse scaling conventions must still reconstruct the samples.
 
 This small result also exhibits conjugate symmetry: $X[3]=X[1]^*$, and $X[0]$ and $X[2]$ are real because they are their own conjugate partners. Parseval provides an independent numerical check:
-
 $$
 \sum_{n=0}^{3}|x[n]|^2=1+4+9+16=30,
 $$
 
 whereas
-
 $$
 \frac14\sum_{k=0}^{3}|X[k]|^2
 =\frac14(100+8+4+8)=30.
@@ -625,8 +686,7 @@ A useful sanity check is to change only one knob at a time. Doubling $f_s$ while
 
 ### Conjugate Symmetry and One-Sided Spectra
 
-For real $x[n]$,
-
+For real $x[n]$, reading indices modulo $N$,
 $$
 X[N-k]=X[k]^*.
 $$
@@ -634,21 +694,29 @@ $$
 The negative-frequency half is redundant. For even $N$, the DC bin $k=0$ and Nyquist bin $k=\frac{N}{2}$ are self-conjugate and real-valued. A one-sided amplitude spectrum normally doubles the magnitude of interior positive-frequency bins but not DC or Nyquist. The exact factor depends on whether the transform is peak amplitude, RMS amplitude, power, or a density per hertz.
 
 For a real signal with a sinusoid of peak amplitude $A$ exactly on a positive-frequency bin, a common one-sided peak-amplitude estimate is
-
 $$
 A_{\mathrm{estimate}}=\frac{2|X[k]|}{N},
 $$
 
 with the doubling exception for DC and Nyquist. Windowing requires coherent-gain correction for an isolated on-bin tone; an off-bin tone also needs a treatment of scalloping and leakage if you want an amplitude estimate.
 
-Consider a calibration signal in volts, $x[n]=0.2+0.8\cos\left(2\pi\frac{50n}{1000}\right)$ for $0\le n<1000$, sampled at 1000 Hz. With a rectangular window, $X[0]=200$ V and $X[50]=X[950]=400$ V. The DC amplitude is 0.2 V, the tone's peak amplitude is $\frac{2(400)}{1000}=0.8$ V, its RMS amplitude is $\frac{0.8}{\sqrt2}=0.5657$ V, and its mean-square contribution is $0.32$ V$^2$. Total mean square is $0.2^2+0.32=0.36$ V$^2$; variance after removing the mean is $0.32$ V$^2$. A PSD including DC must not be compared with mean-removed variance without accounting for that difference.
+Consider the voltage $x[n]=0.2+0.8\cos(2\pi\,50n/1000)$ for $0\le n<1000$ at 1,000 Hz. With a rectangular window, $X[0]=200$ V and $X[50]=X[950]=400$ V. The DC bin stands alone. Combine the two tone bins before converting peak to RMS.
+$$
+\begin{aligned}
+A_{\mathrm{DC}}&=\frac{200}{1000}\,\mathrm{V}=0.2\,\mathrm{V},\\
+A_{\mathrm{peak}}&=\frac{2(400)}{1000}\,\mathrm{V}=0.8\,\mathrm{V},\\
+A_{\mathrm{RMS}}&=\frac{0.8}{\sqrt{2}}\,\mathrm{V}\approx0.5657\,\mathrm{V},\\
+A_{\mathrm{RMS}}^2&=\frac{0.8^2}{2}\,\mathrm{V}^2=0.32\,\mathrm{V}^2.
+\end{aligned}
+$$
+
+The cosine averages to zero over the record, so the cross term with the offset vanishes. Total mean square is $(0.2^2+0.32)\,\mathrm{V}^2=0.36\,\mathrm{V}^2$. Removing the mean leaves a variance of $0.32\,\mathrm{V}^2$. Check how the PSD treats DC before comparing it with either number.
 
 For even $N$, a Nyquist cosine $A\cos(\pi n)=A(-1)^n$ has one self-conjugate coefficient $X[\frac{N}{2}]=NA$. Its sampled RMS is $|A|$, not $\frac{|A|}{\sqrt2}$, because its squared samples are always $A^2$. The Nyquist sine $A\sin(\pi n)$ is identically zero, exposing the phase ambiguity at the sampling boundary. For odd $N$, the last `rfft` bin has a distinct negative-frequency partner and must be doubled like the other positive-frequency bins.
 
 Now use the periodic Hann window $w[n]=\frac{1-\cos\left(2\pi\frac{n}{N}\right)}{2}$. Here $\sum w=500$ and $\sum w^2=375$. The on-bin 50 Hz tone has centre coefficient magnitude 200 V, so $\frac{2|X_w[50]|}{\sum w}=0.8$ V recovers peak amplitude. Its adjacent Hann coefficients have magnitude 100 V. With PSD denominator $f_s\sum w^2=375{,}000$, the one-sided densities at 49, 50, and 51 Hz are $0.05333$, $0.21333$, and $0.05333$ V$^2$/Hz. Summing these times the 1 Hz bin width returns the tone power $0.32$ V$^2$. Using only the centre density loses one third of it.
 
 The rectangular centre density is $0.32$ V$^2$/Hz. The Hann peak is lower because power occupies a wider lobe, although tone amplitude and power are unchanged. Window equivalent noise bandwidth is
-
 $$
 B_w=f_s\frac{\sum_nw^2[n]}{|\sum_nw[n]|^2}.
 $$
@@ -660,6 +728,10 @@ Apply the Hann window before padding. The FFT length sets the grid, but the wind
 The 50 Hz tone occupies bin 200 at length 4,000. At 4,001 its coordinate is 200.05, so the nearest bin gives about 0.79992 V. Check 0.8 V only on the grid.
 
 Add an alternating 0.6 V component. At length 4,000 the last bin is Nyquist and its amplitude is 0.6 V. At 4,001 the last bin and its partner contribute 0.11758 V$^2$ together. Counting only one loses 0.05879 V$^2$. Both grids must give the same total weighted mean square of 0.72 V$^2$.
+
+```{=latex}
+\newpage
+```
 
 ::: {.code-group}
 
@@ -785,7 +857,6 @@ The exact discrete identity uses $\sum_k\hat S[k]\Delta f$. Trapezoidal integrat
 ### Parseval's Theorem
 
 With the DFT convention above,
-
 $$
 \sum_{n=0}^{N-1}|x[n]|^2
 =\frac{1}{N}\sum_{k=0}^{N-1}|X[k]|^2.
@@ -795,17 +866,16 @@ This is a conservation law for energy under the transform, subject to the chosen
 
 ### Windowing and Leakage
 
-Multiplying a finite record by a window $w[n]$ changes its transform from a sharp but leaky rectangular-record spectrum to
-
+Multiplying a finite record by a window $w[n]$ convolves its DTFT with the window transform $W$. With our inverse scale the periodic convolution is
 $$
-X_w(e^{j\omega})=X(e^{j\omega})*W(e^{j\omega})
+X_w(e^{j\omega})=\frac{1}{2\pi}\int_{-\pi}^{\pi}X(e^{j\nu})W(e^{j(\omega-\nu)})\,d\nu.
 $$
 
-up to the transform's normalisation. The window's main lobe controls how close two components can be before they merge; sidelobes control how much a strong component masks nearby weak components.
+The window's main lobe controls how close two components can be before they merge; sidelobes control how much a strong component masks nearby weak components.
 
 Common windows encode different trade-offs:
 
-- **Rectangular:** narrowest main lobe for a given record, but high sidelobes. Suitable when the record contains an integer number of cycles and leakage is not a problem.
+- **Rectangular:** narrow main lobe at fixed record length, but high sidelobes. Suitable when the record contains an integer number of cycles and leakage is not a problem.
 - **Hann:** good general-purpose reduction of sidelobes with moderate main-lobe widening.
 - **Hamming:** lower first sidelobe than rectangular, with a different sidelobe decay pattern.
 - **Blackman:** stronger sidelobe suppression at the cost of wider peaks.
@@ -814,7 +884,6 @@ Common windows encode different trade-offs:
 Use a window because you can state what trade-off you want, not because a plotting recipe says to. For amplitude measurement, correct for coherent gain. For power spectral density, use the window's mean-square normalisation and the sampling rate.
 
 Coherent gain and scalloping loss are separate. Coherent gain is $G=N^{-1}\sum_nw[n]$, the response to a tone evaluated at its own frequency. Scalloping is the reduced response when that tone lies between the frequencies you evaluate. For an isolated complex tone offset by $\delta$ bins, the nearest-bin amplitude after coherent-gain correction is multiplied by
-
 $$
 L_w(\delta)=\frac{\left|\sum_{n=0}^{N-1}w[n]e^{j\frac{2\pi\delta n}{N}}\right|}{\sum_nw[n]}.
 $$
@@ -829,9 +898,11 @@ Suppose $f_s=1000$ Hz and you record $N=1000$ samples. The bin spacing is 1 Hz. 
 
 The correct response depends on the question. If you need to estimate a known sinusoid's amplitude and frequency, fit a sinusoidal model or use an estimator designed for that task. If you need a robust view of broadband noise, use a windowed PSD estimate. If you need to inspect transients, a single long FFT hides their timing and a short-time method is more appropriate.
 
-![DFT leakage and the windowing trade-off for on-bin and off-bin tones](figures/dft_windowing.png)
+![With 1,000 samples at 1 kHz, the 50 Hz tone repeats cleanly. The 50.5 Hz tone lies halfway between bins and leaks. On a shared decibel scale with coherent-gain correction, the Hann window lowers sidelobes and widens the main lobe relative to the rectangular window. Neither window extends the record.](figures/dft_windowing.png)
 
-*Figure: DFT boundary behaviour and leakage at a 1 kHz sample rate with a 1,000-sample record. The 50 Hz tone lies on the 1 Hz bin grid; the 50.5 Hz tone lies halfway between bins. The repeated-record view exposes their different boundary continuations. Rectangular and Hann spectra use a shared dB reference and coherent-gain amplitude correction, showing Hann sidelobe suppression and main-lobe widening. Windowing changes the finite-observation response; it does not create physical tones or extend the observation duration.*
+```{=latex}
+\clearpage
+```
 
 ### Why the Naive DFT Is Expensive
 
@@ -840,24 +911,22 @@ The direct DFT evaluates $N$ sums, each with $N$ terms, for $O(N^2)$ complex ope
 ### Radix-2 Decimation in Time
 
 For even $N$, split the input into even and odd samples:
-
 $$
-X[k]=\sum_{m=0}^{\frac{N}{2}-1}x[2m]e^{-j\frac{2\pi k(2m)}{N}}
-+\sum_{m=0}^{\frac{N}{2}-1}x[2m+1]e^{-j\frac{2\pi k(2m+1)}{N}}.
-$$
-
-Define the length-$\frac{N}{2}$ transforms of the even and odd subsequences as $E[k]$ and $O[k]$, and let $W_N^k=e^{-j2\pi\frac{k}{N}}$. Then
-
-$$
-X[k]=E[k]+W_N^kO[k],
+\begin{aligned}
+X[k]&=\sum_{m=0}^{N/2-1}x[2m]e^{-j2\pi k(2m)/N}\\
+&\quad+\sum_{m=0}^{N/2-1}x[2m+1]e^{-j2\pi k(2m+1)/N}.
+\end{aligned}
 $$
 
+Define $E[k]$ and $O[k]$ as the length-$N/2$ transforms of the even and odd subsequences. The odd terms carry the extra phase $W_N^k=e^{-j2\pi k/N}$. Raising $k$ by $N/2$ leaves both shorter transforms unchanged and reverses the sign of that phase factor. For $0\le k<N/2$ the two outputs are
 $$
-X\left[k+\frac{N}{2}\right]=E[k]-W_N^kO[k],
-\qquad 0\le k<\frac{N}{2}.
+\begin{aligned}
+X[k]&=E[k]+W_N^kO[k],\\
+X[k+N/2]&=E[k]-W_N^kO[k].
+\end{aligned}
 $$
 
-The pair of additions is the butterfly. Recursing until transforms of length one gives $\log_2N$ stages, each doing $N$-scale work. This is the Cooley–Tukey decomposition published in 1965; related decompositions were known earlier, but the algorithm made the speedup operationally important.
+The pair of additions is the butterfly. For $[1,2,3,4]$, the shorter transforms are $E=[4,-2]$ and $O=[6,-2]$. At $k=1$ the multiplier is $-j$, giving $-2+2j$ and $-2-2j$, the same pair obtained by direct summation. When $N$ is a power of two, recursing until transforms of length one gives $\log_2N$ stages, each doing $N$-scale work. This is the Cooley–Tukey decomposition published in 1965; related decompositions were known earlier, but the algorithm made the speedup operationally important.
 
 The FFT is not an approximation to the DFT. Apart from roundoff and implementation details, it produces the same DFT values. A larger FFT does not magically improve the underlying record's resolution; it only changes how efficiently and densely you evaluate the transform.
 
@@ -865,7 +934,7 @@ The FFT is not an approximation to the DFT. Apart from roundoff and implementati
 
 Libraries choose conventions for sign, normalisation, array ordering, and treatment of real input. Check them. In NumPy, `fft` returns the unnormalised forward transform and `ifft` applies the $\frac{1}{N}$ scaling; `rfft` exploits Hermitian symmetry for real input. `fftfreq` returns signed bin frequencies, while `rfftfreq` returns the nonnegative frequencies corresponding to `rfft`.
 
-The same FFT conventions can be made explicit in base R:
+For this short example we fix an even length of 2,000 samples. Only then does the final one-sided bin sit at Nyquist. For a variable record length, use the parity check in the earlier `one_sided` helper. Both implementations should find the tone at 123 Hz.
 
 ::: {.code-group}
 
@@ -919,7 +988,6 @@ The code uses an exactly on-bin sinusoid and a periodic Hann window. If the inpu
 ### Circular Versus Linear Convolution
 
 The inverse DFT of a product of two length-$N$ DFTs is circular convolution:
-
 $$
 y[n]=\sum_{k=0}^{N-1}x[k]h[(n-k)\bmod N].
 $$
@@ -927,13 +995,11 @@ $$
 If you need linear convolution of sequences of lengths $L$ and $M$, zero-pad both to at least $L+M-1$ before multiplying their FFTs. For streaming signals, overlap-add and overlap-save divide the input into blocks, manage the boundary samples, and reuse one filter transform. Forgetting this distinction creates wraparound artefacts that can look like instability or ringing.
 
 Here is the wraparound in a sequence small enough to calculate by hand. Let $x=[1,2,3]$ and $h=[10,1]$. Their linear convolution is
-
 $$
 y_{\mathrm{lin}}=[10,21,32,3],
 $$
 
 because the last input sample contributes $3$ one sample beyond the end of $x$. If we instead use a length-three circular convolution, we embed $h$ as $[10,1,0]$ and obtain
-
 $$
 y_{\mathrm{circ}}=[13,21,32].
 $$
@@ -941,7 +1007,6 @@ $$
 The first value is $13$ rather than $10$ because the linear-convolution value $3$ at index 3 wraps modulo 3 into index 0. That extra term is not a resonant response or a filter transient; it is the boundary condition imposed by the length-three DFT.
 
 The fix is to use $N\ge L+M-1=4$. With zero-padded sequences $x_z=[1,2,3,0]$ and $h_z=[10,1,0,0]$, multiplication of their four-point DFTs followed by the inverse DFT gives
-
 $$
 \operatorname{IFFT}_4\{\operatorname{DFT}_4(x_z)\operatorname{DFT}_4(h_z)\}
 =[10,21,32,3].
@@ -953,32 +1018,49 @@ The zeros create enough unused positions that no nonzero linear-convolution outp
 
 Floating-point FFTs accumulate roundoff. The error is normally small relative to the transform, but very large dynamic ranges can bury weak components. Use double precision when the noise floor matters, avoid repeated forward/inverse transforms when a single operation will do, and validate with Parseval and known tones.
 
-Performance depends on factorisation, memory layout, cache, SIMD, threading, and whether real-input routines can be used. Powers of two are convenient but not mandatory; modern libraries handle mixed-radix lengths well. Padding to a convenient length can improve speed or visual interpolation. It changes the transform grid, but it does not change the observation duration; amplitude and PSD scaling must still refer to the actual data and window energy rather than treating the appended zeros as new measurements.
+Performance depends on factorisation, memory layout, cache, single-instruction, multiple-data (SIMD) operations, threading, and whether real-input routines can be used. Powers of two are convenient but not mandatory; modern libraries handle mixed-radix lengths well. Padding to a convenient length can improve speed or visual interpolation. It changes the transform grid, but it does not change the observation duration; amplitude and PSD scaling must still refer to the actual data and window energy rather than treating the appended zeros as new measurements.
 
 ### Parseval, Inner Products, and Matched Filters
 
-The DFT is a change of orthogonal coordinates. With the unnormalised forward transform used here, the inner product is
-
+The four-point energy check compared a record with itself. To compare two length-$N$ records, expand each in the synthesis vectors $b_k$. Each expansion contributes a factor $1/N$. Orthogonality eliminates all terms with unequal indices and contributes $N$ for each remaining pair. Using the same order of arguments as in correlation, we obtain
 $$
-\langle x,y\rangle=\sum_nx[n]y^*[n]
-=\frac{1}{N}\sum_kX[k]Y^*[k].
+\begin{aligned}
+\langle x,y\rangle
+&=\sum_{n=0}^{N-1}x^*[n]y[n]\\
+&=\frac{1}{N}\sum_{k=0}^{N-1}X^*[k]Y[k].
+\end{aligned}
 $$
 
 The $\frac{1}{N}$ is required because the forward transform has no scale and the inverse carries $\frac{1}{N}$. If both transforms use the unitary factor $\frac{1}{\sqrt{N}}$, the same identity has no factor. This distinction matters in matched-filter code: omitting the factor changes a correlation score and any threshold derived from it, even when the peak location looks correct.
 
-Correlation with a template is therefore a projection onto shifted template vectors. Matched filtering is not a mysterious “pattern recogniser”; it is a projection weighted according to the noise geometry. If the noise covariance is $R$, the relevant inner product is $x^HR^{-1}y$. Whitening transforms that inner product back into the ordinary Euclidean one.
+For coloured noise, let $\mathbf{R}$ be its Hermitian positive definite covariance matrix. Components measured with high noise variance should count less. For instance, independent coordinates with variances 1 and 4 receive weights 1 and $1/4$. The weighted inner product is
+$$
+\langle x,y\rangle_{\mathbf{R}}=\mathbf{x}^H\mathbf{R}^{-1}\mathbf{y}.
+$$
+
+With identity covariance it must agree with the ordinary score.
+
+Take one-sample records $x=[1]$ and $y=[j]$. Their one-point transforms are unchanged, so all three checks give
+$$
+\begin{aligned}
+x^*[0]y[0]&=1\cdot j=j,\\
+X^*[0]Y[0]/1&=1\cdot j=j,\\
+\mathbf{x}^H\mathbf{I}^{-1}\mathbf{y}&=1\cdot1\cdot j=j.
+\end{aligned}
+$$
+
+Conjugating the second argument instead gives $-j$. Real inputs hide the reversal because their time-domain products are real. Checking only magnitudes or the energy of one complex record also misses the phase error. Use distinct complex inputs and compare the signed complex score.
 
 Whitening means filtering or linearly transforming data so that the noise covariance is approximately the identity: after transformation, different coordinates have equal variance and no correlation in the model. In the frequency domain, an approximate implementation divides by the square root of the noise PSD, with care where that PSD is small. It is a change of metric for detection, not a claim that the physical noise has disappeared.
 
 ### Toeplitz and Circulant Operators
 
 Linear convolution by a fixed finite sequence can be written as multiplication by a Toeplitz matrix, meaning that each descending diagonal contains the same coefficient. The matrix is banded for a short FIR. Circular convolution is multiplication by a circulant matrix, whose rows are cyclic shifts of one another, and the DFT diagonalises every circulant matrix:
-
 $$
 C=F^{-1}\Lambda F.
 $$
 
-This is the linear-algebra reason FFT convolution works. The input and filter must be embedded into a large enough circulant system to reproduce the desired Toeplitz multiplication. Padding is not a cosmetic implementation detail; it changes which operator you are applying.
+Here $F$ is the forward DFT matrix and $\Lambda$ is diagonal with the DFT of the zero-padded filter on its diagonal. The three operations are a transform, one multiplication per bin and an inverse transform. This is the linear-algebra reason FFT convolution works. The input and filter must be embedded into a large enough circulant system to reproduce the desired Toeplitz multiplication. Padding is not a cosmetic implementation detail; it changes which operator you are applying.
 
 ## The Z-Transform, Poles, Zeros, and Stability
 
@@ -987,13 +1069,11 @@ The Fourier transform describes steady-state frequency behaviour. The $z$-transf
 ### Definition and Region of Convergence
 
 The bilateral $z$-transform of $x[n]$ is
-
 $$
 X(z)=\sum_{n=-\infty}^{\infty}x[n]z^{-n}.
 $$
 
-The region of convergence (ROC) is the set of complex $z$ values where the sum converges. The same algebraic rational expression can represent different sequences if the ROC differs. For example,
-
+The region of convergence (ROC) is the set of complex $z$ values where the sum converges absolutely. The same algebraic rational expression can represent different sequences if the ROC differs. Write $u[n]=1$ for $n\ge0$ and zero otherwise. For a nonzero constant $a$, the fraction
 $$
 \frac{1}{1-az^{-1}}
 $$
@@ -1003,25 +1083,22 @@ represents the right-sided sequence $a^nu[n]$ when $|z|>|a|$, and a left-sided s
 The $z$-transform adds growth or decay to the Fourier analysis through $z=re^{j\omega}$. The DTFT is the $z$-transform evaluated on the unit circle, $z=e^{j\omega}$, when the ROC includes that circle.
 
 The right-sided and left-sided cases are easiest to see by checking the geometric series rather than memorising the picture. For $|a|<1$,
-
 $$
 \sum_{n=0}^{\infty}a^nz^{-n}=\sum_{n=0}^{\infty}\left(\frac{a}{z}\right)^n
 $$
 
 converges when $|z|>|a|$. The samples live at $n=0,1,2,\ldots$, so this is a causal, right-sided sequence: the ROC extends outward from the pole and includes $z=\infty$. For the left-sided sequence, write $n=-m$ with $m=1,2,\ldots$:
-
 $$
 -\sum_{m=1}^{\infty}a^{-m}z^m=-\sum_{m=1}^{\infty}\left(\frac{z}{a}\right)^m,
 $$
 
 which converges when $|z|<|a|$. Its samples live at $n=-1,-2,\ldots$, so the ROC extends inward towards $z=0$ and includes the origin. The algebraic fraction is the same, but the time direction is not. A rational expression without its ROC is therefore incomplete information.
 
-For a two-sided rational sequence, the ROC is usually an annulus between pole radii. For example, combining a right-sided term with a pole at radius $0.5$ and a left-sided term with a pole at radius $1.5$ gives an ROC of roughly $0.5<|z|<1.5$. It excludes the poles themselves because the corresponding geometric terms diverge there. The unit circle is inside this annulus, so the sequence can have a well-defined DTFT even though it is neither causal nor purely right-sided. In contrast, a causal system with outermost pole radius $0.9$ has ROC $|z|>0.9$, which includes the unit circle and is BIBO stable; a causal pole at radius $1.02$ gives an ROC outside $1.02$, excludes the unit circle, and has an impulse response that grows.
+For a two-sided rational sequence, the ROC is usually an annulus between pole radii. For example, combining a right-sided term with a pole at radius $0.5$ and a left-sided term with a pole at radius $1.5$ gives an ROC of exactly $0.5<|z|<1.5$. It excludes the poles themselves because the corresponding geometric terms diverge there. The unit circle is inside this annulus, so the sequence can have a well-defined DTFT even though it is neither causal nor purely right-sided. In contrast, a causal system with outermost pole radius $0.9$ has ROC $|z|>0.9$, which includes the unit circle and is BIBO stable; a causal pole at radius $1.02$ gives an ROC outside $1.02$, excludes the unit circle, and has an impulse response that grows.
 
 This is also why “the poles are inside the unit circle” is shorthand that assumes causality. Stability itself means that the unit circle lies in the ROC. Causality selects the outside ROC; anti-causality selects the inside ROC. The same pole locations can describe a stable left-sided sequence or an unstable right-sided sequence depending on that selection.
 
 Make the annulus example explicit with
-
 $$
 h[n]=(0.5)^n u[n]-(1.5)^n u[-n-1].
 $$
@@ -1033,16 +1110,14 @@ Initial conditions add another distinction. The transfer function describes the 
 ### Transfer Functions, Poles, and Zeros
 
 For an LTI system with zero initial conditions,
-
 $$
 H(z)=\frac{Y(z)}{X(z)}=\frac{\sum_{k=0}^{M}b_kz^{-k}}
 {1+\sum_{k=1}^{N}a_kz^{-k}}.
 $$
 
-Zeros are roots of the numerator; poles are roots of the denominator. Evaluating $H(z)$ on the unit circle gives the frequency response. A zero near a unit-circle angle suppresses that frequency. A pole near the unit circle boosts the response and lengthens the transient. The pole-zero plot is therefore a geometric summary of a filter's frequency selectivity and time behaviour.
+Write the ratio as polynomials in $z$ and cancel common factors. Zeros are roots of the remaining numerator and poles are roots of the remaining denominator. Evaluating $H(z)$ on the unit circle gives the frequency response if that circle lies in the ROC. A zero near a unit-circle angle suppresses that frequency. A pole near the unit circle boosts the response and lengthens the transient. The pole-zero plot is therefore a geometric summary of a filter's frequency selectivity and time behaviour.
 
 The geometry is literal. If a rational transfer function is written in factored form, then on $z=e^{j\omega}$ its magnitude is proportional to the product of distances from the point on the unit circle to the zeros, divided by the product of distances to the poles:
-
 $$
 |H(e^{j\omega})|\propto
 \frac{\prod_i|e^{j\omega}-z_i|}{\prod_i|e^{j\omega}-p_i|}.
@@ -1057,14 +1132,12 @@ For a causal rational filter, the ROC is outside the outermost pole. BIBO stabil
 ### Difference Equations From $H(z)$
 
 Starting with
-
 $$
 H(z)=\frac{b_0+b_1z^{-1}+b_2z^{-2}}
 {1+a_1z^{-1}+a_2z^{-2}},
 $$
 
-cross-multiplication gives
-
+we substitute $H(z)=Y(z)/X(z)$ for the zero-state response and cross-multiply. Each factor $z^{-1}$ delays the corresponding sequence by one sample, giving
 $$
 y[n]+a_1y[n-1]+a_2y[n-2]
 =b_0x[n]+b_1x[n-1]+b_2x[n-2].
@@ -1073,12 +1146,11 @@ $$
 The sign convention is worth checking: libraries often store denominator coefficients `[1, a1, a2]` but implement the feedback subtraction implied by moving the delayed output terms to the right-hand side. A sign error can turn a stable low-pass into an unstable oscillator.
 
 **Concrete example.** Consider the first-order smoother $y[n]=0.9y[n-1]+x[n]$ with zero initial state and a unit-step input. Its output is
-
 $$
 y[n]=10(1-0.9^{n+1}).
 $$
 
-It reaches 90% of its final value at sample $n=21$, and its discrete-time time constant is approximately $-\frac{1}{\ln(0.9)}=9.5$ samples. At a 1 kHz sample rate that is about 9.5 ms. The pole location is therefore not just a stability label: it predicts both the level and the time the filter takes to settle.
+To reach 90% of the final value, require $0.9^{n+1}\le0.1$. Since $\ln(0.9)<0$, dividing the logarithms reverses the inequality. We need $n+1\ge\ln(0.1)/\ln(0.9)\approx21.85$, so the first qualifying index is 21. The discrete-time time constant is approximately $-\frac{1}{\ln(0.9)}=9.5$ samples. At a 1 kHz sample rate that is about 9.5 ms. The pole location is therefore not just a stability label: it predicts both the level and the time the filter takes to settle.
 
 ### Resonators and a Pole Pair
 
@@ -1087,25 +1159,21 @@ A complex-conjugate pole pair at radius $r$ and angle $\omega_0$ produces a real
 This is the same trade-off seen in analogue circuits. The $z$-plane does not eliminate physics; it gives a convenient coordinate system for discrete-time dynamics.
 
 Put numbers on the trade-off. Let a second-order resonator have poles at
-
 $$
 p_{1,2}=r e^{\pm j\omega_0},\qquad \omega_0=0.2\pi,
 $$
 
 and let the sample rate be 1 kHz. The centre frequency is then $f_0=\frac{\omega_0f_s}{2\pi}=100$ Hz. Its denominator is
-
 $$
 1-2r\cos(0.2\pi)z^{-1}+r^2z^{-2},
 $$
 
 or, in the time domain,
-
 $$
 y[n]=2r\cos(0.2\pi)y[n-1]-r^2y[n-2]+x[n].
 $$
 
 With a unit impulse and zero state, the response is an oscillation at approximately 100 Hz whose envelope decays like $r^n$. For $r=0.9$, the envelope time constant is
-
 $$
 n_{1/e}=-\frac{1}{\ln(0.9)}\approx9.5\text{ samples},
 $$
@@ -1113,12 +1181,11 @@ $$
 and it falls by 60 dB after $\frac{\ln(10^{-3})}{\ln(0.9)}\approx66$ samples, or 66 ms. For $r=0.99$, the corresponding values are about 99.5 samples and 688 samples, or 688 ms. Both systems are stable, but the second can audibly or measurably ring for nearly a second after a short impulse.
 
 Near resonance, a useful approximation for the full-width half-power bandwidth is
-
 $$
 \mathrm{BW}_{3\mathrm{dB}}\approx\frac{(1-r)f_s}{\pi}
 $$
 
-when the numerator is slowly varying around $\omega_0$. That gives roughly 31.8 Hz for $r=0.9$ and 3.18 Hz for $r=0.99$, with approximate quality factors $Q\approx3.1$ and $Q\approx31$. The approximation is for intuition; evaluate the actual response for a design. Raising $r$ improves selectivity but makes coefficient quantisation, frequency drift, overload, and startup state more consequential. A practical resonator must specify both its desired bandwidth and its allowed ring-down, not just its centre frequency.
+when $r$ is close to one, the conjugate peak is well separated, and the numerator varies slowly around $\omega_0$. That gives roughly 31.8 Hz for $r=0.9$ and 3.18 Hz for $r=0.99$, with approximate quality factors $Q\approx3.1$ and $Q\approx31$. The approximation is for intuition; evaluate the actual response for a design. Raising $r$ improves selectivity but makes coefficient quantisation, frequency drift, overload, and startup state more consequential. A practical resonator must specify both its desired bandwidth and its allowed ring-down, not just its centre frequency.
 
 ### Minimum Phase and Invertibility
 
@@ -1136,13 +1203,12 @@ A filter design is an approximation problem with requirements for magnitude, pha
 
 ### FIR Linear Phase
 
-A real FIR filter with symmetric coefficients,
-
+Let $M$ denote FIR order, so there are $M+1$ taps. A real FIR filter with symmetric coefficients,
 $$
 h[n]=h[M-n],\qquad 0\le n\le M,
 $$
 
-has a frequency response whose phase is linear apart from sign changes. Its group delay is approximately $\frac{M}{2}$ samples. Antisymmetric coefficients provide other linear-phase responses useful for differentiators and Hilbert transformers. Linear phase means all frequencies experience the same delay; it does not mean zero delay.
+has a frequency response whose phase is linear apart from sign changes. Pairing taps at $n$ and $M-n$ factors out $e^{-j\omega M/2}$ and leaves a real cosine sum. Between zeros its phase slope is $-M/2$, so its group delay is exactly $M/2$ samples. At a response zero the phase is undefined. Antisymmetric coefficients provide other linear-phase responses useful for differentiators and Hilbert transformers. Linear phase means all frequencies experience the same delay; it does not mean zero delay.
 
 The exact, zero-phase ideal low-pass filter has a two-sided sinc impulse response and therefore cannot run in real time without an approximation and delay. Offline forward-backward filtering can cancel phase, but it squares the magnitude response and introduces edge-handling choices. “Zero phase” is a property of an offline procedure, not a free causal filter design.
 
@@ -1153,15 +1219,15 @@ The exact, zero-phase ideal low-pass filter has a two-sided sinc impulse respons
 For a low-pass filter, write down at least:
 
 - passband edge $f_p$;
-- stopband edge $f_s$ (use a different symbol from sampling frequency when documenting; $f_{\mathrm{stop}}$ is clearer);
-- maximum passband ripple $R_p$ in dB;
+- stopband edge $f_{\mathrm{stop}}$ in hertz,
+- maximum peak-to-peak passband ripple $R_p$ in dB and a separate gain tolerance,
 - minimum stopband attenuation $A_s$ in dB;
 - allowed group delay and transient length;
-- sample rate and expected coefficient representation.
+- sample rate $f_s$ and expected coefficient representation.
 
 The transition width $f_{\mathrm{stop}}-f_p$ controls the order. A narrower transition needs more taps for an FIR or a higher order for an IIR. Increasing stopband attenuation also costs order. If the specification does not mention the transition band, the design problem is underspecified.
 
-Here is a compact specification-to-verification example. Suppose a 48 kHz measurement path must preserve content through $f_p=4$ kHz and reject interference from $f_{\mathrm{stop}}=6$ kHz upward. Set the acceptance criteria to passband ripple no greater than $R_p=0.10$ dB over $0$--$4$ kHz, stopband attenuation at least $A_s=80$ dB over $6$--$24$ kHz, and group delay no greater than 2.0 ms with variation no greater than 0.05 ms across the passband. The 2 kHz transition band is part of the requirement, as are the delay limits. A candidate that meets the magnitude numbers but has 5 ms of delay fails this measurement path; a candidate with flat magnitude but a stopband floor of $-65$ dB also fails.
+Here is a compact specification-to-verification example. Suppose a 48 kHz measurement path must preserve content through $f_p=4$ kHz and reject interference from $f_{\mathrm{stop}}=6$ kHz upward. Set the acceptance criteria to peak-to-peak passband ripple no greater than $R_p=0.10$ dB over $0$--$4$ kHz, stopband attenuation at least $A_s=80$ dB over $6$--$24$ kHz, and group delay no greater than 2.0 ms with variation no greater than 0.05 ms across the passband. The 2 kHz transition band is part of the requirement, as are the delay limits. A candidate that meets the magnitude numbers but has 5 ms of delay fails this measurement path; a candidate with flat magnitude but a stopband floor of $-65$ dB also fails.
 
 Verification should evaluate the actual coefficients, not only the design request. On a dense frequency grid, compute $20\log_{10}|H(e^{j\omega})|$ and check the maximum and minimum passband values, the worst stopband value, and the unwrapped phase derivative in the passband. Also test frequencies exactly at both edges and a finer grid around every local extremum, because a coarse grid can skip a narrow ripple peak. Then measure an impulse and a step: the impulse exposes coefficient ordering and unexpected long tails, while the step exposes startup and overshoot. Finally run a full-scale sine at 3 kHz and a 7 kHz sine through the deployed numeric structure; the first checks calibrated passband gain and the second checks the implemented attenuation, including quantisation and saturation. Acceptance criteria must apply to the production coefficient format and causal boundary policy.
 
@@ -1355,7 +1421,6 @@ Neither class dominates. A multirate system may use a linear-phase FIR as an ant
 ### Windowed-Sinc FIR Design
 
 The ideal discrete-time low-pass frequency response with cutoff $\omega_c$ has impulse response
-
 $$
 h_{\mathrm{ideal}}[n]
 =\begin{cases}
@@ -1364,8 +1429,7 @@ h_{\mathrm{ideal}}[n]
 \end{cases}
 $$
 
-It is two-sided and infinite. A length-$M+1$ causal FIR shifts a symmetric section by $\frac{M}{2}$ and multiplies it by a window:
-
+It is two-sided and infinite. For even order $M$, a length-$M+1$ causal FIR shifts a symmetric section by $\frac{M}{2}$ and multiplies it by a window:
 $$
 h[n]=h_{\mathrm{ideal}}\left[n-\frac{M}{2}\right]w[n],\qquad 0\le n\le M.
 $$
@@ -1423,7 +1487,7 @@ cat("stopband attenuation (dB):", -20 * log10(max(stopband)), "\n")
 
 :::
 
-The measured edges in this example are deliberately different from the design cutoff. A filter whose nominal cutoff is 8 kHz is not a brick wall at 8 kHz. Always measure the response against the actual passband and stopband limits.
+Both grids give about 0.0155 dB ripple through 7 kHz and 76.64 dB rejection above 10 kHz. A requirement for 80 dB there would fail. The measured edges in this example are deliberately different from the design cutoff. A filter whose nominal cutoff is 8 kHz is not a brick wall at 8 kHz. Always measure the response against the actual passband and stopband limits.
 
 ### Equiripple and Least-Squares FIR Design
 
@@ -1434,7 +1498,6 @@ Least-squares design instead minimises an integrated squared error. It may give 
 ### Phase, Group Delay, and Transients
 
 For a frequency response $H(e^{j\omega})=|H(e^{j\omega})|e^{j\phi(\omega)}$, group delay is
-
 $$
 \tau_g(\omega)=-\frac{d\phi(\omega)}{d\omega}.
 $$
@@ -1443,26 +1506,23 @@ It is measured in samples when $\omega$ is radians per sample, and in seconds af
 
 An FIR's step response reveals overshoot and settling behaviour. A filter with a narrow transition and high stopband attenuation often rings around sharp edges because a finite filter cannot be both sharply band-limited and compact in time. That ringing is not necessarily an implementation bug; it is the time-domain cost of the frequency-domain specification. The question is whether the ringing is acceptable for the signal and decision being made.
 
-### Analog Prototypes and IIR Designs
+### Analogue Prototypes and IIR Designs {#analog-prototypes-and-iir-designs}
 
 Classical IIR designs begin with an analogue low-pass prototype and map it to a digital filter. Butterworth filters are maximally flat at DC: their magnitude has zero derivatives of the permitted orders at zero frequency, but the response still rolls off towards the cutoff and is not flat throughout the passband. Chebyshev type I trades passband ripple for a sharper transition. Type II puts ripple in the stopband. Elliptic filters ripple in both and achieve the smallest order for given magnitude constraints, at the cost of more complicated phase and pole-zero geometry.
 
-The bilinear transform is
-
+With analogue complex frequency $s$ and sample interval $T_s$, the bilinear transform is
 $$
-s=\frac{2}{T}\frac{1-z^{-1}}{1+z^{-1}},
-$$
-
-which maps the stable left half of the $s$-plane inside the unit circle. Its frequency mapping is nonlinear:
-
-$$
-\Omega=\frac{2}{T}\tan\left(\frac{\omega}{2}\right).
+s=\frac{2}{T_s}\frac{1-z^{-1}}{1+z^{-1}},
 $$
 
-To place a digital edge at $\omega_p$, prewarp the analogue prototype edge to $\Omega_p=\frac{2}{T}\tan\left(\frac{\omega_p}{2}\right)$. If you skip prewarping at a high fraction of the sample rate, the realised cutoff can be materially displaced.
+which maps the stable left half of the $s$-plane inside the unit circle. Substitute $s=j\Omega$ and $z=e^{j\omega}$. Factoring $e^{-j\omega/2}$ out of the numerator and denominator leaves the ratio $j\tan(\omega/2)$. The mapping from digital angle to analogue prototype frequency is therefore nonlinear, with
+$$
+\Omega=\frac{2}{T_s}\tan\left(\frac{\omega}{2}\right).
+$$
 
-For a numerical check, use $f_s=48$ kHz and a desired digital passband edge of 4 kHz. Then $T=\frac{1}{48{,}000}$ s and $\omega_p=2\pi\left(\frac{4{,}000}{48{,}000}\right)=\frac{\pi}{6}$. The prewarped analogue frequency is
+To place a digital edge at $\omega_p$, prewarp the analogue prototype edge to $\Omega_p=\frac{2}{T_s}\tan\left(\frac{\omega_p}{2}\right)$. If you skip prewarping at a high fraction of the sample rate, the realised cutoff can be materially displaced.
 
+For a numerical check, use $f_s=48$ kHz and a desired digital passband edge of 4 kHz. Then $T_s=\frac{1}{48{,}000}$ s and $\omega_p=2\pi\left(\frac{4{,}000}{48{,}000}\right)=\frac{\pi}{6}$. The prewarped analogue frequency is
 $$
 \Omega_p=2f_s\tan\left(\frac{\omega_p}{2}\right)
  =96{,}000\tan\left(\frac{\pi}{12}\right)
@@ -1476,7 +1536,6 @@ Impulse invariance maps analogue impulse-response samples into the digital filte
 ### Notches and Resonators Directly in the $z$-Plane
 
 To make a notch at $\omega_0$, place zeros at $e^{\pm j\omega_0}$. To control the notch width, place poles at $r e^{\pm j\omega_0}$ with $r<1$:
-
 $$
 H(z)=K\frac{1-2\cos(\omega_0)z^{-1}+z^{-2}}
 {1-2r\cos(\omega_0)z^{-1}+r^2z^{-2}}.
@@ -1493,7 +1552,6 @@ A transfer function is not yet a production implementation. Realisations, state 
 A transfer function can be implemented in several algebraically equivalent ways. Direct Form I keeps separate input and output delay lines. Direct Form II combines them to reduce storage but may increase internal dynamic range. Transposed forms often have better numerical behaviour and map well to multiply-accumulate hardware.
 
 For a high-order IIR, factor the denominator and numerator into first- and second-order sections:
-
 $$
 H(z)=g\prod_{m=1}^{K}
 \frac{b_{0,m}+b_{1,m}z^{-1}+b_{2,m}z^{-2}}
@@ -1591,7 +1649,6 @@ Both paths now use the same initial state, so the comparison tests block partiti
 For the simpler recurrence $y[n]=0.9y[n-1]+x[n]$, an impulse input and zero state produce $[1,0.9,0.81,0.729,\ldots]$. After the first sample, a realisation that stores the previous output must preserve $y[0]=1$; a transposed realisation that stores the next feedback contribution preserves $0.9$. State values depend on the structure even when the input/output recurrence agrees. Resetting either state to zero makes the next output zero and deletes the filter's ring-down. The discontinuity is an algorithm change, not merely a small numerical difference.
 
 For a normalised biquad, a transposed Direct Form II update can be written as
-
 $$
 \begin{aligned}
 y&=b_0x+s_1,\\
@@ -1616,7 +1673,7 @@ A zero-input limit cycle is a persistent nonzero output caused by quantised feed
 
 ### Offline Zero-Phase Filtering
 
-Forward-backward filtering applies a causal filter to the record and then applies it backward. The phase contributions cancel in the interior, but the magnitude response is applied twice. If the one-pass response is $H(e^{j\omega})$, the idealised forward-backward magnitude is $|H(e^{j\omega})|^2$. The procedure is noncausal and edge handling determines how much of the record is contaminated by padding or startup assumptions.
+Forward-backward filtering applies a causal real-coefficient filter to the record and then applies it backward. The phase contributions cancel in the interior, but the magnitude response is applied twice. If the one-pass response is $H(e^{j\omega})$, the idealised forward-backward magnitude is $|H(e^{j\omega})|^2$. The procedure is noncausal and edge handling determines how much of the record is contaminated by padding or startup assumptions.
 
 Use it only when future samples are genuinely available and when the changed magnitude response is accounted for. It is not an acceptable substitute for specifying the latency of a real-time filter.
 
@@ -1635,7 +1692,7 @@ Budget separately:
 
 An FFT with good throughput can still violate latency if its block is too long. A sample-by-sample IIR can have tiny algorithmic latency but poor cache behaviour or an unstable fixed-point state. Profile the deployed structure and worst-case inputs.
 
-Consider a 48 kHz audio callback with 128-sample blocks. The 2.667 ms block period is a hard upper bound, not a performance target. If input copying takes 0.20 ms, the filter and metering 0.35 ms, and the output transfer 0.25 ms, only about 1.87 ms remains for scheduling variance and other work. A benchmark that reports an average of 0.4 ms but occasionally pauses for 4 ms will still produce an audible dropout. Measure a high percentile or worst-case execution time under realistic cache, interrupt, and channel conditions. If the algorithm needs a 4,096-sample FFT, its transform window alone spans 85.3 ms at 48 kHz; that may be acceptable for an offline spectrum but violates a low-latency monitor even if the FFT's arithmetic is fast enough on average. The block size, state handoff, and deadline belong in the same acceptance document as the filter's frequency response.
+Consider a 48 kHz audio callback with 128-sample blocks. The available time is $128/(48{,}000\,\mathrm{Hz})\approx2.667\,\mathrm{ms}$ when each callback must finish within one block. If input copying takes 0.20 ms, the filter and metering 0.35 ms, and the output transfer 0.25 ms, only about 1.87 ms remains for scheduling variance and other work. A benchmark that reports an average of 0.4 ms but occasionally pauses for 4 ms will still produce an audible dropout. Measure a high percentile or worst-case execution time under realistic cache, interrupt, and channel conditions. If the algorithm needs a 4,096-sample FFT, its transform window alone spans 85.3 ms at 48 kHz; that may be acceptable for an offline spectrum but violates a low-latency monitor even if the FFT's arithmetic is fast enough on average. The block size, state handoff, and deadline belong in the same acceptance document as the filter's frequency response.
 
 ### Fixed-Point Representation
 
@@ -1647,7 +1704,7 @@ Saturation is usually safer than wraparound for signal amplitudes because it lim
 
 Make the bit format explicit rather than relying on ambiguous Q names. Suppose samples and FIR coefficients are signed 16-bit integers representing their values divided by $2^{15}$, so their real range is $[-1,1-2^{-15}]$. The product uses a $2^{-30}$ scale. Sum integer products in a wide accumulator, round once, shift right by 15, and saturate to the output's signed 16-bit range. Rounding each product before adding introduces a different error process and can lose many small contributions. A 64-bit accumulator is convenient for a software reference; a hardware implementation may use fewer bits after establishing a worst-case bound.
 
-For a length-$K$ FIR with coefficient-rounding errors $|\varepsilon_k|\le2^{-16}$ and input bound $A$, the output perturbation obeys $|\Delta y[n]|\le AK2^{-16}$ before final rounding. In frequency, $|\Delta H(e^{j\omega})|\le K2^{-16}$. With 181 taps, the loose bound is about 0.00276, much larger than the $10^{-4}$ maximum magnitude allowed by an 80 dB stopband. This does not prove that rounded coefficients fail; it proves that a generic coefficient-error bound cannot certify this requirement. Measure the quantised response. A wider coefficient format can be necessary even when 16-bit input samples meet the sensor's amplitude-noise budget.
+For a length-$K$ FIR with coefficient-rounding errors $|\Delta h[k]|\le2^{-16}$ and input bound $A$, the output perturbation obeys $|\Delta y[n]|\le AK2^{-16}$ before final rounding. In frequency, $|\Delta H(e^{j\omega})|\le K2^{-16}$. With 181 taps, the loose bound is about 0.00276, much larger than the $10^{-4}$ maximum magnitude allowed by an 80 dB stopband. This does not prove that rounded coefficients fail; it proves that a generic coefficient-error bound cannot certify this requirement. Measure the quantised response. A wider coefficient format can be necessary even when 16-bit input samples meet the sensor's amplitude-noise budget.
 
 Small quantised feedback examples show why a pole-radius check is insufficient. Take a zero-input recurrence $q[n]=\operatorname{round}(0.9q[n-1])$ on integer state codes with rounding to nearest. Starting at code one gives $\operatorname{round}(0.9)=1$ forever. The real-valued recurrence would decay towards zero, but the quantised version has a limit cycle at one LSB. Starting at code ten gives $10,9,8,7,6,5,4,4,\ldots$ under the usual ties-to-even rule, trapping at four. Truncating towards zero would remove these particular cycles while introducing a different bias. Dead bands, dither, and greater state precision change the behaviour; each is a design choice, not a repair to the pole plot.
 
@@ -1656,7 +1713,6 @@ In a high-Q biquad, coefficient errors and arithmetic errors act in different pl
 ### Quantisation of Filter Coefficients
 
 Suppose a second-order denominator is
-
 $$
 1+a_1z^{-1}+a_2z^{-2}.
 $$
@@ -1690,7 +1746,6 @@ Changing the sample rate is itself a filtering problem. This chapter derives dec
 ### Decimation and Interpolation
 
 Decimation by $M$ means low-pass filtering followed by retaining every $M$th sample:
-
 $$
 y[n]=v[nM],\qquad v=x*h.
 $$
@@ -1700,31 +1755,27 @@ The filter must suppress frequencies above the new Nyquist frequency $\frac{f_s}
 **Concrete example.** For 48 kHz to 16 kHz conversion, $M=3$ and the output Nyquist frequency is 8 kHz. A 10 kHz input tone becomes a 6 kHz output tone if it is not removed first: after retaining samples $n=3m$, its phase is $2\pi\left(\frac{10{,}000}{16{,}000}\right)m$, which is equivalent to a 6 kHz cosine. The anti-alias filter must therefore attenuate 10 kHz before the rate change, even if the application has no interest in 6 kHz.
 
 Interpolation by $L$ means inserting $L-1$ zeros between samples, then low-pass filtering to remove the images created by the zero insertion. If $u[n]$ is the zero-stuffed sequence, the interpolation filter often has gain $L$ in the passband so the original sample amplitudes are preserved:
-
 $$
 y[n]=(h*u)[n],\qquad H(e^{j0})=L.
 $$
 
-Whether a library applies this gain internally must be checked; a factor-of-$L$ error can look like a harmless level change until it enters a calibrated or feedback system.
+For example, inserting two zeros after each unit sample gives a repeating sequence $[1,0,0]$ with mean $1/3$. A filter with DC gain three restores unit mean. Whether a library applies this gain internally must be checked; a factor-of-$L$ error can look like a harmless level change until it enters a calibrated or feedback system.
 
 ### Rational Conversion
 
 To convert by $\frac{L}{M}$, upsample by $L$, filter, and decimate by $M$. The intermediate rate is $L f_s$, which can be much higher than either endpoint. Polyphase decomposition avoids calculating the zero-valued upsampled samples and avoids retaining samples that will be thrown away.
 
 Split a prototype FIR into $L$ phases:
-
 $$
 h[r+Lp],\qquad r=0,\ldots,L-1.
 $$
 
 Here “polyphase” means “organised by the residue, or phase, of an index modulo $L$”. The zero-stuffed signal has nonzero samples only at intermediate-rate indices divisible by $L$. For an intermediate output index $q$, write $q=r\pmod L$. In the convolution
-
 $$
 v[q]=\sum_p h[p]u[q-p],
 $$
 
 only coefficients with $p=r+Lk$ can meet a nonzero sample of $u$. Therefore
-
 $$
 v[q]=\sum_k h[r+Lk]x\left[\frac{q-r}{L}-k\right].
 $$
@@ -1732,7 +1783,6 @@ $$
 The filter bank stores the $L$ subsequences $h[0],h[L],h[2L],\ldots$, $h[1],h[L+1],\ldots$, and so on. Each output chooses one subsequence from the phase index $r$ and applies it to the original-rate samples. The implementation computes only the phase needed for each output sample. This is not an approximation; it is a reordering of the same convolution sum, with the usual reversal and delay conventions made explicit by the library or implementation.
 
 **Timing example.** Convert a 3 kHz stream to 2 kHz, so $\frac{L}{M}=\frac{2}{3}$. The conceptual intermediate rate is 6 kHz. Input samples occur at $0,0.333,0.667,1.000,1.333,\ldots$ ms. Output samples must occur at $0,0.500,1.000,1.500,2.000,\ldots$ ms. They cannot be obtained by taking every third input sample: that would produce a 1 kHz stream and would use the wrong clock. Instead, after upsampling, filtering, and downsampling, output $m$ reads intermediate index
-
 $$
 q=mM=3m,\qquad r=q\bmod L=(3m)\bmod2.
 $$
@@ -1808,30 +1858,28 @@ The conversion filter's passband and stopband must be specified relative to the 
 
 Factor a large conversion into stages when intermediate filters become cheaper or easier to design. Half-band filters are useful for powers-of-two conversion because, aside from the centre coefficient, approximately half their coefficients can be zero. Cascaded integrator-comb (CIC) filters are multiplier-free and attractive in hardware, but their passband droop and compensation filter must be included in the design.
 
-A CIC filter is a cascade of running sums (integrators) followed, after the rate change, by cascaded differences (combs). The combs subtract a delayed version of a signal, so the structure uses additions, subtractions, delays, and no general multipliers. Its frequency response is a power of a sinc-like function: it has nulls that help reject images, but its passband slopes downward. A later finite impulse response compensation filter can flatten that droop. CIC is therefore a hardware-efficient implementation choice, not a free replacement for specifying passband error and stopband attenuation.
+A CIC decimator is a cascade of running sums (integrators) followed, after the rate change, by cascaded differences (combs). The combs subtract a delayed version of a signal, so the structure uses additions, subtractions, delays, and no general multipliers. Its frequency response is a power of a sinc-like function: it has nulls that help reject images, but its passband slopes downward. A later finite impulse response compensation filter can flatten that droop. CIC is therefore a hardware-efficient implementation choice, not a free replacement for specifying passband error and stopband attenuation.
 
 The right factorisation depends on the cost model: multiply cost, memory, clock domains, allowable latency, and whether the signal is real or complex. “One giant resampler” and “many small stages” are not universal answers.
 
-For a CIC decimator with rate reduction $R$, $N_c$ integrator/comb pairs, and differential delay $M_c$ measured at the output rate, the equivalent input-rate FIR response is
-
+For a CIC decimator with rate reduction $R_{\mathrm{dec}}$, $N_c$ integrator/comb pairs, and differential delay $M_c$ measured at the output rate, the equivalent input-rate FIR response is
 $$
-H_{\mathrm{CIC}}(z)=\left(\frac{1-z^{-RM_c}}{1-z^{-1}}\right)^{N_c},
-\qquad H_{\mathrm{CIC}}(1)=(RM_c)^{N_c}.
+H_{\mathrm{CIC}}(z)=\left(\frac{1-z^{-R_{\mathrm{dec}}M_c}}{1-z^{-1}}\right)^{N_c},
+\qquad H_{\mathrm{CIC}}(1)=(R_{\mathrm{dec}}M_c)^{N_c}.
 $$
 
 The apparent pole at one cancels in the equivalent FIR. The internal integrators nevertheless accumulate indefinitely for a DC input. In a properly designed fixed-width CIC, integrators and combs use consistent modular arithmetic so wraparound cancels at the final differences; saturating an integrator breaks that cancellation. This is a specific exception to the general preference for saturation in signal arithmetic. Word widths and any stage truncation need an explicit error and overflow analysis. The [MathWorks CIC description](https://www.mathworks.com/help/dsp/ref/cicdecimation.html) gives the equivalent FIR form and implementation parameters.
 
-Take 64 kHz to 8 kHz conversion with $R=8$, $M_c=1$, and $N_c=3$. The DC gain is $8^3=512$, requiring nine extra bits relative to the input for the unnormalised result. After dividing by 512, the magnitude at input frequency $f$ is
-
+Take 64 kHz to 8 kHz conversion with $R_{\mathrm{dec}}=8$, $M_c=1$, and $N_c=3$. The DC gain is $8^3=512$, requiring nine extra bits relative to the input for the unnormalised result. After dividing by 512, the magnitude at input frequency $f$ is
 $$
-\left|\frac{\sin\left(\pi\frac{fR}{f_s}\right)}{R\sin\left(\pi\frac{f}{f_s}\right)}\right|^3.
+\left|\frac{\sin\left(\pi\frac{fR_{\mathrm{dec}}}{f_s}\right)}{R_{\mathrm{dec}}\sin\left(\pi\frac{f}{f_s}\right)}\right|^3.
 $$
 
 It is about $-0.663$ dB at 1 kHz and $-6.24$ dB at 3 kHz. A compensation filter intended to retain 3 kHz therefore needs substantial gain near its band edge, increasing the passed noise and headroom requirements. The equivalent FIR length is $3(8-1)+1=22$ samples, with input-rate group delay 10.5 samples, or 164.1 microseconds. The selected decimation phase determines which output timestamps sit on that delayed response.
 
 There is an exact null at 8 kHz, but an unwanted 7 kHz tone receives only about 50.9 dB attenuation and aliases to 1 kHz at the output. A post-decimation compensation filter cannot remove it while retaining genuine 1 kHz content. If the specification requires 80 dB rejection there, this CIC alone fails. Place additional rejection before the offending rate reduction, adjust the multistage factorisation, or select a different filter. Nulls at multiples of the output rate do not certify the whole alias band.
 
-A first-order $R=2$ example makes the arithmetic tangible. With zero prehistory, the equivalent filter is $h=[1,1]$. Input $[1,2,3,4]$ gives filtered samples $[1,3,5,7,4]$ including the flushed tail. Keeping odd indices gives $[3,7]$, or $[1.5,3.5]$ after dividing by two. Implementing an integrator gives $[1,3,6,10]$; retaining its odd samples gives $[3,10]$; a low-rate comb difference gives $[3,7]$. The arithmetic matches the FIR, but keeping even indices instead produces a different startup phase. Document both the gain and the retained index residue.
+A first-order $R_{\mathrm{dec}}=2$ example makes the arithmetic tangible. With zero prehistory, the equivalent filter is $h=[1,1]$. Input $[1,2,3,4]$ gives filtered samples $[1,3,5,7,4]$ including the flushed tail. Keeping odd indices gives $[3,7]$, or $[1.5,3.5]$ after dividing by two. Implementing an integrator gives $[1,3,6,10]$; retaining its odd samples gives $[3,10]$; a low-rate comb difference gives $[3,7]$. The arithmetic matches the FIR, but keeping even indices instead produces a different startup phase. Document both the gain and the retained index residue.
 
 ### Filter Banks
 
@@ -1840,14 +1888,12 @@ An analysis filter bank splits a signal into subbands; a synthesis bank recombin
 This is the structural idea behind subband coding, wavelet filter banks, quadrature mirror filters, and many audio codecs. The deep lesson is that aliasing introduced inside a subband can cancel at the synthesis output if the bank's algebra is designed for it; this does not make uncontrolled acquisition aliasing recoverable.
 
 A two-channel Haar bank is small enough to check completely. Group the input into adjacent pairs and compute
-
 $$
 a[k]=\frac{x[2k]+x[2k+1]}{\sqrt2},\qquad
 d[k]=\frac{x[2k]-x[2k+1]}{\sqrt2}.
 $$
 
 The average-like channel and difference-like channel each have half the original sample rate. Their total number of coefficients equals the input length, so the bank is critically sampled. Synthesis is
-
 $$
 \hat x[2k]=\frac{a[k]+d[k]}{\sqrt2},\qquad
 \hat x[2k+1]=\frac{a[k]-d[k]}{\sqrt2}.
@@ -1866,15 +1912,13 @@ For noisy or nonstationary data, a spectrum is an estimate, not a direct propert
 ### Processes and Realisations
 
 A random process $X[n]$ is a collection of random variables indexed by time. One measured signal $x[n]$ is one realisation. The ensemble mean is $\mathbb{E}[X[n]]$; the autocorrelation is
-
 $$
-R_{xx}[n_1,n_2]=\mathbb{E}[X[n_1]X^*[n_2]].
+R_{xx}[n_1,n_2]=\mathbb{E}[X^*[n_1]X[n_2]].
 $$
 
-A process is wide-sense stationary (WSS) if its mean is constant and its autocorrelation depends only on lag:
-
+A process is wide-sense stationary (WSS) if it has finite second moments, a constant mean, and autocorrelation depending only on the lag $\ell=n_2-n_1$. With the same first-argument conjugation as before,
 $$
-R_{xx}[\ell]=\mathbb{E}[X[n]X^*[n-\ell]].
+R_{xx}[\ell]=\mathbb{E}[X^*[n]X[n+\ell]].
 $$
 
 Stationarity is a model assumption, not a property granted by applying an FFT. A machine vibration signal during a speed ramp is not WSS over the whole record, even if a short segment is approximately stationary.
@@ -1883,31 +1927,27 @@ Whiteness means zero correlation at nonzero lag, or a flat power spectrum under 
 
 ### Power Spectral Density
 
-For a WSS process, the power spectral density (PSD) is the Fourier transform of the autocorrelation:
-
+For a WSS process with absolutely summable autocorrelation, the power spectral density (PSD) is the Fourier transform of the autocorrelation:
 $$
 S_{xx}(e^{j\omega})
 =\sum_{\ell=-\infty}^{\infty}R_{xx}[\ell]e^{-j\omega\ell}.
 $$
 
 The inverse relation and the zero-lag identity give
-
 $$
 R_{xx}[0]=\frac{1}{2\pi}\int_{-\pi}^{\pi}S_{xx}(e^{j\omega})\,d\omega.
 $$
 
-For an LTI filter, the output PSD is
-
+For a stable LTI filter operating in steady state, the output PSD is
 $$
 S_{yy}(e^{j\omega})=|H(e^{j\omega})|^2S_{xx}(e^{j\omega}).
 $$
 
-The square of the magnitude appears because power is a second-order quantity. If white noise has variance $\sigma_x^2$, its discrete-time PSD is flat at $\sigma_x^2$ under the radians-per-sample convention. In hertz, the density depends on the sample-rate conversion and one-sided/two-sided convention.
+The square of the magnitude appears because power is a second-order quantity. If zero-mean white noise has variance $\sigma_x^2$, its discrete-time PSD is flat at $\sigma_x^2$ under the radians-per-sample convention. In hertz, the density depends on the sample-rate conversion and one-sided/two-sided convention.
 
 **Concrete example.** Suppose a 10 kHz sampler observes white noise with variance $0.01$ in squared sensor units. The two-sided PSD in hertz is flat at $\frac{0.01}{10{,}000}=10^{-6}$ units$^2$/Hz from -5 kHz to 5 kHz. A one-sided representation doubles that to $2\times10^{-6}$ units$^2$/Hz over the positive frequencies, and integrating it from 0 to 5 kHz returns $0.01$. This is why a PSD value cannot be interpreted without its frequency convention and units.
 
 Integration is the operational meaning of a density. If the same one-sided PSD is integrated only from 0 to 1 kHz, the estimated contribution is
-
 $$
 \int_0^{1000}2\times10^{-6}\,df=0.002
 $$
@@ -1916,8 +1956,7 @@ in squared sensor units, corresponding to an RMS level of $\sqrt{0.002}\approx0.
 
 ### Noise Bandwidth
 
-A filter's equivalent noise bandwidth (ENBW) is the bandwidth of an ideal rectangular filter that would pass the same white-noise power for the same reference gain. For a low-pass filter the reference is usually the DC gain; if the response peaks elsewhere, use that chosen peak consistently instead. For a discrete-time frequency response it is proportional to
-
+A filter's equivalent noise bandwidth (ENBW) is the bandwidth of an ideal rectangular filter that would pass the same white-noise power for the same reference gain. For a low-pass filter the reference is usually the DC gain; if the response peaks elsewhere, use that chosen peak consistently instead. Using DC as the reference gives
 $$
 \mathrm{ENBW}
 =\frac{f_s\sum_n|h[n]|^2}{|\sum_n h[n]|^2}
@@ -1930,7 +1969,6 @@ for a finite impulse response with nonzero DC gain, using a two-sided hertz band
 An FFT of a finite record is a set of complex coefficients. A spectrum estimate is a statistical or deterministic interpretation of those coefficients with units and normalisation. Decide whether the result is intended to represent peak amplitude, RMS amplitude, power per bin, PSD in units squared per hertz, or amplitude spectral density in units per square-root hertz.
 
 For a windowed record $x_w[n]=w[n]x[n]$, a common two-sided PSD periodogram in hertz is
-
 $$
 \hat S_{xx}(f_k)
 =\frac{1}{f_s\sum_{n=0}^{N-1}w^2[n]}
@@ -1940,7 +1978,6 @@ $$
 The exact endpoint and one-sided factors depend on whether the input is real and whether the frequency grid includes Nyquist. The denominator is not optional: changing the window changes the noise power unless its mean-square energy is included.
 
 For this DFT-based density, the exact discrete power check is a **bin sum**. With an FFT length $N_{\mathrm{FFT}}$, multiply the sum of the density bins by $\Delta f=\frac{f_s}{N_{\mathrm{FFT}}}$. After the negative-frequency bins have been folded into a one-sided representation, count DC and Nyquist once and the interior values as already doubled. Parseval then gives
-
 $$
 \Delta f\sum_k\hat S_{xx}(f_k)
 =\frac{\sum_n w^2[n]|x[n]|^2}{\sum_nw^2[n]}.
@@ -1948,7 +1985,7 @@ $$
 
 Use the detrended samples on the right if detrending preceded windowing. For a rectangular window without detrending, this equals the record's mean-square value; subtracting the record mean first makes it equal the population-form sample variance. For Welch, it equals the average of the segmentwise window-weighted, detrended mean squares, which need not equal the variance of the entire original record. This distinction explains small mismatches without requiring an arbitrary tolerance to hide a calibration error. [SciPy's periodogram reference](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.periodogram.html) documents the density and sidedness conventions.
 
-Trapezoidal integration describes a different interpolation convention: it treats PSD values as point samples of a continuous curve and gives the endpoints half weight. Applied to a one-sided DFT periodogram, it therefore undercounts DC and Nyquist relative to the exact bin sum. For $x[n]=1$ with no detrending, all mean-square power is at DC; the bin sum gives one and the trapezoid gives one half. An alternating sequence $x[n]=(-1)^n$ produces the same discrepancy at Nyquist. For a smooth density with negligible endpoint power, trapezoidal integration can be a sensible continuous approximation, but it is not the exact discrete Parseval check. Use bin sums in the numerical examples here. For a partial band, specify whether you select whole bin centres or apportion fractional bin widths at the band edges.
+Trapezoidal integration describes a different interpolation convention: it treats PSD values as point samples of a continuous curve and gives the endpoints half weight. Applied to a one-sided DFT periodogram, it therefore undercounts DC and Nyquist relative to the exact bin sum. For $x[n]=1$ with a rectangular window, no padding and no detrending, all mean-square power is at DC; the bin sum gives one and the trapezoid gives one half. For even record length an alternating sequence $x[n]=(-1)^n$ produces the same discrepancy at Nyquist. For a smooth density with negligible endpoint power, trapezoidal integration can be a sensible continuous approximation, but it is not the exact discrete Parseval check. Use bin sums in the numerical examples here. For a partial band, specify whether you select whole bin centres or apportion fractional bin widths at the band edges.
 
 ### Periodogram Bias and Variance
 
@@ -1960,9 +1997,7 @@ The variance can be reduced by averaging estimates from shorter, often overlappi
 
 Welch's method divides a record into windowed segments, computes a modified periodogram for each, and averages them. Averaging reduces the random fluctuations of the estimate and makes broad noise-floor comparisons much more stable. A 50% overlap is common for Hann windows because it recovers much of the data while maintaining useful averaging, but it is not a theorem that 50% is always optimal.
 
-Here is a base R implementation of the same Welch calculation. It makes the
-segment loop and the one-sided PSD normalisation visible instead of hiding
-them behind a package default:
+Use a 20-second record with a tone at 813 Hz and noise with standard deviation 0.1. The R helper makes the segment loop and density normalisation explicit. It assumes complete segments of even length at least four, positive hop and a real input. For odd lengths the last positive bin would also need doubling, as in the earlier FFT calibration.
 
 ::: {.code-group}
 
@@ -2032,7 +2067,7 @@ cat("noise power in selected bins:",
 
 :::
 
-The result has units of the squared input unit per hertz when `scaling="density"`. Integrating over a frequency band estimates mean-square power in that band, subject to leakage and estimator bias. Summing raw PSD bins without multiplying by bin width mixes power-per-hertz with power-per-bin.
+Expect the largest selected bin near 813 Hz. The noise variance is $0.1^2=0.01$ over the 5 kHz positive band, so the 1 kHz noise band should contain about $0.01/5=0.002$ squared input units. Random draws and the exact bins selected cause variation. The result has units of the squared input unit per hertz when `scaling="density"`. Integrating over a frequency band estimates mean-square power in that band, subject to leakage and estimator bias. Summing raw PSD bins without multiplying by bin width mixes power-per-hertz with power-per-bin.
 
 Welch's trade-off is numerical at a fixed sample rate. With $f_s=10$ kHz and a 20-second record, $n_{\mathrm{perseg}}=16{,}384$ gives a nominal grid spacing of $\frac{10{,}000}{16{,}384}\approx0.61$ Hz and 23 50%-overlapped segments. Choosing $n_{\mathrm{perseg}}=4{,}096$ gives about 2.44 Hz spacing and 96 segments. Shorter segments provide more averaging and a steadier noise floor, but their wider window lobe makes close tones harder to separate. They can better approximate local stationarity during gradual change, while a transient shorter than either segment can still contaminate an average. Overlapped segments are not fully independent, so four times as many segments does not imply four times the independent information. Pick segment length from the narrowest feature and stationarity interval, then use overlap to spend the remaining record on variance reduction.
 
@@ -2050,8 +2085,7 @@ Normalise each tapered density by its own squared-energy sum, not its coherent g
 
 ### Coherence and Cross-Spectra
 
-The cross-power spectral density $S_{xy}(f)$ captures frequency-dependent correlation between two signals. Magnitude-squared coherence is
-
+The cross-power spectral density $S_{xy}(f)$ captures frequency-dependent correlation between two signals. Use the same convention as for the time-domain score, averaging products $X^*Y$ with compatible scaling and weights. For nonzero auto-spectra the magnitude-squared coherence is
 $$
 C_{xy}(f)=\frac{|S_{xy}(f)|^2}{S_{xx}(f)S_{yy}(f)},
 \qquad 0\le C_{xy}(f)\le1,
@@ -2059,7 +2093,7 @@ $$
 
 under valid PSD estimates. High coherence says that a linear relationship is stable across the averaged segments; it does not establish causation. Low coherence can mean nonlinear coupling, nonstationarity, independent noise, or inadequate signal-to-noise ratio.
 
-One unaveraged Fourier pair gives $\frac{|X^*Y|^2}{|X|^2|Y|^2}=1$ wherever both coefficients are nonzero, even for unrelated noise records. Coherence needs averaging over independent information, not just a ratio of two raw FFT arrays. For $K$ independent equally weighted spectral averages of independent complex Gaussian noise at an interior frequency, the null magnitude-squared coherence has a beta distribution with parameters $(1,K-1)$. A pointwise false-alarm level $\alpha$ gives threshold $1-\alpha^{\frac{1}{K-1}}$. At 5%, $K=5$ gives about 0.527; $K=20$ gives about 0.146. A measured coherence of 0.3 is thus weak evidence with five averages and stronger pointwise evidence with twenty under that model. Overlap and unequal weights reduce the effective independent count, and searching many frequency bins increases the global false-alarm probability.
+One unaveraged Fourier pair gives $\frac{|X^*Y|^2}{|X|^2|Y|^2}=1$ wherever both coefficients are nonzero, even for unrelated noise records. Coherence needs averaging over independent information, not just a ratio of two raw FFT arrays. For $K$ independent equally weighted spectral averages of independent proper, zero-mean complex Gaussian noise at an interior frequency, the null magnitude-squared coherence has a beta distribution with parameters $(1,K-1)$. A pointwise false-alarm level $\alpha$ gives threshold $1-\alpha^{\frac{1}{K-1}}$. At 5%, $K=5$ gives about 0.527; $K=20$ gives about 0.146. A measured coherence of 0.3 is thus weak evidence with five averages and stronger pointwise evidence with twenty under that model. Overlap and unequal weights reduce the effective independent count, and searching many frequency bins increases the global false-alarm probability.
 
 There is also a physical attenuation interpretation. If $y=Hx+v$ and $v$ is independent of a noise-free measured $x$, then $C_{xy}=\frac{|H|^2S_{xx}}{|H|^2S_{xx}+S_{vv}}$. Output signal-to-noise ratios of one and nine give coherence 0.5 and 0.9 respectively. Noise in the measured input lowers coherence too and biases a simple transfer estimate. A common drive can make two sensors highly coherent without either causing the other. Inspect cross-spectral phase, timing, excitation, and sensor noise before assigning a physical explanation.
 
@@ -2069,22 +2103,22 @@ Filtering can transform a signal, but it can also estimate an unknown quantity, 
 
 ### Wiener Filtering
 
-Suppose $d[n]$ is a desired signal and $x[n]$ is an observed input. A linear estimator
-
+Suppose $d[n]$ is a desired signal and $x[n]$ is an observed input. Stack the current and previous $M$ inputs into a column and weight them with a column of coefficients. The resulting estimate is
 $$
-\hat d[n]=w^Hu[n]=\sum_{k=0}^{M}w_k^*x[n-k],
-\qquad u[n]=[x[n],x[n-1],\ldots,x[n-M]]^{\top}
-$$
-
-can be chosen to minimise mean-square error $\mathbb{E}|d[n]-\hat d[n]|^2$. Differentiating with respect to the coefficient vector gives the Wiener–Hopf equations
-
-$$
-R_{xx}w=p_{xd},
+\begin{aligned}
+\mathbf{u}[n]&=[x[n],x[n-1],\ldots,x[n-M]]^{\top},\\
+\hat d[n]&=\mathbf{w}^H\mathbf{u}[n]=\sum_{k=0}^{M}w_k^*x[n-k].
+\end{aligned}
 $$
 
-where $R_{xx}=\mathbb{E}[uu^H]$ and $p_{xd}=\mathbb{E}[u d^*]$. The solution is $w=R_{xx}^{-1}p_{xd}$ when the correlation matrix is nonsingular. In practice, estimate these quantities from finite data and solve the system without explicitly forming an inverse. Regularisation may be required if $R_{xx}$ is ill-conditioned.
+This estimate minimises $\mathbb{E}|d[n]-\hat d[n]|^2$ when the residual is orthogonal to every input tap. Otherwise adding some of that tap to the estimate could reduce the error. Substitute the estimate into $\mathbb{E}[\mathbf{u}(d-\hat d)^*]=0$ to obtain the Wiener–Hopf equations
+$$
+\mathbf{R}_{uu}\mathbf{w}=\mathbf{p}_{ud},
+$$
 
-The conjugation is required by this coefficient convention. If $d=ju$ in a one-tap complex problem with $\mathbb{E}|u|^2=1$, then $p_{xd}=\mathbb{E}[u(ju)^*]=-j$, so $w=-j$ and $w^*u=ju$ recovers the desired signal. Using $wu$ would produce $-ju$ instead. A library FIR that stores the literal convolution coefficients needs $w^*$ here. You can instead formulate the estimator as an unconjugated coefficient sum, but then its normal equations must change consistently. The $w^Hu$ convention matches the LMS equations below.
+where $\mathbf{R}_{uu}=\mathbb{E}[\mathbf{u}\mathbf{u}^H]$ and $\mathbf{p}_{ud}=\mathbb{E}[\mathbf{u}d^*]$. The matrix collects pairwise tap products. Its entry in row $i$, column $k$ averages $u_k^*u_i$. The vector on the right conjugates the desired response because we have conjugated the residual. For a nonsingular correlation matrix the solution is $\mathbf{w}=\mathbf{R}_{uu}^{-1}\mathbf{p}_{ud}$. In practice, estimate these quantities from finite data and solve the system without forming an inverse. Nearly dependent taps can make the solution sensitive to small errors in these estimates, calling for regularisation.
+
+The conjugation is required by this coefficient convention. If $d=ju$ in a one-tap complex problem with $\mathbb{E}|u|^2=1$, then $p_{ud}=\mathbb{E}[u(ju)^*]=-j$, so $w=-j$ and $w^*u=ju$ recovers the desired signal. Using $wu$ would produce $-ju$ instead. A library FIR that stores the literal convolution coefficients needs $w^*$ here. You can instead formulate the estimator as an unconjugated coefficient sum, but then its normal equations must change consistently. The $w^Hu$ convention matches the least-mean-squares (LMS) equations below.
 
 The Wiener filter is optimal only for the stated linear, mean-square objective and the assumed joint statistics. It is not universally optimal for perceptual quality, outlier robustness, or nonstationary signals.
 
@@ -2096,14 +2130,12 @@ In coloured noise, a plain correlation is not generally optimal. Whiten the nois
 
 **Concrete example.** Let the expected three-sample preamble be $s=[1,-1,1]$. If a received record contains $[0.9,-1.2,1.1]$ at one candidate alignment, the correlation contribution there is $1(0.9)+(-1)(-1.2)+1(1.1)=3.2$. The sign reversal in the middle sample matters: correlating with $[1,1,1]$ would score the same record as $0.8$ and could miss the preamble. In a real detector, compare this score with the distribution of scores from noise-only windows rather than using an arbitrary absolute threshold.
 
-For a threshold calculation, normalise the correlation by the noise standard deviation. In a real-valued white-noise problem with variance $\sigma^2$, define
-
+For a threshold calculation, normalise the correlation by the noise standard deviation. In a real-valued zero-mean white Gaussian noise model with variance $\sigma^2$, define
 $$
 z=\frac{s^{\top}y}{\sigma\,\|s\|_2}.
 $$
 
 Under noise alone, $z$ is standard normal. A one-sided threshold of $3$ has a single-alignment false-alarm probability $P(z>3)\approx0.00135$. That sounds small until the detector searches many alignments: if 1,000 lags were independent, the chance of at least one noise peak exceeding 3 would be
-
 $$
 1-(1-0.00135)^{1000}\approx0.74.
 $$
@@ -2116,73 +2148,117 @@ Connect the score to an actual decision. For the preamble above, if noise RMS is
 
 You can control search false alarms without assuming independence. For $K$ tested hypotheses, the union bound gives $P(\text{any false alarm})\le Kp$ when each has null exceedance probability at most $p$. Setting $p=\frac{0.01}{1000}$ therefore guarantees an upper bound of 1% under the stated marginal distributions, even for overlapping lags. It can be conservative. Estimating an effective search count is useful for sensitivity, but a count fitted to the very record being tested is not an independent calibration. Search scope includes templates, frequency offsets, channels, and repeated observation intervals, not only lags. Searching 1,000 lags across ten templates means up to 10,000 opportunities.
 
-A one-sided real score assumes known signal polarity. Unknown polarity calls for $|z|$ and a two-tail Gaussian threshold. Unknown complex phase calls for a magnitude statistic with a different null distribution. For proper complex Gaussian noise with covariance $R$, meaning zero pseudocovariance $\mathbb{E}[vv^{\top}]$, define
-
+A one-sided real score assumes known signal polarity. Unknown polarity calls for $|z|$ and a two-tail Gaussian threshold. Unknown complex phase calls for a magnitude statistic with a different null distribution. For zero-mean proper complex Gaussian noise with positive definite covariance $\mathbf{R}$ and zero pseudocovariance $\mathbb{E}[vv^{\top}]=0$, define
 $$
-T=\frac{|s^HR^{-1}y|^2}{s^HR^{-1}s}.
+T=\frac{|s^H\mathbf{R}^{-1}y|^2}{s^H\mathbf{R}^{-1}s}.
 $$
 
-Under noise alone, $T$ has mean-one exponential distribution when $R$ includes the absolute noise scale. Its exceedance probability is $e^{-\eta}$, so a union-bound threshold for $K=1000$ and global probability 0.01 is $\eta=\ln(100{,}000)=11.513$. Applying the real threshold 4.27 directly to this squared complex score would give the wrong false-alarm rate. Estimating noise variance from a short record adds uncertainty; even the real normal-score model changes when the denominator is random.
+Under noise alone, $T$ has mean-one exponential distribution when $\mathbf{R}$ includes the absolute noise scale. Its exceedance probability is $e^{-\eta}$, so a union-bound threshold for $K=1000$ and global probability 0.01 is $\eta=\ln(100{,}000)\approx11.513$. Applying the real threshold 4.27 directly to this squared complex score would give the wrong false-alarm rate. Estimating noise variance from a short record adds uncertainty; even the real normal-score model changes when the denominator is random.
 
-Whitening must transform the template as well as the observation. If $R=LL^H$ is a Cholesky factorisation, solve $L\tilde y=y$ and $L\tilde s=s$. Then $\tilde s^H\tilde y=s^HR^{-1}y$. Correlating a whitened observation with an unwhitened template solves a different problem. In a two-coordinate example with $R=\operatorname{diag}(1,100)$ and $s=[1,1]^{\top}$, ordinary matched correlation has signal mean divided by noise standard deviation $\frac{2}{\sqrt{101}}=0.199$ for unit signal amplitude. Whitening gives $\sqrt{s^{\top}R^{-1}s}=\sqrt{1.01}=1.005$: it suppresses the second coordinate's large noise instead of assigning both coordinates equal weight. Nearly singular estimated covariance requires regularisation and held-out noise checks; an artificially tiny estimated PSD can otherwise create enormous scores.
+Whitening must transform the template as well as the observation. If $\mathbf{R}=LL^H$ is a Cholesky factorisation, solve $L\tilde y=y$ and $L\tilde s=s$. Then $\tilde s^H\tilde y=s^H\mathbf{R}^{-1}y$. Correlating a whitened observation with an unwhitened template solves a different problem. In a two-coordinate example with $\mathbf{R}=\operatorname{diag}(1,100)$ and $s=[1,1]^{\top}$, ordinary matched correlation has signal mean divided by noise standard deviation $\frac{2}{\sqrt{101}}=0.199$ for unit signal amplitude. Whitening gives $\sqrt{s^{\top}\mathbf{R}^{-1}s}=\sqrt{1.01}=1.005$: it suppresses the second coordinate's large noise instead of assigning both coordinates equal weight. Nearly singular estimated covariance requires regularisation and held-out noise checks; an artificially tiny estimated PSD can otherwise create enormous scores.
 
 ### Deconvolution
 
 If an observation is $y=h*x+v$, where $v$ is noise, the frequency-domain inverse estimate
-
 $$
 \hat X(e^{j\omega})=\frac{Y(e^{j\omega})}{H(e^{j\omega})}
 $$
 
-is unstable wherever $|H|$ is small. A Wiener-style regularised inverse replaces the exact division with a denominator containing an estimate of the signal and noise spectra, for example
-
+amplifies the noise by $1/|H|$ and is undefined at zeros of $H$. Even a stable inverse can have excessive gain. A Wiener-style regularised inverse replaces the exact division with a denominator containing an estimate of the signal and noise spectra, for example
 $$
 \hat X(e^{j\omega})
 =\frac{H^*(e^{j\omega})}
 {|H(e^{j\omega})|^2+\lambda(\omega)}Y(e^{j\omega}).
 $$
 
-The regulariser accepts bias to control variance. A sharper deblurred image or waveform is not automatically more accurate; inspect residuals and uncertainty.
+For uncorrelated signal and additive noise, the unconstrained Wiener choice is $\lambda=S_{vv}/S_{xx}$ where $S_{xx}>0$. At one frequency suppose $H=0.01$ and $\lambda=0.001$. The corresponding multipliers are
+$$
+\begin{aligned}
+1/H&=100,\\
+\frac{H^*}{|H|^2+\lambda}&=\frac{0.01}{0.0001+0.001}\approx9.09.
+\end{aligned}
+$$
+
+Exact division would amplify the noise a hundredfold. The smaller gain also weakens the desired signal. The signal contribution is then only $9.09(0.01)\approx0.091$ of its true amplitude. The regulariser accepts bias to control variance. Inspect residuals and uncertainty before interpreting a sharper image or waveform.
 
 ### Least-Mean-Squares Adaptation
 
 An adaptive FIR filter updates its weights as data arrive. With input vector $u[n]$, desired response $d[n]$, estimate $y[n]=w^H[n]u[n]$, and error $e[n]=d[n]-y[n]$, the least-mean-squares (LMS) update is
-
 $$
 w[n+1]=w[n]+\mu e^*[n]u[n].
 $$
 
 The update is a stochastic approximation to the negative gradient of mean-square error. The step size $\mu$ controls convergence speed and misadjustment. A rough stability condition depends on the largest eigenvalue of the input correlation matrix; highly correlated inputs require a smaller step size than white inputs with the same variance.
 
-For intuition, consider the scalar case with input power $P_x=\mathbb{E}|x[n]|^2$. Near the optimum, a plain LMS coefficient error is reduced by a factor roughly $1-\mu P_x$ per sample in the simplest white-input model; the exact factor and stability limit depend on the convention and the correlation matrix. Thus a step size that works when $x$ has RMS level $0.1$ can be far too large when the same signal is rescaled to RMS level $10$. A conservative rule is to keep $\mu\lambda_{\max}(R_{uu})$ well below $2$, where $\lambda_{\max}$ is the largest eigenvalue of the input correlation matrix. Moving closer to the limit gives faster initial adaptation but larger steady-state coefficient jitter, called misadjustment. A small $\mu$ converges quietly but may fail to track a system that changes during the record. Highly correlated regressors make the eigenvalues spread out: the direction with the largest eigenvalue limits stability while directions with small eigenvalues converge slowly.
+For intuition, consider the scalar case with input power $P_x=\mathbb{E}|x[n]|^2$. Near the optimum, a plain LMS coefficient error is reduced by a factor roughly $1-\mu P_x$ per sample in the simplest white-input model; the exact factor and stability limit depend on the convention and the correlation matrix. Thus a step size that works when $x$ has RMS level $0.1$ can be far too large when the same signal is rescaled to RMS level $10$. A conservative rule is to keep $\mu\lambda_{\max}(\mathbf{R}_{uu})$ well below $2$, where $\lambda_{\max}$ is the largest eigenvalue of the input correlation matrix. Increasing a very small step initially speeds adaptation. Near the upper limit the mean error can oscillate and decay slowly, and the mean-square error can grow. Misadjustment measures excess steady-state mean-square error relative to the optimal value when that value is positive. A small $\mu$ converges quietly but may fail to track a system that changes during the record. Highly correlated regressors make the eigenvalues spread out: the direction with the largest eigenvalue limits stability while directions with small eigenvalues converge slowly.
 
 Normalised LMS (NLMS) compensates for the instantaneous input energy:
-
 $$
 w[n+1]=w[n]+\frac{\mu}{\varepsilon+\|u[n]\|^2}e^*[n]u[n].
 $$
 
 Here $\varepsilon>0$ prevents division by zero and $\mu$ is dimensionless. For a one-tap filter with $x[n]=2$, $d[n]=3$, $w[0]=0$, and an $\varepsilon$ negligible compared with $\|u[n]\|^2=4$, choosing $\mu=0.5$ gives $e[0]=3$ and, ignoring that tiny $\varepsilon$ for the arithmetic,
-
 $$
 w[1]\approx0+0.5\frac{3\cdot2}{2^2}=0.75.
 $$
 
 Normalisation reduces sensitivity to input amplitude, but it does not provide an amplitude-independent bound on the coefficient update. Its norm is $\frac{\mu|e|\|u\|}{\varepsilon+\|u\|^2}$, whose multiplier can reach $\frac{\mu}{2\sqrt\varepsilon}$. If $\varepsilon$ is tiny and the reference is weak while the desired signal remains large, coefficients can jump substantially. Without the floor, that norm grows as $\frac{\mu|e|}{\|u\|}$. Freeze adaptation below a measured reference-energy threshold when such frames provide no useful information. Coloured inputs still create direction-dependent convergence, and values of $\mu$ near 2 are not automatically safe in finite precision or with modelling delay. Select the floor, update rate, and step size together, then measure convergence and residual error.
 
-**Adaptive noise cancellation.** For this scalar example, take signals and coefficients to be real-valued. Let the desired signal be $d[n]=s[n]+v[n]$, where $s$ is the wanted component and $v$ is interference. Let a reference microphone measure $x[n]=v[n]$, with $s$ uncorrelated with $v$. A scalar adaptive filter produces $y[n]=w[n]x[n]$ and subtracts it from $d[n]$. Its mean-square cost is
-
+**Adaptive noise cancellation.** For this scalar example, take signals and coefficients to be real-valued, with both components zero-mean and measured in the same units. Let the desired signal be $d[n]=s[n]+v[n]$, where $s$ is the wanted component and $v$ is interference. Let a reference microphone measure $x[n]=v[n]$, with $s$ uncorrelated with $v$. A scalar adaptive filter produces $y[n]=w[n]x[n]$ and subtracts it from $d[n]$. Its mean-square cost is
 $$
 J(w)=\mathbb{E}|d-wx|^2
 =\sigma_s^2+(1-w)^2\sigma_v^2,
 $$
 
-so the optimum fixed coefficient is $w=1$: the reference predicts the interference but not the wanted signal. Under the usual independence approximation, $\mathbb{E}[w[n+1]-1]=(1-\mu\sigma_v^2)\mathbb{E}[w[n]-1]$. With $\sigma_v^2=4$, $\mu=0.1$, and $w[0]=0$, the mean coefficients are 0.4 after one update and 0.64 after two. Freezing those mean coefficients would leave interference powers $4(0.6)^2=1.44$ and $4(0.36)^2=0.5184$. Those are not the actual ensemble residual powers of random adaptive coefficients. Coefficient variance adds $\sigma_v^2\operatorname{var}(w)$ when evaluated on a new independent reference sample. Actual adaptation wanders around the mean, and unwanted correlation between $x$ and $s$ causes signal cancellation. Reference placement and delay therefore matter as much as the update equation.
+so $w=1$ minimises the cost for nonzero interference power. This relies on a reference free of the wanted signal. Correlation between the reference and the wanted signal can lead to unwanted cancellation.
 
-The difference is calculable for independent zero-mean Gaussian $v[n]$ and independent $s[n]$. Let $q_n=\mathbb{E}[(1-w[n])^2]$. The scalar update gives $q_{n+1}=(1-2\mu\sigma_v^2+3\mu^2\sigma_v^4)q_n+\mu^2\sigma_v^2\sigma_s^2$. With the numbers above, $q_1=0.68+0.04\sigma_s^2$, so the next independent sample's residual interference power is $2.72+0.16\sigma_s^2$, exceeding the frozen-mean estimate 1.44. Mean convergence and mean-square convergence have different limits: for this Gaussian scalar model, mean-square stability requires $0<\mu<\frac{2}{3\sigma_v^2}$, stricter than the mean limit $\frac{2}{\sigma_v^2}$. A step size accepted by a mean-coefficient argument can still produce an unusably noisy filter.
+**Mean coefficient.** Now allow the weight to change. Assume independent draws across time, with $s[n]$ and $v[n]$ independent of one another and of the current weight, which depends on earlier draws. Set $a_n=1-w[n]$. Substituting $e[n]=s[n]+a_nv[n]$ in the scalar update gives
+$$
+\begin{aligned}
+a_{n+1}&=(1-\mu v[n]^2)a_n-\mu s[n]v[n],\\
+\mathbb{E}[a_{n+1}]&=(1-\mu\sigma_v^2)\mathbb{E}[a_n].
+\end{aligned}
+$$
+
+With $w[0]=0$, $\sigma_v^2=4$ and $\mu=0.1$ in reciprocal squared input units, the mean error contracts by $1-0.1(4)=0.6$ per sample. We obtain
+$$
+\begin{aligned}
+\mathbb{E}[w[1]]&=1-0.6=0.4,\\
+\mathbb{E}[w[2]]&=1-0.6^2=0.64.
+\end{aligned}
+$$
+
+Freezing the weight at those two means would leave interference powers $4(0.6)^2=1.44$ and $4(0.36)^2=0.5184$ in squared input units. During adaptation the weight is random. Its variance adds $\sigma_v^2\operatorname{var}(w[n])$ to the frozen prediction on a fresh independent sample.
+
+**Mean-square error in the coefficient.** Let $q_n=\mathbb{E}[a_n^2]$. Square the update before taking expectations. The cross term vanishes because $s[n]$ is independent and has zero mean. For Gaussian interference the fourth moment is $\mathbb{E}[v[n]^4]=3\sigma_v^4$. The new multiplier $c$ and the recursion are
+$$
+\begin{aligned}
+c&=\mathbb{E}[(1-\mu v[n]^2)^2]\\
+ &=1-2\mu\sigma_v^2+3\mu^2\sigma_v^4,\\
+q_{n+1}&=c q_n+\mu^2\sigma_v^2\sigma_s^2.
+\end{aligned}
+$$
+
+Start from $q_0=1$ and substitute the same values. The residual interference in the next sample is $a_1v[1]$, so its mean square is
+$$
+\begin{aligned}
+c&=1-2(0.1)(4)+3(0.1)^2(16)=0.68,\\
+q_1&=0.68+(0.1)^2(4)\sigma_s^2=0.68+0.04\sigma_s^2,\\
+\sigma_v^2 q_1&=2.72+0.16\sigma_s^2.
+\end{aligned}
+$$
+
+Even with $\sigma_s^2=0$, the residual power exceeds the frozen prediction of 1.44. The mean contracts if $|1-\mu\sigma_v^2|<1$, whereas the second moment needs $c<1$ for decay of its initial contribution. For this Gaussian scalar model the two conditions are
+$$
+\begin{aligned}
+0<\mu&<\frac{2}{\sigma_v^2}=\frac12 &&\text{(mean)},\\
+0<\mu&<\frac{2}{3\sigma_v^2}=\frac16 &&\text{(mean square)}.
+\end{aligned}
+$$
+
+Try $\mu=0.2$. The mean error multiplier falls to 0.2 but $c=1-1.6+1.92=1.32$, so the second moment grows. Returning to 0.1 restores contraction in both calculations. A real reference with temporal correlation needs a fresh stability check.
 
 Leakage adds deliberate coefficient decay to limit drift when the input is silent or the model is unidentifiable:
-
 $$
 w[n+1]=(1-\mu\gamma)w[n]+\mu e^*[n]u[n],
 $$
@@ -2198,13 +2274,11 @@ The experiment must separate excitation from noise and account for delay, sensor
 ### Stable Inversion as Regularised Projection
 
 If a filter strongly attenuates a subspace of signals, inversion cannot recover that subspace robustly. In a least-squares formulation,
-
 $$
-\hat x=\arg\min_x\|Hx-y\|_2^2+\lambda\|Lx\|_2^2,
+\hat x=\arg\min_x\left(\|Hx-y\|_2^2+\lambda\|Lx\|_2^2\right),
 $$
 
-where $L$ encodes a smoothness or prior penalty. The normal equations are
-
+where $H$ is the forward matrix, $\lambda>0$ sets the penalty strength and $L$ encodes a smoothness or prior penalty. The normal equations are
 $$
 (H^HH+\lambda L^HL)\hat x=H^Hy.
 $$
@@ -2216,7 +2290,6 @@ This is the DSP form of regularisation encountered in numerical analysis. The pa
 The core machinery transfers to signals that are local in time, naturally complex, or indexed over space. These are applications of the same models, not separate kinds of mathematics.
 
 The LTI model has a clear boundary. Superposition says that the response to $x_1+x_2$ is the sum of the separate responses, and time invariance says that delaying an input only delays the output. A nonlinear or time-varying operation violates one or both properties, so a single frequency response $H(e^{j\omega})$ no longer predicts the complete output. This matters in ordinary signal chains, not only exotic systems. A hard clipper
-
 $$
 y[n]=\max(-A,\min(x[n],A))
 $$
@@ -2224,86 +2297,122 @@ $$
 is memoryless and time-invariant, but nonlinear. A sinusoid with peak amplitude above $A$ is flattened at its peaks; its output contains the original frequency plus harmonics at $3f_0,5f_0,\ldots$ for a symmetric clipper. The harmonic levels depend on the amount of clipping, so there is no fixed gain at $f_0$ that describes the waveform at every input amplitude. Clipping before an ADC can also create high-frequency components that then alias, making a digital spectrum show distortion at frequencies that were not present in the unclipped source.
 
 Two-tone tests expose a different failure. If
-
 $$
 x(t)=\cos(2\pi f_1t)+\cos(2\pi f_2t)
 $$
 
-passes through a weak quadratic nonlinearity $y=x+\alpha x^2$, the square contains terms at $2f_1$, $2f_2$, $f_1+f_2$, and $|f_1-f_2|$. The sum and difference products are intermodulation components: they are not harmonics of either input tone, and they can fall inside a protected band. A linear filter can attenuate a product after it has been created, but it cannot infer and remove it as though it were an aliased copy of one original tone.
+passes through a quadratic nonlinearity $y=x+\alpha x^2$, the square of each cosine produces a constant and a second harmonic. The cross term produces **intermodulation**, mixing the two frequencies. With $c_i=\cos(2\pi f_i t)$, the product identity gives
+$$
+2c_1c_2=\cos(2\pi(f_1-f_2)t)+\cos(2\pi(f_1+f_2)t).
+$$
 
-Use volts and an explicit coefficient to see the consequence. Let $x(t)=0.4\cos(2\pi\,1000t)+0.4\cos(2\pi\,1200t)$ V and let $\alpha=0.1$ V$^{-1}$. The quadratic term produces 0.016 V DC, harmonics at 2 and 2.4 kHz with 0.008 V peak each, and sum/difference tones at 2.2 kHz and 200 Hz with 0.016 V peak each. The 200 Hz product is $20\log_{10}(\frac{0.016}{0.4})\approx-28.0$ dB relative to either input tone's peak amplitude. Its mean-square power is $\frac{0.016^2}{2}=0.000128$ V$^2$. A low-pass filter retaining frequencies below 500 Hz removes both original tones but retains the unwanted 200 Hz product. A baseband sensor reading can therefore be corrupted by two strong out-of-band interferers mixing in the amplifier before the anti-alias filter.
+These products can fall inside a protected band even when both input tones are outside it.
 
-A cubic term produces closer products. For $y=x+\beta x^3$ with the same two input tones and $\beta=0.05$ V$^{-2}$, the third-order intermodulation tones at $2f_1-f_2=800$ Hz and $2f_2-f_1=1400$ Hz each have peak amplitude $\frac{3\beta(0.4)^3}{4}=0.0024$ V, about $-44.4$ dB relative to 0.4 V. The fundamental amplitudes also increase by $\frac{9\beta(0.4)^3}{4}=0.0072$ V in this equal-amplitude example. Halving both input amplitudes halves the linear response but reduces these cubic products by eight, so their level relative to the carrier improves by about 12 dB. This amplitude dependence cannot be described by one LTI gain curve.
+For a voltage input take $f_1=1{,}000$ Hz, $f_2=1{,}200$ Hz and equal peak amplitudes $A=0.4\,\mathrm{V}$. With time $t$ in seconds the input is
+$$
+x(t)=(0.4\,\mathrm{V})\big[\cos(2\pi\,1000t)+\cos(2\pi\,1200t)\big].
+$$
+
+Set $\alpha=0.1\,\mathrm{V}^{-1}$ so the quadratic contribution is also a voltage. Since $c_i^2=(1+\cos(4\pi f_i t))/2$, the two half-sized constants add, while the two harmonics remain separate.
+
+Multiply each term by the voltage scale
+$$
+\alpha A^2=(0.1\,\mathrm{V}^{-1})(0.4\,\mathrm{V})^2=0.016\,\mathrm{V}.
+$$
+
+The resulting components of $\alpha x^2$ can now be read off by frequency.
+
+| Component | Frequency | Level |
+|---|---:|---:|
+| Constant | 0 Hz | 0.016 V DC |
+| Second harmonics | 2 and 2.4 kHz | 0.008 V peak each |
+| Difference and sum | 200 Hz and 2.2 kHz | 0.016 V peak each |
+
+Relative to either input tone, the difference component has level and mean square
+$$
+\begin{aligned}
+L&=20\log_{10}\!\left(\frac{0.016}{0.4}\right)\,\mathrm{dB}\approx-28.0\,\mathrm{dB},\\
+P&=\frac{(0.016\,\mathrm{V})^2}{2}=0.000128\,\mathrm{V}^2.
+\end{aligned}
+$$
+
+A low-pass filter retaining frequencies below 500 Hz removes both original tones but passes the DC offset and the spurious 200 Hz tone. Two out-of-band interferers can therefore corrupt a baseband measurement by mixing in the amplifier before the anti-alias filter.
+
+A cubic term produces closer products. For $y=x+\beta x^3$ with the same two input tones and $\beta=0.05$ V$^{-2}$, the third-order intermodulation tones at $2f_1-f_2=800$ Hz and $2f_2-f_1=1400$ Hz come from the cross terms $3c_1^2c_2$ and $3c_1c_2^2$. Expanding the square contributes a factor of $1/2$ at twice the frequency and expanding the remaining product contributes another $1/2$. At either fundamental the cube of its own cosine contributes $3/4$ and the other tone's squared cosine contributes $3/2$ through the cross term. The two contributions to peak amplitude are
+$$
+\begin{aligned}
+A_{\mathrm{spur}}&=\tfrac34\beta A^3=0.0024\,\mathrm{V},\\
+\Delta A_{\mathrm{fundamental}}&=\tfrac94\beta A^3=0.0072\,\mathrm{V}.
+\end{aligned}
+$$
+
+Each spur is about $-44.4$ dB relative to the 0.4 V input. Halving both input amplitudes halves the linear response but reduces these cubic products by eight, so their level relative to the carrier improves by about 12 dB. This amplitude dependence cannot be described by one LTI gain curve.
 
 At 4 kHz sampling, the quadratic 2.2 kHz product folds to 1.8 kHz and the 2.4 kHz harmonic folds to 1.6 kHz; the 2 kHz component lies at Nyquist and needs its special phase interpretation. To check nonlinear simulation code, first use a higher sample rate, such as 16 kHz here, so the generated products remain distinct. Then deliberately downsample with and without a suitable filter to separate physical nonlinear generation from subsequent aliasing. Oversampling a software nonlinearity can make its newly generated harmonics easier to filter before the output rate reduction. It cannot remove an in-band intermodulation product without also affecting wanted information at that frequency.
 
-A time-varying gain is linear in the signal but not time-invariant. If $y[n]=a[n]x[n]$ and $a[n]$ varies sinusoidally at $f_m$, multiplication shifts a tone at $f_0$ to sidebands at $f_0-f_m$ and $f_0+f_m$. A time-varying filter has the same basic issue: its response depends on when the tone arrives. Use a time-indexed model, a modulation or state-space description, or a local method such as the STFT when the change is slow enough. A swept-sine measured through a changing gain is not one stable frequency response; averaging it can hide the very variation being diagnosed.
+A time-varying gain is linear in the signal but not time-invariant. If $y[n]=a[n]x[n]$ and $a[n]$ varies sinusoidally at $f_m$, multiplication shifts a tone at $f_0$ to sidebands at $f_0-f_m$ and $f_0+f_m$. A time-varying filter has the same basic issue: its response depends on when the tone arrives. Use a time-indexed model, a modulation or state-space description, or a local method such as the short-time Fourier transform (STFT) when the change is slow enough. A swept-sine measured through a changing gain is not one stable frequency response; averaging it can hide the very variation being diagnosed.
 
 ### The Short-Time Fourier Transform
 
 The short-time Fourier transform (STFT) applies a window around each time position:
-
 $$
-X(m,\omega)=\sum_nx[n]w[n-mR]e^{-j\omega(n-mR)},
+X(m,\omega)=\sum_nx[n]w[n-mR_{\mathrm{hop}}]e^{-j\omega(n-mR_{\mathrm{hop}})},
 $$
 
-where $R$ is the hop size. The spectrogram is usually $|X(m,\omega)|^2$. A long window gives fine frequency discrimination and poor timing; a short window gives better transient timing and broader frequency lobes. This is a consequence of the time-frequency uncertainty trade-off, not a software limitation.
+where $R_{\mathrm{hop}}$ is the hop size. The spectrogram is usually $|X(m,\omega)|^2$. A long window gives fine frequency discrimination and poor timing; a short window gives better transient timing and broader frequency lobes. This is a consequence of the time-frequency uncertainty trade-off, not a software limitation.
 
-This uses a frame-local phase origin, consistent with the frame FFTs and reconstruction below. A global-origin definition using $e^{-j\omega n}$ instead equals $e^{-j\omega mR}X(m,\omega)$. The magnitudes coincide, but the phases require that deterministic rotation when exchanging coefficients between conventions.
+This uses a frame-local phase origin, consistent with the frame FFTs and reconstruction below. A global-origin definition using $e^{-j\omega n}$ instead equals $e^{-j\omega mR_{\mathrm{hop}}}X(m,\omega)$. The magnitudes coincide, but the phases require that deterministic rotation when exchanging coefficients between conventions.
 
 The window, hop, FFT length, centring convention, and boundary padding all affect the picture. FFT zero-padding can make each frame's displayed frequency curve smoother without improving the window's ability to separate nearby components.
 
 **Concrete example.** At 16 kHz, a 256-sample STFT window spans 16 ms. A 500 Hz tone completes eight cycles in that window, while a 50 Hz tone completes only 0.8 cycles, so the latter is poorly localised in frequency. A 1,024-sample window improves the frequency spacing by a factor of four but spans 64 ms, smearing events that change inside that interval. The window length is therefore a statement about the time scale you are willing to blur.
 
-![STFT window length trade-off for a short two-tone burst](figures/stft_tradeoff.png)
+![A 500 Hz and 600 Hz burst lasts from 0.45 to 0.55 s. At 16 kHz, the 256-sample Hann window localises its edges and the 1,024-sample window separates the tones. The unpadded bin spacings are 62.5 and 15.625 Hz. Compare the frame spectra on the shared relative decibel scale.](figures/stft_tradeoff.png)
 
-*Figure: A 500 Hz plus 600 Hz burst from 0.45 to 0.55 s, sampled at 16 kHz, analysed with 256- and 1,024-sample Hann windows. Their supports are 16 and 64 ms; their unpadded frequency grids are spaced by 62.5 and 15.625 Hz. The short-window spectrogram localises burst edges more closely, while the long window separates the tones in the spectrogram and representative frame spectra. Shared relative-dB scales support comparison. Zero-padding the short frame would not give it the long frame's discrimination.*
+```{=latex}
+\clearpage
+```
 
-For reconstruction, separate the analysis window from the synthesis window. Let frame $m$ start at $s_m=mR$, and let $w_a[n]$ be an analysis window of length $N$. The analysis coefficients are
-
+For reconstruction, separate the analysis window from the synthesis window. Let frame $m$ start at $s_m=mR_{\mathrm{hop}}$, and let $w_a[n]$ be an analysis window of length $N$. The analysis coefficients are
 $$
 X_m[k]=\sum_{n=0}^{N-1}x[s_m+n]w_a[n]e^{-j\frac{2\pi kn}{N}}.
 $$
 
 An inverse FFT produces a time-domain frame. Before adding that frame back at offset $s_m$, multiply it by a synthesis window $w_s[n]$. If every frequency bin is retained and the FFT conventions match, the unmodified inverse frame is $x[s_m+n]w_a[n]$. The overlap-add result is therefore
-
 $$
-\tilde x[q]
-=x[q]D[q],\qquad
-D[q]=\sum_m w_a[q-s_m]w_s[q-s_m],
+\begin{aligned}
+\tilde x[q]&=x[q]D[q],\\
+D[q]&=\sum_m w_a[q-s_m]w_s[q-s_m],
+\end{aligned}
 $$
 
-where terms outside the window support are zero. The windows do not merely make a pretty spectrogram; their product determines the amplitude of every reconstructed sample.
+where terms outside the window support are zero. The sum of window products determines the amplitude of every reconstructed sample.
 
 If $D[q]=C$ is a nonzero constant in the interior, the pair satisfies constant-overlap-add (COLA), and dividing the accumulated result by $C$ gives exact reconstruction there. More generally, nonzero-overlap-add (NOLA) requires only $D[q]\ne0$; then reconstruction uses the pointwise normalisation
-
 $$
 \hat x[q]=\frac{\tilde x[q]}{D[q]}.
 $$
 
 NOLA can reconstruct an unmodified signal even when the overlap sum varies, but the denominator must be carried through the implementation. A zero in $D[q]$ creates an unrecoverable gap. “The windows overlap” is not a sufficient condition: the relevant quantity is the sum of analysis-window times synthesis-window at each sample.
 
-**Hann at 50% overlap.** Use the periodic Hann window
-
+**Hann at 50% overlap.** Use the periodic Hann window of even length $N$ and the hop
 $$
-w[n]=\frac{1}{2}\left(1-\cos\left(\frac{2\pi n}{N}\right)\right),\qquad R=\frac{N}{2}.
+w[n]=\frac{1}{2}\left(1-\cos\left(\frac{2\pi n}{N}\right)\right),\qquad R_{\mathrm{hop}}=\frac{N}{2}.
 $$
 
 For interior samples, the two overlapping windows satisfy
-
 $$
 w[n]+w\left[n+\frac{N}{2}\right]=1.
 $$
 
-Thus a Hann analysis window with a rectangular synthesis window has a constant product sum of one (away from boundaries). This is the usual COLA intuition behind 50%-overlapped Hann processing. But applying the Hann window again during synthesis changes the product: with $w_a=w_s=w$,
-
+Thus a Hann analysis window with a rectangular synthesis window has a constant product sum of one (away from boundaries). This is the usual COLA intuition behind 50%-overlapped Hann processing. But applying the Hann window again during synthesis changes the product: with $w_a=w_s=w$ and local phase $n=q\bmod R_{\mathrm{hop}}$,
 $$
 D[q]=w^2[n]+w^2\left[n+\frac{N}{2}\right],
 $$
 
 which is not constant. For $N=8$, the window rises from zero through $0.1464$, $0.5$, and $0.8536$ to one, then falls through $0.8536$, $0.5$, and $0.1464$ (rounded). The squared overlap sum is $1$ at one phase, $0.75$ at the next, $0.5$ at the middle, and then mirrors back to $0.75$. Raw overlap-add therefore imposes a periodic amplitude modulation. A library using the same Hann window on both sides can still reconstruct by dividing by this squared-window sum, or by selecting a synthesis dual window whose product sum is constant. Test the actual convention rather than assuming “Hann plus 50%” uniquely specifies the answer.
 
-Frame location is another part of reconstruction. With left-aligned frames, frame $m$ covers samples $s_m,\ldots,s_m+N-1$ and its geometric centre is $s_m+\frac{N-1}{2}$. With a centred convention, a frame labelled by time $\frac{mR}{f_s}$ may start at $mR-\left\lfloor\frac{N}{2}\right\rfloor$, which requires padding before the first real sample and introduces about half a window of lookahead in a live system. An impulse at sample zero consequently appears in a different frame, and possibly at a different displayed time, under the two conventions. At the record boundaries there are fewer contributing windows, so $D[q]$ changes unless the implementation pads the signal. Zero, reflected, and constant extension produce different edge samples; trimming a half-window at each end may be the intended policy. Record the hop, frame origin, padding rule, and whether timestamps refer to starts or centres alongside the spectrogram.
+Frame location is another part of reconstruction. With left-aligned frames, frame $m$ covers samples $s_m,\ldots,s_m+N-1$ and its geometric centre is $s_m+\frac{N-1}{2}$. With a centred convention, a frame labelled by time $\frac{mR_{\mathrm{hop}}}{f_s}$ may start at $mR_{\mathrm{hop}}-\left\lfloor\frac{N}{2}\right\rfloor$, which requires padding before the first real sample and introduces about half a window of lookahead in a live system. An impulse at sample zero consequently appears in a different frame, and possibly at a different displayed time, under the two conventions. At the record boundaries there are fewer contributing windows, so $D[q]$ changes unless the implementation pads the signal. Zero, reflected, and constant extension produce different edge samples; trimming a half-window at each end may be the intended policy. Record the hop, frame origin, padding rule, and whether timestamps refer to starts or centres alongside the spectrogram.
 
 An unmodified complex STFT with a valid analysis/synthesis pair can have perfect reconstruction: the analysis/synthesis cascade returns the original samples, possibly with a known delay or scale. A spectrogram usually stores $|X_m[k]|^2$, so it discards the phase of every coefficient. Magnitude alone does not specify the waveform; many signals have similar or identical magnitude spectrograms but different timing, polarity, and fine structure. If the complex coefficients are retained, arbitrary changes to magnitudes can still violate the consistency constraints imposed by overlapping frames, so inverse-STFT output may be an approximation rather than an exact signal with those independent frame magnitudes. Phase-retrieval algorithms can estimate a compatible phase, but that is a separate inference problem. A plausible-looking spectrogram is therefore not evidence of invertibility. Verify an intended analysis/synthesis path with an impulse, a constant signal, a sinusoid, a chirp, and a signal that reaches both boundaries.
 
@@ -2380,14 +2489,13 @@ Fixed bin gains in a windowed frame processor do not automatically produce one g
 ### Analytic Signals and the Hilbert Transform
 
 The analytic signal associated with a real signal $x[n]$ is
-
 $$
 z[n]=x[n]+j\,\mathcal{H}\{x[n]\},
 $$
 
-where the Hilbert transform shifts positive and negative frequency components by opposite phases and, in the ideal construction, removes negative frequencies from the complex result. The envelope is $|z[n]|$ and a wrapped instantaneous phase is $\arg z[n]$.
+where the Hilbert transform shifts positive and negative frequency components by opposite phases and, in the ideal construction, removes negative frequencies from the complex result. For example, at $0<\omega_0<\pi$ the Hilbert transform of $\cos(\omega_0n)$ is $\sin(\omega_0n)$. The resulting $e^{j\omega_0n}$ has unit magnitude and gains $\omega_0$ radians of phase each sample. The envelope is $|z[n]|$ and a wrapped instantaneous phase is $\arg z[n]$.
 
-Instantaneous frequency from an unwrapped phase derivative is meaningful for a narrowband or well-separated-component signal. For a sum of unrelated tones, the envelope can approach zero and the phase can jump; the derivative then has no simple physical interpretation. The analytic signal is a tool with conditions, not a universal way to label every oscillation.
+Where $z[n]$ stays away from zero, unwrap its phase to $\phi[n]$. A phase advance of $\pi/4$ per sample at 8 kHz gives $f_s(\phi[n]-\phi[n-1])/(2\pi)=1{,}000$ Hz. An advance differing by a whole turn gives the same samples. Instantaneous frequency from an unwrapped phase derivative is meaningful for a narrowband or well-separated-component signal. For a sum of unrelated tones, the envelope can approach zero and the phase can jump; the derivative then has no simple physical interpretation. The analytic signal is a tool with conditions, not a universal way to label every oscillation.
 
 ### Example: Chirps and Transients
 
@@ -2398,19 +2506,17 @@ For a detection problem, a matched filter or time-domain template may be more in
 ### Why Complex Signals Appear
 
 Complex-valued sequences are not a claim that a sensor measures imaginary voltage. They are a compact representation of two real channels, or of amplitude and phase relative to a reference oscillator. In a quadrature receiver, the in-phase (I) and quadrature (Q) components are mixed down with cosine and sine local oscillators and then low-pass filtered. The complex baseband sequence
-
 $$
 z[n]=I[n]+jQ[n]
 $$
 
 retains signed frequency information: a positive-frequency component and a negative-frequency component rotate in opposite directions in the complex plane. A real low-pass signal cannot distinguish those directions because its spectrum is conjugate symmetric; I/Q sampling can.
 
-The representation only works if the I and Q paths are calibrated. Gain mismatch, phase error, local-oscillator leakage, and timing skew create an unwanted image on the opposite side of baseband. A complex signal can therefore make a receiver's failure modes more visible, not make them disappear.
+The representation only works if the I and Q paths are calibrated. Gain mismatch, phase error and timing skew can create an unwanted image on the opposite side of baseband. Local-oscillator leakage can also introduce a DC offset after mixing. A complex signal can therefore make a receiver's failure modes more visible, not make them disappear.
 
 ### Modulation as Frequency Translation
 
 Multiplying by a complex exponential shifts a spectrum:
-
 $$
 x[n]e^{j\omega_0 n}
 \quad\Longleftrightarrow\quad
@@ -2419,7 +2525,7 @@ $$
 
 Multiplying a real signal by a cosine creates two shifted copies, one at $+\omega_0$ and one at $-\omega_0$. Multiplying by a complex exponential creates one directional shift. A receiver mixes a bandpass signal down to a lower intermediate frequency or to baseband, filters the desired band, and may decimate after the band has been isolated.
 
-The order matters. If the input is sampled at 100 MHz and contains a wanted 10 MHz-wide band around 20 MHz, mixing it to baseband is not enough: the low-pass filter still has to reject neighbouring channels before decimation. Decimating first may alias the neighbouring channels into the wanted band.
+The order matters. If the input is sampled at 100 MHz and contains a wanted 10 MHz-wide band around 20 MHz, multiplication by $e^{-j2\pi(20/100)n}$ shifts 15–25 MHz to $-5$ through $+5$ MHz. To decimate by eight, the new Nyquist frequency is $100/(2\cdot8)=6.25$ MHz. This leaves 1.25 MHz for a transition on each side, so the low-pass filter still has to reject neighbouring channels before decimation. Decimating first may alias the neighbouring channels into the wanted band.
 
 ### Amplitude, Phase, and Frequency Modulation
 
@@ -2432,22 +2538,20 @@ For detection, use the earlier [matched-filter example](#matched-filtering) as t
 ### IQ Imbalance and Image Rejection
 
 An ideal complex mixer produces $I$ and $Q$ with exactly 90 degrees of phase difference and equal gain. Let the gain and phase errors be small. The resulting complex signal can be approximated as
-
 $$
 z_{\mathrm{meas}}[n]\approx \alpha z[n]+\beta z^*[n].
 $$
 
-The conjugated term is the image. Calibration can estimate $\alpha$ and $\beta$ using a known complex tone and compensate them, but the compensation itself must be stable across frequency and temperature. Inspect image rejection with a tone whose positive- and negative-frequency locations are unambiguous.
+The conjugated term is the image. For a unit complex tone at positive frequency, the desired and mirrored amplitudes are $|\alpha|$ and $|\beta|$. If they are 1 and 0.01, image rejection is $20\log_{10}(1/0.01)=40$ dB. At DC the two terms coincide, so that single test cannot distinguish them. Calibration can estimate $\alpha$ and $\beta$ using a known complex tone and compensate them, but the compensation itself must be stable across frequency and temperature. Inspect image rejection with a tone whose positive- and negative-frequency locations are unambiguous.
 
 ### Two-Dimensional Convolution
 
-For an image $x[m,n]$ and kernel $h[i,j]$, two-dimensional convolution is
-
+For an image $x[m,n]$ and kernel $h[i,k]$, two-dimensional convolution is
 $$
-y[m,n]=\sum_i\sum_jh[i,j]x[m-i,n-j].
+y[m,n]=\sum_i\sum_kh[i,k]x[m-i,n-k].
 $$
 
-Separable kernels factor as $h[i,j]=a[i]b[j]$, allowing one horizontal and one vertical pass rather than a full two-dimensional operation. Gaussian smoothing is approximately separable; many edge operators are designed as separable or near-separable kernels.
+Separable kernels factor as $h[i,k]=a[i]b[k]$, allowing one horizontal and one vertical pass rather than a full two-dimensional operation. An axis-aligned Gaussian on rectangular support is separable, and many edge operators are designed as separable or near-separable kernels. For example, take $a=b=[1/2,1/2]$. With rows $[2,4]$ and $[6,8]$ in the current patch, the horizontal averages are 3 and 7. Their vertical average is 5, equal to a direct four-pixel sum with weights $1/4$. A constant patch keeps its level because the weights sum to one. At an edge, zero padding can break that check.
 
 Boundary policy is part of the filter: zero padding creates dark or low-valued borders, reflection preserves local continuity better for some images, and circular boundaries are appropriate only when periodicity is intended. FFT image filtering implicitly uses circular boundaries unless padding is handled.
 
@@ -2528,7 +2632,7 @@ For a custom implementation, test invariants rather than only a few expected arr
 - batch/streaming equivalence with irregular block lengths;
 - Parseval energy agreement under the documented FFT normalisation;
 - reconstruction after upsample/filter/downsample or STFT analysis/synthesis;
-- PSD integration against time-domain variance;
+- PSD integration against the corresponding window-weighted mean square after any detrending;
 - alias rejection using tones just inside and outside the intended band;
 - long-run state behaviour with zero input and full-scale input.
 
@@ -2560,7 +2664,7 @@ An output named `spectrum.png` is not a reproducible result. A reproducible resu
 
 **Ignoring units.** Radians per sample, hertz, samples, seconds, amplitude, power, and density are not interchangeable. Put units on axes and in variable names.
 
-The following example estimates a vibration spectrum, removes a known electrical interference, and checks its output in both time and frequency. The numerical values are illustrative; an engineering analysis must substitute the sensor calibration and acceptance limits.
+Run the following stages in order within one language, retaining the R helper `welch_psd` if you choose R. The example estimates a vibration spectrum, removes a known electrical interference, and checks its output in both time and frequency. The numerical values are illustrative; an engineering analysis must substitute the sensor calibration and acceptance limits.
 
 ### Generate a Controlled Test Signal
 
@@ -2716,7 +2820,7 @@ cat("time-domain variance:", var(y), "\n")
 
 :::
 
-The bin-summed Welch PSD and time-domain variance should be close, subject to segment detrending, window weighting, and the fact that `sosfiltfilt` changes the record at its boundaries. They are not an exact identity for this pipeline. The 2.4 kHz band should be substantially reduced, but “zero” is not expected: the notch has finite numerical depth, the tone is not necessarily exactly represented by the estimator's bins, and surrounding noise remains. The selected-bin band convention includes a whole bin if its centre falls within the stated band, so changing FFT length can move a boundary bin in or out.
+The bin-summed Welch PSD and time-domain variance should be close, subject to segment detrending, window weighting, and the fact that `sosfiltfilt` changes the record at its boundaries. The variance denominators also differ. NumPy uses $N$ here and R uses $N-1$. Neither variance is an exact identity for this windowed estimate. The 2.4 kHz band should be substantially reduced, but “zero” is not expected: the notch has finite numerical depth, the tone is not necessarily exactly represented by the estimator's bins, and surrounding noise remains. The selected-bin band convention includes a whole bin if its centre falls within the stated band, so changing FFT length can move a boundary bin in or out.
 
 ### Compare Noisy Before and After Bands
 
@@ -2858,18 +2962,20 @@ stopifnot(max(abs(state - y_causal_batch$state)) < 1e-12)
 
 Do not compare `y_causal` sample-for-sample with `y`, because one is causal and phase-distorting while the other is noncausal and zero-phase. Compare the metric each path is intended to preserve: notch attenuation, tone amplitude, latency, edge behaviour, and accepted phase response.
 
-The seeded noisy example is reproducible, but its finite-record noise power is not exactly the ensemble variance. Add a deterministic reference case whose expected answers come from algebra. At 12 kHz, a one-second record contains integer cycles of both tones. Orthogonality makes the mean square $\frac{0.8^2}{2}+\frac{0.25^2}{2}=0.35125$ in squared input units. The separate tone powers are 0.32 and 0.03125. A rectangular, non-detrended periodogram puts each power on its exact bin and its bin sum obeys Parseval to roundoff. This checks amplitude, sidedness, density, and units without a random-noise tolerance.
+Use an independent check without the random noise. At 12 kHz, one second contains integer cycles of both tones. The cross term vanishes by orthogonality. Each squared sine averages to one half, so in squared input units we expect
+$$
+\begin{aligned}
+P_{730}&=0.8^2/2=0.32,\\
+P_{2400}&=0.25^2/2=0.03125,\\
+P_{\mathrm{total}}&=0.32+0.03125=0.35125.
+\end{aligned}
+$$
 
-The R reference version checks the same deterministic powers and the
-frequency response of the second-order notch. The filter coefficients differ
-slightly from SciPy's `iirnotch` parameterisation, so the response assertions
-are written against the R coefficients actually used above.
+A rectangular, non-detrended periodogram places each power in its own bin. With 1 Hz spacing, bin 730 occupies position 731 in R. Its density times that spacing must return 0.32, and the full bin sum must reproduce the mean square to roundoff. This tests amplitude, sidedness, density, and units without a random-noise tolerance.
+
+The R reference checks the same deterministic powers. Its response assertions use the R coefficients because they differ from SciPy's `iirnotch` design.
 
 ::: {.code-group}
-
-```{=latex}
-\newpage
-```
 
 **Python:**
 
@@ -2953,6 +3059,10 @@ The Python reference warms the causal filter with three seconds of preceding sig
 
 The causal batch/stream assertions above use identical initial states and compare final states as well as samples. Together with the deterministic power and response assertions, they catch block-boundary errors, normalisation mistakes, wrong coefficient signs, and confusing forward-backward filtering with a causal pass. They do not certify analogue alias rejection, fixed-point arithmetic, or runtime deadlines: those need measurements of the corresponding acquisition chain and deployed path. Reference identities provide a precise starting point for those checks, rather than an attractive spectrum standing in for an acceptance criterion.
 
+```{=latex}
+\newpage
+```
+
 ## Reference Appendix
 
 Use this section when implementing or reviewing a pipeline. The main chapters explain the ideas; these tables and checklists collect the details most often omitted in practice.
@@ -2960,56 +3070,64 @@ Use this section when implementing or reviewing a pipeline. The main chapters ex
 ### Complex Arithmetic Without Mysticism
 
 Write a complex number as $z=a+jb$, where $j^2=-1$. Its conjugate is $z^*=a-jb$, magnitude is $|z|=\sqrt{a^2+b^2}$, and phase is $\arg z$. The product of two complex numbers multiplies magnitudes and adds phases. Euler's identity,
-
 $$
 e^{j\theta}=\cos\theta+j\sin\theta,
 $$
 
 turns sinusoidal algebra into multiplication. The real part of $Ae^{j\theta}$ is a cosine with amplitude $|A|$ and phase $\arg A+\theta$.
 
-Complex conjugation in a transform is not optional notation. For complex data, the energy is $|x[n]|^2=x[n]x^*[n]$, not $x[n]^2$. Inner products conjugate one argument, and correlation conjugates the template. Accidentally using a transpose instead of a conjugate transpose produces wrong power and often wrong negative-frequency behaviour.
+Complex conjugation in a transform is not optional notation. For complex data, the energy is $|x[n]|^2=x[n]x^*[n]$, not $x[n]^2$. Here inner products conjugate the first argument, and correlation conjugates the template. Accidentally using a transpose instead of a conjugate transpose produces wrong power and often wrong negative-frequency behaviour.
 
 ### Decibels and Reference Quantities
 
 For a power or power-like ratio,
-
 $$
 L_{\mathrm{dB}}=10\log_{10}\frac{P}{P_0}.
 $$
 
 For an amplitude ratio when power is proportional to amplitude squared,
-
 $$
 L_{\mathrm{dB}}=20\log_{10}\frac{A}{A_0}.
 $$
 
 The denominator is part of the measurement. “−60 dB” needs a reference: full scale, a carrier, 1 volt RMS, 1 g RMS, or the noise floor. A filter amplitude ratio of 0.001 gives a power ratio of $10^{-6}$; both are -60 dB when the appropriate $20\log_{10}$ and $10\log_{10}$ formulas are used. Applying $20\log_{10}$ to the power ratio incorrectly gives -120 dB.
 
-RMS amplitude of an interior-frequency zero-mean sinusoid with peak amplitude $A$ is $\frac{A}{\sqrt{2}}$. A one-sided peak-amplitude spectrum doubles positive-frequency interior magnitudes, while a one-sided power spectrum doubles the corresponding two-sided powers. For an on-bin tone, RMS-squared power is $\frac{\left(\frac{2|X[k]|}{N}\right)^2}{2}=\frac{2|X[k]|^2}{N^2}$. Omitting the RMS divisor after squaring the doubled amplitude produces a 3.01 dB error; doubling that erroneous power again produces a 6.02 dB error. DC and Nyquist retain their separate endpoint rules.
+For a real zero-mean sinusoid on an interior bin of an unpadded rectangular record, combine the magnitudes of its conjugate coefficients to get the peak. The mean of the squared cosine over the record is $1/2$. Hence
+$$
+\begin{aligned}
+A_{\mathrm{peak}}&=\frac{2|X[k]|}{N},\\
+A_{\mathrm{RMS}}&=\frac{A_{\mathrm{peak}}}{\sqrt{2}},\\
+A_{\mathrm{RMS}}^2&=\frac12\left(\frac{2|X[k]|}{N}\right)^2
+=\frac{2|X[k]|^2}{N^2}.
+\end{aligned}
+$$
+
+Equivalently, double the single-bin power $|X[k]|^2/N^2$ once. Squaring the doubled peak amplitude without converting to RMS overstates power by $10\log_{10}2\approx3.01$ dB. Doubling that result again raises the error to 6.02 dB. DC and an even-length Nyquist bin have no separate partner.
 
 ### Frequency Units
 
-The same frequency can be expressed as:
-
+For a 2 kHz tone sampled at $f_s=8$ kHz, the following quantities describe the same oscillation.
 $$
-f\ \text{Hz},\qquad
-\Omega=2\pi f\ \text{rad/s},\qquad
-\omega=\frac{2\pi f}{f_s}\ \text{rad/sample},\qquad
-\nu=\frac{f}{f_s}\ \text{cycles/sample}.
+\begin{aligned}
+f&=2{,}000\,\mathrm{Hz},\\
+\Omega&=2\pi f=4{,}000\pi\,\mathrm{rad/s},\\
+\omega&=\frac{2\pi f}{f_s}=\frac{\pi}{2}\,\mathrm{rad/sample},\\
+\nu&=\frac{f}{f_s}=0.25\,\mathrm{cycles/sample}.
+\end{aligned}
 $$
 
-The digital frequency response is periodic in $\omega$ with period $2\pi$ and in $\nu$ with period 1. A filter specified at 2 kHz has no meaning until the sample rate is known. A normalised cutoff of 0.2 in a library may mean 0.2 times the Nyquist frequency, 0.2 cycles/sample, or radians/sample depending on the API. Prefer passing `fs=` where supported and label all plots.
+The digital frequency response is periodic in $\omega$ with period $2\pi$ and in $\nu$ with period 1. A cutoff in hertz fixes a physical frequency. To turn it into a digital angle you also need the sample rate. A normalised cutoff of 0.2 in a library may mean 0.2 times the Nyquist frequency, 0.2 cycles/sample, or radians/sample depending on the API. Prefer passing `fs=` where supported and label all plots.
 
 ### Converting Ripple and Attenuation to Linear Values
 
-If the passband magnitude must lie within $\pm R_p$ dB of unity, its linear bounds are $10^{-\frac{R_p}{20}}$ and $10^{\frac{R_p}{20}}$. These are gain bounds, not a symmetric linear ripple parameter. If instead $R_p$ denotes the peak-to-peak dB difference between linear bounds $1-\delta_p$ and $1+\delta_p$, solve $20\log_{10}\left(\frac{1+\delta_p}{1-\delta_p}\right)=R_p$ to obtain
+Call the tolerance about unity $\pm G_p$ dB. Its linear bounds are $10^{-G_p/20}$ and $10^{G_p/20}$. These bounds are reciprocal, so their distances from one differ. In the 48 kHz design, $G_p=0.05$ dB permits a span of at most 0.10 dB.
 
+Keep $R_p$ for the peak-to-peak span in decibels. If a design method asks for **symmetric linear** bounds $1-\delta_p$ and $1+\delta_p$, solve $20\log_{10}((1+\delta_p)/(1-\delta_p))=R_p$ to obtain
 $$
 \delta_p=\frac{1-10^{-\frac{R_p}{20}}}{1+10^{-\frac{R_p}{20}}}
 $$
 
 under that symmetric linear-ripple parameterisation. For $R_p=0.10$ dB peak-to-peak, $\delta_p\approx0.005756$. This differs from a $\pm0.10$ dB tolerance about unity. If stopband attenuation must be at least $A_s$ dB relative to unity gain, the maximum linear stopband magnitude is
-
 $$
 \delta_s=10^{-\frac{A_s}{20}}.
 $$
@@ -3021,12 +3139,11 @@ The exact order formula depends on the filter family and frequency transformatio
 For a windowed-sinc FIR, order grows approximately inversely with normalised transition width. If the sample rate doubles while the physical transition width stays fixed, the normalised transition narrows and the required number of taps rises. This is why multirate systems often filter after an early rate reduction when the signal band permits it.
 
 Kaiser-window estimates commonly take the form
-
 $$
-N\approx\frac{A-8}{2.285\,\Delta\omega},
+M\approx\frac{A-8}{2.285\,\Delta\omega},
 $$
 
-where $A$ is desired attenuation in dB and $\Delta\omega$ is transition width in radians/sample. The estimate is a starting point, not the achieved specification. Evaluate `freqz` on a sufficiently dense grid and measure the actual extrema. A coarse grid can miss a narrow ripple peak and falsely certify a filter.
+where $M$ is the order (one less than the tap count), $A$ is desired attenuation in dB and $\Delta\omega$ is transition width in radians/sample. For a 2 kHz transition at 48 kHz, $\Delta\omega=2\pi(2/48)=\pi/12$. With $A=80$ dB the estimate gives $M\approx120.4$. Rounding up gives order 121, or 122 taps. If an odd length is required, try 123 taps. Neither choice guarantees the specification. Evaluate `freqz` on a sufficiently dense grid and measure the actual extrema. A coarse grid can miss a narrow ripple peak and falsely certify a filter.
 
 ### IIR Order and Warp Checks
 
@@ -3101,23 +3218,3 @@ The following references cover the subject more fully and provide the derivation
 - [Welch, “The use of fast Fourier transform for the estimation of power spectra”](https://doi.org/10.1109/TAU.1967.1161901) — original reference for the averaged modified-periodogram method.
 
 The durable habit to take from DSP is simple: model the signal chain, write down the transform convention, and verify the result against an identity or a controlled experiment. The mathematics gives you the relationships; the engineering work is making sure the conditions for those relationships are actually true.
-
-\newpage
-
-## Notation
-
-The table records the symbols used repeatedly in the derivations. Local definitions still appear where an equation introduces a variable or adopts a transform convention.
-
-| Symbol | Meaning | First Use |
-|---|---|---|
-| $x[n]$ | Discrete-time signal sample at index $n$ | Signal and system definitions |
-| $y[n]$ | Output sample of a discrete-time system | Signal and system definitions |
-| $j$ | Imaginary unit, with $j^2=-1$ | Fourier representations |
-| $f_s$ | Sampling frequency | Sampling and aliasing |
-| $\omega$ | Angular frequency in radians per sample | The DTFT |
-| $X(e^{j\omega})$ | Discrete-time Fourier transform of $x[n]$ | The DTFT |
-| $H(e^{j\omega})$ | Frequency response of a system | LTI systems |
-| $z$ | Complex $z$-transform variable | The $z$-transform |
-| $h[n]$ | Impulse response | Convolution |
-| $R$ | Passband ripple or a covariance matrix, according to context | Filter specifications and matched filtering |
-| $\varepsilon$ | Small positive numerical-stability or timing-error quantity, according to context | Adaptive filtering and sampling jitter |
