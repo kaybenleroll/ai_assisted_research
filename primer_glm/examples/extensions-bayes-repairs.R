@@ -25,7 +25,10 @@ sim <- function(kind) replicate(3000, {
 a<-sim('p')
 b<-sim('n')
 print(c(zeros = sum(te$y == 0), tail = sum(te$y >= threshold), threshold = threshold))
-print(rbind(Poisson=apply(a,1,quantile,c(.025,.5,.975)),NB=apply(b,1,quantile,c(.025,.5,.975))))
+# Keep the model names with the simulated zero and tail quantiles.
+probs <- c(.025, .5, .975)
+print(list(Poisson = apply(a, 1, quantile, probs = probs),
+           NB2 = apply(b, 1, quantile, probs = probs)))
 poisson_score <- mean(dpois(te$y, mp, log = TRUE))
 nb_score <- mean(dnbinom(te$y, mu = mn, size = nb$theta, log = TRUE))
 print(c(poisson_score = poisson_score, nb_score = nb_score, shape = nb$theta))

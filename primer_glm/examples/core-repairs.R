@@ -18,7 +18,7 @@ df <- attr(logLik(g), "df") - attr(logLik(g0), "df")
 pval <- pchisq(llr, df, lower.tail = FALSE)
 cat('penguin nested LR',llr,'df',df,'p',pval,'n same',nobs(g),nobs(g0),'\n')
 stopifnot(nobs(g)==nobs(g0),df==2,llr>0,pval<.01)
-# Four grouped binomial observations, known trial counts. The interaction is real on link and response scales.
+# With these four groups the fitted habitat contrasts differ by x on both scales.
 # Fixed input records carry their own keys through a row permutation.
 cells <- data.frame(
   habitat = c(0, 0, 1, 1), x = c(0, 1, 0, 1),
@@ -53,7 +53,9 @@ print(c(habitat_x0 = diff0, habitat_x1 = diff1, difference_in_differences = did)
 stopifnot(max(abs(cells$prob - cells$success / cells$trials)) < 1e-8,
           abs(covhi) > 1e-4, varcontrast > 0)
 
-# Complete separation: x=1 all successes; same two-group synthetic data as hand IRLS discussion.
+# Quasi-complete separation in the 20-row penalty example.
+# At x = 0 we see 4 successes in 10, and at x = 1 all 10 succeed.
+# The four-row IRLS calculation has the same pattern with different counts.
 x<-c(rep(0,10),rep(1,10)); y<-c(0,0,0,0,0,0,1,1,1,1,rep(1,10)); X<-cbind(1,x)
 # Fit for finite iteration limits to expose drift; no claim of finite MLE.
 fit15<-suppressWarnings(glm(y~x,family=binomial(),control=glm.control(maxit=15)))
