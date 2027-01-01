@@ -95,7 +95,7 @@ examples`. `language` is one of `python`, `r`, or `julia`. Each entry uses
 exactly one of `script` or `markdown` plus `fence`; these are paths contained
 by the primer directory. `profile` must be `python-base`, `python-data`, `python-torch`,
 `python-duckdb`, `python-chain`, `r`, `r-graph`, `r-chain`, `r-solvers`, or
-`julia`, and must match the language. `timeout_seconds` is an optional
+`julia` or `julia-solvers`, and must match the language. `timeout_seconds` is an optional
 integer from 1 to 600. Unknown keys, duplicate IDs, unsupported
 language/profile pairs, invalid timeouts, and paths that escape the primer
 directory fail closed. `working_dir` is an optional directory within the primer
@@ -261,6 +261,34 @@ and record cold-build time and image size before adopting a new version. The
 initial clean local build took 75 seconds and produced an image of
 1,315,152,893 bytes on x86_64; this is a planning measurement, not a CI
 guarantee.
+
+### Julia numerical comparisons
+
+The opt-in `julia-solvers` profile uses a separate Julia 1.12.7 environment
+on the same pinned amd64 base. It supplies NLsolve, Arpack, Interpolations,
+QuadGK, DifferentialEquations, LsqFit, Lasso, GLM, Roots and Optim. The
+[project](../build/runtime/julia-solvers/Project.toml) and
+[manifest](../build/runtime/julia-solvers/Manifest.toml) pin the dependencies.
+Set `JULIA_SOLVERS_RUNTIME_IMAGE` to override
+`localhost/primers-julia-solvers:1.12.7`.
+
+Run `just build-julia-solvers-runtime` with registry access, then
+`just probe-julia-solvers-runtime` offline. The specialised probe reads
+the current Numerical Analysis Markdown, matches each selected Julia fence
+by a unique code fragment and runs the full body with its published inputs.
+It supplies the earlier bisection definition for the Roots comparison and
+explicit data for the Lasso path. The probe checks the reported solutions
+against independent results and tests changes to the inputs. The separate
+plot and Flux sketches require their own dependencies and are outside this
+profile.
+
+The [runtime probes workflow](../../.github/workflows/runtime-probes.yml)
+runs on relevant changes and by manual dispatch. The probes use the example
+runner's read-only checkout, temporary output directory and offline container
+controls. They leave the primers' execution manifests and published files
+untouched. When updating dependencies, review both lock files together,
+rebuild from a clean cache, repeat the probe and record the architecture,
+build time and image size.
 
 ## Runner Contract
 
