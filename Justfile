@@ -340,6 +340,28 @@ probe-python-data-runtime: build-python-data-runtime
 build-python-torch: build-python-runtime
   {{OCI}} build --build-arg BASE_IMAGE={{PYTHON_RUNTIME_IMAGE}} -t {{PYTHON_TORCH_IMAGE}} -f maintenance/build/runtime/python/Containerfile.torch maintenance/build/runtime/python/
 
+# Optional CPU frameworks for the published deep learning examples.
+build-python-tensorflow-runtime: build-python-runtime
+  {{OCI}} build --build-arg BASE_IMAGE={{PYTHON_RUNTIME_IMAGE}} -t {{PYTHON_TENSORFLOW_RUNTIME_IMAGE}} -f maintenance/build/runtime/python/Containerfile.tensorflow maintenance/build/runtime/python/
+
+probe-python-tensorflow-runtime:
+  python3 -I maintenance/build/examples/probe.py python-tensorflow
+
+build-python-flax-runtime: build-python-runtime
+  {{OCI}} build --build-arg BASE_IMAGE={{PYTHON_RUNTIME_IMAGE}} -t {{PYTHON_FLAX_RUNTIME_IMAGE}} -f maintenance/build/runtime/python/Containerfile.flax maintenance/build/runtime/python/
+
+probe-python-flax-runtime:
+  python3 -I maintenance/build/examples/probe.py python-flax
+
+build-python-transformers-runtime: build-python-torch
+  {{OCI}} build --build-arg BASE_IMAGE={{PYTHON_TORCH_IMAGE}} -t {{PYTHON_TRANSFORMERS_RUNTIME_IMAGE}} -f maintenance/build/runtime/python/Containerfile.transformers maintenance/build/runtime/python/
+
+probe-python-transformers-runtime:
+  python3 -I maintenance/build/examples/probe.py python-transformers
+
+probe-python-torch-listings:
+  python3 -I maintenance/build/examples/probe.py python-torch
+
 # Build the DuckDB runtime used by knowledge-graph examples
 build-python-duckdb-runtime:
   {{OCI}} build -t {{PYTHON_DUCKDB_RUNTIME_IMAGE}} -f primer_knowledge_graph/runtime/Containerfile primer_knowledge_graph/runtime/
