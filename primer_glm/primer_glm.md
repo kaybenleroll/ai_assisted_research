@@ -122,23 +122,27 @@ penguins$species <- factor(penguins$species,
                            levels = c("Adelie", "Chinstrap", "Gentoo"))
 penguins$island <- factor(penguins$island,
                           levels = c("Biscoe", "Dream", "Torgersen"))
+
+# Restrict the analysis to observed mass and species.
 p <- subset(penguins, !is.na(body_mass_g) & !is.na(species))
 stopifnot(nrow(p) == 342)
-table(p$species, p$island)
+print(table(p$species, p$island))
 X <- model.matrix(~ species * island, data = p)
-c(rank = qr(X)$rank, columns = ncol(X))
+print(c(interaction_rank = qr(X)$rank, columns = ncol(X)))
+
 g <- lm(body_mass_g ~ species, data = p)
 d <- p  # Same 342 analysis rows for later nested-model comparisons.
-coef(g)
+print(coef(g))
 ```
 The fitted species means are approximately 3,701 g for Adelie, 3,733 g for Chinstrap, and 5,076 g for Gentoo. These describe the sampled adults under the stated model, not a controlled species experiment. Variation in sex, sampling, time, and location remains relevant. Later we compare a Gaussian and a Gamma model on exactly these same 342 rows rather than confusing a change of family with a change of sample.
 
-The same 342 penguins with observed mass and species make the distinction between a confidence interval for a mean and a prediction interval for one new observation concrete. Use the fitted model `g` above, with Adelie as the reference, and request predictions at `species = "Adelie"`. The fitted Adelie mean is 3,700.7 g. Under the model's independent Gaussian errors with common variance, the 95% confidence interval for that population mean is approximately 3,626.7–3,774.7 g; the 95% prediction interval for one further Adelie penguin is 2,788.4–4,613.0 g. Both use the same fitted coefficients, residual standard deviation and 339 residual degrees of freedom. The second interval is much wider because it includes individual variation in addition to estimation uncertainty. These are model-based intervals for a comparable future observation, not evidence that all penguins in a wider population are represented by this sample.
+The same 342 penguins with observed mass and species make the distinction between a confidence interval for a mean and a prediction interval for one new observation concrete. Use the fitted model `g` from the preceding penguin example, with Adelie as the reference, and request predictions at `species = "Adelie"`. The fitted Adelie mean is 3,700.7 g. Under the model's independent Gaussian errors with common variance, the 95% confidence interval for that population mean is approximately 3,626.7–3,774.7 g; the 95% prediction interval for one further Adelie penguin is 2,788.4–4,613.0 g. Both use the same fitted coefficients, residual standard deviation and 339 residual degrees of freedom. The second interval is much wider because it includes individual variation in addition to estimation uncertainty. These are model-based intervals for a comparable future observation, not evidence that all penguins in a wider population are represented by this sample.
 
 ```{#cb2 .r}
-new <- data.frame(species = factor("Adelie", levels = levels(d$species)))
-predict(g, new, interval = "confidence", level = 0.95)
-predict(g, new, interval = "prediction", level = 0.95)
+new_penguin <- data.frame(species = factor("Adelie", levels = levels(d$species)))
+mean_interval <- predict(g, new_penguin, interval = "confidence", level = 0.95)
+future_interval <- predict(g, new_penguin, interval = "prediction", level = 0.95)
+print(rbind(mean_g = mean_interval, future_g = future_interval))
 ```
 The precision of the mean interval should not be mistaken for a narrow distribution of individual masses. The common Gaussian variance and independent sampling assumptions need scrutiny; uneven species–island coverage, missing values and the observational design limit generalisation. A new group, location, season or protocol could have additional variation not represented by this prediction interval.
 
@@ -208,9 +212,11 @@ trials <- data.frame(
   visits = c(4, 4, 4, 4)
 )
 trials$failures <- trials$visits - trials$successes
+
 binomial_fit <- glm(cbind(successes, failures) ~ habitat,
                     family = binomial(link = "logit"), data = trials)
-predict(binomial_fit, type = "response")
+trials$probability <- predict(binomial_fit, type = "response")
+print(trials)
 ```
 This is a syntax and arithmetic example, not a real study or a test of independence. The implied estimates are 3/8 for the reference group and 7/8 for the restored group. The first group's odds are $3/5$; the second group's odds are $7$. Their fitted odds ratio is $35/3$, even though the probability difference is one half. With only two group probabilities and two coefficients, the fitted means reproduce the group fractions exactly. Uncertainty and assessment of the equal-probability and independence assumptions remain essential.
 
@@ -242,10 +248,18 @@ survey <- data.frame(
 )
 survey$count <- rpois(nrow(survey), survey$hours *
                         ifelse(survey$habitat == "restored", 1.5, 1))
+
+# The offset fixes the coefficient of log hours at one.
 count_fit <- glm(count ~ habitat + offset(log(hours)),
                  family = poisson(link = "log"), data = survey)
 summary(count_fit)
-exp(coef(count_fit))
+print(exp(coef(count_fit)))
+
+# Change only the duration of a new reference visit.
+new_visit <- data.frame(habitat = "reference", hours = c(1, 2))
+expected_count <- predict(count_fit, new_visit, type = "response")
+print(data.frame(new_visit, expected_count,
+                 rate_per_hour = expected_count / new_visit$hours))
 ```
 The intercept's exponent is a rate for the reference habitat in the chosen unit; the other exponent is a rate ratio. A new visit's expected count requires both its predicted rate and its duration. To forecast an actual count, include the assumed count distribution and uncertainty in fitted parameters; a confidence interval for the rate is not itself a prediction interval for the count.
 
@@ -265,15 +279,17 @@ A positive measurement calls for a choice about both the response distribution a
 
 ### Gamma and Log-Transformed Measurements
 
-A positive continuous outcome can have variability that grows with its mean. A Gamma model is one way to represent that pattern; it is not justified simply because all values happen to be positive. Its conditional density is supported on positive values. In a common mean–dispersion parameterisation, $\operatorname{Var}(Y_i\mid\mathbf{x}_i)=\phi\mu_i^2$ for $\phi>0$. A log link sets $\mu_i=\exp(\mathbf{x}_i^{\top}\boldsymbol{\beta})$. A one-unit coefficient change multiplies the conditional arithmetic mean by $e^{\beta_j}$, subject to interactions and the other terms being fixed.
+A positive continuous outcome can have variability that grows with its mean. A Gamma model is one way to represent that pattern; it is not justified simply because all values happen to be positive. Its conditional density is supported on positive values. In a common mean–dispersion parameterisation, $\operatorname{Var}(Y_i\mid\mathbf{x}_i)=\phi\mu_i^2$ for $\phi>0$. A log link sets $\mu_i=\exp(\mathbf{x}_i^{\top}\boldsymbol{\beta})$. If $x_j$ enters only as a linear main effect, increasing it by one unit with other predictors fixed multiplies the conditional arithmetic mean by $e^{\beta_j}$.
 
 Contrast this with fitting an ordinary Gaussian regression to $\log Y$. That model describes the mean of the transformed outcome, $\operatorname{E}(\log Y\mid X)$, rather than the log of its arithmetic mean. If $\log Y$ is normal with conditional mean $m$ and variance $s^2$, then $\operatorname{E}(Y\mid X)=e^{m+s^2/2}$, while $e^m$ is the conditional median. For $m=0$ and $s^2=1$, those are approximately 1.649 and 1. The nonlinearity of the exponential causes the distinction; Jensen's inequality tells us that transforming an average and averaging transformed values need not agree. If the log-scale variance changes with covariates, a single retransformation factor is not generally adequate. A Gamma/log fit and a lognormal fit both preserve positive support but specify different distributions, variance structures, and interpretations.
 
 Return to `p`, the same 342 penguins prepared in the regression section. Fit Gaussian identity and Gamma log with the same species predictor; the data do not change when the family changes:
 
 ```{#cb5 .r}
+# Reuse the 342 rows p from cb1 for both families.
 normal_mass <- glm(body_mass_g ~ species, family = gaussian(), data = p)
 gamma_mass <- glm(body_mass_g ~ species, family = Gamma(link = "log"), data = p)
+
 new_species <- data.frame(species = factor(c("Adelie", "Chinstrap", "Gentoo"),
                                          levels = levels(p$species)))
 data.frame(species = as.character(new_species$species),
@@ -298,7 +314,7 @@ The shape and scale imply mean $\mu$ and variance $\phi\mu^2$. If a hypothetical
 
 The next figure compares two positive-response distributions with the same first two moments.
 
-![Gamma shape 3, scale 1 and a moment-matched lognormal density both have mean 3 and variance 3 but different shapes; the Gamma rises sooner near zero and the lognormal peaks slightly farther right.](figures/04-matched-positive-distributions.png){#fig-positive-distributions width=85%}
+![The Gamma (shape 3, scale 1) and lognormal distributions both have mean 3 and variance 3. The lognormal density peaks near 1.95, slightly to the left of the Gamma peak at 2.](figures/04-matched-positive-distributions.png){#fig-positive-distributions width=85%}
 
 In the standard exponential-family representation the natural parameter is $-1/\mu$ with scale $\phi$, so the canonical relationship is an inverse mean with a sign determined by convention. Software often calls the positive reciprocal $1/\mu$ an inverse link; an unconstrained linear predictor under either sign must still give an admissible positive mean. The log link is noncanonical but maps every real predictor to a positive mean, and its coefficients express multiplicative changes. A fit with the log link still maximises the Gamma likelihood for its specified shape and mean; the link does not transform each observed mass into a Gaussian outcome.
 
@@ -396,7 +412,7 @@ If predictors perfectly separate successes from failures, coefficients can diver
 
 One remedy changes the objective by adding a penalty. For example, maximise $\ell(\boldsymbol{\beta})-\lambda\sum_{j\geq1}\beta_j^2/2$ with $\lambda>0$, leaving the intercept unpenalised if the implementation does so. The penalty discourages large slopes and can produce a finite estimate in a separated example, subject to the treatment of the intercept and data. It changes the estimator and objective, generally introduces regularisation bias, and requires a tuning decision; the scientific estimand need not change. Select the penalty within the training process, not on the final test set. Standard unpenalised confidence intervals do not automatically apply to a penalised estimate. Alternative bias-reduction methods and explicit Bayesian priors are different approaches, not synonyms for the same penalty; [Bayesian models](#bayesian-models) make the prior assumption visible.
 
-Consider a related separated example: ten observations have $x=0$, with four successes and six failures, and ten have $x=1$, all successes. With an intercept and slope, the finite group probability at $x=0$ is 0.4, while increasing the slope drives the probability at $x=1$ towards one and continues to improve the unpenalised likelihood. Fitting with a maximum of 15 iterations gives a slope near 16.97; allowing 25 gives about 19.97 and predicted probabilities approximately 0.4 and 0.999999997. Software's numerical stopping rule can declare convergence even though the mathematical maximum occurs only at an infinite slope. The exact coefficient printed depends on numerical tolerance, not an identified finite effect.
+A separate sample shows quasi-complete separation. Both outcomes occur at $x=0$ (four successes in ten), but all ten observations at $x=1$ are successes. With an intercept and slope, the finite group probability at $x=0$ is 0.4, while increasing the slope drives the probability at $x=1$ towards one and continues to improve the unpenalised likelihood. Fitting with a maximum of 15 iterations gives a slope near 16.97; allowing 25 gives about 19.97 and predicted probabilities approximately 0.4 and 0.999999997. Software's numerical stopping rule can declare convergence even though the mathematical maximum occurs only at an infinite slope. The exact coefficient printed depends on numerical tolerance, not an identified finite effect.
 
 For a concrete repair, minimise the negative Bernoulli log likelihood plus $\lambda(\beta_0^2+\beta_1^2)/2$, explicitly penalising the intercept as well as the slope in this illustration. With $\lambda=1$, the fitted intercept is about 0.156 and slope 1.544, giving probabilities 0.539 and 0.846 at $x=0$ and $x=1$. This is a finite estimate because the penalty makes large coefficients costly; its probability is not the unpenalised maximum-likelihood answer. The intercept was included in the penalty here to make the objective explicit, though many implementations choose otherwise. With $\lambda=0.25$ the corresponding probabilities are about 0.471 and 0.932; with $\lambda=4$ they are 0.568 and 0.724. The strength and choice of regularisation matter substantially in this small separated sample. Select and validate the penalty according to the intended prediction task, ideally within training data; extra data or a justified prior are other possible routes.
 
@@ -406,12 +422,16 @@ y <- c(rep(0, 6), rep(1, 4), rep(1, 10))
 X <- cbind(1, x)
 unpenalised <- glm(y ~ x, family = binomial(),
                    control = glm.control(maxit = 25))
+print(coef(unpenalised))  # Finite iteration limit, not a finite MLE.
+
 objective <- function(b, lambda) {
   eta <- drop(X %*% b)
   sum(log1p(exp(eta)) - y * eta) + lambda * sum(b * b) / 2
 }
 penalised <- optim(c(0, 0), objective, lambda = 1, method = "BFGS")
-plogis(c(penalised$par[1], sum(penalised$par)))
+probability <- plogis(drop(cbind(1, c(0, 1)) %*% penalised$par))
+print(c(x0 = probability[1], x1 = probability[2]))
+stopifnot(penalised$convergence == 0)
 ```
 The direct `log1p(exp(eta))` calculation is sufficient for this bounded illustration but can overflow at extreme predictors; use a numerically stable loss and a validated implementation for production. Penalisation does not repair an unrepresentative sample, unmeasured confounding or a missing observation process.
 
@@ -438,8 +458,10 @@ Prediction can be a separate objective from coefficient inference. Choose the es
 Returning to the penguin data `d` and fitted Gaussian model `g`, compare models on the same 342 rows. For a concrete nested likelihood comparison, compare the intercept-only Gaussian model with the species-means model. Both maximise their Gaussian likelihood including a common residual variance, and their log-likelihood degrees of freedom include that variance parameter. The species model adds two mean parameters: twice the fitted log-likelihood difference is 378.82, compared with a chi-squared reference distribution with two degrees of freedom, giving approximately $p=5.5\times10^{-83}$ under the usual likelihood-ratio approximation. In this sample, the common-mean model is very difficult to reconcile with the observed species differences under these model assumptions. This is not a test of whether species causes body-mass differences, nor does it validate a common variance or the sampling design.
 
 ```{#cb7 .r}
+# Reuse g and its 342 analysis rows d from cb1.
 g0 <- lm(body_mass_g ~ 1, data = d)
 stopifnot(nobs(g0) == nobs(g))
+
 LR <- 2 * as.numeric(logLik(g) - logLik(g0))
 df <- attr(logLik(g), "df") - attr(logLik(g0), "df")
 c(statistic = LR, df = df, p_value = pchisq(LR, df, lower.tail = FALSE))
@@ -468,42 +490,65 @@ For the hypothetical prediction at $x=2$, the linear predictor is $-1+2(0.8)=0.6
 
 A 95% normal-approximation interval on the first linear predictor is $0.6\pm1.96(0.583)$. Applying the logistic inverse link to its endpoints gives approximately 0.368 to 0.851, with point prediction 0.646. This transformation preserves the interval's ordering and keeps it within the probability domain; its coverage still depends on the underlying approximation. The delta method instead uses the inverse-link derivative $p(1-p)$ to obtain response-scale standard error $0.646(1-0.646)(0.583)\approx0.133$. A symmetric response-scale normal interval would be about 0.384 to 0.907. It is not identical, and for a more extreme probability it can leave the valid range. Neither method is automatically reliable for separation or a small sample.
 
-The following reproducible calculation also draws 20,000 coefficient vectors from the *approximate normal sampling distribution* with this covariance. Its 2.5% and 97.5% probability quantiles are about 0.368 and 0.850. This is a simulation of a normal approximation, not a nonparametric or parametric bootstrap refitting the original data.
+The following reproducible calculation uses the same design row for both methods. Change only `new_x` to `c(1, 1)` to move the logit to −0.2 and the point prediction to 0.450. Both intervals now answer the question at $x=1$. The original calculation draws 20,000 coefficient vectors from the *approximate normal sampling distribution* with this covariance. At $x=2$, its 2.5% and 97.5% probability quantiles are about 0.368 and 0.850. The simulation draws from a normal approximation. A bootstrap instead refits the model to simulated or resampled data.
 
 ```{#cb8 .r}
 beta <- c(-1, 0.8)
 V <- matrix(c(0.04, -0.015, -0.015, 0.09), 2, 2)
-new_x <- c(1, 2)
+new_x <- c(1, 2)  # Intercept and covariate for both methods.
+
 eta <- sum(new_x * beta)
 se_eta <- sqrt(drop(t(new_x) %*% V %*% new_x))
 p_hat <- plogis(eta)
-c(estimate = p_hat, plogis(eta + c(-1, 1) * 1.96 * se_eta))
+analytic <- plogis(eta + c(-1, 1) * 1.96 * se_eta)
+
+# Each row is a joint draw of the same two coefficients.
 set.seed(467)
-draws <- matrix(rnorm(40000), ncol = 2) %*% chol(V) +
-  matrix(beta, nrow = 20000, ncol = 2, byrow = TRUE)
-quantile(plogis(draws[, 1] + 2 * draws[, 2]), c(0.025, 0.975))
+n_draws <- 20000
+draws <- matrix(rnorm(n_draws * length(beta)), ncol = length(beta)) %*%
+  chol(V) + matrix(beta, nrow = n_draws, ncol = length(beta), byrow = TRUE)
+simulated <- plogis(drop(draws %*% new_x))
+limits <- quantile(simulated, c(0.025, 0.975), names = FALSE)
+
+print(c(logit = eta, estimate = p_hat))
+intervals <- rbind(analytic = analytic, simulated = limits)
+colnames(intervals) <- c("lower", "upper")
+print(intervals)
 ```
 A genuine parametric bootstrap instead simulates a fresh response under a fitted sampling model, refits every simulated dataset, and recomputes the quantity. A nonparametric bootstrap resamples the sampled units and refits. Both expose fitting failures and may capture asymmetry missed by a normal approximation, but a parametric bootstrap inherits its generative assumptions and a nonparametric bootstrap must respect clusters and the original design. Compare the three approaches for the same target and record failed refits. With a fitted probability of 0.646, one future Bernoulli observation is either 0 or 1, with those model probabilities conditional on the fitted parameters; its conditional variance is about 0.229. The interval for the probability is not an interval asserting that a future binary observation will be between 0.368 and 0.851. For future data, account for both outcome variation and parameter uncertainty in a predictive distribution.
 
 Interactions add another reason to work with a stated contrast rather than read a coefficient in isolation. Consider four independent groups of 100 simulated visits, one at each combination of $x\in\{0,1\}$ and habitat indicator $h\in\{0,1\}$. Their observed detections are 20, 40, 55 and 85 in the order $(x,h)=(0,0),(1,0),(0,1),(1,1)$. Fit a grouped-binomial logit model with an intercept, both main effects and their interaction. The fitted probabilities in this saturated four-cell example are 0.20, 0.40, 0.55 and 0.85. This construction makes the calculations transparent; it does not establish an ecological effect or test goodness of fit because the model has one fitted probability per cell.
 
-The estimated habitat log-odds contrast is 1.587 at $x=0$ and $1.587+0.553=2.140$ at $x=1$. On the probability scale, the habitat contrasts are $0.55-0.20=0.35$ and $0.85-0.40=0.45$, respectively: the difference of these differences is 0.10. The logit interaction is a change in log odds, whereas 0.10 is a change in probability differences for these particular covariates. Even with no logit-scale interaction, nonlinearity can yield a non-zero probability-scale difference of differences; neither quantity is a universal effect across baselines.
+Subtract habitat 0 from habitat 1 at each fixed value of $x$. The estimated habitat log-odds contrast is 1.587 at $x=0$ and $1.587+0.553=2.140$ at $x=1$. On the probability scale, the habitat contrasts are $0.55-0.20=0.35$ and $0.85-0.40=0.45$, respectively: the difference of these differences is 0.10. The logit interaction is a change in log odds, whereas 0.10 is a change in probability differences for these particular covariates. Even with no logit-scale interaction, nonlinearity can yield a non-zero probability-scale difference of differences; neither quantity is a universal effect across baselines.
 
-The two coefficients in the habitat contrast at $x=1$ come from the same fitted model and are correlated. In this fit their estimated covariance is $-0.1029$. The variance of their sum is approximately 0.1201 after including twice that covariance; adding only their separate variances gives 0.3259. Omitting covariance would materially change the uncertainty calculation. This is a link-scale contrast; obtaining an interval for a response-scale difference requires the joint coefficient covariance, for example with a delta-method gradient or joint coefficient draws, and the relevant approximation and sampling assumptions.
+The two coefficients in the habitat contrast at $x=1$ come from the same fitted model and are correlated. The code selects each cell by habitat and $x$, so moving rows leaves the two comparisons unchanged. In this fit their estimated covariance is $-0.1029$. The variance of their sum is approximately 0.1201 after including twice that covariance; adding only their separate variances gives 0.3259. Omitting covariance would materially change the uncertainty calculation. This is a link-scale contrast; obtaining an interval for a response-scale difference requires the joint coefficient covariance, for example with a delta-method gradient or joint coefficient draws, and the relevant approximation and sampling assumptions.
 
 ```{#cb9 .r}
-cells <- expand.grid(x = c(0, 1), habitat = c(0, 1))
-cells$success <- c(20, 40, 55, 85)
-cells$failure <- 100 - cells$success
+# Keep each success count with its habitat and x, even if rows move.
+cells <- data.frame(
+  habitat = c(0, 0, 1, 1), x = c(0, 1, 0, 1),
+  success = c(20, 40, 55, 85), trials = 100
+)
+cells$failure <- cells$trials - cells$success
 m <- glm(cbind(success, failure) ~ x * habitat,
          family = binomial(), data = cells)
+
+cells$prob <- predict(m, cells, type = "response")
+print(cells)
+# Habitat 1 minus habitat 0, holding x fixed.
+contrast <- function(value) {
+  with(cells, prob[habitat == 1 & x == value] -
+              prob[habitat == 0 & x == value])
+}
+print(c(contrast_x0 = contrast(0), contrast_x1 = contrast(1)))
+
+# Both coefficients come from the same fit.
 b <- coef(m)
 V <- vcov(m)
-prob <- predict(m, cells, type = "response")
-c(contrast_x0 = prob[3] - prob[1], contrast_x1 = prob[4] - prob[2])
-c(link_x1 = b["habitat"] + b["x:habitat"],
-  variance_x1 = V["habitat", "habitat"] + V["x:habitat", "x:habitat"] +
-    2 * V["habitat", "x:habitat"])
+link_x1 <- b["habitat"] + b["x:habitat"]
+variance_x1 <- V["habitat", "habitat"] + V["x:habitat", "x:habitat"] +
+  2 * V["habitat", "x:habitat"]
+print(c(link_x1 = unname(link_x1), variance_x1 = variance_x1))
 ```
 ## Diagnosing, Validating, and Revising Models {#model-diagnostics}
 
@@ -540,16 +585,19 @@ set.seed(467)
 x <- rep(0:4, each = 8)
 y <- rpois(length(x), exp(0.25 + 0.15 * x + 0.2 * x^2))
 survey <- data.frame(x, y)
+
 linear <- glm(y ~ x, family = poisson(), data = survey)
 curved <- glm(y ~ x + I(x^2), family = poisson(), data = survey)
-aggregate(residuals(linear, type = "response") ~ x, survey, mean)
-aggregate(residuals(curved, type = "response") ~ x, survey, mean)
+# Compare mean observed minus fitted counts at the same x values.
+print(aggregate(cbind(linear = residuals(linear, type = "response"),
+                      curved = residuals(curved, type = "response")) ~ x,
+                survey, mean))
 c(linear_logLik = as.numeric(logLik(linear)),
   curved_logLik = as.numeric(logLik(curved)),
   linear_deviance = deviance(linear), curved_deviance = deviance(curved),
   linear_AIC = AIC(linear), curved_AIC = AIC(curved))
 ```
-The linear fit's mean raw residuals at $x=0,1,2,3,4$ are approximately 1.102, 0.000, -0.875, -2.660, and 2.432. Their systematic pattern is a reason to inspect the mean function. After adding the prespecified quadratic, they are 0.278, $-0.485$, $-0.214$, 0.771, and $-0.350$; the remaining fluctuations are not all zero. The log likelihoods are -99.835 and -90.830, and residual deviances are 64.708 and 46.698. The likelihood-ratio statistic is $2(-90.830+99.835)=18.010$, also the deviance difference because the saturated reference and observed data are identical. The quadratic model uses one additional coefficient; its AIC is 187.660 versus 203.670 for the linear model, using 2 and 3 free regression coefficients respectively. Under regular large-sample and independent-Poisson assumptions a one-degree-of-freedom likelihood-ratio reference is a possible approximation, but this constructed example is primarily a diagnostic demonstration.
+The linear fit's mean raw residuals at $x=0,1,2,3,4$ are approximately 1.102, 0.000, -0.875, -2.660, and 2.432. Their systematic pattern is a reason to inspect the mean function. After adding the prespecified quadratic, they are 0.278, $-0.485$, $-0.214$, 0.771, and $-0.350$; the remaining fluctuations are not all zero. The log likelihoods are -99.835 and -90.830, and residual deviances are 64.708 and 46.698. The likelihood-ratio statistic is $2(-90.830+99.835)=18.010$, also the deviance difference because the saturated reference and observed data are identical. The linear model has two coefficients and AIC 203.670. The quadratic model has three coefficients and AIC 187.660. Under regular large-sample and independent-Poisson assumptions a one-degree-of-freedom likelihood-ratio reference is a possible approximation, but this constructed example is primarily a diagnostic demonstration.
 
 The source mechanism was defined as quadratic, so a model that includes it can recover the correct mean form in expectation; the realised sample still contains Poisson noise. Improved in-sample deviance does not establish out-of-sample performance or the correctness of a real ecological mechanism. Re-evaluate with independently simulated or held-out units, inspect dispersion and influential points, and use site-blocked validation if the observational design includes repeated sites. The example has no site structure and cannot test that concern.
 
@@ -602,13 +650,15 @@ x <- runif(n, -1, 1)
 y <- rgamma(n, shape = 4, scale = exp(1 + 1.1 * x) / 4)
 train <- data.frame(x = x[1:250], y = y[1:250])
 test <- data.frame(x = x[251:400], y = y[251:400])
-m0 <- glm(y ~ 1, family = Gamma(link = "log"), data = train)
+
 m1 <- glm(y ~ x, family = Gamma(link = "log"), data = train)
 mu <- predict(m1, newdata = test, type = "response")
 shape <- 1 / summary(m1)$dispersion
-bounds <- cbind(qgamma(0.025, shape, scale = mu / shape),
-                qgamma(0.975, shape, scale = mu / shape))
-mean(test$y >= bounds[, 1] & test$y <= bounds[, 2])
+# Plug-in limits include future observation variation at the fitted shape.
+lower <- qgamma(0.025, shape, scale = mu / shape)
+upper <- qgamma(0.975, shape, scale = mu / shape)
+coverage <- mean(test$y >= lower & test$y <= upper)
+print(c(test_coverage = coverage))
 ```
 The displayed code takes the revised training fit through the held-out interval check. The other reported diagnostics require the companion script: first compute predictions for both models on the identical test rows, then aggregate residuals within the two gradient ranges and score the held-out responses. The bootstrap instead repeatedly regenerates training responses, refits, and predicts at the stated $x=0.8$; it is a distinct operation from calculating the plug-in bounds.
 
@@ -633,13 +683,19 @@ salamanders <- read.csv("data/salamanders-package.csv")
 gp <- subset(salamanders, spp == "GP")
 gp$mined <- factor(gp$mined, levels = c("no", "yes"))
 stopifnot(nrow(gp) == 92, length(unique(gp$site)) == 23)
+
 fit_gp <- glm(count ~ mined + DOP, family = poisson(), data = gp)
 summary(fit_gp)
+
 new_sites <- data.frame(mined = factor(c("no", "yes"),
                                       levels = levels(gp$mined)),
                         DOP = 0)
-predict(fit_gp, newdata = new_sites, type = "response")
-sum(residuals(fit_gp, type = "pearson")^2) / df.residual(fit_gp)
+new_sites$expected_count <- predict(fit_gp, newdata = new_sites,
+                                    type = "response")
+print(new_sites)
+pearson_ratio <- sum(residuals(fit_gp, type = "pearson")^2) /
+  df.residual(fit_gp)
+print(c(pearson_per_df = pearson_ratio))
 ```
 The Pearson residual sum of squares divided by residual degrees of freedom is approximately 2.147 in this fit. It is a warning to investigate, not a proof of a particular mechanism or a complete diagnostic test. Extra variation, site dependence, an incorrect mean function, unmodelled detection, and other mismatches can all matter. [Dispersion models](#dispersion-models) and [multilevel models](#multilevel-models) return to distinct possible responses. No survey-effort offset has been invented for these data.
 
@@ -708,14 +764,21 @@ effort <- runif(n, 0.5, 2)
 mu <- effort * exp(0.4 + 0.7 * x)
 y <- rnbinom(n, mu = mu, size = 2)
 d <- data.frame(y, x, effort)
+
+# Fit the same exposure-adjusted predictor under each variance law.
 p <- glm(y ~ x + offset(log(effort)), poisson, data = d)
 q <- update(p, family = quasipoisson)
 nb <- MASS::glm.nb(y ~ x + offset(log(effort)), data = d)
 stopifnot(isTRUE(all.equal(coef(p), coef(q), tolerance = 1e-6)))
-cbind(Poisson = coef(summary(p))[, 2], quasi = coef(summary(q))[, 2],
-      NB2 = coef(summary(nb))[, 2])
+standard_errors <- cbind(
+  Poisson = coef(summary(p))[, "Std. Error"],
+  quasi = coef(summary(q))[, "Std. Error"],
+  NB2 = coef(summary(nb))[, "Std. Error"]
+)
+print(standard_errors)
 c(scale = summary(q)$dispersion, shape = nb$theta,
   poisson_AIC = AIC(p), NB2_AIC = AIC(nb), quasi_AIC = AIC(q))
+
 # Compare observable zero counts to draws from each complete fitted model.
 B <- 1000
 zero_p <- replicate(B, sum(rpois(n, fitted(p)) == 0))
@@ -803,41 +866,59 @@ The following deliberately small numerical fit uses adaptive one-dimensional int
 
 ```{#cb14 .r}
 set.seed(467)
-x <- rep(seq(-1.5,1.5,length.out=12),8); group <- rep(1:8,each=12)
-b <- rep(c(-.7,-.5,-.3,-.1,.1,.3,.5,.7),each=12)
-y <- rpois(length(x), exp(.45+.35*x+b))
-d <- data.frame(x,group,y)
-pois <- glm(y~x, family=poisson, data=d)
-quasi <- glm(y~x, family=quasipoisson, data=d)
-nb <- MASS::glm.nb(y~x,data=d)
-cat('poisson_quasi_coef_maxdiff',max(abs(coef(pois)-coef(quasi))),
-    'quasi_dispersion',summary(quasi)$dispersion,'nb_theta',nb$theta,'\n')
-stopifnot(max(abs(coef(pois)-coef(quasi)))<1e-8, summary(quasi)$dispersion>0, nb$theta>0)
-gam <- mgcv::gam(y~s(x,k=6),family=poisson,method='REML',data=d)
-cat('gam_edf',sum(gam$edf),'prediction',
-    predict(gam,newdata=data.frame(x=0),type='response'),'\n')
+x <- rep(seq(-1.5, 1.5, length.out = 12), 8)
+group <- rep(1:8, each = 12)
+b <- rep(c(-.7, -.5, -.3, -.1, .1, .3, .5, .7), each = 12)
+y <- rpois(length(x), exp(.45 + .35 * x + b))
+d <- data.frame(x, group, y)
+print(tapply(y, group, sum))
+
+pois <- glm(y ~ x, family = poisson, data = d)
+quasi <- glm(y ~ x, family = quasipoisson, data = d)
+nb <- MASS::glm.nb(y ~ x, data = d)
+difference <- max(abs(coef(pois) - coef(quasi)))
+print(c(poisson_quasi_coef_maxdiff = difference,
+        quasi_dispersion = summary(quasi)$dispersion, nb_theta = nb$theta))
+stopifnot(difference < 1e-8, summary(quasi)$dispersion > 0, nb$theta > 0)
+
+gam <- mgcv::gam(y ~ s(x, k = 6), family = poisson, method = "REML", data = d)
+print(c(gam_edf = sum(gam$edf),
+        prediction = predict(gam, data.frame(x = 0), type = "response")))
 stopifnot(is.finite(gam$gcv.ubre))
-# Marginal random-intercept Poisson likelihood via one-dimensional adaptive integration.
-ll_group <- function(par, k, tolerance=1e-7) {
- idx <- group==k; sig <- exp(par[3])
- log_integrand <- function(v)
-   sum(dpois(y[idx],exp(par[1]+par[2]*x[idx]+v),log=TRUE))+
-   dnorm(v,0,sig,log=TRUE)
- mode <- optimize(function(v) -log_integrand(v),c(-10*sig,10*sig))$minimum
- scale <- log_integrand(mode)
- f <- function(u) exp(vapply(u,log_integrand,numeric(1))-scale)
- scale + log(integrate(f,-Inf,Inf,rel.tol=tolerance)$value)
+
+# One latent intercept is shared by all visits to the site.
+ll_group <- function(par, k, tolerance = 1e-7) {
+  idx <- group == k
+  sig <- exp(par[3])
+  log_integrand <- function(v) {
+    mean_count <- exp(par[1] + par[2] * x[idx] + v)
+    sum(dpois(y[idx], mean_count, log = TRUE)) + dnorm(v, 0, sig, log = TRUE)
+  }
+
+  # Subtract the mode on the log scale before integrating.
+  mode <- optimize(function(v) -log_integrand(v), c(-10 * sig, 10 * sig))$minimum
+  scale <- log_integrand(mode)
+  f <- function(u) exp(vapply(u, log_integrand, numeric(1)) - scale)
+  scale + log(integrate(f, -Inf, Inf, rel.tol = tolerance)$value)
 }
-obj <- function(par) -sum(vapply(1:8,function(k) ll_group(par,k),numeric(1)))
-fit <- optim(c(coef(pois),log(.4)),obj,method='BFGS',control=list(maxit=300,reltol=1e-9))
-cat('glmm_convergence',fit$convergence,'conditional_mu0',exp(fit$par[1]),
-    'marginal_mu0',exp(fit$par[1]+exp(2*fit$par[3])/2),
-    'sigma',exp(fit$par[3]),'\n')
-stopifnot(fit$convergence==0,is.finite(fit$value))
-coarse <- sum(vapply(1:8,function(k)ll_group(fit$par,k,1e-5),numeric(1)))
-fine <- sum(vapply(1:8,function(k)ll_group(fit$par,k,1e-9),numeric(1)))
-cat('glmm_quadrature_loglik_difference',abs(coarse-fine),'\n')
-stopifnot(abs(coarse-fine)<1e-5)
+log_likelihood <- function(par, tolerance = 1e-7) {
+  sum(vapply(unique(group), function(k) ll_group(par, k, tolerance), numeric(1)))
+}
+
+fit <- optim(c(coef(pois), log(.4)), function(par) -log_likelihood(par),
+             method = "BFGS", control = list(maxit = 300, reltol = 1e-9))
+sigma <- exp(fit$par[3])
+conditional <- exp(fit$par[1])
+marginal <- conditional * exp(sigma^2 / 2)
+print(c(glmm_convergence = fit$convergence, conditional_mu0 = unname(conditional),
+        marginal_mu0 = unname(marginal), sigma = unname(sigma)))
+print(fit$par[1:2])
+
+# Compare integration tolerances at the same fitted parameters.
+coarse <- log_likelihood(fit$par, 1e-5)
+fine <- log_likelihood(fit$par, 1e-9)
+print(c(glmm_quadrature_loglik_difference = abs(coarse - fine)))
+stopifnot(fit$convergence == 0, is.finite(fit$value), abs(coarse - fine) < 1e-5)
 ```
 The code's integrated likelihood fits the population coefficients and site variance; it does not yet calculate a prediction for a particular site. The separate held-out calculation linked below evaluates a conditional density for site 1 using that site's twelve observations and the fitted population distribution. Its grid is a numerical way to average over plausible effects, while the held-out-site score integrates one shared effect over each group of visits.
 
@@ -910,23 +991,36 @@ z <- rbinom(n, 1, 0.5)
 eta <- 0.6 + 0.45 * x - 0.30 * x^2 + 0.35 * z
 y <- rpois(n, exp(eta))
 d <- data.frame(y, x, z)
+
 linear <- glm(y ~ x + z, poisson, data = d)
 g <- mgcv::gam(y ~ s(x, k = 10) + z, family = poisson,
                method = "REML", data = d)
-summary(g)                   # smooth EDF and approximate uncertainty
+# Compare the two bases on the same observations.
+small <- update(g, formula = y ~ s(x, k = 3) + z)
+print(mgcv::k.check(small))
+print(mgcv::k.check(g))
+print(summary(g))  # Smooth EDF and approximate uncertainty
 plot(g, pages = 1, shade = TRUE, residuals = TRUE)
 mgcv::gam.check(g)           # inspect basis check and residual patterns
 mgcv::concurvity(g, full = TRUE)
-new <- data.frame(x = seq(-2, 2, length.out = 100), z = 0)
+# Equal-width gradient bins reveal where the linear fit misses.
+bins <- cut(x, breaks = 4, include.lowest = TRUE)
+print(cbind(linear = tapply(residuals(linear, type = "pearson"), bins, mean),
+            smooth = tapply(residuals(g, type = "pearson"), bins, mean)))
+
+prediction_z <- 0
+new <- data.frame(x = seq(-2, 2, length.out = 100), z = prediction_z)
 pred <- predict(g, newdata = new, type = "link", se.fit = TRUE)
 new$mean <- exp(pred$fit)
 new$lower <- exp(pred$fit - 1.96 * pred$se.fit)
 new$upper <- exp(pred$fit + 1.96 * pred$se.fit)
 plot(new$x, new$mean, type = "l", ylim = range(new$lower, new$upper),
-     xlab = "Gradient", ylab = "Expected count, z = 0")
-lines(new$x, new$lower, lty = 2); lines(new$x, new$upper, lty = 2)
+     xlab = "Gradient", ylab = paste("Expected count, z =", prediction_z))
+lines(new$x, new$lower, lty = 2)
+lines(new$x, new$upper, lty = 2)
+print(new[which.min(abs(new$x + 0.02)), ])
 ```
-In the executed sample the smooth EDF is 3.531 and its basis-check k-index is 1.00. At $x\approx-0.0202$ and $z=0$, the fitted mean is 1.631 with approximate pointwise interval 1.330–1.999. In four ascending $x$ bins the linear fit's mean Pearson residuals are -0.365, 0.166, 0.524, -0.321: the middle is systematically underpredicted and the edges overpredicted. The smooth fit gives -0.038, -0.003, 0.066, -0.045. This is a visible improvement for this generated example, not proof of adequate uncertainty or out-of-sample prediction.
+In the executed sample the smooth EDF is 3.531 and its basis-check k-index is 1.00. At $x\approx-0.0202$ and $z=0$, the fitted mean is 1.631 with approximate pointwise interval 1.330–1.999. In four equal-width bins spanning the observed $x$ range, the linear fit's mean Pearson residuals are -0.365, 0.166, 0.524, -0.321: the middle is systematically underpredicted and the edges overpredicted. The smooth fit gives -0.038, -0.003, 0.066, -0.045. This is a visible improvement for this generated example, not proof of adequate uncertainty or out-of-sample prediction.
 
 With `k=3`, EDF is 1.978 of the available 2; increasing to `k=10` permits EDF 3.531. The respective k-indices are 0.997 and 0.998, so this particular check does not flag the restricted basis despite its near-saturation. Compare the fitted curves and held-out predictions rather than interpreting one diagnostic as a verdict.
 
@@ -1009,24 +1103,50 @@ The following bounded intercept-only fit makes the observable calculation explic
 
 ```{#cb16 .r}
 # Intercept-only mixture and hurdle likelihoods.
-set.seed(468); raw <- rpois(300,2); z <- ifelse(runif(300)<.3,0,raw)
-zip_obj <- function(par) {pi<-plogis(par[1]); mu<-exp(par[2]);
-  -sum(ifelse(z==0,log(pi+(1-pi)*exp(-mu)),
-              log1p(-pi)+dpois(z,mu,log=TRUE)))}
-hur_obj <- function(par) {p_zero<-plogis(par[1]); mu<-exp(par[2]);
-  -sum(ifelse(z==0,log(p_zero),
-              log1p(-p_zero)+dpois(z,mu,log=TRUE)-log1p(-exp(-mu))))}
-zip <- optim(c(-1,.5),zip_obj,method='BFGS'); hur <- optim(c(-1,.5),hur_obj,method='BFGS')
-cat('zi_convergence',zip$convergence,'zero_prob',
-    plogis(zip$par[1])+(1-plogis(zip$par[1]))*exp(-exp(zip$par[2])),
-    'hurdle_convergence',hur$convergence,'zero_prob',plogis(hur$par[1]),
-    'observed_zero',mean(z==0),'\n')
-stopifnot(zip$convergence==0,hur$convergence==0)
-zip_mean <- (1-plogis(zip$par[1]))*exp(zip$par[2])
-hurdle_mean <- (1-plogis(hur$par[1]))*exp(hur$par[2])/
-  (1-exp(-exp(hur$par[2])))
-cat('zi_mean',zip_mean,'hurdle_mean',hurdle_mean,'observed_mean',mean(z),'\n')
-stopifnot(zip_mean>0,hurdle_mean>0)
+set.seed(468)
+raw <- rpois(300, 2)
+z <- ifelse(runif(300) < .3, 0, raw)
+
+# The mixture has two ways to produce a zero.
+zip_log_prob <- function(y, pi_zero, mu) {
+  log_prob <- log1p(-pi_zero) + dpois(y, mu, log = TRUE)
+  log_prob[y == 0] <- log(pi_zero + (1 - pi_zero) * exp(-mu))
+  log_prob
+}
+
+# The hurdle puts all zeros in p_zero and normalises positive counts.
+hurdle_log_prob <- function(y, p_zero, mu) {
+  log_prob <- rep(log(p_zero), length(y))
+  positive <- y > 0
+  log_prob[positive] <- log1p(-p_zero) + dpois(y[positive], mu, log = TRUE) -
+    log(-expm1(-mu))
+  log_prob
+}
+
+zip_obj <- function(par) -sum(zip_log_prob(z, plogis(par[1]), exp(par[2])))
+hur_obj <- function(par) -sum(hurdle_log_prob(z, plogis(par[1]), exp(par[2])))
+zip <- optim(c(-1, .5), zip_obj, method = "BFGS")
+hur <- optim(c(-1, .5), hur_obj, method = "BFGS")
+
+pi_zero <- plogis(zip$par[1])
+zip_mu <- exp(zip$par[2])
+zip_zero <- pi_zero + (1 - pi_zero) * exp(-zip_mu)
+zip_mean <- (1 - pi_zero) * zip_mu
+p_zero <- plogis(hur$par[1])
+hurdle_mu <- exp(hur$par[2])
+positive_mean <- hurdle_mu / (-expm1(-hurdle_mu))
+hurdle_mean <- (1 - p_zero) * positive_mean
+
+print(c(zi_convergence = zip$convergence, hurdle_convergence = hur$convergence))
+print(c(pi_zero = pi_zero, zip_mu = zip_mu, zip_zero = zip_zero,
+        zip_mean = zip_mean, expected_at_least_five =
+          length(z) * (1 - pi_zero) * ppois(4, zip_mu, lower.tail = FALSE)))
+print(c(p_zero = p_zero, hurdle_mu = hurdle_mu, positive_mean = positive_mean,
+        hurdle_mean = hurdle_mean))
+print(c(observed_zero = mean(z == 0), observed_mean = mean(z),
+        observed_tail = sum(z >= 5)))
+stopifnot(zip$convergence == 0, hur$convergence == 0,
+          zip_mean > 0, hurdle_mean > 0)
 ```
 For the executed sample, 113 of 300 counts are zero (0.3767), the observed mean is 1.4167, and 11 counts are at least 5. The zero-inflated fit gives $\widehat\pi=0.2731$ and $\widehat\mu=1.9491$, giving fitted zero probability 0.3766 and overall mean 1.4167. The hurdle fit estimates zero probability 0.3767 and base mean 1.9491, giving overall mean 1.4166; this is the same observable fit to numerical tolerance. The fitted zero-inflated model predicts about 10.51 counts at least 5, compared with 11 observed. This single tail comparison does not establish a good fit; simulate the full count distribution and compare several features with uncertainty. An ordinary Poisson model with fitted mean 1.4167 predicts zero probability $e^{-1.4167}\approx0.2425$, well below the observed 0.3767. The mixture or hurdle revision repairs that discrepancy in-sample, but does not establish the generating mechanism. Both optimisers reported convergence; parameter uncertainty and sensitivity to starting values remain to be assessed.
 
@@ -1158,7 +1278,7 @@ For one future count with that visit's covariates and effort, the plug-in new-si
 
 For all four counts together, the site's joint log predictive density is −5.200794. To compute it, form the product of the four conditional NB2 probabilities for a candidate site effect, then integrate that product against its normal density. A separate integral for each visit would effectively draw four different site effects and answer a different question. The numerical check compares midpoint quadrature grids and integration ranges; agreement below $10^{-7}$ per site in this case is reassuring for this calculation, not a universal accuracy guarantee. The full predictive distribution is a mixture of NB2 laws, not an NB2 law evaluated at the marginal mean. The numbers integrate new-site heterogeneity but condition on fitted coefficients, shape, smoothing and variance parameters; those extra uncertainty layers are not included.
 
-The full fitted case is in [R](examples/combined.R). [Python](examples/combined.py) and [Julia](examples/combined.jl) reproduce the fixed fitted-input conditional and integrated predictions, future-count interval and joint score using [the shared fixture](examples/combined-fixture.csv). They do not independently refit the combined model. The synthetic example does not estimate detection, establish a biological zero-generating state, or validate a causal effect. All five fits reported convergence. The checks above expose particular residual, site-total, basis and variance-component questions; neither they nor a single predictive score establish overall adequacy. If a positive tail or zero discrepancy remains after checking those features, consider a different conditional distribution or a zero component with a stated observation model and evaluate it again; neither mechanism follows automatically from one score.
+Each row of the shared fixture describes one visit. The observed count `y` and zero-effect link `eta` vary by visit. The shape `theta`, site standard deviation `sigma`, and hypothetical `conditional_b` apply across the site. The fields `conditional_mean` and `integrated_mean` give the two means for each visit. The field `joint_log_score` repeats the site score. The fields `predictive_lower`, `predictive_upper` and `predictive_cdf_upper` repeat the first visit’s interval and cumulative probability at its upper endpoint. The full fitted case is in [R](examples/combined.R). Set `conditional_b` to zero and the first conditional mean falls to 1.25173. The integrated mean, interval and joint score stay fixed because they average over the site effect. [Python](examples/combined.py) and [Julia](examples/combined.jl) reproduce the fixed fitted-input conditional and integrated predictions, future-count interval and joint score using [the shared fixture](examples/combined-fixture.csv). They do not independently refit the combined model. The synthetic example does not estimate detection, establish a biological zero-generating state, or validate a causal effect. All five fits reported convergence. The checks above expose particular residual, site-total, basis and variance-component questions; neither they nor a single predictive score establish overall adequacy. If a positive tail or zero discrepancy remains after checking those features, consider a different conditional distribution or a zero component with a stated observation model and evaluate it again; neither mechanism follows automatically from one score.
 
 **Checkpoint.** If a smooth reduces a residual gradient but within-site residual dependence remains, what changed and what remains? The smooth repaired a candidate mean shape; shared-site dependence is a separate claim and needs its own model and group-aware check. A negative-binomial variance can model extra conditional count spread but does not by itself make visits at one site independent after marginalising over a shared site effect.
 
@@ -1230,7 +1350,9 @@ latent <- rlogis(N) + 0.7 * x
 condition <- ordered(cut(latent, c(-Inf, -0.7, 0.7, Inf),
                          labels = c("low", "medium", "high")))
 fit <- MASS::polr(condition ~ x, Hess = TRUE, method = "logistic")
-predict(fit, newdata = data.frame(x = 0), type = "probs")
+# polr subtracts the slope from each threshold on the cumulative scale.
+print(c(cumulative_slope = -unname(coef(fit)["x"])))
+print(predict(fit, newdata = data.frame(x = 0), type = "probs"))
 ```
 The [MASS `polr` documentation](https://stat.ethz.ch/R-manual/R-devel/library/MASS/html/polr.html) describes the ordered response and sign convention. Compare predicted probabilities at several covariate values, not only at the centre, and show uncertainty when interpreting fitted differences.
 
@@ -1266,7 +1388,7 @@ This second calculation deliberately changes the observed data: the same Beta(2,
 
 A posterior credible interval for $p$ is an interval containing a stated fraction of the posterior probability under the prior and likelihood. It is conditional on the model and observed data. A frequentist confidence-interval procedure is instead assessed by its coverage over repeated datasets under its assumptions; its nominal coverage does not mean that, after the data are fixed, the unknown fixed parameter has that probability of lying in the computed interval. Both approaches can be useful, but their probability statements answer different questions. A credible interval's probability statement is not a guarantee that the sampling design was representative or that the prior was appropriate.
 
-The posterior mean is not the complete answer if the next question concerns future counts. For $m$ future visits, draw $p$ from the posterior and then draw a future count from $\operatorname{Binomial}(m,p)$. Repeating both steps gives the posterior predictive distribution. The first step propagates uncertainty about $p$; the second includes variation in future observations even if $p$ were known. In this particular beta-binomial example the predicted number in $m$ visits has mean $m(a+y)/(a+b+n)$. For one further visit, the predictive detection probability is $9/14$; a future 0 or 1 remains uncertain even if the posterior for $p$ becomes very concentrated. If future visits differ in weather, observer or site, the single common-probability model does not account for those differences.
+The posterior mean is not the complete answer if the next question concerns future counts. For $m$ future visits, draw $p$ from the posterior and then draw a future count from $\operatorname{Binomial}(m,p)$. Repeating both steps gives the posterior predictive distribution. The first step propagates uncertainty about $p$; the second includes variation in future observations even if $p$ were known. In this particular beta-binomial example the predicted number in $m$ visits has mean $m(a+y)/(a+b+n)$. Return to the sample with seven detections in ten visits. The predictive probability of detection on the next visit is $9/14$. Its outcome remains uncertain even if the posterior for $p$ becomes very concentrated. If future visits differ in weather, observer or site, the single common-probability model does not account for those differences.
 
 ### Count-Model Updating and Predictive Checks
 
@@ -1478,7 +1600,7 @@ Work through the calculations before consulting the solutions. In each applied a
 
 The following results are invented for practice, not a report of a fitted dataset. Assume sites were assigned to training and held-site sets before fitting or choosing a model. A survey records moth counts on repeated visits to each site, with known positive hours of effort. The intended use is prediction at a previously unsurveyed site in the same region and season. A Poisson log-link baseline includes log effort as an offset and a linear temperature effect. Its training residuals have a curved pattern against temperature, counts at the same site tend to be jointly high or low, and the Pearson dispersion statistic is 2.4. A site with more moths is not necessarily a site with higher detection probability.
 
-Two prespecified revisions are fitted using training sites: A adds a smooth temperature effect and NB2 count variation; B adds the same smooth and NB2 distribution plus a site random intercept. On held sites, the negative joint log predictive density for each site is calculated by integrating over one shared new-site effect for all its visits. Summing these site scores and dividing by the total number of visits gives 2.18 for the baseline, 2.02 for A and 1.91 for B, where lower is better. These scores use prediction distributions appropriate to new sites; they are averages over a finite set of sites, with no uncertainty estimate supplied. Assume the B fit has no reported convergence warning. For a new site at a stated temperature and one hour of effort, B estimates a marginal mean count of 4.0 and gives a 95% confidence interval of 3.2 to 5.0 for that mean. Separately, for a *different illustrative calculation*, suppose a future count is Poisson with known fixed mean 4; its equal-tailed 95% predictive interval is 1 to 8 counts.
+The researchers fit two prespecified models to the training sites. A uses a smooth temperature effect and NB2 count variation. B also includes a site random intercept. For each held-out site, score the observed counts jointly. The baseline and A multiply independent visit probabilities. B integrates the product of conditional visit probabilities over one shared new-site intercept. Sum the negative logs of these joint probabilities and divide by the total number of held-out visits. The scores per visit are 2.18 for the baseline, 2.02 for A, and 1.91 for B. Lower is better. No uncertainty estimate is supplied. Assume the B fit has no reported convergence warning. For a new site at a stated temperature and one hour of effort, B estimates a marginal mean count of 4.0 and gives a 95% confidence interval of 3.2 to 5.0 for that mean. Separately, for a *different illustrative calculation*, suppose a future count is Poisson with known fixed mean 4; its equal-tailed 95% predictive interval is 1 to 8 counts.
 
 1. Give two plausible explanations of the baseline diagnostics and identify a follow-up check for each. Which components of B respond to which patterns? Explain why the diagnostics alone do not identify the true generating process.
 2. Using the supplied held-site scores, choose a provisional model for the stated target and explain an alternative decision. What further evaluation would increase confidence, and what information does the supplied score omit?
