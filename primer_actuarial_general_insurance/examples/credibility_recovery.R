@@ -12,9 +12,14 @@ library(tibble)
 comparison <- function(outcomes, truth, complement = 400, weight = .25) {
   blended <- weight * outcomes + (1 - weight) * complement
   centre <- mean(blended)
+  errors <- blended - truth
+  bias <- centre - truth
   list(
     blended = blended, mean = centre, variance = mean((blended - centre)^2),
-    mse = mean((blended - truth)^2)
+    errors = errors, squared_errors = errors^2, squared_deviations = (blended - centre)^2,
+    bias = bias, bias_squared = bias^2, mse = mean(errors^2),
+    raw_mean = mean(outcomes), raw_variance = mean((outcomes - mean(outcomes))^2),
+    raw_mse = mean((outcomes - truth)^2)
   )
 }
 heterogeneous <- comparison(c(0, 1200), 600)
@@ -29,10 +34,9 @@ stopifnot(
   all((heterogeneous$blended - 600)^2 == c(90000, 0)),
   all(homogeneous$blended == c(300, 500)), homogeneous$mean == 400,
   homogeneous$variance == 10000, homogeneous$mse == 10000,
-  mean((c(0, 1200) - 600)^2) == 360000, mean((c(0, 800) - 400)^2) == 160000,
+  heterogeneous$raw_mse == 360000, homogeneous$raw_mse == 160000,
   heterogeneous$mse == heterogeneous$variance + (heterogeneous$mean - 600)^2
 )
-
 
 # sync:end cred-sampling
 # sync:begin cred-cash
@@ -59,8 +63,27 @@ position <- function(recoverable, receipt_date, as_of) {
   )
 }
 # A receivable is recognised before it is collected as cash.
-opening_base <- position(150, horizon, valuation)
-opening_delayed <- position(140, late_receipt, valuation)
+base_recovery <- 150
+delayed_recovery <- 140
+opening_base <- position(base_recovery, horizon, valuation)
+opening_delayed <- position(delayed_recovery, late_receipt, valuation)
+
+base <- position(base_recovery, horizon, horizon)
+delayed <- position(delayed_recovery, late_receipt, horizon)
+settled <- position(delayed_recovery, late_receipt, late_receipt)
+
+base_total <- base$cash + base$receivable
+delayed_total <- delayed$cash + delayed$receivable
+allocation_difference <- base_total - delayed_total
+timing_difference <- delayed$receivable
+print(list(base_total = base_total, delayed_total = delayed_total,
+           allocation_difference = allocation_difference, timing_difference = timing_difference))
+print("Cash, receivable and unpaid by recovery scenario (£000):")
+print(bind_rows(
+  base = base, delayed = delayed, settled = settled, .id = "scenario"
+))
+
+print(list(opening_base = opening_base, opening_delayed = opening_delayed))
 
 stopifnot(
   all(unlist(opening_base, use.names = FALSE) == c(1000, 150, 200)),
@@ -69,20 +92,11 @@ stopifnot(
   opening_delayed$cash + opening_delayed$receivable -
     opening_delayed$unpaid == 940
 )
-base <- position(150, horizon, horizon)
-delayed <- position(140, late_receipt, horizon)
-settled <- position(140, late_receipt, late_receipt)
-
-print("Cash, receivable and unpaid by recovery scenario (£000):")
-print(bind_rows(
-  base = base, delayed = delayed, settled = settled, .id = "scenario"
-))
-
 stopifnot(
   all(unlist(base, use.names = FALSE) == c(950, 0, 0)),
   all(unlist(delayed, use.names = FALSE) == c(800, 140, 0)),
   all(unlist(settled, use.names = FALSE) == c(940, 0, 0)),
-  sum(unlist(base)) - sum(unlist(delayed)) == 10,
+  allocation_difference == 10, timing_difference == 140,
   delayed$cash + delayed$receivable == settled$cash + settled$receivable
 )
 positions <- bind_rows(

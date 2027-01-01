@@ -5,9 +5,12 @@
 library(dplyr)
 library(tidyr)
 library(tibble)
+retention <- 100
+limit <- 150
+intensity <- .5
 recovery <- function(loss) {
   if (any(loss < 0)) stop("loss cannot be negative")
-  pmin(pmax(loss - 100, 0), 150)
+  pmin(pmax(loss - retention, 0), limit)
 }
 
 calculate <- function(value) {
@@ -16,7 +19,7 @@ calculate <- function(value) {
     susceptibility = c(.2, .6, .4, .4, .5)
   ) |>
     mutate(
-      gross = round(value * .5 * susceptibility, 8),
+      gross = round(value * intensity * susceptibility, 8),
       ceded = recovery(gross)
     )
   annual <- events |>
@@ -27,16 +30,24 @@ calculate <- function(value) {
     ) |>
     complete(year = 1:5, fill = list(gross = 0, ceded = 0, maximum = 0)) |>
     mutate(net = gross - ceded)
-  annual
+  list(events = events, annual = annual)
 }
-base <- calculate(1000)
+location_values <- c(A = 600, B = 400)
+portfolio_value <- sum(location_values)
+base_case <- calculate(portfolio_value)
+base <- base_case$annual
+first_share <- intensity * base_case$events$susceptibility[base_case$events$year == 2]
+location_losses <- location_values * first_share
+print(list(share = first_share, losses = location_losses, events = base_case$events))
+stopifnot(abs(sum(location_losses) - base$gross[base$year == 2]) < 1e-8)
 
 # Inspect the annual outcomes before comparing thresholds.
 
 print("Base annual gross, ceded and net losses (£000):")
 print(base)
 
-higher <- calculate(1100)
+higher_case <- calculate(portfolio_value * 1.10)
+higher <- higher_case$annual
 
 # Hand-counted steps: counts out of five years, including the zero-event year.
 # Strict exceedance excludes equality; inclusive counts include it.
@@ -56,13 +67,37 @@ exceedance <- tibble(threshold = thresholds) |>
     higher_aggregate = steps(higher$gross)
   )
 print(exceedance, n = Inf, width = Inf)
+proportions <- exceedance |> mutate(across(-threshold, ~ .x / nrow(base)))
+print(proportions, n = Inf, width = Inf)
+inclusive_proportions <- tibble(
+  threshold = thresholds,
+  base_occurrence = steps(base$maximum, TRUE), base_aggregate = steps(base$gross, TRUE),
+  higher_occurrence = steps(higher$maximum, TRUE), higher_aggregate = steps(higher$gross, TRUE)
+) |> mutate(across(-threshold, ~ .x / nrow(base)))
+print(inclusive_proportions, n = Inf, width = Inf)
 
 print(higher)
+print(higher_case$events)
+summary_results <- bind_rows(base = base, higher = higher, .id = "scenario") |>
+  summarise(mean_gross = mean(gross), mean_ceded = mean(ceded),
+            mean_net = mean(net), maximum_net = max(net), .by = scenario) |>
+  mutate(increment = maximum_net - mean_net,
+         gross_rate = (315 + mean_gross) / .70,
+         net_rate = (315 + mean_net + 110) / .70)
+print(summary_results, width = Inf)
+wrong_recovery <- recovery(base$gross[base$year == 4])
+print(wrong_recovery)
 
 # The fourth ordered value is the nearest-rank 80% quantile for five equally
 # weighted years.
-gross_q <- sort(base$gross)[4]
-net_q <- sort(base$net)[4]
+gross_ranks <- sort(base$gross)
+net_ranks <- sort(base$net)
+rank <- ceiling(.8 * nrow(base))
+gross_q <- gross_ranks[rank]
+net_q <- net_ranks[rank]
+top_means <- c(gross = mean(tail(gross_ranks, nrow(base) - rank)),
+               net = mean(tail(net_ranks, nrow(base) - rank)))
+print(list(gross_ranks = gross_ranks, net_ranks = net_ranks, top_means = top_means))
 
 gross_excess <- gross_q - mean(base$gross)
 net_excess <- net_q - mean(base$net)
@@ -81,6 +116,14 @@ print(list(
   gross_rate = (315 + mean(base$gross)) / .70,
   net_rate = (315 + mean(base$net) + 110) / .70
 ))
+
+# Compare two buffers against the same funded mean, in £000.
+funded <- mean(base$net) + 35
+required <- net_q - mean(base$net)
+gap <- max(net_q - funded, 0)
+worst_gap <- max(base$net) - (mean(base$net) + required)
+print(list(funded = funded, quantile_gap = gap, required_buffer = required,
+           revised_worst_gap = worst_gap))
 
 # Verify annual outcomes, treaty recovery, exceedance and quantile hand values.
 stopifnot(
@@ -131,16 +174,10 @@ stopifnot(
 )
 
 stopifnot(
-  gross_q == 300, net_q == 150,
+  all(top_means == c(400, 200)), gross_q == 300, net_q == 150,
   gross_q - mean(base$gross) == 90, net_q - mean(base$net) == 40
 )
 
-# Compare two buffers against the same funded mean, in £000.
-funded <- mean(base$net) + 35
-required <- net_q - mean(base$net)
-gap <- max(net_q - funded, 0)
-worst_gap <- max(base$net) - (mean(base$net) + required)
-print(list(funded = funded, quantile_gap = gap, revised_worst_gap = worst_gap))
 stopifnot(
   funded == 145, required == 40, gap == 5, worst_gap == 50,
   max(base$gross) == 400, max(base$net) == 200

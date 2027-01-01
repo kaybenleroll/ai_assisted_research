@@ -34,10 +34,16 @@ counts <- annual |>
 print("Annual event results (£000):")
 print(annual)
 print("Occurrence and aggregate counts, strict and inclusive:")
+proportions <- counts / nrow(annual)
+print(events)
 print(counts)
+print(proportions)
 year_four <- annual |> filter(year == 4)
 
+wrong_recovery <- recover(year_four$total)
+overstatement <- year_four$ceded - wrong_recovery
 print(list(
+  overstatement = overstatement,
   per_event_ceded = year_four$ceded,
   annual_application = recover(year_four$total)
 ))
