@@ -795,7 +795,7 @@ font-size: .85rem;
 to Verifiable Queries</span>
     <button id="contents-toggle" class="contents-toggle" type="button" aria-controls="contents-sidebar" aria-expanded="false" hidden>Contents</button>
 
-    <span class="navbar-meta">7 December 2026</span>
+    <span class="navbar-meta">1 January 2027</span>
     <span class="navbar-meta">Mick Cooney</span>
 
   </header>
@@ -4412,11 +4412,15 @@ declared edges and eight vertices. In <code>igraph</code>, the edge
 table supplies the endpoint IDs and the separate vertex table preserves
 the isolates. The analysis follows outgoing edges for the path and
 ignores direction for weak components. A <code>tidygraph</code> view
-selects the node table when adding degree and component membership so
-the resulting fields describe vertices. The R companion baseline uses
-igraph 2.3.0 and tidygraph 1.3.1, as of November 2026. The paper
-calculation here supplies the expected results and their interpretation.
-<a href="https://r.igraph.org/reference/graph_from_data_frame.html">igraph
+selects the node table when adding degree and component membership. The
+membership vector follows graph vertex order, which the node table
+preserves. The script checks the names against that order and sums the
+traversed edge weights into <code>path_cost</code>. Raising the version
+1 → Atlas weight to two raises the path cost from two to three. The
+route, degrees and three weak components stay fixed. The R companion
+baseline uses igraph 2.3.0 and tidygraph 1.3.1, as of November 2026. The
+paper calculation here supplies the expected results and their
+interpretation. <a href="https://r.igraph.org/reference/graph_from_data_frame.html">igraph
 graph construction</a> and <a href="https://tidygraph.data-imaginist.com/reference/activate.html">tidygraph
 table selection</a>.</p>
 <h1 data-number="11" role="heading" aria-level="2" id="practise-the-reasoning"><span class="header-section-number">11</span> Practise the Reasoning</h1>
@@ -4786,16 +4790,26 @@ baseline is Python 3.12.15 with DuckDB 1.4.3, as of November 2026. <a href="http
 Python database interface</a>.</p>
 <p>The companion constructs <code>c1</code>, <code>c4</code>, and
 <code>c5</code> from synthetic excerpts and combines them with curated
-rows. Its bounded correction run omits the negative candidate, restores
-it, and rebuilds after the hypothetical changed register end. The
-complete Q2 answer, the audience views, and the transfer cases are
-hand-worked in this primer. The R companion reads a precomputed positive
-projection. It does not receive the changed source and its rebuilt
-assertions, so using R for a dated analysis after a correction would
-require constructing the new, explicitly scoped projection first. The
-examples demonstrate those bounded operations. Durable release
-publication, live access enforcement, and service migration require
-designs and tests beyond the companions.</p>
+rows. Source IDs select the register and minutes for the identity
+decisions. Claim IDs select the validation targets. Reordering those
+records preserves the decisions. For each requested day, read the named
+<code>polarity</code> and <code>temporal_status</code> fields beside the
+answer. On 15 March both claims apply and their polarities conflict. On
+16 March the minutes become indeterminate, so the policy still abstains
+for a different reason. For the two-hop path, an outside hop takes
+priority over an indeterminate hop. Both hops must apply for the path to
+apply. Its bounded correction run uses the checked-in snapshots. It
+omits the negative candidate, restores it, and rebuilds after the
+hypothetical changed register end. A separate edit to the end date in
+the main graph leaves this comparison fixed. The complete Q2 answer, the
+audience views, and the transfer cases are hand-worked in this primer.
+The R companion reads a precomputed positive projection. It does not
+receive the changed source and its rebuilt assertions, so using R for a
+dated analysis after a correction would require constructing the new,
+explicitly scoped projection first. The examples demonstrate those
+bounded operations. Durable release publication, live access
+enforcement, and service migration require designs and tests beyond the
+companions.</p>
 <p>To implement the worked route, use its answer records as acceptance
 criteria. First compare selected assertion IDs, source revisions, and
 time classifications; then compare policy results and authorised
