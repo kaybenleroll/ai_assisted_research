@@ -108,3 +108,23 @@ examples on their original inputs. The follow-up issues specify the changed
 inputs to reproduce, the original results to preserve and the required
 publication checks. No published primer was edited in this review. Formal
 readiness and the wider technical claims remain separate decisions.
+
+## Release verification
+
+On 1 January 2027, 11 corrections had reached `main` at `4248f49`. Each final PR head passed `checks`, `examples`, and `pr-body`. Fresh checkouts of `main` matched the tested trees. Formal reviews retained the source and audit history. Scoped reviews verified the exact files covered by each minor-change waiver. The links give the destination checks for each release.
+
+| Primer and release evidence | Merge | Review | Verified result |
+|---|---|---|---|
+| [Python for R Users](https://github.com/kaybenleroll/ai_assisted_research/pull/1110#issuecomment-8268331786) | `ceebd5e` | Formal | Scoring follows feature closure. One-class months report undefined AUC. |
+| [Actuarial Life Insurance](https://github.com/kaybenleroll/ai_assisted_research/pull/1111#issuecomment-8268525238) | `8f1e649` | Formal | Both languages cover 57 calculation families. At 60% cession the shortfall is £120,000. |
+| [Actuarial General Insurance](https://github.com/kaybenleroll/ai_assisted_research/pull/1112#issuecomment-8268937206) | `e507327` | Formal | Both languages cover 61 calculation families. Revising 165 to 166 changes projected and unpaid claims. |
+| [Digital Signal Processing](https://github.com/kaybenleroll/ai_assisted_research/pull/1115#issuecomment-8269126970) | `0a63c45` | Scoped | FFT endpoints, the 32 kHz grid, and reversed band order passed. |
+| [Numerical Analysis](https://github.com/kaybenleroll/ai_assisted_research/pull/1118#issuecomment-8269698041) | `c1b3c8b` | Scoped | Four equal steps reach one under a 0.26 limit. Both R rules handle one panel. |
+| [Fluid Mechanics](https://github.com/kaybenleroll/ai_assisted_research/pull/1119#issuecomment-8269938492) | `6c66a05` | Scoped | Doubling viscosity preserves flow. All three periodic updates preserve mass. |
+| [GLM](https://github.com/kaybenleroll/ai_assisted_research/pull/1120#issuecomment-8270169438) | `7c926d6` | Formal | Both intervals use the changed prediction row. All 24 cell permutations preserve the contrasts. |
+| [Knowledge Graph](https://github.com/kaybenleroll/ai_assisted_research/pull/1121#issuecomment-8270402313) | `94b272f` | Formal | Named evidence preserved the decisions across 120 source permutations. |
+| [ML Optimisation](https://github.com/kaybenleroll/ai_assisted_research/pull/1122#issuecomment-8270594667) | `defc335` | Scoped | Doubling the direction doubles the Hessian-vector product and preserves the gradient. |
+| [Retrieval RAG](https://github.com/kaybenleroll/ai_assisted_research/pull/1123#issuecomment-8270797782) | `e1da0a1` | Scoped | All 984 reordering checks passed. The Q3 change raises hybrid macro recall to one. |
+| [Spectral Graph Theory](https://github.com/kaybenleroll/ai_assisted_research/pull/1124#issuecomment-8271044374) | `4248f49` | Scoped | Node diagnostics survive reordering. Reweighting changes conductance for a fixed partition. |
+
+The DSP release excluded the separate [FIR settling deadline](https://github.com/kaybenleroll/ai_assisted_research/issues/1125). Numerical Analysis used a stand-in for unavailable optional Julia libraries. The GLM package comparison and retrieval pseudocode remain illustrative. Some offline MathJax checks required the MathML fallback. Visual checks were sampled, and the PDFs remain untagged.
