@@ -26,6 +26,7 @@ pairs_to_lines <- function(pairs) {
     select(source_id, posting, posting_date, cash_flow, amount, debit, credit) |>
     pivot_longer(c(debit, credit), names_to = "side", values_to = "account") |>
     mutate(
+      # A negative adjustment reverses the original debit and credit.
       side = if_else(amount >= 0, side, if_else(side == "debit", "credit", "debit")),
       amount = abs(amount),
       signed = if_else(side == "debit", amount, -amount)
@@ -280,6 +281,7 @@ error_exercises <- function(data, results) {
             balance_of(repaired, "Gross receivables") == 16000,
             balance_of(repaired, "Bank") == 40000)
 
+  # A duplicate balances but leaves an unmatched bank entry.
   duplicate <- february$journal |> filter(source_id == "R20") |> mutate(posting = "duplicate")
   wrong <- bind_rows(february$journal, duplicate)
   wrong_tb <- trial_balance(wrong)
@@ -314,6 +316,7 @@ error_exercises <- function(data, results) {
             balance_of(changed[["2026-02"]]$adjusted, "Gross receivables") == 48000,
             all(changed[["2026-02"]]$bank_tie$difference == 0))
 
+  # Reject a remittance with no matching invoice before posting it.
   bad_events <- data$events |>
     mutate(settles = if_else(source_id == "R20", "UNKNOWN", settles))
   stopifnot(inherits(try(ordinary_journal(bad_events, data$warehouse), silent = TRUE),

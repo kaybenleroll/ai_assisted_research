@@ -1012,7 +1012,7 @@ Check separately what rights of enforcement remain and what further collection a
 Return to the full £42,000 of gross claims with no write-offs. A useful note from Harbour's credit manager would read, "North Works owes £10,000 on J17, due 14 February. R20 cleared on 20 February. Obtain confirmation of the remaining payment date and any dispute before the 5 March order decision. Without further cleared funds, the £8,000 stock purchase falls £2,100 short after commitments. East Works owes £32,000 due 26 March." The note names the next action and explains its consequence without treating a promised payment as available cash.
 
 
-**Optional calculation.** The following equivalent programs allocate the source receipts to the credit invoices shown above. Run them from the `primer_accounting` directory with the accompanying `examples/events.csv`; the complete scripts are `examples/listing_ledger.R` and `examples/listing_ledger.py`. They should report J17 outstanding £10,000 and F24 £32,000. The total check alone does not detect a payment assigned to the wrong customer, as the counterexample above explains. If you're working by hand, continue with [the February statements](#connecting-profit-equity-and-cash).
+**Optional calculation.** The following equivalent programs allocate the source receipts to the credit invoices shown above. Run them from the `primer_accounting` directory with the accompanying `examples/events.csv`; use `examples/listing_ledger.R` for R or `examples/listing_ledger.py` for Python. They should report J17 outstanding £10,000 and F24 £32,000. The total check alone does not detect a payment assigned to the wrong customer, as the counterexample above explains. If you're working by hand, continue with [the February statements](#connecting-profit-equity-and-cash).
 
 \Needspace{8\baselineskip}
 
@@ -1044,6 +1044,8 @@ open_items <- invoices |>
 
 cat("Customer ledger at 28 February 2026 (£)\n")
 print(open_items)
+
+# Check the original fixture after reporting the result.
 stopifnot(sum(open_items$outstanding) == 42000)
 ```
 
@@ -1062,7 +1064,8 @@ invoices = posted.loc[posted["event_type"] == "credit_sale",
 receipts = posted.loc[posted["event_type"] == "receipt"]
 paid = receipts.groupby("settles")["amount"].sum().rename("paid")
 
-open_items = invoices.rename(columns={"source_id": "invoice", "amount": "billed"}).merge(
+invoices = invoices.rename(columns={"source_id": "invoice", "amount": "billed"})
+open_items = invoices.merge(
     paid, left_on="invoice", right_index=True, how="left", validate="one_to_one",
 )
 open_items["paid"] = open_items["paid"].fillna(0).astype(int)
@@ -1071,6 +1074,8 @@ open_items["days_overdue"] = (close - open_items["due_date"]).dt.days.clip(lower
 
 print("Customer ledger at 28 February 2026 (£)")
 print(open_items.to_string(index=False))
+
+# Check the original fixture after reporting the result.
 assert open_items["outstanding"].sum() == 42000
 ```
 
@@ -1345,6 +1350,8 @@ Find the step where the running total first falls below zero. The £25,400 incre
 
 **Optional calculation.** The next equivalent programs rebuild both closes from the accompanying source records and reconcile February operating cash. Run `Rscript examples/listing_bridge.R` or `python examples/listing_bridge.py` from the primer directory. Each listing uses the corresponding complete `examples/bridge` and `examples/ledger` modules and comma-separated value (CSV) files. Both approaches should produce an operating outflow of £16,700. A balance changing for an acquisition or foreign currency translation would require additional analysis. To continue by hand, return to [the order decision](#the-decision-the-accounts-support).
 
+Read the records with `inputs()`. The `close_case` loop posts each month, reconciles the bank and invoice balances, and transfers the result to retained earnings. `statements` then compares the two closes. Subtract January from February to get the movements. An increase in an operating asset uses cash, while an increase in an operating liability preserves it. A decrease reverses the sign. Use net receivables and inventory so the allowance and shortage enter once.
+
 \Needspace{8\baselineskip}
 
 **R:**
@@ -1353,11 +1360,16 @@ Find the step where the running total first falls below zero. The £25,400 incre
 source("examples/bridge.R")
 
 # Rebuild the comparative statements from the dated source records.
-summary <- statements(close_case(inputs()))$summary
+records <- inputs()
+closes <- close_case(records)
+comparison <- statements(closes)
+summary <- comparison$summary
+
 january <- summary |> filter(month == "2026-01")
 february <- summary |> filter(month == "2026-02")
 
-# Each movement has its own cash sign. Depreciation is non-cash.
+# Subtract increases in operating assets and add increases in liabilities.
+# Add back depreciation because it used no cash.
 operating_cash <- with(february, operating_profit + depreciation -
   (net_receivables - january$net_receivables) -
   (inventory - january$inventory) -
@@ -1367,6 +1379,8 @@ operating_cash <- with(february, operating_profit + depreciation -
 
 cat("February indirect operating cash (£)", operating_cash, "\n")
 cat("February direct operating cash (£)", february$operating_cash, "\n")
+
+# Check the original fixture after reporting the result.
 stopifnot(operating_cash == february$operating_cash, operating_cash == -16700)
 ```
 
@@ -1377,18 +1391,25 @@ from bridge import statements
 from ledger import close_case, inputs
 
 # Rebuild the comparative statements from the source records.
-summary, _ = statements(close_case(inputs()))
+records = inputs()
+closes = close_case(records)
+summary, bridge = statements(closes)
+
 change = summary.loc["2026-02"] - summary.loc["2026-01"]
 february = summary.loc["2026-02"]
 
+# Subtract increases in operating assets and add increases in liabilities.
 # Net receivables and inventory already reflect the closing estimates.
 operating_cash = (
     february["operating_profit"] + february["depreciation"]
     - change["net_receivables"] - change["inventory"] - change["prepayments"]
     + change["payables"] + change["utilities_due"]
 )
+
 print(f"February indirect operating cash (£): {operating_cash:,.0f}")
 print(f"February direct operating cash (£): {february['operating_cash']:,.0f}")
+
+# Check the original fixture after reporting the result.
 assert operating_cash == february["operating_cash"] == -16700
 ```
 
@@ -1868,7 +1889,9 @@ Use the contribution panel to see why the sales manager prefers A. Then follow t
 
 **Optional calculation.** The following programs apply the 6 March funding and crew-capacity tests to the source records. With J17 unpaid, A lacks purchase funds and B passes. If you're working by hand, continue with [the proposed machine investment](#investing-in-a-handling-machine).
 
-Run `Rscript examples/listing_decision.R` or `python examples/listing_decision.py` from the `primer_accounting` directory with the accompanying CSV files and ledger and bridge modules. The full `decision` scripts also check later payments and the option of declining both orders.
+Use the CSV files and the ledger and bridge modules. From the primer directory, run `Rscript examples/listing_decision.R` for R. For Python, run `python examples/listing_decision.py`. The full `decision` scripts also check later payments and the option of declining both orders.
+
+The same records, closes, and statements give the February bank balance. Add the signed commitments through 6 March before testing either purchase. The contribution calculation measures the gain from the order. The cash and crew tests decide whether Harbour can take it. Even a positive contribution cannot fund the purchase before the customer pays.
 
 \Needspace{8\baselineskip}
 
@@ -1877,7 +1900,11 @@ Run `Rscript examples/listing_decision.R` or `python examples/listing_decision.p
 ```r
 source("examples/bridge.R")
 
-summary <- statements(close_case(inputs()))$summary
+records <- inputs()
+closes <- close_case(records)
+comparison <- statements(closes)
+summary <- comparison$summary
+
 february <- summary |> filter(month == "2026-02")
 stopifnot(nrow(february) == 1)
 cash <- february$cash
@@ -1885,7 +1912,7 @@ commitments <- read_table("march_commitments", "date") |>
   filter(date <= as.Date("2026-03-06"))
 available <- cash + sum(commitments$amount)
 
-# Screen funding at the 6 March purchase and check crew capacity.
+# Contribution measures the gain. Cash and crew determine feasibility.
 # Later receipts and outlays belong to the full dated cash calendar.
 offers <- read_table("offers") |>
   mutate(
@@ -1895,9 +1922,14 @@ offers <- read_table("offers") |>
     passes_screen = cash_after_purchase >= 0 & crew_hours <= 8
   )
 screened <- offers |> filter(passes_screen)
+
 cat("6 March purchase funding and capacity screen, J17 unpaid (£, hours)\n")
-print(select(offers, offer, contribution, cash_after_purchase, crew_hours, passes_screen))
+offers |>
+  select(offer, contribution, cash_after_purchase, crew_hours, passes_screen) |>
+  print()
 cat("Check subsequent dated payments and the decline option before choosing.\n")
+
+# Check the original fixture after reporting the result.
 stopifnot(identical(screened$offer, "B"))
 ```
 
@@ -1907,25 +1939,37 @@ stopifnot(identical(screened$offer, "B"))
 from bridge import statements
 from ledger import close_case, inputs, read
 
-summary, _ = statements(close_case(inputs()))
+records = inputs()
+closes = close_case(records)
+summary, bridge = statements(closes)
+
 cash = summary.loc["2026-02", "cash"]
 commitments = read("march_commitments", ["date"])
-available = cash + commitments.loc[commitments["date"] <= "2026-03-06", "amount"].sum()
+due = commitments.loc[commitments["date"] <= "2026-03-06"]
+available = cash + due["amount"].sum()
 
-# Screen funding at the 6 March purchase and check crew capacity.
+# Contribution measures the gain. Cash and crew determine feasibility.
 # Later receipts and outlays belong to the full dated cash calendar.
-offers = read("offers").assign(
-    purchase=lambda t: t["units"] * t["unit_cost"],
-    contribution=lambda t: t["units"] * (t["price"] - t["unit_cost"] - t["unit_power"])
-    - t["freight"],
-    cash_after_purchase=lambda t: available - t["purchase"],
-    passes_screen=lambda t: (t["cash_after_purchase"] >= 0) & (t["crew_hours"] <= 8),
+offers = read("offers")
+offers = offers.assign(
+    purchase=lambda offer: offer["units"] * offer["unit_cost"],
+    contribution=lambda offer: (
+        offer["units"] * (offer["price"] - offer["unit_cost"] - offer["unit_power"])
+        - offer["freight"]
+    ),
+    cash_after_purchase=lambda offer: available - offer["purchase"],
+    passes_screen=lambda offer: (
+        (offer["cash_after_purchase"] >= 0) & (offer["crew_hours"] <= 8)
+    ),
 )
 screened = offers.loc[offers["passes_screen"]]
+
 print("6 March purchase funding and capacity screen, J17 unpaid (£, hours)")
 print(offers[["offer", "contribution", "cash_after_purchase", "crew_hours",
               "passes_screen"]].to_string(index=False))
 print("Check subsequent dated payments and the decline option before choosing.")
+
+# Check the original fixture after reporting the result.
 assert screened["offer"].tolist() == ["B"]
 ```
 
@@ -2056,33 +2100,37 @@ service <- tibble(
   revenue = price %/% beacon$months +
     (seq_along(service_months) <= price %% beacon$months)
 )
-schedule <- tibble(month = months) |>
+schedule_pence <- tibble(month = months) |>
   left_join(service, by = "month", relationship = "one-to-one") |>
-  mutate(cash_receipt = if_else(month == receipt_month, price, 0),
-         revenue = coalesce(revenue, 0),
-         remaining_service = cumsum(cash_receipt - revenue))
-stopifnot(nrow(schedule) == length(months),
-          sum(schedule$cash_receipt) == price, sum(schedule$revenue) == price,
-          last(schedule$remaining_service) == 0)
+  mutate(
+    cash_receipt = if_else(month == receipt_month, price, 0),
+    revenue = coalesce(revenue, 0),
+    remaining_service = cumsum(cash_receipt - revenue)
+  )
+
+# The receipt belongs to its calendar month; the liability is a closing balance.
+schedule <- schedule_pence |> mutate(across(-month, ~ .x / 100))
+cat("Beacon subscription schedule (£)\n")
+print(mutate(schedule, across(-month, ~ sprintf("%.2f", .x))), n = Inf)
+
+# Check the original pence amounts, independent of display rounding.
+stopifnot(nrow(schedule_pence) == length(months),
+          sum(schedule_pence$cash_receipt) == price, sum(schedule_pence$revenue) == price,
+          last(schedule_pence$remaining_service) == 0)
 
 # Check the worked January-start cases in pence, without fixing other inputs.
 if (beacon$start_date == as.Date("2026-01-01") && beacon$months == 12) {
-  february <- filter(schedule, month == as.Date("2026-02-01"))
+  february <- filter(schedule_pence, month == as.Date("2026-02-01"))
   stopifnot(nrow(february) == 1)
   if (price == 120000 && beacon$receipt_date == as.Date("2026-01-01")) {
-    stopifnot(nrow(schedule) == 12, february$remaining_service == 100000)
+    stopifnot(nrow(schedule_pence) == 12, february$remaining_service == 100000)
   }
   if (price == 120601 && beacon$receipt_date == as.Date("2025-12-31")) {
-    stopifnot(nrow(schedule) == 13, first(schedule$cash_receipt) == 120601,
-              all(schedule$revenue == c(0, 10051, rep(10050, 11))),
+    stopifnot(nrow(schedule_pence) == 13, first(schedule_pence$cash_receipt) == 120601,
+              all(schedule_pence$revenue == c(0, 10051, rep(10050, 11))),
               february$remaining_service == 100500)
   }
 }
-
-# The receipt belongs to its calendar month; the liability is a closing balance.
-schedule <- schedule |> mutate(across(-month, ~ .x / 100))
-cat("Beacon subscription schedule (£)\n")
-print(mutate(schedule, across(-month, ~ sprintf("%.2f", .x))), n = Inf)
 ```
 
 **Python:**
@@ -2106,28 +2154,32 @@ price = round(beacon["amount"] * 100)
 base, spare = divmod(price, len(service_months))
 earned = pd.Series(base, index=service_months)
 earned.iloc[:spare] += 1
-schedule = pd.DataFrame(index=months.rename("month"))
-schedule["cash_receipt"] = (months == receipt_month) * price
-schedule["revenue"] = earned.reindex(months, fill_value=0)
-schedule["remaining_service"] = (schedule["cash_receipt"] - schedule["revenue"]).cumsum()
-assert len(schedule) == len(months)
-assert schedule["cash_receipt"].sum() == schedule["revenue"].sum() == price
-assert schedule["remaining_service"].iloc[-1] == 0
+schedule_pence = pd.DataFrame(index=months.rename("month"))
+schedule_pence["cash_receipt"] = (months == receipt_month) * price
+schedule_pence["revenue"] = earned.reindex(months, fill_value=0)
+movement = schedule_pence["cash_receipt"] - schedule_pence["revenue"]
+schedule_pence["remaining_service"] = movement.cumsum()
+
+# The receipt belongs to its calendar month; the liability is a closing balance.
+schedule = schedule_pence / 100
+print("Beacon subscription schedule (£)")
+print(schedule.to_string(float_format="{:.2f}".format))
+
+# Check the original pence amounts, independent of display rounding.
+assert len(schedule_pence) == len(months)
+assert schedule_pence["cash_receipt"].sum() == schedule_pence["revenue"].sum() == price
+assert schedule_pence["remaining_service"].iloc[-1] == 0
 
 # Check the worked January-start cases in pence, without fixing other inputs.
 if beacon["start_date"] == pd.Timestamp("2026-01-01") and beacon["months"] == 12:
-    february = schedule.loc["2026-02-01", "remaining_service"]
+    february = schedule_pence.loc["2026-02-01", "remaining_service"]
     if price == 120000 and beacon["receipt_date"] == pd.Timestamp("2026-01-01"):
-        assert len(schedule) == 12 and february == 100000
+        assert len(schedule_pence) == 12 and february == 100000
     if price == 120601 and beacon["receipt_date"] == pd.Timestamp("2025-12-31"):
-        assert len(schedule) == 13 and schedule["cash_receipt"].iloc[0] == 120601
-        assert schedule["revenue"].tolist() == [0, 10051] + [10050] * 11
+        assert len(schedule_pence) == 13
+        assert schedule_pence["cash_receipt"].iloc[0] == 120601
+        assert schedule_pence["revenue"].tolist() == [0, 10051] + [10050] * 11
         assert february == 100500
-
-# The receipt belongs to its calendar month; the liability is a closing balance.
-schedule = schedule / 100
-print("Beacon subscription schedule (£)")
-print(schedule.to_string(float_format="{:.2f}".format))
 ```
 
 
@@ -2249,7 +2301,11 @@ Compare the obligations within each panel. Both companies still owe service. Qua
 
 **Optional calculation.** The next programs reconcile Quay's simplified claims schedule from the case records. If you're working by hand, take the £1,200 February balance into the [review of the claims estimate](#testing-the-claims-estimate-and-payment-dates).
 
-Run `Rscript examples/listing_contracts.R` or `python examples/listing_contracts.py` from the primer directory, with `examples/claims.csv`. The February balance should be £1,200. The full scripts also follow payments and revisions after cover ends. Neither program is a complete IFRS 17 measurement model.
+From the primer directory, run `Rscript examples/listing_contracts.R` or, for Python, `python examples/listing_contracts.py`. These listings use `examples/claims.csv`. For settlements after cover ends, run `Rscript examples/contracts.R` or `python examples/contracts.py`. Both also read `examples/claims_runoff.csv`. The schedules simplify IFRS 17 measurement.
+
+The 12 January fire starts the settlement timing test. Group estimate changes and payments by record month. Add those movements in date order so each close reflects only what Quay knew and paid by then.
+
+Copy `examples`. In its `claims.csv`, change only `record_date` on `PAY-P2` from `2026-02-10` to `2026-03-10`. Run either listing from the parent of the copy. January still closes at £800. February expense stays at £700, but the £300 payment now falls in March. February unpaid rises to £1,500. The March payment reduces it to £1,200 without another expense.
 
 \Needspace{8\baselineskip}
 
@@ -2262,16 +2318,28 @@ library(tidyr)
 claims <- read.csv("examples/claims.csv") |>
   mutate(month = format(as.Date(record_date), "%Y-%m"))
 
-# Estimate changes raise incurred claims; payments settle recognisable debts.
+# Group by record month. A payment reduces the liability, not the expense.
 monthly <- claims |>
   summarise(amount = sum(amount), .by = c(month, kind)) |>
   pivot_wider(names_from = kind, values_from = amount, values_fill = 0) |>
+  # Carry the balance forward in chronological order.
   arrange(month) |>
   mutate(incurred_claims = cumsum(estimate_change - payment))
+
 cat("Quay incurred claims roll-forward (£)\n")
 print(monthly)
+
+# Check the original schedule or the March settlement exercise.
+january <- filter(monthly, month == "2026-01")
 february <- filter(monthly, month == "2026-02")
-stopifnot(nrow(february) == 1, february$incurred_claims == 1200)
+settlement <- filter(claims, record_id == "PAY-P2")
+stopifnot(nrow(january) == 1, nrow(february) == 1, nrow(settlement) == 1,
+          january$incurred_claims == 800, february$estimate_change == 700)
+if (settlement$month == "2026-03") {
+  stopifnot(february$incurred_claims == 1500)
+} else {
+  stopifnot(february$incurred_claims == 1200)
+}
 ```
 
 **Python:**
@@ -2282,15 +2350,29 @@ import pandas as pd
 claims = pd.read_csv("examples/claims.csv", parse_dates=["record_date"])
 claims["month"] = claims["record_date"].dt.to_period("M")
 
-# The estimates are changes in incurred losses, not payments.
+# Group by record month. A payment reduces the liability, not the expense.
 monthly = claims.pivot_table(
     index="month", columns="kind", values="amount",
     aggfunc="sum", fill_value=0,
 )
-monthly["incurred_claims"] = (monthly["estimate_change"] - monthly["payment"]).cumsum()
+# Carry the balance forward in chronological order.
+monthly = monthly.sort_index()
+movement = monthly["estimate_change"] - monthly["payment"]
+monthly["incurred_claims"] = movement.cumsum()
+
 print("Quay incurred claims roll-forward (£)")
 print(monthly.to_string())
-assert monthly.loc[pd.Period("2026-02"), "incurred_claims"] == 1200
+
+# Check the original schedule or the March settlement exercise.
+january = monthly.loc[pd.Period("2026-01")]
+february = monthly.loc[pd.Period("2026-02")]
+settlement = claims.set_index("record_id", verify_integrity=True).loc["PAY-P2"]
+assert january["incurred_claims"] == 800
+assert february["estimate_change"] == 700
+if settlement["month"] == pd.Period("2026-03"):
+    assert february["incurred_claims"] == 1500
+else:
+    assert february["incurred_claims"] == 1200
 ```
 
 
