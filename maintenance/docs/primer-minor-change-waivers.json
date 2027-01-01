@@ -450,5 +450,37 @@
         "after_sha256": "b8cb266f301c40bac8cbebf4ef74c9093d5862fa8454434e349422d3e7d2abe4"
       }
     }
+  },
+  {
+    "path": "primer_building_ai_agents/primer_ai_agents_comprehensive.md",
+    "before_sha256": "bc8410007842eab3cb1b421110c144f3e4566a3f1471de4addd8137fb58c80e7",
+    "after_sha256": "87f02d95bcb5c2e28d9d0651e62547db734c3262bcda95c19150f6f73ee19087",
+    "rationale": "Issue #1095 (agent tool contracts) corrects two examples on the existing customer support route. The quick reference distinguishes immediate results from awaitables and a synchronous test stub, and keeps validation retries tied to the selected tool. The fake refund worker binds approval to the operation ID and exact action, then reports requested, approved and recorded amounts. A distinct in-policy edit now tests that binding across all 50 allowed proposals. The comprehensive primer explains the six cases and wraps a clipped cost line. The Justfile updates the shared review date. The reader, tool policy, teaching route, framework snapshot and in-memory scope remain unchanged. Review covered offline changed inputs, both HTML publications and the comprehensive PDF.",
+    "assets": {
+      "primer_building_ai_agents/Justfile": {
+        "before_sha256": "a7306401c4e9fec0da690740d3ece813fde6b14be19548c62417d9e37f4fddf6",
+        "after_sha256": "c703c6fef59956be5080ef376eff7d3c702cdd701f5f21686ee66c056513ee76"
+      },
+      "primer_building_ai_agents/examples/approval_resume.py": {
+        "before_sha256": "5ac107d254ad8a5a6d50787b855f3d77e53d0943a4603c1b4f9e72aa679ad9e6",
+        "after_sha256": "938bfeff033ca621b6fdd949359ccce463ed1b9958c5988707126dcf8e91e7ce"
+      },
+      "primer_building_ai_agents/primer_agent_quick_reference.html": {
+        "before_sha256": "e713cd4dcfd6ea183fe140a721beea71183388c645ba3c1319c09ec03cb58820",
+        "after_sha256": "4069d7030e0dd2778ff9315e5e65c66899b5906a5f64429fe88b90a3906ed7fa"
+      },
+      "primer_building_ai_agents/primer_agent_quick_reference.md": {
+        "before_sha256": "adcda40730eea6adbc43e4e43fa1a7c43d051df61561822df7d809bb63052f3d",
+        "after_sha256": "48db438161cef02b2b4d6f1d77b4170abda6504a6bd537753483d077a1750513"
+      },
+      "primer_building_ai_agents/primer_ai_agents_comprehensive.html": {
+        "before_sha256": "03a36aa1eec209ddef3a303d09113f336fa1916e4e0aa5fb140e3dbff09d2550",
+        "after_sha256": "440b4d18faa719ddc47defc9976b7e28fb64a77ba0ab0aff2a0bbda58c2da483"
+      },
+      "primer_building_ai_agents/primer_ai_agents_comprehensive.pdf": {
+        "before_sha256": "43f575941d7b9ce7d6246266e2239a51506036691c6970457d853ba5caa023e8",
+        "after_sha256": "69f78b0bdda861e99f507be5caa3910a8fdef0b298873c4d79ff8a32b3a79143"
+      }
+    }
   }
 ]
