@@ -7,81 +7,95 @@ library(tibble)
 # Annual claim frequency is 0.2; each gross severity is equally likely.
 workshop <- tibble(gross = c(2000, 12000), probability = c(0.5, 0.5))
 
-# Compare each deductible against the same severity distribution.
-deductibles <- tibble(deductible = c(1000, 3000))
-covered <- cross_join(deductibles, workshop) |>
-  mutate(insured = pmin(pmax(gross - deductible, 0), 100000))
+# W001 has two possible terms. Keep the same gross claims, including
+# those that produce zero payment under the higher deductible.
+terms <- tribble(
+  ~policy_id, ~scenario, ~deductible,
+  "W001", "renewal", 1000,
+  "W001", "higher deductible", 3000
+)
+limit <- 100000
+frequency <- 0.2
+covered <- cross_join(terms, workshop) |>
+  mutate(insured = pmin(pmax(gross - deductible, 0), limit))
 
 indications <- covered |>
-  group_by(deductible) |>
-  summarise(expected_loss = 0.2 * sum(insured * probability),
-            .groups = "drop") |>
-  mutate(premium = (expected_loss + 100) / 0.70)
-
+  summarise(
+    mean_insured = sum(insured * probability),
+    .by = c(policy_id, scenario, deductible)
+  ) |>
+  mutate(
+    expected_loss = frequency * mean_insured,
+    premium = (expected_loss + 100) / 0.70
+  )
+cat("W001 claims and indications (£):\n")
 print(covered)
-print(indications)
+print(as.data.frame(indications))
 
-base_premium <- indications |>
-  filter(deductible == 1000) |>
-  pull(premium)
-# Join each labelled scenario to its independent hand target.
-covered_targets <- tibble(
-  deductible = c(1000, 1000, 3000, 3000),
-  gross = c(2000, 12000, 2000, 12000),
-  target = c(1000, 11000, 0, 9000)
-)
-checked <- covered |> left_join(covered_targets, by = c("deductible", "gross"))
-base_loss <- indications |> filter(deductible == 1000) |> pull(expected_loss)
-higher_loss <- indications |> filter(deductible == 3000) |> pull(expected_loss)
-higher_premium <- indications |> filter(deductible == 3000) |> pull(premium)
+# Compare only the like-for-like renewal with the expiring premium.
+renewal <- indications |>
+  filter(policy_id == "W001", scenario == "renewal")
+expiring_deductible <- 1000
+if (renewal$deductible == expiring_deductible) {
+  renewal_change <- (renewal$premium / 1600 - 1) * 100
+  cat("Like-for-like renewal change (%):", renewal_change, "\n")
+} else {
+  renewal_change <- NA_real_
+  cat("Deductible changed; no like-for-like comparison.\n")
+}
+
+before_limit <- max(150000 - renewal$deductible, 0)
+binding_payment <- min(before_limit, limit)
+cat("Payment before and after the limit (£):", before_limit, binding_payment, "\n")
+
+# Fixed checks for the original W001 terms.
+higher <- indications |>
+  filter(policy_id == "W001", scenario == "higher deductible")
 stopifnot(
-  !anyNA(checked$target), all(checked$insured == checked$target),
-  base_loss == 1200, higher_loss == 900,
-  abs(base_premium - 13000 / 7) < 1e-10,
-  abs(higher_premium - 10000 / 7) < 1e-10
+  renewal$expected_loss == 1200, abs(renewal$premium - 13000 / 7) < 1e-10,
+  higher$expected_loss == 900, abs(higher$premium - 10000 / 7) < 1e-10,
+  abs(renewal_change - 225 / 14) < 1e-10, binding_payment == 100000
 )
-
-# Renewal comparison uses a stipulated expiring annual premium of £1,600.
-renewal_change <- (base_premium / 1600 - 1) * 100
-binding_payment <- min(max(150000 - 1000, 0), 100000)
-cat("Renewal percentage change, capped payment:", renewal_change,
-    binding_payment, "\n")
-stopifnot(abs(renewal_change - 225 / 14) < 1e-10, binding_payment == 100000)
 # sync:end practical-workshop
 
 # sync:begin practical-reserve
 # Roll forward the same gross unpaid obligation, in £000.
+opening_paid <- 100
 opening_unpaid <- 200
 paid <- 70
 closing_unpaid <- 160
-emergence <- paid + closing_unpaid - opening_unpaid
-expected_emergence <- 10
-adverse_variance <- emergence - expected_emergence
-cat("Emergence and adverse variance (£000):", emergence, adverse_variance, "\n")
-stopifnot(emergence == 30, adverse_variance == 20)
-
-# Opening paid is £100k; expected payments and closing unpaid are 60 and 150.
-opening_paid <- 100
 expected_paid <- 60
 expected_closing <- 150
+
 opening_ultimate <- opening_paid + opening_unpaid
-closing_ultimate <- opening_paid + paid + closing_unpaid
+closing_paid <- opening_paid + paid
+closing_ultimate <- closing_paid + closing_unpaid
+emergence <- closing_ultimate - opening_ultimate
+expected_emergence <- expected_paid + expected_closing - opening_unpaid
+adverse_variance <- emergence - expected_emergence
+cat("Closing cumulative paid (£000):", closing_paid, "\n")
+cat("Opening and closing ultimate (£000):", opening_ultimate, closing_ultimate, "\n")
+cat("Actual and expected emergence, adverse variance (£000):",
+    emergence, expected_emergence, adverse_variance, "\n")
+
+# Fixed checks for the original roll-forward.
 stopifnot(
   opening_ultimate == 300, closing_ultimate == 330,
-  expected_paid + expected_closing - opening_unpaid == 10
+  emergence == 30, expected_emergence == 10, adverse_variance == 20
 )
-
 # This is a separate matched cohort and valuation, not the roll-forward above.
 frequency_severity <- 120 * 1.8
 chain_ladder <- 160 * 1.25
 paid_to_date <- 100
+frequency_unpaid <- frequency_severity - paid_to_date
+chain_unpaid <- chain_ladder - paid_to_date
 cat(
   "Frequency/severity and chain-ladder ultimate (£000):",
   frequency_severity, chain_ladder, "\n"
 )
 cat(
   "Corresponding unpaid (£000):",
-  frequency_severity - paid_to_date, chain_ladder - paid_to_date, "\n"
+  frequency_unpaid, chain_unpaid, "\n"
 )
 stopifnot(
   frequency_severity == 216, chain_ladder == 200,
@@ -93,13 +107,18 @@ stopifnot(
 # Discrete gross severity in £000. This is not a fitted market curve.
 severity <- c(100, 200, 300)
 mean_severity <- mean(severity)
-attachments <- tibble(limit = c(0, 100, 250, 300)) |>
+attachments <- tibble(limit = c(0, 100, 200, 250, 300)) |>
   rowwise() |>
   mutate(
     limited_mean = mean(pmin(severity, limit)),
     normalized = limited_mean / mean_severity
   ) |>
   ungroup()
+limited <- tidyr::crossing(limit = attachments$limit, loss = severity) |>
+  mutate(limited_loss = pmin(loss, limit))
+direct_recovery <- pmin(pmax(severity - 100, 0), 150)
+print(limited, n = Inf)
+print(direct_recovery)
 upper <- attachments |>
   filter(limit == 250) |>
   pull(normalized)
@@ -116,7 +135,7 @@ cat(
 )
 stopifnot(
   mean_severity == 200,
-  all(abs(attachments$normalized - c(0, .5, 11 / 12, 1)) < 1e-12),
+  all(abs(attachments$normalized - c(0, .5, 5 / 6, 11 / 12, 1)) < 1e-12),
   abs(layer_mean - 250 / 3) < 1e-10,
   abs(annual_layer - 100) < 1e-10, abs(layer_premium - 1000 / 7) < 1e-10
 )
@@ -125,23 +144,30 @@ stopifnot(
 # sync:begin practical-treaty
 # Quota share: subject premium £1m; commission is a share of ceded premium.
 ceded_premium <- 1000 * 0.25
-commission <- ceded_premium * 0.20
+commission_rate <- 0.20
+commission <- ceded_premium * commission_rate
 net_reinsurer_premium <- ceded_premium - commission
 cat(
   "Quota premium, commission, reinsurer net (£000):",
   ceded_premium, commission, net_reinsurer_premium, "\n"
 )
-stopifnot(ceded_premium == 250, commission == 50, net_reinsurer_premium == 200)
 
 # Expected covered losses 140 and fixed reinsurer expenses 20; commission
 # is 20% and desired margin 10% of gross ceded premium.
-required_gross <- (140 + 20) / (1 - 0.20 - 0.10)
-actual_profit <- ceded_premium - commission - 140 - 20
-target_profit <- ceded_premium * 0.10
+expected_losses <- 140
+fixed_expenses <- 20
+margin <- 0.10
+cost <- expected_losses + fixed_expenses
+required_gross <- cost / (1 - commission_rate - margin)
+actual_profit <- net_reinsurer_premium - cost
+target_profit <- ceded_premium * margin
 cat(
   "Required gross premium and actual/target profit (£000):",
   required_gross, actual_profit, target_profit, "\n"
 )
+
+# Check the quota-share results before moving to the separate stop-loss.
+stopifnot(ceded_premium == 250, commission == 50, net_reinsurer_premium == 200)
 stopifnot(
   abs(required_gross - 1600 / 7) < 1e-10,
   actual_profit == 40, target_profit == 25

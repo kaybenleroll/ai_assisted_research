@@ -17,17 +17,20 @@ years <- tibble(
   mutate(
     policy_net = premium - claims - maintenance,
     target = reserve_close + capital_close,
-    expected_recovery = ceded_share * claims
+    expected_recovery = ceded_share * claims,
+    treaty_loading = treaty_premium - expected_recovery
   )
 print(years, width = Inf)
 
 # The unreinsured base releases assets above target each year.
 base <- years |>
+  arrange(year) |>
   mutate(
     opening = lag(target, default = opening_cash + bond_book),
-    release = opening + policy_net - target
+    before_release = opening + policy_net,
+    release = before_release - target
   ) |>
-  select(year, opening, policy_net, target, release)
+  select(year, opening, policy_net, before_release, target, release)
 print(base)
 
 # Value the fixed cash flows separately from the book balances.
@@ -47,6 +50,7 @@ second_year <- years |> filter(year == 2)
 year_one_cash <- opening_cash + first_year$premium - stressed_claims -
   first_year$maintenance - first_year$treaty_premium
 receivable <- stressed_claims * ceded_share
+cat("Delayed recovery (£000):", receivable, "\n")
 eligible_backing <- year_one_cash + bond_book
 nominal_assets <- eligible_backing + receivable
 market_assets <- year_one_cash + (bond_book + receivable) / 1.03
@@ -61,9 +65,13 @@ cat("Injection for management target:", injection, "\n")
 
 # The bond matures at book amount. Count the delayed receipt exactly once.
 cash_after_injection <- year_one_cash + injection
+cat("Year-one cash after injection:", cash_after_injection, "\n")
 without_receipt <- cash_after_injection + bond_book + second_year$policy_net -
   second_year$treaty_premium + second_year$expected_recovery
 year_two_cash <- without_receipt + receivable
 cat("Year-two cash with recovery:", year_two_cash, "\n")
 cat("Year-two cash on default:", without_receipt, "\n")
+cat("Year-one backing without treaty or distribution (£000):",
+    opening_cash + bond_book + first_year$premium -
+      stressed_claims - first_year$maintenance, "\n")
 stopifnot(eligible_backing + injection >= first_year$target)

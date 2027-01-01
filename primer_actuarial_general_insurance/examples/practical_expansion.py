@@ -6,53 +6,82 @@ import pandas as pd
 # Annual claim frequency is 0.2; each gross severity is equally likely.
 workshop = pd.DataFrame({"gross": [2000, 12000], "probability": [0.5, 0.5]})
 
-for deductible in [1000, 3000]:
-    workshop["insured"] = (workshop.gross - deductible).clip(lower=0, upper=100000)
-    expected_loss = 0.2 * (workshop.insured * workshop.probability).sum()
-    premium = (expected_loss + 100) / 0.70
-    print("Deductible, expected annual loss, premium (£):",
-          deductible, expected_loss, premium)
+# W001 has two possible terms. Keep the same gross claims, including
+# those that produce zero payment under the higher deductible.
+terms = pd.DataFrame([
+    ("W001", "renewal", 1000),
+    ("W001", "higher deductible", 3000),
+], columns=["policy_id", "scenario", "deductible"])
+limit = 100000
+frequency = 0.2
+covered = terms.merge(workshop, how="cross")
+covered["insured"] = (covered.gross - covered.deductible).clip(lower=0, upper=limit)
+covered["weighted_loss"] = covered.insured * covered.probability
+indications = (
+    covered.groupby(["policy_id", "scenario", "deductible"])["weighted_loss"]
+    .sum()
+    .rename("mean_insured")
+    .reset_index()
+)
+indications["expected_loss"] = frequency * indications.mean_insured
+indications["premium"] = (indications.expected_loss + 100) / 0.70
+print("W001 claims and indications (£):")
+print(covered.to_string(index=False))
+print(indications.to_string(index=False))
 
-    # Hand targets distinguish insured loss from the insured property value.
-    if deductible == 1000:
-        base_premium = premium
-        assert workshop.insured.tolist() == [1000, 11000]
-        assert expected_loss == 1200 and abs(premium - 13000 / 7) < 1e-10
-    else:
-        assert workshop.insured.tolist() == [0, 9000]
-        assert expected_loss == 900 and abs(premium - 10000 / 7) < 1e-10
-# Renewal comparison uses a stipulated expiring annual premium of £1,600.
-renewal_change = (base_premium / 1600 - 1) * 100
-binding_payment = min(max(150000 - 1000, 0), 100000)
-print("Renewal percentage change, capped payment:", renewal_change, binding_payment)
-assert abs(renewal_change - 225 / 14) < 1e-10
+# Compare only the like-for-like renewal with the expiring premium.
+by_scenario = indications.set_index(["policy_id", "scenario"])
+renewal = by_scenario.loc["W001", "renewal"]
+expiring_deductible = 1000
+if renewal.deductible == expiring_deductible:
+    renewal_change = (renewal.premium / 1600 - 1) * 100
+    print("Like-for-like renewal change (%):", renewal_change)
+else:
+    renewal_change = None
+    print("Deductible changed; no like-for-like comparison.")
+
+before_limit = max(150000 - renewal.deductible, 0)
+binding_payment = min(before_limit, limit)
+print("Payment before and after the limit (£):", before_limit, binding_payment)
+
+# Fixed checks for the original W001 terms.
+higher = by_scenario.loc["W001", "higher deductible"]
+assert renewal.expected_loss == 1200 and abs(renewal.premium - 13000 / 7) < 1e-10
+assert higher.expected_loss == 900 and abs(higher.premium - 10000 / 7) < 1e-10
+assert renewal_change is not None and abs(renewal_change - 225 / 14) < 1e-10
 assert binding_payment == 100000
 # sync:end practical-workshop
 
 # sync:begin practical-reserve
 # Roll forward the same gross unpaid obligation, in £000.
-opening_unpaid, paid, closing_unpaid = 200, 70, 160
-emergence = paid + closing_unpaid - opening_unpaid
-expected_emergence = 10
-adverse_variance = emergence - expected_emergence
-print("Emergence and adverse variance (£000):", emergence, adverse_variance)
-assert emergence == 30 and adverse_variance == 20
+opening_paid, opening_unpaid = 100, 200
+paid, closing_unpaid = 70, 160
+expected_paid, expected_closing = 60, 150
 
-# Opening paid is £100k; expected payments and closing unpaid are 60 and 150.
-opening_paid, expected_paid, expected_closing = 100, 60, 150
 opening_ultimate = opening_paid + opening_unpaid
-closing_ultimate = opening_paid + paid + closing_unpaid
-assert opening_ultimate == 300 and closing_ultimate == 330
-assert expected_paid + expected_closing - opening_unpaid == 10
+closing_paid = opening_paid + paid
+closing_ultimate = closing_paid + closing_unpaid
+emergence = closing_ultimate - opening_ultimate
+expected_emergence = expected_paid + expected_closing - opening_unpaid
+adverse_variance = emergence - expected_emergence
+print("Closing cumulative paid (£000):", closing_paid)
+print("Opening and closing ultimate (£000):", opening_ultimate, closing_ultimate)
+print("Actual and expected emergence, adverse variance (£000):",
+      emergence, expected_emergence, adverse_variance)
 
+# Fixed checks for the original roll-forward.
+assert opening_ultimate == 300 and closing_ultimate == 330
+assert emergence == 30 and expected_emergence == 10 and adverse_variance == 20
 # This is a separate matched cohort and valuation, not the roll-forward above.
 frequency_severity = 120 * 1.8
 chain_ladder = 160 * 1.25
 paid_to_date = 100
+frequency_unpaid = frequency_severity - paid_to_date
+chain_unpaid = chain_ladder - paid_to_date
 print("Frequency/severity and chain-ladder ultimate (£000):",
       frequency_severity, chain_ladder)
 print("Corresponding unpaid (£000):",
-      frequency_severity - paid_to_date, chain_ladder - paid_to_date)
+      frequency_unpaid, chain_unpaid)
 assert frequency_severity == 216 and chain_ladder == 200
 assert frequency_severity - paid_to_date == 116 and chain_ladder - paid_to_date == 100
 # sync:end practical-reserve
@@ -61,10 +90,11 @@ assert frequency_severity - paid_to_date == 116 and chain_ladder - paid_to_date 
 # Discrete gross severity in £000. This is not a fitted market curve.
 severity = pd.Series([100.0, 200.0, 300.0])
 mean_severity = severity.mean()
-attachments = pd.DataFrame({"limit": [0.0, 100.0, 250.0, 300.0]})
-attachments["limited_mean"] = attachments.limit.map(
-    lambda x: severity.clip(upper=x).mean()
-)
+attachments = pd.DataFrame({"limit": [0.0, 100.0, 200.0, 250.0, 300.0]})
+limited = pd.DataFrame({limit: severity.clip(upper=limit) for limit in attachments.limit})
+attachments["limited_mean"] = limited.mean().to_numpy()
+direct_recovery = (severity - 100).clip(lower=0, upper=150)
+print("Limited losses by knot and direct recovery (£000):\n", limited, direct_recovery)
 attachments["normalized"] = attachments.limited_mean / mean_severity
 curve = attachments.set_index("limit")["normalized"]
 layer_mean = mean_severity * (curve.loc[250] - curve.loc[100])
@@ -75,7 +105,7 @@ print("Layer mean per event, annual recovery, premium (£000):",
       layer_mean, annual_layer, layer_premium)
 assert mean_severity == 200
 assert all(abs(actual - expected) < 1e-12 for actual, expected in zip(
-    attachments.normalized, [0, 0.5, 11 / 12, 1]
+    attachments.normalized, [0, 0.5, 5 / 6, 11 / 12, 1]
 ))
 assert abs(layer_mean - 250 / 3) < 1e-10
 assert abs(annual_layer - 100) < 1e-10 and abs(layer_premium - 1000 / 7) < 1e-10
@@ -84,19 +114,25 @@ assert abs(annual_layer - 100) < 1e-10 and abs(layer_premium - 1000 / 7) < 1e-10
 # sync:begin practical-treaty
 # Quota share: subject premium £1m; commission is a share of ceded premium.
 ceded_premium = 1000 * 0.25
-commission = ceded_premium * 0.20
+commission_rate = 0.20
+commission = ceded_premium * commission_rate
 net_reinsurer_premium = ceded_premium - commission
 print("Quota premium, commission, reinsurer net (£000):",
       ceded_premium, commission, net_reinsurer_premium)
-assert (ceded_premium, commission, net_reinsurer_premium) == (250, 50, 200)
 
 # Expected covered losses 140 and fixed reinsurer expenses 20; commission
 # is 20% and desired margin 10% of gross ceded premium.
-required_gross = (140 + 20) / (1 - 0.20 - 0.10)
-actual_profit = ceded_premium - commission - 140 - 20
-target_profit = ceded_premium * 0.10
+expected_losses, fixed_expenses = 140, 20
+margin = 0.10
+cost = expected_losses + fixed_expenses
+required_gross = cost / (1 - commission_rate - margin)
+actual_profit = net_reinsurer_premium - cost
+target_profit = ceded_premium * margin
 print("Required gross premium and actual/target profit (£000):",
       required_gross, actual_profit, target_profit)
+
+# Check the quota-share results before moving to the separate stop-loss.
+assert (ceded_premium, commission, net_reinsurer_premium) == (250, 50, 200)
 assert abs(required_gross - 1600 / 7) < 1e-10
 assert actual_profit == 40 and target_profit == 25
 

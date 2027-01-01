@@ -344,6 +344,34 @@
     }
   },
   {
+    "path": "primer_digital_signal_processing/primer_digital_signal_processing.md",
+    "before_sha256": "02014c91e7fb4cadab93b52f9c16574dcabf116e986ccd471f059ec40e06487a",
+    "after_sha256": "f9109c546d9b399e3d18d7c56dcd3910e51ff0fd5ca7bdae0dbd2be5ca39d0f9",
+    "rationale": "Issue #1085 (DSP example corrections) fixes odd FFT endpoint weighting, separates off-grid amplitude from power checks, derives resampling grids from the rates, and keeps notch limits attached to named bands. The variations test existing reader tasks and thresholds. The recovered Hann list, punctuation, and date adjustments preserve the route, prerequisites, figures, and methods. All four outputs were rebuilt. Independent review covered the changed Python and R examples and presentation.",
+    "assets": {
+      "primer_digital_signal_processing/Justfile": {
+        "before_sha256": "e47dd839d02997fd7f6ab430239dd492222b0c2f1411a1b458dc02d58f60d8e2",
+        "after_sha256": "5bc7e0a6c98438dc2d7e7c74fdc48c0c54d2b6d177d461f85e81bdd5a2d9b4d8"
+      },
+      "primer_digital_signal_processing/primer_digital_signal_processing.html": {
+        "before_sha256": "d7ac95bd4a662392656550f65535e4bd3dc73fb4160cc051534bbaf0c4ce3794",
+        "after_sha256": "498303f98ce13102f1c5751e8c93b724e88b3c658df25f920f1f5cd6a34a6143"
+      },
+      "primer_digital_signal_processing/primer_digital_signal_processing.mathjax.html": {
+        "before_sha256": "7481caf61d0cd9b0eec259428a64eaa58e374b9354b05d0bbb3e5e977a7f1e5e",
+        "after_sha256": "51b8b92e26492d10f74c1183b5317278df45ea511e2b013f168cc8a85491b702"
+      },
+      "primer_digital_signal_processing/primer_digital_signal_processing.mathml.html": {
+        "before_sha256": "9497d1364944a47508fd11bdb5fffd857f2178f79591b36773d264de18f727f7",
+        "after_sha256": "bc5cae2b575dac8d6e3dcff480570fca24a58ed62274b31ea808670c04f62b68"
+      },
+      "primer_digital_signal_processing/primer_digital_signal_processing.pdf": {
+        "before_sha256": "691d61fec0bbe545785d27d3ff7c1f85f4bf2c98551dd7ae0296d75f9502a6b2",
+        "after_sha256": "a4921e6f9fafa23b79bd60ebc816032f0242e0de495f90ed2bddbb8ccd857e54"
+      }
+    }
+  },
+  {
     "path": "primer_numerical_analysis/primer_numerical_analysis.md",
     "before_sha256": "d3238e148d0ce6b10fa35e40ef9df79e08349733e530d2d7ec7fc0aa040b51d2",
     "after_sha256": "da9c030bc52172d0c57f8b9ee2c773de201194f5dc2c95bf0696d25c602c479f",

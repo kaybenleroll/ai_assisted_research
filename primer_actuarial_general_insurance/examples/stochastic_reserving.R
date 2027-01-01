@@ -16,19 +16,32 @@ triangle <- matrix(
   dimnames = list(2020:2023, c("12", "24", "36", "48"))
 )
 
+latest_observations <- function(triangle) {
+  # Each origin starts its forecast at its last observed age.
+  ages <- as.numeric(colnames(triangle))
+  latest_age <- apply(triangle, 1, function(row) max(ages[!is.na(row)]))
+  origins <- rownames(triangle)
+  coordinates <- cbind(origins, as.character(latest_age))
+  tibble(
+    origin = origins, age_months = latest_age,
+    latest = triangle[coordinates]
+  )
+}
+
 # Use Mack's final-age sigma extrapolation, not a fully observed final variance.
 model <- MackChainLadder(triangle, est.sigma = "Mack")
-ultimate <- as.numeric(model$FullTriangle[, 4])
-latest <- c(198, 193.2, 120, 110)
-unpaid <- ultimate - latest
+result <- latest_observations(triangle) |>
+  mutate(ultimate = model$FullTriangle[origin, "48"],
+         unpaid = ultimate - latest)
 aggregate_se <- as.numeric(model$Total.Mack.S.E)
-result <- tibble(origin = 2020:2023, latest, ultimate, unpaid)
 cat("Observed cumulative triangle (£000):\n")
 print(triangle)
 cat("Latest, projected ultimate and unpaid by origin (£000):\n")
-print(result)
+print(as.data.frame(result))
 cat("Fitted and extrapolated age sigmas:", model$sigma, "\n")
-cat("Total unpaid and Mack prediction standard error (£000):", sum(unpaid),
+original_totals <- colSums(result[c("latest", "ultimate", "unpaid")])
+print(original_totals)
+cat("Total unpaid and Mack prediction standard error (£000):", sum(result$unpaid),
     aggregate_se, "\n")
 
 # Isolate one step for 2023 using only the three complete 12–24 links.
@@ -43,14 +56,14 @@ current <- triangle["2023", "12"]
 process <- current * sigma_sq
 parameter <- current^2 * sigma_sq / volume
 one_step_se <- sqrt(process + parameter)
+print(list(starting_volumes = links$start, individual_links = links$finish / links$start,
+           selected_factor = factor, sigma_sq = sigma_sq,
+           combined_variance = process + parameter, prediction_se_pounds = one_step_se * 1000,
+           parameter_at_double_volume = parameter / 2))
 print(list(
   forecast_24 = current * factor, prediction_se = one_step_se,
   process_variance = process, parameter_variance = parameter
 ))
-stopifnot(
-  abs(sigma_sq - .36) < 1e-8, abs(process - 39.6) < 1e-8,
-  abs(parameter - 14.52) < 1e-8, abs(one_step_se - sqrt(54.12)) < 1e-8
-)
 
 # Add a genuinely observed diagonal and refit the volume-weighted factors.
 new_cells <- tribble(
@@ -67,36 +80,64 @@ for (row in seq_len(nrow(new_cells))) {
   updated_triangle[as.character(cell$origin), as.character(cell$age_months)] <-
     cell$cumulative
 }
-selected_factor <- function(first_age, second_age) {
-  observed_pair <- !is.na(updated_triangle[, second_age])
-  pairs <- updated_triangle[observed_pair, , drop = FALSE]
+selected_factor <- function(table, first_age, second_age) {
+observed_pair <- !is.na(table[, first_age]) & !is.na(table[, second_age])
+pairs <- table[observed_pair, , drop = FALSE]
   sum(pairs[, second_age]) / sum(pairs[, first_age])
 }
-updated_factor_12 <- selected_factor(1, 2)
-updated_factor_23 <- selected_factor(2, 3)
-updated_factor_34 <- selected_factor(3, 4)
-updated_ultimate <- c(
-  198, 220, 144 * updated_factor_34,
-  165 * updated_factor_23 * updated_factor_34
+original_factors <- c(
+  "12" = selected_factor(triangle, "12", "24"),
+  "24" = selected_factor(triangle, "24", "36"),
+  "36" = selected_factor(triangle, "36", "48")
 )
-updated_latest <- c(198, 220, 144, 165)
-updated_unpaid <- sum(updated_ultimate - updated_latest)
+print(original_factors)
+# Index each link by its starting age. At 48 months no further link applies.
+factors <- c(
+  "12" = selected_factor(updated_triangle, "12", "24"),
+  "24" = selected_factor(updated_triangle, "24", "36"),
+  "36" = selected_factor(updated_triangle, "36", "48"),
+  "48" = 1
+)
+to_ultimate <- rev(cumprod(rev(factors)))
+updated <- latest_observations(updated_triangle) |>
+  mutate(
+    factor = to_ultimate[as.character(age_months)],
+    ultimate = latest * factor,
+    unpaid = ultimate - latest
+  )
 cat("New diagonal observations (£000):\n")
 print(new_cells)
-cat("Updated age factors:", updated_factor_12, updated_factor_23,
-    updated_factor_34, "\n")
-cat("Updated ultimate and unpaid (£000):", sum(updated_ultimate),
-    updated_unpaid, "\n")
+cat("Links by starting age and factors to ultimate:\n")
+print(cbind(link = factors, to_ultimate))
+cat("Updated projections by origin (£000):\n")
+print(as.data.frame(updated))
+cat("Updated ultimate and unpaid (£000):", sum(updated$ultimate),
+    sum(updated$unpaid), "\n")
+
+updated_totals <- colSums(updated[c("latest", "ultimate", "unpaid")])
+movement <- updated_totals - original_totals
+print(list(updated_totals = updated_totals, change_from_original = movement))
+
+# Fixed checks for the original observations, after both valuations.
 stopifnot(
-  abs(updated_unpaid - 70.51041712549) < 1e-6,
-  abs(sum(updated_ultimate) - 797.51041712549) < 1e-6
+  all(abs(original_factors - c(438/300, 373.2/318, 198/180)) < 1e-8),
+  all(abs(factors - c(603/410, 517.2/438, 418/373.2, 1)) < 1e-8),
+  all(abs(movement - c(105.8, 24.75170015, -81.04829985)) < 1e-6)
+)
+stopifnot(
+  abs(sigma_sq - .36) < 1e-8, abs(process - 39.6) < 1e-8,
+  abs(parameter - 14.52) < 1e-8, abs(one_step_se - sqrt(54.12)) < 1e-8
+)
+stopifnot(
+  abs(sum(updated$unpaid) - 70.51041712549) < 1e-6,
+  abs(sum(updated$ultimate) - 797.51041712549) < 1e-6
 )
 
 # Independent hand targets; the uncertainty result also depends on sigma
 # selection.
 stopifnot(
-  all(abs(ultimate - c(198, 212.52, 154.9132075, 207.3255094)) < 1e-6),
-  abs(sum(unpaid) - 151.55871698) < 1e-6,
+  all(abs(result$ultimate - c(198, 212.52, 154.9132075, 207.3255094)) < 1e-6),
+  abs(sum(result$unpaid) - 151.55871698) < 1e-6,
   abs(aggregate_se - 20.9556667) < 1e-5,
   abs(model$sigma[3] - 0.3301887) < 1e-6
 )
