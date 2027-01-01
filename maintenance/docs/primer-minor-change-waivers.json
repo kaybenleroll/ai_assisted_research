@@ -410,5 +410,45 @@
         "after_sha256": "52a345deff51185944adc6c0e82aef0ccbe5159980a84fed6524af9241a760dd"
       }
     }
+  },
+  {
+    "path": "primer_fluid_mechanics/primer_fluid_mechanics.md",
+    "before_sha256": "c4dae64f3520999bbd0c9e8fcc774f819c86d9c6068f53bceb484d68c4d56b96",
+    "after_sha256": "37989117bb18c94d382520c0357d2ee61edba5ad524a85547acf98d2e2be4dd5",
+    "rationale": "Issue #1087 (fluid mechanics inputs) separates the existing channel geometry and viscosity inputs, keeps Julia’s length function available, and makes the existing periodic update reproducible with fractional values. The same plane-channel assumptions, verification criteria, physical models, reader route and registered cases remain. The three channel scripts match their listings. The other changes cover the review date, local label spacing, punctuation and regenerated editions.",
+    "assets": {
+      "primer_fluid_mechanics/Justfile": {
+        "before_sha256": "bb2a0a822cf6f410ed20991fca70f39103ebe14baf1632602155f890180ae39e",
+        "after_sha256": "c9f0565f863e89e992370c40a6b5498fb7b0ebb29ce2fdb969e0a81e508f7ef7"
+      },
+      "primer_fluid_mechanics/examples/channel_poiseuille.R": {
+        "before_sha256": "bd79cff6e1c13a6eab82d84fb381b6f0cf6b8b43dba206ca64fbab2120859064",
+        "after_sha256": "e9c4b0269c89d6b785b737110a620598c6596813a02ab5dd9d0b1a0e80c7f6a2"
+      },
+      "primer_fluid_mechanics/examples/channel_poiseuille.jl": {
+        "before_sha256": "b99ec4da969093cccf0891137404ba2d7477ba0745c02a98fea9e05724b4f8a2",
+        "after_sha256": "381a1ac08cb876a3bf0b8d501e61e84f962cc8255a43ca348b5002708b55f44c"
+      },
+      "primer_fluid_mechanics/examples/channel_poiseuille.py": {
+        "before_sha256": "6621fe87c3124ff202ad65e25b118799ff30e03ba638def2fea53e34e5b79ba8",
+        "after_sha256": "c42a8c91ea374c137f835d107ea4ad5389c81b58f940282eb6b84496c9775ab7"
+      },
+      "primer_fluid_mechanics/primer_fluid_mechanics.html": {
+        "before_sha256": "9594752964bbf5f69dc0c853cbdfdd66e4e8a1530f190e52daf06a4ebc9b498b",
+        "after_sha256": "71f5d53e5e84863c362874138081f396bd048174b7c10c02432d4d2bc0fb215d"
+      },
+      "primer_fluid_mechanics/primer_fluid_mechanics.mathjax.html": {
+        "before_sha256": "9594752964bbf5f69dc0c853cbdfdd66e4e8a1530f190e52daf06a4ebc9b498b",
+        "after_sha256": "71f5d53e5e84863c362874138081f396bd048174b7c10c02432d4d2bc0fb215d"
+      },
+      "primer_fluid_mechanics/primer_fluid_mechanics.mathml.html": {
+        "before_sha256": "fa8a25b398bc43e33ad2fa86d1adecbabc17ca64859e1525d96fd0d67c85d835",
+        "after_sha256": "9035290dca8a39211ed3a56bb84c30e1736a73393328e2a317a42dfe369bf5f0"
+      },
+      "primer_fluid_mechanics/primer_fluid_mechanics.pdf": {
+        "before_sha256": "eb2f6f2ca183962b6eb06432fd9ee96985a26355e8754f7b43c9e61e74487207",
+        "after_sha256": "b8cb266f301c40bac8cbebf4ef74c9093d5862fa8454434e349422d3e7d2abe4"
+      }
+    }
   }
 ]
