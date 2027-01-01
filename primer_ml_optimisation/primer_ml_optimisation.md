@@ -217,7 +217,7 @@ This example exposes a clean separation of concerns.
 
 This experiment constructs a deterministic binary-classification fixture without a random-number generator. It takes the first 48 observations as training data and the remaining 24 as validation data, estimates feature means and scales from the training partition only, and fixes every optimisation choice before validation is evaluated. The objective is mean binary log loss plus an $\ell_2$ penalty with $\lambda=0.1$ on all three coefficients, including the intercept. Full-batch gradient descent uses the explicit global bound $L_{\mathrm{bound}}=\frac{1}{4n}\sum_i\|\mathbf{x}_i\|^2+\lambda$ and step $1/L_{\mathrm{bound}}$.
 
-For binary targets, evaluate the loss as $\operatorname{softplus}((1-2y)s)$: applying softplus to the signed margin avoids subtracting two nearly equal large values for a correct, confident prediction. The code uses this loss and stable sigmoid calculations, asserts monotone training-objective descent, checks the analytic gradient by a directional finite difference, tests invariance to training-row order, and reports held-out log loss, accuracy at the declared 0.5 threshold, and Brier score only after fitting. The validation figures describe this one fixed split; they are not uncertainty intervals or evidence of population generalisation.
+For binary targets, evaluate the loss as $\operatorname{softplus}((1-2y)s)$: applying softplus to the signed margin avoids subtracting two nearly equal large values for a correct, confident prediction. The code uses this loss and stable sigmoid calculations, asserts monotone training-objective descent, checks the analytic gradient by a directional finite difference, tests invariance to training-row order, and reports held-out log loss, accuracy at the declared 0.5 threshold, and Brier score only after fitting. The Python companion checks all three validation metrics against direct calculations at the fitted coefficients. Its separate scalar Adam check does not update those coefficients. The validation figures describe this one fixed split; they are not uncertainty intervals or evidence of population generalisation.
 
 ::: {.code-group}
 
@@ -225,8 +225,10 @@ For binary targets, evaluate the loss as $\operatorname{softplus}((1-2y)s)$: app
 
 ```python
 from math import exp, hypot, isfinite, log1p, sqrt
+from typing import NamedTuple
 
 
+TRAIN_SIZE = 48
 LAMBDA = 0.1
 ITERATIONS = 60
 CHECKPOINTS = {0, 1, 2, 5, 10, 20, 50, 60}
@@ -242,7 +244,7 @@ def raw_observation(i):
 
 
 raw = [raw_observation(i) for i in range(72)]
-raw_train, raw_validation = raw[:48], raw[48:]
+raw_train, raw_validation = raw[:TRAIN_SIZE], raw[TRAIN_SIZE:]
 means = tuple(sum(row[j] for row in raw_train) / len(raw_train)
               for j in (0, 1))
 scales = tuple(sqrt(sum((row[j] - means[j]) ** 2 for row in raw_train)
@@ -280,6 +282,13 @@ def data_loss(theta, x, y):
                for row, target in zip(x, y)) / len(y)
 
 
+class Fit(NamedTuple):
+    objective: float
+    loss: float
+    penalty: float
+    gradient: tuple[float, ...]
+
+
 def objective_gradient(theta, x=X_TRAIN, y=Y_TRAIN):
     residuals = [(1 - 2 * target) * sigmoid((1 - 2 * target) * dot(row, theta))
                  for row, target in zip(x, y)]
@@ -288,7 +297,7 @@ def objective_gradient(theta, x=X_TRAIN, y=Y_TRAIN):
                 + LAMBDA * theta[j] for j in range(3)]
     penalty = 0.5 * LAMBDA * dot(theta, theta)
     loss = data_loss(theta, x, y)
-    return loss + penalty, loss, penalty, tuple(gradient)
+    return Fit(loss + penalty, loss, penalty, tuple(gradient))
 
 
 def metrics(theta, x, y):
@@ -306,49 +315,71 @@ def metrics(theta, x, y):
 smoothness_bound = (sum(dot(row, row) for row in X_TRAIN)
                     / (4.0 * len(X_TRAIN)) + LAMBDA)
 step_size = 1.0 / smoothness_bound
+
+
+class Diagnostic(NamedTuple):
+    step: int
+    theta: tuple[float, ...]
+    fit: Fit
+    gradient_norm: float
+
+
 theta = (0.0, 0.0, 0.0)
 trace = []
 for k in range(ITERATIONS + 1):
-    value, loss, penalty, gradient = objective_gradient(theta)
-    trace.append((k, theta, value, loss, penalty, hypot(*gradient)))
+    fit = objective_gradient(theta)
+    trace.append(Diagnostic(k, theta, fit, hypot(*fit.gradient)))
     if k < ITERATIONS:
         theta = tuple(coef - step_size * grad
-                      for coef, grad in zip(theta, gradient))
+                      for coef, grad in zip(theta, fit.gradient))
 
 # The checks distinguish implementation correctness from held-out behaviour.
-values = [row[2] for row in trace]
+values = [row.fit.objective for row in trace]
 assert all(right <= left + 1e-14
            for left, right in zip(values, values[1:]))
-assert trace[-1][5] < 1e-8
-assert all(isfinite(item) for row in trace for item in row[2:])
+assert trace[-1].gradient_norm < 1e-8
+assert all(isfinite(row.gradient_norm) and isfinite(row.fit.objective)
+           and isfinite(row.fit.loss) and isfinite(row.fit.penalty)
+           for row in trace)
+
+# Check the training objective's directional derivative at a fixed probe.
 probe = (0.2, -0.3, 0.4)
 direction = (0.5, -0.4, sqrt(0.59))
 h = 1e-6
 plus = tuple(value + h * delta for value, delta in zip(probe, direction))
 minus = tuple(value - h * delta for value, delta in zip(probe, direction))
-finite_difference = ((objective_gradient(plus)[0]
-                      - objective_gradient(minus)[0]) / (2.0 * h))
-analytic = dot(objective_gradient(probe)[3], direction)
+finite_difference = ((objective_gradient(plus).objective
+                      - objective_gradient(minus).objective) / (2.0 * h))
+analytic = dot(objective_gradient(probe).gradient, direction)
 relative_error = abs(finite_difference - analytic) / max(1.0, abs(analytic))
 assert relative_error < 1e-8
+
+# Reverse both training arrays together.
 reversed_result = objective_gradient(probe, tuple(reversed(X_TRAIN)),
                                      tuple(reversed(Y_TRAIN)))
 original_result = objective_gradient(probe)
-assert abs(reversed_result[0] - original_result[0]) < 1e-15
+assert abs(reversed_result.objective - original_result.objective) < 1e-15
 assert max(abs(a - b)
-           for a, b in zip(reversed_result[3], original_result[3])) < 1e-15
+           for a, b in zip(reversed_result.gradient,
+                           original_result.gradient)) < 1e-15
+
+# Check the scalar loss separately at extreme margins.
 assert abs(softplus(-40.0) / 4.248354255291589e-18 - 1.0) < 1e-14
 assert isfinite(softplus(1000.0)) and softplus(1000.0) == 1000.0
 
-print(f"regularised logistic: train=48 validation=24 lambda={LAMBDA:.3f}")
+print(f"regularised logistic: train={len(Y_TRAIN)} "
+      f"validation={len(Y_VALIDATION)} lambda={LAMBDA:.3f}")
 print(f"global smoothness bound={smoothness_bound:.6f} step={step_size:.6f}")
 print("step     objective      data_loss        penalty     "
       "|gradient|       |theta|")
-for k, coefficients, value, loss, penalty, grad_norm in trace:
-    if k in CHECKPOINTS:
-        print(f"{k:4d}  {value:13.8f}  {loss:13.8f}  {penalty:13.8f}"
-              f"  {grad_norm:13.6e}  {hypot(*coefficients):13.6e}")
+for row in trace:
+    if row.step in CHECKPOINTS:
+        fit = row.fit
+        print(f"{row.step:4d}  {fit.objective:13.8f}  {fit.loss:13.8f}"
+              f"  {fit.penalty:13.8f}  {row.gradient_norm:13.6e}"
+              f"  {hypot(*row.theta):13.6e}")
 
+# Report unpenalised metrics only after the fit is complete.
 train_loss, train_accuracy, train_brier = metrics(theta, X_TRAIN, Y_TRAIN)
 validation_loss, validation_accuracy, validation_brier = metrics(
     theta, X_VALIDATION, Y_VALIDATION)
@@ -363,6 +394,7 @@ print(f"directional derivative relative error: {relative_error:.3e}")
 **R:**
 
 ```r
+TRAIN_SIZE <- 48L
 LAMBDA <- 0.1
 ITERATIONS <- 60L
 CHECKPOINTS <- c(0L, 1L, 2L, 5L, 10L, 20L, 50L, 60L)
@@ -377,8 +409,9 @@ raw_observation <- function(i) {
 }
 
 raw <- t(vapply(0:71, raw_observation, numeric(3)))
-raw_train <- raw[1:48, , drop = FALSE]
-raw_validation <- raw[49:72, , drop = FALSE]
+train_rows <- seq_len(TRAIN_SIZE)
+raw_train <- raw[train_rows, , drop = FALSE]
+raw_validation <- raw[-train_rows, , drop = FALSE]
 means <- colMeans(raw_train[, 1:2, drop = FALSE])
 centred_train <- sweep(raw_train[, 1:2, drop = FALSE], 2, means, "-")
 scales <- sqrt(colMeans(centred_train^2))
@@ -452,6 +485,8 @@ values <- vapply(trace, function(row) row$objective, numeric(1))
 stopifnot(all(diff(values) <= 1e-14),
           trace[[length(trace)]]$gradient_norm < 1e-8,
           all(is.finite(values)))
+
+# Check the training objective at a fixed probe.
 probe <- c(0.2, -0.3, 0.4)
 direction <- c(0.5, -0.4, sqrt(0.59))
 h <- 1e-6
@@ -461,17 +496,22 @@ finite_difference <- (objective_gradient(probe + h * direction)$objective -
 analytic <- sum(objective_gradient(probe)$gradient * direction)
 relative_error <- abs(finite_difference - analytic) / max(1, abs(analytic))
 stopifnot(relative_error < 1e-8)
+
+# Reverse both training arrays together.
+reverse_rows <- rev(seq_len(nrow(X_TRAIN)))
 reversed_result <- objective_gradient(probe,
-                                      X_TRAIN[48:1, , drop = FALSE],
-                                      Y_TRAIN[48:1])
+                                      X_TRAIN[reverse_rows, , drop = FALSE],
+                                      Y_TRAIN[reverse_rows])
 original_result <- objective_gradient(probe)
 stopifnot(abs(reversed_result$objective - original_result$objective) < 1e-15,
-          max(abs(reversed_result$gradient - original_result$gradient)) < 1e-15,
-          all(is.finite(softplus(c(1000, -1000)))),
+          max(abs(reversed_result$gradient - original_result$gradient)) < 1e-15)
+
+# Check scalar margins separately.
+stopifnot(all(is.finite(softplus(c(1000, -1000)))),
           abs(softplus(-40) / 4.248354255291589e-18 - 1) < 1e-14)
 
-cat(sprintf("regularised logistic: train=48 validation=24 lambda=%.3f\n",
-            LAMBDA))
+cat(sprintf("regularised logistic: train=%d validation=%d lambda=%.3f\n",
+            nrow(X_TRAIN), nrow(X_VALIDATION), LAMBDA))
 cat(sprintf("global smoothness bound=%.6f step=%.6f\n",
             smoothness_bound, step_size))
 cat("step     objective      data_loss        penalty     |gradient|       |theta|\n")
@@ -483,6 +523,7 @@ for (row in trace) {
   }
 }
 
+# Report unpenalised metrics only after fitting.
 train_metrics <- metrics(theta, X_TRAIN, Y_TRAIN)
 validation_metrics <- metrics(theta, X_VALIDATION, Y_VALIDATION)
 cat(sprintf("final theta=(%.6f, %.6f, %.6f)\n",
@@ -681,7 +722,7 @@ With a fixed gradient-descent step $\alpha=1/L$, the error in an eigenvector dir
 
 A coordinate change $\mathbf{u}=\mathbf{Q}^{1/2}(\boldsymbol{\theta}-\boldsymbol{\theta}^*)$ turns the objective into $\frac{1}{2}\|\mathbf{u}\|^2$. Equivalently, a preconditioned step using $\mathbf{Q}^{-1}$ reaches the minimiser in one iteration. Real problems rarely provide the exact inverse Hessian cheaply, but feature scaling, normalisation, diagonal preconditioners, and curvature approximations pursue the same goal: make progress comparable across directions.
 
-This deterministic experiment uses the recurring quadratic with eigenvalues 1 and 100, a 30-degree rotation, minimiser $(1,-1)$, and condition number 100. It compares the conservative step $1/L$, the fixed step $2/(L+\mu)$ that minimises the worst-case spectral contraction over $[\mu,L]$, Polyak's heavy-ball parameters for that interval, and one exact Newton step. The code prints objective value, gradient norm, and parameter error separately; checks the analytic gradient by a directional finite difference; and asserts monotone objective descent only for the two gradient-descent traces.
+This deterministic experiment uses the recurring quadratic with eigenvalues 1 and 100, a 30-degree rotation, minimiser $(1,-1)$, and condition number 100. It compares the conservative step $1/L$, the fixed step $2/(L+\mu)$ that minimises the worst-case spectral contraction over $[\mu,L]$, Polyak's heavy-ball parameters for that interval, and one exact Newton step. The code prints objective value, gradient norm, and parameter error separately; checks the analytic gradient by a directional finite difference; and asserts monotone objective descent only for the two gradient-descent traces. Set $L=50$ while keeping $\mu=1$ to halve the condition number and double the conservative step. The slow factor becomes $0.98$ and the minimiser stays fixed.
 
 ::: {.code-group}
 
@@ -689,6 +730,7 @@ This deterministic experiment uses the recurring quadratic with eigenvalues 1 an
 
 ```python
 from math import cos, hypot, isfinite, pi, sin, sqrt
+from typing import NamedTuple
 
 
 MU, L = 1.0, 100.0
@@ -717,18 +759,24 @@ def gradient(theta):
             S * MU * z1 + C * L * z2)
 
 
+class Diagnostic(NamedTuple):
+    objective: float
+    gradient_norm: float
+    distance: float
+
+
 def diagnostics(theta):
     value = objective(theta)
     g = gradient(theta)
     error = hypot(theta[0] - THETA_STAR[0], theta[1] - THETA_STAR[1])
-    return value, hypot(*g), error
+    return Diagnostic(value, hypot(*g), error)
 
 
 def gradient_descent(step, iterations=100):
     theta = THETA_0
     trace = []
     for k in range(iterations + 1):
-        trace.append((k, theta, *diagnostics(theta)))
+        trace.append((k, theta, diagnostics(theta)))
         if k < iterations:
             g = gradient(theta)
             theta = (theta[0] - step * g[0], theta[1] - step * g[1])
@@ -742,7 +790,7 @@ def heavy_ball(iterations=100):
     velocity = (0.0, 0.0)
     trace = []
     for k in range(iterations + 1):
-        trace.append((k, theta, *diagnostics(theta)))
+        trace.append((k, theta, diagnostics(theta)))
         if k < iterations:
             g = gradient(theta)
             velocity = (momentum * velocity[0] - step * g[0],
@@ -775,21 +823,29 @@ fd = (objective((probe[0] + h * direction[0],
 g = gradient(probe)
 analytic = g[0] * direction[0] + g[1] * direction[1]
 assert abs(fd - analytic) <= 1e-7 * max(1.0, abs(analytic))
+
+# Only the two gradient-descent traces have a monotone objective guarantee.
 for name in ("GD 1/L", "GD minimax"):
-    values = [row[2] for row in methods[name]]
+    values = [result.objective for _, _, result in methods[name]]
     assert all(right <= left + 1e-12
                for left, right in zip(values, values[1:]))
+
+# Newton solves the quadratic in one step, independently of the condition.
 newton = newton_step(THETA_0)
 assert hypot(newton[0] - THETA_STAR[0],
              newton[1] - THETA_STAR[1]) < 1e-12
 assert all(isfinite(item)
-           for trace in methods.values() for row in trace for item in row[2:])
+           for trace in methods.values() for _, _, result in trace
+           for item in result)
 
-print("rotated quadratic: eigenvalues=(1, 100), condition=100")
+condition = L / MU
+print(f"rotated quadratic: eigenvalues=({MU:g}, {L:g}), "
+      f"condition={condition:g}")
 print("method          k       objective       |gradient|        distance")
 for name, trace in methods.items():
-    for k, _theta, value, grad_norm, distance in trace:
+    for k, _theta, result in trace:
         if k in CHECKPOINTS:
+            value, grad_norm, distance = result
             print(f"{name:<12} {k:3d}  {value:14.6e}  "
                   f"{grad_norm:14.6e}  {distance:14.6e}")
 value, grad_norm, distance = diagnostics(newton)
@@ -883,15 +939,21 @@ finite_difference <- (objective(probe + h * direction) -
 analytic <- sum(gradient(probe) * direction)
 stopifnot(abs(finite_difference - analytic) <=
           1e-7 * max(1, abs(analytic)))
+
+# Only gradient descent has the monotonicity check here.
 for (name in c("GD 1/L", "GD minimax")) {
   values <- vapply(methods[[name]],
                    function(row) row$diagnostics["objective"], numeric(1))
   stopifnot(all(diff(values) <= 1e-12))
 }
+
+# Newton reaches the same minimiser in one step.
 newton <- newton_step(THETA_0)
 stopifnot(sqrt(sum((newton - THETA_STAR)^2)) < 1e-12)
 
-cat("rotated quadratic: eigenvalues=(1, 100), condition=100\n")
+condition <- L / MU
+cat(sprintf("rotated quadratic: eigenvalues=(%g, %g), condition=%g\n",
+            MU, L, condition))
 cat("method          k       objective       |gradient|        distance\n")
 for (name in names(methods)) {
   for (row in methods[[name]]) {
@@ -1076,13 +1138,6 @@ def objective(t):
     return smooth_softplus((1 - 2 * y) * s).mean() \
         + 0.5 * lam * (t @ t)
 
-assert abs(smooth_softplus(torch.tensor(-40.)).item() /
-           4.248354255291589e-18 - 1) < 1e-14
-
-margin = torch.tensor(21.)
-_, curvature = jvp(grad(smooth_softplus), (margin,), (torch.ones_like(margin),))
-assert abs(curvature.item() / 7.582560416412862e-10 - 1) < 1e-12
-
 gradient = grad(objective)
 g = gradient(theta)
 _, hv = jvp(gradient, (theta,), (v,))
@@ -1090,8 +1145,13 @@ _, pullback = vjp(logits, theta)
 _, jvp_logits = jvp(logits, (theta,), (v,))
 (vjp_logits,) = pullback(u)
 
-weights = torch.sigmoid(logits(theta)) * (1 - torch.sigmoid(logits(theta)))
+# Each row of X is one observation. Weight the four logit changes
+# before mapping back to the two coefficients.
+probabilities = torch.sigmoid(logits(theta))
+weights = probabilities * (1 - probabilities)
 expected_hv = X.T @ (weights * (X @ v)) / len(y) + lam * v
+
+# Compare the products to the analytic formulas and the adjoint identity.
 assert torch.allclose(hv, expected_hv, atol=1e-12, rtol=1e-12)
 assert torch.allclose(jvp_logits, X @ v, atol=1e-12, rtol=1e-12)
 assert torch.allclose(vjp_logits, X.T @ u, atol=1e-12, rtol=1e-12)
@@ -1099,6 +1159,14 @@ assert torch.allclose(u @ jvp_logits, vjp_logits @ v, atol=1e-12, rtol=1e-12)
 print("gradient:", g, "HVP:", hv)
 print("JVP:", jvp_logits, "VJP:", vjp_logits)
 print("adjoint inner products:", (u @ jvp_logits).item(), (vjp_logits @ v).item())
+
+# Separate scalar checks at extreme margins.
+assert abs(smooth_softplus(torch.tensor(-40.)).item() /
+           4.248354255291589e-18 - 1) < 1e-14
+
+margin = torch.tensor(21.)
+_, curvature = jvp(grad(smooth_softplus), (margin,), (torch.ones_like(margin),))
+assert abs(curvature.item() / 7.582560416412862e-10 - 1) < 1e-12
 ```
 
 **R:**
@@ -1109,7 +1177,7 @@ library(torch)
 dtype <- torch_float64()
 X <- torch_tensor(rbind(c(1, 0), c(1, 1), c(1, 2), c(1, -1)), dtype = dtype)
 y <- torch_tensor(c(0, 1, 1, 0), dtype = dtype)
-lam <- 0.1
+lam <- torch_tensor(0.1, dtype = dtype)
 theta <- torch_tensor(c(0.2, -0.3), dtype = dtype, requires_grad = TRUE)
 v <- torch_tensor(c(0.4, -0.2), dtype = dtype)
 
@@ -1120,19 +1188,29 @@ objective <- function(t) {
   smooth_softplus((1 - 2 * y) * s)$mean() + 0.5 * lam * (t * t)$sum()
 }
 
-stopifnot(abs(as.numeric(as_array(smooth_softplus(torch_tensor(-40, dtype = dtype)))) /
-                4.248354255291589e-18 - 1) < 1e-14)
+loss <- objective(theta)
+# Keep the first derivative graph for the second derivative.
+g <- autograd_grad(loss, list(theta), create_graph = TRUE)[[1]]
+hv <- autograd_grad((g * v)$sum(), list(theta))[[1]]
+print(list(gradient = as_array(g$detach()), hvp = as_array(hv$detach())))
+
+# Compare the HVP with the analytic product over the four observations.
+probabilities <- torch_sigmoid(torch_matmul(X, theta))
+weights <- probabilities * (1 - probabilities)
+expected_hv <- torch_matmul(torch_transpose(X, 1, 2),
+                            weights * torch_matmul(X, v)) / 4 + lam * v
+stopifnot(max(abs(as_array(hv$detach()) - as_array(expected_hv$detach()))) < 1e-12)
+
+# Separate scalar checks at extreme margins.
+small_loss <- smooth_softplus(torch_tensor(-40, dtype = dtype))
+small_value <- as.numeric(as_array(small_loss))
+stopifnot(abs(small_value / 4.248354255291589e-18 - 1) < 1e-14)
 
 margin <- torch_tensor(21, dtype = dtype, requires_grad = TRUE)
 margin_gradient <- autograd_grad(smooth_softplus(margin), list(margin),
                                  create_graph = TRUE)[[1]]
 curvature <- autograd_grad(margin_gradient, list(margin))[[1]]
 stopifnot(abs(as.numeric(as_array(curvature)) / 7.582560416412862e-10 - 1) < 1e-12)
-
-loss <- objective(theta)
-g <- autograd_grad(loss, list(theta), create_graph = TRUE)[[1]]
-hv <- autograd_grad((g * v)$sum(), list(theta))[[1]]
-print(list(gradient = as_array(g$detach()), hvp = as_array(hv$detach())))
 ```
 
 **Julia:**
@@ -1153,22 +1231,26 @@ softplus(s) = s > 0 ? s + log1p(exp(-s)) : log1p(exp(s))
 objective(t) = mean(softplus.((1 .- 2 .* y) .* (X * t))) + λ / 2 * dot(t, t)
 logits(t) = X * t
 
-@assert isapprox(softplus(-40.0), 4.248354255291589e-18; atol = 0, rtol = 1e-14)
-@assert ForwardDiff.derivative(softplus, 0.0) == 0.5
-@assert Zygote.gradient(softplus, 0.0)[1] == 0.5
 forward_gradient = ForwardDiff.gradient(objective, θ)
 reverse_gradient = Zygote.gradient(objective, θ)[1]
 jvp_logits = ForwardDiff.derivative(a -> logits(θ .+ a .* v), 0.0)
-hvp = Zygote.hessian(objective, θ) * v  # dense reference for this tiny case
+# A dense Hessian is a reference for this two-parameter example only.
+hvp = Zygote.hessian(objective, θ) * v
 
 @assert isapprox(forward_gradient, reverse_gradient; atol = 1e-10)
 @assert isapprox(jvp_logits, X * v; atol = 1e-10)
 println("gradient = ", forward_gradient, ", HVP = ", hvp)
+println("logit JVP = ", jvp_logits)
+
+# Check the scalar loss and its derivative separately.
+@assert isapprox(softplus(-40.0), 4.248354255291589e-18; atol = 0, rtol = 1e-14)
+@assert ForwardDiff.derivative(softplus, 0.0) == 0.5
+@assert Zygote.gradient(softplus, 0.0)[1] == 0.5
 ```
 
 :::
 
-The Python JVP pushes the parameter perturbation $\mathbf{v}=(0.4,-0.2)$ through the four logits, giving $(0.4,0.2,0,0.6)$. Seeding the VJP pullback with the output cotangent $\mathbf{u}=(0.1,-0.2,0.3,0.4)$ maps those weights back to the two parameters: $\mathbf{J}_r^{\top}\mathbf{u}=(0.6,0)$ up to round-off. Here $\mathbf{J}_r=\mathbf{X}$, so the code checks this against `X.T @ u`; both sides of the adjoint identity are $0.24$. The VJP is a parameter-space sensitivity to the weighted logits, not the gradient of the regularised objective. This check is local to this fixture. The R example uses `create_graph = TRUE` so the first derivative remains available to the second derivative calculation. The Julia example uses different AD modes deliberately: `ForwardDiff.gradient` and the scalar-seeded JVP use forward sensitivities, while Zygote constructs the reverse-mode gradient. Its dense Hessian is only a reference for this two-parameter fixture; larger problems should use matrix-free products and choose modes according to dimensions, memory, and the solver's request.
+The Python JVP pushes the parameter perturbation $\mathbf{v}=(0.4,-0.2)$ through the four logits, giving $(0.4,0.2,0,0.6)$. Seeding the VJP pullback with the output cotangent $\mathbf{u}=(0.1,-0.2,0.3,0.4)$ maps those weights back to the two parameters: $\mathbf{J}_r^{\top}\mathbf{u}=(0.6,0)$ up to round-off. Here $\mathbf{J}_r=\mathbf{X}$, so the code checks this against `X.T @ u`; both sides of the adjoint identity are $0.24$. The VJP is a parameter-space sensitivity to the weighted logits, not the gradient of the regularised objective. This check is local to this fixture. Doubling the direction doubles the JVP and HVP while the gradient and the VJP for fixed $\mathbf{u}$ stay unchanged. The R example uses `create_graph = TRUE` so the first derivative remains available to the second derivative calculation. The Julia example uses different AD modes deliberately: `ForwardDiff.gradient` and the scalar-seeded JVP use forward sensitivities, while Zygote constructs the reverse-mode gradient. Its dense Hessian is only a reference for this two-parameter fixture; larger problems should use matrix-free products and choose modes according to dimensions, memory, and the solver's request.
 
 #### Validate AD Independently
 

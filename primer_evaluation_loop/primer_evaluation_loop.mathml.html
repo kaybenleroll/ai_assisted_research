@@ -860,7 +860,7 @@ font-size: .85rem;
 to Improve</span>
     <button id="contents-toggle" class="contents-toggle" type="button" aria-controls="contents-sidebar" aria-expanded="false" hidden>Contents</button>
 
-    <span class="navbar-meta">11 December 2026</span>
+    <span class="navbar-meta">1 January 2027</span>
     <span class="navbar-meta">Mick Cooney</span>
 
   </header>
@@ -1566,19 +1566,45 @@ lies between them; a value such as 3.74 is illustrative, not a result
 from this example.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> math</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> g_eval_score(logprobs: <span class="bu">dict</span>[<span class="bu">str</span>, <span class="bu">float</span>]) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co">    logprobs: mapping from score token (&quot;1&quot;..&quot;5&quot;) to raw log-prob</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="co">    Returns the expected score as a continuous float.</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co">    &quot;&quot;&quot;</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Renormalise over the supplied score-token log-probabilities.</span></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    total <span class="op">=</span> <span class="bu">sum</span>(math.exp(lp) <span class="cf">for</span> lp <span class="kw">in</span> logprobs.values())</span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    p_scores <span class="op">=</span> {token: math.exp(lp) <span class="op">/</span> total <span class="cf">for</span> token, lp <span class="kw">in</span> logprobs.items()}</span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    expected_score <span class="op">=</span> <span class="bu">sum</span>(<span class="bu">int</span>(token) <span class="op">*</span> p <span class="cf">for</span> token, p <span class="kw">in</span> p_scores.items())</span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> expected_score</span></code></pre></div>
-<p>The offline example linked in <a href="#aggregate">Aggregate</a>
-checks the score for fixed token weights; it makes no judge or model
-call and does not establish agreement with human ratings.</p>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> score_probabilities(logprobs: <span class="bu">dict</span>[<span class="bu">str</span>, <span class="bu">float</span>]) <span class="op">-&gt;</span> <span class="bu">dict</span>[<span class="bu">str</span>, <span class="bu">float</span>]:</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;Normalise the five alternatives at one score position.&quot;&quot;&quot;</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="bu">set</span>(logprobs) <span class="op">!=</span> {<span class="st">&quot;1&quot;</span>, <span class="st">&quot;2&quot;</span>, <span class="st">&quot;3&quot;</span>, <span class="st">&quot;4&quot;</span>, <span class="st">&quot;5&quot;</span>}:</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;supply all five score tokens&quot;</span>)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span>:</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>        weights <span class="op">=</span> {token: math.exp(lp) <span class="cf">for</span> token, lp <span class="kw">in</span> logprobs.items()}</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">except</span> <span class="pp">OverflowError</span> <span class="im">as</span> error:</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;score weights must have a finite total&quot;</span>) <span class="im">from</span> error</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    total <span class="op">=</span> <span class="bu">sum</span>(weights.values())</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> math.isfinite(total) <span class="kw">or</span> total <span class="op">&lt;=</span> <span class="dv">0</span>:</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;score weights need a finite positive total&quot;</span>)</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {token: weight <span class="op">/</span> total <span class="cf">for</span> token, weight <span class="kw">in</span> weights.items()}</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> expected_score(probabilities: <span class="bu">dict</span>[<span class="bu">str</span>, <span class="bu">float</span>]) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">sum</span>(<span class="bu">int</span>(token) <span class="op">*</span> p <span class="cf">for</span> token, p <span class="kw">in</span> probabilities.items())</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> g_eval_score(logprobs: <span class="bu">dict</span>[<span class="bu">str</span>, <span class="bu">float</span>]) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>    probabilities <span class="op">=</span> score_probabilities(logprobs)</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> expected_score(probabilities)</span></code></pre></div>
+<p>Exponentiate each log-probability once. The weights must have a
+finite, positive total. If every weight is zero, there is no score-token
+mass to divide among the five scores. Dividing by the total makes the
+probabilities sum to one.</p>
+<p>The offline example linked in <a href="#aggregate">Aggregate</a> uses
+synthetic relative weights. Taking the logs of weights 1 through 5 gives
+inputs that recover those weights on exponentiation. The expected score
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>55</mn><mi>/</mi><mn>15</mn><mo>=</mo><mn>11</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">55/15=11/3</annotation></semantics></math>.
+With equal weights each probability is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>5</mn></mrow><annotation encoding="application/x-tex">1/5</annotation></semantics></math>,
+so the score is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>5</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>5</mn><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">(1+2+3+4+5)/5=3</annotation></semantics></math>.
+The script makes no judge or model call and does not establish agreement
+with human ratings.</p>
 <p>The code assumes that <code>logprobs</code> contains all five
 intended score tokens from the same scoring position for one criterion.
 For each dimension, use its own request and inspect the returned output
@@ -1800,11 +1826,17 @@ resolving evidence</td>
 <p>These are hand-scored examples, not a claim that text matching can
 determine whether a decision is resolved. The offline <a href="examples/decision_anchor.py">decision-accounting fixture</a>
 checks these cases and an insufficient-evidence case after a reviewer
-supplies the factual judgments. Run
+supplies the factual judgements. Run
 <code>just examples evaluation_loop decision-anchor-python</code> from
-the repository root; it does not classify transcripts. With those
-anchors, rewrite only the wording most likely to permit failure. For
-example:</p>
+the repository root. The script prints each observed decision before it
+checks the four original outcomes. It does not classify transcripts.</p>
+<p>In a copy of the script, set <code>evidence_sufficient=False</code>
+for the case “user choice named open”. The decision becomes <strong>not
+scored</strong> even though the branch is named. The other three
+decisions stay fail, pass, and not scored. The original benchmark then
+fails because the evidence changed.</p>
+<p>With those anchors, rewrite only the wording most likely to permit
+failure. For example:</p>
 <p>Before (weak, easy to misinterpret):</p>
 <pre class="text"><code>Ask one question at a time after exploration.</code></pre>
 <p>After (strong, testable):</p>
@@ -2050,8 +2082,12 @@ or collect more evidence.</label></li>
 sample=N sessions | anchor1_delta=±Npp | anchor2_delta=±Npp |
 anchor3_delta=±Npp | decision=KEEP/REVERT | notes=&quot;ANYTHING INTERESTING&quot;</code></pre>
 <p>Hypothetical example with four sessions per condition:</p>
-<pre class="text"><code>workflow=diagnostic-repro | date=2026-06-18 | change=&quot;add repro hard gate: &#39;before any hypothesis, execute repro twice with matching failure&#39;&quot; |
-sample=8 sessions | repro_gate=+50pp | loop_quality=+25pp | transition_discipline=+25pp | decision=KEEP | notes=&quot;provisional; four tasks per condition do not establish a general effect&quot;</code></pre>
+<pre class="text"><code>workflow=diagnostic-repro | date=2026-06-18 |
+change=&quot;add repro hard gate: &#39;before any hypothesis,
+execute repro twice with matching failure&#39;&quot; |
+sample=8 sessions | repro_gate=+50pp | loop_quality=+25pp |
+transition_discipline=+25pp | decision=KEEP |
+notes=&quot;provisional; four tasks per condition do not establish a general effect&quot;</code></pre>
 <!-- vale House.HeadingCase = NO -->
 <h3 class="unnumbered" role="heading" aria-level="4" id="move-to-the-next-skill-or-repeat">8. Move to the next Skill or
 Repeat</h3>
@@ -2071,7 +2107,8 @@ the main path. If you want to run an instruction-wording evaluation loop
 with agent assistance, copy it into a compatible agent session and fill
 in the bracketed sections. It guides an assistant through the
 measurement and revision steps.</p>
-<pre class="text"><code>I want to improve the wording of a reusable workflow instruction to reduce execution failures.
+<pre class="text"><code>I want to improve the wording of a reusable workflow instruction to reduce
+execution failures.
 
 ## Workflow Instruction to Evaluate
 
@@ -2081,7 +2118,8 @@ Instruction location: [PATH/TO/INSTRUCTION]
 ## Known Failure Pattern
 
 The skill is not being followed correctly in one specific way:
-[DESCRIBE THE FAILURE: e.g., &quot;The agent writes a hypothesis before building a runnable failing test&quot;]
+[DESCRIBE THE FAILURE: e.g., &quot;The agent writes a hypothesis before building a
+runnable failing test&quot;]
 
 Observed frequency: [1-2 sessions / 3-5 sessions / most sessions]
 
@@ -2092,17 +2130,21 @@ Observed frequency: [1-2 sessions / 3-5 sessions / most sessions]
 ## Your Task
 
 1. Review the transcripts and confirm the failure pattern.
-2. Write 2-4 behavioural anchors (binary pass/fail criteria) that would detect this failure.
+2. Write 2-4 behavioural anchors (binary pass/fail criteria) that would detect
+   this failure.
    For each anchor, state explicit pass and fail conditions.
-3. Read the workflow instruction and identify the narrowest phrase most likely to permit this failure.
+3. Read the workflow instruction and identify the narrowest phrase most likely
+   to permit this failure.
    (It should be one sentence or clause, not a paragraph.)
 4. Rewrite that phrase to make pass/fail observable in the transcript.
    Use explicit evidence requirements, not adjectives or vibes.
-5. Suggest a small A/B test plan: how many sessions, which wording for which sessions.
+5. Suggest a small A/B test plan: how many sessions, which wording for which
+   sessions.
 6. After the A/B test, I will score the sessions against your anchors.
    You will then recommend keep or revert based on the delta.
 
-Please start with step 1: review the transcripts and confirm the failure pattern.</code></pre>
+Please start with step 1: review the transcripts and confirm the failure
+pattern.</code></pre>
 <p>Fill in the bracketed fields and paste into your session. The prompt
 prepares a rubric and test plan; you still need to run the comparison
 and inspect its results before deciding whether to keep the edit.</p>

@@ -1,11 +1,16 @@
 source("examples/bridge.R")
 
 # Rebuild the comparative statements from the dated source records.
-summary <- statements(close_case(inputs()))$summary
+records <- inputs()
+closes <- close_case(records)
+comparison <- statements(closes)
+summary <- comparison$summary
+
 january <- summary |> filter(month == "2026-01")
 february <- summary |> filter(month == "2026-02")
 
-# Each movement has its own cash sign. Depreciation is non-cash.
+# Subtract increases in operating assets and add increases in liabilities.
+# Add back depreciation because it used no cash.
 operating_cash <- with(february, operating_profit + depreciation -
   (net_receivables - january$net_receivables) -
   (inventory - january$inventory) -
@@ -15,4 +20,6 @@ operating_cash <- with(february, operating_profit + depreciation -
 
 cat("February indirect operating cash (£)", operating_cash, "\n")
 cat("February direct operating cash (£)", february$operating_cash, "\n")
+
+# Check the original fixture after reporting the result.
 stopifnot(operating_cash == february$operating_cash, operating_cash == -16700)

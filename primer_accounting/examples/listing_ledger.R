@@ -23,4 +23,6 @@ open_items <- invoices |>
 
 cat("Customer ledger at 28 February 2026 (£)\n")
 print(open_items)
+
+# Check the original fixture after reporting the result.
 stopifnot(sum(open_items$outstanding) == 42000)
