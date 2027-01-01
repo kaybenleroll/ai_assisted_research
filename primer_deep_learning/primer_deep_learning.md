@@ -1390,7 +1390,7 @@ tokenizer = AutoTokenizer.from_pretrained(checkpoint)
 
 ### Choosing Between Them
 
-The table summarises documented options as of January 2027. The Keras and Flax examples have been checked by inspection only. Their runtime behaviour and the live checkpoint download are unverified here. Start with the operation you need to inspect. Try eager execution for a failing forward pass, Keras for a standard training loop, or JAX for a composition of differentiation and batching. For edge deployment, check the operators supported by ExecuTorch or LiteRT and test on the target device. Hardware compatibility and relative speed for particular models and builds are unverified here.
+The table summarises documented options as of January 2027. Offline CPU runs checked shapes and finite outputs for the CNN, LSTM, attention and classifier examples in PyTorch, Keras and Flax. The routine BERT check used a small synthetic checkpoint. A separate offline run loaded the verified `bert-base-uncased` weights and tokeniser and initialised a fresh classification head. The VAE and diffusion fragments illustrate individual training steps. Training outcomes, prediction quality, hardware compatibility and relative speed require separate tests. Try eager execution to debug a forward pass, Keras for a standard training loop or JAX to combine differentiation and batching. For edge deployment, check operator support in ExecuTorch or LiteRT and test on the target device.
 
 | | PyTorch | TensorFlow/Keras | JAX |
 |---|---|---|---|
