@@ -318,8 +318,9 @@ Run `just build-julia-solvers-runtime` with registry access, then
 `just probe-julia-solvers-runtime` offline. The specialised probe reads
 the current Numerical Analysis Markdown, matches each selected Julia fence
 by a unique code fragment and runs the full body with its published inputs.
-It supplies the earlier bisection definition for the Roots comparison and
-explicit data for the Lasso path. The probe checks the reported solutions
+It supplies the earlier bisection definition for the Roots comparison,
+a quadratic objective for Optim and explicit data for the Lasso path.
+The probe checks the reported solutions
 against independent results and tests changes to the inputs. The separate
 plot and Flux sketches require their own dependencies and are outside this
 profile.

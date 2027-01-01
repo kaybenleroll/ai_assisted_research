@@ -14,6 +14,7 @@ JULIA_SOLVERS = {
     "interpolation": "itp_cubic = scale(interpolate(y, BSpline(Cubic(Line(OnGrid())))), x)",
     "quadgk": "val, _ = quadgk(f, 0.0, 1.0)",
     "decay": "endpoint = sol.u[end][1]",
+    "optim": "result = optimize(f, grad_f!, x0, BFGS())",
     "lsqfit": "fit = curve_fit(model, t, y, p0)",
     "lasso": "fit_single = fit(LassoPath, X, y, λ=[requested_lambda],",
     "bisection": "function bisection(f, a, b; tol=1e-12, max_iter=200)",
