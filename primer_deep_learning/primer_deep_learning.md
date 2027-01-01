@@ -447,7 +447,7 @@ Convolution is a bet that your data has grid-like spatial structure where locali
 
 ### Code: A Small ConvNet in Three Frameworks
 
-Here is the same small CNN — two conv-pool blocks feeding a linear classifier, sized for 28×28 MNIST digits — written idiomatically in three frameworks. The shapes line up across all three: each $2 \times 2$ pool halves the spatial size, so 28 becomes 14 then 7, and the classifier sees $64 \times 7 \times 7$ features. `\vspace{0.5em}`{=latex}
+Here is the same small CNN — two conv-pool blocks feeding a linear classifier, sized for 28×28 MNIST digits — written idiomatically in three frameworks. The shapes line up across all three: each $2 \times 2$ pool halves the spatial size, so 28 becomes 14 then 7, and the classifier sees $64 \times 7 \times 7$ features. Here the logits have one row per image. The examples use different inputs and independently initialised weights, so compare dimensions only.
 
 ```python
 # PyTorch
@@ -626,7 +626,7 @@ Worth naming here: **state-space models** (SSMs), most prominently **Mamba** (Gu
 
 ### Code: An LSTM in Three Frameworks
 
-The same single-layer LSTM classifier in each framework: it consumes a sequence, takes the final hidden state, and maps it to class logits. The shapes follow each framework's convention for sequence batches.
+Each classifier runs a single-layer LSTM over a sequence and maps its final hidden state to class logits. PyTorch selects the last layer of the hidden-state tensor with `h_n[-1]`. Flax selects the last time step of the output sequence with `out[:, -1]`. All three examples assume unpadded sequences of equal length. For padded batches, select the last valid step for each sequence using its length or a suitable mask. The last array position can otherwise refer to padding.
 
 ```python
 # PyTorch
@@ -646,6 +646,10 @@ class LSTMClassifier(nn.Module):
 model = LSTMClassifier()
 out = model(torch.randn(8, 20, 16))       # batch 8, 20 steps, 16 features
 print(out.shape)  # (8, 5)
+```
+
+```{=latex}
+\Needspace{10\baselineskip}
 ```
 
 Keras wraps the whole recurrence in a single `LSTM` layer; by default it returns only the final step's output, so no manual indexing is needed.
@@ -820,7 +824,7 @@ The summary is clean. BERT is an encoder trained bidirectionally for understandi
 
 ### Code: Self-Attention in Three Frameworks
 
-Here is scaled dot-product self-attention with a single head, implemented from the formula in each framework so the mechanism is visible rather than hidden inside a library call. Each version projects an input sequence to queries, keys, and values, computes scaled scores, softmaxes them, and returns the weighted sum of values.
+Each example uses one attention head. Softmax normalises each query's scaled scores across keys before the weighted sum of values. With no causal mask, later positions remain visible. For autoregression, mask future scores before softmax.
 
 ```python
 # PyTorch
@@ -847,7 +851,7 @@ out = attn(torch.randn(8, 10, 32))                 # batch 8, seq 10
 print(out.shape)  # (8, 10, 16)
 ```
 
-Keras builds the same module by subclassing `Layer`, creating the projections in `build` and wiring the math in `call`, using `tf` ops for the matrix products and softmax.
+Keras declares the three projections as `Dense` layers in `__init__`. The `call` method applies them to the same input. `tf.matmul` with `transpose_b=True` transposes the key matrix within each batch item before the score calculation.
 
 ```python
 # TensorFlow / Keras
@@ -1073,10 +1077,12 @@ This produces a sample from exactly the right distribution, but now the stochast
 
 ### Putting It Together
 
-In practice the encoder is built to output $\boldsymbol{\mu}$ and $\log \boldsymbol{\sigma}^2$ rather than $\boldsymbol{\sigma}$ directly — predicting the log-variance keeps the value numerically stable and unconstrained in sign, since variance must be positive but a log can range freely. For the schematic below, take a Gaussian decoder with fixed independent variance $1/2$ per observed component. Its negative log likelihood is the summed squared error plus a constant independent of the model parameters. Other variances change the reconstruction weight relative to the KL term. A training step then runs: encode $\mathbf{x}$ to get $\boldsymbol{\mu}$ and $\log \boldsymbol{\sigma}^2$, draw $\boldsymbol{\varepsilon}$, form $\mathbf{z} = \boldsymbol{\mu} + \boldsymbol{\sigma} \odot \boldsymbol{\varepsilon}$, decode $\mathbf{z}$ to a reconstruction, compute the ELBO (reconstruction term plus the closed-form KL), and backpropagate. `\vspace{0.5em}`{=latex}
+In practice the encoder outputs $\boldsymbol{\mu}$ and $\log \boldsymbol{\sigma}^2$. The log-variance can take any real value, and exponentiating half of it gives a positive standard deviation. For the schematic below, take a Gaussian decoder with fixed independent variance $1/2$ per observed component. Its negative log likelihood is the summed squared error plus a constant independent of the model parameters. Other variances change the reconstruction weight relative to the KL term.
+
+The forward pass draws one latent sample per input and decodes it. The loss is the negative sampled ELBO up to that constant. It adds the reconstruction error summed over observed components to the KL penalty summed over latent dimensions, with both sums taken over the batch. Backpropagation computes gradients. In the surrounding loop, call `optimiser.zero_grad()` before the forward pass and `optimiser.step()` after backpropagation.
 
 ```python
-# One VAE training step, schematically (PyTorch-style)
+# VAE forward pass, loss and backward pass (schematic PyTorch)
 mu, logvar = encoder(x)
 std = torch.exp(0.5 * logvar)
 eps = torch.randn_like(std)              # noise outside the gradient path
@@ -1086,6 +1092,7 @@ x_hat = decoder(z)
 recon = mse_loss(x_hat, x, reduction="sum")
 kl = -0.5 * torch.sum(1 + logvar - mu.pow(2) - logvar.exp())
 loss = recon + kl                        # negative sampled ELBO, up to a constant
+
 loss.backward()
 ```
 
@@ -1187,8 +1194,10 @@ $$\mathcal{L}_{\mathrm{simple}} = \mathbb{E}_{t, \mathbf{x}_0, \boldsymbol{\vare
 
 Sample an image, sample a timestep, sample noise, form $\mathbf{x}_t$ with the one-shot formula, and train the network to recover the noise you added. This noise-prediction regression has no discriminator and does not require the alternating generator–discriminator game of a GAN. That distinction alone does not establish a general training-stability ranking: learning rate, architecture, data and other choices matter in both families. To compare particular systems, define stability first — for example, the frequency of diverging loss or failed runs across seeds — and measure it under stated settings. GAN optimisation can also be modified; [Heusel and colleagues (2017)](https://arxiv.org/abs/1706.08500), for example, analyse a two-time-scale update rule under explicit convergence assumptions.
 
+The forward pass corrupts each image at its own sampled timestep and predicts the added noise. The loss averages squared differences across all batch, channel and spatial entries. For fixed image dimensions, this scales the squared-norm objective by the reciprocal of the number of entries per image. As in the VAE example, clear gradients before the forward pass and update the parameters after the backward pass in the surrounding loop.
+
 ```python
-# One diffusion training step (DDPM), schematically
+# DDPM forward pass, loss and backward pass (schematic PyTorch)
 t = torch.randint(0, T, (batch,))                  # index 0 represents mathematical t=1
 eps = torch.randn_like(x0)                          # the target noise
 shape = (batch,) + (1,) * (x0.ndim - 1)            # broadcast per image
@@ -1196,7 +1205,9 @@ a = sqrt_abar[t].reshape(shape)
 b = sqrt_one_minus_abar[t].reshape(shape)
 xt = a * x0 + b * eps
 eps_pred = model(xt, t)                             # predict the noise
-loss = mse_loss(eps_pred, eps)
+
+loss = mse_loss(eps_pred, eps, reduction="mean")
+
 loss.backward()
 ```
 
@@ -1329,13 +1340,14 @@ JAX's composable transformations are useful for experiments involving differenti
 
 Hugging Face is a model hub and a library ecosystem, rather than a single deep-learning framework. The [Transformers documentation](https://huggingface.co/docs/transformers/index) describes PyTorch model definitions for text, vision, audio, video, and multimodal tasks; APIs and backend support depend on the installed version. The model hub supplies pretrained weights and related files such as tokenisers. The separate [Diffusers library](https://huggingface.co/docs/diffusers/index) provides diffusion models and pipelines for images, video, and audio. Other libraries include `datasets` for datasets and `accelerate` for training across devices. Check the model card and documentation for the chosen version rather than assuming that switching models or backends needs only one line.
 
-The concrete effect is hard to overstate. Getting a pre-trained BERT model ready to fine-tune used to be days of infrastructure work — finding the weights, matching the tokeniser, wiring up the architecture. Now it is two lines:
+Load the model and tokeniser from the same checkpoint so that the token IDs match the model's vocabulary. Here the base BERT checkpoint supplies pretrained encoder weights. The sequence classification head needs task-specific training before its predictions are meaningful.
 
 ```python
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
-model = AutoModelForSequenceClassification.from_pretrained("bert-base-uncased")
-tokenizer = AutoTokenizer.from_pretrained("bert-base-uncased")
+checkpoint = "bert-base-uncased"
+model = AutoModelForSequenceClassification.from_pretrained(checkpoint)
+tokenizer = AutoTokenizer.from_pretrained(checkpoint)
 ```
 
 ### Choosing Between Them
@@ -1352,7 +1364,7 @@ The three frameworks line up along a few axes, and the table below is the quick 
 | High-level API | `torch.nn`, Lightning, Keras 3 | Keras 3 | Flax, Haiku, Keras 3 |
 | Learning curve | Moderate | Low (Keras) / High (raw TF) | High |
 
-The clearest way to feel the difference is to write the same model three times. Here is a two-layer classifier — two linear layers with a ReLU between them, the kind of network you might point at MNIST — in PyTorch:
+Each framework implements a classifier for flattened MNIST images with two linear layers and a ReLU between them. Compare the shapes of the logits. The examples draw separate inputs and initialise weights independently, so their numerical predictions can differ.
 
 ```python
 import torch
@@ -1371,6 +1383,10 @@ class TwoLayerNet(nn.Module):
 model = TwoLayerNet(784, 256, 10)
 x = torch.randn(32, 784)   # batch of 32 MNIST images
 logits = model(x)          # shape: (32, 10)
+```
+
+```{=latex}
+\Needspace{10\baselineskip}
 ```
 
 The same network in TensorFlow with Keras is far less code, because the high-level API absorbs the model definition into a declarative stack of layers:
